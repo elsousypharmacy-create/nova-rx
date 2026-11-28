@@ -634,3 +634,13 @@ html body.nova-rail .nova-nav-row>.nova-nav{padding:3px 16px!important}
 html body.nova-rail .nova-rail-box>#activeSaleNumber{order:-1;align-self:center;height:auto!important;min-height:0!important;width:auto!important;padding:0 6px 2px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:12.5px!important;font-weight:700;color:#8b98a5!important;cursor:copy;direction:ltr!important}
 html[data-nova-theme=light] body.nova-rail .nova-rail-box>#activeSaleNumber{color:#6b7683!important}
 @media(hover:none) and (pointer:coarse){html body.nova-rail .nova-sale-actions .nova-more-wrap{display:none!important}}
+/* phones in landscape (900-1099px): the tablet grid does not fit, so let the top-left block size itself, make the small pills icon-only squares and give the search box the rest */
+@media(min-width:900px) and (max-width:1099px) and (orientation:landscape){
+html body.nova-rail .nova-nav-row>.nova-nav-brand{flex:0 0 auto!important;width:auto!important;padding-inline:12px 8px!important;gap:10px!important;overflow:visible!important}
+html body.nova-rail .nova-nav-row>.nova-nav{padding:3px 8px!important}
+html body.nova-rail .nova-sale-actions>#btnSaleInvoices,html body.nova-rail .nova-sale-actions>#btnSaleCustomers{width:48px!important;min-width:48px!important;padding:0!important}
+html body.nova-rail .nova-sale-actions>#btnSaleLabels{width:auto!important;padding:0 12px!important}
+html body.nova-rail .nova-sale-actions{flex:none!important}
+html body.nova-rail .nova-rail-tiles>.btn{padding:4px 6px!important;gap:4px!important;font-size:13px!important}
+html body.nova-rail .pos-root .top-header .search-container{flex:1 1 0!important;min-width:200px!important;width:auto!important}
+}
