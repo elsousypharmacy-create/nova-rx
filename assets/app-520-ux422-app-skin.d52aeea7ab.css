@@ -489,3 +489,44 @@ html[data-nova-theme=light] .invoice-table tbody tr,html[data-nova-theme=light] 
 html body.nova-rail #discountControls .input-grp input{height:44px!important;min-height:44px!important;font-size:12px!important;padding-inline:8px!important}
 html body #receiptModal :is(.nova-receipt-width-btn,.nova-printer-toggle,#btnPrintReceiptBtn,#btnReprintReceipt,#btnExportReceiptPdf,#btnReceiptNewSale){min-height:46px!important}
 @media(min-width:601px){.toast-container{top:64px!important}}
+/* 2026-11-28 owner feedback: unit picker (big unit buttons with prices + stacked fraction), checkout rail, toast position */
+.nova-frac-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.nova-frac-btn::after{content:"";width:0;height:0;border-inline:4px solid transparent;border-top:5px solid currentColor;opacity:.55}
+.nova-frac-mini{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:11px}
+.nova-frac-mini b:first-child{border-bottom:1.5px solid currentColor;padding:0 3px 1px}
+.nova-frac-mini b:last-child{padding-top:1px}
+.nova-frac-pop{width:min(340px,calc(100vw - 16px));gap:12px;padding:14px}
+.nova-frac-units{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.nova-frac-unit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:8px 4px}
+.nova-frac-unit .nfu-name{font-size:16px;font-weight:800}
+.nova-frac-unit .nfu-price{font-size:14px;font-weight:700;opacity:.9}
+.nova-frac-unit .nfu-sub{font-size:11px;font-weight:600;opacity:.65}
+.nova-frac-custom{padding-top:12px}
+.nova-frac-row{display:flex;align-items:center;gap:14px}
+.nova-frac-stack{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.nova-frac-stack input{width:72px;height:44px;box-sizing:border-box;text-align:center;font-size:20px;font-weight:800;border-radius:10px;border:1px solid #30363d;background:#0d1117;color:#ffffff;-moz-appearance:textfield}
+.nova-frac-stack input::-webkit-outer-spin-button,.nova-frac-stack input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.nova-frac-bar{display:block;width:84px;height:3px;border-radius:2px;background:#8b949e}
+.nova-frac-side{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.nova-frac-cap{font-size:13px;font-weight:700;color:#9da7b3}
+.nova-frac-side .nova-frac-preview{font-size:20px;font-weight:800;text-align:start;min-height:26px}
+.nova-frac-side #novaFracApply{min-height:44px;width:100%}
+.nova-frac-none{font-size:13px;font-weight:600;color:#9da7b3;padding-top:10px;border-top:1px solid #2b313a}
+html[data-nova-theme=light] .nova-frac-stack input{background:#ffffff;border-color:#c9d1da;color:#1d1d1f}
+html[data-nova-theme=light] .nova-frac-bar{background:#1d1d1f}
+html[data-nova-theme=light] .nova-frac-cap,html[data-nova-theme=light] .nova-frac-none{color:#5b6672}
+html[data-nova-theme=light] .nova-frac-side .nova-frac-preview{color:#0b6e99}
+html[data-nova-theme=light] .nova-frac-none{border-top-color:#e2e6ec}
+/* checkout: shortcut sits beside the label (it was stacked under it and spilled past the 54px button), button off the screen edge */
+html body.nova-rail .nova-rail-foot #btnCheckout{flex-direction:row!important;height:60px!important;min-height:60px!important;padding:0 14px!important}
+html body.nova-rail .nova-rail-foot #btnCheckout .kbd-hint{position:static!important;margin:0!important;padding:2px 7px!important;font-size:12px!important;line-height:1.4!important;border-radius:6px!important;opacity:.85}
+html body.nova-rail .pos-root>.customer-sidebar{padding-bottom:14px!important}
+/* rail: sticker button and totals use the free height instead of leaving a gap */
+html body.nova-rail .nova-rail-foot{gap:10px}
+html body.nova-rail .nova-rail-foot>#btnSaleLabels{height:44px!important;min-height:44px!important;font-size:14px!important}
+html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row{font-size:13.5px!important;line-height:1.5!important;gap:6px}
+html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row>span:last-child{white-space:nowrap;flex:none}
+html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total{padding-top:8px;margin-top:4px}
+html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total #displayGrandTotal{font-size:34px!important}
+/* toast: bottom of the invoice area on tablet/desktop, so it never covers the header buttons */
+@media(min-width:601px){.toast-container{top:auto!important;bottom:24px!important}body.nova-rail .toast-container{left:calc(50% + clamp(115px,10.5%,135px))!important}}
