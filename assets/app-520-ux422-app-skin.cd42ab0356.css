@@ -588,3 +588,35 @@ html body .invoice-table th:last-child,html body .invoice-table td:last-child{pa
 html body .invoice-table td{vertical-align:middle!important}
 html body .invoice-table :is(th,td):is(.col-price,.col-disc,.col-total){text-align:center!important;font-variant-numeric:tabular-nums}
 html body .invoice-table th.col-item,html body .invoice-table td.col-item{padding-inline-start:16px!important}
+/* 2026-11-28 owner: the screen must not move when the language changes (only the words change), and every box shares one height/radius/gap */
+.nova-brand-stack{width:132px}
+.nova-nav-row>.nova-nav-brand .pharmacy-banner-right{flex:none}
+html body.nova-rail .pos-root .top-header{direction:rtl!important}
+html body.nova-rail .pos-root .top-header .search-container{direction:ltr}
+html[dir=rtl] body.nova-rail .pos-root .top-header .search-container{direction:rtl}
+html body.nova-rail .nova-sale-actions{direction:rtl!important}
+html body.nova-rail .nova-sale-actions>.btn,html body.nova-rail .nova-sale-actions>#activeSaleNumber,html body.nova-rail .nova-sale-actions .nova-more-wrap>.btn{direction:rtl!important}
+html body.nova-rail .nova-rail-tiles{direction:rtl!important}
+html body.nova-rail .nova-rail-tiles>.btn,html body.nova-rail .nova-rail-held-head>#btnHeldInvoices{direction:rtl!important}
+html[dir=ltr] body.nova-rail .nova-rail-tiles>.btn,html[dir=ltr] body.nova-rail .nova-rail-held-head>#btnHeldInvoices{direction:rtl!important}
+/* one box language: 48px high, 12px radius, 8px gaps */
+html body.nova-rail .pos-root .top-header{padding:8px 16px!important}
+html body.nova-rail .pos-root .top-header .search-container,html body.nova-rail .pos-root .top-header .search-container .search-box-wrapper{height:48px!important;min-height:48px!important}
+html body.nova-rail .nova-sale-actions>.btn,html body.nova-rail .nova-sale-actions>#activeSaleNumber,html body.nova-rail .nova-sale-actions .nova-more-wrap>.btn{height:48px!important;min-height:48px!important;border-radius:12px!important;box-sizing:border-box!important}
+html body.nova-rail .nova-sale-actions>#novaShiftNotesBadge,html body.nova-rail .nova-sale-actions .nova-more-wrap>.btn{width:48px!important;min-width:48px!important;padding:0!important;justify-content:center!important}
+html body.nova-rail .nova-sale-actions>.btn:not(#novaShiftNotesBadge){padding:0 14px!important}
+html body.nova-rail .nova-rail-tiles>.btn,html body.nova-rail .nova-rail-tiles>#btnClearInvoice,html body.nova-rail .nova-rail-held-head>#btnHeldInvoices{height:48px!important;min-height:48px!important;border-radius:12px!important;box-sizing:border-box!important}
+html body.nova-rail .nova-rail-held-head>#btnHeldInvoices{background:#1a1f25!important;border:1px solid #2a313a!important;padding:0 14px!important}
+html[data-nova-theme=light] body.nova-rail .nova-rail-held-head>#btnHeldInvoices{background:#f7f8fa!important;border-color:#dde2e8!important;color:#1d1d1f!important}
+html body.nova-rail .nova-rail-cust>#btnAddLoyalty{border-radius:12px!important}
+html body.nova-rail .nova-rail-box,html body.nova-rail .nova-rail-foot{gap:8px!important}
+html body.nova-rail .nova-rail-foot .discount-controls{border-radius:12px!important}
+html body.nova-rail .nova-rail-foot .discount-inputs .input-grp{border-radius:10px!important}
+html body.nova-rail .nova-rail-foot #btnCheckout{border-radius:12px!important}
+html body.nova-rail .pos-root .top-header .search-container .search-box-wrapper{border-radius:12px!important}
+html body.nova-rail .nova-sale-actions>#btnSaleLabels{width:172px!important;justify-content:center!important}
+html body.nova-rail .nova-sale-actions>#activeSaleNumber{width:92px!important;justify-content:center!important}
+html body.nova-rail .nova-sale-actions>#btnSaleInvoices{width:104px!important;justify-content:center!important}
+html body.nova-rail .nova-sale-actions>#btnSaleCustomers{width:118px!important;justify-content:center!important}
+html[dir=ltr] body.nova-rail .search-container .search-mode-tag{font-size:13px!important;padding-inline:10px!important}
+html[dir=ltr] body.nova-rail .search-container .main-search-input{font-size:15px!important;text-overflow:ellipsis}
