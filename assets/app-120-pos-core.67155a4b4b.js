@@ -1779,6 +1779,15 @@
         if (strips) quick.push({ key: "strip", label: en ? "Strip" : "شريط", n: tabs ? tabs / strips : 1, d: tabs || strips, unit: "strip", num: 1 });
         if (tabs) quick.push({ key: "tablet", label: en ? "Tablet" : "قرص", n: 1, d: tabs, unit: "tablet", num: 1 });
         if (divisible && baseDen % 2 === 0 && strips !== 2) quick.push({ key: "half", label: en ? "Half box" : "نص علبة", n: baseDen / 2, d: baseDen });
+        const qPrice = q => { if (q.key === "box") return boxPrice; const c = q.unit ? window.novaUnits.convert(prod, 1, q.unit) : window.novaUnits.convertFraction(prod, q.n, q.d); if (!c || !c.ok) return null; return q.unit ? c.unitPrice : Math.round(c.unitPrice * 100) * q.n / 100; };
+        quick.forEach(q => { q.price = qPrice(q); });
+        // plain-words meaning of n/d, so nobody has to work out «5 of 14» in their head
+        const meaning = (n, d) => {
+          if (n >= d) return en ? "Full box" : "علبة كاملة";
+          if (tabs && d === tabs) { const per = strips ? tabs / strips : 0; if (per && n % per === 0) return `${n / per} ${en ? (n / per > 1 ? "strips" : "strip") : "شريط"}`; return `${n} ${en ? (n > 1 ? "tablets" : "tablet") : "قرص"}`; }
+          if (!tabs && strips && d === strips) return `${n} ${en ? (n > 1 ? "strips" : "strip") : "شريط"}`;
+          return `${n}/${d} ${en ? "of a box" : "علبة"}`;
+        };
         const pop = document.createElement("div");
         pop.id = "novaFracPopover";
         pop.className = "nova-frac-pop nova-frac-v3";
@@ -1792,9 +1801,9 @@
         } else {
           pop.innerHTML = head
             + `<div class="nova-frac-grid">`
-            + `<div class="nova-frac-quick">${quick.map(q => `<button type="button" class="nova-frac-preset" data-q="${q.key}"${q.unit ? ` data-frac-unit="${q.unit}" data-frac-num="${q.num}"` : ""}>${q.label}</button>`).join("")}</div>`
+            + `<div class="nova-frac-quick">${quick.map(q => `<button type="button" class="nova-frac-preset" data-q="${q.key}"${q.unit ? ` data-frac-unit="${q.unit}" data-frac-num="${q.num}"` : ""}><span class="nfq-name">${q.label}</span><span class="nfq-price" dir="ltr">${q.price != null ? q.price.toFixed(2) : ""}</span></button>`).join("")}</div>`
             + `<div class="nova-frac-arrows"><button type="button" class="nova-frac-arrow" data-step="1" aria-label="${en ? "One more" : "زوّد"}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="nova-frac-arrow" data-step="-1" aria-label="${en ? "One less" : "نقّص"}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>`
-            + `<div class="nova-frac-stack" dir="ltr"><input id="novaFracNum" type="number" min="1" max="999" inputmode="numeric" aria-label="${en ? "Top number" : "الرقم اللي فوق"}"><span class="nova-frac-bar" aria-hidden="true"></span><input id="novaFracDen" type="number" min="2" max="999" inputmode="numeric" aria-label="${en ? "Bottom number" : "الرقم اللي تحت"}"></div>`
+            + `<div class="nova-frac-stack" dir="ltr"><input id="novaFracNum" type="number" min="1" max="999" inputmode="numeric" aria-label="${en ? "Top number" : "الرقم اللي فوق"}"><span class="nova-frac-bar" aria-hidden="true"></span><input id="novaFracDen" type="number" min="2" max="999" inputmode="numeric" aria-label="${en ? "Bottom number" : "الرقم اللي تحت"}"><span id="novaFracMeaning" class="nova-frac-meaning" dir="${en ? "ltr" : "rtl"}"></span></div>`
             + `</div>`
             + `<div class="nova-frac-foot2"><div class="nova-frac-price"><span>${en ? "Price" : "السعر"}</span><b id="novaFracPreview" dir="ltr"></b></div><button type="button" id="novaFracApply" class="btn btn-primary">${en ? "Done" : "تم"}</button></div>`;
         }
@@ -1808,6 +1817,9 @@
         const paint = () => {
           if (!numIn) return;
           numIn.value = st.n; denIn.value = st.d;
+          const mEl = pop.querySelector("#novaFracMeaning"); if (mEl) mEl.textContent = "= " + meaning(st.n, st.d);
+          const up = pop.querySelector('.nova-frac-arrow[data-step="1"]'), dn = pop.querySelector('.nova-frac-arrow[data-step="-1"]');
+          if (up) up.disabled = st.n >= st.d; if (dn) dn.disabled = st.n <= 1;
           const ln = state.invoiceLines.find(l => l.productId === productId);
           prevEl.textContent = ln ? `${(Math.round(Number(ln.price) * 100) * Number(ln.qty) / 100).toFixed(2)} ${cur}` : "—";
           const k = st.n === st.d ? "box" : (strips && st.d === (tabs || strips) && st.n === (tabs ? tabs / strips : 1) ? "strip" : (tabs && st.d === tabs && st.n === 1 ? "tablet" : (st.n * 2 === st.d ? "half" : "")));

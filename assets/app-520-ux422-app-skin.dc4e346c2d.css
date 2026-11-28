@@ -550,3 +550,9 @@ html[data-nova-theme=light] .nova-frac-arrow{background:#f7f8fa;border-color:#d5
 html[data-nova-theme=light] .nova-frac-foot2{border-top-color:#e2e6ec}
 html[data-nova-theme=light] .nova-frac-price span{color:#5b6672}
 html[data-nova-theme=light] .nova-frac-price b{color:#0b6e99}
+.nova-frac-quick .nova-frac-preset{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px}
+.nova-frac-quick .nfq-price{font-size:13px;font-weight:700;opacity:.75}
+.nova-frac-meaning{margin-top:2px;font-size:14px;font-weight:800;color:#79c9eb;white-space:nowrap}
+.nova-frac-arrow:disabled{opacity:.3;cursor:not-allowed;border-style:dashed}
+.nova-frac-arrow:disabled:active{transform:none}
+html[data-nova-theme=light] .nova-frac-meaning{color:#0b6e99}
