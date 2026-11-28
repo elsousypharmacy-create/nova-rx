@@ -13,7 +13,7 @@ mark.nova-hl{background:#5b4a12;color:#ffe9a3;border-radius:3px;padding:0 1px}
 @media(max-width:640px){.nova-products-toolbar{flex-wrap:wrap}.nova-products-toolbar .nova-page-search{flex:1 1 100%}.nova-products-toolbar .nova-inventory-action{flex:1 1 0;white-space:normal;height:auto;min-height:44px;justify-content:center}}
 .nova-kpis-compact{grid-template-columns:repeat(auto-fit,minmax(0,1fr));margin-bottom:8px}
 .nova-kpis-compact .nova-kpi{padding:8px 12px!important}.nova-kpis-compact .nova-kpi strong{font-size:18px;margin-top:2px}
-.nova-stock-notice{display:inline-block;max-width:100%;box-sizing:border-box;margin:0 0 12px;padding:3px 12px;border:1px solid #343b44;border-radius:var(--r-2);background:#171a1f;color:#9da9b4;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nova-stock-notice{display:inline-block;max-width:100%;box-sizing:border-box;margin:0 0 12px;padding:6px 12px;border:1px solid #343b44;border-radius:var(--r-2);background:#171a1f;color:#9da9b4;font-size:13px;line-height:1.45;white-space:normal;overflow:visible;text-overflow:clip}
 @media(max-width:640px){.nova-kpis-compact{grid-template-columns:repeat(2,minmax(0,1fr))}.nova-products-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.nova-products-toolbar .nova-search-wrap{grid-column:1/-1}.nova-products-toolbar .nova-inventory-action{white-space:normal!important;overflow:visible;text-overflow:clip;min-width:0;padding:6px 8px;display:flex;justify-content:center;text-align:center;line-height:1.35;height:auto;min-height:44px;font-size:12px}}
 .nova-cust-namebox{min-width:0}
 .nova-data-table.nova-cards td.nova-cust-name{justify-content:space-between}
@@ -34,3 +34,7 @@ html[dir=rtl] .nova-cust-name .nova-cust-en{text-align:right}
 #novaLabelsPanel button,#novaLabelsPanel a{font:600 12px Cairo;color:#fff;border:1px solid #526170;background:#29313c;border-radius:var(--r-2);padding:8px 11px;text-decoration:none;cursor:pointer}
 #novaLabelsPanel iframe{width:100%;flex:1;border:0;background:white}
 @media(max-width:600px){#novaLabelsPanel{padding:3px}#novaLabelsPanel .labels-sheet{height:98dvh;border-radius:var(--r-2)}}
+.nova-stock-more-bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-top:12px;border:1px solid #2a313a;border-radius:12px;background:#141920;color:#a9b5c2;font-size:13.5px}
+.nova-prod-cards .pc-name .nova-product-full-name{display:block;font-size:14.5px;font-weight:600;line-height:1.45}
+.nova-prod-cards .pc-name .nova-product-en-name{display:block;font-size:12.5px!important;font-weight:400;color:#9aa7b5;margin-top:2px}
+.nova-prod-cards .pc-bar,.nova-prod-cards .pc-price,.nova-prod-cards .pc-stock{font-variant-numeric:tabular-nums;font-size:14px}

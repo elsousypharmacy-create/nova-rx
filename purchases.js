@@ -466,7 +466,7 @@ function render() {
   if (!tbody) return;
 
   if (!view.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="needs-empty-row"><span>${items.length ? 'مفيش أصناف مطابقة للتصفية الحالية.' : 'مفيش نواقص دلوقتي — استخدم خانة البحث فوق لإضافة أي صنف للطلبية.'}</span></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="needs-empty-row"><span>${items.length ? 'مفيش أصناف مطابقة للتصفية الحالية.' : 'مفيش نواقص دلوقتي — استخدم خانة البحث فوق لإضافة أي صنف للطلبية.'}</span></td></tr>`;
     return;
   }
 
@@ -496,13 +496,6 @@ function render() {
     const expMsg = item.expiredMessage ? `<small class="needs-offer-warn">${esc(item.expiredMessage)}</small>` : '';
 
     return `<tr data-key="${esc(item.key)}" class="needs-row${isNew ? ' is-new' : ''}${isHi ? ' is-hi' : ''}">`
-      + `<td class="col-num">${fmt(idx + 1)}</td>`
-      + `<td class="col-name">`
-      +   `<div class="needs-name-wrap"><span class="needs-name">${esc(item.name)}</span>${isNew ? '<span class="needs-newtag">جديد</span>' : ''}</div>`
-      +   `${offerDetail}${expMsg}`
-      + `</td>`
-      + `<td class="col-stk ${stkCls}">${stk !== null ? fmt(stk) : '—'}</td>`
-      + `<td class="col-rate">${esc(wWide)}</td>`
       + `<td class="col-qty">`
       +   `<div class="needs-stepper" role="group" aria-label="الكمية المطلوبة لصنف ${esc(item.name)}">`
       +     `<button type="button" class="needs-step-btn" data-action="qty-inc" aria-label="زود الكمية لصنف ${esc(item.name)}">+</button>`
@@ -510,6 +503,12 @@ function render() {
       +     `<button type="button" class="needs-step-btn" data-action="qty-dec" aria-label="نقص الكمية لصنف ${esc(item.name)}">−</button>`
       +   `</div>`
       + `</td>`
+      + `<td class="col-name">`
+      +   `<div class="needs-name-wrap"><span class="needs-name">${esc(item.name)}</span>${isNew ? '<span class="needs-newtag">جديد</span>' : ''}</div>`
+      +   `${offerDetail}${expMsg}`
+      + `</td>`
+      + `<td class="col-stk ${stkCls}">${stk !== null ? fmt(stk) : '—'}</td>`
+      + `<td class="col-rate">${esc(wWide)}</td>`
       + `<td class="col-sup"><button type="button" class="needs-sup-btn" data-action="offers" aria-label="العروض لصنف ${esc(item.name)}">${esc(sup)}</button></td>`
       + `<td class="col-price">${esc(prText)}</td>`
       + `<td class="col-del"><button type="button" class="needs-trash" data-action="delete" aria-label="احذف الصنف" title="احذف الصنف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></td>`

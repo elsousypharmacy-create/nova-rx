@@ -1,5 +1,5 @@
 # NOVA Rx — CURRENT (snapshot, 60 lines max; read this, not all of HANDOFF.md)
-Last updated: 2026-11-28 (Batch 6 unified POS header, left checkout rail, quantity-first fraction engine `تجزئة` + preview rcv36). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
+Last updated: 2026-11-28 (Batch 7 Inventory, Purchases & Receiving UX, Light Mode & eye-comfort typography + preview rcv37). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
 
 ## Boot order
 1. `AGENTS.md`  2. `CURRENT.md`  3. Relevant section of `HANDOFF.md` + Issue #87  4. `docs/skills/nova/SKILL.md`  5. `docs/ERP_MASTER_PLAN.md` & `reports/erp-roadmap.json` for scope/acceptance. Related: `docs/procurement/SUPPLIER_OPERATION_RECONCILIATION_DESIGN.md`, `.github/workflows/deploy-worker.yml`, `tests/unit/worker-gemini-route.check.mjs`.
@@ -20,6 +20,7 @@ Last updated: 2026-11-28 (Batch 6 unified POS header, left checkout rail, quanti
 - Batch 4 (`rcv34`): Non-sales workspace declutter — tabbed Settings (`#novaSetSearch` + section tabs), categorized Tools hub (`#novaToolsCats`), Bento Reports grid (keeping `#novaSupplierAccountsSection` at root), calm dashboard offline notice + quick wizard CTA, full non-sales Light Mode, quieter `.nx-i`.
 - Batch 5 (`rcv35`): Moved Invoices & Customers from `.nova-nav` into POS `.top-header` icon pills (`#btnSaleInvoices`, `#btnSaleCustomers`) with `.nova-subpage-bar` (`← رجوع للبيع` + `Esc` return) and `closeReceiptModal()` guard, trimming top nav to 6 owner / 3 cashier tabs.
 - Batch 6 (`rcv36`): Unified single-row `.top-header` (`.search-container` max 520px + compact `#novaShiftNotesBadge` + `#btnQuickTheme` toggle), moved `.customer-sidebar` left (`order:1`) with `.nova-cart-empty` clear hide and `.nova-rail-foot` parked footer (`#btnCheckout` bottom-left + 44px discount inputs), made `col-qty` first with `.nova-frac-btn` + `#novaFracPopover` (`convertFraction` / `updateLineFraction`), fixed `subBar` render scope and `#receiptModal` 46px tablet buttons.
+- Batch 7 (`rcv37`): Purchases (`/purchases`) left rail (`order:1`) + bottom-left `#prepareOrderBtn`, quantity-first column (`col-qty`), `#btnQuickTheme`, streamlined top nav, full Light Mode (`purchases.css` + `purchases-history.css`); Receiving (`#receiving`) moved `.sret-list-sec` to bottom + full Light Mode & 44px hit targets; Inventory (`#products`) `.nova-stock-more-bar`, `#novaDupes`/count Light Mode, wrapping notice & eye-comfort non-sales typography (Sale screen untouched).
 
 ## Open PRs
 - Check GitHub for legacy draft PRs (`#553`, `#566`) and issues (`#545`, `#550`) before acting.

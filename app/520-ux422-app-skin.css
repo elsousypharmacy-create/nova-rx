@@ -489,3 +489,20 @@ html[data-nova-theme=light] .invoice-table tbody tr,html[data-nova-theme=light] 
 html body.nova-rail #discountControls .input-grp input{height:44px!important;min-height:44px!important;font-size:12px!important;padding-inline:8px!important}
 html body #receiptModal :is(.nova-receipt-width-btn,.nova-printer-toggle,#btnPrintReceiptBtn,#btnReprintReceipt,#btnExportReceiptPdf,#btnReceiptNewSale){min-height:46px!important}
 @media(min-width:601px){.toast-container{top:64px!important}}
+
+/* --- Batch 7: Inventory Light Mode Fixes + Eye-Comfort Non-Sales Typography (never .pos-root) --- */
+.nova-nav .nova-tab,#novaPageView .nova-page-header h1,#novaPageView .nova-kpi small,#novaPageView table th,#novaPageView .nova-data-table th{letter-spacing:0!important}
+.nova-nav .nova-tab{font-weight:600}
+#novaPageView :is(.btn-secondary,.nova-inventory-action.secondary,.nova-page-btn){font-weight:600}
+#novaPageView table td{font-size:14px;line-height:1.5}
+html[data-nova-theme=light] #novaPageView{-webkit-font-smoothing:auto}
+html[data-nova-theme=light] .nova-inv-count{background:#e6f4fa!important;color:#00537a!important;border:1px solid #98cde2!important}
+html[data-nova-theme=light] #novaPageView #novaDupes{background:none!important}
+html[data-nova-theme=light] #novaPageView #novaDupes>summary{background:#fef3c7!important;border-color:#f59e0b!important;color:#92400e!important}
+html[data-nova-theme=light] #novaPageView #novaDupes>summary b{background:#fde68a!important;color:#78350f!important}
+html[data-nova-theme=light] #novaPageView #novaDupes>:not(summary){background:#fffbeb!important;border-color:#fde68a!important;color:#78350f!important}
+html[data-nova-theme=light] #novaPageView #novaDupes p,html[data-nova-theme=light] #novaPageView #novaDupes small,html[data-nova-theme=light] #novaPageView #novaDupes div{color:#78350f!important}
+html[data-nova-theme=light] .nova-stock-notice{background:#f0f2f5!important;border-color:#dce2ea!important;color:#525c68!important}
+html[data-nova-theme=light] .nova-stock-more-bar{background:#ffffff!important;border-color:#e2e6ec!important;color:#525c68!important}
+html[data-nova-theme=light] .nova-prod-cards .pc-name .nova-product-full-name{color:#1d1d1f!important}
+html[data-nova-theme=light] .nova-prod-cards .pc-name .nova-product-en-name{color:#525c68!important}

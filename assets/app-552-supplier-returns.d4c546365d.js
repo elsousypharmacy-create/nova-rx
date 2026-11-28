@@ -334,7 +334,17 @@
       + '.sret-msg.ok{background:#163126;border:1px solid #2b6f50;color:#9be7c4;}'
       + '.sret-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;}'
       + '.sret-print-host{display:none;}'
-      + '@media print{body.sret-printing > *:not(.sret-print-host){display:none !important;}body.sret-printing .sret-print-host{display:block !important;direction:rtl;color:#000;background:#fff;padding:16px;font-family:sans-serif;}}';
+      + '@media print{body.sret-printing > *:not(.sret-print-host){display:none !important;}body.sret-printing .sret-print-host{display:block !important;direction:rtl;color:#000;background:#fff;padding:16px;font-family:sans-serif;}}'
+      + 'html[data-nova-theme=light] .sret-list-sec{background:#ffffff!important;border-color:#e2e6ec!important;color:#1d1d1f!important;box-shadow:0 1px 3px rgba(0,0,0,.06);border-radius:12px!important}'
+      + 'html[data-nova-theme=light] .sret-list-head h2{color:#1d1d1f!important}'
+      + 'html[data-nova-theme=light] .sret-table{color:#1d1d1f!important}'
+      + 'html[data-nova-theme=light] .sret-table th{color:#525c68!important;border-bottom-color:#e2e6ec!important}'
+      + 'html[data-nova-theme=light] .sret-table td{color:#1d1d1f!important;border-bottom-color:#eef1f5!important}'
+      + 'html[data-nova-theme=light] .sret-dialog{background:#ffffff!important;border-color:#d8dee6!important;color:#1d1d1f!important}'
+      + 'html[data-nova-theme=light] .sret-dialog h3{color:#0071a4!important}'
+      + 'html[data-nova-theme=light] .sret-field input,html[data-nova-theme=light] .sret-field select,html[data-nova-theme=light] .sret-search-res,html[data-nova-theme=light] .sret-lots-box,html[data-nova-theme=light] .sret-lines{background:#f8f9fb!important;border-color:#d5dbe2!important;color:#1d1d1f!important}'
+      + 'html[data-nova-theme=light] .sret-search-item,html[data-nova-theme=light] .sret-lot-row{border-bottom-color:#e8ecf0!important}'
+      + 'html[data-nova-theme=light] .sret-search-item:hover{background:#eef6fa!important}';
     document.head.appendChild(st);
   }
 
@@ -374,12 +384,7 @@
     if (!sec) {
       sec = document.createElement('section');
       sec.className = 'sret-list-sec';
-      var head = rcv.querySelector('.rcv-head');
-      if (head && head.parentNode) {
-        head.parentNode.insertBefore(sec, head.nextSibling);
-      } else {
-        rcv.insertBefore(sec, rcv.firstChild);
-      }
+      rcv.appendChild(sec);
     }
     var html = '<div class="sret-list-head"><h2>مرتجعات للموردين</h2><span class="rcv-count">' + items.length + '</span></div>';
     if (!items.length) {

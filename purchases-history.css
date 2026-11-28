@@ -608,3 +608,40 @@ html[data-nx-page="purchases"] input[type="checkbox"] {
     border-radius: 16px 16px 0 0;
   }
 }
+
+/* Batch 7: Apple Native Light Mode & Eye-Comfort Typography for Invoice History */
+html[data-nova-theme=light] {
+  --pur-bg: #f5f5f7;
+  --pur-panel: #ffffff;
+  --pur-surface: #f0f2f5;
+  --pur-elevated: #e8ecf0;
+  --pur-line: #e2e6ec;
+  --pur-text: #1d1d1f;
+  --pur-muted: #525c68;
+  --pur-dim: #6e7781;
+  --pur-accent: #0071a4;
+  --pur-accent-hover: #005f8a;
+  --pur-accent-light: #00537a;
+  --pur-ok: #15803d;
+  --pur-ok-bg: #ecfdf3;
+  --pur-warn: #92400e;
+  --pur-warn-strong: #b45309;
+  --pur-warn-bg: #fef3c7;
+  --pur-warn-border: #f59e0b;
+  --pur-chip-bg: #e6f4fa;
+  --pur-chip-line: #98cde2;
+}
+html[data-nova-theme=light] .pur-hist-dlg-foot,
+html[data-nova-theme=light] .pur-hist-dlg-head {
+  background: #f5f5f7 !important;
+  border-color: #e2e6ec !important;
+}
+html[data-nova-theme=light] .pur-hist-card,
+html[data-nova-theme=light] .pur-hist-dlg {
+  background: #ffffff !important;
+  border-color: #e2e6ec !important;
+  color: #1d1d1f !important;
+}
+.pur-hist-wrap * {
+  letter-spacing: 0 !important;
+}

@@ -997,3 +997,74 @@ html[data-nova-theme=light] td,html[data-nova-theme=light] .group li{border-colo
 html[data-nova-theme=light] input:not([type=checkbox]),html[data-nova-theme=light] select,html[data-nova-theme=light] textarea{background:#ffffff!important;border-color:#d5dbe2!important;color:#1d1d1f!important}
 html[data-nova-theme=light] .needs-table tr.needs-row{background:#ffffff!important;border-color:#e2e6ec!important}
 html[data-nova-theme=light] .needs-phone-cta-wrap{background:rgba(255,255,255,.94)!important;border-top-color:#e2e6ec!important}
+
+/* ============================================================================
+   Batch 7: Left Action Rail + Bottom-Left Primary CTA, Quantity-First Column,
+   Unified Compact Search Row, Full Light Mode, & Eye-Comfort Typography
+   ============================================================================ */
+html[data-nx-page=purchases] *{letter-spacing:0!important}
+html[data-nx-page=purchases] .nova-topbar nav a,html[data-nx-page=purchases] .pur-tabs [role=tab]{font-weight:600!important}
+html[data-nx-page=purchases] body{background:#0e1217!important}
+html[data-nx-page=purchases] .needs-name{font-size:14.5px!important;font-weight:600!important;line-height:1.45!important}
+html[data-nx-page=purchases] .needs-table th{font-weight:600!important;font-size:12.5px!important}
+html[data-nx-page=purchases] .needs-table .col-stk,html[data-nx-page=purchases] .needs-table .col-rate,html[data-nx-page=purchases] .needs-table .col-price,html[data-nx-page=purchases] .needs-step-val{font-size:14px!important;font-variant-numeric:tabular-nums!important}
+html[data-nx-page=purchases] .needs-table td.col-qty{width:1%;white-space:nowrap}
+html[data-nx-page=purchases] #btnQuickTheme{display:inline-flex;align-items:center;justify-content:center}
+@media (min-width:768px){
+  html[data-nx-page=purchases] .needs-col{order:1;border-inline-end:0;border-inline-start:1px solid #1f2731;padding:10px}
+  html[data-nx-page=purchases] .needs-rail-open{gap:8px}
+  html[data-nx-page=purchases] .needs-tile{min-height:64px!important;padding:8px!important;font-weight:600!important;font-size:13.5px!important}
+  html[data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn{order:99;margin-top:auto!important;min-height:58px!important;flex-direction:row!important;flex-wrap:wrap;gap:6px;background:#1e9a60!important;border-color:#55d497!important;color:#ffffff!important;font-size:16px!important;font-weight:800!important;box-shadow:0 4px 16px rgba(30,154,96,.32)}
+  html[data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn:hover:not(:disabled){background:#23ad6c!important}
+  html[data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn:disabled{background:#1b232c!important;border-color:#2a3440!important;color:#8fa3b8!important;box-shadow:none!important;opacity:.72}
+  html[data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn .k{position:static;background:rgba(0,0,0,.22);padding:2px 7px;border-radius:6px}
+  html[data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn small{flex-basis:100%;font-weight:500}
+  html[data-nx-page=purchases] .needs-hd{padding:6px 14px 4px;gap:8px}
+  html[data-nx-page=purchases] .needs-h1{font-size:20px!important}
+  html[data-nx-page=purchases] .needs-sbox{padding:0 14px 8px}
+  html[data-nx-page=purchases] .needs-sfield{height:44px}
+}
+/* Full Light Mode for /purchases (fixes white-on-white headers, controls, stepper & table) */
+html[data-nova-theme=light][data-nx-page=purchases] body{-webkit-font-smoothing:auto;background:#f5f5f7!important;color:#1d1d1f!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-col{background:#ffffff!important;border-inline-start-color:#e2e6ec!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-h1,html[data-nova-theme=light][data-nx-page=purchases] .needs-summary-card .kv,html[data-nova-theme=light][data-nx-page=purchases] .needs-summary-card .kv b,html[data-nova-theme=light][data-nx-page=purchases] .needs-name,html[data-nova-theme=light][data-nx-page=purchases] .needs-step-val,html[data-nova-theme=light][data-nx-page=purchases] .needs-sup-btn,html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-o,html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-pr,html[data-nova-theme=light][data-nx-page=purchases] .needs-empty-locked b,html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-kpis b,html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-lines li span,html[data-nova-theme=light][data-nx-page=purchases] .needs-table .col-rate,html[data-nova-theme=light][data-nx-page=purchases] .needs-table .col-price,html[data-nova-theme=light][data-nx-page=purchases] .needs-sel,html[data-nova-theme=light][data-nx-page=purchases] .needs-sel b,html[data-nova-theme=light][data-nx-page=purchases] body #panelNeeds #coverageSelect{color:#1d1d1f!important}
+html[data-nova-theme=light][data-nx-page=purchases] #coverageSelect option{background:#ffffff!important;color:#1d1d1f!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-stage{background:#e6f4fa!important;color:#00537a!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-tile{background:#f7f8fa!important;border-color:#dde2e8!important;color:#1d1d1f!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-tile:hover:not(:disabled){background:#eef6fa!important;border-color:#0071a4!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-tile small,html[data-nova-theme=light][data-nx-page=purchases] .needs-tile .k,html[data-nova-theme=light][data-nx-page=purchases] .needs-kb,html[data-nova-theme=light][data-nx-page=purchases] .needs-empty-row,html[data-nova-theme=light][data-nx-page=purchases] .needs-empty-locked,html[data-nova-theme=light][data-nx-page=purchases] .needs-offer-meta,html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-stk,html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-hint,html[data-nova-theme=light][data-nx-page=purchases] .needs-lock-note,html[data-nova-theme=light][data-nx-page=purchases] .needs-lock-card .unlock-body,html[data-nova-theme=light][data-nx-page=purchases] .nf-sec h3,html[data-nova-theme=light][data-nx-page=purchases] .nf-days-custom,html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-kpis span{color:#525c68!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn{background:#16a34a!important;border-color:#15803d!important;color:#ffffff!important;box-shadow:0 4px 16px rgba(22,163,74,.28)!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn:hover:not(:disabled){background:#15803d!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn:disabled{background:#e8ecf0!important;border-color:#cbd3dc!important;color:#525c68!important;box-shadow:none!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn small,html[data-nova-theme=light][data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn .k{color:#ffffff!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn:disabled small,html[data-nova-theme=light][data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn:disabled .k{color:#525c68!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-stepper{background:#f0f2f5!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-step-btn{background:#ffffff!important;color:#1d1d1f!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-step-btn:hover{background:#e6f4fa!important;color:#00537a!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-trash{background:#fef2f2!important;border-color:#fecaca!important;color:#b42318!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-trash:hover{background:#fee2e2!important;border-color:#ef4444!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-cnt{background:#f7f8fa!important;border-color:#dde2e8!important;color:#1d1d1f!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-cnt b{background:#fef3c7!important;color:#92400e!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-cnt[aria-pressed=true]{background:#e6f4fa!important;border-color:#0071a4!important;color:#00537a!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-dd{background:#ffffff!important;border-color:#0071a4!important;box-shadow:0 12px 32px rgba(0,0,0,.14)!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-o{border-bottom-color:#eef1f5!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-o:hover,html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-o.on,html[data-nova-theme=light][data-nx-page=purchases] .needs-table tr.is-new td,html[data-nova-theme=light][data-nx-page=purchases] .needs-table tr.is-hi td{background:#eef6fa!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-hint{background:#f5f5f7!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-table th{background:#f0f2f5!important;color:#525c68!important;border-bottom-color:#e2e6ec!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-table td{border-bottom-color:#eef1f5!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-toast{background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important;box-shadow:0 10px 30px rgba(0,0,0,.14)!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-toast-undo{background:#e6f4fa!important;border-color:#0071a4!important;color:#00537a!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-lock-btn{background:#ecfdf3!important;border-color:#86efac!important;color:#166534!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-sup-btn:hover{background:#f0f2f5!important;border-color:#d5dbe2!important;color:#00537a!important}
+html[data-nova-theme=light][data-nx-page=purchases] .red{color:#b42318!important}
+html[data-nova-theme=light][data-nx-page=purchases] .amber{color:#b45309!important}
+html[data-nova-theme=light][data-nx-page=purchases] .green{color:#15803d!important}
+html[data-nova-theme=light][data-nx-page=purchases] #needsSearchInput{color:#1d1d1f!important}
+html[data-nova-theme=light][data-nx-page=purchases] #needsSearchInput::placeholder{color:#6e7781!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-sclear{background:#f0f2f5!important;border-color:#d5dbe2!important;color:#1d1d1f!important}
+html[data-nova-theme=light][data-nx-page=purchases] .nf-chip{background:#f0f2f5!important;border-color:#d5dbe2!important;color:#1d1d1f!important}
+html[data-nova-theme=light][data-nx-page=purchases] .nf-chip[aria-pressed=true]{background:#0071a4!important;border-color:#0071a4!important;color:#ffffff!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-lines{background:#f8f9fb!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-lines li{border-bottom-color:#eef1f5!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-kpis>div,html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-card{background:#f8f9fb!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-local-badge{background:#ecfdf3!important;border-color:#86efac!important;color:#166534!important}
