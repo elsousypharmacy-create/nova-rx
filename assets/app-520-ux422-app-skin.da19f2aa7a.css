@@ -620,3 +620,13 @@ html body.nova-rail .nova-sale-actions>#btnSaleInvoices{width:104px!important;ju
 html body.nova-rail .nova-sale-actions>#btnSaleCustomers{width:118px!important;justify-content:center!important}
 html[dir=ltr] body.nova-rail .search-container .search-mode-tag{font-size:13px!important;padding-inline:10px!important}
 html[dir=ltr] body.nova-rail .search-container .main-search-input{font-size:15px!important;text-overflow:ellipsis}
+/* top bar on the same two columns as the page: left block = the rail width (12px inside), tabs/pill end on the 16px gutter of the sale header */
+@media(min-width:900px) and (orientation:landscape){
+html body.nova-rail .nova-nav-row>.nova-nav-brand{flex:0 0 clamp(230px,21%,270px)!important;width:clamp(230px,21%,270px)!important;min-width:0!important;padding-inline:12px!important;justify-content:space-between!important;gap:8px!important;overflow:hidden!important}
+html body.nova-rail .nova-nav-row>.nova-nav-brand .nova-brand-stack{width:96px;flex:none}
+html body.nova-rail .nova-nav-row>.nova-nav-brand .nova-brand-stack .pharmacy-banner-copy strong{max-width:96px}
+html body.nova-rail .nova-nav-row>.nova-nav-brand .pharmacy-banner-right{gap:2px!important;margin:0!important}
+html body.nova-rail .nova-nav-row>.nova-nav-brand .pharmacy-banner-right>.nova-refresh-icon{margin:0!important}
+html body.nova-rail .nova-nav-row>.nova-nav-brand .pharmacy-banner-right>:is(#novaWaBtn,.nova-refresh-icon){width:36px!important;min-width:36px!important;padding:0!important;justify-content:center!important}
+html body.nova-rail .nova-nav-row>.nova-nav{padding:3px 16px!important}
+}
