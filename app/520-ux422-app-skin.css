@@ -556,3 +556,17 @@ html[data-nova-theme=light] .nova-frac-price b{color:#0b6e99}
 .nova-frac-arrow:disabled{opacity:.3;cursor:not-allowed;border-style:dashed}
 .nova-frac-arrow:disabled:active{transform:none}
 html[data-nova-theme=light] .nova-frac-meaning{color:#0b6e99}
+/* 2026-11-28 owner: pharmacy name in the top bar, bigger product names, no key hints on touch, stickers easier to find */
+.nova-nav-row{position:relative}
+.nova-nav-row>.pharmacy-banner-identity{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;pointer-events:none;white-space:nowrap}
+.nova-nav-row>.pharmacy-banner-identity .elsousy-brand-mark{width:26px;height:26px}
+.nova-nav-row>.pharmacy-banner-identity .pharmacy-banner-copy strong{font-size:15px;font-weight:800;color:#e9f2f8}
+.nova-nav-row>.pharmacy-banner-identity .pharmacy-banner-copy span{display:none}
+html[data-nova-theme=light] .nova-nav-row>.pharmacy-banner-identity .pharmacy-banner-copy strong{color:#1d1d1f}
+@media(max-width:999px){.nova-nav-row>.pharmacy-banner-identity{display:none}}
+html body .invoice-table .col-item .item-title{font-size:16px!important;font-weight:800!important;line-height:1.35!important}
+@media(hover:none) and (pointer:coarse){html body :is(.kbd-hint,.nx-k,.btn-checkout kbd){display:none!important}}
+html body.nova-rail .nova-rail-foot>#btnSaleLabels{background:#16232b!important;border:1px solid #387e9e!important;color:#bfe3f2!important}
+html[data-nova-theme=light] body.nova-rail .nova-rail-foot>#btnSaleLabels{background:#e8f4fa!important;border-color:#8fc4dc!important;color:#0b5f85!important}
+html body #receiptModal .nova-receipt-labels{display:inline-flex;align-items:center;gap:6px;min-height:46px;background:#16232b;border:1px solid #387e9e;color:#bfe3f2}
+html[data-nova-theme=light] body #receiptModal .nova-receipt-labels{background:#e8f4fa!important;border-color:#8fc4dc!important;color:#0b5f85!important}

@@ -39,7 +39,7 @@
  'Customer':'عميل','Product':'منتج','Product & Description':'المنتج والوصف','Barcode':'الباركود','Price':'السعر','Quantity':'الكمية','Discount':'الخصم','Total':'الإجمالي',
  'Invoice is Empty':'الفاتورة فارغة','Scan product barcode or type medicine name in the search bar above.':'امسح الباركود أو ابحث باسم الدواء في الأعلى.',
  'Overall Invoice Discount':'خصم الفاتورة','No negative total floor':'الإجمالي لا يقل عن صفر','Subtotal':'المجموع الفرعي','Discount Applied':'الخصم المطبق',
- 'VAT (14% Included)':'ضريبة القيمة المضافة (14% متضمنة)','Complete Sale':'إتمام البيع',
+ 'VAT (14% Included)':'ضريبة 14% (متضمنة)','Complete Sale':'إتمام البيع',
  'Add / Switch Customer':'إضافة أو تغيير العميل','Search History':'بحث في السجل',
  'Payment Method':'طريقة الدفع','Cash':'نقدي','Card':'بطاقة','Split':'مختلط',
  'Amount Due':'المبلغ المستحق','Cash Received':'المبلغ المستلم','Change Due':'الباقي',

@@ -2322,8 +2322,8 @@
 
         elements.displayVat.textContent = formatMoney(vatIncluded);
         { const vl = document.getElementById('displayVatLabel'), vr = window.novaVat.get();
-          if (vl && vr !== window.novaVat.DEFAULT) vl.textContent = document.documentElement.lang === 'en' ? 'VAT (' + window.novaVat.label(vr) + '% Included)' : 'ضريبة القيمة المضافة (' + window.novaVat.label(vr) + '% متضمنة)';
-          else if (vl && vl.dataset.vatCustom) vl.textContent = document.documentElement.lang === 'en' ? 'VAT (' + window.novaVat.label(window.novaVat.DEFAULT) + '% Included)' : 'ضريبة القيمة المضافة (' + window.novaVat.label(window.novaVat.DEFAULT) + '% متضمنة)';
+          if (vl && vr !== window.novaVat.DEFAULT) vl.textContent = document.documentElement.lang === 'en' ? 'VAT (' + window.novaVat.label(vr) + '% Included)' : 'ضريبة ' + window.novaVat.label(vr) + '% (متضمنة)';
+          else if (vl && vl.dataset.vatCustom) vl.textContent = document.documentElement.lang === 'en' ? 'VAT (' + window.novaVat.label(window.novaVat.DEFAULT) + '% Included)' : 'ضريبة ' + window.novaVat.label(window.novaVat.DEFAULT) + '% (متضمنة)';
           if (vl) vl.dataset.vatCustom = vr !== window.novaVat.DEFAULT ? '1' : ''; }
         elements.displayGrandTotal.textContent = formatMoney(grandTotal);
 
@@ -3919,6 +3919,8 @@
         };
         elements.btnCloseReceipt.addEventListener("click", closeReceiptModal);
         elements.btnReceiptNewSale.addEventListener("click", closeReceiptModal);
+        // owner 2026-11-28: stickers right from the receipt window (a tap, never an auto-open); the sold invoice stays queued
+        { const rl = document.getElementById("btnReceiptLabels"); if (rl) rl.addEventListener("click", () => { closeReceiptModal(); const sl = document.getElementById("btnSaleLabels"); if (sl) sl.click(); }); }
         elements.btnPrintReceiptBtn.addEventListener("click", () => {
           window.novaReceipt.print();
         });
