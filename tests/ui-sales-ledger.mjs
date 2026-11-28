@@ -57,6 +57,7 @@ await t('Reports tab shows today’s real sales and top items, separate from the
 });
 await t('hostile customer/item names are inert in the tables', async () => {
   await page.evaluate(() => window.novaSales.add({ id: 'x1', number: 'S-X', at: new Date().toISOString(), customer: '<img src=x onerror=window.__pwn=1>', payment: 'cash', lines: [{ name: '<b onmouseover=1>evil</b>', price: 1, qty: 1, discount: 0 }], subtotal: 1, discount: 0, vat: 0, total: 1, received: 1, change: 0 }));
+  await page.locator('.nova-tab[data-page=sale]').click();
   await page.locator('.nova-tab[data-page=invoices]').click(); await page.waitForTimeout(200);
   assert.equal(await page.evaluate(() => window.__pwn), undefined); assert.equal(await page.locator('table img, table b').count(), 0);
 });

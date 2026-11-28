@@ -76,6 +76,7 @@ await t('storage failure on return is reported, not thrown', async () => {
 });
 await t('hostile item names are inert in the dialog', async () => {
   await page.evaluate(() => window.novaSales.add({ id: 'sale-3', number: 'S-T3', at: new Date().toISOString(), customer: '', payment: 'cash', lines: [{ name: '<img src=x onerror=window.__pwn=1>', price: 10, qty: 1, discount: 0 }], subtotal: 10, discount: 0, vat: 0, total: 10, received: 10, change: 0 }));
+  await page.locator('.nova-tab[data-page=sale]').click();
   await page.locator('.nova-tab[data-page=invoices]').click(); await page.locator('[data-return="sale-3"]').click(); await page.waitForTimeout(150);
   assert.equal(await page.evaluate(() => window.__pwn), undefined); assert.equal(await page.locator('.nova-return-overlay img').count(), 0);
   await page.locator('#novaRetCancel').click();

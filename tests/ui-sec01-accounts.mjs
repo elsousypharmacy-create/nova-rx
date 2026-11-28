@@ -15,14 +15,14 @@ await page.addInitScript(() => { window.NOVA_STOCK_PROBE = true; });
 await page.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); sessionStorage.setItem('seeded', '1'); } localStorage.setItem('nova-rx-language', 'en'); localStorage.removeItem('nova.activePage'); } catch {} });
 await page.goto(BASE, { waitUntil: 'load' });
 await page.waitForFunction(() => window.novaAuth && window.novaAuthUI && window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE', null, { timeout: 8000 });
-const openTab = p => page.locator(`.nova-tab[data-page=${p}]`).click();
+const openTab = async p => { if (p === 'invoices' || p === 'customers') await page.locator('.nova-tab[data-page=sale]').click(); await page.locator(`.nova-tab[data-page=${p}]`).click(); };
 await t('no accounts yet: export downloads without a prompt', async () => {
   await openTab('invoices');
   const [d] = await Promise.all([page.waitForEvent('download'), page.evaluate(()=>{const k=document.querySelector('#novaPageView .nova-kebab');if(k)k.open=true}).then(()=>page.locator('#novaSalesExport').click())]);
   assert.match(d.suggestedFilename(), /^nova-rx-sales-/); assert.equal(await page.locator('#novaReauth').count(), 0);
 });
 await t('first account created in Settings becomes owner and can sign in', async () => {
-  await openTab('settings'); await page.locator('#novaAuthCard summary').first().click();
+  await openTab('settings'); await page.locator('[data-set-sec="accounts"]').click(); await page.locator('#novaAuthCard summary').first().click();
   await page.fill('#novaNewName', 'Ahmed'); await page.fill('#novaNewPw', 'secret1'); await page.click('#novaNewOk');
   await page.waitForSelector('#novaAuthIn');
   await page.fill('#novaAuthName', 'Ahmed'); await page.fill('#novaAuthPw', 'wrong'); await page.click('#novaAuthIn');
@@ -41,7 +41,7 @@ await t('export after the re-auth window is blocked until the password is re-ent
   assert.ok(d.suggestedFilename().endsWith('.json'));
 });
 await t('signing out blocks export; revoking the session in Settings ends it', async () => {
-  await openTab('settings'); await page.click('#novaAuthOut');
+  await openTab('settings'); await page.locator('[data-set-sec="accounts"]').click(); await page.click('#novaAuthOut');
   assert.equal(await page.evaluate(() => window.novaAuth.sensitiveAllowed()), false);
   await page.fill('#novaAuthName', 'Ahmed'); await page.fill('#novaAuthPw', 'secret1'); await page.click('#novaAuthIn'); await page.waitForSelector('#novaAuthOut');
   await page.click('[data-revoke]'); await page.waitForSelector('#novaAuthIn');
