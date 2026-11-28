@@ -126,16 +126,23 @@ await t('unknown units and unavailable conversions are refused across UI, novaUn
   await addByBarcode(OTRIVIN);
   await page.locator('#invoiceTableBody .nova-frac-btn').first().click();
   const opts = await page.locator('#novaFracPopover [data-frac-unit]').evaluateAll(o => o.map(x => x.dataset.fracUnit));
-  assert.deepEqual(opts, ['box'], 'spray product without strip/tablet packaging only exposes box');
+  assert.deepEqual(opts, [], 'spray product without strip/tablet packaging shows full-box-only note without split buttons');
+  assert.ok(await page.locator('#novaFracPopover .nova-frac-none').isVisible(), 'full-box-only message shown');
+  assert.equal(await page.locator('#novaFracNum').count(), 0, 'single-unit item disables custom fraction inputs');
+  await page.keyboard.press('Escape');
+
+  await addByBarcode(CONCOR);
+  await page.locator('#invoiceTableBody .nova-frac-btn').last().click();
   await page.locator('#novaFracNum').fill('2');
   await page.locator('#novaFracDen').fill('5');
   await page.locator('#novaFracApply').click();
-  assert.match((await page.locator('#invoiceTableBody .nova-frac-btn').last().innerText()).trim(), /2\/5/, 'custom fraction 2/5 rendered on line');
+  assert.match((await page.locator('#invoiceTableBody .nova-frac-btn').last().innerText()).trim(), /2\s*\/?\s*5|2\s+5/, 'custom fraction 2/5 rendered on line');
   const boxFrac = await page.evaluate(() => { const l = window.novaUnits.convertFraction({ price: 50 }, 2, 5); return l; });
   assert.equal(boxFrac.stockFraction, 0.4);
   assert.equal(boxFrac.lineTotal, 20);
   await page.locator('#invoiceTableBody .nova-frac-btn').last().click();
   await page.locator('#novaFracPopover [data-frac-unit=box]').click();
+  if (await page.locator('#novaFracPopover').count()) await page.keyboard.press('Escape');
 
   const res = await page.evaluate(b => {
     const U = window.novaUnits, S = window.novaStock;
