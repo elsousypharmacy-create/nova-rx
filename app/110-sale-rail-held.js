@@ -155,6 +155,7 @@
     var hb = $('btnHeldInvoices'); if (hb) { park(hb); heldHead.appendChild(hb); }
     var srch = document.querySelector('.pos-root .search-container');
     if (srch && !marks.__srch) { var cs = document.createComment('ux-p40:srch'); srch.parentNode.insertBefore(cs, srch); marks.__srch = cs; header.parentNode.insertBefore(srch, header); }
+    var sn = $('activeSaleNumber'); if (sn) { park(sn); box.insertBefore(sn, box.firstChild); } // owner 2026-11-28: invoice number is a quiet line above the customer card, not a header button
     var sl = $('btnSaleLabels'); if (sl) { park(sl); header.insertBefore(sl, header.firstChild); } // owner 2026-11-28: stickers right next to the search box
     var invf = document.querySelector('.pos-root .invoice-footer');
     if (invf && !marks.__invf) { var ci = document.createComment('ux-p40:invf'); invf.parentNode.insertBefore(ci, invf); marks.__invf = ci; foot.appendChild(invf); }
@@ -172,7 +173,7 @@
     if (invf && marks.__invf && marks.__invf.parentNode) { marks.__invf.parentNode.replaceChild(invf, marks.__invf); delete marks.__invf; }
     var srch = document.querySelector('.pos-root .search-container');
     if (srch && marks.__srch && marks.__srch.parentNode) { marks.__srch.parentNode.replaceChild(srch, marks.__srch); delete marks.__srch; }
-    ['customerSelectedBox', 'btnSaleLabels', 'btnHeldInvoices'].concat(TILE_IDS.slice().reverse(), ['btnAddLoyalty']).forEach(function (id) { unpark($(id)); });
+    ['customerSelectedBox', 'btnSaleLabels', 'activeSaleNumber', 'btnHeldInvoices'].concat(TILE_IDS.slice().reverse(), ['btnAddLoyalty']).forEach(function (id) { unpark($(id)); });
     document.body.classList.remove('nova-rail');
     heldBox.innerHTML = ''; custTop.classList.remove('is-on');
   }

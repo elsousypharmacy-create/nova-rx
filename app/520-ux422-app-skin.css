@@ -630,3 +630,7 @@ html body.nova-rail .nova-nav-row>.nova-nav-brand .pharmacy-banner-right>.nova-r
 html body.nova-rail .nova-nav-row>.nova-nav-brand .pharmacy-banner-right>:is(#novaWaBtn,.nova-refresh-icon){width:36px!important;min-width:36px!important;padding:0!important;justify-content:center!important}
 html body.nova-rail .nova-nav-row>.nova-nav{padding:3px 16px!important}
 }
+/* invoice number: quiet line at the top of the rail; the «…» shortcuts menu only matters with a keyboard, so it is hidden on touch tablets */
+html body.nova-rail .nova-rail-box>#activeSaleNumber{order:-1;align-self:center;height:auto!important;min-height:0!important;width:auto!important;padding:0 6px 2px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:12.5px!important;font-weight:700;color:#8b98a5!important;cursor:copy;direction:ltr!important}
+html[data-nova-theme=light] body.nova-rail .nova-rail-box>#activeSaleNumber{color:#6b7683!important}
+@media(hover:none) and (pointer:coarse){html body.nova-rail .nova-sale-actions .nova-more-wrap{display:none!important}}
