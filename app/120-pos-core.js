@@ -467,8 +467,18 @@
           const lineTotal = Math.floor((2 * cents * q + factor) / (2 * factor)) / 100;
           return { ok: true, unit: canon, qty: q, perBox: factor, stockFraction: clean(q / factor), unitPrice, lineTotal };
         };
-        const label = (u, lang) => { const c = canonicalUnit(u) || "box"; const l = lang || (localStorage.getItem("nova-rx-language") === "en" ? "en" : "ar"); return LABELS[c][l]; };
-        return { canonicalUnit, validatePackaging, getPackaging, setPackaging, availableUnits, convert, label };
+        const convertFraction = (item, num, den) => {
+          const n = typeof num === "number" ? num : (typeof num === "string" && /^\d+$/.test(num.trim()) ? Number(num.trim()) : NaN);
+          const d = typeof den === "number" ? den : (typeof den === "string" && /^\d+$/.test(den.trim()) ? Number(den.trim()) : NaN);
+          if (!Number.isSafeInteger(n) || n <= 0 || n > 999 || !Number.isSafeInteger(d) || d < 2 || d > 999) return { ok: false, error: "fraction-invalid" };
+          const p = findProd(item), boxPrice = Number((item && item.boxPrice !== undefined ? item.boxPrice : (p && p.price !== undefined ? p.price : item && item.price)) ?? 0);
+          const cents = Math.round(boxPrice * 100);
+          const unitPrice = Math.floor((2 * cents + d) / (2 * d)) / 100;
+          const lineTotal = Math.floor((2 * cents * n + d) / (2 * d)) / 100;
+          return { ok: true, unit: "fraction", qty: n, perBox: d, stockFraction: clean(n / d), unitPrice, lineTotal };
+        };
+        const label = (u, lang) => { if (u === "fraction") { const l = lang || (localStorage.getItem("nova-rx-language") === "en" ? "en" : "ar"); return l === "en" ? "Split" : "تجزئة"; } const c = canonicalUnit(u) || "box"; const l = lang || (localStorage.getItem("nova-rx-language") === "en" ? "en" : "ar"); return LABELS[c][l]; };
+        return { canonicalUnit, validatePackaging, getPackaging, setPackaging, availableUnits, convert, convertFraction, label };
       })();
       window.novaCatalog = { source: "demo", exportedAt: null, count: DEMO_PRODUCTS.length };
       function loadRealPrices() {
@@ -1687,6 +1697,125 @@
         return conv;
       }
       window.novaUnits.setLineUnit = updateLineUnit;
+      const FRAC_PREF_KEY = "nova-rx-frac-den-v1";
+      function getFracDenPref(id) { try { const m = JSON.parse(localStorage.getItem(FRAC_PREF_KEY) || "{}"); const v = Number(m[String(id)]); return Number.isSafeInteger(v) && v >= 2 && v <= 999 ? v : 0; } catch (_) { return 0; } }
+      function setFracDenPref(id, d) { try { const m = JSON.parse(localStorage.getItem(FRAC_PREF_KEY) || "{}"); m[String(id)] = d; localStorage.setItem(FRAC_PREF_KEY, JSON.stringify(m)); } catch (_) {} }
+      function updateLineFraction(productId, num, den) {
+        const line = state.invoiceLines.find(l => l.productId === productId);
+        if (!line) return { ok: false, error: "line-not-found" };
+        const ns = String(num == null ? "" : num).trim(), ds = String(den == null ? "" : den).trim();
+        const n = /^\d+$/.test(ns) ? Number(ns) : NaN, d = /^\d+$/.test(ds) ? Number(ds) : NaN;
+        if (!Number.isSafeInteger(n) || n < 1 || n > 999 || !Number.isSafeInteger(d) || d < 2 || d > 999) {
+          showToast(novaEn() ? "Enter a valid numerator (≥ 1) and denominator (≥ 2)" : "أدخل بسط صحيح ومقام (2 فأكثر)", "error");
+          return { ok: false, error: "fraction-invalid" };
+        }
+        const prod = DEMO_PRODUCTS.find(p => p.id === productId || p.barcode === line.barcode) || line;
+        const boxPrice = Number((line.boxPrice !== undefined ? line.boxPrice : prod.price) || 0);
+        if (n === d) {
+          line.unit = "box"; line.unitFactor = 1; line.qty = 1; line.boxPrice = boxPrice; line.price = boxPrice;
+          setUnitPref(productId, "box");
+          if (state.checkoutReserved && state.invoiceKey) { state.checkoutReserved = false; window.novaStock.release(state.invoiceKey); }
+          renderInvoice();
+          showToast(novaEn() ? "Converted to 1 full box" : "تم التحويل لعلبة كاملة");
+          return { ok: true, unit: "box", qty: 1, perBox: 1, stockFraction: 1, unitPrice: boxPrice };
+        }
+        const conv = window.novaUnits.convertFraction(prod, n, d);
+        if (!conv.ok) {
+          showToast(novaEn() ? "Enter a valid numerator (≥ 1) and denominator (≥ 2)" : "أدخل بسط صحيح ومقام (2 فأكثر)", "error");
+          return conv;
+        }
+        line.unit = "fraction"; line.unitFactor = conv.perBox; line.qty = conv.qty;
+        line.boxPrice = boxPrice; line.price = conv.unitPrice;
+        setFracDenPref(productId, conv.perBox);
+        if (state.checkoutReserved && state.invoiceKey) { state.checkoutReserved = false; window.novaStock.release(state.invoiceKey); }
+        renderInvoice();
+        return conv;
+      }
+      window.novaUnits.setLineFraction = updateLineFraction;
+      function closeFractionPopover(refocus) {
+        const old = document.getElementById("novaFracPopover");
+        if (old) {
+          const fn = old._cleanup; if (typeof fn === "function") fn();
+          old.remove();
+        }
+        if (refocus) elements.mainSearchInput.focus();
+      }
+      function openFractionPopover(productId, anchorBtn) {
+        const prev = document.getElementById("novaFracPopover");
+        const same = prev && prev.dataset.id === String(productId);
+        closeFractionPopover(false);
+        if (same) return;
+        const line = state.invoiceLines.find(l => l.productId === productId);
+        if (!line) return;
+        const prod = DEMO_PRODUCTS.find(p => p.id === productId || p.barcode === line.barcode) || line;
+        const boxPrice = Number((line.boxPrice !== undefined ? line.boxPrice : prod.price) || 0);
+        const en = novaEn();
+        const avail = window.novaUnits.availableUnits(prod);
+        const vPk = window.novaUnits.validatePackaging(window.novaUnits.getPackaging(prod));
+        const perBox = (vPk && vPk.ok && vPk.perBox) || { box: 1 };
+        const presets = [];
+        presets.push({ label: en ? "Full Box" : "علبة كاملة", unit: "box", num: 1, den: 1, active: (line.unit || "box") === "box" });
+        if (avail.includes("strip") && perBox.strip >= 2) {
+          presets.push({ label: `1/${perBox.strip} ${en ? "Strip" : "شريط"}`, unit: "strip", num: 1, den: perBox.strip, active: line.unit === "strip" && line.qty === 1 });
+          if (perBox.strip >= 3) presets.push({ label: `2/${perBox.strip} ${en ? "2 Strips" : "شريطين"}`, unit: "strip", num: 2, den: perBox.strip, active: line.unit === "strip" && line.qty === 2 });
+        }
+        if (avail.includes("tablet") && perBox.tablet >= 2) {
+          presets.push({ label: `1/${perBox.tablet} ${en ? "Tab" : "قرص"}`, unit: "tablet", num: 1, den: perBox.tablet, active: line.unit === "tablet" && line.qty === 1 });
+        }
+        if (avail.length === 1) {
+          const pref = getFracDenPref(productId);
+          const dens = [2, 3, 4, 5, 6];
+          if (pref >= 2 && !dens.includes(pref)) dens.unshift(pref);
+          dens.forEach(d => presets.push({ label: `1/${d}`, num: 1, den: d, active: line.unit === "fraction" && line.unitFactor === d && line.qty === 1 }));
+        }
+        const curNum = (line.unit && line.unit !== "box") ? line.qty : 1;
+        const curDen = Number(line.unitFactor) >= 2 ? Number(line.unitFactor) : (perBox.strip || perBox.tablet || getFracDenPref(productId) || 2);
+        const pop = document.createElement("div");
+        pop.id = "novaFracPopover";
+        pop.className = "nova-frac-pop";
+        pop.dataset.id = String(productId);
+        pop.setAttribute("role", "dialog");
+        pop.setAttribute("aria-label", en ? "Split quantity" : "تجزئة الصنف");
+        pop.dir = en ? "ltr" : "rtl";
+        pop.innerHTML = `<div class="nova-frac-head"><strong>${escH(dispName(line.name))}</strong><button type="button" class="nova-frac-x" aria-label="${en ? "Close" : "إغلاق"}">×</button></div>`
+          + `<div class="nova-frac-presets">${presets.map(p => `<button type="button" class="nova-frac-preset${p.active ? " active" : ""}" data-frac-num="${p.num}" data-frac-den="${p.den}"${p.unit ? ` data-frac-unit="${p.unit}"` : ""}>${p.label}</button>`).join("")}</div>`
+          + `<form class="nova-frac-custom" novalidate><div class="nova-frac-fields"><label><span>${en ? "Num" : "البسط"}</span><input id="novaFracNum" type="number" min="1" max="999" inputmode="numeric" value="${curNum}"></label><span class="nova-frac-slash" aria-hidden="true">/</span><label><span>${en ? "Den" : "المقام"}</span><input id="novaFracDen" type="number" min="2" max="999" inputmode="numeric" value="${curDen}"></label></div><div id="novaFracPreview" class="nova-frac-preview"></div><div class="nova-frac-foot"><button type="submit" id="novaFracApply" class="btn btn-primary">${en ? "Apply" : "تطبيق"}</button></div></form>`;
+        document.body.appendChild(pop);
+        const r = anchorBtn.getBoundingClientRect();
+        const pw = Math.min(310, window.innerWidth - 16), ph = pop.offsetHeight || 220;
+        const top = (r.bottom + ph + 10 <= window.innerHeight) ? r.bottom + 6 : Math.max(8, r.top - ph - 6);
+        const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
+        pop.style.top = top + "px"; pop.style.left = left + "px";
+        const numIn = pop.querySelector("#novaFracNum"), denIn = pop.querySelector("#novaFracDen"), prevEl = pop.querySelector("#novaFracPreview");
+        const syncPreview = () => {
+          const n = Number(numIn.value), d = Number(denIn.value);
+          if (!Number.isSafeInteger(n) || n < 1 || !Number.isSafeInteger(d) || d < 2) { prevEl.textContent = en ? "Enter numerator ≥ 1 and denominator ≥ 2" : "أدخل بسط (1+) ومقام (2+)"; return; }
+          if (n === d) { prevEl.textContent = `${n}/${d} = 1 ${en ? "Box" : "علبة كاملة"} (${boxPrice.toFixed(2)} ${en ? "EGP" : "ج.م"})`; return; }
+          const c = window.novaUnits.convertFraction(prod, n, d);
+          prevEl.textContent = c.ok ? `${n}/${d} ${en ? "box" : "علبة"} = ${c.lineTotal.toFixed(2)} ${en ? "EGP" : "ج.م"}` : "";
+        };
+        syncPreview();
+        numIn.addEventListener("input", syncPreview); denIn.addEventListener("input", syncPreview);
+        pop.querySelector(".nova-frac-x").onclick = () => closeFractionPopover(true);
+        pop.querySelectorAll(".nova-frac-preset").forEach(b => b.addEventListener("click", () => {
+          const u = b.getAttribute("data-frac-unit"), n = Number(b.getAttribute("data-frac-num")), d = Number(b.getAttribute("data-frac-den"));
+          if (u === "box") { const res = updateLineUnit(productId, "box"); if (res && res.ok && line.qty !== 1) updateLineQty(productId, "1"); }
+          else if (u === "strip" || u === "tablet") { const res = updateLineUnit(productId, u); if (res && res.ok && line.qty !== n) updateLineQty(productId, String(n)); }
+          else { updateLineFraction(productId, n, d); }
+          closeFractionPopover(true);
+        }));
+        pop.querySelector("form").addEventListener("submit", e => {
+          e.preventDefault();
+          const res = updateLineFraction(productId, numIn.value, denIn.value);
+          if (res && res.ok) closeFractionPopover(true);
+        });
+        const onDown = e => { if (!pop.contains(e.target) && !anchorBtn.contains(e.target)) closeFractionPopover(false); };
+        const onKey = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeFractionPopover(false); anchorBtn.focus(); } };
+        setTimeout(() => document.addEventListener("mousedown", onDown), 0);
+        document.addEventListener("keydown", onKey, true);
+        pop._cleanup = () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey, true); };
+        numIn.focus(); numIn.select();
+      }
       // q17 E: U cycles the unit (علبة → شريط → قرص) of the focused cart line, else of the last line; Alt+U also works while
       // typing in the search box. Ignored in other text fields, on other pages and while a dialog is open.
       function cycleLineUnit(productId) {
@@ -1708,7 +1837,7 @@
         const row = t && t.closest ? t.closest("#invoiceTableBody tr[data-id]") : null, id = row ? row.getAttribute("data-id") : null;
         const r = cycleLineUnit(id);
         if (r.ok || r.error === "single-unit") e.preventDefault();
-        if (r.ok && id) { const b = elements.invoiceTableBody.querySelector('tr[data-id="' + CSS.escape(id) + '"] .unit-seg-btn[aria-checked="true"]'); if (b) b.focus(); }
+        if (r.ok && id) { const b = elements.invoiceTableBody.querySelector('tr[data-id="' + CSS.escape(id) + '"] .nova-frac-btn'); if (b) b.focus(); }
       });
 
       function updateLineQty(productId, newQty) {
@@ -1915,6 +2044,7 @@
 
       function renderInvoice() {
         persistActiveInvoice();
+        document.body.classList.toggle("nova-cart-empty", state.invoiceLines.length === 0);
         if (state.invoiceLines.length === 0) {
           elements.invoiceTableBody.innerHTML = "";
           elements.emptyInvoiceState.style.display = "flex";
@@ -1946,31 +2076,32 @@
                 }
               }
             }
-            const prod = DEMO_PRODUCTS.find(p => p.id === line.productId || p.barcode === line.barcode) || line;
-            const units = window.novaUnits.availableUnits(prod);
+            const en = novaEn();
             const curUnit = line.unit || "box";
+            const uf = Number(line.unitFactor) || 1;
+            const isSplit = (curUnit !== "box" || uf > 1);
+            const unitTxt = curUnit === "strip" ? (en ? "Strip" : "شريط") : (curUnit === "tablet" ? (en ? "Tab" : "قرص") : (en ? "Box" : "علبة"));
+            const fracLabel = isSplit ? `<bdi dir="ltr">${line.qty}/${uf}</bdi> ${unitTxt}` : (en ? "Split" : "تجزئة");
             const offNote = offCalc.lines[idx];
-            if (offNote) lotHtml += `<div class="item-offer" data-offer-discount="${offNote.discount.toFixed(2)}" style="font-size:12px;color:#86efac;margin-top:2px">${novaEn() ? 'Offer: ' : 'عرض: '}${escH(offNote.name)} (−${offNote.discount.toFixed(2)})</div>`;
+            if (offNote) lotHtml += `<div class="item-offer" data-offer-discount="${offNote.discount.toFixed(2)}" style="font-size:12px;color:#86efac;margin-top:2px">${en ? 'Offer: ' : 'عرض: '}${escH(offNote.name)} (−${offNote.discount.toFixed(2)})</div>`;
             const over = lineOverStock(line);
             if (over) lotHtml += `<div class="item-oversell" role="alert" data-oversell="${over.available}" style="font-size:13px;color:#fecaca;background:#450a0a;border:1px solid #dc2626;padding:2px 8px;border-radius:4px;display:inline-flex;gap:8px;align-items:center;margin-top:2px">المتاح ${over.available} <button type="button" class="btn-oversell-fix" data-act="fixstock" data-id="${line.productId}" style="min-height:32px;background:#7f1d1d;color:#fff;border:1px solid #dc2626;border-radius:4px;padding:0 8px;cursor:pointer">اضبط على المتاح</button></div>`;
             return `
               <tr data-id="${line.productId}">
-                <td class="col-idx">${idx + 1}</td>
-                <td class="col-item">
-                  <div class="item-title" dir="auto">${escH(dispName(line.name))}</div>
-                  <div class="item-generic">${escH(line.generic)}${line.generic && line.form ? " • " : ""}${escH(line.form)}</div>
-                  ${lotHtml}
-                </td>
-                <td class="col-barcode">${line.barcode}</td>
-                <td class="col-price">${segs.length > 1 ? segs.map(g => g.price.toFixed(2)).join(' / ') : (segs[0] ? segs[0].price : line.price).toFixed(2)}</td>
                 <td class="col-qty">
                   <div class="qty-control">
                     <button class="qty-btn" data-act="dec" data-id="${line.productId}">−</button>
                     <input type="text" class="qty-input" data-id="${line.productId}" value="${line.qty}">
                     <button class="qty-btn" data-act="inc" data-id="${line.productId}">+</button>
-                    <div class="unit-seg" role="radiogroup" aria-label="${novaEn() ? 'Unit' : 'الوحدة'}" data-id="${line.productId}" title="${novaEn() ? 'Unit (U / Alt+U)' : 'الوحدة (U / Alt+U)'}">${units.map(u => { const c = window.novaUnits.convert(prod, 1, u), on = curUnit === u, pr = c.ok ? c.unitPrice.toFixed(2) : ''; return `<button type="button" class="unit-seg-btn" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-act="unit" data-unit="${u}" data-id="${line.productId}" aria-label="${window.novaUnits.label(u)} ${pr}"${units.length < 2 ? ' disabled' : ''}><span>${window.novaUnits.label(u)}</span><small dir="ltr">${pr}</small></button>`; }).join('')}</div>
+                    <button type="button" class="nova-frac-btn${isSplit ? ' is-split' : ''}" data-act="frac" data-id="${line.productId}" aria-haspopup="dialog" title="${en ? 'Split fraction (b/d)' : 'تجزئة (بسط / مقام)'}">${fracLabel}</button>
                   </div>
                 </td>
+                <td class="col-item">
+                  <div class="item-title" dir="auto">${escH(dispName(line.name))}</div>
+                  <div class="item-generic">${escH(line.generic)}${line.generic && line.form ? " • " : ""}${escH(line.form)}${line.barcode ? `${line.generic || line.form ? " • " : ""}<span class="item-barcode" dir="ltr">${escH(line.barcode)}</span>` : ""}</div>
+                  ${lotHtml}
+                </td>
+                <td class="col-price">${segs.length > 1 ? segs.map(g => g.price.toFixed(2)).join(' / ') : (segs[0] ? segs[0].price : line.price).toFixed(2)}</td>
                 <td class="col-disc${line.discount > 0 ? "" : " no-disc"}" style="color:var(--text-dim);">${line.discount.toFixed(2)}</td>
                 <td class="col-total">${lineTotal.toFixed(2)}</td>
                 <td class="col-act">
@@ -2520,6 +2651,7 @@
           if (q <= 0) return { ok: false, error: 'quantity-invalid' };
           const u = (l && l.unit) || 'box';
           if (u === 'box' && (!l.unitFactor || l.unitFactor === 1) && Number.isSafeInteger(q)) return { ok: true, value: clean(q) };
+          if (u === 'fraction' && Number.isSafeInteger(Number(l && l.unitFactor)) && Number(l.unitFactor) >= 2 && q > 0) return { ok: true, value: clean(q / Number(l.unitFactor)) };
           const p = findProd(keyOf(l)) || l;
           const c = window.novaUnits.convert(p, q, u);
           if (!c.ok) return c;
@@ -3072,7 +3204,8 @@
           const copyBanner = currentCopy ? `<div class="nova-receipt-copy" data-receipt-copy="true">نسخة مكررة — COPY${currentCopyNo > 1 ? ' #' + currentCopyNo : ''}</div>` : '';
           const rowsHtml = (s.lines || []).map(l => {
             const tot = ((Number(l.price) || 0) * (Number(l.qty) || 0)) - (Number(l.discount) || 0);
-            return `<tr><td>${escH(dispName(l.name))}</td><td dir="ltr">${Number(l.qty) || 0}</td><td dir="ltr">${(Number(l.price) || 0).toFixed(2)}</td><td dir="ltr">${tot.toFixed(2)}</td></tr>`;
+            const qTxt = (l.unit === 'fraction' || Number(l.unitFactor) > 1) ? `${Number(l.qty) || 0}/${Number(l.unitFactor) || 1}` : String(Number(l.qty) || 0);
+            return `<tr><td>${escH(dispName(l.name))}</td><td dir="ltr">${qTxt}</td><td dir="ltr">${(Number(l.price) || 0).toFixed(2)}</td><td dir="ltr">${tot.toFixed(2)}</td></tr>`;
           }).join('');
           const prof = window.novaPharmacyProfile ? window.novaPharmacyProfile.get() : { name: 'صيدلية السوسي', branch: '', phone: '', address: '', receiptFooter: '' };
           const custProf = !!(window.novaPharmacyProfile && window.novaPharmacyProfile.isCustomized());
@@ -3131,7 +3264,7 @@
             `التاريخ / Date: ${s.at || new Date().toISOString()}`,
             `العميل / Customer: ${s.customer || 'عميل نقدي'}`,
             `طريقة الدفع / Payment: ${s.payment || 'cash'}`,
-            ...(s.lines || []).map((l, i) => `${i + 1}. ${l.name} x${l.qty} @ ${(Number(l.price) || 0).toFixed(2)} = ${(((Number(l.price) || 0) * (Number(l.qty) || 0)) - (Number(l.discount) || 0)).toFixed(2)} ج.م`),
+            ...(s.lines || []).map((l, i) => { const qTxt = (l.unit === 'fraction' || Number(l.unitFactor) > 1) ? `${Number(l.qty) || 0}/${Number(l.unitFactor) || 1}` : String(Number(l.qty) || 0); return `${i + 1}. ${l.name} x${qTxt} @ ${(Number(l.price) || 0).toFixed(2)} = ${(((Number(l.price) || 0) * (Number(l.qty) || 0)) - (Number(l.discount) || 0)).toFixed(2)} ج.م`; }),
             `المجموع الفرعي / Subtotal: ${(Number(s.subtotal) || 0).toFixed(2)} ج.م`,
             ...((Number(s.discount) || 0) > 0 ? [`الخصم / Discount: -${(Number(s.discount) || 0).toFixed(2)} ج.م`] : []),
             `الضريبة / VAT (${window.novaVat.label(Number(s.vatRate) >= 0 && s.vatRate != null ? Number(s.vatRate) : undefined)}%): ${(Number(s.vat) || 0).toFixed(2)} ج.م`,
@@ -3498,6 +3631,9 @@
             removeLine(prodId);
           } else if (act === "unit") { // q17 E: one tap on the segmented unit toggle
             if (btn.getAttribute("aria-checked") !== "true") updateLineUnit(prodId, btn.getAttribute("data-unit"));
+          } else if (act === "frac") {
+            openFractionPopover(prodId, btn);
+            return;
           }
           elements.mainSearchInput.focus();
         });
@@ -3791,6 +3927,9 @@
             elements.mainSearchInput.focus();
           } else if (e.key === "F7" && !checkoutOpen) {
             e.preventDefault();
+            const dc = document.getElementById("discountControls"), tg = document.getElementById("btnDiscountToggle");
+            if (dc) dc.classList.add("open");
+            if (tg) tg.setAttribute("aria-expanded", "true");
             elements.inputFixedDiscount.focus();
             elements.inputFixedDiscount.select();
           } else if (e.key === "Enter" && elements.receiptModal.classList.contains("active")) {

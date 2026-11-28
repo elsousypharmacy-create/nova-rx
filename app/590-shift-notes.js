@@ -413,30 +413,34 @@
       '#' + BADGE_ID + ' {',
       '  position: static;',
       '  flex: none;',
-      '  min-height: 44px;',
-      '  max-width: 190px;',
-      '  padding: 6px 12px;',
-      '  background: #14181d;',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 5px;',
+      '  min-height: 38px;',
+      '  padding: 0 10px;',
+      '  background: #1c2128;',
       '  color: #e6edf3;',
-      '  border: 1px solid #79c9eb;',
-      '  border-radius: 999px;',
+      '  border: 1px solid #30363d;',
+      '  border-radius: 10px;',
       '  font-family: inherit;',
-      '  font-size: 0.82rem;',
-      '  font-weight: 600;',
+      '  font-size: 13px;',
+      '  font-weight: 700;',
       '  cursor: pointer;',
-      '  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);',
       '  white-space: nowrap;',
-      '  overflow: hidden;',
-      '  text-overflow: ellipsis;',
       '}',
-      '#novaSaleMoreMenu #' + BADGE_ID + ' { width: 100%; max-width: none; border-radius: 8px; text-align: start; }',
+      '#' + BADGE_ID + ' .nsn-cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: rgba(118,184,213,.18); color: #8fcbe4; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }',
+      '#' + BADGE_ID + '.nsn-empty-cnt .nsn-cnt { background: rgba(148,163,184,.16); color: #9da7b3; }',
+      '#' + BADGE_ID + '.nsn-sale-important { border-color: #f59e0b; color: #fbbf24; }',
+      '#' + BADGE_ID + '.nsn-sale-important .nsn-cnt { background: rgba(245,158,11,.22); color: #fbbf24; }',
+      'html[data-nova-theme=light] body .pos-root .top-header button#' + BADGE_ID + ' { background: #ffffff!important; border-color: #d5dbe2!important; color: #1d1d1f!important; box-shadow: 0 1px 2px rgba(0,0,0,.04)!important; }',
+      'html[data-nova-theme=light] body .pos-root .top-header button#' + BADGE_ID + ' .nsn-cnt { background: #e6f4fa!important; color: #00537a!important; }',
+      'html[data-nova-theme=light] body .pos-root .top-header button#' + BADGE_ID + '.nsn-empty-cnt .nsn-cnt { background: #eef1f5!important; color: #6e7781!important; }',
+      'html[data-nova-theme=light] body .pos-root .top-header button#' + BADGE_ID + '.nsn-sale-important { border-color: #d97706!important; color: #b45309!important; }',
+      'html[data-nova-theme=light] body .pos-root .top-header button#' + BADGE_ID + '.nsn-sale-important .nsn-cnt { background: #fef3c7!important; color: #b45309!important; }',
+      '#novaSaleMoreMenu #' + BADGE_ID + ' { width: 100%; max-width: none; border-radius: 8px; text-align: start; padding: 6px 12px; }',
       '#btnSaleMore { position: relative; }',
       '#btnSaleMore[data-notes]::after { content: attr(data-notes); position: absolute; top: 2px; inset-inline-end: 2px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #79c9eb; color: #0b1217; font-size: 10px; font-weight: 800; line-height: 16px; text-align: center; }',
       '#btnSaleMore.nsn-more-imp[data-notes]::after { background: #f59e0b; }',
-      '#' + BADGE_ID + '.nsn-sale-important {',
-      '  border-color: #f59e0b;',
-      '  color: #fbbf24;',
-      '}',
       '#' + PANEL_ID + ' {',
       '  position: fixed;',
       '  left: 10px;',
@@ -749,8 +753,15 @@
       targetParent.insertBefore(badge, anchor && anchor !== badge && anchor.parentNode === targetParent ? anchor : null);
     }
 
-    badge.className = (hasImp ? 'nsn-sale-important' : '') + (phone && menu ? ' nova-more-item' : '');
-    badge.textContent = t('ملاحظات التسليم', 'Shift Notes') + ' (' + String(openNotes.length) + ')';
+    var lbl = t('ملاحظات التسليم', 'Shift Notes') + ' (' + String(openNotes.length) + ')';
+    badge.className = (hasImp ? 'nsn-sale-important' : '') + (!openNotes.length ? ' nsn-empty-cnt' : '') + (phone && menu ? ' nova-more-item' : '');
+    badge.title = lbl;
+    badge.setAttribute('aria-label', lbl);
+    if (phone && menu) {
+      badge.textContent = lbl;
+    } else {
+      badge.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span class="nsn-cnt">' + String(openNotes.length) + '</span>';
+    }
 
     if (panelOpen) {
       renderSalePanel();

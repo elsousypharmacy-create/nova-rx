@@ -153,7 +153,11 @@
     TILE_IDS.forEach(function (id) { var el = $(id); if (!el) return; park(el); tiles.appendChild(el); if (KEYS[id]) markKey(el, KEYS[id]); });
     var clr = $('btnClearInvoice'); if (clr) { var ic = document.createElement('span'); ic.className = 'nx-rail-add'; ic.innerHTML = SVG.trash; ic.style.display = 'contents'; clr.insertBefore(ic, clr.firstChild); }
     var hb = $('btnHeldInvoices'); if (hb) { park(hb); heldHead.appendChild(hb); }
+    var srch = document.querySelector('.pos-root .search-container');
+    if (srch && !marks.__srch) { var cs = document.createComment('ux-p40:srch'); srch.parentNode.insertBefore(cs, srch); marks.__srch = cs; header.parentNode.insertBefore(srch, header); }
     var sl = $('btnSaleLabels'); if (sl) { park(sl); foot.appendChild(sl); }
+    var invf = document.querySelector('.pos-root .invoice-footer');
+    if (invf && !marks.__invf) { var ci = document.createComment('ux-p40:invf'); invf.parentNode.insertBefore(ci, invf); marks.__invf = ci; foot.appendChild(invf); }
     var sel = $('customerSelectedBox'); if (sel) { park(sel); modalBody.appendChild(sel); }
     document.body.classList.add('nova-rail');
     renderHeld(); syncCustomer();
@@ -164,6 +168,10 @@
     document.querySelectorAll('.nx-rail-add').forEach(function (n) { n.remove(); });
     var add = $('btnAddLoyalty'); if (add) { setAria(add, origAddAria); if (isEn()) add.setAttribute('aria-label', 'Add or change customer'); }
     ['btnAddLoyalty', 'btnNewSale', 'btnClearInvoice'].forEach(function (id) { var b = $(id); if (b) b.removeAttribute('aria-keyshortcuts'); });
+    var invf = document.querySelector('.pos-root .invoice-footer');
+    if (invf && marks.__invf && marks.__invf.parentNode) { marks.__invf.parentNode.replaceChild(invf, marks.__invf); delete marks.__invf; }
+    var srch = document.querySelector('.pos-root .search-container');
+    if (srch && marks.__srch && marks.__srch.parentNode) { marks.__srch.parentNode.replaceChild(srch, marks.__srch); delete marks.__srch; }
     ['customerSelectedBox', 'btnSaleLabels', 'btnHeldInvoices'].concat(TILE_IDS.slice().reverse(), ['btnAddLoyalty']).forEach(function (id) { unpark($(id)); });
     document.body.classList.remove('nova-rail');
     heldBox.innerHTML = ''; custTop.classList.remove('is-on');

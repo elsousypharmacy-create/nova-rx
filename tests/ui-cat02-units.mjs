@@ -69,10 +69,8 @@ const checkoutAndConfirm = async () => {
 
 await t('selling 1 strip deducts 1/3 box from stock and prices the strip accurately', async () => {
   await addByBarcode(CONCOR);
-  // q17 E: segmented toggle (one tap) instead of the dropdown
-  const seg = page.locator('#invoiceTableBody .unit-seg').first();
-  assert.deepEqual(await seg.locator('[data-unit]').evaluateAll(b => b.map(x => x.dataset.unit)), ['box', 'strip', 'tablet']);
-  await seg.locator('[data-unit=strip]').click();
+  await page.locator('#invoiceTableBody .nova-frac-btn').first().click();
+  await page.locator('#novaFracPopover [data-frac-unit=strip][data-frac-num="1"]').click();
   assert.equal((await page.locator('#invoiceTableBody .col-price').first().innerText()).trim(), '10.00');
   assert.equal((await page.locator('#invoiceTableBody .col-total').first().innerText()).trim(), '10.00');
   await checkoutAndConfirm();
@@ -87,7 +85,8 @@ await t('selling 1 strip deducts 1/3 box from stock and prices the strip accurat
 
 await t('selling 5 tablets deducts 5/30 (1/6) box from stock, combining with earlier strip sale to 1.5 boxes left', async () => {
   await addByBarcode(CONCOR);
-  await page.locator('#invoiceTableBody .unit-seg').first().locator('[data-unit=tablet]').click();
+  await page.locator('#invoiceTableBody .nova-frac-btn').first().click();
+  await page.locator('#novaFracPopover [data-frac-unit=tablet]').click();
   await page.locator('#invoiceTableBody input.qty-input').first().fill('5');
   await page.locator('#invoiceTableBody input.qty-input').first().dispatchEvent('change');
   assert.equal((await page.locator('#invoiceTableBody .col-price').first().innerText()).trim(), '1.00');
@@ -100,7 +99,8 @@ await t('selling 5 tablets deducts 5/30 (1/6) box from stock, combining with ear
 
 await t('fractional stock boundary: after selling 1 strip of a 1-box item, selling 1 full box is refused but selling the remaining 1 strip succeeds', async () => {
   await addByBarcode(PANADOL);
-  await page.locator('#invoiceTableBody .unit-seg').first().locator('[data-unit=strip]').click();
+  await page.locator('#invoiceTableBody .nova-frac-btn').first().click();
+  await page.locator('#novaFracPopover [data-frac-unit=strip][data-frac-num="1"]').click();
   await checkoutAndConfirm();
   assert.equal(await page.evaluate(b => window.novaStock.available(b), PANADOL), 0.5);
 
@@ -114,7 +114,8 @@ await t('fractional stock boundary: after selling 1 strip of a 1-box item, selli
   assert.ok((await page.locator('body').innerText()).includes('المخزون لا يكفي'));
 
   // Switch the same line to 12 tablets (= 0.5 box) -> succeeds and brings stock to 0
-  await page.locator('#invoiceTableBody .unit-seg').first().locator('[data-unit=tablet]').click();
+  await page.locator('#invoiceTableBody .nova-frac-btn').first().click();
+  await page.locator('#novaFracPopover [data-frac-unit=tablet]').click();
   await page.locator('#invoiceTableBody input.qty-input').first().fill('12');
   await page.locator('#invoiceTableBody input.qty-input').first().dispatchEvent('change');
   await checkoutAndConfirm();
@@ -123,8 +124,18 @@ await t('fractional stock boundary: after selling 1 strip of a 1-box item, selli
 
 await t('unknown units and unavailable conversions are refused across UI, novaUnits, and novaStock', async () => {
   await addByBarcode(OTRIVIN);
-  const opts = await page.locator('#invoiceTableBody .unit-seg [data-unit]').evaluateAll(o => o.map(x => x.dataset.unit));
+  await page.locator('#invoiceTableBody .nova-frac-btn').first().click();
+  const opts = await page.locator('#novaFracPopover [data-frac-unit]').evaluateAll(o => o.map(x => x.dataset.fracUnit));
   assert.deepEqual(opts, ['box'], 'spray product without strip/tablet packaging only exposes box');
+  await page.locator('#novaFracNum').fill('2');
+  await page.locator('#novaFracDen').fill('5');
+  await page.locator('#novaFracApply').click();
+  assert.match((await page.locator('#invoiceTableBody .nova-frac-btn').last().innerText()).trim(), /2\/5/, 'custom fraction 2/5 rendered on line');
+  const boxFrac = await page.evaluate(() => { const l = window.novaUnits.convertFraction({ price: 50 }, 2, 5); return l; });
+  assert.equal(boxFrac.stockFraction, 0.4);
+  assert.equal(boxFrac.lineTotal, 20);
+  await page.locator('#invoiceTableBody .nova-frac-btn').last().click();
+  await page.locator('#novaFracPopover [data-frac-unit=box]').click();
 
   const res = await page.evaluate(b => {
     const U = window.novaUnits, S = window.novaStock;
