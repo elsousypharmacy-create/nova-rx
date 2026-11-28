@@ -530,3 +530,23 @@ html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total{paddi
 html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total #displayGrandTotal{font-size:34px!important}
 /* toast: bottom of the invoice area on tablet/desktop, so it never covers the header buttons */
 @media(min-width:601px){.toast-container{top:auto!important;bottom:24px!important}body.nova-rail .toast-container{left:calc(50% + clamp(115px,10.5%,135px))!important}}
+/* split window v3 (owner design): quick list | arrows | stacked fraction */
+.nova-frac-v3{width:min(360px,calc(100vw - 16px))}
+.nova-frac-grid{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:stretch}
+.nova-frac-quick{display:flex;flex-direction:column;gap:6px}
+.nova-frac-quick .nova-frac-preset{min-height:44px;font-size:15px;font-weight:800;text-align:center}
+.nova-frac-arrows{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.nova-frac-arrow{width:52px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid #30363d;background:#0f1318;color:#e6edf3;cursor:pointer}
+.nova-frac-arrow:hover,.nova-frac-arrow:focus-visible{border-color:#76b8d5}
+.nova-frac-arrow:active{transform:scale(.96)}
+.nova-frac-v3 .nova-frac-stack{justify-content:center;gap:6px}
+.nova-frac-v3 .nova-frac-stack input{width:76px;height:52px;font-size:24px}
+.nova-frac-foot2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #2b313a}
+.nova-frac-price{display:flex;align-items:baseline;gap:8px}
+.nova-frac-price span{font-size:13px;font-weight:700;color:#9da7b3}
+.nova-frac-price b{font-size:22px;font-weight:800;color:#79c9eb}
+.nova-frac-foot2 #novaFracApply{min-height:46px;min-width:110px}
+html[data-nova-theme=light] .nova-frac-arrow{background:#f7f8fa;border-color:#d5dbe2;color:#1d1d1f}
+html[data-nova-theme=light] .nova-frac-foot2{border-top-color:#e2e6ec}
+html[data-nova-theme=light] .nova-frac-price span{color:#5b6672}
+html[data-nova-theme=light] .nova-frac-price b{color:#0b6e99}
