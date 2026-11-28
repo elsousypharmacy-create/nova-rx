@@ -1817,7 +1817,7 @@
         const paint = () => {
           if (!numIn) return;
           numIn.value = st.n; denIn.value = st.d;
-          const mEl = pop.querySelector("#novaFracMeaning"); if (mEl) mEl.textContent = "= " + meaning(st.n, st.d);
+          const mEl = pop.querySelector("#novaFracMeaning"); if (mEl) mEl.textContent = (en ? "= " : "") + meaning(st.n, st.d);
           const up = pop.querySelector('.nova-frac-arrow[data-step="1"]'), dn = pop.querySelector('.nova-frac-arrow[data-step="-1"]');
           if (up) up.disabled = st.n >= st.d; if (dn) dn.disabled = st.n <= 1;
           const ln = state.invoiceLines.find(l => l.productId === productId);
@@ -2315,15 +2315,15 @@
 
         if (actualDiscount > 0) {
           elements.discountRow.style.display = "flex";
-          elements.displayDiscount.textContent = "-" + formatMoney(actualDiscount);
+          elements.displayDiscount.textContent = "\u2066-" + formatMoney(actualDiscount).replace(" EGP", "\u2069 EGP"); // isolate the signed number so RTL keeps the minus in front
         } else {
           elements.discountRow.style.display = "none";
         }
 
         elements.displayVat.textContent = formatMoney(vatIncluded);
         { const vl = document.getElementById('displayVatLabel'), vr = window.novaVat.get();
-          if (vl && vr !== window.novaVat.DEFAULT) vl.textContent = document.documentElement.lang === 'en' ? 'VAT (' + window.novaVat.label(vr) + '% Included)' : 'ضريبة ' + window.novaVat.label(vr) + '% (متضمنة)';
-          else if (vl && vl.dataset.vatCustom) vl.textContent = document.documentElement.lang === 'en' ? 'VAT (' + window.novaVat.label(window.novaVat.DEFAULT) + '% Included)' : 'ضريبة ' + window.novaVat.label(window.novaVat.DEFAULT) + '% (متضمنة)';
+          if (vl && vr !== window.novaVat.DEFAULT) vl.textContent = document.documentElement.lang === 'en' ? 'VAT (' + window.novaVat.label(vr) + '% Included)' : 'ضريبة \u2066' + window.novaVat.label(vr) + '%\u2069 (متضمنة)';
+          else if (vl && vl.dataset.vatCustom) vl.textContent = document.documentElement.lang === 'en' ? 'VAT (' + window.novaVat.label(window.novaVat.DEFAULT) + '% Included)' : 'ضريبة \u2066' + window.novaVat.label(window.novaVat.DEFAULT) + '%\u2069 (متضمنة)';
           if (vl) vl.dataset.vatCustom = vr !== window.novaVat.DEFAULT ? '1' : ''; }
         elements.displayGrandTotal.textContent = formatMoney(grandTotal);
 

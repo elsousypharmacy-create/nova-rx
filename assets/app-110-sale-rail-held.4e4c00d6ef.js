@@ -155,7 +155,7 @@
     var hb = $('btnHeldInvoices'); if (hb) { park(hb); heldHead.appendChild(hb); }
     var srch = document.querySelector('.pos-root .search-container');
     if (srch && !marks.__srch) { var cs = document.createComment('ux-p40:srch'); srch.parentNode.insertBefore(cs, srch); marks.__srch = cs; header.parentNode.insertBefore(srch, header); }
-    var sl = $('btnSaleLabels'); if (sl) { park(sl); foot.appendChild(sl); }
+    var sl = $('btnSaleLabels'); if (sl) { park(sl); header.insertBefore(sl, header.firstChild); } // owner 2026-11-28: stickers right next to the search box
     var invf = document.querySelector('.pos-root .invoice-footer');
     if (invf && !marks.__invf) { var ci = document.createComment('ux-p40:invf'); invf.parentNode.insertBefore(ci, invf); marks.__invf = ci; foot.appendChild(invf); }
     var sel = $('customerSelectedBox'); if (sel) { park(sel); modalBody.appendChild(sel); }
