@@ -1329,3 +1329,41 @@ html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop .pn-tx small{co
  html[data-nova-theme=light] body .pur-hist-ws .pur-hist-period input[type=date]:not(#nx0){background:#f1f3f6!important;color:#111!important;color-scheme:light}
  html[data-nova-theme=light] body .pur-hist-ws .pur-hist-range-x{background:#e2e6ec;color:#111}
 }
+
+/* PUR-SAME (owner 2026-11-29): one search-bar size on all three screens — 44px tall, ending 158px before the main edge
+   (the 3×44px tools zone, like «استلام»); extra controls live in the rail as 44px boxes */
+@media (min-width:801px){
+ html.needs-same[data-nx-page=purchases] #needsMain>.needs-hd .needs-stage{display:none!important}
+ html.needs-same[data-nx-page=purchases] .needs-tools{display:flex;gap:8px}
+ html.needs-same[data-nx-page=purchases] .needs-tools .needs-tool:not(#nx0){width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:12px!important;background:#1c2229!important;border:.8px solid #2c343e!important;color:#7cc4e0!important;display:grid!important;place-items:center}
+ html.needs-same[data-nx-page=purchases] .needs-tools .needs-tool:hover:not(#nx0){border-color:#3d8fb3!important}
+ html.needs-same[data-nx-page=purchases] .needs-tools .needs-tool>:not(.i){display:none!important}
+ html.needs-same[data-nx-page=purchases] .needs-tools .needs-tool .i{display:grid;place-items:center;line-height:0}
+ html.needs-same[data-nx-page=purchases] .needs-g2{grid-template-columns:1fr!important}
+ html.needs-same[data-nx-page=purchases] .needs-rail-open>.needs-inline-ctrls:not([hidden]){display:flex!important;flex-direction:column;gap:10px;align-items:stretch}
+ html.needs-same[data-nx-page=purchases] .needs-rail-open .needs-sel:not(#nx0){display:flex!important;align-items:center;gap:8px;width:100%!important;height:44px!important;min-height:44px!important;padding:0 14px!important;border-radius:12px!important;background:#151a21!important;border:.8px solid #2c343e!important;box-shadow:none!important;color:#f1f3f5!important;font-size:14px!important;font-weight:600!important;text-align:start;box-sizing:border-box}
+ html.needs-same[data-nx-page=purchases] .needs-rail-open .needs-sel>span:first-child{font-size:12.5px;font-weight:400;color:#8896a4}
+ html.needs-same[data-nx-page=purchases] .needs-rail-open #inlineSupplierBtn>span[aria-hidden]{margin-inline-start:auto;opacity:.7}
+ html.needs-same[data-nx-page=purchases] .needs-rail-open #inlineSupplierBtn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ html.needs-same[data-nx-page=purchases] .needs-rail-open .needs-sel select:not(#nx0){flex:1;height:100%!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;color:inherit!important;font:inherit!important;font-weight:600!important}
+ html[data-nova-theme=light].needs-same[data-nx-page=purchases] .needs-rail-open .needs-sel:not(#nx0),html[data-nova-theme=light].needs-same[data-nx-page=purchases] .needs-tools .needs-tool:not(#nx0){background:#fff!important;border-color:#dde2e8!important;color:#111!important}
+ html[data-nova-theme=light].needs-same[data-nx-page=purchases] .needs-tools .needs-tool:not(#nx0){color:#1f7aa0!important}
+}
+
+/* PUR-SAME history: search alone on top (same width as «استلام»), filters + من/إلى as 44px boxes in the rail */
+@media (min-width:801px){
+ html body .pur-hist-ws .pur-hist-top .pur-hist-search-wrap:not(#nx0){margin-inline-end:131px!important} /* lands on the same left edge as «استلام» (450px at 1536) */
+ html body .pur-hist-ws .pur-hist-side:not(#nx0){display:flex;flex-direction:column;gap:10px;padding:0 10px 12px!important}
+ html body .pur-hist-ws .pur-hist-side .pur-hist-chips:not(#nx0){display:flex;flex-direction:row;gap:2px;height:44px;padding:3px;border-radius:12px;background:#151a21;border:.8px solid #2c343e;box-sizing:border-box}
+ html body .pur-hist-ws .pur-hist-side .pur-hist-chip:not(#nx0){flex:1;width:auto;height:100%;min-height:0;justify-content:center;padding:0 6px;border:0!important;border-radius:9px!important;background:transparent!important;font-size:13px;font-weight:600;white-space:nowrap;text-align:center}
+ html body .pur-hist-ws .pur-hist-side .pur-hist-chip.active:not(#nx0),html body .pur-hist-ws .pur-hist-side .pur-hist-chip[aria-pressed="true"]:not(#nx0){background:#2a3440!important;color:#fff!important}
+ html body .pur-hist-ws .pur-hist-side .pur-hist-period:not(#nx0){display:flex;flex-direction:column;gap:10px;height:auto;padding:0!important;border:0!important;background:transparent!important}
+ html body .pur-hist-ws .pur-hist-side .pur-hist-period label:not(#nx0){display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 14px;border-radius:12px;background:#151a21;border:.8px solid #2c343e;font-size:12.5px;font-weight:400;color:#8896a4;box-sizing:border-box}
+ html body .pur-hist-ws .pur-hist-side .pur-hist-period.on label:not(#nx0){border-color:#3d8fb3}
+ html body .pur-hist-ws .pur-hist-side .pur-hist-period input[type=date]:not(#nx0){width:150px!important;height:100%!important;background:transparent!important;font-size:14px!important;font-weight:600;text-align:end}
+ html body .pur-hist-ws .pur-hist-side .pur-hist-range-x:not(#nx0){align-self:flex-start;width:auto;height:auto;padding:2px 4px;border-radius:6px;background:transparent;color:#7cc4e0;font:600 12.5px/1.4 inherit;font-family:inherit}
+ html body .pur-hist-ws .pur-hist-side .pur-hist-range-x::after{content:" كل المدة"}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-side .pur-hist-chips:not(#nx0),html[data-nova-theme=light] body .pur-hist-ws .pur-hist-side .pur-hist-period label:not(#nx0){background:#fff;border-color:#dde2e8}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-side .pur-hist-chip.active:not(#nx0),html[data-nova-theme=light] body .pur-hist-ws .pur-hist-side .pur-hist-chip[aria-pressed="true"]:not(#nx0){background:#f1f3f6!important;color:#111!important}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-side .pur-hist-range-x:not(#nx0){color:#1f7aa0;background:transparent}
+}

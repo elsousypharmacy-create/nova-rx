@@ -504,16 +504,16 @@
               '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>' +
               '<input type="search" id="purHistorySearch" class="pur-hist-search-input" placeholder="ابحث برقم الفاتورة أو المورد…" aria-label="ابحث برقم الفاتورة أو المورد" value="' + esc(state.query) + '">' +
             '</div>' +
-            '<div class="pur-hist-chips" role="group" aria-label="تصفية الفواتير">' + chipsHtml + '</div>' +
-            '<div class="pur-hist-period' + (state.from || state.to ? ' on' : '') + '" role="group" aria-label="المدة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>' +
-              '<label>من <input type="date" id="purHistFrom" value="' + esc(state.from) + '"' + (state.to ? ' max="' + esc(state.to) + '"' : '') + '></label>' +
-              '<label>إلى <input type="date" id="purHistTo" value="' + esc(state.to) + '"' + (state.from ? ' min="' + esc(state.from) + '"' : '') + '></label>' +
-              (state.from || state.to ? '<button type="button" class="pur-hist-range-x" data-pur-hist-range-x aria-label="شيل التاريخ" title="كل المدة">×</button>' : '') +
-            '</div>' +
             '</div>' +
             listHtml +
           '</div>' +
           '<aside class="pur-hist-side" aria-label="تصفية وإجماليات">' +
+          '<div class="pur-hist-chips" role="group" aria-label="تصفية الفواتير">' + chipsHtml + '</div>' +
+          '<div class="pur-hist-period' + (state.from || state.to ? ' on' : '') + '" role="group" aria-label="المدة">' +
+            '<label>من <input type="date" id="purHistFrom" value="' + esc(state.from) + '"' + (state.to ? ' max="' + esc(state.to) + '"' : '') + '></label>' +
+            '<label>إلى <input type="date" id="purHistTo" value="' + esc(state.to) + '"' + (state.from ? ' min="' + esc(state.from) + '"' : '') + '></label>' +
+            (state.from || state.to ? '<button type="button" class="pur-hist-range-x" data-pur-hist-range-x aria-label="شيل التاريخ" title="كل المدة">×</button>' : '') +
+          '</div>' +
           '<div class="pur-hist-sum">' +
             '<div class="big"><small>إجمالي ' + esc(rangeLabel()) + '</small><b dir="ltr">' + esc(formatMoney(sumTotal)) + '</b></div>' +
             '<div class="row"><span>الفواتير</span><b>' + filtered.length + '</b></div>' +

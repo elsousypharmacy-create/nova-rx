@@ -1360,6 +1360,28 @@ function showTab(name, { push = true, focus = false } = {}) {
   window.__purNavSync(activeTab);
 })();
 
+/* PUR-SAME (owner 2026-11-29): the search bar is the same size on all three screens, like «استلام» — supplier and coverage
+   go to the top of the rail (44px boxes like «المورد» / «رقم الفاتورة»), and تصفية / حدّث / المسودات become the 3 icon
+   tools beside the search (same 148px zone as receiving's tools). Desktop and tablet only; the phone layout is unchanged. */
+(function needsSame() {
+  if (!matchMedia('(min-width:801px)').matches) return;
+  const rail = $('needsRailOpen'), ctrls = $('needsInlineCtrls'), hd = document.querySelector('#needsMain > .needs-hd');
+  if (!rail || !ctrls || !hd) return;
+  rail.insertBefore(ctrls, rail.firstChild);
+  const svg = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const tools = document.createElement('div'); tools.className = 'needs-tools';
+  [['tileFilterBtn', 'تصفية', svg('<path d="M4 5h16l-6 8v6l-4-2v-4z"/>')],
+   ['load', 'حدّث النواقص', svg('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>')],
+   ['tileDraftsBtn', 'المسودات', svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')]].forEach(([id, label, icon]) => {
+    const b = $(id); if (!b) return;
+    const ic = b.querySelector('.i'); if (ic) ic.innerHTML = icon;
+    b.title = label; b.setAttribute('aria-label', label); b.classList.add('needs-tool');
+    tools.appendChild(b);
+  });
+  hd.appendChild(tools);
+  document.documentElement.classList.add('needs-same');
+})();
+
 /* ---- Event Wiring ---- */
 document.querySelector('.pur-tabs')?.addEventListener('click', e => {
   const b = e.target.closest('[data-tab]');
