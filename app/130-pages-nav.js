@@ -1559,7 +1559,22 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     }
     busy = false;
   }
+  // REP-SNAP: report blocks of free height grow to the next notebook line (10px gaps between blocks).
+  function snapRep(v) {
+    if (busy || !v || innerWidth < 801) return;
+    busy = true;
+    for (var i = 0; i < v.children.length; i++) {
+      var k = v.children[i];
+      if (!k.offsetParent || /nx-rail/.test(k.className) || /^(novaKpiPeriod|novaRepHours|novaRepActs)$/.test(k.id)) continue;
+      k.style.minHeight = '';
+      var h = k.offsetHeight; if (!h) continue;
+      k.style.minHeight = (Math.ceil((h + 10) / 54) * 54 - 10) + 'px';
+    }
+    busy = false;
+  }
   function hook() {
+    var rv = document.querySelector('#novaPageView.nx-rep');
+    if (rv) snapRep(rv);
     var g = document.querySelector('#novaPageView.nx-settings .nova-settings-grid');
     if (!g) return;
     snap(g);
@@ -1570,6 +1585,6 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     }
   }
   var t = 0;
-  new MutationObserver(function () { clearTimeout(t); t = setTimeout(hook, 120); }).observe(document.body || document.documentElement, { subtree: true, childList: true });
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(hook, 120); }).observe(document.body || document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-rsec'] });
   addEventListener('resize', function () { clearTimeout(t); t = setTimeout(hook, 150); });
 })();
