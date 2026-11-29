@@ -1335,3 +1335,32 @@ html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip[data-stock-filter=o
 html[data-nova-theme=light] body .nova-prod-cards .nova-stock-ok:not(#nx0),html[data-nova-theme=light] body .nova-prod-cards .nova-exp-date{color:#1a7f4b!important}
 html[data-nova-theme=light] body .nova-prod-cards .nova-stock-low:not(#nx0),html[data-nova-theme=light] body .nova-prod-cards [data-exp-state=d90] .nova-exp-date{color:#a86a00!important}
 html[data-nova-theme=light] body .nova-prod-cards .nova-stock-out:not(#nx0),html[data-nova-theme=light] body .nova-prod-cards [data-exp-state=d30] .nova-exp-date,html[data-nova-theme=light] body .nova-prod-cards [data-exp-state=expired] .nova-exp-date{color:#b42318!important}
+
+/* INV-TIDY (owner 2026-11-29): the inventory rail reads as three calm groups like iOS settings — «الحالة» (one card,
+   rows with a dot slot each), «تصفية» (one card: التصنيف / المورد), then the two actions; small grey headings */
+@media (min-width:801px){
+ html body #novaPageView.nova-inv2 .inv-rail{gap:6px}
+ html body #novaPageView.nova-inv2 .inv-h{margin:8px 6px 0;font-size:12px;font-weight:700;color:#8896a4;letter-spacing:0}
+ html body #novaPageView.nova-inv2 .inv-rail #novaStockChips:not(#nx0),html body #novaPageView.nova-inv2 .inv-group{gap:0!important;border-radius:12px;background:#12171e;border:.8px solid #222b36;overflow:hidden;flex:none}
+ html body #novaPageView.nova-inv2 .inv-group{display:flex;flex-direction:column}
+ html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip:not(#nx0){height:40px!important;min-height:40px!important;border:0!important;border-radius:0!important;background:transparent!important;padding:0 14px 0 14px!important;padding-inline-start:32px!important;font-weight:600!important}
+ html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip+.nova-stock-chip:not(#nx0){box-shadow:inset 0 .8px 0 #1c232c!important}
+ html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip:hover:not(#nx0){background:#171d25!important}
+ html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip.active:not(#nx0){background:rgba(74,163,199,.14)!important;color:#fff!important}
+ html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip.active b{color:#7cc4e0!important}
+ /* every row gets a dot so the labels line up: الكل grey, مراقب violet */
+ html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip[data-stock-filter]::before{content:"";position:absolute;top:50%;inset-inline-start:14px;width:8px;height:8px;margin-top:-4px;border-radius:50%}
+ html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip[data-stock-filter=all]::before{background:#8896a4}
+ html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip[data-stock-filter=controlled]::before{background:#a78bfa}
+ html body #novaPageView.nova-inv2 .inv-group .inv-sel{height:40px;border:0;border-radius:0;background:transparent}
+ html body #novaPageView.nova-inv2 .inv-group .inv-sel+.inv-sel{border-top:.8px solid #1c232c}
+ html body #novaPageView.nova-inv2 .inv-group .inv-sel.on{background:rgba(74,163,199,.14)}
+ html body #novaPageView.nova-inv2 .inv-group .inv-sel>span{width:52px}
+ html body #novaPageView.nova-inv2 .inv-order{margin-top:4px}
+ html body #novaPageView.nova-inv2 .inv-acts{padding-top:6px}
+ html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-rail #novaStockChips:not(#nx0),html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-group{background:#fff;border-color:#e2e6ec}
+ html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip:not(#nx0),html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-group .inv-sel{background:transparent!important}
+ html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip+.nova-stock-chip:not(#nx0){box-shadow:inset 0 .8px 0 #eef1f4!important}
+ html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip.active:not(#nx0),html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-group .inv-sel.on{background:#e8f4fa!important;color:#0d3a4d!important}
+ html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-group .inv-sel+.inv-sel{border-color:#eef1f4}
+}

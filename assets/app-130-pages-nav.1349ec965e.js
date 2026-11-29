@@ -986,6 +986,8 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       (value ? '<div class="big"><small>قيمة المخزون بسعر البيع</small><b dir="ltr">' + esc(value) + '</b></div>' : '') +
       (count ? '<div class="row"><span>عدد الأصناف</span><b>' + esc(count) + '</b></div>' : '') +
       (units ? '<div class="row"><span>إجمالي الوحدات</span><b>' + esc(units) + '</b></div>' : '') + '</div>';
+    var hd = function (t) { var e = document.createElement('h3'); e.className = 'inv-h'; e.textContent = t; return e; };
+    rail.appendChild(hd('الحالة'));
     rail.appendChild(chips);
     // INV-DEDUP (owner 2026-11-29): «نواقص» chosen → one step to order them in الطلبيات
     var purl = (document.querySelector('.nova-topbar a[href*="purchases"], nav a[href*="purchases"]') || {}).getAttribute ? document.querySelector('.nova-topbar a[href*="purchases"], nav a[href*="purchases"]').getAttribute('href') : '/purchases';
@@ -995,13 +997,15 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     // INV-FILTERS: category + supplier (44px boxes like «المورد» in receiving); re-render through the active chip
     var rerender = function () { var c = document.querySelector('#novaStockChips .nova-stock-chip.active') || document.querySelector('#novaStockChips .nova-stock-chip'); if (c) c.click(); };
     var lbl = window.__invCatLbl || String;
+    var grp = document.createElement('div'); grp.className = 'inv-group';
     [['التصنيف', '__invCat', window.__invCats || [], lbl], ['المورد', '__invSup', window.__invSups || [], String]].forEach(function (f) {
       if (!f[2].length && !window[f[1]]) return;
       var box = document.createElement('label'); box.className = 'inv-sel' + (window[f[1]] ? ' on' : '');
       box.innerHTML = '<span>' + f[0] + '</span><select aria-label="' + f[0] + '"><option value="">الكل</option>' + f[2].map(function (x) { return '<option value="' + esc(x) + '"' + (window[f[1]] === x ? ' selected' : '') + '>' + esc(f[3](x)) + '</option>'; }).join('') + '</select>';
       box.querySelector('select').onchange = function (e) { window[f[1]] = e.target.value; rerender(); };
-      rail.appendChild(box);
+      grp.appendChild(box);
     });
+    if (grp.children.length) { rail.appendChild(hd('تصفية')); rail.appendChild(grp); }
     var acts = document.createElement('div'); acts.className = 'inv-acts';
     ['novaAddProductBtn', 'novaImportProductsBtn'].forEach(function (id) { var b = document.getElementById(id); if (b) acts.appendChild(b); });
     rail.appendChild(acts);
