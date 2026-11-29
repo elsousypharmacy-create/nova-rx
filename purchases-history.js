@@ -487,17 +487,17 @@
       containerEl.innerHTML =
         '<section class="pur-history-view pur-hist-ws" aria-label="سجل الفواتير">' +
           '<div class="pur-hist-main">' +
+            '<div class="pur-hist-top">' +
             '<div class="pur-hist-search-wrap">' +
               '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>' +
               '<input type="search" id="purHistorySearch" class="pur-hist-search-input" placeholder="ابحث برقم الفاتورة أو المورد…" aria-label="ابحث برقم الفاتورة أو المورد" value="' + esc(state.query) + '">' +
             '</div>' +
+            '<div class="pur-hist-chips" role="group" aria-label="تصفية الفواتير">' + chipsHtml + '</div>' +
+            '</div>' +
             listHtml +
           '</div>' +
           '<aside class="pur-hist-side" aria-label="تصفية وإجماليات">' +
-          '<h3 class="pur-hist-side-h">عرض</h3>' +
-          '<div class="pur-hist-chips" role="group" aria-label="تصفية الفواتير">' +
-            chipsHtml +
-          '</div>' +
+          '<h3 class="pur-hist-side-h">ملخص</h3>' +
           '<div class="pur-hist-totals">' +
             '<div><small>الفواتير</small><b>' + filtered.length + '</b></div>' +
             '<div><small>الموردين</small><b>' + Object.keys(supCount).length + '</b></div>' +
