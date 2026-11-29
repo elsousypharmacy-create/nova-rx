@@ -1759,3 +1759,24 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
  html[data-nova-theme=light] body #novaPageView.nx-rep .nps-badge:not(#nx0):not(#nx1){color:#9a6400!important;background:#fff4dc!important}
 }
 @media (min-width:801px){html body #novaPageView.nx-rep #novaProfitSlow>.nps-head:not(#nx0):not(#nx1){padding-inline-end:54px!important}}
+/* REP-RAIL-SALE (owner 2026-11-29 «بص ع العمود اللي ع اليمين»): the reports side column reads like the sale one — no headings,
+   the period picker on the first line (60→104, like «اختيار عميل»), the 4 sections as 44px buttons two per line with the icon
+   beside the label (like «فاتورة جديدة» / «تعليق»), same colours and 12px corners; print stays the green bottom button. */
+@media (min-width:801px){
+ html body #novaPageView.nx-rep>.nx-rail>.nx-rail-h:not(#nx0):not(#nx1){display:none!important}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#nx0):not(#nx1){display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:44px!important;gap:10px!important;height:auto!important}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1):not(#nx2){box-sizing:border-box;height:44px!important;min-height:0!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:6px!important;padding:0 8px!important;border-radius:12px!important;background:#1c2229!important;border:.8px solid #2c343e!important;color:#e6edf3!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item svg:not(#nx0){width:18px!important;height:18px!important;flex:none}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1){background:#152936!important;border-color:rgba(56,189,248,.45)!important;color:#38bdf8!important;font-weight:700!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1){background:#f3f5f8!important;border-color:#dfe3e8!important;color:#1d2833!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1){background:#e6f5fd!important;border-color:#7cc6ea!important;color:#0a6a99!important}
+}
+@media (min-width:801px){
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#nx0):not(#nx1):not(#nx2){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%!important;min-width:0!important;overflow:hidden}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1):not(#nx2):not(#nx3){min-width:0!important;width:auto!important;padding:0 6px!important;gap:5px!important;font-size:13px!important;overflow:hidden;text-overflow:ellipsis}
+ html body #novaPageView.nx-rep>.nx-rail:not(#nx0):not(#nx1){overflow-x:hidden!important}
+}
+@media (min-width:801px){
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#nx0):not(#nx1):not(#nx2):not(#nx3){grid-template-columns:minmax(0,1fr)!important}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1):not(#nx2):not(#nx3):not(#nx4){justify-content:flex-start!important;padding:0 14px!important;gap:8px!important;font-size:14px!important}
+}

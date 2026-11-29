@@ -134,7 +134,9 @@
         let demo = false;
         try {
           const h = location.hostname;
-          demo = location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || localStorage.getItem('nova-rx-demo-mode') === '1';
+          const flag = localStorage.getItem('nova-rx-demo-mode');
+          // DEMO-OFF (owner 2026-11-29 «شيل أي بيانات تجريبية»): '0' turns the dev demo data off even on localhost.
+          demo = flag === '1' || (flag !== '0' && (location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '[::1]'));
         } catch (e) { demo = false; }
         window.NOVA_DEMO_MODE = demo;
         if (!demo) DEMO_CUSTOMERS.length = 0;
