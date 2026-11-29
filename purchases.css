@@ -1318,3 +1318,14 @@ html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop .pn-tx small{co
  html[data-nx-page=purchases] #panelHistory .pur-hist-ws:not(#nx0){height:calc(100dvh - var(--pur-top,60px) - 12px)}
 }
 @media (min-width:801px){html[data-nx-page=purchases] #panelNeeds:not(#nx0){padding-top:12px!important}}
+
+/* PUR-RANGE (owner 2026-11-29): the period box is now «من [تاريخ] إلى [تاريخ]» inline beside the filters */
+@media (min-width:801px){
+ html body .pur-hist-ws .pur-hist-period{gap:6px!important;padding:0 10px!important}
+ html body .pur-hist-ws .pur-hist-period.on{border-color:#3d8fb3}
+ html body .pur-hist-ws .pur-hist-period label{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:#9aa6b2;white-space:nowrap}
+ html body .pur-hist-ws .pur-hist-period input[type=date]:not(#nx0){height:32px!important;width:128px!important;padding:0 4px!important;border:0!important;border-radius:7px!important;background:#1c232c!important;box-shadow:none!important;font-size:13px!important;color:#e8eef4!important;color-scheme:dark}
+ html body .pur-hist-ws .pur-hist-range-x{width:26px;height:26px;border:0;border-radius:50%;background:#2a3440;color:#e8eef4;font:700 15px/26px system-ui,sans-serif;cursor:pointer;flex:none}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-period input[type=date]:not(#nx0){background:#f1f3f6!important;color:#111!important;color-scheme:light}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-range-x{background:#e2e6ec;color:#111}
+}

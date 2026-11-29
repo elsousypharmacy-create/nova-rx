@@ -406,20 +406,16 @@
     var state = {
       query: '',
       filter: 'all',
-      period: 'all', from: '', to: ''
+      from: '', to: ''
     };
-    // PUR-PERIOD (owner 2026-11-29): filter by date — today, last 7 days, this/last month or a from–to range
-    function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-    function periodRange() {
-      var t = new Date(), p = state.period;
-      if (p === 'today') return [ymd(t), ymd(t)];
-      if (p === '7') { var a = new Date(t); a.setDate(a.getDate() - 6); return [ymd(a), ymd(t)]; }
-      if (p === 'month') return [ymd(new Date(t.getFullYear(), t.getMonth(), 1)), ymd(t)];
-      if (p === 'last') return [ymd(new Date(t.getFullYear(), t.getMonth() - 1, 1)), ymd(new Date(t.getFullYear(), t.getMonth(), 0))];
-      if (p === 'custom') return [state.from || '0000-00-00', state.to || '9999-12-31'];
-      return null;
+    // PUR-RANGE (owner 2026-11-29): no period list — pick the dates «من … إلى …» directly; empty side = open-ended
+    function periodRange() { return (state.from || state.to) ? [state.from || '0000-00-00', state.to || '9999-12-31'] : null; }
+    function dShort(v) { var p = String(v || '').split('-'); return p.length === 3 ? (+p[2]) + '/' + (+p[1]) : ''; }
+    function rangeLabel() {
+      if (!state.from && !state.to) return 'كل المدة';
+      if (state.from && state.to) return state.from === state.to ? 'يوم ' + dShort(state.from) : 'من ' + dShort(state.from) + ' إلى ' + dShort(state.to);
+      return state.from ? 'من ' + dShort(state.from) : 'لحد ' + dShort(state.to);
     }
-    var PERIODS = [['all', 'كل المدة'], ['today', 'النهارده'], ['7', 'آخر 7 أيام'], ['month', 'الشهر ده'], ['last', 'الشهر اللي فات'], ['custom', 'مدة محددة…']];
 
     containerEl.classList.add('pur-history-root');
     containerEl.setAttribute('dir', 'rtl');
@@ -509,15 +505,17 @@
               '<input type="search" id="purHistorySearch" class="pur-hist-search-input" placeholder="ابحث برقم الفاتورة أو المورد…" aria-label="ابحث برقم الفاتورة أو المورد" value="' + esc(state.query) + '">' +
             '</div>' +
             '<div class="pur-hist-chips" role="group" aria-label="تصفية الفواتير">' + chipsHtml + '</div>' +
-            '<label class="pur-hist-period"><span class="sr-t">المدة</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>' +
-              '<select id="purHistPeriod" aria-label="المدة">' + PERIODS.map(function (p) { return '<option value="' + p[0] + '"' + (state.period === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></label>' +
+            '<div class="pur-hist-period' + (state.from || state.to ? ' on' : '') + '" role="group" aria-label="المدة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>' +
+              '<label>من <input type="date" id="purHistFrom" value="' + esc(state.from) + '"' + (state.to ? ' max="' + esc(state.to) + '"' : '') + '></label>' +
+              '<label>إلى <input type="date" id="purHistTo" value="' + esc(state.to) + '"' + (state.from ? ' min="' + esc(state.from) + '"' : '') + '></label>' +
+              (state.from || state.to ? '<button type="button" class="pur-hist-range-x" data-pur-hist-range-x aria-label="شيل التاريخ" title="كل المدة">×</button>' : '') +
             '</div>' +
-            (state.period === 'custom' ? '<div class="pur-hist-range"><label>من <input type="date" id="purHistFrom" value="' + esc(state.from) + '"></label><label>إلى <input type="date" id="purHistTo" value="' + esc(state.to) + '"></label></div>' : '') +
+            '</div>' +
             listHtml +
           '</div>' +
           '<aside class="pur-hist-side" aria-label="تصفية وإجماليات">' +
           '<div class="pur-hist-sum">' +
-            '<div class="big"><small>إجمالي ' + esc((PERIODS.find(function (p) { return p[0] === state.period; }) || PERIODS[0])[1].replace('…', '')) + '</small><b dir="ltr">' + esc(formatMoney(sumTotal)) + '</b></div>' +
+            '<div class="big"><small>إجمالي ' + esc(rangeLabel()) + '</small><b dir="ltr">' + esc(formatMoney(sumTotal)) + '</b></div>' +
             '<div class="row"><span>الفواتير</span><b>' + filtered.length + '</b></div>' +
             '<div class="row"><span>الموردين</span><b>' + Object.keys(supCount).length + '</b></div>' +
             '<div class="row"><span>فيها فرق</span><b>' + filtered.filter(function (it) { return it.hasDiff; }).length + '</b></div>' +
@@ -543,8 +541,8 @@
         };
       }
 
-      var per = containerEl.querySelector('#purHistPeriod');
-      if (per) per.onchange = function () { state.period = per.value; render(); if (state.period === 'custom') { var f0 = containerEl.querySelector('#purHistFrom'); if (f0) f0.focus(); } };
+      var rx = containerEl.querySelector('[data-pur-hist-range-x]');
+      if (rx) rx.onclick = function () { state.from = ''; state.to = ''; render(); };
       ['From', 'To'].forEach(function (k) {
         var el = containerEl.querySelector('#purHist' + k);
         if (el) el.onchange = function () { state[k.toLowerCase()] = el.value; render(); };
