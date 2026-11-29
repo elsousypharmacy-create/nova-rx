@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, locale: 'ar-EG' });
+const ctx = await browser.newContext({ viewport: { width: 800, height: 900 } /* INV-DEDUP: quick receive is phone/narrow-only; desktop opens «استلام» in الطلبيات */, locale: 'ar-EG' });
 await ctx.route('**/*', r => { const m = r.request().method(), u = r.request().url(); if ((m !== 'GET' && m !== 'HEAD') || !(u.startsWith(BASE) || u.startsWith('data:') || u.startsWith('blob:'))) return r.abort(); return r.continue(); });
 const page = await ctx.newPage();
 const errors = [];

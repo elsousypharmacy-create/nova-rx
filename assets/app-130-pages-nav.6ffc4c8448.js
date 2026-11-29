@@ -158,17 +158,21 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
  const cat=window.novaCatalog||{},real=cat.source==='STOCK LIVE',fold=window.novaFold||(x=>String(x).toLowerCase());
  const tokens=fold(filter).split(' ').filter(Boolean);
  const list=real?(tokens.length?products.filter(p=>nAr(p.barcode).includes(q)||tokens.every(t=>fold(p.name).includes(t))):products):filtered(products,['name','barcode','generic','category']);
+ /* INV-FILTERS (owner 2026-11-29): category + supplier filters from the rail; supplier = whoever it was received from */
+ const invCat=window.__invCat||'',invSup=window.__invSup||'',supMap={};try{JSON.parse(localStorage.getItem('nova-rx-receipts-v1')||'[]').forEach(r=>(r.lines||[]).forEach(l=>{const k=String(l.key||l.code||'');if(k&&r.supplier)(supMap[k]=supMap[k]||new Set()).add(r.supplier)}))}catch(_){}
+ window.__invCats=[...new Set(products.map(p=>p.category).filter(Boolean))];window.__invSups=[...new Set([].concat(...Object.values(supMap).map(x=>[...x])))].sort((x,y)=>x.localeCompare(y,'ar'));
+ const listX=list.filter(p=>(!invCat||p.category===invCat)&&(!invSup||(supMap[String(p.barcode)]&&supMap[String(p.barcode)].has(invSup))));
  const LOW_T=30,nearSet=new Set();try{products.forEach(p=>{if(window.novaStock.hasLots(p.barcode)&&window.novaStock.lots(p.barcode).some(l=>l.onHand>0&&(l.nearExpiry||l.expired)))nearSet.add(String(p.barcode))})}catch(_){}
  const isCtrl=p=>{try{return !!(window.novaControlled&&typeof window.novaControlled.isControlled==='function'&&window.novaControlled.isControlled(p))}catch(_){return false}};
  const fTests={all:()=>true,low:p=>{const n=window.novaStockNow?window.novaStockNow(p):p.stock;return n!=null&&Number.isFinite(Number(n))&&Number(n)>0&&Number(n)<LOW_T},out:p=>{const n=window.novaStockNow?window.novaStockNow(p):p.stock;return n!=null&&Number.isFinite(Number(n))&&Number(n)<=0},near:p=>nearSet.has(String(p.barcode)),controlled:isCtrl};
  const chipKeys=real?['all','low','near','controlled']:['all','low','out','near','controlled'];
  const fAct=chipKeys.includes(novaStockFilter)?novaStockFilter:'all';
- const fCount=k=>list.filter(fTests[k]).length;const filteredList=list.filter(fTests[fAct]);const _lim=typeof novaStockLimit==='number'?novaStockLimit:300;const shown=real?filteredList.slice(0,_lim):filteredList;
+ const fCount=k=>listX.filter(fTests[k]).length;const filteredList=listX.filter(fTests[fAct]);const _lim=typeof novaStockLimit==='number'?novaStockLimit:300;const shown=real?filteredList.slice(0,_lim):filteredList;
  const fLbl={all:tr('الكل','All'),low:tr('نواقص','Low'),out:tr('نفد','Out'),near:tr('قريب الانتهاء','Near expiry'),controlled:tr('مراقب','Controlled')}; // Low / Controlled
  const fEmpty={low:tr('لا توجد نواقص مطابقة','No matching low-stock items'),out:tr('لا توجد أصناف نفدت','No out-of-stock items'),near:tr('لا توجد أصناف قريبة الانتهاء','No near-expiry items'),controlled:tr('لا توجد أصناف مراقبة مطابقة','No matching controlled items'),all:tr('لا توجد نتائج مطابقة','No matching results')}; // No matching controlled items
  const chipBar='<div class="nova-stock-chips" id="novaStockChips" role="group" title="'+tr('نواقص: أقل من 30 وحدة · قريب الانتهاء: ضمن مهلة التحذير · مراقب: أدوية جدول','Low: under 30 units · Near expiry: within warning window · Controlled: scheduled drugs')+'" aria-label="'+tr('تصفية المخزون','Stock filter')+'">'+chipKeys.map(k=>'<button type="button" class="nova-stock-chip'+(fAct===k?' active':'')+'" data-stock-filter="'+k+'" aria-pressed="'+(fAct===k)+'">'+fLbl[k]+' <b data-chip-count="'+k+'">'+fCount(k)+'</b></button>').join('')+'<span class="nova-stock-legend" title="'+tr('نواقص: رصيد أقل من 30 وحدة. قريب الانتهاء: تشغيلة منتهية أو ضمن مهلة التحذير','Low: stock under 30. Near expiry: a lot expired or within the warning window')+'">'+tr('نواقص = أقل من '+LOW_T+' وحدة · قريب الانتهاء = ضمن '+window.novaStock.nearExpiryDays()+' يومًا','Low = under '+LOW_T+' · Near expiry = within '+window.novaStock.nearExpiryDays()+' days')+'</span></div>';
  const catAr={Topical:'موضعي',ENT:'أنف وأذن وحنجرة',Chronic:'مزمن',Analgesic:'مسكنات',Antibiotic:'مضاد حيوي',Lipid:'دهون','GI Care':'جهاز هضمي',Vitamins:'فيتامينات',Antihistamine:'مضاد هيستامين'};
- const catLbl=c=>catAr[c]?tr(catAr[c],c):esc(c);
+ const catLbl=c=>catAr[c]?tr(catAr[c],c):esc(c);window.__invCatLbl=c=>catAr[c]?tr(catAr[c],c):String(c);
  const nameOf=p=>{const n=String(p.name||''),m=/^(.*?)\s*\(([A-Za-z][A-Za-z0-9 .%\/+'-]*)\)\s*$/.exec(n);return m&&/[\u0600-\u06FF]/.test(m[1])?'<span dir="rtl" class="nova-product-full-name">'+hl(m[1],q)+'</span><span dir="ltr" class="nova-product-en-name">('+hl(m[2],q)+')</span>':'<span dir="auto" class="nova-product-full-name">'+hl(n,q)+'</span>'};
  const packOf=p=>p.pack||(p.packaging&&p.packaging.stripsPerBox&&p.packaging.unitsPerStrip?p.packaging.stripsPerBox+' × '+p.packaging.unitsPerStrip:'');
  const dupLate=!!window.novaDuplicates&&products.length>500;const dups=window.novaDuplicates&&!dupLate?window.novaDuplicates(products):[];
@@ -983,16 +987,33 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       (count ? '<div class="row"><span>عدد الأصناف</span><b>' + esc(count) + '</b></div>' : '') +
       (units ? '<div class="row"><span>إجمالي الوحدات</span><b>' + esc(units) + '</b></div>' : '') + '</div>';
     rail.appendChild(chips);
+    // INV-DEDUP (owner 2026-11-29): «نواقص» chosen → one step to order them in الطلبيات
+    var purl = (document.querySelector('.nova-topbar a[href*="purchases"], nav a[href*="purchases"]') || {}).getAttribute ? document.querySelector('.nova-topbar a[href*="purchases"], nav a[href*="purchases"]').getAttribute('href') : '/purchases';
+    purl = String(purl || '/purchases').split('#')[0];
+    var lowOn = chips.querySelector('.nova-stock-chip.active[data-stock-filter="low"]'), lowN = +txt(chips.querySelector('[data-chip-count="low"]')) || 0;
+    if (lowOn && lowN) { var ord = document.createElement('a'); ord.className = 'inv-order'; ord.href = purl + '#needs'; ord.textContent = 'اطلب الناقص (' + lowN + ')'; rail.appendChild(ord); }
+    // INV-FILTERS: category + supplier (44px boxes like «المورد» in receiving); re-render through the active chip
+    var rerender = function () { var c = document.querySelector('#novaStockChips .nova-stock-chip.active') || document.querySelector('#novaStockChips .nova-stock-chip'); if (c) c.click(); };
+    var lbl = window.__invCatLbl || String;
+    [['التصنيف', '__invCat', window.__invCats || [], lbl], ['المورد', '__invSup', window.__invSups || [], String]].forEach(function (f) {
+      if (!f[2].length && !window[f[1]]) return;
+      var box = document.createElement('label'); box.className = 'inv-sel' + (window[f[1]] ? ' on' : '');
+      box.innerHTML = '<span>' + f[0] + '</span><select aria-label="' + f[0] + '"><option value="">الكل</option>' + f[2].map(function (x) { return '<option value="' + esc(x) + '"' + (window[f[1]] === x ? ' selected' : '') + '>' + esc(f[3](x)) + '</option>'; }).join('') + '</select>';
+      box.querySelector('select').onchange = function (e) { window[f[1]] = e.target.value; rerender(); };
+      rail.appendChild(box);
+    });
     var acts = document.createElement('div'); acts.className = 'inv-acts';
     ['novaAddProductBtn', 'novaImportProductsBtn'].forEach(function (id) { var b = document.getElementById(id); if (b) acts.appendChild(b); });
     rail.appendChild(acts);
     var tools = document.createElement('div'); tools.className = 'inv-tools';
+    // INV-DEDUP: receiving lives in الطلبيات — the truck opens «استلام» there; the quick-receive dialog and the purchases
+    // shortcuts in ⋯ stay on the phone layout only (hidden here)
     var lab = document.getElementById('novaInventoryLabels'), recv = document.getElementById('novaManualReceive'), more = tb.querySelector('.nova-inv-more');
-    [[lab, 'طباعة استيكرات الأدوية'], [recv, 'استلام بضاعة بدون طلبية']].forEach(function (p) {
-      if (!p[0]) return;
-      p[0].classList.add('inv-tool'); p[0].title = p[1]; p[0].setAttribute('aria-label', p[1]); tools.appendChild(p[0]);
-    });
-    if (more) { more.classList.add('inv-tool-more'); tools.appendChild(more); }
+    if (lab) { lab.classList.add('inv-tool'); lab.title = 'طباعة استيكرات الأدوية'; lab.setAttribute('aria-label', lab.title); tools.appendChild(lab); }
+    var go = document.createElement('a'); go.className = 'inv-tool inv-go-receive'; go.href = purl + '#receive'; go.title = 'استلام الطلبيات'; go.setAttribute('aria-label', go.title);
+    go.innerHTML = recv && recv.querySelector('svg') ? recv.querySelector('svg').outerHTML : 'استلام'; tools.appendChild(go);
+    if (recv) recv.classList.add('inv-hide');
+    if (more) more.classList.add('inv-hide');
     tb.appendChild(tools);
     v.insertBefore(rail, v.firstChild);
     v.classList.add('nova-inv2');

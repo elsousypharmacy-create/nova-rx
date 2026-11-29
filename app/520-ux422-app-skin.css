@@ -1289,3 +1289,25 @@ html.nova-embed body .rcv .sret-list-head h2:not(#nx0){font-size:15px!important;
  html[data-nova-theme=light] body #novaPageView.nx-frame .nx-list>.nx-item.active:not(#nx0){background:#e8f4fa!important;border-color:#1f7aa0!important}
  html[data-nova-theme=light] body #novaPageView.nx-frame>.nx-top .nova-page-search:not(#nx0),html[data-nova-theme=light] body #novaPageView.nx-frame>.nx-top-search .nova-page-search:not(#nx0){background:#fff!important;border-color:#1f7aa0!important}
 }
+
+/* INV-DEDUP + INV-FILTERS (owner 2026-11-29): no purchases duplicates in «المخزون»; category / supplier boxes; «اطلب الناقص» */
+@media (min-width:801px){
+ html body #novaPageView.nova-inv2 .inv-hide{display:none!important}
+ html body #novaPageView.nova-inv2 .inv-tools{justify-content:flex-start}
+ html body #novaPageView.nova-inv2 .inv-tools a.inv-tool{text-decoration:none}
+ html body #novaPageView.nova-inv2 .inv-order{flex:none;display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;background:#1f4f66;border:.8px solid #4aa3c8;color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+ html body #novaPageView.nova-inv2 .inv-order:hover{background:#25607c}
+ html body #novaPageView.nova-inv2 .inv-sel{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:12px;background:#151a21;border:.8px solid #2c343e;box-sizing:border-box;cursor:pointer}
+ html body #novaPageView.nova-inv2 .inv-sel.on{border-color:#3d8fb3}
+ html body #novaPageView.nova-inv2 .inv-sel>span{flex:none;font-size:12.5px;color:#8896a4}
+ html body #novaPageView.nova-inv2 .inv-sel select:not(#nx0){flex:1;min-width:0;height:100%!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;color:#f1f3f5!important;font-size:14px!important;font-weight:600!important;cursor:pointer;outline:0}
+ html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-sel{background:#fff;border-color:#dde2e8}
+ html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-sel select:not(#nx0){color:#111!important}
+ html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-order{background:#e8f4fa;border-color:#1f7aa0;color:#0d3a4d}
+}
+@media (min-width:801px){
+ html body #novaPageView.nova-inv2 .inv-rail{gap:8px}
+ html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip:not(#nx0){height:40px!important;min-height:40px!important}
+ html body #novaPageView.nova-inv2 .inv-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ html body #novaPageView.nova-inv2 .inv-acts>.nova-inventory-action:not(#nx0){font-size:13px!important;padding:0 6px!important;white-space:nowrap}
+}
