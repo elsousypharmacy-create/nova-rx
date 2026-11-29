@@ -1311,3 +1311,27 @@ html.nova-embed body .rcv .sret-list-head h2:not(#nx0){font-size:15px!important;
  html body #novaPageView.nova-inv2 .inv-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
  html body #novaPageView.nova-inv2 .inv-acts>.nova-inventory-action:not(#nx0){font-size:13px!important;padding:0 6px!important;white-space:nowrap}
 }
+
+/* INV-COLOR (owner 2026-11-29): in «المخزون» the colour tells the state — a dot + coloured number/date, no «متوفر / ساري»
+   words (they stay for screen readers and as the tooltip). Green = fine, amber = low / near expiry, red = out / expired.
+   The same dots sit on the rail filters, so they double as the legend. */
+html body .nova-prod-cards .nova-stock:not(#nx0){display:inline-flex!important;align-items:center;gap:7px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:14px!important;font-weight:700!important;font-variant-numeric:tabular-nums}
+html body .nova-prod-cards .nova-stock::before,html body .nova-prod-cards .nova-exp-date::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;vertical-align:middle;margin-inline-end:7px}
+html body .nova-prod-cards .nova-stock .nova-stock-ic,html body .nova-prod-cards .nova-stock .nova-stock-t,html body .nova-prod-cards .nova-exp-badge{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+html body .nova-prod-cards .nova-stock-ok:not(#nx0){color:#5cc39a!important}
+html body .nova-prod-cards .nova-stock-low:not(#nx0){color:#e9b45a!important}
+html body .nova-prod-cards .nova-stock-out:not(#nx0){color:#ff6b6b!important}
+html body .nova-prod-cards .nova-stock .nova-stock-n{color:inherit!important}
+html body .nova-prod-cards .nova-exp-date{display:inline-flex;align-items:center;font-weight:600;font-variant-numeric:tabular-nums;color:#5cc39a}
+html body .nova-prod-cards [data-exp-state=d90] .nova-exp-date{color:#e9b45a}
+html body .nova-prod-cards [data-exp-state=d30] .nova-exp-date,html body .nova-prod-cards [data-exp-state=expired] .nova-exp-date{color:#ff6b6b}
+html body .nova-prod-cards .pc-exp [data-lot-count]{margin-inline-start:6px;font-size:12px}
+/* rail legend: «نواقص» / «قريب الانتهاء» amber, «نفد» red */
+html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip{position:relative}
+html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip[data-stock-filter]:not([data-stock-filter=all]):not([data-stock-filter=controlled])::before{content:"";position:absolute;top:50%;inset-inline-start:14px;width:8px;height:8px;margin-top:-4px;border-radius:50%}
+html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip[data-stock-filter]:not([data-stock-filter=all]):not([data-stock-filter=controlled]):not(#nx0){padding-inline-start:30px!important}
+html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip[data-stock-filter=low]::before,html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip[data-stock-filter=near]::before{background:#e9b45a}
+html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip[data-stock-filter=out]::before{background:#ff6b6b}
+html[data-nova-theme=light] body .nova-prod-cards .nova-stock-ok:not(#nx0),html[data-nova-theme=light] body .nova-prod-cards .nova-exp-date{color:#1a7f4b!important}
+html[data-nova-theme=light] body .nova-prod-cards .nova-stock-low:not(#nx0),html[data-nova-theme=light] body .nova-prod-cards [data-exp-state=d90] .nova-exp-date{color:#a86a00!important}
+html[data-nova-theme=light] body .nova-prod-cards .nova-stock-out:not(#nx0),html[data-nova-theme=light] body .nova-prod-cards [data-exp-state=d30] .nova-exp-date,html[data-nova-theme=light] body .nova-prod-cards [data-exp-state=expired] .nova-exp-date{color:#b42318!important}
