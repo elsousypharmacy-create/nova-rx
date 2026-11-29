@@ -1160,3 +1160,17 @@ html.nova-embed body .rcv .sret-list-sec:not(#nx0){margin:0 0 12px!important;bor
 html.nova-embed body .rcv .sret-list-head:not(#nx0){display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px}
 html.nova-embed body .rcv .sret-list-head h2:not(#nx0){font-size:15px!important;margin:0!important}
 #novaPageView:not([data-view="shift"]) #novaShiftExpBar{display:none!important}
+
+/* SALE-ALIGN (owner 2026-11-29): the sale screen uses the same frame as «الطلبيات» — 280px rail with 10px gutters,
+   search bar 44px starting 12px under the top bar, 1.6px blue border, 14px edge gutter */
+@media (min-width:801px){
+ html body.nova-rail .pos-root>.customer-sidebar:not(#nx0){flex:0 0 280px!important;width:280px!important;max-width:280px!important;min-width:280px!important;padding:12px 10px 14px!important}
+ html body .pos-root .top-header:not(#nx0){padding:12px 14px!important}
+ html body .pos-root #mainSearchInput:not(#nx0){border:1.6px solid #3d8fb3!important;background:#0d1116!important;font-size:15px!important}
+ html[data-nova-theme=light] body .pos-root #mainSearchInput:not(#nx0){background:#fff!important;border-color:#1f7aa0!important}
+ html body.nova-rail .nova-rail-box:not(#nx0){gap:10px!important}
+ html body.nova-rail .nova-rail-cust>#btnAddLoyalty:not(#nx0){margin-top:0!important}
+ html body.nova-rail .nova-rail-tiles:not(#nx0){gap:10px!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}
+ html body.nova-rail .nova-rail-tiles>.btn:not(#nx0){white-space:nowrap;padding:4px 6px!important}
+ html body.nova-rail .nova-rail-tiles>#btnNewSale:not(#nx0){padding-inline-end:28px!important}
+}
