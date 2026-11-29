@@ -58,12 +58,12 @@
   };
   // Q21-2b: owner/manager — البيع، الفواتير، الوردية، المخزون + «المزيد»; staff — البيع، الفواتير، العملاء، النواقص، الوردية (no «المزيد»)
   var ADMIN_MAIN = [['sale', 'البيع'], ['invoices', 'الفواتير'], ['shift', 'الوردية'], ['products', 'المخزون']];
-  var STAFF_MAIN = [['sale', 'البيع'], ['invoices', 'الفواتير'], ['customers', 'العملاء'], ['purchases', 'النواقص', '/purchases'], ['shift', 'الوردية']];
+  var STAFF_MAIN = [['sale', 'البيع'], ['invoices', 'الفواتير'], ['customers', 'العملاء'], ['purchases', 'الطلبيات', '/purchases'], ['shift', 'الوردية']];
   var MORE = [
     ['customers', 'العملاء'],
     ['reports', 'التقارير'],
     ['tools', 'الأدوات'],
-    ['purchases', 'النواقص', '/purchases'],
+    ['purchases', 'الطلبيات', '/purchases'],
     ['receiving', 'استلام الطلبيات'],
     ['settings', 'الإعدادات']
   ];

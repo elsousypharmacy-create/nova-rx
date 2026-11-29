@@ -273,6 +273,7 @@ const sv=window.novaSales?window.novaSales.list():[];const day=new Date().toDate
   +'</div>'
   +'<div class="nova-panel" id="novaShiftClose"><div class="nova-panel-title">'+tr('إقفال الوردية','Close shift')+' — '+pl+'</div>'
   +'<label for="novaShiftFloat" style="display:block;margin-bottom:6px">'+tr('رصيد افتتاح الدرج','Opening float')+'</label><input id="novaShiftFloat" type="number" min="0" step="0.01" inputmode="decimal" value="'+(shiftFloat||'')+'" placeholder="0.00" style="width:100%;min-height:44px;padding:8px;margin-bottom:10px;background:#0b0e11;color:#e8eef3;border:1px solid #2a3139;border-radius:8px">'
+  +[['card',tr('مبيعات فيزا','Card sales'),split.card],['wallet',tr('محافظ إلكترونية','E-wallets'),split.wallet+split.instapay]].map(t=>'<div data-shift-sale="'+t[0]+'" data-amount="'+t[2].toFixed(2)+'" style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2a3139"><span>'+t[1]+'</span><strong>'+money(t[2])+'</strong></div>').join('')
   +[['cash',tr('مبيعات نقدية','Cash sales'),split.cash],['ret',tr('مرتجعات نقدية','Cash returns'),-cashRet],['debt',tr('تحصيل مديونيات نقدًا','Cash debt collections'),cashDebt]].concat(cashOut?[['out',tr('مصروفات وسداد موردين من الدرج','Paid out of the drawer'),-cashOut]]:[]).map(t=>'<div data-shift-row="'+t[0]+'" data-amount="'+t[2].toFixed(2)+'" style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2a3139"><span>'+t[1]+'</span><strong>'+money(t[2])+'</strong></div>').join('')
   +'<div id="novaShiftExpected" data-amount="'+shiftExpected.toFixed(2)+'" style="display:flex;justify-content:space-between;padding:8px 0"><span>'+tr('المتوقع في الدرج','Expected in drawer')+'</span><strong>'+money(shiftExpected)+'</strong></div>'
   +'<div id="novaShiftFormula" data-formula="'+[shiftFloat,split.cash,-cashRet,cashDebt].concat(cashOut?[-cashOut]:[]).map(n=>n.toFixed(2)).join('|')+'" style="color:#9eacb9;font-size:13px;padding-bottom:6px">'+tr('الصيغة: افتتاح + مبيعات نقدية − مرتجعات نقدية + تحصيل','Formula: opening + cash sales − cash returns + collections')+' = '+money(shiftFloat)+' + '+money(split.cash)+' − '+money(cashRet)+' + '+money(cashDebt)+(cashOut?' − '+money(cashOut)+' '+tr('(مصروفات)','(paid out)'):'')+'</div>'
@@ -327,7 +328,9 @@ const sv=window.novaSales?window.novaSales.list():[];const day=new Date().toDate
    box.dataset.closingId=rec.id;box.innerHTML='<strong style="color:#3ddc84">✔ '+tr('تم إقفال الوردية','Shift closed')+'</strong>'+[[tr('الفترة','Period'),esc(rec.periodLabel)],[tr('رصيد الافتتاح','Opening float'),money(rec.float)],[tr('المتوقع في الدرج','Expected in drawer'),money(rec.expected)],[tr('النقدي المعدود','Counted cash'),money(rec.counted)],[tr('الفرق','Difference'),rec.diff.toFixed(2)],[tr('الوقت','Time'),esc(window.NovaFmt.formatDateTime(new Date(rec.at)))]].concat(rec.cashier?[[tr('الكاشير','Cashier'),esc(rec.cashier)]]:[]).concat(prev?[[tr('الإقفال السابق','Previous closing'),esc(window.NovaFmt.formatDateTime(new Date(prev.at)))+' — '+Number(prev.diff).toFixed(2)]]:[]).map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"><button type="button" id="novaShiftOpenNew" class="btn btn-primary nova-return-btn" style="min-height:44px">'+tr('افتح وردية جديدة','Open new shift')+'</button><button type="button" id="novaShiftPrintAfter" class="btn btn-secondary nova-return-btn" style="min-height:44px">🖨 '+tr('طباعة تقرير الوردية','Print shift report')+'</button></div>';
    const onNew=document.getElementById('novaShiftOpenNew');if(onNew)onNew.onclick=()=>{if(window.novaShiftOpen&&typeof window.novaShiftOpen.openDialog==='function')window.novaShiftOpen.openDialog();else{const ob=document.getElementById('novaShiftOpenBtn');if(ob)ob.click()}};
    const pa=document.getElementById('novaShiftPrintAfter');if(pa)pa.onclick=()=>{const pb=document.getElementById('novaPrintDay');if(pb)pb.click()};
-   if(sf)sf.value='';sc.value='';const snClear=document.getElementById('novaShiftNote');if(snClear)snClear.value='';applyCount();showLast();if(bd)bd.disabled=true};
+   if(sf)sf.value='';sc.value='';const snClear=document.getElementById('novaShiftNote');if(snClear)snClear.value='';applyCount();showLast();if(bd)bd.disabled=true;
+   // SHIFT-SIMPLE (owner 2026-11-29): closing prints the shift report right away (the preview closes itself after printing). Skipped under automation, where no printer dialog exists.
+   if(!navigator.webdriver&&typeof openDayReportPreview==='function')setTimeout(()=>{try{openDayReportPreview();const ov=document.getElementById('novaDayReportModal'),g=document.getElementById('novaDayPrintGo');if(!ov||!g)return;const shut=()=>{window.removeEventListener('afterprint',shut);setTimeout(()=>{const x=ov.querySelector('[data-dlg-close]');if(x&&ov.isConnected)x.click()},200)};window.addEventListener('afterprint',shut);g.click()}catch(e){}},300)};
   if(bd){bd.disabled=isShiftAlreadyClosed();bd.addEventListener('click',doClose)}
   sc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doClose()}});
   showLast();
@@ -876,7 +879,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     'novaShiftNotes', 'novaCashDrawerCard', 'novaExpensesSection', 'novaShiftClose'],
     products: ['novaStockCount', 'novaItemLimits', 'novaDestruction', 'novaCustomerRequests', 'novaShelfLabels', 'novaFamilyAccounts', 'novaInternalBarcodes', 'novaOfficialPrices',
     'novaAltBarcodesCard', 'novaGs1Card'] };
-  var SHIFT = ['novaShiftClose', 'novaCashDrawerCard', 'novaExpensesSection', 'novaShiftNotes', 'novaFridgeLog', 'novaControlledRegister'];
+  var SHIFT = ['novaShiftClose', 'novaShiftExpBar'];   // SHIFT-SIMPLE (2026-11-29): only close + expenses; drawer, handover notes, fridge log, controlled register live in «الأدوات»
   var HEAD = 'novaViewHead', busy = false, queued = false, waiting = 0;
   function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
   function T(a, e) { return en() ? e : a; }
@@ -915,8 +918,8 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
         if (head.getAttribute('data-sig') !== sig) {
           head.setAttribute('data-sig', sig);
           head.innerHTML = mode === 'shift'
-            ? '<div><h1>' + T('الوردية', 'Shift') + '</h1><p>' + T('فتح الوردية، عدّ الدرج، المصروفات، وإقفال الوردية', 'Open the shift, count the drawer, expenses, close the shift') + '</p></div>'
-            + '<div class="nova-view-acts"><button type="button" class="btn btn-secondary" data-shift-go="count">' + T('عدّ الدرج', 'Count the drawer') + '</button><button type="button" class="btn btn-secondary" data-shift-go="expense">' + T('مصروف من الدرج', 'Drawer expense') + '</button><button type="button" class="btn btn-primary" data-shift-go="close">' + T('إقفال الوردية', 'Close the shift') + '</button></div>'
+            ? '<div><h1>' + T('الوردية', 'Shift') + '</h1></div>'
+            + ''
             : '<div><h1>' + (card ? titleOf(card) : T('جاري التحميل…', 'Loading…')) + '</h1></div><button type="button" class="btn btn-secondary nova-view-back" data-view-back>' + T('→ الأدوات', '← Tools') + '</button>';
         }
         if (head.parentNode !== view) view.insertBefore(head, view.firstChild);   // CSS order puts it on top: never fight other cards for the first slot

@@ -31,6 +31,7 @@ const ctx = await browser.newContext({
   serviceWorkers: 'block', hasTouch: true, isMobile: true, userAgent: IPHONE_UA,
 });
 await ctx.addInitScript(() => {
+  try { localStorage.setItem('nova-theme', 'dark'); } catch (e) {} // the colours below are the dark theme; the default follows the clock
   Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => true });
   const real = window.matchMedia.bind(window);
   window.matchMedia = (q) => {

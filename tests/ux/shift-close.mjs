@@ -24,7 +24,7 @@ try {
   await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaSales, null, { timeout: 8000 });
 
   // open the shift first with float 100 via #novaShiftOpenBtn (576-shift-open.js)
-  await page.locator('.nova-tab[data-page="shift"]').click();
+  await page.evaluate(() => document.querySelector('.nova-tab[data-page="shift"]').click());
   await page.locator('#novaShiftOpenBtn').click();
   const openDlg = page.locator('[role="dialog"]', { hasText: 'رصيد الدرج' });
   await openDlg.locator('input[type="number"]').fill('100');
@@ -50,7 +50,7 @@ try {
   const r = await page.evaluate(() => { const s = window.novaSales.list().find(x => x.id.startsWith('c2-')); return window.novaSales.addReturn(s, { 0: 1 }, 'test'); });
   assert.ok(r.ok, 'return saved ' + JSON.stringify(r));
   let clicks = 0;
-  await page.locator('.nova-tab[data-page="shift"]').click(); clicks++; await sleep(500); // Q21-2f: «الوردية» is its own entry (1 click)
+  await page.locator('#novaShiftClock').click(); clicks++; await sleep(500); // SHIFT-CLOCK: the shift clock on the sale screen (1 click)
   assert.ok(clicks <= 2, 'clicks ' + clicks);
   assert.ok(await page.locator('#novaShiftClose').isVisible(), 'panel visible');
   const d = await page.evaluate(() => window.__novaRepData);
@@ -67,7 +67,7 @@ try {
   assert.ok(txt.includes('الفرق') && txt.includes('النقدي المعدود'), 'print has shift rows: ' + txt);
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => window.novaSales, null, { timeout: 8000 });
-  await page.locator('.nova-tab[data-page="shift"]').click(); await sleep(500);
+  await page.evaluate(() => document.querySelector('.nova-tab[data-page="shift"]').click()); await sleep(500);
   assert.equal(await page.locator('#novaShiftFloat').inputValue(), '100', 'float kept after reload');
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
   assert.deepEqual(errs, [], 'errors');

@@ -47,11 +47,11 @@ try {
   // ---- owner, desktop ----
   {
     const { ctx, page, errors } = await open({ width: 1366, height: 800 });
-    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'المخزون', 'التقارير', 'الأدوات', 'الإعدادات'], 'owner top nav');
+    assert.deepEqual(await topNav(page), ['البيع', 'الطلبيات', 'المخزون', 'التقارير', 'الأدوات', 'الإعدادات'], 'owner top nav');
     assert.equal(await page.locator('#novaOpsNav, .nova-ops').count(), 0, 'no «العمليات» dropdown');
     await shot(page, 'q21-owner-sale-1366');
     // f) «الوردية»: its own entry, the actions on top without scrolling
-    await page.locator('.nova-tab[data-page=shift]').click();
+    await page.locator('#novaShiftClock').click(); // SHIFT-CLOCK: «الوردية» is the clock next to ⋯ on the sale screen
     await page.waitForFunction(() => document.getElementById('novaShiftClose') && document.getElementById('novaExpensesSection'), null, { timeout: 10000 });
     await page.waitForTimeout(500);
     assert.equal(await page.evaluate(() => document.body.dataset.activePage + '/' + document.body.dataset.novaView), 'reports/shift');
@@ -59,16 +59,10 @@ try {
     assert.equal(await page.locator('.nova-tab[data-page=reports]').evaluate(e => e.classList.contains('active')), false, 'التقارير not highlighted');
     const s = await shown(page);
     assert.equal(s[0], 'novaViewHead');
-    for (const id of s.slice(1)) assert.ok(['novaShiftClose', 'novaCashDrawerCard', 'novaExpensesSection', 'novaShiftNotes', 'novaFridgeLog', 'novaControlledRegister'].includes(id), 'shift view shows only shift cards, got ' + id);
+    for (const id of s.slice(1)) assert.ok(['novaShiftClose', 'novaShiftExpBar'].includes(id), 'shift view shows only close + expenses (the rest is in «الأدوات»), got ' + id);
     assert.equal(await page.locator('#novaOwnerDashboardSection').isVisible().catch(() => false), false, 'no owner board in the shift view');
-    for (const k of ['count', 'expense', 'close']) {
-      const b = await page.locator('[data-shift-go=' + k + ']').boundingBox();
-      assert.ok(b && b.y + b.height <= 800, 'shift action «' + k + '» visible without scrolling');
-    }
-    const order = await page.evaluate(() => ['novaShiftClose', 'novaCashDrawerCard', 'novaExpensesSection'].map(id => document.getElementById(id)).filter(Boolean).map(e => e.getBoundingClientRect().top));
-    assert.ok(order.every((y, i) => i === 0 || y > order[i - 1]), 'close → drawer → expenses order');
-    await page.locator('[data-shift-go=close]').click();
-    assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'novaShiftCount', '«قفل الوردية» jumps to the counted cash');
+    assert.ok(await page.locator('#nseAdd').isVisible(), 'expense bar on the first screen');
+    assert.ok(await page.locator('#novaShiftCount').isVisible(), 'counted cash field on the first screen');
     await shot(page, 'q21-shift-1366');
     // reports page: own content only (no ops cards at the bottom)
     await page.locator('.nova-tab[data-page=reports]').click(); await page.waitForTimeout(1500);
@@ -110,13 +104,13 @@ try {
     assert.equal(await page.evaluate(() => location.hash + ' ' + document.body.dataset.novaView), '#shift shift', 'a reload keeps «الوردية»');
     // a) cashier: only the daily entries
     await asCashier(page); await page.waitForTimeout(200);
-    assert.deepEqual(await topNav(page), ['البيع', 'النواقص', 'الوردية'], 'cashier top nav');
+    assert.deepEqual(await topNav(page), ['البيع', 'الطلبيات'], 'cashier top nav');
     await page.locator('.nova-tab[data-page=sale]').click(); await page.waitForTimeout(300);
     // a cashier who reaches the reports page by its address only gets the shift view
     await page.evaluate(() => window.novaSwitchPage('reports')); await page.waitForTimeout(1200);
     assert.equal(await page.locator('#novaKpiPeriod').isVisible().catch(() => false), false, 'cashier: no owner numbers');
     assert.ok(await page.locator('#novaViewHead').isVisible(), 'cashier on reports → shift view');
-    await page.waitForSelector('#novaExpensesSection [data-nsa-act=addexp]', { state: 'visible', timeout: 10000 });
+    await page.waitForSelector('#novaShiftExpBar #nseAdd', { state: 'visible', timeout: 10000 });
     assert.equal(await page.locator('#novaSupplierAccountsSection').isVisible().catch(() => false), false, 'cashier: supplier accounts hidden');
     await shot(page, 'q21-cashier-1366');
     assert.deepEqual(errors, [], 'page errors');
@@ -127,15 +121,14 @@ try {
     const { ctx, page, errors } = await open({ width: 390, height: 844 });
     assert.deepEqual(await bottomNav(page), ['البيع', 'الفواتير', 'الوردية', 'المخزون', 'المزيد'], 'owner bottom nav');
     await page.locator('#novaBottomNav [data-bnav=more]').click();
-    assert.deepEqual(await page.locator('#novaMoreSheet .nms-item').allInnerTexts(), ['العملاء', 'التقارير', 'الأدوات', 'النواقص', 'استلام الطلبيات', 'الإعدادات'], 'owner «المزيد»');
+    assert.deepEqual(await page.locator('#novaMoreSheet .nms-item').allInnerTexts(), ['العملاء', 'التقارير', 'الأدوات', 'الطلبيات', 'استلام الطلبيات', 'الإعدادات'], 'owner «المزيد»');
     await page.locator('#novaMoreSheet [data-more=tools]').click(); await page.waitForSelector('.nth-tile');
     assert.equal(await page.locator('#novaBottomNav [data-bnav=more]').getAttribute('aria-current'), 'page', '«المزيد» marks the tools page');
     await shot(page, 'q21-tools-390');
     await page.locator('#novaBottomNav [data-bnav=shift]').click(); await page.waitForTimeout(1500);
-    for (const k of ['count', 'expense', 'close']) { const b = await page.locator('[data-shift-go=' + k + ']').boundingBox(); assert.ok(b && b.y + b.height <= 844 - 58, '390: shift action «' + k + '» above the bottom bar'); }
     await shot(page, 'q21-shift-390');
     await asCashier(page); await page.waitForTimeout(300);
-    assert.deepEqual(await bottomNav(page), ['البيع', 'الفواتير', 'العملاء', 'النواقص', 'الوردية'], 'cashier bottom nav (no «المزيد»)');
+    assert.deepEqual(await bottomNav(page), ['البيع', 'الفواتير', 'العملاء', 'الطلبيات', 'الوردية'], 'cashier bottom nav (no «المزيد»)');
     assert.deepEqual(errors, [], '390 page errors');
     await ctx.close();
   }
@@ -144,10 +137,10 @@ try {
     const acc = () => { try { localStorage.setItem('nova.auth.accounts', JSON.stringify([{ id: 'o', name: 'Owner', role: 'owner' }])); } catch {} };
     const { ctx, page } = await open({ width: 1366, height: 800 }, acc, /auth-permissions\.js/);
     await page.evaluate(() => document.querySelectorAll('#novaStaffGate, .nova-staff-gate').forEach(e => e.remove()));
-    assert.deepEqual(await topNav(page), ['البيع', 'النواقص', 'الوردية'], 'fail closed: admin entries hidden until permissions are known');
+    assert.deepEqual(await topNav(page), ['البيع', 'الطلبيات'], 'fail closed: admin entries hidden until permissions are known');
     await page.evaluate(() => { window.novaPerms = { can: () => true, require: () => true }; });
     await page.waitForTimeout(1800);
-    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'المخزون', 'التقارير', 'الأدوات', 'الإعدادات'], 'permissions loaded (owner) → admin entries come back');
+    assert.deepEqual(await topNav(page), ['البيع', 'الطلبيات', 'المخزون', 'التقارير', 'الأدوات', 'الإعدادات'], 'permissions loaded (owner) → admin entries come back');
 
     // Batch 5: Invoices & Customers shortcuts live in POS header with instant return to open sale
     await page.click('#btnSaleInvoices');

@@ -61,15 +61,15 @@ try {
   const frame = page.frameLocator('#receiveFrame');
   await frame.locator('.rcv').waitFor();
   assert.equal(await frame.locator('.nova-nav-row').isVisible(), false, 'embedded receiving hides the app top bar');
-  assert.ok((await frame.locator('.rcv-kpi strong').first().evaluate(e => parseFloat(getComputedStyle(e).fontSize))) >= 24, 'KPI numbers readable');
+  assert.equal(await frame.locator('.rcv-kpis').isVisible(), false, 'embedded receiving drops the KPI tiles (owner 2026-11-29)');
   await page.screenshot({ path: SHOTS + '/02-receive.png' });
-  // PUR-01 dialog opens directly from the primary button
-  await frame.locator('[data-rcv="new"]').click();
-  await frame.locator('#rcvForm').waitFor();
+  // RCV-WS (owner 2026-11-29): the invoice is the screen itself (sale-screen logic) — open, with the scan bar focusable
+  await frame.locator('#rcvForm.rcv-inline #rcvScan').waitFor();
+  assert.equal(await frame.locator('#rcvForm [data-rcv-close].rcv-x').isVisible(), false, 'no dialog close button on the screen');
   await page.screenshot({ path: SHOTS + '/03-receive-dialog.png' });
-  await frame.locator('[data-rcv-close]').first().click();
-  // empty state -> طلب
-  await frame.locator('[data-rcv="needs"]').click();
+  // the duplicate history section (with «اطلب من النواقص») is hidden in the embed; the tabs do that job
+  assert.equal(await frame.locator('[data-rcv="needs"]').isVisible(), false);
+  await page.locator('#tabNeeds').click();
   await page.waitForFunction(() => document.getElementById('tabNeeds').getAttribute('aria-selected') === 'true');
   await page.locator('#tabHistory').click();
   assert.ok((await page.locator('#panelHistory').innerText()).includes('سجل الفواتير'));

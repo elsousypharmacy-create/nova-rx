@@ -185,3 +185,90 @@ html[data-nova-theme=light] .rcv-review-scroll .rcv-difference{background:#fef3c
 html[data-nova-theme=light] .rcv-review-scroll small{color:#92400e!important}
 html[data-nova-theme=light] .rcv-audit{border-color:#d5dbe2!important;background:#f8f9fb!important;color:#1d1d1f!important}
 html[data-nova-theme=light] .rcv-control-body [role=alert],html[data-nova-theme=light] .rcv-err,html[data-nova-theme=light] .rcv-msg{color:#b42318!important}
+
+/* RCV-FLOW (owner 2026-11-29): one tap on a waiting order opens its invoice ready; the eye only meets what needs a decision */
+.rcv-po[data-rcv-card]{cursor:pointer;transition:border-color .15s,transform .15s}
+.rcv-po[data-rcv-card]:hover{border-color:var(--ui-accent,#4aa3c7)!important}
+.rcv-po[data-rcv-card]:active{transform:scale(.995)}
+.rcv-po-items{margin:6px 0 0;font-size:13px;color:#b8c2cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-nova-theme=light] .rcv-po-items{color:#4d5965}
+.rcv-po-foot [data-rcv-po]{min-height:44px;padding:0 22px!important;font-size:15px!important}
+.rcv-rev>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:4px 0}
+.rcv-rev>summary::-webkit-details-marker{display:none}
+.rcv-rev>summary h3{margin:0!important}
+.rcv-rev-state{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(61,220,132,.12);color:#3ddc84}
+.rcv-rev-state[data-diff="1"]{background:rgba(255,176,32,.14);color:#ffb020}
+html[data-nova-theme=light] .rcv-rev-state{color:#0f7a43;background:#e8f7ef}
+html[data-nova-theme=light] .rcv-rev-state[data-diff="1"]{color:#8a5a00;background:#fff4dc}
+@media (min-width:901px){
+ .rcv-dlg{width:min(1120px,100%)!important}
+ .rcv-grid .rcv-line+.rcv-line{padding-top:8px!important}
+ .rcv-grid .rcv-line+.rcv-line .rcv-lbl{display:none!important}
+ .rcv-grid .rcv-line{align-items:center!important}
+}
+@media (min-width:901px){
+ .rcv-grid .rcv-line:not(#nx0){margin:0 18px!important;padding:6px 4px!important;border:0!important;border-bottom:1px solid #232a32!important;border-radius:0!important;background:transparent!important}
+ .rcv-grid .rcv-line:first-child:not(#nx0){padding-top:2px!important}
+ html[data-nova-theme=light] .rcv-grid .rcv-line:not(#nx0){background:transparent!important;border-color:#e3e8ee!important}
+}
+
+/* RCV-WS (owner 2026-11-29): receiving inside «الطلبيات» = the sale-screen layout: invoice + scan + lines | side column */
+html.nova-embed body .nova-page-view:has(>.rcv-ws):not(#nx0){padding:0!important;height:100vh;overflow:hidden}
+.rcv.rcv-ws:not(#nx0){padding:0!important;height:100%;max-width:none!important}
+.rcv.rcv-ws>:not(.rcv-ov):not(#nx0){display:none!important}
+.rcv-ov.rcv-inline:not(#nx0){position:static;inset:auto;z-index:auto;background:none;padding:0;display:block;height:100%}
+.rcv-inline .rcv-dlg:not(#nx0){width:100%!important;max-width:none;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;background:transparent;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"h side" "meta side" "scan side" "lines side" "rev side";overflow:hidden}
+.rcv-inline .rcv-dlg-h:not(#nx0){grid-area:h;padding:12px 18px 0;border:0}
+.rcv-inline .rcv-dlg-h h2:not(#nx0){font-size:16px}
+.rcv-inline .rcv-dlg-h .rcv-x,.rcv-inline .rcv-add,.rcv-inline .rcv-dlg-btns [data-rcv-close]{display:none!important}
+.rcv-inline .rcv-meta:not(#nx0){grid-area:meta;padding:10px 18px 0}
+.rcv-inline .rcv-scan{grid-area:scan;position:relative;padding:10px 18px}
+.rcv-inline .rcv-scan input{width:100%;height:52px;border-radius:14px;padding:0 16px;font-size:16px;font-weight:600;border:1.5px solid var(--ui-accent,#4aa3c7);background:var(--ui-surface-2,#1c2229);color:inherit;outline:none}
+.rcv-inline .rcv-scan input:focus{box-shadow:0 0 0 3px rgba(74,163,199,.25)}
+.rcv-inline .rcv-scan .rcv-sug{inset-inline:18px;top:calc(100% - 6px)}
+.rcv-inline #rcvLines:not(#nx0){grid-area:lines;overflow:auto;max-height:none;min-height:0;padding-bottom:8px}
+.rcv-inline #rcvLines:empty::before{content:"امسح الباركود أو اكتب اسم الصنف فوق — الأصناف هتنزل هنا.";display:block;margin:28px 18px;padding:28px;border:1.5px dashed #2c343e;border-radius:14px;text-align:center;color:#8d99a6;font-size:14px}
+.rcv-inline #rcvReview:not(#nx0){grid-area:rev;padding:0 18px 10px;max-height:34vh;overflow:auto}
+.rcv-inline .rcv-tools{display:flex;gap:8px;margin-inline-start:auto;align-items:center}
+.rcv-inline .rcv-tool{width:44px;height:44px;border-radius:12px;border:1px solid #2c343e;background:#1c2229;color:inherit;display:inline-flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+.rcv-inline .rcv-tool:hover{filter:brightness(1.15)}
+.rcv-inline .rcv-more{position:relative}
+.rcv-inline .rcv-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:30;min-width:200px;padding:6px;border-radius:14px;border:1px solid #2c343e;background:#1a1f25;box-shadow:0 12px 32px #000a;display:flex;flex-direction:column;gap:2px}
+.rcv-inline .rcv-menu[hidden]{display:none}
+.rcv-inline .rcv-menu button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;text-align:start;cursor:pointer}
+.rcv-inline .rcv-menu button:hover{background:#232b35}
+.rcv-inline .rcv-side{grid-area:side;display:flex;flex-direction:column;min-height:0;gap:10px;padding:14px;border-inline-start:1px solid #232a32;background:#12161b}
+.rcv-inline .rcv-side h3{margin:0;font-size:14px;color:#9aa6b2}
+.rcv-inline .rcv-side-list{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.rcv-inline .rcv-side-po{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-height:56px;padding:10px 12px;border-radius:12px;border:1px solid #2c343e;background:#1a1f25;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.rcv-inline .rcv-side-po b{font-size:14px}
+.rcv-inline .rcv-side-po small{font-size:12px;color:#9aa6b2}
+.rcv-inline .rcv-side-po:hover,.rcv-inline .rcv-side-po.on{border-color:var(--ui-accent,#4aa3c7);background:rgba(74,163,199,.1)}
+.rcv-inline .rcv-side-empty{margin:0;font-size:13px;color:#8d99a6;line-height:1.6}
+.rcv-inline .rcv-side .rcv-dlg-f:not(#nx0){position:static;margin:0;padding:12px 0 0;border-top:1px solid #232a32;background:transparent;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.rcv-inline .rcv-side .rcv-sum:not(#nx0){display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:13px;color:#9aa6b2}
+.rcv-inline .rcv-side .rcv-sum b{grid-column:1/-1;font-size:26px;color:#e8eef3;font-variant-numeric:tabular-nums}
+.rcv-inline .rcv-side .rcv-dlg-btns:not(#nx0){width:100%;margin:0}
+.rcv-inline .rcv-side #rcvOk:not(#nx0){width:100%;min-height:56px;border-radius:14px;font-size:16px;font-weight:800}
+.rcv-inline .rcv-line.rcv-flash{animation:rcvFlash 1s ease-out}
+@keyframes rcvFlash{from{background:rgba(74,163,199,.22)}to{background:transparent}}
+html[data-nova-theme=light] .rcv-inline .rcv-side{background:#f7f9fb;border-color:#e3e8ee}
+html[data-nova-theme=light] .rcv-inline .rcv-side-po,html[data-nova-theme=light] .rcv-inline .rcv-tool,html[data-nova-theme=light] .rcv-inline .rcv-menu{background:#fff;border-color:#d5dbe2}
+html[data-nova-theme=light] .rcv-inline .rcv-scan input{background:#fff}
+html[data-nova-theme=light] .rcv-inline .rcv-side .rcv-sum b{color:#1d1d1f}
+html[data-nova-theme=light] .rcv-inline .rcv-menu button:hover{background:#eef2f6}
+html[data-nova-theme=light] .rcv-inline #rcvLines:empty::before{border-color:#d5dbe2;color:#6b7785}
+.rcv-inline .rcv-side .rcv-dlg-f>*:not(#nx0){flex:none;flex-basis:auto;order:0;margin:0;max-width:100%}
+.rcv-inline .rcv-side .rcv-dlg-btns:not(#nx0){order:9}
+.rcv-inline .rcv-side .rcv-missing:not(#nx0){font-size:12px;line-height:1.6}
+html body .rcv-inline .rcv-scan input:not(#nx0){height:52px;border-radius:14px;padding:0 16px;font-size:16px;font-weight:600;border:1.5px solid var(--ui-accent,#4aa3c7)!important}
+.rcv-inline .rcv-grid .rcv-line:not(#nx0){grid-template-columns:minmax(140px,2fr) 100px 62px 88px 88px 88px minmax(70px,.8fr) 82px 32px!important;gap:8px!important;margin:0 18px!important}
+.rcv-inline .rcv-grid .rcv-line input:not(#nx0){min-width:0;width:100%}
+html body .rcv-ov.rcv-inline .rcv-scan input#rcvScan:not(#nx0){border:1.5px solid var(--ui-accent,#4aa3c7)!important;height:52px!important;border-radius:14px!important;font-size:16px!important}
+@media (max-width:900px){
+ html.nova-embed body .nova-page-view:has(>.rcv-ws):not(#nx0){height:auto;overflow:visible}
+ .rcv-inline .rcv-dlg:not(#nx0){display:flex;flex-direction:column;height:auto;overflow:visible}
+ .rcv-inline .rcv-side:not(#nx0){border-inline-start:0;border-top:1px solid #232a32}
+ .rcv-inline .rcv-side-list:not(#nx0){max-height:40vh}
+}
+html[data-nova-theme=light] .rcv-inline .rcv-side .rcv-missing:not(#nx0){color:#8a5a00}

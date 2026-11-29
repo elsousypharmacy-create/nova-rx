@@ -1138,3 +1138,18 @@ html[data-nova-theme=light][data-nx-page=purchases] .nova-topbar nav>a:not([aria
 html[data-nova-theme=light][data-nx-page=purchases] .nova-topbar nav>a:not([aria-current]):not(#nx0):hover{background:#eef1f5!important;color:#1f2933!important}
 html[data-nova-theme=light][data-nx-page=purchases] .nova-topbar .nova-brand-name:not(#nx0){color:#1d1d1f!important}
 html[data-nova-theme=light][data-nx-page=purchases] .nova-topbar .nova-brand-name span{color:#5b6774}
+/* owner 2026-11-29: the «طلب» tab already names the screen — the «النواقص» heading stays for screen readers only */
+html[data-nx-page=purchases] .needs-h1:not(#nx0){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important}
+html[data-nx-page=purchases] .nova-topbar nav>a[href="/#shift"]:not(#nx0){display:none!important} /* the shift is the clock on the sale screen now */
+/* owner 2026-11-29: one tidy top row in «طلب» — search on the right, supplier + coverage on the left; table under it */
+@media (min-width:801px){
+html[data-nx-page=purchases] #needsMain:not(#nx0){display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:10px;row-gap:12px;align-content:start;padding:0 14px 14px!important}
+html[data-nx-page=purchases] #needsMain>.needs-sbox:not(#nx0){grid-column:1;grid-row:1;padding:0!important;margin:0!important}
+html[data-nx-page=purchases] #needsMain>.needs-sbox .needs-sfield:not(#nx0){margin:0!important}
+html[data-nx-page=purchases] #needsMain>.needs-hd:not(#nx0){grid-column:2;grid-row:1;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;display:flex;align-items:center}
+html[data-nx-page=purchases] #needsMain>.needs-hd .needs-sp{display:none}
+html[data-nx-page=purchases] #needsMain>.needs-hd .needs-sel:not(#nx0){height:44px!important;min-height:44px!important;border-radius:12px!important}
+html[data-nx-page=purchases] #needsMain>.needs-tw:not(#nx0){grid-column:1/-1;grid-row:2;margin:0!important}
+html[data-nx-page=purchases] #needsMain>:not(.needs-sbox):not(.needs-hd):not(.needs-tw){grid-column:1/-1}
+html[data-nx-page=purchases] .needs-col:not(#nx0){padding-top:0!important}
+}

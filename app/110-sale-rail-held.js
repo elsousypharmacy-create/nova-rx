@@ -377,3 +377,42 @@
     if (row) new MutationObserver(function () { arrange(); }).observe(row, { childList: true, subtree: true });
   }
 })();
+
+/* SHIFT-CLOCK (owner 2026-11-29): «الوردية» left the top bar; on the sale screen it is this small clock next to ⋯ — how long the shift has been open (green) or
+   «مقفولة» (grey) at a glance; a tap opens «الوردية». */
+(function () {
+  'use strict';
+  var ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
+  function state() {
+    try {
+      var st = JSON.parse(localStorage.getItem('nova-rx-shift-v1') || '{}') || {}, at = Number(st.openedAt);
+      if (!(at > 0) || Number(st.closedAt) >= at) return null;
+      var m = Math.max(0, Math.floor((Date.now() - at) / 60000));
+      var d = new Date(at);
+      return { txt: Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2), from: ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) };
+    } catch (e) { return null; }
+  }
+  function render() {
+    var wrap = document.querySelector('.nova-more-wrap'); if (!wrap || !wrap.parentNode) return;
+    var b = document.getElementById('novaShiftClock');
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button'; b.id = 'novaShiftClock'; b.className = 'btn nova-shift-clock'; b.innerHTML = ICON;
+      b.addEventListener('click', function () { var t = document.querySelector('.nova-tab[data-page="shift"]'); if (t) t.click(); });
+    }
+    if (b.nextSibling !== wrap) wrap.parentNode.insertBefore(b, wrap);
+    var s = state(), label = s ? s.txt : (en() ? 'Closed' : 'مقفولة');
+    if (b.getAttribute('data-time') !== label) b.setAttribute('data-time', label);
+    b.setAttribute('data-open', s ? '1' : '0');
+    var tip = s ? (en() ? 'Shift open since ' : 'الوردية مفتوحة من ') + s.from : (en() ? 'Shift is closed — tap to open it' : 'الوردية مقفولة — دوس عشان تفتحها');
+    if (b.title !== tip) { b.title = tip; b.setAttribute('aria-label', tip); }
+  }
+  function init() {
+    render(); setInterval(render, 15000);
+    window.addEventListener('storage', render);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
+    document.addEventListener('click', function () { setTimeout(render, 400); }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

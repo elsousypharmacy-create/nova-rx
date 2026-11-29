@@ -82,23 +82,18 @@ try {
     assert.ok((await page.locator('#novaOwnerDashboardSection').innerText()).includes('تقرير اليوم'), '«تقرير اليوم»');
     // g) drawer expense: <= 200 in one step as the device owner (no accounts)
     await page.evaluate(() => window.novaSwitchPage('shift'));
-    await page.waitForSelector('#novaExpensesSection [data-nsa-act=addexp]', { timeout: 10000 });
-    await page.locator('[data-shift-go=expense]').click();
-    await page.waitForSelector('#nsaExpAmt', { timeout: 5000 });
-    await page.locator('#nsaExpAmt').fill('300');
-    assert.equal((await page.locator('#nsaExpGo').innerText()).trim(), 'تسجيل للاعتماد', 'over 200 → approval');
-    await page.locator('#nsaExpAmt').fill('50');
-    assert.equal((await page.locator('#nsaExpGo').innerText()).trim(), 'اصرف من الدرج', 'up to 200 → paid at once');
-    await page.locator('#nsaExpDoc').fill('مياه للصيدلية');
+    // SHIFT-SIMPLE: the expense bar on the shift page (category + amount + note, from the drawer or the main safe)
+    await page.waitForSelector('#nseCat', { timeout: 10000 });
+    await page.locator('#nseCat').selectOption('utilities'); await page.locator('#nseAmt').fill('50'); await page.locator('#nseWhy').fill('مياه للصيدلية');
     await shot(page, 'q21r-expense-1366');
-    await page.locator('#nsaExpGo').click(); await page.waitForTimeout(700);
-    const st = await page.evaluate(() => ({ exp: window.NovaSupplierAccounts ? null : null, cash: JSON.parse(localStorage.getItem('nova-rx-cash-out-v1') || '[]') }));
+    await page.locator('#nseAdd').click(); await page.waitForTimeout(900);
+    const st = await page.evaluate(() => ({ cash: JSON.parse(localStorage.getItem('nova-rx-cash-out-v1') || '[]') }));
     assert.ok(st.cash.some(c => Number(c.amount) === 50), 'drawer cash-out recorded');
-    assert.ok((await page.locator('#novaExpensesSection').innerText()).includes('اتصرف'), 'expense shows as paid');
+    await page.waitForSelector('#nseLog li:not(.nse-empty)');
+    assert.ok((await page.locator('#nseLog').innerText()).includes('مياه للصيدلية'), 'expense listed under the bar');
     // above 200 with no accounts: still needs a signed-in approver flow
-    await page.locator('[data-shift-go=expense]').click(); await page.waitForSelector('#nsaExpAmt');
-    await page.locator('#nsaExpAmt').fill('300'); await page.locator('#nsaExpDoc').fill('x'); await page.locator('#nsaExpGo').click(); await page.waitForTimeout(300);
-    assert.ok((await page.locator('body').innerText()).includes('لازم يكون في مستخدم مسجل دخول'), 'over 200 without accounts is refused');
+    await page.locator('#nseCat').selectOption('other'); await page.locator('#nseAmt').fill('300'); await page.locator('#nseAdd').click(); await page.waitForTimeout(300);
+    assert.ok((await page.locator('#nseErr').innerText()).includes('لازم يكون في مستخدم مسجل دخول'), 'over 200 without accounts is refused');
     // the same quick path is limited in the data layer, not only in the screen
     const refused = await page.evaluate(async () => { await window.novaLazy.load(); const p = window.NovaSupplierAccounts || window.novaSupplierAccounts; return typeof p; });
     assert.ok(refused, 'module loaded');

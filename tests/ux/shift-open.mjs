@@ -34,7 +34,7 @@ try {
   assert.match(await page.locator('#novaShiftOpenBox').innerText(), /الوردية مفتوحة من/);
   assert.equal(await page.locator('#novaShiftExpected').getAttribute('data-amount'), '350.00', 'expected = 300 float + 50 cash sale');
   // count by notes: 200x1 + 50x3 + 0.25x3 = 350.75
-  await page.click('#novaShiftDenomBtn');
+  await page.evaluate(() => document.getElementById('novaShiftDenomBtn').click()); // SHIFT-SIMPLE: hidden on the shift page, the dialog still works
   await page.locator('[data-denom="200"]').fill('1'); await page.locator('[data-denom="50"]').fill('3'); await page.locator('[data-denom="0.25"]').fill('3');
   assert.match(await page.locator('#novaShiftDenomTotal').innerText(), /350\.75/);
   await page.locator('[role=dialog][aria-modal=true]').last().locator('.btn-primary').click();

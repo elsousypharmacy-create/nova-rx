@@ -1064,3 +1064,99 @@ html body #checkoutModal .pay-method-btn[data-method="wallet"]>span::after{conte
 html[dir=ltr] body #checkoutModal .pay-method-btn[data-method="wallet"]>span::after{content:'Wallet'}
 html body #checkoutModal .pay-method-btn>span:not([data-nova-tl]){font-size:13.5px;font-weight:700}
 html body #checkoutModal .modal-card:not(#nx0){position:relative!important}
+
+/* SHIFT-SIMPLE (2026-11-29): the shift page fits one screen — close card on one side, drawer / expenses / notes on the other; only the needed lines */
+#novaPageView[data-view=shift] #novaShiftFormula{display:none!important}
+#novaPageView[data-view=shift] [data-shift-row]:not([data-shift-row=cash])[data-amount="0.00"]{display:none!important}
+#novaPageView[data-view=shift] #novaShiftClose:not(:has(#novaShiftNoteReq:not([hidden]))) :is(label[for=novaShiftNote],#novaShiftNote){display:none!important}
+#novaPageView[data-view=shift] #novaExpensesSection .nsa-toolbar{display:none!important}
+#novaPageView[data-view=shift] .nova-view-head p{display:none}
+@media (min-width:1100px){
+#novaPageView[data-view=shift]{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+#novaPageView[data-view=shift]>#novaViewHead{grid-column:1/-1}
+#novaPageView[data-view=shift]>#novaShiftClose{grid-column:1;grid-row:2/span 3;margin:0!important}
+#novaPageView[data-view=shift]>:is(#novaCashDrawerCard,#novaExpensesSection,#novaShiftNotes){grid-column:2;margin:0!important}
+#novaPageView[data-view=shift]>[data-rtab-off]{display:none!important}
+}
+#novaPageView[data-view=shift] #novaShiftClose>.nova-panel-title{display:none}
+#novaPageView[data-view=shift] #novaShiftDenomBtn:not(#nx0){display:inline-flex;width:auto!important;min-height:36px!important;margin:0 0 10px!important;padding:0 12px!important;font-size:13px!important;background:transparent!important;border:1px solid var(--ui-line,#2c343e)!important}
+#novaPageView[data-view=shift] #novaShiftClose label{color:var(--ui-muted,#9aa6b2);font-size:13px}
+
+/* SHIFT-SIMPLE 2 (2026-11-29, owner): no note counting, card + wallet sales, timer on the close button, one expense bar */
+#novaPageView[data-view=shift] #novaShiftDenomBtn{display:none!important}
+#novaPageView[data-view=shift] #novaShiftOpenBox:not(:has(#novaShiftOpenBtn)){display:none!important}
+#novaPageView[data-view=shift] [data-shift-sale] span{color:var(--ui-muted,#9aa6b2)}
+#novaPageView[data-view=shift] .nova-shift-acts:not(#nx0){display:grid!important;grid-template-columns:1fr auto;gap:8px!important;margin-top:6px}
+#novaPageView[data-view=shift] #novaShiftDo:not(#nx0){min-height:56px!important;font-size:17px!important;font-weight:800!important;border-radius:14px!important;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+#novaPageView[data-view=shift] #novaShiftDo[data-timer]::after{content:attr(data-timer);direction:ltr;font:700 14px/1 ui-monospace,Consolas,monospace;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.18)}
+#novaPageView[data-view=shift] #novaShiftPrint:not(#nx0){min-height:56px!important;border-radius:14px!important;font-size:13px!important}
+@media (min-width:1100px){#novaPageView[data-view=shift]>#novaShiftExpBar{grid-column:2;margin:0!important}}
+#novaShiftExpBar .nse-hint{margin:0 0 10px;color:var(--ui-muted,#9aa6b2);font-size:13px}
+#novaShiftExpBar .nse-bar{display:grid;grid-template-columns:auto minmax(0,.7fr) minmax(0,1.3fr) auto;gap:8px;align-items:center}
+#novaShiftExpBar .nse-src{display:inline-flex;padding:3px;gap:3px;border-radius:10px;background:var(--ui-surface-2,#1c2229);border:1px solid var(--ui-line,#2c343e)}
+#novaShiftExpBar .nse-src button{min-height:38px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--ui-muted,#9aa6b2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+#novaShiftExpBar .nse-src button[aria-pressed=true]{background:var(--ui-soft,#1d3340);color:var(--ui-soft-t,#bfe3f2)}
+#novaShiftExpBar input{min-height:44px;width:100%;min-width:0;box-sizing:border-box;padding:0 12px;border-radius:10px;border:1px solid var(--ui-line,#2c343e);background:var(--ui-input,#0d1117);color:inherit;font:inherit}
+#novaShiftExpBar #nseAdd{min-height:44px;padding:0 18px;border-radius:10px;font-weight:800;white-space:nowrap}
+#novaShiftExpBar #nseErr{margin-top:8px;color:#ff8a8a;font-weight:700;font-size:13px}
+#novaShiftExpBar .nse-log{list-style:none;margin:12px 0 0;padding:0;max-height:360px;overflow:auto}
+#novaShiftExpBar .nse-log li{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;min-height:40px;padding:4px 2px;border-top:1px solid var(--ui-line,#2a3139);font-size:14px}
+#novaShiftExpBar .nse-log li.nse-empty{display:block;color:var(--ui-muted,#9aa6b2);padding:12px 2px}
+#novaShiftExpBar .nse-t{direction:ltr;color:var(--ui-muted,#9aa6b2);font-size:12.5px}
+#novaShiftExpBar .nse-r{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#novaShiftExpBar .nse-s{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--ui-surface-2,#1c2229);color:var(--ui-muted,#9aa6b2);white-space:nowrap}
+#novaShiftExpBar .nse-s[data-src=vault]{color:#d9b55a}
+@media (max-width:700px){#novaShiftExpBar .nse-bar{grid-template-columns:1fr 1fr}#novaShiftExpBar .nse-src{grid-column:1/-1}#novaShiftExpBar #nseWhy{grid-column:1/-1}#novaShiftExpBar #nseAdd{grid-column:1/-1}}
+html[data-nova-theme=light] #novaShiftExpBar input{background:#fff;border-color:#d5dbe2}
+html[data-nova-theme=light] #novaShiftExpBar .nse-src,html[data-nova-theme=light] #novaShiftExpBar .nse-s{background:#f1f3f6;border-color:#dde2e8;color:#4d5965}
+html[data-nova-theme=light] #novaShiftExpBar .nse-src button{color:#4d5965}
+html[data-nova-theme=light] #novaShiftExpBar .nse-src button[aria-pressed=true]{background:#fff;color:#1d1d1f;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+html[data-nova-theme=light] #novaShiftExpBar .nse-s[data-src=vault]{color:#8a6100}
+
+#novaShiftExpBar .nse-bar{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto!important;grid-template-areas:"src cat cat cat" "amt why why add"}
+#novaShiftExpBar .nse-src{grid-area:src}
+#novaShiftExpBar #nseCat{grid-area:cat;min-height:44px;width:100%;box-sizing:border-box;padding:0 12px;border-radius:10px;border:1px solid var(--ui-line,#2c343e);background:var(--ui-input,#0d1117);color:inherit;font:inherit}
+#novaShiftExpBar #nseAmt{grid-area:amt}
+#novaShiftExpBar #nseWhy{grid-area:why}
+#novaShiftExpBar #nseAdd{grid-area:add}
+html[data-nova-theme=light] #novaShiftExpBar #nseCat{background:#fff;border-color:#d5dbe2}
+@media (max-width:700px){#novaShiftExpBar .nse-bar{grid-template-columns:1fr 1fr!important;grid-template-areas:"src src" "cat cat" "amt amt" "why why" "add add"}}
+
+/* SHIFT-SIMPLE (owner 2026-11-29): «الوردية» lives in the sale ⋯ menu; the menu opens inside the screen with even items */
+html body .nova-nav .nova-tab[data-page="shift"]:not(#nx0){display:none!important}
+html body #novaSaleMoreMenu:not(#nx0){left:0!important;right:auto!important;min-width:232px;padding:6px!important;border-radius:14px!important;display:flex;flex-direction:column;gap:2px}
+html body #novaSaleMoreMenu[hidden]:not(#nx0){display:none!important}
+html[dir=ltr] body #novaSaleMoreMenu:not(#nx0){left:auto!important;right:0!important}
+html body #novaSaleMoreMenu .nova-more-item:not(#nx0){display:flex!important;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:44px!important;padding:0 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;font-size:14px!important;font-weight:600!important;text-align:start!important;white-space:nowrap}
+html body #novaSaleMoreMenu .nova-more-item:not(#nx0):hover{background:var(--ui-sec,#232b35)!important}
+
+/* SHIFT-CLOCK: shift time pill beside ⋯ */
+html body .nova-shift-clock:not(#nx0){display:inline-flex!important;align-items:center;gap:7px;height:44px;min-width:44px;padding:0 12px!important;border-radius:12px!important;border:1px solid var(--ui-line,#2c343e)!important;background:var(--ui-surface-2,#1c2229)!important;color:var(--ui-muted,#9aa6b2)!important;cursor:pointer;flex:none;white-space:nowrap}
+html body .nova-shift-clock::after{content:attr(data-time);font:700 14px/1 ui-monospace,Consolas,monospace;direction:ltr}
+html body .nova-shift-clock[data-open="0"]::after{font-family:inherit;font-size:13px}
+html body .nova-shift-clock[data-open="1"]:not(#nx0){color:#3ddc84!important;border-color:rgba(61,220,132,.35)!important;background:rgba(61,220,132,.08)!important}
+html body .nova-shift-clock[data-open="1"] svg{animation:nscPulse 2.4s ease-in-out infinite}
+@keyframes nscPulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){html body .nova-shift-clock svg{animation:none!important}}
+html body .nova-shift-clock:not(#nx0):hover{filter:brightness(1.12)}
+html[data-nova-theme=light] body .nova-shift-clock:not(#nx0){background:#f4f6f8!important;border-color:#d5dbe2!important;color:#4d5965!important}
+html[data-nova-theme=light] body .nova-shift-clock[data-open="1"]:not(#nx0){color:#0f7a43!important;background:#e8f7ef!important;border-color:#a8dcbf!important}
+
+/* RCV-EMBED (owner 2026-11-29): «استلام» inside الطلبيات — only what is used: the actions, then the orders waiting; the
+   history has its own «سجل الفواتير» tab, the tab already names the screen, the KPI tiles were noise */
+html.nova-embed body .rcv .rcv-head>div:first-child:not(#nx0),html.nova-embed body .rcv .rcv-kpis:not(#nx0){display:none!important}
+html.nova-embed body .rcv>.rcv-sec:nth-of-type(2):not(#nx0){display:none!important}
+html.nova-embed body .rcv{padding:12px 14px!important;max-width:none!important}
+html.nova-embed body .rcv-head:not(#nx0){display:block!important;margin:0 0 12px!important;padding:0!important;border:0!important}
+html.nova-embed body .rcv-actions:not(#nx0){display:grid!important;grid-template-columns:1.4fr 1fr 1fr;gap:10px;width:100%}
+html.nova-embed body .rcv-actions .rcv-btn:not(#nx0){min-height:56px!important;border-radius:14px!important;font-size:15px!important;font-weight:800!important;justify-content:center}
+html.nova-embed body .rcv-actions .rcv-btn.primary:not(#nx0){order:-1}
+html.nova-embed body .rcv-sec:not(#nx0){border-radius:14px!important;padding:14px 16px!important;margin:0 0 12px!important}
+html.nova-embed body .rcv-sec-h h2:not(#nx0){font-size:15px!important}
+html.nova-embed body .rcv-empty-line:not(#nx0){font-size:13px;margin:6px 0 0!important}
+html.nova-embed body .nova-page-view:has(>.rcv):not(#nx0){padding-top:0!important}
+html.nova-embed body .rcv .sret-list-sec:has(>.rcv-empty-line):not(#nx0){display:none!important}
+html.nova-embed body .rcv .sret-list-sec:not(#nx0){margin:0 0 12px!important;border-radius:14px!important;padding:14px 16px!important}
+html.nova-embed body .rcv .sret-list-head:not(#nx0){display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px}
+html.nova-embed body .rcv .sret-list-head h2:not(#nx0){font-size:15px!important;margin:0!important}
+#novaPageView:not([data-view="shift"]) #novaShiftExpBar{display:none!important}

@@ -13023,6 +13023,9 @@
     ['novaFridgeLog', 'legal', 'حرارة التلاجة', 'Fridge temperature', 'تسجيل الحرارة كل يوم'],
     ['novaLicenseReminders', 'legal', 'تجديد الرخص', 'Licence renewals', 'الرخص والشهادات ومواعيدها'],
     ['novaSensitiveLogSection', 'legal', 'سجل العمليات الحساسة', 'Sensitive operations log', 'مين عمل إيه وإمتى'],
+    ['novaExpensesSection', 'money', 'المصروفات والاعتماد', 'Expenses & approvals', 'اعتماد المصروفات الكبيرة وسجلها'],
+    ['novaShiftNotes', 'staff', 'دفتر تسليم الوردية', 'Shift handover notes', 'ملاحظة للوردية الجاية'],
+    ['novaCashDrawerCard', 'staff', 'درج الكاش', 'Cash drawer', 'فتح الدرج وسجل الفتح'],
     ['novaStaffStatsCard', 'staff', 'الحضور ومبيعات الموظفين', 'Attendance & staff sales', 'حضور وانصراف ومبيعات كل موظف'],
     ['novaPayroll', 'staff', 'المرتبات والعمولات', 'Payroll & commissions', 'المرتب والتارجت']
   ];
@@ -13030,7 +13033,7 @@
     novaInternalBarcodes: 1, novaOfficialPrices: 1, novaAltBarcodesCard: 1, novaGs1Card: 1 };
   var QUICK = [
     ['receiving', 'استلام فاتورة مورد', 'Receive a supplier invoice'],
-    ['purchases', 'النواقص وطلبيات الموردين', 'Shortages & supplier orders'],
+    ['purchases', 'الطلبيات والنواقص', 'Orders & shortages'],
     ['shift', 'الوردية', 'Shift'],
     ['settings', 'الإعدادات', 'Settings']
   ];

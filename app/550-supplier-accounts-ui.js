@@ -1401,6 +1401,36 @@
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
+  // SHIFT-SIMPLE (2026-11-29): the shift page's expense bar records a drawer expense through the same rules as the dialog
+  // (up to QUICK_MAX: record + approve + pay from the drawer in one step; above it: waits for a manager's approval)
+  window.novaExpenses = {
+    list: function () { const acct = getAcct(); return acct ? acct.expenses() : []; },
+    categories: function () { return CATEGORIES.map((c) => [c, CAT_LABELS[c]()]); },
+    addFromDrawer: function (amount, reason, category) {
+      const acct = getAcct(), provider = getProvider();
+      if (!acct) return { ok: false, error: t('المصروفات مش جاهزة لسه.', 'Expenses are not ready yet.') };
+      const user = (provider && typeof provider.currentUser === 'function' ? provider.currentUser() : null) || (provider && typeof provider.deviceOwner === 'function' ? provider.deviceOwner() : null);
+      if (!user || !user.id) return { ok: false, error: ERR_LABELS['missing-user']() };
+      const amt = parseAmount(amount);
+      if (isNaN(amt)) return { ok: false, error: ERR_LABELS['bad-amount']() };
+      const cat = CATEGORIES.indexOf(category) >= 0 ? category : 'other';
+      const doc = String(reason || '').trim() || CAT_LABELS[cat]();
+      const quickMax = typeof acct.addQuickExpense === 'function' ? acct.QUICK_MAX || 200 : 0;
+      try {
+        if (quickMax && amt <= quickMax) {
+          const id = acct.addQuickExpense({ id: genId('exp'), amount: amt, category: cat, document: doc, createdBy: String(user.id), note: '' });
+          const x = acct.expenses().find((v) => v.id === id);
+          if (x) handlePayExpense(x);
+          return { ok: true, paid: true };
+        }
+        if (!(provider && typeof provider.currentUser === 'function' && provider.currentUser())) return { ok: false, error: ERR_LABELS['missing-user']() };
+        acct.addExpense({ id: genId('exp'), amount: amt, category: cat, document: doc, createdBy: String(user.id), note: '' });
+        renderSection();
+        return { ok: true, pending: true };
+      } catch (err) { return { ok: false, error: errMsg(err) }; }
+    }
+  };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', startObserver);
   } else {

@@ -133,7 +133,7 @@ try {
     assert.match(afterExp, /2027-12-31/, 'products row expiry live-refreshed: ' + afterExp);
 
     // C) Shift double-close guard
-    await page.locator('.nova-tab[data-page="shift"]').click();
+    await page.evaluate(() => document.querySelector('.nova-tab[data-page="shift"]').click());
     await page.waitForSelector('#novaShiftClose');
     assert.equal(await page.locator('#novaShiftDo').isDisabled(), false, 'initial shift close enabled');
     const expAmt = await page.locator('#novaShiftExpected').getAttribute('data-amount');
@@ -146,8 +146,8 @@ try {
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1') || '[]').length), 1, 'Enter blocked from double close');
 
     await page.reload({ waitUntil: 'load' });
-    await page.waitForSelector('.nova-tab[data-page="shift"]');
-    await page.locator('.nova-tab[data-page="shift"]').click();
+    await page.waitForSelector('.nova-tab[data-page="shift"]', { state: 'attached' });
+    await page.evaluate(() => document.querySelector('.nova-tab[data-page="shift"]').click());
     await page.waitForSelector('#novaShiftDo');
     assert.equal(await page.locator('#novaShiftDo').isDisabled(), true, 'close button stays disabled after reload');
 
@@ -196,14 +196,13 @@ try {
   {
     const { ctx, page, errors } = await newCtx({ width: 1280, height: 800 });
     await page.goto(BASE + '?embed=receiving#receiving', { waitUntil: 'load' });
-    await page.waitForSelector('[data-rcv="new"]', { timeout: 12000 });
-    await page.locator('[data-rcv="new"]').click();
-    await page.waitForSelector('#rcvForm [data-f="q"]');
-    const qInput = page.locator('#rcvForm [data-f="q"]').first();
-    await qInput.fill('بوسكوبان');
-    const opt = page.locator('#rcvForm .rcv-sug [data-pick="0"]').first();
+    // RCV-WS: in the embed the invoice is the screen; items come in through the scan bar
+    await page.waitForSelector('#rcvForm.rcv-inline #rcvScan', { timeout: 12000 });
+    await page.locator('#rcvScan').fill('بوسكوبان');
+    const opt = page.locator('#rcvScanSug [data-spick="0"]').first();
     await opt.waitFor({ state: 'visible', timeout: 5000 });
     await opt.click();
+    const qInput = page.locator('#rcvForm [data-f="q"]').first();
     assert.equal(await qInput.getAttribute('data-ok'), '1', 'mouse click selected drug in receiving');
     assert.deepEqual(errors, [], 'no page errors in embed=receiving');
     await ctx.close();

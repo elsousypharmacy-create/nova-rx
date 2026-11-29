@@ -172,7 +172,7 @@ try {
       const opsItems = [...document.querySelectorAll('#novaOpsNav a')].map(x => x.getAttribute('href'));
       return { text: a?.textContent.trim(), href: a?.getAttribute('href'), cur: a?.getAttribute('aria-current'), opsItems };
     });
-    assert.equal(navInfo.text, 'النواقص');
+    assert.equal(navInfo.text, 'الطلبيات');
     assert.equal(navInfo.href, '/purchases');
     assert.equal(navInfo.cur, 'page');
     assert.deepEqual(navInfo.opsItems, ['/#receiving', '/#products']);
@@ -415,7 +415,7 @@ try {
     });
     assert.equal(saleCheck.rowH, 48, `sale ${tag}: top nav height stayed 48px`);
     assert.equal(saleCheck.posY, 48, `sale ${tag}: .pos-root y stayed 48px`);
-    assert.equal(saleCheck.tabText, 'النواقص');
+    assert.equal(saleCheck.tabText, 'الطلبيات');
     assert.equal(saleCheck.tabHref, '/purchases');
     assert.deepEqual(saleCheck.opsPages, ['receiving', 'products']);
     assert.equal(saleCheck.hasNeedsSearch, false);

@@ -390,3 +390,91 @@
     init();
   }
 })();
+
+/* SHIFT-SIMPLE (2026-11-29, owner): a running timer on «إقفال الوردية» (since the shift was opened) and one expense bar —
+   amount + reason, paid from the drawer (expense register, same rules as the old dialog) or the main safe (novaVault
+   «vault_expense») — with today's expenses listed under it. */
+(function () {
+  'use strict';
+  var BAR_ID = 'novaShiftExpBar', src = 'drawer';
+  function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
+  function tr(a, e) { return en() ? e : a; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(n) { return (Number(n) || 0).toFixed(2) + ' ' + tr('ج.م', 'EGP'); }
+  function dayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function hm(at) { var d = new Date(at); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+  function tick() {
+    var b = document.getElementById('novaShiftDo'); if (!b) return;
+    var st = window.novaShiftOpen && window.novaShiftOpen.state ? window.novaShiftOpen.state() : {};
+    var at = Number(st && st.openedAt);
+    if (at > 0) {
+      var m = Math.max(0, Math.floor((Date.now() - at) / 60000)), txt = Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2);
+      if (b.getAttribute('data-timer') !== txt) { b.setAttribute('data-timer', txt); b.title = tr('مدة الوردية ', 'Shift length ') + txt; }
+    } else if (b.hasAttribute('data-timer')) b.removeAttribute('data-timer');
+  }
+
+  var CATS_FALLBACK = [['rent', 'إيجار', 'Rent'], ['utilities', 'كهرباء', 'Utilities'], ['salaries', 'مرتبات', 'Salaries'], ['cleaning', 'نظافة', 'Cleaning'], ['transport', 'مواصلات', 'Transport'], ['maintenance', 'صيانة', 'Maintenance'], ['other', 'أخرى', 'Other']];
+  function cats() { try { if (window.novaExpenses && window.novaExpenses.categories) return window.novaExpenses.categories(); } catch (e) {} return CATS_FALLBACK.map(function (c) { return [c[0], tr(c[1], c[2])]; }); }
+  function catLabel(id) { var c = cats().filter(function (x) { return x[0] === id; })[0]; return c ? c[1] : ''; }
+  function rows() {
+    var from = dayStart(), out = [];
+    try { (window.novaExpenses ? window.novaExpenses.list() : []).forEach(function (x) { if (x && Number(x.at) >= from) var cl = catLabel(x.category), d = x.document || x.note || ''; out.push({ at: Number(x.at), amount: x.amount, reason: cl && d && d !== cl ? cl + ' — ' + d : (d || cl), src: 'drawer', pending: x.status === 'draft' || x.status === 'approved' }); }); } catch (e) {}
+    try { (window.novaVault && window.novaVault.list ? window.novaVault.list() : []).forEach(function (m) { if (m && m.type === 'vault_expense' && Number(m.at) >= from) out.push({ at: Number(m.at), amount: m.amount, reason: m.reason || '', src: 'vault' }); }); } catch (e) {}
+    return out.sort(function (a, b) { return b.at - a.at; });
+  }
+  function renderLog() {
+    var ul = document.getElementById('nseLog'); if (!ul) return;
+    var r = rows();
+    ul.innerHTML = r.length ? r.map(function (x) {
+      return '<li><span class="nse-t">' + hm(x.at) + '</span><span class="nse-r">' + esc(x.reason) + '</span><span class="nse-s" data-src="' + x.src + '">' + (x.src === 'vault' ? tr('الخزنة', 'Safe') : tr('الدرج', 'Drawer')) + (x.pending ? ' · ' + tr('مستني اعتماد', 'pending') : '') + '</span><strong>' + money(x.amount) + '</strong></li>';
+    }).join('') : '<li class="nse-empty">' + tr('مفيش مصروفات النهارده.', 'No expenses today.') + '</li>';
+  }
+  function err(m) { var e = document.getElementById('nseErr'); if (e) { e.textContent = m || ''; e.hidden = !m; } }
+  function add() {
+    var a = document.getElementById('nseAmt'), w = document.getElementById('nseWhy'); if (!a || !w) return;
+    var c = document.getElementById('nseCat'), cat = c ? c.value : '', amt = Number(a.value), why = w.value.trim(), r;
+    if (!cat) { err(tr('اختار البند.', 'Choose the category.')); if (c) c.focus(); return; }
+    if (!(amt > 0)) { err(tr('اكتب المبلغ.', 'Enter the amount.')); a.focus(); return; }
+    if (src === 'vault') {
+      r = window.novaVault && window.novaVault.move ? window.novaVault.move({ type: 'vault_expense', amount: amt, reason: catLabel(cat) + (why ? ' — ' + why : '') }) : { ok: false, error: tr('الخزنة مش جاهزة لسه.', 'The safe is not ready yet.') };
+      if (r && !r.ok) { var bal = window.novaVault.balances ? window.novaVault.balances().vault : 0; r.error = { 'insufficient-vault': tr('رصيد الخزنة الرئيسية مش مكفي (الرصيد ', 'Not enough in the main safe (balance ') + money(bal) + ')', forbidden: tr('الصرف من الخزنة للمدير أو المالك بس.', 'Only a manager or the owner can pay from the safe.') }[r.error] || ''; }
+    } else r = window.novaExpenses ? window.novaExpenses.addFromDrawer(amt, why, cat) : { ok: false, error: tr('المصروفات مش جاهزة لسه.', 'Expenses are not ready yet.') };
+    if (!r || !r.ok) { err(r && r.error || ''); return; }
+    err(''); a.value = ''; w.value = ''; if (c) c.value = '';
+    if (src !== 'vault' && typeof window.showToast === 'function') window.showToast(r.pending ? tr('اتسجل ومستني اعتماد مدير.', 'Saved, waiting for a manager.') : tr('اتسجل المصروف واتخصم من الدرج.', 'Saved and taken from the drawer.'), 'success');
+    renderLog(); a.focus();
+  }
+  function build() {
+    var s = document.createElement('section');
+    s.id = BAR_ID; s.className = 'nova-panel nse';
+    s.innerHTML = '<div class="nova-panel-title">' + tr('المصروفات', 'Expenses') + '</div>'
+      + '<p class="nse-hint">' + tr('أي فلوس خرجت: اختار البند واكتب المبلغ، وحدد طلعت منين.', 'Money paid out: choose the category, enter the amount, and where it came from.') + '</p>'
+      + '<div class="nse-bar"><div class="nse-src" role="group" aria-label="' + tr('طلعت منين', 'Paid from') + '">'
+      + '<button type="button" data-src="drawer" aria-pressed="false">' + tr('الدرج', 'Drawer') + '</button><button type="button" data-src="vault" aria-pressed="false">' + tr('الخزنة الرئيسية', 'Main safe') + '</button></div>'
+      + '<select id="nseCat" aria-label="' + tr('البند', 'Category') + '"><option value="">' + tr('البند…', 'Category…') + '</option>' + cats().map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + '</option>'; }).join('') + '</select>'
+      + '<input id="nseAmt" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="' + tr('المبلغ', 'Amount') + '" aria-label="' + tr('المبلغ', 'Amount') + '">'
+      + '<input id="nseWhy" type="text" maxlength="120" placeholder="' + tr('ملاحظة (اختياري)', 'Note (optional)') + '" aria-label="' + tr('ملاحظة', 'Note') + '">'
+      + '<button type="button" id="nseAdd" class="btn btn-primary">' + tr('أضفها', 'Add') + '</button></div>'
+      + '<div id="nseErr" role="alert" hidden></div><ul id="nseLog" class="nse-log" aria-label="' + tr('مصروفات النهارده', 'Expenses today') + '"></ul>';
+    s.querySelector('[data-src="' + src + '"]').setAttribute('aria-pressed', 'true');
+    s.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.nse-src [data-src]');
+      if (b) { src = b.getAttribute('data-src'); [].forEach.call(s.querySelectorAll('.nse-src [data-src]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); return; }
+      if (e.target.closest && e.target.closest('#nseAdd')) add();
+    });
+    s.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && (e.target.id === 'nseAmt' || e.target.id === 'nseWhy')) { e.preventDefault(); add(); } });
+    return s;
+  }
+  function mount() {
+    var v = document.getElementById('novaPageView'); if (!v || (v.getAttribute('data-view') !== 'shift' && !document.getElementById('novaShiftClose'))) return; // a cashier may not get the close card, the bar still shows
+    if (!document.getElementById(BAR_ID)) v.appendChild(build());
+    renderLog(); tick();
+  }
+  function init() {
+    var v = document.getElementById('novaPageView');
+    if (v && typeof MutationObserver === 'function') new MutationObserver(mount).observe(v, { childList: true });
+    mount(); setInterval(tick, 20000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
