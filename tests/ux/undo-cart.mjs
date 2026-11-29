@@ -27,8 +27,8 @@ try {
   await page.locator('#btnUndoToast').click();
   assert.equal(await rows(), 2);
   assert.deepEqual(await qtys(), before);
-  // delete one line, Ctrl+Z
-  await page.locator('#invoiceTableBody [data-act="del"]').first().click();
+  // delete one line («−» on the qty-1 line removes it), Ctrl+Z
+  await page.locator('#invoiceTableBody [data-act="dec"]').last().click();
   assert.equal(await rows(), 1);
   await page.keyboard.press('Control+z');
   assert.equal(await rows(), 2);

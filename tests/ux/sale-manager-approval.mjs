@@ -35,7 +35,7 @@ try {
   await page.evaluate(async () => { await window.novaAuth.createAccount({ name: 'مدير تجربة', role: 'manager', password: 'mgr-pass-1' }); await window.novaAuth.createAccount({ name: 'كاشير تجربة', role: 'cashier', password: 'cash-pass-1' }); });
   await signIn('كاشير تجربة', 'cashier', 'cash-pass-1', false);
 
-  const lines = () => page.evaluate(() => document.querySelectorAll('#invoiceTableBody tr [data-act="del"]').length);
+  const lines = () => page.evaluate(() => document.querySelectorAll('#invoiceTableBody tr[data-id]').length);
   async function addProduct() {
     await page.locator('#mainSearchInput').fill('بانادول');
     await page.waitForSelector('#suggestionsBox .suggestion-item');
@@ -47,17 +47,17 @@ try {
   // 1) cashier deletes a line: dialog; cancel keeps it; wrong role refused; manager approves => deleted + logged
   await addProduct();
   assert.equal(await lines(), 1);
-  await page.locator('[data-act="del"]').first().click();
+  await page.locator('#invoiceTableBody [data-act="dec"]').first().click();
   await page.locator('#novaSaleApproval').waitFor();
   await page.locator('[data-sa-cancel]').click();
   await page.waitForTimeout(300);
   assert.equal(await lines(), 1, 'cancel keeps the line');
-  await page.locator('[data-act="del"]').first().click();
+  await page.locator('#invoiceTableBody [data-act="dec"]').first().click();
   await approve('كاشير تجربة', 'cash-pass-1');
   await page.waitForSelector('#novaSaleApproval [data-sa-err]:not(:empty)');
   assert.equal(await lines(), 1, 'a cashier cannot approve');
   await page.locator('#novaSaPw').fill('mgr-pass-1'); await page.locator('#novaSaUser').fill('مدير تجربة'); await page.locator('[data-sa-ok]').click();
-  await page.waitForFunction(() => !document.querySelector('#novaSaleApproval') && !document.querySelector('#invoiceTableBody [data-act="del"]'));
+  await page.waitForFunction(() => !document.querySelector('#novaSaleApproval') && !document.querySelector('#invoiceTableBody tr[data-id]'));
   const log = await page.evaluate(() => JSON.parse(localStorage.getItem('nova-rx-sale-approvals-v1') || '[]'));
   assert.equal(log[0].type, 'line-delete'); assert.equal(log[0].approvedBy, 'مدير تجربة');
 
@@ -94,8 +94,8 @@ try {
   // 4) manager signed in: exempt from both
   await signIn('مدير تجربة', 'manager', 'mgr-pass-1', false);
   await addProduct();
-  await page.locator('[data-act="del"]').first().click();
-  await page.waitForFunction(() => !document.querySelector('#invoiceTableBody [data-act="del"]'));
+  await page.locator('#invoiceTableBody [data-act="dec"]').first().click();
+  await page.waitForFunction(() => !document.querySelector('#invoiceTableBody tr[data-id]'));
   assert.equal(await page.locator('#novaSaleApproval').count(), 0, 'manager deletes freely');
   assert.deepEqual(errors, []);
   console.log('sale-manager-approval passed');

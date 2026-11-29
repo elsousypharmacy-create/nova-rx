@@ -2133,16 +2133,9 @@
             if (offNote) lotHtml += `<div class="item-offer" data-offer-discount="${offNote.discount.toFixed(2)}" style="font-size:12px;color:#86efac;margin-top:2px">${en ? 'Offer: ' : 'عرض: '}${escH(offNote.name)} (−${offNote.discount.toFixed(2)})</div>`;
             const over = lineOverStock(line);
             if (over) lotHtml += `<div class="item-oversell" role="alert" data-oversell="${over.available}" style="font-size:13px;color:#fecaca;background:#450a0a;border:1px solid #dc2626;padding:2px 8px;border-radius:4px;display:inline-flex;gap:8px;align-items:center;margin-top:2px">المتاح ${over.available} <button type="button" class="btn-oversell-fix" data-act="fixstock" data-id="${line.productId}" style="min-height:32px;background:#7f1d1d;color:#fff;border:1px solid #dc2626;border-radius:4px;padding:0 8px;cursor:pointer">اضبط على المتاح</button></div>`;
+            // QTY-LEFT (owner 2026-11-29): quantity is the last column (left in RTL); no bin — «−» at 1 removes the line (qty 0 = remove)
             return `
               <tr data-id="${line.productId}">
-                <td class="col-qty">
-                  <div class="qty-control">
-                    <button class="qty-btn" data-act="dec" data-id="${line.productId}">−</button>
-                    <input type="text" class="qty-input" data-id="${line.productId}" value="${line.qty}">
-                    <button class="qty-btn" data-act="inc" data-id="${line.productId}">+</button>
-                    <button type="button" class="nova-frac-btn${isSplit ? ' is-split' : ''}" data-act="frac" data-id="${line.productId}" aria-haspopup="dialog" title="${en ? 'Sell unit: box, strip, tablet or part of a box' : 'وحدة البيع: علبة أو شريط أو قرص أو جزء من العلبة'}">${fracLabel}</button>
-                  </div>
-                </td>
                 <td class="col-item">
                   <div class="item-title" dir="auto">${escH(dispName(line.name))}</div>
                   <div class="item-generic">${escH(line.generic)}${line.generic && line.form ? " • " : ""}${escH(line.form)}${line.barcode ? `<span class="item-barcode" dir="ltr">${line.generic || line.form ? " • " : ""}${escH(line.barcode)}</span>` : ""}</div>
@@ -2151,13 +2144,13 @@
                 <td class="col-price">${segs.length > 1 ? segs.map(g => g.price.toFixed(2)).join(' / ') : (segs[0] ? segs[0].price : line.price).toFixed(2)}</td>
                 <td class="col-disc${line.discount > 0 ? "" : " no-disc"}" style="color:var(--text-dim);">${line.discount.toFixed(2)}</td>
                 <td class="col-total">${lineTotal.toFixed(2)}</td>
-                <td class="col-act">
-                  <button class="btn-icon-del" data-act="del" data-id="${line.productId}" title="Remove item">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polyline points="3 6 5 6 21 6"></polyline>
-                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                    </svg>
-                  </button>
+                <td class="col-qty">
+                  <div class="qty-control">
+                    <button class="qty-btn" data-act="dec" data-id="${line.productId}">−</button>
+                    <input type="text" class="qty-input" data-id="${line.productId}" value="${line.qty}">
+                    <button class="qty-btn" data-act="inc" data-id="${line.productId}">+</button>
+                    <button type="button" class="nova-frac-btn${isSplit ? ' is-split' : ''}" data-act="frac" data-id="${line.productId}" aria-haspopup="dialog" title="${en ? 'Sell unit: box, strip, tablet or part of a box' : 'وحدة البيع: علبة أو شريط أو قرص أو جزء من العلبة'}">${fracLabel}</button>
+                  </div>
                 </td>
               </tr>
             `;
