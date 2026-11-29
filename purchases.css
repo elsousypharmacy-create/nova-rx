@@ -1200,3 +1200,41 @@ html[data-nx-page=purchases] .needs-col:not(#nx0){padding-top:0!important}
  html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv:not(#nx0){border-color:#e2e6ec}
  html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .amt:not(#nx0){color:#111}
 }
+
+/* PUR-UNIFY v2 (owner 2026-11-29): history = receive screen — search bar on top (44px, same as the scan bar), a table-like
+   list with a header row, the rail holds filters + totals; same type scale as receiving */
+@media (min-width:801px){
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-main:not(#nx0){display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-main .pur-hist-search-wrap:not(#nx0){flex:none;height:44px;margin:0;padding:0 14px;gap:10px;border-radius:12px;border:1.6px solid #3d8fb3;background:#0d1116}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-search-input:not(#nx0){font-size:15px;height:100%;background:transparent}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-side-h{margin:0;padding:6px 4px 0;font-size:13px;font-weight:700;color:#9aa6b2}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-chips:not(#nx0){display:flex;flex-direction:column;gap:6px}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-chip:not(#nx0){width:100%;height:40px;justify-content:flex-start;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;text-align:start;background:#151a21;border:1px solid #2c343e;color:#c5cdd6}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-chip.active:not(#nx0),html[data-nx-page=purchases] .pur-hist-ws .pur-hist-chip[aria-pressed="true"]:not(#nx0){background:rgba(74,163,199,.12);border-color:#3d8fb3;color:#e8eef4}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-list:not(#nx0){flex:none}
+ html[data-nx-page=purchases] .pur-hist-thead{display:grid;grid-template-columns:minmax(0,1fr) 150px 170px 120px;gap:12px;padding:10px 14px;border-bottom:.8px solid #222b36;font-size:12px;font-weight:700;color:#8896a4}
+ html[data-nx-page=purchases] .pur-hist-thead span:last-child{text-align:left}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv h3:not(#nx0){font-size:14px;font-weight:700;color:#e8eef4}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .no:not(#nx0){font-size:12px;font-weight:500;color:#8896a4}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .date:not(#nx0){font-size:13px;font-weight:500;color:#c5cdd6}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .amt:not(#nx0){font-size:14.5px;font-weight:700;color:#e8eef4;font-variant-numeric:tabular-nums}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .st:not(#nx0){font-size:12px;font-weight:700;padding:3px 10px}
+ html[data-nx-page=purchases] .pur-hist-totals b{font-variant-numeric:tabular-nums}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-main .pur-hist-search-wrap:not(#nx0){background:#fff}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-chip:not(#nx0){background:#fff;border-color:#dde2e8;color:#334}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-chip.active:not(#nx0),html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-chip[aria-pressed="true"]:not(#nx0){background:#e8f4fa;border-color:#1f7aa0;color:#0d3a4d}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-thead{border-color:#e2e6ec;color:#5b6876}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv h3:not(#nx0),html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .amt:not(#nx0){color:#111}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .date:not(#nx0){color:#334}
+}
+@media (min-width:801px){
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-search-input:not(#nx0){border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;border-radius:0!important}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-chip:not(#nx0){border-radius:10px!important;background:#151a21!important;border:1px solid #2c343e!important;color:#c5cdd6!important;box-shadow:none!important}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-chip.warn-chip:not(#nx0){color:#f0c46a!important}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-chip.active:not(#nx0),html[data-nx-page=purchases] .pur-hist-ws .pur-hist-chip[aria-pressed="true"]:not(#nx0){background:rgba(74,163,199,.12)!important;border-color:#3d8fb3!important;color:#e8eef4!important}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-chip:not(#nx0){background:#fff!important;border-color:#dde2e8!important;color:#334!important}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-chip.warn-chip:not(#nx0){color:#9a6400!important}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-chip.active:not(#nx0),html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-chip[aria-pressed="true"]:not(#nx0){background:#e8f4fa!important;border-color:#1f7aa0!important;color:#0d3a4d!important}
+}
+html body .pur-hist-ws input#purHistorySearch:not(#nx0){border:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important;font-size:15px!important;height:100%!important}
+html body .pur-hist-ws .pur-hist-search-wrap:focus-within{box-shadow:0 0 0 3px rgba(74,138,166,.25)}
