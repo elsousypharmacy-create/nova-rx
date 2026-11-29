@@ -341,10 +341,10 @@
       ov.classList.add('rcv-inline');
       var dlg = ov.querySelector('.rcv-dlg'); dlg.removeAttribute('aria-modal'); dlg.setAttribute('role', 'region');
       ov.querySelector('#rcvOk').textContent = 'استلام الفاتورة';
-      ov.querySelector('.rcv-meta').insertAdjacentHTML('beforeend', '<div class="rcv-tools"><button type="button" class="rcv-tool" data-rcv="photo" title="قراءة فاتورة بالصورة" aria-label="قراءة فاتورة بالصورة">' + I.cam + '<span>بالصورة</span></button><div class="rcv-more"><button type="button" class="rcv-tool" data-rcv-more aria-haspopup="true" aria-expanded="false" aria-label="المزيد"><b aria-hidden="true">⋯</b><span>المزيد</span></button><div class="rcv-menu" hidden><button type="button" data-rcv="new">فاتورة جديدة</button><button type="button" data-rcv="return">مرتجع للمورد</button><button type="button" data-rcv="history">سجل الفواتير</button></div></div></div>');
+      ov.querySelector('.rcv-meta').insertAdjacentHTML('beforeend', '<div class="rcv-tools"><div class="rcv-wait"><button type="button" class="rcv-tool" data-rcv-pos aria-haspopup="dialog" aria-expanded="false" aria-label="طلبيات مستنية" title="طلبيات مستنية">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>' + '<em class="rcv-badge" hidden></em></button><div class="rcv-pos-pop" role="dialog" aria-label="طلبيات مستنية" hidden><h3>طلبيات مستنية <small>اختار الطلبية اللي وصلت</small></h3><div class="rcv-side-list"></div></div></div><button type="button" class="rcv-tool" data-rcv="photo" title="قراءة فاتورة بالصورة" aria-label="قراءة فاتورة بالصورة">' + I.cam + '<span>بالصورة</span></button><div class="rcv-more"><button type="button" class="rcv-tool" data-rcv-more aria-haspopup="true" aria-expanded="false" aria-label="المزيد"><b aria-hidden="true">⋯</b><span>المزيد</span></button><div class="rcv-menu" hidden><button type="button" data-rcv="new">فاتورة جديدة</button><button type="button" data-rcv="return">مرتجع للمورد</button><button type="button" data-rcv="history">سجل الفواتير</button></div></div></div>');
       ov.querySelector('.rcv-meta').insertAdjacentHTML('beforebegin', '<div class="rcv-scan"><input id="rcvScan" autocomplete="off" placeholder="امسح الباركود أو اكتب اسم الصنف" aria-label="إضافة صنف بالباركود أو الاسم"><div class="rcv-sug" id="rcvScanSug" hidden></div></div>');
       var side = document.createElement('aside'); side.className = 'rcv-side'; side.setAttribute('aria-label', 'الطلبيات المستنية والإجمالي');
-      side.innerHTML = '<h3>طلبيات مستنية</h3><div class="rcv-side-list"></div>';
+      // RCV-POS (owner 2026-11-29): the waiting orders live behind a truck icon with a count beside the scan bar, not in the rail
       side.insertBefore(ov.querySelector('.rcv-meta'), side.firstChild); // PUR-UNIFY: invoice details live in the left rail, like «طلب»
       ov.querySelector('.rcv-scan').appendChild(side.querySelector('.rcv-tools')); // camera + ⋯ beside the scan bar (ways to add items)
       side.appendChild(ov.querySelector('.rcv-dlg-f')); dlg.appendChild(side);
@@ -483,7 +483,7 @@
     function dirty() { return ov.querySelector('#rcvInv').value.trim() || st.lines.some(function (l) { return l.key || l.qty || bonusRaw(l) || l.lot; }); }
     function close(force) { if (!force && !st.pending && dirty() && !window.confirm('تقفل من غير ما تحفظ الاستلام؟')) return; ov.remove(); document.removeEventListener('keydown', key, true); form = null; if (inline) { setTimeout(function () { if (!form) render(); }, 0); return; } if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } }
     function key(e) {
-      if (inline) { if (e.key === 'Escape') { var s0 = ov.querySelector('.rcv-sug:not([hidden])'), m0 = ov.querySelector('.rcv-menu:not([hidden])'); if (s0 || m0) { e.preventDefault(); if (s0) s0.hidden = true; if (m0) m0.hidden = true; } } return; }
+      if (inline) { if (e.key === 'Escape') { var s0 = ov.querySelector('.rcv-sug:not([hidden])'), m0 = ov.querySelector('.rcv-menu:not([hidden])'), p0 = ov.querySelector('.rcv-pos-pop:not([hidden])'); if (s0 || m0 || p0) { e.preventDefault(); if (s0) s0.hidden = true; if (m0) m0.hidden = true; if (p0) { p0.hidden = true; var pb0 = ov.querySelector('[data-rcv-pos]'); pb0.setAttribute('aria-expanded', 'false'); pb0.focus(); } } } return; }
       if (e.key === 'Escape') { var s = ov.querySelector('.rcv-sug:not([hidden])'); e.preventDefault(); e.stopPropagation(); if (s) { s.hidden = true; return; } close(); }
       else if (e.key === 'Tab') {
         var controls = [].slice.call(ov.querySelectorAll('button,input,select,textarea,a[href]')).filter(function (el) { return !el.disabled && !el.hidden && el.offsetParent !== null; });
@@ -625,7 +625,9 @@
       scan.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!scanRes.length) scanFind(); scanAdd(scanRes[0]); } });
       scanSug.addEventListener('mousedown', function (e) { var b = e.target.closest('[data-spick]'); if (b) { e.preventDefault(); scanAdd(scanRes[+b.getAttribute('data-spick')]); } });
       ov.addEventListener('click', function (e) {
-        var mb = e.target.closest('[data-rcv-more]'), menu = ov.querySelector('.rcv-menu');
+        var mb = e.target.closest('[data-rcv-more]'), menu = ov.querySelector('.rcv-menu'), pb = e.target.closest('[data-rcv-pos]'), pop = ov.querySelector('.rcv-pos-pop');
+        if (pb) { pop.hidden = !pop.hidden; pb.setAttribute('aria-expanded', String(!pop.hidden)); menu.hidden = true; if (!pop.hidden) { var f0 = pop.querySelector('button'); if (f0) f0.focus(); } return; }
+        if (!e.target.closest('.rcv-pos-pop')) { pop.hidden = true; ov.querySelector('[data-rcv-pos]').setAttribute('aria-expanded', 'false'); }
         if (mb) { menu.hidden = !menu.hidden; mb.setAttribute('aria-expanded', String(!menu.hidden)); return; }
         if (!e.target.closest('.rcv-menu')) menu.hidden = true;
         if (!e.target.closest('.rcv-scan')) scanSug.hidden = true;
@@ -634,11 +636,13 @@
       form.side = function () {
         var pos = pendingPOs(), held = receipts().filter(function (r) { return r.pending; });
         ov.querySelector('.rcv-side-list').innerHTML = (pos.length || held.length) ? held.map(function (r) {
-          return '<button type="button" class="rcv-side-po" data-rcv-resume="' + esc(r.id) + '"><b>' + esc(r.supplier) + '</b><small>محتاجة استكمال · ' + esc(r.invoice) + '</small></button>';
+          return '<button type="button" class="rcv-side-po is-held" data-rcv-resume="' + esc(r.id) + '"><b>' + esc(r.supplier) + '</b><small>محتاجة استكمال · فاتورة ' + esc(r.invoice) + '</small><span class="rcv-po-tag">كمّل</span></button>';
         }).join('') + pos.map(function (p) {
           var q = p.lines.reduce(function (s, l) { return s + (Number(l.qty) || 0); }, 0), got = p.lines.reduce(function (s, l) { return s + Math.min(Number(l.received) || 0, Number(l.qty) || 0); }, 0);
-          return '<button type="button" class="rcv-side-po' + (st.poId === p.id ? ' on' : '') + '" data-rcv-po="' + esc(p.id) + '"' + (st.poId === p.id ? ' aria-current="true"' : '') + '><b>' + esc(p.supplier) + '</b><small>' + nItems(p.lines.length) + ' · ' + got + '/' + nBox(q) + (p.state === 'partial' ? ' · وصل جزء' : '') + '</small></button>';
+          return '<button type="button" class="rcv-side-po' + (st.poId === p.id ? ' on' : '') + '" data-rcv-po="' + esc(p.id) + '"' + (st.poId === p.id ? ' aria-current="true"' : '') + '><b>' + esc(p.supplier) + '</b><small>' + nItems(p.lines.length) + ' · ' + (got ? got + ' من ' : '') + nBox(q) + ' · ' + fmtDate(p.sentAt || p.createdAt) + '</small>' + (p.state === 'partial' ? '<span class="rcv-po-tag">وصل جزء</span>' : '') + '</button>';
         }).join('') : '<p class="rcv-side-empty">مفيش طلبيات مستنية. اللي بتأكدها من «طلب» هتظهر هنا.</p>';
+        var cnt = ov.querySelector('.rcv-badge'), nWait = pos.length + held.length; cnt.textContent = nWait; cnt.hidden = !nWait;
+        ov.querySelector('[data-rcv-pos]').setAttribute('aria-label', 'طلبيات مستنية' + (nWait ? ': ' + nWait : ''));
       };
       form.side();
       if (lastDone) { var dm = ov.querySelector('#rcvMsg'), dt = lastDone; lastDone = ''; dm.textContent = dt; dm.className = 'rcv-msg ok'; setTimeout(function () { if (dm.textContent === dt) { dm.textContent = ''; dm.className = 'rcv-msg'; } }, 6000); }
