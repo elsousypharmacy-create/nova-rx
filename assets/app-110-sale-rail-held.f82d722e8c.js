@@ -416,3 +416,19 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* SALE-ALIGN (owner 2026-11-29): «العملاء والمديونيات» moves into the «⋯» menu on desktop/tablet so the sale search bar
+   gets closer to the purchases one; the original button stays in the DOM (hidden by CSS) and the menu item clicks it. */
+(function () {
+  function init() {
+    var menu = document.getElementById('novaSaleMoreMenu'), btn = document.getElementById('btnSaleCustomers');
+    if (!menu || !btn || document.getElementById('novaMoreCustomers')) return;
+    var it = document.createElement('button');
+    it.type = 'button'; it.id = 'novaMoreCustomers'; it.className = 'nova-more-item nova-more-customers';
+    it.innerHTML = btn.querySelector('svg') ? btn.querySelector('svg').outerHTML : '';
+    it.appendChild(document.createTextNode(btn.getAttribute('title') || 'العملاء والمديونيات'));
+    it.addEventListener('click', function () { btn.click(); });
+    menu.insertBefore(it, menu.firstChild);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

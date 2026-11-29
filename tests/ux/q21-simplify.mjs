@@ -158,7 +158,7 @@ try {
     await page.click('[data-back-sale]');
     assert.equal(await page.evaluate(() => document.body.dataset.activePage), 'sale', 'back button returns to sale');
     assert.equal(await page.locator('.nova-tab[data-page="invoices"]').count(), 1, 'single invoices tab after return to sale');
-    await page.click('#btnSaleCustomers');
+    if (await page.locator('#btnSaleCustomers').isVisible()) await page.click('#btnSaleCustomers'); else { await page.click('#btnSaleMore'); await page.click('#novaMoreCustomers'); }
     assert.equal(await page.evaluate(() => document.body.dataset.activePage), 'customers', 'POS shortcut opens customers');
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.body.dataset.activePage), 'sale', 'Escape returns to sale');
