@@ -1360,6 +1360,15 @@ function showTab(name, { push = true, focus = false } = {}) {
   window.__purNavSync(activeTab);
 })();
 
+/* PUR-FAST (owner 2026-11-29: «التنقل بين الصفحات بطئ»): the receive screen is the full app in an iframe (~1 s to boot).
+   Boot it quietly once this page is idle, so «استلام» opens instantly; never while this page is only being prerendered. */
+(function preloadReceive() {
+  const go = () => { const f = $('receiveFrame'); if (!f || f.getAttribute('src')) return; f.removeAttribute('loading'); ensureReceiveFrame(); };
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 300));
+  const start = () => { if (document.readyState === 'complete') setTimeout(idle, 800); else addEventListener('load', () => setTimeout(idle, 800), { once: true }); };
+  if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true }); else start();
+})();
+
 /* PUR-SAME (owner 2026-11-29): the search bar is the same size on all three screens, like «استلام» — supplier and coverage
    go to the top of the rail (44px boxes like «المورد» / «رقم الفاتورة»), and تصفية / حدّث / المسودات become the 3 icon
    tools beside the search (same 148px zone as receiving's tools). Desktop and tablet only; the phone layout is unchanged. */
