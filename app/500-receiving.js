@@ -337,7 +337,8 @@
     if (wsRoot) {
       ov.classList.add('rcv-inline');
       var dlg = ov.querySelector('.rcv-dlg'); dlg.removeAttribute('aria-modal'); dlg.setAttribute('role', 'region');
-      ov.querySelector('.rcv-dlg-h').insertAdjacentHTML('beforeend', '<div class="rcv-tools"><button type="button" class="rcv-tool" data-rcv="photo" title="قراءة فاتورة بالصورة" aria-label="قراءة فاتورة بالصورة">' + I.cam + '</button><div class="rcv-more"><button type="button" class="rcv-tool" data-rcv-more aria-haspopup="true" aria-expanded="false" aria-label="المزيد">⋯</button><div class="rcv-menu" hidden><button type="button" data-rcv="new">فاتورة جديدة</button><button type="button" data-rcv="return">مرتجع للمورد</button><button type="button" data-rcv="history">سجل الفواتير</button></div></div></div>');
+      ov.querySelector('#rcvOk').textContent = 'استلام الفاتورة';
+      ov.querySelector('.rcv-meta').insertAdjacentHTML('beforeend', '<div class="rcv-tools"><button type="button" class="rcv-tool" data-rcv="photo" title="قراءة فاتورة بالصورة" aria-label="قراءة فاتورة بالصورة">' + I.cam + '</button><div class="rcv-more"><button type="button" class="rcv-tool" data-rcv-more aria-haspopup="true" aria-expanded="false" aria-label="المزيد">⋯</button><div class="rcv-menu" hidden><button type="button" data-rcv="new">فاتورة جديدة</button><button type="button" data-rcv="return">مرتجع للمورد</button><button type="button" data-rcv="history">سجل الفواتير</button></div></div></div>');
       ov.querySelector('.rcv-meta').insertAdjacentHTML('afterend', '<div class="rcv-scan"><input id="rcvScan" autocomplete="off" placeholder="امسح الباركود أو اكتب اسم الصنف" aria-label="إضافة صنف بالباركود أو الاسم"><div class="rcv-sug" id="rcvScanSug" hidden></div></div>');
       var side = document.createElement('aside'); side.className = 'rcv-side'; side.setAttribute('aria-label', 'الطلبيات المستنية والإجمالي');
       side.innerHTML = '<h3>طلبيات مستنية</h3><div class="rcv-side-list"></div>';
@@ -381,7 +382,7 @@
         + '<div class="rcv-fld"><span class="rcv-lbl">سعر العلبة</span><input data-f="cost" type="number" min="0" step="0.01" inputmode="decimal" value="' + esc(l.cost) + '" aria-label="سعر الشراء للعلبة" placeholder="0.00"></div>'
         + '<div class="rcv-fld rcv-price"><span class="rcv-lbl">سعر البيع الجديد</span><input data-f="price" type="number" min="0" step="0.01" inputmode="decimal" value="' + esc(l.price == null ? '' : l.price) + '" aria-label="سعر البيع الجديد للعلبة (اختياري، لو السعر اتغير)" placeholder="اختياري"></div>'
         + '<div class="rcv-fld"><span class="rcv-lbl">الصلاحية <b class="rcv-req" aria-hidden="true">*</b></span><input data-f="exp" type="text" dir="ltr" inputmode="numeric" maxlength="7" autocomplete="off" value="' + esc(expShow(l.exp)) + '" aria-label="تاريخ الصلاحية شهر/سنة" aria-required="true" placeholder="MM/YY"><small class="rcv-err" data-err role="alert"></small></div>'
-        + '<div class="rcv-fld"><span class="rcv-lbl">التشغيلة (اختياري)</span><input data-f="lot" dir="ltr" maxlength="40" value="' + esc(l.lot) + '" aria-label="رقم التشغيلة (اختياري)" placeholder="اختياري"></div>'
+        + '<div class="rcv-fld"><span class="rcv-lbl">التشغيلة</span><input data-f="lot" dir="ltr" maxlength="40" value="' + esc(l.lot) + '" aria-label="رقم التشغيلة (اختياري)" placeholder="اختياري"></div>'
         + '<div class="rcv-fld"><span class="rcv-lbl">الإجمالي</span><output class="rcv-lt" data-lt>—</output></div>'
         + '<button type="button" class="rcv-del" data-rcv-del aria-label="حذف السطر">' + I.x + '</button></div>';
     }

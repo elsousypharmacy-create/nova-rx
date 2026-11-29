@@ -272,3 +272,27 @@ html body .rcv-ov.rcv-inline .rcv-scan input#rcvScan:not(#nx0){border:1.5px soli
  .rcv-inline .rcv-side-list:not(#nx0){max-height:40vh}
 }
 html[data-nova-theme=light] .rcv-inline .rcv-side .rcv-missing:not(#nx0){color:#8a5a00}
+/* RCV-WS v2 (owner 2026-11-29): no title row — the action says «استلام الفاتورة»; one 16px rhythm; every field 44px and
+   bottom-aligned; the side column starts and ends on the same lines as the main column */
+html body .rcv-ov.rcv-inline .rcv-dlg:not(#nx0){grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"meta side" "scan side" "lines side" "rev side"}
+html body .rcv-ov.rcv-inline .rcv-dlg-h:not(#nx0){display:none!important}
+html body .rcv-ov.rcv-inline .rcv-meta:not(#nx0){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 168px auto;align-items:end;gap:12px;padding:16px 16px 0}
+html body .rcv-ov.rcv-inline .rcv-meta label,html body .rcv-ov.rcv-inline .rcv-supbox>label:not(#nx0){display:flex;flex-direction:column;gap:6px;margin:0;font-size:13px;line-height:18px}
+html body .rcv-ov.rcv-inline .rcv-supbox:not(#nx0){display:flex;flex-direction:column;gap:6px}
+html body .rcv-ov.rcv-inline .rcv-meta select,html body .rcv-ov.rcv-inline .rcv-meta input:not(#nx0){height:44px!important;min-height:44px;box-sizing:border-box;margin:0!important}
+html body .rcv-ov.rcv-inline .rcv-tools:not(#nx0){margin:0;align-self:end}
+html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0){padding:12px 16px}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-sug:not(#nx0){inset-inline:16px}
+html body .rcv-ov.rcv-inline .rcv-grid .rcv-line:not(#nx0){margin:0 16px!important}
+html body .rcv-ov.rcv-inline #rcvLines:empty::before{margin:4px 16px}
+html body .rcv-ov.rcv-inline #rcvReview:not(#nx0){padding:0 16px 16px}
+html body .rcv-ov.rcv-inline .rcv-side:not(#nx0){padding:16px;gap:12px}
+html body .rcv-ov.rcv-inline .rcv-side h3:not(#nx0){line-height:18px;font-size:13px;font-weight:700}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-dlg-f:not(#nx0){padding:16px 0 0;gap:10px}
+html body .rcv-ov.rcv-inline .rcv-side #rcvOk:not(#nx0){width:100%;min-height:56px!important;height:56px;border-radius:14px!important;font-size:17px!important;font-weight:800}
+html body .rcv-ov.rcv-inline .rcv-grid .rcv-line:not(#nx0){align-items:end!important}
+html body .rcv-ov.rcv-inline .rcv-grid .rcv-lbl:not(#nx0){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;margin-bottom:6px;font-size:12px}
+html body .rcv-ov.rcv-inline .rcv-grid .rcv-fld>input,html body .rcv-ov.rcv-inline .rcv-grid .rcv-unitbox:not(#nx0){height:44px;box-sizing:border-box}
+html body .rcv-ov.rcv-inline .rcv-grid output.rcv-lt:not(#nx0){display:flex;align-items:center;height:44px}
+html body .rcv-ov.rcv-inline .rcv-grid .rcv-del:not(#nx0){height:44px;align-self:end}
+html body .rcv-ov.rcv-inline .rcv-grid .rcv-err:empty{display:none}
