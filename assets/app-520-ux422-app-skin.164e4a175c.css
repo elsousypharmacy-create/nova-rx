@@ -1688,3 +1688,13 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
  html.nx-rail-right body #novaPageView.nx-settings .nova-set-rail:not(#nx0):not(#nx1){left:auto!important;right:0!important;border-right:0!important;border-left:.8px solid #2a313a!important}
  html[data-nova-theme=light].nx-rail-right body #novaPageView.nx-settings .nova-set-rail:not(#nx0):not(#nx1){border-left-color:#e2e6ec!important}
 }
+/* BRAND-RAIL (owner 2026-11-29): «صيدلية السوسي» and «NOVA Rx» face each other on top of the right column (same 280px, same
+   inner 10px edges, rail colour), and the page tabs start on the search-bar line (14px off the column), tools keep the far edge. */
+@media (min-width:801px){
+ html.nx-rail-right body .nova-nav-row>.nova-nav-brand:not(#nx0):not(#nx1){order:-1!important;flex:0 0 280px!important;width:280px!important;max-width:280px!important;min-width:0!important;box-sizing:border-box;padding:0 10px!important;background:#111418!important;border-left:.8px solid #2a313a!important}
+ html.nx-rail-right body .nova-nav-row .nova-brand-stack:not(#nx0):not(#nx1){flex-direction:row!important;justify-content:space-between!important;align-items:center!important;flex:1 1 auto!important;width:auto!important;max-width:none!important;height:100%!important;gap:10px}
+ html.nx-rail-right body .nova-nav-row .nova-brand-stack>.pharmacy-banner-identity:not(#nx0){order:2}
+ html.nx-rail-right body .nova-nav-row .nova-brand-stack>.pharmacy-banner-identity:not(#nx0),html.nx-rail-right body .nova-nav-row .nova-brand-stack .pharmacy-banner-copy:not(#nx0){width:auto!important}
+ html.nx-rail-right body .nova-nav-row>.nova-nav:not(#nx0):not(#nx1){flex:1 1 auto!important;min-width:0!important;padding-right:14px!important;padding-left:14px!important}
+ html[data-nova-theme=light].nx-rail-right body .nova-nav-row>.nova-nav-brand:not(#nx0):not(#nx1){background:#fff!important;border-left-color:#e2e6ec!important}
+}
