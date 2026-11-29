@@ -343,3 +343,13 @@ html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side h3:not(#nx0){borde
 html body .rcv-ov.rcv-inline:not(.rcv-tried) .rcv-missing:not(#nx0){display:none!important}
 html body .rcv-ov.rcv-inline #rcvOk.is-off:not(#nx0){opacity:.45;cursor:default;filter:saturate(.3)}
 html body .rcv-ov.rcv-inline #rcvLines:empty::before{content:"لسه مفيش أصناف"!important;padding:56px 16px!important;font-size:13px!important;color:#6b7785!important}
+/* RCV-WS v4 (owner 2026-11-29): camera + ⋯ sit beside the scan bar, icon tiles the bar's height */
+html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0){display:flex;gap:8px;align-items:center}
+html body .rcv-ov.rcv-inline .rcv-scan input#rcvScan:not(#nx0){flex:1 1 auto;min-width:0;width:auto}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-tools:not(#nx0){display:flex;gap:8px;margin:0;flex:none}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-tool:not(#nx0){width:44px;height:44px;padding:0;border-radius:12px;background:#1c2229;border:1px solid #2c343e}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-tool span{display:none}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-tool b{font-size:20px;line-height:1}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-menu:not(#nx0){left:0;right:auto;min-width:200px}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-sug:not(#nx0){inset-inline-start:14px;inset-inline-end:118px}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-scan .rcv-tool:not(#nx0){background:#fff;border-color:#dde2e8}

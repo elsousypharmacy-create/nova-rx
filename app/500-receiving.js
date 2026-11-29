@@ -343,6 +343,7 @@
       var side = document.createElement('aside'); side.className = 'rcv-side'; side.setAttribute('aria-label', 'الطلبيات المستنية والإجمالي');
       side.innerHTML = '<h3>طلبيات مستنية</h3><div class="rcv-side-list"></div>';
       side.insertBefore(ov.querySelector('.rcv-meta'), side.firstChild); // PUR-UNIFY: invoice details live in the left rail, like «طلب»
+      ov.querySelector('.rcv-scan').appendChild(side.querySelector('.rcv-tools')); // camera + ⋯ beside the scan bar (ways to add items)
       side.appendChild(ov.querySelector('.rcv-dlg-f')); dlg.appendChild(side);
       wsRoot.appendChild(ov);
     } else { inline = false; document.body.appendChild(ov); }
