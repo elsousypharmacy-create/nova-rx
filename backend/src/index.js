@@ -26,6 +26,7 @@ import { registerTransferRoutes } from './transfers.js';
 import { registerCameraRoutes } from './cameras.js';
 import { registerBranchRoutes } from './branches.js';
 import { registerDeliveryRoutes } from './delivery.js';
+import { registerDlvRoutes } from './delivery-trips.js';
 import { registerDeployRoutes } from './deploys.js';
 import { registerWhatsAppRoutes } from './whatsapp-intake.js';
 import { registerWaBridgeRoutes } from './whatsapp-bridge.js';
@@ -105,6 +106,7 @@ registerTransferRoutes(route, { errorResponse }, { authenticate });
 registerCameraRoutes(route, { errorResponse }, { authenticate });
 registerBranchRoutes(route, { errorResponse }, { authenticate });
 registerDeliveryRoutes(route, { errorResponse }, { authenticate });
+registerDlvRoutes(route, { errorResponse }, { authenticate });
 registerExportRoute(route, { json, errorResponse }, { authenticate, requireReauth, normalizeRole });
 
 export async function handle(request, env = {}, ec = null) {

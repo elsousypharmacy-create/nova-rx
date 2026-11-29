@@ -4,3 +4,6 @@ __pycache__/
 whatsapp/index.html
 node_modules
 test-results/
+
+# DLV-02 local delivery server data
+.nova/delivery-dev/

@@ -1,0 +1,19 @@
+{
+  "id": "/delivery/",
+  "name": "NOVA Delivery",
+  "short_name": "NOVA Delivery",
+  "description": "تطبيق طيارين صيدلية السوسي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/delivery/",
+  "scope": "/delivery/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0e12",
+  "theme_color": "#0c0e12",
+  "icons": [
+    { "src": "/delivery/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/delivery/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/delivery/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
