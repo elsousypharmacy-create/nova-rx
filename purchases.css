@@ -1167,3 +1167,36 @@ html[data-nx-page=purchases] .needs-col:not(#nx0){padding-top:0!important}
  html[data-nx-page=purchases] #panelHistory .pur-history-empty:not(#nx0){background:#12171e;border:.8px solid #222b36;border-radius:12px;min-height:calc(100dvh - 120px);box-sizing:border-box}
  html[data-nova-theme=light][data-nx-page=purchases] #panelHistory .pur-history-empty:not(#nx0){background:#fff;border-color:#e2e6ec}
 }
+
+/* PUR-UNIFY (owner 2026-11-29): «سجل الفواتير» in the receive screen's frame — list right, 280px rail left (search,
+   filters, totals), invoices as compact rows inside one card */
+@media (min-width:801px){
+ html[data-nx-page=purchases] #panelHistory:not(#nx0){padding:0!important}
+ html[data-nx-page=purchases] #panelHistory .pur-hist-ws:not(#nx0){display:grid;grid-template-columns:minmax(0,1fr) 280px;height:calc(100dvh - 106px);padding:0!important;background:#0e1116}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-main{min-height:0;overflow:auto;padding:12px 14px 14px}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-side{display:flex;flex-direction:column;gap:12px;padding:10px;background:#0e1217;overflow:auto}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-search-wrap:not(#nx0){margin:0;height:44px;border-radius:12px;border:1.6px solid #3d8fb3;background:#0d1116;box-sizing:border-box}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-chips:not(#nx0){margin:0;flex-wrap:wrap}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-section-label:not(#nx0){margin:0 0 10px;padding:0 2px}
+ html[data-nx-page=purchases] .pur-hist-totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #232a32;padding-top:12px}
+ html[data-nx-page=purchases] .pur-hist-totals>div{display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:12px;background:#12171e;border:.8px solid #222b36}
+ html[data-nx-page=purchases] .pur-hist-totals>div.wide{grid-column:1/-1}
+ html[data-nx-page=purchases] .pur-hist-totals small{font-size:12px;color:#9aa6b2}
+ html[data-nx-page=purchases] .pur-hist-totals b{font-size:17px;font-weight:800;text-align:start}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-list:not(#nx0){gap:0;background:#12171e;border:.8px solid #222b36;border-radius:12px;overflow:hidden}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv:not(#nx0){grid-template-columns:minmax(0,1fr) 150px 170px 120px;grid-template-areas:"sup date st amt" "no date st amt";align-items:center;gap:2px 12px;padding:10px 14px;border:0;border-bottom:.8px solid #222b36;border-radius:0;background:transparent}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv:last-child{border-bottom:0}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv:hover,html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv:focus-visible{background:rgba(74,163,199,.08)}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv h3{grid-area:sup}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .no{grid-area:no}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .date:not(#nx0){grid-area:date;grid-column:auto;font-size:13px}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .st:not(#nx0){grid-area:st;grid-column:auto;margin:0;justify-self:start}
+ html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .amt:not(#nx0){grid-area:amt;grid-row:auto;grid-column:auto}
+ html[data-nova-theme=light][data-nx-page=purchases] #panelHistory .pur-hist-ws:not(#nx0){background:#fff}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-side{background:#f7f8fa}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-search-wrap:not(#nx0){background:#fff}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-totals{border-color:#e2e6ec}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-totals>div,html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-list:not(#nx0){background:#fff;border-color:#e2e6ec}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv:not(#nx0){border-color:#e2e6ec}
+ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv .amt:not(#nx0){color:#111}
+}

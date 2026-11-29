@@ -130,6 +130,7 @@
     var poShortage = 0;
     var poExcess = 0;
     var poBonus = 0;
+    var poCostDiff = false;
     var hasPoDiff = false;
     var po = receipt && receipt.poId && ordersById ? ordersById[receipt.poId] : null;
     if (po && Array.isArray(po.lines)) {
@@ -137,10 +138,11 @@
       po.lines.forEach(function (poLine) {
         var matching = effLines.filter(function (l) { return l.code === poLine.code; });
         var got = matching.reduce(function (s, l) { var b = Number(l.bonus) || 0; poBonus += b; return s + (Number(l.qty) || 0) - b; }, 0); // bonus boxes are free extras, not over-receipt
-        if (got < poLine.qty) { poShortage += (poLine.qty - got); hasPoDiff = true; }
+        var gotAll = Number.isFinite(Number(poLine.received)) && Number(poLine.received) > got ? Number(poLine.received) - (matching.reduce(function (s, l) { return s + (Number(l.bonus) || 0); }, 0)) : got;
+        if (gotAll < poLine.qty) { poShortage += (poLine.qty - gotAll); hasPoDiff = true; }
         else if (got > poLine.qty) { poExcess += (got - poLine.qty); hasPoDiff = true; }
         if (matching.some(function (l) { return Math.round((Number(l.invoiceCost != null ? l.invoiceCost : l.cost) || 0) * 100) !== Math.round((Number(poLine.cost) || 0) * 100); })) {
-          hasPoDiff = true;
+          hasPoDiff = true; poCostDiff = true;
         }
       });
       effLines.forEach(function (l) {
@@ -173,6 +175,8 @@
         statusLabel = 'فرق: ' + poShortage + ' ناقص';
       } else if (poExcess > 0 && poShortage === 0) {
         statusLabel = 'فرق: +' + poExcess + ' زيادة';
+      } else if (poCostDiff && poShortage === 0 && poExcess === 0) {
+        statusLabel = 'السعر اتغير';
       } else {
         statusLabel = 'فرق';
       }
@@ -476,8 +480,16 @@
             '<p>لا توجد فواتير مطابقة للبحث الحالي.</p>' +
           '</div>';
 
+      // PUR-UNIFY (owner 2026-11-29): same frame as «استلام» — invoices on the right, search/filters/totals in the left rail
+      var sumTotal = filtered.reduce(function (s, it) { return s + (Number(it.total) || 0); }, 0);
+      var supCount = filtered.reduce(function (m, it) { m[it.supplier] = 1; return m; }, {});
       containerEl.innerHTML =
-        '<section class="pur-history-view" aria-label="سجل الفواتير">' +
+        '<section class="pur-history-view pur-hist-ws" aria-label="سجل الفواتير">' +
+          '<div class="pur-hist-main">' +
+            '<div class="pur-hist-section-label">آخر الفواتير <span>' + esc(countLabel(filtered.length)) + '</span></div>' +
+            listHtml +
+          '</div>' +
+          '<aside class="pur-hist-side" aria-label="بحث وتصفية">' +
           '<div class="pur-hist-search-wrap">' +
             '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>' +
             '<input type="search" id="purHistorySearch" class="pur-hist-search-input" placeholder="ابحث برقم الفاتورة أو المورد…" aria-label="ابحث برقم الفاتورة أو المورد" value="' + esc(state.query) + '">' +
@@ -485,8 +497,12 @@
           '<div class="pur-hist-chips" role="group" aria-label="تصفية الفواتير">' +
             chipsHtml +
           '</div>' +
-          '<div class="pur-hist-section-label">آخر الفواتير <span>' + esc(countLabel(filtered.length)) + '</span></div>' +
-          listHtml +
+          '<div class="pur-hist-totals">' +
+            '<div><small>الفواتير</small><b>' + filtered.length + '</b></div>' +
+            '<div><small>الموردين</small><b>' + Object.keys(supCount).length + '</b></div>' +
+            '<div class="wide"><small>الإجمالي</small><b dir="ltr">' + esc(formatMoney(sumTotal)) + '</b></div>' +
+          '</div>' +
+          '</aside>' +
         '</section>';
 
       wireEvents(allItems);
