@@ -11,8 +11,16 @@
     if (A && typeof A.hasAccounts === 'function') { try { return !!A.hasAccounts(); } catch (e) { return true; } }
     try { var v = localStorage.getItem('nova.auth.accounts'); if (v == null) return false; var a = JSON.parse(v); return !Array.isArray(a) || a.length > 0; } catch (e) { return true; }
   }
+  /* NAV-OPEN (owner 2026-11-29, temporary until the accounts are set up): nobody signed in = the owner's full nav; a signed-in
+     person sees their role. Read straight from storage (same check as the boot gate) so nothing waits for auth-local.js. */
+  function signedIn() {
+    try { var id = localStorage.getItem('nova.auth.current'); if (!id) return false; var ss = JSON.parse(localStorage.getItem('nova.auth.sessions') || '[]');
+      for (var i = 0; i < ss.length; i++) if (ss[i] && ss[i].id === id && !ss[i].revoked && Date.parse(ss[i].expiresAt) > Date.now()) return true; } catch (e) {}
+    return false;
+  }
+  window.__novaNavOpen = function () { return !signedIn(); };
   function can(action) {
-    if (!accounts()) return true;
+    if (!accounts() || !signedIn()) return true;
     var P = window.novaPerms;
     if (P && typeof P.can === 'function') { try { return !!P.can(action); } catch (e) { return false; } }
     return false;

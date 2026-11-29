@@ -893,6 +893,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     try { var v = localStorage.getItem('nova.auth.accounts'); if (v == null) return false; var a = JSON.parse(v); return !Array.isArray(a) || a.length > 0; } catch (e) { return true; }
   }
   function can(action) {
+    if (window.__novaNavOpen && window.__novaNavOpen()) return true;   // NAV-OPEN (app/562): nobody signed in = owner view for now
     var P = window.novaPerms;
     if (P && typeof P.can === 'function') { try { return !!P.can(action); } catch (e) { return false; } }
     if (!accountsOnDevice()) return true;   // a single-user device (no accounts) is the owner
