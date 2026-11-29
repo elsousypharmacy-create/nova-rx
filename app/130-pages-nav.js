@@ -1606,3 +1606,20 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   new MutationObserver(function () { clearTimeout(t); t = setTimeout(hook, 120); }).observe(document.body || document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-rsec'] });
   addEventListener('resize', function () { clearTimeout(t); t = setTimeout(hook, 150); });
 })();
+
+
+/* BRAND-DOT (owner 2026-11-29 «النقطة الخضرا خليها قبل اسم الصيدلية»): the online dot sits right before «صيدلية السوسي» on top of the column. */
+(function () {
+  var home = null, next = null;
+  function move() {
+    var dot = document.querySelector('.nova-top-tools > .pharmacy-banner-live, .nova-nav-row .pharmacy-banner-live');
+    var name = document.querySelector('.nova-nav-brand .pharmacy-banner-identity');
+    if (!dot || !name) return false;
+    if (innerWidth >= 801) {
+      if (dot.parentNode !== name) { home = dot.parentNode; next = dot.nextSibling; name.insertBefore(dot, name.firstChild); }
+    } else if (dot.parentNode === name && home) { home.insertBefore(dot, next && next.parentNode === home ? next : null); } /* phones keep the header icon row */
+    return true;
+  }
+  if (!move()) { var n = 0, t = setInterval(function () { if (move() || ++n > 40) clearInterval(t); }, 250); }
+  addEventListener('resize', move);
+})();

@@ -47,7 +47,7 @@ function sendOn(){return histSel()?(!!hist.full[wa.sel]&&!winClosed(wa.sel)):loc
 /* UX235: the demo chat exists only when the local-demo flag is on, and is labelled clearly */
 function demoOn(){try{return localStorage.getItem('nova.flags.localDemo')==='1'}catch(e){return false}}
 if(demoOn()&&!inbox.list().length){var n=Date.now();inbox.open('demo-1','عرض تجريبي',n);inbox.receive('demo-1','السلام عليكم، هل الدواء متوفر؟',n);inbox.send('demo-1','نعم متوفر',n+1);inbox.setStatus('demo-1','m2','delivered');inbox.link('demo-1',{customerId:'C-1',orderId:'O-1'})}
-var tab=document.createElement('button');tab.type='button';tab.className='nova-tab';tab.id='novaInboxTab';tab.textContent='المحادثات';
+var tab=document.createElement('button');tab.type='button';tab.className='nova-tab';tab.id='novaInboxTab';tab.textContent='WhatsApp';/* WA-NAME (owner 2026-11-29): the tab reads «WhatsApp» with the unread count on it */
 var anchor=nav.querySelector('[data-page="settings"]');nav.insertBefore(tab,anchor?anchor.nextSibling:nav.firstChild);
 var host=document.getElementById('novaPageView'),box=document.createElement('div');box.id='novaInboxView';box.className='nova-page-view';box.dir='rtl';box.hidden=true;host.parentNode.insertBefore(box,host.nextSibling);
 var ar={on:null,err:''};

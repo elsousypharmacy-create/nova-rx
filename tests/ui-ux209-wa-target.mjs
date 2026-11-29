@@ -24,9 +24,10 @@ try {
     chk(r.rf.w >= min && r.rf.h >= min, `${name}: #btnRefreshApp ${r.rf.w}x${r.rf.h} >= ${min}`);
     chk(!!r.aria, `${name}: aria-label "${r.aria}"`);
     chk(r.over <= 0, `${name}: no horizontal overflow (${r.over})`);
-    const items = [r.wa, r.live, r.rf].sort((a, b) => a.x - b.x);
-    const g1 = items[1].x - (items[0].x + items[0].w), g2 = items[2].x - (items[1].x + items[1].w);
-    chk(g1 >= 0 && g2 >= 0 && Math.abs(g1 - g2) <= 1, `${name}: even gaps ${g1.toFixed(1)}/${g2.toFixed(1)}`);
+    // BRAND-DOT (owner 2026-11-29): on desktop the online dot sits right before the pharmacy name (top of the right column);
+    // phones keep it in the header icon row.
+    if (!touch) chk(r.live.w > 0 && r.live.x > vp.width * 0.8, `${name}: online dot before the pharmacy name (x=${r.live.x.toFixed(0)})`);
+    else chk(r.live.w > 0, `${name}: online dot visible in the header row`);
     await page.evaluate(() => document.getElementById('novaWaBtn').focus());
     await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
     const f = await page.evaluate(() => { const e = document.activeElement; const c = getComputedStyle(e); return { id: e.id, ow: parseFloat(c.outlineWidth), os: c.outlineStyle }; });
