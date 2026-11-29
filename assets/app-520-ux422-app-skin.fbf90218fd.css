@@ -1565,3 +1565,17 @@ html body .pos-root #invoiceTableBody .qty-control:not(#nx0){height:auto!importa
  html body.nova-rail #btnNewSale>.nx-k:not(#nx0){display:none!important}
  html[data-nova-theme=light] body.nova-rail .nova-rail-tiles>:is(#btnNewSale,#holdCurrentInvoice):not(#nx0){background:#fff!important;border-color:#dde2e8!important;color:#111!important}
 }
+/* BTN-SCALE (owner 2026-11-29 «حجم الزرار… كل الصفحات زي البيع»): one control size on every page, taken from the sale screen —
+   44px tall, 14px / 600 text, 12px corners; tiles 76px (like «النواقص»). Table-header sort buttons keep their compact size. */
+@media (min-width:801px){
+ html body #novaPageView :is(.nova-stock-chip,.nx-seg .nova-tab,.nova-subpills .nova-tab,.nx-acts .btn,.nx-acts .nx-act,#novaAddProduct,#novaImportProductsBtn,#novaCustAdd,#novaSalesExport,#novaSalesImport,.rep-act-go,.rep-share-btn,.rep-per-btn,#novaPrintDay,.nova-lang-btn,.nova-theme-btn,#novaProfSave,#novaProfReset):not(#nx0):not(#nx1){min-height:44px!important;height:44px!important;border-radius:12px!important;font-size:14px!important;font-weight:600!important;box-sizing:border-box}
+ html body #novaPageView .nx-rail select:not(#nx0),html body #novaPageView .nova-set-layout :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select):not(#nx0){min-height:44px!important;border-radius:12px!important;font-size:14px!important}
+ html body #novaPageView .rep-secs .nx-item:not(#nx0):not(#nx1){height:76px!important;min-height:76px!important;border-radius:14px!important}
+ html body #novaPageView .nx-seg:not(#nx0){gap:6px!important}
+}
+@media (min-width:801px){
+ html body #novaPageView :is(.btn,select):not(.nova-sort-btn):not(.qty-btn):not(#nx0){border-radius:12px!important}
+ html body #novaPageView .btn:not(.nova-sort-btn):not(.qty-btn):not(#nx0){min-height:44px!important}
+ html body #novaPageView .nx-acts :is(.btn,button):not(#nx0):not(#nx1){font-size:14px!important}
+}
+@media (min-width:801px){html body #novaPageView #novaAddProductBtn:not(#nx0):not(#nx1):not(#nx2),html body #novaPageView #novaImportProductsBtn:not(#nx0):not(#nx1):not(#nx2){font-size:14px!important;font-weight:600!important}}
