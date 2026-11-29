@@ -419,7 +419,7 @@
       if (bonusBad) miss.push('البونص');
       if (expBad || !usedAny) miss.push('الصلاحية');
       var mEl = ov.querySelector('#rcvMissing'); mEl.textContent = miss.length && !st.pending ? 'ناقص: ' + miss.join('، ') : '';
-      var okBtn = ov.querySelector('#rcvOk'); if (okBtn && !st.pending) { okBtn.disabled = miss.length > 0; okBtn.setAttribute('aria-disabled', String(miss.length > 0)); }
+      var okBtn = ov.querySelector('#rcvOk'); if (okBtn && !st.pending) { var off = miss.length > 0; if (inline) { okBtn.disabled = false; okBtn.classList.toggle('is-off', off); } else okBtn.disabled = off; okBtn.setAttribute('aria-disabled', String(off)); }
       ov.querySelector('#rcvSum').innerHTML = '<span>' + nItems(n) + '</span><span>' + b + ' علبة</span><b>' + money(t) + '</b>';
       const po = st.poId ? read(POK).find(row => row.id === st.poId) : null;
       const lines = st.lines.filter(line => line.key).map(line => ({ ...line, code: line.code || line.key }));
@@ -558,6 +558,7 @@
     }
     submit.addEventListener('click', async function () {
       if (submit.disabled) return;
+      if (inline && submit.classList.contains('is-off')) ov.classList.add('rcv-tried'); // RCV-WS: «ناقص» shows only once they try; validation then points at the field
       submit.disabled = true;
       try {
         const completed = await window.novaStock.withLock(() => {

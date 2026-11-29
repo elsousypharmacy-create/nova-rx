@@ -339,3 +339,7 @@ html body .rcv-ov.rcv-inline .rcv-side .rcv-menu:not(#nx0){left:0;right:0;min-wi
 html body .rcv-ov.rcv-inline .rcv-side h3:not(#nx0){padding:6px 2px 0;border-top:1px solid #232a32;padding-top:12px}
 html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-tool:not(#nx0){background:#fff;border-color:#dde2e8}
 html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side h3:not(#nx0){border-color:#e2e6ec}
+/* RCV-WS calm (owner 2026-11-29): no warning before anyone acts; the dim button says «not ready», a tap explains & focuses */
+html body .rcv-ov.rcv-inline:not(.rcv-tried) .rcv-missing:not(#nx0){display:none!important}
+html body .rcv-ov.rcv-inline #rcvOk.is-off:not(#nx0){opacity:.45;cursor:default;filter:saturate(.3)}
+html body .rcv-ov.rcv-inline #rcvLines:empty::before{content:"لسه مفيش أصناف"!important;padding:56px 16px!important;font-size:13px!important;color:#6b7785!important}
