@@ -44,22 +44,12 @@ try {
   }
   async function approve(name, pw) { await page.locator('#novaSaleApproval').waitFor(); await page.locator('#novaSaUser').fill(name); await page.locator('#novaSaPw').fill(pw); await page.locator('[data-sa-ok]').click(); }
 
-  // 1) cashier deletes a line: dialog; cancel keeps it; wrong role refused; manager approves => deleted + logged
+  // 1) CART-DEL-FREE: a cashier removes a line from the unsaved invoice with no approval dialog
   await addProduct();
   assert.equal(await lines(), 1);
   await page.locator('#invoiceTableBody [data-act="dec"]').first().click();
-  await page.locator('#novaSaleApproval').waitFor();
-  await page.locator('[data-sa-cancel]').click();
-  await page.waitForTimeout(300);
-  assert.equal(await lines(), 1, 'cancel keeps the line');
-  await page.locator('#invoiceTableBody [data-act="dec"]').first().click();
-  await approve('كاشير تجربة', 'cash-pass-1');
-  await page.waitForSelector('#novaSaleApproval [data-sa-err]:not(:empty)');
-  assert.equal(await lines(), 1, 'a cashier cannot approve');
-  await page.locator('#novaSaPw').fill('mgr-pass-1'); await page.locator('#novaSaUser').fill('مدير تجربة'); await page.locator('[data-sa-ok]').click();
-  await page.waitForFunction(() => !document.querySelector('#novaSaleApproval') && !document.querySelector('#invoiceTableBody tr[data-id]'));
-  const log = await page.evaluate(() => JSON.parse(localStorage.getItem('nova-rx-sale-approvals-v1') || '[]'));
-  assert.equal(log[0].type, 'line-delete'); assert.equal(log[0].approvedBy, 'مدير تجربة');
+  await page.waitForFunction(() => !document.querySelector('#invoiceTableBody tr[data-id]'));
+  assert.equal(await page.locator('#novaSaleApproval').count(), 0, 'no approval to remove a cart line');
 
   // 2) big discount at payment: dialog; approve => sale carries discountApproval
   await addProduct();

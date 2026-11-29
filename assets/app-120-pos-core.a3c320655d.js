@@ -1944,19 +1944,9 @@
           try { const K = 'nova-rx-sale-approvals-v1', a = JSON.parse(localStorage.getItem(K) || '[]'); const arr = Array.isArray(a) ? a : []; arr.unshift({ type, approvedBy: ap.approvedBy, approverId: ap.approverId, unverified: !!ap.unverified, at: ap.at, detail }); localStorage.setItem(K, JSON.stringify(arr.slice(0, 500))); } catch (_) { /* audit trail is best effort */ }
         }
       };
-      async function removeLine(productId) {
-        if (!salePolicy.needsManager()) { removeLineNow(productId); return; }
-        const line = state.invoiceLines.find(l => l.productId === productId);
-        if (!line) return;
-        renderInvoice(); // resets a typed quantity of 0 while the dialog is open
-        const en = novaEn();
-        if (!(await saleApprovalReady())) { showToast(en ? 'Approval is not available. Reload the page and try again.' : 'الموافقة مش متاحة. أعد تحميل الصفحة وحاول تاني.', 'error'); return; }
-        const ap = await window.novaSaleApproval.request({ title: en ? 'Delete item' : 'حذف صنف من الفاتورة', message: (en ? 'A manager must approve deleting: ' : 'حذف الصنف ده محتاج موافقة مدير: ') + (line.name || '') });
-        if (!ap) return;
-        if (!state.invoiceLines.some(l => l.productId === productId)) return;
-        salePolicy.log('line-delete', ap, { name: line.name, qty: line.qty, price: line.price });
-        removeLineNow(productId);
-      }
+      // CART-DEL-FREE (owner 2026-11-29 «دا من الفاتورة بس»): removing a line from an unsaved invoice needs no approval — nothing was sold yet.
+      // The undo toast stays; the manager gate remains only for big discounts at payment.
+      function removeLine(productId) { removeLineNow(productId); }
 
       // AUDIT-02 (Gemini Neon draft, reviewed): F2 / F4 on an invoice with lines open an in-app dialog instead of window.confirm.
       // F2: «علّق وابدأ جديدة» (default) / «امسحها وابدأ جديدة» / «رجوع». F4: «امسح الفاتورة» / «رجوع». Clearing keeps the undo toast.
