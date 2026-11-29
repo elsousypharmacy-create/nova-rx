@@ -21,9 +21,10 @@
     clearTimeout(toast.t); toast.t = setTimeout(function () { $toast.hidden = true; }, 3200);
   }
   function req(method, path, body) {
-    return fetch(API() + path, { method: method, cache: 'no-store', headers: Object.assign({ 'Content-Type': 'application/json' }, S.session ? { Authorization: 'Bearer ' + S.session.token } : {}), body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { status: r.status, j: j || { ok: false } }; }); })
-      .catch(function () { return { status: 0, j: { ok: false, code: 'OFFLINE' } }; });
+    var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 12000) : 0;
+    return fetch(API() + path, { signal: ac ? ac.signal : undefined, method: method, cache: 'no-store', headers: Object.assign({ 'Content-Type': 'application/json' }, S.session ? { Authorization: 'Bearer ' + S.session.token } : {}), body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { clearTimeout(tm); return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { status: r.status, j: j || { ok: false } }; }); })
+      .catch(function () { clearTimeout(tm); return { status: 0, j: { ok: false, code: 'OFFLINE' } }; });
   }
   function expired(r) {
     if (r.status !== 401 || !S.session) return false;
@@ -59,7 +60,7 @@
       if (r.status === 200) { S.me = r.j; wr(MKEY, r.j); S.net = true; }
       else if (r.status === 0) S.net = false;
       else if (r.j.code === 'DLV_DRIVER_OFF') { toast(r.j.message_ar, 'bad'); logout(); return; }
-      draw();
+      draw(true);
     });
   }
   function logout() { S.session = null; S.me = null; S.sel = {}; S.open = null; wr(SKEY, null); wr(MKEY, null); wr(QKEY, null); draw(); }
@@ -86,7 +87,7 @@
   var since = function (t) { if (!t || !S.me) return ''; var m = Math.max(0, Math.round((S.me.now - t) / 60)); return m < 60 ? m + ' د' : Math.floor(m / 60) + ' س ' + (m % 60) + ' د'; };
 
   function loginView() {
-    return '<main class="login"><div class="brand">' + '<img src="/delivery/icon.svg" alt="" width="72" height="72"><h1>NOVA Delivery</h1><p>تطبيق طيارين الصيدلية</p></div>' +
+    return '<main class="login"><div class="brand">' + '<img src="/delivery/logo-mark.png" alt="NOVA Delivery" width="88" height="88"><h1>NOVA Delivery</h1><p>تطبيق طيارين الصيدلية</p></div>' +
       '<form id="loginForm" class="card form" autocomplete="on"><label>اسمك<input name="name" required autocomplete="username" maxlength="60" placeholder="زي ما الصيدلية كتبته"></label>' +
       '<label>الرقم السري<input name="pin" required inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="current-password" placeholder="••••"></label>' +
       (S.err ? '<p class="err" role="alert">' + esc(S.err) + '</p>' : '') +
@@ -95,7 +96,7 @@
   }
   function header() {
     var q = queue().length;
-    return '<header class="top"><div class="who"><span class="dot ' + (S.net ? 'on' : 'off') + '" aria-hidden="true"></span><b>' + esc(S.me ? S.me.driver.name : S.session.driver.name) + '</b>' +
+    return '<header class="top"><div class="who"><img src="/delivery/logo-mark.png" alt="" width="28" height="28"><span class="dot ' + (S.net ? 'on' : 'off') + '" aria-hidden="true"></span><b>' + esc(S.me ? S.me.driver.name : S.session.driver.name) + '</b>' +
       '<span class="muted">' + (S.net ? (q ? 'بيبعت ' + q + '…' : 'متصل') : 'من غير نت' + (q ? ' · ' + q + ' مستني' : '')) + '</span></div>' +
       '<button class="icon-btn" data-act="logout" aria-label="خروج">' + ico('out') + '</button></header>';
   }
@@ -105,7 +106,7 @@
   }
   function stopState(j, pend) { return pend[j.id] ? 'pending' : j.status === 'delivered' ? 'done' : j.status === 'failed' ? 'failed' : 'todo'; }
   function ordersView() {
-    var me = S.me; if (!me) return '<section class="pad"><div class="empty"><span class="spin"></span><p>بنحمّل…</p></div></section>';
+    var me = S.me; if (!me) return '<section class="pad"><div class="skel" aria-label="بنحمّل الطلبات"><i></i><i></i><i></i></div></section>';
     var pend = pendingIds(), h = '<section class="pad">';
     var cash = me.custody ? me.custody.outstanding : 0;
     h += '<div class="summary"><div><small>سلّمت النهارده</small><b>' + me.doneToday + '</b></div><div><small>معاك</small><b dir="ltr">' + money(cash) + '</b></div><div><small>جاهز للاستلام</small><b>' + me.ready.length + '</b></div></div>';
@@ -184,9 +185,15 @@
     else if (j.status !== 'out') h += '<div class="dock"><p class="muted center">استلم الطلب الأول من شاشة الطلبات.</p></div>';
     return h + '</div>';
   }
-  function draw() {
+  var lastSig = '', scrolls = {};
+  function draw(fromPoll) {
+    var ae = document.activeElement;
+    if (fromPoll && ae && ae.tagName === 'INPUT' && $app.contains(ae)) return; // never wipe what the driver is typing
+    var sig = JSON.stringify([!!S.session, S.tab, S.open, S.sheet, S.sel, S.busy, S.net, S.histF, S.err, queue().length, S.me && S.me.now ? S.me : null]);
+    if (fromPoll && sig === lastSig) return; // nothing changed: keep the DOM (scroll, pressed states) as it is
+    lastSig = sig;
     if (!S.session) { $app.innerHTML = loginView(); return; }
-    $app.innerHTML = header() + '<div class="view">' + (S.tab === 'orders' ? ordersView() : S.tab === 'wallet' ? walletView() : historyView()) + '</div>' + tabs() + (S.open ? sheetView() : '');
+    $app.innerHTML = header() + (S.net ? '' : '<p class="offline-bar" role="status">من غير نت — التسليمات بتتحفظ على الموبايل وتتبعت لوحدها</p>') + '<div class="view">' + (S.tab === 'orders' ? ordersView() : S.tab === 'wallet' ? walletView() : historyView()) + '</div>' + tabs() + (S.open ? sheetView() : '');
     document.body.classList.toggle('has-dock', !!$app.querySelector('.view .dock'));
   }
 
@@ -227,7 +234,7 @@
       return req('POST', 'deliver', body).then(function (r) {
         S.busy = false;
         if (expired(r)) return;
-        if (r.status === 200) { S.open = nextStop(j.id); S.sheet = null; toast('اتسلّم ✓ ' + (j.collect ? money(r.j.job.collected) : '')); return refresh(); }
+        if (r.status === 200) { try { navigator.vibrate && navigator.vibrate(35); } catch (e) {} S.open = nextStop(j.id); S.sheet = null; toast('اتسلّم ✓ ' + (j.collect ? money(r.j.job.collected) : '')); return refresh(); }
         if (r.status === 0 || r.status >= 500) { enqueue('deliver', body); S.open = nextStop(j.id); S.sheet = null; toast('اتسجّل على الموبايل — هيتبعت لما النت يرجع.'); draw(); return; }
         if (r.j.code === 'DLV_GEOFENCE') {
           var gg = r.j.geo || {};
@@ -276,7 +283,7 @@
   $app.addEventListener('change', function (e) { var c = e.target.closest('[data-sel]'); if (c) { S.sel[c.dataset.sel] = c.checked; draw(); } });
   $app.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab],[data-act],[data-open],[data-hist],[data-fail]'); if (!b) return;
-    if (b.dataset.tab) { S.tab = b.dataset.tab; S.open = null; draw(); window.scrollTo(0, 0); return; }
+    if (b.dataset.tab) { scrolls[S.tab] = window.scrollY; S.tab = b.dataset.tab; S.open = null; draw(); window.scrollTo(0, scrolls[S.tab] || 0); return; }
     if (b.dataset.open) { S.open = b.dataset.open; S.sheet = null; draw(); return; }
     if (b.dataset.hist) { S.histF = b.dataset.hist; draw(); return; }
     if (b.dataset.fail) return fail(b.dataset.fail);
