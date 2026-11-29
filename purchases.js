@@ -1311,7 +1311,54 @@ function showTab(name, { push = true, focus = false } = {}) {
   if (name === 'history' && window.__purHistoryCtrl && typeof window.__purHistoryCtrl.refresh === 'function') window.__purHistoryCtrl.refresh();
   if (push) { try { history.replaceState(null, '', location.pathname + location.search + HASH[name]); } catch {} }
   if (focus && $(TABS[name])) $(TABS[name]).focus();
+  if (window.__purNavSync) window.__purNavSync(name);
 }
+
+/* PUR-NAV (owner 2026-11-29): no tabs row — «الطلبيات» in the top bar opens a small window with طلب | استلام | سجل الفواتير;
+   the bar shows the current section («الطلبيات · استلام»). The tab buttons keep their ids and roles, just moved. */
+(function purNav() {
+  const nav = $('novaPurchasesNav'), tabs = document.querySelector('.pur-tabs');
+  if (!nav || !tabs) return;
+  const LABEL = { needs: 'طلب', receive: 'استلام', history: 'سجل الفواتير' };
+  const SUB = { needs: 'اطلب النواقص من الموردين', receive: 'استلم الطلبيات اللي وصلت', history: 'كل فواتير المشتريات' };
+  const svg = d => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const ICON = { needs: svg('<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"/>'),
+    receive: svg('<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'),
+    history: svg('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>') };
+  const pop = document.createElement('div');
+  pop.className = 'pur-nav-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'أقسام الطلبيات');
+  tabs.querySelectorAll('[data-tab]').forEach(b => {
+    const k = b.dataset.tab;
+    b.innerHTML = '<span class="pn-ic">' + ICON[k] + '</span><span class="pn-tx"><b>' + LABEL[k] + '</b><small>' + SUB[k] + '</small></span>' + (k === 'receive' ? '<em class="pn-badge" hidden></em>' : '');
+  });
+  pop.appendChild(tabs); document.body.appendChild(pop);
+  nav.insertAdjacentHTML('beforeend', '<span class="pur-nav-sub"></span><svg class="pur-nav-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+  nav.setAttribute('role', 'button'); nav.setAttribute('aria-haspopup', 'dialog'); nav.setAttribute('aria-expanded', 'false');
+  const place = () => { const r = nav.getBoundingClientRect(); pop.style.top = Math.round(r.bottom + 8) + 'px'; pop.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px'; };
+  const count = () => {
+    try {
+      const n = JSON.parse(localStorage.getItem('nova.purchase.orders') || '[]').filter(p => p && ['sent', 'accepted', 'partial'].includes(p.state)).length;
+      const e = pop.querySelector('.pn-badge'); e.textContent = n; e.hidden = !n; e.setAttribute('aria-label', n + ' طلبية مستنية');
+    } catch {}
+  };
+  const open = v => {
+    if (v) { place(); count(); }
+    pop.hidden = !v; nav.setAttribute('aria-expanded', String(v));
+    if (v) { const cur = tabs.querySelector('[aria-selected="true"]'); if (cur) cur.focus(); }
+  };
+  nav.addEventListener('click', e => { e.preventDefault(); open(pop.hidden); });
+  tabs.addEventListener('click', e => { if (e.target.closest('[data-tab]')) open(false); });
+  document.addEventListener('click', e => { if (!pop.hidden && !pop.contains(e.target) && !nav.contains(e.target)) open(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { open(false); nav.focus(); } });
+  const setTop = () => requestAnimationFrame(() => {
+    const p = document.querySelector('.pur-panel:not([hidden])'); if (!p) return;
+    const t = Math.round(p.getBoundingClientRect().top + scrollY);
+    if (t > 0) document.documentElement.style.setProperty('--pur-top', t + 'px');
+  });
+  addEventListener('resize', () => { if (!pop.hidden) place(); setTop(); });
+  window.__purNavSync = name => { nav.querySelector('.pur-nav-sub').textContent = LABEL[name] || ''; setTop(); };
+  window.__purNavSync(activeTab);
+})();
 
 /* ---- Event Wiring ---- */
 document.querySelector('.pur-tabs')?.addEventListener('click', e => {

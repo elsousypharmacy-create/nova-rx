@@ -1283,3 +1283,38 @@ html body .pur-hist-ws .pur-hist-top{width:100%}
  html[data-nova-theme=light] body .pur-hist-ws .pur-hist-sum .big b,html[data-nova-theme=light] body .pur-hist-ws .pur-hist-sum .row b{color:#111}
  html[data-nova-theme=light] body .pur-hist-ws .pur-hist-sum .row{color:#334}
 }
+
+/* PUR-NAV (owner 2026-11-29): sections live in a window under «الطلبيات»; content starts right under the top bar */
+html[data-nx-page=purchases] #novaPurchasesNav{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+html[data-nx-page=purchases] #novaPurchasesNav .pur-nav-sub{font-weight:600;opacity:.8}
+html[data-nx-page=purchases] #novaPurchasesNav .pur-nav-sub:not(:empty)::before{content:"· ";opacity:.6}
+html[data-nx-page=purchases] #novaPurchasesNav .pur-nav-chev{opacity:.7;transition:transform .15s}
+html[data-nx-page=purchases] #novaPurchasesNav[aria-expanded="true"] .pur-nav-chev{transform:rotate(180deg)}
+html[data-nx-page=purchases] .pur-nav-pop{position:fixed;z-index:60;width:300px;padding:8px;border-radius:14px;background:#151a21;border:1px solid #2c343e;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+html[data-nx-page=purchases] .pur-nav-pop .pur-tabs:not(#nx0){position:static!important;display:flex!important;flex-direction:column!important;gap:4px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-nx-page=purchases] .pur-nav-pop .pur-tabs [role=tab]:not(#nx0){position:relative;display:flex!important;align-items:center;gap:12px;height:auto!important;min-height:56px!important;padding:8px 12px!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;color:#e8eef4!important;text-align:start;flex:none!important}
+html[data-nx-page=purchases] .pur-nav-pop .pur-tabs [role=tab]:hover:not(#nx0){background:#1c232c!important}
+html[data-nx-page=purchases] .pur-nav-pop .pur-tabs [role=tab][aria-selected=true]:not(#nx0){background:rgba(74,163,199,.13)!important;box-shadow:inset 0 0 0 1px #2d5568!important}
+html[data-nx-page=purchases] .pur-nav-pop .pn-ic{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:#1c232c;color:#7cc4e0}
+html[data-nx-page=purchases] .pur-nav-pop [aria-selected=true] .pn-ic{background:#1d3443}
+html[data-nx-page=purchases] .pur-nav-pop .pn-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+html[data-nx-page=purchases] .pur-nav-pop .pn-tx b{font-size:14.5px;font-weight:700}
+html[data-nx-page=purchases] .pur-nav-pop .pn-tx small{font-size:12px;font-weight:500;color:#8896a4}
+html[data-nx-page=purchases] .pur-nav-pop .pn-badge{margin-inline-start:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font:700 12px/22px system-ui,sans-serif;font-style:normal;text-align:center}
+@media (min-width:801px){
+ html[data-nx-page=purchases] .receive-frame:not(#nx0){height:calc(100dvh - var(--pur-top,60px))}
+ html[data-nx-page=purchases] #panelHistory .pur-hist-ws:not(#nx0){height:calc(100dvh - var(--pur-top,60px))}
+ html[data-nx-page=purchases] #panelHistory .pur-history-empty:not(#nx0){min-height:calc(100dvh - var(--pur-top,60px) - 14px)}
+}
+html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop{background:#fff;border-color:#dde2e8;box-shadow:0 18px 40px rgba(20,30,40,.18)}
+html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop .pur-tabs [role=tab]:not(#nx0){color:#111!important}
+html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop .pur-tabs [role=tab]:hover:not(#nx0){background:#f1f3f6!important}
+html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop .pur-tabs [role=tab][aria-selected=true]:not(#nx0){background:#e8f4fa!important;box-shadow:inset 0 0 0 1px #b9dcea!important}
+html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop .pn-ic{background:#eef2f5;color:#1f7aa0}
+html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop .pn-tx small{color:#5b6876}
+@media (min-width:801px){
+ html[data-nx-page=purchases] #panelReceive:not(#nx0),html[data-nx-page=purchases] #panelHistory:not(#nx0){padding-top:12px!important}
+ html[data-nx-page=purchases] .receive-frame:not(#nx0){height:calc(100dvh - var(--pur-top,60px) - 12px)}
+ html[data-nx-page=purchases] #panelHistory .pur-hist-ws:not(#nx0){height:calc(100dvh - var(--pur-top,60px) - 12px)}
+}
+@media (min-width:801px){html[data-nx-page=purchases] #panelNeeds:not(#nx0){padding-top:12px!important}}
