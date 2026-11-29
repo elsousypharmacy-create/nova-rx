@@ -1153,3 +1153,17 @@ html[data-nx-page=purchases] #needsMain>.needs-tw:not(#nx0){grid-column:1/-1;gri
 html[data-nx-page=purchases] #needsMain>:not(.needs-sbox):not(.needs-hd):not(.needs-tw){grid-column:1/-1}
 html[data-nx-page=purchases] .needs-col:not(#nx0){padding-top:0!important}
 }
+
+/* PUR-UNIFY (owner 2026-11-29): «طلب» / «استلام» / «سجل الفواتير» share one frame — content starts right under the tabs,
+   edge to edge, 14px gutters; receiving's own side column lines up with «طلب»'s 280px rail */
+@media (min-width:801px){
+ html[data-nx-page=purchases] #panelReceive:not(#nx0){padding:0!important;overflow:hidden}
+ html[data-nx-page=purchases] .receive-frame:not(#nx0){height:calc(100dvh - 106px);min-height:0;border-radius:0}
+ html[data-nx-page=purchases] #panelHistory:not(#nx0){padding:0 14px 14px!important}
+ html[data-nx-page=purchases] #panelHistory .pur-history-view:not(#nx0){padding:0 0 14px!important}
+}
+@media (min-width:801px){
+ html[data-nx-page=purchases] #panelHistory .pur-history-view:not(#nx0){padding:0!important}
+ html[data-nx-page=purchases] #panelHistory .pur-history-empty:not(#nx0){background:#12171e;border:.8px solid #222b36;border-radius:12px;min-height:calc(100dvh - 120px);box-sizing:border-box}
+ html[data-nova-theme=light][data-nx-page=purchases] #panelHistory .pur-history-empty:not(#nx0){background:#fff;border-color:#e2e6ec}
+}

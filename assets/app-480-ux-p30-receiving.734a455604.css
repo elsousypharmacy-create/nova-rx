@@ -301,3 +301,41 @@ html body .rcv-ov.rcv-inline .rcv-dlg:not(#nx0){grid-template-areas:"scan side" 
 html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0){padding:16px 16px 0}
 html body .rcv-ov.rcv-inline .rcv-meta:not(#nx0){padding:12px 16px 12px}
 html body .rcv-ov.rcv-inline .rcv-scan .rcv-sug:not(#nx0){top:calc(100% + 4px)}
+/* PUR-UNIFY: same geometry as «طلب» — 280px rail (10px padding), search 44px at the very top, 14px gutters, 56px action */
+@media (min-width:901px){
+ html body .rcv-ov.rcv-inline .rcv-dlg:not(#nx0){grid-template-columns:minmax(0,1fr) 280px;background:#0e1116}
+ html body .rcv-ov.rcv-inline .rcv-side:not(#nx0){padding:10px;background:#0e1217;border-inline-start:0}
+ html body .rcv-ov.rcv-inline .rcv-side h3:not(#nx0){padding:6px 4px 0}
+ html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0){padding:0 14px}
+ html body .rcv-ov.rcv-inline .rcv-scan input#rcvScan:not(#nx0){height:44px!important;border-radius:12px!important;border:1.6px solid #3d8fb3!important;background:#0d1116!important;font-size:15px!important}
+ html body .rcv-ov.rcv-inline .rcv-scan .rcv-sug:not(#nx0){inset-inline:14px}
+ html body .rcv-ov.rcv-inline .rcv-meta:not(#nx0){padding:12px 14px}
+ html body .rcv-ov.rcv-inline .rcv-grid .rcv-line:not(#nx0){margin:0 14px!important}
+ html body .rcv-ov.rcv-inline #rcvLines:empty::before{margin:0 14px}
+ html body .rcv-ov.rcv-inline #rcvReview:not(#nx0){padding:0 14px 14px}
+}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-dlg:not(#nx0){background:#fff}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side:not(#nx0){background:#f7f8fa}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-scan input#rcvScan:not(#nx0){background:#fff!important;border-color:#0071a4!important}
+@media (min-width:901px){
+ html body .rcv-ov.rcv-inline #rcvLines:not(#nx0){margin:0 14px 14px;padding:4px 0;background:#12171e;border:.8px solid #222b36;border-radius:12px}
+ html body .rcv-ov.rcv-inline .rcv-grid .rcv-line:not(#nx0){margin:0 12px!important}
+ html body .rcv-ov.rcv-inline .rcv-grid .rcv-line:last-child:not(#nx0){border-bottom:0!important}
+ html body .rcv-ov.rcv-inline #rcvLines:empty::before{margin:0;border:0;padding:40px 16px}
+}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline #rcvLines:not(#nx0){background:#fff;border-color:#e2e6ec}
+/* PUR-UNIFY v2 (owner 2026-11-29): the invoice details sit in the left rail like «طلب»'s controls; the right side is only
+   the scan bar and the lines */
+html body .rcv-ov.rcv-inline .rcv-dlg:not(#nx0){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"scan side" "lines side" "rev side"}
+html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0){padding-bottom:12px}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta:not(#nx0){display:flex;flex-direction:column;gap:10px;padding:0;margin:0}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>*:not(#nx0){width:100%}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta label,html body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label:not(#nx0){gap:4px;font-size:12px;color:#9aa6b2}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-tools:not(#nx0){display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-more:not(#nx0){display:block}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-tool:not(#nx0){width:100%;height:44px;gap:8px;font-size:14px;font-weight:700;border-radius:12px;background:#1c2229;border-color:#2c343e}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-tool b{font-size:18px;line-height:1}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-menu:not(#nx0){left:0;right:0;min-width:0}
+html body .rcv-ov.rcv-inline .rcv-side h3:not(#nx0){padding:6px 2px 0;border-top:1px solid #232a32;padding-top:12px}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-tool:not(#nx0){background:#fff;border-color:#dde2e8}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side h3:not(#nx0){border-color:#e2e6ec}
