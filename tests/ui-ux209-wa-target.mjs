@@ -16,11 +16,11 @@ try {
     await page.goto(BASE + '/', { waitUntil: 'load' }); await page.waitForTimeout(1200);
     const r = await page.evaluate(() => {
       const rc = id => { const b = document.getElementById(id).getBoundingClientRect(); return { x: b.x, w: b.width, h: b.height, r: b.right }; };
-      const live = document.querySelector('.nova-nav-brand .pharmacy-banner-live').getBoundingClientRect();
+      const live = (document.querySelector('.nova-nav-brand .pharmacy-banner-live') || document.querySelector('.pharmacy-banner-live')).getBoundingClientRect();
       return { wa: rc('novaWaBtn'), rf: rc('btnRefreshApp'), live: { x: live.x, r: live.right, w: live.width }, aria: document.getElementById('novaWaBtn').getAttribute('aria-label'), over: document.documentElement.scrollWidth - innerWidth };
     });
     console.log(name, JSON.stringify(r));
-    chk(r.wa.w >= min && r.wa.h >= min, `${name}: #novaWaBtn ${r.wa.w}x${r.wa.h} >= ${min}`);
+    chk(touch ? (r.wa.w >= min && r.wa.h >= min) : r.wa.w === 0, `${name}: #novaWaBtn ${r.wa.w}x${r.wa.h} ${touch ? '>= ' + min : 'hidden (WA-LOGO-OFF: the «WhatsApp» tab replaces it)'}`);
     chk(r.rf.w >= min && r.rf.h >= min, `${name}: #btnRefreshApp ${r.rf.w}x${r.rf.h} >= ${min}`);
     chk(!!r.aria, `${name}: aria-label "${r.aria}"`);
     chk(r.over <= 0, `${name}: no horizontal overflow (${r.over})`);
@@ -28,10 +28,11 @@ try {
     // phones keep it in the header icon row.
     if (!touch) chk(r.live.w > 0 && r.live.x > vp.width * 0.8, `${name}: online dot before the pharmacy name (x=${r.live.x.toFixed(0)})`);
     else chk(r.live.w > 0, `${name}: online dot visible in the header row`);
-    await page.evaluate(() => document.getElementById('novaWaBtn').focus());
+    const fid = touch ? 'novaWaBtn' : 'btnRefreshApp'; /* WA-LOGO-OFF: desktop logo hidden */
+    await page.evaluate(id => document.getElementById(id).focus(), fid);
     await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
     const f = await page.evaluate(() => { const e = document.activeElement; const c = getComputedStyle(e); return { id: e.id, ow: parseFloat(c.outlineWidth), os: c.outlineStyle }; });
-    chk(f.id === 'novaWaBtn' && f.ow >= 2 && f.os !== 'none', `${name}: keyboard focus ring ${JSON.stringify(f)}`);
+    chk(f.id === fid && f.ow >= 2 && f.os !== 'none', `${name}: keyboard focus ring ${JSON.stringify(f)}`);
     await ctx.close();
   }
 } finally { await browser.close(); srv.close(); }

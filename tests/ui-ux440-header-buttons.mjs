@@ -15,7 +15,9 @@ try {
     const p = await ctx.newPage();
     await p.goto(BASE, { waitUntil: 'load' }); await p.waitForTimeout(1200);
     await p.locator('[data-page="reports"]').first().click(); await p.waitForTimeout(500);
-    for (const id of ['novaWaBtn', 'btnRefreshApp']) {
+    /* WA-LOGO-OFF (owner 2026-11-29): desktop hides the WhatsApp logo — the «WhatsApp» tab replaces it */
+    if (vp.width >= 801) assert.equal(await p.locator('#novaWaBtn').isVisible(), false, 'desktop WA logo hidden');
+    for (const id of (vp.width >= 801 ? ['btnRefreshApp'] : ['novaWaBtn', 'btnRefreshApp'])) {
       const l = p.locator('#' + id);
       const box = await l.boundingBox();
       assert.ok(box && box.width >= 44 && box.height >= 44, `${vp.width} #${id} ${JSON.stringify(box)}`);

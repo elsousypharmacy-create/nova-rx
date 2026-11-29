@@ -117,7 +117,7 @@ for (const vp of [{ width: 1366, height: 768, n: 'desktop' }, { width: 390, heig
   });
 
   await t(V, 'conversations open with no PIN prompt; nothing is sent', async () => {
-    await page.locator('#novaWaBtn').click();
+    await page.locator('#novaWaBtn:visible, #novaWaNavTab:visible, #novaInboxTab:visible').first().click(); /* WA-LOGO-OFF: desktop uses the «WhatsApp» tab */
     await page.waitForTimeout(600);
     const v = page.locator('#novaInboxView');
     assert.ok(await v.count() === 1);
