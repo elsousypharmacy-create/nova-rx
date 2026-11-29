@@ -143,7 +143,7 @@
     var sheet = document.createElement('div');
     sheet.id = 'novaMoreSheet';
     sheet.innerHTML = '<div class="nms-panel" role="dialog" aria-modal="true" aria-labelledby="novaMoreT"><h2 id="novaMoreT">المزيد</h2>'
-      + MORE.map(function (m) {
+      + MORE.concat(window.novaDelivery ? [['delivery', 'التوصيل']] : []).map(function (m) { /* DLV-02: delivery page when it is on */
         var cur = m[0] === p ? ' aria-current="page"' : '';
         return m[2] ? '<a href="' + m[2] + '" class="nms-item"' + cur + '>' + m[1] + '</a>'
           : '<button type="button" class="nms-item" data-more="' + m[0] + '"' + cur + '>' + m[1] + '</button>';
@@ -152,7 +152,7 @@
     sheet.addEventListener('click', function (e) {
       if (e.target === sheet) { closeSheet(sheet, btn); return; }
       var b = e.target.closest && e.target.closest('[data-more]');
-      if (b) { closeSheet(sheet, null); go(b.getAttribute('data-more')); }
+      if (b) { closeSheet(sheet, null); if (b.getAttribute('data-more') === 'delivery' && window.novaDelivery) window.novaDelivery.show(); else go(b.getAttribute('data-more')); }
     });
     sheet.__key = function (e) {
       if (e.key === 'Escape') { e.preventDefault(); closeSheet(sheet, btn); return; }

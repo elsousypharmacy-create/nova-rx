@@ -91,3 +91,16 @@ html body #novaDlvTab .nova-tab-badge[hidden]:not(#nx0){display:none!important}
 .nova-dlv .dlv-drv:has(>.dlv-btn){min-height:152px}
 .nova-dlv .dlv-drv:has(>.dlv-form){min-height:206px}
 .nova-dlv .dlv-rail>*,.nova-dlv .dlv-main>:not(.dlv-empty){flex:none}
+/* phones: filters become one scrolling row so the orders are on the first screen; room for the bottom bar */
+@media (max-width:800px){
+ .nova-dlv{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ .nova-dlv .dlv-kpis{grid-template-columns:1fr 1fr 1fr}
+ .nova-dlv .dlv-kpi small{font-size:11px}
+ .nova-dlv .dlv-cust{height:auto}
+ .nova-dlv .dlv-filters{flex-direction:row;overflow-x:auto;gap:8px;scrollbar-width:none;margin:0 -10px;padding:0 10px}
+ .nova-dlv .dlv-filters::-webkit-scrollbar{display:none}
+ .nova-dlv .dlv-f{flex:none;gap:8px;border:.8px solid #2c343e}
+ .nova-dlv .dlv-head{height:auto;flex-wrap:wrap}
+ .nova-dlv .dlv-job{grid-template-columns:minmax(0,1fr) auto}
+ .nova-dlv .dlv-job-acts{grid-column:1/-1;justify-content:flex-start}
+}

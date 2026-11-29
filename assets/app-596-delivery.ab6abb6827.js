@@ -102,6 +102,7 @@
   }
   function show() {
     if (!view) { view = document.createElement('section'); view.id = 'novaDlvView'; view.className = 'nova-dlv'; view.setAttribute('aria-label', T('التوصيل', 'Delivery')); (document.getElementById('novaPageView') || document.body).insertAdjacentElement('afterend', view); view.addEventListener('click', onClick); view.addEventListener('change', onChange); view.addEventListener('submit', onSubmit); }
+    try { if (window.novaPurShell && window.novaPurShell.isOpen()) window.novaPurShell.close(); } catch (e) {}
     var pos = document.querySelector('.pos-root'), host = document.getElementById('novaPageView'), inbox = document.getElementById('novaInboxView');
     if (pos) { pos.hidden = true; pos.style.display = 'none'; } if (host) host.hidden = true; if (inbox) inbox.hidden = true;
     view.hidden = false;
@@ -212,6 +213,13 @@
     if (f.dataset.dlvForm === 'driver') act('driver', { name: v('name'), phone: v('phone'), pin: v('pin') }, T('اتضاف الطيار.', 'Driver added.')).then(function () { busy = {}; draw(); });
     if (f.dataset.dlvForm === 'settle') act('settle', { driverId: f.dataset.driver, amount: Number(v('amount').replace(',', '.')), key: 'st-' + f.dataset.driver + '-' + Date.now() }, T('اتسجّل استلام النقدية.', 'Cash received.')).then(function () { busy = {}; draw(); });
   }
+  // any page change (top tabs, the phone bar, links, #hash) closes the delivery page
+  (function wrap() {
+    var f = window.novaSwitchPage; if (typeof f !== 'function') { setTimeout(wrap, 300); return; }
+    if (f.__dlv) return;
+    var w = function () { hide(); return f.apply(this, arguments); }; w.__dlv = true; window.novaSwitchPage = w;
+  })();
+  window.addEventListener('hashchange', function () { if (view && !view.hidden) hide(); });
   if (!mountTab()) { var k = 0, t = setInterval(function () { if (mountTab() || ++k > 40) clearInterval(t); }, 250); }
   window.novaDelivery = { show: show, load: load, flush: flush, outbox: readOut };
 })();

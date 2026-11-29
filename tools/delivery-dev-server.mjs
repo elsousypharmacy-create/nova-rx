@@ -77,7 +77,8 @@ const server = http.createServer(async (req, res) => {
     }
     let p = decodeURIComponent(url.pathname);
     if (p.endsWith('/')) p += 'index.html';
-    const f = path.resolve(ROOT, '.' + p);
+    let f = path.resolve(ROOT, '.' + p);
+    if (!path.extname(f) && !fs.existsSync(f) && fs.existsSync(f + '.html')) f += '.html'; // /purchases -> purchases.html like the Worker
     if (!f.startsWith(ROOT + path.sep) || /[\\/]\.(nova|git)([\\/]|$)/.test(f.slice(ROOT.length)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404).end('not found'); return; }
     res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' });
     fs.createReadStream(f).pipe(res);

@@ -1402,6 +1402,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   }
   window.novaPurShell = {
     open: show,
+    close: hide, /* DLV-02: another screen (التوصيل) takes over without changing the page */
     leave: function (hash) {
       var page = String(hash || '').replace(/^#/, '').split(/[&:]/)[0] || 'sale';
       hide(); if (window.novaSwitchPage) window.novaSwitchPage(page); else location.hash = '#' + page;
