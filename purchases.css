@@ -1372,3 +1372,16 @@ html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop .pn-tx small{co
    its 48px place so every height stays the same, but is invisible */
 html.pur-shell .nova-topbar{visibility:hidden!important}
 html.pur-shell .pur-nav-pop{visibility:visible}
+
+/* PUR-RAIL (owner 2026-11-29): headed rail groups + the two counters as 2 tiles (count big, coloured) */
+@media (min-width:801px){
+ html.needs-same[data-nx-page=purchases] .needs-rail-h{margin:6px 4px -2px;font-size:12.5px;font-weight:700;color:#8896a4}
+ html.needs-same[data-nx-page=purchases] .needs-rail-h:first-child{margin-top:0}
+ html.needs-same[data-nx-page=purchases] .needs-cnt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ html.needs-same[data-nx-page=purchases] .needs-cnt2 .needs-cnt:not(#nx0){height:76px!important;min-height:76px!important;padding:8px!important;flex-direction:column-reverse;justify-content:center!important;align-items:center!important;gap:4px;border-radius:14px!important;text-align:center;font-size:13px!important;font-weight:600!important}
+ html.needs-same[data-nx-page=purchases] .needs-cnt2 .needs-cnt b:not(#nx0){background:none!important;padding:0!important;font-size:24px!important;font-weight:800;line-height:1}
+ html.needs-same[data-nx-page=purchases] .needs-cnt2 #counterOutBtn b:not(#nx0){color:#f87171!important}
+ html.needs-same[data-nx-page=purchases] .needs-cnt2 #counterLowBtn b:not(#nx0){color:#f5c26b!important}
+ html[data-nova-theme=light].needs-same[data-nx-page=purchases] .needs-cnt2 #counterOutBtn b:not(#nx0){color:#dc2626!important}
+ html[data-nova-theme=light].needs-same[data-nx-page=purchases] .needs-cnt2 #counterLowBtn b:not(#nx0){color:#b45309!important}
+}

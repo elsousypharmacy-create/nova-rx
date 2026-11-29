@@ -1407,6 +1407,17 @@ function showTab(name, { push = true, focus = false } = {}) {
     tools.appendChild(b);
   });
   hd.appendChild(tools);
+  /* PUR-RAIL (owner 2026-11-29 «ظبط العمود»): headed groups like البيع / التقارير — «الطلبية» (supplier, coverage, add item)
+     then «النواقص» as two side-by-side tiles with the count big */
+  const head = t => { const h = document.createElement('h3'); h.className = 'needs-rail-h'; h.textContent = t; return h; };
+  const g2 = rail.querySelector('.needs-g2'), out = $('counterOutBtn'), low = $('counterLowBtn');
+  rail.insertBefore(head('الطلبية'), ctrls);
+  if (g2) ctrls.after(g2);
+  if (out && low) {
+    const cnt = document.createElement('div'); cnt.className = 'needs-cnt2';
+    cnt.appendChild(out); cnt.appendChild(low);
+    (g2 || ctrls).after(cnt); rail.insertBefore(head('النواقص'), cnt);
+  }
   document.documentElement.classList.add('needs-same');
 })();
 
