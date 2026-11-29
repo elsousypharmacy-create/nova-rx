@@ -48,6 +48,17 @@
     });
     card.appendChild(pv);
 
+    // UX-APPLE1 (2026-11-29): quiet «tick» when an item is added to the invoice (this device, default ON)
+    var sv = document.createElement('label'); sv.className = 'nova-check-row'; sv.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer';
+    var sc = document.createElement('input'); sc.type = 'checkbox'; sc.id = 'nssAddSound'; sc.checked = get('nova-rx-add-sound') !== '0';
+    sv.appendChild(sc); sv.appendChild(document.createTextNode(tr('صوت خفيف عند إضافة صنف', 'Soft sound when an item is added')));
+    sc.addEventListener('change', function () {
+      try { if (sc.checked) localStorage.removeItem('nova-rx-add-sound'); else localStorage.setItem('nova-rx-add-sound', '0'); } catch (_) { toast(tr('تعذر الحفظ على الجهاز.', 'Could not save on this device.'), 'error'); return; }
+      if (sc.checked && window.novaAddTick) window.novaAddTick();
+      toast(sc.checked ? tr('الصوت شغال عند إضافة صنف.', 'Sound on when an item is added.') : tr('الصوت اتقفل.', 'Sound off.'));
+    });
+    card.appendChild(sv);
+
     var note = document.createElement('p'); note.id = 'nssNote';
     note.textContent = canEdit() ? tr('التقريب للنقدي بس، والإجمالي في الفاتورة بيفضل مظبوط.', 'Rounding applies to cash only. The invoice total stays exact.') : tr('التغيير للمدير أو المالك بس.', 'Only a manager or the owner can change this.');
     card.appendChild(note);

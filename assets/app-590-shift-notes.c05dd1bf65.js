@@ -725,7 +725,7 @@
 
     // UI-BATCH1: docked in the sale header next to «…» (phones: inside the «…» menu, its count shown on «…»),
     // never floating over the cart, the cash input or the pay bar
-    var phone = !!(window.matchMedia && window.matchMedia(PHONE_MQ).matches);
+    var phone = true; // UX-APPLE1 (2026-11-29): always inside «…» on every device (it loads late and used to shift the toolbar); «…» shows a dot when notes exist
     var menu = document.getElementById('novaSaleMoreMenu'), more = document.getElementById('btnSaleMore');
     var targetParent = phone && menu ? menu : (document.querySelector('.pos-root .nova-sale-actions') || document.querySelector('.nova-sale-actions'));
     if (!targetParent) {

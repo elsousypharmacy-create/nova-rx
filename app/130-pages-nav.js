@@ -572,11 +572,11 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
  const purchaseBtn=document.getElementById('novaInventoryPurchase');if(purchaseBtn)purchaseBtn.onclick=()=>document.getElementById('novaAiPanel').classList.add('open');
  const recvBtn=document.getElementById('novaManualReceive');if(recvBtn)recvBtn.onclick=()=>{
   if(document.getElementById('novaManualRecv'))return;
-  const ov=document.createElement('div');ov.id='novaManualRecv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','استلام بضاعة');ov.dir='rtl';
+  const ov=document.createElement('div');ov.id='novaManualRecv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',tr('استلام بضاعة','Receive goods'));ov.dir=tr('rtl','ltr');
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:9999;font-family:Cairo,sans-serif';
   const fs='width:100%;min-height:44px;padding:0 10px;background:#0b0e11;color:inherit;border:1px solid #2a3139;border-radius:8px;box-sizing:border-box;margin-bottom:8px';
   ov.innerHTML='<div style="background:#14181d;border:1px solid #2a3139;border-radius:12px;padding:20px;width:min(460px,94vw);max-height:90vh;overflow:auto;color:#e8eef3;position:relative"><button type="button" class="nova-dlg-x" aria-label="إغلاق" data-dlg-close>✕</button><h2 style="margin:0 0 12px;font-size:18px;padding-inline-start:52px;min-height:44px;box-sizing:border-box">استلام بضاعة</h2>'
-   +'<label>الصنف</label><input id="novaRcvSearch" type="search" autocomplete="off" placeholder="ابحث بالاسم أو الباركود" style="'+fs+'"><div id="novaRcvList" role="listbox" style="max-height:150px;overflow:auto;margin-bottom:8px"></div><div id="novaRcvPicked" style="color:#9eacb9;margin-bottom:8px"></div>'
+   +'<label>الصنف</label><input id="novaRcvSearch" type="search" autocomplete="off" placeholder="'+tr('ابحث بالاسم أو الباركود','Search by name or barcode')+'" style="'+fs+'"><div id="novaRcvList" role="listbox" style="max-height:150px;overflow:auto;margin-bottom:8px"></div><div id="novaRcvPicked" style="color:#9eacb9;margin-bottom:8px"></div>'
    +'<label>الكمية (علب)</label><input id="novaRcvQty" type="number" min="1" step="1" inputmode="numeric" style="'+fs+'">'
    +'<label>رقم التشغيلة</label><input id="novaRcvLot" maxlength="40" dir="ltr" style="'+fs+'">'
    +'<label>تاريخ الانتهاء</label><input id="novaRcvExp" type="month" dir="ltr" style="'+fs+'">'

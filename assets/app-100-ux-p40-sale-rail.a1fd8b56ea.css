@@ -78,6 +78,7 @@ html body.nova-rail .nova-rail-foot .discount-inputs .input-grp label{font-size:
 html body.nova-rail .nova-rail-foot .discount-inputs .input-grp input{height:44px!important;min-height:44px!important;font-size:13px!important;min-width:0!important;width:100%!important;text-align:center}
 html body.nova-rail .nova-rail-foot .totals-breakdown{margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;gap:3px!important;width:100%!important}
 html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row{display:flex!important;justify-content:space-between!important;align-items:center!important;font-size:13px!important;line-height:1.35!important}
+html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row[style*="display:none"],html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row[style*="display: none"]{display:none!important}
 html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total{padding-top:4px;margin-top:2px;border-top:1px solid #2a313a}
 html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total #displayGrandTotal{font-size:28px!important;font-weight:800!important}
 html body.nova-rail .nova-rail-foot .checkout-action-box{width:100%!important;min-width:0!important;margin:0!important;flex:none!important}

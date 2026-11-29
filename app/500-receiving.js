@@ -254,7 +254,7 @@
       + '<div class="rcv-kpis">'
       + '<div class="rcv-kpi"><small>استلامات النهارده</small><strong>' + todays.length + '</strong><span>' + (todays.length ? todays.reduce(function (s, r) { return s + boxes(r); }, 0) + ' علبة' : 'لسه مفيش') + '</span></div>'
       + '<div class="rcv-kpi"><small>طلبيات مستنية</small><strong>' + pos.length + '</strong><span>من صفحة المشتريات</span></div>'
-      + '<div class="rcv-kpi"><small>استلامات الشهر</small><strong>' + money(month.reduce(function (s, r) { return s + total(r); }, 0)) + '</strong><span>' + month.length + ' فاتورة</span></div>'
+      + '<div class="rcv-kpi"><small>استلامات الشهر</small><strong>' + money(month.reduce(function (s, r) { return s + total(r); }, 0)) + '</strong><span>' + month.length + (localStorage.getItem('nova-rx-language') === 'en' ? ' invoices' : ' فاتورة') + '</span></div>'
       + '</div>';
     h += '<section class="rcv-sec"><div class="rcv-sec-h"><h2>طلبيات مستنية الاستلام</h2><span class="rcv-count">' + pos.length + '</span></div>';
     if (!pos.length) h += '<p class="rcv-empty-line">مفيش طلبيات مستنية. الطلبيات اللي بتتأكد من صفحة المشتريات هتظهر هنا.</p>';

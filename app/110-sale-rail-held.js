@@ -192,3 +192,177 @@
   window.addEventListener('storage', function (e) { if (e.key === HELD_KEY || e.key === null) renderHeld(); if (e.key === null || /credit/.test(e.key || '')) syncCustomer(); });
   window.novaSaleRail = { isOn: function () { return on; }, open: openModal, close: closeModal, refresh: syncCustomer };
 })();
+
+/* UX-APPLE1 (owner request 2026-11-29: "Apple-level" sale screen on tablet + computer).
+   1) touch tablets: html.nova-touch hides keyboard hints («(F12)», «(Enter)», F-key badges); mouse/keyboard computers keep them.
+   2) a new or increased invoice row glows briefly; the grand total ticks when it changes (off with prefers-reduced-motion).
+   3) payment quick-cash buttons follow the amount due (exact + the next 4 natural notes), coupon box folds behind «عندك كوبون؟». */
+(function () {
+  var root = document.documentElement;
+  var touchMq = window.matchMedia ? window.matchMedia('(hover: none) and (pointer: coarse)') : null;
+  function isTouch() { return !!(touchMq && touchMq.matches); }
+  function syncTouch() { root.classList.toggle('nova-touch', isTouch()); stripHints(); }
+  var HINT_RX = /\s*\((?:F\d{1,2}(?:\s*\/\s*(?:F\d{1,2}|Enter))*|Enter|Esc)\)\s*$/;
+  // The language overlay owns button text and puts it back if edited, so the text is never changed:
+  // a touch label without the hint goes in data-nova-tl and CSS shows it instead (html.nova-touch only).
+  function stripHints() {
+    // AUDIT-29N: the payment window always shows the clean label (the key goes in data-nova-key as a small badge)
+    var touch = root.classList.contains('nova-touch');
+    var els = document.querySelectorAll(touch ? 'button, .pay-method-btn span' : '#checkoutModal button, #checkoutModal .pay-method-btn span');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], txt = '';
+      var km = null;
+      for (var jj = 0; jj < el.childNodes.length; jj++) if (el.childNodes[jj].nodeType === 3 && (km = HINT_RX.exec(el.childNodes[jj].nodeValue.trim()))) break;
+      if (km) { var key = km[0].replace(/[()\s]/g, ''); if (el.getAttribute('data-nova-key') !== key) el.setAttribute('data-nova-key', key); }
+      for (var j = 0; j < el.childNodes.length; j++) if (el.childNodes[j].nodeType === 3) txt += el.childNodes[j].nodeValue;
+      txt = txt.trim();
+      var tl = HINT_RX.test(txt) ? txt.replace(HINT_RX, '') : '';
+      if (tl && el.children.length === 0) {
+        if (el.getAttribute('data-nova-tl') !== tl) { if (!el.style.getPropertyValue('--nova-tl-fs')) el.style.setProperty('--nova-tl-fs', getComputedStyle(el).fontSize); if (!el.hasAttribute('data-nova-tl')) el.setAttribute('data-nova-tl-fs0', el.style.getPropertyValue('font-size')); el.setAttribute('data-nova-tl', tl); el.style.setProperty('font-size', '0', 'important'); }
+      } else if (el.hasAttribute('data-nova-tl')) { el.removeAttribute('data-nova-tl'); el.style.removeProperty('font-size'); var f0 = el.getAttribute('data-nova-tl-fs0'); if (f0) el.style.fontSize = f0; el.removeAttribute('data-nova-tl-fs0'); }
+    }
+  }
+
+  var NOTES = [5, 10, 20, 50, 100, 200, 500, 1000];
+  function money(t) { var v = parseFloat(String(t || '').replace(/[^\d.]/g, '')); return isFinite(v) ? v : 0; }
+  function syncQuickCash() {
+    var dueEl = document.getElementById('modalAmountDue');
+    var btns = document.querySelectorAll('#cashDetailsBox .quick-cash-btn:not([data-val="exact"])');
+    if (!dueEl || !btns.length) return;
+    var due = money(dueEl.textContent), seen = {}, list = [];
+    var add = function (v) { if (v > due && !seen[v]) { seen[v] = 1; list.push(v); } };
+    [5, 10, 50, 100, 500, 1000].forEach(function (s) { add(Math.ceil((due + 0.001) / s) * s); }); // round up to the next 5 / 10 / 50 ...
+    NOTES.forEach(function (n) { if (n >= 20) add(n); }); // or one single note
+    list.sort(function (a, b) { return a - b; });
+    for (var k = 0; k < btns.length; k++) {
+      var val = list[k] || (list.length ? list[list.length - 1] * (k + 1) : 0);
+      if (btns[k].getAttribute('data-val') !== String(val)) { btns[k].setAttribute('data-val', String(val)); btns[k].textContent = String(val); }
+    }
+  }
+
+  function syncCoupon() {
+    var box = document.getElementById('novaCouponBox');
+    if (!box) return;
+    var tg = document.getElementById('novaCouponToggle');
+    if (!tg) {
+      tg = document.createElement('button'); tg.type = 'button'; tg.id = 'novaCouponToggle'; tg.className = 'nova-coupon-toggle';
+      tg.textContent = document.body.classList.contains('lang-en') ? 'Have a coupon?' : 'عندك كوبون؟';
+      tg.addEventListener('click', function () { box.classList.remove('nova-cp-folded'); var inp = document.getElementById('novaCouponInput'); if (inp) inp.focus(); });
+      box.parentNode.insertBefore(tg, box);
+    }
+    var inp = document.getElementById('novaCouponInput');
+    var hasCode = !!(inp && inp.value.trim());
+    var modal = document.getElementById('checkoutModal');
+    if (modal && modal.classList.contains('active') && !modal.__novaCpOpened) { modal.__novaCpOpened = true; if (!hasCode) box.classList.add('nova-cp-folded'); }
+    if (modal && !modal.classList.contains('active')) modal.__novaCpOpened = false;
+    if (hasCode) box.classList.remove('nova-cp-folded');
+    tg.hidden = box.hidden || !box.classList.contains('nova-cp-folded');
+  }
+
+  // quiet «tick» on add (Web Audio, no file); off when localStorage nova-rx-add-sound = '0' (sale settings card)
+  var actx = null;
+  function addTick() {
+    try {
+      if (localStorage.getItem('nova-rx-add-sound') === '0') return;
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      actx = actx || new AC(); if (actx.state === 'suspended') actx.resume();
+      var t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(1760, t); o.frequency.exponentialRampToValueAtTime(1320, t + 0.05);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.08);
+    } catch (_) {}
+  }
+  window.novaAddTick = addTick;
+  var lastQty = null, lastTotal = null;
+  function rowQty() {
+    var m = {}, ins = document.querySelectorAll('#invoiceTableBody .qty-input[data-id]');
+    for (var i = 0; i < ins.length; i++) m[ins[i].getAttribute('data-id')] = parseFloat(ins[i].value) || 0;
+    return m;
+  }
+  function flashRows() {
+    var now = rowQty(), ticked = false;
+    if (lastQty) {
+      var ins = document.querySelectorAll('#invoiceTableBody .qty-input[data-id]');
+      for (var i = 0; i < ins.length; i++) {
+        var id = ins[i].getAttribute('data-id');
+        if (!(id in lastQty) || now[id] > lastQty[id]) {
+          var tr = ins[i].closest('tr'); if (!tr) continue;
+          tr.classList.remove('nova-row-new'); void tr.offsetWidth; tr.classList.add('nova-row-new');
+          ticked = true;
+        }
+      }
+    }
+    lastQty = now;
+    if (ticked) addTick();
+  }
+  function tickTotal() {
+    var el = document.getElementById('displayGrandTotal'); if (!el) return;
+    var t = el.textContent;
+    if (lastTotal !== null && t !== lastTotal) { el.classList.remove('nova-total-tick'); void el.offsetWidth; el.classList.add('nova-total-tick'); }
+    lastTotal = t;
+  }
+
+  var queued = false;
+  function run() { queued = false; stripHints(); syncQuickCash(); syncCoupon(); flashRows(); tickTotal(); }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(run); } }
+  function init() {
+    syncTouch();
+    if (touchMq) { if (touchMq.addEventListener) touchMq.addEventListener('change', syncTouch); else if (touchMq.addListener) touchMq.addListener(syncTouch); }
+    lastQty = rowQty();
+    var gt = document.getElementById('displayGrandTotal'); lastTotal = gt ? gt.textContent : null;
+    if (window.MutationObserver) new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    run();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* UX-APPLE1 success card after a sale (replaces the small «تم حفظ الفاتورة» toast): check mark, invoice number,
+   big change due when cash was over the total, «الإيصال» reopens the receipt; never takes focus, leaves after 5 s or on tap. */
+(function () {
+  var timer = null;
+  function en() { return document.body.classList.contains('lang-en'); }
+  function fmt(v) { return (Math.round((Number(v) || 0) * 100) / 100).toFixed(2); }
+  window.novaSaleDone = function (sale) {
+    if (!sale) return;
+    var card = document.getElementById('novaSaleDone');
+    if (!card) {
+      card = document.createElement('div'); card.id = 'novaSaleDone'; card.setAttribute('role', 'status'); card.setAttribute('aria-live', 'polite');
+      document.body.appendChild(card);
+      card.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-act]');
+        if (b && b.getAttribute('data-act') === 'receipt' && window.novaReceipt && card.__sale) window.novaReceipt.reopenSale(card.__sale);
+        hide();
+      });
+    }
+    card.__sale = sale;
+    var change = Number(sale.change) || 0;
+    card.innerHTML =
+      '<span class="nsd-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+      '<span class="nsd-text"><b>' + (en() ? 'Sale done' : 'تم البيع') + '</b><small dir="ltr">' + String(sale.number || '').replace(/[<>&]/g, '') + '</small></span>' +
+      (change > 0.004 ? '<span class="nsd-change"><small>' + (en() ? 'Change due' : 'الباقي للعميل') + '</small><b>' + fmt(change) + ' ' + (en() ? 'EGP' : 'ج.م') + '</b></span>' : '') +
+      '<button type="button" class="nsd-btn" data-act="receipt">' + (en() ? 'Receipt' : 'الإيصال') + '</button>';
+    card.classList.remove('show'); void card.offsetWidth; card.classList.add('show');
+    clearTimeout(timer); timer = setTimeout(hide, change > 0.004 ? 7000 : 4000);
+  };
+  function hide() { var c = document.getElementById('novaSaleDone'); if (c) c.classList.remove('show'); clearTimeout(timer); }
+})();
+/* AUDIT-29N top bar order: page tabs on one side, all the tools (WhatsApp, live status, theme, refresh, settings) gathered in one group on the other, the brand alone above the rail */
+(function () {
+  'use strict';
+  function arrange() {
+    var nav = document.querySelector('.nova-nav-row .nova-nav');
+    var tools = document.querySelector('.nova-nav-row .pharmacy-banner-right');
+    if (!nav || !tools) return false;
+    if (tools.parentElement !== nav) { tools.classList.add('nova-top-tools'); nav.appendChild(tools); }
+    var gear = nav.querySelector('.nova-tab-gear');
+    if (gear && gear.parentElement !== tools) tools.appendChild(gear);
+    return true;
+  }
+  if (!arrange()) {
+    var n = 0, t = setInterval(function () { if (arrange() || ++n > 40) clearInterval(t); }, 250);
+  }
+  if (window.MutationObserver) {
+    var row = document.querySelector('.nova-nav-row');
+    if (row) new MutationObserver(function () { arrange(); }).observe(row, { childList: true, subtree: true });
+  }
+})();

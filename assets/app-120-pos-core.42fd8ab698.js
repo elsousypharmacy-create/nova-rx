@@ -1251,7 +1251,7 @@
             </div>
             <div class="sugg-meta">
               <span class="sugg-tag" style="background:#4c1d95; color:#ddd6fe;">${tierAr(cust.tier)}</span>
-              <div style="font-size:12px; color:#a78bfa; margin-top:2px;">${cust.points} Pts</div>
+              <div style="font-size:12px; color:#a78bfa; margin-top:2px;">${cust.points} ${novaEn() ? "Pts" : "نقطة"}</div>
             </div>
           </div>
         `).join("");
@@ -2145,7 +2145,7 @@
                 </td>
                 <td class="col-item">
                   <div class="item-title" dir="auto">${escH(dispName(line.name))}</div>
-                  <div class="item-generic">${escH(line.generic)}${line.generic && line.form ? " • " : ""}${escH(line.form)}${line.barcode ? `${line.generic || line.form ? " • " : ""}<span class="item-barcode" dir="ltr">${escH(line.barcode)}</span>` : ""}</div>
+                  <div class="item-generic">${escH(line.generic)}${line.generic && line.form ? " • " : ""}${escH(line.form)}${line.barcode ? `<span class="item-barcode" dir="ltr">${line.generic || line.form ? " • " : ""}${escH(line.barcode)}</span>` : ""}</div>
                   ${lotHtml}
                 </td>
                 <td class="col-price">${segs.length > 1 ? segs.map(g => g.price.toFixed(2)).join(' / ') : (segs[0] ? segs[0].price : line.price).toFixed(2)}</td>
@@ -3150,7 +3150,7 @@
         elements.checkoutModal.classList.remove("active");
         const savedMsg = (novaEn() ? "Invoice saved: " : "تم حفظ الفاتورة: " /* Invoice saved */) + invNumber;
         if (previewReceipt) { elements.btnReceiptNewSale.focus(); showToast(savedMsg); }
-        else { finalizeNewSale(); showToast(savedMsg); window.novaReceipt.autoPrint(saleRecord); } // q17 B: print now, clean new sale (a failed print leaves its retry toast)
+        else { finalizeNewSale(); if (window.novaSaleDone) window.novaSaleDone(saleRecord); else showToast(savedMsg); window.novaReceipt.autoPrint(saleRecord); } // q17 B: print now, clean new sale (a failed print leaves its retry toast)
       }
 
       function startNewSale(alreadySaved = false) {

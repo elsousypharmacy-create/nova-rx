@@ -1068,3 +1068,73 @@ html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-lines{backgroun
 html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-lines li{border-bottom-color:#eef1f5!important}
 html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-kpis>div,html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-card{background:#f8f9fb!important;border-color:#e2e6ec!important}
 html[data-nova-theme=light][data-nx-page=purchases] .needs-local-badge{background:#ecfdf3!important;border-color:#86efac!important;color:#166534!important}
+/* AUDIT-29N Light Mode: the theme button icon was #9ba7b5 on white (about 2.4:1); same ink as the other header icons, with a clear hover */
+html[data-nova-theme=light][data-nx-page=purchases] #btnQuickTheme{color:#3d4853;border-color:#cfd6df;background:#fff}
+html[data-nova-theme=light][data-nx-page=purchases] #btnQuickTheme svg{stroke:currentColor}
+html[data-nova-theme=light][data-nx-page=purchases] #btnQuickTheme:hover{background:#eef1f5;color:#1f2933}
+
+/* UX-APPLE2 (2026-11-29): shortages page follows the sale-page standard */
+html[data-nx-page=purchases]{--px-bar:#111317;--px-line:#232a33;--px-tile:#1c2229;--px-tile-b:#2c343e;--px-tile-h:#232b35;--px-text:#e6edf3;--px-mut:#9aa6b2;--px-acc:#3b9eff}
+html[data-nova-theme=light][data-nx-page=purchases]{--px-bar:#ffffff;--px-line:#e2e6ec;--px-tile:#f7f8fa;--px-tile-b:#dde2e8;--px-tile-h:#eef3f8;--px-text:#1d1d1f;--px-mut:#5b6774;--px-acc:#0071a4}
+html[data-nx-page=purchases] .nova-topbar:not(#nx0){background:var(--px-bar)!important;border-bottom:1px solid var(--px-line)!important}
+html[data-nx-page=purchases] .nova-topbar .nova-demo-label:not(#nx0){display:none!important}
+@media (min-width:801px){
+html[data-nx-page=purchases] .nova-topbar:not(#nx0){flex-direction:row!important;justify-content:flex-start!important;gap:2px!important}
+html[data-nx-page=purchases] .nova-topbar :is(.nova-nav-brand,nav):not(#nx0){display:contents!important}
+html[data-nx-page=purchases] .nova-topbar nav>a{order:1}
+html[data-nx-page=purchases] .nova-topbar .pharmacy-banner-right{order:2;gap:4px!important;margin-inline-start:4px}
+html[data-nx-page=purchases] .nova-topbar nav>a[href="/#settings"]{order:3}
+html[data-nx-page=purchases] .nova-topbar .nova-brand-name{order:4;margin-right:auto!important}html[dir=ltr][data-nx-page=purchases] .nova-topbar .nova-brand-name{margin-right:0!important;margin-left:auto!important}
+html[data-nx-page=purchases] .nova-topbar nav>a:not(#nx0){height:36px!important;min-height:36px!important}
+html[data-nx-page=purchases] .nova-topbar nav>a[href="/#settings"]:not(#nx0){width:36px;padding:0!important;justify-content:center;font-size:0!important;color:var(--px-mut)!important}
+html[data-nx-page=purchases] .nova-topbar nav>a[href="/#settings"]::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-nx-page=purchases] .nova-topbar nav>a[href="/#settings"]::after{display:none}
+}
+html[data-nx-page=purchases] .nova-topbar .nova-refresh-icon:not(#nx0){width:36px;height:36px;border-radius:10px;color:var(--px-mut);background:transparent;border:0}
+html[data-nx-page=purchases] .nova-topbar .nova-refresh-icon:not(#nx0):hover{background:var(--px-tile);color:var(--px-text)}
+html.nova-touch[data-nx-page=purchases] .nova-topbar .nova-refresh-icon:not(#nx0),html.nova-touch[data-nx-page=purchases] .nova-topbar nav>a:not(#nx0){min-height:44px!important;height:44px!important;min-width:44px}
+/* sub tabs: compact segmented control */
+html[data-nx-page=purchases] .pur-tabs:not(#nx0){display:inline-flex!important;align-self:flex-start;width:auto!important;margin:8px 12px 6px!important;background:var(--px-tile)!important;border:1px solid var(--px-tile-b)!important}
+html[data-nx-page=purchases] .pur-tabs [role=tab]:not(#nx0){flex:0 0 auto!important;min-width:104px;color:var(--px-mut)!important}
+html[data-nx-page=purchases] .pur-tabs [role=tab][aria-selected=true]:not(#nx0){background:var(--px-bar)!important;color:var(--px-text)!important;box-shadow:0 1px 2px rgba(0,0,0,.25),inset 0 0 0 1px var(--px-tile-b)!important}
+/* rail: no status text, tiles like the sale rail */
+html[data-nx-page=purchases] .needs-summary-card:not(#nx0){display:none!important}
+html[data-nx-page=purchases] .needs-g2:not(#nx0){gap:8px!important}
+html[data-nx-page=purchases] .needs-tile:not(.pri):not(#nx0){flex-direction:row!important;gap:8px!important;min-height:44px!important;height:44px;padding:0 10px!important;border-radius:12px!important;background:var(--px-tile)!important;border:1px solid var(--px-tile-b)!important;color:var(--px-text)!important;font-size:14px!important;font-weight:700!important}
+html[data-nx-page=purchases] .needs-tile:not(.pri):not(#nx0):hover{background:var(--px-tile-h)!important;border-color:var(--px-tile-b)!important}
+html[data-nx-page=purchases] .needs-tile small:not(#nx0),html[data-nx-page=purchases] .needs-tile.pri .k:not(#nx0){display:none!important}
+html[data-nx-page=purchases] .needs-tile .k:not(#nx0){position:absolute;top:50%;left:8px;right:auto;transform:translateY(-50%);font:600 10.5px/1 ui-monospace,monospace;color:var(--px-mut)!important}
+html[dir=ltr][data-nx-page=purchases] .needs-tile .k:not(#nx0){left:auto;right:8px}
+html[data-nx-page=purchases] .needs-tile .i:not(#nx0){font-size:0!important;width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--px-ic) center/contain no-repeat;mask:var(--px-ic) center/contain no-repeat}
+#tileAddItemBtn .i{--px-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+#tileFilterBtn .i{--px-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E")}
+#load .i{--px-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E")}
+#tileDraftsBtn .i{--px-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
+#prepareOrderBtn .i{--px-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1'/%3E%3Ccircle cx='18' cy='20' r='1'/%3E%3Cpath d='M3 4h2l2.4 11h11l2-8H6.2'/%3E%3C/svg%3E")}
+/* stock counters: plain rows with a small dot */
+html[data-nx-page=purchases] .needs-cnt:not(#nx0){min-height:44px!important;height:44px;padding:0 12px!important;border-radius:12px!important;background:var(--px-tile)!important;border:1px solid var(--px-tile-b)!important;color:var(--px-text)!important;font-size:14px!important;font-weight:700!important}
+html[data-nx-page=purchases] .needs-cnt>span>span[aria-hidden]{display:none}
+html[data-nx-page=purchases] .needs-cnt>span{display:inline-flex;align-items:center;gap:8px}
+html[data-nx-page=purchases] .needs-cnt>span::before{content:"";width:8px;height:8px;border-radius:50%;background:#e5484d}
+html[data-nx-page=purchases] #counterLowBtn>span::before{background:#f5a524}
+html[data-nx-page=purchases] .needs-cnt b:not(#nx0){background:transparent!important;color:var(--px-mut)!important;font-size:14px;min-width:0;padding:0!important}
+html[data-nx-page=purchases] .needs-cnt[aria-pressed=true]:not(#nx0){border-color:var(--px-acc)!important;box-shadow:inset 0 0 0 1px var(--px-acc)}
+/* prepare order: the one clear primary button */
+html[data-nx-page=purchases] #prepareOrderBtn:not(#nx0){flex-direction:row!important;gap:8px!important;min-height:56px!important;height:56px;border-radius:14px!important;font-size:16px!important;font-weight:800!important;background:var(--px-acc)!important;border:0!important;color:#fff!important;opacity:1}
+html[data-nx-page=purchases] #prepareOrderBtn:disabled:not(#nx0){background:var(--px-tile)!important;border:1px solid var(--px-tile-b)!important;color:var(--px-mut)!important;opacity:1}
+html[data-nx-page=purchases] #prepareOrderBtn .i:not(#nx0){width:18px;height:18px}
+/* search: line icon, no hint chip */
+html[data-nx-page=purchases] .needs-kb:not(#nx0){display:none!important}
+html[data-nx-page=purchases] .needs-sico:not(#nx0){font-size:0!important;width:18px;height:18px;flex:none;background:var(--px-mut);-webkit-mask:var(--px-sr) center/contain no-repeat;mask:var(--px-sr) center/contain no-repeat;--px-sr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E")}
+/* table header: even spacing */
+html[data-nx-page=purchases] .needs-table th:not(#nx0){padding:10px 12px!important;font-size:12.5px;font-weight:700;color:var(--px-mut)!important;white-space:nowrap}
+html[data-nx-page=purchases] .needs-table td:not(#nx0){padding-inline:12px!important}
+html[data-nx-page=purchases] .needs-table th:nth-child(1){width:96px;text-align:center}
+html[data-nx-page=purchases] .needs-table th:nth-child(n+3):nth-child(-n+6){width:13%}
+html[data-nx-page=purchases] .needs-table th:nth-child(7){width:56px}
+html[data-nx-page=purchases] .needs-tile:not(.pri):not(#nx0){white-space:nowrap;padding:0 8px!important;gap:6px!important}
+@media (max-width:1499px){html[data-nx-page=purchases] .needs-tile .k:not(#nx0){display:none!important}}
+html[data-nova-theme=light][data-nx-page=purchases] .nova-topbar nav>a:not([aria-current]):not(#nx0){color:#5b6774!important}
+html[data-nova-theme=light][data-nx-page=purchases] .nova-topbar nav>a:not([aria-current]):not(#nx0):hover{background:#eef1f5!important;color:#1f2933!important}
+html[data-nova-theme=light][data-nx-page=purchases] .nova-topbar .nova-brand-name:not(#nx0){color:#1d1d1f!important}
+html[data-nova-theme=light][data-nx-page=purchases] .nova-topbar .nova-brand-name span{color:#5b6774}
