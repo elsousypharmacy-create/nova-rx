@@ -1742,3 +1742,20 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
  html[data-nova-theme=light] body #novaPageView.nx-rep :is(#novaKpiTotals .nova-kpi,#novaRepMoney .rep-mc):not(#nx0):not(#nx1){border-color:#e6e9ee!important}
  html[data-nova-theme=light] body #novaPageView.nx-rep>#novaExcelExport>h3:not(#nx0){color:#5b6672!important;border-bottom-color:#dfe3e8}
 }
+/* REP-SALE-STYLE pass 2: inside the report sections too (profit/slow, money, totals) — tables like the invoice table, flat number cells,
+   sub-titles like the table header, small inline badges. */
+@media (min-width:801px){
+ html body #novaPageView.nx-rep :is(.nps-wrap,.nova-tbl-scroll):not(#nx0):not(#nx1){border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+ html body #novaPageView.nx-rep table th:not(#nx0):not(#nx1){background:transparent!important;color:#9aa6b2!important;font-size:13px!important;font-weight:600!important;border:0!important;border-bottom:.8px solid #2b3037!important}
+ html body #novaPageView.nx-rep table td:not(#nx0):not(#nx1){background:transparent!important;border:0!important;border-bottom:.8px solid #22272d!important}
+ html body #novaPageView.nx-rep .nps-kpis:not(#nx0):not(#nx1){gap:0!important;border-bottom:.8px solid #22272d}
+ html body #novaPageView.nx-rep .nps-kpi:not(#nx0):not(#nx1){box-sizing:border-box;height:98px;display:flex;flex-direction:column;justify-content:center;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-inline-start:.8px solid #22272d!important;padding:10px 14px!important}
+ html body #novaPageView.nx-rep .nps-kpi:first-child:not(#nx0):not(#nx1){border-inline-start:0!important}
+ html body #novaPageView.nx-rep .nps-sub:not(#nx0):not(#nx1){box-sizing:border-box;height:44px;margin:10px 0 0!important;padding:0 14px 10px!important;display:flex;align-items:flex-end;font-size:13px!important;font-weight:600!important;color:#9aa6b2!important}
+ html body #novaPageView.nx-rep .nps-badge:not(#nx0):not(#nx1){display:inline-block!important;width:auto!important;border:0!important;background:rgba(240,180,60,.12)!important;color:#f0b43c!important;border-radius:6px!important;padding:1px 8px!important;font-size:11.5px!important;margin-top:2px}
+ html[data-nova-theme=light] body #novaPageView.nx-rep table th:not(#nx0):not(#nx1){color:#5b6672!important;border-bottom-color:#dfe3e8!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep table td:not(#nx0):not(#nx1),html[data-nova-theme=light] body #novaPageView.nx-rep .nps-kpis:not(#nx0):not(#nx1),html[data-nova-theme=light] body #novaPageView.nx-rep .nps-kpi:not(#nx0):not(#nx1){border-color:#e6e9ee!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep .nps-sub:not(#nx0):not(#nx1){color:#5b6672!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep .nps-badge:not(#nx0):not(#nx1){color:#9a6400!important;background:#fff4dc!important}
+}
+@media (min-width:801px){html body #novaPageView.nx-rep #novaProfitSlow>.nps-head:not(#nx0):not(#nx1){padding-inline-end:54px!important}}
