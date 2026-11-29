@@ -129,16 +129,17 @@
 
     var poShortage = 0;
     var poExcess = 0;
+    var poBonus = 0;
     var hasPoDiff = false;
     var po = receipt && receipt.poId && ordersById ? ordersById[receipt.poId] : null;
     if (po && Array.isArray(po.lines)) {
       var effLines = getEffectiveLines(receipt);
       po.lines.forEach(function (poLine) {
         var matching = effLines.filter(function (l) { return l.code === poLine.code; });
-        var got = matching.reduce(function (s, l) { return s + (Number(l.qty) || 0); }, 0);
+        var got = matching.reduce(function (s, l) { var b = Number(l.bonus) || 0; poBonus += b; return s + (Number(l.qty) || 0) - b; }, 0); // bonus boxes are free extras, not over-receipt
         if (got < poLine.qty) { poShortage += (poLine.qty - got); hasPoDiff = true; }
         else if (got > poLine.qty) { poExcess += (got - poLine.qty); hasPoDiff = true; }
-        if (matching.some(function (l) { return Math.round((Number(l.cost) || 0) * 100) !== Math.round((Number(poLine.cost) || 0) * 100); })) {
+        if (matching.some(function (l) { return Math.round((Number(l.invoiceCost != null ? l.invoiceCost : l.cost) || 0) * 100) !== Math.round((Number(poLine.cost) || 0) * 100); })) {
           hasPoDiff = true;
         }
       });
@@ -153,6 +154,8 @@
       ? receipt.discrepancyText.trim()
       : '';
 
+    // with the order at hand, over-receipt/cost warnings are re-checked above (bonus boxes and the bonus-averaged cost are not a difference)
+    if (po && Array.isArray(po.lines)) hasDiscrepancyWarning = warnings.some(function (w) { var t = typeof w === 'string' ? w : (w && w.type ? w.type : ''); return t === 'unordered' || t === 'invoice-vs-grn' || t === 'invoice-vs-po'; });
     var hasDiff = Boolean(!isDraft && (hasCorrectionChange || hasDiscrepancyWarning || hasPoDiff || ExplicitDiff || receipt.poState === 'partial'));
 
     var statusKind = isDraft ? 'draft' : (hasDiff ? 'diff' : 'ok');
@@ -174,6 +177,8 @@
         statusLabel = 'فرق';
       }
     }
+
+    if (!isDraft && poBonus > 0) statusLabel += ' · بونص ' + poBonus;
 
     return {
       isDraft: isDraft,

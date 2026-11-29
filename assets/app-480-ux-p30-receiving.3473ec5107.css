@@ -353,3 +353,11 @@ html body .rcv-ov.rcv-inline .rcv-scan .rcv-tool b{font-size:20px;line-height:1}
 html body .rcv-ov.rcv-inline .rcv-scan .rcv-menu:not(#nx0){left:0;right:auto;min-width:200px}
 html body .rcv-ov.rcv-inline .rcv-scan .rcv-sug:not(#nx0){inset-inline-start:14px;inset-inline-end:118px}
 html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-scan .rcv-tool:not(#nx0){background:#fff;border-color:#dde2e8}
+
+/* RCV-SIX (owner 2026-11-29): «اتسجلت» note, compact waiting-order cards */
+.rcv-msg.ok{color:#7fd6a4;font-weight:600}
+html[data-nova-theme=light] .rcv-inline .rcv-msg.ok{color:#1a7f4b!important}
+.rcv-inline .rcv-side-po{min-height:0;padding:7px 10px;gap:1px;border-radius:10px}
+.rcv-inline .rcv-side-po b{font-size:13.5px;line-height:1.3}
+.rcv-inline .rcv-side-po small{font-size:11.5px;line-height:1.3}
+.rcv-inline .rcv-side-list{gap:6px}

@@ -61,7 +61,9 @@
   // RCV-BONUS: a bonus line keeps qty = paid + bonus (stock); money uses paid x invoice price while the line is uncorrected
   function hasBonus(l) { return l.bonus > 0 && l.paidQty != null && l.qty === l.paidQty + l.bonus; }
   function lineMoney(l) { return hasBonus(l) && l.invoiceCost != null ? (Number(l.paidQty) || 0) * (Number(l.invoiceCost) || 0) : (Number(l.qty) || 0) * (Number(l.cost) || 0); }
-  function qtyLabel(l) { return hasBonus(l) ? l.paidQty + ' + ' + l.bonus + ' بونص' : l.qty + ' علبة'; }
+  function qtyLabel(l) { return hasBonus(l) ? l.paidQty + ' + ' + l.bonus + ' بونص' : nBox(l.qty); }
+  // Arabic counting: 1 علبة واحدة · 2 علبتين · 3–10 علب · 11+ علبة
+  function nBox(n) { n = Number(n) || 0; return n === 1 ? 'علبة واحدة' : n === 2 ? 'علبتين' : n + (n >= 3 && n <= 10 ? ' علب' : ' علبة'); }
   function total(r) { return window.NovaReceiptOperations.effectiveLines(r).reduce(function (s, l) { return s + lineMoney(l); }, 0); }
   function nItems(n) { return n === 1 ? 'صنف واحد' : n === 2 ? 'صنفين' : n + (n >= 3 && n <= 10 ? ' أصناف' : ' صنف'); }
   function disp(name) { return window.novaDispName ? window.novaDispName(name) : String(name || ''); }
@@ -73,6 +75,7 @@
     var d = new Date(s);
     return !isNaN(d.getTime()) ? d.getUTCDate() + ' ' + AR_M[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : String(s);
   }
+  var lastDone = ''; // RCV-WS: the «اتسجلت» note shown in the fresh inline invoice after a save
   function toast(m) { if (typeof window.novaToast === 'function') window.novaToast(m); }
   var I = {
     cam: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>',
@@ -253,7 +256,7 @@
       + '<div class="nova-page-header rcv-head"><div><h1>استلام الطلبيات</h1><p>استلم فاتورة المورد وأضفها للمخزون بالتشغيلة والصلاحية.</p></div>'
       + '<div class="rcv-actions"><button type="button" class="rcv-btn" data-rcv="photo">' + I.cam + 'قراءة فاتورة بالصورة</button><button type="button" class="rcv-btn primary" data-rcv="new">' + I.plus + 'استلام فاتورة</button></div></div>'
       + '<div class="rcv-kpis">'
-      + '<div class="rcv-kpi"><small>استلامات النهارده</small><strong>' + todays.length + '</strong><span>' + (todays.length ? todays.reduce(function (s, r) { return s + boxes(r); }, 0) + ' علبة' : 'لسه مفيش') + '</span></div>'
+      + '<div class="rcv-kpi"><small>استلامات النهارده</small><strong>' + todays.length + '</strong><span>' + (todays.length ? nBox(todays.reduce(function (s, r) { return s + boxes(r); }, 0)) : 'لسه مفيش') + '</span></div>'
       + '<div class="rcv-kpi"><small>طلبيات مستنية</small><strong>' + pos.length + '</strong><span>من «طلب»</span></div>'
       + '<div class="rcv-kpi"><small>استلامات الشهر</small><strong>' + money(month.reduce(function (s, r) { return s + total(r); }, 0)) + '</strong><span>' + month.length + (localStorage.getItem('nova-rx-language') === 'en' ? ' invoices' : ' فاتورة') + '</span></div>'
       + '</div>';
@@ -421,7 +424,7 @@
       if (expBad || !usedAny) miss.push('الصلاحية');
       var mEl = ov.querySelector('#rcvMissing'); mEl.textContent = miss.length && !st.pending ? 'ناقص: ' + miss.join('، ') : '';
       var okBtn = ov.querySelector('#rcvOk'); if (okBtn && !st.pending) { var off = miss.length > 0; if (inline) { okBtn.disabled = false; okBtn.classList.toggle('is-off', off); } else okBtn.disabled = off; okBtn.setAttribute('aria-disabled', String(off)); }
-      ov.querySelector('#rcvSum').innerHTML = '<span>' + nItems(n) + '</span><span>' + b + ' علبة</span><b>' + money(t) + '</b>';
+      ov.querySelector('#rcvSum').innerHTML = '<span>' + nItems(n) + '</span><span>' + nBox(b) + '</span><b>' + money(t) + '</b>';
       const po = st.poId ? read(POK).find(row => row.id === st.poId) : null;
       const lines = st.lines.filter(line => line.key).map(line => ({ ...line, code: line.code || line.key }));
       ov.querySelector('#rcvReview').innerHTML = po ? reviewTable(po, lines) : '';
@@ -471,7 +474,7 @@
       e.preventDefault(); e.stopPropagation();
       if (f === 'q') { if (found[i] && found[i].length) pick(i, 0); return; }
       if (st.poId && f === 'exp') { var nr = box.children[i + 1]; if (nr) nr.querySelector('[data-f=exp]').focus(); else ov.querySelector('#rcvOk').focus(); return; }
-      var nx = { qty: 'bonus', bonus: 'exp', lot: 'exp', exp: 'cost', cost: 'price' }[f];
+      var nx = (inline ? { qty: 'exp', bonus: 'exp', lot: 'exp', exp: 'cost' } : { qty: 'bonus', bonus: 'exp', lot: 'exp', exp: 'cost', cost: 'price' })[f]; // RCV-WS: الكمية ← الصلاحية ← السعر ← الباركود; bonus/new price by tap
       if (nx) box.children[i].querySelector('[data-f=' + nx + ']').focus();
       else addLine();
     });
@@ -534,11 +537,25 @@
         if (newPrice !== null) out[out.length - 1].price = newPrice;
       }
       var b = out.reduce(function (s, o) { return s + o.qty; }, 0), bb = out.reduce(function (s, o) { return s + (o.bonus || 0); }, 0);
-      var bTxt = bb ? (b - bb) + ' + ' + bb + ' بونص = ' + b + ' علبة' : b + ' علبة';
+      var bTxt = bb ? (b - bb) + ' + ' + bb + ' بونص = ' + nBox(b) : nBox(b);
       if (st.poId && read(POK).find(row => row.id === st.poId)?.supplier !== sup) { msg('مورد الفاتورة يختلف عن الطلبية'); return; }
       // RCV-FLOW: an order received exactly as ordered (no short expiry) needs no extra «تأكيد» step; any difference still asks
       var asOrdered = st.poId && !short && ov.querySelector('.rcv-rev-state[data-diff="0"]');
-      if (!asOrdered && !window.confirm('تأكيد استلام ' + nItems(out.length) + ' (' + bTxt + ') من ' + sup + ' وإضافتهم للمخزون؟' + (short ? '\nتنبيه: ' + short + ' صنف صلاحيته أقل من 3 شهور.' : ''))) return;
+      var diffTxt = '';
+      if (st.poId && !asOrdered) {
+        try {
+          var dPo = read(POK).find(function (row) { return row.id === st.poId; });
+          var dRows = dPo ? receiptOps.review(dPo, out.map(function (o) { return o.paidQty != null ? Object.assign({}, o, { qty: o.paidQty, cost: o.invoiceCost }) : o; })) : [], dl = [];
+          dRows.forEach(function (r) {
+            var nm = disp(r.name);
+            if (r.unordered) dl.push('• ' + nm + ': مش في الطلبية');
+            else { if (r.remaining > 0) dl.push('• ' + nm + ': ناقص ' + r.remaining); if (r.excess > 0) dl.push('• ' + nm + ': زيادة ' + r.excess); }
+            if (r.costChanged) dl.push('• ' + nm + ': سعر الشراء اتغير');
+          });
+          if (dl.length) diffTxt = '\nالفرق عن الطلبية:\n' + dl.slice(0, 6).join('\n') + (dl.length > 6 ? '\nو' + (dl.length - 6) + ' كمان' : '');
+        } catch (_) {}
+      }
+      if (!asOrdered && !window.confirm('تأكيد استلام ' + nItems(out.length) + ' (' + bTxt + ') من ' + sup + ' وإضافتهم للمخزون؟' + diffTxt + (short ? '\nتنبيه: ' + short + ' صنف صلاحيته أقل من 3 شهور.' : ''))) return;
       if (st.poId) {
         const po = pendingPOs().find(entry => entry.id === st.poId);
         if (!po || po.grns?.some(entry => entry.ref === inv)) { msg('الفاتورة دي اتسجلت قبل كده للطلبية أو الطلبية اكتملت'); return; }
@@ -578,7 +595,8 @@
         });
         if (completed) {
           close(true);
-          toast('تم استلام ' + nItems(completed.lines.length) + ' (' + boxes(completed) + ' علبة) من ' + completed.supplier);
+          var doneTxt = 'اتسجلت ✓ ' + nItems(completed.lines.length) + ' (' + nBox(boxes(completed)) + ') من ' + completed.supplier + ' ودخلت المخزون';
+          if (inline) lastDone = doneTxt; else toast('تم استلام ' + nItems(completed.lines.length) + ' (' + nBox(boxes(completed)) + ') من ' + completed.supplier);
           render();
         }
       } catch (_) {
@@ -619,10 +637,11 @@
           return '<button type="button" class="rcv-side-po" data-rcv-resume="' + esc(r.id) + '"><b>' + esc(r.supplier) + '</b><small>محتاجة استكمال · ' + esc(r.invoice) + '</small></button>';
         }).join('') + pos.map(function (p) {
           var q = p.lines.reduce(function (s, l) { return s + (Number(l.qty) || 0); }, 0), got = p.lines.reduce(function (s, l) { return s + Math.min(Number(l.received) || 0, Number(l.qty) || 0); }, 0);
-          return '<button type="button" class="rcv-side-po' + (st.poId === p.id ? ' on' : '') + '" data-rcv-po="' + esc(p.id) + '"' + (st.poId === p.id ? ' aria-current="true"' : '') + '><b>' + esc(p.supplier) + '</b><small>' + nItems(p.lines.length) + ' · ' + got + '/' + q + ' علبة' + (p.state === 'partial' ? ' · وصل جزء' : '') + '</small></button>';
+          return '<button type="button" class="rcv-side-po' + (st.poId === p.id ? ' on' : '') + '" data-rcv-po="' + esc(p.id) + '"' + (st.poId === p.id ? ' aria-current="true"' : '') + '><b>' + esc(p.supplier) + '</b><small>' + nItems(p.lines.length) + ' · ' + got + '/' + nBox(q) + (p.state === 'partial' ? ' · وصل جزء' : '') + '</small></button>';
         }).join('') : '<p class="rcv-side-empty">مفيش طلبيات مستنية. اللي بتأكدها من «طلب» هتظهر هنا.</p>';
       };
       form.side();
+      if (lastDone) { var dm = ov.querySelector('#rcvMsg'), dt = lastDone; lastDone = ''; dm.textContent = dt; dm.className = 'rcv-msg ok'; setTimeout(function () { if (dm.textContent === dt) { dm.textContent = ''; dm.className = 'rcv-msg'; } }, 6000); }
     }
     draw();
     if (st.pending) { showPending(); submit.focus(); return; }
