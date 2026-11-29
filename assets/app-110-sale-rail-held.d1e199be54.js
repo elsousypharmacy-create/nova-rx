@@ -349,17 +349,28 @@
 /* AUDIT-29N top bar order: page tabs on one side, all the tools (WhatsApp, live status, theme, refresh, settings) gathered in one group on the other, the brand alone above the rail */
 (function () {
   'use strict';
+  var mq = window.matchMedia ? window.matchMedia('(max-width: 780px)') : null;
   function arrange() {
     var nav = document.querySelector('.nova-nav-row .nova-nav');
+    var brand = document.querySelector('.nova-nav-row .nova-nav-brand');
     var tools = document.querySelector('.nova-nav-row .pharmacy-banner-right');
     if (!nav || !tools) return false;
-    if (tools.parentElement !== nav) { tools.classList.add('nova-top-tools'); nav.appendChild(tools); }
-    var gear = nav.querySelector('.nova-tab-gear');
-    if (gear && gear.parentElement !== tools) tools.appendChild(gear);
+    var gear = document.querySelector('.nova-nav-row .nova-tab-gear');
+    if (mq && mq.matches) {
+      if (brand && tools.parentElement !== brand) { tools.classList.remove('nova-top-tools'); brand.appendChild(tools); }
+      if (gear && gear.parentElement !== nav) nav.appendChild(gear);
+    } else {
+      if (tools.parentElement !== nav) { tools.classList.add('nova-top-tools'); nav.appendChild(tools); }
+      if (gear && gear.parentElement !== tools) tools.appendChild(gear);
+    }
     return true;
   }
   if (!arrange()) {
     var n = 0, t = setInterval(function () { if (arrange() || ++n > 40) clearInterval(t); }, 250);
+  }
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', arrange);
+    else if (mq.addListener) mq.addListener(arrange);
   }
   if (window.MutationObserver) {
     var row = document.querySelector('.nova-nav-row');

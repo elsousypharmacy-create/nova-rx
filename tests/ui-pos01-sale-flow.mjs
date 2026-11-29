@@ -84,6 +84,8 @@ try {
 
   await t('entering discount and pressing Enter applies discount and returns focus to #mainSearchInput', async () => {
     const disc = page.locator('#inputPercentDiscount');
+    const discToggle = page.locator('#btnDiscountToggle');
+    if (!(await disc.isVisible()) && (await discToggle.isVisible())) await discToggle.click();
     await disc.click();
     await disc.fill('10');
     await disc.press('Enter');
@@ -131,8 +133,11 @@ try {
     assert.equal(await activeId(), 'mainSearchInput');
 
     // Apply fixed discount + Enter
-    await page.locator('#inputFixedDiscount').fill('5');
-    await page.locator('#inputFixedDiscount').press('Enter');
+    const fixedDisc = page.locator('#inputFixedDiscount');
+    const discToggle = page.locator('#btnDiscountToggle');
+    if (!(await fixedDisc.isVisible()) && (await discToggle.isVisible())) await discToggle.click();
+    await fixedDisc.fill('5');
+    await fixedDisc.press('Enter');
     assert.equal(await activeId(), 'mainSearchInput');
 
     // Verify search, quantity, discount, and checkout button are all visible on the same screen inside viewport

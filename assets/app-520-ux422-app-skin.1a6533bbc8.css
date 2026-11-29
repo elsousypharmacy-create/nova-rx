@@ -797,7 +797,7 @@ html[data-nova-theme=light] body:is(.nova-rail,:not(.nova-rail)) :is(#btnHeldInv
    secondary = same box (surface + 1px line), 44px, radius 12, 14/600; featured (customer card, stickers) = same box tinted blue;
    destructive (clear invoice) = same box, red text; pay = green. Overrides the earlier quiet/ghost toolbar. */
 @media(min-width:900px){
-html body{--nx-acc:#38bdf8;--nx-acc-bg:rgba(56,189,248,.10);--nx-acc-line:rgba(56,189,248,.45);--nx-red:#f87171}
+html body{--nx-acc:#38bdf8;--nx-acc-bg:#152936;--nx-acc-line:rgba(56,189,248,.45);--nx-red:#f87171}
 html[data-nova-theme=light] body{--nx-acc:#0369a1;--nx-acc-bg:#e8f4fb;--nx-acc-line:#9fd0ea;--nx-red:#c53030}
 html body .pos-root .top-header .header-actions>button.btn:not(#nx0):not(#btnSaleLabels),html body .pos-root .top-header .header-actions>.nova-more-wrap>button.btn:not(#nx0),
 html body.nova-rail .pos-root .top-header #searchModeTag:not(#nx0),
@@ -862,6 +862,11 @@ html body:not(.nova-rail) .pos-root #discountControls:not(.open):not(:has(input:
 html body.nova-rail .nova-rail-foot #displayGrandTotal:not(#nx0){font-size:clamp(22px,2.6vw,30px)!important}
 html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row:not(.grand-total)>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 html body.nova-rail .nova-rail-foot .invoice-footer{overflow-x:hidden!important}
+}
+/* Prevent grand total from spilling past left edge of the rail at 1280-1440px when totals reach 3-5 digits */
+@media(min-width:900px){
+html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total #displayGrandTotal:not(#nx0){font-size:clamp(22px,2vw,30px)!important}
+html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total>span:first-child{font-size:13.5px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
 }
 /* AUDIT-29N no-rail landscape (601-899, e.g. 150% scaling on a 1280 screen): totals and «إتمام الدفع» sit side by side so the pay button is always on screen; the action row fits without clipping */
 @media(min-width:601px) and (max-width:899px) and (orientation:landscape){
@@ -959,7 +964,8 @@ html[dir=ltr] body.nova-rail .nova-rail-box>#activeSaleNumber:not(#nx0)::before{
 /* AUDIT-29N top bar: one height (36px, 44px on touch), one corner (10px), one quiet colour for every control; tabs on the right, tools grouped on the left */
 html body .nova-nav-row .nova-nav .nova-top-tools{display:flex!important;align-items:center!important;gap:4px!important;margin:0!important;padding:0!important;flex:none!important;order:99}
 html body .nova-nav-row .nova-nav .nova-demo-label:not(#nx0){order:98;margin-inline-start:auto!important;margin-inline-end:8px!important;height:28px!important;display:inline-flex!important;align-items:center;padding:0 10px!important;border-radius:8px!important;font-size:12px!important}
-html body .nova-nav-row .nova-top-tools>:is(button,a):not(#nx0){width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;margin:0!important;border-radius:10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;color:var(--nx-muted,#9aa6b2)!important;box-shadow:none!important}
+html body .nova-nav-row .nova-top-tools>:is(button,a):not([hidden]):not(#nx0){width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;margin:0!important;border-radius:10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;color:var(--nx-muted,#9aa6b2)!important;box-shadow:none!important}
+html body .nova-nav-row .nova-top-tools>[hidden]{display:none!important}
 html body .nova-nav-row .nova-top-tools>:is(button,a):not(#nx0):hover{background:var(--nx-surface,#1b2027)!important;color:var(--nx-text,#e6ebf0)!important}
 html body .nova-nav-row .nova-top-tools>:is(button,a):not(#nx0) svg{width:19px!important;height:19px!important}
 html body .nova-nav-row .nova-top-tools>.nova-tab-gear:not(#nx0){margin-inline-start:4px!important;position:relative}
