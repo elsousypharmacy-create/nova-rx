@@ -201,7 +201,15 @@
  const englishSource=new Set(Object.keys(enToAr));
  const preserved=new WeakMap();
  const phraseCache={};
+ /* SPEED (owner 2026-11-29 «التنقل بطئ»): apply() re-walks every text node after each DOM change, and the phrase loop
+    below ran for each one — ~300ms per page switch. The result only depends on (text, lang), so it is memoised. */
+ const memo={ar:new Map(),en:new Map()};
  function translateText(text,lang){
+  const m=memo[lang]||memo.ar;let r=m.get(text);
+  if(r===undefined){r=translateRaw(text,lang);if(m.size>6000)m.clear();m.set(text,r)}
+  return r;
+ }
+ function translateRaw(text,lang){
   const trimmed=text.trim();if(!trimmed)return text;
   if(lang==='en'&&text.includes('ج.م'))text=text.split('ج.م').join('EGP');
   if(lang==='ar'&&text.includes('EGP'))text=text.replace(/\bEGP\b/g,'ج.م');
@@ -228,7 +236,7 @@
   if(busy)return;busy=true;
   const lang=localStorage.getItem(langKey)==='en'?'en':'ar';
   const dir=lang==='ar'?'rtl':'ltr';
-  document.documentElement.lang=lang;document.documentElement.dir=dir;
+  if(document.documentElement.lang!==lang)document.documentElement.lang=lang;if(document.documentElement.dir!==dir)document.documentElement.dir=dir;
   document.body.classList.toggle('lang-ar',lang==='ar');
   document.body.classList.toggle('lang-en',lang==='en');
   document.querySelectorAll('#novaPageView [dir]').forEach(el=>{if(el.getAttribute('dir')!==dir)el.setAttribute('dir',dir)});
@@ -236,11 +244,12 @@
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   for(const node of nodes){
-   if(!uiText(node))continue;
    let source=preserved.get(node);
-   if(source===undefined){source=node.nodeValue;preserved.set(node,source)}
-   const val=translateText(source,lang);
-   if(node.nodeValue!==val)node.nodeValue=val;
+   const val=translateText(source===undefined?node.nodeValue:source,lang);
+   if(node.nodeValue===val){if(source===undefined)preserved.set(node,val);continue}
+   if(!uiText(node))continue;
+   if(source===undefined)preserved.set(node,node.nodeValue);
+   node.nodeValue=val;
   }
   document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
    for(const attr of ['placeholder','title','aria-label']){
@@ -258,7 +267,7 @@
     };
     const waM=/^المحادثات \(واتساب\) — (\d+) غير مقروء$/.exec(original);
     if(waM)extra[original]=lang==='en'?'Conversations (WhatsApp) — '+waM[1]+' unread':original;
-    el.setAttribute(attr,extra[original]||translateText(original,lang));
+    const tv=extra[original]||translateText(original,lang);if(el.getAttribute(attr)!==tv)el.setAttribute(attr,tv);
    }
   });
   busy=false;
