@@ -1373,7 +1373,7 @@ html[data-nova-theme=light] body .nova-prod-cards .nova-stock-out:not(#nx0),html
  html body #novaPageView.nx-frame.nx-rep[data-rsec=sales]>.nova-rep-bento,html body #novaPageView.nx-frame.nx-rep[data-rsec=sales]>#novaKpiTotals,
  html body #novaPageView.nx-frame.nx-rep[data-rsec=profit]>#novaProfitSlow,
  html body #novaPageView.nx-frame.nx-rep[data-rsec=money]>#novaRepMoney,
- html body #novaPageView.nx-frame.nx-rep[data-rsec=export]>#novaExcelExport{display:block!important}
+ html body #novaPageView.nx-frame.nx-rep[data-rsec=sales]>#novaExcelExport{display:block!important}
  html body #novaPageView.nx-frame.nx-rep[data-rsec=sales]>.nova-rep-bento{display:grid!important}
  html body #novaPageView.nx-frame.nx-rep[data-rsec=money]>#novaRepMoney{display:grid!important}
  html body #novaPageView.nx-frame.nx-rep>section,html body #novaPageView.nx-frame.nx-rep>div:not(.nx-rail){margin:0 0 12px!important}
@@ -1416,4 +1416,69 @@ html[data-nova-theme=light] body .nova-prod-cards .nova-stock-out:not(#nx0),html
  html body #novaPageView.nx-frame.nx-rep[data-rsec=sum]>#novaRepEmpty{display:flex!important}
  html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .nova-kpi-delta[data-dir=up]{color:#1a7f4b}
  html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .nova-kpi-delta[data-dir=down]{color:#b42318}
+}
+/* REP-PER + REP-SHARE (owner 2026-11-29): period = one calendar button with a popover; a share icon on every card */
+@media (min-width:801px){
+ html body #novaPageView.nx-frame.nx-rep .rep-per{position:relative;flex:none}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-btn{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 14px;border-radius:12px;border:.8px solid #3d8fb3;background:#12171e;color:#f1f3f5;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-sizing:border-box}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-btn svg{color:#7cc4e0;flex:none}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-btn span{flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-btn i{font-style:normal;color:#8896a4;font-size:12px}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-pop{position:absolute;top:50px;inset-inline:0;z-index:30;padding:10px;border-radius:12px;background:#151b23;border:.8px solid #2c3743;box-shadow:0 12px 28px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-pop[hidden]{display:none}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-quick:not(#nx0){display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-quick>button:not(#nx0){height:38px!important;min-height:38px!important;border-radius:9px!important;font-size:13px!important;padding:0 6px!important}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-quick>.rep-per-custom{display:none!important}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-range{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;border-top:.8px solid #222b36;padding-top:10px}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-range label{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;font-size:13px;color:#8896a4;min-width:0}
+ html body #novaPageView.nx-frame.nx-rep .rep-per-range input{height:38px;border-radius:9px;border:.8px solid #2c343e;background:#0d1116;color:#f1f3f5;padding:0 8px;font:inherit;font-size:13px;color-scheme:dark;min-width:0;width:100%;box-sizing:border-box}
+ html body #novaPageView.nx-frame.nx-rep #novaKpiPeriod,html body #novaPageView.nx-frame.nx-rep .rep-card,html body #novaPageView.nx-frame.nx-rep .nova-rep-bento>.nova-panel,html body #novaPageView.nx-frame.nx-rep #novaKpiTotals,html body #novaPageView.nx-frame.nx-rep #novaProfitSlow,html body #novaPageView.nx-frame.nx-rep #novaRepMoney{position:relative}
+ html body #novaPageView.nx-frame.nx-rep .rep-share{position:absolute;top:8px;inset-inline-end:8px;z-index:5}
+ html body #novaPageView.nx-frame.nx-rep #novaRepMoney>.rep-share,html body #novaPageView.nx-frame.nx-rep #novaKpiPeriod>.rep-share,html body #novaPageView.nx-frame.nx-rep #novaKpiTotals>.rep-share{top:-6px;inset-inline-end:0}
+ html body #novaPageView.nx-frame.nx-rep .rep-share-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:9px;border:0;background:transparent;color:#8896a4;cursor:pointer}
+ html body #novaPageView.nx-frame.nx-rep .rep-share-btn:hover{background:#1b222c;color:#cfe8f3}
+ html body #novaPageView.nx-frame.nx-rep .rep-share-pop{position:absolute;top:36px;inset-inline-end:0;min-width:120px;padding:6px;border-radius:10px;background:#151b23;border:.8px solid #2c3743;box-shadow:0 10px 24px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:4px}
+ html body #novaPageView.nx-frame.nx-rep .rep-share-pop[hidden]{display:none}
+ html body #novaPageView.nx-frame.nx-rep .rep-share-pop button{height:38px;border:0;border-radius:8px;background:transparent;color:#e8eef3;font:inherit;font-size:14px;font-weight:600;text-align:start;padding:0 12px;cursor:pointer}
+ html body #novaPageView.nx-frame.nx-rep .rep-share-pop button:hover{background:#1f2832}
+ html body #novaPageView.nx-frame.nx-rep #novaKpiPeriod .nova-kpi-group-title,html body #novaPageView.nx-frame.nx-rep #novaKpiTotals .nova-kpi-group-title{padding-inline-end:40px}
+ html body #novaPageView.nx-frame.nx-rep .rep-h,html body #novaPageView.nx-frame.nx-rep .nova-rep-bento .nova-panel-title{padding-inline-end:36px}
+ html body #novaPageView.nx-frame.nx-rep #novaRepMoney{padding-top:30px}
+ html body #novaPageView.nx-frame.nx-rep[data-rsec=sales]>#novaExcelExport{background:#12171e!important;border:.8px solid #222b36!important;border-radius:12px!important}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-per-btn{background:#fff;color:#111}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-per-pop,html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-share-pop{background:#fff;border-color:#dde2e8;box-shadow:0 12px 28px rgba(16,24,40,.14)}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-per-range{border-color:#eef1f4}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-per-range input{background:#fff;border-color:#dde2e8;color:#111;color-scheme:light}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-share-btn:hover{background:#eef3f6;color:#0d3a4d}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-share-pop button{color:#111}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-share-pop button:hover{background:#f1f5f8}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep[data-rsec=sales]>#novaExcelExport{background:#fff!important;border-color:#e2e6ec!important;color:#111!important}
+}
+@media print{
+ html.rep-printing body>*:not(#novaRepPrint){display:none!important}
+ html.rep-printing,html.rep-printing body{background:#fff!important}
+ html.rep-printing #novaRepPrint,html.rep-printing #novaRepPrint *{visibility:visible!important}
+ html.rep-printing #novaRepPrint{position:static!important;width:100%!important}
+ html.rep-printing #novaRepPrint{display:block!important;color:#000;background:#fff;font-size:13px}
+ html.rep-printing #novaRepPrint .rep-pr-head{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #999;padding-bottom:8px;margin-bottom:12px}
+ html.rep-printing #novaRepPrint .rep-pr-head b{font-size:18px}
+ html.rep-printing #novaRepPrint *{color:#000!important;background:transparent!important;box-shadow:none!important;border-color:#bbb!important}
+ html.rep-printing #novaRepPrint .rep-bars i{background:#555!important;opacity:1!important}
+ html.rep-printing #novaRepPrint .nova-kpis,html.rep-printing #novaRepPrint.rep-money{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px}
+}
+#novaRepPrint{display:none}
+/* REP-TIDY (owner 2026-11-29): the reports rail reads like البيع / المخزون — small grey headings, the sections as one grouped
+   card with hairline separators (iOS settings style), the period button on its own */
+@media (min-width:801px){
+ html body #novaPageView.nx-frame.nx-rep .nx-rail{gap:6px}
+ html body #novaPageView.nx-frame.nx-rep .nx-rail-h{margin:8px 6px 0;font-size:12px;font-weight:700;color:#8896a4}
+ html body #novaPageView.nx-frame.nx-rep .rep-secs:not(#nx0){display:flex!important;flex-direction:column;gap:0!important;border-radius:12px;background:#12171e;border:.8px solid #222b36;overflow:hidden;flex:none}
+ html body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item:not(#nx0){height:44px!important;min-height:44px!important;border:0!important;border-radius:0!important;background:transparent!important;padding:0 14px!important;font-weight:600!important;box-shadow:none!important}
+ html body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item+.nx-item:not(#nx0){box-shadow:inset 0 .8px 0 #1c232c!important}
+ html body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item:hover:not(#nx0){background:#171d25!important}
+ html body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item.active:not(#nx0){background:rgba(74,163,199,.14)!important;color:#fff!important}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-secs:not(#nx0){background:#fff;border-color:#e2e6ec}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item+.nx-item:not(#nx0){box-shadow:inset 0 .8px 0 #eef1f4!important}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item:hover:not(#nx0){background:#f5f8fa!important}
+ html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item.active:not(#nx0){background:#e8f4fa!important;color:#0d3a4d!important}
 }

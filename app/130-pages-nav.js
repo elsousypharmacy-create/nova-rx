@@ -1103,6 +1103,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     repChart(v);
     var bt = v.querySelector(':scope > .nova-rep-bento'), kt = v.querySelector(':scope > #novaKpiTotals');
     if (bt && kt && (kt.compareDocumentPosition(bt) & 4)) bt.after(kt);
+    repShare(v);
     var D = window.novaOwnerDash; if (!D || typeof D.compute !== 'function' || v.querySelector(':scope > #novaRepActs')) return;
     var d; try { d = D.compute(Date.now()); } catch (e) { return; }
     var rows = [];
@@ -1136,6 +1137,122 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     });
     var anchor = v.querySelector(':scope > #novaRepHours') || v.querySelector(':scope > #novaKpiPeriod') || v.querySelector(':scope > #novaRepEmpty');
     if (anchor) { anchor.after(a); a.after(m); } else { v.appendChild(a); v.appendChild(m); }
+    repShare(v);
+  }
+
+  /* REP-PER + REP-SHARE (owner 2026-11-29): the period is one calendar button (quick picks + من / إلى in a small popover),
+     and every reports card has a share icon → «PDF» (prints that card only; «حفظ كـ PDF» in the print window) or «Excel» (CSV
+     that Excel opens, Arabic kept by the BOM) */
+  var REP_ICO_CAL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  var REP_ICO_SHARE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  function repIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function repRange() {
+    var per = window.__novaRepPeriod || 'day', n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    if (per === 'yesterday') { var y = new Date(t.getTime() - 864e5); return [repIso(y), repIso(y)]; }
+    if (per === 'week') return [repIso(new Date(t.getTime() - 6 * 864e5)), repIso(t)];
+    if (per === 'month') return [repIso(new Date(n.getFullYear(), n.getMonth(), 1)), repIso(t)];
+    if (per === 'custom') return [window.__novaRepFrom || '', window.__novaRepTo || ''];
+    if (per === 'sinceclose') { var lc = 0; try { var a = JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1') || '[]'); lc = a.length ? Number(a[a.length - 1].at) || 0 : 0; } catch (e) {} return [lc ? repIso(new Date(lc)) : '', repIso(t)]; }
+    return [repIso(t), repIso(t)];
+  }
+  function repDm(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? (+m[3]) + '/' + (+m[2]) : ''; }
+  function repPerLabel() {
+    var per = window.__novaRepPeriod || 'day';
+    if (per === 'custom') { var r = repRange(); return r[0] && r[1] ? (r[0] === r[1] ? 'يوم ' + repDm(r[0]) : 'من ' + repDm(r[0]) + ' إلى ' + repDm(r[1])) : r[0] ? 'من ' + repDm(r[0]) : r[1] ? 'لحد ' + repDm(r[1]) : 'كل المدة'; }
+    return { day: 'اليوم', yesterday: 'أمس', sinceclose: 'من آخر إقفال', week: 'آخر 7 أيام', month: 'الشهر' }[per] || 'اليوم';
+  }
+  function repPeriod(seg) {
+    var wrap = document.createElement('div'); wrap.className = 'rep-per';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rep-per-btn'; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = REP_ICO_CAL + '<span></span><i aria-hidden="true">▾</i>'; btn.querySelector('span').textContent = repPerLabel();
+    var pop = document.createElement('div'); pop.className = 'rep-per-pop'; pop.hidden = true;
+    seg.classList.add('rep-per-quick'); seg.querySelectorAll('[data-rep-period=custom]').forEach(function (b) { b.classList.add('rep-per-custom'); });
+    pop.appendChild(seg);
+    var r = repRange(), rng = document.createElement('div'); rng.className = 'rep-per-range';
+    rng.innerHTML = '<label><span>من</span><input type="date" data-rep-from></label><label><span>إلى</span><input type="date" data-rep-to></label>';
+    var fi = rng.querySelector('[data-rep-from]'), ti = rng.querySelector('[data-rep-to]');
+    if ((window.__novaRepPeriod || 'day') === 'custom') { fi.value = r[0]; ti.value = r[1]; }
+    function apply() {
+      if (fi.value && ti.value && fi.value > ti.value) { var x = fi.value; fi.value = ti.value; ti.value = x; }
+      window.__novaRepFrom = fi.value; window.__novaRepTo = ti.value;
+      var c = seg.querySelector('[data-rep-period=custom]'); if (c) c.click();
+    }
+    fi.addEventListener('change', apply); ti.addEventListener('change', apply);
+    pop.appendChild(rng);
+    function close() { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true); }
+    function outside(e) { if (!wrap.contains(e.target)) close(); }
+    function esc(e) { if (e.key === 'Escape') { close(); btn.focus(); } }
+    btn.addEventListener('click', function () {
+      if (!pop.hidden) { close(); return; }
+      pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc, true);
+    });
+    wrap.appendChild(btn); wrap.appendChild(pop);
+    return wrap;
+  }
+  var REP_SHARE = [['#novaKpiPeriod', 'أرقام الفترة'], ['#novaRepHours', 'المبيعات بالساعة'], ['#novaPayBreakdown', 'طرق الدفع'], ['#novaRetReasons', 'أسباب المرتجعات'],
+    ['#novaTopSellers', 'الأكثر مبيعًا'], ['#novaKpiTotals', 'الإجمالي على الجهاز'], ['#novaProfitSlow', 'الربح والأصناف الراكدة'], ['#novaRepMoney', 'الفلوس والموردين']];
+  function repT(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function repRows(card) {
+    var rows = [], tb = card.querySelector('table');
+    if (tb && card.offsetParent !== null) {
+      var vis = [].slice.call(card.querySelectorAll('table')).filter(function (t) { return t.offsetParent !== null; });
+      (vis.length ? vis : [tb]).forEach(function (t) { t.querySelectorAll('tr').forEach(function (tr) { rows.push([].map.call(tr.children, repT)); }); rows.push([]); });
+      return rows;
+    }
+    var k = card.querySelectorAll('.nova-kpi');
+    if (k.length) { k.forEach(function (e) { rows.push([repT(e.querySelector('small')), repT(e.querySelector('strong')), repT(e.querySelector('.nova-kpi-delta'))]); }); return rows; }
+    var m = card.querySelectorAll('.rep-mc');
+    if (m.length) { m.forEach(function (e) { rows.push([repT(e.querySelector('small')), repT(e.querySelector('b')), repT(e.querySelector('span'))]); }); return rows; }
+    var bars = card.querySelectorAll('.rep-bars i');
+    if (bars.length) { bars.forEach(function (i) { var p = (i.getAttribute('title') || '').split(' — '); rows.push([p[0], p[1] || '']); }); return rows; }
+    var tops = card.querySelectorAll('[data-top-row]');
+    if (tops.length) { rows.push(['الصنف', 'الكمية', 'الإيراد']); tops.forEach(function (e) { rows.push([e.getAttribute('data-top-row'), Number(e.getAttribute('data-qty')), Number(e.getAttribute('data-revenue'))]); }); return rows; }
+    card.querySelectorAll(':scope > div:not(.nova-panel-title):not(.rep-share)').forEach(function (e) { var c = [].map.call(e.children, repT).filter(Boolean); if (c.length) rows.push(c); });
+    return rows;
+  }
+  function repCell(v) {
+    var s = v == null ? '' : typeof v === 'number' ? (isFinite(v) ? String(v) : '') : String(v);
+    if (typeof v !== 'number' && /^\s*[=+\-@]|^[\t\r\n]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function repAllowed() { return !window.novaAuthUI || typeof window.novaAuthUI.allow !== 'function' || window.novaAuthUI.allow('data.export'); }
+  function repExcel(card, title) {
+    if (!repAllowed()) return;
+    var r = repRange(), rows = [[title], ['الفترة', repPerLabel()], []].concat(repRows(card));
+    var csv = '﻿' + rows.map(function (row) { return row.map(repCell).join(','); }).join('\r\n');
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.href = url; a.download = 'nova-' + (card.id || 'report').replace(/^nova/, '').toLowerCase() + '-' + (r[0] || 'all') + (r[1] && r[1] !== r[0] ? '_' + r[1] : '') + '.csv';
+    a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function repPdf(card, title) {
+    var box = document.createElement('div'); box.id = 'novaRepPrint'; box.dir = 'rtl';
+    var name = repT(document.querySelector('.nova-nav-brand .pharmacy-banner-copy strong')) || 'NOVA Rx';
+    var h = document.createElement('div'); h.className = 'rep-pr-head';
+    h.innerHTML = '<b></b><span></span>'; h.children[0].textContent = title; h.children[1].textContent = name + ' — ' + repPerLabel() + ' — اتطبع ' + new Date().toLocaleString('ar-EG');
+    var c = card.cloneNode(true); c.querySelectorAll('.rep-share,button').forEach(function (b) { b.remove(); }); c.removeAttribute('id');
+    box.appendChild(h); box.appendChild(c); document.body.appendChild(box);
+    document.documentElement.classList.add('rep-printing');
+    var done = function () { document.documentElement.classList.remove('rep-printing'); box.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { try { window.print(); } catch (e) {} setTimeout(function () { if (document.getElementById('novaRepPrint')) done(); }, 1500); }, 50);
+  }
+  function repShare(v) {
+    REP_SHARE.forEach(function (s) {
+      var card = v.querySelector(':scope > ' + s[0]) || v.querySelector(':scope > .nova-rep-bento > ' + s[0]);
+      if (!card || card.querySelector(':scope > .rep-share')) return;
+      var w = document.createElement('div'); w.className = 'rep-share';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rep-share-btn'; b.title = 'مشاركة / تصدير'; b.setAttribute('aria-label', 'مشاركة ' + s[1]); b.setAttribute('aria-haspopup', 'true'); b.innerHTML = REP_ICO_SHARE;
+      var m = document.createElement('div'); m.className = 'rep-share-pop'; m.hidden = true;
+      [['PDF', 'pdf'], ['Excel', 'xls']].forEach(function (o) {
+        var x = document.createElement('button'); x.type = 'button'; x.dataset.repShare = o[1]; x.textContent = o[0];
+        x.addEventListener('click', function () { m.hidden = true; if (o[1] === 'pdf') repPdf(card, s[1]); else repExcel(card, s[1]); });
+        m.appendChild(x);
+      });
+      function off(e) { if (!w.contains(e.target)) { m.hidden = true; document.removeEventListener('pointerdown', off, true); } }
+      b.addEventListener('click', function () { m.hidden = !m.hidden; if (!m.hidden) document.addEventListener('pointerdown', off, true); });
+      w.appendChild(b); w.appendChild(m); card.appendChild(w);
+    });
   }
 
   var PAGES = {
@@ -1161,7 +1278,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       return { top: hdr, rail: [list(cats, '.nth-cat')] };
     },
     reports: function (v) {
-      /* REP-C (owner 2026-11-29, layout «ج» شوف / افهم / اتصرف): the rail holds the period + five sections; the page shows one
+      /* REP-C (owner 2026-11-29, layout «ج» شوف / افهم / اتصرف): the rail holds the period + four sections (the full Excel export sits under «المبيعات»); the page shows one
          section at a time (CSS on data-rsec). «الملخص» = the 4 period numbers with their comparison, sales by hour/day and a
          short «اتصرف» list with a button next to each problem. The «تقرير اليوم» tiles become «الفلوس والموردين». */
       if (document.body.dataset.novaView) return null;
@@ -1171,10 +1288,9 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       var print = document.getElementById('novaPrintDay');
       var h = document.createElement('h3'); h.className = 'nx-rail-h'; h.textContent = 'الفترة';
       var h2 = document.createElement('h3'); h2.className = 'nx-rail-h'; h2.textContent = 'الأقسام';
-      if (seg) seg.classList.add('nx-period');
-      var cur = window.__novaRepSec || 'sum';
+      var cur = window.__novaRepSec === 'export' ? 'sales' : (window.__novaRepSec || 'sum');
       var secs = document.createElement('div'); secs.className = 'nx-list rep-secs';
-      [['sum', 'الملخص'], ['sales', 'المبيعات'], ['profit', 'الربح والراكد'], ['money', 'الفلوس والموردين'], ['export', 'تصدير']].forEach(function (s) {
+      [['sum', 'الملخص'], ['sales', 'المبيعات'], ['profit', 'الربح والراكد'], ['money', 'الفلوس والموردين']].forEach(function (s) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-item' + (s[0] === cur ? ' active' : ''); b.dataset.rsec = s[0]; b.textContent = s[1];
         b.setAttribute('aria-pressed', String(s[0] === cur));
         b.addEventListener('click', function () {
@@ -1186,7 +1302,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       });
       v.dataset.rsec = cur; v.classList.add('nx-rep');
       repFill(v);
-      return { rail: seg ? [h, list(seg, 'button'), h2, secs, acts([print])] : [h2, secs] };
+      return { rail: seg ? [h, repPeriod(seg), h2, secs, acts([print])] : [h2, secs] };
     },
     settings: function (v) {
       var lay = v.querySelector(':scope > .nova-set-layout'); if (!lay || !lay.querySelector('.nova-set-rail')) return null;
