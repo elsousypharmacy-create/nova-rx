@@ -1579,3 +1579,14 @@ html body .pos-root #invoiceTableBody .qty-control:not(#nx0){height:auto!importa
  html body #novaPageView .nx-acts :is(.btn,button):not(#nx0):not(#nx1){font-size:14px!important}
 }
 @media (min-width:801px){html body #novaPageView #novaAddProductBtn:not(#nx0):not(#nx1):not(#nx2),html body #novaPageView #novaImportProductsBtn:not(#nx0):not(#nx1):not(#nx2){font-size:14px!important;font-weight:600!important}}
+
+/* RAIL-RIGHT trial (owner 2026-11-29 «العمود اللي ع الشمال يجي ع اليمين»): every page's side column on the right (RTL start), same
+   280px width and inner grid; the content keeps 14px from the other edge. html.nx-rail-right is set by app/130 / purchases.html. */
+@media (min-width:801px){
+ html.nx-rail-right body.nova-rail .pos-root>.customer-sidebar:not(#nx0){order:-1!important;border-right:0!important;border-left:.8px solid #2a313a!important}
+ html.nx-rail-right body #novaPageView.nx-frame:not(#nx0):not(#nx1),html.nx-rail-right body #novaPageView.nova-inv2:not(#nx0):not(#nx1){padding:12px 294px 14px 14px!important}
+ html.nx-rail-right body #novaPageView.nx-frame .nx-rail:not(#nx0),html.nx-rail-right body #novaPageView.nova-inv2 .inv-rail:not(#nx0){left:auto!important;right:0!important;border-right:0!important;border-left:.8px solid #2a313a!important}
+ html.nx-rail-right .rcv-inline .rcv-dlg:not(#nx0):not(#nx1){grid-template-columns:280px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:"side scan" "side lines" "side rev"!important}
+ html.nx-rail-right .rcv-inline .rcv-side:not(#nx0){border-inline-start:0!important;border-inline-end:1px solid #232a32!important}
+ html[data-nova-theme=light].nx-rail-right body.nova-rail .pos-root>.customer-sidebar:not(#nx0),html[data-nova-theme=light].nx-rail-right body #novaPageView .nx-rail:not(#nx0),html[data-nova-theme=light].nx-rail-right body #novaPageView .inv-rail:not(#nx0){border-left-color:#e2e6ec!important}
+}
