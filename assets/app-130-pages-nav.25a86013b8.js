@@ -957,3 +957,50 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* INV-RAIL (owner 2026-11-29): «المخزون» in the same frame as البيع / الطلبيات on desktop & tablet — a 280px rail on the
+   left (one totals card, the stock filters with counts, إضافة صنف / استيراد), the search bar full width on top with three
+   44px tools (استيكرات · استلام بضاعة · ⋯), and the table filling the rest with one scroll. The page renderer is untouched:
+   after each render the existing nodes are re-homed (never the search box itself, so typing keeps focus). */
+(function () {
+  function txt(el) { return el ? el.textContent.trim() : ''; }
+  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function layout() {
+    var v = document.getElementById('novaPageView');
+    if (!v) return;
+    if (document.body.dataset.activePage !== 'products' || innerWidth < 801 || !v.querySelector(':scope > .nova-page-header .nova-inv-tools')) { if (!v.querySelector(':scope > .inv-rail')) v.classList.remove('nova-inv2'); return; }
+    if (v.querySelector(':scope > .inv-rail')) return;
+    var hdr = v.querySelector(':scope > .nova-page-header'), chips = document.getElementById('novaStockChips'), tb = v.querySelector('.nova-inv-tools');
+    if (!hdr || !chips || !tb) return;
+    var k = {};
+    v.querySelectorAll('.nova-kpis .nova-kpi').forEach(function (el) { k[txt(el.querySelector('small'))] = txt(el.querySelector('strong')); });
+    var count = k['عدد الأصناف'] || txt(v.querySelector('.nova-inv-count')).replace(/[^\d,]/g, '');
+    var value = k['قيمة المخزون بسعر البيع'], units = k['إجمالي الوحدات'];
+    var rail = document.createElement('aside');
+    rail.className = 'inv-rail'; rail.setAttribute('aria-label', 'إجماليات وتصفية المخزون');
+    rail.innerHTML = '<div class="inv-sum">' +
+      (value ? '<div class="big"><small>قيمة المخزون بسعر البيع</small><b dir="ltr">' + esc(value) + '</b></div>' : '') +
+      (count ? '<div class="row"><span>عدد الأصناف</span><b>' + esc(count) + '</b></div>' : '') +
+      (units ? '<div class="row"><span>إجمالي الوحدات</span><b>' + esc(units) + '</b></div>' : '') + '</div>';
+    rail.appendChild(chips);
+    var acts = document.createElement('div'); acts.className = 'inv-acts';
+    ['novaAddProductBtn', 'novaImportProductsBtn'].forEach(function (id) { var b = document.getElementById(id); if (b) acts.appendChild(b); });
+    rail.appendChild(acts);
+    var tools = document.createElement('div'); tools.className = 'inv-tools';
+    var lab = document.getElementById('novaInventoryLabels'), recv = document.getElementById('novaManualReceive'), more = tb.querySelector('.nova-inv-more');
+    [[lab, 'طباعة استيكرات الأدوية'], [recv, 'استلام بضاعة بدون طلبية']].forEach(function (p) {
+      if (!p[0]) return;
+      p[0].classList.add('inv-tool'); p[0].title = p[1]; p[0].setAttribute('aria-label', p[1]); tools.appendChild(p[0]);
+    });
+    if (more) { more.classList.add('inv-tool-more'); tools.appendChild(more); }
+    tb.appendChild(tools);
+    v.insertBefore(rail, v.firstChild);
+    v.classList.add('nova-inv2');
+  }
+  function init() {
+    var v = document.getElementById('novaPageView'); if (!v) return;
+    new MutationObserver(layout).observe(v, { childList: true });
+    layout();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
