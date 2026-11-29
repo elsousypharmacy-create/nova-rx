@@ -1416,3 +1416,23 @@ html[data-nova-theme=light] body .pur-hist-ws,html[data-nova-theme=light] body .
  html[data-nova-theme=light].nx-rail-right[data-nx-page=purchases] .needs-col:not(#nx0){border-inline-end-color:#e2e6ec!important}
 }
 @media (min-width:801px){html.nx-rail-right body .pur-hist-ws .pur-hist-top .pur-hist-search-wrap:not(#nx0):not(#nx1){margin-inline-end:145.6px!important;margin-inline-start:-10px!important}}
+/* NOTEBOOK (owner 2026-11-29 «سطور الكراسة»): needs tab on the shared 54px lines — tiles 98, heading 44, controls row, table header 44 / rows 54 */
+@media (min-width:801px){
+ html[data-nx-page=purchases] #needsRailOpen>.needs-cnt2>*:not(#nx0):not(#nx1){box-sizing:border-box;height:98px!important;min-height:0!important}
+ html[data-nx-page=purchases] #needsRailOpen>.needs-rail-h:not(#nx0):not(#nx1){box-sizing:border-box;height:44px;margin:0 4px!important;display:flex;align-items:flex-end;padding-bottom:4px}
+ html[data-nx-page=purchases] #prepareOrderBtn:not(#nx0){box-sizing:border-box;height:44px!important;min-height:0!important}
+ html[data-nx-page=purchases] #needsTableWrap:not(#nx0){margin-top:0!important}
+ html[data-nx-page=purchases] #needsMain:not(#nx0):not(#nx1){row-gap:10px!important}
+ html[data-nx-page=purchases] #needsMain thead th:not(#nx0){box-sizing:border-box;height:44px;padding-block:0!important}
+ html[data-nx-page=purchases] #needsMain tbody tr:not(#nx0),html[data-nx-page=purchases] #needsMain tbody td:not(#nx0){box-sizing:border-box;height:54px;padding-block:0!important}
+}
+/* NOTEBOOK history tab: gaps 10, period rows 44, summary card 206 (big + 3×44), list header 44 / cards 54 */
+@media (min-width:801px){
+ html[data-nx-page=purchases] .pur-history-view .pur-hist-main:not(#nx0):not(#nx1){row-gap:10px!important}
+ html[data-nx-page=purchases] .pur-history-view .pur-hist-period:not(#nx0):not(#nx1){gap:10px!important}
+ html[data-nx-page=purchases] .pur-history-view .pur-hist-sum:not(#nx0):not(#nx1){box-sizing:border-box;height:206px!important;display:flex!important;flex-direction:column;overflow:hidden}
+ html[data-nx-page=purchases] .pur-history-view .pur-hist-sum>.big:not(#nx0){flex:1;min-height:0}
+ html[data-nx-page=purchases] .pur-history-view .pur-hist-sum>.row:not(#nx0){box-sizing:border-box;height:44px;flex:none;align-items:center;padding-block:0!important}
+ html[data-nx-page=purchases] .pur-history-view .pur-hist-thead:not(#nx0){box-sizing:border-box;height:44px;padding-block:0!important;align-items:center}
+ html[data-nx-page=purchases] .pur-history-view .pur-hist-card:not(#nx0):not(#nx1){box-sizing:border-box;height:54px;padding-block:6px!important;align-content:center;overflow:hidden}
+}

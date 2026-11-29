@@ -1540,3 +1540,36 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   new MutationObserver(legacy).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
   if (document.readyState === 'complete') legacy(); else addEventListener('load', legacy, { once: true });
 })();
+
+/* SET-SNAP (owner 2026-11-29 «سطور الكراسة»): settings cards span whole 54px lines (44 row + 10 gap) so their bottoms line up. */
+(function () {
+  var ro = null, busy = false;
+  function snap(grid) {
+    if (busy || !grid || innerWidth < 801) return;
+    busy = true;
+    if (!grid.classList.contains('nx-snap')) grid.classList.add('nx-snap');
+    var kids = grid.children;
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      if (!k.offsetParent) continue;
+      k.style.minHeight = '';
+      var h = k.offsetHeight, span = Math.max(1, Math.ceil((h + 10) / 54));
+      k.style.gridRowEnd = 'span ' + span;
+      k.style.minHeight = (span * 54 - 10) + 'px';
+    }
+    busy = false;
+  }
+  function hook() {
+    var g = document.querySelector('#novaPageView.nx-settings .nova-settings-grid');
+    if (!g) return;
+    snap(g);
+    if (window.ResizeObserver && g.__nxSnap !== true) {
+      g.__nxSnap = true;
+      ro = ro || new ResizeObserver(function () { requestAnimationFrame(function () { snap(document.querySelector('#novaPageView.nx-settings .nova-settings-grid')); }); });
+      for (var i = 0; i < g.children.length; i++) ro.observe(g.children[i]);
+    }
+  }
+  var t = 0;
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(hook, 120); }).observe(document.body || document.documentElement, { subtree: true, childList: true });
+  addEventListener('resize', function () { clearTimeout(t); t = setTimeout(hook, 150); });
+})();
