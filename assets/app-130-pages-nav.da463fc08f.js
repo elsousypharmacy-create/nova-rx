@@ -1074,6 +1074,70 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     return d.children.length ? d : null;
   }
 
+  /* REP-C helpers: sales chart, «اتصرف» list and the money cards (built once per render, filled again when the lazy
+     owner-dashboard script that owns compute() arrives) */
+  function repMoney(n) { return (Number(n) || 0).toFixed(2) + ' ج.م'; }
+  function repGo(page, after) { if (window.novaSwitchPage) window.novaSwitchPage(page); if (after) setTimeout(after, 60); }
+  function repPurl(hash) { var a = document.querySelector('a[href*="purchases"]'); return (a ? a.getAttribute('href').split('#')[0] : '/purchases') + hash; }
+  function repChart(v) {
+    if (v.querySelector(':scope > #novaRepHours') || !window.novaSales || !v.querySelector(':scope > #novaKpiPeriod')) return;
+    var per = window.__novaRepPeriod || 'day', now = new Date(), sod = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var hourly = per === 'day' || per === 'yesterday', b = [], lab = [], i, from, n;
+    if (hourly) { from = per === 'day' ? sod : sod - 864e5; for (i = 8; i < 24; i++) { b.push(0); lab.push(i); } }
+    else if (per === 'week' || per === 'month') { from = per === 'week' ? sod - 6 * 864e5 : new Date(now.getFullYear(), now.getMonth(), 1).getTime(); n = Math.round((sod - from) / 864e5) + 1; for (i = 0; i < n; i++) { b.push(0); lab.push(new Date(from + i * 864e5).getDate()); } }
+    else return;
+    var list = []; try { list = window.novaSales.list() || []; } catch (e) {}
+    list.forEach(function (x) {
+      var t = new Date(x.at).getTime(); if (!(t >= from)) return;
+      var k = hourly ? (t < from + 864e5 ? new Date(t).getHours() - 8 : -1) : Math.floor((t - from) / 864e5);
+      if (k >= 0 && k < b.length) b[k] += Number(x.total) || 0;
+    });
+    var mx = Math.max.apply(null, b), nowK = hourly && per === 'day' ? now.getHours() - 8 : (hourly ? -1 : b.length - 1);
+    var d = document.createElement('section'); d.id = 'novaRepHours'; d.className = 'rep-card';
+    d.innerHTML = '<div class="rep-h">' + (hourly ? 'المبيعات بالساعة' : 'المبيعات باليوم') + '</div><div class="rep-bars" role="img" aria-label="' + (hourly ? 'المبيعات بالساعة' : 'المبيعات باليوم') + '">'
+      + b.map(function (x, k) { return '<i title="' + lab[k] + (hourly ? ':00' : '') + ' — ' + repMoney(x) + '" class="' + (k === nowK ? 'now' : '') + '" style="height:' + (mx > 0 ? Math.max(x > 0 ? 4 : 0, Math.round(x / mx * 100)) : 0) + '%"></i>'; }).join('')
+      + '</div><div class="rep-ax"><span>' + lab[0] + (hourly ? ' ص' : '') + '</span><span>' + lab[Math.floor(lab.length / 2)] + (hourly ? '' : '') + '</span><span>' + lab[lab.length - 1] + (hourly ? ' م' : '') + '</span></div>';
+    var k0 = v.querySelector(':scope > #novaKpiPeriod'); k0.after(d);
+  }
+  function repFill(v) {
+    repChart(v);
+    var bt = v.querySelector(':scope > .nova-rep-bento'), kt = v.querySelector(':scope > #novaKpiTotals');
+    if (bt && kt && (kt.compareDocumentPosition(bt) & 4)) bt.after(kt);
+    var D = window.novaOwnerDash; if (!D || typeof D.compute !== 'function' || v.querySelector(':scope > #novaRepActs')) return;
+    var d; try { d = D.compute(Date.now()); } catch (e) { return; }
+    var rows = [];
+    if (d.lowStock && d.lowStock.available && d.lowStock.count > 0) rows.push(['warn', d.lowStock.count + ' صنف ناقص' + (d.lowStock.outOfStock ? ' (' + d.lowStock.outOfStock + ' رصيدهم صفر)' : ''), 'اطلبها', function () { location.href = repPurl('#needs'); }]);
+    if (d.expiring && d.expiring.available && d.expiring.expiredCount > 0) rows.push(['bad', d.expiring.expiredCount + ' صنف منتهي الصلاحية في المخزن', 'شوفهم', function () { repGo('products', function () { var c = document.querySelector('[data-stock-filter=near]'); if (c) c.click(); }); }]);
+    else if (d.expiring && d.expiring.available && d.expiring.count > 0) rows.push(['warn', d.expiring.count + ' تشغيلة قربت تنتهي (' + repMoney(d.expiring.valueAtCost) + ')', 'شوفهم', function () { repGo('products', function () { var c = document.querySelector('[data-stock-filter=near]'); if (c) c.click(); }); }]);
+    if (d.credit && d.credit.available && d.credit.overdue > 0) rows.push(['bad', 'مديونيات متأخرة ' + repMoney(d.credit.overdue), 'العملاء', function () { repGo('customers'); }]);
+    if (d.shiftDiffToday !== null && d.shiftDiffToday !== undefined && Math.abs(d.shiftDiffToday) >= 0.01) rows.push(['warn', 'فرق تقفيل الوردية النهارده ' + repMoney(d.shiftDiffToday), '', null]);
+    if (d.backup && (!d.backup.available || d.backup.isRed)) rows.push(['bad', d.backup.available ? 'آخر نسخة احتياطية أقدم من يوم' : 'مفيش نسخة احتياطية متسجلة', 'اعمل نسخة', function () { var t = document.querySelector('.nova-tab[data-page="settings"]'); if (t) t.click(); }]);
+    var a = document.createElement('section'); a.id = 'novaRepActs'; a.className = 'rep-card';
+    a.innerHTML = '<div class="rep-h">اتصرف</div>';
+    if (!rows.length) rows.push(['ok', 'كله تمام — مفيش حاجة محتاجة تصرف دلوقتي', '', null]);
+    rows.forEach(function (r) {
+      var row = document.createElement('div'); row.className = 'rep-act'; row.dataset.state = r[0];
+      var t = document.createElement('span'); t.className = 'rep-act-t'; t.textContent = r[1]; row.appendChild(t);
+      if (r[3]) { var b = document.createElement('button'); b.type = 'button'; b.className = 'rep-act-go'; b.textContent = r[2] + ' ←'; b.addEventListener('click', r[3]); row.appendChild(b); }
+      a.appendChild(row);
+    });
+    var m = document.createElement('section'); m.id = 'novaRepMoney'; m.className = 'rep-money';
+    var cards = [
+      ['كاش الدرج المتوقع', d.cashDrawer && d.cashDrawer.available ? repMoney(d.cashDrawer.expected) : '—', d.cashDrawer && d.cashDrawer.available ? 'مبيعات كاش ' + repMoney(d.cashDrawer.cashSales) + ' · مصروف ' + repMoney(d.cashDrawer.cashOuts) : '', '', null],
+      ['الآجل برا', d.credit && d.credit.available ? repMoney(d.credit.totalOutstanding) : '—', d.credit && d.credit.overdue > 0 ? 'متأخر ' + repMoney(d.credit.overdue) : 'مفيش متأخرات', 'العملاء', function () { repGo('customers'); }],
+      ['مستحقات الموردين', d.supplierDues && d.supplierDues.available ? repMoney(d.supplierDues.total) : '—', 'فواتير مفتوحة', 'الطلبيات', function () { location.href = repPurl(''); }]
+    ];
+    cards.forEach(function (c) {
+      var el = document.createElement('div'); el.className = 'rep-card rep-mc';
+      el.innerHTML = '<small></small><b dir="auto"></b><span></span>';
+      el.children[0].textContent = c[0]; el.children[1].textContent = c[1]; el.children[2].textContent = c[2];
+      if (c[4]) { var b = document.createElement('button'); b.type = 'button'; b.className = 'rep-act-go'; b.textContent = c[3] + ' ←'; b.addEventListener('click', c[4]); el.appendChild(b); }
+      m.appendChild(el);
+    });
+    var anchor = v.querySelector(':scope > #novaRepHours') || v.querySelector(':scope > #novaKpiPeriod') || v.querySelector(':scope > #novaRepEmpty');
+    if (anchor) { anchor.after(a); a.after(m); } else { v.appendChild(a); v.appendChild(m); }
+  }
+
   var PAGES = {
     customers: function (v) {
       var hdr = v.querySelector(':scope > .nova-page-header'), chips = document.getElementById('novaCustChips');
@@ -1097,16 +1161,32 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       return { top: hdr, rail: [list(cats, '.nth-cat')] };
     },
     reports: function (v) {
+      /* REP-C (owner 2026-11-29, layout «ج» شوف / افهم / اتصرف): the rail holds the period + five sections; the page shows one
+         section at a time (CSS on data-rsec). «الملخص» = the 4 period numbers with their comparison, sales by hour/day and a
+         short «اتصرف» list with a button next to each problem. The «تقرير اليوم» tiles become «الفلوس والموردين». */
+      if (document.body.dataset.novaView) return null;
       var bar = v.querySelector(':scope > .nova-rep-bar'), seg = bar && bar.querySelector('.nova-rep-seg');
-      if (!seg) return null;
+      if (!seg && !document.getElementById('novaRepEmpty')) return null;
       var hdr = v.querySelector(':scope > .nova-page-header'); if (hdr) hdr.classList.add('nx-gone');
       var print = document.getElementById('novaPrintDay');
-      var j = jump([['#novaOwnerDashboardSection', 'تقرير اليوم'], ['#novaKpiPeriod', 'أرقام الفترة'], ['#novaKpiTotals', 'الإجمالي على الجهاز'],
-        ['#novaPageView > .nova-rep-bento', 'طرق الدفع'], ['#novaExcelExport', 'تصدير لإكسل'], ['#novaProfitSlow', 'الربح والأصناف الراكدة']]);
       var h = document.createElement('h3'); h.className = 'nx-rail-h'; h.textContent = 'الفترة';
-      var h2 = document.createElement('h3'); h2.className = 'nx-rail-h'; h2.textContent = 'انتقل إلى';
-      seg.classList.add('nx-period');
-      return { rail: [h, list(seg, 'button'), j ? h2 : null, j, acts([print])] };
+      var h2 = document.createElement('h3'); h2.className = 'nx-rail-h'; h2.textContent = 'الأقسام';
+      if (seg) seg.classList.add('nx-period');
+      var cur = window.__novaRepSec || 'sum';
+      var secs = document.createElement('div'); secs.className = 'nx-list rep-secs';
+      [['sum', 'الملخص'], ['sales', 'المبيعات'], ['profit', 'الربح والراكد'], ['money', 'الفلوس والموردين'], ['export', 'تصدير']].forEach(function (s) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-item' + (s[0] === cur ? ' active' : ''); b.dataset.rsec = s[0]; b.textContent = s[1];
+        b.setAttribute('aria-pressed', String(s[0] === cur));
+        b.addEventListener('click', function () {
+          window.__novaRepSec = s[0]; v.dataset.rsec = s[0];
+          secs.querySelectorAll('button').forEach(function (x) { var on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
+          try { window.scrollTo(0, 0); } catch (e) {}
+        });
+        secs.appendChild(b);
+      });
+      v.dataset.rsec = cur; v.classList.add('nx-rep');
+      repFill(v);
+      return { rail: seg ? [h, list(seg, 'button'), h2, secs, acts([print])] : [h2, secs] };
     },
     settings: function (v) {
       var lay = v.querySelector(':scope > .nova-set-layout'); if (!lay || !lay.querySelector('.nova-set-rail')) return null;
@@ -1119,9 +1199,9 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     var v = document.getElementById('novaPageView'); if (!v) return;
     var page = document.body.dataset.activePage, fn = PAGES[page];
     var old = v.querySelector(':scope > .nx-rail');
-    if (old) { var same = old.dataset.page === page && innerWidth >= 801; v.classList.toggle('nx-frame', same); v.classList.toggle('nx-kpis-moved', same && old.dataset.kpis === '1'); return; }
+    if (old) { var same = old.dataset.page === page && innerWidth >= 801; v.classList.toggle('nx-frame', same); v.classList.toggle('nx-kpis-moved', same && old.dataset.kpis === '1'); v.classList.toggle('nx-rep', same && page === 'reports'); if (same && page === 'reports') repFill(v); return; }
     if (v.classList.contains('nx-settings') && fn === PAGES.settings && v.querySelector(':scope > .nova-set-layout')) return;
-    v.classList.remove('nx-frame', 'nx-settings', 'nx-kpis-moved');
+    v.classList.remove('nx-frame', 'nx-settings', 'nx-kpis-moved', 'nx-rep');
     if (!fn || innerWidth < 801) return;
     var spec = fn(v); if (!spec) return;
     if (spec.css) { v.classList.add('nx-frame', spec.css); return; }

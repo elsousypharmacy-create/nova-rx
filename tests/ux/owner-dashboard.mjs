@@ -75,7 +75,8 @@ async function run() {
   }
 
   const section = page.locator('#novaOwnerDashboardSection');
-  await section.waitFor({ state: 'visible', timeout: 5000 });
+  // REP-C: on desktop the «تقرير اليوم» tiles live in «الفلوس والموردين» / «اتصرف»; the section stays in the DOM (hidden)
+  await section.waitFor({ state: 'attached', timeout: 5000 });
 
   // 1. Cash drawer expected = 100 - 30 = 70.00
   const cashText = await section.locator('[data-od-card="cash-drawer"]').innerText();

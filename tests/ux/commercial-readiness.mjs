@@ -366,6 +366,7 @@ try {
     if (window.novaLazy) return window.novaLazy.load();
   });
   await p4.click('.nova-tab[data-page="reports"]');
+  await p4.click('.rep-secs [data-rsec=sales]', { timeout: 3000 }).catch(() => {});   // REP-C: one reports section at a time on desktop
   await p4.waitForSelector('#novaPayBreakdown');
   await p4.waitForTimeout(300);
   const repCheck = await p4.evaluate(() => {
