@@ -2542,6 +2542,9 @@
       window.novaStock = (function () {
         const HK = 'nova-rx-holds-v1', EPS = 1e-7, clean = x => Math.round(x * 1e9) / 1e9, LK = 'nova-rx-lots-v1', RCK = 'nova-rx-recalls-v1', WK = 'nova-rx-near-expiry-days-v1', BK = 'nova-rx-block-expired-v1';
         const TTL = 120000, DEFAULT_WARN_DAYS = 90;
+        // STOCK-OPEN (owner 2026-11-29): the stock an item had before its first batch becomes the «رصيد أول المدة» batch —
+        // unknown expiry (stored as 9999-12-31), never counted expired, sold first. Past sales are already in it, so nothing is lost.
+        const OPEN_LOT = 'رصيد أول المدة', OPEN_EXP = '9999-12-31', isOpen = x => !!x && x.lot === OPEN_LOT && x.expiry === OPEN_EXP;
         const keyOf = l => typeof l === 'string' ? l : String((l && (l.key || l.barcode || l.name)) || '');
         const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
         const todayStr = now => {
@@ -2602,7 +2605,7 @@
             if (!map.has(id)) map.set(id, { key: k, lot: x.lot, expiry: x.expiry, receivedQty: 0, onHand: 0, cost: Number(x.cost) || 0, location: String(x.location || '') });
             const e = map.get(id); e.receivedQty += x.qty; e.onHand += x.qty; { const p = Number(x.price); if (Number.isFinite(p) && p > 0) e.price = p; }
           });
-          const list = [...map.values()].sort((a, b) => a.expiry.localeCompare(b.expiry) || a.lot.localeCompare(b.lot));
+          const list = [...map.values()].sort((a, b) => (isOpen(b) - isOpen(a)) || a.expiry.localeCompare(b.expiry) || a.lot.localeCompare(b.lot));
           if (!list.length) return [];
           [...window.novaSales.list()].reverse().forEach(s => {
             const rq = window.novaSales.returnedQty(s.id);
@@ -2625,6 +2628,7 @@
             });
           });
           return list.map(x => {
+            if (isOpen(x)) return { ...x, daysLeft: daysUntil(x.expiry, now), expired: false, unknownExpiry: true, recalled: isRecalled(k, x.lot), nearExpiry: false };
             const daysLeft = daysUntil(x.expiry, now), expired = daysLeft < 0;
             return { ...x, daysLeft, expired, recalled: isRecalled(k, x.lot), nearExpiry: !expired && daysLeft <= warnDays };
           });
@@ -2651,7 +2655,7 @@
           const nearExpiry = picks.filter(p => p.nearExpiry);
           return { ok: true, picks, lot: picks[0].lot, expiry: picks[0].expiry, available, expiredQty, nearExpiry, hasNearExpiry: nearExpiry.length > 0 };
         };
-        const addLot = (entry, receiptRef) => {
+        const addLot = (entry, receiptRef, opts) => {
           if (receiptRef) {
             try { if (hasReceiptLine(receiptRef)) return { ok: true, replay: true }; }
             catch (_) { return { ok: false, error: 'storage' }; }
@@ -2664,6 +2668,10 @@
           const ex = all.find(x => x.key === key && x.lot === lot && x.expiry === expiry);
           if (ex) { ex.qty += qty; if (entry.cost !== undefined) ex.cost = rec.cost; if (entry.location !== undefined) ex.location = rec.location; if (entry.price !== undefined) { if (rec.price) ex.price = rec.price; else delete ex.price; } }
           else all.push(rec);
+          if (opts && opts.opening && lot !== OPEN_LOT && !all.some(x => x.key === key && x !== rec)) { // receiving only
+            const op = findProd(key), base = op && Number.isFinite(Number(op.stock)) ? Math.floor(Number(op.stock)) : 0;
+            if (base > 0) all.unshift({ key, lot: OPEN_LOT, expiry: OPEN_EXP, qty: base, cost: Number(op.cost) || 0, location: '' });
+          }
           if (!saveLots(all, receiptRef)) return { ok: false, error: 'storage' };
           if (typeof renderInvoice === 'function' && state && state.invoiceLines) renderInvoice();
           return { ok: true, lot: ex || rec };
@@ -2754,7 +2762,7 @@
         return {
           keyOf, available: (key, owner) => avail(keyOf(key), owner, holds()), holds,
           boxQty: l => { const r = lineBoxQty(l); return r.ok ? r.value : 0; },
-          hasLots, lots, fefoPick, addLot, hasReceiptLine, setLots, clearLots,
+          hasLots, lots, fefoPick, addLot, hasReceiptLine, setLots, clearLots, OPEN_LOT, isOpeningLot: isOpen,
           recalls, isRecalled,
           // Remove picked quantities from the stored lot receipts (transfer out). Writes nothing if any pick cannot be covered.
           _takeLots(key, picks) {

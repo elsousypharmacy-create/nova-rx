@@ -47,7 +47,7 @@
       poResult = prior ? { po, warnings: prior.warnings || [] } : store.receive(receipt.poId, grn, { confirmed: true, by: receipt.by });
     }
     for (const [index, line] of lines.entries()) {
-      if (!window.novaStock.addLot(line, receipt.id + '/' + index)?.ok) throw new Error('stock-save-failed');
+      if (!window.novaStock.addLot(line, receipt.id + '/' + index, { opening: true })?.ok) throw new Error('stock-save-failed');
     }
     const finished = { ...receipt, pending: false, poState: poResult?.po.state || null,
       warnings: (poResult?.warnings || []).map(warning => warning.type) };

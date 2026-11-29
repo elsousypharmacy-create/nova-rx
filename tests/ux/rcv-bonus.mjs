@@ -28,7 +28,8 @@ try {
   const key = await page.evaluate(Q => {
     const p = window.novaSearch.search(Q, 1)[0]; return window.novaStock.keyOf(p);
   }, Q);
-  const onHand = () => page.evaluate(k => window.novaStock.lots(k).reduce((s, l) => s + l.onHand, 0), key);
+  // STOCK-OPEN: the item's stock before its first batch is kept («رصيد أول المدة»), so measure what is sellable
+  const onHand = () => page.evaluate(k => window.novaStock.available(k), key);
   const before = await onHand();
   await row.locator('[data-f=qty]').fill('10');
   await row.locator('[data-f=bonus]').fill('1');

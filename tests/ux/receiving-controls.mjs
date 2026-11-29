@@ -84,7 +84,7 @@ try {
     const check = await page.evaluate(id => {
       const receipt = JSON.parse(localStorage.getItem('nova-rx-receipts-v1')).find(row => row.id === id);
       const order = JSON.parse(localStorage.getItem('nova.purchase.orders'))[0];
-      const stock = window.novaStock.lots(receipt.lines[0].key)[0].onHand;
+      const stock = window.novaStock.lots(receipt.lines[0].key).find(l => l.lot === receipt.lines[0].lot).onHand; // STOCK-OPEN: «رصيد أول المدة» sorts first
       return { qty: receipt.lines[0].qty, corrections: receipt.corrections.length, received: order.lines[0].received, stock };
     }, receiptId);
     assert.deepEqual(check, { qty: 4, corrections: 1, received: 3, stock: 3 });

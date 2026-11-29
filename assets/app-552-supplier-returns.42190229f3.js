@@ -44,7 +44,8 @@
   }
 
   function fmtExpiry(exp) {
-    var m = /^(\d{4})-(\d{2})-\d{2}$/.exec(String(exp || ''));
+    if (String(exp || '').indexOf('9999-12') === 0) return 'مش معروفة'; // STOCK-OPEN: رصيد أول المدة
+    var m =/^(\d{4})-(\d{2})-\d{2}$/.exec(String(exp || ''));
     return m ? (m[2] + '/' + m[1].slice(2)) : String(exp || '');
   }
 

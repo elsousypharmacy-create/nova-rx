@@ -124,6 +124,7 @@
 
   function fmtExpiry(exp) {
     if (!exp) return '—';
+    if (String(exp).indexOf('9999-12') === 0) return 'مش معروفة'; // STOCK-OPEN: رصيد أول المدة
     var s = String(exp).trim();
     var m = /^(\d{4})-(\d{2})/.exec(s);
     if (m) return m[2] + '/' + m[1].slice(2);
