@@ -1308,7 +1308,25 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       });
       v.dataset.rsec = cur; v.classList.add('nx-rep');
       repFill(v);
-      return { rail: seg ? [h, repPeriod(seg), h2, secs, acts([print])] : [h2, secs] };
+      // REP-DASH (owner 2026-11-29, like his pharmacy dashboard): period pills on the first line of the page, «…» opens the
+      // other periods + custom range; the rail keeps the four sections and the green print button.
+      if (seg) {
+        var top = document.createElement('div'); top.className = 'rep-top'; top.setAttribute('role', 'group'); top.setAttribute('aria-label', 'الفترة');
+        var perNow = window.__novaRepPeriod || 'day';
+        [['day', 'اليوم'], ['yesterday', 'أمس'], ['week', 'الأسبوع'], ['month', 'الشهر']].forEach(function (p) {
+          var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'rep-pill' + (perNow === p[0] ? ' active' : ''); pb.textContent = p[1];
+          pb.setAttribute('aria-pressed', String(perNow === p[0]));
+          pb.addEventListener('click', function () { var t = seg.querySelector('[data-rep-period=' + p[0] + ']'); if (t) t.click(); });
+          top.appendChild(pb);
+        });
+        var more = repPeriod(seg); more.classList.add('rep-more');
+        var mb = more.querySelector('.rep-per-btn'); mb.innerHTML = '<span aria-hidden="true">…</span>'; mb.title = 'فترات تانية ونطاق مخصص'; mb.setAttribute('aria-label', 'فترات تانية ونطاق مخصص');
+        if (!/^(day|yesterday|week|month)$/.test(perNow)) { var lab = document.createElement('span'); lab.className = 'rep-pill active rep-pill-cur'; lab.textContent = repPerLabel(); top.appendChild(lab); }
+        top.appendChild(more);
+        var oldTop = v.querySelector(':scope > .rep-top'); if (oldTop) oldTop.remove();
+        v.insertBefore(top, v.firstChild);
+      }
+      return { rail: seg ? [secs, acts([print])] : [secs] };
     },
     settings: function (v) {
       var lay = v.querySelector(':scope > .nova-set-layout'); if (!lay || !lay.querySelector('.nova-set-rail')) return null;
