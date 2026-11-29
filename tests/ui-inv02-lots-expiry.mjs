@@ -44,6 +44,8 @@ const CONCOR = '6281001234567';
 const PANADOL = '6281001234568';
 
 const addByBarcode = async barcode => {
+  /* the receipt now stays open after a sale (owner: auto-print + preview); start the next sale like the cashier does */
+  if (await page.locator('#receiptModal.active').count()) { await page.locator('#btnReceiptNewSale').click({ timeout: 3000 }).catch(() => page.keyboard.press('Escape')); await page.waitForTimeout(150); }
   const i = page.locator('#mainSearchInput');
   await i.fill('');
   await i.fill(barcode);
@@ -150,6 +152,8 @@ await t('configurable near-expiry warning threshold via Settings UI and API upda
   // Open Settings tab and change threshold to 250 days
   await page.locator('.nova-tab[data-page="settings"]').click();
   await page.waitForTimeout(150);
+  /* settings are split into sections (UX-P38): open «التشغيلات والصلاحية» first */
+  await page.evaluate(() => { const a = [...document.querySelectorAll('[data-set-sec="stock"]')].find(e => e.offsetParent) || document.querySelector('[data-set-sec="stock"]'); a && a.click(); }); await page.waitForTimeout(200);
   const input = page.locator('#novaNearExpiryDays');
   assert.equal(await input.inputValue(), '90');
   await input.fill('250');
