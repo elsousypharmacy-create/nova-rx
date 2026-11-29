@@ -1385,3 +1385,25 @@ html.pur-shell .pur-nav-pop{visibility:visible}
  html[data-nova-theme=light].needs-same[data-nx-page=purchases] .needs-cnt2 #counterOutBtn b:not(#nx0){color:#dc2626!important}
  html[data-nova-theme=light].needs-same[data-nx-page=purchases] .needs-cnt2 #counterLowBtn b:not(#nx0){color:#b45309!important}
 }
+
+/* PUR-ALIGN (owner 2026-11-29 «اتأكد من الـ alignment»): same grid as البيع — first tile top = search-bar top, 10px between every
+   box (both ways), and «جهّز طلبية» ends on the same line as «إتمام الدفع» (14px above the bottom) */
+@media (min-width:801px){
+ html.needs-same[data-nx-page=purchases] .needs-rail-open:not(#nx0){gap:10px!important}
+ html.needs-same[data-nx-page=purchases] .needs-rail-open>.needs-inline-ctrls:not([hidden]):not(#nx0){gap:10px!important}
+ html.needs-same[data-nx-page=purchases] .needs-cnt2,html.needs-same[data-nx-page=purchases] .needs-g2:not(#nx0){gap:10px!important}
+ html.needs-same[data-nx-page=purchases] .needs-rail-h:not(#nx0){margin:4px 4px -4px!important}
+ html.needs-same[data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn:not(#nx0){margin-bottom:4px!important}
+}
+/* PUR-ALIGN history: من / إلى boxes take the full rail width like every other box (were centred at 204px) */
+@media (min-width:801px){
+ html body .pur-hist-ws .pur-hist-side .pur-hist-period:not(#nx0){align-items:stretch!important}
+ html body .pur-hist-ws .pur-hist-side .pur-hist-period label:not(#nx0){width:100%!important;align-self:stretch!important;margin:0!important}
+}
+html body .pur-hist-ws,html body .pur-hist-ws *{scrollbar-width:thin;scrollbar-color:#2c343e transparent}
+html[data-nova-theme=light] body .pur-hist-ws,html[data-nova-theme=light] body .pur-hist-ws *{scrollbar-color:#cfd6de transparent}
+/* PUR-ALIGN: the search bar's left edge is 450px on all three tabs (like «استلام»); history re-measured after the thin scrollbar */
+@media (min-width:801px){
+ html.needs-same[data-nx-page=purchases] #needsSearchBox:not(#nx0){margin-inline-end:-2px!important}
+ html body .pur-hist-ws .pur-hist-top .pur-hist-search-wrap:not(#nx0){margin-inline-end:135.6px!important}
+}
