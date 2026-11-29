@@ -1556,3 +1556,12 @@ html body .pos-root #invoiceTableBody :is(.qty-btn,.qty-input,.btn-icon-del):not
 html body .pos-root #invoiceTableBody .qty-control:not(#nx0){height:auto!important;min-height:0!important}
 }
 @media(min-width:900px){html body .pos-root #invoiceTableBody .btn-icon-del:not(#nx0){width:40px!important;min-width:40px!important}}
+/* SALE-TILES (owner 2026-11-29 «فاتورة جديدة مش متناسقة»): «فاتورة جديدة» and «تعليق» are twins — equal halves, same tile look, same
+   padding; the F2 badge moves to the tooltip (the key still works) so both centre the same way */
+@media (min-width:801px){
+ html body.nova-rail .nova-rail-tiles:not(#nx0):not(#nx1){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important}
+ html body.nova-rail .nova-rail-tiles>:is(#btnNewSale,#holdCurrentInvoice):not(#nx0){padding:0 8px!important;height:44px!important;min-height:44px!important;font-size:14px!important;font-weight:600!important;background:#1c2229!important;border:.8px solid #2c343e!important;color:#e6edf3!important;justify-content:center!important;gap:6px!important}
+ html body.nova-rail .nova-rail-tiles>:is(#btnNewSale,#holdCurrentInvoice):hover:not(#nx0){border-color:#3d8fb3!important}
+ html body.nova-rail #btnNewSale>.nx-k:not(#nx0){display:none!important}
+ html[data-nova-theme=light] body.nova-rail .nova-rail-tiles>:is(#btnNewSale,#holdCurrentInvoice):not(#nx0){background:#fff!important;border-color:#dde2e8!important;color:#111!important}
+}
