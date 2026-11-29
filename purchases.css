@@ -1367,3 +1367,8 @@ html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop .pn-tx small{co
  html[data-nova-theme=light] body .pur-hist-ws .pur-hist-side .pur-hist-chip.active:not(#nx0),html[data-nova-theme=light] body .pur-hist-ws .pur-hist-side .pur-hist-chip[aria-pressed="true"]:not(#nx0){background:#f1f3f6!important;color:#111!important}
  html[data-nova-theme=light] body .pur-hist-ws .pur-hist-side .pur-hist-range-x:not(#nx0){color:#1f7aa0;background:transparent}
 }
+
+/* PUR-SHELL (owner 2026-11-29): inside the sale app the app's own bar shows through (iframe clipped below 48px); ours keeps
+   its 48px place so every height stays the same, but is invisible */
+html.pur-shell .nova-topbar{visibility:hidden!important}
+html.pur-shell .pur-nav-pop{visibility:visible}

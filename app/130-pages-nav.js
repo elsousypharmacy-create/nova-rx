@@ -1078,6 +1078,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
      owner-dashboard script that owns compute() arrives) */
   function repMoney(n) { return (Number(n) || 0).toFixed(2) + ' ج.م'; }
   function repGo(page, after) { if (window.novaSwitchPage) window.novaSwitchPage(page); if (after) setTimeout(after, 60); }
+  function repGoPur(hash) { if (window.novaPurShell && innerWidth >= 801) window.novaPurShell.open(hash); else location.href = repPurl(hash); }
   function repPurl(hash) { var a = document.querySelector('a[href*="purchases"]'); return (a ? a.getAttribute('href').split('#')[0] : '/purchases') + hash; }
   function repChart(v) {
     if (v.querySelector(':scope > #novaRepHours') || !window.novaSales || !v.querySelector(':scope > #novaKpiPeriod')) return;
@@ -1107,7 +1108,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     var D = window.novaOwnerDash; if (!D || typeof D.compute !== 'function' || v.querySelector(':scope > #novaRepActs')) return;
     var d; try { d = D.compute(Date.now()); } catch (e) { return; }
     var rows = [];
-    if (d.lowStock && d.lowStock.available && d.lowStock.count > 0) rows.push(['warn', d.lowStock.count + ' صنف ناقص' + (d.lowStock.outOfStock ? ' (' + d.lowStock.outOfStock + ' رصيدهم صفر)' : ''), 'اطلبها', function () { location.href = repPurl('#needs'); }]);
+    if (d.lowStock && d.lowStock.available && d.lowStock.count > 0) rows.push(['warn', d.lowStock.count + ' صنف ناقص' + (d.lowStock.outOfStock ? ' (' + d.lowStock.outOfStock + ' رصيدهم صفر)' : ''), 'اطلبها', function () { repGoPur('#needs'); }]);
     if (d.expiring && d.expiring.available && d.expiring.expiredCount > 0) rows.push(['bad', d.expiring.expiredCount + ' صنف منتهي الصلاحية في المخزن', 'شوفهم', function () { repGo('products', function () { var c = document.querySelector('[data-stock-filter=near]'); if (c) c.click(); }); }]);
     else if (d.expiring && d.expiring.available && d.expiring.count > 0) rows.push(['warn', d.expiring.count + ' تشغيلة قربت تنتهي (' + repMoney(d.expiring.valueAtCost) + ')', 'شوفهم', function () { repGo('products', function () { var c = document.querySelector('[data-stock-filter=near]'); if (c) c.click(); }); }]);
     if (d.credit && d.credit.available && d.credit.overdue > 0) rows.push(['bad', 'مديونيات متأخرة ' + repMoney(d.credit.overdue), 'العملاء', function () { repGo('customers'); }]);
@@ -1126,7 +1127,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     var cards = [
       ['كاش الدرج المتوقع', d.cashDrawer && d.cashDrawer.available ? repMoney(d.cashDrawer.expected) : '—', d.cashDrawer && d.cashDrawer.available ? 'مبيعات كاش ' + repMoney(d.cashDrawer.cashSales) + ' · مصروف ' + repMoney(d.cashDrawer.cashOuts) : '', '', null],
       ['الآجل برا', d.credit && d.credit.available ? repMoney(d.credit.totalOutstanding) : '—', d.credit && d.credit.overdue > 0 ? 'متأخر ' + repMoney(d.credit.overdue) : 'مفيش متأخرات', 'العملاء', function () { repGo('customers'); }],
-      ['مستحقات الموردين', d.supplierDues && d.supplierDues.available ? repMoney(d.supplierDues.total) : '—', 'فواتير مفتوحة', 'الطلبيات', function () { location.href = repPurl(''); }]
+      ['مستحقات الموردين', d.supplierDues && d.supplierDues.available ? repMoney(d.supplierDues.total) : '—', 'فواتير مفتوحة', 'الطلبيات', function () { repGoPur(''); }]
     ];
     cards.forEach(function (c) {
       var el = document.createElement('div'); el.className = 'rep-card rep-mc';
@@ -1143,6 +1144,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   /* REP-PER + REP-SHARE (owner 2026-11-29): the period is one calendar button (quick picks + من / إلى in a small popover),
      and every reports card has a share icon → «PDF» (prints that card only; «حفظ كـ PDF» in the print window) or «Excel» (CSV
      that Excel opens, Arabic kept by the BOM) */
+  var REP_SEC_ICO = { sum: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>', sales: '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>', profit: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', money: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>' };
   var REP_ICO_CAL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   var REP_ICO_SHARE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   function repIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -1291,7 +1293,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       var cur = window.__novaRepSec === 'export' ? 'sales' : (window.__novaRepSec || 'sum');
       var secs = document.createElement('div'); secs.className = 'nx-list rep-secs';
       [['sum', 'الملخص'], ['sales', 'المبيعات'], ['profit', 'الربح والراكد'], ['money', 'الفلوس والموردين']].forEach(function (s) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-item' + (s[0] === cur ? ' active' : ''); b.dataset.rsec = s[0]; b.textContent = s[1];
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-item' + (s[0] === cur ? ' active' : ''); b.dataset.rsec = s[0]; b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + REP_SEC_ICO[s[0]] + '</svg><span></span>'; b.lastChild.textContent = s[1];
         b.setAttribute('aria-pressed', String(s[0] === cur));
         b.addEventListener('click', function () {
           window.__novaRepSec = s[0]; v.dataset.rsec = s[0];
@@ -1338,4 +1340,71 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     layout();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+/* PUR-SHELL (owner 2026-11-29 «الانتقال بين البيع والطلبيات وقته طويل… أول سطر مش ثابت»): «الطلبيات» opens inside the app —
+   /purchases?shell=1 lives in a kept-alive iframe (loaded when the app is idle) under the app's own top bar, so the bar
+   never reloads or moves and the switch is instant both ways. The iframe covers the whole viewport (same sizes as the
+   standalone page) and is clipped below 48px so the app bar shows and takes the clicks. Desktop/tablet (≥801px) only; phones
+   keep the normal page. /purchases opened directly still works on its own. */
+(function () {
+  if (document.documentElement.classList.contains('nova-embed') || window.parent !== window) return;
+  var nav = document.getElementById('novaPurchasesNav'); if (!nav) return;
+  var frame = null, open = false, lang = '';
+  function wide() { return innerWidth >= 801; }
+  function cur() { try { return localStorage.getItem('nova-rx-language') || ''; } catch (e) { return ''; } }
+  function make() {
+    if (frame) return frame;
+    frame = document.createElement('iframe'); frame.id = 'novaPurFrame'; frame.title = 'الطلبيات'; frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
+    lang = cur(); frame.src = '/purchases?shell=1' + (window.__novaPurHash || '');
+    document.body.appendChild(frame);
+    return frame;
+  }
+  function syncTheme() { try { var t = document.documentElement.getAttribute('data-nova-theme'); if (t) frame.contentDocument.documentElement.setAttribute('data-nova-theme', t); } catch (e) {} }
+  function show(hash) {
+    if (lang && lang !== cur() && frame) { frame.remove(); frame = null; }
+    var fresh = !frame; if (fresh) window.__novaPurHash = hash || '';
+    var f = make();
+    if (hash && !fresh) { try { if (f.contentWindow.location.pathname === '/purchases') f.contentWindow.location.hash = hash; } catch (e) {} }
+    open = true; document.documentElement.classList.add('nova-pur-open'); f.removeAttribute('aria-hidden'); f.tabIndex = 0;
+    document.querySelectorAll('.nova-nav .nova-tab').forEach(function (t) { t.classList.toggle('active', t === nav); });
+    nav.setAttribute('aria-current', 'page');
+    try { history.replaceState(null, '', '#purchases'); } catch (e) {}
+    syncTheme();
+    try { f.contentWindow.dispatchEvent(new Event('nova:shell-show')); f.contentWindow.focus(); } catch (e) {}
+  }
+  function hide() {
+    if (!open) return; open = false;
+    document.documentElement.classList.remove('nova-pur-open'); nav.classList.remove('active'); nav.removeAttribute('aria-current');
+    if (frame) { frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1; }
+  }
+  window.novaPurShell = {
+    open: show,
+    leave: function (hash) {
+      var page = String(hash || '').replace(/^#/, '').split(/[&:]/)[0] || 'sale';
+      hide(); if (window.novaSwitchPage) window.novaSwitchPage(page); else location.hash = '#' + page;
+    },
+    isOpen: function () { return open; }
+  };
+  // «الطلبيات» in the bar: opens the shell; when it is already open it opens the purchases sections window (طلب / استلام / سجل)
+  nav.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1 || (!wide() && !open)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (open) { try { frame.contentWindow.__purShellToggleNav(); } catch (er) {} return; }
+    show('');
+  }, true);
+  // any other app tab closes it (the app's own handler then switches the page)
+  var bar = nav.closest('.nova-nav') || nav.parentNode;
+  bar.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-page],[data-nav-receive]'); if (t && open) hide(); }, true);
+  // links to /purchases anywhere in the app («اطلب الناقص», «استلام» …) open the shell on that section
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || a === nav || a.target === '_blank' || e.ctrlKey || e.metaKey) return;
+    var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (er) { return; }
+    if (wide() && u.origin === location.origin && /^\/purchases(\.html)?$/.test(u.pathname)) { e.preventDefault(); show(u.hash); }
+  }, true);
+  window.addEventListener('hashchange', function () { if (open && !/^#purchases/.test(location.hash)) hide(); else if (!open && /^#purchases/.test(location.hash) && wide()) { var sub = location.hash.split(':')[1]; show(sub ? '#' + sub : ''); } });
+  new MutationObserver(function () { if (frame) syncTheme(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-nova-theme'] });
+  function warm() { make(); }
+  addEventListener('resize', function () { if (open && !wide()) hide(); });
+  var start = function () { if (!wide()) { var pq = /[?&]pur=([a-z]+)/.exec(location.search); if (pq) location.replace('/purchases?standalone=1#' + pq[1]); return; } var pur = /[?&]pur=([a-z]+)/.exec(location.search); if (pur) { try { history.replaceState(null, '', location.pathname); } catch (e) {} show('#' + pur[1]); return; } (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(warm, { timeout: 4000 }); };
+  if (document.readyState === 'complete') setTimeout(start, 600); else window.addEventListener('load', function () { setTimeout(start, 600); }, { once: true });
 })();

@@ -1334,7 +1334,8 @@ function showTab(name, { push = true, focus = false } = {}) {
   pop.appendChild(tabs); document.body.appendChild(pop);
   nav.insertAdjacentHTML('beforeend', '<span class="pur-nav-sub"></span><svg class="pur-nav-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
   nav.setAttribute('role', 'button'); nav.setAttribute('aria-haspopup', 'dialog'); nav.setAttribute('aria-expanded', 'false');
-  const place = () => { const r = nav.getBoundingClientRect(); pop.style.top = Math.round(r.bottom + 8) + 'px'; pop.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px'; };
+  const shellNav = () => { try { return document.documentElement.classList.contains('pur-shell') && window.parent.document.getElementById('novaPurchasesNav'); } catch { return null; } };
+  const place = () => { const r = (shellNav() || nav).getBoundingClientRect(); pop.style.top = Math.round(r.bottom + 8) + 'px'; pop.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px'; };
   const count = () => {
     try {
       const n = JSON.parse(localStorage.getItem('nova.purchase.orders') || '[]').filter(p => p && ['sent', 'accepted', 'partial'].includes(p.state)).length;
@@ -1358,6 +1359,24 @@ function showTab(name, { push = true, focus = false } = {}) {
   addEventListener('resize', () => { if (!pop.hidden) place(); setTop(); });
   window.__purNavSync = name => { nav.querySelector('.pur-nav-sub').textContent = LABEL[name] || ''; setTop(); };
   window.__purNavSync(activeTab);
+})();
+
+/* PUR-SHELL (owner 2026-11-29 «الانتقال بين البيع والطلبيات طويل… والشريط مش ثابت»): opened from the sale app this page lives
+   in a kept-alive iframe under the app's own top bar (?shell=1, class pur-shell set in purchases.html). Our bar stays in
+   the layout but is hidden; «الطلبيات» in the app bar opens our sections window; links back to the app switch it in place. */
+(function purShell() {
+  if (!document.documentElement.classList.contains('pur-shell')) return;
+  let host = null; try { host = window.parent.novaPurShell || null; } catch {}
+  if (!host) return;
+  window.__purShellToggleNav = () => { const n = $('novaPurchasesNav'); if (n) n.click(); };
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || a.target === '_blank' || a.hasAttribute('download')) return;
+    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { return; }
+    if (u.origin !== location.origin) return;
+    if (u.pathname === '/' || u.pathname === '/index.html') { e.preventDefault(); host.leave(u.hash || ''); }
+    else if (/^\/purchases/.test(u.pathname) && u.hash) { e.preventDefault(); showTab(tabFromHash(u.hash)); }
+  }, true);
+  window.addEventListener('nova:shell-show', () => { showTab(activeTab, { push: false }); });
 })();
 
 /* PUR-FAST (owner 2026-11-29: «التنقل بين الصفحات بطئ»): the receive screen is the full app in an iframe (~1 s to boot).
