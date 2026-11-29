@@ -13,7 +13,7 @@ const msgs = [{ id: 'm1', dir: 'in', kind: 'in', text: 'عندكم بانادو�
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 let n = 0; const ok = (m) => { n++; console.log('ok -', m); };
 async function open({ pref, scheme = 'dark', lang = 'ar', vp = { width: 1280, height: 800 }, hash = '', path = 'index.html', touch = false, at = NOW, live = false }) {
-  const ctx = await browser.newContext({ viewport: vp, colorScheme: scheme, locale: lang === 'en' ? 'en-US' : 'ar-EG', serviceWorkers: 'block', hasTouch: touch, isMobile: touch, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ timezoneId: 'Etc/GMT-3' /* the test times are +03:00; CI runs in UTC */, viewport: vp, colorScheme: scheme, locale: lang === 'en' ? 'en-US' : 'ar-EG', serviceWorkers: 'block', hasTouch: touch, isMobile: touch, deviceScaleFactor: 1 });
   await ctx.addInitScript(([p, l]) => { try { if (p) localStorage.setItem('nova-theme', p); localStorage.setItem('nova-rx-language', l); } catch (e) {} }, [pref, lang]);
   await ctx.route('**/*', (r) => {
     const q = r.request(), u = q.url(), cors = { 'Access-Control-Allow-Origin': origin };
