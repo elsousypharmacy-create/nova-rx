@@ -349,16 +349,14 @@ try {
   assert.equal(afterSearch.themeVis, true, 'Settings search finds Theme across tabs');
   assert.equal(afterSearch.authVis, false, 'Settings search hides non-matching Auth card');
 
+  // TOOLS-PAL (owner 2026-11-29): «الأدوات» is an icon beside the gear that opens a search window (also Ctrl+K), essentials only
   await p4.click('.nova-tab[data-page="tools"]');
-  await p4.waitForSelector('#novaToolsCats');
-  assert.equal(await p4.locator('#novaToolsCats [data-cat]').count(), 7, 'All + 6 group category pills');
-  await p4.click('#novaToolsCats [data-cat="legal"]');
-  const catState = await p4.evaluate(() => ({
-    groups: [...document.querySelectorAll('#novaToolsGrid .nth-group')].map(e => e.dataset.group),
-    tiles: document.querySelectorAll('#novaToolsGrid .nth-tile').length
-  }));
-  assert.deepEqual(catState.groups, ['legal'], 'Tools category pill filters cleanly to Legal group');
-  assert.equal(catState.tiles, 5, 'Legal group has 5 tools');
+  await p4.waitForSelector('#novaToolsPal[open]');
+  const pal = await p4.evaluate(() => ({ groups: [...document.querySelectorAll('#novaToolsPal .ntp-g')].length, items: document.querySelectorAll('#novaToolsPal .ntp-i').length }));
+  assert.ok(pal.groups >= 5 && pal.items >= 8 && pal.items <= 14, 'Tools window lists the essential tools in groups');
+  await p4.fill('#novaToolsPal input', 'المراقبة');
+  assert.equal(await p4.locator('#novaToolsPal .ntp-i').count(), 1, 'Tools search narrows to the controlled register');
+  await p4.keyboard.press('Escape');
 
   // Verify Reports Bento hides #novaSupplierAccountsSection AND Tool view opens it alone
   await p4.evaluate(() => {
@@ -375,13 +373,15 @@ try {
   });
   assert.equal(repCheck.inBento, false, 'Supplier Accounts must mount outside .nova-rep-bento');
   assert.equal(repCheck.supVisible, false, 'Supplier Accounts stays hidden on main Reports view');
-  await p4.click('.nova-tab[data-page="tools"]');
-  await p4.click('#novaToolsCats [data-cat="suppliers"]');
-  await p4.click('[data-tool="novaSupplierAccountsSection"]');
+  await p4.keyboard.press('Control+k');
+  await p4.waitForSelector('#novaToolsPal[open]');
+  await p4.click('#novaToolsPal [data-tool="novaSupplierAccountsSection"]');
   await p4.waitForFunction(() => { const el = document.getElementById('novaSupplierAccountsSection'); return el && el.offsetParent !== null; });
+  await p4.click('[data-view-back]');
+  await p4.waitForFunction(() => document.body.dataset.activePage === 'reports' && !document.body.dataset.novaView);
   assert.deepEqual(b4Errs, [], 'No pageerrors on Batch 4 checks');
   await b4Ctx.close();
-  console.log('ok - Tabbed Settings, Search, and Categorized Tools Hub verified');
+  console.log('ok - Tabbed Settings, Search, and the tools window verified');
   console.log('PASS commercial-readiness: 8 groups');
 } finally {
   await browser.close();

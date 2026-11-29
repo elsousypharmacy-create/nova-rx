@@ -657,7 +657,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
  };
  if(input){input.value=filter;const clr=document.getElementById('novaFilterClear');if(clr){clr.hidden=!filter;clr.onclick=()=>{render(page,'');const n=document.getElementById('novaFilter');if(n)n.focus()}}const cc=document.getElementById('novaCustClear');if(cc)cc.onclick=()=>{render(page,'');const n=document.getElementById('novaFilter');if(n)n.focus()};input.addEventListener('input',e=>{const v=e.target.value;render(page,v);const next=document.getElementById('novaFilter');next.focus();next.setSelectionRange(v.length,v.length)})}
  }
- function switchPage(page,vw){vw=vw||'';try{const tc=document.getElementById('toastContainer');if(tc&&tc.firstElementChild&&!tc.querySelector('button'))tc.replaceChildren()}catch(e){}if(page==='shift'){page='reports';vw='shift'}if(!['sale','invoices','products','customers','reports','settings','receiving','tools'].includes(page)){page='sale';vw=''}const key=vw==='shift'?'shift':/^tool:/.test(vw)?'tools':page;if(!document.documentElement.classList.contains('nova-embed'))try{localStorage.setItem('nova.activePage',key)}catch(e){};const subMode=(page==='invoices'||page==='customers');if(!subMode)view.querySelectorAll('.nova-subpage-bar').forEach(el=>el.remove());const bi=document.getElementById('btnSaleInvoices'),bc=document.getElementById('btnSaleCustomers');if(bi)bi.classList.toggle('nova-tab',!subMode);if(bc)bc.classList.toggle('nova-tab',!subMode);const saleTab=nav.querySelector('.nova-tab[data-page="sale"]');if(saleTab)saleTab.classList.toggle('nova-tab-subactive',subMode);tabs.forEach(t=>t.classList.toggle('active',t.dataset.page===key));Object.keys(hosts).forEach(p=>hosts[p].classList.toggle('active',!!vw&&p===page));document.body.dataset.novaView=vw;if(window.matchMedia&&matchMedia('(max-width:780px)').matches){const at=tabs.find(t=>t.dataset.page===page),nv=at&&at.offsetParent&&at.closest('.nova-nav');if(nv)try{const r=at.getBoundingClientRect(),nr=nv.getBoundingClientRect();nv.scrollTo({left:nv.scrollLeft+(r.left-nr.left)-(nr.width-r.width)/2,behavior:'smooth'})}catch(e){}}/* UI-BATCH1: scrollIntoView on the hidden «العمليات» item scrolled the receiving page under the top bar on phones */const sale=page==='sale';document.body.dataset.activePage=page;pos.hidden=!sale;pos.style.display=sale?'flex':'none';view.hidden=sale;if(!sale){render(page);try{window.scrollTo(0,0)}catch(e){}}if(page==='invoices')document.getElementById('novaFilter')?.focus();history.replaceState(null,'','#'+key)}
+ function switchPage(page,vw){vw=vw||'';try{const tc=document.getElementById('toastContainer');if(tc&&tc.firstElementChild&&!tc.querySelector('button'))tc.replaceChildren()}catch(e){}if(page==='shift'){page='reports';vw='shift'}if(!['sale','invoices','products','customers','reports','settings','receiving','tools'].includes(page)){page='sale';vw=''}const key=vw==='shift'?'shift':page;if(!document.documentElement.classList.contains('nova-embed'))try{localStorage.setItem('nova.activePage',key)}catch(e){};const subMode=(page==='invoices'||page==='customers');if(!subMode)view.querySelectorAll('.nova-subpage-bar').forEach(el=>el.remove());const bi=document.getElementById('btnSaleInvoices'),bc=document.getElementById('btnSaleCustomers');if(bi)bi.classList.toggle('nova-tab',!subMode);if(bc)bc.classList.toggle('nova-tab',!subMode);const saleTab=nav.querySelector('.nova-tab[data-page="sale"]');if(saleTab)saleTab.classList.toggle('nova-tab-subactive',subMode);tabs.forEach(t=>t.classList.toggle('active',t.dataset.page===key));Object.keys(hosts).forEach(p=>hosts[p].classList.toggle('active',!!vw&&p===page));document.body.dataset.novaView=vw;if(window.matchMedia&&matchMedia('(max-width:780px)').matches){const at=tabs.find(t=>t.dataset.page===page),nv=at&&at.offsetParent&&at.closest('.nova-nav');if(nv)try{const r=at.getBoundingClientRect(),nr=nv.getBoundingClientRect();nv.scrollTo({left:nv.scrollLeft+(r.left-nr.left)-(nr.width-r.width)/2,behavior:'smooth'})}catch(e){}}/* UI-BATCH1: scrollIntoView on the hidden «العمليات» item scrolled the receiving page under the top bar on phones */const sale=page==='sale';document.body.dataset.activePage=page;pos.hidden=!sale;pos.style.display=sale?'flex':'none';view.hidden=sale;if(!sale){render(page);try{window.scrollTo(0,0)}catch(e){}}if(page==='invoices')document.getElementById('novaFilter')?.focus();history.replaceState(null,'','#'+key)}
  window.novaSwitchPage=switchPage;
  window.novaOpenCatalogImport=function(opener){
   const exist=document.getElementById('novaImportModal');if(exist)exist.remove();
@@ -913,19 +913,20 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       var wasWaiting = waiting; waiting = 0;
       if (page === 'reports' && !v && !can('reports.view')) v = 'shift';   // no owner numbers: the reports page is the shift page
       var mode = page === 'reports' && v === 'shift' ? 'shift' : /^tool:/.test(v) ? 'tool' : '';
-      var keep = mode === 'shift' ? SHIFT : mode === 'tool' ? [v.slice(5)] : null, hide = HIDE[page];
+      var keep = mode === 'shift' ? SHIFT : mode === 'tool' ? v.slice(5).split('+') : null, hide = HIDE[page];
       view.classList.add('nova-rtabs-on');
       view.setAttribute('data-view', mode);
       if (mode) {
         if (!head) { head = document.createElement('div'); head.id = HEAD; head.className = 'nova-page-header nova-view-head'; }
         var card = mode === 'tool' ? document.getElementById(keep[0]) : null;
-        var sig = mode + '|' + (card ? titleOf(card) : '') + '|' + (en() ? 'en' : 'ar');
+        var ttl = mode === 'tool' && keep.length > 1 && window.novaTools ? window.novaTools.title(v.slice(5)) : (card ? titleOf(card) : '');
+        var sig = mode + '|' + ttl + '|' + (en() ? 'en' : 'ar');
         if (head.getAttribute('data-sig') !== sig) {
           head.setAttribute('data-sig', sig);
           head.innerHTML = mode === 'shift'
             ? '<div><h1>' + T('الوردية', 'Shift') + '</h1></div>'
             + ''
-            : '<div><h1>' + (card ? titleOf(card) : T('جاري التحميل…', 'Loading…')) + '</h1></div><button type="button" class="btn btn-secondary nova-view-back" data-view-back>' + T('→ الأدوات', '← Tools') + '</button>';
+            : '<div><h1>' + (ttl || T('جاري التحميل…', 'Loading…')) + '</h1></div><button type="button" class="btn btn-secondary nova-view-back" data-view-back>' + T('→ رجوع', '← Back') + '</button>';
         }
         if (head.parentNode !== view) view.insertBefore(head, view.firstChild);   // CSS order puts it on top: never fight other cards for the first slot
       } else if (head) head.remove();
@@ -948,7 +949,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
     document.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('.nova-lang-btn')) setTimeout(schedule, 0);
-      if (e.target.closest && e.target.closest('[data-view-back]') && window.novaSwitchPage) window.novaSwitchPage('tools');
+      if (e.target.closest && e.target.closest('[data-view-back]')) { if (window.novaTools) window.novaTools.back(); else if (window.novaSwitchPage) window.novaSwitchPage('tools'); }
       var go = e.target.closest && e.target.closest('[data-shift-go]');
       if (go) {
         var k = go.getAttribute('data-shift-go');
@@ -1408,4 +1409,132 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   addEventListener('resize', function () { if (open && !wide()) hide(); });
   var start = function () { if (!wide()) { var pq = /[?&]pur=([a-z]+)/.exec(location.search); if (pq) location.replace('/purchases?standalone=1#' + pq[1]); return; } var pur = /[?&]pur=([a-z]+)/.exec(location.search); if (pur) { try { history.replaceState(null, '', location.pathname); } catch (e) {} show('#' + pur[1]); return; } (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(warm, { timeout: 4000 }); };
   if (document.readyState === 'complete') setTimeout(start, 600); else window.addEventListener('load', function () { setTimeout(start, 600); }, { once: true });
+})();
+
+/* TOOLS-PAL (owner 2026-11-29 «الأدوات ليه لازمة؟ … اعمل المناسب»): no «الأدوات» page in the bar any more — the tab becomes a
+   small icon beside ⚙ (same permission) and Ctrl+K opens the same window anywhere: a search box + every tool, the ones that
+   belong to the page you are on first. A tool opens on its own (view «tool:<id>») and «→ رجوع» goes back to where you were. */
+(function () {
+  if (document.documentElement.classList.contains('nova-embed') || window.parent !== window) return;
+  var TOOLS = window.NOVA_TOOLS = [
+    ['novaVaultCard', 'money', 'الخزنة والبنك', 'Vault & bank', 'رصيد الخزنة الرئيسية والإيداع في البنك'],
+    ['novaIncomeCard', 'money', 'قائمة الدخل الشهرية', 'Monthly income statement', 'المبيعات والتكلفة والمصروفات والصافي'],
+    ['novaExpensesSection', 'money', 'المصروفات والاعتماد', 'Expenses & approvals', 'اعتماد المصروفات الكبيرة وسجلها'],
+    ['novaStockCount', 'stock', 'الجرد', 'Stock count', 'عدّ الرف ومقارنته بالرصيد'],
+    ['novaItemLimits', 'stock', 'الحدود ومكان الرف', 'Limits & shelf place', 'أقل كمية ومكان الصنف'],
+    ['novaExpiryClearance', 'stock', 'تصفية قريب الانتهاء', 'Near-expiry clearance', 'خصم مخطط على الأصناف اللي قربت تنتهي'],
+    ['novaShelfLabels', 'stock', 'ملصقات أسعار الرف', 'Shelf price labels', 'طباعة سعر الصنف للرف'],
+    ['novaInternalBarcodes+novaAltBarcodesCard', 'stock', 'الباركود', 'Barcodes', 'باركود داخلي لصنف ملوش، وأكتر من باركود لنفس الصنف'],
+    ['novaOfficialPrices', 'stock', 'الأسعار الرسمية', 'Official prices', 'تحديث الأسعار من قائمة هيئة الدواء'],
+    ['novaSupplierAccountsSection', 'suppliers', 'حسابات الموردين', 'Supplier accounts', 'المستحقات والدفعات'],
+    ['novaSupplierCheques', 'suppliers', 'الشيكات الآجلة', 'Post-dated cheques', 'شيكات الموردين ومواعيدها'],
+    ['novaSupplierNotes', 'suppliers', 'إشعارات الخصم والإضافة', 'Debit / credit notes', 'تسويات مع الموردين'],
+    ['novaPharmacySwaps', 'suppliers', 'الاستلاف والتبديل', 'Pharmacy swaps', 'مع الصيدليات المجاورة'],
+    ['novaCustomerRequests', 'customers', 'طلبات العملاء', 'Customer requests', 'صنف مطلوب لعميل'],
+    ['novaControlledRegister', 'legal', 'دفتر الأدوية المراقبة', 'Controlled drugs register', 'القيود والطباعة'],
+    ['novaDestruction', 'legal', 'محضر إعدام المنتهي', 'Destruction record', 'الأدوية المنتهية'],
+    ['novaFridgeLog', 'legal', 'حرارة التلاجة', 'Fridge temperature', 'تسجيل الحرارة كل يوم'],
+    ['novaLicenseReminders', 'legal', 'تجديد الرخص', 'Licence renewals', 'الرخص والشهادات ومواعيدها'],
+    ['novaSensitiveLogSection', 'legal', 'سجل العمليات الحساسة', 'Sensitive operations log', 'مين عمل إيه وإمتى'],
+    ['novaShiftNotes', 'staff', 'دفتر تسليم الوردية', 'Shift handover notes', 'ملاحظة للوردية الجاية'],
+    ['novaCashDrawerCard', 'staff', 'درج الكاش', 'Cash drawer', 'فتح الدرج وسجل الفتح'],
+    ['novaStaffStatsCard', 'staff', 'الحضور ومبيعات الموظفين', 'Attendance & staff sales', 'حضور وانصراف ومبيعات كل موظف']
+  ];
+  /* essentials only (owner 2026-11-29 «سيب بس الضروري… اللي هنحتاجه هنرجعه»). Hidden from the window: vault & bank, cheques,
+     debit/credit notes, near-expiry clearance, shelf labels, destruction record, fridge log, licences, sensitive log, cash drawer,
+     handover notes — and earlier: 2D tracking barcode, company contracts, family accounts, doctor prescriptions, full Excel export,
+     payroll. Their cards and saved data stay; delete an id from OFF (or add the row back) to show one again. */
+  var OFF = { novaVaultCard: 1, novaSupplierCheques: 1, novaSupplierNotes: 1, novaExpiryClearance: 1, novaShelfLabels: 1, novaDestruction: 1,
+    novaFridgeLog: 1, novaLicenseReminders: 1, novaSensitiveLogSection: 1, novaCashDrawerCard: 1, novaShiftNotes: 1 };
+  TOOLS = window.NOVA_TOOLS = TOOLS.filter(function (t) { return !OFF[t[0]]; });
+  var GROUPS = { money: ['فلوس', 'Money'], stock: ['مخزون', 'Stock'], suppliers: ['موردين', 'Suppliers'], customers: ['عملاء', 'Customers'], legal: ['قانوني ورقابة', 'Legal & control'], staff: ['موظفين', 'Staff'] };
+  var FIRST = { products: ['stock'], purchases: ['suppliers'], reports: ['money', 'staff'], shift: ['staff', 'money'], customers: ['customers'], settings: ['legal', 'customers', 'staff'] };
+  var HOST_PRODUCTS = { novaStockCount: 1, novaItemLimits: 1, novaDestruction: 1, novaCustomerRequests: 1, novaShelfLabels: 1, novaFamilyAccounts: 1, novaInternalBarcodes: 1, novaOfficialPrices: 1, novaAltBarcodesCard: 1, novaGs1Card: 1 };
+  var ICO = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
+  function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
+  function norm(x) { return (window.novaNormAr ? window.novaNormAr(x) : String(x || '').toLowerCase()).trim(); }
+  function here() { return window.novaPurShell && window.novaPurShell.isOpen() ? 'purchases' : (document.body.dataset.activePage || 'sale'); }
+  function tab() { return document.querySelector('.nova-nav-row .nova-tab[data-page="tools"]'); }
+  function allowed() { var t = tab(); return !!t && !t.hidden; }
+  function open(id) {
+    var f = { page: here(), view: document.body.dataset.novaView || '' };
+    if (/^tool:/.test(f.view)) f = window.__novaToolFrom || { page: 'sale', view: '' };
+    window.__novaToolFrom = f;
+    var host = HOST_PRODUCTS[id.split('+')[0]] ? 'products' : 'reports';
+    if (window.novaPurShell && window.novaPurShell.isOpen()) window.novaPurShell.leave('#' + host);
+    if (window.novaSwitchPage) window.novaSwitchPage(host, 'tool:' + id);
+  }
+  function back() {
+    var f = window.__novaToolFrom || { page: document.body.dataset.activePage === 'products' ? 'products' : 'reports', view: '' };
+    if (f.page === 'purchases' && window.novaPurShell) { window.novaPurShell.open(''); return; }
+    if (!window.novaSwitchPage) return;
+    if (f.view) window.novaSwitchPage(f.page, f.view); else window.novaSwitchPage(f.page);
+  }
+  var dlg = null, inp = null, box = null, sel = 0;
+  function rows() {
+    var nq = norm(inp.value), first = FIRST[here()] || [];
+    var hits = TOOLS.filter(function (t) { return !nq || norm(t[2] + ' ' + t[3] + ' ' + t[4] + ' ' + GROUPS[t[1]][0]).indexOf(nq) >= 0; });
+    var order = first.concat(Object.keys(GROUPS).filter(function (g) { return first.indexOf(g) < 0; }));
+    return order.map(function (g) { return [g, hits.filter(function (t) { return t[1] === g; })]; }).filter(function (x) { return x[1].length; });
+  }
+  function draw() {
+    var E = en(), mine = FIRST[here()] || [], n = 0, h = '';
+    rows().forEach(function (gr) {
+      var me = mine.indexOf(gr[0]) >= 0;
+      h += '<div class="ntp-g' + (me ? ' here' : '') + '" role="presentation"><h4>' + GROUPS[gr[0]][E ? 1 : 0] + (me ? '<i>' + (E ? 'this page' : 'الصفحة دي') + '</i>' : '') + '</h4>';
+      gr[1].forEach(function (t) { h += '<button type="button" role="option" class="ntp-i' + (n === sel ? ' on' : '') + '" data-tool="' + t[0] + '" aria-selected="' + (n === sel) + '"><b></b>' + (E ? '' : '<small></small>') + '</button>'; n++; });
+      h += '</div>';
+    });
+    box.innerHTML = h || '<p class="ntp-none" role="status">' + (E ? 'No tool with that name' : 'مفيش أداة بالاسم ده') + '</p>';
+    box.querySelectorAll('.ntp-i').forEach(function (b) {
+      var t = TOOLS.filter(function (x) { return x[0] === b.dataset.tool; })[0];
+      b.querySelector('b').textContent = E ? t[3] : t[2]; var sm = b.querySelector('small'); if (sm) sm.textContent = t[4];
+    });
+    var on = box.querySelector('.ntp-i.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+  }
+  function close() { if (dlg && dlg.open) dlg.close(); }
+  function pick(id) { close(); open(id); }
+  function build() {
+    dlg = document.createElement('dialog'); dlg.id = 'novaToolsPal'; dlg.className = 'ntp'; dlg.setAttribute('aria-label', 'الأدوات'); dlg.dir = 'rtl';
+    dlg.innerHTML = '<div class="ntp-top">' + ICO + '<input type="search" autocomplete="off" aria-label="دوّر على أداة"><kbd>Esc</kbd></div><div class="ntp-list" role="listbox"></div>';
+    inp = dlg.querySelector('input'); box = dlg.querySelector('.ntp-list');
+    inp.addEventListener('input', function () { sel = 0; draw(); });
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      var all = box.querySelectorAll('.ntp-i');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!all.length) return; sel = (sel + (e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length; draw(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (all[sel]) pick(all[sel].dataset.tool); }
+    });
+    box.addEventListener('click', function (e) { var b = e.target.closest('[data-tool]'); if (b) pick(b.dataset.tool); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dlg.open) { e.preventDefault(); close(); } }, true);   // the app's own Esc handlers swallow it
+    document.body.appendChild(dlg);
+  }
+  function palette() {
+    if (!allowed()) return;
+    if (!dlg) build();
+    if (dlg.open) { close(); return; }
+    inp.placeholder = en() ? 'Find a tool… (Ctrl+K)' : 'دوّر على أداة… (Ctrl+K)';
+    inp.value = ''; sel = 0; draw(); dlg.showModal(); inp.focus();
+  }
+  function title(id) { var t = TOOLS.filter(function (x) { return x[0] === id; })[0]; return t ? (en() ? t[3] : t[2]) : ''; }
+  window.novaTools = { open: open, back: back, palette: palette, title: title, TOOLS: TOOLS };
+  function arrange() {
+    var t = tab(), tools = document.querySelector('.nova-nav-row .nova-top-tools'), gear = tools && tools.querySelector('.nova-tab-gear');
+    if (!t || !tools || innerWidth < 781) return;
+    if (!t.classList.contains('nova-tab-tools')) { t.classList.add('nova-tab-tools'); t.innerHTML = ICO; t.title = 'الأدوات (Ctrl+K)'; t.setAttribute('aria-label', 'الأدوات'); t.setAttribute('aria-haspopup', 'dialog'); }
+    if (t.parentElement !== tools) tools.insertBefore(t, gear || null);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.nova-tab[data-page="tools"]');
+    if (!t || innerWidth < 781) return;
+    e.preventDefault(); e.stopImmediatePropagation(); palette();
+  }, true);
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k')) { e.preventDefault(); palette(); } });
+  var n = 0, iv = setInterval(function () { arrange(); if (++n > 40) clearInterval(iv); }, 250);
+  addEventListener('resize', arrange);
+  // an old link / bookmark to #tools opens the window over the sale page
+  function legacy() { if (document.body.dataset.activePage === 'tools' && innerWidth >= 781) { if (window.novaSwitchPage) window.novaSwitchPage('sale'); setTimeout(palette, 50); } }
+  new MutationObserver(legacy).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
+  if (document.readyState === 'complete') legacy(); else addEventListener('load', legacy, { once: true });
 })();

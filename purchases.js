@@ -1369,6 +1369,8 @@ function showTab(name, { push = true, focus = false } = {}) {
   let host = null; try { host = window.parent.novaPurShell || null; } catch {}
   if (!host) return;
   window.__purShellToggleNav = () => { const n = $('novaPurchasesNav'); if (n) n.click(); };
+  // TOOLS-PAL: Ctrl+K inside الطلبيات opens the app's tools window
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k')) { const T = parent.novaTools; if (T) { e.preventDefault(); T.palette(); } } });
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || a.target === '_blank' || a.hasAttribute('download')) return;
     let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { return; }

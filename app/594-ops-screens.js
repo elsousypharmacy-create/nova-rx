@@ -12996,39 +12996,8 @@
     ['money', 'فلوس', 'Money'], ['stock', 'مخزون', 'Stock'], ['suppliers', 'موردين', 'Suppliers'],
     ['customers', 'عملاء', 'Customers'], ['legal', 'قانوني ورقابة', 'Legal & control'], ['staff', 'موظفين', 'Staff']
   ];
-  // [card id, group, ar title, en title, ar hint]
-  var TOOLS = [
-    ['novaVaultCard', 'money', 'الخزنة والبنك', 'Vault & bank', 'رصيد الخزنة الرئيسية والإيداع في البنك'],
-    ['novaIncomeCard', 'money', 'قائمة الدخل الشهرية', 'Monthly income statement', 'المبيعات والتكلفة والمصروفات والصافي'],
-    ['novaExcelExport', 'money', 'تصدير لإكسل', 'Export to Excel', 'المبيعات والأصناف في ملف إكسل'],
-    ['novaProfitSlow', 'money', 'الربح والأصناف الراكدة', 'Profit & slow movers', 'ربح كل صنف واللي مش بيتباع'],
-    ['novaStockCount', 'stock', 'الجرد', 'Stock count', 'عدّ الرف ومقارنته بالرصيد'],
-    ['novaItemLimits', 'stock', 'الحدود ومكان الرف', 'Limits & shelf place', 'أقل كمية ومكان الصنف'],
-    ['novaExpiryClearance', 'stock', 'تصفية قريب الانتهاء', 'Near-expiry clearance', 'خصم مخطط على الأصناف اللي قربت تنتهي'],
-    ['novaShelfLabels', 'stock', 'ملصقات أسعار الرف', 'Shelf price labels', 'طباعة سعر الصنف للرف'],
-    ['novaInternalBarcodes', 'stock', 'باركود داخلي', 'Internal barcodes', 'باركود لصنف ملوش باركود'],
-    ['novaAltBarcodesCard', 'stock', 'باركودات إضافية', 'Extra barcodes', 'أكتر من باركود لنفس الصنف'],
-    ['novaGs1Card', 'stock', 'الباركود الثنائي (التتبع)', '2D barcode (tracking)', 'قراءة باركود التتبع الدوائي'],
-    ['novaOfficialPrices', 'stock', 'الأسعار الرسمية', 'Official prices', 'تحديث الأسعار من قائمة هيئة الدواء'],
-    ['novaSupplierAccountsSection', 'suppliers', 'حسابات الموردين', 'Supplier accounts', 'المستحقات والدفعات'],
-    ['novaSupplierCheques', 'suppliers', 'الشيكات الآجلة', 'Post-dated cheques', 'شيكات الموردين ومواعيدها'],
-    ['novaSupplierNotes', 'suppliers', 'إشعارات الخصم والإضافة', 'Debit / credit notes', 'تسويات مع الموردين'],
-    ['novaPharmacySwaps', 'suppliers', 'الاستلاف والتبديل', 'Pharmacy swaps', 'مع الصيدليات المجاورة'],
-    ['novaCustomerRequests', 'customers', 'طلبات العملاء', 'Customer requests', 'صنف مطلوب لعميل'],
-    ['novaFamilyAccounts', 'customers', 'حساب العائلة', 'Family accounts', 'أكتر من فرد على حساب واحد'],
-    ['novaCorporate', 'customers', 'عقود الشركات', 'Company contracts', 'الفاتورة الشهرية للشركات'],
-    ['novaDoctorRx', 'customers', 'روشتات الأطباء', 'Doctor prescriptions', 'متابعة روشتات كل طبيب'],
-    ['novaControlledRegister', 'legal', 'دفتر الأدوية المراقبة', 'Controlled drugs register', 'القيود والطباعة'],
-    ['novaDestruction', 'legal', 'محضر إعدام المنتهي', 'Destruction record', 'الأدوية المنتهية'],
-    ['novaFridgeLog', 'legal', 'حرارة التلاجة', 'Fridge temperature', 'تسجيل الحرارة كل يوم'],
-    ['novaLicenseReminders', 'legal', 'تجديد الرخص', 'Licence renewals', 'الرخص والشهادات ومواعيدها'],
-    ['novaSensitiveLogSection', 'legal', 'سجل العمليات الحساسة', 'Sensitive operations log', 'مين عمل إيه وإمتى'],
-    ['novaExpensesSection', 'money', 'المصروفات والاعتماد', 'Expenses & approvals', 'اعتماد المصروفات الكبيرة وسجلها'],
-    ['novaShiftNotes', 'staff', 'دفتر تسليم الوردية', 'Shift handover notes', 'ملاحظة للوردية الجاية'],
-    ['novaCashDrawerCard', 'staff', 'درج الكاش', 'Cash drawer', 'فتح الدرج وسجل الفتح'],
-    ['novaStaffStatsCard', 'staff', 'الحضور ومبيعات الموظفين', 'Attendance & staff sales', 'حضور وانصراف ومبيعات كل موظف'],
-    ['novaPayroll', 'staff', 'المرتبات والعمولات', 'Payroll & commissions', 'المرتب والتارجت']
-  ];
+  // [card id, group, ar title, en title, ar hint]: the list lives in app/130 (TOOLS-PAL) so the bar's tools window works before this file loads
+  var TOOLS = window.NOVA_TOOLS || [];
   var HOST_PRODUCTS = { novaStockCount: 1, novaItemLimits: 1, novaDestruction: 1, novaCustomerRequests: 1, novaShelfLabels: 1, novaFamilyAccounts: 1,
     novaInternalBarcodes: 1, novaOfficialPrices: 1, novaAltBarcodesCard: 1, novaGs1Card: 1 };
   var QUICK = [
