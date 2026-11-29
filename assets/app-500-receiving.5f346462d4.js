@@ -339,7 +339,7 @@
       var dlg = ov.querySelector('.rcv-dlg'); dlg.removeAttribute('aria-modal'); dlg.setAttribute('role', 'region');
       ov.querySelector('#rcvOk').textContent = 'استلام الفاتورة';
       ov.querySelector('.rcv-meta').insertAdjacentHTML('beforeend', '<div class="rcv-tools"><button type="button" class="rcv-tool" data-rcv="photo" title="قراءة فاتورة بالصورة" aria-label="قراءة فاتورة بالصورة">' + I.cam + '</button><div class="rcv-more"><button type="button" class="rcv-tool" data-rcv-more aria-haspopup="true" aria-expanded="false" aria-label="المزيد">⋯</button><div class="rcv-menu" hidden><button type="button" data-rcv="new">فاتورة جديدة</button><button type="button" data-rcv="return">مرتجع للمورد</button><button type="button" data-rcv="history">سجل الفواتير</button></div></div></div>');
-      ov.querySelector('.rcv-meta').insertAdjacentHTML('afterend', '<div class="rcv-scan"><input id="rcvScan" autocomplete="off" placeholder="امسح الباركود أو اكتب اسم الصنف" aria-label="إضافة صنف بالباركود أو الاسم"><div class="rcv-sug" id="rcvScanSug" hidden></div></div>');
+      ov.querySelector('.rcv-meta').insertAdjacentHTML('beforebegin', '<div class="rcv-scan"><input id="rcvScan" autocomplete="off" placeholder="امسح الباركود أو اكتب اسم الصنف" aria-label="إضافة صنف بالباركود أو الاسم"><div class="rcv-sug" id="rcvScanSug" hidden></div></div>');
       var side = document.createElement('aside'); side.className = 'rcv-side'; side.setAttribute('aria-label', 'الطلبيات المستنية والإجمالي');
       side.innerHTML = '<h3>طلبيات مستنية</h3><div class="rcv-side-list"></div>';
       side.appendChild(ov.querySelector('.rcv-dlg-f')); dlg.appendChild(side);
@@ -624,7 +624,7 @@
     draw();
     if (st.pending) { showPending(); submit.focus(); return; }
     sum();
-    (pre.supplier || supSel.disabled ? ov.querySelector('#rcvInv') : supSel).focus();
+    (pre.supplier || supSel.disabled ? ov.querySelector('#rcvInv') : inline ? ov.querySelector('#rcvScan') : supSel).focus(); // RCV-WS: a blank invoice starts in the scan bar, like the sale screen
   }
 
   function openPhoto() {

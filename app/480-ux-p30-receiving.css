@@ -296,3 +296,8 @@ html body .rcv-ov.rcv-inline .rcv-grid .rcv-fld>input,html body .rcv-ov.rcv-inli
 html body .rcv-ov.rcv-inline .rcv-grid output.rcv-lt:not(#nx0){display:flex;align-items:center;height:44px}
 html body .rcv-ov.rcv-inline .rcv-grid .rcv-del:not(#nx0){height:44px;align-self:end}
 html body .rcv-ov.rcv-inline .rcv-grid .rcv-err:empty{display:none}
+/* RCV-WS v3 (owner 2026-11-29): the scan bar is the top row, exactly like the sale screen; invoice details sit under it */
+html body .rcv-ov.rcv-inline .rcv-dlg:not(#nx0){grid-template-areas:"scan side" "meta side" "lines side" "rev side"}
+html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0){padding:16px 16px 0}
+html body .rcv-ov.rcv-inline .rcv-meta:not(#nx0){padding:12px 16px 12px}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-sug:not(#nx0){top:calc(100% + 4px)}
