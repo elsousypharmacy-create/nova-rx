@@ -239,6 +239,22 @@
     };
   }
 
+  // RCV-DEL (owner 2026-11-29): drop a waiting order from the receive screen. Nothing received yet → cancel it;
+  // part received → the existing «إلغاء الباقي» flow (asks the reason). Stock and history stay as they are.
+  function cancelOrder(id) {
+    const po = read(POK).find(row => row.id === id);
+    if (!po) return '';
+    if (po.state === 'partial' || (po.grns && po.grns.length)) { closeRemaining(id); return ''; }
+    if (!window.confirm('حذف طلبية ' + po.supplier + ' (' + nItems(po.lines.length) + ')؟\nمش هتظهر في الطلبيات المستنية تاني.')) return '';
+    try {
+      const actor = actionActor('purchases.manage');
+      if (receipts().some(row => row.poId === id && row.pending)) throw new Error('pending-receipt');
+      window.NovaPurchaseOrders.createStore(localStorage, window.NovaStockLedger.createLedger(localStorage)).cancel(id, { confirmed: true, by: actor.id });
+      render(); toast('اتحذفت طلبية ' + po.supplier);
+      return 'اتحذفت طلبية ' + po.supplier;
+    } catch (error) { return errorText(error); }
+  }
+
   var host = null;
   function render(view) {
     host = view || host;
@@ -625,6 +641,8 @@
       scan.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!scanRes.length) scanFind(); scanAdd(scanRes[0]); } });
       scanSug.addEventListener('mousedown', function (e) { var b = e.target.closest('[data-spick]'); if (b) { e.preventDefault(); scanAdd(scanRes[+b.getAttribute('data-spick')]); } });
       ov.addEventListener('click', function (e) {
+        var del = e.target.closest('[data-rcv-po-del]');
+        if (del) { e.stopPropagation(); var did = del.getAttribute('data-rcv-po-del'); if (st.poId === did) { msg('الطلبية دي مفتوحة دلوقتي. افتح فاتورة جديدة الأول وبعدين احذفها.', true); return; } var dm2 = cancelOrder(did); if (dm2 && form) { var mEl = form.ov.querySelector('#rcvMsg'); mEl.textContent = dm2; mEl.className = 'rcv-msg' + (/اتحذفت/.test(dm2) ? ' ok' : ''); } return; }
         var mb = e.target.closest('[data-rcv-more]'), menu = ov.querySelector('.rcv-menu'), pb = e.target.closest('[data-rcv-pos]'), pop = ov.querySelector('.rcv-pos-pop');
         if (pb) { pop.hidden = !pop.hidden; pb.setAttribute('aria-expanded', String(!pop.hidden)); menu.hidden = true; if (!pop.hidden) { var f0 = pop.querySelector('button'); if (f0) f0.focus(); } return; }
         if (!e.target.closest('.rcv-pos-pop')) { pop.hidden = true; ov.querySelector('[data-rcv-pos]').setAttribute('aria-expanded', 'false'); }
@@ -639,7 +657,7 @@
           return '<button type="button" class="rcv-side-po is-held" data-rcv-resume="' + esc(r.id) + '"><b>' + esc(r.supplier) + '</b><small>محتاجة استكمال · فاتورة ' + esc(r.invoice) + '</small><span class="rcv-po-tag">كمّل</span></button>';
         }).join('') + pos.map(function (p) {
           var q = p.lines.reduce(function (s, l) { return s + (Number(l.qty) || 0); }, 0), got = p.lines.reduce(function (s, l) { return s + Math.min(Number(l.received) || 0, Number(l.qty) || 0); }, 0);
-          return '<button type="button" class="rcv-side-po' + (st.poId === p.id ? ' on' : '') + '" data-rcv-po="' + esc(p.id) + '"' + (st.poId === p.id ? ' aria-current="true"' : '') + '><b>' + esc(p.supplier) + '</b><small>' + nItems(p.lines.length) + ' · ' + (got ? got + ' من ' : '') + nBox(q) + ' · ' + fmtDate(p.sentAt || p.createdAt) + '</small>' + (p.state === 'partial' ? '<span class="rcv-po-tag">وصل جزء</span>' : '') + '</button>';
+          return '<div class="rcv-po-row"><button type="button" class="rcv-side-po' + (st.poId === p.id ? ' on' : '') + '" data-rcv-po="' + esc(p.id) + '"' + (st.poId === p.id ? ' aria-current="true"' : '') + '><b>' + esc(p.supplier) + '</b><small>' + nItems(p.lines.length) + ' · ' + (got ? got + ' من ' : '') + nBox(q) + ' · ' + fmtDate(p.sentAt || p.createdAt) + '</small>' + (p.state === 'partial' ? '<span class="rcv-po-tag">وصل جزء</span>' : '') + '</button><button type="button" class="rcv-po-del" data-rcv-po-del="' + esc(p.id) + '" title="' + (p.state === 'partial' ? 'قفل الباقي وشيلها' : 'حذف الطلبية') + '" aria-label="حذف طلبية ' + esc(p.supplier) + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div>';
         }).join('') : '<p class="rcv-side-empty">مفيش طلبيات مستنية. اللي بتأكدها من «طلب» هتظهر هنا.</p>';
         var cnt = ov.querySelector('.rcv-badge'), nWait = pos.length + held.length; cnt.textContent = nWait; cnt.hidden = !nWait;
         ov.querySelector('[data-rcv-pos]').setAttribute('aria-label', 'طلبيات مستنية' + (nWait ? ': ' + nWait : ''));

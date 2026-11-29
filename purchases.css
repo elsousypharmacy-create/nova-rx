@@ -1258,3 +1258,28 @@ html body .pur-hist-ws .pur-hist-search-wrap:focus-within{box-shadow:0 0 0 3px r
 }
 html body .pur-hist-ws .pur-hist-top .pur-hist-search-wrap:not(#nx0){flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important}
 html body .pur-hist-ws .pur-hist-top{width:100%}
+
+/* PUR-PERIOD + rail (owner 2026-11-29): period select beside the filters, from–to row when custom; one summary card in the rail */
+@media (min-width:801px){
+ html body .pur-hist-ws .pur-hist-period{flex:none;position:relative;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:12px;background:#151a21;border:1px solid #2c343e;color:#9aa6b2;box-sizing:border-box}
+ html body .pur-hist-ws .pur-hist-period select#purHistPeriod:not(#nx0){height:100%!important;border:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;padding:0 2px!important;font-size:13.5px!important;font-weight:600;color:#e8eef4!important;cursor:pointer;outline:0}
+ html body .pur-hist-ws .pur-hist-period:focus-within{border-color:#3d8fb3}
+ html body .pur-hist-ws .pur-hist-range{display:flex;gap:10px;flex:none}
+ html body .pur-hist-ws .pur-hist-range label{display:flex;align-items:center;gap:8px;font-size:13px;color:#9aa6b2}
+ html body .pur-hist-ws .pur-hist-range input[type=date]:not(#nx0){height:40px!important;width:170px}
+ html body .pur-hist-ws .pur-hist-side:not(#nx0){padding:0 10px 12px}
+ html body .pur-hist-ws .pur-hist-sum{border-radius:12px;background:#12171e;border:.8px solid #222b36;overflow:hidden}
+ html body .pur-hist-ws .pur-hist-sum .big{display:flex;flex-direction:column;gap:4px;padding:14px 14px 12px;border-bottom:.8px solid #222b36}
+ html body .pur-hist-ws .pur-hist-sum .big small{font-size:12px;color:#9aa6b2}
+ html body .pur-hist-ws .pur-hist-sum .big b{font-size:22px;font-weight:800;text-align:start;font-variant-numeric:tabular-nums;color:#e8eef4}
+ html body .pur-hist-ws .pur-hist-sum .row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:13.5px;color:#c5cdd6}
+ html body .pur-hist-ws .pur-hist-sum .row+.row{border-top:.8px solid #1c232c}
+ html body .pur-hist-ws .pur-hist-sum .row b{font-size:14.5px;font-weight:700;color:#e8eef4;font-variant-numeric:tabular-nums}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-period{background:#fff;border-color:#dde2e8;color:#5b6876}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-period select#purHistPeriod:not(#nx0){color:#111!important}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-sum{background:#fff;border-color:#e2e6ec}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-sum .big{border-color:#e2e6ec}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-sum .row+.row{border-color:#eef1f4}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-sum .big b,html[data-nova-theme=light] body .pur-hist-ws .pur-hist-sum .row b{color:#111}
+ html[data-nova-theme=light] body .pur-hist-ws .pur-hist-sum .row{color:#334}
+}

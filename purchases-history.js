@@ -226,6 +226,7 @@
         invoice: String(r.invoice || '—'),
         dateRaw: String(r.date || r.at || ''),
         dateFormatted: formatArabicDate(r.date || r.at),
+        dateKey: String(r.date || r.at || '').slice(0, 10),
         total: computeReceiptTotal(r),
         totalFormatted: formatMoney(computeReceiptTotal(r)),
         boxes: computeReceiptBoxes(r),
@@ -404,8 +405,21 @@
     var storage = options.storage || (typeof localStorage !== 'undefined' ? localStorage : null);
     var state = {
       query: '',
-      filter: 'all'
+      filter: 'all',
+      period: 'all', from: '', to: ''
     };
+    // PUR-PERIOD (owner 2026-11-29): filter by date — today, last 7 days, this/last month or a from–to range
+    function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function periodRange() {
+      var t = new Date(), p = state.period;
+      if (p === 'today') return [ymd(t), ymd(t)];
+      if (p === '7') { var a = new Date(t); a.setDate(a.getDate() - 6); return [ymd(a), ymd(t)]; }
+      if (p === 'month') return [ymd(new Date(t.getFullYear(), t.getMonth(), 1)), ymd(t)];
+      if (p === 'last') return [ymd(new Date(t.getFullYear(), t.getMonth() - 1, 1)), ymd(new Date(t.getFullYear(), t.getMonth(), 0))];
+      if (p === 'custom') return [state.from || '0000-00-00', state.to || '9999-12-31'];
+      return null;
+    }
+    var PERIODS = [['all', 'كل المدة'], ['today', 'النهارده'], ['7', 'آخر 7 أيام'], ['month', 'الشهر ده'], ['last', 'الشهر اللي فات'], ['custom', 'مدة محددة…']];
 
     containerEl.classList.add('pur-history-root');
     containerEl.setAttribute('dir', 'rtl');
@@ -420,6 +434,8 @@
       if (state.filter === 'diff' && diffCount === 0) state.filter = 'all';
 
       var filtered = filterHistoryItems(allItems, state.query, state.filter);
+      var range = periodRange();
+      if (range) filtered = filtered.filter(function (it) { return it.dateKey && it.dateKey >= range[0] && it.dateKey <= range[1]; });
 
       if (!allItems.length) {
         containerEl.innerHTML =
@@ -493,15 +509,18 @@
               '<input type="search" id="purHistorySearch" class="pur-hist-search-input" placeholder="ابحث برقم الفاتورة أو المورد…" aria-label="ابحث برقم الفاتورة أو المورد" value="' + esc(state.query) + '">' +
             '</div>' +
             '<div class="pur-hist-chips" role="group" aria-label="تصفية الفواتير">' + chipsHtml + '</div>' +
+            '<label class="pur-hist-period"><span class="sr-t">المدة</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>' +
+              '<select id="purHistPeriod" aria-label="المدة">' + PERIODS.map(function (p) { return '<option value="' + p[0] + '"' + (state.period === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></label>' +
             '</div>' +
+            (state.period === 'custom' ? '<div class="pur-hist-range"><label>من <input type="date" id="purHistFrom" value="' + esc(state.from) + '"></label><label>إلى <input type="date" id="purHistTo" value="' + esc(state.to) + '"></label></div>' : '') +
             listHtml +
           '</div>' +
           '<aside class="pur-hist-side" aria-label="تصفية وإجماليات">' +
-          '<h3 class="pur-hist-side-h">ملخص</h3>' +
-          '<div class="pur-hist-totals">' +
-            '<div><small>الفواتير</small><b>' + filtered.length + '</b></div>' +
-            '<div><small>الموردين</small><b>' + Object.keys(supCount).length + '</b></div>' +
-            '<div class="wide"><small>الإجمالي</small><b dir="ltr">' + esc(formatMoney(sumTotal)) + '</b></div>' +
+          '<div class="pur-hist-sum">' +
+            '<div class="big"><small>إجمالي ' + esc((PERIODS.find(function (p) { return p[0] === state.period; }) || PERIODS[0])[1].replace('…', '')) + '</small><b dir="ltr">' + esc(formatMoney(sumTotal)) + '</b></div>' +
+            '<div class="row"><span>الفواتير</span><b>' + filtered.length + '</b></div>' +
+            '<div class="row"><span>الموردين</span><b>' + Object.keys(supCount).length + '</b></div>' +
+            '<div class="row"><span>فيها فرق</span><b>' + filtered.filter(function (it) { return it.hasDiff; }).length + '</b></div>' +
           '</div>' +
           '</aside>' +
         '</section>';
@@ -523,6 +542,13 @@
           }
         };
       }
+
+      var per = containerEl.querySelector('#purHistPeriod');
+      if (per) per.onchange = function () { state.period = per.value; render(); if (state.period === 'custom') { var f0 = containerEl.querySelector('#purHistFrom'); if (f0) f0.focus(); } };
+      ['From', 'To'].forEach(function (k) {
+        var el = containerEl.querySelector('#purHist' + k);
+        if (el) el.onchange = function () { state[k.toLowerCase()] = el.value; render(); };
+      });
 
       containerEl.querySelectorAll('[data-pur-hist-filter]').forEach(function (btn) {
         btn.onclick = function () {
