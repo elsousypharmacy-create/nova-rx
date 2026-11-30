@@ -186,7 +186,9 @@
     return p.then(function (n) { running = false; api.lastError = null; return n; }, function (e) { running = false; api.lastError = String(e && e.message || e); return 0; });
   }
   var timer = 0;
-  function schedule(ms) { clearTimeout(timer); timer = setTimeout(function () { (window.requestIdleCallback || setTimeout)(function () { run(); }); }, ms); }
+  // at most one run per window: a pending timer is NOT pushed back by the next sale (at one invoice every few seconds a
+  // reset-on-every-sale debounce never fired — found in the 1000-invoice stress day)
+  function schedule(ms) { if (timer) return; timer = setTimeout(function () { timer = 0; (window.requestIdleCallback || setTimeout)(function () { run(); }, { timeout: 5000 }); }, ms); }
   var add0 = window.novaSales.add;
   window.novaSales.add = function () { var r = add0.apply(this, arguments); if (r) schedule(20000); return r; };
 
