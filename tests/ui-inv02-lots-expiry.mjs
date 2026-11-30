@@ -66,6 +66,8 @@ const checkoutAndPay = async () => {
     await page.locator('#inputCashReceived').fill('100000');
     await page.locator('#btnConfirmPayment').click();
     await page.waitForTimeout(300);
+    // UX-STD 5: a huge change (paid 100000) asks for one more confirmation
+    if (await page.locator('#checkoutModal.active').count() && !(await page.locator('#btnCloseReceipt').isVisible().catch(() => false))) { await page.locator('#btnConfirmPayment').click(); await page.waitForTimeout(300); }
     if (await page.locator('#btnCloseReceipt').isVisible().catch(() => false)) {
       await page.locator('#btnCloseReceipt').click();
       await page.waitForTimeout(150);

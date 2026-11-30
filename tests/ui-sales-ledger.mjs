@@ -22,6 +22,8 @@ const sell = async (q, qty = 1) => {
   await page.locator('#btnCheckout').click(); await page.waitForTimeout(200);
   const skip = page.locator('#checkoutSkipCustomer, [data-skip-customer], #customerGateSkip'); if (await skip.count() && await skip.first().isVisible()) await skip.first().click();
   await page.locator('#inputCashReceived').fill('100000'); await page.locator('#btnConfirmPayment').click(); await page.waitForTimeout(300);
+  // UX-STD 5: a huge change (paid 100000) asks for one more confirmation
+  if (!(await page.locator('#btnCloseReceipt').isVisible())) { await page.locator('#btnConfirmPayment').click(); await page.waitForTimeout(300); }
   await page.locator('#btnCloseReceipt').click(); await page.waitForTimeout(150);
 };
 await t('nothing saved before any sale; tabs say so honestly', async () => {
