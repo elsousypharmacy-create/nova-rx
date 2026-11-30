@@ -1917,3 +1917,23 @@ html[data-nova-theme=light] #novaPageView #novaInvoiceSearch{background:transpar
   .pos-root .top-header .header-actions::-webkit-scrollbar{display:none}
   #novaWaBtn .nova-wa-badge,#novaWaBtn .wa-badge{top:2px!important;inset-inline-end:2px!important}
 }
+/* UX-03 (stress test 30 Nov): while a modal is open the toast goes to the top, so it never covers the confirm buttons */
+@media(min-width:601px){html body:has(.modal-backdrop.active) .toast-container,html body:has(.nova-return-overlay) .toast-container{top:64px!important;bottom:auto!important}}
+/* UX-05: cash short → «ناقص X» in red */
+html body .change-due-box.is-short{background:#2a1215!important;border-color:#7f1d1d!important}
+html body .change-due-box.is-short span.title,html body .change-due-box.is-short span.amount{color:#ff8a8f!important}
+html[data-nova-theme=light] body .change-due-box.is-short{background:#fdeaea!important;border-color:#f5a3a3!important}
+html[data-nova-theme=light] body .change-due-box.is-short span.title,html[data-nova-theme=light] body .change-due-box.is-short span.amount{color:#b42318!important}
+/* UX-11 (expert panel): the «...» menu and the return window stayed dark inside the light theme */
+html[data-nova-theme=light] body #novaSaleMoreMenu:not(#nx0){background:#ffffff!important;border:1px solid #e2e6ec!important;box-shadow:0 8px 24px rgba(0,0,0,.12)!important}
+html[data-nova-theme=light] body #novaSaleMoreMenu .nova-more-item:not(#nx0){color:#1d1d1f!important}
+html[data-nova-theme=light] body #novaSaleMoreMenu .nova-more-item:not(#nx0):hover{background:#eef1f5!important}
+html[data-nova-theme=light] .nova-return-overlay [role=dialog]{background:#ffffff!important;color:#1d1d1f!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light] .nova-return-overlay :is(.nova-ret-head,.nova-ret-foot){background:#ffffff!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light] .nova-return-overlay [style*="#9eacb9"]{color:#525c68!important}
+html[data-nova-theme=light] .nova-return-overlay [style*="#ffb4a8"],html[data-nova-theme=light] .nova-return-overlay #novaCancelBox summary,html[data-nova-theme=light] .nova-return-overlay #novaCxOk{color:#b42318!important}
+html[data-nova-theme=light] .nova-return-overlay [style*="#2a3139"]{border-color:#e2e6ec!important}
+html[data-nova-theme=light] .nova-return-overlay [style*="#1f1a0e"],html[data-nova-theme=light] .nova-return-overlay #novaCxNoAccNote{background:#fff8e1!important;color:#8a6100!important;border-color:#e6c76a!important}
+html[data-nova-theme=light] .nova-return-overlay :is(input,select,textarea){background:#ffffff!important;color:#1d1d1f!important;border:1px solid #c9d1db!important}
+html[data-nova-theme=light] .nova-return-overlay :is(.nova-chip,#novaCancelBox){color:#1d1d1f!important;border-color:#c9d1db!important}
+html[data-nova-theme=light] .nova-return-overlay #novaCancelBox,html[data-nova-theme=light] .nova-return-overlay #novaCancelBox>summary{background:#fff5f5!important;border-color:#f5c2c2!important}

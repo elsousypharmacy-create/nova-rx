@@ -2374,6 +2374,13 @@
       function refreshChange() {
         const { grandTotal } = recalculateFinancials(), tp = currentTenderPlan(grandTotal);
         elements.displayChangeDue.textContent = formatMoney(tp.ok ? tp.change : 0);
+        { // UX-05: cash short → «ناقص X» in red instead of «الباقي 0.00»
+          const box = elements.displayChangeDue.closest ? elements.displayChangeDue.closest('.change-due-box') : null, ttl = box && box.querySelector('.title');
+          const due = dueForMethod(grandTotal, 'cash').due, got = Math.max(0, Number(elements.inputCashReceived && elements.inputCashReceived.value) || 0);
+          const short = state.checkoutPaymentMethod === 'cash' && got + 0.004 < due;
+          if (box) box.classList.toggle('is-short', short);
+          if (ttl) ttl.textContent = short ? (novaEn() ? 'Short:' : 'ناقص:') : (novaEn() ? 'Change Due:' : 'الباقي:');
+          if (short) elements.displayChangeDue.textContent = formatMoney(Math.round((due - got) * 100) / 100); }
         { const R1 = dueForMethod(grandTotal, state.checkoutPaymentMethod), rn = document.getElementById('checkoutRoundingNote');
           elements.modalAmountDue.textContent = formatMoney(R1.due);
           if (rn) { rn.hidden = !R1.rounding; rn.textContent = R1.rounding ? (novaEn() ? 'Rounded from ' : 'بعد التقريب من ') + formatMoney(grandTotal) + ' (' + (R1.rounding > 0 ? '+' : '−') + formatMoney(Math.abs(R1.rounding)) + ')' : ''; } }
