@@ -72,6 +72,15 @@ for (const name of TABLES) {
   }
   code = code.replace(re, () => 'const ' + name + '=' + JSON.stringify(table) + ';\n');
 }
+// FONT-01 (owner 2026-11-30 «الخط ليه مش كايرو»): index.html preloads /fonts/cairo.woff but the preview had no route for it
+// (404, so every screen fell back to Tahoma). Served from NOVA_PWA_ASSETS, which already handles base64 binaries.
+{
+  const re = /const NOVA_PWA_ASSETS=(\{.*?\});\n/s, m = re.exec(code);
+  if (!m) throw new Error('NOVA_PWA_ASSETS not found');
+  const table = JSON.parse(m[1]);
+  table['/fonts/cairo.woff'] = { body: fs.readFileSync('fonts/cairo.woff').toString('base64'), type: 'font/woff', encoding: 'base64' };
+  code = code.replace(re, () => 'const NOVA_PWA_ASSETS=' + JSON.stringify(table) + ';\n');
+}
 const app = refreshAppAssets(code); code = app.code;
 code = stampBuild(code, { outPath: out });
 fs.writeFileSync(out, code);
