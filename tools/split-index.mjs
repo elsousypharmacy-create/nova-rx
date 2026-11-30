@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // PERF-02: index.html is a small shell; the big inline <script>/<style> blocks live in app/NNN-<slug>.js|css (the
 // files you edit) and are served as content-hashed copies assets/app-NNN-<slug>.<hash>.js|css (generated, cacheable
-// for a year, precached by sw.js). Script order and semantics are unchanged: every block is a classic, parser-blocking
+// for a year, precached by sw.js; comments stripped by tools/strip-comments.mjs, PERF-07). Script order and semantics are unchanged: every block is a classic, parser-blocking
 // <script src> (or <link rel=stylesheet>) at exactly the place where the inline block was.
 //
 //   node tools/split-index.mjs              rebuild: re-hash app/*, rewrite the tags in index.html, regenerate
@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { stripJs, stripCss } from './strip-comments.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC_DIR = 'app';
@@ -84,7 +85,9 @@ export function build(root = ROOT) {
   const assets = new Map();
   let shell = '', last = 0;
   for (const t of tags) {
-    const body = fs.readFileSync(path.join(root, t.src));
+    // PERF-07: the served copy has no comments (app/ keeps them; --join and readAppHtml still use app/ as written)
+    const raw = fs.readFileSync(path.join(root, t.src), 'utf8');
+    const body = Buffer.from(t.kind === 'js' ? stripJs(raw) : stripCss(raw), 'utf8');
     const h = hashOf(body);
     const file = `${OUT_DIR}/app-${t.name}.${h}.${t.kind}`;
     if (assets.has(file)) throw new Error('block used twice: ' + t.src);

@@ -33,7 +33,7 @@ html.nova-staff-locked body{overflow:hidden!important}
 #waLoginCard p{margin:0;font-size:14px;line-height:1.6;color:var(--nx-text-muted,#a4adb7)}
 #waLoginCard button{min-height:48px;border:0;border-radius:10px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;background:var(--nx-accent,#76b8d5);color:var(--nx-on-accent,#08090b)}
 </style>
-<script src="/assets/app-010-receipt-corrections.4f0d7525d5.js"></script>
+<script src="/assets/app-010-receipt-corrections.7d9320b939.js"></script>
 <script>
 if (navigator.locks?.request) navigator.locks.request('nova-rx-stock', () => NovaReceiptOperations.recover(localStorage)).catch(() => {});
 </script>
@@ -61,7 +61,7 @@ if (navigator.locks?.request) navigator.locks.request('nova-rx-stock', () => Nov
   <link rel="manifest" href="/manifest.webmanifest?v=3">
   <link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon.svg">
-  <script src="/assets/app-020-wa-home-screen-name.72f7f62119.js"></script>
+  <script src="/assets/app-020-wa-home-screen-name.d253be4d81.js"></script>
 <script id="NOVA_THEME_JS">
 /* UX416+q17+Batch3 Native Light & Dark theme (own attribute data-nova-theme). localStorage nova-theme: time (default: light 07:00-18:59, else dark, re-checked every 15 min) | dark | light | auto (device). In <head>: no flash. */
 (function(){var K='nova-theme',d=document.documentElement,mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');
@@ -79,7 +79,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 html[data-nova-theme=light]{color-scheme:light;background:#f5f5f7;color:#1d1d1f}
 html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
 </style>
-<link rel="prefetch" as="script" id="NOVA_PUSH_CARD_JS" data-nova-lazy="1" href="/assets/app-030-nova-push-card-js.a903f40dff.js">
+<link rel="prefetch" as="script" id="NOVA_PUSH_CARD_JS" data-nova-lazy="1" href="/assets/app-030-nova-push-card-js.ccaf4f2992.js">
 <style id="NOVA_THEME_BTN_CSS">
 .nova-theme-btn{border:0;background:transparent;color:#aab6c0;font-family:inherit;font-size:12px;font-weight:700;border-radius:var(--r-1);padding:5px 10px;cursor:pointer;white-space:nowrap}
 .nova-theme-btn.active{background:#344b59;color:#e2f4fc}
@@ -88,8 +88,8 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
 #novaPageView .nova-theme-btn{transition:background-color var(--nx-dur-fast) var(--nx-ease),color var(--nx-dur-fast) var(--nx-ease)}
 </style>
 
-  <link rel="stylesheet" href="/assets/app-040-base-theme.c6ee460f00.css">
-<link rel="stylesheet" id="NOVA_SALE_POLISH" href="/assets/app-050-nova-sale-polish.47c2f77eeb.css">
+  <link rel="stylesheet" href="/assets/app-040-base-theme.42e4ffa0ed.css">
+<link rel="stylesheet" id="NOVA_SALE_POLISH" href="/assets/app-050-nova-sale-polish.2c845a1ef5.css">
 <script>try{var __l=localStorage.getItem('nova-rx-language')==='en'?'en':'ar',__d=document.documentElement;__d.lang=__l;__d.dir=__l==='ar'?'rtl':'ltr'}catch(e){}</script><style id="ux214-boot">/* UX214: app content stays hidden (splash covers it) until first-load i18n/layout settles, so load-time text swaps cause no layout shift. */html.nova-boot body>*:not(#novaSplash){opacity:0}</style><script>document.documentElement.classList.add('nova-boot');setTimeout(function(){document.documentElement.classList.remove('nova-boot')},4000)</script>
 <script>/* UX29: single VAT-rate source (percent, tax-included). SALE-02: default 14 = Egypt VAT (ضريبة القيمة المضافة 14%); owner/accountant can change it in Settings. */
 window.novaVat=(function(){var K='nova-rx-vat-rate',D=14;function get(){try{var v=localStorage.getItem(K);if(v===null||v==='')return D;var n=Number(v);return isFinite(n)&&n>=0&&n<=100?n:D}catch(e){return D}}
@@ -98,7 +98,7 @@ function calc(total,rate){var r=rate===undefined?get():Number(rate);return Math.
 function label(rate){var r=rate===undefined?get():rate;return String(Math.round(r*100)/100)}
 return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
   <link rel="prefetch" as="style" data-nova-lazy-css="1" href="supplier-lookup.css">
-<link rel="stylesheet" id="ux10-mobile-sale" href="/assets/app-060-ux10-mobile-sale.817d5e07be.css">
+<link rel="stylesheet" id="ux10-mobile-sale" href="/assets/app-060-ux10-mobile-sale.9692fc44fa.css">
 <style id="ux34-tap-targets">
 /* UX34: >=44px hit areas on sale toolbar (tablet 768-1366 and mobile); toolbar stays one row via gap/padding trims */
 .nova-sale-actions #btnNewSale,.nova-sale-actions #holdCurrentInvoice,.nova-sale-actions #btnHeldInvoices,.nova-sale-actions #btnAddLoyalty,.nova-sale-actions #btnSaleMore,#btnRefreshApp{min-height:44px!important;min-width:44px!important;box-sizing:border-box}
@@ -114,7 +114,7 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
 .nova-nav-chev.prev{right:0;background:linear-gradient(to left,#111418 55%,transparent)}
 .nova-nav-chev.next{left:var(--nova-brand-w,0px);background:linear-gradient(to right,#111418 55%,transparent)}}
 </style>
-<link rel="stylesheet" href="/assets/app-070-wa-standalone-fill.fd54237fcb.css">
+<link rel="stylesheet" href="/assets/app-070-wa-standalone-fill.65039e6988.css">
 <style id="ahmed-ux13-checkout">
 /* Only the payment fields scroll. Total, customer link, allocation and actions stay visible. */
 #checkoutModal{box-sizing:border-box;padding:12px;overflow:hidden}
@@ -356,9 +356,9 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
     </aside>
   </div>
 <!-- UX-P40:BEGIN sale side rail (owner-approved mockup 2026-11-19: four invoice tiles on top, held invoices under them, stickers at the bottom; customer card opens as a window from a header chip). Wide landscape screens only; narrow screens keep the header buttons. Existing buttons are moved (same ids and listeners), never cloned. -->
-<link rel="stylesheet" id="ux-p40-sale-rail" href="/assets/app-100-ux-p40-sale-rail.a1fd8b56ea.css">
+<link rel="stylesheet" id="ux-p40-sale-rail" href="/assets/app-100-ux-p40-sale-rail.20bc540a67.css">
 <div id="novaCustModal" hidden role="dialog" aria-modal="true" aria-labelledby="novaCustModalTitle"><div class="ncm-card"><div class="ncm-head"><h3 id="novaCustModalTitle">سجل العميل</h3><button type="button" class="ncm-close" id="novaCustModalClose"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>إغلاق</span></button></div><div class="ncm-body customer-sidebar" id="novaCustModalBody"></div></div></div>
-<script src="/assets/app-110-sale-rail-held.fdd6c39022.js"></script>
+<script src="/assets/app-110-sale-rail-held.6cb196dd5a.js"></script>
 <!-- UX-P40:END -->
 
   <div id="customerCheckoutGate" class="nova-customer-gate" hidden role="dialog" aria-modal="true" aria-labelledby="customerGateTitle">
@@ -551,7 +551,7 @@ window.NovaFmt=(function(){
   return {formatDateTime:formatDateTime,formatDate:formatDate,pluralItems:pluralItems,payLabel:payLabel,PAY:PAY};
 })();
 </script>
-  <script src="/assets/app-120-pos-core.f13d28c4b2.js"></script>
+  <script src="/assets/app-120-pos-core.d86ba6b564.js"></script>
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => { var swUrl = '/sw.js?v=7'; fetch(swUrl, {method:'HEAD', cache:'no-store'}).then(function(r){ if (r && r.ok) return navigator.serviceWorker.register(swUrl, {updateViaCache:'none'}); }).catch(function(){}); }); }</script>
 <script>
 (function(){
@@ -573,10 +573,10 @@ window.NovaFmt=(function(){
 })();
 </script>
 
-<script src="/assets/app-130-pages-nav.620b3f4558.js"></script>
-<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-570-sale-approval.f801360a9e.js">
+<script src="/assets/app-130-pages-nav.01de3817a5.js"></script>
+<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-570-sale-approval.12200458f4.js">
 
-<script src="/assets/app-140-ui-language.ce384f6dde.js"></script>
+<script src="/assets/app-140-ui-language.bf1511de65.js"></script>
 <script>
 (function(){
  const toggle=document.getElementById('btnSaleMore');const menu=document.getElementById('novaSaleMoreMenu');
@@ -589,7 +589,7 @@ window.NovaFmt=(function(){
 })();
 </script>
 
-<link rel="stylesheet" href="/assets/app-150-sticker-fab.42932110d7.css">
+<link rel="stylesheet" href="/assets/app-150-sticker-fab.ba00056d07.css">
 <button id="novaAiLaunch" type="button" aria-label="طباعة استيكرات الأدوية">✦ استيكرات الأدوية</button>
 <section id="novaAiPanel" role="dialog" aria-modal="true" aria-label="مراجعة فاتورة مشتريات بالذكاء الاصطناعي">
 <div class="ai-sheet">
@@ -605,7 +605,7 @@ window.NovaFmt=(function(){
 </div></section>
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-160-ai-labels-panel.d82dac5e80.js">
 <link rel="stylesheet" href="/assets/app-170-inventory-chips.557ba7a56b.css">
-<link rel="prefetch" as="style" data-nova-lazy-css="1" href="/assets/app-180-sticker-studio.43b2e8493e.css">
+<link rel="prefetch" as="style" data-nova-lazy-css="1" href="/assets/app-180-sticker-studio.38cceb1d39.css">
 <section id="novaLabelsPanel" role="dialog" aria-modal="true" aria-label="استيكرات الأدوية">
 <div class="labels-sheet">
 <header class="labels-toolbar">
@@ -658,49 +658,49 @@ window.NovaFmt=(function(){
 </div>
 </section>
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-190-sticker-studio.b93ed671f8.js">
-<link rel="prefetch" as="style" id="NOVA_STICKER_ONECLICK" data-nova-lazy-css="1" href="/assets/app-200-nova-sticker-oneclick.69fbacadfc.css">
-<link rel="stylesheet" id="NOVA_STICKER_ONECLICK_V2" href="/assets/app-210-nova-sticker-oneclick-v2.b838162767.css">
+<link rel="prefetch" as="style" id="NOVA_STICKER_ONECLICK" data-nova-lazy-css="1" href="/assets/app-200-nova-sticker-oneclick.bd9ea76578.css">
+<link rel="stylesheet" id="NOVA_STICKER_ONECLICK_V2" href="/assets/app-210-nova-sticker-oneclick-v2.657c030787.css">
 
-<script>(function(){function fix(){document.querySelectorAll('img.elsousy-brand-mark').forEach(function(i){if(i.complete&&i.naturalWidth===0)i.style.display='none'})}document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('elsousy-brand-mark'))t.style.display='none'},true);fix();window.addEventListener('load',function(){fix();setTimeout(fix,1500)})})()</script><script>(function(){function u(){var c=document.getElementById('offlineChip');if(!c)return;var off=navigator.onLine===false;c.textContent=off?(localStorage.getItem('nova-rx-language')==='en'?'Offline — invoices are saved on this device':'بدون اتصال — الفواتير تُحفظ على هذا الجهاز'):'';c.hidden=!off}window.addEventListener('online',u);window.addEventListener('offline',u);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',u);else u()})()</script><link rel="prefetch" as="script" href="bi-dictionary.js" data-nova-lazy="1"><script defer src="credit-ledger.js"></script><script defer src="auth-local.js"></script><script defer src="auth-permissions.js"></script><script defer src="auth-ui.js"></script><script defer src="/staff-gate.js"></script><link rel="prefetch" as="script" href="supplier-provider.js" data-nova-lazy="1"><link rel="prefetch" as="script" href="supplier-lookup.js" data-nova-lazy="1"><link rel="prefetch" as="script" id="fix43-inbox-lib" data-nova-lazy="1" href="/assets/app-220-fix43-inbox-lib.183c7a34ba.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-230-inbox-wa.17ed136fc2.js"><link rel="stylesheet" id="ux209-wa-target" href="/assets/app-240-ux209-wa-target.7cb40295c1.css"><style id="ux81-wa-css">.nova-wa-icon{position:relative}.nova-wa-badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#dc2626;color:#fff;font:700 10px/16px system-ui,sans-serif;text-align:center}.nova-wa-badge[hidden]{display:none}</style><script id="sale01-backend-flag" src="/assets/app-250-sale01-backend-flag.eba3d63ec7.js"></script><link rel="stylesheet" id="sale06-onboarding-css" href="/assets/app-255-sale06-onboarding-css.bdd8c3bcab.css"><link rel="prefetch" as="script" id="sale06-onboarding" data-nova-lazy="1" href="/assets/app-260-sale06-onboarding.6f377a0a6b.js">
-<script id="ux81-wa-badge" defer="" src="/assets/app-270-ux81-wa-badge.6a689d762e.js"></script><link rel="stylesheet" id="ux44-mobile-totals" href="/assets/app-280-ux44-mobile-totals.816ef64695.css">
-<script src="/assets/app-290-mobile-discount.38e3aed93a.js"></script>
-<script id="NOVA_FIX50_VV" src="/assets/app-300-nova-fix50-vv.fb5a7598b8.js"></script><script src="/assets/app-310-nav-chevrons.12212a8994.js"></script>
+<script>(function(){function fix(){document.querySelectorAll('img.elsousy-brand-mark').forEach(function(i){if(i.complete&&i.naturalWidth===0)i.style.display='none'})}document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('elsousy-brand-mark'))t.style.display='none'},true);fix();window.addEventListener('load',function(){fix();setTimeout(fix,1500)})})()</script><script>(function(){function u(){var c=document.getElementById('offlineChip');if(!c)return;var off=navigator.onLine===false;c.textContent=off?(localStorage.getItem('nova-rx-language')==='en'?'Offline — invoices are saved on this device':'بدون اتصال — الفواتير تُحفظ على هذا الجهاز'):'';c.hidden=!off}window.addEventListener('online',u);window.addEventListener('offline',u);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',u);else u()})()</script><link rel="prefetch" as="script" href="bi-dictionary.js" data-nova-lazy="1"><script defer src="credit-ledger.js"></script><script defer src="auth-local.js"></script><script defer src="auth-permissions.js"></script><script defer src="auth-ui.js"></script><script defer src="/staff-gate.js"></script><link rel="prefetch" as="script" href="supplier-provider.js" data-nova-lazy="1"><link rel="prefetch" as="script" href="supplier-lookup.js" data-nova-lazy="1"><link rel="prefetch" as="script" id="fix43-inbox-lib" data-nova-lazy="1" href="/assets/app-220-fix43-inbox-lib.4fdbec3602.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-230-inbox-wa.9250629525.js"><link rel="stylesheet" id="ux209-wa-target" href="/assets/app-240-ux209-wa-target.18973bbb8c.css"><style id="ux81-wa-css">.nova-wa-icon{position:relative}.nova-wa-badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#dc2626;color:#fff;font:700 10px/16px system-ui,sans-serif;text-align:center}.nova-wa-badge[hidden]{display:none}</style><script id="sale01-backend-flag" src="/assets/app-250-sale01-backend-flag.732333a2ec.js"></script><link rel="stylesheet" id="sale06-onboarding-css" href="/assets/app-255-sale06-onboarding-css.bdd8c3bcab.css"><link rel="prefetch" as="script" id="sale06-onboarding" data-nova-lazy="1" href="/assets/app-260-sale06-onboarding.55b12908ca.js">
+<script id="ux81-wa-badge" defer="" src="/assets/app-270-ux81-wa-badge.49bf49a757.js"></script><link rel="stylesheet" id="ux44-mobile-totals" href="/assets/app-280-ux44-mobile-totals.d20315159e.css">
+<script src="/assets/app-290-mobile-discount.cb8cb47fca.js"></script>
+<script id="NOVA_FIX50_VV" src="/assets/app-300-nova-fix50-vv.deb65bf145.js"></script><script src="/assets/app-310-nav-chevrons.12212a8994.js"></script>
 <!-- UX430:BEGIN WhatsApp KPIs -->
-<link rel="prefetch" as="style" id="UX430_WA_KPI_CSS" data-nova-lazy-css="1" href="/assets/app-320-ux430-wa-kpi-css.e7a4062fb3.css">
-<link rel="prefetch" as="script" id="UX430_WA_KPI" data-nova-lazy="1" href="/assets/app-330-ux430-wa-kpi.4fce5102ce.js">
+<link rel="prefetch" as="style" id="UX430_WA_KPI_CSS" data-nova-lazy-css="1" href="/assets/app-320-ux430-wa-kpi-css.b1c05b2427.css">
+<link rel="prefetch" as="script" id="UX430_WA_KPI" data-nova-lazy="1" href="/assets/app-330-ux430-wa-kpi.60e22531d9.js">
 <!-- UX430:END -->
 <!-- S1-03:BEGIN offline sync scripts (verbatim copies of offline-outbox.js, stock-ledger.js, backend-client.js, pos-sync-wire.js; kept equal by tests/unit/pos-outbox-wire.check.mjs) -->
-<script src="/assets/app-340-offline-outbox.06586de47b.js"></script>
-<script src="/assets/app-350-stock-ledger.7e4e7f8157.js"></script>
-<script src="/assets/app-360-backend-client.8ccb281466.js"></script>
-<script src="/assets/app-370-credit-sync.bdf7f5ee18.js"></script>
-<script src="/assets/app-380-receipt-sync.b230ffd476.js"></script>
-<script src="/assets/app-390-shift-sync.858eb60856.js"></script>
-<script src="/assets/app-400-po-sync.2d4023b480.js"></script>
-<script src="/assets/app-410-device-gateway.de1e66f148.js"></script>
-<script src="/assets/app-420-device-print.1373050d6f.js"></script>
-<script src="/assets/app-430-pos-sync.80b5460f00.js"></script>
-<script src="/assets/app-435-nova-archive.ed22144b8a.js"></script>
+<script src="/assets/app-340-offline-outbox.813314c730.js"></script>
+<script src="/assets/app-350-stock-ledger.75633d0ee7.js"></script>
+<script src="/assets/app-360-backend-client.4eee3bd8c0.js"></script>
+<script src="/assets/app-370-credit-sync.7e4c8ed8d1.js"></script>
+<script src="/assets/app-380-receipt-sync.7a202ebf24.js"></script>
+<script src="/assets/app-390-shift-sync.e9fd4f18ee.js"></script>
+<script src="/assets/app-400-po-sync.f9bfec4923.js"></script>
+<script src="/assets/app-410-device-gateway.1befe71b0f.js"></script>
+<script src="/assets/app-420-device-print.3b06e15f9b.js"></script>
+<script src="/assets/app-430-pos-sync.0f5f7a5897.js"></script>
+<script src="/assets/app-435-nova-archive.0e5aeaf9cf.js"></script>
 <!-- S1-03:END -->
 <!-- SETUP-WIZARD:BEGIN -->
-<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-440-home-dashboard.cb543cbec7.js">
+<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-440-home-dashboard.53838f9736.js">
 <link rel="prefetch" as="style" id="NOVA_SETUP_WIZARD_CSS" data-nova-lazy-css="1" href="/assets/app-450-nova-setup-wizard-css.1912152f61.css">
 <!-- SETUP-WIZARD:END -->
-<link rel="prefetch" as="script" id="ux-p31-po-store" data-nova-lazy="1" href="/assets/app-460-ux-p31-po-store.3f78c2de47.js">
+<link rel="prefetch" as="script" id="ux-p31-po-store" data-nova-lazy="1" href="/assets/app-460-ux-p31-po-store.163557897f.js">
 
 <script id="ux-p37-inv-per">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-inv-per]');if(!b)return;window.__novaInvPer=b.getAttribute('data-inv-per');var t=document.querySelector('.nova-tab[data-page=invoices]');if(t)t.click();var nb=document.querySelector('[data-inv-per="'+window.__novaInvPer+'"]');if(nb)nb.focus();});</script>
-<link rel="prefetch" as="script" id="ux-p38-settings-sections" data-nova-lazy="1" href="/assets/app-470-ux-p38-settings-sections.990e6a47f7.js">
-<link rel="prefetch" as="style" id="ux-p30-receiving" data-nova-lazy-css="1" href="/assets/app-480-ux-p30-receiving.55219c30a5.css">
-<link rel="stylesheet" id="nova-ui-system" href="/assets/app-490-nova-ui-system.30ebbc5627.css">
-<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-500-receiving.563d402d62.js">
+<link rel="prefetch" as="script" id="ux-p38-settings-sections" data-nova-lazy="1" href="/assets/app-470-ux-p38-settings-sections.c677df732a.js">
+<link rel="prefetch" as="style" id="ux-p30-receiving" data-nova-lazy-css="1" href="/assets/app-480-ux-p30-receiving.4cfd41f89f.css">
+<link rel="stylesheet" id="nova-ui-system" href="/assets/app-490-nova-ui-system.82d842d2f4.css">
+<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-500-receiving.7d3056e45d.js">
 </body>
 <script>(function(){function c(){var n=document.querySelector('.nova-nav');if(!n)return;var a=n.querySelector('.nova-tab.active');if(!a)return;var nr=n.getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.left<nr.left+24||ar.right>nr.right-24){var t=n.scrollLeft+(ar.left-nr.left)-(nr.width-ar.width)/2;n.scrollTo({left:t,behavior:'auto'})}}
 function init(){var n=document.querySelector('.nova-nav');if(!n)return;n.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.nova-tab');if(t&&t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest',behavior:'auto'});setTimeout(c,60)});new MutationObserver(function(){requestAnimationFrame(c)}).observe(n,{attributes:true,subtree:true,attributeFilter:['class']});c();window.addEventListener('resize',c)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();window.addEventListener('load',function(){setTimeout(c,300)})})();</script>
-<link rel="stylesheet" id="ux206-mobile-cart-row" href="/assets/app-510-ux206-mobile-cart-row.4737c03b9f.css">
-<link rel="stylesheet" id="UX422_APP_SKIN" href="/assets/app-520-ux422-app-skin.bb34eda8b0.css">
-<link rel="stylesheet" id="UX_STD" href="/assets/app-525-ux-std.34104bf268.css">
-<link rel="prefetch" as="script" id="NOVA_INFO_TIPS" data-nova-lazy="1" href="/assets/app-530-nova-info-tips.7e85f17416.js">
-<script src="/assets/app-548-nova-providers.3098bbfad9.js"></script><link rel="prefetch" as="script" data-nova-lazy="1" href="/supplier-accounts.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-550-supplier-accounts-ui.e0cd1975b7.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-552-supplier-returns.42190229f3.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-554-item-card.c2648b2723.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-556-credit-limit.c1c25c597f.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-558-full-backup.d294b9df90.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-560-controlled-drugs.83c788b486.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-564-sensitive-log.903725c310.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-566-owner-dashboard.ab63cc789b.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-572-sale-settings.13348b6366.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-574-excel-export.cc981727fd.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-576-shift-open.8dc5d62799.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-578-profit-slow.3651acc274.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-580-sale-offers.24a4f98146.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-582-stock-count.f66cbb5e42.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-584-item-limits.cb9243986d.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-586-fridge-log.6f90bfc348.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-588-destruction-record.1cbd97049f.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-590-shift-notes.c05dd1bf65.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-592-customer-requests.c190bc65d9.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-594-ops-screens.3eb331b9bd.js"><script src="/assets/app-562-mobile-bottom-nav.e81d0cac3e.js"></script><link rel="stylesheet" href="/assets/app-597-delivery.4549f7ad44.css"><script src="/assets/app-596-delivery.412d7f2679.js"></script><script src="/assets/app-527-ux-std.a36d4f6a28.js"></script>
+<link rel="stylesheet" id="ux206-mobile-cart-row" href="/assets/app-510-ux206-mobile-cart-row.378af346e9.css">
+<link rel="stylesheet" id="UX422_APP_SKIN" href="/assets/app-520-ux422-app-skin.3626e9c6ce.css">
+<link rel="stylesheet" id="UX_STD" href="/assets/app-525-ux-std.74ae768c76.css">
+<link rel="prefetch" as="script" id="NOVA_INFO_TIPS" data-nova-lazy="1" href="/assets/app-530-nova-info-tips.ebd16f0ab8.js">
+<script src="/assets/app-548-nova-providers.da0b9cd335.js"></script><link rel="prefetch" as="script" data-nova-lazy="1" href="/supplier-accounts.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-550-supplier-accounts-ui.e492e03967.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-552-supplier-returns.95aab6f0e6.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-554-item-card.08a76318b6.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-556-credit-limit.4011b5fc60.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-558-full-backup.389b024bfe.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-560-controlled-drugs.45aad9778c.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-564-sensitive-log.7f5ddfe212.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-566-owner-dashboard.cac3c17447.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-572-sale-settings.cdc4643a58.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-574-excel-export.df0b210507.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-576-shift-open.3e6bd6beb4.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-578-profit-slow.c90fefeb16.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-580-sale-offers.d2c45c2999.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-582-stock-count.0ccec357ac.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-584-item-limits.728fb8c73e.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-586-fridge-log.c9a54cf513.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-588-destruction-record.d2f54999d7.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-590-shift-notes.6e37aaaa22.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-592-customer-requests.4da783b18e.js"><link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-594-ops-screens.76026c5df4.js"><script src="/assets/app-562-mobile-bottom-nav.0c0ff84519.js"></script><link rel="stylesheet" href="/assets/app-597-delivery.b73b24e655.css"><script src="/assets/app-596-delivery.581d0fb373.js"></script><script src="/assets/app-527-ux-std.bf623d11ca.js"></script>
 </html>
 

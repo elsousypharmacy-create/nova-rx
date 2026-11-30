@@ -1,18 +1,17 @@
 {
   "version": 1,
   "description": "PERF-06 size & LCP performance budget ratchet for NOVA Rx",
-  "recordedAt": "2026-12-01",
+  "recordedAt": "2026-11-19",
   "maxGrowthPct": 5,
   "size": {
-    "indexHtmlBytes": 71409,
-    "totalJsCssBytes": 1412004,
+    "indexHtmlBytes": 68032,
+    "totalJsCssBytes": 1273237,
     "breakdown": {
-      "inlineJsBytes": 10237,
-      "inlineCssBytes": 8935,
-      "externalJsBytes": 887675,
-      "externalCssBytes": 505157
-    },
-    "note": "TEMPORARY (owner approval 2026-12-01): baseline raised to the current size (+10.9% over 1273237) to ship UX-STD/ARCH/PERF-03 and UX stage 2. Next task: lazy-load non-sale code and bring this back down."
+      "inlineJsBytes": 11114,
+      "inlineCssBytes": 10008,
+      "externalJsBytes": 988097,
+      "externalCssBytes": 264018
+    }
   },
   "lcp": {
     "budgetMs": 2500,
