@@ -18,6 +18,7 @@ await page.waitForFunction(() => window.novaAuth && window.novaAuthUI && window.
 const openTab = p => page.evaluate(p => window.novaSwitchPage ? window.novaSwitchPage(p) : document.querySelector(`.nova-tab[data-page=${p}]`).click(), p);   // Q21-2: a cashier has no settings entry in the nav (view filter); the page itself still guards itself
 await t('no accounts yet: export downloads without a prompt', async () => {
   await openTab('invoices');
+  await page.waitForTimeout(1200); // ARCH-02: the invoices page redraws once the archive is read; click after that
   const [d] = await Promise.all([page.waitForEvent('download'), page.evaluate(()=>{const k=document.querySelector('#novaPageView .nova-kebab');if(k)k.open=true}).then(()=>page.locator('#novaSalesExport').click())]);
   assert.match(d.suggestedFilename(), /^nova-rx-sales-/); assert.equal(await page.locator('#novaReauth').count(), 0);
 });
