@@ -119,3 +119,5 @@ html[data-nova-theme=light] body #novaShiftNotes .nsn-count-pill:not(#ux0#ux1#ux
 html[data-nova-theme=light] body :is(#novaSupplierCheques .nsc-chip,#novaPharmacySwaps .nps-toggle-btn):not(#ux0#ux1#ux2){background:var(--ux-grey)!important;color:#1d1d1f!important;border-color:#dde2e8!important}
 html[data-nova-theme=light] body :is(#novaSupplierCheques .nsc-chip,#novaPharmacySwaps .nps-toggle-btn).active:not(#ux0#ux1#ux2){background:var(--ux-soft)!important;color:#0b5f86!important;border-color:#9fcfe6!important}
 html body #novaPageView .nova-ux-dup:not(#ux0#ux1#ux2){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;margin:0!important;padding:0!important;border:0!important}
+/* receiving: the three tool buttons (orders waiting / photo / more) share one look in light */
+html[data-nova-theme=light] body .rcv-tool:not(#ux0#ux1#ux2){background:#fff!important;border:1px solid #d5dbe2!important;color:#1d1d1f!important}

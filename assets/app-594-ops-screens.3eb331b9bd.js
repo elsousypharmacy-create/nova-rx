@@ -6426,7 +6426,13 @@
       var targetP = parseEgpToPiasters(empTargetIn.value, true);
       var bonusP = parsePercent(empBonusIn.value, true);
       if (!nm || isNaN(baseP) || isNaN(commP) || isNaN(targetP) || isNaN(bonusP)) {
-        var err = t('تحقق من بيانات الموظف', 'Check employee fields');
+        var bad = [];
+        if (!nm) bad.push(t('الاسم', 'name'));
+        if (isNaN(baseP)) bad.push(t('المرتب الأساسي', 'base salary'));
+        if (isNaN(commP)) bad.push(t('العمولة', 'commission'));
+        if (isNaN(targetP)) bad.push(t('التارجت', 'target'));
+        if (isNaN(bonusP)) bad.push(t('الحافز', 'bonus'));
+        var err = t('راجع خانة: ', 'Check: ') + bad.join(t('، ', ', '));
         statusEl.textContent = err;
         toast(err, 'error');
         return;

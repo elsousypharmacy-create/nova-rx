@@ -3165,6 +3165,13 @@
           return;
         }
         const cashRec = tp.received;
+        // UX-STD error prevention: a typo like 5000 instead of 500 gives a huge change. Ask once; a second confirm (F9/Enter) goes through.
+        if ((tp.change || 0) >= 1000 && state.bigChangeAck !== cashRec) {
+          state.bigChangeAck = cashRec;
+          showToast(novaEn() ? ('Change is ' + formatMoney(tp.change) + '. Check the amount received, then confirm again.') : ('الباقي ' + formatMoney(tp.change) + '. اتأكد من المبلغ المستلم، وبعدين أكد تاني.'), 'error');
+          elements.inputCashReceived.focus(); elements.inputCashReceived.select?.();
+          return;
+        }
 
         const saleKey = state.invoiceKey || (state.invoiceKey = window.novaStock.newKey());
         if (!(window.novaSales.listRO || window.novaSales.list)().some(x => x.id === saleKey)) { // a key already in the ledger is a duplicate commit: no second stock check, add() is a no-op

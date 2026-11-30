@@ -58,3 +58,20 @@
   function start() { var pv = document.getElementById('novaPageView'); if (!pv || !window.MutationObserver) return; new MutationObserver(soon).observe(pv, { childList: true, subtree: true }); soon(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* UX-STD keyboard: opening the shift page left focus on <body>. Put it on the field the cashier needs:
+   shift closed → opening float; shift open → counted cash. Only when focus is nowhere (never steals it). */
+(function () {
+  var last = '';
+  function focusShift() {
+    setTimeout(function () {
+      var a = document.activeElement; if (a && a !== document.body && a.closest && !a.closest('.nova-shift-clock, nav, header')) return;
+      var st = null; try { st = window.novaShift && window.novaShift.state && window.novaShift.state(); } catch (e) {}
+      var clk = document.getElementById('novaShiftClock'), isOpen = clk ? clk.dataset.open === '1' : !!st;
+      var el = document.getElementById(isOpen ? 'novaShiftCount' : 'novaShiftFloat') || document.getElementById('novaShiftCount');
+      if (el && el.offsetParent && !el.disabled) { el.focus({ preventScroll: true }); if (el.select) el.select(); }
+    }, 120);
+  }
+  function start() { document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#novaShiftClock')) { last = ''; setTimeout(function () { last = ''; focusShift(); }, 60); } }, true); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
