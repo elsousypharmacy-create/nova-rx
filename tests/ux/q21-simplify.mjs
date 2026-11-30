@@ -47,7 +47,7 @@ try {
   // ---- owner, desktop ----
   {
     const { ctx, page, errors } = await open({ width: 1366, height: 800 });
-    assert.deepEqual(await topNav(page), ['البيع', 'الطلبيات', 'المخزون', 'التقارير', 'الأدوات', 'الإعدادات'], 'owner top nav');
+    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام', 'المخزون', 'التقارير', 'الأدوات', 'الإعدادات', 'التوصيل'], 'owner top nav');
     assert.equal(await page.locator('#novaOpsNav, .nova-ops').count(), 0, 'no «العمليات» dropdown');
     await shot(page, 'q21-owner-sale-1366');
     // f) «الوردية»: its own entry, the actions on top without scrolling
@@ -104,7 +104,7 @@ try {
     assert.equal(await page.evaluate(() => location.hash + ' ' + document.body.dataset.novaView), '#shift shift', 'a reload keeps «الوردية»');
     // a) cashier: only the daily entries
     await asCashier(page); await page.waitForTimeout(200);
-    assert.deepEqual(await topNav(page), ['البيع', 'الطلبيات'], 'cashier top nav');
+    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام'], 'cashier top nav');
     await page.locator('.nova-tab[data-page=sale]').click(); await page.waitForTimeout(300);
     // a cashier who reaches the reports page by its address only gets the shift view
     await page.evaluate(() => window.novaSwitchPage('reports')); await page.waitForTimeout(1200);
@@ -137,10 +137,10 @@ try {
     const acc = () => { try { localStorage.setItem('nova.auth.accounts', JSON.stringify([{ id: 'o', name: 'Owner', role: 'owner' }])); } catch {} };
     const { ctx, page } = await open({ width: 1366, height: 800 }, acc, /auth-permissions\.js/);
     await page.evaluate(() => document.querySelectorAll('#novaStaffGate, .nova-staff-gate').forEach(e => e.remove()));
-    assert.deepEqual(await topNav(page), ['البيع', 'الطلبيات'], 'fail closed: admin entries hidden until permissions are known');
+    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام'], 'fail closed: admin entries hidden until permissions are known');
     await page.evaluate(() => { window.novaPerms = { can: () => true, require: () => true }; });
     await page.waitForTimeout(1800);
-    assert.deepEqual(await topNav(page), ['البيع', 'الطلبيات', 'المخزون', 'التقارير', 'الأدوات', 'الإعدادات'], 'permissions loaded (owner) → admin entries come back');
+    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام', 'المخزون', 'التقارير', 'الأدوات', 'الإعدادات', 'التوصيل'], 'permissions loaded (owner) → admin entries come back');
 
     // Batch 5: Invoices & Customers shortcuts live in POS header with instant return to open sale
     await page.click('#btnSaleInvoices');
