@@ -236,6 +236,9 @@ try {
     await page.click('#btnCheckout');
     await page.click('#btnConfirmPayment');
     await page.waitForSelector('#receiptModal.active');
+    // measure after the open animation (a scaled card reads 43px on slow CI runners)
+    await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
+    await page.waitForTimeout(200);
 
     const tabletMetrics = await page.evaluate(() => {
       const modal = document.querySelector('#receiptModal .modal-card');
