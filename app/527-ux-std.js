@@ -81,3 +81,19 @@
   function start() { document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#novaShiftClock')) { last = ''; setTimeout(function () { last = ''; focusShift(); }, 60); } }, true); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* UX-STD stage 2 (owner «صلح كله», 30 Nov 2026): the + / − buttons and the quantity box of each sale line get a spoken name
+   (screen readers, voice control). Nothing visible changes; the buttons stay on screen as the owner decided. */
+(function () {
+  function nameOf(tr) { var td = tr && tr.querySelector('td'); return td ? (td.innerText || '').split('\n')[0].trim().slice(0, 60) : ''; }
+  function label() {
+    var body = document.getElementById('invoiceTableBody'); if (!body) return;
+    [].forEach.call(body.querySelectorAll('tr'), function (tr) {
+      var n = nameOf(tr);
+      [].forEach.call(tr.querySelectorAll('.qty-btn'), function (b) { var inc = b.getAttribute('data-act') === 'inc'; var t = (inc ? 'زوّد كمية ' : 'قلّل كمية ') + n; if (b.getAttribute('aria-label') !== t) b.setAttribute('aria-label', t); });
+      [].forEach.call(tr.querySelectorAll('input.qty-input'), function (i) { var t = 'كمية ' + n; if (i.getAttribute('aria-label') !== t) i.setAttribute('aria-label', t); });
+    });
+  }
+  function boot() { var body = document.getElementById('invoiceTableBody'); if (!body) return; label(); if (window.MutationObserver) new MutationObserver(label).observe(body, { childList: true, subtree: true }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

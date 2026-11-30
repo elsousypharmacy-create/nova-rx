@@ -250,3 +250,37 @@ html body #checkoutModal :is(.pay-method-btn,.pay-method-btn span):not(#nx0){fon
 html body #checkoutModal #btnConfirmPayment:not(#nx0){font-size:18px!important}
 html[data-nova-theme=light] #novaPageView .nova-demo-wm>summary{color:#475569!important}
 html body #novaPageView:is([data-view=shift],[data-rsec=sales])>#novaDemoData:not(#nx0){display:none!important}
+
+/* UX-STD stage 2 (owner «صلح كله», 30 Nov 2026, report .nova/stress/ux-std/m2/report-stage2.html) — batch 1.
+   Spacing on the 4/8 grid: reports, settings, return, shift (+ owner dashboard tiles on tablet/phone). */
+html body[data-active-page=reports] #novaPageView:not(#ux0#ux1#ux2){row-gap:16px!important;column-gap:16px!important}
+html body #novaPageView .nova-kpis.nova-kpis-period:not(#ux0#ux1#ux2):not(.ux-a):not(.ux-b){gap:8px!important}
+html body .nova-kpis-period .nova-kpi.nova-kpi-period:not(#ux0#ux1#ux2){justify-content:flex-start!important}
+html body .nova-kpis-period .nova-kpi.nova-kpi-period>strong:not(#ux0#ux1#ux2){margin-top:6px!important}
+html body #novaOwnerDashboardSection:not(#ux0#ux1#ux2){padding:12px!important}
+html body #novaOwnerDashboardSection .nova-od-grid:not(#ux0#ux1#ux2){gap:8px!important}
+html body #novaOwnerDashboardSection .nova-od-alerts:not(#ux0#ux1#ux2){padding:8px 12px!important}
+html body #novaPageView .nova-settings-grid:not(#ux0#ux1#ux2):not(.ux-a):not(.ux-b){gap:16px!important}
+html body .nova-setting-card>.nova-lang-switch:not(#ux0#ux1#ux2){margin-top:8px!important}
+html body .nova-setting-card>h3:not(#ux0#ux1#ux2){line-height:24px!important}
+html body .nova-setting-card>h3.nova-ux-sub:not(#ux0#ux1#ux2){margin-top:8px!important}
+html body nav.nova-set-nav:not(#ux0#ux1#ux2){padding-top:4px!important;padding-bottom:4px!important;padding-right:4px!important}
+html body #novaShiftOpenBox:not(#ux0#ux1#ux2){margin-bottom:16px!important}
+html body #novaShiftClose>label:not(#ux0#ux1#ux2){line-height:18px!important}
+html body #novaShiftClose>#novaShiftOpenBox+label:not(#ux0#ux1#ux2){margin-top:16px!important}
+html body .nse-bar .nse-src:not(#ux0#ux1#ux2){align-self:start}
+html body .nse-bar #nseCat:not(#ux0#ux1#ux2){height:44px!important;min-height:44px!important}
+html:not(.nova-touch) body .nse-bar .nse-src:not(#ux0#ux1#ux2){height:44px!important;box-sizing:border-box!important;align-items:stretch!important}
+html:not(.nova-touch) body .nse-bar .nse-src>button:not(#ux0#ux1#ux2){height:auto!important;min-height:0!important}
+html body .nova-cx-body:not(#ux0#ux1#ux2){padding:0 12px 12px!important}
+html body .nova-cx-body>#novaCxNoAccNote:not(#ux0#ux1#ux2){margin-bottom:0!important}
+html body .nova-cx-body>label:not(#ux0#ux1#ux2){margin:8px 0 4px!important;line-height:20px!important}
+html body .nova-cx-body>select:not(#ux0#ux1#ux2){height:44px!important;min-height:44px!important}
+html body .nova-cx-body>#novaCxErr:not(#ux0#ux1#ux2){margin:4px 0!important;line-height:16px!important;min-height:16px}
+html body #novaRetChips .nova-chip:not(#ux0#ux1#ux2){margin-top:4px!important}
+
+/* criterion 6: every enabled button answers hover and press the same way (no layout change). */
+html body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):hover:not(#ux0#ux1#ux2){filter:brightness(.96)}
+html[data-nova-theme=dark] body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):hover:not(#ux0#ux1#ux2){filter:brightness(1.15)}
+html body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):active:not(#ux0#ux1#ux2){filter:brightness(.9);transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){html body :is(button,.btn,[role=button],summary,a.nova-tab):active:not(#ux0#ux1#ux2){transform:none}}
