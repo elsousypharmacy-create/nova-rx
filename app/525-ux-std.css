@@ -367,3 +367,5 @@ html body #novaRepEmpty>strong:not(#ux0#ux1#ux2){font-size:16px!important}
 html body #novaDemoData>summary:not(#ux0#ux1#ux2){font-size:14px!important}
 html body .nx-item>svg:not(#ux0#ux1#ux2):not(.ux-a):not(.ux-b){width:20px!important;height:20px!important;min-width:20px!important;max-width:20px!important;flex:0 0 20px!important}
 html body .nova-stock-chip [data-chip-count]:not(#ux0#ux1#ux2){font-size:12px!important;font-weight:500!important;opacity:.75}
+/* screen-reader-only spans (position:absolute) inside the scrolled tables escaped the clip and made the whole document scrollable (134px on المخزون): anchor them inside the scroll box */
+html body .nova-tbl-scroll:not(#ux0#ux1#ux2){position:relative}
