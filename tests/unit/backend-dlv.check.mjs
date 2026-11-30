@@ -14,7 +14,7 @@ const D1 = { prepare: (sql) => ({ bind: (...a) => ({
   async all() { return { results: db.prepare(sql).all(...clean(a)) }; },
   async first() { return db.prepare(sql).get(...clean(a)) ?? null; },
   async run() { const r = db.prepare(sql).run(...clean(a)); return { success: true, meta: { changes: Number(r.changes) } }; },
-}) }) };
+}) }), async batch(stmts) { db.exec('BEGIN'); try { const out = []; for (const st of stmts) out.push(await st.run()); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; } } };
 const kvm = new Map();
 const KV = { async get(k) { return kvm.has(k) ? kvm.get(k) : null; }, async put(k, v) { kvm.set(k, v); }, async delete(k) { kvm.delete(k); } };
 const now = () => Math.floor(Date.now() / 1000);
@@ -151,4 +151,70 @@ await call('POST', 'job/ready', { id: R1 }, CASH); await call('POST', 'job/ready
 await call('POST', 'trip/finish', {}, S);
 const [[t1, u1], [t2, u2]] = await Promise.all([call('POST', 'accept', { ids: [R1], key: 'ra' }, S), call('POST', 'accept', { ids: [R2], key: 'rb' }, S)]);
 assert.equal(t1, 200); assert.equal(t2, 200); assert.equal(u1.tripId, u2.tripId); ok('two simultaneous first pickups by one driver share ONE trip');
+// ---- ledger posting (existing NOVA journal) ----
+const ACC = await (async () => { await session('a'.repeat(40), { user: 'acc1', tenantId: 'default', roles: ['InventoryManager'] }); return 'a'.repeat(40); })();
+const sale = (id, total) => db.prepare("INSERT INTO sales (id, tenant_id, branch_id, total_minor, discount_minor, status) VALUES (?, 'default', 'main', ?, 0, 'completed')").run(id, total);
+[s, j] = await call('POST', 'driver', { name: 'منى', pin: '1357' }); const mona = j.driver.id;
+[s, j] = await login('منى', '1357'); const M = j.token;
+const deliverJob = async (invId, amount, tok, key) => {
+  [s, j] = await inv(invId, amount); const id = j.job.id; await call('POST', 'job/ready', { id }, CASH);
+  [s, j] = await call('POST', 'accept', { ids: [id], key: 'acc-' + invId }, tok); assert.equal(s, 200);
+  [s, j] = await call('POST', 'deliver', { id, lat: 30.2 + amount / 1e4, lng: 31.4, acc: 8, key }, tok); assert.equal(s, 200); return id;
+};
+sale('LED-1', 20000);
+const L1 = await deliverJob('LED-1', 200, M, 'led-d1');
+const jl = () => db.prepare("SELECT e.id, e.ref_type, e.memo, l.account_code, l.debit_minor, l.credit_minor FROM journal_entries e JOIN journal_lines l ON l.entry_id = e.id WHERE e.ref_type LIKE 'dlv_%' ORDER BY e.id, l.account_code").all();
+let rows = jl(); assert.equal(rows.length, 2); assert.deepEqual(rows.map((r) => [r.account_code, r.debit_minor, r.credit_minor]), [['1000', 0, 20000], ['1010', 20000, 0]]);
+[s, j] = await call('POST', 'deliver', { id: L1, lat: 30.2, lng: 31.4, acc: 8, key: 'led-d1-again' }, M); assert.equal(j.already, true);
+assert.equal(jl().length, 2); ok('delivery of an invoice that is in NOVA sales posts Dr 1010 / Cr 1000 once, even when the confirm is repeated');
+const L2 = await deliverJob('LED-2', 100, M, 'led-d2'); assert.equal(jl().length, 2);
+[s, j] = await call('GET', 'ledger', null, CASH); assert.equal(j.collectsWithoutNovaSale >= 1, true); assert.equal(j.unposted, 0); ok('an invoice that is not in NOVA sales is NOT posted (1000 would go negative); the check reports it instead of hiding it');
+[s, j] = await call('POST', 'settle', { driverId: mona, amount: 300, key: 'led-s0' }, ACC); assert.equal(s, 403, JSON.stringify(j)); ok('only cashier / manager / owner may confirm cash received (an inventory manager cannot)');
+[s, j] = await call('POST', 'settle', { driverId: mona, amount: 300, key: 'led-s1' }, CASH); assert.equal(s, 200); assert.equal(j.settlement.ledgerPosted, 20000); assert.equal(j.custody.outstanding, 0);
+[s, j] = await call('POST', 'settle', { driverId: mona, amount: 300, key: 'led-s1' }, CASH); assert.equal(s, 200);
+rows = jl(); assert.equal(rows.length, 4); const bal1010 = rows.filter((r) => r.account_code === '1010' && r.memo === 'dlv:' + mona).reduce((a, r) => a + r.debit_minor - r.credit_minor, 0); assert.equal(bal1010, 0);
+ok('settlement moves only the journal-booked part back Dr 1000 / Cr 1010; account 1010 for the driver returns to 0; a repeat posts nothing');
+[s, j] = await call('GET', 'board', null, CASH); assert.ok(j.settlements.length >= 1 && j.settlements[0].driver); ok('settlement history is part of the board');
+const L3 = await deliverJob('LED-3', 50, M, 'led-d3'); assert.equal(jl().length, 4); sale('LED-3', 5000);
+[s] = await call('POST', 'ledger/repair', {}, CASH); assert.equal(s, 403);
+[s, j] = await call('POST', 'ledger/repair', {}); assert.equal(j.posted, 1); assert.equal(jl().length, 6);
+[s, j] = await call('POST', 'ledger/repair', {}); assert.equal(j.posted, 0); ok('repair posts the missing entry once (manager only) and is idempotent');
+
+// ---- Web Push ----
+const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+const jwk = await crypto.subtle.exportKey('jwk', pair.privateKey);
+const b64 = (u) => Buffer.from(u).toString('base64url');
+const VP = b64(Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]));
+const ua = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+const uaPub = new Uint8Array(await crypto.subtle.exportKey('raw', ua.publicKey)), authSecret = crypto.getRandomValues(new Uint8Array(16));
+const sent = [];
+const penv = { ...env, VAPID_PUBLIC_KEY: VP, VAPID_PRIVATE_KEY: jwk.d, NOVA_PUSH_FETCH: async (url, init) => { sent.push({ url, init }); return { status: 201 }; } };
+const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/dev-1', keys: { p256dh: b64(uaPub), auth: b64(authSecret) } };
+const hk = async (salt, ikm, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), n * 8));
+const open = async (body) => {
+  const salt = body.slice(0, 16), idl = body[20], asPub = body.slice(21, 21 + idl), ct = body.slice(21 + idl);
+  const secret = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', asPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, ua.privateKey, 256));
+  const ikm = await hk(authSecret, secret, Buffer.concat([Buffer.from('WebPush: info\0'), uaPub, asPub]), 32);
+  const key = await crypto.subtle.importKey('raw', await hk(salt, ikm, Buffer.from('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['decrypt']);
+  const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await hk(salt, ikm, Buffer.from('Content-Encoding: nonce\0'), 12) }, key, ct));
+  return JSON.parse(Buffer.from(pt.slice(0, pt.lastIndexOf(2))).toString());
+};
+[s, j] = await call('GET', 'push/key', null, M, env); assert.equal(j.enabled, false);
+[s, j] = await call('GET', 'push/key', null, M, penv); assert.equal(j.enabled, true); assert.equal(j.publicKey, VP);
+[s] = await call('POST', 'push/subscribe', { subscription: { endpoint: 'https://evil.example/x', keys: sub.keys } }, M, penv); assert.equal(s, 400);
+[s] = await call('POST', 'push/subscribe', { subscription: sub }, M, penv); assert.equal(s, 200); ok('driver subscribes to push; only real push-service endpoints are accepted');
+[s, j] = await inv('INV-PUSH', 75, { customer: 'اسم سري للعميل', address: 'عنوان سري' }); const PU = j.job.id; await call('POST', 'job/ready', { id: PU }, CASH);
+[s] = await call('POST', 'job/assign', { id: PU, driverId: mona }, CASH, penv); assert.equal(s, 200);
+assert.equal(sent.length, 1); assert.equal(sent[0].url, sub.endpoint); assert.match(sent[0].init.headers.Authorization, /^vapid t=/);
+let pl = await open(sent[0].init.body); assert.equal(pl.kind, 'dlv-assigned'); assert.equal(pl.url, '/delivery/#orders');
+assert.ok(!/سري|INV-PUSH|75/.test(JSON.stringify(pl))); ok('assigning an order pushes to that driver; the lock-screen text carries no customer name, address, phone or amount');
+[s] = await call('POST', 'job/assign', { id: PU, driverId: mona }, CASH, penv); assert.equal(sent.length, 1); ok('assigning the same order to the same driver again does not push twice');
+[s] = await call('POST', 'job/update', { id: PU, total: 90 }, CASH, penv); pl = await open(sent[1].init.body); assert.equal(pl.kind, 'dlv-invoice');
+[s] = await call('POST', 'job/cancel', { id: PU }, CASH, penv); pl = await open(sent[2].init.body); assert.equal(pl.kind, 'dlv-cancelled'); ok('invoice modified and order cancelled each push to the assigned driver');
+[s] = await call('POST', 'settle', { driverId: mona, amount: 1, key: 'push-s' }, CASH, penv); assert.equal(s, 200); assert.equal(sent.length, 4); pl = await open(sent[3].init.body); assert.equal(pl.kind, 'dlv-settle'); assert.equal(pl.url, '/delivery/#wallet'); ok('a cash settlement pushes to the driver (wallet deep link)');
+[s] = await call('POST', 'push/unsubscribe', { endpoint: sub.endpoint }, M, penv); assert.equal(s, 200);
+[s, j] = await inv('INV-PUSH2', 10); await call('POST', 'job/ready', { id: j.job.id }, CASH); await call('POST', 'job/assign', { id: j.job.id, driverId: mona }, CASH, penv); assert.equal(sent.length, 4); ok('after unsubscribe nothing is sent');
+penv.NOVA_PUSH_FETCH = async () => ({ status: 410 }); [s] = await call('POST', 'push/subscribe', { subscription: sub }, M, penv);
+[s, j] = await inv('INV-PUSH3', 10); await call('POST', 'job/ready', { id: j.job.id }, CASH); await call('POST', 'job/assign', { id: j.job.id, driverId: mona }, CASH, penv);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM dlv_push').get().n, 0); ok('a subscription the push service reports as gone (410) is removed');
 console.log('PASS backend dlv: ' + n + ' checks');

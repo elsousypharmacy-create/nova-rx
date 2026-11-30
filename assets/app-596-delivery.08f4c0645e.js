@@ -93,7 +93,7 @@
   var ST = { preparing: ['بيتجهز', 'Preparing'], ready: ['جاهز', 'Ready'], assigned: ['متعيّن لطيار', 'Assigned'], out: ['مع الطيار', 'Out'], delivered: ['اتسلّم', 'Delivered'], failed: ['محتاج يرجع', 'To return'], returned: ['رجع', 'Returned'], cancelled: ['اتلغى', 'Cancelled'] };
   var FILTERS = [['open', 'المفتوحة', 'Open'], ['preparing'], ['ready'], ['out'], ['failed'], ['delivered'], ['all', 'الكل', 'All']];
   var FAILS = { no_answer: ['مابيردش', 'No answer'], unavailable: ['مش موجود', 'Unavailable'], wrong_address: ['العنوان غلط', 'Wrong address'], refused: ['رفض الاستلام', 'Refused'], reschedule: ['ميعاد تاني', 'Reschedule'], cancelled: ['اتلغى وهو برا', 'Cancelled while out'], other: ['سبب تاني', 'Other'] };
-  var settleKey = {}; // one operation key per opened settlement form: a double tap or a retry can never record the cash twice
+  var ledger = null, settleKey = {}; // one operation key per opened settlement form: a double tap or a retry can never record the cash twice
   var view = null, tab = null, data = null, filter = 'open', timer = 0, err = '', busy = {};
   function mountTab() {
     var nav = document.querySelector('.nova-nav'); if (!nav || document.getElementById('novaDlvTab')) return !!nav;
@@ -123,6 +123,7 @@
       else err = r.j.code === 'DLV_OFFLINE' || r.status === 0 ? T('سيرفر التوصيل مش متوصل. الفواتير بتتحفظ على الجهاز وتتبعت لما يرجع.', 'Delivery server unreachable. Invoices are kept on this device and sent when it is back.')
         : r.j.code === 'DLV_DISABLED' ? T('التوصيل مش مفعّل على السيرفر.', 'Delivery is not enabled on the server.') : (r.j.message_ar || T('حصلت مشكلة. حاول تاني.', 'Something went wrong.'));
       draw(); badge();
+      if (r.status === 200) req('GET', 'ledger').then(function (l) { if (l.status === 200) { var changed = !ledger || ledger.unposted !== l.j.unposted; ledger = l.j; if (changed) draw(); } });
     });
   }
   function badge() { if (!tab || !data) return; var n = data.kpis.ready + data.kpis.preparing, b = tab.querySelector('[data-dlv-n]'); b.textContent = n ? String(n) : ''; b.hidden = !n; }
@@ -157,6 +158,11 @@
       }
       return s + '</div>';
     }).join('');
+    var st = data && data.settlements ? data.settlements.slice(0, 8) : [];
+    if (st.length) h += '<div class="dlv-sec-h"><b>' + esc(T('آخر استلام نقدية', 'Recent cash received')) + '</b></div><ul class="dlv-hist">' + st.map(function (x) {
+      return '<li><span>' + esc(x.driver || '') + ' <small>' + new Date(x.at * 1000).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</small></span><b dir="ltr">' + money(x.amount) + '</b></li>';
+    }).join('') + '</ul>';
+    if (ledger && ledger.unposted > 0) h += '<div class="dlv-req"><span>' + esc(T('فيه ' + ledger.unposted + ' تحصيل لسه ما اترحّلش لدفتر الحسابات.', ledger.unposted + ' collection(s) not posted to the ledger yet.')) + '</span><button type="button" class="dlv-btn" data-dlv-act="ledger-repair">' + esc(T('ترحيل', 'Post')) + '</button></div>';
     return h;
   }
   function requests() {
@@ -205,6 +211,7 @@
     if (a === 'add-driver') { busy.addDriver = true; draw(); var f = view.querySelector('[data-dlv-form=driver] input'); if (f) f.focus(); return; }
     if (a === 'settle') { busy['settle:' + b.dataset.driver] = true; settleKey[b.dataset.driver] = settleKey[b.dataset.driver] || ('st-' + b.dataset.driver + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)); draw(); return; }
     if (a === 'cancel-form') { busy = {}; draw(); return; }
+    if (a === 'ledger-repair') return act('ledger/repair', {}, T('اترحّل لدفتر الحسابات.', 'Posted to the ledger.'));
     if (a === 'ready') return act('job/ready', { id: id });
     if (a === 'returned') return act('job/returned', { id: id }, T('اتسجّل إن الطلب رجع الصيدلية.', 'Marked as back in the pharmacy.'));
     if (a === 'retry') return act('job/retry', { id: id });

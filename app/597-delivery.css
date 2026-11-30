@@ -104,3 +104,4 @@ html body #novaDlvTab .nova-tab-badge[hidden]:not(#nx0){display:none!important}
  .nova-dlv .dlv-job{grid-template-columns:minmax(0,1fr) auto}
  .nova-dlv .dlv-job-acts{grid-column:1/-1;justify-content:flex-start}
 }
+.dlv-hist{list-style:none;margin:0;padding:0}.dlv-hist li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:.8px solid var(--line,#1f2a3b);font-size:13px}.dlv-hist small{opacity:.7}

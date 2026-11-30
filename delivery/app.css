@@ -116,3 +116,4 @@ body.has-dock #toast,body:has(.sheet) #toast{bottom:calc(var(--tabs) + var(--saf
 .order:active,.stop:active{transform:scale(.99)}
 .order,.stop{transition:transform .12s,border-color .12s,background .12s}
 .offline-bar{position:sticky;top:calc(56px + var(--safe-t));z-index:4;margin:0;padding:6px 12px;text-align:center;font-size:13px;font-weight:600;background:rgba(240,166,64,.14);color:#f5c27a;border-bottom:.8px solid rgba(240,166,64,.3)}
+.hdr-btns{display:flex;gap:4px}.icon-btn.push-on{color:var(--green)}.icon-btn.push-denied,.icon-btn.push-unsupported{opacity:.5}

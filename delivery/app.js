@@ -13,7 +13,7 @@
   var rd = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
   var wr = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   var key = function (p) { return p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); };
-  var S = { session: rd(SKEY, null), me: rd(MKEY, null), tab: 'orders', sel: {}, open: null, sheet: null, busy: false, net: navigator.onLine, histF: 'delivered', geo: null, err: '' };
+  var S = { push: 'unknown', session: rd(SKEY, null), me: rd(MKEY, null), tab: 'orders', sel: {}, open: null, sheet: null, busy: false, net: navigator.onLine, histF: 'delivered', geo: null, err: '' };
   if (S.session && S.session.expires && S.session.expires * 1000 < Date.now()) { S.session = null; wr(SKEY, null); }
 
   function toast(m, kind) {
@@ -60,7 +60,7 @@
     if (!S.session) return Promise.resolve();
     return req('GET', 'me').then(function (r) {
       if (expired(r)) return;
-      if (r.status === 200) { S.me = r.j; wr(MKEY, r.j); S.net = true; }
+      if (r.status === 200) { var prevMe = S.me; S.me = r.j; wr(MKEY, r.j); S.net = true; notices(prevMe, r.j); }
       else if (r.status === 0) S.net = false;
       else if (r.j.code === 'DLV_DRIVER_OFF') { toast(r.j.message_ar, 'bad'); logout(); return; }
       draw(true);
@@ -77,6 +77,54 @@
     });
   }
 
+
+  /* ---------- push notifications (Web Push; in-app notices are the fallback when it is off or unsupported) ---------- */
+  var u8 = function (b64) { var p = '='.repeat((4 - b64.length % 4) % 4), r = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || ''), standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  function pushState() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { S.push = isIOS && !standalone ? 'ios-install' : 'unsupported'; return Promise.resolve(); }
+    if (Notification.permission === 'denied') { S.push = 'denied'; return Promise.resolve(); }
+    return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) { S.push = sub && Notification.permission === 'granted' ? 'on' : 'off'; }).catch(function () { S.push = 'off'; });
+  }
+  function togglePush() {
+    if (S.push === 'ios-install') return toast('على الآيفون: افتح قائمة المشاركة واختار «إضافة للشاشة الرئيسية» وافتح التطبيق منها، وبعدين فعّل الإشعارات.', 'bad');
+    if (S.push === 'unsupported') return toast('الموبايل ده مابيدعمش الإشعارات. هتلاقي التنبيهات جوه التطبيق.', 'bad');
+    if (S.push === 'denied') return toast('الإشعارات مقفولة من إعدادات الموبايل. افتح إعدادات الموقع وسمح بيها.', 'bad');
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (S.push === 'on') return reg.pushManager.getSubscription().then(function (sub) {
+        if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function () { return req('POST', 'push/unsubscribe', { endpoint: ep }); });
+      }).then(function () { S.push = 'off'; toast('الإشعارات اتقفلت.'); draw(); });
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') { S.push = perm === 'denied' ? 'denied' : 'off'; draw(); return toast('ماوافقتش على الإشعارات.', 'bad'); }
+        return req('GET', 'push/key').then(function (k) {
+          if (!(k.j && k.j.enabled && k.j.publicKey)) { S.push = 'off'; draw(); return toast('الإشعارات مش متظبطة على سيرفر الصيدلية. التنبيهات هتظهر جوه التطبيق.', 'bad'); }
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(k.j.publicKey) }).then(function (sub) {
+            return req('POST', 'push/subscribe', { subscription: sub.toJSON() }).then(function (r) {
+              if (r.status === 200) { S.push = 'on'; toast('الإشعارات اشتغلت.'); } else { sub.unsubscribe(); S.push = 'off'; toast(r.j.message_ar || 'ماقدرناش نشغّل الإشعارات.', 'bad'); }
+              draw();
+            });
+          });
+        });
+      });
+    }).catch(function () { toast('ماقدرناش نظبط الإشعارات. حاول تاني.', 'bad'); });
+  }
+  // in-app fallback: what a push would have said, noticed from the next refresh (new assignment, edited invoice, cancellation)
+  function notices(prev, next) {
+    if (!prev || !next) return;
+    var seen = {}; (prev.ready || []).concat(prev.trip ? prev.trip.jobs : []).forEach(function (j) { seen[j.id] = j; });
+    var msg = '';
+    (next.ready || []).forEach(function (j) { if (j.status === 'assigned' && !seen[j.id]) msg = 'فيه طلب اتعيّن ليك.'; });
+    (next.trip ? next.trip.jobs : []).forEach(function (j) {
+      var o = seen[j.id]; if (!o) return;
+      if (o.version !== j.version) msg = 'فاتورة اتعدلت. راجع المبلغ قبل التسليم.';
+      else if (o.status === 'out' && j.status === 'failed' && j.failReason === 'cancelled') msg = 'طلب اتلغى. رجّعه للصيدلية.';
+    });
+    if (msg) { toast(msg, 'bad'); try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) {} }
+  }
+  function openHash(h) { h = String(h || '').replace(/^.*#/, ''); if (h === 'wallet' || h === 'history' || h === 'orders') { S.tab = h; S.open = null; draw(); } }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'dlv-open') openHash(e.data.url); });
+  window.addEventListener('hashchange', function () { openHash(location.hash); });
+
   /* ---------- views ---------- */
   var ICON = {
     orders: '<path d="M4 7h11v9H4zM15 10h3.5l2.5 2.5V16h-6"/><circle cx="8" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
@@ -84,7 +132,7 @@
     history: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A17 17 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
     nav: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
-    back: '<path d="M9 6l6 6-6 6"/>', out: '<path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>'
+    bell: '<path d="M6 17h12l-1.5-2v-4a4.5 4.5 0 0 0-9 0v4zM10 20a2 2 0 0 0 4 0"/>', back: '<path d="M9 6l6 6-6 6"/>', out: '<path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>'
   };
   var ico = function (n, s) { return '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>'; };
   var since = function (t) { if (!t || !S.me) return ''; var m = Math.max(0, Math.round((S.me.now - t) / 60)); return m < 60 ? m + ' د' : Math.floor(m / 60) + ' س ' + (m % 60) + ' د'; };
@@ -101,7 +149,7 @@
     var q = queue().length;
     return '<header class="top"><div class="who"><img src="/delivery/logo-mark.png" alt="" width="28" height="28"><span class="dot ' + (S.net ? 'on' : 'off') + '" aria-hidden="true"></span><b>' + esc(S.me ? S.me.driver.name : S.session.driver.name) + '</b>' +
       '<span class="muted">' + (S.net ? (q ? 'بيبعت ' + q + '…' : 'متصل') : 'من غير نت' + (q ? ' · ' + q + ' مستني' : '')) + '</span></div>' +
-      '<button class="icon-btn" data-act="logout" aria-label="خروج">' + ico('out') + '</button></header>';
+      '<span class="hdr-btns"><button class="icon-btn push-' + S.push + '" data-act="push" aria-label="' + (S.push === 'on' ? 'إيقاف الإشعارات' : 'تشغيل الإشعارات') + '" aria-pressed="' + (S.push === 'on') + '">' + ico('bell') + '</button><button class="icon-btn" data-act="logout" aria-label="خروج">' + ico('out') + '</button></span></header>';
   }
   function tabs() {
     var t = [['orders', 'الطلبات'], ['wallet', 'العهدة'], ['history', 'السجل']];
@@ -194,7 +242,7 @@
   function draw(fromPoll) {
     var ae = document.activeElement;
     if (fromPoll && ae && ae.tagName === 'INPUT' && $app.contains(ae)) return; // never wipe what the driver is typing
-    var sig = JSON.stringify([!!S.session, S.tab, S.open, S.sheet, S.sel, S.busy, S.net, S.histF, S.err, queue().length, rd(RKEY, []).length, S.me && S.me.now ? S.me : null]);
+    var sig = JSON.stringify([!!S.session, S.tab, S.open, S.sheet, S.sel, S.busy, S.net, S.histF, S.err, queue().length, rd(RKEY, []).length, S.push, S.me && S.me.now ? S.me : null]);
     if (fromPoll && sig === lastSig) return; // nothing changed: keep the DOM (scroll, pressed states) as it is
     lastSig = sig;
     if (!S.session) { $app.innerHTML = loginView(); return; }
@@ -281,7 +329,7 @@
     S.busy = true; S.err = ''; draw();
     req('POST', 'driver/login', { name: name, pin: pin }).then(function (r) {
       S.busy = false;
-      if (r.status === 200) { S.session = { token: r.j.token, driver: r.j.driver, expires: r.j.expires }; wr(SKEY, S.session); S.tab = 'orders'; draw(); return refresh(); }
+      if (r.status === 200) { S.session = { token: r.j.token, driver: r.j.driver, expires: r.j.expires }; wr(SKEY, S.session); S.tab = 'orders'; draw(); pushState().then(function () { draw(true); }); return refresh(); }
       S.err = r.status === 0 ? 'مفيش اتصال بالصيدلية. اتأكد من النت.' : (r.j.message_ar || 'ماقدرناش ندخلك.'); draw();
     });
   });
@@ -295,6 +343,7 @@
     var a = b.dataset.act;
     if (a === 'logout') { if (queue().length && !window.confirm('فيه تسليمات لسه ما اتبعتتش. لو خرجت هتضيع. تخرج؟')) return; return logout(); }
     if (a === 'dismiss-rej') { wr(RKEY, null); return draw(); }
+    if (a === 'push') return togglePush();
     if (a === 'accept') return accept();
     if (a === 'deliver') return deliver();
     if (a === 'finish') return finish();
@@ -308,5 +357,5 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) flush().then(refresh); });
   setInterval(function () { if (!document.hidden && S.session) flush().then(refresh); }, 15000);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/delivery/sw.js', { scope: '/delivery/' }).catch(function () {});
-  draw(); if (S.session) flush().then(refresh);
+  openHash(location.hash); draw(); if (S.session) { flush().then(refresh); pushState().then(function () { draw(true); }); }
 })();

@@ -5,6 +5,7 @@
 // separate; every change is an append-only event; repeated taps / retries never double a job, a trip or a cash entry.
 import { scopeFromSession } from './security/tenant.js';
 import { sha256Hex } from './auth/auth.js';
+import { cleanSubscription, encryptPayload, vapidAuth, pushConfigured, PUSH_TTL_S } from './inbox-push.js';
 
 export const dlvEnabled = (env) => !!env && String(env.NOVA_DELIVERY) === '1';
 export const STATUSES = ['preparing', 'ready', 'assigned', 'out', 'delivered', 'failed', 'returned', 'cancelled'];
@@ -18,6 +19,8 @@ const NEXT = {
 };
 export const FAIL_REASONS = ['no_answer', 'unavailable', 'wrong_address', 'refused', 'reschedule', 'cancelled', 'other'];
 const MANAGER = ['owner', 'pharmacist', 'manager'];
+const SETTLERS = ['owner', 'manager', 'pharmacist', 'cashier']; // who may confirm that cash came back from a driver
+export const CUSTODY_ACCT = '1010', CASH_ACCT = '1000'; // 1000 = the account NOVA sales already debit; 1010 = cash held by drivers
 const SESSION_S = 12 * 3600;
 
 class DlvError extends Error {
@@ -110,9 +113,98 @@ async function idem(db, t, key, fn) {
 }
 // the one cash row of a delivered job (unique per job): INSERT OR IGNORE, and re-run on every replay so a crash between the job update and the
 // cash row is repaired by the driver's next retry instead of leaving a delivered order with no custody
-async function recordCollect(db, t, driverId, j, at) {
+async function recordCollect(db, t, driverId, j, at, env) {
   const p = Number(j.collected_p) || 0; if (p <= 0) return;
-  await run(db, "INSERT OR IGNORE INTO dlv_cash (tenant_id, id, driver_id, kind, amount_p, job_id, actor, at) VALUES (?,?,?,'collect',?,?,?,?)", t, id8('c_'), driverId, p, j.id, 'drv_' + driverId, at);
+  await batch(db, collectStmts(db, t, env, driverId, j, p, at)); // cash row + journal entry in ONE batch (all or nothing)
+}
+// ---------- Web Push to drivers (reuses the RFC 8291/8292 code of the inbox push; VAPID secrets by name only) ----------
+const PUSH_MSG = {
+  assigned: ['طلب جديد ليك', 'فيه طلب اتعيّن ليك. افتح التطبيق.', 'orders'],
+  unassigned: ['اتغيّر التعيين', 'طلب اتشال منك. افتح التطبيق.', 'orders'],
+  ready: ['طلب جاهز', 'فيه طلب جاهز للاستلام.', 'orders'],
+  invoice: ['الفاتورة اتعدلت', 'مبلغ طلب اتغيّر. راجعه قبل التسليم.', 'orders'],
+  cancelled: ['طلب اتلغى', 'طلب من طلباتك اتلغى. افتح التطبيق.', 'orders'],
+  location: ['اتوافق على اللوكيشن', 'المدير وافق على تغيير مكان عميل.', 'orders'],
+  settle: ['استلام نقدية', 'الكاشير سجّل استلام نقدية منك.', 'wallet'],
+};
+// lock-screen text is generic on purpose: no customer name, address, phone or medicine ever leaves the server in a push
+export async function notifyDriver(env, db, t, driverId, kind, dedupe) {
+  const res = { sent: 0, failed: 0, removed: 0 };
+  try {
+    if (!driverId || !PUSH_MSG[kind] || !pushConfigured(env)) return { ...res, skipped: 'not_configured' };
+    const dk = 'dlvpush:' + t + ':' + driverId + ':' + kind + ':' + s(dedupe, 80);
+    if (env.KV) { if (await env.KV.get(dk)) return { ...res, skipped: 'duplicate' }; await env.KV.put(dk, '1', { expirationTtl: 3600 }); }
+    const [title, body, page] = PUSH_MSG[kind];
+    const payload = JSON.stringify({ v: 1, kind: 'dlv-' + kind, title, body, url: '/delivery/#' + page, tag: 'dlv-' + kind, at: nowS(env) });
+    const f = env.NOVA_PUSH_FETCH || globalThis.fetch;
+    for (const r of await all(db, 'SELECT id, endpoint, p256dh, auth FROM dlv_push WHERE tenant_id = ? AND driver_id = ? LIMIT 10', t, driverId)) {
+      const sub = cleanSubscription({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } });
+      if (!sub) continue;
+      try {
+        const x = await f(sub.endpoint, { method: 'POST', headers: { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(PUSH_TTL_S), Urgency: 'high', Topic: 'dlv-' + kind, Authorization: await vapidAuth(env, sub.endpoint, nowS(env) * 1000) }, body: await encryptPayload(sub, payload) });
+        if (x.status === 404 || x.status === 410) { await run(db, 'DELETE FROM dlv_push WHERE tenant_id = ? AND id = ?', t, r.id); res.removed++; } else if (x.status >= 200 && x.status < 300) res.sent++; else res.failed++;
+      } catch { res.failed++; }
+    }
+  } catch { res.failed++; }
+  return res;
+}
+const tell = (ctx, env, db, t, driverId, kind, dedupe) => { if (driverId && ctx && typeof ctx.wait === 'function') ctx.wait(notifyDriver(env, db, t, driverId, kind, dedupe)); };
+export async function pushKey(db, t, driverId, env) {
+  return { enabled: pushConfigured(env), publicKey: pushConfigured(env) ? env.VAPID_PUBLIC_KEY : null };
+}
+export async function pushSubscribe(db, t, driverId, b, env) {
+  if (!pushConfigured(env)) throw new DlvError('DLV_PUSH_OFF', 'الإشعارات مش مفعّلة على السيرفر.', 503);
+  const sub = cleanSubscription(b && b.subscription); if (!sub) throw bad('بيانات الاشتراك غير صالحة.');
+  const id = (await sha256Hex(sub.endpoint)).slice(0, 32), at = nowS(env);
+  const n = await first(db, 'SELECT COUNT(*) AS n FROM dlv_push WHERE tenant_id = ? AND driver_id = ? AND id <> ?', t, driverId, id);
+  if (n && n.n >= 5) throw bad('عدد الأجهزة كبير. الغي الإشعارات من جهاز قديم.');
+  await run(db, 'INSERT INTO dlv_push (tenant_id, id, driver_id, endpoint, p256dh, auth, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT (tenant_id, id) DO UPDATE SET driver_id = excluded.driver_id, p256dh = excluded.p256dh, auth = excluded.auth, updated_at = excluded.updated_at',
+    t, id, driverId, sub.endpoint, sub.keys.p256dh, sub.keys.auth, at, at);
+  return { subscribed: true };
+}
+export async function pushUnsubscribe(db, t, driverId, b) {
+  const ep = s(b && b.endpoint, 1024); if (!ep) throw bad();
+  await run(db, 'DELETE FROM dlv_push WHERE tenant_id = ? AND driver_id = ? AND id = ?', t, driverId, (await sha256Hex(ep)).slice(0, 32));
+  return { subscribed: false };
+}
+
+// ---------- ledger posting (existing NOVA journal: journal_entries / journal_lines, migration 0003) ----------
+// A sale already booked  Dr 1000 / Cr 4000  when the invoice was created. Cash the driver takes from the customer never reached the drawer:
+//   collect: Dr 1010 (cash with drivers) / Cr 1000    settle: Dr 1000 / Cr 1010      -> net zero once the driver hands everything over.
+// Entry ids are derived from the cash row (collect: per job, settle: per cash id) and every insert is OR IGNORE, so a retry can never post twice.
+// A collect is posted ONLY when its invoice exists in the NOVA `sales` table (otherwise the original Dr 1000 does not exist and 1000 would go negative).
+const jstmts = (db, t, branch, eid, memo, refType, refId, debit, credit, amount, guardSql, guardArgs) => [
+  db.prepare('INSERT OR IGNORE INTO journal_entries (id, tenant_id, branch_id, memo, ref_type, ref_id) SELECT ?, ?, ?, ?, ?, ? WHERE ' + guardSql).bind(eid, t, branch, memo, refType, refId, ...guardArgs),
+  db.prepare('INSERT OR IGNORE INTO journal_lines (id, tenant_id, branch_id, entry_id, account_code, debit_minor, credit_minor) SELECT ?, ?, ?, ?, ?, ?, 0 WHERE EXISTS (SELECT 1 FROM journal_entries WHERE id = ?)').bind(eid + '_d', t, branch, eid, debit, amount, eid),
+  db.prepare('INSERT OR IGNORE INTO journal_lines (id, tenant_id, branch_id, entry_id, account_code, debit_minor, credit_minor) SELECT ?, ?, ?, ?, ?, 0, ? WHERE EXISTS (SELECT 1 FROM journal_entries WHERE id = ?)').bind(eid + '_c', t, branch, eid, credit, amount, eid),
+];
+const branchOf = (env) => String((env && env.NOVA_BRANCH_ID) || 'main');
+const batch = async (db, stmts) => (typeof db.batch === 'function' ? db.batch(stmts) : Promise.all(stmts.map((x) => x.run())));
+const collectStmts = (db, t, env, driverId, j, p, at) => [
+  db.prepare("INSERT OR IGNORE INTO dlv_cash (tenant_id, id, driver_id, kind, amount_p, job_id, actor, at) VALUES (?,?,?,'collect',?,?,?,?)").bind(t, id8('c_'), driverId, p, j.id, 'drv_' + driverId, at),
+  ...jstmts(db, t, branchOf(env), 'je_dlvc_' + j.id, 'dlv:' + driverId, 'dlv_collect', j.id, CUSTODY_ACCT, CASH_ACCT, p,
+    "EXISTS (SELECT 1 FROM dlv_cash WHERE tenant_id = ? AND job_id = ? AND kind = 'collect') AND EXISTS (SELECT 1 FROM sales WHERE tenant_id = ? AND id = ?)", [t, j.id, t, j.invoice_id]),
+];
+async function ledgerBalance(db, t, driverId) {
+  const r = await first(db, "SELECT COALESCE(SUM(l.debit_minor - l.credit_minor), 0) AS b FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id WHERE e.tenant_id = ? AND e.ref_type IN ('dlv_collect','dlv_settle') AND e.memo = ? AND l.account_code = ?", t, 'dlv:' + driverId, CUSTODY_ACCT);
+  return Number(r && r.b) || 0;
+}
+// manager view: cash custody (dlv_cash) against what the journal shows on 1010 — a difference is shown, never hidden
+export async function ledgerCheck(db, t) {
+  const c = await first(db, "SELECT COALESCE(SUM(CASE WHEN kind = 'settle' THEN -amount_p ELSE amount_p END), 0) AS b FROM dlv_cash WHERE tenant_id = ?", t);
+  const l = await first(db, "SELECT COALESCE(SUM(l.debit_minor - l.credit_minor), 0) AS b FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id WHERE e.tenant_id = ? AND e.ref_type IN ('dlv_collect','dlv_settle') AND l.account_code = ?", t, CUSTODY_ACCT);
+  const miss = await all(db, "SELECT c.job_id, c.amount_p FROM dlv_cash c JOIN dlv_jobs j ON j.tenant_id = c.tenant_id AND j.id = c.job_id WHERE c.tenant_id = ? AND c.kind = 'collect' AND NOT EXISTS (SELECT 1 FROM journal_entries e WHERE e.id = 'je_dlvc_' || c.job_id) AND EXISTS (SELECT 1 FROM sales s WHERE s.tenant_id = c.tenant_id AND s.id = j.invoice_id) LIMIT 100", t);
+  const notInSales = await first(db, "SELECT COUNT(*) AS n FROM dlv_cash c JOIN dlv_jobs j ON j.tenant_id = c.tenant_id AND j.id = c.job_id WHERE c.tenant_id = ? AND c.kind = 'collect' AND NOT EXISTS (SELECT 1 FROM sales s WHERE s.tenant_id = c.tenant_id AND s.id = j.invoice_id)", t);
+  return { custody: Number(c && c.b) || 0, ledger: Number(l && l.b) || 0, unposted: miss.length, collectsWithoutNovaSale: Number(notInSales && notInSales.n) || 0 };
+}
+// posts the collect entries that are missing (rows from before the ledger existed, or a crash); idempotent
+export async function ledgerRepair(db, t, b, ctx, env) {
+  if (!ctx.manager) throw forbidden();
+  const miss = await all(db, "SELECT c.job_id AS id, j.invoice_id, c.driver_id, c.amount_p FROM dlv_cash c JOIN dlv_jobs j ON j.tenant_id = c.tenant_id AND j.id = c.job_id WHERE c.tenant_id = ? AND c.kind = 'collect' AND NOT EXISTS (SELECT 1 FROM journal_entries e WHERE e.id = 'je_dlvc_' || c.job_id) AND EXISTS (SELECT 1 FROM sales s WHERE s.tenant_id = c.tenant_id AND s.id = j.invoice_id) LIMIT 100", t);
+  for (const m of miss) await batch(db, jstmts(db, t, branchOf(env), 'je_dlvc_' + m.id, 'dlv:' + m.driver_id, 'dlv_collect', m.id, CUSTODY_ACCT, CASH_ACCT, m.amount_p,
+    "EXISTS (SELECT 1 FROM sales WHERE tenant_id = ? AND id = ?)", [t, m.invoice_id]));
+  await event(db, t, null, 'ledger_repair', ctx.actor, null, null, { posted: miss.length }, nowS(env));
+  return { posted: miss.length, check: await ledgerCheck(db, t) };
 }
 async function custody(db, t, driverId, since) {
   const r = await first(db, "SELECT COALESCE(SUM(CASE WHEN kind = 'settle' THEN -amount_p ELSE amount_p END), 0) AS bal, " +
@@ -160,7 +252,9 @@ export async function createJob(db, t, b, ctx, env) {
 export async function setReady(db, t, b, ctx, env) {
   const j = await getJob(db, t, b.id), at = nowS(env);
   if (j.status === 'failed') throw badState('الطلب فشل: اتأكد من رجوعه أو استخدم «إعادة المحاولة».');
-  return { job: jobDto(await move(db, t, j, 'ready', ctx.actor, at, { ready_at: at })) };
+  const out = { job: jobDto(await move(db, t, j, 'ready', ctx.actor, at, { ready_at: at })) };
+  if (env && String(env.NOVA_DLV_PUSH_READY) === '1') for (const d of await all(db, 'SELECT id FROM dlv_drivers WHERE tenant_id = ? AND active = 1 LIMIT 50', t)) tell(ctx, env, db, t, d.id, 'ready', j.id);
+  return out;
 }
 export async function assign(db, t, b, ctx, env) {
   const j = await getJob(db, t, b.id), at = nowS(env), driverId = s(b.driverId, 80);
@@ -172,14 +266,18 @@ export async function assign(db, t, b, ctx, env) {
     'assigned', driverId, at, at, t, j.id, j.status);
   if (!changes(r)) throw badState();
   await event(db, t, j.id, 'assign', ctx.actor, j.status, 'assigned', { driverId, from: j.driver_id || null }, at);
+  tell(ctx, env, db, t, driverId, 'assigned', j.id + ':' + at);
+  if (j.driver_id && j.driver_id !== driverId) tell(ctx, env, db, t, j.driver_id, 'unassigned', j.id + ':' + at);
   return { job: jobDto(await getJob(db, t, j.id)) };
 }
 export async function cancelJob(db, t, b, ctx, env) {
   const j = await getJob(db, t, b.id), at = nowS(env);
+  let out;
   if (j.status === 'out') { // already with the driver: it must come back physically -> failed/cancelled, then «returned»
-    return { job: jobDto(await move(db, t, j, 'failed', ctx.actor, at, { fail_reason: 'cancelled', done_at: at }, 'cancelled while out')) };
-  }
-  return { job: jobDto(await move(db, t, j, 'cancelled', ctx.actor, at, { done_at: at, driver_id: null }, s(b.reason, 200))) };
+    out = await move(db, t, j, 'failed', ctx.actor, at, { fail_reason: 'cancelled', done_at: at }, 'cancelled while out');
+  } else out = await move(db, t, j, 'cancelled', ctx.actor, at, { done_at: at, driver_id: null }, s(b.reason, 200));
+  tell(ctx, env, db, t, j.driver_id, 'cancelled', j.id);
+  return { job: jobDto(out) };
 }
 export async function confirmReturned(db, t, b, ctx, env) {
   const j = await getJob(db, t, b.id), at = nowS(env);
@@ -203,6 +301,7 @@ export async function updateFromInvoice(db, t, b, ctx, env) {
   await run(db, 'UPDATE dlv_jobs SET total_p = ?, collect_p = ?, notes = ?, address = ?, version = version + 1, updated_at = ? WHERE tenant_id = ? AND id = ?',
     total, collect, b.notes === undefined ? j.notes : s(b.notes, 300), b.address === undefined ? j.address : s(b.address, 300), at, t, j.id);
   await event(db, t, j.id, 'invoice_changed', ctx.actor, j.status, j.status, { total, collect }, at);
+  if (['assigned', 'out'].includes(j.status)) tell(ctx, env, db, t, j.driver_id, 'invoice', j.id + ':' + (j.version + 1));
   return { job: jobDto(await getJob(db, t, j.id)) };
 }
 export async function addDriver(db, t, b, ctx, env) {
@@ -225,18 +324,25 @@ export async function setDriverActive(db, t, b, ctx, env) {
   return { driver: { id, active: on } };
 }
 export async function settle(db, t, b, ctx, env) {
+  if (!ctx.settler) throw forbidden('استلام النقدية للكاشير أو المدير بس.');
   const driverId = s(b.driverId, 80), amount = piasters(b.amount), key = s(b.key, 100);
   if (!amount) throw bad('اكتب المبلغ اللي استلمته.');
   if (!key) throw bad('مفتاح العملية مطلوب (منع التسجيل مرتين).');
   if (!(await first(db, 'SELECT 1 AS x FROM dlv_drivers WHERE tenant_id = ? AND id = ?', t, driverId))) throw bad('الطيار مش موجود.');
   return idem(db, t, 'settle:' + key, async () => {
     const at = nowS(env), id = id8('c_');
-    // one statement: the row is written only while the custody still covers the amount, so two concurrent settlements can never overdraw it
-    const r = await run(db, "INSERT INTO dlv_cash (tenant_id, id, driver_id, kind, amount_p, actor, note, at) SELECT ?, ?, ?, 'settle', ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(CASE WHEN kind = 'settle' THEN -amount_p ELSE amount_p END), 0) FROM dlv_cash WHERE tenant_id = ? AND driver_id = ?) >= ?",
-      t, id, driverId, amount, ctx.actor || null, s(b.note, 200), at, t, driverId, amount);
-    if (!changes(r)) throw bad('المبلغ أكبر من العهدة اللي مع الطيار.');
-    await event(db, t, null, 'settle', ctx.actor, null, null, { driverId, amount }, at);
-    return { settlement: { id, driverId, amount, at }, custody: await custody(db, t, driverId, dayStart(at, env)) };
+    // the part of the custody that was booked in the journal (collects whose invoice is in NOVA sales) moves back 1010 -> 1000
+    const post = Math.min(amount, Math.max(0, await ledgerBalance(db, t, driverId)));
+    const stmts = [db.prepare("INSERT INTO dlv_cash (tenant_id, id, driver_id, kind, amount_p, actor, note, at) SELECT ?, ?, ?, 'settle', ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(CASE WHEN kind = 'settle' THEN -amount_p ELSE amount_p END), 0) FROM dlv_cash WHERE tenant_id = ? AND driver_id = ?) >= ?")
+      .bind(t, id, driverId, amount, ctx.actor || null, s(b.note, 200), at, t, driverId, amount)];
+    // one statement writes the cash row only while the custody still covers the amount: two concurrent settlements can never overdraw it
+    if (post > 0) stmts.push(...jstmts(db, t, branchOf(env), 'je_dlvs_' + id, 'dlv:' + driverId, 'dlv_settle', id, CASH_ACCT, CUSTODY_ACCT, post,
+      'EXISTS (SELECT 1 FROM dlv_cash WHERE tenant_id = ? AND id = ?)', [t, id]));
+    const res = await batch(db, stmts);
+    if (!changes(Array.isArray(res) ? res[0] : res)) throw bad('المبلغ أكبر من العهدة اللي مع الطيار.');
+    await event(db, t, null, 'settle', ctx.actor, null, null, { driverId, amount, ledger: post }, at);
+    tell(ctx, env, db, t, driverId, 'settle', id);
+    return { settlement: { id, driverId, amount, at, ledgerPosted: post }, custody: await custody(db, t, driverId, dayStart(at, env)) };
   });
 }
 export async function decideLocation(db, t, b, ctx, env) {
@@ -251,6 +357,7 @@ export async function decideLocation(db, t, b, ctx, env) {
     await run(db, 'INSERT INTO dlv_locations (tenant_id, customer_key, lat, lng, acc, source, updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(tenant_id, customer_key) DO UPDATE SET lat = excluded.lat, lng = excluded.lng, acc = excluded.acc, source = excluded.source, updated_at = excluded.updated_at',
       t, r.customer_key, r.new_lat, r.new_lng, r.new_acc, 'approved_change', at);
   }
+  if (approve) tell(ctx, env, db, t, r.driver_id, 'location', r.id);
   await event(db, t, r.job_id, approve ? 'location_approved' : 'location_rejected', ctx.actor, null, null, { old: [r.old_lat, r.old_lng], neu: [r.new_lat, r.new_lng] }, at);
   return { request: { id: r.id, status: approve ? 'approved' : 'rejected' } };
 }
@@ -270,6 +377,7 @@ export async function board(db, t, env) {
       avgMin: durs.length ? Math.round(durs.reduce((a, x) => a + x, 0) / durs.length / 60) : null,
       last: d.last_at ? { lat: d.last_lat, lng: d.last_lng, acc: d.last_acc, at: d.last_at } : null });
   }
+  const settlements = await all(db, "SELECT c.id, c.driver_id AS driverId, d.name AS driver, c.amount_p AS amount, c.actor, c.note, c.at FROM dlv_cash c LEFT JOIN dlv_drivers d ON d.tenant_id = c.tenant_id AND d.id = c.driver_id WHERE c.tenant_id = ? AND c.kind = 'settle' ORDER BY c.at DESC LIMIT 30", t);
   const requests = await all(db, "SELECT id, customer_key, job_id, old_lat, old_lng, new_lat, new_lng, new_acc, reason, driver_id, created_at FROM dlv_location_requests WHERE tenant_id = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 50", t);
   const by = (st) => jobs.filter((j) => j.status === st).length;
   const doneToday = jobs.filter((j) => j.status === 'delivered' && j.done_at >= since);
@@ -280,6 +388,7 @@ export async function board(db, t, env) {
     jobs: jobs.map((j) => jobDto(j, lm.get(custKey(j)))),
     drivers: out,
     requests,
+    settlements,
     kpis: {
       today: jobs.filter((j) => j.created_at >= since).length, preparing: by('preparing'), ready: by('ready'), assigned: by('assigned'), out: by('out'),
       late: jobs.filter((j) => ['ready', 'assigned', 'out'].includes(j.status) && at - (j.ready_at || j.created_at) > lateMin * 60).length,
@@ -369,7 +478,7 @@ export async function deliver(db, t, driverId, b, env) {
   return idem(db, t, b.key ? 'deliver:' + driverId + ':' + s(b.key, 100) : '', async () => {
     const j = await getJob(db, t, b.id), at = nowS(env);
     if (j.driver_id !== driverId) throw missing();
-    if (j.status === 'delivered') { await recordCollect(db, t, driverId, j, at); return { job: driverJobDto(j), already: true }; }
+    if (j.status === 'delivered') { await recordCollect(db, t, driverId, j, at, env); return { job: driverJobDto(j), already: true }; }
     if (j.status !== 'out') throw badState('الطلب ده مش معاك في الرحلة.');
     if ((b.version !== undefined || j.version > 1) && Number(b.version) !== j.version) throw new DlvError('DLV_INVOICE_CHANGED', 'الفاتورة اتعدلت. راجع المبلغ الجديد وأكّد تاني.', 409, { job: driverJobDto(j) });
     const here = { lat: lat_(b.lat), lng: lng_(b.lng), acc: num(b.acc) };
@@ -388,11 +497,11 @@ export async function deliver(db, t, driverId, b, env) {
       collected, here.lat, here.lng, here.acc, g.dist ?? null, flag, at, at, t, j.id, driverId, j.version);
     if (!changes(r)) {
       const again = await getJob(db, t, j.id);
-      if (again.status === 'delivered') { await recordCollect(db, t, driverId, again, at); return { job: driverJobDto(again), already: true }; }
+      if (again.status === 'delivered') { await recordCollect(db, t, driverId, again, at, env); return { job: driverJobDto(again), already: true }; }
       if (again.version !== j.version) throw new DlvError('DLV_INVOICE_CHANGED', 'الفاتورة اتعدلت. راجع المبلغ الجديد وأكّد تاني.', 409, { job: driverJobDto(again) });
       throw badState();
     }
-    await recordCollect(db, t, driverId, { ...j, collected_p: collected, id: j.id }, at);
+    await recordCollect(db, t, driverId, { ...j, collected_p: collected }, at, env);
     if (g.code === 'first' && custKey(j)) { // first delivery to this customer: the verified point becomes the saved location
       try { await run(db, "INSERT INTO dlv_locations (tenant_id, customer_key, lat, lng, acc, source, updated_at) VALUES (?,?,?,?,?,'first_delivery',?)", t, custKey(j), here.lat, here.lng, here.acc, at); } catch { /* already saved meanwhile */ }
     }
@@ -442,7 +551,8 @@ export async function ping(db, t, driverId, b, env) {
 
 // ---------- routes ----------
 export function registerDlvRoutes(route, { errorResponse }, { authenticate }) {
-  const wrap = (kind, handler) => async ({ env, requestId, request, url }) => {
+  const wrap = (kind, handler) => async ({ env, requestId, request, url, waitUntil }) => {
+    const pending = [], wait = (p) => { const q = Promise.resolve(p).catch(() => null); if (typeof waitUntil === 'function') { try { waitUntil(q); } catch { pending.push(q); } } else pending.push(q); };
     if (!dlvEnabled(env) || !env.DB || !env.KV) return errorResponse('DLV_DISABLED', 'التوصيل غير مفعّل.', 404, requestId);
     let body = {};
     if (request.method === 'POST') {
@@ -461,8 +571,10 @@ export function registerDlvRoutes(route, { errorResponse }, { authenticate }) {
       if (kind === 'driver') { const dr = await first(env.DB, 'SELECT active FROM dlv_drivers WHERE tenant_id = ? AND id = ?', sc.tenantId, ss.driverId); if (!dr || !dr.active) return errorResponse('DLV_DRIVER_OFF', 'حسابك موقوف. كلّم الصيدلية.', 403, requestId); }
       if (kind === 'staff' && ss.driverId) return errorResponse('DLV_FORBIDDEN', 'الطيار مالوش صلاحية على الشاشة دي.', 403, requestId);
       const roles = (ss.roles || []).concat(ss.role ? [ss.role] : []).map((r) => String(r).toLowerCase());
-      const ctx = { actor: ss.user, manager: roles.some((r) => MANAGER.includes(r)), driverId: ss.driverId };
-      return { ok: true, ...(await handler({ db: env.DB, kv: env.KV, t: sc.tenantId, body, url, ctx, env })), requestId };
+      const ctx = { actor: ss.user, manager: roles.some((r) => MANAGER.includes(r)), settler: roles.some((r) => SETTLERS.includes(r)), driverId: ss.driverId, wait };
+      const out = { ok: true, ...(await handler({ db: env.DB, kv: env.KV, t: sc.tenantId, body, url, ctx, env })), requestId };
+      if (pending.length) await Promise.all(pending);
+      return out;
     } catch (e) {
       if (e instanceof DlvError) {
         const r = errorResponse(e.code, e.message_ar, e.status, requestId);
@@ -480,7 +592,10 @@ export function registerDlvRoutes(route, { errorResponse }, { authenticate }) {
   staff('job/returned', confirmReturned); staff('job/retry', retryJob); staff('job/update', updateFromInvoice);
   staff('driver', addDriver); staff('driver/active', setDriverActive); staff('settle', settle); staff('location/decide', decideLocation);
   route('POST', B + 'driver/login', wrap('public', ({ db, kv, t, body, env, ip }) => driverLogin(db, kv, t, body, env, ip)));
+  staff('ledger/repair', ledgerRepair);
+  route('GET', B + 'ledger', wrap('staff', ({ db, t }) => ledgerCheck(db, t)));
+  route('GET', B + 'push/key', wrap('driver', ({ db, t, ctx, env }) => pushKey(db, t, ctx.driverId, env)));
   route('GET', B + 'me', wrap('driver', ({ db, t, ctx, env }) => driverMe(db, t, ctx.driverId, env)));
   const drv = (name, fn) => route('POST', B + name, wrap('driver', ({ db, t, body, ctx, env }) => fn(db, t, ctx.driverId, body, env)));
-  drv('accept', accept); drv('deliver', deliver); drv('fail', failJob); drv('location/request', requestLocation); drv('trip/finish', finishTrip); drv('ping', ping);
+  drv('accept', accept); drv('deliver', deliver); drv('fail', failJob); drv('location/request', requestLocation); drv('trip/finish', finishTrip); drv('push/subscribe', pushSubscribe); drv('push/unsubscribe', pushUnsubscribe); drv('ping', ping);
 }
