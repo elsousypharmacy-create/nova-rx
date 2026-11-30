@@ -1026,7 +1026,7 @@
         const c = elements.toastContainer; if (!c) return;
         const st = c.style, clear = () => { ['top', 'bottom', 'left', 'right', 'transform', 'max-width', 'width'].forEach(p => st.removeProperty(p)); };
         const shown = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
-        const dlgs = [...document.querySelectorAll('.modal-backdrop.active [role=dialog], [role=dialog][aria-modal=true], [role=alertdialog]')].filter(shown);
+        const dlgs = [...document.querySelectorAll('.modal-backdrop.active [role=dialog], [role=dialog][aria-modal=true], [role=alertdialog], .nova-return-overlay > *')].filter(shown);
         const card = dlgs[dlgs.length - 1];
         if (!card || !c.firstElementChild) { clear(); return; }
         const cr = card.getBoundingClientRect(), id = card.getAttribute('aria-labelledby');
@@ -1048,6 +1048,9 @@
       // UX-STD perf: placed once per frame (before paint), not inside the mutation, so a toast never forces an extra page layout
       let placeQ = 0; const placeSoon = () => { if (placeQ) return; placeQ = requestAnimationFrame(() => { placeQ = 0; placeToastForDialog(); }); };
       if (elements.toastContainer && window.MutationObserver) new MutationObserver(placeSoon).observe(elements.toastContainer, { childList: true });
+      // a toast already on screen when a dialog opens (e.g. the «تراجع» of the last return) was left over the new dialog's buttons: re-place after any click/key, only while a toast is shown
+      const placeIfToast = () => { if (elements.toastContainer && elements.toastContainer.firstElementChild) placeSoon(); };
+      document.addEventListener('click', placeIfToast, { capture: true, passive: true }); document.addEventListener('keydown', placeIfToast, { capture: true, passive: true });
 
       // UX66: undo toast (6s) + Ctrl+Z for destructive cart actions.
       let pendingUndo = null;
