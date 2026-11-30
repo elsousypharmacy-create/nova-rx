@@ -182,7 +182,7 @@ function kpLoad(force) {
       if (!r.ok || !j || !j.ok || !j.data) throw new Error(T('السيرفر مش بيرد دلوقتي. حاول تاني بعد شوية.', 'The server is not responding right now. Try again shortly.'));
       KPW.data = j.data; KPW.at = Date.now();
     });
-  }, function () { throw new Error(typeof navigator !== 'undefined' && navigator.onLine === false ? T('أنت غير متصل بالإنترنت.', 'You are offline.') : T('تعذّر الاتصال بالسيرفر.', 'Could not reach the server.')); })
+  }, function () { throw new Error(typeof navigator !== 'undefined' && navigator.onLine === false ? T('أنت غير متصل بالإنترنت.', 'You are offline.') : T('واتساب مش متوصل دلوقتي.', 'Could not reach the server.')); })
     .catch(function (e) { KPW.err = String((e && e.message) || e); })
     .then(function () { KPW.busy = false; kpPaint(); });
 }

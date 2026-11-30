@@ -412,7 +412,7 @@
     var s = state(), label = s ? s.txt : (en() ? 'Closed' : 'مقفولة');
     if (b.getAttribute('data-time') !== label) b.setAttribute('data-time', label);
     b.setAttribute('data-open', s ? '1' : '0');
-    var tip = s ? (en() ? 'Shift open since ' : 'الوردية مفتوحة من ') + s.from : (en() ? 'Shift is closed — tap to open it' : 'الوردية مقفولة — دوس عشان تفتحها');
+    var tip = s ? (en() ? 'Shift open since ' : 'الوردية مفتوحة من ') + s.from : (en() ? 'Shift is closed — tap to open it' : 'الوردية مقفولة — افتحها');
     if (b.title !== tip) { b.title = tip; b.setAttribute('aria-label', tip); }
   }
   function init() {

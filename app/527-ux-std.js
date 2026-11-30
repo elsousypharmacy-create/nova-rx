@@ -97,3 +97,19 @@
   function boot() { var body = document.getElementById('invoiceTableBody'); if (!body) return; label(); if (window.MutationObserver) new MutationObserver(label).observe(body, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+/* stage-2 criterion 20: while the pharmacy price list is still loading, the search box says so (search still works on what is there) */
+(function () {
+  function boot() {
+    var inp = document.getElementById('mainSearchInput');
+    if (!inp || !window.novaCatalog || window.novaCatalog.source !== 'demo') return;
+    var orig = inp.getAttribute('placeholder') || '';
+    var en = (document.documentElement.lang || '').indexOf('en') === 0;
+    inp.setAttribute('placeholder', en ? 'Price list loading… you can search now' : 'قائمة الأسعار بتتحمّل… تقدر تبحث دلوقتي');
+    inp.classList.add('ux-loading');
+    var done = false;
+    function end() { if (done) return; done = true; inp.classList.remove('ux-loading'); if (inp.getAttribute('placeholder') !== orig) inp.setAttribute('placeholder', orig); window.removeEventListener('nova-catalog', end); }
+    window.addEventListener('nova-catalog', end);
+    setTimeout(end, 6000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

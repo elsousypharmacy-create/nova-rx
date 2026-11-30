@@ -41,7 +41,7 @@ return fetch(b.baseUrl+P+path,o).then(function(r){return r.json().catch(function
 if(r.ok&&j&&j.ok)return j;
 if(r.status===404&&(!j||!j.code||j.code==='ONBOARDING_DISABLED'))return fail('ONBOARDING_DISABLED','الميزة مقفولة على السيرفر (NOVA_ONBOARDING). تفعيلها قرار المالك.');
 return fail(j&&j.code||('HTTP_'+r.status),j&&j.message_ar||'تعذّر تنفيذ العملية على السيرفر.')})})
-.catch(function(){return fail('ONBOARDING_NETWORK','تعذّر الاتصال بالسيرفر. لم يتغير شيء على هذا الجهاز.')})}
+.catch(function(){return fail('ONBOARDING_NETWORK','مفيش اتصال دلوقتي. ماحصلش أي تغيير على الجهاز ده.')})}
 /* Local preview store (fake data, this device only). Never holds a password. */
 function db(){try{var j=JSON.parse(get(KL)||'null');return j&&Array.isArray(j.tenants)?j:{tenants:[]}}catch(e){return{tenants:[]}}}
 function save(d){put(KL,JSON.stringify(d))}

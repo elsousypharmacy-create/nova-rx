@@ -430,7 +430,7 @@
     var r = rows();
     ul.innerHTML = r.length ? r.map(function (x) {
       return '<li><span class="nse-t">' + hm(x.at) + '</span><span class="nse-r">' + esc(x.reason) + '</span><span class="nse-s" data-src="' + x.src + '">' + (x.src === 'vault' ? tr('الخزنة', 'Safe') : tr('الدرج', 'Drawer')) + (x.pending ? ' · ' + tr('مستني اعتماد', 'pending') : '') + '</span><strong>' + money(x.amount) + '</strong></li>';
-    }).join('') : '<li class="nse-empty">' + tr('مفيش مصروفات النهارده.', 'No expenses today.') + '</li>';
+    }).join('') : '<li class="nse-empty">' + tr('مفيش مصروفات النهارده — اكتب المبلغ فوق ودوس «أضفها».', 'No expenses today.') + '</li>';
   }
   function err(m) { var e = document.getElementById('nseErr'); if (e) { e.textContent = m || ''; e.hidden = !m; } }
   function add() {

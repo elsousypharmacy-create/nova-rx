@@ -159,7 +159,7 @@
     return req('GET', 'board').then(function (r) {
       if (r.status === 200) { data = r.j; err = ''; }
       else if (needLogin) err = 'login';
-      else err = r.j.code === 'DLV_OFFLINE' || r.status === 0 ? T('سيرفر التوصيل مش متوصل. الفواتير بتتحفظ على الجهاز وتتبعت لما يرجع.', 'Delivery server unreachable. Invoices are kept on this device and sent when it is back.')
+      else err = r.j.code === 'DLV_OFFLINE' || r.status === 0 ? T('التوصيل مش شغال دلوقتي. الطلبات محفوظة على الجهاز وهتتبعت لما يرجع.', 'Delivery server unreachable. Invoices are kept on this device and sent when it is back.')
         : r.j.code === 'DLV_DISABLED' || r.j.code === 'NOT_FOUND' ? T('التوصيل مش مفعّل على السيرفر.', 'Delivery is not enabled on the server.') : (r.j.message_ar || T('حصلت مشكلة. حاول تاني.', 'Something went wrong.'));
       draw(); badge();
     });
@@ -232,7 +232,7 @@
   }
   function draw() {
     if (!view || view.hidden) return;
-    view.innerHTML = '<aside class="dlv-rail">' + rail() + drivers() + '</aside><div class="dlv-main"><div class="dlv-head"><h2>' + esc(T('طلبات التوصيل', 'Delivery orders')) + '</h2><span class="dlv-hint">' + esc(T('تطبيق الطيار: ', 'Driver app: ')) + '<a href="' + esc(BASE() + '/delivery/') + '" target="_blank" rel="noopener" dir="ltr">' + esc(BASE().replace(/^https?:\/\//, '') + '/delivery/') + '</a></span></div>' + requests() + jobs() + '</div>';
+    view.innerHTML = '<aside class="dlv-rail">' + rail() + drivers() + '</aside><div class="dlv-main"><div class="dlv-head"><h2>' + esc(T('طلبات التوصيل', 'Delivery orders')) + '</h2><span class="dlv-hint">' + '<a href="' + esc(BASE() + '/delivery/') + '" target="_blank" rel="noopener">' + esc(T('افتح تطبيق الطيار', 'Open the driver app')) + '</a></span></div>' + requests() + jobs() + '</div>';
   }
   function act(path, body, okMsg) {
     return req('POST', path, body).then(function (r) {
