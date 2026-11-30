@@ -358,3 +358,6 @@ html body :is(.nova-kebab-pop,.toast):not(#ux0#ux1#ux2):not(.ux-a){box-shadow:va
 html body #novaPageView #novaPrintDay:not(#ux0#ux1#ux2):not(.ux-a):not(:focus-visible){box-shadow:none!important}
 html body :is(.nova-refresh-icon,.nova-receipt-width-btn,.nova-printer-toggle,.nova-stock-notice,#novaDupes p,.nsw-row,.nova-auth-form,.checkout-amount-display):not(#ux0#ux1#ux2):not(.ux-a){border-radius:8px!important}
 html body .modal-card:not(#ux0#ux1#ux2):not(.ux-a){border-radius:12px!important}
+/* NAV-WA (owner 2026-12-01 «Hide it»): WhatsApp is frozen — no tab in the top bar; it opens from ⋯ in the sale bar (and the phone header icon stays) */
+html body .nova-nav :is(#novaInboxTab,#novaWaNavTab):not(#ux0#ux1#ux2){display:none!important}
+html body #novaSaleMoreMenu .ux-wa-item b:not(#ux0#ux1#ux2){display:inline-block;min-width:18px;height:18px;margin-inline-start:8px;padding:0 5px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;line-height:18px;text-align:center}
