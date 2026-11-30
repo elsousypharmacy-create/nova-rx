@@ -865,8 +865,8 @@ html body.nova-rail .nova-rail-foot .invoice-footer{overflow-x:hidden!important}
 }
 /* Prevent grand total from spilling past left edge of the rail at 1280-1440px when totals reach 3-5 digits */
 @media(min-width:900px){
-html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total #displayGrandTotal:not(#nx0){font-size:clamp(22px,2vw,30px)!important}
-html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total>span:first-child{font-size:13.5px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total #displayGrandTotal:not(#nx0){font-size:clamp(20px,1.85vw,26px)!important}
+html body.nova-rail .nova-rail-foot .totals-breakdown .tot-row.grand-total>span:first-child{font-size:13px!important;flex:0 0 auto!important;overflow:visible!important;text-overflow:clip!important}
 }
 /* AUDIT-29N no-rail landscape (601-899, e.g. 150% scaling on a 1280 screen): totals and «إتمام الدفع» sit side by side so the pay button is always on screen; the action row fits without clipping */
 @media(min-width:601px) and (max-width:899px) and (orientation:landscape){
@@ -1025,6 +1025,7 @@ html body #checkoutModal .modal-header:not(#nx0){position:absolute!important;top
 html[dir=ltr] body #checkoutModal .modal-header:not(#nx0){left:auto!important;right:10px!important}
 html body #checkoutModal #checkoutTitle:not(#nx0){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
 html body #checkoutModal #btnCloseCheckout:not(#nx0){width:36px!important;height:36px!important;min-height:36px!important;border-radius:10px!important;background:transparent!important;border:0!important;color:var(--nx-muted,#9aa6b2)!important}
+html[data-nova-theme=light] body #checkoutModal #btnCloseCheckout:not(#nx0){color:#4d5965!important}
 html body #checkoutModal .checkout-amount-display:not(#nx0){padding:28px 20px 18px!important;background:transparent!important;border:0!important;text-align:center!important}
 html body #checkoutModal .checkout-amount-display .label{font-size:13px!important;font-weight:600!important;color:var(--nx-muted,#9aa6b2)!important;margin-bottom:4px!important}
 html body #checkoutModal #modalAmountDue:not(#nx0){font-size:44px!important;font-weight:800!important;line-height:1.1!important;font-variant-numeric:tabular-nums}
@@ -1040,7 +1041,8 @@ html body #checkoutModal .pay-method-btn [data-nova-tl]::after,html body #checko
 html body #checkoutModal [data-nova-key]::before{content:attr(data-nova-key);order:2;font-size:10px;font-weight:600;line-height:14px;padding:0 5px;border-radius:5px;color:var(--nx-muted,#9aa6b2);background:rgba(127,127,127,.14)}
 html body #checkoutModal .pay-method-btn span[data-nova-key]{display:flex;flex-direction:column-reverse;align-items:center;gap:3px}
 html.nova-touch body #checkoutModal [data-nova-key]::before{display:none}
-html body #checkoutModal #cashDetailsBox:not(#nx0){display:flex;flex-direction:column;gap:10px}
+html body #checkoutModal #cashDetailsBox:not([style*="display: none"]):not([style*="display:none"]):not(#nx0){display:flex!important;flex-direction:column!important;gap:12px!important}
+html body #checkoutModal #cashDetailsBox>div:first-child{display:flex;flex-direction:column;gap:6px}
 html body #checkoutModal #cashDetailsBox>div:first-child span{display:none!important}
 html body #checkoutModal #cashDetailsBox>div:first-child label{font-size:13px!important;font-weight:600!important;color:var(--nx-muted,#9aa6b2)!important;margin:0!important}
 html body #checkoutModal #inputCashReceived:not(#nx0){height:56px!important;min-height:56px!important;border-radius:14px!important;font-size:26px!important;font-weight:800!important;text-align:center!important;font-variant-numeric:tabular-nums;margin:0!important}
@@ -1166,8 +1168,8 @@ html.nova-embed body .rcv .sret-list-head h2:not(#nx0){font-size:15px!important;
 @media (min-width:801px){
  html body.nova-rail .pos-root>.customer-sidebar:not(#nx0){flex:0 0 280px!important;width:280px!important;max-width:280px!important;min-width:280px!important;padding:12px 10px 14px!important}
  html body .pos-root .top-header:not(#nx0){padding:12px 14px!important}
- html body .pos-root #mainSearchInput:not(#nx0){border:1.6px solid #3d8fb3!important;background:#0d1116!important;font-size:15px!important}
- html[data-nova-theme=light] body .pos-root #mainSearchInput:not(#nx0){background:#fff!important;border-color:#1f7aa0!important}
+ html body .pos-root #mainSearchInput:not(#nx0){border:1.6px solid #3d8fb3!important;background-color:#0d1116!important;font-size:15px!important}
+ html[data-nova-theme=light] body .pos-root #mainSearchInput:not(#nx0){background-color:#fff!important;border-color:#1f7aa0!important}
  html body.nova-rail .nova-rail-box:not(#nx0){gap:10px!important}
  html body.nova-rail .nova-rail-cust>#btnAddLoyalty:not(#nx0){margin-top:0!important}
  html body.nova-rail .nova-rail-tiles:not(#nx0){gap:10px!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}
@@ -1709,8 +1711,8 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
  html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1):not(#nx2){box-sizing:border-box;height:44px!important;min-height:0!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:6px!important;padding:0 8px!important;border-radius:12px!important;background:#1c2229!important;border:.8px solid #2c343e!important;color:#e6edf3!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
  html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item svg:not(#nx0){width:18px!important;height:18px!important;flex:none}
  html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1){background:#152936!important;border-color:rgba(56,189,248,.45)!important;color:#38bdf8!important;font-weight:700!important}
- html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1){background:#f3f5f8!important;border-color:#dfe3e8!important;color:#1d2833!important}
- html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1){background:#e6f5fd!important;border-color:#7cc6ea!important;color:#0a6a99!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1):not(#nx2):not(#nx3){background:#f3f5f8!important;border-color:#dfe3e8!important;color:#1d2833!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1):not(#nx2):not(#nx3){background:#e6f5fd!important;border-color:#7cc6ea!important;color:#0a6a99!important}
 }
 @media (min-width:801px){
  html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#nx0):not(#nx1):not(#nx2){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%!important;min-width:0!important;overflow:hidden}
@@ -1834,3 +1836,84 @@ html body #novaWaNavTab .nova-tab-badge[hidden]:not(#nx0){display:none!important
 @media (max-width:800px){html body #novaWaNavTab:not(#nx0){display:none!important}}
 /* WA-LOGO-OFF (owner 2026-11-29 «شيل لوجو الواتس»): on desktop the «WhatsApp» tab replaces the header logo; phones keep the logo (no tab there) */
 @media (min-width:801px){html body #novaWaBtn:not(#nx0):not(#nx1){display:none!important}}
+
+/* AUDIT-30N LIGHT MODE, A11Y & RESPONSIVE POLISH (2026-11-30) */
+/* 1. Light Mode Search Autocomplete (#suggestionsBox) & Left/Right Rail Customer Header */
+html[data-nova-theme=light] #suggestionsBox .sugg-primary{color:#1d1d1f!important}
+html[data-nova-theme=light] #suggestionsBox .sugg-sub,html[data-nova-theme=light] #suggestionsBox .sugg-generic,html[data-nova-theme=light] #suggestionsBox .sugg-strength,html[data-nova-theme=light] #suggestionsBox .sugg-pack{color:#525c68!important}
+html[data-nova-theme=light] #suggestionsBox .sugg-price{color:#005f8a!important}
+html[data-nova-theme=light] #suggestionsBox .sugg-tag{background:#eef1f5!important;color:#3a4652!important;border-color:#d8dee6!important}
+html[data-nova-theme=light] #suggestionsBox mark,html[data-nova-theme=light] #suggestionsBox .sugg-hl{background:#d4eefc!important;color:#083b54!important;border-radius:4px;padding:0 2px}
+html[data-nova-theme=light] #suggestionsBox .su-btn{background:#f0f2f5!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light] .customer-sidebar .sidebar-title,html[data-nova-theme=light] .customer-sidebar .customer-empty-sub{color:#525c68!important}
+html[data-nova-theme=light] body .pos-root .top-header .search-container #mainSearchInput{background-repeat:no-repeat!important;background-size:18px 18px!important}
+
+/* 2. Light Mode Receipt Modal (#receiptModal), Invoice Clear Dialog & Add Customer Dialog */
+html[data-nova-theme=light] #receiptModal .modal-header h3,html[data-nova-theme=light] #receiptModal #btnCloseReceipt{color:#1d1d1f!important}
+html[data-nova-theme=light] #receiptModal #btnPrinterStatus{background:#f0f2f5!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light] #novaInvoiceActionDialog>div,html[data-nova-theme=light] #novaCustAddDlg>div{background:#ffffff!important;color:#1d1d1f!important;border-color:#d8dee6!important;box-shadow:0 20px 50px rgba(15,23,42,.18)!important}
+html[data-nova-theme=light] #novaInvoiceActionDialog #novaInvoiceActionDesc,html[data-nova-theme=light] #novaCustAddDlg #novaCaPhoneHelp{color:#525c68!important}
+html[data-nova-theme=light] #novaCustAddDlg input{background:#f8f9fb!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light] #novaCustAddDlg #novaCaCancel{background:#f0f2f5!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+
+/* 3. WhatsApp (#novaInboxView) Full Light Mode Coverage */
+html[data-nova-theme=light] #novaInboxView .wa-chat{background:#ffffff!important;color:#1d1d1f!important;border-bottom-color:#eef1f5!important}
+html[data-nova-theme=light] #novaInboxView .wa-chat:hover,html[data-nova-theme=light] #novaInboxView .wa-chat.active{background:#e8f4fa!important}
+html[data-nova-theme=light] #novaInboxView .wa-name,html[data-nova-theme=light] #novaInboxView .wa-head-name{color:#1d1d1f!important}
+html[data-nova-theme=light] #novaInboxView .wa-preview,html[data-nova-theme=light] #novaInboxView .wa-ctime,html[data-nova-theme=light] #novaInboxView .wa-sub,html[data-nova-theme=light] #novaInboxView .wa-histst,html[data-nova-theme=light] #novaInboxView .wa-empty{color:#525c68!important}
+html[data-nova-theme=light] #novaInboxView .wa-avatar{background:#e6f4fa!important;color:#005f8a!important}
+html[data-nova-theme=light] #novaInboxView .wa-chips{background:#ffffff!important}
+html[data-nova-theme=light] #novaInboxView .wa-chip{background:#f0f2f5!important;color:#1d1d1f!important;border:1px solid #dde2e8!important}
+html[data-nova-theme=light] #novaInboxView .wa-chip.active,html[data-nova-theme=light] #novaInboxView .wa-chip[aria-pressed="true"]{background:#e6f4fa!important;color:#005f8a!important;border-color:#98cde2!important}
+html[data-nova-theme=light] #novaInboxView .wa-msgs{background-color:#f0f2f5!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light] #novaInboxView .wa-in .wa-bubble{background:#ffffff!important;color:#1d1d1f!important;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+html[data-nova-theme=light] #novaInboxView .wa-in.wa-last .wa-bubble:before{background:#ffffff!important}
+html[data-nova-theme=light] #novaInboxView .wa-out .wa-bubble{background:#d9fdd3!important;color:#111b21!important;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+html[data-nova-theme=light] #novaInboxView .wa-out.wa-last .wa-bubble:before{background:#d9fdd3!important}
+html[data-nova-theme=light] #novaInboxView .wa-meta,html[data-nova-theme=light] #novaInboxView .wa-tick:not(.read):not(.failed){color:#525c68!important}
+html[data-nova-theme=light] #novaInboxView .wa-date span{background:#ffffff!important;color:#525c68!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light] #novaInboxView .wa-sys span,html[data-nova-theme=light] #novaInboxView .wa-window-note,html[data-nova-theme=light] #novaInboxView .wa-stale{background:#fff8e6!important;color:#7a5400!important;border-color:#f0d896!important}
+html[data-nova-theme=light] #novaInboxView .wa-pill{background:#f0f2f5!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light] #novaInboxView .wa-pill input{color:#1d1d1f!important}
+html[data-nova-theme=light] #novaInboxView .wa-cbtn,html[data-nova-theme=light] #novaInboxView .wa-back{color:#4d5965!important}
+
+/* 4. Reports Profit & Slow Movers (#novaProfitSlow) Light Mode + Overflow Containment */
+#novaProfitSlow{overflow:hidden;max-width:100%}
+#novaProfitSlow .nps-wrap{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important}
+#novaProfitSlow table{min-width:0!important;width:100%!important}
+#novaProfitSlow td:first-child{white-space:normal!important;max-width:220px}
+html[data-nova-theme=light] #novaProfitSlow{background:#ffffff!important;border-color:#e2e6ec!important;color:#1d1d1f!important}
+html[data-nova-theme=light] #novaProfitSlow .nps-head{border-bottom-color:#e2e6ec!important}
+html[data-nova-theme=light] #novaProfitSlow .nps-title,html[data-nova-theme=light] #novaProfitSlow .nps-sub,html[data-nova-theme=light] #novaProfitSlow .nps-controls,html[data-nova-theme=light] #novaProfitSlow .nps-controls label{color:#1d1d1f!important}
+html[data-nova-theme=light] #novaProfitSlow .nps-tab-active{border-color:#0071a4!important;color:#0071a4!important;background:#e6f4fa!important}
+html[data-nova-theme=light] #novaProfitSlow select,html[data-nova-theme=light] #novaProfitSlow input[type="date"]{background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important;color-scheme:light}
+html[data-nova-theme=light] #novaProfitSlow .nps-kpi{background:#f6f8fa!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light] #novaProfitSlow .nps-kpi-lbl,html[data-nova-theme=light] #novaProfitSlow .nps-empty{color:#525c68!important}
+html[data-nova-theme=light] #novaProfitSlow .nps-kpi-val,html[data-nova-theme=light] #novaProfitSlow .nps-total-row td{color:#005f8a!important}
+html[data-nova-theme=light] #novaProfitSlow .nps-wrap{border-color:#e2e6ec!important}
+html[data-nova-theme=light] #novaProfitSlow th{background:#f0f2f5!important;color:#525c68!important;border-bottom-color:#e2e6ec!important}
+html[data-nova-theme=light] #novaProfitSlow td{color:#1d1d1f!important;border-bottom-color:#eef1f5!important}
+html[data-nova-theme=light] #novaProfitSlow .nps-badge{background:#eef6fa!important;border-color:#98cde2!important;color:#005f8a!important}
+
+/* 5. Secondary Screens, Tools Cards, Settings Setup Pills, Shift, Invoices & Select Controls in Light Mode */
+html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount,#novaLicenseReminders,#novaSupplierCheques,#novaShelfLabels,#novaExpiryClearance,#novaDoctorRx,#novaPharmacySwaps,#novaFamilyAccounts,#novaPayroll,#novaControlledDrugs,#novaFridgeLog,#novaDestructionRecord,#novaCustomerRequests){background:#ffffff!important;border-color:#e2e6ec!important;color:#1d1d1f!important}
+html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount,#novaControlledDrugs,#novaFridgeLog,#novaDestructionRecord,#novaCustomerRequests) :is(h1,h2,h3,h4,strong,b){color:#1d1d1f!important}
+html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount,#novaControlledDrugs) :is(.nsa-card,.nsa-kpi,.nsc-report-item,.nsc-dlg,.ctrl-card){background:#f7f8fa!important;border-color:#e2e6ec!important;color:#1d1d1f!important}
+html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount) :is(th){background:#f0f2f5!important;color:#525c68!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount) :is(td){color:#1d1d1f!important;border-color:#eef1f5!important}
+html[data-nova-theme=light] #novaSetupCard .nsw-chip{background:#eef1f5!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important}
+html[data-nova-theme=light] #novaSetupCard .nsw-chip[data-s="ok"]{background:#ecfdf3!important;color:#166534!important;border-color:#86efac!important}
+html[data-nova-theme=light] #novaSetupCard .nsw-chip[data-s="expired"]{background:#fef3c7!important;color:#92400e!important;border-color:#f59e0b!important}
+html[data-nova-theme=light] #novaSetupCard .nsw-hint{color:#525c68!important}
+html[data-nova-theme=light] #novaPageView[data-view=shift] :is(#novaShiftOpenBox,#novaCashDrawerCard,#novaExpensesSection,#novaShiftNotes){background:#ffffff!important;color:#1d1d1f!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light] #novaPageView[data-view=shift] :is(h2,h3,.nova-panel-title,strong){color:#1d1d1f!important}
+html[data-nova-theme=light] #novaPageView #novaInvoiceSearch{background:transparent!important;color:#1d1d1f!important}
+#novaPageView .nova-inv-panel>div,#novaPageView .nova-tbl-scroll{overflow-x:auto!important;max-width:100%}
+#novaPageView .nova-setting-card select{display:block;width:100%;max-width:100%;padding-inline:12px 32px;white-space:nowrap;text-overflow:ellipsis}
+
+/* 6. Mobile 390x844 Sub-Toolbar & WA Badge Containment */
+@media (max-width:600px){
+  .pos-root .top-header .header-actions{overflow-x:auto!important;scrollbar-width:none;max-width:100%;flex-wrap:nowrap!important;padding-inline:2px}
+  .pos-root .top-header .header-actions::-webkit-scrollbar{display:none}
+  #novaWaBtn .nova-wa-badge,#novaWaBtn .wa-badge{top:2px!important;inset-inline-end:2px!important}
+}

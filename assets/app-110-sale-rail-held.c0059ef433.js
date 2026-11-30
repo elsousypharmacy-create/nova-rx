@@ -219,8 +219,12 @@
       var tl = HINT_RX.test(txt) ? txt.replace(HINT_RX, '') : '';
       if (tl && el.children.length === 0) {
         if (el.getAttribute('data-nova-tl') !== tl) { if (!el.style.getPropertyValue('--nova-tl-fs')) el.style.setProperty('--nova-tl-fs', getComputedStyle(el).fontSize); if (!el.hasAttribute('data-nova-tl')) el.setAttribute('data-nova-tl-fs0', el.style.getPropertyValue('font-size')); el.setAttribute('data-nova-tl', tl); el.style.setProperty('font-size', '0', 'important'); }
+        var aBtn = el.tagName === 'BUTTON' ? el : (el.closest && el.closest('button'));
+        if (aBtn && !aBtn.getAttribute('aria-label')) aBtn.setAttribute('aria-label', tl);
       } else if (el.hasAttribute('data-nova-tl')) { el.removeAttribute('data-nova-tl'); el.style.removeProperty('font-size'); var f0 = el.getAttribute('data-nova-tl-fs0'); if (f0) el.style.fontSize = f0; el.removeAttribute('data-nova-tl-fs0'); }
     }
+    var wb = document.querySelector('#checkoutModal .pay-method-btn[data-method="wallet"]');
+    if (wb) wb.setAttribute('aria-label', root.dir === 'ltr' ? 'Wallet' : 'محفظة');
   }
 
   var NOTES = [5, 10, 20, 50, 100, 200, 500, 1000];

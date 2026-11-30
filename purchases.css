@@ -1436,3 +1436,23 @@ html[data-nova-theme=light] body .pur-hist-ws,html[data-nova-theme=light] body .
  html[data-nx-page=purchases] .pur-history-view .pur-hist-thead:not(#nx0){box-sizing:border-box;height:44px;padding-block:0!important;align-items:center}
  html[data-nx-page=purchases] .pur-history-view .pur-hist-card:not(#nx0):not(#nx1){box-sizing:border-box;height:54px;padding-block:6px!important;align-content:center;overflow:hidden}
 }
+
+/* AUDIT-30N LIGHT MODE, TABLE BREATHING ROOM & MOBILE NAV POLISH */
+html[data-nova-theme=light][data-nx-page=purchases] #needsFilterDialog .nf-sub-btn,
+html[data-nova-theme=light][data-nx-page=purchases] #needsFilterDialog #openSettings,
+html[data-nova-theme=light][data-nx-page=purchases] #needsFilterDialog .nf-chip{background:#f0f2f5!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important}
+html[data-nova-theme=light][data-nx-page=purchases] #needsFilterDialog .nf-chip[aria-pressed="true"]{background:#e6f4fa!important;color:#005f8a!important;border-color:#98cde2!important}
+html[data-nova-theme=light][data-nx-page=purchases] #needsFilterDialog #days{background:#ffffff!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-tile .b,
+html[data-nova-theme=light][data-nx-page=purchases] #tileFilterBtn .b,
+html[data-nova-theme=light][data-nx-page=purchases] #phoneFilterBtn .b{background:#e6f4fa!important;color:#005f8a!important;border:1px solid #98cde2!important}
+@media (min-width:801px){
+  html[data-nx-page=purchases] #needsTableWrap .needs-table th:last-child,
+  html[data-nx-page=purchases] #needsTableWrap .needs-table td:last-child{padding-inline-end:18px!important}
+}
+@media (max-width:800px){
+  html[data-nx-page=purchases],html[data-nx-page=purchases] body{overflow-x:clip;max-width:100%}
+  html[data-nx-page=purchases] .nova-topbar nav{overflow-x:auto!important;scrollbar-width:none;max-width:100%;-webkit-overflow-scrolling:touch;flex-wrap:nowrap!important}
+  html[data-nx-page=purchases] .nova-topbar nav::-webkit-scrollbar{display:none}
+  html[data-nx-page=purchases] .nova-topbar nav a{flex:none!important}
+}
