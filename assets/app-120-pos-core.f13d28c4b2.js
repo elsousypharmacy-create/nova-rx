@@ -2661,7 +2661,7 @@
             const e = map.get(id); e.receivedQty += x.qty; e.onHand += x.qty; { const p = Number(x.price); if (Number.isFinite(p) && p > 0) e.price = p; }
           });
           fracsRO().filter(x => x.key === k).forEach(x => {
-            const id = x.lot + ' ' + x.expiry;
+            const id = x.lot + ' ' + x.expiry; // same id as the receipt rows and the fold (NUL), else the open-box part became a separate lot
             if (!map.has(id)) map.set(id, { key: k, lot: x.lot, expiry: x.expiry, receivedQty: 0, onHand: 0, cost: Number(x.cost) || 0, location: '' });
             const e = map.get(id); e.onHand = clean(e.onHand + x.qty);
           });

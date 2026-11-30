@@ -284,3 +284,24 @@ html body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([
 html[data-nova-theme=dark] body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):hover:not(#ux0#ux1#ux2){filter:brightness(1.15)}
 html body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):active:not(#ux0#ux1#ux2){filter:brightness(.9);transform:translateY(1px)}
 @media (prefers-reduced-motion:reduce){html body :is(button,.btn,[role=button],summary,a.nova-tab):active:not(#ux0#ux1#ux2){transform:none}}
+
+/* stage 2 batch 2 — one green for the primary action on every screen (criterion 2). Blue stays for links and the selected state. */
+html body :is(.btn.btn-primary,.rcv-btn.primary):not(:disabled):not(#nseAdd):not(#ux0#ux1#ux2){background:var(--ux-go)!important;background-image:none!important;border-color:var(--ux-go)!important;color:#fff!important}
+html body :is(.btn.btn-primary,.rcv-btn.primary):not(:disabled):not(#nseAdd):not(#ux0#ux1#ux2) :is(span,b,strong,svg){color:#fff!important}
+html body :is(.btn.btn-primary,.rcv-btn.primary):not(:disabled):not(#nseAdd):not(#ux0#ux1#ux2):hover{background:var(--ux-go-h)!important;border-color:var(--ux-go-h)!important}
+/* criterion 10: «أضفها» (expenses) is secondary next to «افتح الوردية»; selected chips/toggles are a tint, not a solid block that outshouts the action */
+html body #nseAdd:not(#ux0#ux1#ux2){background:#ffffff!important;background-image:none!important;color:#1d2733!important;border:1px solid #d5dbe2!important}
+html[data-nova-theme=dark] body #nseAdd:not(#ux0#ux1#ux2){background:#20262d!important;color:#e8eef3!important;border-color:#3a434d!important}
+html body :is(.chip,.nova-stock-chip,.nova-lang-btn,.nova-theme-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2){background:#e6f3fa!important;background-image:none!important;color:#0b6ea8!important;border:1px solid #0b6ea8!important;box-shadow:none!important}
+html body :is(.chip,.nova-stock-chip,.nova-lang-btn,.nova-theme-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2) *{color:inherit!important}
+html[data-nova-theme=dark] body :is(.chip,.nova-stock-chip,.nova-lang-btn,.nova-theme-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2){background:#16303f!important;color:#8fd0f2!important;border-color:#4f9cc4!important}
+/* criterion 22: only real warnings look like warnings. Loyalty tiers are a neutral pill with a small coloured dot; «مرتجع / إلغاء» is a normal secondary button (the warning colour lives in the confirm dialog). */
+html body .nova-tier-badge:not(#ux0#ux1#ux2){background:#f0f2f5!important;border:1px solid #d5dbe2!important;color:#1d2733!important;display:inline-flex!important;align-items:center;gap:4px}
+html[data-nova-theme=dark] body .nova-tier-badge:not(#ux0#ux1#ux2){background:#20262d!important;border-color:#3a434d!important;color:#e8eef3!important}
+html body .nova-tier-badge:not(#ux0#ux1#ux2)::before{content:'';width:8px;height:8px;border-radius:999px;background:#94a3b8;flex:none}
+html body .nova-tier-badge[data-tier=gold]:not(#ux0#ux1#ux2)::before{background:#d4a017}
+html body .nova-tier-badge[data-tier=bronze]:not(#ux0#ux1#ux2)::before{background:#b87333}
+html body .nova-act-return:not(#ux0#ux1#ux2){background:#ffffff!important;color:#1d2733!important;border:1px solid #d5dbe2!important}
+html[data-nova-theme=dark] body .nova-act-return:not(#ux0#ux1#ux2){background:#20262d!important;color:#e8eef3!important;border-color:#3a434d!important}
+/* criterion 11: groups sit further apart than the things inside them */
+html body .dlv-kpis:not(#ux0#ux1#ux2){gap:16px!important}
