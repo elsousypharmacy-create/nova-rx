@@ -71,8 +71,7 @@
     ['customers', 'العملاء'],
     ['reports', 'التقارير'],
     ['tools', 'الأدوات'],
-    ['purchases', 'الطلبيات', '/purchases'],
-    ['receiving', 'استلام الطلبيات'],
+    ['purchases', 'الطلبيات والاستلام', '/purchases'],
     ['settings', 'الإعدادات']
   ];
   var MORE_PAGES = { customers: 1, receiving: 1, reports: 1, settings: 1, tools: 1 };
@@ -149,7 +148,7 @@
     sheet.innerHTML = '<div class="nms-panel" role="dialog" aria-modal="true" aria-labelledby="novaMoreT"><h2 id="novaMoreT">المزيد</h2>'
       + MORE.concat(window.novaDelivery ? [['delivery', 'التوصيل']] : []).map(function (m) { /* DLV-02: delivery page when it is on */
         var cur = m[0] === p ? ' aria-current="page"' : '';
-        return m[2] ? '<a href="' + m[2] + '" class="nms-item"' + cur + '>' + m[1] + '</a>'
+        return m[2] ? '<a href="' + m[2] + (m[0] === 'purchases' && window.novaPurWaiting && window.novaPurWaiting() ? '#receive' : '') + '" class="nms-item"' + cur + '>' + m[1] + '</a>'
           : '<button type="button" class="nms-item" data-more="' + m[0] + '"' + cur + '>' + m[1] + '</button>';
       }).join('') + '</div>';
     document.body.appendChild(sheet);

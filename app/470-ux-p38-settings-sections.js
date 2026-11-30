@@ -6,17 +6,17 @@
   ['devices','الطابعات والأجهزة','Printers and devices'],
   ['stock','التشغيلات والصلاحية','Lots and expiry'],
   ['suppliers','الموردين','Suppliers'],
-  ['sync','الربط والمفاتيح','Connection and keys'],
+  ['sync','الربط بالخدمات','Integrations'],
   ['about','عن النظام','About']
  ];
  function isEn(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return document.documentElement.lang==='en'}}
  function T(ar,en){return isEn()?en:ar}
  function norm(s){return (window.novaNormAr?window.novaNormAr(s):String(s||'').toLowerCase()).trim()}
  function secOf(c){var id=c.id,h=((c.querySelector('h2,h3,h4')||{}).textContent)||'';
-  if(id==='novaSetupCard'||id==='novaOnboardingCard')return 'setup';
+  if(id==='novaSetupCard'||id==='novaOnboardingCard'||id==='novaPharmacyProfileCard')return 'setup';
   if(id==='novaAuthCard')return 'accounts';if(id==='novaDevicesCard')return 'devices';if(id==='novaAboutCard')return 'about';
-  if(id==='novaBackendCard'||/API|التكاملات|Integrations/i.test(h))return 'sync';
-  if(id==='novaPharmacyProfileCard'||id==='novaSaleSettingsCard'||id==='novaOffersCard'||id==='novaFullBackupCard'||c.querySelector('.nova-lang-switch')||/ضريبة|VAT|Tax/i.test(h))return 'general';
+  if(id==='novaBackendCard'||/API|التكاملات|الربط بالخدمات|Integrations|واتساب|WhatsApp/i.test(h))return 'sync';
+  if(id==='novaSaleSettingsCard'||id==='novaOffersCard'||id==='novaFullBackupCard'||c.querySelector('.nova-lang-switch')||/ضريبة|VAT|Tax/i.test(h))return 'general';
   if(/التشغيلات|الصلاحية|Lots|Expiry/i.test(h))return 'stock';if(/الموردين|Suppliers/i.test(h))return 'suppliers';return 'general'}
  var activeSec='general';
  function applyView(g,nav,qStr){

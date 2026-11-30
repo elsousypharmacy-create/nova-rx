@@ -1423,11 +1423,15 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     isOpen: function () { return open; }
   };
   // «الطلبيات» in the bar: opens the shell; when it is already open it opens the purchases sections window (طلب / استلام / سجل)
+  // NAV-RCV (stage 2): one receiving screen — «الطلبيات والاستلام» opens on «استلام» while an order is waiting to be received
+  function waiting() { try { var a = JSON.parse(localStorage.getItem('nova.purchase.orders') || '[]'); return Array.isArray(a) && a.some(function (p) { return p && Array.isArray(p.lines) && ['sent', 'accepted', 'partial'].indexOf(p.state) >= 0; }); } catch (er) { return false; } }
+  window.novaPurWaiting = waiting;
   nav.addEventListener('click', function (e) {
+    if (!open) nav.setAttribute('href', '/purchases' + (waiting() ? '#receive' : ''));
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1 || (!wide() && !open)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (open) { try { frame.contentWindow.__purShellToggleNav(); } catch (er) {} return; }
-    show('');
+    show(waiting() ? '#receive' : '');
   }, true);
   // any other app tab closes it (the app's own handler then switches the page)
   var bar = nav.closest('.nova-nav') || nav.parentNode;
@@ -1565,14 +1569,14 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('.nova-tab[data-page="tools"]');
-    if (!t || innerWidth < 781) return;
+    if (!t) return;
     e.preventDefault(); e.stopImmediatePropagation(); palette();
   }, true);
   document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'KeyK' || e.key === 'k')) { e.preventDefault(); palette(); } });
   var n = 0, iv = setInterval(function () { arrange(); if (++n > 40) clearInterval(iv); }, 250);
   addEventListener('resize', arrange);
   // an old link / bookmark to #tools opens the window over the sale page
-  function legacy() { if (document.body.dataset.activePage === 'tools' && innerWidth >= 781) { if (window.novaSwitchPage) window.novaSwitchPage('sale'); setTimeout(palette, 50); } }
+  function legacy() { if (document.body.dataset.activePage === 'tools') { if (window.novaSwitchPage) window.novaSwitchPage('sale'); setTimeout(palette, 50); } }
   new MutationObserver(legacy).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
   if (document.readyState === 'complete') legacy(); else addEventListener('load', legacy, { once: true });
 })();
