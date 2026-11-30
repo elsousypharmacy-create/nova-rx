@@ -11,6 +11,8 @@ try{if(localStorage.getItem('nova-rail-side')!=='left')document.documentElement.
  const tr=(ar,en)=>localStorage.getItem('nova-rx-language')==='en'?en:ar;
  const money=n=>(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+(localStorage.getItem('nova-rx-language')==='en'?' EGP':' ج.م');
  const invoiceCode=value=>String(value??'').trim().replace(/^\*|\*$/g,'').replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)-(d<'۰'?0x660:0x6f0))).toUpperCase();
+ /* S-38 = S-038 = S-000038 (sale numbers are stored zero-padded); anything that is not «S-digits» stays as typed */
+ const invoiceKey=value=>{const c=invoiceCode(value),m=/^S-?0*(\d+)$/.exec(c);return m?'S-'+(m[1]||'0'):c};
  const invoicePhone=value=>invoiceCode(value).replace(/[^0-9]/g,'');
  const payLbl=m=>m==='cash'?tr('نقدي','Cash'):m==='credit'?tr('آجل','Credit'):m==='mixed'?tr('مشترك','Mixed'):m==='card'?tr('بطاقة','Card'):m==='wallet'?tr('محفظة موبايل','Mobile wallet'):m==='instapay'?tr('إنستاباي','InstaPay'):m==='fawry'?tr('فوري','Fawry'):'—';
  const RET_REASONS=[['عيب/تالف',tr('عيب/تالف','Defective/damaged')],['خطأ في الصرف',tr('خطأ في الصرف','Dispensing error')],['رجوع العميل',tr('رجوع العميل','Customer return')],['انتهاء صلاحية',tr('انتهاء صلاحية','Expired')]];
@@ -223,7 +225,7 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
  const per=window.__novaInvPer||'all',nowP=new Date(),dayOf=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),today0=dayOf(nowP),yday0=new Date(nowP.getFullYear(),nowP.getMonth(),nowP.getDate()-1).getTime(),week0=new Date(nowP.getFullYear(),nowP.getMonth(),nowP.getDate()-6).getTime();
  const inPer=at=>{const d=new Date(at);if(isNaN(d))return per==='all';const t=dayOf(d);return per==='all'?true:per==='today'?t===today0:per==='yday'?t===yday0:per==='week'?t>=week0&&t<=today0:per==='month'?d.getFullYear()===nowP.getFullYear()&&d.getMonth()===nowP.getMonth():true};
  const phoneQuery=/^[+٠-٩۰-۹0-9 ()-]+$/.test(filter.trim()) ? invoicePhone(filter) : '';
- const exact=saved.filter(i=>filter.trim()&&invoiceCode(i.id)===invoiceCode(filter));
+ const exact=saved.filter(i=>filter.trim()&&(invoiceCode(i.id)===invoiceCode(filter)||(/^S-?\d+$/.test(invoiceCode(filter))&&invoiceKey(i.id)===invoiceKey(filter))));
  const sl=exact.length?exact:saved.filter(i=>inPer(i.at)&&(
   [i.id,i.customer,i.date,i.items].some(value=>nAr(value).includes(q)) || (phoneQuery&&i.phone.includes(phoneQuery))
  ));
@@ -660,7 +662,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   const code=invoiceCode(input.value);
   if(!code)return;
   const pool=(window.novaSales?.uiList?window.novaSales.uiList(0):window.novaSales?.list()||[]);
-  let matches=pool.filter(x=>x.source!=='DEMO'&&invoiceCode(x.number)===code);
+  let matches=pool.filter(x=>x.source!=='DEMO'&&(invoiceCode(x.number)===code||(/^S-?\d+$/.test(code)&&invoiceKey(x.number)===invoiceKey(code))));
   if(!matches.length&&window.novaArchive?.lookup){const hit=await window.novaArchive.lookup(code);if(hit&&hit.source!=='DEMO')matches=[hit];}
   if(matches.length===1){input.select();openInvoiceDetails(matches[0].id,input)}
   else if(/^S-/.test(code)&&!matches.length){
