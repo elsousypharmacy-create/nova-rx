@@ -121,3 +121,6 @@ html[data-nova-theme=light] body :is(#novaSupplierCheques .nsc-chip,#novaPharmac
 html body #novaPageView .nova-ux-dup:not(#ux0#ux1#ux2){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;margin:0!important;padding:0!important;border:0!important}
 /* receiving: the three tool buttons (orders waiting / photo / more) share one look in light */
 html[data-nova-theme=light] body .rcv-tool:not(#ux0#ux1#ux2){background:#fff!important;border:1px solid #d5dbe2!important;color:#1d1d1f!important}
+/* layout: last off-grid gaps (shift source switch 3px → 4, period KPIs rows 10 → 12) */
+html body #novaPageView .nse-src:not(#ux0#ux1#ux2){padding:4px!important;gap:4px!important}
+html body #novaPageView .nova-kpis-period:not(#ux0#ux1#ux2){row-gap:12px!important;column-gap:12px!important}
