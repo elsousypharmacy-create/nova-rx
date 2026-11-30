@@ -35,6 +35,7 @@ await t('cashier export is blocked, no download, and the denial is logged and sh
   await mkAccounts(); await page.evaluate(() => novaAuth.signIn('Sara', 'pass123'));
   page.on('dialog', d => d.accept());
   await openTab('invoices');
+  await page.waitForTimeout(1200); // ARCH-02 redraw
   let downloaded = false; page.once('download', () => { downloaded = true; });
   await page.evaluate(()=>{const k=document.querySelector('#novaPageView .nova-kebab');if(k)k.open=true}).then(()=>page.locator('#novaSalesExport').click()); await page.waitForTimeout(400);
   assert.equal(downloaded, false); assert.equal(await page.locator('#novaReauth').count(), 0);
