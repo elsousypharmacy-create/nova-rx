@@ -122,6 +122,18 @@ assert.equal(j.kpis.delivered, 3); ok('board: custody 485 EGP with the winner, 3
 [s, j] = await call('GET', 'board', null, OTHER); assert.equal(s, 200); assert.equal(j.jobs.length, 0); assert.equal(j.drivers.length, 0);
 [s] = await call('POST', 'job/ready', { id: B }, OTHER); assert.equal(s, 404); ok('another pharmacy sees none of these jobs and cannot touch them');
 [s] = await call('POST', 'deliver', { id: B }, loserTok); assert.equal(s, 404); ok('a driver cannot act on another driver\'s job');
+// open pharmacy screen (DLV-04): no token from the NOVA origin works; other origins, no origin and driver routes still refuse
+{
+  const ORIGIN = 'https://nova-rx-preview.elsousypharmacy.workers.dev';
+  const oenv = { ...env, NOVA_DLV_OPEN: '1', CORS_ALLOW_ORIGINS: ORIGIN };
+  const go = async (method, path, origin, e = oenv) => { const r = await handle(new Request('https://x.test/api/v1/dlv/' + path, { method, headers: { 'Content-Type': 'application/json', ...(origin ? { Origin: origin } : {}) }, ...(method === 'POST' ? { body: '{}' } : {}) }), e); return [r.status, await r.json()]; };
+  let [st, jj] = await go('GET', 'board', ORIGIN); assert.equal(st, 200); assert.ok(Array.isArray(jj.jobs) && jj.jobs.length > 0);
+  [st] = await go('GET', 'board', 'https://evil.example'); assert.equal(st, 401);
+  [st] = await go('GET', 'board', null); assert.equal(st, 401);
+  [st] = await go('GET', 'board', ORIGIN, env); assert.equal(st, 401);
+  [st] = await go('GET', 'me', ORIGIN); assert.equal(st, 401);
+  ok('open pharmacy screen: only with NOVA_DLV_OPEN=1 and the NOVA origin; driver routes still need the PIN session');
+}
 // driver web app served by the Worker (DLV-03)
 {
   const get = (path, e = env) => handle(new Request('https://x.test' + path), e);

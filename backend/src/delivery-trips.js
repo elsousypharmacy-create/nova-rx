@@ -417,6 +417,15 @@ export function registerDlvRoutes(route, { errorResponse }, { authenticate }) {
     }
     try {
       if (kind === 'public') return { ok: true, ...(await handler({ db: env.DB, kv: env.KV, t: String(env.NOVA_TENANT_ID || 'default'), body, env })), requestId };
+      // DLV-04 (owner 2026-11-30 «شيل الحماية دي», told that customer names/phones/addresses become readable by anyone with the URL):
+      // with NOVA_DLV_OPEN=1 the pharmacy screen works with no sign-in when the request comes from an allowed NOVA origin.
+      // Driver routes still need the driver's PIN session. A request that does send a token is checked as before.
+      if (kind === 'staff' && String(env.NOVA_DLV_OPEN) === '1' && !request.headers.get('Authorization')) {
+        const origin = request.headers.get('Origin') || '';
+        const allowed = String(env.CORS_ALLOW_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean);
+        if (!origin || !allowed.includes(origin)) return errorResponse('AUTH_REQUIRED', 'سجّل الدخول الأول.', 401, requestId);
+        return { ok: true, ...(await handler({ db: env.DB, kv: env.KV, t: String(env.NOVA_TENANT_ID || 'default'), body, url, ctx: { actor: 'pharmacy', manager: true, driverId: null }, env })), requestId };
+      }
       const a = await authenticate(request, env);
       if (a.fail) return errorResponse(a.fail.code, a.fail.message_ar, a.fail.status, requestId);
       const ss = a.session;

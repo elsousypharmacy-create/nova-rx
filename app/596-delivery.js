@@ -66,9 +66,10 @@
   }
   function req(method, path, body) {
     return token().then(function (t) {
-      if (!t) { needLogin = true; return { status: 401, j: { ok: false, code: 'AUTH_REQUIRED' } }; }
+      // DLV-04: no token is fine (the server lets the NOVA page in without sign-in); the form shows only if the server still says 401
       return send(method, path, body, t).then(function (r) {
-        if (r.status !== 401) return r;
+        if (r.status !== 401) { needLogin = false; return r; }
+        if (!t) { needLogin = true; return r; }
         tok = null; ss('nova.dlv.token', null); // expired access token: one quiet refresh, then ask to sign in
         return refresh().then(function (t2) { if (t2) return send(method, path, body, t2); needLogin = true; return r; });
       });
@@ -159,7 +160,7 @@
       if (r.status === 200) { data = r.j; err = ''; }
       else if (needLogin) err = 'login';
       else err = r.j.code === 'DLV_OFFLINE' || r.status === 0 ? T('سيرفر التوصيل مش متوصل. الفواتير بتتحفظ على الجهاز وتتبعت لما يرجع.', 'Delivery server unreachable. Invoices are kept on this device and sent when it is back.')
-        : r.j.code === 'DLV_DISABLED' ? T('التوصيل مش مفعّل على السيرفر.', 'Delivery is not enabled on the server.') : (r.j.message_ar || T('حصلت مشكلة. حاول تاني.', 'Something went wrong.'));
+        : r.j.code === 'DLV_DISABLED' || r.j.code === 'NOT_FOUND' ? T('التوصيل مش مفعّل على السيرفر.', 'Delivery is not enabled on the server.') : (r.j.message_ar || T('حصلت مشكلة. حاول تاني.', 'Something went wrong.'));
       draw(); badge();
     });
   }

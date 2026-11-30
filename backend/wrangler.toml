@@ -45,6 +45,8 @@ NOVA_WA_BRIDGE_INTAKE = "1"
 NOVA_WA_BRIDGE_DIRECT = "1"
 # DLV-03 (owner 2026-11-30 «اتعامل و ارفعه»): NOVA Delivery routes /api/v1/dlv/* + the driver app at /delivery/.
 NOVA_DELIVERY = "1"
+# DLV-04 (owner 2026-11-30 «شلها دلوقتي»): the «التوصيل» page needs no sign-in from the NOVA origin (drivers still use their PIN).
+NOVA_DLV_OPEN = "1"
 CORS_ALLOW_ORIGINS = "https://nova-rx-preview.elsousypharmacy.workers.dev"
 [[env.staging.d1_databases]]
 binding = "DB"
@@ -67,6 +69,8 @@ NOVA_SYNC = "1"
 NOVA_SALES_WRITES = "1"
 # DLV-03 (owner 2026-11-30 «اتعامل و ارفعه»): NOVA Delivery routes /api/v1/dlv/* + the driver app at /delivery/.
 NOVA_DELIVERY = "1"
+# DLV-04 (owner 2026-11-30 «شلها دلوقتي»): the «التوصيل» page needs no sign-in from the NOVA origin (drivers still use their PIN).
+NOVA_DLV_OPEN = "1"
 CORS_ALLOW_ORIGINS = "https://nova-rx-preview.elsousypharmacy.workers.dev"
 [[env.production.d1_databases]]
 binding = "DB"
