@@ -277,6 +277,9 @@
     } catch (_) {}
   }
   window.novaAddTick = addTick;
+  // UX-STD perf: building the audio engine took ~0.3 s inside the FIRST scan of the day. It is built while the app is idle
+  // (it stays suspended until the first key or click, which resumes it), so the first item is added as fast as the rest.
+  try { (window.requestIdleCallback || function (f) { setTimeout(f, 3000); })(function () { try { if (localStorage.getItem('nova-rx-add-sound') === '0') return; var AC = window.AudioContext || window.webkitAudioContext; if (AC && !actx) actx = new AC(); } catch (_) {} }, { timeout: 5000 }); addEventListener('pointerdown', function r() { try { if (actx && actx.state === 'suspended') actx.resume(); } catch (_) {} }, { capture: true, once: true }); } catch (_) {}
   var lastQty = null, lastTotal = null;
   function rowQty() {
     var m = {}, ins = document.querySelectorAll('#invoiceTableBody .qty-input[data-id]');
