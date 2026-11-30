@@ -2434,7 +2434,7 @@
 
       // Local sales ledger (this device only). Newest first, capped; failures are reported, never silent.
       window.novaSales = (function () {
-        const KEY = 'nova-rx-sales-v1', MAX = 1000;
+        const KEY = 'nova-rx-sales-v1', MAX = 6000; // ARCH-01: invoices older than yesterday move to the archive (app/435), so this is only a safety cap
         const RKEY = 'nova-rx-returns-v1', round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
         const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
         const readRO = () => novaMemo('sales', read);
@@ -2542,7 +2542,7 @@
             // Tender reversal: same method as the sale. Card refunds are MOCKED (no gateway): reference only. Cash leaves the drawer.
             const tender = { method: sale.payment, amount: q.amount, direction: 'refund', mock: sale.payment === 'card', ref: sale.payment === 'card' ? 'MOCK-' + id.slice(0, 8).toUpperCase() : null };
             const r = { id, saleId: sale.id, number: sale.number, at: new Date().toISOString(), kind: 'return', ...(extra || {}), reason: text.slice(0, 200), lines: q.lines, amount: q.amount, method: sale.payment, tender, lotsRestored: rv.lots, costReversed: rv.cost };
-            try { const all = this.returns(); all.unshift(r); localStorage.setItem(RKEY, JSON.stringify(all.slice(0, 1000))); try { if (window.novaSync) window.novaSync.afterReturn(sale, r); } catch (_) { /* S1-03: local stock movement only; never blocks a return */ } return { ok: true, ret: r }; } catch (_) { return { ok: false, error: 'storage' }; }
+            try { const all = this.returns(); all.unshift(r); localStorage.setItem(RKEY, JSON.stringify(all.slice(0, MAX))); try { if (window.novaSync) window.novaSync.afterReturn(sale, r); } catch (_) { /* S1-03: local stock movement only; never blocks a return */ } return { ok: true, ret: r }; } catch (_) { return { ok: false, error: 'storage' }; }
           }
         };
       })();
@@ -2608,37 +2608,46 @@
         };
         const rawLotsRO = () => novaMemo('lots', rawLots); // PERF-03: read-only callers only
         const hasLots = key => { const k = keyOf(key); return !!k && rawLotsRO().some(x => x.key === k); };
-        const lots = (key, now) => {
-          const k = keyOf(key), warnDays = nearExpiryDays();
+        // ARCH-01: invoices moved to the archive leave their stock effect here (small, in localStorage): per item box units sold
+        // (`sold`) and per lot units taken (`lots`). `pending` = ids being moved right now (counted by the fold, skipped in the list).
+        const FK = 'nova-rx-sales-fold-v1';
+        const foldState = () => novaMemo('fold', () => { try { const o = JSON.parse(localStorage.getItem(FK) || 'null'); if (o && o.v === 1 && o.sold && o.lots && Array.isArray(o.pending)) return o; } catch (_) {} return { v: 1, sold: {}, lots: {}, pending: [], count: 0 }; });
+        const pendingSet = () => novaMemo('foldPending', () => new Set(foldState().pending));
+        const lotList = k => {
           const map = new Map();
           rawLotsRO().filter(x => x.key === k).forEach(x => {
-            const id = x.lot + '\u0000' + x.expiry;
+            const id = x.lot + ' ' + x.expiry;
             if (!map.has(id)) map.set(id, { key: k, lot: x.lot, expiry: x.expiry, receivedQty: 0, onHand: 0, cost: Number(x.cost) || 0, location: String(x.location || '') });
             const e = map.get(id); e.receivedQty += x.qty; e.onHand += x.qty; { const p = Number(x.price); if (Number.isFinite(p) && p > 0) e.price = p; }
           });
-          const list = [...map.values()].sort((a, b) => (isOpen(b) - isOpen(a)) || a.expiry.localeCompare(b.expiry) || a.lot.localeCompare(b.lot));
+          const used = foldState().lots[k];
+          if (used) for (const id in used) { const e = map.get(id); if (e) e.onHand = Math.max(0, clean(e.onHand - (Number(used[id]) || 0))); }
+          return [...map.values()].sort((a, b) => (isOpen(b) - isOpen(a)) || a.expiry.localeCompare(b.expiry) || a.lot.localeCompare(b.lot));
+        };
+        // One sold line taken from the lots: its own lots first, then FEFO (unexpired first). Same rule for the live view and the archive fold.
+        const allocLine = (list, l, rqi, now) => {
+          const nq = Math.max(0, (Number(l.qty) || 0) - (rqi || 0)), uf = Number(l.unitFactor) > 0 ? Number(l.unitFactor) : 1;
+          let net = clean(uf > 1 ? nq / uf : nq); // box units
+          if (net <= 0) return;
+          if (Array.isArray(l.lots) && l.lots.length) {
+            for (const al of l.lots) {
+              if (net <= 0) break;
+              const m = list.find(x => x.lot === al.lot && (!al.expiry || x.expiry === al.expiry) && x.onHand > 0) || list.find(x => x.lot === al.lot && x.onHand > 0);
+              if (m) { const d = Math.min(m.onHand, net, Number(al.qty) || net); m.onHand -= d; net -= d; }
+            }
+          }
+          if (net > 0) {
+            for (const x of list) { if (net <= 0) break; if (daysUntil(x.expiry, now) >= 0 && x.onHand > 0) { const d = Math.min(x.onHand, net); x.onHand -= d; net -= d; } }
+            for (const x of list) { if (net <= 0) break; if (x.onHand > 0) { const d = Math.min(x.onHand, net); x.onHand -= d; net -= d; } }
+          }
+        };
+        const lots = (key, now) => {
+          const k = keyOf(key), warnDays = nearExpiryDays();
+          const list = lotList(k);
           if (!list.length) return [];
           // PERF-03: sold lines indexed by item once (oldest sale first, lines in order — same order as before)
-          const sold = novaMemo('soldByKey', () => { const by = new Map(); [...(window.novaSales.listRO || window.novaSales.list)()].reverse().forEach(s => s.lines.forEach((l, i) => { const kk = keyOf(l); let a = by.get(kk); if (!a) by.set(kk, a = []); a.push([s, l, i]); })); return by; });
-          (sold.get(k) || []).forEach(([s, l, i]) => {
-            const rq = window.novaSales.returnedQty(s.id);
-            {
-              const nq = Math.max(0, (Number(l.qty) || 0) - (rq[i] || 0)), uf = Number(l.unitFactor) > 0 ? Number(l.unitFactor) : 1;
-              let net = clean(uf > 1 ? nq / uf : nq); // box units
-              if (net <= 0) return;
-              if (Array.isArray(l.lots) && l.lots.length) {
-                for (const al of l.lots) {
-                  if (net <= 0) break;
-                  const m = list.find(x => x.lot === al.lot && (!al.expiry || x.expiry === al.expiry) && x.onHand > 0) || list.find(x => x.lot === al.lot && x.onHand > 0);
-                  if (m) { const d = Math.min(m.onHand, net, Number(al.qty) || net); m.onHand -= d; net -= d; }
-                }
-              }
-              if (net > 0) {
-                for (const x of list) { if (net <= 0) break; if (daysUntil(x.expiry, now) >= 0 && x.onHand > 0) { const d = Math.min(x.onHand, net); x.onHand -= d; net -= d; } }
-                for (const x of list) { if (net <= 0) break; if (x.onHand > 0) { const d = Math.min(x.onHand, net); x.onHand -= d; net -= d; } }
-              }
-            }
-          });
+          const sold = novaMemo('soldByKey', () => { const by = new Map(), skip = pendingSet(); [...(window.novaSales.listRO || window.novaSales.list)()].reverse().forEach(s => { if (skip.has(s.id)) return; s.lines.forEach((l, i) => { const kk = keyOf(l); let a = by.get(kk); if (!a) by.set(kk, a = []); a.push([s, l, i]); }); }); return by; });
+          (sold.get(k) || []).forEach(([s, l, i]) => allocLine(list, l, window.novaSales.returnedQty(s.id)[i], now));
           return list.map(x => {
             if (isOpen(x)) return { ...x, daysLeft: daysUntil(x.expiry, now), expired: false, unknownExpiry: true, recalled: isRecalled(k, x.lot), nearExpiry: false };
             const daysLeft = daysUntil(x.expiry, now), expired = daysLeft < 0;
@@ -2725,8 +2734,9 @@
           return { ok: true, value: c.stockFraction };
         };
         const sold = key => {
-          let n = 0;
-          window.novaSales.list().forEach(s => {
+          let n = Number(foldState().sold[key]) || 0; const skip = pendingSet();
+          (window.novaSales.listRO || window.novaSales.list)().forEach(s => {
+            if (skip.has(s.id)) return;
             const rq = window.novaSales.returnedQty(s.id);
             s.lines.forEach((l, i) => {
               if (keyOf(l) !== key) return;
@@ -2747,6 +2757,27 @@
             m.set(k, clean((m.get(k) || 0) + r.value));
           }
           return { ok: true, map: m };
+        };
+        // ARCH-01: stock effect of the OLDEST invoices (oldest first) — exactly what lots()/sold() would take for them now.
+        // Returns { sold:{key:boxes}, lots:{key:{lotId:units}}, perSale:{saleId:{lineIdx:[[lotId,units]]}} }; writes nothing.
+        const foldDelta = (batch, now) => {
+          const out = { sold: {}, lots: {}, perSale: {} }, lists = new Map();
+          for (const s of batch) {
+            const rq = window.novaSales.returnedQty(s.id);
+            s.lines.forEach((l, i) => {
+              const k = keyOf(l), net = (Number(l.qty) || 0) - (rq[i] || 0);
+              if (net > 0) { const f = Number(l.unitFactor) > 0 ? Number(l.unitFactor) : 1; out.sold[k] = (out.sold[k] || 0) + (f > 1 ? net / f : (lineBoxQty(l, net).value || net)); }
+              if (!lists.has(k)) lists.set(k, lotList(k));
+              const list = lists.get(k); if (!list.length) return;
+              const before = list.map(x => x.onHand);
+              allocLine(list, l, rq[i], now);
+              const took = [];
+              list.forEach((x, j) => { const d = clean(before[j] - x.onHand); if (d > 0) { const id = x.lot + ' ' + x.expiry; took.push([id, d]); const m = out.lots[k] || (out.lots[k] = {}); m[id] = clean((m[id] || 0) + d); } });
+              if (took.length) (out.perSale[s.id] || (out.perSale[s.id] = {}))[i] = took;
+            });
+          }
+          for (const k in out.sold) out.sold[k] = clean(out.sold[k]);
+          return out;
         };
         const avail = (key, owner, hs) => {
           const held = hs.filter(h => h.key === key && h.owner !== owner).reduce((t, h) => t + h.qty, 0);
@@ -2773,6 +2804,7 @@
         const save = a => { try { localStorage.setItem(HK, JSON.stringify(a)); return true; } catch (_) { return false; } };
         return {
           keyOf, available: (key, owner) => avail(keyOf(key), owner, holds()), holds,
+          _fold: { KEY: FK, state: foldState, delta: foldDelta },
           boxQty: l => { const r = lineBoxQty(l); return r.ok ? r.value : 0; },
           hasLots, lots, fefoPick, addLot, hasReceiptLine, setLots, clearLots, OPEN_LOT, isOpeningLot: isOpen,
           recalls, isRecalled,
