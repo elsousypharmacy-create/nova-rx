@@ -2,6 +2,22 @@
     (function () {
       "use strict";
 
+      // PERF-03 (stress test 30 Nov): read cache. A parsed storage value is kept until ANY localStorage write (this tab or
+      // another tab), so a page that reads the same big key thousands of times parses it once. Cached values are SHARED:
+      // only read-only code may use them (writers keep reading fresh copies).
+      const novaMemo = window.novaMemo || (() => {
+        const m = new Map(), S = Storage.prototype, set0 = S.setItem, rm0 = S.removeItem, clr0 = S.clear;
+        const drop = st => { try { if (st === window.localStorage) m.clear(); } catch (_) { m.clear(); } };
+        S.setItem = function (k, v) { drop(this); return set0.call(this, k, v); };
+        S.removeItem = function (k) { drop(this); return rm0.call(this, k); };
+        S.clear = function () { drop(this); return clr0.call(this); };
+        window.addEventListener('storage', () => m.clear());
+        const f = (name, build) => { if (m.has(name)) return m.get(name); const v = build(); m.set(name, v); return v; };
+        f.clear = () => m.clear();
+        return f;
+      })();
+      window.novaMemo = novaMemo;
+
       // --- DEMO DATA REPOSITORY ---
       const DEMO_PRODUCTS = [
         { id: "PRD001", barcode: "6281001234567", name: "كونكور 5 مجم (Concor 5mg)", generic: "Bisoprolol Fumarate", form: "30 Tabs", price: 38.50, stock: 45, category: "Chronic", packaging: { stripsPerBox: 3, unitsPerStrip: 10 } },
@@ -2421,8 +2437,10 @@
         const KEY = 'nova-rx-sales-v1', MAX = 1000;
         const RKEY = 'nova-rx-returns-v1', round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
         const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
+        const readRO = () => novaMemo('sales', read);
         return {
           list: read,
+          listRO: readRO, // PERF-03: shared cached copy — never mutate
           add(sale) {
             try {
               const all = read();
@@ -2435,8 +2453,8 @@
           },
           // Returns (refunds). Stored apart from the sale; the sale is never edited. Refund goes back to the original payment method.
           returns() { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.saleId && Array.isArray(x.lines)) : []; } catch (_) { return []; } },
-          returnedQty(saleId) { const m = {}; this.returns().filter(r => r.saleId === saleId).forEach(r => r.lines.forEach(l => { m[l.idx] = (m[l.idx] || 0) + l.qty; })); return m; },
-          returnedAmount(saleId) { return round2(this.returns().filter(r => r.saleId === saleId).reduce((t, r) => t + (Number(r.amount) || 0), 0)); },
+          returnedQty(saleId) { const idx = novaMemo('retQtyBySale', () => { const by = new Map(); this.returns().forEach(r => { const m = by.get(r.saleId) || {}; r.lines.forEach(l => { m[l.idx] = (m[l.idx] || 0) + l.qty; }); by.set(r.saleId, m); }); return by; }); return Object.assign({}, idx.get(saleId)); },
+          returnedAmount(saleId) { const idx = novaMemo('retAmtBySale', () => { const by = new Map(); this.returns().forEach(r => by.set(r.saleId, (by.get(r.saleId) || 0) + (Number(r.amount) || 0))); return by; }); return round2(idx.get(saleId) || 0); },
           quoteReturn(sale, qtyByIdx) {
             const done = this.returnedQty(sale.id);
             const net = sale.lines.map(l => (l.price * l.qty) - (l.discount || 0));
@@ -2578,7 +2596,7 @@
         const receiptMarkers = () => lotRecords().find(record => Array.isArray(record?.receiptRefs))?.receiptRefs || [];
         const hasReceiptLine = ref => receiptMarkers().includes(ref);
         const recalls = () => { try { const a = JSON.parse(localStorage.getItem(RCK) || '[]'); return Array.isArray(a) ? a.filter(r => r && r.key && r.lot) : []; } catch (_) { return []; } };
-        const isRecalled = (key, lot) => recalls().some(r => r.key === keyOf(key) && r.lot === lot);
+        const isRecalled = (key, lot) => novaMemo('recalls', recalls).some(r => r.key === keyOf(key) && r.lot === lot);
         const saveLots = (lots, receiptRef) => {
           try {
             if (localStorage.getItem('nova.receipt-transaction-v1')) return false;
@@ -2588,21 +2606,23 @@
             return true;
           } catch (_) { return false; }
         };
-        const hasLots = key => { const k = keyOf(key); return !!k && rawLots().some(x => x.key === k); };
+        const rawLotsRO = () => novaMemo('lots', rawLots); // PERF-03: read-only callers only
+        const hasLots = key => { const k = keyOf(key); return !!k && rawLotsRO().some(x => x.key === k); };
         const lots = (key, now) => {
           const k = keyOf(key), warnDays = nearExpiryDays();
           const map = new Map();
-          rawLots().filter(x => x.key === k).forEach(x => {
+          rawLotsRO().filter(x => x.key === k).forEach(x => {
             const id = x.lot + '\u0000' + x.expiry;
             if (!map.has(id)) map.set(id, { key: k, lot: x.lot, expiry: x.expiry, receivedQty: 0, onHand: 0, cost: Number(x.cost) || 0, location: String(x.location || '') });
             const e = map.get(id); e.receivedQty += x.qty; e.onHand += x.qty; { const p = Number(x.price); if (Number.isFinite(p) && p > 0) e.price = p; }
           });
           const list = [...map.values()].sort((a, b) => (isOpen(b) - isOpen(a)) || a.expiry.localeCompare(b.expiry) || a.lot.localeCompare(b.lot));
           if (!list.length) return [];
-          [...window.novaSales.list()].reverse().forEach(s => {
+          // PERF-03: sold lines indexed by item once (oldest sale first, lines in order — same order as before)
+          const sold = novaMemo('soldByKey', () => { const by = new Map(); [...(window.novaSales.listRO || window.novaSales.list)()].reverse().forEach(s => s.lines.forEach((l, i) => { const kk = keyOf(l); let a = by.get(kk); if (!a) by.set(kk, a = []); a.push([s, l, i]); })); return by; });
+          (sold.get(k) || []).forEach(([s, l, i]) => {
             const rq = window.novaSales.returnedQty(s.id);
-            s.lines.forEach((l, i) => {
-              if (keyOf(l) !== k) return;
+            {
               const nq = Math.max(0, (Number(l.qty) || 0) - (rq[i] || 0)), uf = Number(l.unitFactor) > 0 ? Number(l.unitFactor) : 1;
               let net = clean(uf > 1 ? nq / uf : nq); // box units
               if (net <= 0) return;
@@ -2617,7 +2637,7 @@
                 for (const x of list) { if (net <= 0) break; if (daysUntil(x.expiry, now) >= 0 && x.onHand > 0) { const d = Math.min(x.onHand, net); x.onHand -= d; net -= d; } }
                 for (const x of list) { if (net <= 0) break; if (x.onHand > 0) { const d = Math.min(x.onHand, net); x.onHand -= d; net -= d; } }
               }
-            });
+            }
           });
           return list.map(x => {
             if (isOpen(x)) return { ...x, daysLeft: daysUntil(x.expiry, now), expired: false, unknownExpiry: true, recalled: isRecalled(k, x.lot), nearExpiry: false };
@@ -2913,7 +2933,7 @@
           cancelled,
           numberTaken(number) {
             const n = String(number);
-            return window.novaSales.list().some(x => String(x.number) === n) || cancelled().some(x => String(x.number) === n);
+            return (window.novaSales.listRO || window.novaSales.list)().some(x => String(x.number) === n) || cancelled().some(x => String(x.number) === n);
           },
           cancel(rec, reason) {
             try { const all = cancelled(); all.unshift({ id: String(rec.id || rec.saleNumber || rec.number) + ':' + Date.now(), number: String(rec.saleNumber || rec.number), status: 'cancelled', at: new Date().toISOString(), reason: String(reason || '').slice(0, 200), total: Number(rec.total) || 0, lines: Array.isArray(rec.lines) ? rec.lines.length : 0 }); localStorage.setItem(CK, JSON.stringify(all.slice(0, 1000))); return true; } catch (_) { return false; }
@@ -2944,7 +2964,7 @@
         if (tp.ok) tp.rounding = R.rounding;
         if (tp.ok && m === "wallet") { // the same transaction number on another saved sale is almost always a double entry or reuse
           const w = tp.tenders.find(x => x.ref), k = state.invoiceKey;
-          if (w && window.novaSales.list().some(s => s.id !== k && Array.isArray(s.tenders) && s.tenders.some(x => x.method === w.method && x.ref && x.ref.toLowerCase() === w.ref.toLowerCase()))) return { ok: false, error: 'ref-duplicate' };
+          if (w && (window.novaSales.listRO || window.novaSales.list)().some(s => s.id !== k && Array.isArray(s.tenders) && s.tenders.some(x => x.method === w.method && x.ref && x.ref.toLowerCase() === w.ref.toLowerCase()))) return { ok: false, error: 'ref-duplicate' };
         }
         return tp;
       }
@@ -2980,7 +3000,7 @@
         const cust = state.attachedCustomer;
         if (!cust || !cust.id || !(state.invoiceLines || []).length) return true;
         const saleId = state.invoiceKey || (state.invoiceKey = window.novaStock.newKey());
-        if (window.novaSales.list().some(x => x.id === saleId)) return true; // already saved: nothing new is charged
+        if ((window.novaSales.listRO || window.novaSales.list)().some(x => x.id === saleId)) return true; // already saved: nothing new is charged
         const { grandTotal } = recalculateFinancials();
         const tp = currentTenderPlan(grandTotal);
         if (!tp.ok || !(tp.credit > 0)) { state.creditApproval = null; return true; }
@@ -3009,7 +3029,7 @@
       async function ensureDiscountApproval() {
         if (!salePolicy.needsManager() || !(state.invoiceLines || []).length) return true;
         const saleId = state.invoiceKey || (state.invoiceKey = window.novaStock.newKey());
-        if (window.novaSales.list().some(x => x.id === saleId)) return true;
+        if ((window.novaSales.listRO || window.novaSales.list)().some(x => x.id === saleId)) return true;
         const { manualDiscount: actualDiscount } = recalculateFinancials(); // offers/coupons are not manual: only manual discounts need approval
         const gross =Math.round(state.invoiceLines.reduce((s, l) => s + lineSegments(l).reduce((a, g) => a + (g.qty * g.price), 0), 0) * 100);
         const disc = Math.round((state.invoiceLines.reduce((s, l) => s + (Number(l.discount) || 0), 0) + (Number(actualDiscount) || 0)) * 100);
@@ -3064,7 +3084,7 @@
         const cashRec = tp.received;
 
         const saleKey = state.invoiceKey || (state.invoiceKey = window.novaStock.newKey());
-        if (!window.novaSales.list().some(x => x.id === saleKey)) { // a key already in the ledger is a duplicate commit: no second stock check, add() is a no-op
+        if (!(window.novaSales.listRO || window.novaSales.list)().some(x => x.id === saleKey)) { // a key already in the ledger is a duplicate commit: no second stock check, add() is a no-op
           const c = window.novaStock.check(saleKey, state.invoiceLines);
           if (!c.ok) { window.novaStock.release(saleKey); closeCheckout(); renderInvoice(); showToast(c.recalled ? "ممنوع: تشغيلة مسحوبة (Recall): " + c.name : c.expired ? "ممنوع بيع صنف منتهي الصلاحية: " + c.name + " — المتاح الصالح " + c.available : c.error ? "تحويل الوحدة غير متاح: " + (c.name || "") : "المخزون لا يكفي: " + c.name + " — المتاح " + c.available, "error"); return; }
         }
