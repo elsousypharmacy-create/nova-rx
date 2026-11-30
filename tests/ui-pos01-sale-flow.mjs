@@ -50,9 +50,9 @@ try {
 
   const activeId = () => page.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.className));
 
-  await t('initial focus starts on #mainSearchInput in Customer mode', async () => {
+  await t('initial focus starts on #mainSearchInput in Product mode (owner: search starts with the item)', async () => {
     assert.equal(await activeId(), 'mainSearchInput');
-    assert.match(await page.locator('#searchModeTag').getAttribute('class'), /customer/);
+    assert.match(await page.locator('#searchModeTag').getAttribute('class'), /product/);
   });
 
   await t('touch/click on autocomplete suggestion adds item and keeps focus on #mainSearchInput', async () => {

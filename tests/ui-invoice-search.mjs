@@ -26,6 +26,9 @@ try {
   await expect(page.locator('#novaSplash')).toHaveCount(0);
   const saleSearch = page.locator('#mainSearchInput');
   await expect(saleSearch).toBeFocused();
+  // owner: the sale search starts with the item; the customer search is one tap on the mode tag
+  await expect(page.locator('#searchModeTag')).toHaveClass(/product/);
+  await page.locator('#btnAddLoyalty').click();
   await expect(page.locator('#searchModeTag')).toHaveClass(/customer/);
 
   await saleSearch.fill('عميل اختبار');
@@ -37,7 +40,8 @@ try {
   await expect(page.locator('#searchModeTag')).toHaveClass(/product/);
 
   await page.locator('#btnNewSale').click();
-  await expect(saleSearch).toBeFocused();
+  await expect(page.locator('#searchModeTag')).toHaveClass(/product/);
+  await page.locator('#btnAddLoyalty').click();
   await expect(page.locator('#searchModeTag')).toHaveClass(/customer/);
   await saleSearch.fill('٠١٠٠٠٠٠٠٠٠٢');
   await expect(page.locator('#suggestionsBox .suggestion-item')).toHaveCount(1);
