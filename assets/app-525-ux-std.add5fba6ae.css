@@ -356,3 +356,5 @@ html body #novaPageView :is(td,tr):not(#ux0#ux1#ux2){transition-duration:150ms!i
 html body .nx-item svg:not(#ux0#ux1#ux2):not(.ux-a){width:20px!important;height:20px!important}
 html body :is(.nova-kebab-pop,.toast):not(#ux0#ux1#ux2):not(.ux-a){box-shadow:var(--ds-shadow-2)!important}
 html body #novaPageView #novaPrintDay:not(#ux0#ux1#ux2):not(.ux-a):not(:focus-visible){box-shadow:none!important}
+html body :is(.nova-refresh-icon,.nova-receipt-width-btn,.nova-printer-toggle,.nova-stock-notice,#novaDupes p,.nsw-row,.nova-auth-form,.checkout-amount-display):not(#ux0#ux1#ux2):not(.ux-a){border-radius:8px!important}
+html body .modal-card:not(#ux0#ux1#ux2):not(.ux-a){border-radius:12px!important}

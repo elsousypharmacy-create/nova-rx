@@ -121,7 +121,7 @@ try {
     const { ctx, page, errors } = await open({ width: 390, height: 844 });
     assert.deepEqual(await bottomNav(page), ['البيع', 'الفواتير', 'الوردية', 'المخزون', 'المزيد'], 'owner bottom nav');
     await page.locator('#novaBottomNav [data-bnav=more]').click();
-    assert.deepEqual(await page.locator('#novaMoreSheet .nms-item').allInnerTexts(), ['العملاء', 'التقارير', 'الأدوات', 'الطلبيات', 'استلام الطلبيات', 'الإعدادات'], 'owner «المزيد»');
+    assert.deepEqual(await page.locator('#novaMoreSheet .nms-item').allInnerTexts(), ['العملاء', 'التقارير', 'الأدوات', 'الطلبيات والاستلام', 'الإعدادات'], 'owner «المزيد»');
     await page.locator('#novaMoreSheet [data-more=tools]').click(); await page.waitForSelector('.nth-tile');
     assert.equal(await page.locator('#novaBottomNav [data-bnav=more]').getAttribute('aria-current'), 'page', '«المزيد» marks the tools page');
     await shot(page, 'q21-tools-390');

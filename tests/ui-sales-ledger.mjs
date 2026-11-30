@@ -26,8 +26,8 @@ const sell = async (q, qty = 1) => {
 };
 await t('nothing saved before any sale; tabs say so honestly', async () => {
   assert.equal(await page.evaluate(() => window.novaSales.list().length), 0);
-  await page.locator('.nova-tab[data-page=invoices]').click(); assert.ok((await page.locator('#novaPageView, main, body').first().innerText()).includes('لا توجد فواتير محفوظة'));
-  await page.locator('.nova-tab[data-page=reports]').click(); assert.ok((await page.locator('body').innerText()).includes('لا توجد مبيعات محفوظة'));
+  await page.locator('.nova-tab[data-page=invoices]').click(); assert.ok((await page.locator('#novaPageView, main, body').first().innerText()).includes('لسه مفيش فواتير'));
+  await page.locator('.nova-tab[data-page=reports]').click(); assert.ok((await page.locator('body').innerText()).includes('لسه مفيش مبيعات'));
   await page.locator('.nova-tab[data-page=sale]').click();
 });
 await t('a completed sale is saved with real price, lines, totals, unique id', async () => {
