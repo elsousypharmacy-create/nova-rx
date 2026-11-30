@@ -5,6 +5,7 @@
 // separate; every change is an append-only event; repeated taps / retries never double a job, a trip or a cash entry.
 import { scopeFromSession } from './security/tenant.js';
 import { sha256Hex } from './auth/auth.js';
+import { DLV_ASSETS } from './delivery-assets.js';
 
 export const dlvEnabled = (env) => !!env && String(env.NOVA_DELIVERY) === '1';
 export const STATUSES = ['preparing', 'ready', 'assigned', 'out', 'delivered', 'failed', 'returned', 'cancelled'];
@@ -385,6 +386,24 @@ export async function ping(db, t, driverId, b, env) {
   if (lat == null || lng == null) throw bad();
   await run(db, 'UPDATE dlv_drivers SET last_lat = ?, last_lng = ?, last_acc = ?, last_at = ? WHERE tenant_id = ? AND id = ?', lat, lng, num(b.acc), nowS(env), t, driverId);
   return { ok: true };
+}
+
+// ---------- driver web app (DLV-03) ----------
+// GET /delivery/* (+ /fonts/cairo.woff) serves delivery/* bundled by tools/build-delivery-assets.mjs, on the same origin as the API.
+// Only while NOVA_DELIVERY=1. Returns null for any other path so the API router handles it.
+const b64 = (s) => { const x = atob(s), u = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) u[i] = x.charCodeAt(i); return u; };
+export function dlvAsset(request, env) {
+  if (!dlvEnabled(env)) return null;
+  const m = request.method.toUpperCase(); if (m !== 'GET' && m !== 'HEAD') return null;
+  const url = new URL(request.url), p = url.pathname;
+  if (p === '/delivery') return new Response(null, { status: 301, headers: { Location: '/delivery/' + url.search } });
+  const a = DLV_ASSETS[p === '/delivery/' ? '/delivery/index.html' : p];
+  if (!a) return p.startsWith('/delivery/') ? new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }) : null;
+  const fixed = /\.(png|woff)$/.test(p);
+  return new Response(m === 'HEAD' ? null : b64(a[1]), { status: 200, headers: {
+    'Content-Type': a[0], 'Cache-Control': fixed ? 'public, max-age=86400' : 'no-cache', 'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer', ...(a[0].startsWith('text/html') ? { 'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" } : {}) } });
 }
 
 // ---------- routes ----------

@@ -104,3 +104,8 @@ html body #novaDlvTab .nova-tab-badge[hidden]:not(#nx0){display:none!important}
  .nova-dlv .dlv-job{grid-template-columns:minmax(0,1fr) auto}
  .nova-dlv .dlv-job-acts{grid-column:1/-1;justify-content:flex-start}
 }
+/* DLV-03 sign-in to the NOVA server (production) */
+.nova-dlv .dlv-login input{height:44px;box-sizing:border-box;border-radius:12px;background:#0c0e12;border:.8px solid #2c343e;color:#e8edf3;font:inherit;font-size:14px;padding:0 12px;width:min(320px,100%)}
+.nova-dlv .dlv-login .dlv-btn{width:min(320px,100%)}
+.nova-dlv .dlv-login .dlv-err{color:#ff8a80;font-size:13px}
+html[data-nova-theme=light] .nova-dlv .dlv-login input{background:#fff;border-color:#dfe3e8;color:#1b2430}

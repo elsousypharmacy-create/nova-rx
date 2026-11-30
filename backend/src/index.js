@@ -26,7 +26,7 @@ import { registerTransferRoutes } from './transfers.js';
 import { registerCameraRoutes } from './cameras.js';
 import { registerBranchRoutes } from './branches.js';
 import { registerDeliveryRoutes } from './delivery.js';
-import { registerDlvRoutes } from './delivery-trips.js';
+import { registerDlvRoutes, dlvAsset } from './delivery-trips.js';
 import { registerDeployRoutes } from './deploys.js';
 import { registerWhatsAppRoutes } from './whatsapp-intake.js';
 import { registerWaBridgeRoutes } from './whatsapp-bridge.js';
@@ -110,6 +110,8 @@ registerDlvRoutes(route, { errorResponse }, { authenticate });
 registerExportRoute(route, { json, errorResponse }, { authenticate, requireReauth, normalizeRole });
 
 export async function handle(request, env = {}, ec = null) {
+  const page = dlvAsset(request, env); // DLV-03: the driver web app at /delivery/ (NOVA_DELIVERY=1 only)
+  if (page) return page;
   const res = await handleInner(request, env, ec);
   return hardeningEnabled(env) ? applySecurityHeaders(res) : res;
 }

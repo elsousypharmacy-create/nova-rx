@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { applyMigrations, loadMigrationsFromDir } from '../../backend/src/db/migrate.js';
 import { handle } from '../../backend/src/index.js';
 import { sha256Hex } from '../../backend/src/auth/auth.js';
@@ -121,4 +122,20 @@ assert.equal(j.kpis.delivered, 3); ok('board: custody 485 EGP with the winner, 3
 [s, j] = await call('GET', 'board', null, OTHER); assert.equal(s, 200); assert.equal(j.jobs.length, 0); assert.equal(j.drivers.length, 0);
 [s] = await call('POST', 'job/ready', { id: B }, OTHER); assert.equal(s, 404); ok('another pharmacy sees none of these jobs and cannot touch them');
 [s] = await call('POST', 'deliver', { id: B }, loserTok); assert.equal(s, 404); ok('a driver cannot act on another driver\'s job');
+// driver web app served by the Worker (DLV-03)
+{
+  const get = (path, e = env) => handle(new Request('https://x.test' + path), e);
+  let r = await get('/delivery'); assert.equal(r.status, 301); assert.equal(r.headers.get('Location'), '/delivery/');
+  r = await get('/delivery/'); assert.equal(r.status, 200); assert.match(r.headers.get('Content-Type'), /text\/html/); assert.match(await r.text(), /NOVA Delivery/);
+  assert.match(r.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
+  r = await get('/delivery/app.js'); assert.equal(r.status, 200); assert.equal(await r.text(), readFileSync(new URL('../../delivery/app.js', import.meta.url), 'utf8'));
+  r = await get('/delivery/icon-192.png'); assert.equal(r.headers.get('Content-Type'), 'image/png'); assert.deepEqual(Buffer.from(await r.arrayBuffer()), readFileSync(new URL('../../delivery/icon-192.png', import.meta.url)));
+  r = await get('/fonts/cairo.woff'); assert.equal(r.status, 200); assert.equal(r.headers.get('Content-Type'), 'font/woff');
+  r = await get('/delivery/nope.js'); assert.equal(r.status, 404);
+  r = await get('/delivery/', { ...env, NOVA_DELIVERY: '0' }); assert.notEqual(r.status, 200);
+  ok('driver app: /delivery/ served by the API Worker (same origin), byte-exact, CSP on the page, hidden when delivery is off');
+  const { build } = await import('../../tools/build-delivery-assets.mjs');
+  assert.equal(readFileSync(new URL('../../backend/src/delivery-assets.js', import.meta.url), 'utf8'), build(), 'run node tools/build-delivery-assets.mjs');
+  ok('backend/src/delivery-assets.js matches delivery/* (bundle not stale)');
+}
 console.log('PASS backend dlv: ' + n + ' checks');

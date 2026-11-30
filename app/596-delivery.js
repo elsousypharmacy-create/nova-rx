@@ -3,33 +3,75 @@
      on this device while the server is unreachable, retried later)
    - a «التوصيل» page in the sale frame: right column = today's numbers, status filters, drivers with their cash custody;
      main = the orders with the next step for each (جاهز / تعيين طيار / إلغاء / رجع الصيدلية)
-   Server: /api/v1/dlv/* (backend/src/delivery-trips.js). The tab shows only where delivery is on (localStorage
-   nova.delivery.on=1, or the local delivery server tools/delivery-dev-server.mjs on port 8780). */
+   Server: /api/v1/dlv/* (backend/src/delivery-trips.js) on nova-rx-api production (DLV-03), or the same origin on the local
+   delivery server tools/delivery-dev-server.mjs (port 8780). The driver app is served by that server at /delivery/. */
 (function () {
   'use strict';
-  var on = function () { try { return localStorage.getItem('nova.delivery.on') === '1' || location.port === '8780'; } catch (e) { return false; } };
+  // DLV-03 (owner 2026-11-30 «اتعامل و ارفعه»): on everywhere by default; localStorage nova.delivery.on=0 hides it on one device.
+  var on = function () { try { return localStorage.getItem('nova.delivery.on') !== '0'; } catch (e) { return true; } };
   if (!on()) return;
   var en = function () { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } };
   var T = function (a, e) { return en() ? e : a; };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var money = function (p) { return ((Number(p) || 0) / 100).toFixed(2) + ' ' + T('ج.م', 'EGP'); };
-  var API = function () { var b = ''; try { b = localStorage.getItem('nova.delivery.api') || ''; } catch (e) {} return b.replace(/\/+$/, '') + '/api/v1/dlv/'; };
+  // server: nova.delivery.api override > the local delivery dev server (same origin) > novaBackend.url when the device link is on > production
+  var PROD = 'https://nova-rx-api.elsousypharmacy.workers.dev';
+  var BASE = function () {
+    var b = '';
+    try { b = localStorage.getItem('nova.delivery.api') || ''; if (!b && localStorage.getItem('novaBackend.enabled') === 'true') b = localStorage.getItem('novaBackend.url') || ''; } catch (e) {}
+    if (b && !/^https:\/\/[^\s/]+/i.test(b) && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/i.test(b)) b = '';
+    return (b || (location.port === '8780' ? location.origin : PROD)).replace(/\/+$/, '');
+  };
+  var API = function () { return BASE() + '/api/v1/dlv/'; };
+  var local = function () { return location.port === '8780' && BASE() === location.origin; };
   var toast = function (m, k) { if (typeof window.novaToast === 'function') window.novaToast(m, k); };
-  var tok = null;
+  /* sign-in: the staff session of nova-rx-api (POST /api/v1/auth/login). The access token lives in sessionStorage; the refresh
+     token stays on this device (localStorage nova.dlv.rt) so the cashier is not asked every time the browser opens. The password is
+     typed by the user and never stored. */
+  var tok = null, RT = 'nova.dlv.rt', DEV = 'nova.dlv.dev', needLogin = false;
+  var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) {} return null; };
+  var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} return null; };
+  var device = function () { var d = ls(DEV); if (!d) { d = 'dlv' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); ls(DEV, d); } return d; };
+  function keep(j) { tok = j.access_token; ss('nova.dlv.token', tok); if (j.refresh_token) ls(RT, j.refresh_token); needLogin = false; return tok; }
+  function post(path, body) {
+    return fetch(BASE() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; }); });
+  }
+  function refresh() {
+    var rt = ls(RT); if (!rt) return Promise.resolve(null);
+    return post('/api/v1/auth/refresh', { refresh_token: rt }).then(function (r) {
+      if (r.status === 200 && r.j.access_token) return keep(r.j);
+      if (r.status === 401) ls(RT, null);
+      return null;
+    }).catch(function () { return null; });
+  }
   function token() {
     if (tok) return Promise.resolve(tok);
-    try { tok = sessionStorage.getItem('nova.dlv.token') || sessionStorage.getItem('novaBackend.token'); } catch (e) {}
+    tok = ss('nova.dlv.token') || ss('novaBackend.token');
     if (tok) return Promise.resolve(tok);
-    if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return Promise.resolve(null);
-    return fetch('/dev/staff-token', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      tok = j && j.token; try { if (tok) sessionStorage.setItem('nova.dlv.token', tok); } catch (e) {} return tok;
+    if (local()) return fetch('/dev/staff-token', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      tok = j && j.token; if (tok) ss('nova.dlv.token', tok); return tok;
     }).catch(function () { return null; });
+    return refresh();
+  }
+  function login(user, pass) {
+    return post('/api/v1/auth/login', { username: user, password: pass, device_id: device(), trust_device: true }).then(function (r) {
+      if (r.status === 200 && r.j.access_token) { keep(r.j); return null; }
+      return r.j.message_ar || T('اسم المستخدم أو كلمة السر غلط.', 'Wrong username or password.');
+    }).catch(function () { return T('مش متوصلين بالسيرفر.', 'Server unreachable.'); });
+  }
+  function send(method, path, body, t) {
+    return fetch(API() + path, { method: method, headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store' })
+      .then(function (r) { return r.text().then(function (x) { var j = null; try { j = JSON.parse(x); } catch (e) {} return { status: r.status, j: j || { ok: false, code: 'DLV_OFFLINE' } }; }); });
   }
   function req(method, path, body) {
     return token().then(function (t) {
-      return fetch(API() + path, { method: method, headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
-    }).then(function (r) {
-      return r.text().then(function (x) { var j = null; try { j = JSON.parse(x); } catch (e) {} if (r.status === 401) { tok = null; try { sessionStorage.removeItem('nova.dlv.token'); } catch (e) {} } return { status: r.status, j: j || { ok: false, code: 'DLV_OFFLINE' } }; });
+      if (!t) { needLogin = true; return { status: 401, j: { ok: false, code: 'AUTH_REQUIRED' } }; }
+      return send(method, path, body, t).then(function (r) {
+        if (r.status !== 401) return r;
+        tok = null; ss('nova.dlv.token', null); // expired access token: one quiet refresh, then ask to sign in
+        return refresh().then(function (t2) { if (t2) return send(method, path, body, t2); needLogin = true; return r; });
+      });
     }).catch(function () { return { status: 0, j: { ok: false, code: 'DLV_OFFLINE' } }; });
   }
 
@@ -115,6 +157,7 @@
     flush();
     return req('GET', 'board').then(function (r) {
       if (r.status === 200) { data = r.j; err = ''; }
+      else if (needLogin) err = 'login';
       else err = r.j.code === 'DLV_OFFLINE' || r.status === 0 ? T('سيرفر التوصيل مش متوصل. الفواتير بتتحفظ على الجهاز وتتبعت لما يرجع.', 'Delivery server unreachable. Invoices are kept on this device and sent when it is back.')
         : r.j.code === 'DLV_DISABLED' ? T('التوصيل مش مفعّل على السيرفر.', 'Delivery is not enabled on the server.') : (r.j.message_ar || T('حصلت مشكلة. حاول تاني.', 'Something went wrong.'));
       draw(); badge();
@@ -161,6 +204,11 @@
     }).join('') + '</div>';
   }
   function jobs() {
+    if (err === 'login') return '<form class="dlv-empty dlv-login" data-dlv-form="login"><b>' + esc(T('سجّل دخول سيرفر نوفا علشان تشوف طلبات التوصيل', 'Sign in to the NOVA server to see delivery orders')) + '</b>' +
+      '<input name="user" required autocomplete="username" dir="ltr" value="' + esc(ls('nova.dlv.user') || 'owner') + '" aria-label="' + esc(T('اسم المستخدم', 'Username')) + '">' +
+      '<input name="pass" type="password" required autocomplete="current-password" dir="ltr" placeholder="' + esc(T('كلمة السر', 'Password')) + '" aria-label="' + esc(T('كلمة السر', 'Password')) + '">' +
+      (busy.loginErr ? '<span class="dlv-err">' + esc(busy.loginErr) + '</span>' : '') + (readOut().length ? '<span>' + esc(T('فواتير مستنية تتبعت: ', 'Invoices waiting: ')) + readOut().length + '</span>' : '') +
+      '<button type="submit" class="dlv-btn pri">' + esc(T('دخول', 'Sign in')) + '</button></form>';
     if (err) return '<div class="dlv-empty"><b>' + esc(err) + '</b>' + (readOut().length ? '<span>' + esc(T('فواتير مستنية تتبعت: ', 'Invoices waiting: ')) + readOut().length + '</span>' : '') + '<button type="button" class="dlv-btn" data-dlv-act="reload">' + esc(T('حاول تاني', 'Try again')) + '</button></div>';
     if (!data) return '<div class="dlv-empty"><span>' + esc(T('بنحمّل الطلبات…', 'Loading orders…')) + '</span></div>';
     var list = data.jobs.filter(function (j) { return filter === 'all' ? true : filter === 'open' ? isOpen(j) : filter === 'out' ? (j.status === 'out' || j.status === 'assigned') : j.status === filter; });
@@ -183,7 +231,7 @@
   }
   function draw() {
     if (!view || view.hidden) return;
-    view.innerHTML = '<aside class="dlv-rail">' + rail() + drivers() + '</aside><div class="dlv-main"><div class="dlv-head"><h2>' + esc(T('طلبات التوصيل', 'Delivery orders')) + '</h2><span class="dlv-hint">' + esc(T('تطبيق الطيار: ', 'Driver app: ')) + '<a href="/delivery/" target="_blank" rel="noopener" dir="ltr">' + esc(location.host + '/delivery/') + '</a></span></div>' + requests() + jobs() + '</div>';
+    view.innerHTML = '<aside class="dlv-rail">' + rail() + drivers() + '</aside><div class="dlv-main"><div class="dlv-head"><h2>' + esc(T('طلبات التوصيل', 'Delivery orders')) + '</h2><span class="dlv-hint">' + esc(T('تطبيق الطيار: ', 'Driver app: ')) + '<a href="' + esc(BASE() + '/delivery/') + '" target="_blank" rel="noopener" dir="ltr">' + esc(BASE().replace(/^https?:\/\//, '') + '/delivery/') + '</a></span></div>' + requests() + jobs() + '</div>';
   }
   function act(path, body, okMsg) {
     return req('POST', path, body).then(function (r) {
@@ -210,6 +258,11 @@
   function onSubmit(e) {
     var f = e.target.closest && e.target.closest('[data-dlv-form]'); if (!f) return; e.preventDefault();
     var v = function (n) { var i = f.querySelector('[name=' + n + ']'); return i ? i.value.trim() : ''; };
+    if (f.dataset.dlvForm === 'login') {
+      var u = v('user').toLowerCase(), pw = f.querySelector('[name=pass]'); ls('nova.dlv.user', u);
+      var btn = f.querySelector('button'); if (btn) btn.disabled = true;
+      return login(u, pw ? pw.value : '').then(function (e2) { if (pw) pw.value = ''; busy.loginErr = e2 || ''; if (!e2) { err = ''; flush(); } return load(); });
+    }
     if (f.dataset.dlvForm === 'driver') act('driver', { name: v('name'), phone: v('phone'), pin: v('pin') }, T('اتضاف الطيار.', 'Driver added.')).then(function () { busy = {}; draw(); });
     if (f.dataset.dlvForm === 'settle') act('settle', { driverId: f.dataset.driver, amount: Number(v('amount').replace(',', '.')), key: 'st-' + f.dataset.driver + '-' + Date.now() }, T('اتسجّل استلام النقدية.', 'Cash received.')).then(function () { busy = {}; draw(); });
   }
