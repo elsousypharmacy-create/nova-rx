@@ -280,9 +280,9 @@ html body .nova-cx-body>#novaCxErr:not(#ux0#ux1#ux2){margin:4px 0!important;line
 html body #novaRetChips .nova-chip:not(#ux0#ux1#ux2){margin-top:4px!important}
 
 /* criterion 6: every enabled button answers hover and press the same way (no layout change). */
-html body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):hover:not(#ux0#ux1#ux2){filter:brightness(.96)}
-html[data-nova-theme=dark] body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):hover:not(#ux0#ux1#ux2){filter:brightness(1.15)}
-html body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):active:not(#ux0#ux1#ux2){filter:brightness(.9);transform:translateY(1px)}
+@media (hover:hover){html body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):not(img,video,canvas):not(:has(img,video,canvas)):hover:not(#ux0#ux1#ux2){filter:brightness(.96)}}
+@media (hover:hover){html[data-nova-theme=dark] body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):not(img,video,canvas):not(:has(img,video,canvas)):hover:not(#ux0#ux1#ux2){filter:brightness(1.15)}}
+html body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([aria-disabled=true]):not(img,video,canvas):not(:has(img,video,canvas)):active:not(#ux0#ux1#ux2){filter:brightness(.9);transform:translateY(1px)}
 @media (prefers-reduced-motion:reduce){html body :is(button,.btn,[role=button],summary,a.nova-tab):active:not(#ux0#ux1#ux2){transform:none}}
 
 /* stage 2 batch 2 — one green for the primary action on every screen (criterion 2). Blue stays for links and the selected state. */
