@@ -43,6 +43,10 @@
     var next = function (i) {
       if (i >= list.length) { flushing = false; if (view && !view.hidden) load(); return; }
       req('POST', 'job', list[i]).then(function (r) {
+        if (r.status === 400) { // the server refused this invoice's data: keep it visible instead of dropping it silently
+          try { var rj = JSON.parse(localStorage.getItem('nova.dlv.rejected') || '[]'); rj.push({ invoiceNo: list[i].invoiceNo, why: (r.j && r.j.message_ar) || '' }); localStorage.setItem('nova.dlv.rejected', JSON.stringify(rj.slice(-50))); } catch (e) {}
+          toast(T('الفاتورة ' + list[i].invoiceNo + ' ماتبعتتش للتوصيل: ' + ((r.j && r.j.message_ar) || 'بيانات غير صالحة') + ' — اعملها من صفحة التوصيل.', 'Invoice ' + list[i].invoiceNo + ' was NOT sent to delivery.'), 'error');
+        }
         if (r.status === 200 || r.status === 400 || r.status === 409) writeOut(readOut().filter(function (x) { return x.invoiceId !== list[i].invoiceId; }));
         if (r.status === 0 || r.status >= 500 || r.status === 401) { flushing = false; return; }
         next(i + 1);
@@ -89,6 +93,7 @@
   var ST = { preparing: ['بيتجهز', 'Preparing'], ready: ['جاهز', 'Ready'], assigned: ['متعيّن لطيار', 'Assigned'], out: ['مع الطيار', 'Out'], delivered: ['اتسلّم', 'Delivered'], failed: ['محتاج يرجع', 'To return'], returned: ['رجع', 'Returned'], cancelled: ['اتلغى', 'Cancelled'] };
   var FILTERS = [['open', 'المفتوحة', 'Open'], ['preparing'], ['ready'], ['out'], ['failed'], ['delivered'], ['all', 'الكل', 'All']];
   var FAILS = { no_answer: ['مابيردش', 'No answer'], unavailable: ['مش موجود', 'Unavailable'], wrong_address: ['العنوان غلط', 'Wrong address'], refused: ['رفض الاستلام', 'Refused'], reschedule: ['ميعاد تاني', 'Reschedule'], cancelled: ['اتلغى وهو برا', 'Cancelled while out'], other: ['سبب تاني', 'Other'] };
+  var settleKey = {}; // one operation key per opened settlement form: a double tap or a retry can never record the cash twice
   var view = null, tab = null, data = null, filter = 'open', timer = 0, err = '', busy = {};
   function mountTab() {
     var nav = document.querySelector('.nova-nav'); if (!nav || document.getElementById('novaDlvTab')) return !!nav;
@@ -189,7 +194,7 @@
     return req('POST', path, body).then(function (r) {
       if (r.status === 200) { if (okMsg) toast(okMsg); }
       else toast(r.j.message_ar || T('مش متوصلين بالسيرفر. حاول تاني.', 'Server unreachable.'), 'error');
-      return load();
+      return load().then(function () { return r; });
     });
   }
   function onClick(e) {
@@ -198,7 +203,7 @@
     var a = b.dataset.dlvAct, id = b.dataset.id;
     if (a === 'reload') return load();
     if (a === 'add-driver') { busy.addDriver = true; draw(); var f = view.querySelector('[data-dlv-form=driver] input'); if (f) f.focus(); return; }
-    if (a === 'settle') { busy['settle:' + b.dataset.driver] = true; draw(); return; }
+    if (a === 'settle') { busy['settle:' + b.dataset.driver] = true; settleKey[b.dataset.driver] = settleKey[b.dataset.driver] || ('st-' + b.dataset.driver + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)); draw(); return; }
     if (a === 'cancel-form') { busy = {}; draw(); return; }
     if (a === 'ready') return act('job/ready', { id: id });
     if (a === 'returned') return act('job/returned', { id: id }, T('اتسجّل إن الطلب رجع الصيدلية.', 'Marked as back in the pharmacy.'));
@@ -211,7 +216,7 @@
     var f = e.target.closest && e.target.closest('[data-dlv-form]'); if (!f) return; e.preventDefault();
     var v = function (n) { var i = f.querySelector('[name=' + n + ']'); return i ? i.value.trim() : ''; };
     if (f.dataset.dlvForm === 'driver') act('driver', { name: v('name'), phone: v('phone'), pin: v('pin') }, T('اتضاف الطيار.', 'Driver added.')).then(function () { busy = {}; draw(); });
-    if (f.dataset.dlvForm === 'settle') act('settle', { driverId: f.dataset.driver, amount: Number(v('amount').replace(',', '.')), key: 'st-' + f.dataset.driver + '-' + Date.now() }, T('اتسجّل استلام النقدية.', 'Cash received.')).then(function () { busy = {}; draw(); });
+    if (f.dataset.dlvForm === 'settle') act('settle', { driverId: f.dataset.driver, amount: Number(v('amount').replace(',', '.')), key: settleKey[f.dataset.driver] || ('st-' + f.dataset.driver + '-' + Date.now()) }, T('اتسجّل استلام النقدية.', 'Cash received.')).then(function (r) { if (r && r.status === 200) delete settleKey[f.dataset.driver]; busy = {}; draw(); });
   }
   // any page change (top tabs, the phone bar, links, #hash) closes the delivery page
   (function wrap() {

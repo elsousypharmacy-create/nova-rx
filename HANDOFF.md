@@ -960,3 +960,8 @@ Owner explicitly asked to execute the remaining review/merge/deploy. Latest head
 - Existing storage and audit scope are device-local. Corrections are not yet a synchronized multi-device backend feature. Physical device/printer, real supplier and real pharmacy stock remain untested. Independent review and owner deployment acceptance remain pending.
 
 - Follow-up on #550: full DOM event-flow check passed in an isolated jsdom document using the actual app scripts, local auth, original receiving UI and synthetic stock. Exercised review differences, receipt save, operator-attributed quantity correction, movement display and remainder closure. This checks DOM interactions, not rendered layout or screenshots. Updated recovery readers use postimages without writing, and locked actions revalidate the acting session. Remote draft #551 head initially 860960e has no workflow runs or statuses returned by GitHub. CLI dispatch is blocked by unavailable authentication, so browser CI, images and independent review are still pending.
+
+## DLV audit + hardening (2026-11-30, branch claude/nova-delivery-ecosystem-phlc08)
+- Audited slice 1 of NOVA Delivery; 14 flaws fixed (list, proof and NOT-done gaps in `docs/delivery/AUDIT-2026-11-30.md`). New migration `0027_dlv_hardening.sql` (additive).
+- Tests: `node tests/unit/backend-dlv.check.mjs` 40 PASS; auth/backend unit checks re-run PASS; driver PWA smoke at 360x740 (login, accept, trip sheet) no h-scroll/no JS errors. `ux412-whatsapp-spa` fails before and after (pruned artifact).
+- Not deployed, no preview artifact built (`app/596-delivery.js` changed, `split-index` re-run). Next: build preview artifact per AGENTS.md before any deploy; then the gaps list.

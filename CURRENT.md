@@ -22,6 +22,8 @@ Last updated: 2026-11-28 (Batch 7 Inventory, Purchases & Receiving UX + merged C
 - Batch 6 (`rcv36`): Unified single-row `.top-header` (`.search-container` max 520px + compact `#novaShiftNotesBadge` + `#btnQuickTheme` toggle), moved `.customer-sidebar` left (`order:1`) with `.nova-cart-empty` clear hide and `.nova-rail-foot` parked footer (`#btnCheckout` bottom-left + 44px discount inputs), made `col-qty` first with `.nova-frac-btn` + `#novaFracPopover` (`convertFraction` / `updateLineFraction`), fixed `subBar` render scope and `#receiptModal` 46px tablet buttons.
 - Batch 7 + Claude Sale (`rcv37`): Purchases (`/purchases`) left rail (`order:1`) + bottom-left `#prepareOrderBtn`, quantity-first column (`col-qty`), `#btnQuickTheme`, streamlined top nav, full Light Mode (`purchases.css` + `purchases-history.css`); Receiving (`#receiving`) moved `.sret-list-sec` to bottom + full Light Mode & 44px hit targets; Inventory (`#products`) `.nova-stock-more-bar`, `#novaDupes`/count Light Mode, wrapping notice & eye-comfort non-sales typography; merged Claude's 11-commit Sale polish (`.nova-frac-v3` stacked fraction + live apply + single-unit guard, `.nova-brand-stack`, `#activeSaleNumber` in rail, `#btnReceiptLabels`, fixed RTL/LTR gutter widths).
 
+- DLV audit 2026-11-30: delivery slice hardened (driver token locked to /dlv, PIN lockout, atomic settle, one trip per driver; `backend-dlv` 40 checks). Gaps: push, branch isolation, ledger posting; see `docs/delivery/AUDIT-2026-11-30.md`. NOT deployed.
+
 ## Open PRs
 - Check GitHub for legacy draft PRs (`#553`, `#566`) and issues (`#545`, `#550`) before acting.
 

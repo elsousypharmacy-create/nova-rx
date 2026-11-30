@@ -121,4 +121,34 @@ assert.equal(j.kpis.delivered, 3); ok('board: custody 485 EGP with the winner, 3
 [s, j] = await call('GET', 'board', null, OTHER); assert.equal(s, 200); assert.equal(j.jobs.length, 0); assert.equal(j.drivers.length, 0);
 [s] = await call('POST', 'job/ready', { id: B }, OTHER); assert.equal(s, 404); ok('another pharmacy sees none of these jobs and cannot touch them');
 [s] = await call('POST', 'deliver', { id: B }, loserTok); assert.equal(s, 404); ok('a driver cannot act on another driver\'s job');
+// ---- hardening (audit 2026-11-30) ----
+const gget = async (path, tok) => { const r = await handle(new Request('https://x.test' + path, { headers: { Authorization: 'Bearer ' + tok } }), { ...env, NOVA_INBOX: '1' }); return r.status; };
+assert.equal(await gget('/api/v1/inbox/history/conversations', OWNER), 200);
+assert.ok([401, 403].includes(await gget('/api/v1/inbox/history/conversations', K))); assert.ok([401, 403].includes(await gget('/api/v1/inbox/history/conversations', S))); ok('a driver token is refused on every non-delivery API (inbox chats are not readable by drivers)');
+[s, j] = await call('POST', 'driver', { name: 'ليلى', pin: '2468' }); const layla = j.driver.id;
+for (let i = 0; i < 5; i++) { [s] = await login('ليلى', '000' + i); assert.equal(s, 401); }
+[s, j] = await login('ليلى', '2468'); assert.equal(s, 429); assert.equal(j.code, 'DLV_LOGIN_LOCKED'); ok('5 wrong PINs lock the login: even the right PIN is refused for 15 minutes');
+[s, j] = await login('سيد', '5678'); assert.equal(s, 200); ok('one driver locked out does not lock the others');
+[s, j] = await inv('INV-010', 50); const H1 = j.job.id; await call('POST', 'job/ready', { id: H1 }, CASH);
+[s, j] = await call('POST', 'driver/active', { id: sayed, active: false }); assert.equal(s, 200);
+[s, j] = await call('GET', 'me', null, S); assert.equal(s, 403);
+[s] = await call('POST', 'accept', { ids: [H1] }, S); assert.equal(s, 403); ok('a driver switched off mid-session loses access at once (not after 12 h)');
+await call('POST', 'driver/active', { id: sayed, active: true });
+[s, j] = await call('POST', 'accept', { ids: [H1], key: 'h1' }, S); assert.equal(s, 200);
+[s, j] = await call('POST', 'job/update', { id: H1, total: 80 }, CASH); assert.equal(j.job.version, 2);
+[s, j] = await call('POST', 'deliver', { id: H1, lat: 30.1, lng: 31.1, acc: 5 }, S); assert.equal(s, 409); assert.equal(j.code, 'DLV_INVOICE_CHANGED'); ok('a confirm that omits the version cannot slip past an edited invoice');
+[s] = await call('POST', 'deliver', { id: H1, lat: 95, lng: 31.1, acc: 5, version: 2 }, S); assert.equal(s, 422); ok('impossible coordinates are treated as no GPS');
+[s, j] = await call('POST', 'job/cancel', { id: H1 }, CASH); assert.equal(j.job.status, 'failed');
+[s] = await call('POST', 'job/retry', { id: H1 }, CASH); assert.equal(s, 409);
+[s] = await call('POST', 'job/ready', { id: H1 }, CASH); assert.equal(s, 409); ok('a job cancelled while out cannot be resurrected as ready; only the physical return is allowed');
+[s, j] = await call('POST', 'settle', { driverId: winner, amount: 1 }, CASH); assert.equal(s, 400); ok('settlement without an operation key is refused');
+[s, j] = await call('GET', 'board', null, CASH); const left = j.drivers.find((d) => d.id === winner).custody.outstanding;
+const [[x1, y1], [x2, y2]] = await Promise.all([call('POST', 'settle', { driverId: winner, amount: left / 100, key: 'race-a' }, CASH), call('POST', 'settle', { driverId: winner, amount: left / 100, key: 'race-b' }, CASH)]);
+assert.equal([x1, x2].filter((x) => x === 200).length, 1); [s, j] = await call('GET', 'board', null, CASH); assert.equal(j.drivers.find((d) => d.id === winner).custody.outstanding, 0); ok('two settlements of the whole custody at once: exactly one is written, custody never negative');
+[s, j] = await inv('INV-011', 70); const R1 = j.job.id; [s, j] = await inv('INV-012', 30); const R2 = j.job.id;
+await call('POST', 'job/ready', { id: R1 }, CASH); await call('POST', 'job/ready', { id: R2 }, CASH);
+[s, j] = await call('POST', 'trip/finish', {}, loserTok); await call('POST', 'fail', { id: P, reason: 'other' }, loserTok);
+await call('POST', 'trip/finish', {}, S);
+const [[t1, u1], [t2, u2]] = await Promise.all([call('POST', 'accept', { ids: [R1], key: 'ra' }, S), call('POST', 'accept', { ids: [R2], key: 'rb' }, S)]);
+assert.equal(t1, 200); assert.equal(t2, 200); assert.equal(u1.tripId, u2.tripId); ok('two simultaneous first pickups by one driver share ONE trip');
 console.log('PASS backend dlv: ' + n + ' checks');

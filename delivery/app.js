@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var $app = document.getElementById('app'), $toast = document.getElementById('toast');
-  var SKEY = 'nova.drv.session', MKEY = 'nova.drv.me', QKEY = 'nova.drv.queue';
+  var SKEY = 'nova.drv.session', MKEY = 'nova.drv.me', QKEY = 'nova.drv.queue', RKEY = 'nova.drv.rejected';
   var API = function () { var b = ''; try { b = localStorage.getItem('nova.drv.api') || ''; } catch (e) {} return b.replace(/\/+$/, '') + '/api/v1/dlv/'; };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var money = function (p) { var n = (Number(p) || 0) / 100; return (n % 1 ? n.toFixed(2) : String(n)) + ' ج.م'; };
@@ -43,7 +43,10 @@
       return req('POST', list[0].path, list[0].body).then(function (r) {
         if (r.status === 0 || r.status >= 500) { flushing = false; return; }
         if (expired(r)) { flushing = false; return; }
-        if (r.status !== 200) toast(r.j.message_ar || 'في طلب ما اتسجلش. راجع السجل.', 'bad');
+        if (r.status !== 200) { // never lose it silently: keep what the server refused until the driver has seen it
+          var rj = rd(RKEY, []); rj.push({ id: list[0].body && list[0].body.id, kind: list[0].path, why: r.j.message_ar || 'السيرفر رفض العملية' }); wr(RKEY, rj.slice(-20));
+          toast(r.j.message_ar || 'في طلب ما اتسجلش. راجع السجل.', 'bad');
+        }
         wr(QKEY, queue().slice(1));
         return step();
       });
@@ -63,7 +66,7 @@
       draw(true);
     });
   }
-  function logout() { S.session = null; S.me = null; S.sel = {}; S.open = null; wr(SKEY, null); wr(MKEY, null); wr(QKEY, null); draw(); }
+  function logout() { S.session = null; S.me = null; S.sel = {}; S.open = null; wr(SKEY, null); wr(MKEY, null); wr(QKEY, null); wr(RKEY, null); draw(); }
 
   /* ---------- geolocation ---------- */
   function locate() {
@@ -108,6 +111,8 @@
   function ordersView() {
     var me = S.me; if (!me) return '<section class="pad"><div class="skel" aria-label="بنحمّل الطلبات"><i></i><i></i><i></i></div></section>';
     var pend = pendingIds(), h = '<section class="pad">';
+    var rej = rd(RKEY, []);
+    if (rej.length) h += '<div class="card" role="alert"><b>فيه ' + rej.length + ' عملية الصيدلية ما قبلتهاش</b><small class="muted">' + esc(rej[rej.length - 1].why) + ' — الطلب لسه معاك، كلّم الصيدلية.</small><button class="btn ghost" data-act="dismiss-rej">تمام، شفت</button></div>';
     var cash = me.custody ? me.custody.outstanding : 0;
     h += '<div class="summary"><div><small>سلّمت النهارده</small><b>' + me.doneToday + '</b></div><div><small>معاك</small><b dir="ltr">' + money(cash) + '</b></div><div><small>جاهز للاستلام</small><b>' + me.ready.length + '</b></div></div>';
     if (me.trip) {
@@ -144,7 +149,7 @@
     var cash = S.me ? S.me.cash : [];
     if (!cash.length) return h + '<div class="empty"><p>مفيش فلوس معاك.</p></div></section>';
     return h + '<ul class="moves">' + cash.map(function (m) {
-      return '<li class="card move ' + m.kind + '"><span>' + (m.kind === 'collect' ? 'تحصيل من عميل' : m.kind === 'settle' ? 'سلّمت للصيدلية' : 'تسوية') + '<small class="muted">' + new Date(m.at * 1000).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) + '</small></span><b dir="ltr">' + (m.kind === 'settle' ? '−' : '+') + money(m.amount) + '</b></li>';
+      return '<li class="card move ' + m.kind + '"><span>' + (m.kind === 'collect' ? 'تحصيل من عميل' : m.kind === 'settle' ? 'سلّمت للصيدلية' : 'تسوية') + '<small class="muted">' + new Date(m.at * 1000).toLocaleString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) + '</small></span><b dir="ltr">' + (m.kind === 'settle' ? '−' : '+') + money(m.amount) + '</b></li>';
     }).join('') + '</ul></section>';
   }
   function historyView() {
@@ -154,9 +159,9 @@
     if (!list.length) return h + '<div class="empty"><p>مفيش حاجة هنا لسه.</p></div></section>';
     var day = '';
     return h + list.map(function (j) {
-      var d = new Date((j.doneAt || j.updatedAt) * 1000), dl = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+      var d = new Date((j.doneAt || j.updatedAt) * 1000), dl = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
       var head = dl !== day ? '<h2 class="sec">' + dl + '</h2>' : ''; day = dl;
-      return head + '<div class="card hist"><span><b>' + esc(j.customer || 'عميل') + '</b><small class="muted">#' + esc(j.invoiceNo) + ' · ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + '</small></span><b dir="ltr">' + money(j.status === 'delivered' ? j.collected : j.collect) + '</b></div>';
+      return head + '<div class="card hist"><span><b>' + esc(j.customer || 'عميل') + '</b><small class="muted">#' + esc(j.invoiceNo) + ' · ' + d.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' }) + '</small></span><b dir="ltr">' + money(j.status === 'delivered' ? j.collected : j.collect) + '</b></div>';
     }).join('') + '</section>';
   }
   function findJob(id) { var me = S.me; if (!me) return null; return (me.trip ? me.trip.jobs : []).concat(me.ready).find(function (j) { return j.id === id; }) || null; }
@@ -189,7 +194,7 @@
   function draw(fromPoll) {
     var ae = document.activeElement;
     if (fromPoll && ae && ae.tagName === 'INPUT' && $app.contains(ae)) return; // never wipe what the driver is typing
-    var sig = JSON.stringify([!!S.session, S.tab, S.open, S.sheet, S.sel, S.busy, S.net, S.histF, S.err, queue().length, S.me && S.me.now ? S.me : null]);
+    var sig = JSON.stringify([!!S.session, S.tab, S.open, S.sheet, S.sel, S.busy, S.net, S.histF, S.err, queue().length, rd(RKEY, []).length, S.me && S.me.now ? S.me : null]);
     if (fromPoll && sig === lastSig) return; // nothing changed: keep the DOM (scroll, pressed states) as it is
     lastSig = sig;
     if (!S.session) { $app.innerHTML = loginView(); return; }
@@ -289,6 +294,7 @@
     if (b.dataset.fail) return fail(b.dataset.fail);
     var a = b.dataset.act;
     if (a === 'logout') { if (queue().length && !window.confirm('فيه تسليمات لسه ما اتبعتتش. لو خرجت هتضيع. تخرج؟')) return; return logout(); }
+    if (a === 'dismiss-rej') { wr(RKEY, null); return draw(); }
     if (a === 'accept') return accept();
     if (a === 'deliver') return deliver();
     if (a === 'finish') return finish();

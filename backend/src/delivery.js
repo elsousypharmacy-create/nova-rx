@@ -127,6 +127,7 @@ export function registerDeliveryRoutes(route, { errorResponse }, { authenticate 
     if (request.method === 'POST') {
       try { body = await request.json(); } catch { return errorResponse('DELIVERY_BAD_REQUEST', 'بيانات التوصيل غير صالحة.', 400, requestId); }
       if (!body || typeof body !== 'object' || Array.isArray(body)) return errorResponse('DELIVERY_BAD_REQUEST', 'بيانات التوصيل غير صالحة.', 400, requestId);
+      body.now = Math.floor(Date.now() / 1000); // the audit trail is stamped by the server, never by the client
     }
     try {
       const c = { actor: s.user, roles: s.roles || (s.role ? [s.role] : []) };

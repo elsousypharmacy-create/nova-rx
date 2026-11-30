@@ -142,6 +142,9 @@ export async function authenticate(request, env, opts) {
   const hash = await sha256Hex(tok);
   const s = await kget(env.KV, 'sess:' + hash);
   if (!s || s.revoked || s.expires <= nowS(opts)) return fail('AUTH_EXPIRED', 'انتهت الجلسة. سجّل الدخول مرة أخرى.', 401);
+  // a delivery-driver session is valid ONLY on the /api/v1/dlv/* driver routes (they pass allowDriver); everywhere else it is refused,
+  // so a driver token can never read the inbox, suppliers, staff or any other pharmacy data.
+  if (s.driverId && !(opts && opts.allowDriver)) return fail('AUTH_FORBIDDEN', 'الحساب ده للتوصيل بس.', 403);
   return { session: s, hash };
 }
 
