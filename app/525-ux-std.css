@@ -124,3 +124,129 @@ html[data-nova-theme=light] body .rcv-tool:not(#ux0#ux1#ux2){background:#fff!imp
 /* layout: last off-grid gaps (shift source switch 3px → 4, period KPIs rows 10 → 12) */
 html body #novaPageView .nse-src:not(#ux0#ux1#ux2){padding:4px!important;gap:4px!important}
 html body #novaPageView .nova-kpis-period:not(#ux0#ux1#ux2){row-gap:12px!important;column-gap:12px!important}
+
+/* ===== Track A + Track B Consolidated Desktop & Tablet Polish (2026-11-30) ===== */
+/* 1. Shift nav tab visible so owners/cashiers can access shift close directly */
+@media (min-width:900px){html body .nova-nav .nova-tab[data-page="shift"]:not(#nx0){display:inline-flex!important}}
+
+/* 2. Touch / Tablet hit targets >= 44px and minimum readable font >= 12px */
+@media (max-width:1024px){
+  html body .nova-nav-row .pharmacy-banner-right>:is(#novaWaBtn,#btnQuickTheme,#btnRefreshApp):not(#nx0){width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+}
+html body #activeSaleNumber:not(#nx0){min-height:28px!important;display:inline-flex!important;align-items:center!important;padding:2px 8px!important;box-sizing:border-box}
+html body :is(.nova-rail-box .nx-k,.kbd-hint,.nova-act-return,.nova-more-item):not(#nx0){font-size:12px!important}
+
+/* 3. Fix #novaSaleMoreMenu clipped by overflow-y:hidden on .header-actions & portrait double discount */
+@media (min-width:601px){
+  html body .pos-root .top-header .header-actions:not(#nx0){overflow:visible!important}
+  html body #novaSaleMoreMenu:not([hidden]):not(#nx0){display:flex!important;z-index:250!important}
+}
+@media (max-width:899px){
+  html body:not(.nova-rail) .pos-root #discountControls:not(.open):not(#nx0){display:none!important}
+}
+
+/* 4. Wide-screen Desktop (1440px-1920px): prevent extreme eye travel across cart table & dead rail voids */
+@media (min-width:1440px) and (orientation:landscape){
+  html body.nova-rail .pos-root .main-workspace:not(#nx0){align-items:center}
+  html body.nova-rail .pos-root .main-workspace>:is(.top-header,.search-container,.table-container):not(#nx0){width:100%!important;max-width:1240px!important;box-sizing:border-box}
+  html body.nova-rail .pos-root .invoice-table th.col-price,html body.nova-rail .pos-root .invoice-table td.col-price,
+  html body.nova-rail .pos-root .invoice-table th.col-disc,html body.nova-rail .pos-root .invoice-table td.col-disc,
+  html body.nova-rail .pos-root .invoice-table th.col-total,html body.nova-rail .pos-root .invoice-table td.col-total{width:110px!important;text-align:center}
+  html body.nova-rail .pos-root .invoice-table th.col-qty,html body.nova-rail .pos-root .invoice-table td.col-qty{width:236px!important}
+}
+@media (min-width:801px){
+  html body.nova-rail .nova-rail-box:not(#nx0){justify-content:flex-start!important}
+  html body #novaPageView.nx-frame .nx-rail:not(#nx0),html body #novaPageView.nova-inv2 .inv-rail:not(#nx0){justify-content:flex-start!important;gap:12px!important}
+  html body #novaPageView .nova-rail-spacer{display:none!important}
+}
+
+/* 5. Item Card (#products) Light Mode */
+html[data-nova-theme=light] .nova-ic-backdrop{background:rgba(15,23,42,.38)!important}
+html[data-nova-theme=light] .nova-ic-dialog{background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important;box-shadow:0 20px 50px rgba(15,23,42,.18)!important}
+html[data-nova-theme=light] .nova-ic-head,html[data-nova-theme=light] .nova-ic-foot{background:#f7f8fa!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light] .nova-ic-title{color:#1d1d1f!important}
+html[data-nova-theme=light] .nova-ic-meta,html[data-nova-theme=light] .nova-ic-note,html[data-nova-theme=light] .nova-ic-field label{color:#566372!important}
+html[data-nova-theme=light] .nova-ic-meta strong,html[data-nova-theme=light] .nova-ic-sec h3{color:#0b6ea8!important}
+html[data-nova-theme=light] .nova-ic-close{color:#1d1d1f!important;border-color:#d5dbe2!important;background:#fff!important}
+html[data-nova-theme=light] .nova-ic-sec,html[data-nova-theme=light] .nova-ic-check{background:#f7f8fa!important;border-color:#e2e6ec!important;color:#1d1d1f!important}
+html[data-nova-theme=light] .nova-ic-table th{background:#eef1f5!important;color:#525c68!important;border-bottom-color:#d5dbe2!important}
+html[data-nova-theme=light] .nova-ic-table td{color:#1d1d1f!important;border-bottom-color:#eef1f5!important}
+html[data-nova-theme=light] .nova-ic-qty-in{color:#15803d!important}
+html[data-nova-theme=light] .nova-ic-qty-out{color:#b42318!important}
+html[data-nova-theme=light] .nova-ic-field :is(input,select){background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light] .nova-ic-banner-ok{background:#ecfdf3!important;border-color:#86efac!important;color:#166534!important}
+html[data-nova-theme=light] .nova-ic-banner-err{background:#fef2f2!important;border-color:#fecaca!important;color:#991b1b!important}
+
+/* 6. Invoices: crisp Light Mode empty card + contained DEMO watermark & non-colliding demo accordion */
+html[data-nova-theme=light] #novaPageView .nova-empty-card:not(#nx0){background:#ffffff!important;border-color:#d5dbe2!important;color:#1d1d1f!important}
+html[data-nova-theme=light] #novaPageView .nova-empty-card strong:not(#nx0){color:#1d1d1f!important}
+html[data-nova-theme=light] #novaPageView .nova-empty-card span:not(#nx0){color:#566372!important}
+html body #novaPageView .nova-empty-card:not(#nx0){height:auto!important;min-height:220px!important;padding:28px 24px!important}
+html body #novaPageView .nova-demo-wm:not(#nx0){position:relative!important;overflow:hidden!important;height:auto!important;min-height:44px!important;display:block!important;padding:10px 16px!important}
+html body #novaPageView .nova-demo-wm>summary{position:relative;z-index:1;cursor:pointer;min-height:36px;display:flex;align-items:center}
+html body #novaPageView .nova-demo-wm[open] .nova-tbl-scroll,html body #novaPageView .nova-demo-wm[open] .nova-panel>div{overflow-x:auto!important;max-width:100%!important}
+html[data-nova-theme=light] #novaRetToast{background:#ffffff!important;color:#1d1d1f!important;border-color:#b45309!important;box-shadow:0 12px 32px rgba(15,23,42,.18)!important}
+
+/* 7. Customers: 0.00 balance calm muted (only >0 is red); tier badges high-contrast in Light Mode */
+html[data-nova-theme=light] td[data-debt][data-has-debt="0"]:not(#nx0){color:var(--ux-mut-l,#566372)!important;font-weight:500!important}
+html[data-nova-theme=light] td[data-debt][data-has-debt="1"]:not(#nx0){color:#b42318!important;font-weight:700!important}
+html[data-nova-theme=light] .nova-tier-badge{background:#eef2f6!important;border-color:#cbd5e1!important;color:#334155!important}
+html[data-nova-theme=light] .nova-tier-badge[data-tier=gold]{background:#fef3c7!important;border-color:#f59e0b!important;color:#92400e!important}
+html[data-nova-theme=light] .nova-tier-badge[data-tier=silver]{background:#f1f5f9!important;border-color:#94a3b8!important;color:#334155!important}
+html[data-nova-theme=light] .nova-tier-badge[data-tier=bronze]{background:#ffedd5!important;border-color:#fb923c!important;color:#9a3412!important}
+
+/* 8. Reports: show empty guidance in Sales tab too, and scope demo accordion cleanly to Summary tab */
+@media (min-width:801px){
+  html body #novaPageView.nx-frame.nx-rep[data-rsec=sales]>#novaRepEmpty{display:flex!important}
+  html body #novaPageView.nx-frame.nx-rep[data-rsec=sum]>#novaDemoData{display:block!important}
+}
+
+/* 9. Shift: Light Mode Open-Shift modal & hide native browser number spinners */
+html[data-nova-theme=light] .nova-shift-modal{background:rgba(15,23,42,.38)!important}
+html[data-nova-theme=light] .nova-shift-modal-card{background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important;box-shadow:0 20px 50px rgba(15,23,42,.18)!important}
+html[data-nova-theme=light] .nova-shift-modal-card h3{color:#0b6ea8!important}
+html[data-nova-theme=light] .nova-shift-modal-card input{background:#f7f8fa!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+html body :is(.pos-root,#novaPageView,.nova-shift-modal-card,.nova-return-overlay,.nova-ic-dialog) input[type=number]::-webkit-outer-spin-button,
+html body :is(.pos-root,#novaPageView,.nova-shift-modal-card,.nova-return-overlay,.nova-ic-dialog) input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+html body :is(.pos-root,#novaPageView,.nova-shift-modal-card,.nova-return-overlay,.nova-ic-dialog) input[type=number]{-moz-appearance:textfield;appearance:textfield}
+
+/* 10. WhatsApp Light Mode error banner & empty panel */
+html[data-nova-theme=light] #novaInboxView .wa-state{background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light] #novaInboxView .wa-state.wa-hist-err{background:#fef2f2!important;color:#991b1b!important;border-color:#fecaca!important}
+html[data-nova-theme=light] #novaInboxView #waHistRetry{background:#ffffff!important;color:#0b6ea8!important;border-color:#98cde2!important}
+
+/* 11. Global Form Controls (<select>, checkbox) & Settings alignment */
+html body #novaPageView select:not(#nx0),html body .pos-root select:not(#nx0),html body .nova-ic-dialog select:not(#nx0){
+  height:44px!important;min-height:44px!important;line-height:1.25!important;padding-top:0!important;padding-bottom:0!important;
+  padding-inline:12px 34px!important;appearance:none!important;-webkit-appearance:none!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238896a4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:left 12px center!important;background-size:12px 12px!important
+}
+html[dir=ltr] body #novaPageView select:not(#nx0),html[dir=ltr] body .pos-root select:not(#nx0){background-position:right 12px center!important}
+html[data-nova-theme=light] body :is(#novaPageView,.pos-root,.nova-ic-dialog) input[type=checkbox]{color-scheme:light;accent-color:#0b6ea8!important;background:#ffffff!important;border:1.5px solid #94a3b8!important}
+html body #novaPageView .nova-settings-grid{align-items:stretch!important}
+@media (max-width:1320px) and (min-width:801px){
+  html body #novaPageView.nx-settings .nova-set-rail:not(#nx0){width:240px!important;flex:0 0 240px!important}
+  html body #novaPageView.nx-settings:not(#nx0){padding-inline-start:256px!important}
+}
+
+/* 12. Visual QA Round-2 polish (2026-11-30): Controlled Drugs light theme, #activeSaleNumber sizing, >=12px font, Reports/Shift demo polish */
+html[data-nova-theme=light] .nova-ctrl-ic-row{background:#f7f8fa!important;border-color:#e2e6ec!important;color:#1d1d1f!important}
+html[data-nova-theme=light] .nova-ctrl-ic-row label{color:#1d1d1f!important}
+html[data-nova-theme=light] .nova-ctrl-ic-row input[type="text"]{background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light] .nova-ctrl-dialog{background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light] .nova-ctrl-dialog-head{border-color:#e2e6ec!important}
+html[data-nova-theme=light] .nova-ctrl-dialog-head h3{color:#0b6ea8!important}
+html[data-nova-theme=light] .nova-ctrl-field label{color:#525c68!important}
+html[data-nova-theme=light] .nova-ctrl-lines,html[data-nova-theme=light] .nova-ctrl-field :is(input,select,textarea){background:#f7f8fa!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+
+html body.nova-rail .nova-rail-box>#activeSaleNumber:not(#nx0#nx1){min-height:28px!important;padding:4px 6px!important;display:inline-flex!important;align-items:center!important}
+@media (max-width:1024px){
+  html body #activeSaleNumber:not(#nx0#nx1),html body .pos-root .top-header .header-actions #activeSaleNumber:not(#nx0#nx1){min-height:44px!important;height:44px!important;min-width:44px!important;padding:0 10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+}
+
+html body :is(.nx-i,.nl-info):not(#nx0){font-size:12px!important}
+html body #checkoutModal :is(.pay-method-btn,.pay-method-btn span):not(#nx0){font-size:13px!important}
+html body #checkoutModal #btnConfirmPayment:not(#nx0){font-size:18px!important}
+html[data-nova-theme=light] #novaPageView .nova-demo-wm>summary{color:#475569!important}
+html body #novaPageView:is([data-view=shift],[data-rsec=sales])>#novaDemoData:not(#nx0){display:none!important}

@@ -1379,6 +1379,32 @@ function showTab(name, { push = true, focus = false } = {}) {
     else if (/^\/purchases/.test(u.pathname) && u.hash) { e.preventDefault(); showTab(tabFromHash(u.hash)); }
   }, true);
   window.addEventListener('nova:shell-show', () => { showTab(activeTab, { push: false }); });
+  // Visible segmented switcher for the 3 purchases sub-views (طلب / استلام / سجل الفواتير) inside shell mode
+  if (!document.getElementById('purShellStrip')) {
+    const strip = document.createElement('nav');
+    strip.id = 'purShellStrip';
+    strip.className = 'pur-shell-strip';
+    strip.setAttribute('aria-label', 'أقسام المشتريات');
+    const items = [['needs', 'طلب'], ['receive', 'استلام'], ['history', 'سجل الفواتير']];
+    strip.innerHTML = items.map(it => `<button type="button" class="pur-shell-btn" data-shell-tab="${it[0]}">${it[1]}</button>`).join('');
+    strip.addEventListener('click', e => {
+      const b = e.target.closest('[data-shell-tab]');
+      if (b) showTab(b.dataset.shellTab);
+    });
+    const topbar = document.querySelector('.nova-topbar');
+    if (topbar && topbar.parentNode) topbar.parentNode.insertBefore(strip, topbar.nextSibling);
+    else document.body.insertBefore(strip, document.body.firstChild);
+    const syncStrip = name => {
+      strip.querySelectorAll('[data-shell-tab]').forEach(b => {
+        const on = b.dataset.shellTab === name;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    };
+    const prevSync = window.__purNavSync;
+    window.__purNavSync = name => { if (prevSync) prevSync(name); syncStrip(name); };
+    syncStrip(activeTab);
+  }
 })();
 
 /* PUR-FAST (owner 2026-11-29: «التنقل بين الصفحات بطئ»): the receive screen is the full app in an iframe (~1 s to boot).

@@ -8,7 +8,13 @@
     b.textContent = b.getAttribute('aria-label') || 'طباعة استيكرات الأدوية';
     menu.insertBefore(b, menu.firstChild);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', move); else move();
+  function fastTab() {
+    ['#activeSaleNumber', '#btnSaleInvoices', '#btnSaleCustomers', '#btnNewSale', '#holdCurrentInvoice', '#btnHeldInvoices', '#btnClearInvoice', '#btnSaleMore', '#novaShiftClock'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el) el.setAttribute('tabindex', '-1');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { move(); fastTab(); }); else { move(); fastTab(); }
 })();
 
 /* UX-STD touch mode: touch screens (or «كبير للمس» in settings) get 44px controls everywhere (Apple 44pt / Material 48dp).

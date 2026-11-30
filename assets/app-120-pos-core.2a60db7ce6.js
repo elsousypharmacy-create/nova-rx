@@ -165,7 +165,7 @@
       window.NOVA_DEMO = { products: DEMO_PRODUCTS, customers: DEMO_CUSTOMERS };
       // --- REAL PRICE LIST (read-only STOCK LIVE snapshot, prices only) ---
       // Same-origin `/emergency/stock.json`. If it is missing (file://, offline, 404, bad data) the 12 demo products stay.
-      const dispName = n => { const t = String(n ?? ""); const r = t.replace(/\s*\([A-Za-z][A-Za-z0-9 .%\/+-]*\)\s*$/, ""); return /[\u0600-\u06FF]/.test(r) ? r : t; };
+      const dispName = n => { const t = String(n ?? "").replace(/\*\s*\(/g, "(").replace(/\*\s*\)/g, ")").replace(/^\*+|\*+$/g, "").replace(/\s{2,}/g, " ").trim(); const r = t.replace(/\s*\([A-Za-z][A-Za-z0-9 .%\/+-]*\)\s*$/, ""); return /[\u0600-\u06FF]/.test(r) ? r : t; };
       window.novaDispName = dispName;
       const novaEn = () => localStorage.getItem('nova-rx-language') === 'en';
       const tierAr = t => novaEn() ? t : (({'VIP Gold':'ذهبي','Silver Member':'فضي','Bronze Member':'برونزي'})[t] || t);
@@ -471,7 +471,7 @@
         const availableUnits = item => {
           const v = validatePackaging(getPackaging(item));
           if (!v.ok) return ["box"];
-          return ["box", ...(v.perBox.strip ? ["strip"] : []), ...(v.perBox.tablet ? ["tablet"] : [])];
+          return ["box", ...(v.perBox.strip > 1 ? ["strip"] : []), ...(v.perBox.tablet > (v.perBox.strip || 1) ? ["tablet"] : [])];
         };
         const convert = (item, qty, unit = "box") => {
           const canon = canonicalUnit(unit);
@@ -1031,7 +1031,7 @@
         if (!card || !c.firstElementChild) { clear(); return; }
         const cr = card.getBoundingClientRect(), id = card.getAttribute('aria-labelledby');
         const head = card.querySelector('.modal-header') || (id && document.getElementById(id)) || card.querySelector('h1,h2,h3,header');
-        const foot = card.querySelector('.modal-footer');
+        const foot = card.querySelector('.modal-footer,.nova-ret-foot');
         const rects = l => l.filter(e => e && shown(e)).map(e => e.getBoundingClientRect()), ae = document.activeElement;
         const core = rects([head, foot, card.contains(ae) && ae !== card ? ae : null, ...card.querySelectorAll('.checkout-amount-display,.amount,.val')]);
         const all = core.concat(rects([...card.querySelectorAll('input:not([type=hidden]),select,textarea,button')]));
@@ -1655,10 +1655,7 @@
         } catch {}
       }
       function addProductToInvoice(product, unit) {
-        if (!unit) {
-          const pref = getUnitPref(product.id);
-          unit = pref && window.novaUnits.availableUnits(product).includes(pref) ? pref : "box";
-        }
+        if (!unit) unit = "box";
         const conv = window.novaUnits.convert(product, 1, unit);
         if (!conv.ok) {
           showToast("تحويل الوحدة غير متاح لهذا الصنف", "error");
@@ -2166,6 +2163,7 @@
                     <input type="text" class="qty-input" data-id="${line.productId}" value="${line.qty}">
                     <button class="qty-btn" data-act="inc" data-id="${line.productId}">+</button>
                     <button type="button" class="nova-frac-btn${isSplit ? ' is-split' : ''}" data-act="frac" data-id="${line.productId}" aria-haspopup="dialog" title="${en ? 'Sell unit: box, strip, tablet or part of a box' : 'وحدة البيع: علبة أو شريط أو قرص أو جزء من العلبة'}">${fracLabel}</button>
+                    <button type="button" class="btn-icon-del" data-act="del" data-id="${line.productId}" title="${en ? 'Remove item' : 'حذف الصنف'}" aria-label="${en ? 'Remove item' : 'حذف الصنف'}">×</button>
                   </div>
                 </td>
               </tr>
@@ -2316,7 +2314,8 @@
           elements.inputPercentDiscount.setAttribute('aria-invalid', String(badP));
           elements.inputFixedDiscount.setAttribute('aria-invalid', String(badF));
         }
-        const grandTotal = Math.max(0, subtotal - actualDiscount);
+        // whole piastres: a 5% discount can leave 316.825, which the pay window showed as 316.82 while the tender maths asked for 316.83 (confirm stayed disabled)
+        const grandTotal = Math.round(Math.max(0, subtotal - actualDiscount) * 100 + 1e-6) / 100;
         const vatIncluded = window.novaVat.calc(grandTotal); // configurable tax-included VAT (Settings), default 14%
 
         { const n = state.invoiceLines.length; elements.totalItemsCount.textContent = novaEn() ? n + (n === 1 ? ' item' : ' items') : n ? window.NovaFmt.pluralItems(n) : '0 أصناف'; } // UI-BATCH1: lines, not units (= receipt)
@@ -2578,7 +2577,7 @@
       // INV-02 + INV-03 + CAT-02 (this device only): lot/expiry tracking, FEFO picking, block expired by default, configurable near-expiry warning (default 90 days),
       // reservation holds so the last unit cannot sell twice, and unit conversion (strip/tablet deduct a fraction of a box). Untracked rows stay unrestricted.
       window.novaStock = (function () {
-        const HK = 'nova-rx-holds-v1', EPS = 1e-7, clean = x => Math.round(x * 1e9) / 1e9, LK = 'nova-rx-lots-v1', RCK = 'nova-rx-recalls-v1', WK = 'nova-rx-near-expiry-days-v1', BK = 'nova-rx-block-expired-v1';
+        const HK = 'nova-rx-holds-v1', EPS = 1e-7, clean = x => Math.round(x * 1e9) / 1e9, LK = 'nova-rx-lots-v1', RCK = 'nova-rx-recalls-v1', WK = 'nova-rx-near-expiry-days-v1', BK = 'nova-rx-block-expired-v1', AK = 'nova-rx-lot-frac-v1';
         const TTL = 120000, DEFAULT_WARN_DAYS = 90;
         // STOCK-OPEN (owner 2026-11-29): the stock an item had before its first batch becomes the «رصيد أول المدة» batch —
         // unknown expiry (stored as 9999-12-31), never counted expired, sold first. Past sales are already in it, so nothing is lost.
@@ -2635,7 +2634,20 @@
           } catch (_) { return false; }
         };
         const rawLotsRO = () => novaMemo('lots', rawLots, [LK]); // PERF-03: read-only callers only
-        const hasLots = key => { const k = keyOf(key); return !!k && rawLotsRO().some(x => x.key === k); };
+        // STOCK-COUNT: the open-box part of a count (strips/tablets). Receipt rows hold whole boxes only, so it is kept beside them.
+        const rawFracs = () => { try { const a = JSON.parse(localStorage.getItem(AK) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.key && x.lot && validDate(x.expiry) && Number.isFinite(x.qty) && x.qty !== 0 && Math.abs(x.qty) < 1) : []; } catch (_) { return []; } };
+        const fracsRO = () => novaMemo('lotFracs', rawFracs, [AK]);
+        const adjustFraction = (entry, ref) => {
+          const key = keyOf(entry).trim(), lot = String((entry && entry.lot) || '').trim(), expiry = String((entry && entry.expiry) || '').trim(), qty = clean(Number(entry && entry.qty));
+          if (!ref || !key || !lot || !validDate(expiry) || !Number.isFinite(qty) || qty === 0 || Math.abs(qty) >= 1) return { ok: false, error: 'invalid' };
+          const all = rawFracs();
+          if (all.some(x => x.ref === ref)) return { ok: true, replay: true };
+          all.push({ ref, key, lot, expiry, qty, cost: Number(entry.cost) || 0, at: new Date().toISOString() });
+          try { localStorage.setItem(AK, JSON.stringify(all)); } catch (_) { return { ok: false, error: 'storage' }; }
+          if (typeof renderInvoice === 'function' && state && state.invoiceLines) renderInvoice();
+          return { ok: true };
+        };
+        const hasLots = key => { const k = keyOf(key); return !!k && (rawLotsRO().some(x => x.key === k) || fracsRO().some(x => x.key === k)); };
         // ARCH-01: invoices moved to the archive leave their stock effect here (small, in localStorage): per item box units sold
         // (`sold`) and per lot units taken (`lots`). `pending` = ids being moved right now (counted by the fold, skipped in the list).
         const FK = 'nova-rx-sales-fold-v1';
@@ -2648,8 +2660,14 @@
             if (!map.has(id)) map.set(id, { key: k, lot: x.lot, expiry: x.expiry, receivedQty: 0, onHand: 0, cost: Number(x.cost) || 0, location: String(x.location || '') });
             const e = map.get(id); e.receivedQty += x.qty; e.onHand += x.qty; { const p = Number(x.price); if (Number.isFinite(p) && p > 0) e.price = p; }
           });
+          fracsRO().filter(x => x.key === k).forEach(x => {
+            const id = x.lot + ' ' + x.expiry;
+            if (!map.has(id)) map.set(id, { key: k, lot: x.lot, expiry: x.expiry, receivedQty: 0, onHand: 0, cost: Number(x.cost) || 0, location: '' });
+            const e = map.get(id); e.onHand = clean(e.onHand + x.qty);
+          });
           const used = foldState().lots[k];
           if (used) for (const id in used) { const e = map.get(id); if (e) e.onHand = Math.max(0, clean(e.onHand - (Number(used[id]) || 0))); }
+          map.forEach(e => { if (e.onHand < 0) e.onHand = 0; });
           return [...map.values()].sort((a, b) => (isOpen(b) - isOpen(a)) || a.expiry.localeCompare(b.expiry) || a.lot.localeCompare(b.lot));
         };
         // One sold line taken from the lots: its own lots first, then FEFO (unexpired first). Same rule for the live view and the archive fold.
@@ -2860,7 +2878,7 @@
           keyOf, available: (key, owner) => avail(keyOf(key), owner, holds()), holds,
           _fold: { KEY: FK, state: foldState, delta: foldDelta, restorePlan, applyRestore, refold },
           boxQty: l => { const r = lineBoxQty(l); return r.ok ? r.value : 0; },
-          hasLots, lots, fefoPick, addLot, hasReceiptLine, setLots, clearLots, OPEN_LOT, isOpeningLot: isOpen,
+          hasLots, lots, fefoPick, addLot, adjustFraction, fractions: fracsRO, hasReceiptLine, setLots, clearLots, OPEN_LOT, isOpeningLot: isOpen,
           recalls, isRecalled,
           // Remove picked quantities from the stored lot receipts (transfer out). Writes nothing if any pick cannot be covered.
           _takeLots(key, picks) {
@@ -3293,7 +3311,7 @@
         detachCustomer();
         state.customerGateSkipped = true;
         state.customerGatePending = false;
-        setSearchMode("CUSTOMER");
+        setSearchMode("PRODUCT");
         showToast(novaEn() ? "New sale ready." : "الفاتورة الجديدة جاهزة.");
       }
 
@@ -4175,7 +4193,7 @@
         if (restoredCustomer) attachCustomer(restoredCustomer);
       }
       renderInvoice();
-      setSearchMode(state.attachedCustomer || state.invoiceLines.length ? "PRODUCT" : "CUSTOMER");
+      setSearchMode("PRODUCT");
 
     })();
   

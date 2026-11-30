@@ -41,6 +41,12 @@
       lot: 'التشغيلة',
       expiry: 'الصلاحية',
       count: 'العدد',
+      boxes: 'علب',
+      strips: 'شرايط',
+      tablets: 'أقراص',
+      uBox: 'علبة',
+      uStrip: 'شريط',
+      uTablet: 'قرص',
       unknownLotBtn: 'تشغيلة مش موجودة',
       lotPh: 'رقم التشغيلة',
       expPh: 'الصلاحية شهر/سنة',
@@ -102,6 +108,12 @@
       lot: 'Lot',
       expiry: 'Expiry',
       count: 'Count',
+      boxes: 'Boxes',
+      strips: 'Strips',
+      tablets: 'Tablets',
+      uBox: 'box',
+      uStrip: 'strip',
+      uTablet: 'tab',
       unknownLotBtn: 'Lot not in the system',
       lotPh: 'Lot number',
       expPh: 'Expiry MM/YY',
@@ -162,7 +174,8 @@
   function toast(msg, type) { if (typeof window.showToast === 'function') window.showToast(msg, type || 'success'); }
   function nowIso() { return new Date().toISOString(); }
   function r2(n) { return Math.round(((Number(n) || 0) + Number.EPSILON) * 100) / 100; }
-  function clean(n) { return Math.round((Number(n) || 0) * 1e6) / 1e6; }
+  function clean(n) { return Math.round((Number(n) || 0) * 1e9) / 1e9; } // same precision as the stock engine
+  function show(n) { return Math.round((Number(n) || 0) * 1000) / 1000; }
   // Arabic-Indic / Persian digits from phone keyboards -> ASCII
   function digits(s) {
     return String(s == null ? '' : s).replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
@@ -172,6 +185,48 @@
     var s = digits(v);
     if (!/^\d+$/.test(s)) return null;
     return parseInt(s, 10);
+  }
+
+  // loose units of an item: { strip: strips per box, tablet: tablets per box } — only the units that really split the box
+  function looseUnits(key) {
+    try {
+      var U = window.novaUnits, p = findProductByKey(key);
+      var v = U.validatePackaging(U.getPackaging(p || key));
+      if (!v.ok) return null;
+      var s = v.perBox.strip > 1 ? v.perBox.strip : 0;
+      var tb = v.perBox.tablet > (v.perBox.strip || 1) ? v.perBox.tablet : 0;
+      return (s || tb) ? { strip: s, tablet: tb } : null;
+    } catch (e) { return null; }
+  }
+  // { boxes, strips, tablets } (blank = 0, all blank = not counted) -> { qty: box units, parts }
+  function parseParts(key, parts) {
+    var units = looseUnits(key) || { strip: 0, tablet: 0 }, names = ['boxes', 'strips', 'tablets'], out = {}, any = false;
+    for (var i = 0; i < names.length; i++) {
+      var raw = parts[names[i]], blank = raw === null || raw === undefined || digits(raw) === '';
+      var n = blank ? 0 : parseCount(raw);
+      if (n === null) return null;
+      if (!blank) any = true;
+      out[names[i]] = n;
+    }
+    if ((out.strips && !units.strip) || (out.tablets && !units.tablet)) return null;
+    if (!any) return { qty: null, parts: null };
+    return { qty: clean(out.boxes + (units.strip ? out.strips / units.strip : 0) + (units.tablet ? out.tablets / units.tablet : 0)), parts: out };
+  }
+  // box units as «62 علبة + 2 شريط + 3 قرص» when the item splits and the number is a whole count of its units
+  function fmtQty(key, n) {
+    var u = looseUnits(key), a = Math.abs(Number(n) || 0);
+    if (!u) return String(show(n));
+    var whole = Math.floor(a + 1e-7), rem = a - whole, per = u.tablet || u.strip, k = Math.round(rem * per);
+    if (Math.abs(rem * per - k) > 1e-4) return String(show(n));
+    var strips = 0, tabs = 0;
+    if (!u.tablet) strips = k;
+    else if (u.strip && u.tablet % u.strip === 0) { var inStrip = u.tablet / u.strip; strips = Math.floor(k / inStrip); tabs = k - strips * inStrip; }
+    else tabs = k;
+    var bits = [];
+    if (whole || (!strips && !tabs)) bits.push(whole + ' ' + t('uBox'));
+    if (strips) bits.push(strips + ' ' + t('uStrip'));
+    if (tabs) bits.push(tabs + ' ' + t('uTablet'));
+    return (n < 0 && a > 1e-7 ? '−' : '') + bits.join(' + ');
   }
 
   function currentUserName() {
@@ -297,8 +352,10 @@
   function setCount(sessionId, key, lot, expiry, qty) {
     var list = loadSessions();
     var sess = editable(list, sessionId);
-    var parsed = (qty === null || qty === undefined || digits(qty) === '') ? null : parseCount(qty);
-    if (parsed === null && !(qty === null || qty === undefined || digits(qty) === '')) throw fail('errBadCount');
+    var split = qty !== null && typeof qty === 'object', pp = split ? parseParts(key, qty) : null;
+    if (split && !pp) throw fail('errBadCount');
+    var parsed = split ? pp.qty : (qty === null || qty === undefined || digits(qty) === '') ? null : parseCount(qty);
+    if (!split && parsed === null && !(qty === null || qty === undefined || digits(qty) === '')) throw fail('errBadCount');
     var target = null;
     for (var i = 0; i < sess.lines.length; i++) {
       var ln = sess.lines[i];
@@ -306,6 +363,7 @@
     }
     if (!target) throw fail('errLotMissing');
     target.counted = parsed;
+    if (split && pp.parts) target.parts = pp.parts; else delete target.parts;
     target.at = nowIso();
     // the shelf was counted NOW: take the system quantity at this same moment (sales until now are already in it)
     var sl = systemLot(target.key, target.lot, target.expiry);
@@ -337,6 +395,7 @@
     if (sl) { row.unknown = false; row.cost = Number(sl.cost) || row.cost; }
     row.expectedAtScan = sl ? clean(sl.onHand) : 0;
     row.counted = parsed;
+    delete row.parts;
     row.at = nowIso();
     mustSave(list);
     return { key: row.key, lot: row.lot, expiry: row.expiry, counted: row.counted };
@@ -391,15 +450,21 @@
   // Builds the frozen plan (first close attempt only).
   function buildPlan(sess, reasons) {
     validateCounted(sess);
-    var rows = diffRows(sess), out = [], ins = [], notes = [], byLine = {};
+    var rows = diffRows(sess), out = [], ins = [], fracs = [], notes = [], byLine = {};
     for (var i = 0; i < rows.length; i++) {
       var d = rows[i];
-      // an open box (sold by strip) leaves a fraction: only whole boxes are moved (toward zero), the fraction stays as is
+      // whole boxes go through the item card / receiving paths; the open-box rest (strips, tablets) is applied beside the lot,
+      // so the stock after closing is exactly what was counted
       var whole = d.delta < 0 ? Math.ceil(d.delta - 1e-7) : Math.floor(d.delta + 1e-7);
       if (Math.abs(d.delta) < 1e-7) continue;
       var r = resolveReason(reasons, d);
       if (!r || !r.reason || (r.reason === OTHER_REASON && !r.note)) throw fail('errReason');
       byLine[d.index] = r;
+      var rest = clean(d.delta - whole);
+      if (Math.abs(rest) >= 1e-7) {
+        fracs.push({ index: d.index, key: d.key, lot: d.lot, expiry: d.expiry, qty: rest, cost: d.cost });
+        if (whole >= 0) notes.push(d.lot + ': ' + r.reason + (r.note ? ' - ' + r.note : ''));
+      }
       if (whole < 0) {
         out.push({ index: d.index, key: d.key, code: d.code, name: d.name, lot: d.lot, expiry: d.expiry, qty: -whole, cost: d.cost });
         notes.push(d.lot + ': ' + r.reason + (r.note ? ' - ' + r.note : ''));
@@ -407,7 +472,7 @@
         ins.push({ index: d.index, key: d.key, lot: d.lot, expiry: d.expiry, qty: whole, cost: d.cost, unknown: d.unknown });
       }
     }
-    return { at: nowIso(), out: out, ins: ins, note: ('جرد ' + sess.id + ': ' + notes.join('؛ ')).slice(0, 200), reasons: byLine };
+    return { at: nowIso(), out: out, ins: ins, fracs: fracs, note: ('جرد ' + sess.id + ': ' + notes.join('؛ ')).slice(0, 200), reasons: byLine };
   }
 
   function savePlan(sessionId, plan) {
@@ -436,6 +501,7 @@
     if (!p) return false;
     if (p.outApplied || p.outStarted) return true;
     for (var i = 0; i < (p.ins || []).length; i++) if (p.ins[i].done || p.ins[i].started) return true;
+    for (var j = 0; j < (p.fracs || []).length; j++) if (p.fracs[j].done || p.fracs[j].started) return true;
     return false;
   }
   // Cancels an open / locked count that did not move any stock. Manager only, reason required.
@@ -513,6 +579,15 @@
         if (!res || !res.ok) { pl.started = false; try { savePlan(sess.id, plan); } catch (e) { /* keep the original error */ } throw fail('errStock'); }
         pl.done = true; savePlan(sess.id, plan);
       }
+      var fracs = plan.fracs || [];
+      for (var f = 0; f < fracs.length; f++) {
+        var fl = fracs[f];
+        if (fl.done) continue;
+        fl.started = true; savePlan(sess.id, plan);
+        var fres = window.novaStock.adjustFraction({ key: fl.key, lot: fl.lot, expiry: fl.expiry, qty: fl.qty, cost: fl.cost }, 'COUNT-' + sess.id + '/' + fl.index + '/frac');
+        if (!fres || !fres.ok) { fl.started = false; try { savePlan(sess.id, plan); } catch (e) { /* keep the original error */ } throw fail('errStock'); }
+        fl.done = true; savePlan(sess.id, plan);
+      }
       var fresh = loadSessions();
       var fs = findSession(fresh, sessionId);
       if (!fs) throw fail('errSave');
@@ -520,6 +595,7 @@
       var shortage = 0, surplus = 0;
       for (var a = 0; a < plan.out.length; a++) shortage += plan.out[a].qty * (Number(plan.out[a].cost) || 0);
       for (var b = 0; b < plan.ins.length; b++) surplus += plan.ins[b].qty * (Number(plan.ins[b].cost) || 0);
+      (plan.fracs || []).forEach(function (x) { if (x.qty < 0) shortage += -x.qty * (Number(x.cost) || 0); else surplus += x.qty * (Number(x.cost) || 0); });
       for (var k in plan.reasons) if (Object.prototype.hasOwnProperty.call(plan.reasons, k) && fs.lines[k]) {
         fs.lines[k].reason = plan.reasons[k].reason;
         fs.lines[k].reasonNote = plan.reasons[k].note;
@@ -579,6 +655,8 @@
       '.nsc-prod-card{border:1px solid #343b44;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}' +
       '.nsc-prod-name{font-weight:700;color:#79c9eb;font-size:1rem;word-break:break-word}' +
       '.nsc-lot-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #343b44}' +
+      '.nsc-parts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}' +
+      '.nsc-part{display:flex;flex-direction:column;gap:4px;width:104px;max-width:33%;font-size:.8rem}' +
       '.nsc-lot-meta{font-size:.9rem;word-break:break-word}' +
       '.nsc-unknown-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding-top:8px;border-top:1px dashed #343b44}' +
       '.nsc-progress{font-size:.95rem;color:#79c9eb;font-weight:600}' +
@@ -701,6 +779,38 @@
           var expCell = el('div', 'nsc-lot-meta', shortExpiry(line.expiry));
           expCell.setAttribute('dir', 'ltr');
           row.appendChild(expCell);
+          var units = looseUnits(line.key);
+          if (units) { // boxes + strips / tablets: the open box on the shelf is counted as it is
+            var box = el('div', 'nsc-parts'), fields = {};
+            var kinds = ['boxes'].concat(units.strip ? ['strips'] : [], units.tablet ? ['tablets'] : []);
+            var saved = line.parts || (line.counted === null || line.counted === undefined ? null : { boxes: line.counted });
+            kinds.forEach(function (kind) {
+              var wrapL = el('label', 'nsc-part');
+              wrapL.appendChild(el('span', null, t(kind)));
+              var f = el('input', 'nsc-input nsc-count');
+              f.type = 'text';
+              f.setAttribute('data-part', kind);
+              f.setAttribute('inputmode', 'numeric');
+              f.setAttribute('autocomplete', 'off');
+              f.setAttribute('aria-label', t(kind) + ' ' + line.lot);
+              f.value = saved && saved[kind] !== undefined ? String(saved[kind]) : '';
+              f.addEventListener('change', function () {
+                var parts = {};
+                kinds.forEach(function (n) { parts[n] = fields[n].value; });
+                try {
+                  setCount(sess.id, line.key, line.lot, line.expiry, parts);
+                  var c = countProgress(findSession(loadSessions(), sess.id));
+                  prog.textContent = t('progress', { n: c.items, m: c.lots });
+                } catch (err) { toast(err.message, 'error'); f.value = ''; }
+              });
+              fields[kind] = f;
+              wrapL.appendChild(f);
+              box.appendChild(wrapL);
+            });
+            row.appendChild(box);
+            card.appendChild(row);
+            return;
+          }
           var inp = el('input', 'nsc-input nsc-count');
           inp.type = 'text';
           inp.setAttribute('inputmode', 'numeric');
@@ -797,11 +907,11 @@
       tr.appendChild(el('td', null, d.name));
       var lotTd = el('td', null, d.lot + ' · ' + shortExpiry(d.expiry)); lotTd.setAttribute('dir', 'ltr');
       tr.appendChild(lotTd);
-      tr.appendChild(el('td', null, String(d.expected)));
-      tr.appendChild(el('td', null, d.counted === null ? '—' : String(d.counted)));
+      tr.appendChild(el('td', null, fmtQty(d.key, d.expected)));
+      tr.appendChild(el('td', null, d.counted === null ? '—' : fmtQty(d.key, d.counted)));
       var zero = d.delta === null || Math.abs(d.delta) < 1e-7;
-      var dTd = el('td', zero ? null : (d.delta < 0 ? 'nsc-diff-neg' : 'nsc-diff-pos'), d.delta === null ? '—' : (d.delta > 0 ? '+' : '') + String(d.delta));
-      dTd.setAttribute('dir', 'ltr');
+      var dTd = el('td', zero ? null : (d.delta < 0 ? 'nsc-diff-neg' : 'nsc-diff-pos'), d.delta === null ? '—' : (d.delta > 0 ? '+' : '') + fmtQty(d.key, d.delta));
+      dTd.setAttribute('dir', looseUnits(d.key) ? 'auto' : 'ltr');
       tr.appendChild(dTd);
       var rTd = el('td');
       if (zero) rTd.textContent = '—';

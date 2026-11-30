@@ -1372,6 +1372,14 @@ html[data-nova-theme=light][data-nx-page=purchases] .pur-nav-pop .pn-tx small{co
    its 48px place so every height stays the same, but is invisible */
 html.pur-shell .nova-topbar{visibility:hidden!important}
 html.pur-shell .pur-nav-pop{visibility:visible}
+html.pur-shell .pur-shell-strip{display:flex;align-items:center;gap:6px;padding:6px 14px;background:#111418;border-bottom:.8px solid #2a313a;visibility:visible}
+html.pur-shell .pur-shell-btn{min-height:36px;padding:0 14px;border-radius:10px;border:.8px solid #2c343e;background:#1a2027;color:#c9d2dd;font:600 13px/1 Cairo,sans-serif;cursor:pointer}
+html.pur-shell .pur-shell-btn:hover{background:#232b35;color:#fff}
+html.pur-shell .pur-shell-btn.active{background:#152936;border-color:#3d8fb3;color:#7cc4e0;font-weight:700}
+html[data-nova-theme=light].pur-shell .pur-shell-strip{background:#ffffff;border-bottom-color:#e2e6ec}
+html[data-nova-theme=light].pur-shell .pur-shell-btn{background:#f0f2f5;border-color:#d5dbe2;color:#3c4652}
+html[data-nova-theme=light].pur-shell .pur-shell-btn:hover{background:#e6eaf0;color:#111}
+html[data-nova-theme=light].pur-shell .pur-shell-btn.active{background:#e6f3fa;border-color:#1f7aa0;color:#0b5f86}
 
 /* PUR-RAIL (owner 2026-11-29): headed rail groups + the two counters as 2 tiles (count big, coloured) */
 @media (min-width:801px){

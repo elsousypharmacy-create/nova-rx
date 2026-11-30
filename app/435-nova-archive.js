@@ -240,9 +240,14 @@
   api.run = run;
   api.count = function () { return tx(['sales'], 'readonly', function (t) { return req(t.objectStore('sales').count()); }).then(function (p) { return p; }); };
   api.getSale = function (idOrNumber) {
+    var raw = String(idOrNumber || '').trim();
+    var up = raw.toUpperCase();
+    var pad = /^\d+$/.test(raw) ? ('S-' + raw.padStart(6, '0')) : (/^S-\d+$/.test(up) ? ('S-' + up.slice(2).padStart(6, '0')) : '');
     return open().then(function (d) {
-      var t = d.transaction(['sales'], 'readonly'), st = t.objectStore('sales');
-      return req(st.get(String(idOrNumber))).then(function (s) { return s || req(st.index('number').get(String(idOrNumber))); });
+      var t = d.transaction(['sales'], 'readonly'), st = t.objectStore('sales'), ix = st.index('number');
+      return req(st.get(raw)).then(function (s) { return s || req(ix.get(raw)); })
+        .then(function (s) { return s || (up && up !== raw ? req(ix.get(up)) : null); })
+        .then(function (s) { return s || (pad && pad !== raw && pad !== up ? req(ix.get(pad)) : null); });
     }).then(function (s) { return s || null; });
   };
   api.salesBetween = function (fromIso, toIso) {

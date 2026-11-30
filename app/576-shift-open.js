@@ -115,7 +115,7 @@
     var msgEl = document.getElementById('novaShiftMsg');
     if (msgEl) msgEl.textContent = '';
     var closeBtn = document.getElementById('novaShiftDo');
-    if (closeBtn) closeBtn.disabled = false;
+    if (closeBtn) { closeBtn.disabled = false; closeBtn.removeAttribute('aria-disabled'); }
     var fltInput = document.getElementById('novaShiftFloat');
     if (fltInput) {
       fltInput.value = String(num);
@@ -145,9 +145,11 @@
   function createModal(titleText) {
     var prevFocus = document.activeElement;
     var overlay = el('div', {
+      className: 'nova-shift-modal',
       style: 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.68);display:flex;align-items:center;justify-content:center;padding:16px;'
     });
     var dialog = el('div', {
+      className: 'nova-shift-modal-card',
       role: 'dialog',
       'aria-modal': 'true',
       style: 'background:#14181d;color:#e6edf3;border:1px solid #343b44;border-radius:10px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,0.5);'

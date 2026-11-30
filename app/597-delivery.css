@@ -73,7 +73,14 @@ html[data-nova-theme=light] .nova-dlv :is(.dlv-kpi,.dlv-drv){background:#f5f6f8;
 html[data-nova-theme=light] .nova-dlv :is(.dlv-cust,.dlv-job){background:#fff;border-color:#e2e6ec}
 html[data-nova-theme=light] .nova-dlv :is(.dlv-btn,.dlv-form input,.dlv-sel){background:#fff;border-color:#dfe3e8;color:#1b2430}
 html[data-nova-theme=light] .nova-dlv .dlv-btn.pri{background:#1f9d63;border-color:#1f9d63;color:#fff}
-html[data-nova-theme=light] .nova-dlv .dlv-f{color:#3a4654}html[data-nova-theme=light] .nova-dlv .dlv-f.on{background:#eef1f4;color:#111}
+html[data-nova-theme=light] .nova-dlv .dlv-f{color:#3a4654}
+html[data-nova-theme=light] .nova-dlv .dlv-f:hover{background:#e9eef4;color:#1b2430}
+html[data-nova-theme=light] .nova-dlv .dlv-f.on{background:#e6f3fa;color:#0b5f86;font-weight:700}
+html[data-nova-theme=light] .nova-dlv .dlv-f em{background:#e6ebf0;color:#334155}
+html[data-nova-theme=light] .nova-dlv .dlv-st{background:#e6ebf0;color:#334155}
+html[data-nova-theme=light] .nova-dlv .dlv-job[data-st=ready] .dlv-st:not(.late){background:#dcfce7;color:#166534}
+html[data-nova-theme=light] .nova-dlv .dlv-job[data-st=out] .dlv-st:not(.late),html[data-nova-theme=light] .nova-dlv .dlv-job[data-st=assigned] .dlv-st:not(.late){background:#dbeafe;color:#1e40af}
+html[data-nova-theme=light] .nova-dlv .dlv-job[data-st=failed] .dlv-st{background:#fee2e2;color:#991b1b}
 html[data-nova-theme=light] .nova-dlv :is(.dlv-drv-meta b,.dlv-empty b,.dlv-job-meta a){color:#1b2430}
 /* checkout switch */
 .nova-dlv-switch{display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:0 0 10px;padding:0 12px;border-radius:12px;border:.8px solid #2c343e;background:#12171e;color:#c9d2dd;font:inherit;font-size:14px;font-weight:600;cursor:pointer}

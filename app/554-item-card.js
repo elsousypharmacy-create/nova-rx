@@ -465,6 +465,13 @@
       }
     }
 
+    // f2. Open-box part of a stock count (strips/tablets); receipt rows are untouched, so it is not added back to the opening balance
+    var fr = safeReadJSON('nova-rx-lot-frac-v1', []);
+    if (Array.isArray(fr)) fr.forEach(function (x) {
+      if (!x || String(x.key) !== key || !toNumber(x.qty, 0)) return;
+      events.push({ ts: parseTimestamp(x.at), type: 'جرد (علبة مفتوحة)', ref: x.ref || '—', qty: toNumber(x.qty, 0) });
+    });
+
     // g. Opening stock
     var totalLotReceived = 0;
     for (var l = 0; l < lots.length; l++) {
