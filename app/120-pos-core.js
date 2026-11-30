@@ -2438,9 +2438,26 @@
         const RKEY = 'nova-rx-returns-v1', round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
         const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
         const readRO = () => novaMemo('sales', read);
+        // ARCH-02: screens (not stock) may also need archived invoices. The archive (app/435) keeps a cache of the periods
+        // a screen asked for; these helpers merge it with the invoices still here. Stock never uses them (the fold covers it).
+        const arch = () => (window.novaArchive && window.novaArchive.cache) || null;
+        const retLS = () => { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.saleId && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
+        const retAll = () => novaMemo('retAll', () => { const a = retLS(), c = arch(); if (!c || !c.returns.length) return a; const ids = new Set(a.map(r => r.id)); return a.concat(c.returns.filter(r => !ids.has(r.id))); });
         return {
           list: read,
           listRO: readRO, // PERF-03: shared cached copy — never mutate
+          // ARCH-02: invoices here + archived ones from fromMs on (null = only what is here). Asks the archive to load the period if needed.
+          uiList(fromMs) {
+            const hot = readRO(), c = arch();
+            const oldest = hot.length ? Date.parse(hot[hot.length - 1].at) : Infinity;
+            if (fromMs != null && Number.isFinite(fromMs) && fromMs < oldest && window.novaArchive && window.novaArchive.ensure) window.novaArchive.ensure(fromMs);
+            if (!c || !c.sales.length) return hot.slice();
+            const ids = new Set(hot.map(x => x.id)), extra = c.sales.filter(x => !ids.has(x.id) && (c.extraIds.has(x.id) || (fromMs != null && Date.parse(x.at) >= fromMs)));
+            return extra.length ? hot.concat(extra).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) : hot.slice();
+          },
+          uiReturns() { return retAll().slice(); },
+          findSale(id) { const h = readRO().find(x => x.id === id || x.number === id); if (h) return h; const c = arch(); return c ? (c.sales.find(x => x.id === id || x.number === id) || null) : null; },
+          isArchived(sale) { return !!(sale && sale._archivedAt && !readRO().some(x => x.id === sale.id)); },
           add(sale) {
             try {
               const all = read();
@@ -2452,9 +2469,9 @@
             } catch (_) { return false; }
           },
           // Returns (refunds). Stored apart from the sale; the sale is never edited. Refund goes back to the original payment method.
-          returns() { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.saleId && Array.isArray(x.lines)) : []; } catch (_) { return []; } },
-          returnedQty(saleId) { const idx = novaMemo('retQtyBySale', () => { const by = new Map(); this.returns().forEach(r => { const m = by.get(r.saleId) || {}; r.lines.forEach(l => { m[l.idx] = (m[l.idx] || 0) + l.qty; }); by.set(r.saleId, m); }); return by; }); return Object.assign({}, idx.get(saleId)); },
-          returnedAmount(saleId) { const idx = novaMemo('retAmtBySale', () => { const by = new Map(); this.returns().forEach(r => by.set(r.saleId, (by.get(r.saleId) || 0) + (Number(r.amount) || 0))); return by; }); return round2(idx.get(saleId) || 0); },
+          returns: retLS,
+          returnedQty(saleId) { const idx = novaMemo('retQtyBySale', () => { const by = new Map(); retAll().forEach(r => { const m = by.get(r.saleId) || {}; r.lines.forEach(l => { m[l.idx] = (m[l.idx] || 0) + l.qty; }); by.set(r.saleId, m); }); return by; }); return Object.assign({}, idx.get(saleId)); },
+          returnedAmount(saleId) { const idx = novaMemo('retAmtBySale', () => { const by = new Map(); retAll().forEach(r => by.set(r.saleId, (by.get(r.saleId) || 0) + (Number(r.amount) || 0))); return by; }); return round2(idx.get(saleId) || 0); },
           quoteReturn(sale, qtyByIdx) {
             const done = this.returnedQty(sale.id);
             const net = sale.lines.map(l => (l.price * l.qty) - (l.discount || 0));
@@ -2475,7 +2492,7 @@
           },
           // Backup: plain JSON of this device's sales and returns. Import validates everything first and only ADDS records whose id is not already here.
           exportBackup() { return JSON.stringify({ format: 'nova-rx-sales-backup', version: 1, exportedAt: new Date().toISOString(), sales: read(), returns: this.returns() }, null, 2); },
-          parseBackup(text) {
+          parseBackup(text, archIds) { // ARCH-02: archIds = { sales:[], returns:[] } already in the archive (never imported twice)
             let d; try { d = JSON.parse(text); } catch (_) { return { ok: false, error: 'not-json' }; }
             if (!d || d.format !== 'nova-rx-sales-backup' || d.version !== 1 || !Array.isArray(d.sales) || !Array.isArray(d.returns)) return { ok: false, error: 'wrong-format' };
             const num = v => typeof v === 'number' && Number.isFinite(v) && v >= 0, str = v => typeof v === 'string' && v.length > 0;
@@ -2486,9 +2503,10 @@
             const ids = new Set(d.sales.map(x => x && x.id));
             if (ids.size !== d.sales.length) return { ok: false, error: 'invalid' };
             if (!d.sales.every(goodSale)) return { ok: false, error: 'invalid' };
-            const known = new Set([...ids, ...read().map(x => x.id)]);
+            const aS = (archIds && archIds.sales) || [], aR = (archIds && archIds.returns) || [];
+            const known = new Set([...ids, ...read().map(x => x.id), ...aS]);
             if (!d.returns.every(r => goodRet(r, known))) return { ok: false, error: 'invalid' };
-            const have = new Set(read().map(x => x.id)), haveR = new Set(this.returns().map(x => x.id));
+            const have = new Set([...read().map(x => x.id), ...aS]), haveR = new Set([...this.returns().map(x => x.id), ...aR]);
             const newSales = d.sales.filter(x => !have.has(x.id)), newReturns = d.returns.filter(r => !haveR.has(r.id));
             return { ok: true, newSales, newReturns, skippedSales: d.sales.length - newSales.length, skippedReturns: d.returns.length - newReturns.length };
           },
@@ -2516,7 +2534,7 @@
             });
             return { lots, cost: round2(cost) };
           },
-          isCancelled(saleId) { return this.returns().some(r => r.saleId === saleId && r.kind === 'cancel'); },
+          isCancelled(saleId) { return retAll().some(r => r.saleId === saleId && r.kind === 'cancel'); },
           // Cancellation = return of everything still returnable, never an edit. Needs a reason, a role allowed to cancel, and a second named person approving (local names only; there is no login yet).
           CANCEL_ROLES: ['manager', 'owner'],
           cancelSale(sale, o) {
@@ -2532,7 +2550,7 @@
             return this.addReturn(sale, rest, reason, { kind: 'cancel', by, role: o.role, approvedBy: approver, ...(o.approverId ? { approverId: String(o.approverId) } : {}) });
           },
           // UX226: undo of a just-saved plain return (UI offers it for 10s). Removes only that record; nothing else is touched.
-          removeReturn(id) { try { const all = this.returns(), n = all.filter(x => x.id !== id); if (n.length === all.length) return false; localStorage.setItem(RKEY, JSON.stringify(n)); return true; } catch (_) { return false; } },
+          removeReturn(id) { try { const all = this.returns(), gone = all.find(x => x.id === id), n = all.filter(x => x.id !== id); if (n.length === all.length) return false; localStorage.setItem(RKEY, JSON.stringify(n)); if (gone && gone.foldRestored && window.novaStock && window.novaStock._fold) window.novaStock._fold.refold(gone); return true; } catch (_) { return false; } },
           addReturn(sale, qtyByIdx, reason, extra) {
             const text = String(reason || '').trim();
             if (!text) return { ok: false, error: 'reason' };
@@ -2542,7 +2560,9 @@
             // Tender reversal: same method as the sale. Card refunds are MOCKED (no gateway): reference only. Cash leaves the drawer.
             const tender = { method: sale.payment, amount: q.amount, direction: 'refund', mock: sale.payment === 'card', ref: sale.payment === 'card' ? 'MOCK-' + id.slice(0, 8).toUpperCase() : null };
             const r = { id, saleId: sale.id, number: sale.number, at: new Date().toISOString(), kind: 'return', ...(extra || {}), reason: text.slice(0, 200), lines: q.lines, amount: q.amount, method: sale.payment, tender, lotsRestored: rv.lots, costReversed: rv.cost };
-            try { const all = this.returns(); all.unshift(r); localStorage.setItem(RKEY, JSON.stringify(all.slice(0, MAX))); try { if (window.novaSync) window.novaSync.afterReturn(sale, r); } catch (_) { /* S1-03: local stock movement only; never blocks a return */ } return { ok: true, ret: r }; } catch (_) { return { ok: false, error: 'storage' }; }
+            // ARCH-02: the invoice is archived, so its stock effect lives in the fold — the return gives it back there
+            if (this.isArchived(sale) && window.novaStock && window.novaStock._fold) r.foldRestored = window.novaStock._fold.restorePlan(sale, q.lines, retAll());
+            try { const all = this.returns(); all.unshift(r); localStorage.setItem(RKEY, JSON.stringify(all.slice(0, MAX))); if (r.foldRestored) window.novaStock._fold.applyRestore(r); try { if (window.novaSync) window.novaSync.afterReturn(sale, r); } catch (_) { /* S1-03: local stock movement only; never blocks a return */ } return { ok: true, ret: r }; } catch (_) { return { ok: false, error: 'storage' }; }
           }
         };
       })();
@@ -2779,6 +2799,32 @@
           for (const k in out.sold) out.sold[k] = clean(out.sold[k]);
           return out;
         };
+        // ARCH-02: a return on an archived invoice. Box units go back to `sold`; lot units come off the END of what the fold
+        // recorded for that line (minus what earlier returns already gave back) — the same "tail first" rule as reversal().
+        const restorePlan = (sale, lines, rets) => {
+          const done = {}; (rets || []).filter(r => r.saleId === sale.id && Array.isArray(r.foldRestored)).forEach(r => r.foldRestored.forEach(x => (x.lots || []).forEach(([id, u]) => { const k = x.idx + '|' + id; done[k] = clean((done[k] || 0) + u); })));
+          return lines.map(rl => {
+            const l = sale.lines[rl.idx]; if (!l) return null;
+            const k = keyOf(l), f = Number(l.unitFactor) > 0 ? Number(l.unitFactor) : 1, boxes = clean(f > 1 ? rl.qty / f : (lineBoxQty(l, rl.qty).value || rl.qty));
+            const alloc = ((sale._fold || {})[rl.idx] || []).map(([id, u]) => [id, clean(u - (done[rl.idx + '|' + id] || 0))]).filter(x => x[1] > 0);
+            let left = boxes; const back = [];
+            for (let j = alloc.length - 1; j >= 0 && left > 0; j--) { const d = clean(Math.min(alloc[j][1], left)); back.push([alloc[j][0], d]); left = clean(left - d); }
+            return { idx: rl.idx, key: k, boxes, lots: back };
+          }).filter(Boolean);
+        };
+        const writeFold = (r, sign) => {
+          const f = JSON.parse(JSON.stringify(foldState())), ids = new Set(f.restored || []);
+          if (sign > 0 ? ids.has(r.id) : !ids.has(r.id)) return false;
+          r.foldRestored.forEach(x => {
+            f.sold[x.key] = Math.max(0, clean((Number(f.sold[x.key]) || 0) - sign * x.boxes));
+            x.lots.forEach(([id, u]) => { const m = f.lots[x.key] || (f.lots[x.key] = {}); m[id] = Math.max(0, clean((Number(m[id]) || 0) - sign * u)); });
+          });
+          if (sign > 0) ids.add(r.id); else ids.delete(r.id);
+          f.restored = Array.from(ids);
+          localStorage.setItem(FK, JSON.stringify(f)); return true;
+        };
+        const applyRestore = r => writeFold(r, 1);
+        const refold = r => writeFold(r, -1);
         const avail = (key, owner, hs) => {
           const held = hs.filter(h => h.key === key && h.owner !== owner).reduce((t, h) => t + h.qty, 0);
           if (hasLots(key)) {
@@ -2804,7 +2850,7 @@
         const save = a => { try { localStorage.setItem(HK, JSON.stringify(a)); return true; } catch (_) { return false; } };
         return {
           keyOf, available: (key, owner) => avail(keyOf(key), owner, holds()), holds,
-          _fold: { KEY: FK, state: foldState, delta: foldDelta },
+          _fold: { KEY: FK, state: foldState, delta: foldDelta, restorePlan, applyRestore, refold },
           boxQty: l => { const r = lineBoxQty(l); return r.ok ? r.value : 0; },
           hasLots, lots, fefoPick, addLot, hasReceiptLine, setLots, clearLots, OPEN_LOT, isOpeningLot: isOpen,
           recalls, isRecalled,

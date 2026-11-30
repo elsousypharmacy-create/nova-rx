@@ -231,8 +231,12 @@
     } catch (e) {
       return Promise.reject(e);
     }
-    var jsonText = JSON.stringify(payload);
-    return encryptText(jsonText, passphrase, ITER).then(function (envelope) {
+    // ARCH-02: invoices moved to the archive (IndexedDB) travel inside the same encrypted payload
+    var arch = (window.novaArchive && window.novaArchive.ready && window.novaArchive.dump) ? window.novaArchive.dump().catch(function () { return null; }) : Promise.resolve(null);
+    return arch.then(function (a) {
+      if (a) { payload.archive = a; payload.counts.archivedSales = a.sales.length; }
+      return encryptText(JSON.stringify(payload), passphrase, ITER);
+    }).then(function (envelope) {
       var envText = JSON.stringify(envelope);
       var blob = new Blob([envText], { type: 'application/json' });
       var filePrefix = prefix || 'nova-rx-backup-';
@@ -347,6 +351,7 @@
         fail('quota-or-write-failed', 'المساحة في المتصفح مش كافية لاسترجاع النسخة — تم إرجاع البيانات القديمة');
       }
 
+      if (payload.archive && window.novaArchive && window.novaArchive.replaceAll) return window.novaArchive.replaceAll(payload.archive).then(function () { return summary; });
       return summary;
     });
   }

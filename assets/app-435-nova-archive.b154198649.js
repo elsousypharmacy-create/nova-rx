@@ -63,6 +63,7 @@
     if (localStorage.getItem(JK)) return Promise.resolve(0); // a receiving transaction is open: never move stock data under it
     recover();
     var all = readArr(SK), rets = readArr(RK) || [];
+    rets.forEach(function (r) { if (Array.isArray(r.foldRestored)) window.novaStock._fold.applyRestore(r); }); // no-op when already applied
     if (!all || !all.length) return Promise.resolve(0);
     var now = Date.now(), today0 = dayStart(now), cutoff = today0 - DAY;
     // an invoice with a return from the last 15 minutes stays (the return can still be undone); the move is always the oldest run
@@ -106,6 +107,7 @@
       f.pending = [];
       localStorage.setItem(window.novaStock._fold.KEY, JSON.stringify(f));
       api.moved += old.length;
+      if (cache.from < Infinity) { old.forEach(function (s) { if (Date.parse(s.at) >= cache.from) addCache(Object.assign({}, s, { _fold: d.perSale[s.id] || null, _archivedAt: at }), null); }); oldRets.forEach(function (r) { addCache(null, r); }); }
       return old.length;
     });
   }
@@ -184,6 +186,50 @@
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(function () { (window.requestIdleCallback || setTimeout)(function () { run(); }); }, ms); }
   var add0 = window.novaSales.add;
   window.novaSales.add = function () { var r = add0.apply(this, arguments); if (r) schedule(20000); return r; };
+
+  // ARCH-02: screen cache — the archived invoices (and their returns) of the periods a screen asked for, plus single invoices found
+  // by number. Stock never reads it. When something new lands, screens get a 'nova-archive-loaded' event and redraw.
+  var cache = { sales: [], returns: [], from: Infinity, extraIds: new Set(), loading: null };
+  api.cache = cache;
+  function addCache(s, r) {
+    if (s && !cache.sales.some(function (x) { return x.id === s.id; })) cache.sales.push(s);
+    if (r && !cache.returns.some(function (x) { return x.id === r.id; })) cache.returns.push(r);
+  }
+  function changed() { try { if (window.novaMemo && window.novaMemo.clear) window.novaMemo.clear(); } catch (_) {} try { window.dispatchEvent(new Event('nova-archive-loaded')); } catch (_) {} }
+  api.ensure = function (fromMs) {
+    fromMs = Number(fromMs);
+    if (!Number.isFinite(fromMs) || fromMs >= cache.from) return Promise.resolve(false);
+    if (cache.loading) return cache.loading;
+    var to = cache.from === Infinity ? '9999' : new Date(cache.from).toISOString(), from = new Date(fromMs).toISOString();
+    cache.loading = open().then(function (d) {
+      var t = d.transaction(['sales', 'returns'], 'readonly');
+      return Promise.all([req(t.objectStore('sales').index('at').getAll(IDBKeyRange.bound(from, to, false, true))), req(t.objectStore('returns').index('at').getAll(IDBKeyRange.lowerBound(from)))]);
+    }).then(function (r) {
+      r[0].forEach(function (s) { addCache(s, null); }); r[1].forEach(function (x) { addCache(null, x); });
+      cache.from = fromMs; cache.loading = null; changed(); return true;
+    }, function (e) { cache.loading = null; api.lastError = String(e && e.message || e); return false; });
+    return cache.loading;
+  };
+  // One invoice by number or id (search box): adds it with its returns to the cache. Resolves the invoice or null.
+  api.lookup = function (idOrNumber) {
+    return api.getSale(idOrNumber).then(function (s) {
+      if (!s) return null;
+      return api.returnsOf(s.id).then(function (rs) { addCache(s, null); cache.extraIds.add(s.id); rs.forEach(function (x) { addCache(null, x); }); changed(); return s; });
+    }).catch(function () { return null; });
+  };
+
+  // ARCH-02: backups. dump() = everything in the archive; replaceAll() puts a backup's archive back (after the localStorage keys).
+  var STORES = ['sales', 'returns', 'ledger', 'outbox', 'outboxParked'];
+  api.dump = function () {
+    return open().then(function (d) { var t = d.transaction(STORES, 'readonly'); return Promise.all(STORES.map(function (n) { return req(t.objectStore(n).getAll()); })); })
+      .then(function (r) { var o = {}; STORES.forEach(function (n, i) { o[n] = r[i]; }); return o; });
+  };
+  api.replaceAll = function (a) {
+    return tx(STORES, 'readwrite', function (t) {
+      STORES.forEach(function (n) { var st = t.objectStore(n); st.clear(); (Array.isArray(a && a[n]) ? a[n] : []).forEach(function (v) { if (n === 'ledger') st.add(v); else st.put(v); }); });
+    }).then(function () { cache.sales = []; cache.returns = []; cache.from = Infinity; cache.extraIds = new Set(); changed(); return true; });
+  };
+  api.ids = function () { return open().then(function (d) { var t = d.transaction(['sales', 'returns'], 'readonly'); return Promise.all([req(t.objectStore('sales').getAllKeys()), req(t.objectStore('returns').getAllKeys())]); }).then(function (r) { return { sales: r[0], returns: r[1] }; }); };
 
   // Read side (for screens that need older invoices; newest first).
   api.run = run;
