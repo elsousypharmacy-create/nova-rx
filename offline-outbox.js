@@ -18,17 +18,24 @@
     var now = opts.now || function () { return Date.now(); };
     var baseMs = opts.baseMs || 2000, capMs = opts.capMs || 3600000;
     var running = false;
+    // UX-STD perf: the parsed queue is kept while the stored text is unchanged (same string = same queue), so a sale no
+    // longer re-parses the whole queue several times. Any other writer changes the text, so it is read again.
+    var memo = { raw: null, arr: null };
 
     function load() {
       var raw = storage.getItem(key);
       if (!raw) return [];
+      if (raw === memo.raw) return memo.arr;
       var a;
       try { a = JSON.parse(raw); } catch (e) { fail('outbox-corrupt'); }
       if (!Array.isArray(a)) fail('outbox-corrupt');
+      memo.raw = raw; memo.arr = a;
       return a;
     }
     function save(a) {
-      try { storage.setItem(key, JSON.stringify(a)); } catch (e) { fail('outbox-write-failed'); }
+      var txt = JSON.stringify(a);
+      try { storage.setItem(key, txt); } catch (e) { memo.raw = null; memo.arr = null; fail('outbox-write-failed'); }
+      memo.raw = txt; memo.arr = a;
     }
     function find(a, k) { for (var i = 0; i < a.length; i++) if (a[i].key === k) return a[i]; return null; }
     function backoff(attempts) { return Math.min(capMs, baseMs * Math.pow(2, Math.max(0, attempts - 1))); }

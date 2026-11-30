@@ -6,13 +6,16 @@
       // another tab), so a page that reads the same big key thousands of times parses it once. Cached values are SHARED:
       // only read-only code may use them (writers keep reading fresh copies).
       const novaMemo = window.novaMemo || (() => {
+        // UX-STD perf: an entry may name the keys it reads (deps); a write to another key keeps it (the ledger / outbox /
+        // cart draft are written on every sale and used to throw away the parsed invoices). No deps = dropped on any write.
         const m = new Map(), S = Storage.prototype, set0 = S.setItem, rm0 = S.removeItem, clr0 = S.clear;
-        const drop = st => { try { if (st === window.localStorage) m.clear(); } catch (_) { m.clear(); } };
-        S.setItem = function (k, v) { drop(this); return set0.call(this, k, v); };
-        S.removeItem = function (k) { drop(this); return rm0.call(this, k); };
-        S.clear = function () { drop(this); return clr0.call(this); };
-        window.addEventListener('storage', () => m.clear());
-        const f = (name, build) => { if (m.has(name)) return m.get(name); const v = build(); m.set(name, v); return v; };
+        const dropKey = k => { m.forEach((e, n) => { if (!e.d || k == null || e.d.includes(k)) m.delete(n); }); };
+        const drop = (st, k) => { try { if (st === window.localStorage) dropKey(k); } catch (_) { m.clear(); } };
+        S.setItem = function (k, v) { drop(this, String(k)); return set0.call(this, k, v); };
+        S.removeItem = function (k) { drop(this, String(k)); return rm0.call(this, k); };
+        S.clear = function () { drop(this, null); return clr0.call(this); };
+        window.addEventListener('storage', e => { try { dropKey(e && e.key != null ? e.key : null); } catch (_) { m.clear(); } });
+        const f = (name, build, deps) => { const e = m.get(name); if (e) return e.v; const v = build(); m.set(name, { v, d: Array.isArray(deps) ? deps : null }); return v; };
         f.clear = () => m.clear();
         return f;
       })();
@@ -1042,7 +1045,9 @@
         if (top === undefined) { imp('top', 'auto'); imp('bottom', 'calc(8px + env(safe-area-inset-bottom,0px))'); }
         else { imp('top', top + 'px'); imp('bottom', 'auto'); }
       }
-      if (elements.toastContainer && window.MutationObserver) new MutationObserver(placeToastForDialog).observe(elements.toastContainer, { childList: true });
+      // UX-STD perf: placed once per frame (before paint), not inside the mutation, so a toast never forces an extra page layout
+      let placeQ = 0; const placeSoon = () => { if (placeQ) return; placeQ = requestAnimationFrame(() => { placeQ = 0; placeToastForDialog(); }); };
+      if (elements.toastContainer && window.MutationObserver) new MutationObserver(placeSoon).observe(elements.toastContainer, { childList: true });
 
       // UX66: undo toast (6s) + Ctrl+Z for destructive cart actions.
       let pendingUndo = null;
@@ -2437,12 +2442,12 @@
         const KEY = 'nova-rx-sales-v1', MAX = 6000; // ARCH-01: invoices older than yesterday move to the archive (app/435), so this is only a safety cap
         const RKEY = 'nova-rx-returns-v1', round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
         const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
-        const readRO = () => novaMemo('sales', read);
+        const readRO = () => novaMemo('sales', read, [KEY]);
         // ARCH-02: screens (not stock) may also need archived invoices. The archive (app/435) keeps a cache of the periods
         // a screen asked for; these helpers merge it with the invoices still here. Stock never uses them (the fold covers it).
         const arch = () => (window.novaArchive && window.novaArchive.cache) || null;
         const retLS = () => { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.saleId && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
-        const retAll = () => novaMemo('retAll', () => { const a = retLS(), c = arch(); if (!c || !c.returns.length) return a; const ids = new Set(a.map(r => r.id)); return a.concat(c.returns.filter(r => !ids.has(r.id))); });
+        const retAll = () => novaMemo('retAll', () => { const a = retLS(), c = arch(); if (!c || !c.returns.length) return a; const ids = new Set(a.map(r => r.id)); return a.concat(c.returns.filter(r => !ids.has(r.id))); }, [RKEY]);
         return {
           list: read,
           listRO: readRO, // PERF-03: shared cached copy — never mutate
@@ -2470,8 +2475,8 @@
           },
           // Returns (refunds). Stored apart from the sale; the sale is never edited. Refund goes back to the original payment method.
           returns: retLS,
-          returnedQty(saleId) { const idx = novaMemo('retQtyBySale', () => { const by = new Map(); retAll().forEach(r => { const m = by.get(r.saleId) || {}; r.lines.forEach(l => { m[l.idx] = (m[l.idx] || 0) + l.qty; }); by.set(r.saleId, m); }); return by; }); return Object.assign({}, idx.get(saleId)); },
-          returnedAmount(saleId) { const idx = novaMemo('retAmtBySale', () => { const by = new Map(); retAll().forEach(r => by.set(r.saleId, (by.get(r.saleId) || 0) + (Number(r.amount) || 0))); return by; }); return round2(idx.get(saleId) || 0); },
+          returnedQty(saleId) { const idx = novaMemo('retQtyBySale', () => { const by = new Map(); retAll().forEach(r => { const m = by.get(r.saleId) || {}; r.lines.forEach(l => { m[l.idx] = (m[l.idx] || 0) + l.qty; }); by.set(r.saleId, m); }); return by; }, [RKEY]); return Object.assign({}, idx.get(saleId)); },
+          returnedAmount(saleId) { const idx = novaMemo('retAmtBySale', () => { const by = new Map(); retAll().forEach(r => by.set(r.saleId, (by.get(r.saleId) || 0) + (Number(r.amount) || 0))); return by; }, [RKEY]); return round2(idx.get(saleId) || 0); },
           quoteReturn(sale, qtyByIdx) {
             const done = this.returnedQty(sale.id);
             const net = sale.lines.map(l => (l.price * l.qty) - (l.discount || 0));
@@ -2616,7 +2621,7 @@
         const receiptMarkers = () => lotRecords().find(record => Array.isArray(record?.receiptRefs))?.receiptRefs || [];
         const hasReceiptLine = ref => receiptMarkers().includes(ref);
         const recalls = () => { try { const a = JSON.parse(localStorage.getItem(RCK) || '[]'); return Array.isArray(a) ? a.filter(r => r && r.key && r.lot) : []; } catch (_) { return []; } };
-        const isRecalled = (key, lot) => novaMemo('recalls', recalls).some(r => r.key === keyOf(key) && r.lot === lot);
+        const isRecalled = (key, lot) => novaMemo('recalls', recalls, [RCK]).some(r => r.key === keyOf(key) && r.lot === lot);
         const saveLots = (lots, receiptRef) => {
           try {
             if (localStorage.getItem('nova.receipt-transaction-v1')) return false;
@@ -2626,13 +2631,13 @@
             return true;
           } catch (_) { return false; }
         };
-        const rawLotsRO = () => novaMemo('lots', rawLots); // PERF-03: read-only callers only
+        const rawLotsRO = () => novaMemo('lots', rawLots, [LK]); // PERF-03: read-only callers only
         const hasLots = key => { const k = keyOf(key); return !!k && rawLotsRO().some(x => x.key === k); };
         // ARCH-01: invoices moved to the archive leave their stock effect here (small, in localStorage): per item box units sold
         // (`sold`) and per lot units taken (`lots`). `pending` = ids being moved right now (counted by the fold, skipped in the list).
         const FK = 'nova-rx-sales-fold-v1';
-        const foldState = () => novaMemo('fold', () => { try { const o = JSON.parse(localStorage.getItem(FK) || 'null'); if (o && o.v === 1 && o.sold && o.lots && Array.isArray(o.pending)) return o; } catch (_) {} return { v: 1, sold: {}, lots: {}, pending: [], count: 0 }; });
-        const pendingSet = () => novaMemo('foldPending', () => new Set(foldState().pending));
+        const foldState = () => novaMemo('fold', () => { try { const o = JSON.parse(localStorage.getItem(FK) || 'null'); if (o && o.v === 1 && o.sold && o.lots && Array.isArray(o.pending)) return o; } catch (_) {} return { v: 1, sold: {}, lots: {}, pending: [], count: 0 }; }, [FK]);
+        const pendingSet = () => novaMemo('foldPending', () => new Set(foldState().pending), [FK]);
         const lotList = k => {
           const map = new Map();
           rawLotsRO().filter(x => x.key === k).forEach(x => {
@@ -2666,7 +2671,7 @@
           const list = lotList(k);
           if (!list.length) return [];
           // PERF-03: sold lines indexed by item once (oldest sale first, lines in order — same order as before)
-          const sold = novaMemo('soldByKey', () => { const by = new Map(), skip = pendingSet(); [...(window.novaSales.listRO || window.novaSales.list)()].reverse().forEach(s => { if (skip.has(s.id)) return; s.lines.forEach((l, i) => { const kk = keyOf(l); let a = by.get(kk); if (!a) by.set(kk, a = []); a.push([s, l, i]); }); }); return by; });
+          const sold = novaMemo('soldByKey', () => { const by = new Map(), skip = pendingSet(); [...(window.novaSales.listRO || window.novaSales.list)()].reverse().forEach(s => { if (skip.has(s.id)) return; s.lines.forEach((l, i) => { const kk = keyOf(l); let a = by.get(kk); if (!a) by.set(kk, a = []); a.push([s, l, i]); }); }); return by; }, ['nova-rx-sales-v1', FK]);
           (sold.get(k) || []).forEach(([s, l, i]) => allocLine(list, l, window.novaSales.returnedQty(s.id)[i], now));
           return list.map(x => {
             if (isOpen(x)) return { ...x, daysLeft: daysUntil(x.expiry, now), expired: false, unknownExpiry: true, recalled: isRecalled(k, x.lot), nearExpiry: false };

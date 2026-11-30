@@ -1437,7 +1437,10 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   new MutationObserver(function () { if (frame) syncTheme(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-nova-theme'] });
   function warm() { make(); }
   addEventListener('resize', function () { if (open && !wide()) hide(); });
-  var start = function () { if (!wide()) { var pq = /[?&]pur=([a-z]+)/.exec(location.search); if (pq) location.replace('/purchases?standalone=1#' + pq[1]); return; } var pur = /[?&]pur=([a-z]+)/.exec(location.search); if (pur) { try { history.replaceState(null, '', location.pathname); } catch (e) {} show('#' + pur[1]); return; } (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(warm, { timeout: 4000 }); };
+  var start = function () { if (!wide()) { var pq = /[?&]pur=([a-z]+)/.exec(location.search); if (pq) location.replace('/purchases?standalone=1#' + pq[1]); return; } var pur = /[?&]pur=([a-z]+)/.exec(location.search); if (pur) { try { history.replaceState(null, '', location.pathname); } catch (e) {} show('#' + pur[1]); return; } warmWhenQuiet(); };
+  // UX-STD perf: the hidden purchases page used to load ~5 s after start, right when the first customer is served (≈1 s of
+  // page work). Now it loads only after 15 s with no key / click / scan, and never while an invoice has lines.
+  function warmWhenQuiet() { var t = 0, done = false; var ev = ["keydown", "pointerdown", "input"]; function off() { ev.forEach(function (e) { removeEventListener(e, kick, true); }); } function fire() { if (done) return; if (document.querySelector("#invoiceTableBody tr[data-id]")) { kick(); return; } done = true; off(); (window.requestIdleCallback || function (f) { setTimeout(f, 50); })(warm, { timeout: 3000 }); } function kick() { if (done) return; clearTimeout(t); t = setTimeout(fire, 15000); } ev.forEach(function (e) { addEventListener(e, kick, true); }); kick(); }
   if (document.readyState === 'complete') setTimeout(start, 600); else window.addEventListener('load', function () { setTimeout(start, 600); }, { once: true });
 })();
 

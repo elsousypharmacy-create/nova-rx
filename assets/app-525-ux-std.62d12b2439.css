@@ -1,0 +1,50 @@
+/* UX-STD (30 Nov 2026, owner «كلهم» after the standards report .nova/stress/ux-std/report.html).
+   One set of rules on top of the skin, so every screen speaks the same language:
+   - Type scale: 12 key hints only · 13 meta · 14 body/tables · 16 strong · 17 section · 23 title · 36/44 amounts.
+   - Controls: 36 chips/small · 40 in-row · 44 standard · 56 primary. Radius 12 (controls), pills for chips.
+   - One "go" green for the primary action, dark enough for white text (WCAG 1.4.3 ≥ 4.5:1).
+   - Light theme muted text darkened to ≥ 4.5:1. Smallest pointer target 24px (WCAG 2.5.8). */
+:root{--ux-go:#15803d;--ux-go-h:#166534;--ux-r:12px;--ux-h:44px;--ux-h-sm:36px;--ux-mut-l:#566372;--ux-link-l:#0b6ea8}
+
+/* primary action green (sale, confirm, end-of-day print) */
+html body :is(#btnCheckout,#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2){background:var(--ux-go)!important;background-image:none!important;border-color:var(--ux-go)!important;color:#fff!important}
+html body :is(#btnCheckout,#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2):hover{background:var(--ux-go-h)!important}
+html body :is(#btnCheckout,#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2) :is(span,b,strong){color:#fff!important}
+
+/* type scale */
+html body :is(.nova-cust-en,.nova-tier-badge){font-size:13px!important}
+html body #btnAddLoyalty .nx-k:not(#ux0#ux1#ux2){font-size:12px!important}
+html body .nova-kpis .nova-kpi :is(small,.nova-kpi-delta):not(#ux0#ux1#ux2),html body #novaRepHours .rep-ax span,html body #toastContainer .toast span,html body #novaCouponApply{font-size:13px!important}
+html body :is(.nova-product-full-name,.inv-sum .row b,.nx-sum .row b,.rep-act-t){font-size:14px!important}
+html body #cashDetailsBox .change-due-box .title:not(#ux0#ux1#ux2){font-size:17px!important}
+html body :is(.nx-sum .big b,.nova-kpis-period .nova-kpi strong):not(#ux0#ux1#ux2){font-size:23px!important}
+html body #novaPageView :is(table td,table th){font-size:max(14px,1em)}
+
+/* controls: heights and radius */
+html body #cashDetailsBox .quick-cash-btn:not(#ux0#ux1#ux2),html body #novaCouponApply:not(#ux0#ux1#ux2){height:var(--ux-h)!important;min-height:var(--ux-h)!important;border-radius:var(--ux-r)!important}
+html body .pay-method-btn:not(#ux0#ux1#ux2){border-radius:var(--ux-r)!important;min-height:48px!important}
+html body #btnCloseCheckout:not(#ux0#ux1#ux2){width:var(--ux-h-sm)!important;height:var(--ux-h-sm)!important;border-radius:var(--ux-r)!important}
+html body #btnConfirmPayment:not(#ux0#ux1#ux2){min-height:56px!important;border-radius:var(--ux-r)!important}
+html body #novaPageView .nova-inv-per .chip{height:var(--ux-h-sm)!important;min-height:var(--ux-h-sm)!important;border-radius:999px!important;padding:0 14px!important}
+html body #novaDupes>summary{min-height:var(--ux-h-sm)!important;border-radius:var(--ux-r)!important;display:inline-flex;align-items:center}
+html body button.nx-i:not(#ux0#ux1#ux2){width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important}
+html body #activeSaleNumber:not(#ux0#ux1#ux2){display:inline-flex;align-items:center;min-height:24px}
+
+/* light theme: readable muted text */
+html[data-nova-theme=light] body :is(.nova-kpis .nova-kpi small:not(#ux0#ux1#ux2),.nova-kpis .nova-kpi .nova-kpi-delta,#novaRepHours .rep-ax span,.nx-sum small,.nova-cust-en){color:var(--ux-mut-l)!important}
+html[data-nova-theme=light] body .rep-secs .nx-item span{color:#3f4b58!important}
+html[data-nova-theme=light] body #novaPageView.nx-rep #novaKpiPeriod .nova-kpi[data-kpi=ret] strong:not(#nx0){color:#b45309!important}
+html[data-nova-theme=light] body #novaStockChips .nova-stock-chip b:not(#ux0#ux1#ux2){color:#0b5f86!important}
+html[data-nova-theme=light] body #novaPageView .nova-invoice-number{color:var(--ux-link-l)!important}
+html[data-nova-theme=light] body td.nova-actions .nova-act-return:not(.nova-act-done),html[data-nova-theme=light] body td.nova-actions .nova-act-return:not(.nova-act-done) span{color:#8a5300!important}
+html body .qty-control .nova-frac-btn:not(#ux0#ux1#ux2){border-radius:10px!important}
+html body #novaPageView.nx-rep #novaPrintDay:not(#ux0#ux1#ux2):not(#ux3){background:var(--ux-go)!important;border-color:var(--ux-go)!important;height:56px!important;border-radius:var(--ux-r)!important}
+html body #activeSaleNumber:not(#ux0#ux1#ux2){display:inline-block!important;line-height:24px!important;min-height:24px!important;padding:0 6px!important}
+
+/* invoices: the action cell stays a table cell on wide screens (as a flex box it wrapped and the return button was cut) */
+@media (min-width:781px){
+html body #novaPageView td.nova-actions:not(#ux0#ux1#ux2){display:table-cell!important;white-space:nowrap!important;vertical-align:middle!important}
+html body #novaPageView td.nova-actions:not(#ux0#ux1#ux2)>*{display:inline-flex!important;vertical-align:middle;margin:0 0 0 6px!important}
+}
+/* invoices: the «⋯» tools button sat under the wide search box (unreachable); it now sits just left of the search button */
+html body[data-active-page=invoices] #novaPageView.nx-frame>.nx-float-tools:not(#ux0#ux1#ux2){left:128px!important;top:20px!important;width:44px!important;max-width:44px!important}

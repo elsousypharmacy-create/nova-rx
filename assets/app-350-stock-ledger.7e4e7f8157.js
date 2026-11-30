@@ -9,14 +9,18 @@
   function isInt(n) { return typeof n === 'number' && isFinite(n) && Math.floor(n) === n; }
   function fail(code) { var e = new Error(code); e.code = code; throw e; }
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
+  function rcopy(r) { var o = {}; for (var k in r) o[k] = r[k]; return o; } // records are flat: a key copy keeps the cache safe
 
   function createLedger(storage, key, now) {
     key = key || 'nova.stock.ledger';
     now = now || function () { return new Date().toISOString(); };
+    // UX-STD perf: parsed movements are kept while the stored text is unchanged (append-only, entries are never edited).
+    var memo = { raw: null, arr: null };
     function load() {
       var raw = root.NovaReceiptOperations ? root.NovaReceiptOperations.readRaw(storage, key) : storage.getItem(key);
       if (!raw) return [];
-      try { var a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch (e) { fail('ledger-corrupt'); }
+      if (raw === memo.raw) return memo.arr.slice();
+      try { var a = JSON.parse(raw); if (!Array.isArray(a)) return []; memo.raw = raw; memo.arr = a; return a.slice(); } catch (e) { fail('ledger-corrupt'); }
     }
     return {
       /* qty: positive integer for sale/return/receive; non-zero signed integer for adjustment.
@@ -40,12 +44,14 @@
         var rec = { seq: a.length + 1, at: now(), kind: m.kind, code: m.code, qty: m.qty, delta: delta, ref: m.ref };
         if (lot) { rec.lot = lot; rec.expiry = m.expiry; rec.cost = m.cost; }
         a.push(rec);
-        storage.setItem(key, JSON.stringify(a));
+        var txt = JSON.stringify(a);
+        try { storage.setItem(key, txt); } catch (e) { memo.raw = null; memo.arr = null; throw e; }
+        memo.raw = txt; memo.arr = a;
         return copy(rec);
       },
-      movements: function (code) { return load().filter(function (r) { return !code || r.code === code; }); },
+      movements: function (code) { return load().filter(function (r) { return !code || r.code === code; }).map(rcopy); },
       /* receipts that carry a lot: [{code, lot, expiry, cost, qty, ref, seq}] (received quantity, not remaining) */
-      lots: function (code) { return load().filter(function (r) { return r.lot && (!code || r.code === code); }); },
+      lots: function (code) { return load().filter(function (r) { return r.lot && (!code || r.code === code); }).map(rcopy); },
       onHand: function (code) { return load().reduce(function (s, r) { return r.code === code ? s + r.delta : s; }, 0); },
       balances: function () {
         var out = {};
