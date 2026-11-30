@@ -36,3 +36,25 @@
     var g = b.parentNode; [].forEach.call(g.querySelectorAll('[data-nova-touch-btn]'), function (x) { var on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
   });
 })();
+
+/* UX-STD: a tool page showed its name twice (page header + the card's own title). The card title is hidden visually when it
+   repeats the page header (kept for screen readers). */
+(function () {
+  var q = 0;
+  function dedupe() {
+    q = 0;
+    var pv = document.getElementById('novaPageView'), head = document.getElementById('novaViewHead'); if (!pv || !head) return;
+    var t = (head.textContent || '').replace(/\s+/g, ' ').trim(); if (!t) return;
+    [].forEach.call(pv.querySelectorAll('section h2, section h3, .nova-card > h2, .nova-card > h3'), function (h) {
+      var s = (h.textContent || '').replace(/\s+/g, ' ').trim();
+      if (s && t.indexOf(s) !== -1 && s.length > 2 && !h.classList.contains('nova-ux-dup')) {
+        // only the first heading of the first block (the card's own title), never a sub-section heading
+        var sec = h.closest('section, .nova-card'); if (!sec || sec.querySelector('h2, h3') !== h) return;
+        h.classList.add('nova-ux-dup');
+      }
+    });
+  }
+  function soon() { if (!q) q = requestAnimationFrame(dedupe); }
+  function start() { var pv = document.getElementById('novaPageView'); if (!pv || !window.MutationObserver) return; new MutationObserver(soon).observe(pv, { childList: true, subtree: true }); soon(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
