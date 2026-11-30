@@ -59,3 +59,43 @@ html[dir=ltr] body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2),html body.lan
 html.nova-touch body :is(button,.btn,summary,[role=button],select,.chip,.nova-tab):not(.nx-i):not(#ux0#ux1#ux2){min-height:44px!important}
 html.nova-touch body :is(.qty-btn,.nova-frac-btn,.nova-act-ghost,.nova-kebab>summary,#btnCloseCheckout,button.nx-i):not(#ux0#ux1#ux2){min-width:44px!important;min-height:44px!important}
 html.nova-touch body :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea):not(#ux0#ux1#ux2){min-height:48px!important}
+
+/* ===== UX-STD layout (owner «كلهم»): 4-point spacing grid (4 · 8 · 12 · 16 · 20 · 24), shared columns, one soft and one grey fill ===== */
+:root{--ux-s1:4px;--ux-s2:8px;--ux-s3:12px;--ux-s4:16px;--ux-s5:20px;--ux-s6:24px;--ux-soft:#e6f3fa;--ux-grey:#f0f2f5}
+/* gaps between neighbours: 6 → 8, 10 → 12 (cards) / 8 (chips and lists) */
+html body :is(.pay-methods-grid,.quick-cash-row,.nova-inv-per,.header-actions.nova-sale-actions,.nova-kebab-pop):not(#ux0#ux1#ux2){gap:var(--ux-s2)!important}
+html body :is(#novaStockChips,#novaCustChips,.nx-list.rep-secs,.rep-top,.nova-rail-tiles,.inv-rail,.nx-rail,.nx-acts):not(#ux0#ux1#ux2){gap:var(--ux-s2)!important}
+html body :is(.nova-settings-grid,.nova-kpis.nova-kpis-period):not(#ux0#ux1#ux2){gap:var(--ux-s3)!important}
+html body #novaPageView td.nova-actions:not(#ux0#ux1#ux2)>*{margin:0 0 0 var(--ux-s2)!important}
+/* segmented controls: 4 inside, 4 between */
+html body :is(.nx-seg,.nova-lang-switch):not(#ux0#ux1#ux2){padding:var(--ux-s1)!important;gap:var(--ux-s1)!important}
+/* inner padding: cards 16 / 20, number boxes 16, table cells 12 / 16 */
+html body .nova-setting-card:not(#ux0#ux1#ux2){padding:var(--ux-s4) var(--ux-s5)!important}
+html body #novaPageView .nova-kpis.nova-kpis-period .nova-kpi:not(#ux0#ux1#ux2){padding:var(--ux-s4) var(--ux-s5)!important}
+html body:not([data-active-page=reports]) #novaPageView .nova-kpis>.nova-kpi:not(#ux0#ux1#ux2){padding:var(--ux-s2) var(--ux-s4)!important}
+html body #novaPageView :is(table.nova-data-table,.nova-table,table) :is(td,th):not(#ux0#ux1#ux2){padding:var(--ux-s3) var(--ux-s4)!important}
+html body #cashDetailsBox .change-due-box:not(#ux0#ux1#ux2){padding:var(--ux-s3) var(--ux-s4)!important}
+html body .tot-row.grand-total:not(#ux0#ux1#ux2){padding-top:var(--ux-s3)!important;padding-bottom:var(--ux-s3)!important}
+/* payment window: quick amounts sit on the same 5 columns as the payment methods (same inset as the methods strip) */
+html body #cashDetailsBox .quick-cash-row:not(#ux0#ux1#ux2){padding:0 5px!important;display:grid!important;grid-template-columns:repeat(5,1fr)!important}
+html body .pay-methods-grid:not(#ux0#ux1#ux2){display:grid!important;grid-template-columns:repeat(5,1fr)!important}
+/* settings: every card the same shape — title on top, its control under it, titles on one line across a row */
+html body #novaPageView .nova-settings-grid>.nova-setting-card:not(#ux0#ux1#ux2){display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:var(--ux-s3)!important}
+html body #novaPageView .nova-settings-grid>.nova-setting-card>h3:not(#ux0#ux1#ux2){margin:0!important}
+html body #novaPageView .nova-settings-grid>.nova-setting-card>.nova-lang-switch:not(#ux0#ux1#ux2){display:flex!important;width:100%!important;align-self:stretch!important}
+html body #novaPageView .nova-settings-grid>.nova-setting-card>.nova-lang-switch>button:not(#ux0#ux1#ux2){flex:1 1 0!important;white-space:nowrap!important;min-width:0!important}
+html body #novaPageView .nova-settings-grid .nova-ux-sub:not(#ux0#ux1#ux2){margin:var(--ux-s2) 0 0!important;font-size:17px!important}
+/* one soft (selected / accent) fill and one grey fill instead of 4 + 3 near-identical shades (light theme) */
+html[data-nova-theme=light] body :is(#btnSaleLabels,#btnAddLoyalty,#novaStockChips .nova-stock-chip.active,#novaCustChips .nova-stock-chip.active,.rep-secs .nx-item.active,.rep-top .rep-pill.active,.nx-item.active,.nova-tab.active):not(#ux0#ux1#ux2){background-color:var(--ux-soft)!important}
+html[data-nova-theme=light] body :is(.nova-subpill,.rep-per-btn,.rep-act-go,.quick-cash-btn,#novaSalesExport,#novaSalesImport,#novaInvoiceSearch .btn-secondary,.nova-more-labels):not(.active):not(#ux0#ux1#ux2){background-color:var(--ux-grey)!important}
+html body #novaPageView .nova-settings-grid>.nova-setting-card:not(#ux0#ux1#ux2){position:relative!important}
+html body #novaPageView .nova-settings-grid>.nova-setting-card>button.nx-i:not(#ux0#ux1#ux2){position:absolute!important;top:var(--ux-s4)!important;left:var(--ux-s5)!important;margin:0!important}
+html body #novaPageView .nova-settings-grid>.nova-setting-card>.nova-lang-switch>button:not(#ux0#ux1#ux2){flex:1 1 auto!important;padding:0 var(--ux-s3)!important}
+/* shift page: the expenses card had no inner padding (fields touched the card edge); dividers were dark lines in the light theme */
+html body #novaShiftExpBar:not(#ux0#ux1#ux2) :is(.nse-hint,.nse-bar,.nse-log){padding-left:var(--ux-s5)!important;padding-right:var(--ux-s5)!important;box-sizing:border-box!important}
+html body #novaShiftExpBar:not(#ux0#ux1#ux2) .nse-bar{padding-bottom:var(--ux-s4)!important}
+html body #novaShiftExpBar:not(#ux0#ux1#ux2) .nse-hint{margin:var(--ux-s3) 0 var(--ux-s2)!important}
+html body #novaShiftExpBar:not(#ux0#ux1#ux2) .nova-panel-title{padding:var(--ux-s4) var(--ux-s5)!important}
+html[data-nova-theme=light] body :is(#novaShiftClose>div,#nseLog li):not(#ux0#ux1#ux2){border-color:#e3e8ee!important}
+html[data-nova-theme=light] body #novaShiftLast:not(#ux0#ux1#ux2){color:var(--ux-mut-l)!important}
+html body #novaShiftLast:not(#ux0#ux1#ux2){padding-bottom:var(--ux-s3)!important}
