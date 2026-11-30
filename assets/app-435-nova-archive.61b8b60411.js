@@ -71,11 +71,14 @@
     // Move only when needed: more than HOT_MAX invoices here (never today's), or localStorage getting full (then older than yesterday).
     var used = 0; try { for (var j = 0; j < localStorage.length; j++) { var kk = localStorage.key(j); used += kk.length + (localStorage.getItem(kk) || '').length; } } catch (_) {}
     var pressure = used > (Number(api.pressureChars) || 3600000);
+    var critical = used > (Number(api.criticalChars) || 4600000); // nearly full: saving the next invoice matters more than the open-shift rule
+    // invoices of the shift that is open now always stay (the drawer count reads them)
+    var shiftFrom = today0; try { var so = JSON.parse(localStorage.getItem('nova-rx-shift-v1') || '{}') || {}, oa = Number(so.openedAt) || 0, ca = Number(so.closedAt) || 0; if (oa && !(ca >= oa)) shiftFrom = Math.min(today0, oa); } catch (_) {}
     var old = [];
     // newest first in storage → walk from the end; the moved set must be the OLDEST run (stock folds in order)
     for (var i = all.length - 1; i >= 0 && old.length < BATCH; i--) {
       var s = all[i], t = Date.parse(s.at), left = all.length - old.length, cap = Number(api.hotMax) > 0 ? Number(api.hotMax) : HOT_MAX;
-      var ok = s && Array.isArray(s.lines) && Number.isFinite(t) && !recentRet.has(s.id) && ((left > cap && t < today0) || (pressure && t < cutoff));
+      var ok = s && Array.isArray(s.lines) && Number.isFinite(t) && !recentRet.has(s.id) && (t < shiftFrom || critical) && ((left > cap && t < today0) || (pressure && t < today0));
       if (!ok) break;
       old.push(s);
     }
