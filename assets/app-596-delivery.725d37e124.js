@@ -58,7 +58,7 @@
         if (r.status !== 401) { needLogin = false; return r; }
         if (!t) { needLogin = true; return r; }
         tok = null; ss('nova.dlv.token', null);
-        return refresh().then(function (t2) { if (t2) return send(method, path, body, t2); needLogin = true; return r; });
+        return refresh().then(function (t2) { if (t2) return send(method, path, body, t2); return send(method, path, body, null).then(function (r2) { needLogin = r2.status === 401; return r2; }); });
       });
     }).catch(function () { return { status: 0, j: { ok: false, code: 'DLV_OFFLINE' } }; });
   }

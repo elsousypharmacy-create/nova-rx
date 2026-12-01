@@ -71,7 +71,9 @@
         if (r.status !== 401) { needLogin = false; return r; }
         if (!t) { needLogin = true; return r; }
         tok = null; ss('nova.dlv.token', null); // expired access token: one quiet refresh, then ask to sign in
-        return refresh().then(function (t2) { if (t2) return send(method, path, body, t2); needLogin = true; return r; });
+        // DLV-04b (owner 2026-12-01 «شيل الحمايه»): a stale saved sign-in must not bring the form back — when the refresh fails, try
+        // once with no token (the server lets the NOVA page in without sign-in); the form shows only if that also says 401
+        return refresh().then(function (t2) { if (t2) return send(method, path, body, t2); return send(method, path, body, null).then(function (r2) { needLogin = r2.status === 401; return r2; }); });
       });
     }).catch(function () { return { status: 0, j: { ok: false, code: 'DLV_OFFLINE' } }; });
   }
