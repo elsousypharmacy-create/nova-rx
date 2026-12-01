@@ -1136,7 +1136,11 @@
   }
 
   function renderExpensesTab(acct) {
-    const all = acct.expenses();
+    const pr = window.novaRepRange && window.novaRepRange();
+    const dayIso = (ms) => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const inPr = (x) => !pr || x.status === 'draft' || (() => { const d = dayIso(x.at); return (!pr[0] || d >= pr[0]) && (!pr[1] || d <= pr[1]); })();
+    const sec = document.getElementById(EXP_ID); if (sec) sec.setAttribute('data-pr', expPrKey());
+    const all = acct.expenses().filter(inPr);
     const pendingCount = all.filter((x) => x.status === 'draft').length;
     const filtered = state.expFilter === 'all' ? all : all.filter((x) => x.status === state.expFilter);
     const filters = [
@@ -1359,8 +1363,10 @@
     renderSection();
   }
 
+  function expPrKey() { const r = window.novaRepRange && window.novaRepRange(); return r ? r.join('|') : ''; }
   function tryMountExpenses() {
-    if (document.getElementById(EXP_ID)) return;
+    const had = document.getElementById(EXP_ID);
+    if (had) { if (had.getAttribute('data-pr') !== expPrKey()) renderExpenses(); return; }
     const view = document.getElementById('novaPageView');
     const onReports = !!document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
     if (!(onReports && view) && !document.getElementById(ANCHOR_ID)) return;

@@ -10827,9 +10827,10 @@
   function daily(dateStr) {
     var day = dateStr || cairoDate(Date.now());
     var all = loadMoves();
-    var out = [];
+    var out = [], rg = day.split('..'); // PER-ONE: «from..to» = the «الحسابات» period
     for (var i = 0; i < all.length; i++) {
-      if (all[i] && all[i].date === day) out.push(all[i]);
+      if (!all[i]) continue;
+      if (rg.length === 2 ? (all[i].date >= rg[0] && all[i].date <= rg[1]) : all[i].date === day) out.push(all[i]);
     }
     return out;
   }
@@ -10867,13 +10868,13 @@
     var w = window.open('', '_blank', 'width=720,height=600');
     if (!w) return;
     var doc = w.document;
-    doc.title = t('title') + ' - ' + dayStr;
+    doc.title = t('title') + ' - ' + String(dayStr).replace('..', ' ← ');
     doc.documentElement.setAttribute('dir', isEn() ? 'ltr' : 'rtl');
     var style = doc.createElement('style');
     style.textContent = 'body{font-family:sans-serif;padding:16px;color:#111;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #ccc;padding:6px 8px;text-align:start;}';
     doc.head.appendChild(style);
     var h = doc.createElement('h2');
-    h.textContent = t('title') + ' - ' + dayStr;
+    h.textContent = t('title') + ' - ' + String(dayStr).replace('..', ' ← ');
     doc.body.appendChild(h);
     var p = doc.createElement('p');
     p.textContent = t('vault') + ': ' + fmtMoney(bal.vault) + ' | ' + t('bank') + ': ' + fmtMoney(bal.bank);
@@ -10920,6 +10921,9 @@
     card.setAttribute('dir', isEn() ? 'ltr' : 'rtl');
 
     var selectedDay = card.getAttribute('data-day') || cairoDate(Date.now());
+    // PER-ONE (owner 2026-12-01): inside «الحسابات» the page period decides — no date box of its own
+    var pagePr = window.novaRepRange && window.novaRepRange();
+    if (pagePr) { selectedDay = pagePr[0] && pagePr[0] === pagePr[1] ? pagePr[0] : (pagePr[0] || '0000-00-00') + '..' + (pagePr[1] || '9999-12-31'); card.setAttribute('data-per', selectedDay); } card.setAttribute('data-pr', pagePr ? pagePr.join('|') : '');
     var bal = balances();
 
     var head = document.createElement('div');
@@ -11017,6 +11021,7 @@
     btnPrint.type = 'button'; btnPrint.className = 'btn btn-secondary';
     btnPrint.textContent = t('printBtn');
     btnPrint.addEventListener('click', function () { printDaily(selectedDay); });
+    if (pagePr) { lDay.hidden = true; inDay.hidden = true; } // the period pills on top of the page choose the days
     bar.appendChild(lDay); bar.appendChild(inDay); bar.appendChild(btnPrint);
     card.appendChild(bar);
 
@@ -11076,7 +11081,7 @@
       if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
       return;
     }
-    if (existing) return;
+    if (existing) { var prk = window.novaRepRange && window.novaRepRange(); prk = prk ? prk.join('|') : ''; if (existing.getAttribute('data-pr') !== prk) { mounting = true; try { renderCard(existing); } finally { mounting = false; } } return; } // PER-ONE: a new page period redraws it
     mounting = true;
     try {
       injectStyles();
@@ -12127,6 +12132,8 @@
     card.setAttribute('dir', isEn() ? 'ltr' : 'rtl');
 
     var selMonth = card.getAttribute('data-month') || cairoMonth(Date.now());
+    var pagePr = window.novaRepRange && window.novaRepRange(); // PER-ONE: the month the «الحسابات» period ends in
+    if (pagePr) { selMonth = String(pagePr[1] || cairoDate(Date.now())).slice(0, 7); card.setAttribute('data-per', selMonth); } card.setAttribute('data-pr', pagePr ? pagePr.join('|') : '');
     var data = compute(selMonth);
 
     var h3 = document.createElement('h3');
@@ -12149,6 +12156,7 @@
     btnCsv.type = 'button'; btnCsv.className = 'btn btn-primary'; btnCsv.textContent = t('csvBtn');
     btnCsv.addEventListener('click', function () { downloadCsv(selMonth); });
 
+    if (pagePr) { lbl.hidden = true; inp.hidden = true; h3.textContent = t('title') + ' — ' + selMonth; }
     bar.appendChild(lbl); bar.appendChild(inp); bar.appendChild(btnPr); bar.appendChild(btnCsv);
     card.appendChild(bar);
 
@@ -12204,7 +12212,7 @@
       if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
       return;
     }
-    if (existing) return;
+    if (existing) { var prk = window.novaRepRange && window.novaRepRange(); prk = prk ? prk.join('|') : ''; if (existing.getAttribute('data-pr') !== prk) { mounting = true; try { renderCard(existing); } finally { mounting = false; } } return; } // PER-ONE: a new page period redraws it
     mounting = true;
     try {
       injectStyles();

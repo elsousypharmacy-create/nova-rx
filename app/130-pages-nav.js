@@ -215,7 +215,7 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
  +(customers.length?'<div class="nova-kpis">'+kpi('العملاء',customers.length)+kpi('إجمالي الزيارات',customers.reduce((s,c)=>s+c.visits,0))+kpi('نقاط الولاء',customers.reduce((s,c)=>s+c.points,0))+kpi(tr('إجمالي المديونية','Total debt'),'<span id="novaDebtTotal"'+(Math.round(debtTotal*100)>0?' style="color:#ff8a8f"':'')+'>'+money(debtTotal)+'</span>')+kpi(tr('عدد المدينين','Debtors'),'<span id="novaDebtorCount">'+debtors.length+'</span>')+'</div>':'')+custChips
  +(list.length?cards([csb('الاسم','name'),'الهاتف','المستوى',csb('الزيارات','visits'),csb('النقاط','points'),csb('المديونية','debt')],rows(csl,c=>{const d=debtOf(c.id);return '<tr tabindex="0" class="nova-row-focus" data-cust-row="'+esc(c.id)+'" aria-haspopup="dialog"><td data-label="الاسم" class="nova-cust-name">'+(()=>{const m=/^(.*?)\s*\(([A-Za-z][A-Za-z0-9 .%\/+'-]*)\)\s*$/.exec(String(c.name==null?'':c.name));return '<div class="nova-cust-namebox">'+(m&&/[\u0600-\u06FF]/.test(m[1])?'<span class="nova-cust-ar" dir="rtl">'+esc(m[1])+'</span><span class="nova-cust-en" dir="ltr">'+esc(m[2])+'</span>':'<span class="nova-cust-ar" dir="auto">'+esc(c.name)+'</span>')+'</div>'})()+((window.novaChronic&&window.novaChronic.dueList(c).length)?' <span class="nova-chip" data-refill-badge="'+esc(c.id)+'" style="color:#ffcf6b">'+tr('مستحقة للصرف','Refill due')+'</span>':'')+'</td><td dir="ltr" class="nova-num nova-cust-phone" data-label="الهاتف">'+esc(c.phone)+'</td><td data-label="المستوى"><span class="nova-tier-badge" data-tier="'+esc(String(c.tier||'').toLowerCase().includes('gold')?'gold':String(c.tier||'').toLowerCase().includes('silver')?'silver':String(c.tier||'').toLowerCase().includes('bronze')?'bronze':'other')+'">'+esc(window.novaTierAr(c.tier))+'</span></td><td class="nova-num" data-label="الزيارات">'+esc(c.visits)+'</td><td class="nova-num" data-label="النقاط">'+esc(c.points)+'</td><td class="nova-num" data-label="المديونية" data-debt="'+esc(c.id)+'" data-has-debt="'+(d>0?'1':'0')+'"'+(d>0?' style="color:#ff8a8f;font-weight:700"':'')+'>'+money(d)+(d>0?' <button type="button" class="nova-return-btn" style="min-height:44px" data-pay-debt="'+esc(c.id)+'">سداد</button>':'')+(hasStmt(c.id)?' <button type="button" class="nova-return-btn" style="min-height:44px" data-stmt="'+esc(c.id)+'">كشف حساب</button>':'')+'</td></tr>'})):(!list.length&&filter.trim()?'<div class="nova-panel nova-empty-card" id="novaCustEmpty" role="status"><strong>'+tr('لا توجد نتائج لـ «','No results for “')+esc(filter.trim())+tr('»','”')+'</strong><span>'+tr('جرّب اسمًا أو رقم هاتف آخر.','Try a different name or phone number.')+'</span><button type="button" class="btn btn-secondary nova-return-btn" id="novaCustClear" style="min-height:44px">'+tr('مسح البحث','Clear search')+'</button></div>':(!customers.length?'<div class="nova-panel nova-empty-card" id="novaCustEmpty" role="status"><strong>'+tr('لا يوجد عملاء بعد','No customers yet')+'</strong><span>'+tr('أضف عميلًا لتتبّع الزيارات والنقاط والمديونية.','Add a customer to track visits, points and balance due.')+'</span><button type="button" class="btn btn-secondary nova-return-btn" id="novaCustAdd" style="min-height:44px">'+tr('إضافة عميل','Add customer')+'</button></div>':tr('لا يوجد عملاء ضمن هذا الفلتر','No customers match this filter')))).replace('البيانات التجريبية',tr('عملاء هذا الجهاز','Customers on this device'));
  }else if(page==='invoices'){
- const invPer=window.__novaInvPer||'all',invNow=new Date(),invFrom=invPer==='today'?new Date(invNow.getFullYear(),invNow.getMonth(),invNow.getDate()).getTime():invPer==='yday'?new Date(invNow.getFullYear(),invNow.getMonth(),invNow.getDate()-1).getTime():invPer==='week'?new Date(invNow.getFullYear(),invNow.getMonth(),invNow.getDate()-6).getTime():invPer==='month'?new Date(invNow.getFullYear(),invNow.getMonth(),1).getTime():null;
+ const invPer=window.__novaInvPer||'all',invNow=new Date(),invFrom=invPer==='today'?new Date(invNow.getFullYear(),invNow.getMonth(),invNow.getDate()).getTime():invPer==='yday'?new Date(invNow.getFullYear(),invNow.getMonth(),invNow.getDate()-1).getTime():invPer==='week'?new Date(invNow.getFullYear(),invNow.getMonth(),invNow.getDate()-6).getTime():invPer==='month'?new Date(invNow.getFullYear(),invNow.getMonth(),1).getTime():invPer==='range'&&/^\d{4}-\d{2}-\d{2}$/.test(window.__novaInvFrom||'')?new Date(window.__novaInvFrom+'T00:00:00').getTime():null;
  const archOn=!!(window.novaArchive&&window.novaArchive.ready);
  const deviceRecords=window.novaSales?(window.novaSales.uiList?window.novaSales.uiList(invFrom===null&&archOn?0:invFrom):window.novaSales.list()):[];
  /* ARCH-02: an invoice number that is not here may be in the archive */ {const fq=String(filter||'').trim(),fc=invoiceCode(fq);if(fc&&/\d{2,}/.test(fc)&&window.novaArchive&&window.novaArchive.lookup&&archOn&&window.__novaArchLooked!==fc&&!deviceRecords.some(x=>invoiceCode(x.number)===fc)){window.__novaArchLooked=fc;window.novaArchive.lookup(fc).then(s=>{if(!s&&/^\d+$/.test(fc))return window.novaArchive.lookup('S-'+fc.padStart(6,'0'));return s})}}
@@ -223,13 +223,13 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
  const phoneByCustomer=new Map(customers.map(c=>[String(c.id),c.phone]));
  const saved=deviceRecords.filter(x=>x.source!=='DEMO').map(x=>({at:x.at,sid:x.id,ret:window.novaSales.returnedAmount(x.id),cx:window.novaSales.isCancelled(x.id),id:x.number,date:window.NovaFmt.formatDateTime(x.at),customer:x.customer||tr('عميل نقدي','Walk-in Customer'),phone:invoicePhone(x.phone||phoneByCustomer.get(String(x.customerId))),total:x.total,pay:x.payment==='cash'?tr('نقدي','Cash'):x.payment==='credit'?tr('آجل','Credit'):x.payment==='mixed'?tr('مشترك','Mixed'):tr('بطاقة','Card'),items:x.lines.map(l=>l.name+' ×'+l.qty).join('، '),hist:retHistory(x.id,x.lines),full:(()=>{const d=window.novaSales.returnedQty(x.id);return x.lines.length>0&&x.lines.every((l,k)=>l.qty-(d[k]||0)<=0)})()}));
  const per=window.__novaInvPer||'all',nowP=new Date(),dayOf=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),today0=dayOf(nowP),yday0=new Date(nowP.getFullYear(),nowP.getMonth(),nowP.getDate()-1).getTime(),week0=new Date(nowP.getFullYear(),nowP.getMonth(),nowP.getDate()-6).getTime();
- const inPer=at=>{const d=new Date(at);if(isNaN(d))return per==='all';const t=dayOf(d);return per==='all'?true:per==='today'?t===today0:per==='yday'?t===yday0:per==='week'?t>=week0&&t<=today0:per==='month'?d.getFullYear()===nowP.getFullYear()&&d.getMonth()===nowP.getMonth():true};
+ const inPer=at=>{const d=new Date(at);if(isNaN(d))return per==='all';const t=dayOf(d);return per==='all'?true:per==='today'?t===today0:per==='yday'?t===yday0:per==='week'?t>=week0&&t<=today0:per==='month'?d.getFullYear()===nowP.getFullYear()&&d.getMonth()===nowP.getMonth():per==='range'?(()=>{const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return(!window.__novaInvFrom||k>=window.__novaInvFrom)&&(!window.__novaInvTo||k<=window.__novaInvTo)})():true};
  const phoneQuery=/^[+٠-٩۰-۹0-9 ()-]+$/.test(filter.trim()) ? invoicePhone(filter) : '';
  const exact=saved.filter(i=>filter.trim()&&(invoiceCode(i.id)===invoiceCode(filter)||(/^S-?\d+$/.test(invoiceCode(filter))&&invoiceKey(i.id)===invoiceKey(filter))));
  const sl=exact.length?exact:saved.filter(i=>inPer(i.at)&&(
   [i.id,i.customer,i.date,i.items].some(value=>nAr(value).includes(q)) || (phoneQuery&&i.phone.includes(phoneQuery))
  ));
- const perBar=saved.length?'<div class="nova-inv-per" role="group" aria-label="'+tr('الفترة','Period')+'">'+[['all',tr('الكل','All')],['today',tr('اليوم','Today')],['yday',tr('أمس','Yesterday')],['week',tr('آخر 7 أيام','Last 7 days')],['month',tr('الشهر','This month')]].map(p=>'<button type="button" class="chip" data-inv-per="'+p[0]+'" aria-pressed="'+(per===p[0])+'">'+p[1]+'</button>').join('')+'</div>':'';
+ const perBar=saved.length?'<div class="nova-inv-per" role="group" aria-label="'+tr('الفترة','Period')+'">'+[['all',tr('الكل','All')],['today',tr('اليوم','Today')],['month',tr('الشهر','This month')]].map(p=>'<button type="button" class="chip" data-inv-per="'+p[0]+'" aria-pressed="'+(per===p[0])+'">'+p[1]+'</button>').join('')+'<span data-inv-range></span></div>':'';
  const backupBar='<details class="nova-kebab"><summary aria-label="'+tr('خيارات النسخ الاحتياطي','Backup options')+'">⋯</summary><div class="nova-kebab-pop"><button type="button" id="novaSalesExport" class="btn btn-secondary nova-return-btn">'+tr('تصدير نسخة احتياطية (JSON)','Export backup (JSON)')+'</button><button type="button" id="novaSalesImport" class="btn btn-secondary nova-return-btn">'+tr('استيراد نسخة احتياطية','Import backup')+'</button><input type="file" id="novaSalesImportFile" accept="application/json,.json" hidden></div></details><span id="novaBackupMsg" role="status" style="font-size:13px;color:#9eacb9"></span>';
  const netSales=sl.reduce((s,i)=>s+Math.max(0,(Number(i.total)||0)-(Number(i.ret)||0)),0);
  const savedBlock=saved.length?perBar+'<div class="nova-kpis">'+kpi(tr('فواتير محفوظة','Saved invoices'),sl.length)+kpi(tr('صافي المبيعات','Net sales'),money(netSales))+kpi(tr('متوسط الفاتورة','Average invoice'),money(sl.length?netSales/sl.length:0))+'</div>' // Net sales
@@ -265,9 +265,9 @@ const sv0=window.novaSales?window.novaSales.list():[];const svAny=sv0.length||(w
  let cashOut=0;try{const co=JSON.parse(localStorage.getItem('nova-rx-cash-out-v1')||'[]');if(Array.isArray(co))cashOut=co.filter(x=>x&&inDrawer(x.at)).reduce((t,x)=>{const a=Number(x.amount);return Number.isFinite(a)&&a>0?t+Math.round(a*100):t},0)/100}catch(e){}
  const shiftExpected=Math.round((shiftFloat+drawer+cashDebt-cashOut)*100)/100;
  window.__novaRepData={per,vat:today.reduce((a,x)=>a+(Number(x.vat)||0),0),sales:tot(today),returns:retToday,net:tot(today)-retToday,count:today.length,split,cashReturns:cashRet,drawer,cashDebt,cashOut,float:shiftFloat,expected:shiftExpected,counted:null};
- const plOf=p=>p==='yesterday'?tr('أمس','Yesterday'):p==='sinceclose'?tr('من آخر إقفال','Since last close'):p==='custom'?tr('نطاق مخصص','Custom range'):p==='day'?tr('اليوم','Today'):p==='week'?tr('آخر 7 أيام','Last 7 days'):tr('الشهر','This month');
+ const plOf=p=>p==='yesterday'?tr('أمس','Yesterday'):p==='sinceclose'?tr('من آخر إقفال','Since last close'):p==='custom'?(()=>{const dm=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?(+m[3])+'/'+(+m[2]):''},f=window.__novaRepFrom||'',t=window.__novaRepTo||'';return f&&f===t?tr('يوم ','Day ')+dm(f):f||t?tr('من ','From ')+dm(f)+tr(' إلى ',' to ')+dm(t):tr('نطاق مخصص','Custom range')})():p==='day'?tr('اليوم','Today'):p==='week'?tr('آخر 7 أيام','Last 7 days'):tr('الشهر','This month');
  const pl=plOf(per);
- const perBar='<div class="nova-rep-bar"><div class="nova-rep-seg" role="group" aria-label="'+tr('الفترة','Period')+'">'+[['day',tr('اليوم','Today')],['yesterday',tr('أمس','Yesterday')],['sinceclose',tr('من آخر إقفال','Since last close')],['week',tr('آخر 7 أيام','Last 7 days')],['month',tr('الشهر','This month')],['custom',tr('نطاق مخصص','Custom range')]].map(p=>'<button type="button" data-rep-period="'+p[0]+'" aria-pressed="'+(per===p[0])+'" class="'+(per===p[0]?'active':'')+'">'+p[1]+'</button>').join('')+'</div>'+(per==='custom'?'<div id="novaRepRange" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label for="novaRepFrom">'+tr('من','From')+'</label><input id="novaRepFrom" type="date" value="'+esc(window.__novaRepFrom||'')+'" style="min-height:44px;padding:8px;background:#0b0e11;color:#e8eef3;border:1px solid #2a3139;border-radius:8px"><label for="novaRepTo">'+tr('إلى','To')+'</label><input id="novaRepTo" type="date" value="'+esc(window.__novaRepTo||'')+'" style="min-height:44px;padding:8px;background:#0b0e11;color:#e8eef3;border:1px solid #2a3139;border-radius:8px"></div>':'')+'<button type="button" id="novaPrintDay" class="btn btn-secondary nova-return-btn">🖨 '+tr('طباعة تقرير نهاية اليوم','Print end-of-day report')+'</button></div>';
+ const perBar='<div class="nova-rep-bar"><div class="nova-rep-seg" role="group" aria-label="'+tr('الفترة','Period')+'">'+[['day',tr('اليوم','Today')],['yesterday',tr('أمس','Yesterday')],['sinceclose',tr('من آخر إقفال','Since last close')],['week',tr('آخر 7 أيام','Last 7 days')],['month',tr('الشهر','This month')],['custom',tr('نطاق مخصص','Custom range')]].map(p=>'<button type="button" data-rep-period="'+p[0]+'" aria-pressed="'+(per===p[0])+'" class="'+(per===p[0]?'active':'')+'">'+p[1]+'</button>').join('')+'</div>'+(per==='custom'?'<div id="novaRepRange" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label for="novaRepFrom">'+tr('من','From')+'</label><input id="novaRepFrom" type="date" value="'+esc(window.__novaRepFrom||'')+'" style="min-height:44px;padding:8px;background:#0b0e11;color:#e8eef3;border:1px solid #2a3139;border-radius:8px"><label for="novaRepTo">'+tr('إلى','To')+'</label><input id="novaRepTo" type="date" value="'+esc(window.__novaRepTo||'')+'" style="min-height:44px;padding:8px;background:#0b0e11;color:#e8eef3;border:1px solid #2a3139;border-radius:8px"></div>':'')+'<button type="button" id="novaPrintDay" class="btn btn-secondary nova-return-btn">🖨 '+(per==='day'?tr('طباعة تقرير نهاية اليوم','Print end-of-day report'):per==='month'?tr('طباعة تقرير الشهر','Print month report'):tr('طباعة تقرير الفترة','Print period report'))+'</button></div>';
 
  const repKpiHtml=()=>{const inPrev=t=>{const d=new Date(t),x=d.getTime();if(per==='day'){const y=new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate()-1);return d.toDateString()===y.toDateString()}if(per==='week')return x>=from7-7*864e5&&x<from7;const pm=new Date(nowD.getFullYear(),nowD.getMonth()-1,1);return d.getFullYear()===pm.getFullYear()&&d.getMonth()===pm.getMonth()};
  const prevS=sv.filter(x=>inPrev(x.at)),prevR=rets.filter(r=>inPrev(r.at)).reduce((s,r)=>s+(Number(r.amount)||0),0);
@@ -390,6 +390,7 @@ if(window.novaSetup)window.novaSetup.mount(document.getElementById('novaSetupCar
   const qBtn=document.getElementById('novaOpenQuickSetupBtn');if(qBtn)qBtn.onclick=()=>{if(typeof window.novaOpenQuickSetup==='function')window.novaOpenQuickSetup()};
  }
 
+ {const ir=document.querySelector('[data-inv-range]');if(ir&&window.novaPerRangeBtn){const on=(window.__novaInvPer||'all')==='range',dm=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?(+m[3])+'/'+(+m[2]):''};const f=window.__novaInvFrom||'',t=window.__novaInvTo||'';ir.replaceWith(window.novaPerRangeBtn(on,f===t?tr('يوم ','Day ')+dm(f):tr('من ','From ')+dm(f)+tr(' إلى ',' to ')+dm(t),[f,t],(a,b)=>{window.__novaInvPer='range';window.__novaInvFrom=a;window.__novaInvTo=b;const tb=document.querySelector('.nova-tab[data-page=invoices]');if(tb)tb.click();else if(window.novaSwitchPage)window.novaSwitchPage('invoices')}))}} /* PER-ONE */
  const bx=document.getElementById('novaSalesExport');if(bx)bx.onclick=()=>{if(window.novaAuthUI&&!window.novaAuthUI.allow('data.export'))return;const run=async()=>{let txt=window.novaSales.exportBackup();try{if(window.novaArchive&&window.novaArchive.ready){const ar=await window.novaArchive.all(),o=JSON.parse(txt),hs=new Set(o.sales.map(x=>x.id)),hr=new Set(o.returns.map(x=>x.id));o.sales=o.sales.concat(ar.sales.filter(x=>!hs.has(x.id)).map(x=>{const y=Object.assign({},x);delete y._fold;delete y._archivedAt;return y})).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));o.returns=o.returns.concat(ar.returns.filter(x=>!hr.has(x.id)));txt=JSON.stringify(o,null,2)}}catch(e){}/* ARCH-02: archived invoices are in the backup too */const blob=new Blob([txt],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nova-rx-sales-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};if(window.novaAuthUI)window.novaAuthUI.guard(run);else run()};
  const bi=document.getElementById('novaSalesImport'),bf=document.getElementById('novaSalesImportFile'),bm=document.getElementById('novaBackupMsg');
  if(bi&&bf){bi.onclick=()=>{if(window.novaAuthUI&&!window.novaAuthUI.allow('data.import'))return;const go=()=>bf.click();if(window.novaAuthUI)window.novaAuthUI.guard(go);else go()};bf.onchange=async()=>{const f=bf.files&&bf.files[0];if(!f)return;const txt=await f.text();bf.value='';
@@ -1114,18 +1115,20 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   function repPurl(hash) { var a = document.querySelector('a[href*="purchases"]'); return (a ? a.getAttribute('href').split('#')[0] : '/purchases') + hash; }
   function repChart(v) {
     if (v.querySelector(':scope > #novaRepHours') || !window.novaSales || !v.querySelector(':scope > #novaKpiPeriod')) return;
+    // PER-ONE: drawn from the same range as the numbers (repRange), archived invoices included (was list(): recent only)
     var per = window.__novaRepPeriod || 'day', now = new Date(), sod = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    var hourly = per === 'day' || per === 'yesterday', b = [], lab = [], i, from, n;
-    if (hourly) { from = per === 'day' ? sod : sod - 864e5; for (i = 8; i < 24; i++) { b.push(0); lab.push(i); } }
-    else if (per === 'week' || per === 'month') { from = per === 'week' ? sod - 6 * 864e5 : new Date(now.getFullYear(), now.getMonth(), 1).getTime(); n = Math.round((sod - from) / 864e5) + 1; for (i = 0; i < n; i++) { b.push(0); lab.push(new Date(from + i * 864e5).getDate()); } }
-    else return;
-    var list = []; try { list = window.novaSales.list() || []; } catch (e) {}
+    var day0 = function (iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : NaN; };
+    var rr = repRange(), f0 = day0(rr[0]), t0 = day0(rr[1]); if (isNaN(t0)) t0 = sod; if (isNaN(f0)) return;
+    var hourly = f0 === t0, b = [], lab = [], i, from = f0, n, end = new Date(new Date(t0).setDate(new Date(t0).getDate() + 1)).getTime();
+    if (hourly) { for (i = 8; i < 24; i++) { b.push(0); lab.push(i); } }
+    else { n = Math.round((t0 - f0) / 864e5) + 1; if (n > 62) return; for (i = 0; i < n; i++) { var dd = new Date(f0); dd.setDate(dd.getDate() + i); b.push(0); lab.push(dd.getDate()); } }
+    var list = []; try { list = (window.novaSales.uiList ? window.novaSales.uiList(from) : window.novaSales.list()) || []; } catch (e) {}
     list.forEach(function (x) {
-      var t = new Date(x.at).getTime(); if (!(t >= from)) return;
-      var k = hourly ? (t < from + 864e5 ? new Date(t).getHours() - 8 : -1) : Math.floor((t - from) / 864e5);
+      var t = new Date(x.at).getTime(); if (!(t >= from && t < end)) return;
+      var k = hourly ? new Date(t).getHours() - 8 : Math.round((new Date(new Date(t).setHours(0, 0, 0, 0)).getTime() - from) / 864e5);
       if (k >= 0 && k < b.length) b[k] += Number(x.total) || 0;
     });
-    var mx = Math.max.apply(null, b), nowK = hourly && per === 'day' ? now.getHours() - 8 : (hourly ? -1 : b.length - 1);
+    var mx = Math.max.apply(null, b), nowK = hourly ? (f0 === sod ? now.getHours() - 8 : -1) : (t0 === sod ? b.length - 1 : -1);
     var d = document.createElement('section'); d.id = 'novaRepHours'; d.className = 'rep-card';
     d.innerHTML = '<div class="rep-h">' + (hourly ? T('المبيعات بالساعة', 'Sales by hour') : T('المبيعات باليوم', 'Sales by day')) + '</div><div class="rep-bars" role="img" aria-label="' + (hourly ? T('المبيعات بالساعة', 'Sales by hour') : T('المبيعات باليوم', 'Sales by day')) + '">'
       + b.map(function (x, k) { return '<i title="' + lab[k] + (hourly ? ':00' : '') + ' — ' + repMoney(x) + '" class="' + (k === nowK ? 'now' : '') + '" style="height:' + (mx > 0 ? Math.max(x > 0 ? 4 : 0, Math.round(x / mx * 100)) : 0) + '%"></i>'; }).join('')
@@ -1197,35 +1200,35 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     if (per === 'custom') { var r = repRange(); return r[0] && r[1] ? (r[0] === r[1] ? T('يوم ', 'Day ') + repDm(r[0]) : T('من ', 'From ') + repDm(r[0]) + T(' إلى ', ' to ') + repDm(r[1])) : r[0] ? T('من ', 'From ') + repDm(r[0]) : r[1] ? T('لحد ', 'Until ') + repDm(r[1]) : T('كل المدة', 'All time'); }
     return { day: T('اليوم', 'Today'), yesterday: T('أمس', 'Yesterday'), sinceclose: T('من آخر إقفال', 'Since last close'), week: T('آخر 7 أيام', 'Last 7 days'), month: T('الشهر', 'Month') }[per] || T('اليوم', 'Today');
   }
-  function repPeriod(seg) {
+  /* PER-ONE (owner 2026-12-01 «اليوم و الشهر … و من … إلى»): one period control everywhere — the third pill opens just two dates.
+     onApply(from, to) gets ISO days; the pop pre-fills the range now on screen. Shared by «الحسابات» and «الفواتير». */
+  function perRangeBtn(on, label, range, onApply) {
     var wrap = document.createElement('div'); wrap.className = 'rep-per';
-    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rep-per-btn'; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = REP_ICO_CAL + '<span></span><i aria-hidden="true">▾</i>'; btn.querySelector('span').textContent = repPerLabel();
-    var pop = document.createElement('div'); pop.className = 'rep-per-pop'; pop.hidden = true;
-    seg.classList.add('rep-per-quick'); seg.querySelectorAll('[data-rep-period=custom]').forEach(function (b) { b.classList.add('rep-per-custom'); });
-    pop.appendChild(seg);
-    var r = repRange(), rng = document.createElement('div'); rng.className = 'rep-per-range';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rep-pill rep-per-btn' + (on ? ' active' : ''); btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-pressed', String(!!on));
+    btn.innerHTML = REP_ICO_CAL + '<span></span>'; btn.querySelector('span').textContent = on ? label : T('من … إلى', 'From … to');
+    var pop = document.createElement('div'); pop.className = 'rep-per-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', T('اختار المدة', 'Choose the period'));
+    var rng = document.createElement('div'); rng.className = 'rep-per-range';
     rng.innerHTML = '<label><span>' + T('من', 'From') + '</span><input type="date" data-rep-from></label><label><span>' + T('إلى', 'To') + '</span><input type="date" data-rep-to></label>';
-    var fi = rng.querySelector('[data-rep-from]'), ti = rng.querySelector('[data-rep-to]');
-    if ((window.__novaRepPeriod || 'day') === 'custom') { fi.value = r[0]; ti.value = r[1]; }
-    function apply() {
-      if (fi.value && ti.value && fi.value > ti.value) { var x = fi.value; fi.value = ti.value; ti.value = x; }
-      window.__novaRepFrom = fi.value; window.__novaRepTo = ti.value;
-      var c = seg.querySelector('[data-rep-period=custom]'); if (c) c.click();
-    }
-    fi.addEventListener('change', apply); ti.addEventListener('change', apply);
-    pop.appendChild(rng);
+    var fi = rng.querySelector('[data-rep-from]'), ti = rng.querySelector('[data-rep-to]'), today = repIso(new Date());
+    fi.value = range[0] || today; ti.value = range[1] || today; fi.max = today; ti.max = today;
+    var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn btn-primary rep-per-ok'; ok.textContent = T('اعرض', 'Show');
+    ok.addEventListener('click', function () { var f = fi.value, t = ti.value || f; if (!f) { fi.focus(); return; } if (f > t) { var x = f; f = t; t = x; } close(); onApply(f, t); });
+    pop.appendChild(rng); pop.appendChild(ok);
     function close() { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true); }
     function outside(e) { if (!wrap.contains(e.target)) close(); }
-    function esc(e) { if (e.key === 'Escape') { close(); btn.focus(); } }
+    function esc(e) { if (e.key === 'Escape') { close(); btn.focus(); } else if (e.key === 'Enter' && pop.contains(e.target)) { e.preventDefault(); ok.click(); } }
     btn.addEventListener('click', function () {
       if (!pop.hidden) { close(); return; }
-      pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); setTimeout(function () { try { fi.focus(); } catch (e) {} }, 0);
       document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc, true);
     });
     wrap.appendChild(btn); wrap.appendChild(pop);
     return wrap;
   }
+  window.novaPerRangeBtn = perRangeBtn;
+  /* the range «الحسابات» shows now ([fromIso, toIso]), or null off that page — app/594 (الخزنة، قائمة الدخل) and app/550 (المصروفات) follow it */
+  (function () { var last = ''; new MutationObserver(function () { var p = document.body.dataset.activePage || ''; if (p && p !== last) { if (last === 'reports' && p !== 'reports') { window.__novaRepPeriod = 'day'; window.__novaRepFrom = window.__novaRepTo = ''; } last = p; } }).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] }); })();
+  window.novaRepRange = function () { return document.querySelector('#novaPageView.nx-rep') ? repRange() : null; };
   var REP_SHARE = [['#novaKpiPeriod', T('أرقام الفترة', 'Period numbers')], ['#novaRepHours', T('المبيعات بالساعة', 'Sales by hour')], ['#novaPayBreakdown', T('طرق الدفع', 'Payment methods')], ['#novaRetReasons', T('أسباب المرتجعات', 'Return reasons')],
     ['#novaTopSellers', T('الأكثر مبيعًا', 'Top sellers')], ['#novaKpiTotals', T('الإجمالي على الجهاز', 'Device totals')], ['#novaProfitSlow', T('الربح والأصناف الراكدة', 'Profit & idle items')], ['#novaRepMoney', T('الفلوس والموردين', 'Cash & suppliers')]];
   function repT(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
@@ -1343,15 +1346,16 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       if (seg) {
         var top = document.createElement('div'); top.className = 'rep-top'; top.setAttribute('role', 'group'); top.setAttribute('aria-label', T('الفترة', 'Period'));
         var perNow = window.__novaRepPeriod || 'day';
-        [['day', T('اليوم', 'Today')], ['yesterday', T('أمس', 'Yesterday')], ['week', T('الأسبوع', 'Week')], ['month', T('الشهر', 'Month')]].forEach(function (p) {
+        [['day', T('اليوم', 'Today')], ['month', T('الشهر', 'Month')]].forEach(function (p) {
           var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'rep-pill' + (perNow === p[0] ? ' active' : ''); pb.textContent = p[1];
           pb.setAttribute('aria-pressed', String(perNow === p[0]));
           pb.addEventListener('click', function () { var t = seg.querySelector('[data-rep-period=' + p[0] + ']'); if (t) t.click(); });
           top.appendChild(pb);
         });
-        var more = repPeriod(seg); more.classList.add('rep-more');
-        var mb = more.querySelector('.rep-per-btn'); mb.innerHTML = '<span aria-hidden="true">…</span>'; mb.title = T('فترات تانية ونطاق مخصص', 'More periods & custom range'); mb.setAttribute('aria-label', T('فترات تانية ونطاق مخصص', 'More periods & custom range'));
-        if (!/^(day|yesterday|week|month)$/.test(perNow)) { var lab = document.createElement('span'); lab.className = 'rep-pill active rep-pill-cur'; lab.textContent = repPerLabel(); top.appendChild(lab); }
+        var more = perRangeBtn(!/^(day|month)$/.test(perNow), repPerLabel(), repRange(), function (f, t) {
+          window.__novaRepFrom = f; window.__novaRepTo = t;
+          var c = seg.querySelector('[data-rep-period=custom]'); if (c) c.click(); else { window.__novaRepPeriod = 'custom'; if (window.novaSwitchPage) window.novaSwitchPage('reports'); }
+        });
         top.appendChild(more);
         var oldTop = v.querySelector(':scope > .rep-top'); if (oldTop) oldTop.remove();
         v.insertBefore(top, v.firstChild);
