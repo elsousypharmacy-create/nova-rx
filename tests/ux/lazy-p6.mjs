@@ -117,6 +117,7 @@ try {
   });
   assert.equal(apiReady, true, 'NOVA_SUPPLIER_PROVIDER API missing after lazy load');
 
+  // 2026-12-01 «حاجات متكررة»: no settings card any more (supplier status lives in «الطلبيات والاستلام»); the provider still answers
   await page.evaluate(() => {
     if (!document.querySelector('.nova-settings-grid')) {
       const grid = document.createElement('div');
@@ -124,17 +125,10 @@ try {
       document.body.appendChild(grid);
     }
   });
-
-  const cardBtn = page.locator('[data-su-settings="1"] button');
-  await cardBtn.waitFor({ state: 'attached', timeout: 5000 });
-  await cardBtn.dispatchEvent('click');
-
-  const modal = page.locator('#novaSupplierBackdrop');
-  await modal.waitFor({ state: 'visible', timeout: 5000 });
-
-  const supplierRow = modal.locator('.ss-row[data-id="aumet"]');
-  await supplierRow.waitFor({ state: 'visible', timeout: 5000 });
-  await supplierRow.locator('.ss-ok').waitFor({ state: 'visible', timeout: 5000 });
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => !!document.querySelector('[data-su-settings]')), false, 'no supplier card in settings');
+  const sup = await page.evaluate(() => window.NOVA_SUPPLIER_PROVIDER.listSuppliers().then((l) => l.map((x) => x.id + ':' + x.state).join(',')));
+  assert.match(sup, /aumet:/, 'supplier status still readable');
 
   for (const t of TARGETS) {
     assert.equal(loadedTargets.has(t), true, `Expected ${t} to be requested after load`);

@@ -502,7 +502,7 @@
 
   function scanAll() {
     scanSuggestions();
-    decorateSettings();
+    // 2026-12-01 «حاجات متكررة»: no settings card — supplier connection status lives in «الطلبيات والاستلام» → «إعدادات الموردين والمخازن»
   }
 
   if (document.readyState === 'loading') {

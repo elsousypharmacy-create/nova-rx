@@ -420,3 +420,5 @@ html[data-nova-theme=dark] body[data-nova-view^="tool:"] #novaPageView .nsa-filt
 html[data-nova-theme=dark] body[data-nova-view^="tool:"] #novaPageView .nsa-filter-btn[aria-pressed="true"]:not(#ux0#ux1#ux2){background:#1d3340!important}
 html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView :is(.ncr-form,.nil-form,.ncr-field,.nil-field,.nil-head-row):not(#ux0#ux1#ux2){background:transparent!important}
 html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView :is(tr.ni-bold,.nsa-table-wrap):not(#ux0#ux1#ux2){background:#fff!important;color:#1d1d1f!important}
+/* TOOL-WIDTH (owner 2026-12-01): tools opened from «المخزون» kept the 294px gap of the inventory rail that a tool view does not show → same full width as the reports tools */
+@media (min-width:801px){html body[data-nova-view^="tool:"] #novaPageView.nova-inv2:not(#ux0#ux1#ux2){padding:12px 14px 14px!important}}

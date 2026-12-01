@@ -1193,7 +1193,7 @@
             )
             .join('')}
         </div>
-        <button type="button" class="btn btn-primary" data-nsa-act="addexp">${esc(t('+ إضافة مصروف', '+ Add Expense'))}</button>
+        <button type="button" class="btn btn-primary" data-nsa-act="addexp">${esc(t('+ سجّل مصروف من الوردية', '+ Add expense in the shift'))}</button>
       </div>
       <div class="nsa-table-wrap">
         ${
@@ -1306,7 +1306,12 @@
         return;
       }
       if (act === 'addexp') {
-        openAddExpenseDialog();
+        if (typeof window.novaSwitchPage === 'function') {
+          window.novaSwitchPage('shift');
+          let n = 0;
+          const go = () => { const a = document.getElementById('nseAmt'); if (a) { a.scrollIntoView({ block: 'center' }); a.focus(); } else if (++n < 20) setTimeout(go, 100); };
+          setTimeout(go, 50);
+        } else openAddExpenseDialog();
         return;
       }
 

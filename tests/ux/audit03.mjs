@@ -45,11 +45,13 @@ try {
   // expenses: needs a signed-in user; approval by another manager/owner with password
   await p.evaluate(async () => { const A = window.novaAuth; await A.createAccount({ name: 'مالك تجربة', role: 'owner', password: 'owner-pass-1' }); await A.signIn('مالك تجربة', 'owner-pass-1'); await A.createAccount({ name: 'كاشير تجربة', role: 'cashier', password: 'cash-pass-1' }); await A.signIn('كاشير تجربة', 'cash-pass-1'); });
   // q17: expenses live in the «الوردية» tab, visible to the cashier
-  await p.evaluate(() => window.novaSwitchPage('shift')); await p.waitForTimeout(2000);
   const S = p.locator('#novaExpensesSection');
-  assert.ok(await S.isVisible(), 'expenses section visible in the shift tab');
-  await S.locator('[data-nsa-act="addexp"]').click(); await dlg.waitFor();
-  await p.locator('#nsaExpAmt').fill('250'); /* Q21-2g: above 200 still needs the approval */ await p.locator('#nsaExpCat').selectOption('cleaning'); await p.locator('#nsaExpDoc').fill('إيصال 9'); await dlg.locator('button[type="submit"]').click(); await dlg.waitFor({ state: 'detached' });
+  await p.evaluate(() => window.novaPageViews.openTool('novaExpensesSection')); await p.waitForTimeout(600);
+  assert.ok(await S.isVisible(), 'expenses tool visible');
+  await S.locator('[data-nsa-act="addexp"]').click(); await p.waitForTimeout(800);
+  assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.id), 'nseAmt', 'the tool button leads to the shift expense bar');
+  await p.evaluate(() => window.novaSwitchPage('shift')); await p.waitForTimeout(800); await p.locator('#nseCat').selectOption('cleaning'); await p.locator('#nseAmt').fill('250'); await p.locator('#nseWhy').fill('إيصال 9'); await p.locator('#nseAdd').click(); await p.waitForTimeout(400); await p.evaluate(() => window.novaPageViews.openTool('novaExpensesSection')); await p.waitForTimeout(600);
+  // (2026-12-01: recorded from the shift bar — the tool button now leads there)
   await S.locator('[data-nsa-act="approve"]').click(); await dlg.waitFor();
   await p.locator('#nsaAppUser').fill('مالك تجربة'); await p.locator('#nsaAppPass').fill('wrong'); await dlg.locator('[data-nsa-submit]').click(); await p.waitForTimeout(300);
   assert.match(await dlg.locator('.nsa-dialog-err').innerText(), /مش صحيحة/);
@@ -58,8 +60,8 @@ try {
   assert.equal(await p.evaluate(() => window.novaCashOut.list().reduce((t, x) => t + x.amount, 0)), 450, 'expense paid out of the drawer');
   assert.match(await S.innerText(), /اتصرف/);
   // Q21-2g: up to 200 → one step (recorded, approved by the same signed-in person, paid)
-  await S.locator('[data-nsa-act="addexp"]').click(); await dlg.waitFor();
-  await p.locator('#nsaExpAmt').fill('75'); await p.locator('#nsaExpCat').selectOption('cleaning'); await p.locator('#nsaExpDoc').fill('إيصال 10'); await dlg.locator('button[type="submit"]').click(); await dlg.waitFor({ state: 'detached' }); await p.waitForTimeout(300);
+  await p.evaluate(() => window.novaSwitchPage('shift')); await p.waitForTimeout(800); await p.locator('#nseCat').selectOption('cleaning'); await p.locator('#nseAmt').fill('75'); await p.locator('#nseWhy').fill('إيصال 10'); await p.locator('#nseAdd').click(); await p.waitForTimeout(400); await p.evaluate(() => window.novaPageViews.openTool('novaExpensesSection')); await p.waitForTimeout(600);
+
   assert.equal(await p.evaluate(() => window.novaCashOut.list().reduce((t, x) => t + x.amount, 0)), 525, 'small expense paid at once');
   console.log('  ok expenses: add, approval by owner password, pay from drawer');
   assert.equal(native, 0, 'no native dialogs');
