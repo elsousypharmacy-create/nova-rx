@@ -19,7 +19,7 @@
     { key: 'credit_limit', label: 'تغيير حد ائتمان' },
     { key: 'cash_out', label: 'صرف / دفعة مورد' },
     { key: 'expense', label: 'مصروف' },
-    { key: 'shift_diff', label: 'فرق تقفيل شيفت' }
+    { key: 'shift_diff', label: 'فرق تقفيل الوردية' }
   ];
 
   var TYPE_LABELS = {};

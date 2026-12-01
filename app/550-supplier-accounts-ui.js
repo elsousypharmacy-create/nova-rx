@@ -1215,7 +1215,7 @@
             )
             .join('')}
         </div>
-        <button type="button" class="btn btn-primary" data-nsa-act="addexp">${esc(t('+ سجّل مصروف من الوردية', '+ Add expense in the shift'))}</button>
+        <button type="button" class="btn btn-primary" data-nsa-act="addexp">${esc(t('+ إضافة مصروف', '+ Add expense'))}</button>
       </div>
       <div class="nsa-table-wrap">
         ${
@@ -1329,13 +1329,7 @@
         return;
       }
       if (act === 'addexp') {
-        // 2026-12-01 «حاجات متكررة»: one place to record an expense — the shift page bar (same quick/approval rules + the safe)
-        if (typeof window.novaSwitchPage === 'function') {
-          window.novaSwitchPage('shift');
-          let n = 0;
-          const go = () => { const a = document.getElementById('nseAmt'); if (a) { a.scrollIntoView({ block: 'center' }); a.focus(); } else if (++n < 20) setTimeout(go, 100); };
-          setTimeout(go, 50);
-        } else openAddExpenseDialog();
+        openAddExpenseDialog();
         return;
       }
 
@@ -1422,6 +1416,7 @@
   window.novaExpenses = {
     list: function () { const acct = getAcct(); return acct ? acct.expenses() : []; },
     categories: function () { return CATEGORIES.map((c) => [c, CAT_LABELS[c]()]); },
+    openDialog: openAddExpenseDialog,
     addFromDrawer: function (amount, reason, category) {
       const acct = getAcct(), provider = getProvider();
       if (!acct) return { ok: false, error: t('المصروفات مش جاهزة لسه.', 'Expenses are not ready yet.') };

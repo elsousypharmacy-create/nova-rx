@@ -49,7 +49,6 @@ function readDeviceLowStock() {
           idealStock: 30,
           price: Number(p.price) || null
         });
-        if (out.length >= 500) break;
       }
       return { at: Date.now(), items: out };
     }
@@ -58,36 +57,112 @@ function readDeviceLowStock() {
     const saved = JSON.parse(localStorage.getItem('nova-rx-device-low-v1') || 'null');
     if (saved && Array.isArray(saved.items)) return { at: saved.at || Date.now(), items: saved.items };
   } catch {}
-  // Standalone cold fallback before index.html runs: compute per-key on-hand from localStorage lots/fold/sales
+  // Standalone cold fallback before index.html runs: mirror novaStock.lotList + allocLine + available from localStorage
   try {
-    const lots = JSON.parse(localStorage.getItem('nova-rx-lots-v1') || '[]');
-    if (!Array.isArray(lots) || !lots.length) return null;
-    const fracs = JSON.parse(localStorage.getItem('nova-rx-lot-frac-v1') || '[]');
-    const fold = JSON.parse(localStorage.getItem('nova-rx-sales-fold-v1') || 'null');
-    const sales = JSON.parse(localStorage.getItem('nova-rx-sales-v1') || '[]');
-    const rets = JSON.parse(localStorage.getItem('nova-rx-returns-v1') || '[]');
-    const qtyMap = new Map(), nameMap = new Map();
-    for (const l of lots) {
-      if (!l || !l.key || !(Number(l.qty) > 0)) continue;
-      qtyMap.set(l.key, (qtyMap.get(l.key) || 0) + Number(l.qty));
-      if (l.name && !nameMap.has(l.key)) nameMap.set(l.key, l.name);
+    const lotsRaw = JSON.parse(localStorage.getItem('nova-rx-lots-v1') || '[]');
+    if (!Array.isArray(lotsRaw) || !lotsRaw.length) return null;
+    const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
+    const OPEN_LOT = 'رصيد أول المدة', OPEN_EXP = '9999-12-31', isOpen = x => !!x && x.lot === OPEN_LOT && x.expiry === OPEN_EXP;
+    const clean = x => Math.round((Number(x) || 0) * 1e6) / 1e6;
+    const jRead = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch { return d; } };
+    const fracs = jRead('nova-rx-lot-frac-v1', []);
+    const fold = jRead('nova-rx-sales-fold-v1', null);
+    const sales = jRead('nova-rx-sales-v1', []);
+    const rets = jRead('nova-rx-returns-v1', []);
+    const recalls = jRead('nova-rx-recalls-v1', []);
+    const customItems = jRead('nova-rx-custom-items-v1', []);
+    const receipts = jRead('nova-rx-receipts-v1', []);
+    const allowExp = (() => { try { return localStorage.getItem('nova-rx-block-expired-v1') === '0'; } catch { return false; } })();
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const nameMap = new Map(), priceMap = new Map();
+    const recordMeta = (k, name, price) => {
+      if (!k) return;
+      if (name && !nameMap.has(k)) nameMap.set(k, String(name));
+      const p = Number(price);
+      if (Number.isFinite(p) && p > 0 && !priceMap.has(k)) priceMap.set(k, p);
+    };
+    if (Array.isArray(customItems)) for (const c of customItems) if (c) recordMeta(String(c.barcode || c.key || c.id || ''), c.name, c.price);
+    if (Array.isArray(receipts)) for (const rc of receipts) if (rc && Array.isArray(rc.lines)) for (const rl of rc.lines) if (rl) recordMeta(String(rl.key || rl.code || ''), rl.name, rl.price);
+    const byKey = new Map();
+    for (const x of lotsRaw) {
+      if (!x || typeof x.key !== 'string' || !x.key || typeof x.lot !== 'string' || !x.lot || !validDate(x.expiry) || !Number.isInteger(x.qty) || x.qty <= 0) continue;
+      recordMeta(x.key, x.name, x.price);
+      let m = byKey.get(x.key);
+      if (!m) byKey.set(x.key, m = new Map());
+      const id = x.lot + '\0' + x.expiry;
+      let e = m.get(id);
+      if (!e) m.set(id, e = { key: x.key, lot: x.lot, expiry: x.expiry, onHand: 0 });
+      e.onHand += x.qty;
     }
-    if (Array.isArray(fracs)) for (const f of fracs) if (f && f.key && qtyMap.has(f.key) && Number.isFinite(Number(f.qty))) qtyMap.set(f.key, qtyMap.get(f.key) + Number(f.qty));
-    const sold = (fold && fold.sold) || {};
-    for (const k of Object.keys(sold)) if (qtyMap.has(k)) qtyMap.set(k, qtyMap.get(k) - (Number(sold[k]) || 0));
+    if (!byKey.size) return null;
+    if (Array.isArray(fracs)) {
+      for (const f of fracs) {
+        if (!f || !f.key || !f.lot || !validDate(f.expiry) || !Number.isFinite(Number(f.qty))) continue;
+        const m = byKey.get(f.key); if (!m) continue;
+        const id = f.lot + '\0' + f.expiry;
+        let e = m.get(id);
+        if (!e) m.set(id, e = { key: f.key, lot: f.lot, expiry: f.expiry, onHand: 0 });
+        e.onHand = clean(e.onHand + Number(f.qty));
+      }
+    }
+    const foldLots = (fold && fold.lots) || {};
+    const lists = new Map();
+    for (const [k, m] of byKey.entries()) {
+      const used = foldLots[k];
+      if (used) for (const id of Object.keys(used)) { const e = m.get(id); if (e) e.onHand = Math.max(0, clean(e.onHand - (Number(used[id]) || 0))); }
+      for (const e of m.values()) if (e.onHand < 0) e.onHand = 0;
+      lists.set(k, [...m.values()].sort((a, b) => (isOpen(b) - isOpen(a)) || a.expiry.localeCompare(b.expiry) || a.lot.localeCompare(b.lot)));
+    }
+    const retBySale = new Map();
+    if (Array.isArray(rets)) {
+      for (const r of rets) {
+        if (!r || !r.saleId || !Array.isArray(r.lines)) continue;
+        let rm = retBySale.get(r.saleId);
+        if (!rm) retBySale.set(r.saleId, rm = {});
+        for (const rl of r.lines) if (rl && rl.idx !== undefined) rm[rl.idx] = (rm[rl.idx] || 0) + (Number(rl.qty) || 0);
+      }
+    }
     const pending = new Set((fold && Array.isArray(fold.pending)) ? fold.pending : []);
-    if (Array.isArray(sales)) for (const s of sales) {
-      if (!s || s.source === 'DEMO' || pending.has(s.id) || !Array.isArray(s.lines)) continue;
-      for (const ln of s.lines) { const k = String(ln.key || ln.barcode || ln.name || ''); if (qtyMap.has(k)) qtyMap.set(k, qtyMap.get(k) - (Number(ln.qty) || 0) * (Number(ln.unitFactor) || 1)); }
+    if (Array.isArray(sales)) {
+      for (let si = sales.length - 1; si >= 0; si--) {
+        const s = sales[si];
+        if (!s || !Array.isArray(s.lines) || pending.has(s.id)) continue;
+        const rq = retBySale.get(s.id) || {};
+        for (let li = 0; li < s.lines.length; li++) {
+          const l = s.lines[li];
+          if (!l) continue;
+          const k = String(l.key || l.barcode || l.name || '');
+          recordMeta(k, l.name, l.price);
+          const list = lists.get(k);
+          if (!list || !list.length) continue;
+          const nq = Math.max(0, (Number(l.qty) || 0) - (rq[li] || 0));
+          const uf = Number(l.unitFactor) > 0 ? Number(l.unitFactor) : 1;
+          let net = clean(uf > 1 ? nq / uf : nq);
+          if (net <= 0) continue;
+          if (Array.isArray(l.lots) && l.lots.length) {
+            for (const al of l.lots) {
+              if (net <= 0) break;
+              const m = list.find(x => x.lot === al.lot && (!al.expiry || x.expiry === al.expiry) && x.onHand > 0) || list.find(x => x.lot === al.lot && x.onHand > 0);
+              if (m) { const d = Math.min(m.onHand, net, Number(al.qty) || net); m.onHand -= d; net -= d; }
+            }
+          }
+          if (net > 0) {
+            for (const x of list) { if (net <= 0) break; if ((isOpen(x) || x.expiry >= todayIso) && x.onHand > 0) { const d = Math.min(x.onHand, net); x.onHand -= d; net -= d; } }
+            for (const x of list) { if (net <= 0) break; if (x.onHand > 0) { const d = Math.min(x.onHand, net); x.onHand -= d; net -= d; } }
+          }
+        }
+      }
     }
-    if (Array.isArray(rets)) for (const r of rets) {
-      if (!r || !Array.isArray(r.lines)) continue;
-      for (const rl of r.lines) { const k = String(rl.key || rl.barcode || ''); if (k && qtyMap.has(k)) qtyMap.set(k, qtyMap.get(k) + (Number(rl.qty) || 0)); }
-    }
+    const recalledSet = new Set(Array.isArray(recalls) ? recalls.map(r => r && r.key && r.lot ? (r.key + '|' + r.lot) : '').filter(Boolean) : []);
     const items = [];
-    for (const [k, rawQ] of qtyMap.entries()) {
-      const q = Math.max(0, Math.round(rawQ * 100) / 100);
-      if (q < 30) items.push({ id: k, code: k, name: nameMap.get(k) || k, unit: 'pack', stock: q, minStock: 30, idealStock: 30, price: null });
+    for (const [k, list] of lists.entries()) {
+      let avail = 0;
+      for (const x of list) {
+        if (recalledSet.has(k + '|' + x.lot)) continue;
+        if (allowExp || isOpen(x) || x.expiry >= todayIso) avail += x.onHand;
+      }
+      const q = Math.max(0, Math.round(clean(avail) * 100) / 100);
+      if (q < 30) items.push({ id: k, code: k, name: nameMap.get(k) || k, unit: 'pack', stock: q, minStock: 30, idealStock: 30, price: priceMap.has(k) ? priceMap.get(k) : null });
     }
     return items.length ? { at: Date.now(), items } : null;
   } catch { return null; }
@@ -95,7 +170,7 @@ function readDeviceLowStock() {
 function openLocal(ask) {
   const last = readLastStock();
   const dev = readDeviceLowStock();
-  const useDev = !!(dev && (!last || !last.items.length || Number(dev.at || 0) >= Number(last.at || 0)));
+  const useDev = !!(dev && Array.isArray(dev.items) && dev.items.length > 0 && (!last || !last.items.length || Number(dev.at || 0) >= Number(last.at || 0)));
   const src = useDev ? dev : last;
   rawItems = src ? src.items : [];
   lastUpdatedDate = src ? new Date(src.at) : null;

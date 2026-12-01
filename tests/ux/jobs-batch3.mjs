@@ -184,7 +184,78 @@ try {
 
     await page.locator('#novaShiftExpGo').click();
     await page.waitForSelector('#novaExpensesSection', { timeout: 10000 });
+    // Regression guard: clicking +Add expense inside #novaExpensesSection must open #nsaExpAmt dialog, NOT bounce back to Shift
+    await page.evaluate(async () => {
+      await window.novaAuth.createAccount({ name: 'مالك بي 3', role: 'owner', password: 'owner-pass-3' });
+      await window.novaAuth.signIn('مالك بي 3', 'owner-pass-3');
+    });
+    await page.locator('#novaExpensesSection [data-nsa-act="addexp"]').click();
+    await page.waitForSelector('#nsaExpAmt', { timeout: 5000 });
+    await page.locator('#nsaExpAmt').fill('50');
+    await page.locator('#nsaExpDoc').fill('B3-OWNER-EXP');
+    await page.locator('#nsaExpGo').click();
+    await page.waitForSelector('#nsaExpAmt', { state: 'detached', timeout: 5000 });
+    assert.ok(await page.locator('#novaExpensesSection').isVisible(), 'owner remains on Expenses after saving quick expense');
+
+    // Cashier (without reports.view) clicking #novaShiftExpGo on Shift must open #novaExpensesSection cleanly (no bounce back to shift)
+    await page.evaluate(async () => {
+      await window.novaAuth.createAccount({ name: 'كاشير بي 3', role: 'cashier', password: 'cash-pass-3' });
+      await window.novaAuth.signIn('كاشير بي 3', 'cash-pass-3');
+      window.novaSwitchPage('shift');
+    });
+    await page.waitForSelector('#novaShiftExpGo', { timeout: 5000 });
+    await page.locator('#novaShiftExpGo').click();
+    await page.waitForSelector('#novaExpensesSection', { timeout: 5000 });
+    await page.waitForTimeout(300);
+    assert.ok(await page.locator('#novaExpensesSection').isVisible(), 'cashier sees #novaExpensesSection without bounce back to shift');
+    await page.locator('#novaExpensesSection [data-nsa-act="addexp"]').click();
+    await page.waitForSelector('#nsaExpAmt', { timeout: 5000 });
+    await page.locator('#nsaExpAmt').fill('40');
+    await page.locator('#nsaExpDoc').fill('B3-CASH-EXP');
+    await page.locator('#nsaExpGo').click();
+    await page.waitForSelector('#nsaExpAmt', { state: 'detached', timeout: 5000 });
     assert.deepEqual(errs, [], 'no page errors in Test 4&5');
+    await ctx.close();
+  }
+
+  // ---- Test 6: Cold standalone /purchases.html#needs (unitFactor divide + returns map + no empty dev overwrite) ----
+  {
+    const nowMs = Date.now();
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, locale: 'ar-EG', serviceWorkers: 'block' });
+    await ctx.route('**/*', r => {
+      const q = r.request(), u = q.url();
+      if (q.method() !== 'GET' && q.method() !== 'HEAD') return r.abort();
+      return u.startsWith(BASE) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort();
+    });
+    const pCold = await ctx.newPage();
+    const coldErrs = []; pCold.on('pageerror', e => coldErrs.push(String(e.message || e)));
+    await pCold.addInitScript((ts) => {
+      localStorage.setItem('nova-rx-language', 'ar');
+      localStorage.setItem('nova-rx-lots-v1', JSON.stringify([
+        { key: '30028481', lot: 'L1', expiry: '2027-12-31', qty: 10 },
+        { key: '30017213', lot: 'L2', expiry: '2027-12-31', qty: 5 }
+      ]));
+      localStorage.setItem('nova-rx-sales-v1', JSON.stringify([
+        { id: 'SC-1', number: 'S-C1', at: new Date(ts - 60000).toISOString(), payment: 'cash', total: 60, vat: 0, lines: [{ key: '30028481', name: 'دواء شريط', barcode: '30028481', unit: 'strip', unitFactor: 3, price: 30, qty: 6 }] }
+      ]));
+      localStorage.setItem('nova-rx-returns-v1', JSON.stringify([
+        { id: 'RET-1', saleId: 'SC-1', at: new Date(ts - 30000).toISOString(), amount: 30, lines: [{ idx: 0, name: 'دواء شريط', qty: 3 }] }
+      ]));
+    }, nowMs);
+    await pCold.goto(BASE + 'purchases.html#needs', { waitUntil: 'load' });
+    await pCold.waitForFunction(() => document.querySelectorAll('#rows tr').length === 2, null, { timeout: 10000 });
+    const rows = await pCold.evaluate(() => [...document.querySelectorAll('#rows tr')].map(tr => ({ text: tr.innerText.replace(/\s+/g, ' ').trim() })));
+    const stripRow = rows.find(r => r.text.includes('30028481') || r.text.includes('دواء شريط'));
+    assert.ok(stripRow && stripRow.text.includes('دواء شريط') && stripRow.text.includes('9'), 'cold /purchases computes 10 - (6-3)/3 = 9 with product name: ' + JSON.stringify(rows));
+
+    // Empty nova-rx-device-low-v1 must NOT overwrite valid novaNeedsLastStockV1
+    await pCold.evaluate((ts) => {
+      localStorage.setItem('nova-rx-device-low-v1', JSON.stringify({ at: ts + 5000, items: [] }));
+      localStorage.setItem('novaNeedsLastStockV1', JSON.stringify({ at: ts, items: [{ id: '999', code: '999', name: 'محفوظ مسبقًا', unit: 'pack', stock: 2, minStock: 30, idealStock: 30, price: 15 }] }));
+    }, nowMs);
+    await pCold.reload({ waitUntil: 'load' });
+    await pCold.waitForFunction(() => (document.getElementById('rows')?.innerText || '').includes('محفوظ مسبقًا'), null, { timeout: 10000 });
+    assert.deepEqual(coldErrs, [], 'no page errors in cold /purchases');
     await ctx.close();
   }
 

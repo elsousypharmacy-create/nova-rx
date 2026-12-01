@@ -231,7 +231,7 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
  const fAct=chipKeys.includes(novaStockFilter)?novaStockFilter:'all';
  const stockOf=p=>{const n=window.novaStockNow?window.novaStockNow(p):p.stock;if(n!=null&&n!==''&&Number.isFinite(Number(n)))return Number(n);try{const k=(window.novaStock&&window.novaStock.keyOf)?window.novaStock.keyOf(p):String(p.barcode||'');if(window.novaStock&&window.novaStock.hasLots(k)){const v=window.novaStock.available(k);if(Number.isFinite(v))return v}}catch(e){}return null};
  const fCount=k=>listX.filter(fTests[k]).length;let filteredList=listX.filter(fTests[fAct]);
- if(real){try{const lowOut=[];for(let i=0;i<products.length;i++){const p=products[i],n=stockOf(p);if(n!=null&&Number.isFinite(n)&&n<LOW_T&&lowOut.length<500)lowOut.push({id:String(p.barcode||p.key||p.id||p.name||''),code:String(p.barcode||p.key||p.id||''),name:String(p.name||''),unit:'pack',stock:n,minStock:LOW_T,idealStock:LOW_T,price:Number(p.price)||null})}localStorage.setItem('nova-rx-device-low-v1',JSON.stringify({at:Date.now(),items:lowOut}))}catch(e){}}
+ if(real&&!q){try{const sig=[localStorage.getItem('nova-rx-lots-v1'),localStorage.getItem('nova-rx-sales-v1'),localStorage.getItem('nova-rx-returns-v1'),localStorage.getItem('nova-rx-lot-frac-v1'),localStorage.getItem('nova-rx-recalls-v1'),localStorage.getItem('nova-rx-sales-fold-v1')].map(v=>(v||'').length).join('|')+'|'+products.length;if(window.__novaLowSyncSig!==sig){window.__novaLowSyncSig=sig;const lowOut=[];for(let i=0;i<products.length;i++){const p=products[i],n=stockOf(p);if(n!=null&&Number.isFinite(n)&&n<LOW_T)lowOut.push({id:String(p.barcode||p.key||p.id||p.name||''),code:String(p.barcode||p.key||p.id||''),name:String(p.name||''),unit:'pack',stock:n,minStock:LOW_T,idealStock:LOW_T,price:Number(p.price)||null})}localStorage.setItem('nova-rx-device-low-v1',JSON.stringify({at:Date.now(),items:lowOut}))}}catch(e){}}
  const ss=(window.__novaSort&&(window.__novaSort.page||'products')==='products')?window.__novaSort:{};
  if(real&&!ss.key&&!q&&fAct==='all'){const withS=[],noS=[];for(let i=0;i<filteredList.length;i++){const p=filteredList[i];if(stockOf(p)!=null)withS.push(p);else noS.push(p)}if(withS.length)filteredList=withS.concat(noS)}
  const _lim=typeof novaStockLimit==='number'?novaStockLimit:300;const shown=real?filteredList.slice(0,_lim):filteredList;
@@ -1664,7 +1664,8 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   /* ACCT-01: on the desktop the money tools are sections of «الحسابات» (rail); a phone still opens them on their own */
   var ACCT = { novaExpensesSection: 'exp', novaSupplierAccountsSection: 'sup', novaIncomeCard: 'inc', novaPharmacySwaps: 'swap' };
   function open(id) {
-    if (ACCT[id] && window.novaSwitchPage) {   // PHONE-REP: the phone has the sections too
+    var canRep = !window.novaPerms || typeof window.novaPerms.can !== 'function' || window.novaPerms.can('reports.view');
+    if (ACCT[id] && canRep && window.novaSwitchPage) {   // PHONE-REP: the phone has the sections too
       window.__novaRepSec = ACCT[id];
       if (window.novaPurShell && window.novaPurShell.isOpen()) window.novaPurShell.leave('#reports');
       window.novaSwitchPage('reports');

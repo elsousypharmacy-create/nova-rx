@@ -101,15 +101,13 @@ try {
     assert.deepEqual(errors, []);
     await ctx.close();
   }
-  { // setting ON -> the old preview comes back (no auto print)
+  { // setting ON -> the old preview comes back (no auto print); Jobs Batch 3 removed #nssReceiptPreview UI toggle
     const { ctx, page, errors } = await open({ width: 1366, height: 768 });
     await page.evaluate(() => document.querySelector('.nova-tab[data-page="settings"]').click());
     await page.evaluate(() => window.novaLazy && window.novaLazy.load()); await page.waitForTimeout(900);
-    const cb = page.locator('#nssReceiptPreview'); await cb.waitFor({ timeout: 5000 });
-    assert.equal(await cb.isChecked(), false, 'preview setting is OFF by default');
-    assert.match(await page.locator('#novaSaleSettingsCard').innerText(), /عرض معاينة الإيصال قبل الطباعة/);
-    await cb.scrollIntoViewIfNeeded(); await shot(page, 'q17-B-setting-1366-after');
-    await cb.check(); assert.equal(await page.evaluate(() => localStorage.getItem('nova-rx-receipt-preview')), '1');
+    assert.equal(await page.locator('#nssReceiptPreview').count(), 0, 'preview toggle removed from settings');
+    await page.evaluate(() => localStorage.setItem('nova-rx-receipt-preview', '1'));
+    await shot(page, 'q17-B-setting-1366-after');
     await page.evaluate(() => document.querySelector('.nova-tab[data-page="sale"]').click()); await page.waitForTimeout(400);
     const it = await anyItem(page); await add(page, it.barcode); await pay(page);
     assert.equal(await receiptOpen(page), true, 'preview ON: receipt modal shown');

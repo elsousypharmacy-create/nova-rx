@@ -443,7 +443,9 @@
     s.innerHTML = '<span id="novaShiftExpSum" class="nse-sum"></span>'
       + '<button type="button" id="novaShiftExpGo" class="btn btn-secondary">' + tr('أضف مصروف ←', 'Add expense →') + '</button>';
     s.querySelector('#novaShiftExpGo').addEventListener('click', function () {
-      if (window.novaTools && typeof window.novaTools.open === 'function') window.novaTools.open('novaExpensesSection');
+      var canRep = !window.novaPerms || typeof window.novaPerms.can !== 'function' || window.novaPerms.can('reports.view');
+      if (!canRep && window.novaPageViews && typeof window.novaPageViews.openTool === 'function') window.novaPageViews.openTool('novaExpensesSection');
+      else if (window.novaTools && typeof window.novaTools.open === 'function') window.novaTools.open('novaExpensesSection');
       else if (window.novaSwitchPage) { window.__novaRepSec = 'exp'; window.novaSwitchPage('reports'); }
     });
     return s;

@@ -2171,7 +2171,6 @@
       }
     });
     observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -5598,7 +5597,6 @@
       }
     });
     observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -8402,7 +8400,6 @@
       }
     });
     observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 

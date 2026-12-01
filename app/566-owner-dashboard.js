@@ -291,7 +291,7 @@
           } else if (pStock < 30) {
             lowCount += 1;
           }
-          if (pStock < 30 && lowItems.length < 500) {
+          if (pStock < 30) {
             lowItems.push({
               id: String(p.barcode || p.key || p.id || p.name || ''),
               code: String(p.barcode || p.key || p.id || ''),
@@ -422,7 +422,7 @@
     var cKey = '';
     try {
       var st = window.localStorage;
-      cKey = Math.floor(ts / 200) + '|' + st.length + '|' + (st.getItem('nova-rx-sales-v1') || '').length + '|' + (st.getItem('nova-rx-lots-v1') || '').length + '|' + (st.getItem('nova-rx-cash-out-v1') || '').length + '|' + (st.getItem('nova.credit') || '').length + '|' + (st.getItem('nova-rx-shift-v1') || '').length + '|' + (st.getItem('nova-rx-returns-v1') || '').length + '|' + ((window.novaArchive && window.novaArchive.cache && window.novaArchive.cache.sales.length) || 0);
+      cKey = Math.floor(ts / 200) + '|' + st.length + '|' + (st.getItem('nova-rx-sales-v1') || '').length + '|' + (st.getItem('nova-rx-lots-v1') || '').length + '|' + (st.getItem('nova-rx-lot-frac-v1') || '').length + '|' + (st.getItem('nova-rx-cash-out-v1') || '').length + '|' + (st.getItem('nova.credit') || '').length + '|' + (st.getItem('nova.supplierAccounts') || '').length + '|' + (st.getItem('nova-rx-shift-v1') || '').length + '|' + (st.getItem('nova-rx-shift-closings-v1') || '').length + '|' + (st.getItem('nova-rx-returns-v1') || '').length + '|' + (st.getItem('nova-rx-recalls-v1') || '').length + '|' + (st.getItem('nova-rx-custom-items-v1') || '').length + '|' + (st.getItem('nova-rx-last-backup-v1') || '').length + '|' + ((window.novaArchive && window.novaArchive.cache && window.novaArchive.cache.sales.length) || 0) + '|' + ((window.novaCatalog && window.novaCatalog.source) || '');
     } catch (e) {}
     if (_compCache && _compCache.k === cKey) return _compCache.v;
     var sc = computeSalesAndCash(ts);
@@ -791,7 +791,7 @@
   }
 
   function isReportsActive() {
-    if (document.body && document.body.dataset && document.body.dataset.novaView === 'shift') return false;
+    if (document.body && document.body.dataset && document.body.dataset.novaView) return false;
     return !!document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
   }
 
