@@ -1,10 +1,12 @@
 (function(){
  var SECS=[
   ['general','عام','General'],
+  ['sale','البيع والعروض','Sales & offers'],
   ['setup','تجهيز الصيدلية','Pharmacy setup'],
   ['accounts','الحسابات والصلاحيات','Accounts and permissions'],
   ['devices','الطابعات والأجهزة','Printers and devices'],
   ['stock','التشغيلات والصلاحية','Lots and expiry'],
+  ['backup','النسخ الاحتياطي','Backup'],
   ['suppliers','الموردين','Suppliers'],
   ['sync','الربط بالخدمات','Integrations'],
   ['about','عن النظام','About']
@@ -16,7 +18,10 @@
   if(id==='novaSetupCard'||id==='novaOnboardingCard'||id==='novaPharmacyProfileCard')return 'setup';
   if(id==='novaAuthCard')return 'accounts';if(id==='novaDevicesCard')return 'devices';if(id==='novaAboutCard')return 'about';
   if(id==='novaBackendCard'||/API|التكاملات|الربط بالخدمات|Integrations|واتساب|WhatsApp/i.test(h))return 'sync';
-  if(id==='novaSaleSettingsCard'||id==='novaOffersCard'||id==='novaFullBackupCard'||c.querySelector('.nova-lang-switch')||/ضريبة|VAT|Tax/i.test(h))return 'general';
+  /* SET-SPLIT (owner 2026-12-01 «اعمل كله»): «عام» = language + look only; sale rules, VAT and offers → «البيع والعروض»; backup its own */
+  if(id==='novaFullBackupCard')return 'backup';
+  if(id==='novaSaleSettingsCard'||id==='novaOffersCard'||/ضريبة|VAT|Tax/i.test(h))return 'sale';
+  if(c.querySelector('.nova-lang-switch'))return 'general';
   if(/التشغيلات|الصلاحية|Lots|Expiry/i.test(h))return 'stock';if(/الموردين|Suppliers/i.test(h))return 'suppliers';return 'general'}
  var activeSec='general';
  function applyView(g,nav,qStr){

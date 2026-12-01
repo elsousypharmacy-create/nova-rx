@@ -472,3 +472,8 @@ html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-link:hover:not(#ux
  html body #novaPageView.nx-rep>#novaRepActs>.rep-act:not(#ux0#ux1#ux2){height:auto!important;min-height:54px!important;padding:6px 2px!important}
  html body #novaPageView.nx-rep .rep-top>.rep-pill:not(#ux0#ux1#ux2){flex:none}
 }
+/* SET-STD (2026-12-01): settings texts at 4.5:1 in the day theme («عن النظام» was white on white) and 44px «إضافة حساب» / «مصفوفة الصلاحيات» */
+html[data-nova-theme=light] body #novaPageView :is(.nfb-card-meta,.nova-auth-help,#novaAboutCard dt):not(#ux0#ux1#ux2){color:#566372!important}
+html[data-nova-theme=light] body #novaPageView #novaAboutCard :is(dd,bdi):not(#ux0#ux1#ux2){color:#1d1d1f!important}
+html[data-nova-theme=light] body #novaPageView #novaAboutCard .nova-about-on:not(#ux0#ux1#ux2){color:#15803d!important}
+html body #novaPageView #novaAuthCard details>summary:not(#ux0#ux1#ux2){min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px;font-weight:600}
