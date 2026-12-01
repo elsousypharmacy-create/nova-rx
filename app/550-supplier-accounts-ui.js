@@ -1131,7 +1131,7 @@
           <span>${esc(t('عدد الموردين:', 'Suppliers:'))} <strong>${suppliers.length}</strong></span>
           <span>${esc(t('إجمالي المستحق للموردين:', 'Total Owed:'))} <strong>${esc(fmtMoney(totalOwed))}</strong></span>
         </div>
-        <button type="button" class="btn btn-primary" data-nsa-act="addsup">${esc(t('+ إضافة مورد', '+ Add Supplier'))}</button>
+        ${suppliers.length ? `<button type="button" class="btn btn-primary" data-nsa-act="addsup">${esc(t('+ إضافة مورد', '+ Add Supplier'))}</button>` : ''}<!-- empty list: the one add button sits in the empty state below -->
       </div>
       <div class="nsa-table-wrap">
         ${

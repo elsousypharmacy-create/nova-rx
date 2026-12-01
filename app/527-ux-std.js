@@ -113,16 +113,4 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
-/* NAV-WA: the WhatsApp tab is hidden — «محادثات واتساب» is the last item of ⋯ in the sale bar, with the unread count */
-(function () {
-  function boot() {
-    var menu = document.getElementById('novaSaleMoreMenu'); if (!menu || document.getElementById('uxWaItem')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'uxWaItem'; b.className = 'nova-more-item ux-wa-item';
-    function paint() { var n = (document.getElementById('novaWaBadge') || {}).textContent || ''; var hid = (document.getElementById('novaWaBadge') || {}).hidden; b.innerHTML = 'محادثات واتساب' + (n && !hid ? '<b>' + String(n).replace(/[^\d+]/g, '') + '</b>' : ''); }
-    paint();
-    b.addEventListener('click', function () { menu.hidden = true; if (window.NovaOpenInbox) window.NovaOpenInbox(); });
-    new MutationObserver(function () { if (b.parentNode !== menu || menu.lastElementChild !== b) menu.appendChild(b); if (!menu.hidden) paint(); }).observe(menu, { childList: true, attributes: true, attributeFilter: ['hidden'] });
-    menu.appendChild(b);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-})();
+/* NAV-WA ⋯ item removed (owner 2026-12-01 «في حاجات متكررة … اعمل المناسب»): the header WhatsApp icon (WA-ICON) shows on every size now */

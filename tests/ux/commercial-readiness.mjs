@@ -289,8 +289,8 @@ try {
 
   // 3-Step Quick Setup Wizard -> hides demo badge + sets pharmacy identity & owner account
   await bp.click('.nova-tab[data-page="settings"]');
-  await bp.waitForSelector('#novaOpenQuickSetupBtn');
-  await bp.click('#novaOpenQuickSetupBtn');
+  await bp.waitForSelector('[data-nsw="wizard"]'); /* 2026-12-01: one wizard button (the «ابدأ هنا» card) */
+  await bp.click('[data-nsw="wizard"]');
   await bp.waitForSelector('#novaQuickSetupModal');
   await bp.fill('#novaQsName', 'صيدلية النور');
   await bp.fill('#novaQsOwner', 'د. سارة علي');

@@ -15,7 +15,7 @@ try {
   await p.evaluate(() => window.novaPageViews.openTool('novaSupplierAccountsSection')); await p.waitForTimeout(800); // Q21-2c: supplier accounts = a tool in «الأدوات»
   const sec = p.locator('#novaSupplierAccountsSection');
   await sec.waitFor();
-  assert.match(await sec.innerText(), /حسابات الموردين/);
+  assert.match(await p.locator('#novaPageView').innerText(), /حسابات الموردين/); /* TOOL-STD: the page title carries the name, the card's own header strip is hidden */
   assert.match(await sec.innerText(), /مفيش موردين لسه/);
   const dlg = p.locator('#novaSupplierAccountsDialogHost');
   // add supplier (+ duplicate blocked)
