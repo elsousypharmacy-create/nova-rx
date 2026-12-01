@@ -33,18 +33,18 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
   if (vp.width > 780) {
   const names = () => page.locator('tr[data-cust-row] td:first-child').allInnerTexts();
   const th = k => page.locator('th:has([data-sort="' + k + '"])');
-  assert.equal(await th('visits').getAttribute('aria-sort'), 'none');
-  await page.locator('[data-sort="visits"]').click();
-  assert.equal(await th('visits').getAttribute('aria-sort'), 'ascending');
-  assert.deepEqual((await names()).map(x => x.trim()), ['أ عميل', 'ب عميل', 'ج عميل']);
-  await page.locator('[data-sort="visits"]').click();
-  assert.equal(await th('visits').getAttribute('aria-sort'), 'descending');
-  assert.deepEqual((await names()).map(x => x.trim()), ['ج عميل', 'ب عميل', 'أ عميل']);
-  assert.equal(await th('points').getAttribute('aria-sort'), 'none');
+  assert.equal(await th('debt').getAttribute('aria-sort'), 'none');
+  await page.locator('[data-sort="debt"]').click();
+  assert.equal(await th('debt').getAttribute('aria-sort'), 'ascending');
+  assert.equal((await names())[2].trim(), 'ب عميل');
+  await page.locator('[data-sort="debt"]').click();
+  assert.equal(await th('debt').getAttribute('aria-sort'), 'descending');
+  assert.equal((await names())[0].trim(), 'ب عميل');
   await page.locator('[data-sort="name"]').click();
   assert.equal(await th('name').getAttribute('aria-sort'), 'ascending');
   assert.equal((await names())[0].trim(), 'أ عميل');
-  assert.ok(await page.locator('[data-sort="debt"]').count() === 1 && await page.locator('[data-sort="points"]').count() === 1);
+  assert.ok(await page.locator('[data-sort="debt"]').count() === 1 && await page.locator('[data-sort="name"]').count() === 1);
+  assert.equal(await page.locator('[data-sort="visits"], [data-sort="points"]').count(), 0);
   }
   // keyboard flow
   await page.locator('#novaFilter').focus();
@@ -56,7 +56,8 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
   const dlg = page.locator('#novaCustDetail[role="dialog"]');
   await dlg.waitFor();
   const txt = await dlg.innerText();
-  for (const w of ['الهاتف', 'المستوى', 'الزيارات', 'النقاط', 'المديونية', 'واتساب']) assert.ok(txt.includes(w), w);
+  for (const w of ['الهاتف', 'المديونية', 'واتساب']) assert.ok(txt.includes(w), w);
+  for (const bad of ['المستوى', 'الزيارات', 'النقاط']) assert.ok(!txt.includes(bad), 'removed loyalty row: ' + bad);
   assert.ok(await dlg.evaluate(d => d.contains(document.activeElement)), 'focus inside');
   for (let i = 0; i < 8; i++) { await page.keyboard.press('Tab'); assert.ok(await dlg.evaluate(d => d.contains(document.activeElement)), 'trap'); }
   await page.keyboard.press('Shift+Tab');

@@ -101,8 +101,10 @@
     if (!isFinite(num) || num < 0) return false;
     num = Math.round((num + Number.EPSILON) * 100) / 100;
     var st = getState();
+    var lastCls = readJson(CLOSINGS_KEY, []);
+    var lastAt = Array.isArray(lastCls) && lastCls.length ? (Number(lastCls[lastCls.length - 1].at) || 0) : 0;
     st.float = num;
-    st.openedAt = Date.now();
+    st.openedAt = Math.max(Date.now(), lastAt + 1);
     st.openedBy = currentUserName();
     delete st.counted;
     delete st.denoms;
@@ -116,13 +118,12 @@
     var closeBtn = document.getElementById('novaShiftDo');
     if (closeBtn) { closeBtn.disabled = false; closeBtn.removeAttribute('aria-disabled'); }
     var fltInput = document.getElementById('novaShiftFloat');
-    var hadPriorClosings = readJson(CLOSINGS_KEY, []).length > 0;
     if (fltInput) {
       fltInput.value = String(num);
       fireEvent(fltInput, 'change');
     }
     syncShiftState(true);
-    if (hadPriorClosings && window.novaSwitchPage && document.body && document.body.dataset && document.body.dataset.novaView === 'shift') {
+    if (window.novaSwitchPage && document.body && document.body.dataset && document.body.dataset.novaView === 'shift') {
       window.novaSwitchPage('reports', 'shift');
     } else {
       renderStatusBox();
@@ -314,16 +315,18 @@
     syncShiftState(isOpen);
     if (!isOpen) {
       box.appendChild(el('span', { style: 'font-weight:600;' }, t('notOpen')));
-      var btn = el('button', {
-        id: 'novaShiftOpenBtn', type: 'button', className: 'btn btn-primary', style: 'min-height:44px;'
-      }, t('openBtn'));
-      btn.addEventListener('click', showOpenDialog);
-      box.appendChild(btn);
+      if (!document.getElementById('novaShiftSummary')) {
+        var btn = el('button', {
+          id: 'novaShiftOpenBtn', type: 'button', className: 'btn btn-primary', style: 'min-height:44px;'
+        }, t('openBtn'));
+        btn.addEventListener('click', showOpenDialog);
+        box.appendChild(btn);
+      }
     } else {
       var flt = (typeof st.float === 'number' && isFinite(st.float)) ? st.float.toFixed(2) : '0.00';
       var who = st.openedBy ? st.openedBy : '—';
       var msg = t('since') + ' ' + fmtTime(st.openedAt) + ' — ' + t('by') + ' ' + who + ' — ' + t('flt') + ' ' + flt + ' ' + t('cur');
-      box.appendChild(el('span', { style: 'color:#79c9eb;font-weight:600;' }, msg));
+      box.appendChild(el('span', { style: 'color:var(--nx-accent,#79c9eb);font-weight:600;' }, msg));
     }
   }
 

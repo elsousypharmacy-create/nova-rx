@@ -2328,7 +2328,7 @@
         if (hint) hint.hidden = !(needCust || (split && !state.attachedCustomer));
         { let cn = document.getElementById("checkoutCreditCust");
           const showCust = !!state.attachedCustomer && (state.checkoutPaymentMethod === 'credit' || split);
-          if (showCust) { if (!cn && hint && hint.parentNode) { cn = document.createElement("div"); cn.id = "checkoutCreditCust"; cn.style.cssText = "font-size:13px;font-weight:700;color:#79c9eb;margin-top:4px"; hint.parentNode.insertBefore(cn, hint); } if (cn) { cn.hidden = false; cn.textContent = (novaEn() ? "Customer: " : "العميل: ") + state.attachedCustomer.name; } } else if (cn) cn.hidden = true; }
+          if (showCust) { if (!cn && hint && hint.parentNode) { cn = document.createElement("div"); cn.id = "checkoutCreditCust"; cn.style.cssText = "font-size:13px;font-weight:700;color:var(--nx-accent,#0b6ea8);margin-top:4px"; hint.parentNode.insertBefore(cn, hint); } if (cn) { cn.hidden = false; cn.textContent = (novaEn() ? "Customer: " : "العميل: ") + state.attachedCustomer.name; } } else if (cn) cn.hidden = true; }
         const creditInput = document.getElementById('inputCreditAmount');
         creditInput.disabled = !state.attachedCustomer;
         creditInput.setAttribute('aria-describedby', 'checkoutCreditHint');

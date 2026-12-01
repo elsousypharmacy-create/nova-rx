@@ -195,6 +195,12 @@ try {
     await page.keyboard.press('F11'); // credit
     await page.waitForTimeout(100);
     assert.match(await page.locator('#checkoutCreditCust').innerText(), /سارة علي/, 'credit checkout shows attached customer name');
+    const custColor = await page.evaluate(() => {
+      if (window.NovaTheme && window.NovaTheme.set) window.NovaTheme.set('light');
+      document.documentElement.setAttribute('data-nova-theme', 'light');
+      return getComputedStyle(document.getElementById('checkoutCreditCust')).color;
+    });
+    assert.notEqual(custColor, 'rgb(121, 201, 235)', 'credit customer contrast fixed in light theme, got ' + custColor);
     assert.deepEqual(errs, [], 'no page errors in Test 3');
     await ctx.close();
   }
@@ -219,7 +225,70 @@ try {
     assert.ok(hdrAfter.includes('الرصيد'), 'Stock column appears after receiving');
     assert.ok(hdrAfter.includes('أقرب صلاحية'), 'Expiry column appears after receiving');
     assert.match(await page.locator('#novaRows tr:first-child td.pc-stock').innerText(), /12/, 'counted item sorted to top');
+    // Depleted (0 qty) item counted in Products نواقص matching Accounts lowStock, and price sort keeps Stock/Expiry columns
+    await page.evaluate(() => {
+      const p0 = window.NOVA_DEMO.products[400];
+      window.novaStock.addLot({ key: window.novaStock.keyOf(p0), lot: 'L-ZERO', expiry: '2028-06-30', qty: 1 });
+      window.novaSales.add({ payment: 'cash', lines: [{ key: window.novaStock.keyOf(p0), name: p0.name, barcode: p0.barcode, unit: 'box', unitFactor: 1, price: p0.price, qty: 1, discount: 0 }] });
+      window.novaSwitchPage('products');
+    });
+    await page.waitForSelector('.nova-prod-cards thead th');
+    const lowChip = await page.locator('[data-chip-count="low"]').innerText();
+    const dashLow = await page.evaluate(() => window.novaOwnerDash.compute(Date.now()).lowStock.count);
+    assert.equal(Number(lowChip.replace(/,/g, '')), dashLow, 'Products نواقص includes 0-qty items matching Accounts lowStock');
+    await page.locator('th [data-sort="price"]').click();
+    await page.waitForTimeout(100);
+    const hdrPriceSort = await page.locator('.nova-prod-cards thead th').allInnerTexts();
+    assert.ok(hdrPriceSort.includes('الرصيد') && hdrPriceSort.includes('أقرب صلاحية'), 'Stock & Expiry stay visible under price sort');
     assert.deepEqual(errs, [], 'no page errors in Test 4');
+    await ctx.close();
+  }
+
+  // ---- Test 5: Reviewers regression check (pre-shift sale isolation, shift drawer expense refresh, single green close button, future lastClosing open) ----
+  {
+    const now = Date.now();
+    const tBase = Math.max(new Date().setHours(1, 0, 0, 0), now - 3600000);
+    const { ctx, page, errs } = await newPage(({ tBase }) => {
+      localStorage.setItem('nova-rx-sales-v1', JSON.stringify([
+        { id: 'S-PRE-1', number: 'S-000201', at: new Date(tBase + 1000).toISOString(), payment: 'cash', total: 100, vat: 0, lines: [{ name: 'A', qty: 1, price: 100 }] }
+      ]));
+    }, { tBase });
+
+    await page.evaluate(() => window.novaSwitchPage('reports', 'shift'));
+    await page.waitForSelector('#novaShiftOpenBtn');
+    await page.locator('#novaShiftOpenBtn').click();
+    let dlg = page.locator('[role=dialog][aria-modal=true]').last();
+    await dlg.locator('input[type=number]').fill('500');
+    await dlg.locator('button[type=submit]').click();
+    await page.waitForSelector('#novaShiftExpected');
+    assert.equal(await page.locator('#novaShiftExpected').getAttribute('data-amount'), '500.00', 'pre-shift sale excluded on first shift open');
+    const ssot1 = await page.evaluate(() => window.novaDrawerExpected().expected);
+    assert.equal(ssot1, 500, 'novaDrawerExpected matches Shift on first open');
+
+    // Add drawer expense via #novaShiftExpBar -> #novaShiftExpected updates immediately
+    await page.locator('#nseCat').selectOption({ index: 1 });
+    await page.locator('#nseAmt').fill('45');
+    await page.locator('#nseAdd').click();
+    await page.waitForFunction(() => document.getElementById('novaShiftExpected')?.getAttribute('data-amount') === '455.00', null, { timeout: 5000 });
+
+    // Close shift -> single visible green button (#novaShiftOpenNew), #novaShiftOpenBtn hidden/absent
+    await page.locator('#novaShiftCount').fill('455');
+    await page.locator('#novaShiftDo').click();
+    await page.waitForSelector('#novaShiftSummary');
+    const visGreens = await page.evaluate(() => [...document.querySelectorAll('#novaPageView .btn-primary')].filter(b => b.offsetParent !== null).map(b => b.id));
+    assert.deepEqual(visGreens, ['novaShiftOpenNew'], 'only one green primary button after shift close: ' + JSON.stringify(visGreens));
+
+    // Set closing timestamp into future -> opening next shift still succeeds cleanly
+    await page.evaluate(() => {
+      const cls = JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1') || '[]');
+      if (cls.length) { cls[cls.length - 1].at = Date.now() + 3600000; localStorage.setItem('nova-rx-shift-closings-v1', JSON.stringify(cls)); }
+    });
+    await page.locator('#novaShiftOpenNew').click();
+    dlg = page.locator('[role=dialog][aria-modal=true]').last();
+    await dlg.locator('input[type=number]').fill('200');
+    await dlg.locator('button[type=submit]').click();
+    await page.waitForFunction(() => document.getElementById('novaShiftCount')?.offsetParent !== null && document.getElementById('novaShiftExpected')?.getAttribute('data-amount') === '200.00', null, { timeout: 5000 });
+    assert.deepEqual(errs, [], 'no page errors in Test 5');
     await ctx.close();
   }
 

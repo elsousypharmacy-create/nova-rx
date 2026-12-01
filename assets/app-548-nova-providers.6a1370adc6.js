@@ -15,7 +15,7 @@
       var all = read(CASH_KEY);
       all.push({ id: rid('co'), at: Date.now(), amount: n, note: norm(note).slice(0, 200), by: norm(by) });
       write(CASH_KEY, all);
-      setTimeout(function () { if (/^tool:/.test(document.body.dataset.novaView || '')) return; var tab = document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]'); if (tab) tab.click(); }, 0);
+      setTimeout(function () { if (/^tool:/.test(document.body.dataset.novaView || '')) return; var tab = document.querySelector('.nova-tab.active[data-page="reports"],.nova-tab.active[data-page="shift"],.nova-hostmark.active[data-page="reports"]'); if (tab) tab.click(); }, 0);
       return n;
     }
   };

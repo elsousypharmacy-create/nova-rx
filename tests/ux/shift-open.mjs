@@ -18,7 +18,7 @@ try {
   await ctx.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.addInitScript(s => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('nova-rx-sales-v1', JSON.stringify([s])); sessionStorage.setItem('seeded', '1'); } localStorage.setItem('nova-rx-language', 'ar'); }, sale);
+  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); sessionStorage.setItem('seeded', '1'); } localStorage.setItem('nova-rx-language', 'ar'); });
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForFunction(() => window.novaLazy && window.novaLazy.load);
   await page.evaluate(() => window.novaLazy.load());
@@ -32,6 +32,9 @@ try {
   assert.ok(st.openedAt > 0 && st.float === 300, 'shift opened with 300: ' + JSON.stringify(st));
   assert.equal(await page.locator('#novaShiftFloat').inputValue(), '300', 'float field filled');
   assert.match(await page.locator('#novaShiftOpenBox').innerText(), /الوردية مفتوحة من/);
+  await page.evaluate(s => { const arr = JSON.parse(localStorage.getItem('nova-rx-sales-v1') || '[]'); arr.push({ ...s, at: new Date(Date.now() + 5).toISOString() }); localStorage.setItem('nova-rx-sales-v1', JSON.stringify(arr)); }, sale);
+  await page.evaluate(() => { const t = document.querySelector('.nova-tab[data-page="shift"]'); t.click(); });
+  await page.waitForSelector('#novaShiftExpected');
   assert.equal(await page.locator('#novaShiftExpected').getAttribute('data-amount'), '350.00', 'expected = 300 float + 50 cash sale');
   // count by notes: 200x1 + 50x3 + 0.25x3 = 350.75
   await page.evaluate(() => document.getElementById('novaShiftDenomBtn').click()); // SHIFT-SIMPLE: hidden on the shift page, the dialog still works

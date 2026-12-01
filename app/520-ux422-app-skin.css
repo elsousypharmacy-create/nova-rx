@@ -189,7 +189,7 @@ html body #displayChangeDue{font-size:36px!important;font-weight:800;line-height
  .nova-inv-tools .nova-search-wrap{width:100%;order:-1}
  .nova-inv-tools .nova-inv-primary{flex:1;justify-content:center}
  body[data-nova-view="shift"] #novaShiftClose{padding-bottom:72px}
- body[data-nova-view="shift"] .nova-shift-acts{position:fixed;inset-inline:0;bottom:var(--nova-bbar-h,0px);z-index:850;padding:8px 12px;background:#14181d;border-top:1px solid #2a3139;flex-wrap:nowrap!important}
+ body[data-nova-view="shift"] .nova-shift-acts{position:fixed;inset-inline:0;bottom:var(--nova-bbar-h,0px);z-index:850;padding:8px 12px;background:var(--nx-bg-panel,#14181d);border-top:1px solid var(--ui-line,#2a3139);flex-wrap:nowrap!important}
  body[data-nova-view="shift"] .nova-shift-acts .btn{flex:1}
 }
 /* UX-P35 about card: visible facts instead of hidden paragraphs */
@@ -1063,6 +1063,8 @@ html body #checkoutModal .modal-card:not(#nx0){position:relative!important}
 #novaPageView[data-view=shift] #novaShiftDenomBtn{display:none!important}
 #novaPageView[data-view=shift] #novaShiftOpenBox:not(:has(#novaShiftOpenBtn)){display:none!important}
 #novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBody,#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftLast,#novaPageView[data-view=shift][data-shift-state=closed] #novaShiftExpBar{display:none!important}
+#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed]{padding:14px 16px!important}
+#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBox{margin-bottom:0!important}
 #novaPageView[data-view=shift] [data-shift-sale] span{color:var(--ui-muted,#9aa6b2)}
 #novaPageView[data-view=shift] .nova-shift-acts:not(#nx0){display:grid!important;grid-template-columns:1fr auto;gap:8px!important;margin-top:6px}
 #novaPageView[data-view=shift] #novaShiftDo:not(#nx0){min-height:56px!important;font-size:17px!important;font-weight:800!important;border-radius:14px!important;display:inline-flex;align-items:center;justify-content:center;gap:10px}

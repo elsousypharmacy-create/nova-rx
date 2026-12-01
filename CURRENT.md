@@ -1,5 +1,5 @@
 # NOVA Rx — CURRENT (snapshot, 60 lines max; read this, not all of HANDOFF.md)
-Last updated: 2026-12-01 (design bible, 8-department review team, Jobs-led sale batch + QA fixes; preview rcv42 rebuilt locally). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
+Last updated: 2026-12-01 (design bible, 8-department review team, Jobs Batches 1+2 + independent reviews/recheck; preview rcv42 rebuilt locally). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
 
 ## Boot order
 1. `AGENTS.md`  2. `CURRENT.md`  3. Relevant section of `HANDOFF.md` + Issue #87  4. `docs/skills/nova/SKILL.md`  5. `docs/ERP_MASTER_PLAN.md` & `reports/erp-roadmap.json` for scope/acceptance. Related: `docs/procurement/SUPPLIER_OPERATION_RECONCILIATION_DESIGN.md`, `.github/workflows/deploy-worker.yml`, `tests/unit/worker-gemini-route.check.mjs`.
@@ -9,7 +9,7 @@ Last updated: 2026-12-01 (design bible, 8-department review team, Jobs-led sale 
 2. Commercial readiness for selling NOVA Rx to other pharmacies: white-label pharmacy profile (`nova-rx-pharmacy-profile-v1`), multi-tenant onboarding behind `NOVA_ONBOARDING` / `novaOnboarding`, clean operator/buyer deployment docs (`docs/product/GO-LIVE.md`).
 
 ## Team (from 2026-12-01)
-8 department personas in `docs/team/` (README = who reviews what; `RUN.md` = how to run them, ready prompts). **Jobs (product) is the manager**: work questions go to him, the owner only for push / production / reversing his decisions. Every reviewer is an independent session; app runtime speed is the top rule. Next batch (Jobs): drawer number mismatch shift vs accounts, invoices speed (5.1 s at 4x CPU), shift speed + clear open/closed state, remove frozen loyalty UI in customers, remove 2 empty stock columns.
+8 department personas in `docs/team/` (README = who reviews what; `RUN.md` = how to run them, ready prompts). **Jobs (product) is the manager**: work questions go to him, the owner only for push / production / reversing his decisions. Every reviewer is an independent session; app runtime speed is the top rule. Next batch (Jobs Batch 3): unify `/purchases` shortages with Stock & Accounts (`الوردية`), Accounts 4x speed (`<3s`) + single primary button, slim invoice row clutter + today empty copy, remove decision settings + single Expenses home, trim unused CSS lines.
 
 ## Who is on what
 - **Antigravity:** Lead manager and primary implementer on `main` (batches reviewed independently before push).
@@ -23,7 +23,8 @@ Last updated: 2026-12-01 (design bible, 8-department review team, Jobs-led sale 
 
 ## Local only — not pushed (push needs owner «ارفعه»)
 - `2b6f812` design bible `docs/ux/DESIGN-SYSTEM.md`; `9c0c9a9`..`8e24896` team personas + reviews (`docs/team/`).
-- `218121f`, `9287c4c`, `3020e88` sale/payment: fast Enter, scanner-safe payment window, Esc cancels while opening, customer Enter (single/exact match), grey disabled checkout, lazy labels-panel CSS (`app/211`), receipt stickers button removed. Size ratchet +3.62%. Test: `tests/ux/checkout-fast-keys.mjs`.
+- `218121f`, `9287c4c`, `3020e88` sale/payment: fast Enter, scanner-safe payment window, Esc cancels while opening, customer Enter (single/exact match), grey disabled checkout, lazy labels-panel CSS (`app/211`), receipt stickers button removed. Test: `tests/ux/checkout-fast-keys.mjs`.
+- Batch 2 (`19dc2d0` + post-review fixes): drawer SSOT `novaDrawerExpected` (`المتوقع في الدرج`) & `novaStockNow` parity (`395,516.06` / `20` shortages), Invoices `HEAVY=1` `278ms` 1x / `2,847ms` 4x (default `اليوم`, 50/page + search), Shift `200ms` cold / `298ms` warm 1x / `1,781ms` 4x + closed/open state, frozen loyalty UI hidden + `#checkoutCreditCust` theme contrast, empty Stock/Expiry columns hidden until stock/lots exist. Size ratchet `+2.19%` HTML / `+4.29%` JS/CSS. Test: `tests/ux/jobs-batch2.mjs`; reviews + recheck: `docs/team/reviews/2026-12-01-batch2-*.md`.
 
 ## Open PRs
 - Check GitHub for legacy draft PRs (`#553`, `#566`) and issues (`#545`, `#550`) before acting.

@@ -19,7 +19,7 @@
       all.push({ id: rid('co'), at: Date.now(), amount: n, note: norm(note).slice(0, 200), by: norm(by) });
       write(CASH_KEY, all);   // never truncate: older periods' shift reports depend on it
       // the shift close on the reports page computed its expected drawer at render: re-render so it includes this cash-out
-      setTimeout(function () { if (/^tool:/.test(document.body.dataset.novaView || '')) return; /* 2026-12-01: inside a tool (supplier payment / expense) stay put — the reports page renders fresh when opened */ var tab = document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]'); if (tab) tab.click(); }, 0);
+      setTimeout(function () { if (/^tool:/.test(document.body.dataset.novaView || '')) return; /* 2026-12-01: inside a tool (supplier payment / expense) stay put — the reports page renders fresh when opened */ var tab = document.querySelector('.nova-tab.active[data-page="reports"],.nova-tab.active[data-page="shift"],.nova-hostmark.active[data-page="reports"]'); if (tab) tab.click(); }, 0);
       return n;
     }
   };

@@ -55,11 +55,19 @@ try {
     await shot(page, 'q21-owner-sale-1366');
     // f) «الوردية»: its own entry, the actions on top without scrolling
     await page.locator('#novaShiftClock').click(); // SHIFT-CLOCK: «الوردية» is the clock next to ⋯ on the sale screen
-    await page.waitForFunction(() => document.getElementById('novaShiftClose') && document.getElementById('novaExpensesSection'), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.getElementById('novaShiftClose') && document.getElementById('novaShiftOpenBtn'), null, { timeout: 10000 });
     await page.waitForTimeout(500);
     assert.equal(await page.evaluate(() => document.body.dataset.activePage + '/' + document.body.dataset.novaView), 'reports/shift');
     assert.ok(await page.locator('.nova-tab[data-page=shift]').evaluate(e => e.classList.contains('active')), 'الوردية is the active entry');
     assert.equal(await page.locator('.nova-tab[data-page=reports]').evaluate(e => e.classList.contains('active')), false, 'التقارير not highlighted');
+    const sClosed = await shown(page);
+    assert.equal(sClosed[0], 'novaViewHead');
+    assert.ok(await page.locator('#novaShiftOpenBtn').isVisible(), 'closed shift shows open-shift button');
+    assert.equal(await page.locator('#novaShiftCount').isVisible(), false, 'closed shift hides counted cash field');
+    await page.locator('#novaShiftOpenBtn').click();
+    await page.locator('[role=dialog][aria-modal=true]').last().locator('input[type=number]').fill('100');
+    await page.locator('[role=dialog][aria-modal=true]').last().locator('button[type=submit]').click();
+    await page.waitForFunction(() => document.getElementById('novaShiftCount') && document.getElementById('nseAdd') && document.getElementById('novaShiftCount').offsetParent, null, { timeout: 10000 });
     const s = await shown(page);
     assert.equal(s[0], 'novaViewHead');
     for (const id of s.slice(1)) assert.ok(['novaShiftClose', 'novaShiftExpBar'].includes(id), 'shift view shows only close + expenses (the rest is in «الأدوات»), got ' + id);

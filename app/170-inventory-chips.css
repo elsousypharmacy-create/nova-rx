@@ -3,7 +3,7 @@
 .nova-inventory-action{border:1px solid #4772aa;background:#1e4f96;color:#fff;border-radius:var(--r-2);padding:11px 16px;font:700 13px Cairo;cursor:pointer}
 .nova-inventory-action.secondary{background:#20262f;border-color:#454e59}
 .nova-stock-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}.nova-stock-chip{font:inherit;font-size:13px;min-height:44px;padding:0 14px;border-radius:var(--r-2);border:1px solid #292f36;background:#1c2229;color:#dce3e9;cursor:pointer}.nova-stock-chip.active{border-color:#e5484d;background:#3a1519;color:#ff8a8f}.nova-stock-chip b{margin-inline-start:4px}.nova-stock-legend{font-size:12px;color:#a7b3bd}
-@media(max-width:640px){.nova-stock-chips{flex-wrap:nowrap;gap:6px;margin:0 0 8px}.nova-stock-chip{flex:1 1 0;min-width:0;padding:0 4px;font-size:12px;white-space:nowrap}.nova-stock-legend{display:none}}
+@media(max-width:640px){.nova-stock-chips{flex-wrap:wrap;gap:6px;margin:0 0 8px}.nova-stock-chip{flex:0 1 auto;padding:0 10px;font-size:12px;white-space:nowrap}.nova-stock-legend{display:none}}
 .nova-search-wrap{position:relative;flex:1 1 auto;min-width:0;display:flex}.nova-search-wrap .nova-page-search{padding-inline-end:44px}
 .nova-search-clear{position:absolute;inset-inline-end:2px;top:0;bottom:0;width:44px;border:0;background:transparent;color:#c4ceda;font-size:22px;line-height:1;cursor:pointer;border-radius:var(--r-2)}.nova-search-clear:hover,.nova-search-clear:focus-visible{color:#fff;background:#2a3139}.nova-search-clear[hidden]{display:none}
 mark.nova-hl{background:#5b4a12;color:#ffe9a3;border-radius:3px;padding:0 1px}

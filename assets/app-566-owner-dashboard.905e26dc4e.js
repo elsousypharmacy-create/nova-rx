@@ -127,26 +127,16 @@
 
     var cashOutsRaw = safeReadJSON('nova-rx-cash-out-v1');
     var hasCashOutStore = Array.isArray(cashOutsRaw);
-    var cashOuts = hasCashOutStore ? cashOutsRaw : [];
 
-    var salesById = {};
+    var saleAtById = {};
     var i;
     for (i = 0; i < sales.length; i++) {
       var s = sales[i];
-      if (s && s.id !== undefined && s.id !== null) {
-        salesById[String(s.id)] = s;
-      }
+      if (s && s.id !== undefined && s.id !== null) saleAtById[String(s.id)] = s.at;
     }
-
-    var shiftFloat = toNum(shiftObj.float);
-    if (!isFinite(shiftFloat)) shiftFloat = 0;
-    var inDrawer = function (ms) {
-      return isFinite(shiftOpenedAt) && shiftOpenedAt > 0 ? (isFinite(ms) && ms >= shiftOpenedAt) : inRange(ms, today);
-    };
 
     var salesTodayGross = 0;
     var invoicesToday = 0;
-    var cashSalesToday = 0;
     var salesLastWeekGross = 0;
 
     for (i = 0; i < sales.length; i++) {
@@ -162,67 +152,20 @@
       } else if (inRange(sAt, lastWeek)) {
         salesLastWeekGross += sTotal;
       }
-      if (inDrawer(sAt)) {
-        if (Array.isArray(sale.tenders) && sale.tenders.length) {
-          for (var ti = 0; ti < sale.tenders.length; ti++) {
-            if (sale.tenders[ti] && sale.tenders[ti].method === 'cash') {
-              var ta = toNum(sale.tenders[ti].amount);
-              if (isFinite(ta)) cashSalesToday += ta;
-            }
-          }
-        } else if (sale.payment === 'cash') {
-          cashSalesToday += sTotal;
-        }
-      }
     }
 
     var returnsToday = 0;
-    var cashRefundsToday = 0;
     var returnsLastWeek = 0;
 
     for (i = 0; i < returns.length; i++) {
       var ret = returns[i];
       if (!ret) continue;
-      var linkedSale = ret.saleId !== undefined && ret.saleId !== null ? salesById[String(ret.saleId)] : null;
-      var rAt = toMs(ret.at !== undefined ? ret.at : (linkedSale ? linkedSale.at : NaN));
+      var rAt = toMs(ret.at !== undefined ? ret.at : (ret.saleId != null ? saleAtById[String(ret.saleId)] : NaN));
       var rAmt = toNum(ret.amount);
       if (!isFinite(rAmt)) rAmt = 0;
 
-      if (inRange(rAt, today)) {
-        returnsToday += rAmt;
-      } else if (inRange(rAt, lastWeek)) {
-        returnsLastWeek += rAmt;
-      }
-      if (inDrawer(rAt) && (ret.method === 'cash' || (!ret.method && linkedSale && linkedSale.payment === 'cash'))) {
-        cashRefundsToday += rAmt;
-      }
-    }
-
-    var cashOutsToday = 0;
-    for (i = 0; i < cashOuts.length; i++) {
-      var co = cashOuts[i];
-      if (!co) continue;
-      var coAt = toMs(co.at);
-      var coAmt = toNum(co.amount);
-      if (inDrawer(coAt) && isFinite(coAmt) && coAmt > 0) {
-        cashOutsToday += coAmt;
-      }
-    }
-
-    var cashDebtToday = 0;
-    var creditRaw = safeReadJSON('nova.credit');
-    if (creditRaw && Array.isArray(creditRaw.moves)) {
-      var revMap = {};
-      for (i = 0; i < creditRaw.moves.length; i++) {
-        var mv = creditRaw.moves[i];
-        if (mv && mv.type === 'reversal' && mv.target) revMap[mv.target] = true;
-      }
-      for (i = 0; i < creditRaw.moves.length; i++) {
-        var cm = creditRaw.moves[i];
-        if (cm && cm.type === 'collection' && !revMap[cm.id] && (cm.method || 'cash') === 'cash' && inDrawer(toMs(cm.at))) {
-          cashDebtToday += (toNum(cm.cents) || 0) / 100;
-        }
-      }
+      if (inRange(rAt, today)) returnsToday += rAmt;
+      else if (inRange(rAt, lastWeek)) returnsLastWeek += rAmt;
     }
 
     var netToday = hasSalesApi ? (salesTodayGross - returnsToday) : null;
@@ -235,9 +178,6 @@
     var dr = typeof window.novaDrawerExpected === 'function'
       ? window.novaDrawerExpected({ nowMs: nowMs, sales: sales, returns: returns })
       : null;
-    var expectedCash = dr ? (dr.available ? dr.expected : null) : ((hasSalesApi || hasCashOutStore)
-      ? Math.round((shiftFloat + cashSalesToday - cashRefundsToday + cashDebtToday - cashOutsToday) * 100) / 100
-      : null);
 
     return {
       salesToday: {
@@ -248,10 +188,10 @@
       },
       cashDrawer: {
         available: dr ? dr.available : (hasSalesApi || hasCashOutStore),
-        expected: expectedCash,
-        cashSales: dr ? dr.cashSales : cashSalesToday,
-        cashRefunds: dr ? dr.cashReturns : cashRefundsToday,
-        cashOuts: dr ? dr.cashOut : cashOutsToday
+        expected: dr && dr.available ? dr.expected : null,
+        cashSales: dr ? dr.cashSales : 0,
+        cashRefunds: dr ? dr.cashReturns : 0,
+        cashOuts: dr ? dr.cashOut : 0
       }
     };
   }
@@ -814,6 +754,7 @@
   }
 
   function isReportsActive() {
+    if (document.body && document.body.dataset && document.body.dataset.novaView === 'shift') return false;
     return !!document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
   }
 
