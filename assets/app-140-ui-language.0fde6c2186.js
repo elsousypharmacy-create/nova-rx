@@ -3,7 +3,7 @@
  const langKey='nova-rx-language';
  const arToEn={
  'صيدلية السوسي':'Elsousy Pharmacy','د. أحمد السوسي':'Dr. Ahmed Elsousy','نظام نقاط البيع':'Point of Sale',
- 'البيع':'Sales','الفواتير':'Invoices','المنتجات':'Products','العملاء':'Customers','التقارير':'Reports','الإعدادات':'Settings','نسخة تجريبية':'Demo',
+ 'البيع':'Sales','الفواتير':'Invoices','المنتجات':'Products','العملاء':'Customers','التقارير':'Reports','الحسابات':'Accounts','الفلوس':'Cash','قائمة الدخل':'Income statement','الموردين':'Suppliers','الإعدادات':'Settings','نسخة تجريبية':'Demo',
  'المنتجات والمخزون':'Products & Inventory','الاسم':'Name','الهاتف':'Phone','المستوى':'Tier','الزيارات':'Visits','النقاط':'Points','المديونية':'Balance Due','سداد':'Pay','المبلغ':'Amount','طريقة الدفع':'Payment method','نقدي':'Cash','بطاقة':'Card','تأكيد السداد':'Confirm payment',
  'الصنف':'Product','الباركود':'Barcode','السعر':'Price','الرصيد':'Stock','العبوة':'Packaging','التصنيف':'Category',
  'رقم الفاتورة':'Invoice No.','التاريخ':'Date','العميل':'Customer','القيمة':'Amount','الأصناف':'Items',
@@ -48,7 +48,7 @@
  'No items found':'لا توجد أصناف','items':'أصناف'
  };
  const enToAr={};for(const [ar,en] of Object.entries(arToEn)){if(/[\u0600-\u06FF]/.test(ar)&&!/[\u0600-\u06FF]/.test(en))enToAr[en]=ar;else if(!/[\u0600-\u06FF]/.test(ar)&&/[\u0600-\u06FF]/.test(en))enToAr[ar]=en;}
- const arOverrides={'Sales':'البيع','Invoices':'الفواتير','Products':'المنتجات','Customers':'العملاء','Reports':'التقارير','Settings':'الإعدادات','Demo':'نسخة تجريبية','Point of Sale':'نظام نقاط البيع','Elsousy Pharmacy':'صيدلية السوسي','Dr. Ahmed Elsousy':'د. أحمد السوسي','Name':'الاسم','Phone':'الهاتف','Visits':'الزيارات','Points':'النقاط','Amount':'القيمة','Date':'التاريخ','Stock':'الرصيد','Category':'التصنيف','Total Amount Payable':'إجمالي المستحق','Exact':'بالضبط','Cancel (Esc)':'إلغاء (Esc)','Walk-in Customer (No loyalty attached)':'عميل عابر','No loyalty attached':'بدون رقم عميل'};
+ const arOverrides={'Sales':'البيع','Invoices':'الفواتير','Products':'المنتجات','Customers':'العملاء','Reports':'التقارير','Accounts':'الحسابات','Settings':'الإعدادات','Demo':'نسخة تجريبية','Point of Sale':'نظام نقاط البيع','Elsousy Pharmacy':'صيدلية السوسي','Dr. Ahmed Elsousy':'د. أحمد السوسي','Name':'الاسم','Phone':'الهاتف','Visits':'الزيارات','Points':'النقاط','Amount':'القيمة','Date':'التاريخ','Stock':'الرصيد','Category':'التصنيف','Total Amount Payable':'إجمالي المستحق','Exact':'بالضبط','Cancel (Esc)':'إلغاء (Esc)','Walk-in Customer (No loyalty attached)':'عميل عابر','No loyalty attached':'بدون رقم عميل'};
  Object.assign(enToAr,arOverrides);
  const toEn={};
  for(const [k,v] of Object.entries(arToEn)){

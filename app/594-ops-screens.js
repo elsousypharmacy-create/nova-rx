@@ -10679,7 +10679,7 @@
   }
 
   function fromPiastres(c) { return Math.round(c) / 100; }
-  function fmtMoney(n) { return Number(n || 0).toFixed(2) + ' ' + t('currency'); }
+  function fmtMoney(n) { return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + t('currency'); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
   function cairoDate(ms) {
@@ -11795,7 +11795,7 @@
   function c(p) { return Math.round((Number(p) || 0) * 100); }
   function pounds(m) { return Math.round(m) / 100; }
   function pct(num, den) { return den > 0 ? Math.round((num / den) * 10000) / 100 : null; }
-  function fmtNeg(n) { return n > 0 ? (-n).toFixed(2) : '0.00'; }
+  function fmtNeg(n) { return n > 0 ? (-n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00'; }
 
   function cairoMonth(ms) {
     var d = new Date(ms || Date.now());
@@ -11934,6 +11934,14 @@
     if (typeof m !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) return { ok: false, error: 'bad-month' };
 
     var sales = readArrayKeys(['nova-rx-sales-v1', 'nova-rx-invoices-v1', 'nova-rx-ledger-v1', 'nova_rx_sales']);
+    // NUM-01 (2026-12-01): add the archived invoices of the month (ARCH-02); localStorage keeps only the recent ones
+    try {
+      var NS = window.novaSales, mm = /^(\d{4})-(\d{2})$/.exec(m);
+      if (NS && typeof NS.uiList === 'function' && mm) {
+        var seen = {}; sales.forEach(function (x) { if (x && x.id) seen[x.id] = 1; });
+        NS.uiList(new Date(+mm[1], +mm[2] - 1, 1).getTime() - 864e5).forEach(function (x) { if (x && x.id && !seen[x.id]) { seen[x.id] = 1; sales.push(x); } });
+      }
+    } catch (e) {}
     var grossC = 0, retC = 0, cogsC = 0, unknownCostLines = 0;
     for (var i = 0; i < sales.length; i++) {
       var s = sales[i];
@@ -11953,6 +11961,7 @@
     }
 
     var extraRets = readArrayKeys(['nova-rx-returns-v1']);
+    try { if (window.novaSales && typeof window.novaSales.uiReturns === 'function') { var rs = {}; extraRets.forEach(function (x) { if (x && x.id) rs[x.id] = 1; }); window.novaSales.uiReturns().forEach(function (x) { if (x && x.id && !rs[x.id]) extraRets.push(x); }); } } catch (e) {}
     for (var ri = 0; ri < extraRets.length; ri++) {
       var r = extraRets[ri];
       if (r && !r.voided && recordMonth(r) === m) {
@@ -12012,20 +12021,21 @@
     };
   }
 
+  function g2(n) { return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } // NUM-03: 1,234.50 like the rest of the app
   function statementRows(data) {
     var cur = ' ' + t('currency');
     return [
-      [t('grossSales'), data.grossSales.toFixed(2) + cur, false],
+      [t('grossSales'), g2(data.grossSales) + cur, false],
       [t('returns'), fmtNeg(data.returns) + cur, false],
-      [t('netSales'), data.netSales.toFixed(2) + cur, true],
+      [t('netSales'), g2(data.netSales) + cur, true],
       [t('cogs'), fmtNeg(data.cogs) + cur, false],
-      [t('grossProfit'), data.grossProfit.toFixed(2) + cur, true],
+      [t('grossProfit'), g2(data.grossProfit) + cur, true],
       [t('grossMargin'), data.grossMarginPct == null ? '-' : (data.grossMarginPct.toFixed(2) + '%'), false],
       [t('drawerExp'), fmtNeg(data.drawerExpenses) + cur, false],
       [t('vaultExp'), fmtNeg(data.vaultExpenses) + cur, false],
       [t('payrollExp'), fmtNeg(data.payrollExpenses) + cur, false],
       [t('totalExp'), fmtNeg(data.totalExpenses) + cur, true],
-      [t('netProfit'), data.netProfit.toFixed(2) + cur, true],
+      [t('netProfit'), g2(data.netProfit) + cur, true],
       [t('netMargin'), data.netMarginPct == null ? '-' : (data.netMarginPct.toFixed(2) + '%'), false]
     ];
   }

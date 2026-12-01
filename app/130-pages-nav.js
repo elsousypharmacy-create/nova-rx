@@ -155,7 +155,7 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
  const {products,customers}=data();const q=nAr(filter).trim();
  const inv=customers.flatMap(c=>(c.pastInvoices||[]).map(i=>({...i,customer:c.name}))).sort((a,b)=>b.date.localeCompare(a.date));
  const filtered=(arr,keys)=>arr.filter(x=>keys.some(k=>nAr(x[k]).includes(q)));
- const title={invoices:'الفواتير',products:'المنتجات والمخزون',customers:'العملاء',reports:'التقارير',settings:'الإعدادات'}[page];
+ const title={invoices:'الفواتير',products:'المنتجات والمخزون',customers:'العملاء',reports:'الحسابات',settings:'الإعدادات'}[page];
  let content='';
  const subBar=p=>'<div class="nova-subpage-bar" role="region" aria-label="'+tr('التنقل السريع','Quick navigation')+'"><button type="button" class="btn btn-secondary nova-subback" data-back-sale><svg class="nova-subback-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg><span>'+tr('رجوع للبيع','Back to Sale')+'</span></button><div class="nova-subpills"><button type="button" class="nova-tab nova-subpill'+(p==='invoices'?' active':'')+'" data-page="invoices">'+tr('الفواتير','Invoices')+'</button><button type="button" class="nova-tab nova-subpill'+(p==='customers'?' active':'')+'" data-page="customers">'+tr('العملاء','Customers')+'</button></div></div>';
  if(page==='products'){
@@ -272,7 +272,7 @@ const sv0=window.novaSales?window.novaSales.list():[];const svAny=sv0.length||(w
  const repKpiHtml=()=>{const inPrev=t=>{const d=new Date(t),x=d.getTime();if(per==='day'){const y=new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate()-1);return d.toDateString()===y.toDateString()}if(per==='week')return x>=from7-7*864e5&&x<from7;const pm=new Date(nowD.getFullYear(),nowD.getMonth()-1,1);return d.getFullYear()===pm.getFullYear()&&d.getMonth()===pm.getMonth()};
  const prevS=sv.filter(x=>inPrev(x.at)),prevR=rets.filter(r=>inPrev(r.at)).reduce((s,r)=>s+(Number(r.amount)||0),0);
  const cur={sales:tot(today),ret:retToday,net:tot(today)-retToday,inv:today.length},prv={sales:tot(prevS),ret:prevR,net:tot(prevS)-prevR,inv:prevS.length};
- const delta=k=>{const p=prv[k],c=cur[k];if(!(p>0))return '<span class="nova-kpi-delta" data-delta="'+k+'" data-dir="none">'+tr('لا بيانات للفترة السابقة','No previous-period data')+'</span>';if(!(cur.sales>0||cur.ret>0||cur.inv>0))return '<span class="nova-kpi-delta" data-delta="'+k+'" data-dir="none">'+tr('لسه مفيش حركة في الفترة دي','No activity yet in this period')+'</span>';const pc=Math.round((c-p)/p*100),good=k==='ret'?pc<0:pc>0,bad=k==='ret'?pc>0:pc<0,dir=good?'up':bad?'down':'flat';return '<span class="nova-kpi-delta" data-delta="'+k+'" data-dir="'+dir+'" dir="ltr">'+(pc>0?'+':'')+pc+'% '+tr('عن الفترة السابقة','vs previous')+'</span>'};
+ const delta=k=>{const p=prv[k],c=cur[k];if(!(p>0))return '<span class="nova-kpi-delta" data-delta="'+k+'" data-dir="none" hidden></span>';/* NUM-04: nothing to compare → say nothing (was the same sentence on 4 cards) */if(!(cur.sales>0||cur.ret>0||cur.inv>0))return '<span class="nova-kpi-delta" data-delta="'+k+'" data-dir="none">'+tr('لسه مفيش حركة في الفترة دي','No activity yet in this period')+'</span>';const pc=Math.round((c-p)/p*100),good=k==='ret'?pc<0:pc>0,bad=k==='ret'?pc>0:pc<0,dir=good?'up':bad?'down':'flat';return '<span class="nova-kpi-delta" data-delta="'+k+'" data-dir="'+dir+'" dir="ltr">'+(pc>0?'+':'')+pc+'% '+tr('عن الفترة السابقة','vs previous')+'</span>'};
  const pk=(k,l,v)=>'<div class="nova-kpi nova-kpi-period" data-kpi="'+k+'"><small>'+l+'</small><strong>'+v+'</strong>'+delta(k)+'</div>';
  const periodGrp='<section class="nova-kpi-group" id="novaKpiPeriod" aria-label="'+tr('الفترة','Period')+'"><h3 class="nova-kpi-group-title">'+tr('الفترة','Period')+' — '+pl+'</h3><div class="nova-kpis nova-kpis-period">'+pk('sales',tr('مبيعات','Sales'),money(cur.sales))+pk('ret',tr('مرتجعات','Returns'),money(cur.ret))+pk('net',tr('صافي','Net'),money(cur.net))+pk('inv',tr('فواتير','Invoices'),cur.inv)+'</div></section>';
  const shown=new Set([money(cur.sales),money(cur.ret),money(cur.net)]),allT=[['all',tr('كل المبيعات المحفوظة','All saved sales'),tot(sv)],['ret',tr('إجمالي المرتجعات','Total returns'),retTotal],['net',tr('صافي المبيعات','Net sales'),tot(sv)-retTotal],['avg',tr('متوسط الفاتورة','Average invoice'),tot(sv)/sv.length]];
@@ -1099,7 +1099,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   /* REP-C helpers: sales chart, «اتصرف» list and the money cards (built once per render, filled again when the lazy
      owner-dashboard script that owns compute() arrives) */
   function T(a, e) { try { return localStorage.getItem('nova-rx-language') === 'en' ? e : a; } catch (x) { return a; } } /* REP-EN: English labels in English mode */
-  function repMoney(n) { return (Number(n) || 0).toFixed(2) + ' ج.م'; }
+  function repMoney(n) { return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م'; } // NUM-03: same 1,234.50 ج.م as the summary
   function repGo(page, after) { if (window.novaSwitchPage) window.novaSwitchPage(page); if (after) setTimeout(after, 60); }
   function repGoPur(hash) { if (window.novaPurShell && innerWidth >= 801) window.novaPurShell.open(hash); else location.href = repPurl(hash); }
   function repPurl(hash) { var a = document.querySelector('a[href*="purchases"]'); return (a ? a.getAttribute('href').split('#')[0] : '/purchases') + hash; }
@@ -1150,7 +1150,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     var cards = [
       [T('كاش الدرج المتوقع', 'Expected cash drawer'), d.cashDrawer && d.cashDrawer.available ? repMoney(d.cashDrawer.expected) : '—', d.cashDrawer && d.cashDrawer.available ? T('مبيعات كاش ', 'Cash sales ') + repMoney(d.cashDrawer.cashSales) + T(' · مصروف ', ' · Expenses ') + repMoney(d.cashDrawer.cashOuts) : '', '', null],
       [T('الآجل برا', 'Credit outstanding'), d.credit && d.credit.available ? repMoney(d.credit.totalOutstanding) : '—', d.credit && d.credit.overdue > 0 ? T('متأخر ', 'Overdue ') + repMoney(d.credit.overdue) : T('مفيش متأخرات', 'No overdue'), T('العملاء', 'Customers'), function () { repGo('customers'); }],
-      [T('مستحقات الموردين', 'Supplier dues'), d.supplierDues && d.supplierDues.available ? repMoney(d.supplierDues.total) : '—', T('فواتير مفتوحة', 'Open invoices'), T('الطلبيات', 'Orders'), function () { repGoPur(''); }]
+      [T('مستحقات الموردين', 'Supplier dues'), d.supplierDues && d.supplierDues.available ? repMoney(d.supplierDues.total) : '—', T('فواتير مفتوحة', 'Open invoices'), T('حسابات الموردين', 'Supplier accounts'), function () { var b = document.querySelector('.rep-secs [data-rsec="sup"]'); if (b) b.click(); else if (window.novaTools) window.novaTools.open('novaSupplierAccountsSection'); }]
     ];
     cards.forEach(function (c) {
       var el = document.createElement('div'); el.className = 'rep-card rep-mc';
@@ -1167,7 +1167,9 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   /* REP-PER + REP-SHARE (owner 2026-11-29): the period is one calendar button (quick picks + من / إلى in a small popover),
      and every reports card has a share icon → «PDF» (prints that card only; «حفظ كـ PDF» in the print window) or «Excel» (CSV
      that Excel opens, Arabic kept by the BOM) */
-  var REP_SEC_ICO = { sum: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>', sales: '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>', profit: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', money: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>' };
+  var REP_SEC_ICO = { sum: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>', sales: '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>', profit: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', money: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',
+    /* ACCT-01 (owner 2026-12-01 «اعمل كله»): the money tools live here as sections of «الحسابات» */
+    exp: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', sup: '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>', inc: '<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>', swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>' };
   var REP_ICO_CAL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   var REP_ICO_SHARE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   function repIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -1315,7 +1317,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       var h2 = document.createElement('h3'); h2.className = 'nx-rail-h'; h2.textContent = 'الأقسام';
       var cur = window.__novaRepSec === 'export' ? 'sales' : (window.__novaRepSec || 'sum');
       var secs = document.createElement('div'); secs.className = 'nx-list rep-secs';
-      ((function(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}})() ? [['sum', 'Summary'], ['sales', 'Sales'], ['profit', 'Profit & idle'], ['money', 'Cash & suppliers']] : [['sum', 'الملخص'], ['sales', 'المبيعات'], ['profit', 'الربح والراكد'], ['money', 'الفلوس والموردين']]).forEach(function (s) {
+      ((function(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}})() ? [['sum', 'Summary'], ['sales', 'Sales'], ['profit', 'Profit & idle'], ['money', 'Cash'], ['exp', 'Expenses'], ['sup', 'Suppliers'], ['inc', 'Income statement'], ['swap', 'Pharmacy swaps']] : [['sum', 'الملخص'], ['sales', 'المبيعات'], ['profit', 'الربح والراكد'], ['money', 'الفلوس'], ['exp', 'المصروفات'], ['sup', 'الموردين'], ['inc', 'قائمة الدخل'], ['swap', 'الاستلاف والتبديل']]).forEach(function (s) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-item' + (s[0] === cur ? ' active' : ''); b.dataset.rsec = s[0]; b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + REP_SEC_ICO[s[0]] + '</svg><span></span>'; b.lastChild.textContent = s[1];
         b.setAttribute('aria-pressed', String(s[0] === cur));
         b.addEventListener('click', function () {
@@ -1504,7 +1506,16 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   function here() { return window.novaPurShell && window.novaPurShell.isOpen() ? 'purchases' : (document.body.dataset.activePage || 'sale'); }
   function tab() { return document.querySelector('.nova-nav-row .nova-tab[data-page="tools"]'); }
   function allowed() { var t = tab(); return !!t && !t.hidden; }
+  /* ACCT-01: on the desktop the money tools are sections of «الحسابات» (rail); a phone still opens them on their own */
+  var ACCT = { novaExpensesSection: 'exp', novaSupplierAccountsSection: 'sup', novaIncomeCard: 'inc', novaPharmacySwaps: 'swap' };
   function open(id) {
+    if (ACCT[id] && innerWidth >= 801 && window.novaSwitchPage) {
+      window.__novaRepSec = ACCT[id];
+      if (window.novaPurShell && window.novaPurShell.isOpen()) window.novaPurShell.leave('#reports');
+      window.novaSwitchPage('reports');
+      setTimeout(function () { var b = document.querySelector('.rep-secs [data-rsec="' + ACCT[id] + '"]'); if (b && !b.classList.contains('active')) b.click(); }, 80);
+      return;
+    }
     var f = { page: here(), view: document.body.dataset.novaView || '' };
     if (/^tool:/.test(f.view)) f = window.__novaToolFrom || { page: 'sale', view: '' };
     window.__novaToolFrom = f;

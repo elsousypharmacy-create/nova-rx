@@ -32,7 +32,7 @@
   }
 
   function fmtMoney(n) {
-    var val = round2(n).toFixed(2);
+    var val = round2(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); // NUM-03
     return isEn() ? (val + ' EGP') : (val + ' ج.م');
   }
 
@@ -61,7 +61,21 @@
     return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 23, 59, 59, 999).getTime();
   }
 
+  // NUM-02 (2026-12-01): one period for the whole reports page — the period pills on top drive this card too
+  function pagePeriod() { var p = window.__novaRepPeriod; return typeof p === 'string' && document.querySelector('#novaPageView.nx-rep') ? p : ''; }
+  function syncPagePeriod() {
+    var p = pagePeriod(); if (!p) return false;
+    var now = new Date(), today = toDayStr(now);
+    if (p === 'day') state.period = 'today';
+    else if (p === 'week') state.period = '7d';
+    else if (p === 'month') state.period = 'month';
+    else if (p === 'yesterday') { var y = toDayStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)); state.period = 'custom'; state.fromDate = y; state.toDate = y; }
+    else if (p === 'custom') { state.period = 'custom'; state.fromDate = window.__novaRepFrom || today; state.toDate = window.__novaRepTo || today; }
+    else if (p === 'sinceclose') { var lc = 0; try { var a = JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1') || '[]'); lc = Array.isArray(a) && a.length ? Number(a[a.length - 1].at) || 0 : 0; } catch (e) {} state.period = 'custom'; state.fromDate = lc ? toDayStr(new Date(lc)) : today; state.toDate = today; }
+    return true;
+  }
   function getPeriodRange() {
+    syncPagePeriod();
     var now = new Date();
     var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
     var start;
@@ -82,9 +96,11 @@
   }
 
   function getSalesList() {
-    var list = (window.novaSales && typeof window.novaSales.list === 'function')
-      ? window.novaSales.list()
-      : null;
+    // NUM-01 (2026-12-01): include the archived invoices of the period (ARCH-02) — list() holds only the recent ones,
+    // so a busy day lost most of its sales here while «الملخص» counted them
+    var S = window.novaSales, rng = getPeriodRange();
+    var list = S && typeof S.uiList === 'function' ? S.uiList(rng.fromMs)
+      : (S && typeof S.list === 'function' ? S.list() : null);
     if (Array.isArray(list) && list.length > 0) return list;
     try {
       var raw = window.localStorage && window.localStorage.getItem('nova-rx-sales-v1');
@@ -391,6 +407,7 @@
 
   function renderProfitTab(body) {
     var controls = el('div', 'nps-controls');
+    if (syncPagePeriod()) controls.style.display = 'none'; // NUM-02: the page period pills already choose the period
     var sel = el('select');
     var opts = [
       { v: 'today', ar: 'اليوم', en: 'Today' },
@@ -445,7 +462,7 @@
 
     var kpis = el('div', 'nps-kpis');
     var kpiList = [
-      { l: t('إجمالي المبيعات', 'Total Sales'), v: fmtMoney(data.revenue) },
+      { l: t('صافي المبيعات', 'Net sales'), v: fmtMoney(data.revenue) },
       { l: t('التكلفة', 'Cost'), v: fmtMoney(data.cost) },
       { l: t('مجمل الربح', 'Gross Profit'), v: fmtMoney(data.profit) },
       { l: t('هامش الربح %', 'Profit Margin %'), v: fmtPct(data.marginPct) }

@@ -396,7 +396,7 @@
   function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
   function tr(a, e) { return en() ? e : a; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function money(n) { return (Number(n) || 0).toFixed(2) + ' ' + tr('ج.م', 'EGP'); }
+  function money(n) { return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + tr('ج.م', 'EGP'); }
   function dayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function hm(at) { var d = new Date(at); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 

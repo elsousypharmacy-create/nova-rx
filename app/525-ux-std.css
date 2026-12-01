@@ -381,44 +381,55 @@ html body :is(.nova-receipt-width-btn,.nova-printer-toggle):not(#ux0#ux1#ux2){mi
 /* ===== TOOL-STD (owner 2026-12-01 «المعايير … طبقها علي الادوات»): every tool screen (view «tool:<id>») on the same scale as the
    rest of the app — fonts 13/14/16/17, spacing on 4s, corners 8, primary green only, light mode actually light, no empty grey bars. */
 /* light mode: cards that stayed dark */
-html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView :is(#novaIncomeCard,#novaInternalBarcodes,#novaAltBarcodesCard,#novaExpensesSection):not(#ux0#ux1#ux2){background:#fff!important;color:#1d1d1f!important;border-color:#e3e8ee!important;box-shadow:var(--ds-shadow-1,0 1px 3px rgba(0,0,0,.06))!important}
-html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView :is(#novaIncomeCard,#novaInternalBarcodes,#novaAltBarcodesCard,#novaExpensesSection) :is(h2,h3,h4,.nsa-title,label):not(#ux0#ux1#ux2){color:#1d1d1f!important;border-color:#e3e8ee!important}
-html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView :is(#novaIncomeCard,#novaInternalBarcodes,#novaAltBarcodesCard,#novaExpensesSection) :is(.nsa-muted,.nsa-empty,.nib-empty,.nib-hint,small,p):not(#ux0#ux1#ux2){color:#566372!important}
-html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView :is(.nsa-empty,.nib-empty,.nib-table-wrap):not(#ux0#ux1#ux2){background:#f6f8fa!important;border-color:#e3e8ee!important}
-html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView .nsa-filter-btn:not(#ux0#ux1#ux2){background:#f0f2f5!important;color:#1d1d1f!important;border-color:#e3e8ee!important}
-html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView .nsa-filter-btn[aria-pressed="true"]:not(#ux0#ux1#ux2){background:#e6f3fa!important;color:#0b4f78!important;border-color:#0b6ea8!important}
+html[data-nova-theme=light] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(#novaIncomeCard,#novaInternalBarcodes,#novaAltBarcodesCard,#novaExpensesSection):not(#ux0#ux1#ux2){background:#fff!important;color:#1d1d1f!important;border-color:#e3e8ee!important;box-shadow:var(--ds-shadow-1,0 1px 3px rgba(0,0,0,.06))!important}
+html[data-nova-theme=light] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(#novaIncomeCard,#novaInternalBarcodes,#novaAltBarcodesCard,#novaExpensesSection) :is(h2,h3,h4,.nsa-title,label):not(#ux0#ux1#ux2){color:#1d1d1f!important;border-color:#e3e8ee!important}
+html[data-nova-theme=light] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(#novaIncomeCard,#novaInternalBarcodes,#novaAltBarcodesCard,#novaExpensesSection) :is(.nsa-muted,.nsa-empty,.nib-empty,.nib-hint,small,p):not(#ux0#ux1#ux2){color:#566372!important}
+html[data-nova-theme=light] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(.nsa-empty,.nib-empty,.nib-table-wrap):not(#ux0#ux1#ux2){background:#f6f8fa!important;border-color:#e3e8ee!important}
+html[data-nova-theme=light] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) .nsa-filter-btn:not(#ux0#ux1#ux2){background:#f0f2f5!important;color:#1d1d1f!important;border-color:#e3e8ee!important}
+html[data-nova-theme=light] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) .nsa-filter-btn[aria-pressed="true"]:not(#ux0#ux1#ux2){background:#e6f3fa!important;color:#0b4f78!important;border-color:#0b6ea8!important}
 /* the card title repeats the page title right above it: drop the header strip */
-html body[data-nova-view^="tool:"] #novaPageView .nsa-header:not(#ux0#ux1#ux2){display:none!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) .nsa-header:not(#ux0#ux1#ux2){display:none!important}
 /* empty status lines and grey header bands */
-html body[data-nova-view^="tool:"] #novaPageView :is(.nil-status,.ncr-status,.nop-status):empty:not(#ux0#ux1#ux2){display:none!important}
-html body[data-nova-view^="tool:"] #novaPageView :is(.ncr-sec-head,.nsa-summary):not(#ux0#ux1#ux2){background:transparent!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(.nil-status,.ncr-status,.nop-status):empty:not(#ux0#ux1#ux2){display:none!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(.ncr-sec-head,.nsa-summary):not(#ux0#ux1#ux2){background:transparent!important}
 /* 1 type scale */
-html body[data-nova-view^="tool:"] #novaPageView :is(.nsa-filter-btn,.nil-field label,.nps-field label,.ncr-field label,.nps-kpi-lbl,#ncrArrivedBadge):not(#ux0#ux1#ux2){font-size:13px!important}
-html body[data-nova-view^="tool:"] #novaPageView :is(.nsc-lot-meta,.nil-empty,.nib-empty,.nop-notice,.nop-empty,.nps-empty,.ncr-empty,.nsa-summary,.nsa-summary *,#npsDirIn,#npsDirOut):not(#ux0#ux1#ux2){font-size:14px!important}
-html body[data-nova-view^="tool:"] #novaPageView section h4:not(#ux0#ux1#ux2){font-size:16px!important}
-html body[data-nova-view^="tool:"] #novaPageView section h3:not(#ux0#ux1#ux2){font-size:17px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(.nsa-filter-btn,.nil-field label,.nps-field label,.ncr-field label,.nps-kpi-lbl,#ncrArrivedBadge):not(#ux0#ux1#ux2){font-size:13px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(.nsc-lot-meta,.nil-empty,.nib-empty,.nop-notice,.nop-empty,.nps-empty,.ncr-empty,.nsa-summary,.nsa-summary *,#npsDirIn,#npsDirOut):not(#ux0#ux1#ux2){font-size:14px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) section h4:not(#ux0#ux1#ux2){font-size:16px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) section h3:not(#ux0#ux1#ux2){font-size:17px!important}
 /* 5 corners */
-html body[data-nova-view^="tool:"] #novaPageView :is(#novaDemoData,#novaDemoData div,.nova-kpi,input:not([type=checkbox]):not([type=radio]),select,textarea):not(#ux0#ux1#ux2){border-radius:8px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(#novaDemoData,#novaDemoData div,.nova-kpi,input:not([type=checkbox]):not([type=radio]),select,textarea):not(#ux0#ux1#ux2){border-radius:8px!important}
 /* 8 spacing on the 4 grid */
-html body[data-nova-view^="tool:"] #novaPageView #novaDemoData:not(#ux0#ux1#ux2){padding:12px 16px!important}
-html body[data-nova-view^="tool:"] #novaPageView .nova-demo-badge:not(#ux0#ux1#ux2){padding:4px 8px!important}
-html body[data-nova-view^="tool:"] #novaPageView :is(.nova-kpi,.nps-kpi):not(#ux0#ux1#ux2){padding:12px 16px!important}
-html body[data-nova-view^="tool:"] #novaPageView :is(#novaExpensesSection,#novaSupplierAccountsSection,#novaAltBarcodesCard,#novaControlledRegister):not(#ux0#ux1#ux2){padding:16px!important}
-html body[data-nova-view^="tool:"] #novaPageView :is(.btn,#nopAnalyzeBtn,#nopApplyBtn,#npsSaveRecordBtn,#nsCheckInBtn,#nsCheckOutBtn):not(#ux0#ux1#ux2){padding-left:12px!important;padding-right:12px!important}
-html body[data-nova-view^="tool:"] #novaPageView :is(#niMonthInput,.ns-input,#nopInput,.nop-notice):not(#ux0#ux1#ux2){padding:8px 12px!important}
-html body[data-nova-view^="tool:"] #novaPageView #novaControlledRegister input:not([type=checkbox]):not([type=radio]):not(#ux0#ux1#ux2){padding:4px 8px!important}
-html body[data-nova-view^="tool:"] #novaPageView select:not(#ux0#ux1#ux2){padding-left:36px!important}
-html body[data-nova-view^="tool:"] #novaPageView .nova-ctrl-reg-head:not(#ux0#ux1#ux2){padding-bottom:12px!important}
-html body[data-nova-view^="tool:"] #novaPageView :is(.nsa-toolbar,.nsc-head,.nil-form,.nps-grid,.ncr-form,.nova-ctrl-reg-head,.nova-ctrl-reg-filters):not(#ux0#ux1#ux2){gap:12px!important}
-html body[data-nova-view^="tool:"] #novaPageView .nsa-filters:not(#ux0#ux1#ux2){gap:8px!important}
-html body[data-nova-view^="tool:"] #novaPageView .nsc-reports:not(#ux0#ux1#ux2){margin-top:16px!important;padding-top:12px!important}
-html body[data-nova-view^="tool:"] #novaPageView :is(#novaOfficialPrices,#novaCustomerRequests):not(#ux0#ux1#ux2){padding:24px!important}
-html body[data-nova-view^="tool:"] #novaPageView > section + section:not(#ux0#ux1#ux2){margin-top:12px!important}
-html body[data-nova-view^="tool:"] #novaPageView #novaPharmacySwaps :is(b,strong,h4,[style*="font-weight:600"]):not(#ux0#ux1#ux2){font-weight:700!important}
-html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView :is(#novaIncomeCard,#novaInternalBarcodes,#novaAltBarcodesCard,#novaExpensesSection) :is(div,table,th,td,tr,hr,ul,li):not(#ux0#ux1#ux2){border-color:#e3e8ee!important}
-html[data-nova-theme=dark] body[data-nova-view^="tool:"] #novaPageView .nsa-filter-btn:not(#ux0#ux1#ux2){background:#20262d!important}
-html[data-nova-theme=dark] body[data-nova-view^="tool:"] #novaPageView .nsa-filter-btn[aria-pressed="true"]:not(#ux0#ux1#ux2){background:#1d3340!important}
-html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView :is(.ncr-form,.nil-form,.ncr-field,.nil-field,.nil-head-row):not(#ux0#ux1#ux2){background:transparent!important}
-html[data-nova-theme=light] body[data-nova-view^="tool:"] #novaPageView :is(tr.ni-bold,.nsa-table-wrap):not(#ux0#ux1#ux2){background:#fff!important;color:#1d1d1f!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) #novaDemoData:not(#ux0#ux1#ux2){padding:12px 16px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) .nova-demo-badge:not(#ux0#ux1#ux2){padding:4px 8px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(.nova-kpi,.nps-kpi):not(#ux0#ux1#ux2){padding:12px 16px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(#novaExpensesSection,#novaSupplierAccountsSection,#novaAltBarcodesCard,#novaControlledRegister):not(#ux0#ux1#ux2){padding:16px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(.btn,#nopAnalyzeBtn,#nopApplyBtn,#npsSaveRecordBtn,#nsCheckInBtn,#nsCheckOutBtn):not(#ux0#ux1#ux2){padding-left:12px!important;padding-right:12px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(#niMonthInput,.ns-input,#nopInput,.nop-notice):not(#ux0#ux1#ux2){padding:8px 12px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) #novaControlledRegister input:not([type=checkbox]):not([type=radio]):not(#ux0#ux1#ux2){padding:4px 8px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) select:not(#ux0#ux1#ux2){padding-left:36px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) .nova-ctrl-reg-head:not(#ux0#ux1#ux2){padding-bottom:12px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(.nsa-toolbar,.nsc-head,.nil-form,.nps-grid,.ncr-form,.nova-ctrl-reg-head,.nova-ctrl-reg-filters):not(#ux0#ux1#ux2){gap:12px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) .nsa-filters:not(#ux0#ux1#ux2){gap:8px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) .nsc-reports:not(#ux0#ux1#ux2){margin-top:16px!important;padding-top:12px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(#novaOfficialPrices,#novaCustomerRequests):not(#ux0#ux1#ux2){padding:24px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) > section + section:not(#ux0#ux1#ux2){margin-top:12px!important}
+html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) #novaPharmacySwaps :is(b,strong,h4,[style*="font-weight:600"]):not(#ux0#ux1#ux2){font-weight:700!important}
+html[data-nova-theme=light] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(#novaIncomeCard,#novaInternalBarcodes,#novaAltBarcodesCard,#novaExpensesSection) :is(div,table,th,td,tr,hr,ul,li):not(#ux0#ux1#ux2){border-color:#e3e8ee!important}
+html[data-nova-theme=dark] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) .nsa-filter-btn:not(#ux0#ux1#ux2){background:#20262d!important}
+html[data-nova-theme=dark] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) .nsa-filter-btn[aria-pressed="true"]:not(#ux0#ux1#ux2){background:#1d3340!important}
+html[data-nova-theme=light] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(.ncr-form,.nil-form,.ncr-field,.nil-field,.nil-head-row):not(#ux0#ux1#ux2){background:transparent!important}
+html[data-nova-theme=light] body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]) :is(tr.ni-bold,.nsa-table-wrap):not(#ux0#ux1#ux2){background:#fff!important;color:#1d1d1f!important}
 /* TOOL-WIDTH (owner 2026-12-01): tools opened from «المخزون» kept the 294px gap of the inventory rail that a tool view does not show → same full width as the reports tools */
-@media (min-width:801px){html body[data-nova-view^="tool:"] #novaPageView.nova-inv2:not(#ux0#ux1#ux2){padding:12px 14px 14px!important}}
+@media (min-width:801px){html body #novaPageView:is([data-view=tool],.nx-rep[data-rsec=exp],.nx-rep[data-rsec=sup],.nx-rep[data-rsec=inc],.nx-rep[data-rsec=swap]).nova-inv2:not(#ux0#ux1#ux2){padding:12px 14px 14px!important}}
+/* ACCT-01 (owner 2026-12-01 «اعمل كله»): «الحسابات» = one page; the money tools are rail sections (desktop) */
+@media (min-width:801px){
+ html body #novaPageView.nx-frame.nx-rep[data-rsec=exp]>#novaExpensesSection:not(#ux0#ux1#ux2),
+ html body #novaPageView.nx-frame.nx-rep[data-rsec=sup]>#novaSupplierAccountsSection:not(#ux0#ux1#ux2),
+ html body #novaPageView.nx-frame.nx-rep[data-rsec=inc]>#novaIncomeCard:not(#ux0#ux1#ux2),
+ html body #novaPageView.nx-frame.nx-rep[data-rsec=swap]>#novaPharmacySwaps:not(#ux0#ux1#ux2){display:block!important;order:2;width:auto;max-width:none;margin:0;flex:none!important;height:auto!important;min-height:0!important;align-self:stretch}
+ html body #novaPageView.nx-frame.nx-rep:is([data-rsec=exp],[data-rsec=sup],[data-rsec=inc],[data-rsec=swap])>:is(.nova-rep-bar,.rep-top):not(#ux0#ux1#ux2){display:none!important}
+}
+/* NUM-05: profit table headings readable (were 12.5px at 2.5:1) */
+html body #novaProfitSlow :is(th,.nps-sub,.nps-section-title):not(#ux0#ux1#ux2){font-size:13px!important;color:var(--ux-muted,#566372)!important;opacity:1!important}
+html[data-nova-theme=dark] body #novaProfitSlow :is(th,.nps-sub,.nps-section-title):not(#ux0#ux1#ux2){color:#9aa7b4!important}

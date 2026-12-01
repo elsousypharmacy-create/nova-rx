@@ -56,7 +56,7 @@
   var STAFF_MAIN = [['sale', 'البيع'], ['invoices', 'الفواتير'], ['customers', 'العملاء'], ['purchases', 'الطلبيات', '/purchases'], ['shift', 'الوردية']];
   var MORE = [
     ['customers', 'العملاء'],
-    ['reports', 'التقارير'],
+    ['reports', 'الحسابات'],
     ['tools', 'الأدوات'],
     ['purchases', 'الطلبيات والاستلام', '/purchases'],
     ['settings', 'الإعدادات']
