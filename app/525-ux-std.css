@@ -449,7 +449,7 @@ html:not([data-nova-theme=dark]) body :is(#novaPayBreakdown>div>span>small,#nova
 .rep-per-range label:not(#u0#u1#u2){display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;font-size:13px;color:#566372}
 .rep-per-range input:not(#u0#u1#u2){height:44px;border-radius:9px;border:.8px solid #dde2e8;background:#fff;color:#111;padding:0 8px;font:inherit;font-size:14px;min-width:0;width:100%;color-scheme:light}
 .rep-per-ok:not(#u0#u1#u2){width:100%;height:44px;min-height:44px;border-radius:10px}
-html[data-nova-theme=dark] :is(.rep-per-btn,.rep-per-pop,.rep-per-range input):not(#u0#u1#u2){background:#151b23;border-color:#2c343e;color:#e8eef4;color-scheme:dark}
+html[data-nova-theme=dark] body #novaPageView :is(.rep-per-btn:not(.active),.rep-per-pop,.rep-per-range input):not(#u0#u1#u2){background:#151b23;border-color:#2c343e;color:#e8eef4;color-scheme:dark}
 html[data-nova-theme=dark] .rep-per-range label:not(#u0#u1#u2){color:#9aa7b4}
 @media (max-width:800px){:is(#novaPageView>.rep-top,#novaPageView .nova-inv-per):not(#u0#u1#u2){position:relative}:is(#novaPageView>.rep-top,#novaPageView .nova-inv-per)>.rep-per:not(#u0#u1#u2){position:static}.rep-per-pop:not(#u0#u1#u2){inset-inline:0;width:auto}}
 /* STOCK-TOOLS: «أدوات المخزون» links in the stock rail (same 44px boxes as «المورد») */

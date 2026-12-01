@@ -61,7 +61,7 @@ await t('Reports show returns and net sales, and top sellers exclude returned un
     return {
       ret: t('#novaKpiPeriod [data-kpi="ret"]'),
       net: t('#novaKpiPeriod [data-kpi="net"]'),
-      periodTitle: t('#novaKpiPeriod .nova-kpi-group-title'),
+      periodTitle: document.querySelector('#novaKpiPeriod') && document.querySelector('#novaKpiPeriod').getAttribute('aria-label'),
       tops,
     };
   });

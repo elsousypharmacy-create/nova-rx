@@ -32,7 +32,7 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
   });
   assert.equal(r.period, 4, 'period cards');
   assert.ok(r.totals >= 1 && r.totals <= 4, 'totals cards ' + r.totals);
-  assert.ok(r.titles.some(t => t.includes('الفترة')) && r.titles.some(t => t.includes('الإجمالي على هذا الجهاز')), 'titles ' + r.titles);
+  assert.ok(!r.titles.some(t => t.includes('الفترة')) && r.titles.some(t => t.includes('الإجمالي على هذا الجهاز')), 'titles ' + r.titles);
   // zero returns card is allowed in the period group but values among totals must not duplicate anything shown
   const totalsVals = await p.locator('#novaKpiTotals .nova-kpi strong').allInnerTexts();
   const periodVals = await p.locator('#novaKpiPeriod .nova-kpi strong').allInnerTexts();
