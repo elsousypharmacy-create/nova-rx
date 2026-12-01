@@ -67,12 +67,12 @@ try {
     await page.locator('#novaShiftOpenBtn').click();
     await page.locator('[role=dialog][aria-modal=true]').last().locator('input[type=number]').fill('100');
     await page.locator('[role=dialog][aria-modal=true]').last().locator('button[type=submit]').click();
-    await page.waitForFunction(() => document.getElementById('novaShiftCount') && document.getElementById('nseAdd') && document.getElementById('novaShiftCount').offsetParent, null, { timeout: 10000 });
+    await page.waitForFunction(() => document.getElementById('novaShiftCount') && document.getElementById('novaShiftExpGo') && document.getElementById('novaShiftCount').offsetParent, null, { timeout: 10000 });
     const s = await shown(page);
     assert.equal(s[0], 'novaViewHead');
     for (const id of s.slice(1)) assert.ok(['novaShiftClose', 'novaShiftExpBar'].includes(id), 'shift view shows only close + expenses (the rest is in «الأدوات»), got ' + id);
     assert.equal(await page.locator('#novaOwnerDashboardSection').isVisible().catch(() => false), false, 'no owner board in the shift view');
-    assert.ok(await page.locator('#nseAdd').isVisible(), 'expense bar on the first screen');
+    assert.ok(await page.locator('#novaShiftExpGo').isVisible(), 'expense summary bar on the first screen');
     assert.ok(await page.locator('#novaShiftCount').isVisible(), 'counted cash field on the first screen');
     await shot(page, 'q21-shift-1366');
     // reports page: own content only (no ops cards at the bottom)
@@ -122,7 +122,7 @@ try {
     await page.evaluate(() => window.novaSwitchPage('reports')); await page.waitForTimeout(1200);
     assert.equal(await page.locator('#novaKpiPeriod').isVisible().catch(() => false), false, 'cashier: no owner numbers');
     assert.ok(await page.locator('#novaViewHead').isVisible(), 'cashier on reports → shift view');
-    await page.waitForSelector('#novaShiftExpBar #nseAdd', { state: 'visible', timeout: 10000 });
+    await page.waitForSelector('#novaShiftExpBar #novaShiftExpGo', { state: 'visible', timeout: 10000 });
     assert.equal(await page.locator('#novaSupplierAccountsSection').isVisible().catch(() => false), false, 'cashier: supplier accounts hidden');
     await shot(page, 'q21-cashier-1366');
     assert.deepEqual(errors, [], 'page errors');

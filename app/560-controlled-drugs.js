@@ -1184,8 +1184,7 @@
   }
 
   function mountRegisterIfNeeded() {
-    var activeReports = document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
-    if (!activeReports) { unlockedBy = null; return; }
+    if (typeof window.novaWantCard === 'function' ? !window.novaWantCard(REGISTER_ID) : !document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]')) { unlockedBy = null; return; }
     var me = currentUser();
     if (unlockedBy && (!me || me.id !== unlockedBy.id)) unlockedBy = null;
     var pageView = document.getElementById('novaPageView');

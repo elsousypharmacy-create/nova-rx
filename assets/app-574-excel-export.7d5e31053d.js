@@ -331,7 +331,7 @@
   function ensure() {
     var view = document.getElementById('novaPageView');
     if (!view) return;
-    if (!document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]')) return;
+    if (typeof window.novaWantCard === 'function' ? !window.novaWantCard('novaExcelExport') : !document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]')) return;
     if (document.getElementById('novaExcelExport')) return;
     view.appendChild(buildCard());
   }
@@ -341,6 +341,7 @@
     if (view && typeof MutationObserver === 'function') {
       new MutationObserver(ensure).observe(view, { childList: true });
     }
+    window.addEventListener('nova-rsec-change', ensure);
     ensure();
   }
 

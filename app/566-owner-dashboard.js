@@ -275,6 +275,7 @@
 
     if (Array.isArray(products)) {
       var nearThresholdMs = nowMs + (NEAR_EXPIRY_DAYS * DAY_MS);
+      var lowItems = [];
 
       for (var i = 0; i < products.length; i++) {
         var p = products[i];
@@ -289,6 +290,18 @@
             outCount += 1;
           } else if (pStock < 30) {
             lowCount += 1;
+          }
+          if (pStock < 30 && lowItems.length < 500) {
+            lowItems.push({
+              id: String(p.barcode || p.key || p.id || p.name || ''),
+              code: String(p.barcode || p.key || p.id || ''),
+              name: String(p.name || ''),
+              unit: 'pack',
+              stock: pStock,
+              minStock: 30,
+              idealStock: 30,
+              price: toNum(p.price) || null
+            });
           }
         }
 
@@ -324,6 +337,9 @@
           }
         }
       }
+      try {
+        localStorage.setItem('nova-rx-device-low-v1', JSON.stringify({ at: nowMs, items: lowItems }));
+      } catch (e) {}
     }
 
     return {
@@ -400,8 +416,15 @@
     return found ? totalDiff : null;
   }
 
+  var _compCache = null;
   function compute(nowMs) {
     var ts = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
+    var cKey = '';
+    try {
+      var st = window.localStorage;
+      cKey = Math.floor(ts / 200) + '|' + st.length + '|' + (st.getItem('nova-rx-sales-v1') || '').length + '|' + (st.getItem('nova-rx-lots-v1') || '').length + '|' + (st.getItem('nova-rx-cash-out-v1') || '').length + '|' + (st.getItem('nova.credit') || '').length + '|' + (st.getItem('nova-rx-shift-v1') || '').length + '|' + (st.getItem('nova-rx-returns-v1') || '').length + '|' + ((window.novaArchive && window.novaArchive.cache && window.novaArchive.cache.sales.length) || 0);
+    } catch (e) {}
+    if (_compCache && _compCache.k === cKey) return _compCache.v;
     var sc = computeSalesAndCash(ts);
     var credit = computeCredit();
     var suppliers = computeSupplierDues();
@@ -428,7 +451,7 @@
       alerts.push({
         kind: 'shift',
         severity: 'warn',
-        text: 'فرق تقفيل الشيفت النهارده: ' + fmtMoney(shiftDiffToday)
+        text: 'فرق تقفيل الوردية النهارده: ' + fmtMoney(shiftDiffToday)
       });
     }
     if (!backup.available) {
@@ -455,7 +478,7 @@
       alerts = alerts.slice(0, 5);
     }
 
-    return {
+    var out = {
       nowMs: ts,
       salesToday: sc.salesToday,
       cashDrawer: sc.cashDrawer,
@@ -467,6 +490,8 @@
       shiftDiffToday: shiftDiffToday,
       alerts: alerts
     };
+    if (cKey) _compCache = { k: cKey, v: out };
+    return out;
   }
 
   function injectStyles() {

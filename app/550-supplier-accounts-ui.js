@@ -1365,6 +1365,7 @@
   function tryMount() {
     tryMountExpenses();
     if (document.getElementById(SECTION_ID)) return;
+    if (typeof window.novaWantCard === 'function' && !window.novaWantCard(SECTION_ID)) return;
     // AUDIT-03 integration: #novaRetReasons exists only when there are sales; otherwise mount at the end of the open reports page
     const anchor = document.getElementById(ANCHOR_ID);
     const view = document.getElementById('novaPageView');
@@ -1389,6 +1390,7 @@
   function tryMountExpenses() {
     const had = document.getElementById(EXP_ID);
     if (had) { if (had.getAttribute('data-pr') !== expPrKey()) renderExpenses(); return; } // PER-ONE: a new page period redraws the list
+    if (typeof window.novaWantCard === 'function' && !window.novaWantCard(EXP_ID)) return;
     const view = document.getElementById('novaPageView');
     const onReports = !!document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
     if (!(onReports && view) && !document.getElementById(ANCHOR_ID)) return;
@@ -1412,6 +1414,7 @@
       }
     });
     observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('nova-rsec-change', tryMount);
   }
 
   // SHIFT-SIMPLE (2026-11-29): the shift page's expense bar records a drawer expense through the same rules as the dialog

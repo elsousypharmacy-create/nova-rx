@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #novaShiftClose>label,#novaShiftOpenBody>label{margin-block-start:var(--nx-sp-3)!important}
 #novaShiftClose>button,#novaShiftOpenBody>button{margin-block:var(--nx-sp-2) var(--nx-sp-4)!important}
 @media(min-width:781px){.nova-data-table .nova-act-ghost,.nova-data-table .nova-act-return{min-height:36px!important;padding:0 12px}}
+@media(min-width:781px) and (hover:hover){.nova-invoice-row .nova-actions{opacity:0;transition:opacity .12s}.nova-invoice-row:hover .nova-actions,.nova-invoice-row:focus-within .nova-actions{opacity:1}}
 @media(max-width:780px){.nova-data-table .nova-act-ghost,.nova-data-table .nova-act-return{min-height:44px!important}}
 @media(max-width:640px){.nova-data-table.nova-cards td.nova-actions{flex-wrap:nowrap}.nova-data-table.nova-cards .nova-act-ghost,.nova-data-table.nova-cards .nova-act-return{flex:1 1 0;min-width:0!important}}
 /* UX33: compact mobile cart rows (<=96px: name row + stepper/unit/total row), discount only if >0 */

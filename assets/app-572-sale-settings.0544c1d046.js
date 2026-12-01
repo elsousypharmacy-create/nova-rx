@@ -36,25 +36,6 @@
     var d = document.createElement('input'); d.id = 'nssDisc'; d.type = 'number'; d.min = '0'; d.max = '100'; d.step = '1'; d.className = 'form-control'; d.value = String(discLimit());
     card.appendChild(d);
 
-    var pv = document.createElement('label'); pv.className = 'nova-check-row'; pv.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer';
-    var pc = document.createElement('input'); pc.type = 'checkbox'; pc.id = 'nssReceiptPreview'; pc.checked = get('nova-rx-receipt-preview') === '1';
-    pv.appendChild(pc); pv.appendChild(document.createTextNode(tr('عرض معاينة الإيصال قبل الطباعة', 'Show the receipt preview before printing')));
-    pc.addEventListener('change', function () {
-      try { if (pc.checked) localStorage.setItem('nova-rx-receipt-preview', '1'); else localStorage.removeItem('nova-rx-receipt-preview'); } catch (_) { toast(tr('تعذر الحفظ على الجهاز.', 'Could not save on this device.'), 'error'); return; }
-      toast(pc.checked ? tr('هتظهر معاينة الإيصال قبل الطباعة.', 'The receipt preview will show before printing.') : tr('الإيصال هيتطبع على طول بعد البيع.', 'The receipt will print right after the sale.'));
-    });
-    card.appendChild(pv);
-
-    var sv = document.createElement('label'); sv.className = 'nova-check-row'; sv.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer';
-    var sc = document.createElement('input'); sc.type = 'checkbox'; sc.id = 'nssAddSound'; sc.checked = get('nova-rx-add-sound') !== '0';
-    sv.appendChild(sc); sv.appendChild(document.createTextNode(tr('صوت خفيف عند إضافة صنف', 'Soft sound when an item is added')));
-    sc.addEventListener('change', function () {
-      try { if (sc.checked) localStorage.removeItem('nova-rx-add-sound'); else localStorage.setItem('nova-rx-add-sound', '0'); } catch (_) { toast(tr('تعذر الحفظ على الجهاز.', 'Could not save on this device.'), 'error'); return; }
-      if (sc.checked && window.novaAddTick) window.novaAddTick();
-      toast(sc.checked ? tr('الصوت شغال عند إضافة صنف.', 'Sound on when an item is added.') : tr('الصوت اتقفل.', 'Sound off.'));
-    });
-    card.appendChild(sv);
-
     var note = document.createElement('p'); note.id = 'nssNote';
     note.textContent = canEdit() ? tr('التقريب للنقدي بس، والإجمالي في الفاتورة بيفضل مظبوط.', 'Rounding applies to cash only. The invoice total stays exact.') : tr('التغيير للمدير أو المالك بس.', 'Only a manager or the owner can change this.');
     card.appendChild(note);

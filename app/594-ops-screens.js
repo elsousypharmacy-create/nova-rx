@@ -667,6 +667,7 @@
   }
 
   function isReportsPage() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') {
       return true;
     }
@@ -690,6 +691,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -1461,6 +1463,7 @@
   }
 
   function isReportsPage() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') {
       return true;
     }
@@ -1484,6 +1487,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -2172,6 +2176,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -2874,6 +2879,7 @@
   }
 
   function isReportsPage() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') {
       return true;
     }
@@ -2897,6 +2903,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -3688,6 +3695,7 @@
   }
 
   function isReportsPage() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') {
       return true;
     }
@@ -3711,6 +3719,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -4792,6 +4801,7 @@
   }
 
   function isReportsPage() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') {
       return true;
     }
@@ -4815,6 +4825,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -5611,6 +5622,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -6693,6 +6705,7 @@
   }
 
   function isReportsPage() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') {
       return true;
     }
@@ -6721,6 +6734,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -7609,6 +7623,7 @@
   }
 
   function isReportsPage() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') {
       return true;
     }
@@ -7632,6 +7647,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -8420,6 +8436,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -10524,6 +10541,7 @@
   }
 
   function isReportsPage() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') {
       return true;
     }
@@ -10547,6 +10565,7 @@
       }
     });
     observer.observe(pageView, { childList: true });
+    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -11067,6 +11086,7 @@
   }
 
   function isReportsActive() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') return true;
     return !!document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
   }
@@ -11098,6 +11118,7 @@
     var pv = document.getElementById('novaPageView');
     if (pv && typeof MutationObserver === 'function') {
       new MutationObserver(function () { tryMount(); }).observe(pv, { childList: true });
+      window.addEventListener('nova-rsec-change', tryMount);
     }
     if (document.body && typeof MutationObserver === 'function') {
       new MutationObserver(function () { tryMount(); }).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
@@ -11682,6 +11703,7 @@
   }
 
   function isReportsActive() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') return true;
     return !!document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
   }
@@ -11713,6 +11735,7 @@
     var pv = document.getElementById('novaPageView');
     if (pv && typeof MutationObserver === 'function') {
       new MutationObserver(function () { tryMount(); }).observe(pv, { childList: true });
+      window.addEventListener('nova-rsec-change', tryMount);
     }
     if (document.body && typeof MutationObserver === 'function') {
       new MutationObserver(function () { tryMount(); }).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
@@ -12196,6 +12219,7 @@
   }
 
   function isReportsActive() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') return true;
     return !!document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
   }
@@ -12229,6 +12253,7 @@
     var pv = document.getElementById('novaPageView');
     if (pv && typeof MutationObserver === 'function') {
       new MutationObserver(function () { tryMount(); }).observe(pv, { childList: true });
+      window.addEventListener('nova-rsec-change', tryMount);
     }
     if (document.body && typeof MutationObserver === 'function') {
       new MutationObserver(function () { tryMount(); }).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
@@ -12400,6 +12425,7 @@
       return readLog().slice();
     }
     function isSalePageActive() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
       // #novaPageView is hidden on the sale screen (.pos-root), so this card lives on the reports page.
       if (document.body && document.body.dataset && document.body.dataset.activePage === 'reports') return true;
       return Boolean(document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]'));
@@ -12925,6 +12951,7 @@
       };
     }
     function isSalePageActive() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
       // #novaPageView is hidden on the sale screen (.pos-root), so this card lives on the products page.
       if (document.body && document.body.dataset && document.body.dataset.activePage === 'products') return true;
       return Boolean(document.querySelector('.nova-tab.active[data-page="products"],.nova-hostmark.active[data-page="products"]'));

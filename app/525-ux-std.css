@@ -7,9 +7,9 @@
 :root{--ux-go:#15803d;--ux-go-h:#166534;--ux-r:12px;--ux-h:44px;--ux-h-sm:36px;--ux-mut-l:#566372;--ux-link-l:#0b6ea8}
 
 /* primary action green (sale, confirm, end-of-day print) */
-html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2){background:var(--ux-go)!important;background-image:none!important;border-color:var(--ux-go)!important;color:#fff!important}
-html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2):hover{background:var(--ux-go-h)!important}
-html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2) :is(span,b,strong){color:#fff!important}
+html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay):not(#ux0#ux1#ux2){background:var(--ux-go)!important;background-image:none!important;border-color:var(--ux-go)!important;color:#fff!important}
+html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay):not(#ux0#ux1#ux2):hover{background:var(--ux-go-h)!important}
+html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay):not(#ux0#ux1#ux2) :is(span,b,strong){color:#fff!important}
 
 /* type scale */
 html body :is(.nova-cust-en,.nova-tier-badge){font-size:13px!important}
@@ -37,7 +37,7 @@ html[data-nova-theme=light] body #novaStockChips .nova-stock-chip b:not(#ux0#ux1
 html[data-nova-theme=light] body #novaPageView .nova-invoice-number{color:var(--ux-link-l)!important}
 html[data-nova-theme=light] body td.nova-actions .nova-act-return:not(.nova-act-done),html[data-nova-theme=light] body td.nova-actions .nova-act-return:not(.nova-act-done) span{color:#8a5300!important}
 html body .qty-control .nova-frac-btn:not(#ux0#ux1#ux2){border-radius:10px!important}
-html body #novaPageView.nx-rep #novaPrintDay:not(#ux0#ux1#ux2):not(#ux3){background:var(--ux-go)!important;border-color:var(--ux-go)!important;height:56px!important;border-radius:var(--ux-r)!important}
+html body #novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay:not(#ux0#ux1#ux2):not(#ux3){background:var(--ux-go)!important;border-color:var(--ux-go)!important;height:56px!important;border-radius:var(--ux-r)!important}
 
 /* invoices: the action cell stays a table cell on wide screens (as a flex box it wrapped and the return button was cut) */
 @media (min-width:781px){

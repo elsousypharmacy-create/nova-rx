@@ -30,12 +30,77 @@ function saveLastStock(list, at) {
 function readLastStock() {
   try { const o = JSON.parse(localStorage.getItem(LAST_STOCK_KEY) || 'null'); return o && Array.isArray(o.items) ? o : null; } catch { return null; }
 }
+function readDeviceLowStock() {
+  try {
+    const par = window.parent && window.parent !== window ? window.parent : null;
+    if (par && par.NOVA_DEMO && Array.isArray(par.NOVA_DEMO.products) && typeof par.novaStockNow === 'function') {
+      const out = [];
+      for (const p of par.NOVA_DEMO.products) {
+        if (!p) continue;
+        const n = par.novaStockNow(p);
+        if (n == null || !Number.isFinite(Number(n)) || Number(n) >= 30) continue;
+        out.push({
+          id: String(p.barcode || p.key || p.id || p.name || ''),
+          code: String(p.barcode || p.key || p.id || ''),
+          name: String(p.name || ''),
+          unit: 'pack',
+          stock: Number(n),
+          minStock: 30,
+          idealStock: 30,
+          price: Number(p.price) || null
+        });
+        if (out.length >= 500) break;
+      }
+      return { at: Date.now(), items: out };
+    }
+  } catch {}
+  try {
+    const saved = JSON.parse(localStorage.getItem('nova-rx-device-low-v1') || 'null');
+    if (saved && Array.isArray(saved.items)) return { at: saved.at || Date.now(), items: saved.items };
+  } catch {}
+  // Standalone cold fallback before index.html runs: compute per-key on-hand from localStorage lots/fold/sales
+  try {
+    const lots = JSON.parse(localStorage.getItem('nova-rx-lots-v1') || '[]');
+    if (!Array.isArray(lots) || !lots.length) return null;
+    const fracs = JSON.parse(localStorage.getItem('nova-rx-lot-frac-v1') || '[]');
+    const fold = JSON.parse(localStorage.getItem('nova-rx-sales-fold-v1') || 'null');
+    const sales = JSON.parse(localStorage.getItem('nova-rx-sales-v1') || '[]');
+    const rets = JSON.parse(localStorage.getItem('nova-rx-returns-v1') || '[]');
+    const qtyMap = new Map(), nameMap = new Map();
+    for (const l of lots) {
+      if (!l || !l.key || !(Number(l.qty) > 0)) continue;
+      qtyMap.set(l.key, (qtyMap.get(l.key) || 0) + Number(l.qty));
+      if (l.name && !nameMap.has(l.key)) nameMap.set(l.key, l.name);
+    }
+    if (Array.isArray(fracs)) for (const f of fracs) if (f && f.key && qtyMap.has(f.key) && Number.isFinite(Number(f.qty))) qtyMap.set(f.key, qtyMap.get(f.key) + Number(f.qty));
+    const sold = (fold && fold.sold) || {};
+    for (const k of Object.keys(sold)) if (qtyMap.has(k)) qtyMap.set(k, qtyMap.get(k) - (Number(sold[k]) || 0));
+    const pending = new Set((fold && Array.isArray(fold.pending)) ? fold.pending : []);
+    if (Array.isArray(sales)) for (const s of sales) {
+      if (!s || s.source === 'DEMO' || pending.has(s.id) || !Array.isArray(s.lines)) continue;
+      for (const ln of s.lines) { const k = String(ln.key || ln.barcode || ln.name || ''); if (qtyMap.has(k)) qtyMap.set(k, qtyMap.get(k) - (Number(ln.qty) || 0) * (Number(ln.unitFactor) || 1)); }
+    }
+    if (Array.isArray(rets)) for (const r of rets) {
+      if (!r || !Array.isArray(r.lines)) continue;
+      for (const rl of r.lines) { const k = String(rl.key || rl.barcode || ''); if (k && qtyMap.has(k)) qtyMap.set(k, qtyMap.get(k) + (Number(rl.qty) || 0)); }
+    }
+    const items = [];
+    for (const [k, rawQ] of qtyMap.entries()) {
+      const q = Math.max(0, Math.round(rawQ * 100) / 100);
+      if (q < 30) items.push({ id: k, code: k, name: nameMap.get(k) || k, unit: 'pack', stock: q, minStock: 30, idealStock: 30, price: null });
+    }
+    return items.length ? { at: Date.now(), items } : null;
+  } catch { return null; }
+}
 function openLocal(ask) {
   const last = readLastStock();
-  rawItems = last ? last.items : [];
-  lastUpdatedDate = last ? new Date(last.at) : null;
+  const dev = readDeviceLowStock();
+  const useDev = !!(dev && (!last || !last.items.length || Number(dev.at || 0) >= Number(last.at || 0)));
+  const src = useDev ? dev : last;
+  rawItems = src ? src.items : [];
+  lastUpdatedDate = src ? new Date(src.at) : null;
   needPin = false; loadError = ''; loadingStock = false; localMode = true; pinAsk = !!ask;
-  if ($('sourceState')) $('sourceState').textContent = last ? '📋 آخر نسخة محفوظة على الجهاز' : '📋 قائمة يدوية · حدّث من المخزون برقم الداشبورد';
+  if ($('sourceState')) $('sourceState').textContent = (src && src.items.length) ? (useDev ? '📦 نواقص مخزون الجهاز' : '📋 آخر نسخة محفوظة على الجهاز') : '📋 قائمة يدوية · حدّث من المخزون برقم الداشبورد';
   status('');
   rebuild();
   if (pinAsk) focusUnlock();

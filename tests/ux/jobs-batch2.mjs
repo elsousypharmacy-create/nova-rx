@@ -265,10 +265,8 @@ try {
     const ssot1 = await page.evaluate(() => window.novaDrawerExpected().expected);
     assert.equal(ssot1, 500, 'novaDrawerExpected matches Shift on first open');
 
-    // Add drawer expense via #novaShiftExpBar -> #novaShiftExpected updates immediately
-    await page.locator('#nseCat').selectOption({ index: 1 });
-    await page.locator('#nseAmt').fill('45');
-    await page.locator('#nseAdd').click();
+    // Record drawer expense while on Shift -> #novaShiftExpected & #novaShiftExpSum update immediately
+    await page.evaluate(() => window.novaCashOut.add(45, 'test exp', 'cashier'));
     await page.waitForFunction(() => document.getElementById('novaShiftExpected')?.getAttribute('data-amount') === '455.00', null, { timeout: 5000 });
 
     // Close shift -> single visible green button (#novaShiftOpenNew), #novaShiftOpenBtn hidden/absent

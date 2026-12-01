@@ -307,6 +307,7 @@
   }
 
   function isReportsActive() {
+    if (typeof window.novaWantCard === 'function') return window.novaWantCard(CARD_ID);
     if (document.body && document.body.dataset && document.body.dataset.activePage === PAGE_NAME) {
       return true;
     }

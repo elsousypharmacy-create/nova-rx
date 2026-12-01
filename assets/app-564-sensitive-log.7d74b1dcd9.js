@@ -1258,8 +1258,7 @@
 
 
   function mountIfReportsActive() {
-    var activeReportsTab = document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
-    if (!activeReportsTab) {
+    if (typeof window.novaWantCard === 'function' ? !window.novaWantCard(SECTION_ID) : !document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]')) {
       return;
     }
     var pageView = document.getElementById('novaPageView');
