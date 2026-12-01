@@ -58,7 +58,7 @@
     ['reports', 'الحسابات'],
     ['invoices', 'الفواتير'],
     ['customers', 'العملاء'],
-    ['tools', 'الأدوات'],
+    ['tools', 'بحث'],
     ['settings', 'الإعدادات']
   ];
   var MORE_PAGES = { customers: 1, invoices: 1, receiving: 1, reports: 1, settings: 1, tools: 1 };

@@ -13017,8 +13017,7 @@
   var T = function (a, e) { return en() ? e : a; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); };
   var GROUPS = [
-    ['money', 'فلوس', 'Money'], ['stock', 'مخزون', 'Stock'], ['suppliers', 'موردين', 'Suppliers'],
-    ['customers', 'عملاء', 'Customers'], ['legal', 'قانوني ورقابة', 'Legal & control'], ['staff', 'موظفين', 'Staff']
+    ['acct', 'الحسابات', 'Accounts'], ['stock', 'المخزون', 'Stock'], ['customers', 'العملاء', 'Customers'], ['shift', 'الوردية', 'Shift']
   ];
   // [card id, group, ar title, en title, ar hint]: the list lives in app/130 (TOOLS-PAL) so the bar's tools window works before this file loads
   var TOOLS = window.NOVA_TOOLS || [];

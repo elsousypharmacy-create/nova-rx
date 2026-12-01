@@ -50,7 +50,7 @@ try {
   // ---- owner, desktop ----
   {
     const { ctx, page, errors } = await open({ width: 1366, height: 800 });
-    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام', 'المخزون', 'الحسابات', 'الأدوات', 'الإعدادات', 'التوصيل'], 'owner top nav');
+    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام', 'المخزون', 'الحسابات', 'بحث', 'الإعدادات', 'التوصيل'], 'owner top nav');
     assert.equal(await page.locator('#novaOpsNav, .nova-ops').count(), 0, 'no «العمليات» dropdown');
     await shot(page, 'q21-owner-sale-1366');
     // f) «الوردية»: its own entry, the actions on top without scrolling
@@ -80,7 +80,7 @@ try {
     // c) «الأدوات» (TOOLS-PAL, every size): a search window over the current page, grouped; a row opens only that tool, back returns
     const pal = async () => { await page.locator('.nova-tab[data-page=tools]').click(); await page.waitForSelector('#novaToolsPal[open] .ntp-i', { timeout: 10000 }); };
     await pal();
-    assert.ok(await page.locator('#novaToolsPal .ntp-g h4').count() >= 6, 'tool groups');
+    assert.ok(await page.locator('#novaToolsPal .ntp-g h4').count() >= 4, 'tool groups (one per home page)');
     assert.equal(await page.locator('#novaToolsPal .ntp-i').count(), await page.evaluate(() => window.novaTools.TOOLS.length), 'every tool is a row');
     await shot(page, 'q21-tools-1366');
     await page.locator('#novaToolsPal input').fill('الجرد'); await page.waitForTimeout(200);
@@ -125,7 +125,7 @@ try {
     const { ctx, page, errors } = await open({ width: 390, height: 844 });
     assert.deepEqual(await bottomNav(page), ['البيع', 'الوردية', 'الطلبيات', 'المخزون', 'المزيد'], 'owner bottom nav (PHONE-NAV: desktop order)');
     await page.locator('#novaBottomNav [data-bnav=more]').click();
-    assert.deepEqual(await page.locator('#novaMoreSheet .nms-item').allInnerTexts(), ['الحسابات', 'الفواتير', 'العملاء', 'الأدوات', 'الإعدادات', 'التوصيل'], 'owner «المزيد» (DLV-02 adds التوصيل)');
+    assert.deepEqual(await page.locator('#novaMoreSheet .nms-item').allInnerTexts(), ['الحسابات', 'الفواتير', 'العملاء', 'بحث', 'الإعدادات', 'التوصيل'], 'owner «المزيد» (DLV-02 adds التوصيل)');
     await page.locator('#novaMoreSheet [data-more=tools]').click();
     await page.waitForSelector('#novaToolsPal[open] .ntp-i', { timeout: 10000 });
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
@@ -149,7 +149,7 @@ try {
     assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام', 'التوصيل'], 'fail closed: admin entries hidden until permissions are known');
     await page.evaluate(() => { window.novaPerms = { can: () => true, require: () => true }; });
     await page.waitForTimeout(1800);
-    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام', 'المخزون', 'الحسابات', 'الأدوات', 'الإعدادات', 'التوصيل'], 'permissions loaded (owner) → admin entries come back');
+    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام', 'المخزون', 'الحسابات', 'بحث', 'الإعدادات', 'التوصيل'], 'permissions loaded (owner) → admin entries come back');
 
     // Batch 5: Invoices & Customers shortcuts live in POS header with instant return to open sale
     await page.click('#btnSaleInvoices');

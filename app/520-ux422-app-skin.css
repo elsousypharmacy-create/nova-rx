@@ -1735,7 +1735,7 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
  html body #novaPageView.nx-rep>#novaRepActs .rep-act-t:not(#nx0){font-size:15px;font-weight:700;color:#eef2f5}
  html body #novaPageView.nx-rep .rep-act-go:not(#nx0):not(#nx1):not(#nx2){height:36px!important;min-height:0!important;border-radius:12px!important;background:#151b23!important;border:.8px solid #2a3440!important;color:#7cc4e0!important;font-size:13px!important;font-weight:700!important}
  html body #novaPageView.nx-rep :is(.nps-wrap,.nova-tbl-scroll):not(#nx0):not(#nx1){border:0!important;border-radius:0!important;background:transparent!important}
- html body #novaPageView.nx-rep table th:not(#nx0):not(#nx1){background:transparent!important;color:#9aa6b2!important;font-size:12.5px!important;font-weight:600!important;border:0!important;border-bottom:.8px solid #27313d!important;height:44px}
+ html body #novaPageView.nx-rep table th:not(#nx0):not(#nx1){background:transparent!important;color:#9aa6b2!important;font-size:13px!important;font-weight:600!important;border:0!important;border-bottom:.8px solid #27313d!important;height:44px}
  html body #novaPageView.nx-rep table td:not(#nx0):not(#nx1){background:transparent!important;border:0!important;border-bottom:.8px solid #1e2630!important}
  html body #novaPageView.nx-rep>.nova-rep-bento>.nova-panel>div:not(.nova-panel-title):not(.rep-share):not(#nx0){box-sizing:border-box;min-height:44px;align-items:center;border-bottom:.8px solid #1e2630}
  html body #novaPageView.nx-rep .nps-kpis:not(#nx0):not(#nx1){gap:10px!important}

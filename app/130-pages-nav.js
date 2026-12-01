@@ -901,7 +901,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     'novaShiftNotes', 'novaCashDrawerCard', 'novaExpensesSection', 'novaShiftClose'],
     products: ['novaStockCount', 'novaItemLimits', 'novaDestruction', 'novaCustomerRequests', 'novaShelfLabels', 'novaFamilyAccounts', 'novaInternalBarcodes', 'novaOfficialPrices',
     'novaAltBarcodesCard', 'novaGs1Card'] };
-  var SHIFT = ['novaShiftClose', 'novaShiftExpBar'];   // SHIFT-SIMPLE (2026-11-29): only close + expenses; drawer, handover notes, fridge log, controlled register live in «الأدوات»
+  var SHIFT = ['novaShiftClose', 'novaShiftExpBar'];   // SHIFT-SIMPLE (2026-11-29): only close + expenses; attendance opens from the header; the controlled register from «المخزون»
   var HEAD = 'novaViewHead', busy = false, queued = false, waiting = 0;
   function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
   function T(a, e) { return en() ? e : a; }
@@ -941,12 +941,12 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
         if (!head) { head = document.createElement('div'); head.id = HEAD; head.className = 'nova-page-header nova-view-head'; }
         var card = mode === 'tool' ? document.getElementById(keep[0]) : null;
         var ttl = mode === 'tool' && keep.length > 1 && window.novaTools ? window.novaTools.title(v.slice(5)) : (card ? titleOf(card) : '');
-        var sig = mode + '|' + ttl + '|' + (en() ? 'en' : 'ar');
+        var staff = mode === 'shift' && can('reports.view'), sig = mode + '|' + ttl + '|' + (en() ? 'en' : 'ar') + (staff ? '|s' : '');
         if (head.getAttribute('data-sig') !== sig) {
           head.setAttribute('data-sig', sig);
           head.innerHTML = mode === 'shift'
             ? '<div><h1>' + T('الوردية', 'Shift') + '</h1></div>'
-            + ''
+            + (staff ? '<button type="button" class="btn btn-secondary" data-tool-go="novaStaffStatsCard">' + T('الحضور ومبيعات الموظفين', 'Attendance & staff sales') + '</button>' : '')
             : '<div><h1>' + (ttl || T('جاري التحميل…', 'Loading…')) + '</h1></div><button type="button" class="btn btn-secondary nova-view-back" data-view-back>' + T('→ رجوع', '← Back') + '</button>';
         }
         if (head.parentNode !== view) view.insertBefore(head, view.firstChild);   // CSS order puts it on top: never fight other cards for the first slot
@@ -971,6 +971,8 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     document.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('.nova-lang-btn')) setTimeout(schedule, 0);
       if (e.target.closest && e.target.closest('[data-view-back]')) { if (window.novaTools) window.novaTools.back(); else if (window.novaSwitchPage) window.novaSwitchPage('tools'); }
+      var tg = e.target.closest && e.target.closest('[data-tool-go]');
+      if (tg && window.novaTools) { window.novaTools.open(tg.getAttribute('data-tool-go')); return; }
       var go = e.target.closest && e.target.closest('[data-shift-go]');
       if (go) {
         var k = go.getAttribute('data-shift-go');
@@ -1032,7 +1034,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     // STOCK-TOOLS (owner 2026-12-01 «اعمل كله»): the shelf tools start from «المخزون» itself (they open on their own, «رجوع» comes back here)
     var EN = (function(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}})();
     var links = document.createElement('div'); links.className = 'inv-links';
-    [['novaStockCount', 'الجرد', 'Stock count'], ['novaItemLimits', 'الحدود ومكان الرف', 'Limits & shelf'], ['novaInternalBarcodes+novaAltBarcodesCard', 'الباركود', 'Barcodes']].forEach(function (x) {
+    [['novaStockCount', 'الجرد', 'Stock count'], ['novaItemLimits', 'الحدود ومكان الرف', 'Limits & shelf'], ['novaInternalBarcodes+novaAltBarcodesCard', 'الباركود', 'Barcodes'], ['novaControlledRegister', 'دفتر الأدوية المراقبة', 'Controlled drugs register']].forEach(function (x) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'inv-link'; b.textContent = EN ? x[2] : x[1];
       b.addEventListener('click', function () { if (window.novaTools) window.novaTools.open(x[0]); });
       links.appendChild(b);
@@ -1083,6 +1085,13 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     el.classList.add('nx-list');
     el.querySelectorAll(itemSel).forEach(function (b) { b.classList.add('nx-item'); });
     return el;
+  }
+  function custReq() {
+    var b = document.getElementById('novaCustReqGo'); if (b) return b;
+    b = document.createElement('button'); b.type = 'button'; b.id = 'novaCustReqGo'; b.className = 'btn btn-secondary';
+    b.textContent = localStorage.getItem('nova-rx-language') === 'en' ? 'Customer requests' : 'طلبات العملاء';
+    b.addEventListener('click', function () { if (window.novaTools) window.novaTools.open('novaCustomerRequests'); });
+    return b;
   }
   function acts(nodes) {
     var d = document.createElement('div'); d.className = 'nx-acts';
@@ -1302,7 +1311,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       if (!hdr || !chips || !hdr.querySelector('#novaFilter')) return null;
       var st = subTabs(v), k = kpis(v);
       v.classList.add('nx-kpis-moved');
-      return { top: hdr, rail: [st[0], sum(['إجمالي المديونية', k['إجمالي المديونية']], [['العملاء', k['العملاء']], ['عدد المدينين', k['عدد المدينين']], ['نقاط الولاء', k['نقاط الولاء']]]), list(chips, '.nova-stock-chip'), acts([document.getElementById('novaCustAdd'), st[1]])], fill: v.querySelector(':scope > .nova-panel') };
+      return { top: hdr, rail: [st[0], sum(['إجمالي المديونية', k['إجمالي المديونية']], [['العملاء', k['العملاء']], ['عدد المدينين', k['عدد المدينين']], ['نقاط الولاء', k['نقاط الولاء']]]), list(chips, '.nova-stock-chip'), acts([document.getElementById('novaCustAdd'), custReq(), st[1]])], fill: v.querySelector(':scope > .nova-panel') };
     },
     invoices: function (v) {
       var hdr = v.querySelector(':scope > .nova-page-header'), form = document.getElementById('novaInvoiceSearch');
@@ -1506,28 +1515,28 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
 (function () {
   if (document.documentElement.classList.contains('nova-embed') || window.parent !== window) return;
   var TOOLS = window.NOVA_TOOLS = [
-    ['novaVaultCard', 'money', 'الخزنة والبنك', 'Vault & bank', 'رصيد الخزنة الرئيسية والإيداع في البنك'],
-    ['novaIncomeCard', 'money', 'قائمة الدخل الشهرية', 'Monthly income statement', 'المبيعات والتكلفة والمصروفات والصافي'],
-    ['novaExpensesSection', 'money', 'المصروفات والاعتماد', 'Expenses & approvals', 'اعتماد المصروفات الكبيرة وسجلها'],
+    ['novaVaultCard', 'acct', 'الخزنة والبنك', 'Vault & bank', 'رصيد الخزنة الرئيسية والإيداع في البنك'],
+    ['novaIncomeCard', 'acct', 'قائمة الدخل الشهرية', 'Monthly income statement', 'المبيعات والتكلفة والمصروفات والصافي'],
+    ['novaExpensesSection', 'acct', 'المصروفات والاعتماد', 'Expenses & approvals', 'اعتماد المصروفات الكبيرة وسجلها'],
     ['novaStockCount', 'stock', 'الجرد', 'Stock count', 'عدّ الرف ومقارنته بالرصيد'],
     ['novaItemLimits', 'stock', 'الحدود ومكان الرف', 'Limits & shelf place', 'أقل كمية ومكان الصنف'],
     ['novaExpiryClearance', 'stock', 'تصفية قريب الانتهاء', 'Near-expiry clearance', 'خصم مخطط على الأصناف اللي قربت تنتهي'],
     ['novaShelfLabels', 'stock', 'ملصقات أسعار الرف', 'Shelf price labels', 'طباعة سعر الصنف للرف'],
     ['novaInternalBarcodes+novaAltBarcodesCard', 'stock', 'الباركود', 'Barcodes', 'باركود داخلي لصنف ملوش، وأكتر من باركود لنفس الصنف'],
     ['novaOfficialPrices', 'stock', 'الأسعار الرسمية', 'Official prices', 'تحديث الأسعار من قائمة هيئة الدواء'],
-    ['novaSupplierAccountsSection', 'suppliers', 'حسابات الموردين', 'Supplier accounts', 'المستحقات والدفعات'],
-    ['novaSupplierCheques', 'suppliers', 'الشيكات الآجلة', 'Post-dated cheques', 'شيكات الموردين ومواعيدها'],
-    ['novaSupplierNotes', 'suppliers', 'إشعارات الخصم والإضافة', 'Debit / credit notes', 'تسويات مع الموردين'],
-    ['novaPharmacySwaps', 'suppliers', 'الاستلاف والتبديل', 'Pharmacy swaps', 'مع الصيدليات المجاورة'],
+    ['novaSupplierAccountsSection', 'acct', 'حسابات الموردين', 'Supplier accounts', 'المستحقات والدفعات'],
+    ['novaSupplierCheques', 'acct', 'الشيكات الآجلة', 'Post-dated cheques', 'شيكات الموردين ومواعيدها'],
+    ['novaSupplierNotes', 'acct', 'إشعارات الخصم والإضافة', 'Debit / credit notes', 'تسويات مع الموردين'],
+    ['novaPharmacySwaps', 'acct', 'الاستلاف والتبديل', 'Pharmacy swaps', 'مع الصيدليات المجاورة'],
     ['novaCustomerRequests', 'customers', 'طلبات العملاء', 'Customer requests', 'صنف مطلوب لعميل'],
-    ['novaControlledRegister', 'legal', 'دفتر الأدوية المراقبة', 'Controlled drugs register', 'القيود والطباعة'],
-    ['novaDestruction', 'legal', 'محضر إعدام المنتهي', 'Destruction record', 'الأدوية المنتهية'],
-    ['novaFridgeLog', 'legal', 'حرارة التلاجة', 'Fridge temperature', 'تسجيل الحرارة كل يوم'],
-    ['novaLicenseReminders', 'legal', 'تجديد الرخص', 'Licence renewals', 'الرخص والشهادات ومواعيدها'],
-    ['novaSensitiveLogSection', 'legal', 'سجل العمليات الحساسة', 'Sensitive operations log', 'مين عمل إيه وإمتى'],
-    ['novaShiftNotes', 'staff', 'دفتر تسليم الوردية', 'Shift handover notes', 'ملاحظة للوردية الجاية'],
-    ['novaCashDrawerCard', 'staff', 'درج الكاش', 'Cash drawer', 'فتح الدرج وسجل الفتح'],
-    ['novaStaffStatsCard', 'staff', 'الحضور ومبيعات الموظفين', 'Attendance & staff sales', 'حضور وانصراف ومبيعات كل موظف']
+    ['novaControlledRegister', 'stock', 'دفتر الأدوية المراقبة', 'Controlled drugs register', 'القيود والطباعة'],
+    ['novaDestruction', 'stock', 'محضر إعدام المنتهي', 'Destruction record', 'الأدوية المنتهية'],
+    ['novaFridgeLog', 'stock', 'حرارة التلاجة', 'Fridge temperature', 'تسجيل الحرارة كل يوم'],
+    ['novaLicenseReminders', 'shift', 'تجديد الرخص', 'Licence renewals', 'الرخص والشهادات ومواعيدها'],
+    ['novaSensitiveLogSection', 'shift', 'سجل العمليات الحساسة', 'Sensitive operations log', 'مين عمل إيه وإمتى'],
+    ['novaShiftNotes', 'shift', 'دفتر تسليم الوردية', 'Shift handover notes', 'ملاحظة للوردية الجاية'],
+    ['novaCashDrawerCard', 'shift', 'درج الكاش', 'Cash drawer', 'فتح الدرج وسجل الفتح'],
+    ['novaStaffStatsCard', 'shift', 'الحضور ومبيعات الموظفين', 'Attendance & staff sales', 'حضور وانصراف ومبيعات كل موظف']
   ];
   /* essentials only (owner 2026-11-29 «سيب بس الضروري… اللي هنحتاجه هنرجعه»). Hidden from the window: vault & bank, cheques,
      debit/credit notes, near-expiry clearance, shelf labels, destruction record, fridge log, licences, sensitive log, cash drawer,
@@ -1537,10 +1546,10 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     novaFridgeLog: 1, novaLicenseReminders: 1, novaSensitiveLogSection: 1, novaCashDrawerCard: 1, novaShiftNotes: 1,
     novaOfficialPrices: 1 };   // 2026-12-01 «حاجات متكررة»: the tool only said «التسعير مش متاح من هنا»
   TOOLS = window.NOVA_TOOLS = TOOLS.filter(function (t) { return !OFF[t[0]]; });
-  var GROUPS = { money: ['فلوس', 'Money'], stock: ['مخزون', 'Stock'], suppliers: ['موردين', 'Suppliers'], customers: ['عملاء', 'Customers'], legal: ['قانوني ورقابة', 'Legal & control'], staff: ['موظفين', 'Staff'] };
-  var FIRST = { products: ['stock'], purchases: ['suppliers'], reports: ['money', 'staff'], shift: ['staff', 'money'], customers: ['customers'], settings: ['legal', 'customers', 'staff'] };
+  var GROUPS = { acct: ['الحسابات', 'Accounts'], stock: ['المخزون', 'Stock'], customers: ['العملاء', 'Customers'], shift: ['الوردية', 'Shift'] };   // TOOLS-HOME
+  var FIRST = { products: ['stock'], purchases: ['acct'], reports: ['acct', 'shift'], shift: ['shift', 'acct'], customers: ['customers'] };
   var HOST_PRODUCTS = { novaStockCount: 1, novaItemLimits: 1, novaDestruction: 1, novaCustomerRequests: 1, novaShelfLabels: 1, novaFamilyAccounts: 1, novaInternalBarcodes: 1, novaOfficialPrices: 1, novaAltBarcodesCard: 1, novaGs1Card: 1 };
-  var ICO = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
+  var ICO = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
   function norm(x) { return (window.novaNormAr ? window.novaNormAr(x) : String(x || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[آأإٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')).trim(); }   // FIND-ALL: «اعدادات» finds «الإعدادات» before any page defined novaNormAr
   function here() { return window.novaPurShell && window.novaPurShell.isOpen() ? 'purchases' : (document.body.dataset.activePage || 'sale'); }
@@ -1615,8 +1624,8 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   }
   function pick(id) { close(); if (/^go:/.test(id)) go(id); else open(id); }
   function build() {
-    dlg = document.createElement('dialog'); dlg.id = 'novaToolsPal'; dlg.className = 'ntp'; dlg.setAttribute('aria-label', 'الأدوات'); dlg.dir = 'rtl';
-    dlg.innerHTML = '<div class="ntp-top">' + ICO + '<input type="search" autocomplete="off" aria-label="دوّر على أداة"><kbd>Esc</kbd></div><div class="ntp-list" role="listbox"></div>';
+    dlg = document.createElement('dialog'); dlg.id = 'novaToolsPal'; dlg.className = 'ntp'; dlg.setAttribute('aria-label', 'بحث'); dlg.dir = 'rtl';
+    dlg.innerHTML = '<div class="ntp-top">' + ICO + '<input type="search" autocomplete="off" aria-label="بحث"><kbd>Esc</kbd></div><div class="ntp-list" role="listbox"></div>';
     inp = dlg.querySelector('input'); box = dlg.querySelector('.ntp-list');
     inp.addEventListener('input', function () { sel = 0; draw(); });
     dlg.addEventListener('keydown', function (e) {
@@ -1634,7 +1643,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     if (!allowed()) return;
     if (!dlg) build();
     if (dlg.open) { close(); return; }
-    inp.placeholder = en() ? 'Find a tool or page… (Ctrl+K)' : 'دوّر على أداة أو صفحة… (Ctrl+K)';
+    inp.placeholder = en() ? 'Search pages and tools… (Ctrl+K)' : 'دوّر على صفحة أو أداة… (Ctrl+K)';
     inp.value = ''; sel = 0; draw(); dlg.showModal(); inp.focus();
   }
   function title(id) { var t = TOOLS.filter(function (x) { return x[0] === id; })[0]; return t ? (en() ? t[3] : t[2]) : ''; }
@@ -1642,7 +1651,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   function arrange() {
     var t = tab(), tools = document.querySelector('.nova-nav-row .nova-top-tools'), gear = tools && tools.querySelector('.nova-tab-gear');
     if (!t || !tools || innerWidth < 781) return;
-    if (!t.classList.contains('nova-tab-tools')) { t.classList.add('nova-tab-tools'); t.innerHTML = ICO; t.title = en() ? 'Tools (Ctrl+K)' : 'الأدوات'; t.setAttribute('aria-label', en() ? 'Tools' : 'الأدوات'); t.setAttribute('aria-haspopup', 'dialog'); }
+    if (!t.classList.contains('nova-tab-tools')) { t.classList.add('nova-tab-tools'); t.innerHTML = ICO; t.title = en() ? 'Search (Ctrl+K)' : 'بحث (Ctrl+K)'; t.setAttribute('aria-label', en() ? 'Search' : 'بحث'); t.setAttribute('aria-haspopup', 'dialog'); }
     if (t.parentElement !== tools) tools.insertBefore(t, gear || null);
   }
   document.addEventListener('click', function (e) {

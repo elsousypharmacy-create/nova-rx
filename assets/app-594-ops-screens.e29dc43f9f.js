@@ -12955,8 +12955,7 @@
   var T = function (a, e) { return en() ? e : a; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); };
   var GROUPS = [
-    ['money', 'فلوس', 'Money'], ['stock', 'مخزون', 'Stock'], ['suppliers', 'موردين', 'Suppliers'],
-    ['customers', 'عملاء', 'Customers'], ['legal', 'قانوني ورقابة', 'Legal & control'], ['staff', 'موظفين', 'Staff']
+    ['acct', 'الحسابات', 'Accounts'], ['stock', 'المخزون', 'Stock'], ['customers', 'العملاء', 'Customers'], ['shift', 'الوردية', 'Shift']
   ];
   var TOOLS = window.NOVA_TOOLS || [];
   var HOST_PRODUCTS = { novaStockCount: 1, novaItemLimits: 1, novaDestruction: 1, novaCustomerRequests: 1, novaShelfLabels: 1, novaFamilyAccounts: 1,
