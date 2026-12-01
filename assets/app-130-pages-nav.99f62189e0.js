@@ -1452,7 +1452,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   var HOST_PRODUCTS = { novaStockCount: 1, novaItemLimits: 1, novaDestruction: 1, novaCustomerRequests: 1, novaShelfLabels: 1, novaFamilyAccounts: 1, novaInternalBarcodes: 1, novaOfficialPrices: 1, novaAltBarcodesCard: 1, novaGs1Card: 1 };
   var ICO = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
   function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
-  function norm(x) { return (window.novaNormAr ? window.novaNormAr(x) : String(x || '').toLowerCase()).trim(); }
+  function norm(x) { return (window.novaNormAr ? window.novaNormAr(x) : String(x || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[آأإٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')).trim(); }
   function here() { return window.novaPurShell && window.novaPurShell.isOpen() ? 'purchases' : (document.body.dataset.activePage || 'sale'); }
   function tab() { return document.querySelector('.nova-nav-row .nova-tab[data-page="tools"]'); }
   function allowed() { var t = tab(); return !!t && !t.hidden; }
@@ -1479,10 +1479,21 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     if (f.view) window.novaSwitchPage(f.page, f.view); else window.novaSwitchPage(f.page);
   }
   var dlg = null, inp = null, box = null, sel = 0;
+  var GO = [
+    ['go:sale', 'go', 'البيع', 'Sale', 'شاشة البيع والفاتورة'], ['go:shift', 'go', 'الوردية', 'Shift', 'افتح واقفل الوردية وسجّل مصروف'],
+    ['go:purchases', 'go', 'الطلبيات والاستلام', 'Orders & receiving', 'اطلب الناقص واستلم الفواتير'], ['go:products', 'go', 'المخزون', 'Stock', 'الأصناف والأرصدة والصلاحية'],
+    ['go:invoices', 'go', 'الفواتير', 'Invoices', 'الفواتير القديمة والمرتجع'], ['go:customers', 'go', 'العملاء والمديونيات', 'Customers', 'العملاء والآجل'],
+    ['go:reports:sum', 'go', 'الحسابات — الملخص', 'Accounts — summary', 'مبيعات وصافي الفترة'], ['go:reports:sales', 'go', 'الحسابات — المبيعات', 'Accounts — sales', 'طرق الدفع والأكثر مبيعًا'],
+    ['go:reports:profit', 'go', 'الحسابات — الربح والراكد', 'Accounts — profit', 'ربح كل صنف والأصناف الراكدة'], ['go:reports:money', 'go', 'الحسابات — الفلوس', 'Accounts — cash', 'الدرج والآجل ومستحقات الموردين'],
+    ['go:settings', 'go', 'الإعدادات', 'Settings', 'اللغة والمظهر والطابعات والحسابات']
+  ];
+  GROUPS.go = ['انتقل', 'Go to'];
+  function goOk(t) { var p = t[0].split(':')[1], tb = document.querySelector('.nova-nav [data-page="' + p + '"]'); return !tb || !tb.hidden; }
+  function itemOf(id) { return TOOLS.concat(GO).filter(function (x) { return x[0] === id; })[0]; }
   function rows() {
     var nq = norm(inp.value), first = FIRST[here()] || [];
-    var hits = TOOLS.filter(function (t) { return !nq || norm(t[2] + ' ' + t[3] + ' ' + t[4] + ' ' + GROUPS[t[1]][0]).indexOf(nq) >= 0; });
-    var order = first.concat(Object.keys(GROUPS).filter(function (g) { return first.indexOf(g) < 0; }));
+    var hits = TOOLS.concat(nq ? GO.filter(goOk) : []).filter(function (t) { return !nq || norm(t[2] + ' ' + t[3] + ' ' + t[4] + ' ' + GROUPS[t[1]][0]).indexOf(nq) >= 0; });
+    var order = (nq ? ['go'] : []).concat(first, Object.keys(GROUPS).filter(function (g) { return g !== 'go' && first.indexOf(g) < 0; }));
     return order.map(function (g) { return [g, hits.filter(function (t) { return t[1] === g; })]; }).filter(function (x) { return x[1].length; });
   }
   function draw() {
@@ -1495,13 +1506,21 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     });
     box.innerHTML = h || '<p class="ntp-none" role="status">' + (E ? 'No tool with that name' : 'مفيش أداة بالاسم ده') + '</p>';
     box.querySelectorAll('.ntp-i').forEach(function (b) {
-      var t = TOOLS.filter(function (x) { return x[0] === b.dataset.tool; })[0];
+      var t = itemOf(b.dataset.tool);
       b.querySelector('b').textContent = E ? t[3] : t[2]; var sm = b.querySelector('small'); if (sm) sm.textContent = t[4];
     });
     var on = box.querySelector('.ntp-i.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
   }
   function close() { if (dlg && dlg.open) dlg.close(); }
-  function pick(id) { close(); open(id); }
+  function go(id) {
+    var a = id.split(':'), p = a[1];
+    if (p === 'purchases') { if (window.novaPurShell && innerWidth >= 801) window.novaPurShell.open(''); else location.href = '/purchases'; return; }
+    if (window.novaPurShell && window.novaPurShell.isOpen()) window.novaPurShell.leave('#' + p);
+    if (p === 'reports' && a[2]) window.__novaRepSec = a[2];
+    if (window.novaSwitchPage) window.novaSwitchPage(p);
+    if (p === 'reports' && a[2]) setTimeout(function () { var b = document.querySelector('.rep-secs [data-rsec="' + a[2] + '"]'); if (b && !b.classList.contains('active')) b.click(); }, 80);
+  }
+  function pick(id) { close(); if (/^go:/.test(id)) go(id); else open(id); }
   function build() {
     dlg = document.createElement('dialog'); dlg.id = 'novaToolsPal'; dlg.className = 'ntp'; dlg.setAttribute('aria-label', 'الأدوات'); dlg.dir = 'rtl';
     dlg.innerHTML = '<div class="ntp-top">' + ICO + '<input type="search" autocomplete="off" aria-label="دوّر على أداة"><kbd>Esc</kbd></div><div class="ntp-list" role="listbox"></div>';
@@ -1522,7 +1541,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     if (!allowed()) return;
     if (!dlg) build();
     if (dlg.open) { close(); return; }
-    inp.placeholder = en() ? 'Find a tool… (Ctrl+K)' : 'دوّر على أداة… (Ctrl+K)';
+    inp.placeholder = en() ? 'Find a tool or page… (Ctrl+K)' : 'دوّر على أداة أو صفحة… (Ctrl+K)';
     inp.value = ''; sel = 0; draw(); dlg.showModal(); inp.focus();
   }
   function title(id) { var t = TOOLS.filter(function (x) { return x[0] === id; })[0]; return t ? (en() ? t[3] : t[2]) : ''; }
