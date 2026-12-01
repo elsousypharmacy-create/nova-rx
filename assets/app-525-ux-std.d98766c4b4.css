@@ -1,8 +1,8 @@
 :root{--ux-go:#15803d;--ux-go-h:#166534;--ux-r:12px;--ux-h:44px;--ux-h-sm:36px;--ux-mut-l:#566372;--ux-link-l:#0b6ea8}
 
-html body :is(#btnCheckout,#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2){background:var(--ux-go)!important;background-image:none!important;border-color:var(--ux-go)!important;color:#fff!important}
-html body :is(#btnCheckout,#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2):hover{background:var(--ux-go-h)!important}
-html body :is(#btnCheckout,#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2) :is(span,b,strong){color:#fff!important}
+html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2){background:var(--ux-go)!important;background-image:none!important;border-color:var(--ux-go)!important;color:#fff!important}
+html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2):hover{background:var(--ux-go-h)!important}
+html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPrintDay):not(#ux0#ux1#ux2) :is(span,b,strong){color:#fff!important}
 
 html body :is(.nova-cust-en,.nova-tier-badge){font-size:13px!important}
 html body #btnAddLoyalty .nx-k:not(#ux0#ux1#ux2){font-size:12px!important}
@@ -439,3 +439,4 @@ html body #novaPageView .nx-sum:not(:has(>.row))>.big:not(#ux0#ux1#ux2){height:7
  html body #novaPageView .nova-inv-tools>.nova-inventory-action:not(#ux0#ux1#ux2){min-width:0!important;padding:0 6px!important}
  html body #novaPageView .nova-inv-tools>.nova-inventory-action svg:not(#ux0#ux1#ux2){display:none}}
 html body #novaPageView .rep-act-go:not(#ux0#ux1#ux2){height:44px!important;min-height:44px!important}
+html[data-nova-theme=light] :focus-visible{outline-color:#0b6ea8!important}

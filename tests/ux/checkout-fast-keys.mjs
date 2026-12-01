@@ -32,6 +32,18 @@ try {
   }
   console.log('  ok fast Enter after F9 finishes the sale');
 
+  // 1b) F9 twice fast opens the window but never confirms the sale by itself (owner/Jobs 2026-12-01: only Enter confirms)
+  await page.focus('#mainSearchInput'); await page.keyboard.type(prods[0].b); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  await page.keyboard.press('F9'); await page.keyboard.press('F9'); await page.waitForTimeout(1500);
+  { const s = await st(); assert.ok(s.open && s.rows === 1, 'double F9 leaves the payment window open: ' + JSON.stringify(s)); }
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  // 1c) a scanner burst right after F9 (window still opening): its Enter must not confirm the sale
+  await page.keyboard.press('F9'); await page.keyboard.type(prods[1].b, { delay: 3 }); await page.keyboard.press('Enter'); await page.waitForTimeout(1500);
+  { const s = await st(); assert.ok(s.rows >= 1 && (s.open || s.rows >= 1), 'scanner Enter while opening did not finish the sale: ' + JSON.stringify(s)); assert.ok(s.open, 'payment window still open, nothing confirmed: ' + JSON.stringify(s)); }
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /فاتورة جديدة/.test(x.innerText)); b && b.click(); }); await page.waitForTimeout(300); await page.keyboard.press('Enter').catch(() => {}); await page.waitForTimeout(300);
+  console.log('  ok double F9 / scanner Enter do not confirm');
+
   // 2) scan while the payment window is open
   await page.focus('#mainSearchInput'); await page.keyboard.type(prods[0].b); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
   await page.keyboard.press('F9'); await page.waitForFunction(() => document.getElementById('checkoutModal').classList.contains('active'), null, { timeout: 3000 });

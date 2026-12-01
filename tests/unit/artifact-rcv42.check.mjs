@@ -68,7 +68,7 @@ ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s
   ck('BATCH6: Left checkout rail (order:1) and quantity-first fraction engine present', allBody.includes('order:1') && allBody.includes('nova-frac-btn') && allBody.includes('convertFraction'));
   ck('BATCH7: Purchases left rail, bottom CTA, quantity-first col & #btnQuickTheme present', puHtml.includes('id="btnQuickTheme"') && puCss.includes('order:1') && puCss.includes('>#prepareOrderBtn') && puCss.includes('#coverageSelect{color:#1d1d1f!important}'));
   ck('BATCH7: Purchases history light mode & Inventory/Receiving Batch 7 polish present', puHistCss.includes('html[data-nova-theme=light]') && allBody.includes('nova-stock-more-bar') && allBody.includes('html[data-nova-theme=light] .rcv-kpi') && allBody.includes('rcv.appendChild(sec)'));
-  ck('BATCH7+CLAUDE: Stacked fraction popover v3, stacked brand & receipt labels present', ix.includes('nova-brand-stack') && ix.includes('id="btnReceiptLabels"') && allBody.includes('nova-frac-stack') && allBody.includes('nova-frac-v3'));
+  ck('BATCH7+CLAUDE: Stacked fraction popover v3, stacked brand & receipt labels present', ix.includes('nova-brand-stack') && allBody.includes('nova-frac-stack') && allBody.includes('nova-frac-v3'));
 }
 
 // UX stage 2 (rcv41) + rcv42

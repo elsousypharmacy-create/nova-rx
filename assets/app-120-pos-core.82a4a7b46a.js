@@ -1328,7 +1328,7 @@
 
           if (state.mode === "CUSTOMER" && query === "") {
             setSearchMode("PRODUCT");
-            showToast("Customer skipped (Walk-in). Switched to Product Scan mode.");
+            showToast(novaEn() ? "Walk-in customer. Scan or search items." : "عميل نقدي. امسح أو دوّر على الصنف.");
             return;
           }
 
@@ -1351,7 +1351,7 @@
             setSearchMode("PRODUCT");
             elements.mainSearchInput.value = query;
             handleSearchInput({ target: elements.mainSearchInput });
-            showToast("No customer found. Searching medicines instead.");
+            showToast(novaEn() ? "No customer found. Searching items instead." : "مفيش عميل بالاسم ده. بدوّر في الأصناف.");
             return;
           }
 
@@ -1386,12 +1386,9 @@
           if (state.suggestions.length > 0) {
             const selected = state.suggestions[Math.max(0, state.selectedIndex)];
             if (state.mode === "CUSTOMER") {
-              if (state.selectedIndex < 0) {
-                showToast(novaEn() ? "Choose a customer from the results." : "اختار عميل من النتايج.");
-                return;
-              }
               attachCustomer(selected);
               setSearchMode("PRODUCT");
+              elements.mainSearchInput.value = ""; closeSuggestions();
             } else {
               addProductWithQty(selected, lineQty);
               elements.mainSearchInput.value = "";
@@ -2257,7 +2254,7 @@
         if (window.novaStaff && !window.novaStaff.allow('sale.create')) { if (!window.novaStaff.current()) window.novaStaff.check(); else showToast(novaEn() ? 'Your role cannot finalize a sale.' : 'دورك ما يسمحش بإتمام البيع.', 'error'); return; }
         const { grandTotal, totalQty } = recalculateFinancials();
         if (totalQty === 0) {
-          showToast("Cannot checkout an empty invoice.", "error");
+          showToast(novaEn() ? "The invoice is empty. Add an item first." : "الفاتورة فاضية. ضيف صنف الأول.", "error");
           return;
         }
 
@@ -2376,10 +2373,10 @@
           isArchived(sale) { return !!(sale && sale._archivedAt && !readRO().some(x => x.id === sale.id)); },
           add(sale) {
             try {
-              const all = read();
+              const all = readRO().slice();
               if (all.some(x => x.id === sale.id)) return true;
               all.unshift(sale);
-              localStorage.setItem(KEY, JSON.stringify(all.slice(0, MAX)));
+              const keep = all.slice(0, MAX); localStorage.setItem(KEY, JSON.stringify(keep)); novaMemo('sales', () => keep, [KEY]);
               try { if (window.novaSync) window.novaSync.afterSale(sale); } catch (_) { }
               return true;
             } catch (_) { return false; }
@@ -3825,7 +3822,7 @@
         { let t = 0, s = '', prev = ''; const ci = elements.inputCashReceived;
           ci.addEventListener("keydown", e => { const now = performance.now(); if (/^\d$/.test(e.key)) { if (now - t > 50) { s = ''; prev = ci.value; } s += e.key; t = now; return; }
             const c = s; s = ''; if (e.key !== "Enter" || c.length < 6 || now - t > 100) return;
-            e.preventDefault(); e.stopPropagation(); ci.value = prev; ci.dispatchEvent(new Event("input")); if (findExactBarcodeProduct(c)) closeCheckout(); if (window.novaScanner.scan(c).ok) openCheckout(); }); }
+            e.preventDefault(); e.stopPropagation(); ci.value = prev; ci.dispatchEvent(new Event("input")); if (findExactBarcodeProduct(c)) closeCheckout(); const r = window.novaScanner.scan(c); if (r.ok) { openCheckout(); showToast((novaEn() ? 'Added: ' : 'اتضاف: ') + escH(r.product.name)); } }); }
         elements.inputCashReceived.addEventListener("input", e => {
           const { grandTotal } = recalculateFinancials();
           refreshChange();
@@ -3891,7 +3888,6 @@
         };
         elements.btnCloseReceipt.addEventListener("click", closeReceiptModal);
         elements.btnReceiptNewSale.addEventListener("click", closeReceiptModal);
-        { const rl = document.getElementById("btnReceiptLabels"); if (rl) rl.addEventListener("click", () => { closeReceiptModal(); const sl = document.getElementById("btnSaleLabels"); if (sl) sl.click(); }); }
         elements.btnPrintReceiptBtn.addEventListener("click", () => {
           window.novaReceipt.print();
         });
@@ -3912,6 +3908,7 @@
         });
 
         window.addEventListener("keydown", e => {
+          if (/^\d$/.test(e.key)) state.lastDigitAt = e.timeStamp;
           const checkoutOpen = elements.checkoutModal.classList.contains("active");
           const payHotkey = { F10: "card", F11: "credit", F12: "cash" }[e.key] || ((e.key === "c" || e.key === "C") && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName) ? "cash" : null);
           if (checkoutOpen && payHotkey) {
@@ -3967,12 +3964,10 @@
             e.preventDefault();
             if (elements.checkoutModal.classList.contains("active")) {
               confirmPayment();
-            } else if (state.checkoutOpening) {
-              if (e.timeStamp > state.checkoutOpeningAt) state.confirmQueued = true;
-            } else {
+            } else if (!state.checkoutOpening) {
               openCheckout();
             }
-          } else if (e.key === "Enter" && state.checkoutOpening && e.timeStamp > state.checkoutOpeningAt) {
+          } else if (e.key === "Enter" && state.checkoutOpening && e.timeStamp > state.checkoutOpeningAt && e.timeStamp - (state.lastDigitAt || 0) > 100) {
             e.preventDefault(); state.confirmQueued = true;
           } else if (e.key === "Enter" && elements.checkoutModal.classList.contains("active")) {
             if (e.target && (e.target.id === "btnCancelCheckout" || e.target.id === "btnCloseCheckout" || e.target.id === "checkoutAddCustomer")) return;

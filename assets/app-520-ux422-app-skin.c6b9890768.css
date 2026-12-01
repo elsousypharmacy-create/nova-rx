@@ -528,8 +528,8 @@ html body .invoice-table .col-item .item-title{font-size:16px!important;font-wei
 @media(hover:none) and (pointer:coarse){html body :is(.kbd-hint,.nx-k,.btn-checkout kbd){display:none!important}}
 html body.nova-rail .nova-rail-foot>#btnSaleLabels{background:#16232b!important;border:1px solid #387e9e!important;color:#bfe3f2!important}
 html[data-nova-theme=light] body.nova-rail .nova-rail-foot>#btnSaleLabels{background:#e8f4fa!important;border-color:#8fc4dc!important;color:#0b5f85!important}
-html body #receiptModal .nova-receipt-labels{display:inline-flex;align-items:center;gap:6px;min-height:46px;background:#16232b;border:1px solid #387e9e;color:#bfe3f2}
-html[data-nova-theme=light] body #receiptModal .nova-receipt-labels{background:#e8f4fa!important;border-color:#8fc4dc!important;color:#0b5f85!important}
+
+
 html body.nova-rail .nova-sale-actions>#btnSaleLabels{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:0 14px!important;border-radius:12px!important;font-size:14px!important;font-weight:800!important;white-space:nowrap;background:#16232b!important;border:1px solid #387e9e!important;color:#bfe3f2!important}
 html[data-nova-theme=light] body.nova-rail .nova-sale-actions>#btnSaleLabels{background:#e8f4fa!important;border-color:#8fc4dc!important;color:#0b5f85!important}
 html[dir=ltr] .invoice-table .col-item .item-title{direction:ltr!important;text-align:left!important}

@@ -1,4 +1,4 @@
-// Startup diet CSS (queue 9b, Gemini draft reviewed by a second account, applied by Claude B): the 6 lazy-only stylesheets
+// Startup diet CSS (queue 9b, Gemini draft reviewed by a second account, applied by Claude B): the 7 lazy-only stylesheets
 // are not render-blocking, load before the lazy JS in cascade order, and the POS looks identical.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -14,6 +14,7 @@ const LAZY_CSS_PATTERNS = [
   /\/supplier-lookup\.css$/,
   /\/assets\/app-180-sticker-studio\.[0-9a-f]+\.css$/,
   /\/assets\/app-200-nova-sticker-oneclick\.[0-9a-f]+\.css$/,
+  /\/assets\/app-211-labels-panel-lazy\.[0-9a-f]+\.css$/,
   /\/assets\/app-320-ux430-wa-kpi-css\.[0-9a-f]+\.css$/,
   /\/assets\/app-450-nova-setup-wizard-css\.[0-9a-f]+\.css$/,
   /\/assets\/app-480-ux-p30-receiving\.[0-9a-f]+\.css$/,
@@ -188,7 +189,7 @@ try {
     };
   }, LAZY_CSS_PATTERNS.map((r) => r.source));
 
-  assert.equal(preCheck.prefetches, 6, `Expected 6 lazy CSS prefetch links, found ${preCheck.prefetches}`);
+  assert.equal(preCheck.prefetches, 7, `Expected 7 lazy CSS prefetch links, found ${preCheck.prefetches}`);
   assert.equal(preCheck.loadedLazy, 0, 'Lazy CSS stylesheets should not be attached before load');
   assert.deepEqual(preCheck.activeLazySheets, [], `Lazy CSS already in document.styleSheets: ${preCheck.activeLazySheets.join(', ')}`);
   assert.equal(preCheck.hasApi, true, 'window.novaLazy.load() must exist');
@@ -216,7 +217,7 @@ try {
   await page.evaluate(() => window.novaLazy.load());
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-  // Verify all 6 lazy stylesheets are attached, parsed, and loaded BEFORE lazy scripts ran
+  // Verify all 7 lazy stylesheets are attached, parsed, and loaded BEFORE lazy scripts ran
   const { loadedSheets, orderCheck } = await page.evaluate(() => {
     const links = Array.from(document.querySelectorAll('link[rel="stylesheet"][data-nova-lazy-css-loaded]'));
     return {
@@ -228,15 +229,15 @@ try {
     };
   });
 
-  assert.equal(loadedSheets.length, 6, `Expected 6 loaded lazy stylesheets, got ${loadedSheets.length}`);
+  assert.equal(loadedSheets.length, 7, `Expected 7 loaded lazy stylesheets, got ${loadedSheets.length}`);
   for (const s of loadedSheets) {
     assert.ok(s.rules > 0, `Lazy stylesheet ${s.href} loaded with 0 CSS rules`);
   }
   if (orderCheck.firstLazyScriptSrc) {
     assert.equal(
       orderCheck.firstLazyScriptSawLoadedCss,
-      6,
-      `Expected all 6 lazy CSS files loaded before first lazy script (${orderCheck.firstLazyScriptSrc}), saw ${orderCheck.firstLazyScriptSawLoadedCss}`
+      7,
+      `Expected all 7 lazy CSS files loaded before first lazy script (${orderCheck.firstLazyScriptSrc}), saw ${orderCheck.firstLazyScriptSawLoadedCss}`
     );
   }
 
@@ -315,7 +316,7 @@ try {
   // 6. Assert zero page errors
   assert.deepEqual(pageErrors, [], `Page errors detected: ${pageErrors.join(' | ')}`);
 
-  console.log('PASS: lazy-css.mjs — 6 lazy stylesheets deferred, loaded before lazy JS in cascade order, POS unchanged, all screens styled, 0 errors.');
+  console.log('PASS: lazy-css.mjs — 7 lazy stylesheets deferred, loaded before lazy JS in cascade order, POS unchanged, all screens styled, 0 errors.');
 } finally {
   await browser.close();
   server.close();
