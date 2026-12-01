@@ -31,7 +31,8 @@ try {
   assert.match(await sec.innerText(), /300/, 'balance 300 left');
   assert.equal(await p.evaluate(() => window.novaCashOut.list().reduce((t, x) => t + x.amount, 0)), 200, 'cash out recorded');
   // the shift close subtracts it right away (the reports page re-renders after a cash-out; no navigation needed)
-  await p.waitForTimeout(800); await p.locator('#novaSupplierAccountsSection').waitFor();
+  await p.waitForTimeout(800); assert.ok(await sec.isVisible(), 'paying a supplier keeps the tool open');
+  await p.evaluate(() => window.novaSwitchPage('reports')); await p.waitForTimeout(800); // the reports page renders fresh
   const after = await p.evaluate(() => window.__novaRepData.expected);
   assert.equal(Math.round((before - after) * 100) / 100, 200, 'expected drawer dropped by the cash payment (' + before + ' → ' + after + ')');
   await p.evaluate(() => window.novaSwitchPage('shift')); await p.waitForTimeout(600); // Q21-2f: «الوردية» entry
