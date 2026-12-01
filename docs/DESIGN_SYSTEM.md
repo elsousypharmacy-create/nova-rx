@@ -1,5 +1,7 @@
 # NOVA Rx — Design System
 
+> **Superseded (2026-12-01):** the design bible is now [`docs/ux/DESIGN-SYSTEM.md`](ux/DESIGN-SYSTEM.md). This older note is kept for history only.
+
 ## Direction
 
 Arabic RTL, Cairo typography, deep navy surfaces, restrained medical-blue accents and high-contrast text. Landscape tablet density takes priority while preserving keyboard, pointer and touch operation.
