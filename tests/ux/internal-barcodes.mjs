@@ -183,12 +183,14 @@ try {
       sw: document.documentElement.scrollWidth,
       cw: document.documentElement.clientWidth,
       small,
-      bg: getComputedStyle(c).backgroundColor
+      bg: getComputedStyle(c).backgroundColor,
+      theme: document.documentElement.dataset.novaTheme
     };
   });
   assert.ok(lay.sw <= lay.cw, 'no horizontal overflow at 390px: ' + lay.sw + '>' + lay.cw);
   assert.equal(lay.small, 0, 'all visible controls are at least 44px high');
-  assert.ok(lay.bg.match(/[0-9]+/g).slice(0, 3).every((n) => +n < 50), 'dark card background: ' + lay.bg);
+  /* TOOL-STD (2026-12-01): the card follows the app theme — dark in night mode, white in day mode */
+  assert.ok(lay.bg.match(/[0-9]+/g).slice(0, 3).every((n) => (lay.theme === 'light' ? +n > 240 : +n < 50)), lay.theme + ' card background: ' + lay.bg);
 
   assert.equal(errors.length, 0, 'page errors: ' + errors.join('|'));
   console.log('internal-barcodes PASS');
