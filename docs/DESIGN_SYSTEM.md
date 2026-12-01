@@ -1,6 +1,6 @@
 # NOVA Rx — Design System
 
-> **Superseded (2026-12-01):** the design bible is now [`docs/ux/DESIGN-SYSTEM.md`](ux/DESIGN-SYSTEM.md). This older note is kept for history only.
+> **Superseded (2026-12-01):** the Core (design system) is now [`docs/ux/DESIGN-SYSTEM.md`](ux/DESIGN-SYSTEM.md). This older note is kept for history only.
 
 ## Direction
 
