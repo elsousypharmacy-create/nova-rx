@@ -117,11 +117,17 @@
     var closeBtn = document.getElementById('novaShiftDo');
     if (closeBtn) { closeBtn.disabled = false; closeBtn.removeAttribute('aria-disabled'); }
     var fltInput = document.getElementById('novaShiftFloat');
+    var hadPriorClosings = readJson(CLOSINGS_KEY, []).length > 0;
     if (fltInput) {
       fltInput.value = String(num);
       fireEvent(fltInput, 'change');
     }
-    renderStatusBox();
+    syncShiftState(true);
+    if (hadPriorClosings && window.novaSwitchPage && document.body && document.body.dataset && document.body.dataset.novaView === 'shift') {
+      window.novaSwitchPage('reports', 'shift');
+    } else {
+      renderStatusBox();
+    }
     if (typeof window.showToast === 'function') {
       window.showToast(t('openedToast'), 'success');
     }
@@ -288,12 +294,26 @@
     inputs['200'].focus();
   }
 
+  function syncShiftState(isOpen) {
+    var stName = isOpen ? 'open' : 'closed';
+    var panel = document.getElementById('novaShiftClose');
+    if (panel) panel.dataset.shiftState = stName;
+    var view = document.getElementById('novaPageView');
+    if (view && document.body && document.body.dataset && document.body.dataset.novaView === 'shift') {
+      view.dataset.shiftState = stName;
+    }
+  }
+
   function renderStatusBox() {
     var box = document.getElementById('novaShiftOpenBox');
     if (!box) return;
     while (box.firstChild) box.removeChild(box.firstChild);
     var st = getState();
-    if (!st.openedAt) {
+    var lastCls = readJson(CLOSINGS_KEY, []);
+    var lastAt = Array.isArray(lastCls) && lastCls.length ? (Number(lastCls[lastCls.length - 1].at) || 0) : 0;
+    var isOpen = !!(st.openedAt && !(Math.max(Number(st.closedAt) || 0, lastAt) >= Number(st.openedAt)));
+    syncShiftState(isOpen);
+    if (!isOpen) {
       box.appendChild(el('span', { style: 'font-weight:600;' }, t('notOpen')));
       var btn = el('button', {
         id: 'novaShiftOpenBtn', type: 'button', className: 'btn btn-primary', style: 'min-height:44px;'

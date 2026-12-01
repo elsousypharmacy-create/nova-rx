@@ -109,18 +109,22 @@
     var sales = [];
     var returns = [];
 
+    var shiftObj = safeReadJSON('nova-rx-shift-v1') || {};
+    var shiftOpenedAt = toNum(shiftObj.openedAt);
+    var fetchFrom = (isFinite(shiftOpenedAt) && shiftOpenedAt > 0) ? Math.min(lastWeek.start, shiftOpenedAt) : lastWeek.start;
+
     if (hasSalesApi) {
       try {
-        var sList = window.novaSales.list();
+        var sList = typeof window.novaSales.uiList === 'function' ? window.novaSales.uiList(fetchFrom) : window.novaSales.list();
         if (Array.isArray(sList)) sales = sList;
       } catch (e) {
         hasSalesApi = false;
       }
     }
 
-    if (window.novaSales && typeof window.novaSales.returns === 'function') {
+    if (window.novaSales && (typeof window.novaSales.uiReturns === 'function' || typeof window.novaSales.returns === 'function')) {
       try {
-        var rList = window.novaSales.returns();
+        var rList = typeof window.novaSales.uiReturns === 'function' ? window.novaSales.uiReturns() : window.novaSales.returns();
         if (Array.isArray(rList)) returns = rList;
       } catch (e) {}
     }
@@ -138,8 +142,6 @@
       }
     }
 
-    var shiftObj = safeReadJSON('nova-rx-shift-v1') || {};
-    var shiftOpenedAt = toNum(shiftObj.openedAt);
     var shiftFloat = toNum(shiftObj.float);
     if (!isFinite(shiftFloat)) shiftFloat = 0;
     var inDrawer = function (ms) {
@@ -234,9 +236,12 @@
       vsLastWeekPct = ((netToday - netLastWeek) / netLastWeek) * 100;
     }
 
-    var expectedCash = (hasSalesApi || hasCashOutStore)
-      ? Math.round((shiftFloat + cashSalesToday - cashRefundsToday + cashDebtToday - cashOutsToday) * 100) / 100
+    var dr = typeof window.novaDrawerExpected === 'function'
+      ? window.novaDrawerExpected({ nowMs: nowMs, sales: sales, returns: returns })
       : null;
+    var expectedCash = dr ? (dr.available ? dr.expected : null) : ((hasSalesApi || hasCashOutStore)
+      ? Math.round((shiftFloat + cashSalesToday - cashRefundsToday + cashDebtToday - cashOutsToday) * 100) / 100
+      : null);
 
     return {
       salesToday: {
@@ -246,11 +251,11 @@
         vsLastWeekPct: vsLastWeekPct
       },
       cashDrawer: {
-        available: hasSalesApi || hasCashOutStore,
+        available: dr ? dr.available : (hasSalesApi || hasCashOutStore),
         expected: expectedCash,
-        cashSales: cashSalesToday,
-        cashRefunds: cashRefundsToday,
-        cashOuts: cashOutsToday
+        cashSales: dr ? dr.cashSales : cashSalesToday,
+        cashRefunds: dr ? dr.cashReturns : cashRefundsToday,
+        cashOuts: dr ? dr.cashOut : cashOutsToday
       }
     };
   }
@@ -335,7 +340,8 @@
         var p = products[i];
         if (!p) continue;
 
-        var pStock = toNum(p.stock);
+        var rawStock = typeof window.novaStockNow === 'function' ? window.novaStockNow(p) : p.stock;
+        var pStock = (rawStock === null || rawStock === undefined || rawStock === '') ? NaN : toNum(rawStock);
         if (isFinite(pStock)) {
           lowAvailable = true;
           if (pStock <= 0) {
@@ -699,13 +705,13 @@
       }
     }));
 
-    // 2. كاش الدرج المتوقع
+    // 2. المتوقع في الدرج
     var cashSub = data.cashDrawer.available
       ? ('مبيعات كاش: ' + fmtMoney(data.cashDrawer.cashSales) + ' | مصروف: ' + fmtMoney(data.cashDrawer.cashOuts))
       : '—';
     grid.appendChild(createTile({
       id: 'cash-drawer',
-      label: 'كاش الدرج المتوقع',
+      label: 'المتوقع في الدرج',
       value: fmtMoney(data.cashDrawer.expected),
       sub: cashSub,
       onClick: function () {
@@ -866,6 +872,12 @@
     }
 
     mountIfNeeded();
+    window.addEventListener('nova-archive-loaded', function () {
+      if (!isReportsActive()) return;
+      var ex = document.getElementById(SECTION_ID);
+      if (ex && ex.parentNode) ex.parentNode.removeChild(ex);
+      mountIfNeeded();
+    });
   }
 
   init();
