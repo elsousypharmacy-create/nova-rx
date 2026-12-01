@@ -360,6 +360,7 @@ html[data-nova-theme=light] body #novaPageView:is([data-view=tool],.nx-rep[data-
 }
 html body #novaProfitSlow :is(th,.nps-sub,.nps-section-title):not(#ux0#ux1#ux2){font-size:13px!important;color:var(--ux-muted,#566372)!important;opacity:1!important}
 html[data-nova-theme=dark] body #novaProfitSlow :is(th,.nps-sub,.nps-section-title):not(#ux0#ux1#ux2){color:#9aa7b4!important}
+html:not([data-nova-theme=dark]) body :is(#novaPayBreakdown>div>span>small,#novaTopSellers>div>span,#novaRepMoney>.rep-card>small,#novaRepMoney>.rep-card>span,#novaIncomeCard thead th):not(#ux0#ux1#ux2){color:var(--ux-muted,#566372)!important;opacity:1!important}
 html body #novaPageView.nova-inv2 .inv-links:not(#ux0#ux1#ux2){display:flex;flex-direction:column;gap:8px}
 html body #novaPageView.nova-inv2 .inv-link:not(#ux0#ux1#ux2){height:44px;padding:0 16px;border-radius:12px;text-align:start;font:600 14px/1 inherit;cursor:pointer;background:#151a21;border:.8px solid #2c343e;color:#e8eef4;transition:background .15s}
 html body #novaPageView.nova-inv2 .inv-link:hover:not(#ux0#ux1#ux2){background:#1c2229}

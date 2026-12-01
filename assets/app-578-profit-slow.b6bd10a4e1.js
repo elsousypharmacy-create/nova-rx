@@ -60,7 +60,8 @@
     return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 23, 59, 59, 999).getTime();
   }
 
-  function pagePeriod() { var p = window.__novaRepPeriod; return typeof p === 'string' && document.querySelector('#novaPageView.nx-rep') ? p : ''; }
+  function pagePeriod() { var p = window.__novaRepPeriod || 'day'; return typeof p === 'string' && document.querySelector('#novaPageView.nx-rep') ? p : ''; }
+  function perKey() { return pagePeriod() + '|' + (window.__novaRepFrom || '') + '|' + (window.__novaRepTo || ''); }
   function syncPagePeriod() {
     var p = pagePeriod(); if (!p) return false;
     var now = new Date(), today = toDayStr(now);
@@ -631,6 +632,7 @@
   function renderCard() {
     var card = document.getElementById(CARD_ID);
     if (!card) return;
+    card.setAttribute('data-per', perKey());
     while (card.firstChild) card.removeChild(card.firstChild);
 
     var head = el('div', 'nps-head');
@@ -673,7 +675,11 @@
     if (!activeReports) return;
     var pageView = document.getElementById('novaPageView');
     if (!pageView) return;
-    if (document.getElementById(CARD_ID)) return;
+    var had = document.getElementById(CARD_ID);
+    if (had) {
+      if (had.getAttribute('data-per') !== perKey()) { ensuring = true; try { renderCard(); } finally { ensuring = false; } }
+      return;
+    }
 
     ensuring = true;
     try {

@@ -2448,7 +2448,8 @@
         // ARCH-02: screens (not stock) may also need archived invoices. The archive (app/435) keeps a cache of the periods
         // a screen asked for; these helpers merge it with the invoices still here. Stock never uses them (the fold covers it).
         const arch = () => (window.novaArchive && window.novaArchive.cache) || null;
-        const retLS = () => { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.saleId && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
+        const retParse = () => { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.saleId && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
+        const retLS = () => novaMemo('retLS', retParse, [RKEY]).slice(); // 2026-12-01 stress: the invoices list asked once per row (1.2 s with a month of returns)
         const retAll = () => novaMemo('retAll', () => { const a = retLS(), c = arch(); if (!c || !c.returns.length) return a; const ids = new Set(a.map(r => r.id)); return a.concat(c.returns.filter(r => !ids.has(r.id))); }, [RKEY]);
         return {
           list: read,

@@ -2358,7 +2358,8 @@
         const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
         const readRO = () => novaMemo('sales', read, [KEY]);
         const arch = () => (window.novaArchive && window.novaArchive.cache) || null;
-        const retLS = () => { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.saleId && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
+        const retParse = () => { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.saleId && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
+        const retLS = () => novaMemo('retLS', retParse, [RKEY]).slice();
         const retAll = () => novaMemo('retAll', () => { const a = retLS(), c = arch(); if (!c || !c.returns.length) return a; const ids = new Set(a.map(r => r.id)); return a.concat(c.returns.filter(r => !ids.has(r.id))); }, [RKEY]);
         return {
           list: read,

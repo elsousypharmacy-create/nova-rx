@@ -11754,9 +11754,9 @@
   function cairoMonth(ms) {
     var d = new Date(ms || Date.now());
     try {
-      var parts = new Intl.DateTimeFormat('en-GB', {
+      var parts = (cairoMonth.f || (cairoMonth.f = new Intl.DateTimeFormat('en-GB', {
         timeZone: TZ, year: 'numeric', month: '2-digit'
-      }).formatToParts(d);
+      }))).formatToParts(d);
       var m = {};
       for (var i = 0; i < parts.length; i++) m[parts[i].type] = parts[i].value;
       return m.year + '-' + m.month;
