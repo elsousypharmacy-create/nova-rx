@@ -526,7 +526,7 @@
         return;
       }
       var used = st.lines.filter(function (l) { return l.key || l.name || l.qty || bonusRaw(l) || l.lot; });
-      if (!used.length) { msg('ضيف صنف واحد على الأقل'); return; }
+      if (!used.length) { msg('أضف صنف واحد على الأقل'); return; }
       var id = 'RCV-' + window.novaStock.newKey();
       var now = new Date(), t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()), soon = t0 + 90 * 864e5, out = [], short = 0;
       for (var i = 0; i < st.lines.length; i++) {

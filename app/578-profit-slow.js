@@ -463,7 +463,7 @@
 
     var kpis = el('div', 'nps-kpis');
     var kpiList = [
-      { l: t('صافي المبيعات', 'Net sales'), v: fmtMoney(data.revenue) },
+      { l: t('المبيعات بعد مرتجعها', 'Sales net of their returns'), v: fmtMoney(data.revenue) },
       { l: t('التكلفة', 'Cost'), v: fmtMoney(data.cost) },
       { l: t('مجمل الربح', 'Gross Profit'), v: fmtMoney(data.profit) },
       { l: t('هامش الربح %', 'Profit Margin %'), v: fmtPct(data.marginPct) }

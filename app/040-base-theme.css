@@ -1370,8 +1370,7 @@ body{font-family:"Cairo",Tahoma,Arial,sans-serif}
 .nova-page-view[hidden]{display:none}
 .nova-invoice-search{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0c0e12;padding:8px 0;margin-bottom:8px}
 .nova-invoice-search .nova-page-search{flex:1;min-width:0;min-height:48px;margin:0}
-.nova-invoice-search button,.nova-invoice-number{min-width:48px;min-height:48px}
-.nova-invoice-search button{display:grid;place-items:center}
+.nova-invoice-number{min-width:48px;min-height:48px}
 .nova-invoice-search-status:not(:empty){flex-basis:100%;color:#ffb4a8}
 .nova-invoice-number{background:none;border:0;color:#9edcf4;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .nova-invoice-row{cursor:pointer}

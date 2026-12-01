@@ -30,7 +30,7 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
   await page.evaluate(() => document.querySelector('.nova-tab[data-page=products]').click());
   await page.waitForSelector('#novaStockChips');
   const rows = () => page.locator('#novaRows tr').count();
-  const cnt = k => page.locator(`[data-chip-count="${k}"]`).innerText().then(Number);
+  const cnt = k => page.locator(`[data-chip-count="${k}"]`).innerText().then((s) => Number(s.replace(/,/g, "")));
   const total = await rows();
   check(await cnt('all') === total, `${tag}all chip = rows (${total})`);
   const low = await cnt('low');
