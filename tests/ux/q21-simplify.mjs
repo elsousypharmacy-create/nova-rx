@@ -123,9 +123,9 @@ try {
   // ---- phone: bottom nav per role ----
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844 });
-    assert.deepEqual(await bottomNav(page), ['البيع', 'الفواتير', 'الوردية', 'المخزون', 'المزيد'], 'owner bottom nav');
+    assert.deepEqual(await bottomNav(page), ['البيع', 'الوردية', 'الطلبيات', 'المخزون', 'المزيد'], 'owner bottom nav (PHONE-NAV: desktop order)');
     await page.locator('#novaBottomNav [data-bnav=more]').click();
-    assert.deepEqual(await page.locator('#novaMoreSheet .nms-item').allInnerTexts(), ['العملاء', 'الحسابات', 'الأدوات', 'الطلبيات والاستلام', 'الإعدادات', 'التوصيل'], 'owner «المزيد» (DLV-02 adds التوصيل)');
+    assert.deepEqual(await page.locator('#novaMoreSheet .nms-item').allInnerTexts(), ['الحسابات', 'الفواتير', 'العملاء', 'الأدوات', 'الإعدادات', 'التوصيل'], 'owner «المزيد» (DLV-02 adds التوصيل)');
     await page.locator('#novaMoreSheet [data-more=tools]').click();
     await page.waitForSelector('#novaToolsPal[open] .ntp-i', { timeout: 10000 });
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);

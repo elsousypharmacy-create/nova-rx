@@ -52,16 +52,16 @@
     shift: 'M4 7h16v12H4z M4 11h16 M9 15h6 M8 7V5h8v2',
     purchases: 'M4 6h16 M4 12h10 M4 18h7 M18 14v6 M15 17h6'
   };
-  var ADMIN_MAIN = [['sale', 'البيع'], ['invoices', 'الفواتير'], ['shift', 'الوردية'], ['products', 'المخزون']];
+  var ADMIN_MAIN = [['sale', 'البيع'], ['shift', 'الوردية'], ['purchases', 'الطلبيات', '/purchases'], ['products', 'المخزون']];
   var STAFF_MAIN = [['sale', 'البيع'], ['invoices', 'الفواتير'], ['customers', 'العملاء'], ['purchases', 'الطلبيات', '/purchases'], ['shift', 'الوردية']];
   var MORE = [
-    ['customers', 'العملاء'],
     ['reports', 'الحسابات'],
+    ['invoices', 'الفواتير'],
+    ['customers', 'العملاء'],
     ['tools', 'الأدوات'],
-    ['purchases', 'الطلبيات والاستلام', '/purchases'],
     ['settings', 'الإعدادات']
   ];
-  var MORE_PAGES = { customers: 1, receiving: 1, reports: 1, settings: 1, tools: 1 };
+  var MORE_PAGES = { customers: 1, invoices: 1, receiving: 1, reports: 1, settings: 1, tools: 1 };
   function isAdmin() { return document.documentElement.classList.contains('nova-role-admin'); }
   var css = ''
     + '#novaBottomNav{display:none}'

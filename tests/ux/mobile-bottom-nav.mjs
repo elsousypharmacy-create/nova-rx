@@ -30,7 +30,8 @@ try {
   await bar.locator('[data-bnav="more"]').click();
   const sheet = p.locator('#novaMoreSheet [role="dialog"]');
   await sheet.waitFor();
-  assert.equal(await sheet.locator('a[href="/purchases"]').count(), 1);
+  assert.equal(await bar.locator('[data-bnav="purchases"]').count(), 1, 'PHONE-NAV: الطلبيات is in the bar (desktop order)');
+  assert.equal(await sheet.locator('[data-more="reports"], .nms-item').first().innerText(), 'الحسابات', '«الحسابات» first in «المزيد»');
   await p.keyboard.press('Escape');
   await sheet.waitFor({ state: 'detached' });
   assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-bnav')), 'more');

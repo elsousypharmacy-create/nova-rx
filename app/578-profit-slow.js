@@ -493,7 +493,8 @@
     tbl1.appendChild(thead1);
 
     var tbody1 = el('tbody');
-    var limit = state.showAll ? data.items.length : Math.min(50, data.items.length);
+    var CAP = innerWidth < 801 ? 10 : 50;   // PHONE-REP: 10 items on a phone (50 made a 7-screen page), «عرض الكل» shows the rest
+    var limit = state.showAll ? data.items.length : Math.min(CAP, data.items.length);
     if (limit === 0) {
       var er1 = el('tr');
       var ec1 = el('td', 'nps-empty', t('لا توجد مبيعات في هذه الفترة', 'No sales in this period'));
@@ -521,7 +522,7 @@
     wrap1.appendChild(tbl1);
     body.appendChild(wrap1);
 
-    if (!state.showAll && data.items.length > 50) {
+    if (!state.showAll && data.items.length > CAP) {
       var moreBtn = el('button', 'btn btn-secondary nps-more', t('عرض الكل', 'Show all'));
       moreBtn.type = 'button';
       moreBtn.addEventListener('click', function () {

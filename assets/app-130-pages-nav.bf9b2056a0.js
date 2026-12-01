@@ -1324,14 +1324,37 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     }
   };
 
+  var phoneCssDone = false;
+  function phoneRepCss() {
+    if (phoneCssDone) return; phoneCssDone = true;
+    var out = [];
+    try {
+      [].forEach.call(document.styleSheets, function (sh) {
+        var rules; try { rules = sh.cssRules; } catch (e) { return; }
+        [].forEach.call(rules || [], function (m) {
+          if (!m.media || !/min-width:\s*801px/.test(m.conditionText || m.media.mediaText) || /max-width/.test(m.conditionText || m.media.mediaText)) return;
+          [].forEach.call(m.cssRules, function (r) {
+            var sel = r.selectorText; if (!sel || sel.indexOf('nx-rep') < 0 || /nx-rail|\.nx-frame\.nx-rep>:not/.test(sel)) return;
+            if (sel.split(',').some(function (x) { return /#novaPageView[^ >]*$/.test(x.trim()); })) return;
+            out.push(r.cssText.replace(/\.nx-frame\.nx-rep/g, '.nx-rep'));
+          });
+        });
+      });
+    } catch (e) {}
+    if (!out.length) return;
+    var st = document.createElement('style'); st.id = 'novaPhoneRepCss'; st.textContent = '@media (max-width:800px){' + out.join(' ') + '}';
+    var after = document.querySelector('link[href*="app-525-ux-std"]');
+    if (after && after.parentNode) after.parentNode.insertBefore(st, after); else document.head.appendChild(st);
+  }
   function layout() {
     var v = document.getElementById('novaPageView'); if (!v) return;
     var page = document.body.dataset.activePage, fn = PAGES[page];
     var old = v.querySelector(':scope > .nx-rail');
-    if (old) { var same = old.dataset.page === page && innerWidth >= 801; v.classList.toggle('nx-frame', same); v.classList.toggle('nx-kpis-moved', same && old.dataset.kpis === '1'); v.classList.toggle('nx-rep', same && page === 'reports'); if (same && page === 'reports') repFill(v); return; }
+    if (old) { var same = old.dataset.page === page && (innerWidth >= 801 || page === 'reports'); v.classList.toggle('nx-frame', same); v.classList.toggle('nx-kpis-moved', same && old.dataset.kpis === '1'); v.classList.toggle('nx-rep', same && page === 'reports'); if (same && page === 'reports') repFill(v); return; }
     if (v.classList.contains('nx-settings') && fn === PAGES.settings && v.querySelector(':scope > .nova-set-layout')) return;
     v.classList.remove('nx-frame', 'nx-settings', 'nx-kpis-moved', 'nx-rep');
-    if (!fn || innerWidth < 801) return;
+    if (!fn || (innerWidth < 801 && page !== 'reports')) return;
+    if (innerWidth < 801) phoneRepCss();
     var spec = fn(v); if (!spec) return;
     if (spec.css) { v.classList.add('nx-frame', spec.css); return; }
     var rail = document.createElement('aside'); rail.className = 'nx-rail'; rail.dataset.page = page; if (v.classList.contains('nx-kpis-moved')) rail.dataset.kpis = '1'; rail.setAttribute('aria-label', (function(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}})() ? 'Totals & filters' : 'إجماليات وتصفية');
@@ -1458,7 +1481,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   function allowed() { var t = tab(); return !!t && !t.hidden; }
   var ACCT = { novaExpensesSection: 'exp', novaSupplierAccountsSection: 'sup', novaIncomeCard: 'inc', novaPharmacySwaps: 'swap' };
   function open(id) {
-    if (ACCT[id] && innerWidth >= 801 && window.novaSwitchPage) {
+    if (ACCT[id] && window.novaSwitchPage) {
       window.__novaRepSec = ACCT[id];
       if (window.novaPurShell && window.novaPurShell.isOpen()) window.novaPurShell.leave('#reports');
       window.novaSwitchPage('reports');
