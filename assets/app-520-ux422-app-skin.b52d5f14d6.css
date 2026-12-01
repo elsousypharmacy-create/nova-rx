@@ -111,7 +111,7 @@ html body :is(#novaPageView,.app>main,dialog,.rcv-ov) :is(.btn-secondary,button.
 #novaPageView table th,.nova-page-view table th{font-size:13px}
 #novaPageView .nova-kpi-delta[data-dir=up]{color:#3ddc84}#novaPageView .nova-kpi-delta[data-dir=down]{color:#ff8a8f}
 #helpModal.modal-backdrop.active{background:rgba(0,0,0,.72)!important}
-html body :is(th,small,kbd,.kbd-hint,.nova-sale-number,.nova-held-count,#totalItemsCount,#displaySubtotal,#displayVatLabel,#displayVat,.sidebar-title,.customer-empty-sub,#btnAttachLoyalty,.checkout-mock-note,#modalCustomerInfo,.nova-checkout-customer,.quick-cash-btn,.nova-receipt-width-btn,.nova-printer-toggle,.nova-stock-notice,.nova-product-en-name,.nova-sale-labels,.tot-row span:not(#displayGrandTotal),#novaStockNotice,#btnDismissHelp kbd,.nova-demo-label,.pharmacy-banner-copy span,.nova-held-action span,.discount-title,.discount-title+*,.input-grp label,.input-grp span,.checkout-amount-display .label,.change-due-box .title,.nova-setting-card p,[id*="heckout"] label,[class*="checkout"] label){font-size:13px!important}
+html body :is(th,small,kbd,.kbd-hint,.nova-sale-number,.nova-held-count,#totalItemsCount,#displaySubtotal,#displayVatLabel,#displayVat,.sidebar-title,.customer-empty-sub,#btnAttachLoyalty,.checkout-mock-note,.nova-checkout-customer,.quick-cash-btn,.nova-receipt-width-btn,.nova-printer-toggle,.nova-stock-notice,.nova-product-en-name,.nova-sale-labels,.tot-row span:not(#displayGrandTotal),#novaStockNotice,#btnDismissHelp kbd,.nova-demo-label,.pharmacy-banner-copy span,.nova-held-action span,.discount-title,.discount-title+*,.input-grp label,.input-grp span,.checkout-amount-display .label,.change-due-box .title,.nova-setting-card p,[id*="heckout"] label,[class*="checkout"] label){font-size:13px!important}
 html body :is(#btnCancelCheckout,#btnPrintReceiptBtn,#btnReprintReceipt,#btnExportReceiptPdf,#btnReceiptNewSale,#btnDismissHelp,#btnAttachLoyalty,.quick-cash-btn,.nova-checkout-customer){font-size:14px!important}
 html body :is(.tot-row.grand-total span:first-child,.checkout-mock-note strong){font-size:15px!important;font-weight:700}
 html body #displayGrandTotal{font-size:30px!important;font-weight:800;line-height:1.15}
@@ -810,7 +810,7 @@ html[data-nova-theme=light] #helpModal .modal-card :is(h2,h3,td,th,strong,p,li,s
 html[data-nova-theme=light] #helpModal .modal-card :is(td,th){border-color:#e3e7ec!important}
 html[data-nova-theme=light] #helpModal .modal-card kbd{background:#eef1f5!important;color:#1f2933!important;border:1px solid #cfd6df!important}
 html[data-nova-theme=light] #novaPageView .nova-unit{color:#5b6774!important}
-html[data-nova-theme=light] #checkoutModal :is(label,#modalCustomerInfo):not(#nx0){color:#5b6774!important}
+html[data-nova-theme=light] #checkoutModal label:not(#nx0){color:#5b6774!important}
 html[data-nova-theme=light] #checkoutModal #checkoutExtras:not(#nx0){border-top-color:#e3e7ec!important}
 html[data-nova-theme=light] body:not(.nova-rail) .pos-root .customer-sidebar .sidebar-header:not(#nx0){background:#fff!important;color:#1f2933!important;border-color:#e3e7ec!important}
 html[data-nova-theme=light] body:not(.nova-rail) .pos-root #customerEmptyBox:not(#nx0){background:#f7f9fb!important;border-color:#d5dbe3!important;color:#3d4853!important}
@@ -905,7 +905,7 @@ html[data-nova-theme=light] body #checkoutModal #btnCloseCheckout:not(#nx0){colo
 html body #checkoutModal .checkout-amount-display:not(#nx0){padding:28px 20px 18px!important;background:transparent!important;border:0!important;text-align:center!important}
 html body #checkoutModal .checkout-amount-display .label{font-size:13px!important;font-weight:600!important;color:var(--nx-muted,#9aa6b2)!important;margin-bottom:4px!important}
 html body #checkoutModal #modalAmountDue:not(#nx0){font-size:44px!important;font-weight:800!important;line-height:1.1!important;font-variant-numeric:tabular-nums}
-html body #checkoutModal #modalCustomerInfo:not(#nx0){display:none!important}
+
 html body #checkoutModal .modal-body:not(#nx0){padding:0 20px 8px!important;display:flex!important;flex-direction:column!important;gap:14px!important}
 html body #checkoutModal .modal-body>div:first-child>label{display:none!important}
 html body #checkoutModal .pay-methods-grid:not(#nx0){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;padding:4px!important;border-radius:14px!important;background:var(--nx-surface,#1b2027)!important;border:1px solid var(--nx-line,#2c343e)!important}
@@ -1675,9 +1675,9 @@ html[data-nova-theme=light] #novaProfitSlow th{background:#f0f2f5!important;colo
 html[data-nova-theme=light] #novaProfitSlow td{color:#1d1d1f!important;border-bottom-color:#eef1f5!important}
 html[data-nova-theme=light] #novaProfitSlow .nps-badge{background:#eef6fa!important;border-color:#98cde2!important;color:#005f8a!important}
 
-html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount,#novaLicenseReminders,#novaSupplierCheques,#novaShelfLabels,#novaExpiryClearance,#novaDoctorRx,#novaPharmacySwaps,#novaFamilyAccounts,#novaPayroll,#novaControlledDrugs,#novaFridgeLog,#novaDestructionRecord,#novaCustomerRequests){background:#ffffff!important;border-color:#e2e6ec!important;color:#1d1d1f!important}
-html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount,#novaControlledDrugs,#novaFridgeLog,#novaDestructionRecord,#novaCustomerRequests) :is(h1,h2,h3,h4,strong,b){color:#1d1d1f!important}
-html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount,#novaControlledDrugs) :is(.nsa-card,.nsa-kpi,.nsc-report-item,.nsc-dlg,.ctrl-card){background:#f7f8fa!important;border-color:#e2e6ec!important;color:#1d1d1f!important}
+html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount,#novaLicenseReminders,#novaSupplierCheques,#novaShelfLabels,#novaExpiryClearance,#novaDoctorRx,#novaPharmacySwaps,#novaFamilyAccounts,#novaPayroll,#novaFridgeLog,#novaCustomerRequests){background:#ffffff!important;border-color:#e2e6ec!important;color:#1d1d1f!important}
+html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount,#novaFridgeLog,#novaCustomerRequests) :is(h1,h2,h3,h4,strong,b){color:#1d1d1f!important}
+html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount) :is(.nsa-card,.nsa-kpi,.nsc-report-item,.nsc-dlg,.ctrl-card){background:#f7f8fa!important;border-color:#e2e6ec!important;color:#1d1d1f!important}
 html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount) :is(th){background:#f0f2f5!important;color:#525c68!important;border-color:#e2e6ec!important}
 html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount) :is(td){color:#1d1d1f!important;border-color:#eef1f5!important}
 html[data-nova-theme=light] #novaSetupCard .nsw-chip{background:#eef1f5!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important}

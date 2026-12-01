@@ -275,7 +275,7 @@ html body :is([role=dialog],.nova-modal,.modal-content,#novaPageView>section,.no
 html body :is(.rcv-count,.nova-tier-badge,.badge,.nova-badge):not(#ux0#ux1#ux2){border-radius:999px!important}
 html body :is(.nova-setting-card,.nova-kpi,.nova-panel,.rcv-card,.dlv-card,.nova-od-card,#novaOwnerDashboardSection):not(#ux0#ux1#ux2){box-shadow:var(--ds-shadow-1)!important}
 html body :is([role=dialog]:not([hidden]),.nova-modal,.modal-content,.nova-palette,.nova-menu,.nova-pop):not(#ux0#ux1#ux2){box-shadow:var(--ds-shadow-2)!important}
-html body :is(.btn.btn-primary,.rcv-btn.primary,#btnCompleteSale,.btn-pay):not(#ux0#ux1#ux2):not(:focus-visible){box-shadow:none!important}
+html body :is(.btn.btn-primary,.rcv-btn.primary,.btn-pay):not(#ux0#ux1#ux2):not(:focus-visible){box-shadow:none!important}
 html body :is(button,a,summary,.nx-rail-add,.nx-item,.nova-tab) svg[fill=none]:not(#ux0#ux1#ux2):not(.wa-empty svg):not(.rcv-empty svg),
 html body :is(button,a,summary,.nx-rail-add,.nx-item,.nova-tab) svg[fill=none] :is(path,line,circle,rect,polyline,polygon):not(#ux0#ux1#ux2){stroke-width:2!important}
 html body :is(#btnSaleInvoices,#btnNewSale,#holdCurrentInvoice,.btn,.rcv-btn) svg:not(#ux0#ux1#ux2){width:16px!important;height:16px!important}

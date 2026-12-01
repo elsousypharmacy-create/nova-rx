@@ -64,7 +64,6 @@
     shift: 'M4 7h16v12H4z M4 11h16 M9 15h6 M8 7V5h8v2',
     purchases: 'M4 6h16 M4 12h10 M4 18h7 M18 14v6 M15 17h6'
   };
-  // Q21-2b: owner/manager — البيع، الفواتير، الوردية، المخزون + «المزيد»; staff — البيع، الفواتير، العملاء، النواقص، الوردية (no «المزيد»)
   // PHONE-NAV (owner 2026-12-01 «اعمل كله»): same order as the desktop top bar — البيع، الوردية، الطلبيات، المخزون; «الحسابات» (5th on the
   // desktop) opens «المزيد», then الفواتير والعملاء
   var ADMIN_MAIN = [['sale', 'البيع'], ['shift', 'الوردية'], ['purchases', 'الطلبيات', '/purchases'], ['products', 'المخزون']];

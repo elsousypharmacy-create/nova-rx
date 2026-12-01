@@ -401,7 +401,7 @@
         }
       };
       window.novaFold = foldKey;
-      // CAT-01 (this device only): flag likely duplicates for pharmacist review. Same non-empty barcode, or same normalized name (strength glued to its unit) + same pack text. Read-only: never merges or edits anything.
+      // CAT-01: flag likely duplicates (same barcode, or same normalized name + pack) for pharmacist review. Read-only.
       window.novaDuplicates = list => {
         const nk = p => foldKey(p.name).replace(/(\d) (mg|mcg|g|ml|iu|gm)\b/g, "$1$2");
         const by = (kind, keyOf) => {
@@ -411,7 +411,7 @@
         };
         return by("barcode", p => String(p.barcode == null ? "" : p.barcode).replace(/\s/g, "")).concat(by("name", p => { const n = nk(p); return n ? n + "|" + foldKey(p.pack || "") : ""; }));
       };
-      // Read-only packaging text from the catalog packaging link (same field names/rules as worker/catalog/unit-conversion.js). Invalid or missing -> "" (shown as a dash), never a guess.
+      // Read-only packaging text (rules as worker/catalog/unit-conversion.js). Invalid/missing -> "" (a dash), never a guess.
       window.novaPackagingLabel = def => {
         if (!def || typeof def !== "object") return "";
         const n = v => { const x = typeof v === "string" && v.trim() !== "" ? Number(v) : v; return Number.isInteger(x) && x > 0 && x <= 100000 ? x : undefined; };
@@ -425,7 +425,7 @@
         if (box && bc) parts.push("الكرتونة " + bc + " علبة");
         return parts.join(" • ");
       };
-      // CAT-02 (this device only): per-item unit conversions (box/strip/tablet). Selling in a smaller unit deducts the exact fraction from box stock; unknown or unavailable conversions are refused.
+      // CAT-02: per-item units (box/strip/tablet); a smaller unit deducts the exact box fraction; unknown conversions are refused.
       window.novaUnits = (function () {
         const PK = "nova-rx-packaging-v1", clean = x => Math.round(x * 1e9) / 1e9;
         const UNITS = { box: "box", pack: "box", "علبة": "box", strip: "strip", "شريط": "strip", tablet: "tablet", unit: "tablet", piece: "tablet", cap: "tablet", capsule: "tablet", "قرص": "tablet", "وحدة": "tablet", "حبة": "tablet", "كبسولة": "tablet" };
@@ -980,7 +980,6 @@
         pastInvoicesContainer: document.getElementById("pastInvoicesContainer"),
         checkoutModal: document.getElementById("checkoutModal"),
         modalAmountDue: document.getElementById("modalAmountDue"),
-        modalCustomerInfo: document.getElementById("modalCustomerInfo"),
         inputCashReceived: document.getElementById("inputCashReceived"),
         displayChangeDue: document.getElementById("displayChangeDue"),
         btnCloseCheckout: document.getElementById("btnCloseCheckout"),
@@ -2361,18 +2360,18 @@
         }
         if (!state.checkoutReserved) { // INV-03: hold the units for 2 minutes before the payment window opens
           const key = state.invoiceKey || (state.invoiceKey = window.novaStock.newKey());
+          if (state.checkoutOpening) return; state.checkoutOpening = true; state.checkoutOpeningAt = performance.now(); state.confirmQueued = false;
           window.novaStock.withLock(() => window.novaStock.reserve(key, state.invoiceLines)).then(r => {
+            state.checkoutOpening = false; const q = state.confirmQueued; state.confirmQueued = false;
+            if (r.ok && q) setTimeout(() => { if (elements.checkoutModal.classList.contains("active")) confirmPayment(); }, 0);
             if (!r.ok) { showToast(r.error === "storage" ? "تعذر حجز المخزون" : r.recalled ? "ممنوع: تشغيلة مسحوبة (Recall): " + r.name : r.expired ? "ممنوع بيع صنف منتهي الصلاحية: " + r.name + " — المتاح الصالح " + r.available : r.error ? "تحويل الوحدة غير متاح: " + (r.name || "") : "المخزون لا يكفي: " + r.name + " — المتاح " + r.available, "error"); return; }
             state.checkoutReserved = true; openCheckout();
-          });
+          }).catch(() => { state.checkoutOpening = false; state.confirmQueued = false; });
           return;
         }
         document.getElementById("customerCheckoutGate").hidden = true;
         elements.modalAmountDue.textContent = formatMoney(grandTotal);
         document.getElementById("checkoutAddCustomer").hidden = !!state.attachedCustomer;
-        elements.modalCustomerInfo.textContent = state.attachedCustomer 
-          ? `Customer: ${state.attachedCustomer.name} (${state.attachedCustomer.phone})`
-          : "Walk-in Customer (No loyalty attached)";
 
         state.checkoutPaymentMethod = "cash";
         document.querySelectorAll(".pay-method-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-method") === "cash"));
@@ -3983,6 +3982,10 @@
         elements.btnConfirmPayment.addEventListener("click", confirmPayment);
 
         // Cash Input Events
+        { let t = 0, s = '', prev = ''; const ci = elements.inputCashReceived; // CHK-SCAN: scanner burst + Enter in the cash field = an item, not money
+          ci.addEventListener("keydown", e => { const now = performance.now(); if (/^\d$/.test(e.key)) { if (now - t > 50) { s = ''; prev = ci.value; } s += e.key; t = now; return; }
+            const c = s; s = ''; if (e.key !== "Enter" || c.length < 6 || now - t > 100) return;
+            e.preventDefault(); e.stopPropagation(); ci.value = prev; ci.dispatchEvent(new Event("input")); if (findExactBarcodeProduct(c)) closeCheckout(); if (window.novaScanner.scan(c).ok) openCheckout(); }); }
         elements.inputCashReceived.addEventListener("input", e => {
           const { grandTotal } = recalculateFinancials();
           refreshChange();
@@ -4129,9 +4132,13 @@
             e.preventDefault();
             if (elements.checkoutModal.classList.contains("active")) {
               confirmPayment();
+            } else if (state.checkoutOpening) {
+              if (e.timeStamp > state.checkoutOpeningAt) state.confirmQueued = true;
             } else {
               openCheckout();
             }
+          } else if (e.key === "Enter" && state.checkoutOpening && e.timeStamp > state.checkoutOpeningAt) { // CHK-RACE: Enter typed while the payment window is still opening confirms it once it opens
+            e.preventDefault(); state.confirmQueued = true;
           } else if (e.key === "Enter" && elements.checkoutModal.classList.contains("active")) {
             if (e.target && (e.target.id === "btnCancelCheckout" || e.target.id === "btnCloseCheckout" || e.target.id === "checkoutAddCustomer")) return;
             e.preventDefault();

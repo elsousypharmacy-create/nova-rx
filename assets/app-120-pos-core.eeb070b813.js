@@ -953,7 +953,6 @@
         pastInvoicesContainer: document.getElementById("pastInvoicesContainer"),
         checkoutModal: document.getElementById("checkoutModal"),
         modalAmountDue: document.getElementById("modalAmountDue"),
-        modalCustomerInfo: document.getElementById("modalCustomerInfo"),
         inputCashReceived: document.getElementById("inputCashReceived"),
         displayChangeDue: document.getElementById("displayChangeDue"),
         btnCloseCheckout: document.getElementById("btnCloseCheckout"),
@@ -2274,18 +2273,18 @@
         }
         if (!state.checkoutReserved) {
           const key = state.invoiceKey || (state.invoiceKey = window.novaStock.newKey());
+          if (state.checkoutOpening) return; state.checkoutOpening = true; state.checkoutOpeningAt = performance.now(); state.confirmQueued = false;
           window.novaStock.withLock(() => window.novaStock.reserve(key, state.invoiceLines)).then(r => {
+            state.checkoutOpening = false; const q = state.confirmQueued; state.confirmQueued = false;
+            if (r.ok && q) setTimeout(() => { if (elements.checkoutModal.classList.contains("active")) confirmPayment(); }, 0);
             if (!r.ok) { showToast(r.error === "storage" ? "تعذر حجز المخزون" : r.recalled ? "ممنوع: تشغيلة مسحوبة (Recall): " + r.name : r.expired ? "ممنوع بيع صنف منتهي الصلاحية: " + r.name + " — المتاح الصالح " + r.available : r.error ? "تحويل الوحدة غير متاح: " + (r.name || "") : "المخزون لا يكفي: " + r.name + " — المتاح " + r.available, "error"); return; }
             state.checkoutReserved = true; openCheckout();
-          });
+          }).catch(() => { state.checkoutOpening = false; state.confirmQueued = false; });
           return;
         }
         document.getElementById("customerCheckoutGate").hidden = true;
         elements.modalAmountDue.textContent = formatMoney(grandTotal);
         document.getElementById("checkoutAddCustomer").hidden = !!state.attachedCustomer;
-        elements.modalCustomerInfo.textContent = state.attachedCustomer 
-          ? `Customer: ${state.attachedCustomer.name} (${state.attachedCustomer.phone})`
-          : "Walk-in Customer (No loyalty attached)";
 
         state.checkoutPaymentMethod = "cash";
         document.querySelectorAll(".pay-method-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-method") === "cash"));
@@ -3823,6 +3822,10 @@
         elements.btnCancelCheckout.addEventListener("click", closeCheckout);
         elements.btnConfirmPayment.addEventListener("click", confirmPayment);
 
+        { let t = 0, s = '', prev = ''; const ci = elements.inputCashReceived;
+          ci.addEventListener("keydown", e => { const now = performance.now(); if (/^\d$/.test(e.key)) { if (now - t > 50) { s = ''; prev = ci.value; } s += e.key; t = now; return; }
+            const c = s; s = ''; if (e.key !== "Enter" || c.length < 6 || now - t > 100) return;
+            e.preventDefault(); e.stopPropagation(); ci.value = prev; ci.dispatchEvent(new Event("input")); if (findExactBarcodeProduct(c)) closeCheckout(); if (window.novaScanner.scan(c).ok) openCheckout(); }); }
         elements.inputCashReceived.addEventListener("input", e => {
           const { grandTotal } = recalculateFinancials();
           refreshChange();
@@ -3964,9 +3967,13 @@
             e.preventDefault();
             if (elements.checkoutModal.classList.contains("active")) {
               confirmPayment();
+            } else if (state.checkoutOpening) {
+              if (e.timeStamp > state.checkoutOpeningAt) state.confirmQueued = true;
             } else {
               openCheckout();
             }
+          } else if (e.key === "Enter" && state.checkoutOpening && e.timeStamp > state.checkoutOpeningAt) {
+            e.preventDefault(); state.confirmQueued = true;
           } else if (e.key === "Enter" && elements.checkoutModal.classList.contains("active")) {
             if (e.target && (e.target.id === "btnCancelCheckout" || e.target.id === "btnCloseCheckout" || e.target.id === "checkoutAddCustomer")) return;
             e.preventDefault();
