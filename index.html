@@ -3,8 +3,6 @@
 <head>
   <meta charset="UTF-8">
 <script id="NOVA_STAFF_PRELOCK">
-/* SEC-01 / S1-07: hide the app before first paint unless a valid staff session (auth-local.js, 8 h) exists; staff-gate.js then shows the login screen.
-   SEC-01c (owner 2026-11-19 22:18): OFF by default on every host; ON only with window.NOVA_STAFF_GATE===true or ?staffGate=1 (see staff-gate.js). When on, any error locks. */
 (function(){var d=document.documentElement;try{var L=location,h=L.hostname,lb=L.protocol==='file:'||h==='localhost'||h==='127.0.0.1'||h==='[::1]';if(!(window.NOVA_STAFF_GATE===true||/[?&]staffGate=1(&|$)/.test(L.search)))return;var ok=false,id=localStorage.getItem('nova.auth.current');if(id){var ss=JSON.parse(localStorage.getItem('nova.auth.sessions')||'[]');for(var i=0;i<ss.length;i++)if(ss[i]&&ss[i].id===id&&!ss[i].revoked&&Date.parse(ss[i].expiresAt)>Date.now())ok=true}if(!ok)d.classList.add('nova-staff-locked')}catch(e){d.classList.add('nova-staff-locked')}
 setTimeout(function(){if(d.classList.contains('nova-staff-locked')&&!window.novaStaff&&document.body&&!document.getElementById('novaStaffGate')){var g=document.createElement('div');g.id='novaStaffGate';g.dir='rtl';g.setAttribute('role','alert');g.innerHTML='<div class="nsg-card"><h1>تسجيل دخول الموظفين</h1><p class="nsg-sub">تعذّر تحميل شاشة الدخول. اتصل بالإنترنت وافتح الصفحة تاني.</p></div>';document.body.appendChild(g)}},8000)})();
 </script>
@@ -90,9 +88,8 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
 
   <link rel="stylesheet" href="/assets/app-040-base-theme.42e4ffa0ed.css">
 <link rel="stylesheet" id="NOVA_SALE_POLISH" href="/assets/app-050-nova-sale-polish.2c845a1ef5.css">
-<script>try{var __l=localStorage.getItem('nova-rx-language')==='en'?'en':'ar',__d=document.documentElement;__d.lang=__l;__d.dir=__l==='ar'?'rtl':'ltr'}catch(e){}</script><style id="ux214-boot">/* UX214: app content stays hidden (splash covers it) until first-load i18n/layout settles, so load-time text swaps cause no layout shift. */html.nova-boot body>*:not(#novaSplash){opacity:0}</style><script>document.documentElement.classList.add('nova-boot');setTimeout(function(){document.documentElement.classList.remove('nova-boot')},4000)</script>
-<script>/* UX29: single VAT-rate source (percent, tax-included). SALE-02: default 14 = Egypt VAT (ضريبة القيمة المضافة 14%); owner/accountant can change it in Settings. */
-window.novaVat=(function(){var K='nova-rx-vat-rate',D=14;function get(){try{var v=localStorage.getItem(K);if(v===null||v==='')return D;var n=Number(v);return isFinite(n)&&n>=0&&n<=100?n:D}catch(e){return D}}
+<script>try{var __l=localStorage.getItem('nova-rx-language')==='en'?'en':'ar',__d=document.documentElement;__d.lang=__l;__d.dir=__l==='ar'?'rtl':'ltr'}catch(e){}</script><style id="ux214-boot">html.nova-boot body>*:not(#novaSplash){opacity:0}</style><script>document.documentElement.classList.add('nova-boot');setTimeout(function(){document.documentElement.classList.remove('nova-boot')},4000)</script>
+<script>/* UX29: single VAT-rate source (percent, tax-included). SALE-02: default 14 = Egypt VAT (ضريبة القيمة المضافة 14%); owner/accountant can change it in Settings. */window.novaVat=(function(){var K='nova-rx-vat-rate',D=14;function get(){try{var v=localStorage.getItem(K);if(v===null||v==='')return D;var n=Number(v);return isFinite(n)&&n>=0&&n<=100?n:D}catch(e){return D}}
 function set(n){n=Number(n);if(!isFinite(n)||n<0||n>100)return false;try{localStorage.setItem(K,String(n));return true}catch(e){return false}}
 function calc(total,rate){var r=rate===undefined?get():Number(rate);return Math.round(((Number(total)||0)*r/(100+r)+Number.EPSILON)*100)/100}
 function label(rate){var r=rate===undefined?get():rate;return String(Math.round(r*100)/100)}
@@ -100,14 +97,12 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
   <link rel="prefetch" as="style" data-nova-lazy-css="1" href="supplier-lookup.css">
 <link rel="stylesheet" id="ux10-mobile-sale" href="/assets/app-060-ux10-mobile-sale.9692fc44fa.css">
 <style id="ux34-tap-targets">
-/* UX34: >=44px hit areas on sale toolbar (tablet 768-1366 and mobile); toolbar stays one row via gap/padding trims */
 .nova-sale-actions #btnNewSale,.nova-sale-actions #holdCurrentInvoice,.nova-sale-actions #btnHeldInvoices,.nova-sale-actions #btnAddLoyalty,.nova-sale-actions #btnSaleMore,#btnRefreshApp{min-height:44px!important;min-width:44px!important;box-sizing:border-box}
 #searchModeTag{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
 #inputPercentDiscount,#inputFixedDiscount{min-height:44px;box-sizing:border-box}
 @media(min-width:769px) and (max-width:1100px){.nova-sale-actions{gap:var(--sp-1)!important}.nova-sale-actions .btn{padding-inline:8px!important}}
 </style>
 <link rel="stylesheet" href="/ux-tokens.css"><link rel="stylesheet" href="/nova-icons.css"><script src="/nova-icons.js" defer></script><style id="NOVA_FIX50">@media (hover:none),(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=color]):not([type=button]):not([type=submit]):not([type=image]),textarea,select{font-size:16px!important}}</style><style id="ux308-nav-chevrons">
-/* UX308: mobile nav chevron affordance; hidden on desktop and when nothing is clipped */
 .nova-nav-chev{display:none}
 @media(max-width:780px){.nova-nav-row{position:relative}.nova-nav-chev{position:absolute;top:0;height:100%;width:44px;z-index:5;border:0;padding:0;margin:0;color:#e9f2f8;font-size:22px;line-height:1;cursor:pointer;align-items:center;justify-content:center;display:none}
 .nova-nav-chev[data-show="1"]{display:flex}
@@ -116,7 +111,6 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
 </style>
 <link rel="stylesheet" href="/assets/app-070-wa-standalone-fill.65039e6988.css">
 <style id="ahmed-ux13-checkout">
-/* Only the payment fields scroll. Total, customer link, allocation and actions stay visible. */
 #checkoutModal{box-sizing:border-box;padding:12px;overflow:hidden}
 #checkoutModal .modal-card{display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 24px);overflow:hidden}
 #checkoutModal .modal-header,#checkoutModal .checkout-amount-display,#checkoutModal .modal-footer{flex:0 0 auto}
@@ -176,7 +170,6 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
 
       <div id="heldInvoicePanel" class="nova-held-panel" hidden role="dialog" aria-label="الفواتير المعلقة"><div class="nova-held-heading"><strong>Held Invoices</strong><button id="closeHeldInvoices" type="button" aria-label="إغلاق">×</button></div><div id="heldInvoiceList" class="nova-held-list"></div></div>
 
-      <!-- Unified Main Search Bar -->
       <div class="search-container">
         <div class="search-box-wrapper">
           <button type="button" id="searchModeTag" class="search-mode-tag product" title="التبديل بين البحث عن دواء وعميل" aria-label="تبديل وضع البحث">
@@ -198,11 +191,9 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
           </div>
         </div>
 
-        <!-- Autocomplete Suggestions List -->
         <div id="suggestionsBox" class="suggestions-dropdown"></div>
       </div>
 
-      <!-- Line Items Table (Dense View) -->
       <div class="table-container">
         <table class="invoice-table">
           <thead>
@@ -215,7 +206,6 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
             </tr>
           </thead>
           <tbody id="invoiceTableBody">
-            <!-- Rendered Rows -->
           </tbody>
         </table>
         
@@ -234,9 +224,7 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
         </div>
       </div>
 
-      <!-- Invoice Footer & Totals Section -->
       <footer class="invoice-footer">
-        <!-- Overall Discounts -->
         <div class="discount-controls" id="discountControls">
           <div class="discount-title">
             <span>Overall Invoice Discount</span>
@@ -255,7 +243,6 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
           <div id="discountHint" class="discount-hint" role="status" aria-live="polite" hidden></div>
         </div>
 
-        <!-- Financial Totals -->
         <div class="totals-breakdown">
           <button type="button" class="discount-toggle" id="btnDiscountToggle" aria-expanded="false" aria-controls="discountControls">
             <span>خصم الفاتورة</span><span class="discount-toggle-caret" aria-hidden="true">▾</span>
@@ -278,7 +265,6 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
           </div>
         </div>
 
-        <!-- Checkout Action Box -->
         <div class="checkout-action-box">
           <button id="btnCheckout" class="btn-checkout" disabled>
             <span>CHECKOUT</span>
@@ -288,7 +274,6 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
       </footer>
     </main>
 
-    <!-- RIGHT CUSTOMER SIDEBAR (~28%) -->
     <aside class="customer-sidebar">
       <div class="sidebar-header">
         <div class="sidebar-title">
@@ -302,7 +287,6 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
       </div>
 
       <div class="sidebar-body">
-        <!-- State 1: Minimal Empty State -->
         <div id="customerEmptyBox" class="customer-empty-box">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <circle cx="12" cy="12" r="10"></circle>
@@ -317,7 +301,6 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
           </button>
         </div>
 
-        <!-- State 2: Selected Customer — essential info first -->
         <div id="customerSelectedBox" class="customer-compact-layout" style="display:none;flex-direction:column;gap:var(--sp-3);">
           <div class="cust-card cust-card-compact">
             <div class="cust-card-top">
@@ -489,7 +472,6 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
           <button type="button" id="btnReconnectPrinter" class="btn btn-secondary" style="min-height:44px;">Reconnect &amp; Retry</button>
         </div>
         <div id="receiptSlipContent" class="receipt-slip" data-width="80mm">
-          <!-- Dynamically generated receipt text -->
         </div>
       </div>
       <div class="modal-footer" style="flex-wrap:wrap; gap:var(--sp-2);">
@@ -502,7 +484,6 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
     </div>
   </div>
 
-  <!-- HELP & SHORTCUTS MODAL -->
   <div id="helpModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -535,12 +516,10 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
     </div>
   </div>
 
-  <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
   <!-- APPLICATION LOGIC -->
 <script>
-/* UX26: shared receipt/date/plural formatters (Latin digits, DD/MM/YYYY HH:mm) */
 window.NovaFmt=(function(){
   var p2=function(n){return String(n).padStart(2,'0')};
   function formatDateTime(v){var d=v instanceof Date?v:new Date(v);if(isNaN(d.getTime()))return '';return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())}
@@ -573,7 +552,7 @@ window.NovaFmt=(function(){
 })();
 </script>
 
-<script src="/assets/app-130-pages-nav.01de3817a5.js"></script>
+<script src="/assets/app-130-pages-nav.9513036373.js"></script>
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-570-sale-approval.12200458f4.js">
 
 <script src="/assets/app-140-ui-language.bf1511de65.js"></script>

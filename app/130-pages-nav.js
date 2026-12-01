@@ -929,6 +929,9 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     try {
       var wasWaiting = waiting; waiting = 0;
       if (page === 'reports' && !v && !can('reports.view')) v = 'shift';   // no owner numbers: the reports page is the shift page
+      // CASHIER-SHIFT: make it the real shift view (body.dataset.novaView drives the close card and the expenses bar), once the
+      // permissions are known — not while they are still loading (fail-closed waiting would trap the owner on the shift page)
+      if (v === 'shift' && !body.dataset.novaView && window.novaPerms && typeof window.novaPerms.can === 'function' && window.novaSwitchPage) setTimeout(function () { if (document.body.dataset.activePage === 'reports' && !document.body.dataset.novaView) window.novaSwitchPage('reports', 'shift'); }, 0);
       var mode = page === 'reports' && v === 'shift' ? 'shift' : /^tool:/.test(v) ? 'tool' : '';
       var keep = mode === 'shift' ? SHIFT : mode === 'tool' ? v.slice(5).split('+') : null, hide = HIDE[page];
       view.classList.add('nova-rtabs-on');

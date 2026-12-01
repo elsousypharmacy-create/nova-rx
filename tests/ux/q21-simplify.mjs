@@ -1,4 +1,4 @@
-// Q21 step 2 (SIMPLIFY): a role nav, b short top/bottom nav without «العمليات», c «الأدوات» hub (one tool at a time, none left at the
+// Q21 step 2 (SIMPLIFY): a role nav, b short top/bottom nav without «العمليات», c «الأدوات» search window (one tool at a time, none left at the
 // bottom of the reports/stock pages), f «الوردية» as its own entry with its actions at the top. SHOT_DIR=<dir> saves screenshots.
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -35,9 +35,12 @@ async function open(vp, init, block) {
 }
 const topNav = page => page.evaluate(() => [...document.querySelectorAll('.nova-nav .nova-tab')].filter(e => e.offsetParent).map(e => (e.textContent.trim() || e.getAttribute('aria-label'))));
 const bottomNav = page => page.locator('#novaBottomNav button').allInnerTexts().then(a => a.map(s => s.trim()));
-const shown = page => page.evaluate(() => [...document.getElementById('novaPageView').children].filter(e => e.offsetParent).map(e => e.id || e.className.split(' ')[0]));
+const shown = page => page.evaluate(() => [...document.getElementById('novaPageView').children].filter(e => e.offsetParent && e.id !== 'novaDemoData').map(e => e.id || e.className.split(' ')[0])); // the demo-data notice is not a tool
 const asCashier = page => page.evaluate(() => {
   localStorage.setItem('nova.auth.accounts', JSON.stringify([{ id: 'c1', name: 'Cashier', role: 'cashier' }]));
+  // NAV-OPEN (owner 2026-11-29): only a signed-in person gets a role nav; nobody signed in = the full nav
+  localStorage.setItem('nova.auth.current', 'c1');
+  localStorage.setItem('nova.auth.sessions', JSON.stringify([{ id: 'c1', expiresAt: new Date(Date.now() + 36e5).toISOString() }]));
   window.novaPerms = { can: a => ['sale.create', 'sale.return'].includes(a), require: a => ['sale.create', 'sale.return'].includes(a) };
   window.novaNavRoles.apply(); window.novaPageViews.apply();
 });
@@ -74,37 +77,37 @@ try {
     await page.locator('.nova-tab[data-page=products]').click(); await page.waitForTimeout(1500);
     const p = await shown(page);
     for (const id of OPS) assert.ok(!p.includes(id), 'stock page does not show ' + id);
-    // c) tools hub: grouped, searchable, a tile opens only that tool, back returns
-    await page.locator('.nova-tab[data-page=tools]').click();
-    await page.waitForSelector('.nth-tile', { timeout: 10000 });
-    assert.deepEqual(await page.locator('.nth-group h2').allInnerTexts(), ['فلوس', 'مخزون', 'موردين', 'عملاء', 'قانوني ورقابة', 'موظفين'], 'tool groups');
-    assert.ok(await page.locator('.nth-tile').count() >= 25, 'all ops cards are tiles');
+    // c) «الأدوات» (TOOLS-PAL, every size): a search window over the current page, grouped; a row opens only that tool, back returns
+    const pal = async () => { await page.locator('.nova-tab[data-page=tools]').click(); await page.waitForSelector('#novaToolsPal[open] .ntp-i', { timeout: 10000 }); };
+    await pal();
+    assert.ok(await page.locator('#novaToolsPal .ntp-g h4').count() >= 6, 'tool groups');
+    assert.equal(await page.locator('#novaToolsPal .ntp-i').count(), await page.evaluate(() => window.novaTools.TOOLS.length), 'every tool is a row');
     await shot(page, 'q21-tools-1366');
-    await page.locator('#novaToolsSearch').fill('الخزنة'); await page.waitForTimeout(200);
-    assert.deepEqual(await page.locator('.nth-tile b').allInnerTexts(), ['الخزنة والبنك'], 'search filters the tiles');
-    await page.locator('#novaToolsSearch').fill('zzzz'); await page.waitForTimeout(200);
-    assert.equal(await page.locator('.nth-tile').count(), 0); assert.ok(await page.getByText('مفيش أداة بالاسم ده').isVisible());
-    await page.locator('#novaToolsSearch').fill(''); await page.waitForTimeout(200);
-    await page.locator('[data-tool=novaPayroll]').click();
-    await page.waitForFunction(() => document.getElementById('novaPayroll') && document.getElementById('novaPayroll').offsetParent, null, { timeout: 10000 });
+    await page.locator('#novaToolsPal input').fill('الجرد'); await page.waitForTimeout(200);
+    assert.deepEqual(await page.locator('#novaToolsPal .ntp-i b').allInnerTexts(), ['الجرد'], 'search filters the rows');
+    await page.locator('#novaToolsPal input').fill('zzzz'); await page.waitForTimeout(200);
+    assert.equal(await page.locator('#novaToolsPal .ntp-i').count(), 0); assert.ok(await page.getByText('مفيش أداة بالاسم ده').isVisible());
+    await page.locator('#novaToolsPal input').fill(''); await page.waitForTimeout(200);
+    await page.locator('#novaToolsPal [data-tool=novaIncomeCard]').click();
+    await page.waitForFunction(() => document.getElementById('novaIncomeCard') && document.getElementById('novaIncomeCard').offsetParent, null, { timeout: 10000 });
     await page.waitForTimeout(300);
-    assert.deepEqual(await shown(page), ['novaViewHead', 'novaPayroll'], 'one tool at a time');
-    assert.ok(await page.locator('.nova-tab[data-page=tools]').evaluate(e => e.classList.contains('active')), 'الأدوات stays highlighted');
-    await shot(page, 'q21-tool-payroll-1366');
-    await page.locator('[data-view-back]').click(); await page.waitForSelector('.nth-tile');
-    assert.equal(await page.evaluate(() => document.body.dataset.activePage), 'tools', 'back to the hub');
-    await page.locator('[data-tool=novaStockCount]').click();
+    assert.deepEqual(await shown(page), ['novaViewHead', 'novaIncomeCard'], 'one tool at a time');
+    await shot(page, 'q21-tool-income-1366');
+    await page.locator('[data-view-back]').click(); await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(() => document.body.dataset.activePage), 'products', 'back returns to the page the tool was opened from');
+    await pal();
+    await page.locator('#novaToolsPal [data-tool=novaStockCount]').click();
     await page.waitForFunction(() => document.getElementById('novaStockCount') && document.getElementById('novaStockCount').offsetParent, null, { timeout: 10000 });
     assert.deepEqual(await shown(page), ['novaViewHead', 'novaStockCount'], 'a stock-page tool opens alone too');
-    await page.locator('[data-view-back]').click(); await page.waitForSelector('.nth-tile');
-    await page.locator('[data-quick=shift]').click(); await page.waitForTimeout(500);
-    assert.equal(await page.evaluate(() => document.body.dataset.novaView), 'shift', 'hub quick tile opens الوردية');
+    await page.locator('[data-view-back]').click(); await page.waitForTimeout(800);
+    await page.locator('.nova-tab[data-page=shift]').click(); await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(() => document.body.dataset.novaView), 'shift', 'the «الوردية» tab opens the shift view');
     // a reload keeps the view
     await page.reload(); await page.waitForSelector('#mainSearchInput', { state: 'attached' }); await page.waitForTimeout(1500);
     assert.equal(await page.evaluate(() => location.hash + ' ' + document.body.dataset.novaView), '#shift shift', 'a reload keeps «الوردية»');
     // a) cashier: only the daily entries
     await asCashier(page); await page.waitForTimeout(200);
-    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام'], 'cashier top nav');
+    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام', 'التوصيل'], 'cashier top nav (DLV-03: التوصيل is for everyone)');
     await page.locator('.nova-tab[data-page=sale]').click(); await page.waitForTimeout(300);
     // a cashier who reaches the reports page by its address only gets the shift view
     await page.evaluate(() => window.novaSwitchPage('reports')); await page.waitForTimeout(1200);
@@ -121,9 +124,10 @@ try {
     const { ctx, page, errors } = await open({ width: 390, height: 844 });
     assert.deepEqual(await bottomNav(page), ['البيع', 'الفواتير', 'الوردية', 'المخزون', 'المزيد'], 'owner bottom nav');
     await page.locator('#novaBottomNav [data-bnav=more]').click();
-    assert.deepEqual(await page.locator('#novaMoreSheet .nms-item').allInnerTexts(), ['العملاء', 'التقارير', 'الأدوات', 'الطلبيات والاستلام', 'الإعدادات'], 'owner «المزيد»');
-    await page.locator('#novaMoreSheet [data-more=tools]').click(); await page.waitForSelector('.nth-tile');
-    assert.equal(await page.locator('#novaBottomNav [data-bnav=more]').getAttribute('aria-current'), 'page', '«المزيد» marks the tools page');
+    assert.deepEqual(await page.locator('#novaMoreSheet .nms-item').allInnerTexts(), ['العملاء', 'التقارير', 'الأدوات', 'الطلبيات والاستلام', 'الإعدادات', 'التوصيل'], 'owner «المزيد» (DLV-02 adds التوصيل)');
+    await page.locator('#novaMoreSheet [data-more=tools]').click();
+    await page.waitForSelector('#novaToolsPal[open] .ntp-i', { timeout: 10000 });
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await shot(page, 'q21-tools-390');
     await page.locator('#novaBottomNav [data-bnav=shift]').click(); await page.waitForTimeout(1500);
     await shot(page, 'q21-shift-390');
@@ -134,10 +138,14 @@ try {
   }
   // ---- fail closed: accounts on the device, permissions not loaded ----
   {
-    const acc = () => { try { localStorage.setItem('nova.auth.accounts', JSON.stringify([{ id: 'o', name: 'Owner', role: 'owner' }])); } catch {} };
+    const acc = () => { try {
+      localStorage.setItem('nova.auth.accounts', JSON.stringify([{ id: 'o', name: 'Owner', role: 'owner' }]));
+      localStorage.setItem('nova.auth.current', 'o'); // signed in (NAV-OPEN: the role nav applies only to a signed-in person)
+      localStorage.setItem('nova.auth.sessions', JSON.stringify([{ id: 'o', expiresAt: new Date(Date.now() + 36e5).toISOString() }]));
+    } catch {} };
     const { ctx, page } = await open({ width: 1366, height: 800 }, acc, /auth-permissions\.js/);
     await page.evaluate(() => document.querySelectorAll('#novaStaffGate, .nova-staff-gate').forEach(e => e.remove()));
-    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام'], 'fail closed: admin entries hidden until permissions are known');
+    assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام', 'التوصيل'], 'fail closed: admin entries hidden until permissions are known');
     await page.evaluate(() => { window.novaPerms = { can: () => true, require: () => true }; });
     await page.waitForTimeout(1800);
     assert.deepEqual(await topNav(page), ['البيع', 'الوردية', 'الطلبيات والاستلام', 'المخزون', 'التقارير', 'الأدوات', 'الإعدادات', 'التوصيل'], 'permissions loaded (owner) → admin entries come back');
@@ -157,7 +165,7 @@ try {
     assert.equal(await page.evaluate(() => document.body.dataset.activePage), 'customers', 'subpill switches to customers');
     await page.click('[data-back-sale]');
     assert.equal(await page.evaluate(() => document.body.dataset.activePage), 'sale', 'back button returns to sale');
-    assert.equal(await page.locator('.nova-tab[data-page="invoices"]').count(), 1, 'single invoices tab after return to sale');
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('.nova-tab[data-page="invoices"]')].filter(e => e.offsetParent).length), 1, 'single visible invoices tab after return to sale');
     if (await page.locator('#btnSaleCustomers').isVisible()) await page.click('#btnSaleCustomers'); else { await page.click('#btnSaleMore'); await page.click('#novaMoreCustomers'); }
     assert.equal(await page.evaluate(() => document.body.dataset.activePage), 'customers', 'POS shortcut opens customers');
     await page.keyboard.press('Escape');
