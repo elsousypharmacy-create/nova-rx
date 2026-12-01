@@ -92,11 +92,7 @@ html body #novaPageView .nova-settings-grid>.nova-setting-card:not(#ux0#ux1#ux2)
 html body #novaPageView .nova-settings-grid>.nova-setting-card>button.nx-i:not(#ux0#ux1#ux2){position:absolute!important;top:var(--ux-s4)!important;left:var(--ux-s5)!important;margin:0!important}
 html body #novaPageView .nova-settings-grid>.nova-setting-card>.nova-lang-switch>button:not(#ux0#ux1#ux2){flex:1 1 auto!important;padding:0 var(--ux-s3)!important}
 /* shift page: the expenses card had no inner padding (fields touched the card edge); dividers were dark lines in the light theme */
-html body #novaShiftExpBar:not(#ux0#ux1#ux2) :is(.nse-hint,.nse-bar,.nse-log){padding-left:var(--ux-s5)!important;padding-right:var(--ux-s5)!important;box-sizing:border-box!important}
-html body #novaShiftExpBar:not(#ux0#ux1#ux2) .nse-bar{padding-bottom:var(--ux-s4)!important}
-html body #novaShiftExpBar:not(#ux0#ux1#ux2) .nse-hint{margin:var(--ux-s3) 0 var(--ux-s2)!important}
-html body #novaShiftExpBar:not(#ux0#ux1#ux2) .nova-panel-title{padding:var(--ux-s4) var(--ux-s5)!important}
-html[data-nova-theme=light] body :is(#novaShiftClose>div,#nseLog li):not(#ux0#ux1#ux2){border-color:#e3e8ee!important}
+html[data-nova-theme=light] body #novaShiftClose>div:not(#ux0#ux1#ux2){border-color:#e3e8ee!important}
 html[data-nova-theme=light] body #novaShiftLast:not(#ux0#ux1#ux2){color:var(--ux-mut-l)!important}
 html body #novaShiftLast:not(#ux0#ux1#ux2){padding-bottom:var(--ux-s3)!important}
 /* receiving: light divider beside the side panel (was a dark line in the light theme); totals box gets its inner padding */
@@ -266,8 +262,6 @@ html body .nova-setting-card>h3:not(#ux0#ux1#ux2){line-height:24px!important}
 html body .nova-setting-card>h3.nova-ux-sub:not(#ux0#ux1#ux2){margin-top:8px!important}
 html body nav.nova-set-nav:not(#ux0#ux1#ux2){padding-top:4px!important;padding-bottom:4px!important;padding-right:4px!important}
 html body #novaShiftOpenBox:not(#ux0#ux1#ux2){margin-bottom:16px!important}
-html body #novaShiftClose>label:not(#ux0#ux1#ux2){line-height:18px!important}
-html body #novaShiftClose>#novaShiftOpenBox+label:not(#ux0#ux1#ux2){margin-top:16px!important}
 html body .nse-bar .nse-src:not(#ux0#ux1#ux2){align-self:start}
 html body .nse-bar #nseCat:not(#ux0#ux1#ux2){height:44px!important;min-height:44px!important}
 html:not(.nova-touch) body .nse-bar .nse-src:not(#ux0#ux1#ux2){height:44px!important;box-sizing:border-box!important;align-items:stretch!important}
@@ -500,7 +494,6 @@ html[data-nova-theme=light] body #novaPageView #novaAboutCard .nova-about-on:not
 html body #novaPageView #novaAuthCard details>summary:not(#ux0#ux1#ux2){min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px;font-weight:600}
 /* TOUR-FIX 2026-12-01 */
 html body #novaPageView[data-rsec=profit] .nps-title:not(#ux0#ux1#ux2){display:none!important}
-@media (min-width:801px){html body #novaPageView[data-view=shift] #novaViewHead h1:not(#ux0#ux1#ux2){display:none!important}}
 html body #novaPageView td.nova-cust-acts:not(#ux0#ux1#ux2){white-space:nowrap;text-align:end}
 html body #novaPageView td.nova-cust-acts>.btn:not(#ux0#ux1#ux2){height:44px!important;min-height:44px!important;padding:0 14px!important;margin-inline-start:8px;border-radius:12px!important}
 html body #novaPageView .nova-data-table td[data-label="القيمة"]:not(#ux0#ux1#ux2){white-space:nowrap}

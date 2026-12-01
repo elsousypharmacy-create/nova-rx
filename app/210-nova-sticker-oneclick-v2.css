@@ -45,9 +45,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #novaPageView #novaPayBreakdown,#novaPageView #novaRetReasons,#novaPageView #novaShiftClose,#novaPageView #novaTopSellers{margin-block-start:var(--nx-sp-4)}
 #novaPayBreakdown>div:not(.nova-panel-title),#novaRetReasons>div:not(.nova-panel-title),#novaTopSellers>div:not(.nova-panel-title),#novaShiftClose>div:not(.nova-panel-title):not(#novaShiftOpenBody),#novaShiftOpenBody>div{padding-inline:var(--nx-sp-4)!important;box-sizing:border-box}
 #novaPayBreakdown>div:last-child,#novaRetReasons>div:last-child,#novaTopSellers>div:last-child{padding-block-end:var(--nx-sp-3)!important}
-#novaShiftClose>label,#novaShiftClose>input,#novaShiftClose>button,#novaShiftOpenBody>label,#novaShiftOpenBody>input,#novaShiftOpenBody>textarea,#novaShiftOpenBody>button{box-sizing:border-box;margin-inline:var(--nx-sp-4)!important;inline-size:calc(100% - 2*var(--nx-sp-4))!important}
-#novaShiftClose>label,#novaShiftOpenBody>label{margin-block-start:var(--nx-sp-3)!important}
-#novaShiftClose>button,#novaShiftOpenBody>button{margin-block:var(--nx-sp-2) var(--nx-sp-4)!important}
+#novaShiftOpenBody>label,#novaShiftOpenBody>input,#novaShiftOpenBody>textarea,#novaShiftOpenBody>button{box-sizing:border-box;margin-inline:var(--nx-sp-4)!important;inline-size:calc(100% - 2*var(--nx-sp-4))!important}
+#novaShiftOpenBody>label{margin-block-start:var(--nx-sp-3)!important}
+#novaShiftOpenBody>button{margin-block:var(--nx-sp-2) var(--nx-sp-4)!important}
 @media(min-width:781px){.nova-data-table .nova-act-ghost,.nova-data-table .nova-act-return{min-height:36px!important;padding:0 12px}}
 @media(min-width:781px) and (hover:hover){.nova-invoice-row .nova-actions{opacity:0;transition:opacity .12s}.nova-invoice-row:hover .nova-actions,.nova-invoice-row:focus-within .nova-actions{opacity:1}}
 @media(max-width:780px){.nova-data-table .nova-act-ghost,.nova-data-table .nova-act-return{min-height:44px!important}}

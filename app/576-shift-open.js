@@ -316,7 +316,7 @@
     syncShiftState(isOpen);
     if (!isOpen) {
       box.appendChild(el('span', { style: 'font-weight:600;' }, t('notOpen')));
-      if (!document.getElementById('novaShiftSummary')) {
+      if (!document.getElementById('novaShiftSummary') && !document.getElementById('novaShiftOpenBtn')) {
         var btn = el('button', {
           id: 'novaShiftOpenBtn', type: 'button', className: 'btn btn-primary', style: 'min-height:44px;'
         }, t('openBtn'));
@@ -440,9 +440,10 @@
   function build() {
     var s = document.createElement('section');
     s.id = BAR_ID; s.className = 'nova-panel nse-one';
+    var g = document.getElementById('novaShiftExpGo');   // SHIFT-RAIL row
     s.innerHTML = '<span id="novaShiftExpSum" class="nse-sum"></span>'
-      + '<button type="button" id="novaShiftExpGo" class="btn btn-secondary">' + tr('أضف مصروف ←', 'Add expense →') + '</button>';
-    s.querySelector('#novaShiftExpGo').addEventListener('click', function () {
+      + (g ? '' : '<button type="button" id="novaShiftExpGo" class="btn btn-secondary">' + tr('أضف مصروف ←', 'Add expense →') + '</button>');
+    (g || s.querySelector('#novaShiftExpGo')).addEventListener('click', function () {
       var canRep = !window.novaPerms || typeof window.novaPerms.can !== 'function' || window.novaPerms.can('reports.view');
       if (!canRep && window.novaPageViews && typeof window.novaPageViews.openTool === 'function') window.novaPageViews.openTool('novaExpensesSection');
       else if (window.novaTools && typeof window.novaTools.open === 'function') window.novaTools.open('novaExpensesSection');

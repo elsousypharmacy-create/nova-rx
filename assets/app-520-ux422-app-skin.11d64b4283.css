@@ -161,9 +161,6 @@ html body #displayChangeDue{font-size:36px!important;font-weight:800;line-height
  .nova-inv-tools{width:100%;flex-wrap:wrap!important}
  .nova-inv-tools .nova-search-wrap{width:100%;order:-1}
  .nova-inv-tools .nova-inv-primary{flex:1;justify-content:center}
- body[data-nova-view="shift"] #novaShiftClose{padding-bottom:72px}
- body[data-nova-view="shift"] .nova-shift-acts{position:fixed;inset-inline:0;bottom:var(--nova-bbar-h,0px);z-index:850;padding:8px 12px;background:var(--nx-bg-panel,#14181d);border-top:1px solid var(--ui-line,#2a3139);flex-wrap:nowrap!important}
- body[data-nova-view="shift"] .nova-shift-acts .btn{flex:1}
 }
 #novaAboutCard .nova-about{margin:8px 0 0;display:flex;flex-direction:column}
 #novaAboutCard .nova-about>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-top:1px solid #20262d;font-size:14px}
@@ -197,7 +194,7 @@ html body:not(.x) #novaPageView[data-view]:not([data-view=""])>.nova-page-header
 .nova-view-head .nova-view-back{min-height:44px}
 .nova-view-acts{display:flex;gap:8px;flex-wrap:wrap}.nova-view-acts .btn{min-height:44px}
 .invoice-table td,[id^=display],.checkout-amount-display{font-variant-numeric:tabular-nums}
-@media (min-width:901px){#novaPageView #novaShiftClose{max-width:760px}#novaPageView :is(#novaFridgeLog,#novaCashDrawerCard) :is(input:not([type=checkbox]),select,textarea){max-width:480px}}
+@media (min-width:901px){#novaPageView :is(#novaFridgeLog,#novaCashDrawerCard) :is(input:not([type=checkbox]),select,textarea){max-width:480px}}
 @media (max-width:900px){
  #novaPageView .nova-settings-grid{grid-template-columns:minmax(0,1fr)}
  html body #novaPageView .nova-set-nav{padding-inline-end:32px;-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 32px),transparent)}
@@ -931,27 +928,18 @@ html body #checkoutModal .modal-card:not(#nx0){position:relative!important}
 #novaPageView[data-view=shift] #novaShiftClose:not(:has(#novaShiftNoteReq:not([hidden]))) :is(label[for=novaShiftNote],#novaShiftNote){display:none!important}
 #novaPageView[data-view=shift] #novaExpensesSection .nsa-toolbar{display:none!important}
 #novaPageView[data-view=shift] .nova-view-head p{display:none}
-@media (min-width:1100px){
-#novaPageView[data-view=shift]{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
-#novaPageView[data-view=shift]>#novaViewHead{grid-column:1/-1}
-#novaPageView[data-view=shift]>#novaShiftClose{grid-column:1;grid-row:2/span 3;margin:0!important}
-#novaPageView[data-view=shift]>:is(#novaCashDrawerCard,#novaExpensesSection,#novaShiftNotes){grid-column:2;margin:0!important}
-#novaPageView[data-view=shift]>[data-rtab-off]{display:none!important}
-}
 #novaPageView[data-view=shift] #novaShiftClose>.nova-panel-title{display:none}
-#novaPageView[data-view=shift] #novaShiftDenomBtn:not(#nx0){display:inline-flex;width:auto!important;min-height:36px!important;margin:0 0 10px!important;padding:0 12px!important;font-size:13px!important;background:transparent!important;border:1px solid var(--ui-line,#2c343e)!important}
 #novaPageView[data-view=shift] #novaShiftClose label{color:var(--ui-muted,#9aa6b2);font-size:13px}
 #novaPageView[data-view=shift] #novaShiftDenomBtn{display:none!important}
-#novaPageView[data-view=shift] #novaShiftOpenBox:not(:has(#novaShiftOpenBtn)){display:none!important}
-#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBody,#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftLast,#novaPageView[data-view=shift][data-shift-state=closed] #novaShiftExpBar{display:none!important}
+#novaPageView[data-view=shift][data-shift-state=open] #novaShiftOpenBox,#novaPageView.nx-frame[data-view=shift] :is(#novaViewHead,#novaShiftExpBar):not(#nx0),#novaPageView[data-shift-state=closed] #novaShiftDo,#novaPageView[data-shift-state=open] .sh-c,#novaPageView[data-shift-state=closed] .sh-o{display:none!important}
+#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBody,#novaPageView[data-view=shift][data-shift-state=closed] #novaShiftExpBar{display:none!important}
 #novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed]{padding:14px 16px!important}
 #novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBox{margin-bottom:0!important}
 #novaPageView[data-view=shift] [data-shift-sale] span{color:var(--ui-muted,#9aa6b2)}
-#novaPageView[data-view=shift] .nova-shift-acts:not(#nx0){display:grid!important;grid-template-columns:1fr auto;gap:8px!important;margin-top:6px}
-#novaPageView[data-view=shift] #novaShiftDo:not(#nx0){min-height:56px!important;font-size:17px!important;font-weight:800!important;border-radius:14px!important;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+#novaPageView[data-view=shift] .nova-shift-acts:not(#nx0){display:flex!important;gap:8px!important;margin-top:6px}
+#novaPageView[data-view=shift] :is(#novaShiftDo,.nx-acts>#novaShiftOpenBtn):not(#nx0){width:100%;min-height:56px!important;font-size:17px!important;font-weight:800!important;border-radius:14px!important;display:inline-flex;align-items:center;justify-content:center;gap:10px}
 #novaPageView[data-view=shift] #novaShiftDo[data-timer]::after{content:attr(data-timer);direction:ltr;font:700 14px/1 ui-monospace,Consolas,monospace;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.18)}
 #novaPageView[data-view=shift] #novaShiftPrint:not(#nx0){min-height:56px!important;border-radius:14px!important;font-size:13px!important}
-@media (min-width:1100px){#novaPageView[data-view=shift]>#novaShiftExpBar{grid-column:2;margin:0!important}}
 #novaShiftExpBar.nse-one{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px}
 #novaShiftExpBar .nse-sum{font-weight:700;font-size:15px}
 #novaShiftExpBar #novaShiftExpGo{min-height:44px;white-space:nowrap}
@@ -1419,7 +1407,7 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
  html body #novaPageView td.nova-cust-name:not(#nx0){white-space:nowrap}
  html body #novaPageView td.nova-cust-name>.nova-cust-namebox:not(#nx0){display:inline-flex!important;vertical-align:middle;max-width:70%}
  html body #novaPageView td.nova-cust-name>.nova-chip:not(#nx0){display:inline-flex!important;vertical-align:middle;height:28px;margin:0 8px!important;align-items:center}
- html body #novaPageView:is(.nx-frame,.nova-inv2)>.nova-panel:not(.nova-empty-card):not(#nx0):not(#nx1){height:calc(100dvh - 128px)!important}
+ html body #novaPageView:is(.nx-frame,.nova-inv2)>.nova-panel:not(.nova-empty-card):not(#novaShiftClose):not(#nx1){height:calc(100dvh - 128px)!important}
 }
 @media (min-width:801px){
  .rcv-inline .rcv-scan:not(#nx0):not(#nx1){padding-bottom:10px!important}
