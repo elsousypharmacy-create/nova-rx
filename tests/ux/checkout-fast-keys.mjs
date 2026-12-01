@@ -42,7 +42,16 @@ try {
   { const s = await st(); assert.ok(s.rows >= 1 && (s.open || s.rows >= 1), 'scanner Enter while opening did not finish the sale: ' + JSON.stringify(s)); assert.ok(s.open, 'payment window still open, nothing confirmed: ' + JSON.stringify(s)); }
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /فاتورة جديدة/.test(x.innerText)); b && b.click(); }); await page.waitForTimeout(300); await page.keyboard.press('Enter').catch(() => {}); await page.waitForTimeout(300);
-  console.log('  ok double F9 / scanner Enter do not confirm');
+  // 1d) human-speed double F9 (150 ms) only opens; 1e) Enter then Esc while opening sells nothing (QA H1/M1)
+  await page.focus('#mainSearchInput'); await page.keyboard.type(prods[0].b); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  await page.keyboard.press('F9'); await page.waitForTimeout(150); await page.keyboard.press('F9'); await page.waitForTimeout(1200);
+  { const s = await st(); assert.ok(s.open && s.rows === 1, 'double F9 150 ms apart only opens: ' + JSON.stringify(s)); }
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  const sales0 = await page.evaluate(() => window.novaSales.listRO().length);
+  await page.keyboard.press('F9'); await page.keyboard.press('Enter'); await page.keyboard.press('Escape'); await page.waitForTimeout(1500);
+  { const s = await st(), n = await page.evaluate(() => window.novaSales.listRO().length); assert.ok(!s.open && s.rows === 1 && n === sales0, 'Esc while opening cancels: ' + JSON.stringify(s) + ' sales ' + sales0 + '->' + n); }
+  await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /فاتورة جديدة/.test(x.innerText)); b && b.click(); }); await page.waitForTimeout(300); await page.keyboard.press('Enter').catch(() => {}); await page.waitForTimeout(300);
+  console.log('  ok double F9 / scanner Enter / Esc while opening do not confirm');
 
   // 2) scan while the payment window is open
   await page.focus('#mainSearchInput'); await page.keyboard.type(prods[0].b); await page.keyboard.press('Enter'); await page.waitForTimeout(400);

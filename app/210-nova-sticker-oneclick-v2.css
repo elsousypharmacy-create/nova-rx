@@ -1,50 +1,9 @@
 
 /* NOVA_STICKER_ONECLICK_V2: compact dialog, one row per medicine */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* ===== tablets and computers (>=700px): NOVA Black Edition look ===== */
-
 /* ===== safe frame: the same breathing room on every tablet, never under the screen edges ===== */
-
 /* ===== landscape tablets (>=900px): customer on the right, table on the left ===== */
-
-
 /* ===== portrait / narrow (700-899px): keep the table on screen ===== */
-
 /* UX-02 devices & accessibility: touch >=44px, visible focus, no horizontal page scroll (RTL-safe: logical props only) */
 html,body{max-width:100%;overflow-x:hidden}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #79c9eb!important;outline-offset:2px!important}
@@ -90,14 +49,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #novaShiftClose>label,#novaShiftClose>input,#novaShiftClose>button{box-sizing:border-box;margin-inline:var(--nx-sp-4)!important;inline-size:calc(100% - 2*var(--nx-sp-4))!important}
 #novaShiftClose>label{margin-block-start:var(--nx-sp-3)!important}
 #novaShiftClose>button{margin-block:var(--nx-sp-2) var(--nx-sp-4)!important}
-
 @media(min-width:781px){.nova-data-table .nova-act-ghost,.nova-data-table .nova-act-return{min-height:36px!important;padding:0 12px}}
 @media(max-width:780px){.nova-data-table .nova-act-ghost,.nova-data-table .nova-act-return{min-height:44px!important}}
 @media(max-width:640px){.nova-data-table.nova-cards td.nova-actions{flex-wrap:nowrap}.nova-data-table.nova-cards .nova-act-ghost,.nova-data-table.nova-cards .nova-act-return{flex:1 1 0;min-width:0!important}}
 /* UX33: compact mobile cart rows (<=96px: name row + stepper/unit/total row), discount only if >0 */
 @media(max-width:640px){.invoice-table tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"item price act" "qty total total";gap:0 8px!important;padding:2px 8px!important;align-items:center;min-height:0}.invoice-table td.col-item{grid-area:item;min-width:0;overflow:hidden}.invoice-table td.col-item .item-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.3}.invoice-table td.col-item .item-generic,.invoice-table td.col-item .lot-info,.invoice-table td.col-item>div:nth-child(n+3){display:none!important}.invoice-table td.col-price{grid-area:price;font-size:12px;color:#aeb8c2}.invoice-table td.col-act{grid-area:act}.invoice-table td.col-qty{grid-area:qty;min-width:0}.invoice-table td.col-total{grid-area:total;font-weight:700;padding-inline-start:8px!important}.invoice-table td.col-disc.no-disc{display:none!important}.invoice-table td.col-disc{position:absolute;visibility:hidden}.invoice-table .qty-control{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:var(--sp-1);width:auto;max-width:100%;background:transparent!important;border:0!important}.invoice-table .qty-control .qty-btn,.invoice-table .qty-control .qty-input{height:44px;min-height:44px!important}.invoice-table .qty-control .qty-input{width:44px;min-width:44px;text-align:center}.invoice-table .qty-control .unit-seg{flex:0 1 auto}}
 /* UX33: nav strip edge hint is the UX2 mask; active tab is scrolled into view by script */
-
 .nova-dlg-x{position:absolute;top:8px;inset-inline-start:8px;width:36px;height:36px;min-height:36px;border-radius:var(--r-2);background:transparent;color:#e1e6eb;border:1px solid #38414a;font-size:16px;cursor:pointer;line-height:1}
 .nova-dlg-x:hover{background:#2b333c;color:#fff}
 .nova-chip{min-height:36px;padding:4px 14px;border-radius:var(--r-2);background:transparent;color:#dce3ea;border:1px solid #5b6b79;font:inherit;font-size:13px;cursor:pointer}

@@ -1440,7 +1440,12 @@
           if (state.suggestions.length > 0) {
             const selected = state.suggestions[Math.max(0, state.selectedIndex)];
             if (state.mode === "CUSTOMER") {
-              attachCustomer(selected); // Enter takes the first match, like the item search (Jobs review 2026-12-01)
+              const qd = query.replace(/\D/g, ''), exact = state.suggestions.find(c => c && (String(c.name || '').trim() === query || (qd.length >= 6 && String(c.phone || '').replace(/\D/g, '') === qd)));
+              if (state.selectedIndex < 0 && state.suggestions.length > 1 && !exact) { // QA 2026-12-01: never guess between customers (credit sales)
+                showToast(novaEn() ? "Several customers match: pick one with ↓ then Enter." : "فيه أكتر من عميل: اختار بالسهم ↓ وبعدين Enter.");
+                return;
+              }
+              attachCustomer(state.selectedIndex < 0 && exact ? exact : selected);
               setSearchMode("PRODUCT");
               elements.mainSearchInput.value = ""; closeSuggestions();
             } else {
@@ -2357,13 +2362,13 @@
         }
         if (!state.checkoutReserved) { // INV-03: hold the units for 2 minutes before the payment window opens
           const key = state.invoiceKey || (state.invoiceKey = window.novaStock.newKey());
-          if (state.checkoutOpening) return; state.checkoutOpening = true; state.checkoutOpeningAt = performance.now(); state.confirmQueued = false;
+          if (state.checkoutOpening) return; state.checkoutOpening = true; state.checkoutOpeningAt = performance.now(); state.confirmQueued = state.openCancel = false;
           window.novaStock.withLock(() => window.novaStock.reserve(key, state.invoiceLines)).then(r => {
             state.checkoutOpening = false; const q = state.confirmQueued; state.confirmQueued = false;
-            if (r.ok && q) setTimeout(() => { if (elements.checkoutModal.classList.contains("active")) confirmPayment(); }, 0);
+            if (state.openCancel) { state.openCancel = false; if (r.ok) window.novaStock.release(key); return; } // Esc while opening: nothing opens, nothing is sold
             if (!r.ok) { showToast(r.error === "storage" ? "تعذر حجز المخزون" : r.recalled ? "ممنوع: تشغيلة مسحوبة (Recall): " + r.name : r.expired ? "ممنوع بيع صنف منتهي الصلاحية: " + r.name + " — المتاح الصالح " + r.available : r.error ? "تحويل الوحدة غير متاح: " + (r.name || "") : "المخزون لا يكفي: " + r.name + " — المتاح " + r.available, "error"); return; }
-            state.checkoutReserved = true; openCheckout();
-          }).catch(() => { state.checkoutOpening = false; state.confirmQueued = false; });
+            state.checkoutReserved = true; openCheckout(); if (q) confirmPayment();
+          }).catch(() => { state.checkoutOpening = state.confirmQueued = false; showToast(novaEn() ? "Could not open payment. Try again." : "الدفع ما فتحش. جرّب تاني.", "error"); });
           return;
         }
         document.getElementById("customerCheckoutGate").hidden = true;
@@ -2378,12 +2383,13 @@
         { const R0 = cashRound(grandTotal); elements.inputCashReceived.value = R0.due.toFixed(2); state.cashReceived = R0.due; updateChangeDue(R0.due, R0.due); }
         refreshChange();
 
-        elements.checkoutModal.classList.add("active");
+        elements.checkoutModal.classList.add("active"); state.checkoutOpenedAt = performance.now();
         elements.inputCashReceived.focus();
         elements.inputCashReceived.select?.();
       }
 
       function closeCheckout() {
+        state.bigChangeAck = null;
         if (state.checkoutReserved) { state.checkoutReserved = false; if (state.invoiceKey) window.novaStock.release(state.invoiceKey); }
         if (state.invoiceKey) window.novaPay.voidCard(state.invoiceKey);
         elements.checkoutModal.classList.remove("active");
@@ -3979,10 +3985,6 @@
         elements.btnConfirmPayment.addEventListener("click", confirmPayment);
 
         // Cash Input Events
-        { let t = 0, s = '', prev = ''; const ci = elements.inputCashReceived; // CHK-SCAN: scanner burst + Enter in the cash field = an item, not money
-          ci.addEventListener("keydown", e => { const now = performance.now(); if (/^\d$/.test(e.key)) { if (now - t > 50) { s = ''; prev = ci.value; } s += e.key; t = now; return; }
-            const c = s; s = ''; if (e.key !== "Enter" || c.length < 6 || now - t > 100) return;
-            e.preventDefault(); e.stopPropagation(); ci.value = prev; ci.dispatchEvent(new Event("input")); if (findExactBarcodeProduct(c)) closeCheckout(); const r = window.novaScanner.scan(c); if (r.ok) { openCheckout(); showToast((novaEn() ? 'Added: ' : 'اتضاف: ') + escH(r.product.name)); } }); }
         elements.inputCashReceived.addEventListener("input", e => {
           const { grandTotal } = recalculateFinancials();
           refreshChange();
@@ -4051,7 +4053,6 @@
         };
         elements.btnCloseReceipt.addEventListener("click", closeReceiptModal);
         elements.btnReceiptNewSale.addEventListener("click", closeReceiptModal);
-        // owner 2026-11-28: stickers right from the receipt window (a tap, never an auto-open); the sold invoice stays queued
         elements.btnPrintReceiptBtn.addEventListener("click", () => {
           window.novaReceipt.print();
         });
@@ -4073,8 +4074,15 @@
 
         // Global Keyboard Shortcuts
         window.addEventListener("keydown", e => {
-          if (/^\d$/.test(e.key)) state.lastDigitAt = e.timeStamp; // a scanner's Enter is never a payment confirm
-          const checkoutOpen = elements.checkoutModal.classList.contains("active");
+          const checkoutOpen = elements.checkoutModal.classList.contains("active"), ci = elements.inputCashReceived;
+          // CHK-SCAN: digits <150 ms apart + Enter = a scanner. Its Enter never confirms a payment; in the open window it adds the item.
+          if (/^\d$/.test(e.key)) { if (e.timeStamp - (state.lastDigitAt || -1e9) > 150) { state.burst = ''; state.burstPrev = ci.value; } state.burst += e.key; state.lastDigitAt = e.timeStamp; }
+          else if (e.key === "Enter" && checkoutOpen && (state.burst || '').length >= 6 && e.timeStamp - state.lastDigitAt < 150) {
+            e.preventDefault(); const c = state.burst, prod = findExactBarcodeProduct(c); state.burst = '';
+            if (document.activeElement === ci) { ci.value = state.burstPrev; ci.dispatchEvent(new Event("input")); }
+            if (!prod) { showToast((novaEn() ? 'No item for barcode: ' : 'مفيش صنف بالباركود ده: ') + escH(c), 'error'); return; }
+            closeCheckout(); addProductToInvoice(prod); elements.mainSearchInput.value = ''; openCheckout(); showToast((novaEn() ? 'Added: ' : 'اتضاف: ') + escH(prod.name)); return;
+          }
           const payHotkey = { F10: "card", F11: "credit", F12: "cash" }[e.key] || ((e.key === "c" || e.key === "C") && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName) ? "cash" : null);
           if (checkoutOpen && payHotkey) {
             e.preventDefault();
@@ -4128,11 +4136,11 @@
           } else if (e.key === "F9") {
             e.preventDefault();
             if (elements.checkoutModal.classList.contains("active")) {
-              confirmPayment();
+              if (e.timeStamp - (state.checkoutOpenedAt || 0) > 400) confirmPayment(); // a fast double F9 only opens
             } else if (!state.checkoutOpening) {
               openCheckout();
             }
-          } else if (e.key === "Enter" && state.checkoutOpening && e.timeStamp > state.checkoutOpeningAt && e.timeStamp - (state.lastDigitAt || 0) > 100) { // CHK-RACE: Enter typed while the payment window is still opening confirms it once it opens
+          } else if (e.key === "Enter" && state.checkoutOpening && e.timeStamp > state.checkoutOpeningAt && e.timeStamp - (state.lastDigitAt || 0) > 150) { // CHK-RACE: Enter typed while the payment window is still opening confirms it once it opens
             e.preventDefault(); state.confirmQueued = true;
           } else if (e.key === "Enter" && elements.checkoutModal.classList.contains("active")) {
             if (e.target && (e.target.id === "btnCancelCheckout" || e.target.id === "btnCloseCheckout" || e.target.id === "checkoutAddCustomer")) return;
@@ -4150,7 +4158,8 @@
               }
             }
           } else if (e.key === "Escape") {
-            if (elements.checkoutModal.classList.contains("active")) {
+            if (state.checkoutOpening) { state.openCancel = true; state.confirmQueued = false; } // Esc while the window opens cancels it (QA H1)
+            else if (elements.checkoutModal.classList.contains("active")) {
               closeCheckout();
             } else if (elements.receiptModal.classList.contains("active")) {
               closeReceiptModal();
