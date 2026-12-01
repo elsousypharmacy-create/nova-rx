@@ -1005,6 +1005,14 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       grp.appendChild(box);
     });
     if (grp.children.length) { rail.appendChild(hd((function(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}})() ? 'Filters' : 'تصفية')); rail.appendChild(grp); }
+    var EN = (function(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}})();
+    var links = document.createElement('div'); links.className = 'inv-links';
+    [['novaStockCount', 'الجرد', 'Stock count'], ['novaItemLimits', 'الحدود ومكان الرف', 'Limits & shelf'], ['novaInternalBarcodes+novaAltBarcodesCard', 'الباركود', 'Barcodes']].forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'inv-link'; b.textContent = EN ? x[2] : x[1];
+      b.addEventListener('click', function () { if (window.novaTools) window.novaTools.open(x[0]); });
+      links.appendChild(b);
+    });
+    rail.appendChild(hd(EN ? 'Stock tools' : 'أدوات المخزون')); rail.appendChild(links);
     var acts = document.createElement('div'); acts.className = 'inv-acts';
     ['novaAddProductBtn', 'novaImportProductsBtn'].forEach(function (id) { var b = document.getElementById(id); if (b) acts.appendChild(b); });
     rail.appendChild(acts);
