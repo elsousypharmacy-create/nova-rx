@@ -9,7 +9,7 @@ Last updated: 2026-12-01 (design bible, 8-department review team, Jobs Batches 1
 2. Commercial readiness for selling NOVA Rx to other pharmacies: white-label pharmacy profile (`nova-rx-pharmacy-profile-v1`), multi-tenant onboarding behind `NOVA_ONBOARDING` / `novaOnboarding`, clean operator/buyer deployment docs (`docs/product/GO-LIVE.md`).
 
 ## Team (from 2026-12-01)
-8 department personas in `docs/team/` (README = who reviews what; `RUN.md` = how to run them, ready prompts). **Jobs (product) is the manager**: work questions go to him, the owner only for push / production / reversing his decisions. Every reviewer is an independent session; app runtime speed is the top rule. Next batch (Jobs Batch 3): unify `/purchases` shortages with Stock & Accounts (`الوردية`), Accounts 4x speed (`<3s`) + single primary button, slim invoice row clutter + today empty copy, remove decision settings + single Expenses home, trim unused CSS lines.
+10 department personas in `docs/team/` (09 accounting Pacioli + 10 pharmacy Cohen added 2026-12-01: money changes add 09, item/stock/dispensing changes add 10) (README = who reviews what; `RUN.md` = how to run them, ready prompts). **Jobs (product) is the manager**: work questions go to him, the owner only for push / production / reversing his decisions. Every reviewer is an independent session; app runtime speed is the top rule. Next batch (Jobs Batch 3): unify `/purchases` shortages with Stock & Accounts (`الوردية`), Accounts 4x speed (`<3s`) + single primary button, slim invoice row clutter + today empty copy, remove decision settings + single Expenses home, trim unused CSS lines.
 
 ## Who is on what
 - **Antigravity:** Lead manager and primary implementer on `main` (batches reviewed independently before push).
