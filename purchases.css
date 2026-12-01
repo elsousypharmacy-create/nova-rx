@@ -1476,3 +1476,5 @@ html[data-nova-theme=light][data-nx-page=purchases] #needsPhoneSummary:not(#ux0)
 @media (max-width:1024px),(pointer:coarse){
   html[data-nx-page=purchases] :is(.nova-topbar nav a,.nova-topbar .nova-refresh-icon,#phoneFilterBtn,#inlineSupplierBtn):not(#ux0){min-height:44px!important;box-sizing:border-box}
 }
+/* THEME-IN-SETTINGS (owner 2026-12-01): no day/night button in the top bar — the mode is picked in Settings → «المظهر» */
+html[data-nx-page] #btnQuickTheme:not(#ux0#ux1){display:none!important}

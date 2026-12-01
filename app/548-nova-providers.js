@@ -151,6 +151,8 @@
   (function (p, mo) {
     if (p) (mo = new MutationObserver(function () { if (p.classList.contains('open') && !window.__nova190Ready) { mo.disconnect(); loadLazy(); } })).observe(p, { attributes: true, attributeFilter: ['class'] });
   })(document.getElementById('novaLabelsPanel'));
+  /* WA-PREWARM (owner 2026-12-01): hovering or touching the WhatsApp icon starts the download before the click lands */
+  ['pointerover', 'pointerdown', 'focusin'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!lazyPromise && e.target && e.target.closest && e.target.closest('#novaWaBtn')) loadLazy(); }, { capture: true, passive: true }); });
   window.addEventListener('hashchange', checkLazy);
   document.addEventListener('click', function (e) { var t = e.target && e.target.closest && e.target.closest('.nova-tab[data-page]'); if (t && LAZY_PAGES[t.getAttribute('data-page')]) loadLazy(); }, true);
   function boot() {

@@ -360,6 +360,12 @@ html body :is(.nova-refresh-icon,.nova-receipt-width-btn,.nova-printer-toggle,.n
 html body .modal-card:not(#ux0#ux1#ux2):not(.ux-a){border-radius:12px!important}
 /* NAV-WA (owner 2026-12-01 «Hide it»): WhatsApp is frozen — no tab in the top bar; it opens from ⋯ in the sale bar (and the phone header icon stays) */
 html body .nova-nav :is(#novaInboxTab,#novaWaNavTab):not(#ux0#ux1#ux2){display:none!important}
+/* WA-ICON (owner 2026-12-01 «ضيف ايقونه الواتس اب و عليها عدد الرسايل»): the header WhatsApp icon + unread badge shows on every size
+   (replaces WA-LOGO-OFF); the text tab stays hidden (NAV-WA). THEME-IN-SETTINGS (same day): the day/night button leaves the top bar —
+   the «المظهر» card in Settings is the one place to pick the mode. */
+@media (min-width:801px){html body #novaWaBtn:not(#ux0#ux1#ux2){display:inline-flex!important}}
+html body #novaWaBtn .nova-wa-badge:not(#ux0#ux1#ux2){min-width:18px;height:18px;padding:0 5px;border-radius:9px;font:700 11px/18px system-ui,sans-serif;box-shadow:0 0 0 2px var(--ds-surface-1,#0b1015)}
+html body #btnQuickTheme:not(#ux0#ux1#ux2){display:none!important}
 html body #novaSaleMoreMenu .ux-wa-item b:not(#ux0#ux1#ux2){display:inline-block;min-width:18px;height:18px;margin-inline-start:8px;padding:0 5px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;line-height:18px;text-align:center}
 /* stage-2 leftovers: last texts off the scale, rail icons 20, «الكل» count quieter (the selected chip stops being the loudest thing on المخزون) */
 html body .nx-sum .row>span:not(#ux0#ux1#ux2),html body .nova-stock-more-bar:not(#ux0#ux1#ux2){font-size:13px!important}
