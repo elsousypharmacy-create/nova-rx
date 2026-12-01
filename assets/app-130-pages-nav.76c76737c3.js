@@ -1166,7 +1166,9 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   function perRangeBtn(on, label, range, onApply) {
     var wrap = document.createElement('div'); wrap.className = 'rep-per';
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rep-pill rep-per-btn' + (on ? ' active' : ''); btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-pressed', String(!!on));
-    btn.innerHTML = REP_ICO_CAL + '<span></span>'; btn.querySelector('span').textContent = on ? label : T('من … إلى', 'From … to');
+    btn.innerHTML = REP_ICO_CAL + '<span></span>'; var dmy = function (x) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x || ''); return m ? (+m[3]) + '/' + (+m[2]) : ''; };
+    btn.querySelector('span').textContent = on && range[0] ? (range[0] === range[1] || !range[1] ? dmy(range[0]) : dmy(range[0]) + ' – ' + dmy(range[1])) : T('تاريخ', 'Date');
+    btn.setAttribute('aria-label', on ? label : T('اختار تاريخ', 'Pick a date'));
     var pop = document.createElement('div'); pop.className = 'rep-per-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', T('اختار المدة', 'Choose the period'));
     var rng = document.createElement('div'); rng.className = 'rep-per-range';
     rng.innerHTML = '<label><span>' + T('من', 'From') + '</span><input type="date" data-rep-from></label><label><span>' + T('إلى', 'To') + '</span><input type="date" data-rep-to></label>';
