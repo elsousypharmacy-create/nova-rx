@@ -179,7 +179,7 @@ function openLocal(ask) {
   rawItems = src ? src.items : [];
   lastUpdatedDate = src ? new Date(src.at) : null;
   needPin = false; loadError = ''; loadingStock = false; localMode = true; pinAsk = !!ask;
-  if ($('sourceState')) $('sourceState').textContent = (src && src.items.length) ? (useDev ? '📦 نواقص مخزون الجهاز' : '📋 آخر نسخة محفوظة على الجهاز') : '📋 قائمة يدوية · حدّث من المخزون برقم الداشبورد';
+  if ($('sourceState')) $('sourceState').textContent = (src && src.items.length) ? (useDev ? 'نواقص مخزون الجهاز' : 'آخر نسخة محفوظة على الجهاز') : 'قائمة يدوية · حدّث من المخزون برمز فتح النواقص (من المدير)';
   status('');
   rebuild();
   if (pinAsk) focusUnlock();
@@ -609,9 +609,22 @@ function render() {
   const tbody = $('rows');
   if (!tbody) return;
 
+  const tbl = tbody.closest('table');
   if (!view.length) {
+    if (tbl) tbl.classList.remove('hide-col-rate', 'hide-col-sup');
     tbody.innerHTML = `<tr><td colspan="7" class="needs-empty-row"><span>${items.length ? 'مفيش أصناف مطابقة للتصفية الحالية.' : 'مفيش نواقص دلوقتي — استخدم خانة البحث فوق لإضافة أي صنف للطلبية.'}</span></td></tr>`;
     return;
+  }
+
+  let hasRateCol = false, hasSupCol = false;
+  for (const item of view) {
+    if (weeklyRateText(item) !== '—') hasRateCol = true;
+    if (itemSupplierLabel(item) !== '—') hasSupCol = true;
+    if (hasRateCol && hasSupCol) break;
+  }
+  if (tbl) {
+    tbl.classList.toggle('hide-col-rate', !hasRateCol);
+    tbl.classList.toggle('hide-col-sup', !hasSupCol);
   }
 
   tbody.innerHTML = view.map((item, idx) => {
@@ -719,7 +732,7 @@ async function loadStock(auto = false) {
     saveLastStock(rawItems, result.sourceUpdatedAt || result.generatedAt);
     const d = new Date(result.sourceUpdatedAt || result.generatedAt || Date.now());
     lastUpdatedDate = Number.isNaN(d.getTime()) ? new Date() : d;
-    if ($('sourceState')) $('sourceState').textContent = '🔓 النواقص مفتوحة';
+    if ($('sourceState')) $('sourceState').textContent = 'النواقص مفتوحة';
     if ($('sourceTime')) $('sourceTime').textContent = relativeTimeLabel(lastUpdatedDate);
     loadingStock = false;
     rebuild();
@@ -1388,7 +1401,7 @@ async function loadMockData() {
   loadError = '';
   loadingStock = false;
   lastUpdatedDate = new Date();
-  if ($('sourceState')) $('sourceState').textContent = '🔓 بيانات تجريبية محلية';
+  if ($('sourceState')) $('sourceState').textContent = 'بيانات تجريبية محلية';
   rebuild();
   for (const item of items) {
     const rows = await searchOffers(item);
@@ -2051,12 +2064,12 @@ async function sendPinOk() {
   const input = () => $('orderPin');
   if (!row) {
     row = document.createElement('div'); row.id = 'orderPinRow'; row.className = 'order-pin-row';
-    row.innerHTML = '<label for="orderPin">اكتب رقم الداشبورد علشان ترسل الطلب</label><input id="orderPin" class="needs-pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="• • • •"><small id="orderPinHint" role="status"></small>';
+    row.innerHTML = '<label for="orderPin">اكتب رمز فتح النواقص (من المدير) علشان ترسل الطلب</label><input id="orderPin" class="needs-pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="• • • •"><small id="orderPinHint" role="status"></small>';
     const btn = $('submitSupplierOrder'); btn.parentNode.insertBefore(row, btn);
     input().addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('submitSupplierOrder').click(); } });
   }
   const v = (input().value || '').trim();
-  if (!v) { $('orderPinHint').textContent = 'محتاج رقم الداشبورد قبل الإرسال.'; input().focus(); return false; }
+  if (!v) { $('orderPinHint').textContent = 'محتاج رمز فتح النواقص (من المدير) قبل الإرسال.'; input().focus(); return false; }
   $('orderPinHint').textContent = 'جارٍ التأكد من الرقم…';
   try {
     const r = await fetchStock(v, false);

@@ -1129,7 +1129,7 @@
                 </thead>
                 <tbody>${rows.join('')}</tbody>
               </table>`
-            : `<div class="nsa-empty">${esc(t('مفيش موردين لسه — ضيف أول مورد', 'No suppliers yet — add the first one'))}<div style="margin-top:10px"><button type="button" class="btn btn-primary" data-nsa-act="addsup">${esc(t('+ إضافة مورد', '+ Add Supplier'))}</button></div></div>`
+            : `<div class="nsa-empty">${esc(t('مفيش موردين لسه — أضِف أول مورد', 'No suppliers yet — add the first one'))}<div style="margin-top:10px"><button type="button" class="btn btn-primary" data-nsa-act="addsup">${esc(t('+ أضِف مورد', '+ Add Supplier'))}</button></div></div>`
         }
       </div>
     `;

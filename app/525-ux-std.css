@@ -92,7 +92,8 @@ html body #novaPageView .nova-settings-grid>.nova-setting-card:not(#ux0#ux1#ux2)
 html body #novaPageView .nova-settings-grid>.nova-setting-card>button.nx-i:not(#ux0#ux1#ux2){position:absolute!important;top:var(--ux-s4)!important;left:var(--ux-s5)!important;margin:0!important}
 html body #novaPageView .nova-settings-grid>.nova-setting-card>.nova-lang-switch>button:not(#ux0#ux1#ux2){flex:1 1 auto!important;padding:0 var(--ux-s3)!important}
 /* shift page: the expenses card had no inner padding (fields touched the card edge); dividers were dark lines in the light theme */
-html[data-nova-theme=light] body #novaShiftClose>div:not(#ux0#ux1#ux2){border-color:#e3e8ee!important}
+html[data-nova-theme=light] body #novaShiftClose div:not(#ux0#ux1#ux2){border-color:#e3e8ee!important}
+@media (min-width:901px){html body #novaShiftClose input:not([type=checkbox]):not(#ux0#ux1#ux2){max-width:360px}}
 html[data-nova-theme=light] body #novaShiftLast:not(#ux0#ux1#ux2){color:var(--ux-mut-l)!important}
 html body #novaShiftLast:not(#ux0#ux1#ux2){padding-bottom:var(--ux-s3)!important}
 /* receiving: light divider beside the side panel (was a dark line in the light theme); totals box gets its inner padding */
@@ -127,7 +128,7 @@ html body #novaPageView .nova-kpis-period:not(#ux0#ux1#ux2){row-gap:12px!importa
 
 /* 2. Touch / Tablet hit targets >= 44px and minimum readable font >= 12px */
 @media (max-width:1024px){
-  html body .nova-nav-row .pharmacy-banner-right>:is(#btnQuickTheme,#btnRefreshApp):not(#nx0){width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+  html body .nova-nav-row .pharmacy-banner-right>#btnRefreshApp:not(#nx0){width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
 }
 html body #activeSaleNumber:not(#nx0){min-height:28px!important;display:inline-flex!important;align-items:center!important;padding:2px 8px!important;box-sizing:border-box}
 html body :is(.nova-rail-box .nx-k,.kbd-hint,.nova-act-return,.nova-more-item):not(#nx0){font-size:12px!important}
@@ -286,9 +287,9 @@ html body :is(.btn.btn-primary,.rcv-btn.primary):not(:disabled):not(#nseAdd):not
 /* criterion 10: «أضفها» (expenses) is secondary next to «افتح الوردية»; selected chips/toggles are a tint, not a solid block that outshouts the action */
 html body #nseAdd:not(#ux0#ux1#ux2){background:#ffffff!important;background-image:none!important;color:#1d2733!important;border:1px solid #d5dbe2!important}
 html[data-nova-theme=dark] body #nseAdd:not(#ux0#ux1#ux2){background:#20262d!important;color:#e8eef3!important;border-color:#3a434d!important}
-html body :is(.chip,.nova-stock-chip,.nova-lang-btn,.nova-theme-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2){background:#e6f3fa!important;background-image:none!important;color:#0b6ea8!important;border:1px solid #0b6ea8!important;box-shadow:none!important}
-html body :is(.chip,.nova-stock-chip,.nova-lang-btn,.nova-theme-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2) *{color:inherit!important}
-html[data-nova-theme=dark] body :is(.chip,.nova-stock-chip,.nova-lang-btn,.nova-theme-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2){background:#16303f!important;color:#8fd0f2!important;border-color:#4f9cc4!important}
+html body :is(.chip,.nova-stock-chip,.nova-lang-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2){background:#e6f3fa!important;background-image:none!important;color:#0b6ea8!important;border:1px solid #0b6ea8!important;box-shadow:none!important}
+html body :is(.chip,.nova-stock-chip,.nova-lang-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2) *{color:inherit!important}
+html[data-nova-theme=dark] body :is(.chip,.nova-stock-chip,.nova-lang-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2){background:#16303f!important;color:#8fd0f2!important;border-color:#4f9cc4!important}
 /* criterion 22: only real warnings look like warnings. Loyalty tiers are a neutral pill with a small coloured dot; «مرتجع / إلغاء» is a normal secondary button (the warning colour lives in the confirm dialog). */
 html body .nova-tier-badge:not(#ux0#ux1#ux2){background:#f0f2f5!important;border:1px solid #d5dbe2!important;color:#1d2733!important;display:inline-flex!important;align-items:center;gap:4px}
 html[data-nova-theme=dark] body .nova-tier-badge:not(#ux0#ux1#ux2){background:#20262d!important;border-color:#3a434d!important;color:#e8eef3!important}
@@ -318,7 +319,8 @@ html body :is(.btn,.rcv-btn,.nova-setting-card,.nova-kpi,.nova-panel,.nse-bar,.n
 html body :is([role=dialog],.nova-modal,.modal-content,#novaPageView>section,.nova-settings-grid>*,.rcv-card,#novaOwnerDashboardSection,.invoice-summary,.pay-modal):not(#ux0#ux1#ux2){border-radius:12px!important}
 html body :is(.rcv-count,.nova-tier-badge,.badge,.nova-badge):not(#ux0#ux1#ux2){border-radius:999px!important}
 /* criterion 4: one shadow level per layer, no glow on primary */
-html body :is(.nova-setting-card,.nova-kpi,.nova-panel,.rcv-card,.dlv-card,.nova-od-card,#novaOwnerDashboardSection):not(#ux0#ux1#ux2){box-shadow:var(--ds-shadow-1)!important}
+html body :is(.nova-kpi,.nova-panel,.rcv-card,.dlv-card,.nova-od-card,#novaOwnerDashboardSection):not(#ux0#ux1#ux2){box-shadow:var(--ds-shadow-1)!important}
+html body .nova-setting-card:not(#ux0#ux1#ux2){box-shadow:none!important}
 html body :is([role=dialog]:not([hidden]),.nova-modal,.modal-content,.nova-palette,.nova-menu,.nova-pop):not(#ux0#ux1#ux2){box-shadow:var(--ds-shadow-2)!important}
 html body :is(.btn.btn-primary,.rcv-btn.primary,.btn-pay):not(#ux0#ux1#ux2):not(:focus-visible){box-shadow:none!important}
 /* criterion 5: one icon stroke, three sizes */
@@ -328,7 +330,7 @@ html body :is(#btnSaleInvoices,#btnNewSale,#holdCurrentInvoice,.btn,.rcv-btn) sv
 html body :is(.nx-rail-label,.nx-item) svg:not(#ux0#ux1#ux2){width:20px!important;height:20px!important}
 html body :is(.nova-topbar,.nova-tabs,header) :is(button,a)>svg:not(#ux0#ux1#ux2):not(.btn svg){width:20px!important;height:20px!important}
 /* criterion 7: interaction motion = 150ms */
-html body :is(#mainSearchInput,#novaFilter,#novaSetSearch,.btn,.btn-secondary,.rcv-btn,.qty-btn,.nova-stock-chip,.nova-lang-btn,.nova-theme-btn,.nx-item,.nx-rail-add,.nova-tab,#invoiceTableBody tr,#invoiceTableBody td,#novaShiftOpenBox button,#novaShiftClose button):not(#ux0#ux1#ux2){transition-duration:150ms!important;transition-timing-function:ease-out!important}
+html body :is(#mainSearchInput,#novaFilter,#novaSetSearch,.btn,.btn-secondary,.rcv-btn,.qty-btn,.nova-stock-chip,.nova-lang-btn,.nx-item,.nx-rail-add,.nova-tab,#invoiceTableBody tr,#invoiceTableBody td,#novaShiftOpenBox button,#novaShiftClose button):not(#ux0#ux1#ux2){transition-duration:150ms!important;transition-timing-function:ease-out!important}
 @media (prefers-reduced-motion:reduce){html body *:not(#ux0#ux1#ux2){transition-duration:0ms!important}}
 /* criterion 20: loading hint on the search box */
 html body #mainSearchInput.ux-loading:not(#ux0#ux1#ux2)::placeholder{color:#64748b;font-style:italic}
@@ -344,7 +346,7 @@ html body .nx-rail-add.nx-k:not(#ux0#ux1#ux2){border-radius:8px!important}
 html body #heldInvoiceCount:not(#ux0#ux1#ux2){border-radius:999px!important}
 html body :is(#btnCheckout,.pay-methods-grid,.change-due-box,.nova-kpi.nova-kpi-period,#novaKpiPeriod,#novaRepHours,#novaRepActs):not(#ux0#ux1#ux2):not(.ux-a):not(.ux-b){border-radius:12px!important}
 html body :is(button,a,summary,.nx-rail-add) svg:not(#ux0#ux1#ux2),html body :is(button,a,summary,.nx-rail-add) svg :is(path,line,circle,rect,polyline,polygon,ellipse):not(#ux0#ux1#ux2){stroke-width:2!important}
-html body :is(#btnQuickTheme,#btnRefreshApp,.nova-tab.nova-tab-tools,.nx-item)>svg:not(#ux0#ux1#ux2){width:20px!important;height:20px!important}
+html body :is(#btnRefreshApp,.nova-tab.nova-tab-tools,.nx-item)>svg:not(#ux0#ux1#ux2){width:20px!important;height:20px!important}
 html body :is(#btnCheckout,#novaPrintDay):not(#ux0#ux1#ux2):not(:focus-visible){box-shadow:none!important}
 html body #novaPageView :is(td,tr):not(#ux0#ux1#ux2){transition-duration:150ms!important}
 html body .nx-item svg:not(#ux0#ux1#ux2):not(.ux-a){width:20px!important;height:20px!important}

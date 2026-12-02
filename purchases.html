@@ -17,7 +17,7 @@ html[data-nova-theme=light]{color-scheme:light;background:#f5f5f7;color:#1d1d1f}
 html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
 </style>
 </head>
-<body><div class="app"><div class="nova-topbar"><div class="nova-nav-brand" dir="ltr"><a class="brand nova-brand-name" href="/">NOVA <span>Rx</span></a><div class="pharmacy-banner-right"><a class="nova-refresh-icon" href="/#wa" title="المحادثات (واتساب)" aria-label="المحادثات (واتساب)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"></path><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"></path></svg></a><span class="pharmacy-banner-live" id="pLive" role="status" title="متصل" aria-label="حالة الاتصال: متصل"><b></b></span><button id="btnQuickTheme" class="nova-refresh-icon" type="button" title="تبديل المظهر" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" class="nova-refresh-icon" onclick="location.reload()" title="تحديث الصفحة" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg></button><span class="nova-demo-label" dir="rtl">نسخة تجريبية</span></div></div><script>(function(){var l=document.getElementById('pLive');if(l){function s(){var on=navigator.onLine!==false;l.classList.toggle('off',!on);l.title=on?'متصل':'غير متصل';l.setAttribute('aria-label','حالة الاتصال: '+(on?'متصل':'غير متصل'))}addEventListener('online',s);addEventListener('offline',s);s()}var qt=document.getElementById('btnQuickTheme');if(qt){function sq(){var isL=document.documentElement.getAttribute('data-nova-theme')==='light';qt.title=isL?'الوضع الداكن':'الوضع النهاري';qt.setAttribute('aria-label',qt.title);qt.setAttribute('aria-pressed',isL?'true':'false');qt.innerHTML=isL?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'}qt.addEventListener('click',function(){var next=document.documentElement.getAttribute('data-nova-theme')==='light'?'dark':'light';if(window.NovaTheme&&typeof window.NovaTheme.set==='function')window.NovaTheme.set(next);else{try{localStorage.setItem('nova-theme',next)}catch(e){}document.documentElement.setAttribute('data-nova-theme',next)}sq()});if(window.MutationObserver)new MutationObserver(sq).observe(document.documentElement,{attributes:true,attributeFilter:['data-nova-theme']});sq()}})();</script><nav aria-label="التنقل الرئيسي"><a href="/#sale">البيع</a><a href="/#shift">الوردية</a><a id="novaPurchasesNav" class="nova-tab" href="/purchases" aria-current="page">الطلبيات</a><a data-nav-need href="/#products">المخزون</a><a data-nav-need href="/#reports">التقارير</a><a data-nav-need href="/#tools">الأدوات</a><a data-nav-need href="/#settings">الإعدادات</a></nav></div><script>(function(){try{var v=localStorage.getItem('nova.auth.accounts'),a=v?JSON.parse(v):[];if(!Array.isArray(a)||a.length)document.querySelectorAll('nav [data-nav-need]').forEach(function(e){e.hidden=true})}catch(e){document.querySelectorAll('nav [data-nav-need]').forEach(function(x){x.hidden=true})}})();</script>
+<body><div class="app"><div class="nova-topbar"><div class="nova-nav-brand" dir="ltr"><a class="brand nova-brand-name" href="/">NOVA <span>Rx</span></a><div class="pharmacy-banner-right"><span class="pharmacy-banner-live" id="pLive" role="status" title="متصل" aria-label="حالة الاتصال: متصل"><b></b></span><button id="btnQuickTheme" class="nova-refresh-icon" type="button" title="تبديل المظهر" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" class="nova-refresh-icon" onclick="location.reload()" title="تحديث الصفحة" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg></button><span class="nova-demo-label" dir="rtl">نسخة تجريبية</span></div></div><script>(function(){var l=document.getElementById('pLive');if(l){function s(){var on=navigator.onLine!==false;l.classList.toggle('off',!on);l.title=on?'متصل':'غير متصل';l.setAttribute('aria-label','حالة الاتصال: '+(on?'متصل':'غير متصل'))}addEventListener('online',s);addEventListener('offline',s);s()}var qt=document.getElementById('btnQuickTheme');if(qt){function sq(){var isL=document.documentElement.getAttribute('data-nova-theme')==='light';qt.title=isL?'الوضع الداكن':'الوضع النهاري';qt.setAttribute('aria-label',qt.title);qt.setAttribute('aria-pressed',isL?'true':'false');qt.innerHTML=isL?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'}qt.addEventListener('click',function(){var next=document.documentElement.getAttribute('data-nova-theme')==='light'?'dark':'light';if(window.NovaTheme&&typeof window.NovaTheme.set==='function')window.NovaTheme.set(next);else{try{localStorage.setItem('nova-theme',next)}catch(e){}document.documentElement.setAttribute('data-nova-theme',next)}sq()});if(window.MutationObserver)new MutationObserver(sq).observe(document.documentElement,{attributes:true,attributeFilter:['data-nova-theme']});sq()}})();</script><nav aria-label="التنقل الرئيسي"><a href="/#sale">البيع</a><a href="/#shift">الوردية</a><a id="novaPurchasesNav" class="nova-tab" href="/purchases" aria-current="page">الطلبيات</a><a data-nav-need href="/#products">المخزون</a><a data-nav-need href="/#reports">الحسابات</a><a data-nav-need href="/#settings">الإعدادات</a></nav></div><script>(function(){try{var v=localStorage.getItem('nova.auth.accounts'),a=v?JSON.parse(v):[];if(!Array.isArray(a)||a.length)document.querySelectorAll('nav [data-nav-need]').forEach(function(e){e.hidden=true})}catch(e){document.querySelectorAll('nav [data-nav-need]').forEach(function(x){x.hidden=true})}})();</script>
 <main class="needs-app-main">
   <div class="pur-tabs" role="tablist" aria-label="أقسام المشتريات">
     <button type="button" role="tab" id="tabNeeds" data-tab="needs" aria-controls="panelNeeds" aria-selected="true">طلب</button>
@@ -41,28 +41,24 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
         <!-- LOCKED STATE -->
         <div class="needs-lock-wrap" id="needsLockWrap" hidden>
           <div class="unlock-card needs-lock-card" data-unlock>
-            <div class="needs-lock-ico" aria-hidden="true">🔒</div>
             <h2 class="unlock-title">تحديث النواقص من المخزون</h2>
-            <p class="unlock-body">القائمة شغالة من غير رقم. اكتب رقم الداشبورد لتحميل آخر أرقام المخزون أو لإرسال طلب للمورد، وهيفضل محفوظ لحد ما تقفل الصفحة.</p>
-            <input id="dashboard-style" class="needs-pin-input" type="password" inputmode="numeric" autocomplete="off" aria-label="رقم دخول الداشبورد" placeholder="• • • •">
+            <p class="unlock-body">القائمة شغالة من غير رمز. اكتب رمز فتح النواقص (من المدير) لتحميل آخر أرقام المخزون أو لإرسال طلب للمورد، وهيفضل محفوظ لحد ما تقفل الصفحة.</p>
+            <input id="dashboard-style" class="needs-pin-input" type="password" inputmode="numeric" autocomplete="off" aria-label="رمز فتح النواقص (من المدير)" placeholder="• • • •">
             <small id="unlockHint" class="unlock-hint" role="status" hidden>الرقم غير صحيح، جرّب مرة أخرى.</small>
             <button type="button" id="unlockNeedsBtn" class="needs-tile pri wide" data-empty-act="unlock">
               <span class="k" aria-hidden="true">Enter</span>
-              <span class="i" aria-hidden="true">🔓</span>
               <span>حمّل من المخزون</span>
             </button>
-            <p class="needs-lock-note">الاستلام وسجل الفواتير شغالين من غير رقم</p>
+            <p class="needs-lock-note">الاستلام وسجل الفواتير شغالين من غير رمز</p>
           </div>
           <div class="needs-lock-shortcuts">
             <button type="button" class="needs-tile" data-go-tab="receive">
-              <span class="i" aria-hidden="true">🚚</span>
               <span>الاستلام</span>
-              <small>شغال من غير رقم</small>
+              <small>شغال من غير رمز</small>
             </button>
             <button type="button" class="needs-tile" data-go-tab="history">
-              <span class="i" aria-hidden="true">🗂</span>
               <span>سجل الفواتير</span>
-              <small>شغال من غير رقم</small>
+              <small>شغال من غير رمز</small>
             </button>
           </div>
         </div>
@@ -71,7 +67,7 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
         <div class="needs-rail-open" id="needsRailOpen" hidden>
           <div class="needs-card needs-summary-card">
             <div class="kv">
-              <span id="sourceState">🔓 النواقص مفتوحة</span>
+              <span id="sourceState">النواقص مفتوحة</span>
               <button type="button" id="lockNeedsBtn" class="needs-lock-btn" aria-label="قفل النواقص">قفل</button>
             </div>
             <div class="kv">
@@ -82,7 +78,6 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
 
           <button type="button" id="prepareOrderBtn" class="needs-tile pri">
             <span class="k" aria-hidden="true">Enter</span>
-            <span class="i" aria-hidden="true">🛒</span>
             <span id="prepareOrderLabel">جهّز طلبية 0 صنف</span>
             <small>مسودة على الجهاز بس، مش بتتبعت للمورد</small>
           </button>
@@ -100,22 +95,20 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
               <small id="tileFilterSummary">موردين · 3 أسابيع</small>
             </button>
             <button type="button" id="load" class="needs-tile">
-              <span class="i" aria-hidden="true">🔄</span>
               <span>حدّث النواقص</span>
             </button>
             <button type="button" id="tileDraftsBtn" class="needs-tile">
-              <span class="i" aria-hidden="true">🗂</span>
               <span>المسودات</span>
               <small id="tileDraftsCount">0 محفوظة</small>
             </button>
           </div>
 
           <button type="button" id="counterOutBtn" class="needs-cnt" data-stock-chip="out" aria-pressed="false">
-            <span><span aria-hidden="true">🔴</span> خلصانين</span>
+            <span><span class="needs-dot red" aria-hidden="true"></span> خلصانين</span>
             <b id="countOutOfStock">0</b>
           </button>
           <button type="button" id="counterLowBtn" class="needs-cnt" data-stock-chip="low" aria-pressed="false">
-            <span><span aria-hidden="true">🟡</span> قربوا يخلصوا</span>
+            <span><span class="needs-dot amber" aria-hidden="true"></span> نواقص</span>
             <b id="countLowStock">0</b>
           </button>
         </div>
@@ -158,12 +151,11 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
         <!-- Sticky search/barcode field (hidden while locked) -->
         <div class="needs-sbox" id="needsSearchBox" hidden>
           <div class="needs-sfield" id="needsSearchField">
-            <span class="needs-sico" aria-hidden="true">🔍</span>
             <input id="needsSearchInput" type="search" autocomplete="off" spellcheck="false"
                    placeholder="امسح الباركود أو اكتب اسم الدواء..."
                    aria-label="امسح الباركود أو اكتب اسم الدواء"
                    aria-autocomplete="list" aria-controls="needsSearchDropdown" aria-expanded="false">
-            <span class="needs-kb" aria-hidden="true">Enter = ضيف</span>
+            <span class="needs-kb" aria-hidden="true">Enter = أضِف</span>
             <button type="button" id="needsSearchClear" class="needs-sclear" hidden aria-label="مسح البحث">×</button>
           </div>
           <div id="needsSearchDropdown" class="needs-dd" role="listbox" aria-label="اقتراحات الأصناف" hidden></div>
@@ -171,8 +163,7 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
 
         <!-- Desktop locked calm empty placeholder -->
         <div class="needs-empty-locked" id="needsEmptyLocked" hidden>
-          <div class="needs-empty-ico" aria-hidden="true">🔒</div>
-          <b>اكتب رقم الداشبورد في العمود الجانبي</b>
+          <b>اكتب رمز فتح النواقص (من المدير) في العمود الجانبي</b>
           <span>القايمة والفلاتر هيظهروا بعد ما تفتح</span>
         </div>
 
@@ -205,7 +196,6 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
 
         <!-- Bottom undo toast (5s) -->
         <div id="needsUndoToast" class="needs-toast" role="status" aria-live="polite" hidden>
-          <span aria-hidden="true">🗑</span>
           <span id="needsUndoText" class="needs-toast-text"></span>
           <span class="needs-toast-sep" aria-hidden="true">·</span>
           <button type="button" id="needsUndoBtn" class="needs-toast-undo">تراجع</button>
@@ -271,9 +261,9 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
     <section class="nf-sec nf-phone-only">
       <h3>إجراءات سريعة</h3>
       <div class="nf-quick-actions">
-        <button type="button" id="phoneRefreshBtn" class="secondary">🔄 حدّث النواقص</button>
-        <button type="button" id="phoneDraftsBtn" class="secondary">🗂 المسودات</button>
-        <button type="button" id="phoneLockBtn" class="secondary">🔒 قفل النواقص</button>
+        <button type="button" id="phoneRefreshBtn" class="secondary">حدّث النواقص</button>
+        <button type="button" id="phoneDraftsBtn" class="secondary">المسودات</button>
+        <button type="button" id="phoneLockBtn" class="secondary">قفل النواقص</button>
       </div>
     </section>
   </div>

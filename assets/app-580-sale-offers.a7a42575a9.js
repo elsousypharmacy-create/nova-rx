@@ -230,7 +230,7 @@
     var pct = field(card, tr('نسبة الخصم (%)', 'Discount (%)'), 'noPct', 'number', '10');
     var from = field(card, tr('من تاريخ', 'From date'), 'noFrom', 'date');
     var to = field(card, tr('لحد تاريخ', 'To date'), 'noTo', 'date');
-    var addO = el('button', { type: 'button', id: 'noAdd', className: 'btn btn-primary', text: tr('إضافة العرض', 'Add offer') });
+    var addO = el('button', { type: 'button', id: 'noAdd', className: 'btn btn-secondary', text: tr('إضافة العرض', 'Add offer') });
     card.appendChild(addO);
 
     card.appendChild(el('h3', { text: tr('كوبون', 'Coupon') }));
@@ -243,7 +243,7 @@
     var min = field(card, tr('أقل قيمة للفاتورة', 'Minimum invoice amount'), 'ncMin', 'number', '0');
     var cto = field(card, tr('بيخلص في', 'Ends on'), 'ncTo', 'date');
     var max = field(card, tr('أقصى عدد استخدامات (اختياري)', 'Max uses (optional)'), 'ncMax', 'number');
-    var addC = el('button', { type: 'button', id: 'ncAdd', className: 'btn btn-primary', text: tr('إضافة الكوبون', 'Add coupon') });
+    var addC = el('button', { type: 'button', id: 'ncAdd', className: 'btn btn-secondary', text: tr('إضافة الكوبون', 'Add coupon') });
     card.appendChild(addC);
 
     var note = el('p', { id: 'noNote', text: ro ? tr('التغيير للمدير أو المالك بس.', 'Only a manager or the owner can change this.') : tr('العرض بيتطبّق لوحده في البيع وبيظهر ملاحظة تحت الصنف. خصم العروض مش بيحتاج موافقة مدير.', 'Offers apply by themselves in the sale and show a note under the item. Offer discounts do not need manager approval.') });

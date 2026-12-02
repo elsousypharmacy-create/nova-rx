@@ -24,7 +24,7 @@
       continueCount: 'كمّل الجرد',
       toReview: 'مراجعة الفروق',
       openSession: 'جرد مفتوح من',
-      reports: 'تقارير الجرد',
+      reports: 'سجلات الجرد',
       noReports: 'مفيش جرد متقفل لسه',
       searchPh: 'اكتب اسم الصنف أو امسح الباركود',
       add: 'إضافة',

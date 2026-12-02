@@ -130,9 +130,10 @@
     document.body.classList.toggle('nova-bbar', !off);
     bar.style.display = off ? 'none' : '';
     var p = activePage();
+    var mapped = (p === 'receiving' && bar.querySelector('[data-bnav="purchases"]')) ? 'purchases' : p;
     [].forEach.call(bar.querySelectorAll('button[data-bnav]'), function (b) {
       var k = b.getAttribute('data-bnav');
-      var on = k === p || (k === 'more' && MORE_PAGES[p] && !bar.querySelector('[data-bnav="' + p + '"]'));
+      var on = k === mapped || (k === 'more' && MORE_PAGES[mapped] && !bar.querySelector('[data-bnav="' + mapped + '"]'));
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
   }

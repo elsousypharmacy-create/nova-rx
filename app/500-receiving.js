@@ -366,7 +366,7 @@
       + '<div class="rcv-meta"><div class="rcv-supbox"><label for="rcvSup">المورد <b class="rcv-req" aria-hidden="true">*</b></label><select id="rcvSup" aria-required="true"></select>'
       + '<div id="rcvSupNewBox" class="rcv-supnew" hidden><input id="rcvSupNew" autocomplete="off" maxlength="60" placeholder="اسم المورد الجديد" aria-label="اسم المورد الجديد"><button type="button" class="rcv-btn sm primary" id="rcvSupAdd">إضافة</button></div></div>'
       + '<label for="rcvInv"><span>رقم الفاتورة <b class="rcv-req" aria-hidden="true">*</b></span><input id="rcvInv" dir="ltr" autocomplete="off" aria-required="true" value="' + esc(pre.invoice || '') + '" placeholder="مثلًا 10452"></label>'
-      + '<label>تاريخ الفاتورة<input id="rcvDate" type="date" dir="ltr" value="' + esc(pre.date || today()) + '"></label></div>'
+      + '<label>تاريخ الفاتورة<input id="rcvDate" type="date" dir="ltr" lang="ar-EG" value="' + esc(pre.date || today()) + '"></label></div>'
       + '<div id="rcvLines" class="rcv-grid"></div>'
       + '<button type="button" class="rcv-add" data-rcv-add>' + I.plus + 'إضافة صنف</button>'
       + '<section id="rcvReview" class="rcv-review" aria-label="مراجعة فروق الاستلام"></section>'

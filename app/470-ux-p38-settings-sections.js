@@ -30,6 +30,7 @@
   var cards=[].filter.call(g.children,function(c){return c.classList.contains('nova-setting-card')});
   var heads=[].filter.call(g.children,function(c){return c.classList.contains('nova-set-sec')});
   if(q){
+   g.dataset.secMode='all';
    var shownSecs={};
    cards.forEach(function(c){
     var match=norm(c.textContent).indexOf(q)>=0;
@@ -42,13 +43,14 @@
    });
    return;
   }
+  g.dataset.secMode=activeSec==='all'?'all':'one';
   cards.forEach(function(c){
    var k=c.getAttribute('data-sec');
    c.classList.toggle('nova-sec-hide',activeSec!=='all'&&k!==activeSec);
   });
   heads.forEach(function(h){
    var k=h.id.replace('set-sec-','');
-   h.classList.toggle('nova-sec-hide',activeSec!=='all'&&k!==activeSec);
+   h.classList.toggle('nova-sec-hide',activeSec!=='all');
   });
  }
  function enhance(){var g=document.querySelector('#novaPageView .nova-settings-grid');if(!g||g.getAttribute('data-secs'))return;g.setAttribute('data-secs','1');
@@ -77,7 +79,7 @@
    [].forEach.call(nav.querySelectorAll('[data-set-sec]'),function(x){x.removeAttribute('aria-current')});a.setAttribute('aria-current','true');try{a.scrollIntoView({inline:'nearest',block:'nearest'})}catch(_){}
    applyView(g,nav,'');
    var sc=document.getElementById('novaPageView');if(sc)sc.scrollTo({top:0});
-   var t=activeSec==='all'?g.querySelector('.nova-set-sec'):document.getElementById('set-sec-'+activeSec);if(t){t.setAttribute('tabindex','-1');t.focus({preventScroll:true})}
+   var t=activeSec==='all'?g.querySelector('.nova-set-sec'):g.querySelector('.nova-setting-card:not(.nova-sec-hide)');if(t){t.setAttribute('tabindex','-1');t.focus({preventScroll:true})}
   });
   applyView(g,nav,'');
  }

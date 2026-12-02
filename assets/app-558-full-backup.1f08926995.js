@@ -818,7 +818,7 @@
 
     var createBtn = document.createElement('button');
     createBtn.type = 'button';
-    createBtn.className = 'btn btn-primary';
+    createBtn.className = 'btn btn-secondary';
     createBtn.textContent = 'اعمل نسخة دلوقتي';
     createBtn.addEventListener('click', openCreateDialog);
 

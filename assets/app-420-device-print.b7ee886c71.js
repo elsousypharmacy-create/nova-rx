@@ -167,12 +167,12 @@
     }
 
     var NAMES = {
-      ar: { 'scanner-hid': 'ماسح باركود يعمل كلوحة مفاتيح', 'printer-thermal-80': 'طابعة حرارية عرض ٨٠ مم (فواتير)', 'printer-thermal-58': 'طابعة حرارية عرض ٥٨ مم (فواتير)', 'printer-label': 'طابعة ملصقات حرارية', 'printer-a4': 'طابعة ورق عادي' },
+      ar: { 'scanner-hid': 'ماسح باركود يعمل كلوحة مفاتيح', 'printer-thermal-80': 'طابعة حرارية عرض 80 مم (فواتير)', 'printer-thermal-58': 'طابعة حرارية عرض 58 مم (فواتير)', 'printer-label': 'طابعة ملصقات حرارية', 'printer-a4': 'طابعة ورق عادي' },
       en: { 'scanner-hid': 'Barcode scanner (keyboard mode)', 'printer-thermal-80': 'Thermal printer 80 mm (invoices)', 'printer-thermal-58': 'Thermal printer 58 mm (invoices)', 'printer-label': 'Thermal label printer', 'printer-a4': 'Plain paper printer' }
     };
     var TEXT = {
-      ar: { title: 'الطابعات والماسح', printer: 'طابعة الفواتير:', browser: 'طباعة المتصفح (افتراضي)', note: 'الماسح يعمل كلوحة مفاتيح: اضغط في خانة البحث ثم امسح. لم تُجرَّب طابعة حقيقية بعد.', dir: 'rtl' },
-      en: { title: 'Printers and scanner', printer: 'Invoice printer:', browser: 'Browser print (default)', note: 'The scanner types like a keyboard: tap the search box, then scan. No real printer has been tested yet.', dir: 'ltr' }
+      ar: { title: 'الطابعات والماسح', printer: 'طابعة الفواتير:', browser: 'طباعة المتصفح (افتراضي)', note: 'الماسح يعمل كلوحة مفاتيح: اضغط في خانة البحث ثم امسح. لم تُجرَّب طابعة بعد — اختر مقاس الطابعة أعلاه واطبع فاتورة تجريبية للتأكد.', dir: 'rtl' },
+      en: { title: 'Printers and scanner', printer: 'Invoice printer:', browser: 'Browser print (default)', note: 'The scanner types like a keyboard: tap the search box, then scan. No printer tested yet — pick your paper width above and print a test receipt.', dir: 'ltr' }
     };
 
     function devicesHtml(lang) {

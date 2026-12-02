@@ -24,16 +24,17 @@
   }
   function syncRow() {
     var s = root.novaSync, p = null, ok = null, body;
+    var backendOn = !!(root.novaBackendFlag && typeof root.novaBackendFlag.config === 'function' && root.novaBackendFlag.config().enabled);
     try { p = s && s.pending ? s.pending() : null; } catch (e) { p = null; }
-    if (!s) { body = T('المزامنة مقفولة على هذا الجهاز. فعّلها من «الحسابات والمزامنة» على جهاز واحد الأول.', 'Sync is off on this device. Turn it on under Accounts and sync, on one device first.'); }
+    if (!s || !backendOn) { body = T('العمل محلي على هذا الجهاز (عند تفعيل «الربط بالسيرفر» تتزامن الفواتير تلقائيًا).', 'Working locally on this device (invoices sync automatically when Server Link is enabled).'); }
     else { ok = !(p && (p.review || p.pending)); body = T('الفواتير المنتظرة: ', 'Waiting invoices: ') + esc(p ? p.pending : 0) + ' · ' + T('تحتاج مراجعة: ', 'Need review: ') + esc(p ? p.review : 0); }
     return row(ok, T('المزامنة بين الأجهزة', 'Sync between devices'), '<div class="nsw-hint">' + body + '</div>', '');
   }
   async function render(el) {
     var name = (document.querySelector('.pharmacy-banner-copy strong') || {}).textContent || T('صيدليتك', 'Your pharmacy');
     el.innerHTML = '<h3>' + T('ابدأ هنا: تجهيز الصيدلية', 'Start here: set up your pharmacy') + '</h3><p>' + T('خطوات بسيطة تربط صيدليتك بالموردين والواتس اب والمزامنة. كل خطوة ممكن ترجع لها بعدين.', 'A few simple steps to connect your pharmacy to suppliers, WhatsApp and sync. You can come back to any step.') + '</p><div class="nsw-list">' +
-      row(true, T('الصيدلية', 'Pharmacy'), '<div class="nsw-hint">' + esc(name) + '</div>', '<button type="button" class="btn btn-primary" data-nsw="wizard">' + T('معالج البدء السريع', 'Quick setup wizard') + '</button>') +
-      row(null, T('الأصناف والرصيد', 'Products and stock'), '<div class="nsw-hint">' + T('ارفع ملف الأصناف من صفحة الأصناف، وبعده الرصيد الافتتاحي.', 'Upload your product file from the Products page, then the opening balance.') + '</div>', '<button type="button" class="btn" data-nsw="products">' + T('افتح الأصناف', 'Open products') + '</button>') +
+      row(true, T('الصيدلية', 'Pharmacy'), '<div class="nsw-hint">' + esc(name) + '</div>', '<button type="button" class="btn btn-secondary" data-nsw="wizard">' + T('معالج البدء السريع', 'Quick setup wizard') + '</button>') +
+      row(null, T('الأصناف والرصيد', 'Products and stock'), '<div class="nsw-hint">' + T('ارفع ملف الأصناف من صفحة المخزون (من قائمة ⋯ ← استيراد أصناف)، وبعده الرصيد الافتتاحي.', 'Upload your catalog from the Stock page (⋯ menu -> Import products), then the opening stock.') + '</div>', '<button type="button" class="btn" data-nsw="products">' + T('افتح المخزون', 'Open stock') + '</button>') +
       '<div data-nsw-slot="sup">' + row(null, T('الموردين', 'Suppliers'), '<div class="nsw-hint">…</div>', '') + '</div>' +
       row(null, T('واتس اب', 'WhatsApp'), '<div class="nsw-hint">' + T('افتح المحادثات وتأكد إن الرسائل بتوصل.', 'Open the conversations and make sure messages arrive.') + '</div>', '<button type="button" class="btn" data-nsw="wa">' + T('افتح المحادثات', 'Open conversations') + '</button>') +
       syncRow() + '</div>';

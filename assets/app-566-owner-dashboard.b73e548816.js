@@ -668,7 +668,7 @@
     }));
 
     var cashSub = data.cashDrawer.available
-      ? ('مبيعات كاش: ' + fmtMoney(data.cashDrawer.cashSales) + ' | مصروفات وسداد: ' + fmtMoney(data.cashDrawer.cashOuts) + (data.cashDrawer.vaultOut > 0 ? ' | توريد خزنة: ' + fmtMoney(data.cashDrawer.vaultOut) : ''))
+      ? ('مبيعات نقدي: ' + fmtMoney(data.cashDrawer.cashSales) + ' | مصروفات وسداد: ' + fmtMoney(data.cashDrawer.cashOuts) + (data.cashDrawer.vaultOut > 0 ? ' | توريد خزنة: ' + fmtMoney(data.cashDrawer.vaultOut) : ''))
       : '—';
     grid.appendChild(createTile({
       id: 'cash-drawer',

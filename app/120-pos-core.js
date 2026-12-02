@@ -2183,9 +2183,11 @@
           elements.invoiceTableBody.innerHTML = "";
           elements.emptyInvoiceState.style.display = "flex";
           elements.btnCheckout.disabled = true;
+          elements.btnCheckout.title = novaEn() ? "Add at least one item to checkout" : "أضِف صنفًا واحدًا على الأقل لإتمام الدفع";
         } else {
           elements.emptyInvoiceState.style.display = "none";
           elements.btnCheckout.disabled = false;
+          elements.btnCheckout.title = "";
 
           const offCalc = offersCalc();
           elements.invoiceTableBody.innerHTML = state.invoiceLines.map((line, idx) => {
@@ -2422,7 +2424,7 @@
         if (window.novaStaff && !window.novaStaff.allow('sale.create')) { if (!window.novaStaff.current()) window.novaStaff.check(); else showToast(novaEn() ? 'Your role cannot finalize a sale.' : 'دورك ما يسمحش بإتمام البيع.', 'error'); return; }
         const { grandTotal, totalQty } = recalculateFinancials();
         if (totalQty === 0) {
-          showToast(novaEn() ? "The invoice is empty. Add an item first." : "الفاتورة فاضية. ضيف صنف الأول.", "error");
+          showToast(novaEn() ? "The invoice is empty. Add an item first." : "الفاتورة فاضية. أضِف صنفًا أولًا.", "error");
           return;
         }
 
