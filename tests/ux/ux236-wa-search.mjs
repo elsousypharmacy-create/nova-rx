@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX236: inbox search ignores hamza/diacritics/digits, searches message text, no-result text + clear (×). History API mocked, no real PIN.
 // Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux236-wa-search.mjs
 import { chromium } from '@playwright/test';
@@ -25,7 +26,7 @@ for (const vp of [{ width: 1280, height: 800, name: 'desktop' }, { width: 390, h
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(600);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator('[data-conv="wa_201000000001"]').waitFor();
   const s = view.locator('#waSearch'), count = () => view.locator('#waList [data-conv]').count();

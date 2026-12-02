@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX239: WhatsApp chat header has subtitle (count · last activity · read-only), 44x44 back chevron on touch, header lock button.
 // Mock history API (401 if a PIN header is sent), fake data. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux239-wa-head.mjs
 import { chromium } from '@playwright/test';
@@ -36,7 +37,7 @@ for (const vp of [{ width: 1280, height: 800, name: 'desktop', touch: false }, {
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(600);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator('[data-conv="wa_201000000001"]').click();
   await view.locator('[data-mid="h_u_1"]').waitFor();

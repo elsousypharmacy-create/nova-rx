@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX411: send a photo to a WhatsApp customer from the conversations screen (gallery / camera -> preview with caption -> send).
 // Fake data only: every /inbox/history/ call is answered by page.route; the POST send-media is answered by a stub (NO real send).
 // Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux411-wa-send-photo.mjs   (SHOTS=dir to save screenshots)
@@ -39,7 +40,7 @@ async function setup({ mediaOn, postReply }) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(400);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator(`[data-conv="${CHAT}"]`).click();
   await view.locator('#waInput').waitFor(); await page.waitForTimeout(500);

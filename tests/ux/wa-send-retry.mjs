@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // WA-SEND-RETRY: a network error while sending retries once with the SAME clientId, then checks the chat before asking the user to.
 // Cases: drop once => one bubble, sent; drop twice but the chat already has the message => sent; drop twice and not there => failed bubble + note;
 // server SEND_DUPLICATE and message in chat => sent. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/wa-send-retry.mjs
@@ -34,7 +35,7 @@ const page = await ctx.newPage(); const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
 await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(500);
-await page.locator('#novaWaBtn').click();
+await openWa(page);
 const view = page.locator('#novaInboxView');
 await view.locator(`[data-conv="${ID}"]`).click();
 await view.locator('[data-mid="wa_wamid.1"]').waitFor();

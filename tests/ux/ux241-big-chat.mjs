@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX241: 320-message chat renders only the latest 80, "رسائل أقدم" reveals more without jumping, floating scroll-to-latest button.
 // Backend mocked; no network, no sends. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux241-big-chat.mjs
 import { chromium } from '@playwright/test';
@@ -28,7 +29,7 @@ for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(600);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator(`[data-conv="${ID}"]`).click();
   await view.locator('[data-mid="h_319"]').waitFor();

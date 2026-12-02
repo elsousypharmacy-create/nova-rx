@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX300: WhatsApp response-time dashboard. PIN-free on staging/preview (UX400), exact times (Africa/Cairo), filters, drill-down, no storage, no writes.
 // Backend is mocked. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux300-wa-dashboard.mjs
 import { chromium } from '@playwright/test';
@@ -34,7 +35,7 @@ for (const vp of [{ width: 1280, height: 800, name: 'desktop' }, { width: 390, h
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(600);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.waitFor({ state: 'visible' });
   assert.equal(metricsReq.length, 0, 'no metrics request until the dashboard is opened');

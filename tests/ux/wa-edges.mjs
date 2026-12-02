@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // WA edges: the conversations screen must not leave a dead band under it. Desktop/tablet: an equal 12px frame above and below
 // (the generic page padding was 24px / 72px). Phone (tab mode and ?app=whatsapp): the screen fills the viewport edge to edge.
 // Fake history only; every non-GET request is aborted. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/wa-edges.mjs
@@ -32,7 +33,7 @@ async function open(vp, url, short = 0) {
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(400);
   // /#wa opens the inbox by itself (UX406); click the WhatsApp button only if it is not open yet
-  if (!url.includes('app=whatsapp') && !(await page.evaluate(() => { const v = document.getElementById('novaInboxView'); return !!v && !v.hidden; }))) await page.locator('#novaWaBtn').click();
+  if (!url.includes('app=whatsapp') && !(await page.evaluate(() => { const v = document.getElementById('novaInboxView'); return !!v && !v.hidden; }))) await openWa(page);
   await page.locator('#novaInboxView [data-conv]').first().waitFor(); await page.waitForTimeout(300);
   return { ctx, page, other, errors };
 }

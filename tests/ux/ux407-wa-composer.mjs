@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX407: owner's iPhone tests 16:18–16:24 (.nova/inbox/ux407-nova-keyboard-gap.png vs ux407-whatsapp-real-keyboard.png).
 // 390x844 mobile emulation (+ 1366x768 desktop), fake data only: the history API is answered by page.route; the only non-GET allowed is
 // the mocked POST history/send (fulfilled locally); every other non-GET is aborted and must stay at zero. No WhatsApp send, no PIN.
@@ -60,7 +61,7 @@ async function setup(vp) {
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(500);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator(`[data-conv="${ID}"]`).click();
   await view.locator('[data-mid="k7"]').waitFor();

@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // FIX46 + UX400: old WhatsApp chats load on open with NO PIN (staging/preview); the UI never sends X-Nova-Pin
 // (the mock answers 401 if it does). Old chats: system notes centred, bot/pharmacist labels, composer disabled for a
 // closed 24h window, chats never written to localStorage. Backend is mocked; no network, no sends.
@@ -39,7 +40,7 @@ for (const vp of [{ width: 1280, height: 800, name: 'desktop' }, { width: 390, h
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(600);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.waitFor({ state: 'visible' });
   // UX400: no PIN on staging/preview. The list loads on open; no PIN form, no lock bar, no X-Nova-Pin header.

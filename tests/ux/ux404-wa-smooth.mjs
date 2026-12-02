@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX404: conversations screen at WhatsApp-level smoothness + the owner's phone bugs (screenshot .nova/inbox/ux404-ahmed-phone-2026-11-15.png).
 // 1366x768 desktop and 390x844 mobile emulation, fake data only. The history API is answered inside the browser by page.route;
 // the only non-GET allowed is the mocked POST history/send (fulfilled locally, never reaches a server); every other non-GET is
@@ -77,7 +78,7 @@ async function setup(vp, opts = {}) {
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(500);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator(`[data-conv="${BIG}"]`).waitFor();
   return { ctx, page, view, st, errors };

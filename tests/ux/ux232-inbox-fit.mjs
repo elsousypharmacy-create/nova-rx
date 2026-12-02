@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX232 + UX400: the PIN-free inbox (.wa-root) must fit the viewport on the list and in a chat; composer never clipped.
 // Backend mocked (401 if a PIN header is ever sent), fake data. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux232-inbox-fit.mjs
 import { chromium } from '@playwright/test';
@@ -27,7 +28,7 @@ for (const vp of [{ width: 1366, height: 768, name: 'desktop' }, { width: 390, h
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(600);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.waitFor({ state: 'visible' });
   const check = async (label, needComposer) => {

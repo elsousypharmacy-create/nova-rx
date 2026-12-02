@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX234: opening an old WhatsApp chat shows a skeleton + aria-busy until the full history arrives; a failed fetch shows an inline error with retry.
 // Backend mocked, delayed. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux234-wa-chat-loading.mjs
 import { chromium } from '@playwright/test';
@@ -35,7 +36,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
 await page.goto(BASE, { waitUntil: 'load' });
 await page.waitForTimeout(600);
-await page.locator('#novaWaBtn').click();
+await openWa(page);
 const view = page.locator('#novaInboxView');
 await view.locator('[data-conv="' + ID + '"]').waitFor();
 // slow fetch: placeholder, aria-busy, no lone preview bubble
@@ -56,7 +57,7 @@ await page.evaluate(() => 0);
 mode = 'fail';
 // fresh conversation state (UX400: no lock button any more): reload the app and reopen المحادثات
 await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(600);
-await page.locator('#novaWaBtn').click();
+await openWa(page);
 await view.locator('[data-conv="' + ID + '"]').waitFor();
 await view.locator('[data-conv="' + ID + '"]').click();
 await view.locator('[data-chat-error]').waitFor();

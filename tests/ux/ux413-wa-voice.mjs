@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX413: send a voice note from the conversations screen (tap mic -> record -> send / cancel). MediaRecorder + getUserMedia are FAKED
 // (no real microphone, no real audio). Every /inbox/history/ call is stubbed; the POST send-media is answered by a stub (NO real send).
 // Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux413-wa-voice.mjs   (SHOTS=dir to save screenshots)
@@ -51,7 +52,7 @@ async function setup({ audio, postReply, opus = 'ok' }) {
   await page.clock.setFixedTime(new Date(NOW));
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(400);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator(`[data-conv="${CHAT}"]`).click(); await view.locator('#waInput').waitFor(); await page.waitForTimeout(500);
   return { ctx, page, view, st, errors };

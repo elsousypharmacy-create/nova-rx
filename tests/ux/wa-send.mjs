@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // WA-SEND: composer sends a reply through the mocked staging API (no real customer, no network beyond localhost).
 // Checks (UX400: no PIN; mock answers 401 if a PIN header is sent): composer enabled for an open 24h window; Enter sends; optimistic 🕓 then ✓; server error => Arabic banner + text kept;
 // 24h-window error shown; X-Nova-Pin + only {id,text,clientId} posted. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/wa-send.mjs
@@ -38,7 +39,7 @@ for (const vp of [{ width: 1280, height: 800, name: 'desktop', touch: false }, {
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(500);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator('[data-conv="wa_201000000001"]').click();
   await view.locator('[data-mid="wa_wamid.1"]').waitFor();

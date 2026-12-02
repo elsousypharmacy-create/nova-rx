@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX242 + UX400: WhatsApp history error states with the PIN-free staging/preview inbox. Mocks 401 (a backend that is
 // still PIN-gated, i.e. production), 500, network abort, offline and an empty list. Each state shows explicit Arabic
 // copy + a retry button and NEVER a PIN prompt. Fake data only, no X-Nova-Pin, no non-GET.
@@ -31,7 +32,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
 await page.goto(BASE, { waitUntil: 'load' });
 await page.waitForTimeout(600);
-await page.locator('#novaWaBtn').click();
+await openWa(page);
 const view = page.locator('#novaInboxView');
 await view.waitFor({ state: 'visible' });
 const shot = async (n) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/ux242-${n}.png` }); };

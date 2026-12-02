@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX406: new-message notifications on the conversations screen. 1366x768 + 390x844, fake data only:
 // history API answered by page.route; Notification, AudioContext and the Service Worker/PushManager are fakes injected
 // before the page loads (no real push vendor, no real SW). Every non-GET is aborted except the faked push/subscribe call,
@@ -69,7 +70,7 @@ for (const vp of [{ width: 1366, height: 768, name: 'desktop', touch: false }, {
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(400);
   const title0 = await page.title();
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator(`[data-conv="${B}"]`).waitFor();
   const T = () => page.evaluate(() => ({ ...window.__t, swl: undefined }));

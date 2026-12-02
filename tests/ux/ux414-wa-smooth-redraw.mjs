@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX414: live updates no longer rebuild the conversation. When the 4 s refresh brings a change, existing bubbles, images, chat rows and the
 // text field are KEPT (same DOM nodes), only the new message is added, and the reading position does not move. Fake data only.
 // Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux414-wa-smooth-redraw.mjs
@@ -35,7 +36,7 @@ const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) =>
 await page.clock.setFixedTime(new Date(NOW));
 await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
 await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(400);
-await page.locator('#novaWaBtn').click();
+await openWa(page);
 const view = page.locator('#novaInboxView');
 await view.locator(`[data-conv="${A}"]`).click(); await view.locator('#waInput').waitFor(); await page.waitForTimeout(800);
 let n = 0; const ok = (m) => { n++; console.log('ok -', m); };
@@ -99,7 +100,7 @@ await ctx.close();
   await c2.route('**/*', (r) => ctxRoute(r));
   const p2 = await c2.newPage(); const e2 = []; p2.on('pageerror', (e) => e2.push(e.message));
   await p2.clock.setFixedTime(new Date(NOW)); await p2.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
-  await p2.goto(BASE, { waitUntil: 'load' }); await p2.waitForTimeout(400); await p2.locator('#novaWaBtn').click(); await p2.locator('#novaInboxView [data-conv]').first().waitFor(); await p2.waitForTimeout(600);
+  await p2.goto(BASE, { waitUntil: 'load' }); await p2.waitForTimeout(400); await openWa(p2); await p2.locator('#novaInboxView [data-conv]').first().waitFor(); await p2.waitForTimeout(600);
   const chips = () => p2.evaluate(() => [...document.querySelectorAll('.wa-chips button, .wa-chips [role=tab]')].map((b) => b.textContent.trim()).join('|'));
   const before = await chips();
   msgsB.push({ id: 'b3', dir: 'in', kind: 'in', text: 'رسالة تالتة', at: NOW });

@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX409/UX410: conversations list header = home + «المحادثات» + ONE bell button; no notifications row, no pill text.
 // UX410: the permission/push explanation is a short toast on bell tap only, never a persistent hint row.
 // 390x844, fake data only (history API via page.route, Notification faked). Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux409-wa-bell.mjs
@@ -37,7 +38,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
 await page.goto(BASE, { waitUntil: 'load' });
 await page.waitForTimeout(400);
-await page.locator('#novaWaBtn').click();
+await openWa(page);
 const view = page.locator('#novaInboxView');
 await view.locator(`[data-conv="${conv.id}"]`).waitFor();
 

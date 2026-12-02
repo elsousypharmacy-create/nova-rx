@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX412: informational note when the customer's last message is older than 24 h (WhatsApp may not deliver a free-text reply).
 // The composer stays ENABLED (owner 2026-11-16: no pre-block). Fake data, every non-GET aborted. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux412-wa-stale-note.mjs
 import { chromium } from '@playwright/test';
@@ -33,7 +34,7 @@ const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) =>
 await page.clock.setFixedTime(new Date(NOW));
 await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
 await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(400);
-await page.locator('#novaWaBtn').click();
+await openWa(page);
 const view = page.locator('#novaInboxView');
 const open = async (id) => { const back = view.locator('[data-wa-back]'); if (await back.isVisible().catch(() => false)) { await back.click(); await page.waitForTimeout(400); } await view.locator(`[data-conv="${id}"]`).click(); await view.locator('#waInput').waitFor(); await page.waitForTimeout(500); };
 const state = () => page.evaluate(() => ({ note: (document.querySelector('[data-wa-stale]') || {}).textContent || '', n: document.querySelectorAll('[data-wa-stale]').length, dis: document.getElementById('waInput').disabled, closed: !!document.querySelector('[data-wa-window]') }));

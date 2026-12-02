@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX400b: conversations screen = WhatsApp Web frame. Desktop 1366x768 split list+pane, mobile 390x844 list OR chat with back.
 // Covers: avatar/name/preview/time/unread, search, pin/archive affordances (row menu), header, wallpaper, composer shell, RTL,
 // no horizontal overflow, stable frame (no layout jump on select), no PIN UI. Fake data only: history API mocked (401 if a PIN
@@ -52,7 +53,7 @@ for (const vp of [{ width: 1366, height: 768, name: 'desktop', touch: false }, {
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(600);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   const root = view.locator('.wa-root');
   await view.locator('[data-conv="wa_201000000003"]').waitFor();

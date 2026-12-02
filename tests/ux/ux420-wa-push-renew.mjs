@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX420: opening conversations with permission already granted replaces a day-old push subscription (a dead one was never renewed) and keeps a fresh one. Fakes only.
 // (from ux414) bell with the server push ENABLED: permission -> subscribe -> POST push/subscribe; no «مش متفعلة» toast. Fakes only.
 // (derived from ux409)  = home + «المحادثات» + ONE bell button; no notifications row, no pill text.
@@ -40,7 +41,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
 await page.goto(BASE, { waitUntil: 'load' });
 await page.waitForTimeout(400);
-await page.locator('#novaWaBtn').click();
+await openWa(page);
 await page.locator('#novaInboxView [data-conv="'+conv.id+'"]').waitFor();
 await page.waitForTimeout(1500);
 const t = await page.evaluate(() => window.__t);

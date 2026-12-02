@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX414: bell with the server push ENABLED: permission -> subscribe -> POST push/subscribe; no «مش متفعلة» toast. Fakes only.
 // (derived from ux409)  = home + «المحادثات» + ONE bell button; no notifications row, no pill text.
 // UX410: the permission/push explanation is a short toast on bell tap only, never a persistent hint row.
@@ -38,7 +39,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
 await page.goto(BASE, { waitUntil: 'load' });
 await page.waitForTimeout(400);
-await page.locator('#novaWaBtn').click();
+await openWa(page);
 const view = page.locator('#novaInboxView');
 await view.locator(`[data-conv="${conv.id}"]`).waitFor();
 const bell = view.locator('.wa-side-head [data-wa-notify]');

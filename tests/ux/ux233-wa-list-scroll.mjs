@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX233: chat list scroll position kept when opening a chat and on back (desktop + mobile), 22 chats, mocked history API (no real PIN).
 // Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux233-wa-list-scroll.mjs
 import { chromium } from '@playwright/test';
@@ -33,7 +34,7 @@ for (const vp of [{ width: 1280, height: 800, name: 'desktop' }, { width: 390, h
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(600);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator('[data-conv="' + id(0) + '"]').waitFor();
   assert.equal(await view.locator('[data-conv]').count(), 22);

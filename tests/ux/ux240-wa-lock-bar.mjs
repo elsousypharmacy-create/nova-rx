@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX400 (was UX240 lock bar): staging/preview conversations open with NO PIN. Opening المحادثات shows the chat list
 // immediately: no PIN field, no lock bar/button, no «المحادثات مقفولة», and the UI never sends X-Nova-Pin.
 // Fake data via a mocked history API only; every non-GET is aborted (the one send attempt never leaves the browser).
@@ -40,7 +41,7 @@ for (const vp of [{ width: 1366, height: 768, name: 'desktop' }, { width: 390, h
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(600);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.waitFor({ state: 'visible' });
   // the list loads by itself: no PIN typed, no button pressed

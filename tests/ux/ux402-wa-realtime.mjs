@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX402: realtime conversations like WhatsApp Web. 1366x768 + 390x844, fake data only: the history API is answered by ctx.route,
 // every non-GET is aborted (no live writes, no WhatsApp send), Notification/AudioContext are fakes injected before load, SW blocked.
 // Asserts, without location.reload: a new inbound + outbound message appears in the open chat (smooth data-live insert, no duplicate
@@ -72,7 +73,7 @@ async function run(vp, noNotif) {
   const tag = vp.name + (noNotif ? '/no-Notification' : '');
   const T = () => page.evaluate(() => ({ ...window.__t }));
   const view = page.locator('#novaInboxView');
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   await view.locator(`[data-conv="${B}"]`).waitFor();
   const unreadOf = (id) => page.evaluate((id) => { const b = document.querySelector(`[data-conv="${id}"] [data-unread]`); return b ? b.dataset.unread : null; }, id);
   const tabBadge = () => page.evaluate(() => { const b = document.querySelector('#novaInboxTab [data-wa-tab-unread]'); return b && !b.hidden ? b.textContent : ''; });

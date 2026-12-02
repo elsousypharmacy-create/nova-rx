@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX408: conversations screen vs WhatsApp iOS (owner iPhone shots .nova/inbox/ux408-iphone-*.jpg + design review ux408-*.png).
 // 390x844 with an iPhone user agent, touch, and simulated safe-area insets (--wa-sat 47px / --wa-sab 34px, the CSS fallbacks for
 // env(safe-area-inset-*), which headless Chrome reports as 0) + 1366x768 desktop. Fake data only: every /inbox/history/ call is answered
@@ -87,7 +88,7 @@ async function setup(vp, opts = {}) {
   await page.waitForTimeout(400);
   // simulated iPhone insets (set after load: the page rewrites the <html> style attribute while booting)
   if (vp.touch) await page.evaluate(() => { document.documentElement.style.setProperty('--wa-sat', '47px'); document.documentElement.style.setProperty('--wa-sab', '34px'); });
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator(`[data-conv="${opts.first || convList[0].id}"]`).waitFor();
   return { ctx, page, view, st, errors };

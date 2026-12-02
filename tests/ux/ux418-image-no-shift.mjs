@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX418: photos in the chat no longer change size/jump while they load. Fake data only; /media answers slowly on purpose.
 // First visit (size unknown): a 3:4 placeholder, then the real box, and the reading position is kept.
 // Next visits (size remembered): the box is already the final size BEFORE the photo arrives (zero shift).
@@ -35,7 +36,7 @@ async function visit(ctx, { release }) {
     return u.startsWith(origin) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort();
   });
   await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(400);
-  await page.locator('#novaWaBtn').click(); await page.locator('[data-conv="wa_1"]').click(); await page.locator('#waMsgs .wa-msg').first().waitFor(); await page.waitForTimeout(500);
+  await openWa(page); await page.locator('[data-conv="wa_1"]').click(); await page.locator('#waMsgs .wa-msg').first().waitFor(); await page.waitForTimeout(500);
   return { page, errors, held, open: () => page.__open && page.__open() };
 }
 const geo = (page) => page.evaluate(() => { const ms = document.getElementById('waMsgs'), mr = ms.getBoundingClientRect(); const last = [...ms.querySelectorAll('.wa-msg')].pop().getBoundingClientRect(); return { imgs: [...ms.querySelectorAll('img.wa-mimg')].map((i) => { const r = i.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }), lastBottom: Math.round(mr.bottom - last.bottom), top: ms.scrollTop, sh: ms.scrollHeight, atEnd: ms.scrollHeight - ms.scrollTop - ms.clientHeight < 4 }; });

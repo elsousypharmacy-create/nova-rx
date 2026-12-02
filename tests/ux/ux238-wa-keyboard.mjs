@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX238 (keyboard + screen reader, built on the FIX46 mock pattern). UX400: no PIN; the list loads on open (mock answers 401 if a PIN header is sent).
 // Old chats: system notes centred, bot/pharmacist labels, composer disabled for a closed 24h window,
 // chats never written to localStorage, "قفل المحادثات" clears them. Backend is mocked; no network, no sends.
@@ -37,7 +38,7 @@ for (const vp of [{ width: 1280, height: 800, name: 'desktop' }, { width: 390, h
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(600);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator('[data-conv="wa_201000000001"]').waitFor();
   // opening: heading, labels, no PIN field

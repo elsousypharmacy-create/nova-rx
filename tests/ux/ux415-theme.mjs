@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX416: light mode. Settings > Appearance (داكن / فاتح / تلقائي), saved on the device, applied before first paint, also on /purchases.
 // Light = the same page colour-inverted (filter on <html>) with photos kept; dark stays the default and is untouched.
 // Fake data only. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux415-theme.mjs   (SHOTS=dir to save screenshots)
@@ -95,7 +96,7 @@ const pix = async (page, x, y) => { const buf = await page.screenshot({ clip: { 
 }
 { // photos keep their real colours, UI inverts, fixed layout intact, print is not inverted
   const { ctx, page, errors } = await open({ pref: 'light', hash: 'sale', vp: { width: 390, height: 844 }, touch: true });
-  await page.locator('#novaWaBtn').click(); await page.locator('[data-conv="wa_1"]').click(); await page.locator('img.wa-mimg').waitFor(); await page.waitForTimeout(900);
+  await openWa(page); await page.locator('[data-conv="wa_1"]').click(); await page.locator('img.wa-mimg').waitFor(); await page.waitForTimeout(900);
   const box = await page.locator('img.wa-mimg').boundingBox();
   const c = await pix(page, Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2));
   assert.ok(c.every((v, i) => Math.abs(v - [0x4a, 0x90, 0xa4][i]) <= 6), 'the photo keeps its colours (#4a90a4): ' + c);

@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX237: weekday names for the last 6 days, localized date for older, sticky frosted .wa-date separators.
 // Mock history API, fake dates, no real PIN. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux237-wa-dates.mjs
 import { chromium } from '@playwright/test';
@@ -33,7 +34,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
 await page.goto(BASE, { waitUntil: 'load' });
 await page.waitForTimeout(600);
-await page.locator('#novaWaBtn').click();
+await openWa(page);
 const view = page.locator('#novaInboxView');
 await view.locator('[data-conv="wa_201000000009"]').waitFor();
 await view.locator('[data-conv="wa_201000000009"]').click();

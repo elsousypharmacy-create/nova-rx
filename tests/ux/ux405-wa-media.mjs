@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // UX405: incoming WhatsApp media in the conversations screen, like WhatsApp: image/sticker thumbnails (tap = fullscreen lightbox),
 // audio + video players, document chip, Arabic fallback card when only metadata exists (too_large / fetch_failed) or the bytes
 // fail to load. 1366x768 desktop + 390x844 mobile, fake data only: history + media API answered inside the browser by page.route;
@@ -60,7 +61,7 @@ for (const vp of [{ width: 1366, height: 768, name: 'desktop', touch: false }, {
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForTimeout(400);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView');
   await view.locator(`[data-conv="${CID}"]`).waitFor();
   // list preview: media label ("صورة"), never the raw bracket placeholder

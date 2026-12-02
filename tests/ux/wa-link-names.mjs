@@ -1,3 +1,4 @@
+import { openWa } from '../lib/open-wa.mjs';
 // WA-LINK: the conversations screen asks the server to attach the registered pharmacy customer names (GET history/link-names), then shows
 // them in place (list + chat header); number-only chats show a readable number. Fake data only; every non-GET request is aborted (must stay zero).
 // Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/wa-link-names.mjs
@@ -35,7 +36,7 @@ async function open(vp, mode) {
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(300);
-  await page.locator('#novaWaBtn').click();
+  await openWa(page);
   const view = page.locator('#novaInboxView'); await view.locator('[data-conv="wa_201142677350"]').waitFor();
   return { ctx, page, view, other, errors };
 }
