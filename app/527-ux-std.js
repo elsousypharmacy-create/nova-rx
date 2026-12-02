@@ -1,20 +1,12 @@
-/* UX-STD (owner «كلهم», 30 Nov 2026): calmer sale screen. The stickers button (a frozen feature) moves from the sale toolbar
-   into «المزيد» — same button, same click handler, one less thing for the eye while selling. */
+/* UX-STD (owner 2026-12-02): #btnSaleLabels stays directly visible on the sale toolbar (not hidden in ⋯). */
 (function () {
-  function move() {
-    var b = document.getElementById('btnSaleLabels'), menu = document.getElementById('novaSaleMoreMenu');
-    if (!b || !menu || menu.contains(b)) return;
-    b.className = 'nova-more-item nova-more-labels'; b.removeAttribute('title');
-    b.textContent = b.getAttribute('aria-label') || 'طباعة استيكرات الأدوية';
-    menu.insertBefore(b, menu.firstChild);
-  }
   function fastTab() {
     ['#activeSaleNumber', '#btnSaleInvoices', '#btnSaleCustomers', '#btnNewSale', '#holdCurrentInvoice', '#btnHeldInvoices', '#btnClearInvoice', '#btnSaleMore', '#novaShiftClock'].forEach(function (sel) {
       var el = document.querySelector(sel);
       if (el) el.setAttribute('tabindex', '-1');
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { move(); fastTab(); }); else { move(); fastTab(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fastTab); else fastTab();
 })();
 
 /* UX-STD touch mode: touch screens (or «كبير للمس» in settings) get 44px controls everywhere (Apple 44pt / Material 48dp).

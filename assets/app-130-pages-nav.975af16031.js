@@ -1,4 +1,3 @@
-try{if(localStorage.getItem('nova-rail-side')!=='left')document.documentElement.classList.add('nx-rail-right')}catch(e){}
 
 (function(){
  const nav=document.querySelector('.nova-nav'),view=document.getElementById('novaPageView'),pos=document.querySelector('.pos-root');

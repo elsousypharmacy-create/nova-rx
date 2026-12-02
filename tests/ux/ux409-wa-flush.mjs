@@ -44,7 +44,7 @@ await view.locator(`[data-conv="${conv.id}"]`).waitFor();
 
 // --- list: no notifications row, fills the viewport, safe-area padding is inside the list ---
 assert.equal(await view.locator('[data-wa-notifbar]').count(), 0, 'no notifications row');
-assert.equal(await view.locator('.wa-side-head [data-wa-notify]').count(), 1, 'bell in the header');
+assert.equal(await view.locator('.wa-side-head [data-wa-notify]').count(), 0, 'no bell in the header (owner 2026-12-02)');
 const listGeom = await page.evaluate(() => {
   const v = document.getElementById('novaInboxView');
   const root = document.querySelector('[data-wa-root]');

@@ -1,18 +1,11 @@
 (function () {
-  function move() {
-    var b = document.getElementById('btnSaleLabels'), menu = document.getElementById('novaSaleMoreMenu');
-    if (!b || !menu || menu.contains(b)) return;
-    b.className = 'nova-more-item nova-more-labels'; b.removeAttribute('title');
-    b.textContent = b.getAttribute('aria-label') || 'طباعة استيكرات الأدوية';
-    menu.insertBefore(b, menu.firstChild);
-  }
   function fastTab() {
     ['#activeSaleNumber', '#btnSaleInvoices', '#btnSaleCustomers', '#btnNewSale', '#holdCurrentInvoice', '#btnHeldInvoices', '#btnClearInvoice', '#btnSaleMore', '#novaShiftClock'].forEach(function (sel) {
       var el = document.querySelector(sel);
       if (el) el.setAttribute('tabindex', '-1');
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { move(); fastTab(); }); else { move(); fastTab(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fastTab); else fastTab();
 })();
 
 (function () {

@@ -60,19 +60,15 @@ const pix = async (page, x, y) => { const buf = await page.screenshot({ clip: { 
   const m = await open({ pref: 'dark', at: Date.parse('2026-11-18T12:00:00+03:00') }); assert.equal((await root(m.page)).t, 'dark', 'manual dark at noon stays dark'); await m.ctx.close();
   ok('by time: 06:59 dark, 07:00-18:59 light, 19:00 dark, live 15-min re-check, manual choice respected');
 }
-{ // settings: the card, choose Light, saved, page turns light
+{ // settings: manual theme card removed (auto-by-time decision); NovaTheme.set switches live without invert filter
   const { ctx, page, errors } = await open({ hash: 'settings' });
-  const card = page.locator('#novaThemeCard'); await card.waitFor();
-  const btns = await card.locator('[data-nova-theme-btn]').evaluateAll((bs) => bs.map((b) => [b.dataset.novaThemeBtn, b.textContent.trim(), b.getAttribute('aria-pressed'), b.classList.contains('active')]));
-  assert.deepEqual(btns, [['time', 'تلقائي حسب الوقت', 'true', true], ['dark', 'داكن', 'false', false], ['light', 'فاتح', 'false', false], ['auto', 'حسب الجهاز', 'false', false]], 'four choices, by-time pressed: ' + JSON.stringify(btns));
-  for (const b of await card.locator('[data-nova-theme-btn]').all()) { const bb = await b.boundingBox(); assert.ok(bb.width >= 44 && bb.height >= 40, 'touch size ' + JSON.stringify(bb)); }
-  await card.locator('[data-nova-theme-btn=light]').click(); await page.waitForTimeout(300);
+  assert.equal(await page.locator('#novaThemeCard').count(), 0, '#novaThemeCard removed from Settings (auto-by-time)');
+  await page.evaluate(() => window.NovaTheme.set('light')); await page.waitForTimeout(300);
   let r = await root(page); assert.equal(r.t, 'light'); assert.equal(r.p, 'light'); assert.equal(r.f, 'none', 'native light tokens, no invert filter'); assert.equal(r.ls, 'light'); assert.equal(r.tc, '#f5f5f7', 'browser bar colour follows');
-  assert.equal(await card.locator('[data-nova-theme-btn=light]').getAttribute('aria-pressed'), 'true'); assert.ok(await card.locator('[data-nova-theme-btn=light]').evaluate((b) => b.classList.contains('active')) && !(await card.locator('[data-nova-theme-btn=time]').evaluate((b) => b.classList.contains('active'))), 'highlight follows the choice'); assert.equal(await card.locator('[data-nova-theme-btn=dark]').getAttribute('aria-pressed'), 'false');
   assert.ok(await bright(page) > 200, 'light page is light: ' + await bright(page));
   if (SHOTS) await page.screenshot({ path: SHOTS + '/ux416-settings-light.png' });
-  await card.locator('[data-nova-theme-btn=dark]').click(); await page.waitForTimeout(200); r = await root(page); assert.equal(r.t, 'dark'); assert.equal(r.f, 'none'); assert.ok(await bright(page) < 60); assert.equal(r.tc, '#0A0B0E', 'bar colour restored');
-  assert.deepEqual(errors, []); await ctx.close(); ok('Settings > Appearance: dark/light switch live, pressed state follows, saved, bar colour follows, back to dark exact');
+  await page.evaluate(() => window.NovaTheme.set('dark')); await page.waitForTimeout(200); r = await root(page); assert.equal(r.t, 'dark'); assert.equal(r.f, 'none'); assert.ok(await bright(page) < 60); assert.equal(r.tc, '#0A0B0E', 'bar colour restored');
+  assert.deepEqual(errors, []); await ctx.close(); ok('NovaTheme live light/dark switch: saved, bar colour follows, no invert filter');
 }
 { // persists across reload and is in place BEFORE first paint
   const { ctx, page } = await open({ pref: 'light' });
@@ -116,8 +112,8 @@ const pix = async (page, x, y) => { const buf = await page.screenshot({ clip: { 
 }
 { // English labels
   const { ctx, page } = await open({ lang: 'en', hash: 'settings' });
-  const card = page.locator('#novaThemeCard'); await card.waitFor(); await page.waitForTimeout(300);
-  const t = (await card.innerText()).replace(/\s+/g, ' '); assert.ok(/Appearance/.test(t) && /Dark/.test(t) && /Light/.test(t) && /Auto/.test(t), t); assert.ok(!/[؀-ۿ]/.test(t), 'no Arabic left in English mode: ' + t); await ctx.close(); ok('English labels for the appearance card');
+  assert.equal(await page.locator('#novaThemeCard').count(), 0, '#novaThemeCard absent in English Settings too');
+  const t = (await page.locator('#novaPageView').innerText()).replace(/\s+/g, ' '); assert.ok(!/[؀-ۿ]/.test(t), 'no Arabic left in English Settings: ' + t); await ctx.close(); ok('English labels in Settings');
 }
 { // other pages: purchases page follows the same choice with native light palette
   const { ctx, page, errors } = await open({ pref: 'light', path: 'purchases.html' });

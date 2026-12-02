@@ -969,9 +969,7 @@ html.nova-embed body .rcv .sret-list-head h2:not(#nx0){font-size:15px!important;
  html body.nova-rail .nova-rail-tiles:not(#nx0){gap:10px!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}
  html body.nova-rail .nova-rail-tiles>.btn:not(#nx0){white-space:nowrap;padding:4px 6px!important}
  html body.nova-rail .nova-rail-tiles>#btnNewSale:not(#nx0){padding-inline-end:28px!important}
- html body.nova-rail .nova-sale-actions>#btnSaleLabels:not(#nx0){width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;gap:0!important}
- html body.nova-rail .nova-sale-actions>#btnSaleLabels>:not(svg){display:none!important}
- html body.nova-rail .nova-sale-actions>#btnSaleLabels svg{width:20px;height:20px}
+ html body.nova-rail .nova-sale-actions>#btnSaleLabels:not(#nx0){height:44px!important;min-height:44px!important;padding:0 12px!important;gap:6px!important}
  html body.nova-rail .nova-sale-actions>#btnSaleCustomers:not(#nx0){display:none!important}
  html body.nova-rail .nova-sale-actions>.nova-more-wrap:not(#nx0),html body.nova-rail .nova-sale-actions>.nova-more-wrap>button:not(#nx0){width:44px!important;min-width:44px!important}
 }

@@ -1,5 +1,4 @@
-/* RAIL-RIGHT trial (owner 2026-11-29): the side column sits on the right (RTL start). localStorage nova-rail-side=left puts it back. */
-try{if(localStorage.getItem('nova-rail-side')!=='left')document.documentElement.classList.add('nx-rail-right')}catch(e){}
+/* RAIL-RIGHT (moved to <head> in index.html so layout paints on the right from frame 0 without jumping). */
 
 (function(){
  const nav=document.querySelector('.nova-nav'),view=document.getElementById('novaPageView'),pos=document.querySelector('.pos-root');
