@@ -1,27 +1,32 @@
 (function(){
+ var GRPS=[['ops','الصيدلية والتشغيل','Pharmacy & operations'],['conn','الأجهزة والربط','Devices & integrations'],['adm','الإدارة والأمان','Admin & security']];
  var SECS=[
-  ['general','عام','General'],
-  ['sale','البيع والعروض','Sales & offers'],
-  ['setup','تجهيز الصيدلية','Pharmacy setup'],
-  ['accounts','الحسابات والصلاحيات','Accounts and permissions'],
-  ['devices','الطابعات والأجهزة','Printers and devices'],
-  ['stock','التشغيلات والصلاحية','Lots and expiry'],
-  ['backup','النسخ الاحتياطي','Backup'],
-  ['suppliers','الموردين','Suppliers'],
-  ['sync','الربط بالخدمات','Integrations'],
-  ['about','عن النظام','About']
+  ['general','الصيدلية والعام','Pharmacy & general','ops'],
+  ['sale','البيع والعروض','Sales & offers','ops'],
+  ['devices','الطابعات والأجهزة','Printers and devices','conn'],
+  ['sync','الربط بالخدمات','Integrations','conn'],
+  ['suppliers','الموردين','Suppliers','conn'],
+  ['accounts','الحسابات والصلاحيات','Accounts and permissions','adm'],
+  ['backup','النسخ الاحتياطي','Backup','adm'],
+  ['about','عن النظام','About','adm']
  ];
  function isEn(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return document.documentElement.lang==='en'}}
  function T(ar,en){return isEn()?en:ar}
  function norm(s){return (window.novaNormAr?window.novaNormAr(s):String(s||'').toLowerCase()).trim()}
  function secOf(c){var id=c.id,h=((c.querySelector('h2,h3,h4')||{}).textContent)||'';
-  if(id==='novaSetupCard'||id==='novaOnboardingCard'||id==='novaPharmacyProfileCard')return 'setup';
-  if(id==='novaAuthCard')return 'accounts';if(id==='novaDevicesCard')return 'devices';if(id==='novaAboutCard')return 'about';
-  if(id==='novaBackendCard'||/API|التكاملات|الربط بالخدمات|Integrations|واتساب|WhatsApp/i.test(h))return 'sync';
-  if(id==='novaFullBackupCard')return 'backup';
-  if(id==='novaSaleSettingsCard'||id==='novaOffersCard'||/ضريبة|VAT|Tax/i.test(h))return 'sale';
-  if(c.querySelector('.nova-lang-switch'))return 'general';
-  if(/التشغيلات|الصلاحية|Lots|Expiry/i.test(h))return 'stock';if(/الموردين|Suppliers/i.test(h))return 'suppliers';return 'general'}
+  if(id==='novaPharmacyProfileCard'||id==='novaSetupCard'||id==='novaOnboardingCard'||c.querySelector('.nova-lang-btn[data-lang]'))return 'general';
+  if(id==='novaSaleSettingsCard'||id==='novaOffersCard'||c.querySelector('#novaNearExpiryDays')||c.querySelector('#novaVatRate')||/التشغيلات|الصلاحية|Lots|Expiry|ضريبة|VAT|Tax/i.test(h))return 'sale';
+  if(id==='novaDevicesCard')return 'devices';
+  if(id==='novaBackendCard'||id==='novaPushCard'||/API|التكاملات|الربط بالخدمات|Integrations|واتساب|WhatsApp/i.test(h))return 'sync';
+  if(/الموردين|Suppliers/i.test(h))return 'suppliers';
+  if(id==='novaAuthCard')return 'accounts';if(id==='novaFullBackupCard')return 'backup';if(id==='novaAboutCard')return 'about';return 'general'}
+ function cardOrd(c){var id=c.id;
+  if(id==='novaPharmacyProfileCard'||id==='novaSaleSettingsCard'||c.querySelector('[onclick*="novaOpenSecrets"]'))return 10;
+  if(c.querySelector('.nova-lang-btn[data-lang]')||id==='novaOffersCard'||id==='novaBackendCard')return 20;
+  if(id==='novaSetupCard'||c.querySelector('#novaNearExpiryDays')||id==='novaPushCard')return 30;
+  if(id==='novaOnboardingCard'||c.querySelector('#novaVatRate'))return 40;
+  return 50}
+ function mkGrp(gId){var gr=GRPS.find(function(x){return x[0]===gId});if(!gr)return null;var el=document.createElement('div');el.className='nova-set-grp';el.setAttribute('data-set-grp',gr[0]);el.textContent=T(gr[1],gr[2]);return el}
  var activeSec='general';
  function applyView(g,nav,qStr){
   if(!g)return;
@@ -49,7 +54,7 @@
   });
   heads.forEach(function(h){
    var k=h.id.replace('set-sec-','');
-   h.classList.toggle('nova-sec-hide',activeSec!=='all');
+   h.classList.toggle('nova-sec-hide',activeSec!=='all'&&k!==activeSec);
   });
  }
  function enhance(){var g=document.querySelector('#novaPageView .nova-settings-grid');if(!g||g.getAttribute('data-secs'))return;g.setAttribute('data-secs','1');
@@ -63,13 +68,17 @@
   sinp.setAttribute('aria-label',T('ابحث في الإعدادات','Search settings'));
   swrap.appendChild(sinp);
   var nav=document.createElement('nav');nav.className='nova-set-nav';nav.setAttribute('aria-label',T('أقسام الإعدادات','Settings sections'));
-  SECS.forEach(function(s){var k=s[0];if(!groups[k])return;var hd=document.createElement('h2');hd.className='nova-set-sec';hd.id='set-sec-'+k;hd.textContent=T(s[1],s[2]);g.appendChild(hd);groups[k].forEach(function(c){g.appendChild(c)});
+  var seenGrp={};
+  SECS.forEach(function(s){var k=s[0],gr=s[3];if(!groups[k])return;
+   if(!seenGrp[gr]){seenGrp[gr]=1;var ge=mkGrp(gr);if(ge)nav.appendChild(ge)}
+   groups[k].sort(function(a,b){return cardOrd(a)-cardOrd(b)});
+   var hd=document.createElement('h2');hd.className='nova-set-sec';hd.id='set-sec-'+k;hd.textContent=T(s[1],s[2]);g.appendChild(hd);groups[k].forEach(function(c){g.appendChild(c)});
    var a=document.createElement('a');a.href='#set-sec-'+k;a.setAttribute('data-set-sec',k);a.textContent=T(s[1],s[2]);nav.appendChild(a)});
-  var allLink=document.createElement('a');allLink.href='#set-sec-all';allLink.setAttribute('data-set-sec','all');allLink.textContent=T('عرض كل الأقسام','All sections');nav.appendChild(allLink);
+  var allLink=document.createElement('a');allLink.href='#set-sec-all';allLink.className='nova-set-all';allLink.setAttribute('data-set-sec','all');allLink.textContent=T('عرض كل الأقسام','All sections');nav.appendChild(allLink);
   rail.appendChild(swrap);rail.appendChild(nav);
   wrap.appendChild(rail);wrap.appendChild(g);
   if(!SECS.some(function(s){return s[0]===activeSec&&groups[s[0]]}))activeSec=groups.general?'general':(SECS.find(function(s){return groups[s[0]]})||['all'])[0];
-  var curLink=nav.querySelector('[data-set-sec="'+activeSec+'"]')||nav.firstChild;
+  var curLink=nav.querySelector('[data-set-sec="'+activeSec+'"]')||nav.querySelector('[data-set-sec]');
   if(curLink)curLink.setAttribute('aria-current','true');
   sinp.addEventListener('input',function(){applyView(g,nav,sinp.value)});
   nav.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-set-sec]');if(!a)return;e.preventDefault();
@@ -87,12 +96,16 @@
   if(!raw.length)return;
   var nav=document.querySelector('#novaPageView .nova-set-nav'),allLink=nav&&nav.querySelector('[data-set-sec="all"]');
   if(gObs)gObs.disconnect();
-  raw.forEach(function(c){var k=secOf(c);c.setAttribute('data-sec',k);
+  raw.forEach(function(c){var k=secOf(c),ord=cardOrd(c);c.setAttribute('data-sec',k);
    var hd=document.getElementById('set-sec-'+k);
    if(!hd){var idx=-1;SECS.forEach(function(s,i){if(s[0]===k)idx=i});hd=document.createElement('h2');hd.className='nova-set-sec';hd.id='set-sec-'+k;hd.textContent=T(SECS[idx][1],SECS[idx][2]);
     var next=null;for(var i=idx+1;i<SECS.length&&!next;i++)next=document.getElementById('set-sec-'+SECS[i][0]);g.insertBefore(hd,next);g.insertBefore(c,next);
-    if(nav){var a=document.createElement('a');a.href='#set-sec-'+k;a.setAttribute('data-set-sec',k);a.textContent=T(SECS[idx][1],SECS[idx][2]);var na=null;for(var j=idx+1;j<SECS.length&&!na;j++)na=nav.querySelector('[data-set-sec="'+SECS[j][0]+'"]');nav.insertBefore(a,na||allLink)}
-   }else{var end=hd.nextElementSibling;while(end&&!end.classList.contains('nova-set-sec'))end=end.nextElementSibling;g.insertBefore(c,end)}
+    if(nav){var a=document.createElement('a');a.href='#set-sec-'+k;a.setAttribute('data-set-sec',k);a.textContent=T(SECS[idx][1],SECS[idx][2]);
+     var gr=SECS[idx][3],na=null;for(var j=idx+1;j<SECS.length&&!na;j++)na=nav.querySelector('[data-set-sec="'+SECS[j][0]+'"]');
+     var ref=na||allLink;
+     if(!nav.querySelector('[data-set-grp="'+gr+'"]')){var ge=mkGrp(gr),gi=GRPS.findIndex(function(x){return x[0]===gr}),ng=null;for(var m=gi+1;m<GRPS.length&&!ng;m++)ng=nav.querySelector('[data-set-grp="'+GRPS[m][0]+'"]');var grpRef=na&&na.previousElementSibling&&na.previousElementSibling.classList.contains('nova-set-grp')?na.previousElementSibling:(ng||ref);if(ge)nav.insertBefore(ge,grpRef)}
+     nav.insertBefore(a,ref)}
+   }else{var end=hd.nextElementSibling;while(end&&!end.classList.contains('nova-set-sec')&&cardOrd(end)<=ord)end=end.nextElementSibling;g.insertBefore(c,end)}
   });
   var sinp=document.getElementById('novaSetSearch');
   applyView(g,nav,sinp?sinp.value:'');

@@ -1,17 +1,17 @@
-/* RAIL-RIGHT (moved to <head> in index.html so layout paints on the right from frame 0 without jumping). */
+
 
 (function(){
- const nav=document.querySelector('.nova-nav'),view=document.getElementById('novaPageView'),pos=document.querySelector('.pos-root');
+ const _gi=id=>document.getElementById(id); const nav=document.querySelector('.nova-nav'),view=document.getElementById('novaPageView'),pos=document.querySelector('.pos-root');
  const tabs=[...document.querySelectorAll('.nova-tab')];
  /* Q21-2: «الوردية» and a single tool are views of the reports/stock page. Cards that wait for '.nova-tab.active[data-page=reports|products]' still find one: a hidden host marker (after the real tabs). */
  const hosts={};['reports','products'].forEach(p=>{const h=document.createElement('span');h.className='nova-hostmark';h.dataset.page=p;h.hidden=true;h.setAttribute('aria-hidden','true');nav.appendChild(h);hosts[p]=h});
  const data=()=>window.NOVA_DEMO||{products:[],customers:[]};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const tr=(ar,en)=>localStorage.getItem('nova-rx-language')==='en'?en:ar;
- const _OV='position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:9999;font-family:Cairo,sans-serif',_OV6='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px',_RS='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2a3139',_INP='background:#0b0e11;color:#e8eef3;border:1px solid #2a3139;border-radius:8px',_DH='margin:0 0 12px;font-size:18px;padding-inline-start:52px;min-height:44px;box-sizing:border-box',_FL8='display:flex;gap:8px;margin-top:8px',_MH4='min-height:44px;min-width:44px',_MHS='min-height:44px;margin-inline-start:8px',_FX1='flex:1;padding:6px 8px;border-radius:8px;text-align:center;font-weight:700;background:#1e262e',_DLG='background:#14181d;border:1px solid #2a3139;border-radius:12px;padding:20px;max-height:90vh;overflow:auto;color:#e8eef3;position:relative;',_DX=s=>'<button type="button" class="nova-dlg-x" aria-label="'+(s||'إغلاق')+'" data-dlg-close>✕</button>',_rest=r=>{if(!r)return;const tok=window.__novaRowFillTok,items=r.items,tbId=r.tbId||'novaRows';let i=0;const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),16)),step=()=>{if(tok!==window.__novaRowFillTok)return;const tb=document.getElementById(tbId);if(!tb)return;tb.insertAdjacentHTML('beforeend',items.slice(i,i+15).map(r.fn).join(''));i+=15;if(i<items.length)idle(step,{timeout:200});else tb.setAttribute('data-rows-complete','1')};idle(step,{timeout:200})};
+ const _OV='position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:9999;font-family:Cairo,sans-serif',_OV6='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px',_RS='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2a3139',_INP='background:#0b0e11;color:#e8eef3;border:1px solid #2a3139;border-radius:8px',_DH='margin:0 0 12px;font-size:18px;padding-inline-start:52px;min-height:44px;box-sizing:border-box',_FL8='display:flex;gap:8px;margin-top:8px',_MH4='min-height:44px;min-width:44px',_MHS='min-height:44px;margin-inline-start:8px',_FX1='flex:1;padding:6px 8px;border-radius:8px;text-align:center;font-weight:700;background:#1e262e',_DLG='background:#14181d;border:1px solid #2a3139;border-radius:12px;padding:20px;max-height:90vh;overflow:auto;color:#e8eef3;position:relative;',_DX=s=>'<button type="button" class="nova-dlg-x" aria-label="'+(s||'إغلاق')+'" data-dlg-close>✕</button>',_rest=r=>{if(!r)return;const tok=window.__novaRowFillTok,items=r.items,tbId=r.tbId||'novaRows';let i=0;const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),16)),step=()=>{if(tok!==window.__novaRowFillTok)return;const tb=_gi(tbId);if(!tb)return;tb.insertAdjacentHTML('beforeend',items.slice(i,i+15).map(r.fn).join(''));i+=15;if(i<items.length)idle(step,{timeout:200});else tb.setAttribute('data-rows-complete','1')};idle(step,{timeout:200})};
  const money=n=>(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+(localStorage.getItem('nova-rx-language')==='en'?' EGP':' ج.م');
  const invoiceCode=value=>String(value??'').trim().replace(/^\*|\*$/g,'').replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)-(d<'۰'?0x660:0x6f0))).toUpperCase();
- /* S-38 = S-038 = S-000038 (sale numbers are stored zero-padded); anything that is not «S-digits» stays as typed */
+
  const invoiceKey=value=>{const c=invoiceCode(value),m=/^S-?0*(\d+)$/.exec(c);return m?'S-'+(m[1]||'0'):c};
  const invoicePhone=value=>invoiceCode(value).replace(/[^0-9]/g,'');
  const payLbl=m=>m==='cash'?tr('نقدي','Cash'):m==='credit'?tr('آجل','Credit'):m==='mixed'?tr('مشترك','Mixed'):m==='card'?tr('بطاقة','Card'):m==='wallet'?tr('محفظة موبايل','Mobile wallet'):m==='instapay'?tr('إنستاباي','InstaPay'):m==='fawry'?tr('فوري','Fawry'):'—';
@@ -83,7 +83,7 @@
   if(vw==='shift')return id==='novaShiftClose'||id==='novaShiftExpBar';
   if(/^tool:/.test(vw))return vw.slice(5).split('+').indexOf(id)>=0;
   if(d.activePage!=='reports')return false;
-  var v=document.getElementById('novaPageView');
+  var v=_gi('novaPageView');
   var sec=(v&&v.dataset&&v.dataset.rsec)||window.__novaRepSec||'sum';
   if(sec==='export')sec='sales';
   var map={novaProfitSlow:'profit',novaExpensesSection:'exp',novaSupplierAccountsSection:'sup',novaIncomeCard:'inc',novaPharmacySwaps:'swap',novaExcelExport:'sales'};
@@ -107,16 +107,14 @@
   const errEl=ov.querySelector('#novaPayErr'),pv=ov.querySelector('#novaPayPreview');
   const check=()=>{const v=Number(amt.value);let m='';if(!(v>0)||amt.value==='')m='مبلغ غير صحيح';else if(v>bal+1e-9)m='المبلغ أكبر من المديونية';if(m){amt.setAttribute('aria-invalid','true');errEl.textContent=m;pv.textContent=''}else{amt.removeAttribute('aria-invalid');errEl.textContent='';pv.textContent='المتبقي بعد السداد: '+money(Math.round((bal-v)*100)/100)}return !m};
   amt.addEventListener('input',check);check();amt.focus();amt.select();
-  const ok=()=>{if(!check()){amt.focus();return}try{const v=Number(amt.value);const r=ledger().collect({id:'pay-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),customerId:String(id),amount:v,method:ov.querySelector('#novaPayMethod').value});close();if(typeof window.novaToast==='function')window.novaToast('تم سداد '+money(r.amount)+' — المتبقي '+money(r.balanceAfter));else{const t=document.getElementById('toastContainer');if(t){t.innerHTML='<div class="toast" role="status"><span dir="auto">تم سداد '+money(r.amount)+' — المتبقي '+money(r.balanceAfter)+'</span></div>';setTimeout(()=>t.replaceChildren(),3000)}}const f=document.getElementById('novaFilter');render('customers',f?f.value:'');}catch(e){amt.setAttribute('aria-invalid','true');errEl.textContent=e.code==='exceeds-balance'?'المبلغ أكبر من المديونية':'مبلغ غير صحيح'}};
+  const ok=()=>{if(!check()){amt.focus();return}try{const v=Number(amt.value);const r=ledger().collect({id:'pay-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),customerId:String(id),amount:v,method:ov.querySelector('#novaPayMethod').value});close();if(typeof window.novaToast==='function')window.novaToast('تم سداد '+money(r.amount)+' — المتبقي '+money(r.balanceAfter));else{const t=_gi('toastContainer');if(t){t.innerHTML='<div class="toast" role="status"><span dir="auto">تم سداد '+money(r.amount)+' — المتبقي '+money(r.balanceAfter)+'</span></div>';setTimeout(()=>t.replaceChildren(),3000)}}const f=_gi('novaFilter');render('customers',f?f.value:'');}catch(e){amt.setAttribute('aria-invalid','true');errEl.textContent=e.code==='exceeds-balance'?'المبلغ أكبر من المديونية':'مبلغ غير صحيح'}};
   function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();ok()}}
   document.addEventListener('keydown',key,true);ov.querySelector('#novaPayOk').addEventListener('click',ok);ov.querySelectorAll('[data-pay-chip]').forEach(ch=>ch.addEventListener('click',()=>{amt.value=ch.getAttribute('data-pay-chip')==='half'?String(Math.round(bal*100/2)/100):String(bal);check();amt.focus()}));ov.querySelector('[data-dlg-close]').addEventListener('click',close);ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
  }
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pay-debt]');if(b)openPayDebt(b.getAttribute('data-pay-debt'))});
 
-
-
  function openCustAdd(){
-  const old=document.getElementById('novaCustAddDlg');if(old)old.remove();
+  const old=_gi('novaCustAddDlg');if(old)old.remove();
   const ov=document.createElement('div');ov.id='novaCustAddDlg';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','novaCustAddT');ov.dir='rtl';
   ov.style.cssText=_OV;
   const inp='width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;background:#0d1014;border:1px solid #2a3139;border-radius:8px;color:#e8eef3;font:inherit';
@@ -141,7 +139,7 @@
    const c={id:'DEMO-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name:nm.value.trim(),phone:digits(ph.value),tier:'جديد',points:0,visits:0,pastInvoices:[]};
    const list=data().customers;list.push(c);
    try{localStorage.setItem('nova-rx-demo-customers-v1',JSON.stringify(list.filter(x=>String(x.id).startsWith('DEMO-'))))}catch(e){list.pop();pe.textContent='تعذر حفظ العميل على هذا المتصفح.';return}
-   close();const f=document.getElementById('novaFilter');render('customers',f?f.value:'');
+   close();const f=_gi('novaFilter');render('customers',f?f.value:'');
    if(typeof window.novaToast==='function')window.novaToast('تمت إضافة العميل '+c.name)};
   function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();e.stopPropagation();ok()}}
   document.addEventListener('keydown',key,true);
@@ -151,7 +149,7 @@
  function openCustDetail(id){
   const c=data().customers.find(x=>String(x.id)===String(id));if(!c)return;
   const prev=document.activeElement,d=debtOf(c.id);
-  const old=document.getElementById('novaCustDetail');if(old)old.remove();
+  const old=_gi('novaCustDetail');if(old)old.remove();
   const ov=document.createElement('div');ov.id='novaCustDetail';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','novaCustDetailT');ov.dir='rtl';
   ov.style.cssText=_OV;
   const row=(l,v,x)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #2a3139"><span style="color:#9eacb9">'+l+'</span><strong'+(x||'')+'>'+v+'</strong></div>';
@@ -168,7 +166,7 @@
   const sb=ov.querySelector('[data-cd-stmt]');if(sb)sb.addEventListener('click',()=>{close(false);openStatement(c.id)});
   const rb=ov.querySelector('[data-cd-refill]');if(rb)rb.addEventListener('click',()=>{close(false);window.novaChronic.refill(c.id)});
   const pb=ov.querySelector('[data-cd-pay]');if(pb)pb.addEventListener('click',()=>{close(false);openPayDebt(c.id)});
-  ov.querySelector('[data-cd-wa]').addEventListener('click',()=>{close(false);const w=document.getElementById('novaWaBtn');if(w)w.click()});
+  ov.querySelector('[data-cd-wa]').addEventListener('click',()=>{close(false);const w=_gi('novaWaBtn');if(w)w.click()});
   const first=foc();(first[1]||first[0]).focus();
  }
  document.addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest('button,a,input,select'))return;const r=t.closest('tr[data-cust-row]');if(r)openCustDetail(r.getAttribute('data-cust-row'))});
@@ -195,7 +193,7 @@
   function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}}
   document.addEventListener('keydown',key,true);ov.querySelector('[data-dlg-close]').addEventListener('click',close);ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
   ov.querySelector('#novaStmtPrint').addEventListener('click',()=>{
-   const old=document.getElementById('novaStmtDoc');if(old)old.remove();
+   const old=_gi('novaStmtDoc');if(old)old.remove();
    const el=document.createElement('div');el.id='novaStmtDoc';el.setAttribute('dir','rtl');el.style.setProperty('--stmt-w',w);
    el.innerHTML='<h1>كشف حساب — '+esc(c?c.name:id)+'</h1><p>'+esc(dt(Date.now()))+'</p>'+tbl+'<p><b>الرصيد الحالي: '+money(run)+'</b></p>';
    document.body.appendChild(el);document.body.classList.add('nova-printing-stmt');
@@ -279,8 +277,8 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
  const mkDup=dups=>dups.length?'<details class="nova-panel" id="novaDupes"><summary>'+tr('مكرر محتمل ','Possible duplicates ')+'<b>'+dups.length+'</b></summary><p style="color:#9eacb9;font-size:13px">'+tr('للمراجعة فقط — لا يتم دمج أي صنف تلقائيًا.','Review only — nothing is merged automatically.')+'</p>'+dups.slice(0,50).map(g=>'<div data-dupe-group="'+g.reason+'" style="padding:6px 0;border-top:1px solid #2a3139"><small style="color:#9eacb9">'+(g.reason==='barcode'?tr('نفس الباركود ','Same barcode '):tr('نفس الاسم والعبوة ','Same name and pack '))+(g.reason==='barcode'?'<span dir="ltr">'+esc(g.key)+'</span>':'')+'</small>'+g.items.map(p=>'<div>'+esc(p.name)+' — <span dir="ltr">'+esc(p.barcode)+'</span> — '+money(p.price)+'</div>').join('')+'</div>').join('')+(dups.length>50?'<div class="nova-empty">'+tr('يعرض أول 50 مجموعة','Showing first 50 groups')+'</div>':'')+'</details>':'';
  const dupBlock=dupLate?'<div id="novaDupSlot" hidden></div>':mkDup(dups);
  const noticeTxt=tr('الأسعار من قائمة أسعار الصيدلية · الرصيد وأقرب صلاحية بيظهروا هنا بعد أول جرد أو استلام بضاعة','Prices from STOCK LIVE · stock and expiry appear here after your first stock count or receiving');
- const invMg='<details class="inv-mg" id="novaInvMg"><summary>'+tr('إدارة المخزون','Stock management')+'</summary><div class="inv-links">'+[['novaStockCount','الجرد','Stock count'],['novaItemLimits','الحدود ومكان الرف','Limits & shelf'],['novaInternalBarcodes+novaAltBarcodesCard','الباركود','Barcodes'],['','الملصقات','Labels'],['novaControlledRegister','دفتر المراقبة','Controlled register']].map(x=>'<button type="button" class="inv-link" '+(x[0]?'data-inv-tool="'+x[0]+'"':'id="novaInventoryLabels"')+'>'+tr(x[1],x[2])+'</button>').join('')+'</div></details>';
- if(dupLate)window.__novaDupLate=()=>{const sl=document.getElementById('novaDupSlot');if(sl){const d=window.novaDuplicates(products),sm=document.querySelector('.nova-inv-more>summary');sl.outerHTML=mkDup(d);if(sm&&d.length)sm.insertAdjacentHTML('beforeend','<b class="inv-n">'+d.length+'</b>')}};
+ const invMg='<details class="inv-mg" id="novaInvMg"><summary>'+tr('إدارة المخزون','Stock management')+'</summary><div class="inv-links">'+[['novaStockCount','الجرد','Stock count'],['novaItemLimits','الحدود ومكان الرف','Limits & shelf'],['novaInternalBarcodes+novaAltBarcodesCard','الباركود','Barcodes'],['','ملصقات الرف','Shelf labels'],['novaControlledRegister','دفتر المراقبة','Controlled register']].map(x=>'<button type="button" class="inv-link" '+(x[0]?'data-inv-tool="'+x[0]+'"':'id="novaInventoryLabels"')+'>'+tr(x[1],x[2])+'</button>').join('')+'</div></details>';
+ if(dupLate)window.__novaDupLate=()=>{const sl=_gi('novaDupSlot');if(sl){const d=window.novaDuplicates(products),sm=document.querySelector('.nova-inv-more>summary');sl.outerHTML=mkDup(d);if(sm&&d.length)sm.insertAdjacentHTML('beforeend','<b class="inv-n">'+d.length+'</b>')}};
  const trfOn=(()=>{try{return localStorage.getItem('nova.flags.transfers')==='1'}catch(e){return false}})()&&!real&&window.novaTransfers;
  const trfIco='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h14l-3-3M21 17H7l3 3"/></svg>';
  const trfSt={requested:'مطلوب','in-transit':'في الطريق',received:'تم الاستلام','received-diff':'استُلم بفرق'};
@@ -292,12 +290,12 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
  const startRest=_rest;
  window.__novaProdInc=nextFlt=>{
   const r2=buildProd(nextFlt);window.__novaRowFillTok=(window.__novaRowFillTok||0)+1;
-  const tb=document.getElementById('novaRows'),pnl=tb&&tb.closest('.nova-prod-panel');
+  const tb=_gi('novaRows'),pnl=tb&&tb.closest('.nova-prod-panel');
   if(tb){tb.removeAttribute('data-rows-complete');tb.innerHTML=rows(r2.sh.slice(0,40),r2.rowFn)}
   if(pnl){let em=pnl.querySelector(':scope > .nova-empty');if(!r2.sh.length){if(!em){em=document.createElement('div');em.className='nova-empty';em.setAttribute('role','status');pnl.appendChild(em)}em.textContent=fEmpty[r2.fAct];em.hidden=false}else if(em){em.hidden=true}}
   chipKeys.forEach(k=>{const b=document.querySelector('#novaStockChips [data-chip-count="'+k+'"]');if(b)b.textContent=(+r2.counts[k]).toLocaleString('en-US')});
-  const kp=document.getElementById('novaProductsKpis');if(kp&&real)kp.innerHTML=r2.fq?kpi('نتيجة البحث',r2.list.length):'';
-  const clrB=document.getElementById('novaFilterClear');if(clrB)clrB.hidden=!nextFlt;
+  const kp=_gi('novaProductsKpis');if(kp&&real)kp.innerHTML=r2.fq?kpi('نتيجة البحث',r2.list.length):'';
+  const clrB=_gi('novaFilterClear');if(clrB)clrB.hidden=!nextFlt;
   let mb=view.querySelector('.nova-stock-more-bar');
   if(real&&r2.filteredList.length>r2.shown.length){
    const mbHtml=tr('يعرض أول '+r2.shown.length+' من '+r2.filteredList.length+' صنف','Showing the first '+r2.shown.length+' of '+r2.filteredList.length+' items')+' <button type="button" id="novaStockMore" class="btn btn-secondary nova-return-btn" style="'+(_MHS)+'">'+tr('عرض المزيد 300','Show 300 more')+'</button>';
@@ -306,7 +304,7 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
   }else if(mb)mb.remove();
   if(r2.sh.length>40)startRest({items:r2.sh.slice(40),fn:r2.rowFn});
  };
- content=head(tr('المخزون','Stock'),real?tr('قائمة أسعار الصيدلية','Pharmacy price list')+(when?' ('+tr('آخر تحديث ','Last updated ')+when+')':tr(' — وقت التحديث غير متاح',' — Update time unavailable'))+tr(' — الأسعار من المصدر؛ الرصيد من حركة الجهاز',' — Prices from the source; stock from this device'):'قائمة الأصناف المتاحة في بيانات العرض — بدون تعديل المخزون الحقيقي',false).replace(/<\/div>$/,'<div class="nova-products-toolbar nova-inv-tools"><span class="nova-search-wrap"><input class="nova-page-search" id="novaFilter" placeholder="ابحث بالاسم أو الباركود…" aria-label="بحث في المخزون"><button type="button" id="novaFilterClear" class="nova-search-clear" aria-label="'+tr('مسح البحث','Clear search')+'" title="'+tr('مسح البحث','Clear search')+'" hidden>×</button></span><button type="button" id="novaAddProductBtn" class="nova-inventory-action secondary" style="min-height:44px"><span>'+tr('+ أضِف صنف','+ Add product')+'</span></button><button type="button" id="novaManualReceive" class="nova-inventory-action secondary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>استلام بضاعة</span></button><button type="button" class="nx-i" data-tip="'+noticeTxt+'" aria-label="'+tr('توضيح','Info')+'">i</button><details class="nova-kebab nova-inv-more"><summary aria-label="إدارة المخزون" title="إدارة المخزون">⋯'+(dups.length?'<b class="inv-n">'+dups.length+'</b>':'')+'</summary><div class="nova-kebab-pop"><button type="button" id="novaImportProductsBtn" class="nova-inventory-action secondary" style="min-height:44px"><span>'+tr('استيراد أصناف','Import products')+'</span></button><button type="button" id="novaInventoryPurchase" class="nova-inventory-action"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg><span>قراءة فاتورة مشتريات</span></button>'+dupBlock+'</div></details>'+invMg+'</div></div>')
+ content=head(tr('المخزون','Stock'),real?tr('قائمة أسعار الصيدلية','Pharmacy price list')+(when?' ('+tr('آخر تحديث ','Last updated ')+when+')':tr(' — وقت التحديث غير متاح',' — Update time unavailable'))+tr(' — الأسعار من المصدر؛ الرصيد من حركة الجهاز',' — Prices from the source; stock from this device'):'قائمة الأصناف المتاحة في بيانات العرض — بدون تعديل المخزون الحقيقي',false).replace(/<\/div>$/,'<div class="nova-products-toolbar nova-inv-tools"><span class="nova-search-wrap"><input class="nova-page-search" id="novaFilter" placeholder="ابحث بالاسم أو الباركود…" aria-label="بحث في المخزون"><button type="button" id="novaFilterClear" class="nova-search-clear" aria-label="'+tr('مسح البحث','Clear search')+'" title="'+tr('مسح البحث','Clear search')+'" hidden>×</button></span><button type="button" id="novaAddProductBtn" class="nova-inventory-action secondary" style="min-height:44px"><span>'+tr('+ أضِف صنف','+ Add product')+'</span></button><button type="button" id="novaManualReceive" class="nova-inventory-action secondary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>'+tr('إدخال بضاعة سريعة','Quick receive')+'</span></button><button type="button" class="nx-i" data-tip="'+noticeTxt+'" aria-label="'+tr('توضيح','Info')+'">i</button><details class="nova-kebab nova-inv-more"><summary aria-label="'+tr('استيراد وفواتير','Import & invoices')+'" title="'+tr('استيراد وفواتير','Import & invoices')+'">⋯'+(dups.length?'<b class="inv-n">'+dups.length+'</b>':'')+'</summary><div class="nova-kebab-pop"><button type="button" id="novaImportProductsBtn" class="nova-inventory-action secondary" style="min-height:44px"><span>'+tr('استيراد أصناف','Import products')+'</span></button><button type="button" id="novaInventoryPurchase" class="nova-inventory-action"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg><span>قراءة فاتورة مشتريات</span></button>'+dupBlock+'</div></details>'+invMg+'</div></div>')
  +(real?'<div class="nova-inv-meta"><div class="nova-kpis nova-kpis-compact" id="novaProductsKpis">'+(pr.fq?kpi('نتيجة البحث',list.length):'')+'</div><span class="nova-stock-notice nx-src" id="novaStockNotice" role="note">'+noticeTxt+'</span></div>'
  :'<div class="nova-kpis nova-kpis-prod">'+kpi('عدد الأصناف',products.length)+kpi('إجمالي العلب',(Math.round(products.reduce((s,p)=>s+(Number(window.novaStockNow(p))||0),0)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}))+'<button type="button" id="novaLowKpi" class="nova-kpi nova-kpi-btn'+(fAct==='low'?' active':'')+'" aria-pressed="'+(fAct==='low')+'" title="'+tr('نقص مسجّل','Logged shortages')+': '+window.novaShortages.list().length+' — '+tr('أقل من '+LOW_T+' وحدة؛ اضغط للتصفية','under '+LOW_T+' units; click to filter')+'"><small>'+tr('مخزون منخفض (أقل من 30)','Low Stock (under 30)')+'</small><strong>'+products.filter(fTests.low).length+'</strong>'+(fAct==='low'?'<span class="nova-chip">'+tr('عرض الكل','Show all')+'</span>':'')+'</button>'+kpi('قيمة المخزون بسعر البيع',money(products.reduce((s,p)=>s+window.novaStockNow(p)*p.price,0)))+nearKpi(products)+'</div>')
  +chipBar+trfBlock+(()=>{window.__novaRowRest=sh.length>40?{items:sh.slice(40),fn:rowFn}:null;return cards(hd,rows(sh.slice(0,40),rowFn)).replace('nova-data-table nova-cards','nova-data-table nova-cards nova-prod-cards').replace('class="nova-panel"','class="nova-panel nova-prod-panel"').replace('لا توجد نتائج مطابقة',fEmpty[fAct]);})().replace('البيانات التجريبية',real?'أسعار STOCK LIVE':'الأصناف <span class="nova-demo-chip">عرض تجريبي</span>')+(real&&filteredList.length>shown.length?'<div class="nova-stock-more-bar">'+tr('يعرض أول '+shown.length+' من '+filteredList.length+' صنف','Showing the first '+shown.length+' of '+filteredList.length+' items')+' <button type="button" id="novaStockMore" class="btn btn-secondary nova-return-btn" style="'+(_MHS)+'">'+tr('عرض المزيد 300','Show 300 more')+'</button></div>':''); // Show 300 more
@@ -457,56 +455,56 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
  +'<span class="nova-demo-badge" role="note">'+tr('تجريبي — أرقام وهمية وليست مبيعاتك','DEMO — fake numbers, not your sales')+'</span><div class="nova-kpis">'+kpi('مبيعات تجريبية',money(sum))+kpi('فواتير تجريبية',getInv().length)+kpi('متوسط الفاتورة',money(getInv().length?sum/getInv().length:0))+kpi('العملاء',customers.length)+'</div>'
  +'<div class="nova-panel"><div class="nova-panel-title">توزيع قيمة الفواتير التجريبية حسب العميل</div>'+rows(customers,c=>{const amount=(c.pastInvoices||[]).reduce((s,i)=>s+i.total,0);const width=sum?Math.round(amount/sum*100):0;return '<div style="padding:13px 18px;border-bottom:1px solid #2a3037"><div style="display:flex;justify-content:space-between;gap:var(--sp-2);font-size:12px;margin-bottom:8px"><span>'+esc(c.name)+'</span><strong>'+money(amount)+'</strong></div><div style="background:#29313a;height:7px;border-radius:var(--r-1);overflow:hidden"><div style="background:#76b8d5;height:100%;width:'+width+'%"></div></div></div>'})+'</div></details>':'');
  }else if(page==='settings'){
- content=head(title,'الحسابات والمزامنة والأجهزة واللغة')
+ content=head(title,tr('بيانات الصيدلية والبيع والأجهزة والحسابات والنسخ الاحتياطي','Pharmacy profile, sales, devices, accounts & backup'))
  +'<div class="nova-settings-grid"><div class="nova-setting-card"><h3>لغة الواجهة</h3><p>اختر لغة العرض</p><div class="nova-lang-switch" role="group" aria-label="Language"><button type="button" data-lang="ar" class="nova-lang-btn">عربي</button><button type="button" data-lang="en" class="nova-lang-btn">English</button></div></div>'+(()=>{const pf=window.novaPharmacyProfile?window.novaPharmacyProfile.get():{name:'صيدليتك',owner:'',branch:'الفرع الرئيسي',phone:'',address:'',receiptFooter:''};const dis=(window.novaCatalogApi&&typeof window.novaCatalogApi.canEdit==='function'&&!window.novaCatalogApi.canEdit())?' disabled':'';return '<div class="nova-setting-card nova-card-wide" id="novaPharmacyProfileCard"><h3>'+tr('بيانات الصيدلية','Pharmacy profile')+'</h3><p>'+tr('تظهر في الشريط العلوي وإيصالات البيع وتقارير اليوم واستيكرات الأدوية.','Shown on the top bar, sale receipts, day reports, and medicine labels.')+'</p><div class="nova-prof-grid"><label for="novaProfName">'+tr('اسم الصيدلية','Pharmacy name')+'<input id="novaProfName" class="form-control" maxlength="80" placeholder="'+tr('مثال: صيدلية الشفاء','e.g. Al-Shifa Pharmacy')+'" value="'+esc(pf.name)+'"'+dis+'></label><label for="novaProfOwner">'+tr('اسم الصيدلي / المالك','Pharmacist / Owner')+'<input id="novaProfOwner" class="form-control" maxlength="80" placeholder="'+tr('اختياري','Optional')+'" value="'+esc(pf.owner)+'"'+dis+'></label><label for="novaProfBranch">'+tr('اسم الفرع','Branch name')+'<input id="novaProfBranch" class="form-control" maxlength="80" value="'+esc(pf.branch)+'"'+dis+'></label><label for="novaProfPhone">'+tr('رقم الهاتف','Phone number')+'<input id="novaProfPhone" class="form-control" dir="ltr" maxlength="30" placeholder="01000000000" value="'+esc(pf.phone)+'"'+dis+'></label><label for="novaProfTaxId">'+tr('الرقم الضريبي (اختياري)','Tax ID (optional)')+'<input id="novaProfTaxId" class="form-control" dir="ltr" maxlength="40" placeholder="123-456-789" value="'+esc(pf.taxId||'')+'"'+dis+'></label><label for="novaProfAddress" class="nova-prof-wide">'+tr('العنوان (اختياري)','Address (optional)')+'<input id="novaProfAddress" class="form-control" maxlength="160" value="'+esc(pf.address)+'"'+dis+'></label><label for="novaProfFooter" class="nova-prof-wide">'+tr('رسالة أسفل الإيصال (اختياري)','Receipt footer note (optional)')+'<input id="novaProfFooter" class="form-control" maxlength="160" placeholder="'+tr('مثال: نتمنى لكم الشفاء العاجل','e.g. Wishing you a speedy recovery')+'" value="'+esc(pf.receiptFooter)+'"'+dis+'></label></div><div class="nova-prof-acts"><button type="button" id="novaProfSave" class="btn btn-primary"'+dis+'>'+tr('حفظ بيانات الصيدلية','Save pharmacy profile')+'</button><button type="button" id="novaProfReset" class="btn btn-secondary"'+dis+'>'+tr('استعادة الافتراضي','Restore defaults')+'</button></div><div id="novaProfMsg" role="status" aria-live="polite" style="font-size:13px;margin-top:8px;min-height:18px"></div></div>'})()+'<div class="nova-setting-card" id="novaPushCard"><h3>'+tr('إشعارات واتساب','WhatsApp notifications')+'</h3><p id="novaPushState" role="status" aria-live="polite">…</p><div class="nova-lang-switch" role="group" aria-label="'+tr('إشعارات واتساب','WhatsApp notifications')+'"><button type="button" class="nova-lang-btn" data-nova-push="renew">'+tr('تفعيل / إعادة تفعيل','Enable / renew')+'</button><button type="button" class="nova-lang-btn" data-nova-push="test">'+tr('إشعار تجريبي','Test notification')+'</button></div></div><div class="nova-setting-card" id="novaAboutCard"><h3>'+tr('عن النظام','About')+'</h3><dl class="nova-about">'+(()=>{const c=window.novaCatalog||{},real=c.source==='STOCK LIVE',n=(window.NOVA_DEMO&&window.NOVA_DEMO.products||[]).length,cust=!!(window.novaPharmacyProfile&&window.novaPharmacyProfile.isCustomized()),hasLocal=n>12||(()=>{try{const x=JSON.parse(localStorage.getItem('nova-rx-custom-items-v1')||'[]');return Array.isArray(x)&&x.length>0}catch(e){return false}})(),row=(k,v)=>'<div><dt>'+k+'</dt><dd><bdi>'+v+'</bdi></dd></div>';return row(tr('النسخة','Version'),(cust||real)?'NOVA Rx · v1.0':'NOVA Rx · '+tr('معاينة','Preview'))+row(tr('الاتصال','Connection'),(typeof navigator!=='undefined'&&navigator.onLine===false)?'<span class="nova-about-off">'+tr('غير متصل — الشغل محفوظ على الجهاز','Offline — work is kept on this device')+'</span>':'<span class="nova-about-on">'+tr('متصل','Online')+'</span>')+row(tr('الأصناف','Items'),real?tr('قائمة أسعار الصيدلية','Pharmacy price list')+' · '+n.toLocaleString('en-US')+tr(' صنف',' items'):(hasLocal?tr('كتالوج الصيدلية المحلي','Local pharmacy catalog')+' · '+n.toLocaleString('en-US')+tr(' صنف',' items'):tr('بيانات تجريبية','Demo data')))+row(tr('آخر تحديث للأصناف','Items updated'),real&&c.exportedAt&&window.NovaFmt?window.NovaFmt.formatDateTime(c.exportedAt):'—')+row(tr('البيانات','Data'),tr('الفواتير والعملاء محفوظين على الجهاز ده','Invoices and customers are saved on this device'))})()+'</dl></div><div class="nova-setting-card"><h3>الربط بالخدمات</h3><p>ربط الصيدلية بواتساب والخدمات التانية من مكان واحد. البيانات السرية مش بتتحفظ في المتصفح.</p><button type="button" class="nova-page-btn" onclick="window.novaOpenSecrets()">إدارة الربط</button></div><div class="nova-setting-card"><h3>'+tr('نسبة ضريبة القيمة المضافة (%)','VAT rate (%)')+'</h3><p>'+tr('تُستخدم في إجمالي البيع والإيصال وتقرير اليوم (ضريبة متضمنة في السعر). راجع المحاسب قبل التغيير.','Used in sale totals, receipt and day report (VAT included in price). Consult your accountant before changing.')+'</p><div class="nova-vat-row"><input id="novaVatRate" class="nova-field" type="number" min="0" max="100" step="0.01" inputmode="decimal" dir="ltr" value="'+window.novaVat.get()+'" aria-label="'+tr('نسبة ضريبة القيمة المضافة','VAT rate')+'"><span class="nova-unit" aria-hidden="true">%</span></div></div><div class="nova-setting-card" id="novaAuthCard"></div><div class="nova-setting-card nova-card-wide" id="novaBackendCard"></div><div class="nova-setting-card nova-card-wide" id="novaSetupCard"></div><div class="nova-setting-card nova-card-wide" id="novaDevicesCard"></div><div class="nova-setting-card nova-card-wide" id="novaOnboardingCard" hidden></div><div class="nova-setting-card nova-card-wide"><h3>'+tr('التشغيلات والصلاحية','Lots & Expiry')+'</h3><p>'+tr('حظر بيع الصنف المنتهي تلقائيًا وتنبيه قرب انتهاء الصلاحية حسب المدة المحددة.','Block selling expired stock by default and warn before expiry within the configured window.')+'</p><label for="novaNearExpiryDays" style="display:block;font-size:13px;color:#e7ebf0;margin-bottom:6px">'+tr('تنبيه قرب الانتهاء (بالأيام)','Near-expiry warning (days)')+'</label><input type="number" id="novaNearExpiryDays" min="0" max="3650" step="1" value="'+(window.novaStock?window.novaStock.nearExpiryDays():90)+'" style="min-height:38px;width:110px;padding:6px 10px;background:#0e1419;color:#e7ebf0;border:1px solid #303841;border-radius:var(--r-1);font-size:14px"></div></div>';
  }
  window.__novaRowFillTok=(window.__novaRowFillTok||0)+1;
  const rest=(page==='products'||page==='invoices'||page==='customers')?window.__novaRowRest:null;window.__novaRowRest=null;
  view.innerHTML=content;
  const bx=document.getElementById('novaSalesExport');if(bx)bx.onclick=()=>{if(window.novaAuthUI&&!window.novaAuthUI.allow('data.export'))return;const run=async()=>{try{if(window.novaArchive?.ready)await window.novaArchive.ensure?.(0)}catch(e){}const blob=new Blob([window.novaSales?window.novaSales.exportBackup():'{}'],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nova-rx-sales-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};if(window.novaAuthUI)window.novaAuthUI.guard(run);else run()};
- if(page==='reports'&&document.body&&document.body.dataset&&document.body.dataset.novaView==='shift'){const scEl=document.getElementById('novaShiftClose');if(scEl)view.dataset.shiftState=scEl.dataset.shiftState||'closed'}else{if(view&&view.dataset)delete view.dataset.shiftState;if(page==='reports'&&!(document.body&&document.body.dataset&&document.body.dataset.novaView)&&view&&view.dataset)view.dataset.rsec=window.__novaRepSec==='export'?'sales':(window.__novaRepSec||'sum')}
+ if(page==='reports'&&document.body&&document.body.dataset&&document.body.dataset.novaView==='shift'){const scEl=_gi('novaShiftClose');if(scEl)view.dataset.shiftState=scEl.dataset.shiftState||'closed'}else{if(view&&view.dataset)delete view.dataset.shiftState;if(page==='reports'&&!(document.body&&document.body.dataset&&document.body.dataset.novaView)&&view&&view.dataset)view.dataset.rsec=window.__novaRepSec==='export'?'sales':(window.__novaRepSec||'sum')}
  const late=page==='products'?window.__novaDupLate:null;window.__novaDupLate=null;
  if(late){const tk=window.__novaRowFillTok;(window.requestIdleCallback||(f=>setTimeout(f,16)))(()=>{if(tk===window.__novaRowFillTok)late()},{timeout:400})}
  _rest(rest);
  if(window.novaAuthUI)window.novaAuthUI.mount();
  document.querySelectorAll('[data-rep-period]').forEach(b=>b.onclick=()=>{window.__novaRepPeriod=b.dataset.repPeriod;render(page,filter)});
- ['From','To'].forEach(k=>{const el=document.getElementById('novaRep'+k);if(el)el.addEventListener('change',()=>{window['__novaRep'+k]=el.value;render(page,filter)})});
- const sf=document.getElementById('novaShiftFloat'),sc=document.getElementById('novaShiftCount'),sd=document.getElementById('novaShiftDiff');
- if(sc&&sd){const ce=document.getElementById('novaShiftCountErr'),sn=document.getElementById('novaShiftNote'),ne2=document.getElementById('novaShiftNoteErr'),nr=document.getElementById('novaShiftNoteReq'),TH=10;const noteOk=()=>{const d=window.__novaRepData;const need=d.counted!=null&&Math.abs(d.counted-d.expected)>TH;nr.hidden=!need;if(need&&!sn.value.trim()){sn.setAttribute('aria-invalid','true');ne2.hidden=false;ne2.textContent=tr('الفرق أكبر من 10 ج.م — اكتب سبب الفرق في الملاحظة عشان تكمّل تقفيل الوردية','Large difference — add a note before closing the shift');return false}sn.removeAttribute('aria-invalid');ne2.hidden=true;ne2.textContent='';return true};window.__novaShiftNoteOk=noteOk;const upd=()=>{const d=window.__novaRepData;if(!d)return;const raw=sc.value;sc.removeAttribute('aria-invalid');ce.hidden=true;ce.textContent='';sd.dataset.state='';if(raw===''&&!sc.validity.badInput){d.counted=null;sd.dataset.diff='';sd.style.color='';sd.textContent=tr('الفرق: أدخل المبلغ المعدود','Difference: enter counted cash');noteOk();return}const n=Number(raw);if(!/^\d+(\.\d{1,2})?$/.test(raw)||!isFinite(n)||n>1e7){d.counted=null;sd.dataset.diff='';sd.style.color='';sd.textContent=tr('الفرق: أدخل المبلغ المعدود','Difference: enter counted cash');sc.setAttribute('aria-invalid','true');ce.hidden=false;ce.textContent=raw.trim().charAt(0)==='-'?tr('المبلغ المعدود لا يمكن أن يكون سالبًا','Counted cash cannot be negative'):tr('أدخل مبلغًا صحيحًا (أرقام فقط، حتى خانتين عشريتين)','Enter a valid amount (digits only, up to 2 decimals)');noteOk();return}const diff=Math.round((n-d.expected)*100)/100;d.counted=n;sd.dataset.diff=diff.toFixed(2);const st=diff>0?'over':diff<0?'short':'match';sd.dataset.state=st;sd.style.color=st==='over'?'#ffb020':st==='short'?'#ff6b6b':'#3ddc84';const w=st==='over'?'▲ '+tr('زيادة','Overage'):st==='short'?'▼ '+tr('عجز','Shortage'):'✔ '+tr('مطابق','Match');sd.textContent=w+' — '+tr('الفرق','Difference')+': '+(diff>0?'+':diff<0?'−':'')+Math.abs(diff).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});noteOk()};window.__novaShiftUpd=upd;if(sn)sn.addEventListener('input',noteOk)}
+ ['From','To'].forEach(k=>{const el=_gi('novaRep'+k);if(el)el.addEventListener('change',()=>{window['__novaRep'+k]=el.value;render(page,filter)})});
+ const sf=_gi('novaShiftFloat'),sc=_gi('novaShiftCount'),sd=_gi('novaShiftDiff');
+ if(sc&&sd){const ce=_gi('novaShiftCountErr'),sn=_gi('novaShiftNote'),ne2=_gi('novaShiftNoteErr'),nr=_gi('novaShiftNoteReq'),TH=10;const noteOk=()=>{const d=window.__novaRepData;const need=d.counted!=null&&Math.abs(d.counted-d.expected)>TH;nr.hidden=!need;if(need&&!sn.value.trim()){sn.setAttribute('aria-invalid','true');ne2.hidden=false;ne2.textContent=tr('الفرق أكبر من 10 ج.م — اكتب سبب الفرق في الملاحظة عشان تكمّل تقفيل الوردية','Large difference — add a note before closing the shift');return false}sn.removeAttribute('aria-invalid');ne2.hidden=true;ne2.textContent='';return true};window.__novaShiftNoteOk=noteOk;const upd=()=>{const d=window.__novaRepData;if(!d)return;const raw=sc.value;sc.removeAttribute('aria-invalid');ce.hidden=true;ce.textContent='';sd.dataset.state='';if(raw===''&&!sc.validity.badInput){d.counted=null;sd.dataset.diff='';sd.style.color='';sd.textContent=tr('الفرق: أدخل المبلغ المعدود','Difference: enter counted cash');noteOk();return}const n=Number(raw);if(!/^\d+(\.\d{1,2})?$/.test(raw)||!isFinite(n)||n>1e7){d.counted=null;sd.dataset.diff='';sd.style.color='';sd.textContent=tr('الفرق: أدخل المبلغ المعدود','Difference: enter counted cash');sc.setAttribute('aria-invalid','true');ce.hidden=false;ce.textContent=raw.trim().charAt(0)==='-'?tr('المبلغ المعدود لا يمكن أن يكون سالبًا','Counted cash cannot be negative'):tr('أدخل مبلغًا صحيحًا (أرقام فقط، حتى خانتين عشريتين)','Enter a valid amount (digits only, up to 2 decimals)');noteOk();return}const diff=Math.round((n-d.expected)*100)/100;d.counted=n;sd.dataset.diff=diff.toFixed(2);const st=diff>0?'over':diff<0?'short':'match';sd.dataset.state=st;sd.style.color=st==='over'?'#ffb020':st==='short'?'#ff6b6b':'#3ddc84';const w=st==='over'?'▲ '+tr('زيادة','Overage'):st==='short'?'▼ '+tr('عجز','Shortage'):'✔ '+tr('مطابق','Match');sd.textContent=w+' — '+tr('الفرق','Difference')+': '+(diff>0?'+':diff<0?'−':'')+Math.abs(diff).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});noteOk()};window.__novaShiftUpd=upd;if(sn)sn.addEventListener('input',noteOk)}
  const shiftDiffUpd=()=>{if(window.__novaShiftUpd)window.__novaShiftUpd()};
- if(sf)sf.addEventListener('change',()=>{const v=Math.max(0,Number(sf.value)||0);try{const o=JSON.parse(localStorage.getItem('nova-rx-shift-v1')||'{}')||{};o.float=v;localStorage.setItem('nova-rx-shift-v1',JSON.stringify(o))}catch(e){}const d=window.__novaRepData;if(!d)return;d.float=v;d.expected=Math.round((v+d.drawer+d.cashDebt-(d.cashOut||0)-(d.vaultOut||0))*100)/100;const csVal=Number(d.shiftCashSales!=null?d.shiftCashSales:d.split.cash)||0;const ex=document.getElementById('novaShiftExpected');if(ex){ex.dataset.amount=d.expected.toFixed(2);const st=ex.querySelector('strong');if(st)st.textContent=money(d.expected)}const fm=document.getElementById('novaShiftFormula');if(fm){fm.dataset.formula=[v,csVal,-d.cashReturns,d.cashDebt].concat(d.cashOut?[-d.cashOut]:[]).concat(d.vaultOut?[-d.vaultOut]:[]).map(n=>n.toFixed(2)).join('|');fm.textContent=tr('الصيغة: افتتاح + مبيعات نقدية − مرتجعات نقدية + تحصيل','Formula: opening + cash sales − cash returns + collections')+' = '+money(v)+' + '+money(csVal)+' − '+money(d.cashReturns)+' + '+money(d.cashDebt)+(d.cashOut?' − '+money(d.cashOut)+' '+tr('(مصروفات وسداد)','(paid out)'):'')+(d.vaultOut?' − '+money(d.vaultOut)+' '+tr('(توريد خزنة)','(to vault)'):'')}shiftDiffUpd()});
+ if(sf)sf.addEventListener('change',()=>{const v=Math.max(0,Number(sf.value)||0);try{const o=JSON.parse(localStorage.getItem('nova-rx-shift-v1')||'{}')||{};o.float=v;localStorage.setItem('nova-rx-shift-v1',JSON.stringify(o))}catch(e){}const d=window.__novaRepData;if(!d)return;d.float=v;d.expected=Math.round((v+d.drawer+d.cashDebt-(d.cashOut||0)-(d.vaultOut||0))*100)/100;const csVal=Number(d.shiftCashSales!=null?d.shiftCashSales:d.split.cash)||0;const ex=_gi('novaShiftExpected');if(ex){ex.dataset.amount=d.expected.toFixed(2);const st=ex.querySelector('strong');if(st)st.textContent=money(d.expected)}const fm=_gi('novaShiftFormula');if(fm){fm.dataset.formula=[v,csVal,-d.cashReturns,d.cashDebt].concat(d.cashOut?[-d.cashOut]:[]).concat(d.vaultOut?[-d.vaultOut]:[]).map(n=>n.toFixed(2)).join('|');fm.textContent=tr('الصيغة: افتتاح + مبيعات نقدية − مرتجعات نقدية + تحصيل','Formula: opening + cash sales − cash returns + collections')+' = '+money(v)+' + '+money(csVal)+' − '+money(d.cashReturns)+' + '+money(d.cashDebt)+(d.cashOut?' − '+money(d.cashOut)+' '+tr('(مصروفات وسداد)','(paid out)'):'')+(d.vaultOut?' − '+money(d.vaultOut)+' '+tr('(توريد خزنة)','(to vault)'):'')}shiftDiffUpd()});
  if(sc&&sd){
   const applyCount=shiftDiffUpd;
   const shiftSt=()=>{try{return JSON.parse(localStorage.getItem('nova-rx-shift-v1')||'{}')||{}}catch(e){return {}}};
   const shiftClosings=()=>{try{const a=JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
-  const showLast=()=>{const el=document.getElementById('novaShiftLast');if(!el)return;const l=shiftClosings().slice(-1)[0];el.textContent=l?tr('آخر تقفيل','Last closing')+': '+window.NovaFmt.formatDateTime(new Date(l.at))+' — '+l.periodLabel+' — '+tr('المعدود','Counted')+' '+Number(l.counted).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' — '+tr('الفرق','Difference')+' '+Number(l.diff).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):tr('مفيش تقفيل قبل كده — أول تقفيل هيظهر هنا','No previous closing');el.dataset.last=l?l.id:''};
+  const showLast=()=>{const el=_gi('novaShiftLast');if(!el)return;const l=shiftClosings().slice(-1)[0];el.textContent=l?tr('آخر تقفيل','Last closing')+': '+window.NovaFmt.formatDateTime(new Date(l.at))+' — '+l.periodLabel+' — '+tr('المعدود','Counted')+' '+Number(l.counted).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' — '+tr('الفرق','Difference')+' '+Number(l.diff).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):tr('مفيش تقفيل قبل كده — أول تقفيل هيظهر هنا','No previous closing');el.dataset.last=l?l.id:''};
   const st0=shiftSt(),d0=window.__novaRepData;if(!(d0&&d0.shiftClosedNow)&&st0.counted!=null&&st0.counted!==''){sc.value=String(st0.counted);applyCount()}
   sc.addEventListener('input',()=>{applyCount();try{const o=shiftSt();const dd=window.__novaRepData;if(sc.value===''||!dd||dd.counted==null)delete o.counted;else o.counted=dd.counted;localStorage.setItem('nova-rx-shift-v1',JSON.stringify(o))}catch(e){}});
   const isShiftAlreadyClosed=()=>{const stNow=shiftSt(),lastRec=shiftClosings().slice(-1)[0],openedAt=Number(stNow.openedAt)||0,closedAt=Math.max(Number(stNow.closedAt)||0,lastRec?(Number(lastRec.at)||0):0);return !openedAt||(!!(stNow.closedId||lastRec)&&closedAt>=openedAt)};
-  const bd=document.getElementById('novaShiftDo');
-  const shSum=(rec,prev)=>{let box=document.getElementById('novaShiftSummary');if(!box){box=document.createElement('div');box.id='novaShiftSummary';box.setAttribute('role','status');box.style.cssText='margin-top:10px;padding:10px;border:1px solid #3ddc84;border-radius:8px';document.getElementById('novaShiftClose').insertBefore(box,document.getElementById('novaShiftLast'))}
+  const bd=_gi('novaShiftDo');
+  const shSum=(rec,prev)=>{let box=_gi('novaShiftSummary');if(!box){box=document.createElement('div');box.id='novaShiftSummary';box.setAttribute('role','status');box.style.cssText='margin-top:10px;padding:10px;border:1px solid #3ddc84;border-radius:8px';_gi('novaShiftClose').insertBefore(box,_gi('novaShiftLast'))}
    box.dataset.closingId=rec.id;box.innerHTML='<strong style="color:#3ddc84">✔ '+tr('تم تقفيل الوردية','Shift closed')+'</strong>'+[[tr('الفترة','Period'),esc(rec.periodLabel)],[tr('رصيد الافتتاح','Opening float'),money(rec.float)],[tr('المتوقع في الدرج','Expected in drawer'),money(rec.expected)],[tr('النقدي المعدود','Counted cash'),money(rec.counted)],[tr('الفرق','Difference'),rec.diff.toFixed(2)],[tr('الوقت','Time'),esc(window.NovaFmt.formatDateTime(new Date(rec.at)))]].concat(rec.cashier?[[tr('الكاشير','Cashier'),esc(rec.cashier)]]:[]).concat(prev?[[tr('التقفيل السابق','Previous closing'),esc(window.NovaFmt.formatDateTime(new Date(prev.at)))+' — '+Number(prev.diff).toFixed(2)]]:[]).map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"><button type="button" id="novaShiftOpenNew" class="btn btn-primary nova-return-btn" style="min-height:44px">'+tr('افتح وردية جديدة','Open new shift')+'</button><button type="button" id="novaShiftPrintAfter" class="btn btn-secondary nova-return-btn" style="min-height:44px">🖨 '+tr('طباعة تقرير الوردية','Print shift report')+'</button></div>';
    document.getElementById('novaShiftOpenNew').onclick=()=>window.novaShiftOpen.openDialog();
    document.getElementById('novaShiftPrintAfter').onclick=()=>{Object.assign(window.__novaRepData,{float:rec.float,expected:rec.expected,counted:rec.counted});openDayReportPreview()};};
-  const doClose=()=>{const d=window.__novaRepData,msg=document.getElementById('novaShiftMsg');if(msg)msg.textContent='';
+  const doClose=()=>{const d=window.__novaRepData,msg=_gi('novaShiftMsg');if(msg)msg.textContent='';
    if(window.novaPerms&&!window.novaPerms.require('shift.close')){if(msg)msg.textContent=tr('ليس لديك صلاحية لتقفيل الوردية','Your role is not allowed to close shifts');return}
    if(isShiftAlreadyClosed()){if(msg)msg.textContent=tr('هذه الوردية مقفلة بالفعل','This shift is already closed');if(bd)bd.disabled=true;return}
    applyCount();if(d.counted==null){if(sc.value===''&&msg)msg.textContent=tr('اكتب المبلغ المعدود في الدرج قبل التقفيل','Enter the counted cash before closing');sc.focus();return}
-   {const sn0=document.getElementById('novaShiftNote');if(window.__novaShiftNoteOk&&!window.__novaShiftNoteOk()){if(sn0)sn0.focus();return}}
+   {const sn0=_gi('novaShiftNote');if(window.__novaShiftNoteOk&&!window.__novaShiftNoteOk()){if(sn0)sn0.focus();return}}
    let cashier='';try{const u=window.novaAuth&&(window.novaAuth.current?window.novaAuth.current():(window.novaAuth.user&&window.novaAuth.user()));cashier=u&&(u.name||u.email||u.username)||''}catch(e){}
-   const rec={id:(window.NovaShiftSync?window.NovaShiftSync.newClosingId(Date.now()):'SC'+Date.now()),at:Date.now(),period:d.per,periodLabel:(typeof plOf==='function'?plOf(d.per):({yesterday:tr('أمس','Yesterday'),sinceclose:tr('من آخر إقفال','Since last close'),custom:tr('نطاق مخصص','Custom range'),day:tr('اليوم','Today'),week:tr('آخر 7 أيام','Last 7 days')}[d.per]||tr('الشهر','This month'))),float:d.float,expected:d.expected,counted:d.counted,diff:Math.round((d.counted-d.expected)*100)/100,cashier:String(cashier),note:String((document.getElementById('novaShiftNote')||{}).value||'').trim()};
+   const rec={id:(window.NovaShiftSync?window.NovaShiftSync.newClosingId(Date.now()):'SC'+Date.now()),at:Date.now(),period:d.per,periodLabel:(typeof plOf==='function'?plOf(d.per):({yesterday:tr('أمس','Yesterday'),sinceclose:tr('من آخر إقفال','Since last close'),custom:tr('نطاق مخصص','Custom range'),day:tr('اليوم','Today'),week:tr('آخر 7 أيام','Last 7 days')}[d.per]||tr('الشهر','This month'))),float:d.float,expected:d.expected,counted:d.counted,diff:Math.round((d.counted-d.expected)*100)/100,cashier:String(cashier),note:String((_gi('novaShiftNote')||{}).value||'').trim()};
    const prev=shiftClosings().slice(-1)[0];
    try{const a=shiftClosings();a.push(rec);localStorage.setItem('nova-rx-shift-closings-v1',JSON.stringify(a.slice(-200)))}catch(e){if(msg)msg.textContent=tr('تعذّر حفظ الإقفال على هذا الجهاز','Could not save the closing on this device');return}
    try{const o=shiftSt();o.closedId=rec.id;o.closedAt=rec.at;localStorage.setItem('nova-rx-shift-v1',JSON.stringify(o))}catch(e){}
-   const panel=document.getElementById('novaShiftClose');if(panel)panel.dataset.shiftState='closed';if(view&&view.dataset&&document.body&&document.body.dataset&&document.body.dataset.novaView==='shift')view.dataset.shiftState='closed';window.__novaShiftSum=rec.id;shSum(rec,prev);
-   setTimeout(()=>{const r=view.querySelector(':scope>.nx-rail'),ac=document.querySelector('.nova-shift-acts');if(r&&ac){ac.prepend(bd);r.remove()}},700);if(sf)sf.value='';sc.value='';const snClear=document.getElementById('novaShiftNote');if(snClear)snClear.value='';applyCount();showLast();if(bd)bd.disabled=true;
+   const panel=_gi('novaShiftClose');if(panel)panel.dataset.shiftState='closed';if(view&&view.dataset&&document.body&&document.body.dataset&&document.body.dataset.novaView==='shift')view.dataset.shiftState='closed';window.__novaShiftSum=rec.id;shSum(rec,prev);
+   setTimeout(()=>{const r=view.querySelector(':scope>.nx-rail'),ac=document.querySelector('.nova-shift-acts');if(r&&ac){ac.prepend(bd);r.remove()}},700);if(sf)sf.value='';sc.value='';const snClear=_gi('novaShiftNote');if(snClear)snClear.value='';applyCount();showLast();if(bd)bd.disabled=true;
    // SHIFT-SIMPLE (owner 2026-11-29): closing prints the shift report right away (the preview closes itself after printing). Skipped under automation, where no printer dialog exists.
-   if(!navigator.webdriver&&typeof openDayReportPreview==='function')setTimeout(()=>{try{openDayReportPreview();const ov=document.getElementById('novaDayReportModal'),g=document.getElementById('novaDayPrintGo');if(!ov||!g)return;const shut=()=>{window.removeEventListener('afterprint',shut);setTimeout(()=>{const x=ov.querySelector('[data-dlg-close]');if(x&&ov.isConnected)x.click()},200)};window.addEventListener('afterprint',shut);g.click()}catch(e){}},300)};
+   if(!navigator.webdriver&&typeof openDayReportPreview==='function')setTimeout(()=>{try{openDayReportPreview();const ov=_gi('novaDayReportModal'),g=_gi('novaDayPrintGo');if(!ov||!g)return;const shut=()=>{window.removeEventListener('afterprint',shut);setTimeout(()=>{const x=ov.querySelector('[data-dlg-close]');if(x&&ov.isConnected)x.click()},200)};window.addEventListener('afterprint',shut);g.click()}catch(e){}},300)};
   if(bd){const dis=isShiftAlreadyClosed();bd.disabled=dis;bd.setAttribute('aria-disabled',String(dis));bd.addEventListener('click',doClose)}
   sc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doClose()}});
   showLast();{const a=shiftClosings(),l=a[a.length-1];if(l&&l.id===window.__novaShiftSum&&isShiftAlreadyClosed())shSum(l,a[a.length-2])}
  }
- const openDayReportPreview=()=>{const d=window.__novaRepData;if(!d)return;const oldM=document.getElementById('novaDayReportModal');if(oldM)oldM.remove();const old=document.getElementById('novaDayReport');if(old)old.remove();const pn=d.per==='day'?tr('اليوم','Today'):d.per==='week'?tr('آخر 7 أيام','Last 7 days'):tr('الشهر','This month');const r=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>';let cashier='';try{cashier=String((JSON.parse(localStorage.getItem('nova-rx-shift-v1')||'{}')||{}).cashier||'')}catch(e){}if(!cashier)try{const lc=(JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1')||'[]')||[]).slice(-1)[0];const u=window.novaAuth&&window.novaAuth.current&&window.novaAuth.current();cashier=String((lc&&lc.cashier)||(u&&u.name)||'')}catch(e){}const prof=(window.novaPharmacyProfile&&window.novaPharmacyProfile.get)?window.novaPharmacyProfile.get():null;const custProf=!!(window.novaPharmacyProfile&&window.novaPharmacyProfile.isCustomized&&window.novaPharmacyProfile.isCustomized());const phName=(prof&&prof.name)||(document.querySelector('.pharmacy-banner-copy strong')||{}).textContent||'صيدليتك';const phOwner=(prof&&prof.owner!==undefined)?prof.owner:((document.querySelector('.pharmacy-banner-copy span')||{}).textContent||'');const phBranch=(prof&&prof.branch)||tr('الفرع الرئيسي','Main branch');const closeAt=window.NovaFmt.formatDateTime(new Date());const hdr='<div class="nova-dr-head" data-dr="header"><strong class="nova-dr-ph">'+esc(phName)+'</strong>'+(phOwner?'<div>'+esc(phOwner)+'</div>':'')+(custProf&&prof&&prof.phone?'<div>'+tr('الهاتف','Phone')+': <span dir="ltr">'+esc(prof.phone)+'</span></div>':'')+(custProf&&prof&&prof.address?'<div>'+esc(prof.address)+'</div>':'')+'<div>'+tr('الفرع','Branch')+': '+esc(phBranch)+'</div><div>'+tr('الكاشير','Cashier')+': '+(cashier?esc(cashier):'<span class="nova-dr-blank">&nbsp;</span>')+'</div><div>'+tr('وقت الإغلاق','Closing time')+': '+esc(closeAt)+'</div></div>';const sig='<div class="nova-dr-sigs" data-dr="signatures"><div><span>'+tr('توقيع الكاشير','Cashier signature')+'</span><i></i></div><div><span>'+tr('توقيع المراجع / المدير','Reviewer / manager signature')+'</span><i></i></div></div>';const reportHtml=hdr+'<h1>'+tr('تقرير نهاية اليوم','End-of-day report')+'</h1><p>'+esc(pn)+'</p><table>'+r(tr('المبيعات','Sales'),money(d.sales))+r(tr('المرتجعات','Returns'),money(d.returns))+r('<b>'+tr('الصافي','Net')+'</b>','<b>'+money(d.net)+'</b>')+r(tr('نقدي','Cash'),money(d.split.cash))+r(tr('بطاقة','Card'),money(d.split.card))+r(tr('آجل','Credit'),money(d.split.credit))+r(tr('مرتجعات','Returns'),money(-d.returns))+r(tr('رصيد الافتتاح','Opening float'),money(d.float))+r(tr('مرتجعات نقدية','Cash returns'),money(-d.cashReturns))+r(tr('تحصيل مديونيات نقدًا','Cash debt collections'),money(d.cashDebt))+(d.cashOut?r(tr('مصروفات وسداد من الدرج','Paid out of drawer'),money(-d.cashOut)):'')+(d.vaultOut?r(tr('توريد للخزنة من الدرج','Transferred to vault'),money(-d.vaultOut)):'')+r('<b>'+tr('المتوقع في الدرج','Expected in drawer')+'</b>','<b>'+money(d.expected)+'</b>')+(d.counted!=null?r(tr('النقدي المعدود','Counted cash'),money(d.counted))+r('<b>'+tr('الفرق','Difference')+'</b>','<b>'+(d.counted-d.expected).toFixed(2)+'</b>'):'')+r(tr('عدد الفواتير','Invoices'),d.count)+r(tr('ضريبة متضمنة','VAT included')+' ('+window.novaVat.label()+'%)',money(d.vat))+'</table>'+sig;
+ const openDayReportPreview=()=>{const d=window.__novaRepData;if(!d)return;const oldM=_gi('novaDayReportModal');if(oldM)oldM.remove();const old=_gi('novaDayReport');if(old)old.remove();const pn=d.per==='day'?tr('اليوم','Today'):d.per==='week'?tr('آخر 7 أيام','Last 7 days'):tr('الشهر','This month');const r=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>';let cashier='';try{cashier=String((JSON.parse(localStorage.getItem('nova-rx-shift-v1')||'{}')||{}).cashier||'')}catch(e){}if(!cashier)try{const lc=(JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1')||'[]')||[]).slice(-1)[0];const u=window.novaAuth&&window.novaAuth.current&&window.novaAuth.current();cashier=String((lc&&lc.cashier)||(u&&u.name)||'')}catch(e){}const prof=(window.novaPharmacyProfile&&window.novaPharmacyProfile.get)?window.novaPharmacyProfile.get():null;const custProf=!!(window.novaPharmacyProfile&&window.novaPharmacyProfile.isCustomized&&window.novaPharmacyProfile.isCustomized());const phName=(prof&&prof.name)||(document.querySelector('.pharmacy-banner-copy strong')||{}).textContent||'صيدليتك';const phOwner=(prof&&prof.owner!==undefined)?prof.owner:((document.querySelector('.pharmacy-banner-copy span')||{}).textContent||'');const phBranch=(prof&&prof.branch)||tr('الفرع الرئيسي','Main branch');const closeAt=window.NovaFmt.formatDateTime(new Date());const hdr='<div class="nova-dr-head" data-dr="header"><strong class="nova-dr-ph">'+esc(phName)+'</strong>'+(phOwner?'<div>'+esc(phOwner)+'</div>':'')+(custProf&&prof&&prof.phone?'<div>'+tr('الهاتف','Phone')+': <span dir="ltr">'+esc(prof.phone)+'</span></div>':'')+(custProf&&prof&&prof.address?'<div>'+esc(prof.address)+'</div>':'')+'<div>'+tr('الفرع','Branch')+': '+esc(phBranch)+'</div><div>'+tr('الكاشير','Cashier')+': '+(cashier?esc(cashier):'<span class="nova-dr-blank">&nbsp;</span>')+'</div><div>'+tr('وقت الإغلاق','Closing time')+': '+esc(closeAt)+'</div></div>';const sig='<div class="nova-dr-sigs" data-dr="signatures"><div><span>'+tr('توقيع الكاشير','Cashier signature')+'</span><i></i></div><div><span>'+tr('توقيع المراجع / المدير','Reviewer / manager signature')+'</span><i></i></div></div>';const reportHtml=hdr+'<h1>'+tr('تقرير نهاية اليوم','End-of-day report')+'</h1><p>'+esc(pn)+'</p><table>'+r(tr('المبيعات','Sales'),money(d.sales))+r(tr('المرتجعات','Returns'),money(d.returns))+r('<b>'+tr('الصافي','Net')+'</b>','<b>'+money(d.net)+'</b>')+r(tr('نقدي','Cash'),money(d.split.cash))+r(tr('بطاقة','Card'),money(d.split.card))+r(tr('آجل','Credit'),money(d.split.credit))+r(tr('مرتجعات','Returns'),money(-d.returns))+r(tr('رصيد الافتتاح','Opening float'),money(d.float))+r(tr('مرتجعات نقدية','Cash returns'),money(-d.cashReturns))+r(tr('تحصيل مديونيات نقدًا','Cash debt collections'),money(d.cashDebt))+(d.cashOut?r(tr('مصروفات وسداد من الدرج','Paid out of drawer'),money(-d.cashOut)):'')+(d.vaultOut?r(tr('توريد للخزنة من الدرج','Transferred to vault'),money(-d.vaultOut)):'')+r('<b>'+tr('المتوقع في الدرج','Expected in drawer')+'</b>','<b>'+money(d.expected)+'</b>')+(d.counted!=null?r(tr('النقدي المعدود','Counted cash'),money(d.counted))+r('<b>'+tr('الفرق','Difference')+'</b>','<b>'+(d.counted-d.expected).toFixed(2)+'</b>'):'')+r(tr('عدد الفواتير','Invoices'),d.count)+r(tr('ضريبة متضمنة','VAT included')+' ('+window.novaVat.label()+'%)',money(d.vat))+'</table>'+sig;
   const ov=document.createElement('div');ov.id='novaDayReportModal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',tr('معاينة التقرير','Report preview'));ov.dir='rtl'; // Report preview
   ov.style.cssText=_OV+';padding:16px';
   ov.innerHTML='<div style="background:#14181d;border:1px solid #343b44;border-radius:12px;padding:18px;width:min(520px,95vw);max-height:90vh;overflow:auto;color:#e8eef3;position:relative"><button type="button" class="nova-dlg-x" aria-label="'+tr('إغلاق','Close')+'" data-dlg-close>✕</button><div id="novaDayReport" dir="rtl" style="background:#fff;color:#000;padding:14px;border-radius:8px;margin-top:8px">'+reportHtml+'</div><div id="novaDayPrintMsg" role="alert" style="color:#ffcf6b;font-size:13px;margin-top:8px;min-height:0"></div><div style="display:flex;gap:8px;margin-top:12px"><button type="button" id="novaDayPrintGo" class="btn btn-primary nova-return-btn" style="min-height:44px;flex:1">🖨 '+tr('طباعة','Print')+'</button><button type="button" class="btn btn-secondary nova-return-btn" data-dlg-close style="min-height:44px">'+tr('إغلاق','Close')+'</button></div></div>'; // Print / Close
@@ -515,22 +513,22 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
   ov.querySelectorAll('[data-dlg-close]').forEach(x=>x.addEventListener('click',close));ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
   ov.querySelector('#novaDayPrintGo').addEventListener('click',()=>{const msg=ov.querySelector('#novaDayPrintMsg');msg.textContent='';document.body.classList.add('nova-printing-report');let tm=null;const done=()=>{if(tm){clearTimeout(tm);tm=null}document.body.classList.remove('nova-printing-report');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{if(typeof window.print!=='function')throw new Error('blocked');window.print()}catch(e){done();msg.textContent=tr('الطباعة محجوبة على هذا المتصفح — يمكنك الحفظ أو التصوير من المعاينة','Printing is blocked on this browser — you can save or screenshot from the preview')}finally{tm=setTimeout(done,window.__novaPrintFallbackMs||60000)}}); // Printing is blocked on this browser — you can save or screenshot from the preview
   ov.querySelector('#novaDayPrintGo').focus();};
- const sp=document.getElementById('novaShiftPrint');if(sp)sp.addEventListener('click',()=>{if(window.__novaShiftNoteOk&&!window.__novaShiftNoteOk()){const n=document.getElementById('novaShiftNote');if(n)n.focus();return}openDayReportPreview()});
+ const sp=_gi('novaShiftPrint');if(sp)sp.addEventListener('click',()=>{if(window.__novaShiftNoteOk&&!window.__novaShiftNoteOk()){const n=_gi('novaShiftNote');if(n)n.focus();return}openDayReportPreview()});
  const pd=document.getElementById('novaPrintDay');if(pd)pd.onclick=openDayReportPreview;
- if(window.novaBackendFlag)window.novaBackendFlag.mount(document.getElementById('novaBackendCard'));
- const dvc=document.getElementById('novaDevicesCard');if(dvc&&window.novaDevicePrint){dvc.innerHTML=window.novaDevicePrint.devicesHtml(localStorage.getItem('nova-rx-language')==='en'?'en':'ar');const sel=document.getElementById('novaInvoicePrinter');if(sel)sel.onchange=()=>window.novaDevicePrint.setPrinter(sel.value)}
- var _onbEl=document.getElementById('novaOnboardingCard');
+ if(window.novaBackendFlag)window.novaBackendFlag.mount(_gi('novaBackendCard'));
+ const dvc=_gi('novaDevicesCard');if(dvc&&window.novaDevicePrint){dvc.innerHTML=window.novaDevicePrint.devicesHtml(localStorage.getItem('nova-rx-language')==='en'?'en':'ar');const sel=_gi('novaInvoicePrinter');if(sel)sel.onchange=()=>window.novaDevicePrint.setPrinter(sel.value)}
+ var _onbEl=_gi('novaOnboardingCard');
 if(window.novaOnboarding)window.novaOnboarding.mount(_onbEl);
 else if(_onbEl)_onbEl.hidden=true;
-if(window.novaSetup)window.novaSetup.mount(document.getElementById('novaSetupCard'));
- const vr=document.getElementById('novaVatRate');if(vr)vr.onchange=()=>{if(!window.novaVat.set(vr.value))vr.value=window.novaVat.get();else if(window.novaRecalc)window.novaRecalc()};
- const ne=document.getElementById('novaNearExpiryDays');if(ne)ne.oninput=ne.onchange=()=>{if(window.novaStock)window.novaStock.setNearExpiryDays(Number(ne.value))};
- const pSave=document.getElementById('novaProfSave'),pReset=document.getElementById('novaProfReset'),pMsg=document.getElementById('novaProfMsg');
+if(window.novaSetup)window.novaSetup.mount(_gi('novaSetupCard'));
+ const vr=_gi('novaVatRate');if(vr)vr.onchange=()=>{if(!window.novaVat.set(vr.value))vr.value=window.novaVat.get();else if(window.novaRecalc)window.novaRecalc()};
+ const ne=_gi('novaNearExpiryDays');if(ne)ne.oninput=ne.onchange=()=>{if(window.novaStock)window.novaStock.setNearExpiryDays(Number(ne.value))};
+ const pSave=_gi('novaProfSave'),pReset=_gi('novaProfReset'),pMsg=_gi('novaProfMsg');
  if(pSave&&window.novaPharmacyProfile){
-  const syncProfLock=()=>{const c=document.getElementById('novaPharmacyProfileCard');if(!c||!window.novaCatalogApi)return;const locked=!window.novaCatalogApi.canEdit();c.querySelectorAll('input,button').forEach(el=>{el.disabled=locked})};
+  const syncProfLock=()=>{const c=_gi('novaPharmacyProfileCard');if(!c||!window.novaCatalogApi)return;const locked=!window.novaCatalogApi.canEdit();c.querySelectorAll('input,button').forEach(el=>{el.disabled=locked})};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',syncProfLock,{once:true});else setTimeout(syncProfLock,0);
   if(!window.__novaProfStaffHook){window.__novaProfStaffHook=1;window.addEventListener('nova-staff-change',syncProfLock)}
-  const gv=id=>(document.getElementById(id)||{}).value||'';
+  const gv=id=>(_gi(id)||{}).value||'';
   pSave.onclick=()=>{
    if(window.novaCatalogApi&&!window.novaCatalogApi.canEdit()){if(pMsg){pMsg.style.color='#ff8a8f';pMsg.textContent=tr('التغيير للمدير أو المالك بس.','Only a manager or owner can change this.')}return}
    const r=window.novaPharmacyProfile.save({name:gv('novaProfName'),owner:gv('novaProfOwner'),branch:gv('novaProfBranch'),phone:gv('novaProfPhone'),taxId:gv('novaProfTaxId'),address:gv('novaProfAddress'),receiptFooter:gv('novaProfFooter')});
@@ -540,7 +538,7 @@ if(window.novaSetup)window.novaSetup.mount(document.getElementById('novaSetupCar
   if(pReset)pReset.onclick=()=>{
    if(window.novaCatalogApi&&!window.novaCatalogApi.canEdit()){if(pMsg){pMsg.style.color='#ff8a8f';pMsg.textContent=tr('التغيير للمدير أو المالك بس.','Only a manager or owner can change this.')}return}
    const r=window.novaPharmacyProfile.reset();const pf=r.profile;
-   const sv=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||''};
+   const sv=(id,v)=>{const el=_gi(id);if(el)el.value=v||''};
    sv('novaProfName',pf.name);sv('novaProfOwner',pf.owner);sv('novaProfBranch',pf.branch);sv('novaProfPhone',pf.phone);sv('novaProfTaxId',pf.taxId);sv('novaProfAddress',pf.address);sv('novaProfFooter',pf.receiptFooter);
    if(pMsg){pMsg.style.color='#7fd3ac';pMsg.textContent=tr('تمت استعادة البيانات الافتراضية.','Default pharmacy profile restored.')}
   };
@@ -554,7 +552,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
  const tLabel=t=>{const x=t&&t.method,amt=money(Number(t&&t.amount)||0);return x==='cash'?tr('نقديًا '+amt,'cash '+amt):x==='credit'?(hasCredAcct?tr('خصم من الآجل '+amt,'credit '+amt):tr('آجل بدون عميل: ما اتخصمش من حساب','Credit without a customer: no account changed')):x==='card'?tr('على البطاقة '+amt,'card '+amt):tr(x+' '+amt,x+' '+amt)};
  const ts=Array.isArray(ret.tenders)?ret.tenders:[];
  const how=(m==='credit'&&!hasCredAcct)?tr('آجل بدون عميل: ما اتخصمش من حساب','Credit without a customer: no account changed'):ts.length>1?ts.map(tLabel).join(' + '):(ts[0]?tLabel(ts[0]):(m==='cash'?tr('ردّ المبلغ نقدًا','Hand back cash'):m==='credit'?tr('خصم من الآجل','Deducted from credit'):tr('ردّ المبلغ على البطاقة','Refund to card')));
- let host=document.getElementById('novaRetToast');if(host)host.remove();
+ let host=_gi('novaRetToast');if(host)host.remove();
  const hasOv=!!document.querySelector('.nova-return-overlay,.modal-backdrop.active');
  host=document.createElement('div');host.id='novaRetToast';host.className='nova-ret-toast';host.setAttribute('role','status');host.setAttribute('aria-live','polite');host.dir='rtl';
  host.style.cssText='position:fixed;'+(hasOv?'top:12px;bottom:auto;':'bottom:20px;')+'inset-inline:0;margin:0 auto;width:fit-content;max-width:92vw;z-index:100000;background:#14181d;color:#e7ebf0;border:1px solid #c9a54a;border-radius:var(--r-2);padding:12px 16px;display:flex;gap:12px;align-items:center;font-weight:700';
@@ -579,7 +577,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
  const invMoreBtn=document.getElementById('novaInvMore');if(invMoreBtn)invMoreBtn.onclick=()=>{window.__novaInvLimit=(window.__novaInvLimit||50)+50;const f=document.getElementById('novaFilter');render(page,f?f.value:'')};
  function openInvoiceDetails(id,opener){
   const sale=(()=>{const x=window.novaSales&&(window.novaSales.findSale?window.novaSales.findSale(id):window.novaSales.list().find(y=>y.id===id));return x&&x.source!=='DEMO'?x:null})();
-  if(!sale||document.getElementById('novaInvoiceDetails'))return;
+  if(!sale||_gi('novaInvoiceDetails'))return;
   const returned=window.novaSales.returnedQty(id);
   const canReturn=sale.lines.some((line,i)=>line.qty>(returned[i]||0))&&!window.novaSales.isCancelled(id);
   const ov=document.createElement('div');ov.id='novaInvoiceDetails';ov.className='nova-invoice-detail-overlay';ov.dir=tr('rtl','ltr');
@@ -609,7 +607,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   const sale=(()=>{const x=window.novaSales&&(window.novaSales.findSale?window.novaSales.findSale(id):window.novaSales.list().find(y=>y.id===id));return x&&x.source!=='DEMO'?x:null})();if(!sale)return;
   const done=window.novaSales.returnedQty(sale.id);
   const nothingLeft=sale.lines.every((l,k)=>l.qty-(done[k]||0)<=0);
-  const prevRetToast=document.getElementById('novaRetToast');if(prevRetToast){prevRetToast.style.top='12px';prevRetToast.style.bottom='auto';}
+  const prevRetToast=_gi('novaRetToast');if(prevRetToast){prevRetToast.style.top='12px';prevRetToast.style.bottom='auto';}
   const ov=document.createElement('div');ov.className='nova-return-overlay';ov.style.cssText=_OV6;
   const box=document.createElement('div');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.style.cssText='background:#14181d;color:#e7ebf0;border:1px solid #303841;border-radius:var(--r-2);max-width:560px;width:100%;max-height:90vh;overflow:hidden;padding:0;position:relative;display:flex;flex-direction:column';box.className='nova-ret-box';
   box.innerHTML='<div class="nova-ret-body"><div class="nova-ret-head"><h3 id="novaRetTitle">'+(cancel?tr('إلغاء الفاتورة ','Cancel invoice '):mode==='return'?tr('مرتجع فاتورة ','Return for invoice '):tr('مرتجع / إلغاء — فاتورة ','Return / Void — Invoice '))+esc(sale.number)+'</h3><button type="button" class="nova-dlg-x" aria-label="إغلاق" data-dlg-close>✕</button></div><p class="nova-ret-instructions" style="margin:0 0 10px;color:#9eacb9;font-size:13px">اختر الكمية المرتجعة لكل صنف. '+(sale.payment==='credit'?tr('المبلغ يُخصم من مديونية العميل (آجل).','The amount is deducted from the customer\'s balance (credit).'):'المبلغ يرجع بنفس طريقة الدفع الأصلية ('+(sale.payment==='cash'?tr('نقدي','cash'):sale.payment==='mixed'?tr('مشترك','mixed'):tr('بطاقة','card'))+').')+'</p>'
@@ -621,7 +619,6 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
    +'<div id="novaRetAmount" style="margin:10px 0;font-weight:700;min-height:22px"></div>'
    +'<style>#novaCancelBox{margin:6px 0;border:1px solid #303841;border-radius:var(--r-1);background:#0e1419}#novaCancelBox>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px 10px;font-weight:700;font-size:13px;color:#ffb4a8}#novaCancelBox>summary::-webkit-details-marker{display:none}#novaCancelBox>summary::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s;flex:none}#novaCancelBox[open]>summary::before{transform:rotate(45deg)}@media (prefers-reduced-motion:reduce){#novaCancelBox>summary::before{transition:none}}#novaCancelBox .nova-cx-body{display:grid;gap:var(--sp-2);padding:0 10px 10px}#novaCancelBox label{font-size:13px;color:#9eacb9}#novaCancelBox input,#novaCancelBox select{width:100%;padding:8px;background:#0e1419;color:#e7ebf0;border:1px solid #303841;border-radius:var(--r-1);font:inherit}#novaCancelBox #novaCxOk.nova-return-btn{background:#3a1512!important;color:#ffb4a8!important;border:1px solid #8f3a2e!important}#novaCancelBox #novaCxOk.nova-return-btn:hover{background:#4d1c17!important}</style><details id="novaCancelBox"><summary>'+tr('إلغاء الفاتورة بالكامل (يحتاج صلاحية واعتماد)','Cancel the whole invoice (needs permission and approval)')+'</summary><div class="nova-cx-body">'+window.__novaCxBody()+'</div></details></div>'
    +'<div class="nova-ret-foot"><div id="novaRetMsg" role="alert" style="color:#ffb4a8;min-height:36px;font-size:13px"></div><div class="nova-ret-actions"><button type="button" id="novaRetCancel" class="btn btn-secondary nova-return-btn">إغلاق</button><button type="button" id="novaRetOk" class="btn btn-primary nova-return-btn" style="font-weight:700"'+(nothingLeft?' disabled aria-disabled="true"':'')+'>تأكيد المرتجع</button></div></div>';
-
 
   ov.appendChild(box);document.body.appendChild(ov);
   const qtys=()=>{const o={};box.querySelectorAll('[data-ret-idx]').forEach(i=>{o[i.dataset.retIdx]=Number(i.value)||0});return o};
@@ -637,7 +634,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   const opener=b,prevOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
   const hh=box.querySelector('h3');hh.id='novaRetTitle';box.setAttribute('aria-labelledby','novaRetTitle');
   const closeRet=()=>{if(!ov.isConnected)return;ov.remove();document.removeEventListener('keydown',retKey,true);document.body.style.overflow=prevOverflow;
-   const back=()=>{const t=opener?.isConnected?opener:document.getElementById('novaFilter');if(t)t.focus()};back();setTimeout(back,0)};
+   const back=()=>{const t=opener?.isConnected?opener:_gi('novaFilter');if(t)t.focus()};back();setTimeout(back,0)};
   function retKey(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeRet();return}
    if(e.key!=='Tab')return;
    const f=[...box.querySelectorAll('button,input,select,textarea,summary,[tabindex]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length);
@@ -670,11 +667,11 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   }
  }
  const addProdBtn=document.getElementById('novaAddProductBtn');if(addProdBtn)addProdBtn.onclick=()=>{
-  if(document.getElementById('novaProductModal'))return;
+  if(_gi('novaProductModal'))return;
   if(window.novaCatalogApi&&typeof window.novaCatalogApi.canEdit==='function'&&!window.novaCatalogApi.canEdit()){
    const msg=tr('إضافة الأصناف متاحة للمدير أو المالك فقط.','Adding items is available to managers or owners only.');
    if(typeof window.novaToast==='function')window.novaToast(msg,'error');
-   else{const t=document.getElementById('toastContainer');if(t){t.innerHTML='<div class="toast error" role="alert"><span dir="auto">'+esc(msg)+'</span></div>';setTimeout(()=>t.replaceChildren(),3500)}}
+   else{const t=_gi('toastContainer');if(t){t.innerHTML='<div class="toast error" role="alert"><span dir="auto">'+esc(msg)+'</span></div>';setTimeout(()=>t.replaceChildren(),3500)}}
    return;
   }
   const ov=document.createElement('div');ov.id='novaProductModal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','novaProdDlgTitle');ov.dir=tr('rtl','ltr');
@@ -724,10 +721,10 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     if(!lotRes||!lotRes.ok){err.textContent=tr('تمت إضافة الصنف لكن تعذر حفظ التشغيلة','Item added but opening lot failed');return}
    }
    close();
-   if(document.body.dataset.activePage==='products'&&!document.body.dataset.novaView){const f=document.getElementById('novaFilter');render('products',f?f.value:'')}
+   if(document.body.dataset.activePage==='products'&&!document.body.dataset.novaView){const f=_gi('novaFilter');render('products',f?f.value:'')}
    const msg=tr('تمت إضافة الصنف: ','Product added: ')+res.item.name;
    if(typeof window.novaToast==='function')window.novaToast(msg);
-   else{const t=document.getElementById('toastContainer');if(t){t.innerHTML='<div class="toast" role="status"><span dir="auto">'+esc(msg)+'</span></div>';setTimeout(()=>t.replaceChildren(),3500)}}
+   else{const t=_gi('toastContainer');if(t){t.innerHTML='<div class="toast" role="status"><span dir="auto">'+esc(msg)+'</span></div>';setTimeout(()=>t.replaceChildren(),3500)}}
   };
   function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('[data-dlg-close]'))&&e.target.id!=='novaNpOk'){e.preventDefault();e.stopPropagation();ok()}}
   document.addEventListener('keydown',key,true);q('#novaNpOk').addEventListener('click',ok);ov.querySelectorAll('[data-dlg-close]').forEach(x=>x.addEventListener('click',close));ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});q('#novaNpName').focus();
@@ -742,7 +739,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
  };
  const purchaseBtn=document.getElementById('novaInventoryPurchase');if(purchaseBtn)purchaseBtn.onclick=()=>document.getElementById('novaAiPanel').classList.add('open');
  const recvBtn=document.getElementById('novaManualReceive');if(recvBtn)recvBtn.onclick=()=>{
-  if(document.getElementById('novaManualRecv'))return;
+  if(_gi('novaManualRecv'))return;
   const ov=document.createElement('div');ov.id='novaManualRecv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',tr('استلام بضاعة','Receive goods'));ov.dir=tr('rtl','ltr');
   ov.style.cssText=_OV;
   const fs='width:100%;min-height:44px;padding:0 10px;background:#0b0e11;color:inherit;border:1px solid #2a3139;border-radius:8px;box-sizing:border-box;margin-bottom:8px';
@@ -774,8 +771,8 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
    const exp=m+'-'+String(last.getUTCDate()).padStart(2,'0');
    const r=window.novaStock.addLot({key:window.novaStock.keyOf(picked),lot,expiry:exp,qty:n,cost:cost===''?undefined:Number(cost)});
    if(!r||!r.ok)return fail('تعذر حفظ التشغيلة على هذا الجهاز');
-   close();if(document.body.dataset.activePage==='products'&&!document.body.dataset.novaView){const f=document.getElementById('novaFilter');render('products',f?f.value:'')}const msg='تم استلام '+n+' — تشغيلة '+lot+' تنتهي '+m.slice(5)+'/'+m.slice(0,4);
-   if(typeof window.novaToast==='function')window.novaToast(msg);else{const t=document.getElementById('toastContainer');if(t){t.innerHTML='<div class="toast" role="status"><span dir="auto">'+esc(msg)+'</span></div>';setTimeout(()=>t.replaceChildren(),4000)}}
+   close();if(document.body.dataset.activePage==='products'&&!document.body.dataset.novaView){const f=_gi('novaFilter');render('products',f?f.value:'')}const msg='تم استلام '+n+' — تشغيلة '+lot+' تنتهي '+m.slice(5)+'/'+m.slice(0,4);
+   if(typeof window.novaToast==='function')window.novaToast(msg);else{const t=_gi('toastContainer');if(t){t.innerHTML='<div class="toast" role="status"><span dir="auto">'+esc(msg)+'</span></div>';setTimeout(()=>t.replaceChildren(),4000)}}
   };
   function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('[data-rcv-pick],[data-dlg-close]'))){e.preventDefault();e.stopPropagation();ok()}}
   document.addEventListener('keydown',key,true);q('#novaRcvOk').addEventListener('click',ok);ov.querySelectorAll('[data-dlg-close]').forEach(x=>x.addEventListener('click',close));ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});srch.focus();
@@ -785,11 +782,11 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
  const repStart=document.getElementById('novaRepStartSale');if(repStart)repStart.onclick=()=>switchPage('sale');
  document.querySelectorAll('[data-cust-filter]').forEach(b=>{b.onclick=()=>{const k=b.getAttribute('data-cust-filter');window.__novaCustFilter=k;const f=document.getElementById('novaFilter');render(page,f?f.value:'');const n=document.querySelector('[data-cust-filter="'+k+'"]');if(n)n.focus()}});
  document.querySelectorAll('#novaCustAdd').forEach(b=>{b.onclick=()=>openCustAdd()});
- const setStockFilter=(k,focusSel)=>{novaStockFilter=k;novaStockLimit=300;const f=document.getElementById('novaFilter');render(page,f?f.value:'');const b=document.querySelector(focusSel);if(b)b.focus()};
+ const setStockFilter=(k,focusSel)=>{novaStockFilter=k;novaStockLimit=300;const f=_gi('novaFilter');render(page,f?f.value:'');const b=document.querySelector(focusSel);if(b)b.focus()};
  const lowBtn=document.getElementById('novaLowKpi');if(lowBtn)lowBtn.onclick=()=>setStockFilter(novaStockFilter==='low'?'all':'low','#novaLowKpi');
  document.querySelectorAll('[data-stock-filter]').forEach(b=>{b.onclick=()=>{const k=b.getAttribute('data-stock-filter');setStockFilter(k,'[data-stock-filter="'+k+'"]')}});
  const moreBtn=document.getElementById('novaStockMore');if(moreBtn)moreBtn.onclick=()=>{novaStockLimit+=300;const f=document.getElementById('novaFilter');render(page,f?f.value:'')};
- if(document.getElementById('novaTransfers')){
+ if(_gi('novaTransfers')){
   const T=window.novaTransfers,errs={invalid:'بيانات غير صالحة','bad-status':'حالة التحويل لا تسمح بهذا الإجراء',storage:'تعذر الحفظ على هذا الجهاز',unknown:'تحويل غير معروف',insufficient:'الرصيد الصالح غير كافٍ',short:'الرصيد الصالح غير كافٍ'};
   const inp='style="width:100%;min-height:44px;padding:8px;background:#0e1419;color:#e7ebf0;border:1px solid #303841;border-radius:var(--r-1)"';
   const dlg=(title,body,okLabel,onOk)=>{const ov=document.createElement('div');ov.className='nova-return-overlay';ov.style.cssText=_OV6;
@@ -804,10 +801,10 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   document.querySelectorAll('[data-trf-send]').forEach(b=>b.onclick=()=>{const t=get(b.dataset.trfSend);if(t)dlg('إرسال التحويل — '+esc(t.name||t.key),(t.direction==='out'?'<p style="margin:0;color:#9eacb9;font-size:13px">يُخصم من دفعات هذا الجهاز بالأقدم صلاحية أولًا.</p>':'')+'<label>الكمية المُرسلة<input id="trfSQty" type="number" min="1" step="1" value="'+esc(t.qty)+'" '+inp+'></label>','تأكيد الإرسال',bx=>T.send(t.id,{qty:Number(bx.querySelector('#trfSQty').value)}))});
   document.querySelectorAll('[data-trf-recv]').forEach(b=>b.onclick=()=>{const t=get(b.dataset.trfRecv);if(t)dlg('استلام التحويل — '+esc(t.name||t.key),'<p style="margin:0;color:#9eacb9;font-size:13px">المُرسل: '+esc(t.sentQty)+' — أي نقص أو زيادة يُسجَّل كفرق.</p><label>الكمية المستلمة فعليًا<input id="trfRQty" type="number" min="0" step="1" value="'+esc(t.sentQty)+'" '+inp+'></label>'+(t.direction==='in'?'<label>رقم التشغيلة<input id="trfRLot" maxlength="40" '+inp+'></label><label>تاريخ الانتهاء<input id="trfRExp" type="date" '+inp+'></label>':''),'تأكيد الاستلام',bx=>{const g=s=>bx.querySelector(s);return T.receive(t.id,Number(g('#trfRQty').value),t.direction==='in'?{lot:g('#trfRLot').value,expiry:g('#trfRExp').value}:undefined)})});
  }
- document.querySelectorAll('th [data-sort]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sort,c=window.__novaSort||{};const same=c.key===k&&(c.page||'products')===page;window.__novaSort={page:page,key:k,dir:same&&c.dir==='asc'?'desc':'asc'};const f=document.getElementById('novaFilter');render(page,f?f.value:'');const nb=document.querySelector('th [data-sort="'+k+'"]');if(nb)nb.focus()}));
- const nrows=document.getElementById('novaRows');if(nrows&&!nrows.__kb){nrows.__kb=1;nrows.addEventListener('keydown',e=>{if((e.key==='Enter'||(e.key===' '&&e.target.hasAttribute&&e.target.hasAttribute('data-cust-row')))&&e.target.tagName==='TR'){e.preventDefault();e.target.click()}})}
- const input=document.getElementById('novaFilter');
- const invoiceSearch=document.getElementById('novaInvoiceSearch');
+ document.querySelectorAll('th [data-sort]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sort,c=window.__novaSort||{};const same=c.key===k&&(c.page||'products')===page;window.__novaSort={page:page,key:k,dir:same&&c.dir==='asc'?'desc':'asc'};const f=_gi('novaFilter');render(page,f?f.value:'');const nb=document.querySelector('th [data-sort="'+k+'"]');if(nb)nb.focus()}));
+ const nrows=_gi('novaRows');if(nrows&&!nrows.__kb){nrows.__kb=1;nrows.addEventListener('keydown',e=>{if((e.key==='Enter'||(e.key===' '&&e.target.hasAttribute&&e.target.hasAttribute('data-cust-row')))&&e.target.tagName==='TR'){e.preventDefault();e.target.click()}})}
+ const input=_gi('novaFilter');
+ const invoiceSearch=_gi('novaInvoiceSearch');
  if(invoiceSearch)invoiceSearch.onsubmit=async e=>{
   e.preventDefault();
   const code=invoiceCode(input.value);
@@ -817,18 +814,18 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   if(!matches.length&&window.novaArchive?.lookup){const hit=await window.novaArchive.lookup(code);if(hit&&hit.source!=='DEMO')matches=[hit];}
   if(matches.length===1){input.select();openInvoiceDetails(matches[0].id,input)}
   else if(/^S-/.test(code)&&!matches.length){
-   document.getElementById('novaInvoiceSearchStatus').textContent=tr('الفاتورة مش موجودة','Invoice not found');
+   _gi('novaInvoiceSearchStatus').textContent=tr('الفاتورة مش موجودة','Invoice not found');
    input.focus();input.select();
   }
  };
  if(input){input.value=filter;const clr=document.getElementById('novaFilterClear');if(clr){clr.hidden=!filter;clr.onclick=()=>{if(page==='products'&&window.__novaProdInc){input.value='';input.focus();window.__novaLastRender={page:'products',filter:''};window.__novaProdInc('')}else{render(page,'');const n=document.getElementById('novaFilter');if(n)n.focus()}}}const cc=document.getElementById('novaCustClear');if(cc)cc.onclick=()=>{render(page,'');const n=document.getElementById('novaFilter');if(n)n.focus()};input.addEventListener('input',e=>{const v=e.target.value;if(page==='products'&&window.__novaProdInc){window.__novaLastRender={page:'products',filter:v};window.__novaProdInc(v)}else{render(page,v);const next=document.getElementById('novaFilter');next.focus();next.setSelectionRange(v.length,v.length)}})}
  }
- function switchPage(page,vw){vw=vw||'';try{document.querySelectorAll('#novaInvoiceDetails,.nova-return-overlay,#novaPayDebt,#novaDayReportModal,#novaImportModal').forEach(el=>{if(el._novaClose)el._novaClose();else el.remove()})}catch(e){}try{const tc=document.getElementById('toastContainer');if(tc&&tc.firstElementChild&&!tc.querySelector('button'))tc.replaceChildren()}catch(e){}try{const ib=document.getElementById('novaInboxView'),it=document.getElementById('novaInboxTab'),pn=document.getElementById('novaPurchasesNav');if(ib)ib.hidden=true;if(it)it.classList.remove('active');if(pn){pn.classList.remove('active');pn.removeAttribute('aria-current');if(document.activeElement===pn)pn.blur();}if(window.novaDelivery&&typeof window.novaDelivery.hide==='function')window.novaDelivery.hide();if(window.novaPurShell&&typeof window.novaPurShell.isOpen==='function'&&window.novaPurShell.isOpen())window.novaPurShell.close();}catch(e){}if(page==='shift'){page='reports';vw='shift'}if(!['sale','invoices','products','customers','reports','settings','receiving','tools'].includes(page)){page='sale';vw=''}const key=vw==='shift'?'shift':page;if(!document.documentElement.classList.contains('nova-embed'))try{localStorage.setItem('nova.activePage',key)}catch(e){};const subMode=(page==='invoices'||page==='customers');if(!subMode)view.querySelectorAll('.nova-subpage-bar').forEach(el=>el.remove());const bi=document.getElementById('btnSaleInvoices'),bc=document.getElementById('btnSaleCustomers');if(bi)bi.classList.toggle('nova-tab',!subMode);if(bc)bc.classList.toggle('nova-tab',!subMode);tabs.forEach(t=>t.classList.toggle('active',t.dataset.page===key));Object.keys(hosts).forEach(p=>hosts[p].classList.toggle('active',!!vw&&vw!=='shift'&&p===page));document.body.dataset.novaView=vw;if(window.matchMedia&&matchMedia('(max-width:780px)').matches){const at=tabs.find(t=>t.dataset.page===page),nv=at&&at.offsetParent&&at.closest('.nova-nav');if(nv)try{const r=at.getBoundingClientRect(),nr=nv.getBoundingClientRect();nv.scrollTo({left:nv.scrollLeft+(r.left-nr.left)-(nr.width-r.width)/2,behavior:'smooth'})}catch(e){}}/* UI-BATCH1: scrollIntoView on the hidden «العمليات» item scrolled the receiving page under the top bar on phones */const sale=page==='sale';window.__novaRowFillTok=(window.__novaRowFillTok||0)+1;if(sale)window.__novaLastRender=null;document.body.dataset.activePage=page;pos.hidden=!sale;pos.style.display=sale?'flex':'none';view.hidden=sale;if(!sale){render(page);try{window.scrollTo(0,0)}catch(e){}}if(page==='invoices')requestAnimationFrame(()=>{if(document.body.dataset.activePage==='invoices')document.getElementById('novaFilter')?.focus()});history.replaceState(null,'','#'+key)}
+ function switchPage(page,vw){vw=vw||'';try{document.querySelectorAll('#novaInvoiceDetails,.nova-return-overlay,#novaPayDebt,#novaDayReportModal,#novaImportModal').forEach(el=>{if(el._novaClose)el._novaClose();else el.remove()})}catch(e){}try{const tc=_gi('toastContainer');if(tc&&tc.firstElementChild&&!tc.querySelector('button'))tc.replaceChildren()}catch(e){}try{const ib=_gi('novaInboxView'),it=_gi('novaInboxTab'),pn=_gi('novaPurchasesNav');if(ib)ib.hidden=true;if(it)it.classList.remove('active');if(pn){pn.classList.remove('active');pn.removeAttribute('aria-current');if(document.activeElement===pn)pn.blur();}if(window.novaDelivery&&typeof window.novaDelivery.hide==='function')window.novaDelivery.hide();if(window.novaPurShell&&typeof window.novaPurShell.isOpen==='function'&&window.novaPurShell.isOpen())window.novaPurShell.close();}catch(e){}if(page==='shift'){page='reports';vw='shift'}if(!['sale','invoices','products','customers','reports','settings','receiving','tools'].includes(page)){page='sale';vw=''}const key=vw==='shift'?'shift':page;if(!document.documentElement.classList.contains('nova-embed'))try{localStorage.setItem('nova.activePage',key)}catch(e){};const subMode=(page==='invoices'||page==='customers');if(!subMode)view.querySelectorAll('.nova-subpage-bar').forEach(el=>el.remove());const bi=_gi('btnSaleInvoices'),bc=_gi('btnSaleCustomers');if(bi)bi.classList.toggle('nova-tab',!subMode);if(bc)bc.classList.toggle('nova-tab',!subMode);tabs.forEach(t=>t.classList.toggle('active',t.dataset.page===key));Object.keys(hosts).forEach(p=>hosts[p].classList.toggle('active',!!vw&&vw!=='shift'&&p===page));document.body.dataset.novaView=vw;if(window.matchMedia&&matchMedia('(max-width:780px)').matches){const at=tabs.find(t=>t.dataset.page===page),nv=at&&at.offsetParent&&at.closest('.nova-nav');if(nv)try{const r=at.getBoundingClientRect(),nr=nv.getBoundingClientRect();nv.scrollTo({left:nv.scrollLeft+(r.left-nr.left)-(nr.width-r.width)/2,behavior:'smooth'})}catch(e){}}/* UI-BATCH1: scrollIntoView on the hidden «العمليات» item scrolled the receiving page under the top bar on phones */const sale=page==='sale';window.__novaRowFillTok=(window.__novaRowFillTok||0)+1;if(sale)window.__novaLastRender=null;document.body.dataset.activePage=page;pos.hidden=!sale;pos.style.display=sale?'flex':'none';view.hidden=sale;if(!sale){render(page);try{window.scrollTo(0,0)}catch(e){}}if(page==='invoices')requestAnimationFrame(()=>{if(document.body.dataset.activePage==='invoices')_gi('novaFilter')?.focus()});history.replaceState(null,'','#'+key)}
  window.novaSwitchPage=switchPage;
  /* ARCH-02: archived invoices arrived for the page on screen → draw it again */
- window.addEventListener('nova-archive-loaded',()=>{const r=window.__novaLastRender;if(!r||(r.page!=='invoices'&&r.page!=='reports'))return;const f=document.getElementById('novaFilter'),hadFocus=f&&document.activeElement===f,val=f?f.value:r.filter,pos=hadFocus?f.selectionStart:null;try{render(r.page,val);if(hadFocus){const nf=document.getElementById('novaFilter');if(nf){nf.focus();if(pos!=null)nf.setSelectionRange(pos,pos);}}}catch(e){}});
+ window.addEventListener('nova-archive-loaded',()=>{const r=window.__novaLastRender;if(!r||(r.page!=='invoices'&&r.page!=='reports'))return;const f=_gi('novaFilter'),hadFocus=f&&document.activeElement===f,val=f?f.value:r.filter,pos=hadFocus?f.selectionStart:null;try{render(r.page,val);if(hadFocus){const nf=_gi('novaFilter');if(nf){nf.focus();if(pos!=null)nf.setSelectionRange(pos,pos);}}}catch(e){}});
  window.novaOpenCatalogImport=function(opener){
-  const exist=document.getElementById('novaImportModal');if(exist)exist.remove();
+  const exist=_gi('novaImportModal');if(exist)exist.remove();
   const ov=document.createElement('div');ov.id='novaImportModal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','novaImpTitle');ov.dir=tr('rtl','ltr');
   ov.style.cssText=_OV+';padding:16px';
   const fs='width:100%;min-height:44px;padding:8px 10px;'+(_INP)+';box-sizing:border-box;font:inherit';
@@ -900,7 +897,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
    const r=api.importItems(parsed);
    if(!r||!r.ok){err.textContent=(r&&r.message)||tr('تعذر استيراد الأصناف','Import failed');return}
    close();
-   if(document.body.dataset.activePage==='products'&&!document.body.dataset.novaView){const f=document.getElementById('novaFilter');render('products',f?f.value:'')}
+   if(document.body.dataset.activePage==='products'&&!document.body.dataset.novaView){const f=_gi('novaFilter');render('products',f?f.value:'')}
    const msg=tr('تم الاستيراد: أُضيف '+r.added+' · حُدّث '+r.updated+(r.skipped?' · تخطي '+r.skipped:''),'Imported: '+r.added+' added · '+r.updated+' updated'+(r.skipped?' · '+r.skipped+' skipped':''));
    if(typeof window.novaToast==='function')window.novaToast(msg);
   });
@@ -908,7 +905,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   document.addEventListener('keydown',key,true);ov.querySelectorAll('[data-dlg-close]').forEach(x=>x.addEventListener('click',close));ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});q('#novaImpText').focus();
  };
  window.novaOpenQuickSetup=function(opener){
-  const exist=document.getElementById('novaQuickSetupModal');if(exist)exist.remove();
+  const exist=_gi('novaQuickSetupModal');if(exist)exist.remove();
   const pf=window.novaPharmacyProfile?window.novaPharmacyProfile.get():{name:'',owner:'',branch:'',phone:''};
   const ov=document.createElement('div');ov.id='novaQuickSetupModal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','novaQsTitle');ov.dir=tr('rtl','ltr');
   ov.style.cssText=_OV+';padding:16px';
@@ -963,7 +960,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
    if(window.novaPharmacyProfile&&typeof window.novaPharmacyProfile.save==='function'){
     const r=window.novaPharmacyProfile.save({name:nm,owner:ow,branch:br,phone:ph});
     if(!r||!r.ok){err.textContent=(r&&r.message)||tr('تعذر حفظ البيانات','Could not save profile');return}
-    const sv=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||''};
+    const sv=(id,v)=>{const el=_gi(id);if(el)el.value=v||''};
     sv('novaProfName',r.profile.name);sv('novaProfOwner',r.profile.owner);sv('novaProfBranch',r.profile.branch);sv('novaProfPhone',r.profile.phone);
    }
    setStep(2);
@@ -973,28 +970,25 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}}
   document.addEventListener('keydown',key,true);ov.querySelectorAll('[data-dlg-close]').forEach(x=>x.addEventListener('click',close));ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});q('#novaQsName').focus();
  };
- window.addEventListener('nova-catalog',()=>{if(document.body.dataset.activePage==='products'&&!document.body.dataset.novaView){const f=document.getElementById('novaFilter');render('products',f?f.value:'')}});
- window.addEventListener('storage',e=>{const k=e&&e.key;if(!k||!/^(nova\.credit|nova\.supplierAccounts|nova-rx-sales-v1|nova-rx-returns-v1|nova-rx-shift-v1|nova-rx-cash-out-v1|nova-rx-vault-moves-v1|nova-rx-lots-v1|nova-rx-lot-frac-v1|nova-rx-demo-customers-v1|nova-rx-shift-closings-v1|nova-rx-custom-items-v1|nova-rx-item-overrides-v1|nova-rx-pharmacy-profile-v1)$/.test(k))return;if(k==='nova-rx-demo-customers-v1'){try{const arr=JSON.parse(localStorage.getItem(k)||'[]'),cs=data().customers;if(Array.isArray(arr)&&Array.isArray(cs))arr.forEach(c=>{if(c&&c.id&&!cs.some(x=>String(x.id)===String(c.id)))cs.push({...c,pastInvoices:Array.isArray(c.pastInvoices)?c.pastInvoices:[]})})}catch(_){}}const ap=document.body.dataset.activePage;if(['customers','products','invoices','reports','settings'].includes(ap)){const f=document.getElementById('novaFilter');render(ap,f?f.value:'')}});
+ window.addEventListener('nova-catalog',()=>{if(document.body.dataset.activePage==='products'&&!document.body.dataset.novaView){const f=_gi('novaFilter');render('products',f?f.value:'')}});
+ window.addEventListener('storage',e=>{const k=e&&e.key;if(!k||!/^(nova\.credit|nova\.supplierAccounts|nova-rx-sales-v1|nova-rx-returns-v1|nova-rx-shift-v1|nova-rx-cash-out-v1|nova-rx-vault-moves-v1|nova-rx-lots-v1|nova-rx-lot-frac-v1|nova-rx-demo-customers-v1|nova-rx-shift-closings-v1|nova-rx-custom-items-v1|nova-rx-item-overrides-v1|nova-rx-pharmacy-profile-v1)$/.test(k))return;if(k==='nova-rx-demo-customers-v1'){try{const arr=JSON.parse(localStorage.getItem(k)||'[]'),cs=data().customers;if(Array.isArray(arr)&&Array.isArray(cs))arr.forEach(c=>{if(c&&c.id&&!cs.some(x=>String(x.id)===String(c.id)))cs.push({...c,pastInvoices:Array.isArray(c.pastInvoices)?c.pastInvoices:[]})})}catch(_){}}const ap=document.body.dataset.activePage;if(['customers','products','invoices','reports','settings'].includes(ap)){const f=_gi('novaFilter');render(ap,f?f.value:'')}});
  nav.addEventListener('click',e=>{if(e.target.closest('[data-nav-receive]')){e.preventDefault();switchPage('products');openReceive();return}const tab=e.target.closest('[data-page]');if(tab)switchPage(tab.dataset.page,tab.classList.contains('nova-hostmark')?document.body.dataset.novaView:'')});
- const qt=document.getElementById('btnQuickTheme');
+ const qt=_gi('btnQuickTheme');
  if(qt){const syncQt=()=>{const lt=document.documentElement.dataset.novaTheme==='light';const lbl=lt?tr('الوضع الليلي','Switch to dark mode'):tr('الوضع النهاري','Switch to light mode');qt.title=lbl;qt.setAttribute('aria-label',lbl);qt.innerHTML=lt?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'};syncQt();qt.onclick=()=>{const lt=document.documentElement.dataset.novaTheme==='light';const next=lt?'dark':'light';if(window.NovaTheme&&typeof window.NovaTheme.set==='function')window.NovaTheme.set(next);else{document.documentElement.dataset.novaTheme=next;try{localStorage.setItem('nova-theme',next)}catch(e){}}syncQt()};window.addEventListener('nova-theme',syncQt);if(window.MutationObserver)new MutationObserver(syncQt).observe(document.documentElement,{attributes:true,attributeFilter:['data-nova-theme']})}
- document.addEventListener('click',e=>{if(e.target.closest('.nova-nav'))return;const back=e.target.closest('[data-back-sale]');if(back){switchPage('sale');document.getElementById('mainSearchInput')?.focus();return}const sc=e.target.closest('.nova-sale-shortcut[data-page],.nova-subpill[data-page]');if(sc)switchPage(sc.dataset.page)});
- document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const ap=document.body.dataset.activePage;if(ap!=='invoices'&&ap!=='customers')return;const hasOpen=[...document.querySelectorAll('.nova-dlg-ov,.nova-return-overlay,.nova-modal.active,.modal-overlay.active,.modal-backdrop.active,.rcv-overlay,#novaMoreSheet[data-open],#novaAiPanel.open,#novaLabelsPanel.open,[role="dialog"]:not([hidden])')].some(el=>{const st=getComputedStyle(el);return st.display!=='none'&&st.visibility!=='hidden'&&el.getClientRects().length>0});if(hasOpen)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&(ae.value||'').length)return;e.preventDefault();switchPage('sale');document.getElementById('mainSearchInput')?.focus()},true);
+ document.addEventListener('click',e=>{if(e.target.closest('.nova-nav'))return;const back=e.target.closest('[data-back-sale]');if(back){switchPage('sale');_gi('mainSearchInput')?.focus();return}const sc=e.target.closest('.nova-sale-shortcut[data-page],.nova-subpill[data-page]');if(sc)switchPage(sc.dataset.page)});
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const ap=document.body.dataset.activePage;if(ap!=='invoices'&&ap!=='customers')return;const hasOpen=[...document.querySelectorAll('.nova-dlg-ov,.nova-return-overlay,.nova-modal.active,.modal-overlay.active,.modal-backdrop.active,.rcv-overlay,#novaMoreSheet[data-open],#novaAiPanel.open,#novaLabelsPanel.open,[role="dialog"]:not([hidden])')].some(el=>{const st=getComputedStyle(el);return st.display!=='none'&&st.visibility!=='hidden'&&el.getClientRects().length>0});if(hasOpen)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&(ae.value||'').length)return;e.preventDefault();switchPage('sale');_gi('mainSearchInput')?.focus()},true);
  const hashPage=()=>location.hash.slice(1).split('&')[0];
  const wantReceive=()=>/[#&]receive=1(&|$)/.test(location.hash);
- const openReceive=(n=0)=>{const b=document.getElementById('novaInventoryPurchase'),pn=document.getElementById('novaAiPanel');if(b&&pn)pn.classList.add('open');else if(n<50)setTimeout(()=>openReceive(n+1),100)};
+ const openReceive=(n=0)=>{const b=_gi('novaInventoryPurchase'),pn=_gi('novaAiPanel');if(b&&pn)pn.classList.add('open');else if(n<50)setTimeout(()=>openReceive(n+1),100)};
  window.addEventListener('hashchange',()=>{const r=wantReceive();switchPage(hashPage()||'sale');if(r)openReceive()});
  const initReceive=wantReceive();
- /* UX406: /#wa (notification click) opens the WhatsApp inbox; switchPage below still maps the hash to #sale first */
+
  if(hashPage()==='wa'){const ow=()=>window.NovaOpenInbox&&window.NovaOpenInbox();document.readyState==='complete'?ow():addEventListener('load',ow,{once:true})}
  switchPage(hashPage()||'sale');
  if(initReceive)openReceive();
- else if((hashPage()||'sale')==='sale'){const ms=document.getElementById('mainSearchInput');if(ms)try{ms.focus()}catch(e){}}
+ else if((hashPage()||'sale')==='sale'){const ms=_gi('mainSearchInput');if(ms)try{ms.focus()}catch(e){}}
 })();
 
-/* AUDIT-02 (Gemini Neon draft, reviewed): cancelling a whole invoice is approved by a real account, not typed names.
-   Executor = the signed-in account. Approver = a DIFFERENT manager/owner account verified by password (novaAuth.verifyAccount,
-   the current session is not touched). With no accounts on the device the old free-text fields stay, with a note. */
 (function () {
   'use strict';
   var en = function () { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } };
@@ -1041,10 +1035,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     return { reason: reason, by: me.name, role: me.role, approvedBy: v.name, approverId: v.id };
   };
 })();
-/* Q21-2 SIMPLIFY (replaces the UI-BATCH1 reports tabs). The reports and stock pages show only their own content; the ops cards that
-   used to pile up under them live in «الأدوات» (app/594 hub) and open one at a time («tool:<id>» view on their host page); «الوردية»
-   is its own nav entry (view «shift» on the reports page: open shift, drawer, expenses, close, notes — at the top). Who sees which nav
-   entry follows the permissions (fail closed while they load, see app/562). A hidden card is a view filter, not a security boundary. */
+
 (function () {
   var HIDE = { reports: ['novaVaultCard', 'novaIncomeCard', 'novaSupplierAccountsSection', 'novaSupplierCheques', 'novaSupplierNotes', 'novaPharmacySwaps', 'novaCorporate',
     'novaDoctorRx', 'novaLicenseReminders', 'novaSensitiveLogSection', 'novaStaffStatsCard', 'novaPayroll', 'novaExpiryClearance', 'novaFridgeLog', 'novaControlledRegister',
@@ -1137,10 +1128,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-/* INV-RAIL (owner 2026-11-29): «المخزون» in the same frame as البيع / الطلبيات on desktop & tablet — a 280px rail on the
-   left (one totals card, the stock filters with counts, إضافة صنف / استيراد), the search bar full width on top with three
-   44px tools (استيكرات · استلام بضاعة · ⋯), and the table filling the rest with one scroll. The page renderer is untouched:
-   after each render the existing nodes are re-homed (never the search box itself, so typing keeps focus). */
+/* INV-RAIL (owner 2026-11-29) */
 (function () {
   function txt(el) { return el ? el.textContent.trim() : ''; }
   function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1187,7 +1175,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     rail.appendChild(acts);
     // receiving lives in الطلبيات: a word link (not an icon) opens «استلام» there; the quick-receive button is phone-only
     var recv = document.getElementById('novaManualReceive'), more = tb.querySelector('.nova-inv-more');
-    var go = document.createElement('a'); go.className = 'inv-go-receive'; go.href = purl + '#receive'; go.textContent = EN ? 'Receive ←' : 'استلام ←';
+    var go = document.createElement('a'); go.className = 'inv-go-receive'; go.href = purl + '#receive'; go.textContent = EN ? 'Receive order ←' : 'استلام طلبية ←';
     tb.insertBefore(go, more); if (recv) recv.classList.add('inv-hide');
     v.insertBefore(rail, v.firstChild);
     v.classList.add('nova-inv2');
@@ -1202,10 +1190,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-/* NX-FRAME (owner 2026-11-29): every page in the same frame as البيع / الطلبيات / المخزون on desktop & tablet — a fixed
-   280px rail on the left (totals, filters, actions), the search bar 44px on top ending where the purchases one ends, and
-   the content filling the rest. Renderers stay untouched: after each render the existing nodes are re-homed (never a
-   search box, so typing keeps focus). Phones (<801px) keep their own layout. */
+/* NX-FRAME (owner 2026-11-29) */
 (function () {
   function txt(el) { return el ? el.textContent.trim() : ''; }
   function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1245,8 +1230,6 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     return d.children.length ? d : null;
   }
 
-  /* REP-C helpers: sales chart, «اتصرف» list and the money cards (built once per render, filled again when the lazy
-     owner-dashboard script that owns compute() arrives) */
   function T(a, e) { try { return localStorage.getItem('nova-rx-language') === 'en' ? e : a; } catch (x) { return a; } } /* REP-EN: English labels in English mode */
   function repMoney(n) { return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م'; } // NUM-03: same 1,234.50 ج.م as the summary
   function repGo(page, after) { if (window.novaSwitchPage) window.novaSwitchPage(page); if (after) setTimeout(after, 60); }
@@ -1315,9 +1298,6 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     repShare(v);
   }
 
-  /* REP-PER + REP-SHARE (owner 2026-11-29): the period is one calendar button (quick picks + من / إلى in a small popover),
-     and every reports card has a share icon → «PDF» (prints that card only; «حفظ كـ PDF» in the print window) or «Excel» (CSV
-     that Excel opens, Arabic kept by the BOM) */
   var REP_SEC_ICO = { sum: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>', sales: '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>', profit: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', money: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',
     /* ACCT-01 (owner 2026-12-01 «اعمل كله»): the money tools live here as sections of «الحسابات» */
     exp: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', sup: '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>', inc: '<path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>', swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>' };
@@ -1339,8 +1319,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     if (per === 'custom') { var r = repRange(); return r[0] && r[1] ? (r[0] === r[1] ? T('يوم ', 'Day ') + repDm(r[0]) : T('من ', 'From ') + repDm(r[0]) + T(' إلى ', ' to ') + repDm(r[1])) : r[0] ? T('من ', 'From ') + repDm(r[0]) : r[1] ? T('لحد ', 'Until ') + repDm(r[1]) : T('كل المدة', 'All time'); }
     return { day: T('اليوم', 'Today'), yesterday: T('أمس', 'Yesterday'), sinceclose: T('من آخر إقفال', 'Since last close'), week: T('آخر 7 أيام', 'Last 7 days'), month: T('الشهر', 'Month') }[per] || T('اليوم', 'Today');
   }
-  /* PER-ONE (owner 2026-12-01 «اليوم و الشهر … و من … إلى»): one period control everywhere — the third pill opens just two dates.
-     onApply(from, to) gets ISO days; the pop pre-fills the range now on screen. Shared by «الحسابات» and «الفواتير». */
+
   function perRangeBtn(on, label, range, onApply) {
     var wrap = document.createElement('div'); wrap.className = 'rep-per';
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rep-pill rep-per-btn' + (on ? ' active' : ''); btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-pressed', String(!!on));
@@ -1367,7 +1346,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     return wrap;
   }
   window.novaPerRangeBtn = perRangeBtn;
-  /* the range «الحسابات» shows now ([fromIso, toIso]), or null off that page — app/594 (الخزنة، قائمة الدخل) and app/550 (المصروفات) follow it */
+
   (function () { var last = ''; new MutationObserver(function () { var p = document.body.dataset.activePage || ''; if (p && p !== last) { if (last === 'reports' && p !== 'reports') { window.__novaRepPeriod = 'day'; window.__novaRepFrom = window.__novaRepTo = ''; } last = p; } }).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] }); })();
   window.novaRepRange = function () { return document.querySelector('#novaPageView.nx-rep') ? repRange() : null; };
   var REP_SHARE = [['#novaRepHours', T('المبيعات بالساعة', 'Sales by hour')], ['#novaPayBreakdown', T('طرق الدفع', 'Payment methods')], ['#novaRetReasons', T('أسباب المرتجعات', 'Return reasons')],
@@ -1446,7 +1425,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     var l = d('nx-list', (on ? row('data-shift-go="close"', 'عدّ الدرج', 'Count the drawer') + row('id="novaShiftExpGo"', 'أضف مصروف', 'Add expense') : '')
       + (!P || !P.can || P.can('reports.view') ? row('data-tool-go="novaStaffStatsCard"', 'الحضور ومبيعات الموظفين', 'Attendance & staff sales') : ''));
     return { rail: [d('nx-sum', '<div class="big"><small>' + T('الوردية', 'Shift') + '</small><b><span class="sh-o">' + T('مفتوحة', 'Open') + '</span><span class="sh-c">' + T('مقفولة', 'Closed') + '</span></b></div>'
-      + (on && at ? '<div class="row sh-o"><span>' + T('من', 'Since') + '</span><b>' + new Date(at).toTimeString().slice(0, 5) + '</b></div>' : '')),
+      + (on && at ? '<div class="row sh-o"><span>' + T('من', 'Since') + '</span><b>' + new Date(at).toTimeString().slice(0, 5) + '</b></div>' : '') + (on && window.__novaRepData && isFinite(window.__novaRepData.expected) ? '<div class="row sh-o"><span>' + T('المتوقع في الدرج', 'Expected drawer') + '</span><b dir="ltr">' + repMoney(window.__novaRepData.expected) + '</b></div>' : '')),
       l.children.length ? l : null, a] };
   }
   var PAGES = {
@@ -1476,9 +1455,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       return { top: hdr, rail: [list(cats, '.nth-cat')] };
     },
     reports: function (v) {
-      /* REP-C (owner 2026-11-29, layout «ج» شوف / افهم / اتصرف): the rail holds the period + four sections (the full Excel export sits under «المبيعات»); the page shows one
-         section at a time (CSS on data-rsec). «الملخص» = the 4 period numbers with their comparison, sales by hour/day and a
-         short «اتصرف» list with a button next to each problem. The «تقرير اليوم» tiles become «الفلوس والموردين». */
+      /* REP-C (owner 2026-11-29) */
       var nv = document.body.dataset.novaView; if (nv) return nv === 'shift' && innerWidth > 800 ? shiftRail() : null;
       var bar = v.querySelector(':scope > .nova-rep-bar'), seg = bar && bar.querySelector('.nova-rep-seg');
       if (!seg && !document.getElementById('novaRepEmpty')) return null;
@@ -1488,8 +1465,9 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       var h2 = document.createElement('h3'); h2.className = 'nx-rail-h'; h2.textContent = 'الأقسام';
       var cur = window.__novaRepSec === 'export' ? 'sales' : (window.__novaRepSec || 'sum');
       var secs = document.createElement('div'); secs.className = 'nx-list rep-secs';
-      ((function(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}})() ? [['sum', 'Summary'], ['sales', 'Sales'], ['profit', 'Profit & idle'], ['money', 'Cash'], ['exp', 'Expenses'], ['sup', 'Suppliers'], ['inc', 'Income statement'], ['swap', 'Pharmacy swaps']] : [['sum', 'الملخص'], ['sales', 'المبيعات'], ['profit', 'الربح والراكد'], ['money', 'الفلوس'], ['exp', 'المصروفات'], ['sup', 'الموردين'], ['inc', 'قائمة الدخل'], ['swap', 'الاستلاف والتبديل']]).forEach(function (s) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-item' + (s[0] === cur ? ' active' : ''); b.dataset.rsec = s[0]; b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + REP_SEC_ICO[s[0]] + '</svg><span></span>'; b.lastChild.textContent = s[1];
+      [['grp', 'الأداء والمبيعات', 'Performance & sales'], ['sum', 'الملخص', 'Summary'], ['sales', 'المبيعات', 'Sales'], ['profit', 'الربح والراكد', 'Profit & idle'], ['inc', 'قائمة الدخل', 'Income statement'], ['grp', 'الخزنة والالتزامات', 'Cash & obligations'], ['money', 'الفلوس', 'Cash'], ['exp', 'المصروفات', 'Expenses'], ['sup', 'الموردين', 'Suppliers'], ['swap', 'الاستلاف والتبديل', 'Pharmacy swaps']].forEach(function (s) {
+        if (s[0] === 'grp') { var gd = document.createElement('div'); gd.className = 'rep-grp'; gd.textContent = T(s[1], s[2]); secs.appendChild(gd); return; }
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'nx-item' + (s[0] === cur ? ' active' : ''); b.dataset.rsec = s[0]; b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + REP_SEC_ICO[s[0]] + '</svg><span></span>'; b.lastChild.textContent = T(s[1], s[2]);
         b.setAttribute('aria-pressed', String(s[0] === cur));
         b.addEventListener('click', function () {
           window.__novaRepSec = s[0]; v.dataset.rsec = s[0];
@@ -1557,11 +1535,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
-/* PUR-SHELL (owner 2026-11-29 «الانتقال بين البيع والطلبيات وقته طويل… أول سطر مش ثابت»): «الطلبيات» opens inside the app —
-   /purchases?shell=1 lives in a kept-alive iframe (loaded when the app is idle) under the app's own top bar, so the bar
-   never reloads or moves and the switch is instant both ways. The iframe covers the whole viewport (same sizes as the
-   standalone page) and is clipped below 48px so the app bar shows and takes the clicks. Desktop/tablet (≥801px) only; phones
-   keep the normal page. /purchases opened directly still works on its own. */
+/* PUR-SHELL (owner 2026-11-29) */
 (function () {
   if (document.documentElement.classList.contains('nova-embed') || window.parent !== window) return;
   var nav = document.getElementById('novaPurchasesNav'); if (!nav) return;
@@ -1633,9 +1607,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   if (document.readyState === 'complete') setTimeout(start, 600); else window.addEventListener('load', function () { setTimeout(start, 600); }, { once: true });
 })();
 
-/* TOOLS-PAL (owner 2026-11-29 «الأدوات ليه لازمة؟ … اعمل المناسب»): no «الأدوات» page in the bar any more — the tab becomes a
-   small icon beside ⚙ (same permission) and Ctrl+K opens the same window anywhere: a search box + every tool, the ones that
-   belong to the page you are on first. A tool opens on its own (view «tool:<id>») and «→ رجوع» goes back to where you were. */
+/* TOOLS-PAL (owner 2026-11-29) */
 (function () {
   if (document.documentElement.classList.contains('nova-embed') || window.parent !== window) return;
   var TOOLS = window.NOVA_TOOLS = [
@@ -1662,10 +1634,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     ['novaCashDrawerCard', 'shift', 'درج الكاش', 'Cash drawer', 'فتح الدرج وسجل الفتح'],
     ['novaStaffStatsCard', 'shift', 'الحضور ومبيعات الموظفين', 'Attendance & staff sales', 'حضور وانصراف ومبيعات كل موظف']
   ];
-  /* essentials only (owner 2026-11-29 «سيب بس الضروري… اللي هنحتاجه هنرجعه»). Hidden from the window: vault & bank, cheques,
-     debit/credit notes, near-expiry clearance, shelf labels, destruction record, fridge log, licences, sensitive log, cash drawer,
-     handover notes — and earlier: 2D tracking barcode, company contracts, family accounts, doctor prescriptions, full Excel export,
-     payroll. Their cards and saved data stay; delete an id from OFF (or add the row back) to show one again. */
+  /* essentials only */
   var OFF = { novaVaultCard: 1, novaSupplierCheques: 1, novaSupplierNotes: 1, novaExpiryClearance: 1, novaDestruction: 1,
     novaFridgeLog: 1, novaLicenseReminders: 1, novaSensitiveLogSection: 1, novaCashDrawerCard: 1, novaShiftNotes: 1,
     novaOfficialPrices: 1 };   // 2026-12-01 «حاجات متكررة»: the tool only said «التسعير مش متاح من هنا»
@@ -1679,7 +1648,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   function here() { return window.novaPurShell && window.novaPurShell.isOpen() ? 'purchases' : (document.body.dataset.activePage || 'sale'); }
   function tab() { return document.querySelector('.nova-nav-row .nova-tab[data-page="tools"]'); }
   function allowed() { var t = tab(); return !!t && !t.hidden; }
-  /* ACCT-01: on the desktop the money tools are sections of «الحسابات» (rail); a phone still opens them on their own */
+
   var ACCT = { novaExpensesSection: 'exp', novaSupplierAccountsSection: 'sup', novaIncomeCard: 'inc', novaPharmacySwaps: 'swap' };
   function open(id) {
     var canRep = !window.novaPerms || typeof window.novaPerms.can !== 'function' || window.novaPerms.can('reports.view');
@@ -1704,15 +1673,14 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     if (f.view) window.novaSwitchPage(f.page, f.view); else window.novaSwitchPage(f.page);
   }
   var dlg = null, inp = null, box = null, sel = 0;
-  /* FIND-ALL (owner 2026-12-01 «اعمل كله»): typing in the window also finds pages and «الحسابات» sections — one search for the
-     whole app (Ctrl+K). With an empty box it lists the tools as before. A page whose nav entry is hidden for this role is left out. */
+
   var GO = [
     ['go:sale', 'go', 'البيع', 'Sale', 'شاشة البيع والفاتورة'], ['go:shift', 'go', 'الوردية', 'Shift', 'افتح واقفل الوردية وسجّل مصروف'],
     ['go:purchases', 'go', 'الطلبيات', 'Orders', 'اطلب الناقص واستلم الفواتير'], ['go:products', 'go', 'المخزون', 'Stock', 'الأصناف والأرصدة والصلاحية'],
     ['go:invoices', 'go', 'الفواتير', 'Invoices', 'الفواتير القديمة والمرتجع'], ['go:customers', 'go', 'العملاء والمديونيات', 'Customers', 'العملاء والآجل'],
     ['go:reports:sum', 'go', 'الحسابات — الملخص', 'Accounts — summary', 'مبيعات وصافي الفترة'], ['go:reports:sales', 'go', 'الحسابات — المبيعات', 'Accounts — sales', 'طرق الدفع والأكثر مبيعًا'],
     ['go:reports:profit', 'go', 'الحسابات — الربح والراكد', 'Accounts — profit', 'ربح كل صنف والأصناف الراكدة'], ['go:reports:money', 'go', 'الحسابات — الفلوس', 'Accounts — cash', 'الدرج والآجل ومستحقات الموردين'],
-    ['go:settings', 'go', 'الإعدادات', 'Settings', 'اللغة والمظهر والطابعات والحسابات']
+    ['go:settings', 'go', 'الإعدادات', 'Settings', 'بيانات الصيدلية والبيع والطابعات والحسابات والنسخ الاحتياطي']
   ];
   GROUPS.go = ['انتقل', 'Go to'];
   function goOk(t) { var p = t[0].split(':')[1], tb = document.querySelector('.nova-nav [data-page="' + p + '"]'); return !tb || !tb.hidden; }
@@ -1796,8 +1764,6 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
 /* SET-SNAP */
 (()=>{let ro=null,b=0,rt=0,t=0;const snapList=(ks,sk,sr)=>{const td=[];for(const k of ks)if(k.offsetParent&&(!sk||!sk(k))&&k.dataset.nxS!=='1')td.push(k);if(!td.length)return;td.forEach(k=>k.style.minHeight='');const hs=td.map(k=>k.offsetHeight);td.forEach((k,i)=>{const h=hs[i];if(!h)return;const sp=Math.max(1,Math.ceil((h+10)/54)),th=sp*54-10;if(sr)k.style.gridRowEnd='span '+sp;k.style.minHeight=th+'px';k.dataset.nxH=String(th);k.dataset.nxS='1'})},snap=g=>{if(b||!g||innerWidth<801)return;b=1;g.classList.add('nx-snap');snapList(g.children,null,1);b=0},rSk=k=>/nx-rail/.test(k.className)||/^(novaKpiPeriod|novaRepHours|novaRepActs)$/.test(k.id),snapRep=v=>{if(b||!v||innerWidth<801)return;b=1;snapList(v.children,rSk,0);b=0},hook=()=>{const rv=document.querySelector('#novaPageView.nx-rep');if(rv)snapRep(rv);const g=document.querySelector('#novaPageView.nx-settings .nova-settings-grid');if(!g)return;snap(g);if(window.ResizeObserver&&!g.__nxSnap){g.__nxSnap=1;ro=ro||new ResizeObserver(es=>{let d=0;for(const e of es){const el=e.target,eh=+el.dataset.nxH||0,bk=e.borderBoxSize?.[0]?.blockSize||0;if(!eh||(bk&&Math.abs(bk-eh)>2)){el.dataset.nxS='';d=1}}if(d){clearTimeout(rt);rt=setTimeout(()=>snap(document.querySelector('#novaPageView.nx-settings .nova-settings-grid')),60)}});for(const k of g.children)ro.observe(k)}};new MutationObserver(ms=>{for(const m of ms)if(m.attributeName==='data-rsec'&&m.target?.dataset)m.target.dataset.nxS='';clearTimeout(t);t=setTimeout(hook,120)}).observe(document.getElementById('novaPageView')||document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-rsec']});addEventListener('resize',()=>{const pv=document.getElementById('novaPageView');if(pv)pv.querySelectorAll('[data-nx-s]').forEach(x=>x.dataset.nxS='');clearTimeout(t);t=setTimeout(hook,150)})})();
 
-
-/* BRAND-DOT (owner 2026-11-29 «النقطة الخضرا خليها قبل اسم الصيدلية»): the online dot sits right before «صيدلية السوسي» on top of the column. */
 (function () {
   var home = null, next = null;
   function move() {
@@ -1812,5 +1778,4 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   if (!move()) { var n = 0, t = setInterval(function () { if (move() || ++n > 40) clearInterval(t); }, 250); }
   addEventListener('resize', move);
 })();
-
 
