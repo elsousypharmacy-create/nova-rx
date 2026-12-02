@@ -48,13 +48,15 @@
    return;
   }
   g.dataset.secMode=activeSec==='all'?'all':'one';
+  var cnt=0;
   cards.forEach(function(c){
-   var k=c.getAttribute('data-sec');
-   c.classList.toggle('nova-sec-hide',activeSec!=='all'&&k!==activeSec);
+   var k=c.getAttribute('data-sec'),show=activeSec==='all'||k===activeSec;
+   if(show&&activeSec!=='all')cnt++;
+   c.classList.toggle('nova-sec-hide',!show);
   });
   heads.forEach(function(h){
    var k=h.id.replace('set-sec-','');
-   h.classList.toggle('nova-sec-hide',activeSec!=='all'&&k!==activeSec);
+   h.classList.toggle('nova-sec-hide',activeSec!=='all'&&(k!==activeSec||cnt<=1));
   });
  }
  function enhance(){var g=document.querySelector('#novaPageView .nova-settings-grid');if(!g||g.getAttribute('data-secs'))return;g.setAttribute('data-secs','1');
