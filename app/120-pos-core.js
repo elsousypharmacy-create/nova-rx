@@ -998,7 +998,7 @@
 
       // --- HELPER / UTILITY FUNCTIONS ---
       function addedPrefix() { return localStorage.getItem('nova-rx-language') === 'en' ? 'Added to invoice: ' : 'أُضيف: '; }
-      function showToast(msg, type = "info") {
+      function showToast(msg, type = "info", sticky = false) {
         // One message at a time: a new toast replaces the old one (they used to pile up over the totals).
         elements.toastContainer.replaceChildren();
         const toast = document.createElement("div");
@@ -1010,6 +1010,7 @@
           <span dir="auto">${msg}</span>
         `;
         elements.toastContainer.appendChild(toast);
+        if (sticky) return;
         setTimeout(() => {
           toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
           toast.style.opacity = "0";
@@ -2363,11 +2364,21 @@
         if (!state.checkoutReserved) { // INV-03: hold the units for 2 minutes before the payment window opens
           const key = state.invoiceKey || (state.invoiceKey = window.novaStock.newKey());
           if (state.checkoutOpening) return; state.checkoutOpening = true; state.checkoutOpeningAt = performance.now(); state.confirmQueued = state.openCancel = false;
-          window.novaStock.withLock(() => window.novaStock.reserve(key, state.invoiceLines)).then(r => {
+          const handleReserve = r => {
             state.checkoutOpening = false; const q = state.confirmQueued; state.confirmQueued = false;
             if (state.openCancel) { state.openCancel = false; if (r.ok) window.novaStock.release(key); return; } // Esc while opening: nothing opens, nothing is sold
-            if (!r.ok) { showToast(r.error === "storage" ? "تعذر حجز المخزون" : r.recalled ? "ممنوع: تشغيلة مسحوبة (Recall): " + r.name : r.expired ? "ممنوع بيع صنف منتهي الصلاحية: " + r.name + " — المتاح الصالح " + r.available : r.error ? "تحويل الوحدة غير متاح: " + (r.name || "") : "المخزون لا يكفي: " + r.name + " — المتاح " + r.available, "error"); return; }
+            if (!r.ok) {
+              const sm = novaEn() ? "Browser storage is full — take a backup and free space first" : "ذاكرة المتصفح ممتلئة — خُد نسخة احتياطية وفرّغ مساحة الأول";
+              showToast(r.error === "storage" ? sm : r.recalled ? "ممنوع: تشغيلة مسحوبة (Recall): " + r.name : r.expired ? "ممنوع بيع صنف منتهي الصلاحية: " + r.name + " — المتاح الصالح " + r.available : r.error ? "تحويل الوحدة غير متاح: " + (r.name || "") : "المخزون لا يكفي: " + r.name + " — المتاح " + r.available, "error");
+              return;
+            }
             state.checkoutReserved = true; openCheckout(); if (q) confirmPayment();
+          };
+          window.novaStock.withLock(() => window.novaStock.reserve(key, state.invoiceLines)).then(r => {
+            if (!r.ok && r.error === "storage" && !state.openCancel && window.novaArchive && typeof window.novaArchive.run === "function") {
+              return Promise.resolve(window.novaArchive.run()).catch(() => {}).then(() => window.novaStock.withLock(() => window.novaStock.reserve(key, state.invoiceLines))).then(handleReserve);
+            }
+            handleReserve(r);
           }).catch(() => { state.checkoutOpening = state.confirmQueued = false; showToast(novaEn() ? "Could not open payment. Try again." : "الدفع ما فتحش. جرّب تاني.", "error"); });
           return;
         }
@@ -2471,13 +2482,25 @@
           uiReturns() { return retAll().slice(); },
           findSale(id) { const h = readRO().find(x => x.id === id || x.number === id); if (h) return h; const c = arch(); return c ? (c.sales.find(x => x.id === id || x.number === id) || null) : null; },
           isArchived(sale) { return !!(sale && sale._archivedAt && !readRO().some(x => x.id === sale.id)); },
-          add(sale) {
+          add(sale, opts) {
             try {
               const all = readRO().slice(); // already parsed: no second JSON.parse of the whole ledger per sale
               if (all.some(x => x.id === sale.id)) return true; // idempotent on id
               all.unshift(sale);
               const keep = all.slice(0, MAX); localStorage.setItem(KEY, JSON.stringify(keep)); novaMemo('sales', () => keep, [KEY]); // reuse, no re-parse
-              try { if (window.novaSync) window.novaSync.afterSale(sale); } catch (_) { /* S1-03: outbox + stock ledger wiring never blocks a sale */ }
+              if (!(opts && opts.skipSync)) {
+                try { if (window.novaSync) window.novaSync.afterSale(sale); } catch (_) {
+                  if (typeof showToast === 'function') showToast(novaEn() ? 'Sale saved locally, but sync storage is full — take a backup.' : 'تم حفظ الفاتورة محليًا لكن ذاكرة المزامنة ممتلئة — خُد نسخة احتياطية.', 'error');
+                }
+              }
+              return true;
+            } catch (_) { return false; }
+          },
+          removeSale(id) {
+            try {
+              const all = readRO().slice(), next = all.filter(x => x && x.id !== id);
+              if (next.length === all.length) return false;
+              localStorage.setItem(KEY, JSON.stringify(next)); novaMemo('sales', () => next, [KEY]);
               return true;
             } catch (_) { return false; }
           },
@@ -2498,7 +2521,8 @@
               lines.push({ idx: i, name: l.name, qty: q }); amount += net[i] / l.qty * q * ratio; any += q;
             }
             if (!any) return { ok: false, error: 'empty' };
-            const remaining = round2(sale.total - this.returnedAmount(sale.id));
+            const paidTotal = round2(Math.max(0, (Number(sale.total) || 0) + (Number(sale.rounding) || 0)));
+            const remaining = round2(Math.max(0, paidTotal - this.returnedAmount(sale.id)));
             const left = sale.lines.reduce((t, l, i) => t + l.qty - (done[i] || 0) - (Number(qtyByIdx[i]) || 0), 0);
             amount = left === 0 ? remaining : Math.min(round2(amount), remaining);
             return { ok: true, lines, amount };
@@ -2570,12 +2594,52 @@
             if (this.isCancelled(sale.id)) return { ok: false, error: 'already-cancelled' };
             const q = this.quoteReturn(sale, qtyByIdx); if (!q.ok) return q;
             const rv = this.reversal(sale, q.lines), id = (crypto.randomUUID ? crypto.randomUUID() : 'R' + Date.now() + Math.random().toString(36).slice(2, 8));
-            // Tender reversal: same method as the sale. Card refunds are MOCKED (no gateway): reference only. Cash leaves the drawer.
-            const tender = { method: sale.payment, amount: q.amount, direction: 'refund', mock: sale.payment === 'card', ref: sale.payment === 'card' ? 'MOCK-' + id.slice(0, 8).toUpperCase() : null };
-            const r = { id, saleId: sale.id, number: sale.number, at: new Date().toISOString(), kind: 'return', ...(extra || {}), reason: text.slice(0, 200), lines: q.lines, amount: q.amount, method: sale.payment, tender, lotsRestored: rv.lots, costReversed: rv.cost };
+            const cOf = v => Math.round((Number(v) || 0) * 100);
+            const paidTotal = round2(Math.max(0, (Number(sale.total) || 0) + (Number(sale.rounding) || 0)));
+            const rem = {};
+            if (Array.isArray(sale.tenders) && sale.tenders.length) {
+              sale.tenders.forEach(t => { if (t && t.method) rem[t.method] = (rem[t.method] || 0) + cOf(t.amount); });
+            } else {
+              rem[sale.payment || 'cash'] = cOf(paidTotal);
+            }
+            retAll().filter(x => x && x.saleId === sale.id).forEach(pr => {
+              if (Array.isArray(pr.tenders) && pr.tenders.length) {
+                pr.tenders.forEach(pt => { if (pt && pt.method) rem[pt.method] = Math.max(0, (rem[pt.method] || 0) - cOf(pt.amount)); });
+              } else if (pr.method && pr.method !== 'mixed') {
+                rem[pr.method] = Math.max(0, (rem[pr.method] || 0) - cOf(pr.amount));
+              }
+            });
+            let needC = cOf(q.amount);
+            const order = ['credit', 'cash', 'wallet', 'instapay', 'fawry', 'card'], alloc = {};
+            for (const m of order) {
+              if (needC <= 0) break;
+              let avail = rem[m] || 0;
+              if (m === 'credit') {
+                if (sale.customerId && window.NovaCredit) {
+                  try { avail = Math.min(avail, cOf(window.NovaCredit.createCreditLedger(localStorage, 'nova.credit').balance(String(sale.customerId)))); } catch (_) {}
+                } else if (sale.payment !== 'credit') avail = 0;
+              }
+              const take = Math.min(needC, Math.max(0, avail));
+              if (take > 0) { alloc[m] = (alloc[m] || 0) + take; needC -= take; }
+            }
+            if (needC > 0) { const fb = (sale.payment === 'mixed' || (sale.payment === 'credit' && sale.customerId)) ? 'cash' : (sale.payment || 'cash'); alloc[fb] = (alloc[fb] || 0) + needC; }
+            const tenders = Object.keys(alloc).filter(m => alloc[m] > 0).map(m => ({ method: m, amount: round2(alloc[m] / 100), direction: 'refund', mock: m === 'card', ref: m === 'card' ? 'MOCK-' + id.slice(0, 8).toUpperCase() : null }));
+            if (!tenders.length) tenders.push({ method: sale.payment || 'cash', amount: q.amount, direction: 'refund', mock: sale.payment === 'card', ref: sale.payment === 'card' ? 'MOCK-' + id.slice(0, 8).toUpperCase() : null });
+            const tender = tenders[0];
+            const r = { id, saleId: sale.id, number: sale.number, at: new Date().toISOString(), kind: 'return', ...(extra || {}), reason: text.slice(0, 200), lines: q.lines, amount: q.amount, method: tenders.length > 1 ? 'mixed' : tender.method, tender, tenders, lotsRestored: rv.lots, costReversed: rv.cost };
             // ARCH-02: the invoice is archived, so its stock effect lives in the fold — the return gives it back there
             if (this.isArchived(sale) && window.novaStock && window.novaStock._fold) r.foldRestored = window.novaStock._fold.restorePlan(sale, q.lines, retAll());
-            try { const all = this.returns(); all.unshift(r); localStorage.setItem(RKEY, JSON.stringify(all.slice(0, MAX))); if (r.foldRestored) window.novaStock._fold.applyRestore(r); try { if (window.novaSync) window.novaSync.afterReturn(sale, r); } catch (_) { /* S1-03: local stock movement only; never blocks a return */ } return { ok: true, ret: r }; } catch (_) { return { ok: false, error: 'storage' }; }
+            const creditRefund = round2((alloc.credit || 0) / 100);
+            try {
+              const all = this.returns(); all.unshift(r); localStorage.setItem(RKEY, JSON.stringify(all.slice(0, MAX)));
+              if (r.foldRestored) window.novaStock._fold.applyRestore(r);
+              if (creditRefund > 0 && sale.customerId && window.NovaCredit) {
+                try { window.NovaCredit.createCreditLedger(localStorage, 'nova.credit').collect({ id: 'ret-' + r.id, customerId: String(sale.customerId), amount: creditRefund, method: 'return' }); }
+                catch (ce) { this.removeReturn(r.id); return { ok: false, error: 'storage' }; }
+              }
+              try { if (window.novaSync) window.novaSync.afterReturn(sale, r); } catch (_) { /* S1-03: local stock movement only; never blocks a return */ }
+              return { ok: true, ret: r };
+            } catch (_) { return { ok: false, error: 'storage' }; }
           }
         };
       })();
@@ -2936,9 +3000,11 @@
           check,
           reserve(owner, lines, ttl) { // replaces this owner's holds; fails (writes nothing) if any line is short or has an invalid unit
             const c = check(owner, lines); if (!c.ok) return c;
-            const nd = need(lines);
-            const rest = holds().filter(h => h.owner !== owner), exp = Date.now() + (ttl || TTL);
-            for (const [key, qty] of nd.map) if (limit(key) !== null) rest.push({ owner, key, qty, exp });
+            const nd = need(lines), prev = holds(), had = prev.some(h => h.owner === owner);
+            const rest = prev.filter(h => h.owner !== owner), exp = Date.now() + (ttl || TTL);
+            let added = false;
+            for (const [key, qty] of nd.map) if (limit(key) !== null) { rest.push({ owner, key, qty, exp }); added = true; }
+            if (!had && !added) return { ok: true };
             return save(rest) ? { ok: true } : { ok: false, error: 'storage' };
           },
           release(owner) { const all = holds(); if (all.some(h => h.owner === owner)) save(all.filter(h => h.owner !== owner)); },
@@ -3253,19 +3319,36 @@
           source: window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' ? 'STOCK LIVE' : 'DEMO'
         };
         // U1: keep a local record of every completed sale (this device only; not a server ledger).
-        const savedOk = window.novaSales.add(saleRecord);
-        if (savedOk) { try { localStorage.setItem("nova-rx-hint-done", "1"); } catch (e) {} }
+        const needsCredit = tp.credit > 0 && !!saleRecord.customerId && !!window.NovaCredit;
+        const savedOk = window.novaSales.add(saleRecord, { skipSync: needsCredit });
         if (!savedOk) { // atomic: nothing is cleared; a retry reuses the same card authorisation and invoice key, so the customer is never charged twice
+          if (window.novaArchive && window.novaArchive.run) try { window.novaArchive.run(); } catch (_) {}
           showToast("تعذر حفظ الفاتورة على هذا الجهاز — أعد المحاولة، لن يتم خصم البطاقة مرة أخرى.", "error");
           return;
         }
+        if (needsCredit) {
+          try {
+            window.NovaCredit.createCreditLedger(localStorage, 'nova.credit').charge({ id: saleKey, customerId: String(saleRecord.customerId), amount: Math.round(tp.credit * 100) / 100, override: true });
+          } catch (e) {
+            const rolledBack = window.novaSales.removeSale(saleRecord.id);
+            if (window.novaArchive && window.novaArchive.run) try { window.novaArchive.run(); } catch (_) {}
+            showToast(rolledBack
+              ? (novaEn() ? "Credit ledger write failed — invoice was NOT saved. Free space and retry." : "تعذر تسجيل الآجل لأن ذاكرة المتصفح ممتلئة — لم يتم حفظ الفاتورة، فرّغ مساحة وأعد المحاولة.")
+              : (novaEn() ? "WARNING: Invoice saved WITHOUT updating customer credit balance — record debt manually!" : "تحذير مهم: تم حفظ الفاتورة لكن تعذر تسجيل المديونية في الآجل — سجل الدين يدويًا فورًا!"),
+              "error", true);
+            return;
+          }
+          try { if (window.novaSync) window.novaSync.afterSale(saleRecord); } catch (_) {
+            showToast(novaEn() ? 'Sale saved locally, but sync storage is full — take a backup.' : 'تم حفظ الفاتورة محليًا لكن ذاكرة المزامنة ممتلئة — خُد نسخة احتياطية.', 'error');
+          }
+        }
+        try { localStorage.setItem("nova-rx-hint-done", "1"); } catch (e) {}
         try { if (state.ctrlCapture && window.novaControlled) window.novaControlled.record(state.ctrlCapture.entries); } catch (e) { console.warn('controlled record', e); }
         try { if (usedCoupon && window.novaOffers) window.novaOffers.commit(saleKey, usedCoupon); } catch (e) { console.warn('coupon commit', e); }
         state.coupon = '';
         if (state.discountApproval) salePolicy.log('discount', state.discountApproval, { sale: saleKey, pct: state.discountApproval.pct });
         if (saleRecord.creditApproval) salePolicy.log('credit-limit', saleRecord.creditApproval, { sale: saleKey, credit: tp.credit });
         state.ctrlCapture = null; state.creditApproval = null; state.discountApproval = null;
-        try { if (tp.credit > 0 && saleRecord.customerId && window.NovaCredit) window.NovaCredit.createCreditLedger(localStorage, 'nova.credit').charge({ id: saleKey, customerId: String(saleRecord.customerId), amount: Math.round(tp.credit * 100) / 100, override: true }); } catch (e) { console.warn('credit ledger', e && e.code); }
         window.novaPay.captureCard(saleKey); window.novaStock.release(saleKey); state.invoiceKey = null;
         try{window.dispatchEvent(new CustomEvent('nova:invoice-completed',{detail:{id:String(invNumber),customer:state.attachedCustomer?.name||'عميل نقدي',items:state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}}))}catch(e){}
         closeCheckout();

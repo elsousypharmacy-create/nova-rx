@@ -11732,6 +11732,7 @@
     colVal: 'القيمة',
     grossSales: 'إجمالي المبيعات',
     returns: 'مرتجعات المبيعات',
+    rounding: 'تقريب نقدي',
     netSales: 'صافي المبيعات',
     cogs: 'تكلفة البضاعة المباعة',
     grossProfit: 'مجمل الربح',
@@ -11755,6 +11756,7 @@
     colVal: 'Amount',
     grossSales: 'Gross Sales',
     returns: 'Sales Returns',
+    rounding: 'Cash Rounding',
     netSales: 'Net Sales',
     cogs: 'Cost of Goods Sold',
     grossProfit: 'Gross Profit',
@@ -11919,7 +11921,7 @@
         NS.uiList(new Date(+mm[1], +mm[2] - 1, 1).getTime() - 864e5).forEach(function (x) { if (x && x.id && !seen[x.id]) { seen[x.id] = 1; sales.push(x); } });
       }
     } catch (e) {}
-    var grossC = 0, retC = 0, cogsC = 0, unknownCostLines = 0;
+    var grossC = 0, roundC = 0, retC = 0, cogsC = 0, unknownCostLines = 0;
     for (var i = 0; i < sales.length; i++) {
       var s = sales[i];
       if (!s || s.voided || recordMonth(s) !== m) continue;
@@ -11930,6 +11932,7 @@
         cogsC -= calcSaleCogs(s).cents;
       } else {
         grossC += c(Math.max(0, tot));
+        roundC += c(s.rounding || 0);
         retC += c(Math.max(0, ref));
         var cg = calcSaleCogs(s);
         cogsC += cg.cents;
@@ -11974,7 +11977,7 @@
     }
 
     var payrollExpC = readPayrollCents(m);
-    var netSalesC = grossC - retC;
+    var netSalesC = grossC + roundC - retC;
     var grossProfitC = netSalesC - cogsC;
     var totalExpC = drawerExpC + vaultExpC + payrollExpC;
     var netProfitC = grossProfitC - totalExpC;
@@ -11983,6 +11986,7 @@
       ok: true,
       month: m,
       grossSales: pounds(grossC),
+      rounding: pounds(roundC),
       returns: pounds(retC),
       netSales: pounds(netSalesC),
       cogs: pounds(cogsC),
@@ -12001,9 +12005,15 @@
   function g2(n) { return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function statementRows(data) {
     var cur = ' ' + t('currency');
-    return [
+    var rows = [
       [t('grossSales'), g2(data.grossSales) + cur, false],
-      [t('returns'), fmtNeg(data.returns) + cur, false],
+      [t('returns'), fmtNeg(data.returns) + cur, false]
+    ];
+    if (Math.abs(Number(data.rounding) || 0) >= 0.005) {
+      var rSign = data.rounding > 0 ? '+' : '−';
+      rows.push([t('rounding'), rSign + g2(Math.abs(data.rounding)) + cur, false]);
+    }
+    rows.push(
       [t('netSales'), g2(data.netSales) + cur, true],
       [t('cogs'), fmtNeg(data.cogs) + cur, false],
       [t('grossProfit'), g2(data.grossProfit) + cur, true],
@@ -12014,7 +12024,8 @@
       [t('totalExp'), fmtNeg(data.totalExpenses) + cur, true],
       [t('netProfit'), g2(data.netProfit) + cur, true],
       [t('netMargin'), data.netMarginPct == null ? '-' : (data.netMarginPct.toFixed(2) + '%'), false]
-    ];
+    );
+    return rows;
   }
 
   function csvEsc(v) {
