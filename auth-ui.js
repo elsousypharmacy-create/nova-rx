@@ -40,7 +40,7 @@
   function mount() {
     var host = document.getElementById('novaAuthCard'); if (!host || !A()) return;
     var cur = A().current(), h = '<h3>' + tr('الحسابات والجلسات', 'Accounts & sessions') + '</h3>';
-    h += '<p style="font-size:12px;color:#9eacb9">' + tr('تجريبي: حسابات محلية على هذا الجهاز فقط، وليست حماية حقيقية.', 'Mock: local accounts on this device only, not a real security boundary.') + '</p><div id="novaAuthMsg" role="status" style="min-height:18px;font-size:13px;color:#ffb4a8"></div>';
+    h += '<p style="font-size:12px;color:#9eacb9">' + tr('حسابات محلية على هذا الجهاز — تتفعل المزامنة والحماية السحابية عند ربط السيرفر.', 'Local accounts on this device — cloud sync and protection activate when Server Link is enabled.') + '</p><div id="novaAuthMsg" role="status" style="min-height:18px;font-size:13px;color:#ffb4a8"></div>';
     /* SEC-01 / S1-07: only an owner or manager sees and changes accounts, sessions, devices and the permissions matrix. */
     var mgr = !!cur && (cur.role === 'owner' || cur.role === 'manager') && (!window.novaPerms || window.novaPerms.can('accounts.manage'));
     if (cur) {
