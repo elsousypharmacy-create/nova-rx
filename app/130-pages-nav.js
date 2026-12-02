@@ -1599,7 +1599,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     isOpen: function () { return open; }
   };
   // «الطلبيات» in the bar: opens the shell; when it is already open it opens the purchases sections window (طلب / استلام / سجل)
-  // NAV-RCV (stage 2): one receiving screen — «الطلبيات والاستلام» opens on «استلام» while an order is waiting to be received
+  // NAV-RCV (stage 2): one receiving screen — «الطلبيات» opens on «استلام» while an order is waiting to be received
   function waiting() { try { var a = JSON.parse(localStorage.getItem('nova.purchase.orders') || '[]'); return Array.isArray(a) && a.some(function (p) { return p && Array.isArray(p.lines) && ['sent', 'accepted', 'partial'].indexOf(p.state) >= 0; }); } catch (er) { return false; } }
   window.novaPurWaiting = waiting;
   nav.addEventListener('click', function (e) {
@@ -1704,7 +1704,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
      whole app (Ctrl+K). With an empty box it lists the tools as before. A page whose nav entry is hidden for this role is left out. */
   var GO = [
     ['go:sale', 'go', 'البيع', 'Sale', 'شاشة البيع والفاتورة'], ['go:shift', 'go', 'الوردية', 'Shift', 'افتح واقفل الوردية وسجّل مصروف'],
-    ['go:purchases', 'go', 'الطلبيات والاستلام', 'Orders & receiving', 'اطلب الناقص واستلم الفواتير'], ['go:products', 'go', 'المخزون', 'Stock', 'الأصناف والأرصدة والصلاحية'],
+    ['go:purchases', 'go', 'الطلبيات', 'Orders', 'اطلب الناقص واستلم الفواتير'], ['go:products', 'go', 'المخزون', 'Stock', 'الأصناف والأرصدة والصلاحية'],
     ['go:invoices', 'go', 'الفواتير', 'Invoices', 'الفواتير القديمة والمرتجع'], ['go:customers', 'go', 'العملاء والمديونيات', 'Customers', 'العملاء والآجل'],
     ['go:reports:sum', 'go', 'الحسابات — الملخص', 'Accounts — summary', 'مبيعات وصافي الفترة'], ['go:reports:sales', 'go', 'الحسابات — المبيعات', 'Accounts — sales', 'طرق الدفع والأكثر مبيعًا'],
     ['go:reports:profit', 'go', 'الحسابات — الربح والراكد', 'Accounts — profit', 'ربح كل صنف والأصناف الراكدة'], ['go:reports:money', 'go', 'الحسابات — الفلوس', 'Accounts — cash', 'الدرج والآجل ومستحقات الموردين'],

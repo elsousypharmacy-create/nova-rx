@@ -64,15 +64,16 @@
     shift: 'M4 7h16v12H4z M4 11h16 M9 15h6 M8 7V5h8v2',
     purchases: 'M4 6h16 M4 12h10 M4 18h7 M18 14v6 M15 17h6'
   };
-  // PHONE-NAV (owner 2026-12-01 «اعمل كله»): same order as the desktop top bar — البيع، الوردية، الطلبيات، المخزون; «الحسابات» (5th on the
+  // PHONE-NAV (owner 2026-12-01 «اعمل كله»): same order as the desktop top bar — البيع، الوردية، المخزون، الطلبيات; «الحسابات» (5th on the
   // desktop) opens «المزيد», then الفواتير والعملاء
-  var ADMIN_MAIN = [['sale', 'البيع'], ['shift', 'الوردية'], ['purchases', 'الطلبيات', '/purchases'], ['products', 'المخزون']];
+  var ADMIN_MAIN = [['sale', 'البيع'], ['shift', 'الوردية'], ['products', 'المخزون'], ['purchases', 'الطلبيات', '/purchases']];
   var STAFF_MAIN = [['sale', 'البيع'], ['invoices', 'الفواتير'], ['customers', 'العملاء'], ['purchases', 'الطلبيات', '/purchases'], ['shift', 'الوردية']];
   var MORE = [
     ['reports', 'الحسابات'],
     ['invoices', 'الفواتير'],
     ['customers', 'العملاء'],
     ['tools', 'بحث'],
+    ['wa', 'المحادثات (واتساب)'],
     ['settings', 'الإعدادات']
   ];
   var MORE_PAGES = { customers: 1, invoices: 1, receiving: 1, reports: 1, settings: 1, tools: 1 };
@@ -156,7 +157,7 @@
     sheet.addEventListener('click', function (e) {
       if (e.target === sheet) { closeSheet(sheet, btn); return; }
       var b = e.target.closest && e.target.closest('[data-more]');
-      if (b) { closeSheet(sheet, null); if (b.getAttribute('data-more') === 'delivery' && window.novaDelivery) window.novaDelivery.show(); else go(b.getAttribute('data-more')); }
+      if (b) { closeSheet(sheet, null); var k = b.getAttribute('data-more'); if (k === 'wa') { var w = document.getElementById('novaWaBtn'); if (w) w.click(); } else if (k === 'delivery' && window.novaDelivery) window.novaDelivery.show(); else go(b.getAttribute('data-more')); }
     });
     sheet.__key = function (e) {
       if (e.key === 'Escape') { e.preventDefault(); closeSheet(sheet, btn); return; }

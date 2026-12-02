@@ -1636,7 +1636,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   var dlg = null, inp = null, box = null, sel = 0;
   var GO = [
     ['go:sale', 'go', 'البيع', 'Sale', 'شاشة البيع والفاتورة'], ['go:shift', 'go', 'الوردية', 'Shift', 'افتح واقفل الوردية وسجّل مصروف'],
-    ['go:purchases', 'go', 'الطلبيات والاستلام', 'Orders & receiving', 'اطلب الناقص واستلم الفواتير'], ['go:products', 'go', 'المخزون', 'Stock', 'الأصناف والأرصدة والصلاحية'],
+    ['go:purchases', 'go', 'الطلبيات', 'Orders', 'اطلب الناقص واستلم الفواتير'], ['go:products', 'go', 'المخزون', 'Stock', 'الأصناف والأرصدة والصلاحية'],
     ['go:invoices', 'go', 'الفواتير', 'Invoices', 'الفواتير القديمة والمرتجع'], ['go:customers', 'go', 'العملاء والمديونيات', 'Customers', 'العملاء والآجل'],
     ['go:reports:sum', 'go', 'الحسابات — الملخص', 'Accounts — summary', 'مبيعات وصافي الفترة'], ['go:reports:sales', 'go', 'الحسابات — المبيعات', 'Accounts — sales', 'طرق الدفع والأكثر مبيعًا'],
     ['go:reports:profit', 'go', 'الحسابات — الربح والراكد', 'Accounts — profit', 'ربح كل صنف والأصناف الراكدة'], ['go:reports:money', 'go', 'الحسابات — الفلوس', 'Accounts — cash', 'الدرج والآجل ومستحقات الموردين'],

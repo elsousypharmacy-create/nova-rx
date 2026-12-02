@@ -98,4 +98,15 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
-/* NAV-WA ⋯ item removed (owner 2026-12-01 «في حاجات متكررة … اعمل المناسب»): the header WhatsApp icon (WA-ICON) shows on every size now */
+/* NAV-WA (Jobs batch 4 #2): WhatsApp left the top bar; ⋯ opens it (phone: «المزيد»); the hidden #novaWaBtn keeps the click */
+(function () {
+  function init() {
+    var m = document.getElementById('novaSaleMoreMenu'), w = document.getElementById('novaWaBtn');
+    if (!m || !w || m.querySelector('.ux-wa-item')) return;
+    var it = document.createElement('button');
+    it.type = 'button'; it.className = 'nova-more-item ux-wa-item'; it.textContent = 'المحادثات (واتساب)';
+    it.onclick = function () { w.click(); };
+    m.append(it);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

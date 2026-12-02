@@ -563,7 +563,7 @@ html body.nova-rail .nova-nav-row>.nova-nav-brand .nova-brand-stack{width:auto;m
 html body.nova-rail .nova-nav-row>.nova-nav-brand .nova-brand-stack .pharmacy-banner-copy strong{max-width:150px}
 html body.nova-rail .nova-nav-row>.nova-nav-brand .pharmacy-banner-right{gap:2px!important;margin:0!important}
 html body.nova-rail .nova-nav-row>.nova-nav-brand .pharmacy-banner-right>.nova-refresh-icon{margin:0!important}
-html body.nova-rail .nova-nav-row>.nova-nav-brand .pharmacy-banner-right>:is(#novaWaBtn,.nova-refresh-icon){width:36px!important;min-width:36px!important;padding:0!important;justify-content:center!important}
+html body.nova-rail .nova-nav-row>.nova-nav-brand .pharmacy-banner-right>:is(.nova-refresh-icon){width:36px!important;min-width:36px!important;padding:0!important;justify-content:center!important}
 html body.nova-rail .nova-nav-row>.nova-nav{padding:3px 16px!important}
 }
 html body.nova-rail .nova-rail-box>#activeSaleNumber{order:-1;align-self:center;height:auto!important;min-height:0!important;width:auto!important;padding:0 6px 2px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:12.5px!important;font-weight:700;color:#8b98a5!important;cursor:copy;direction:ltr!important}
@@ -653,7 +653,7 @@ html[data-nova-theme=light] #novaSaleDone .nsd-change b{color:#15803d}
 html body{--nx-surface:#1c2229;--nx-surface-2:#232a32;--nx-line:#2c343e;--nx-text:#e6edf3;--nx-muted:#9aa6b2}
 html[data-nova-theme=light] body{--nx-surface:#ffffff;--nx-surface-2:#f1f4f7;--nx-line:#d9dfe6;--nx-text:#1f2933;--nx-muted:#5b6774}
 html body .nova-nav-row .nova-tab{border-radius:12px!important;font-weight:600!important}
-html body .nova-nav-row .pharmacy-banner-right>:is(#novaWaBtn,#btnQuickTheme,#btnRefreshApp){width:40px!important;min-width:40px!important;height:40px!important;border-radius:12px!important;padding:0!important;display:inline-grid!important;place-items:center}
+html body .nova-nav-row .pharmacy-banner-right>:is(#btnQuickTheme,#btnRefreshApp){width:40px!important;min-width:40px!important;height:40px!important;border-radius:12px!important;padding:0!important;display:inline-grid!important;place-items:center}
 html body .pos-root .top-header .header-actions>.btn,html body .pos-root .top-header .header-actions>.nova-more-wrap>.btn{height:44px!important;min-height:44px!important;border-radius:12px!important;font-size:14px!important;font-weight:600!important;background:transparent!important;border-color:transparent!important;color:var(--nx-text)!important;box-shadow:none!important}
 html body .pos-root .top-header .header-actions>.btn:hover,html body .pos-root .top-header .header-actions>.nova-more-wrap>.btn:hover{background:var(--nx-surface-2)!important}
 html body .pos-root .top-header .header-actions>.btn:active{background:var(--nx-line)!important}
@@ -735,7 +735,7 @@ html body #checkoutModal :is(#btnCloseCheckout,#checkoutAddCustomer):not(#nx0){b
 html body #checkoutModal #checkoutAddCustomer:not(#nx0){min-height:44px!important;padding:0 16px!important;background:var(--nx-surface,#1b2027)!important;border:1px solid var(--nx-line,#2c343e)!important;color:var(--nx-text,#e6ebf0)!important;font-size:14px!important;font-weight:600!important}
 html body #checkoutModal .pay-method-btn:not(#nx0){font-size:13.5px!important;font-weight:600!important;line-height:1.3!important}
 html.nova-touch body .nova-tab:not(#nx0){min-height:44px!important}
-html.nova-touch body :is(#novaWaBtn,#btnQuickTheme,#btnRefreshApp):not(#nx0){min-width:44px!important;min-height:44px!important}
+html.nova-touch body :is(#btnQuickTheme,#btnRefreshApp):not(#nx0){min-width:44px!important;min-height:44px!important}
 html.nova-touch body #invoiceTableBody .nova-frac-btn:not(#nx0){min-height:44px!important;min-width:64px!important;border-radius:12px!important}
 @media(min-width:641px) and (max-width:899px){
 html body:not(.nova-rail) .pos-root #btnDiscountToggle{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 12px;border-radius:12px;background:var(--nx-surface,#1b2027);color:var(--nx-text,#e6ebf0);border:1px solid var(--nx-line,#2c343e);font-size:14px;font-weight:600}
@@ -1548,7 +1548,6 @@ html body #novaWaNavTab:not(#nx0){direction:ltr}
 html body #novaWaNavTab .nova-tab-badge:not(#nx0){display:inline-block;min-width:18px;height:18px;margin-inline-start:6px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#25d366;color:#06210f;font-size:12px;font-weight:700;line-height:18px;text-align:center}
 html body #novaWaNavTab .nova-tab-badge[hidden]:not(#nx0){display:none!important}
 @media (max-width:800px){html body #novaWaNavTab:not(#nx0){display:none!important}}
-@media (min-width:801px){html body #novaWaBtn:not(#nx0):not(#nx1){display:none!important}}
 html[data-nova-theme=light] #suggestionsBox .sugg-primary{color:#1d1d1f!important}
 html[data-nova-theme=light] #suggestionsBox .sugg-sub,html[data-nova-theme=light] #suggestionsBox .sugg-generic,html[data-nova-theme=light] #suggestionsBox .sugg-strength,html[data-nova-theme=light] #suggestionsBox .sugg-pack{color:#525c68!important}
 html[data-nova-theme=light] #suggestionsBox .sugg-price{color:#005f8a!important}
@@ -1615,7 +1614,6 @@ html[data-nova-theme=light] #novaPageView #novaInvoiceSearch{background:transpar
 @media (max-width:600px){
   .pos-root .top-header .header-actions{overflow-x:auto!important;scrollbar-width:none;max-width:100%;flex-wrap:nowrap!important;padding-inline:2px}
   .pos-root .top-header .header-actions::-webkit-scrollbar{display:none}
-  #novaWaBtn .nova-wa-badge,#novaWaBtn .wa-badge{top:2px!important;inset-inline-end:2px!important}
 }
 @media(min-width:601px){html body:has(.modal-backdrop.active) .toast-container,html body:has(.nova-return-overlay) .toast-container{top:64px!important;bottom:auto!important}}
 html body .change-due-box.is-short{background:#2a1215!important;border-color:#7f1d1d!important}

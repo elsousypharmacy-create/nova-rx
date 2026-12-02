@@ -127,7 +127,7 @@ html body #novaPageView .nova-kpis-period:not(#ux0#ux1#ux2){row-gap:12px!importa
 
 /* 2. Touch / Tablet hit targets >= 44px and minimum readable font >= 12px */
 @media (max-width:1024px){
-  html body .nova-nav-row .pharmacy-banner-right>:is(#novaWaBtn,#btnQuickTheme,#btnRefreshApp):not(#nx0){width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+  html body .nova-nav-row .pharmacy-banner-right>:is(#btnQuickTheme,#btnRefreshApp):not(#nx0){width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
 }
 html body #activeSaleNumber:not(#nx0){min-height:28px!important;display:inline-flex!important;align-items:center!important;padding:2px 8px!important;box-sizing:border-box}
 html body :is(.nova-rail-box .nx-k,.kbd-hint,.nova-act-return,.nova-more-item):not(#nx0){font-size:12px!important}
@@ -352,15 +352,11 @@ html body :is(.nova-kebab-pop,.toast):not(#ux0#ux1#ux2):not(.ux-a){box-shadow:va
 html body #novaPageView #novaPrintDay:not(#ux0#ux1#ux2):not(.ux-a):not(:focus-visible){box-shadow:none!important}
 html body :is(.nova-refresh-icon,.nova-receipt-width-btn,.nova-printer-toggle,.nova-stock-notice,#novaDupes p,.nsw-row,.nova-auth-form,.checkout-amount-display):not(#ux0#ux1#ux2):not(.ux-a){border-radius:8px!important}
 html body .modal-card:not(#ux0#ux1#ux2):not(.ux-a){border-radius:12px!important}
-/* NAV-WA (owner 2026-12-01 «Hide it»): WhatsApp is frozen — no tab in the top bar; it opens from ⋯ in the sale bar (and the phone header icon stays) */
+/* NAV-WA: no WhatsApp tab in the bar */
 html body .nova-nav :is(#novaInboxTab,#novaWaNavTab):not(#ux0#ux1#ux2){display:none!important}
-/* WA-ICON (owner 2026-12-01 «ضيف ايقونه الواتس اب و عليها عدد الرسايل»): the header WhatsApp icon + unread badge shows on every size
-   (replaces WA-LOGO-OFF); the text tab stays hidden (NAV-WA). THEME-IN-SETTINGS (same day): the day/night button leaves the top bar —
-   the «المظهر» card in Settings is the one place to pick the mode. */
-@media (min-width:801px){html body #novaWaBtn:not(#ux0#ux1#ux2){display:inline-flex!important}}
-html body #novaWaBtn .nova-wa-badge:not(#ux0#ux1#ux2){min-width:18px;height:18px;padding:0 5px;border-radius:9px;font:700 11px/18px system-ui,sans-serif;box-shadow:0 0 0 2px var(--ds-surface-1,#0b1015)}
+/* WA-ICON: hidden since batch 4 #2 (⋯ + «المزيد» open it). THEME-IN-SETTINGS: the day/night button is only in Settings. */
+html body #novaWaBtn:not(#ux0#ux1#ux2){display:none!important}
 html body #btnQuickTheme:not(#ux0#ux1#ux2){display:none!important}
-html body #novaSaleMoreMenu .ux-wa-item b:not(#ux0#ux1#ux2){display:inline-block;min-width:18px;height:18px;margin-inline-start:8px;padding:0 5px;border-radius:999px;background:#15803d;color:#fff;font-size:12px;line-height:18px;text-align:center}
 /* stage-2 leftovers: last texts off the scale, rail icons 20, «الكل» count quieter (the selected chip stops being the loudest thing on المخزون) */
 html body .nx-sum .row>span:not(#ux0#ux1#ux2),html body .nova-stock-more-bar:not(#ux0#ux1#ux2){font-size:13px!important}
 html body #novaRepEmpty>strong:not(#ux0#ux1#ux2){font-size:16px!important}
