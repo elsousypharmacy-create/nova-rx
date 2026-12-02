@@ -45,7 +45,6 @@ html body #novaPageView td.nova-actions:not(#ux0#ux1#ux2){display:table-cell!imp
 html body #novaPageView td.nova-actions:not(#ux0#ux1#ux2)>*{display:inline-flex!important;vertical-align:middle;margin:0 0 0 6px!important}
 }
 /* invoices: the «⋯» tools button sat under the wide search box (unreachable); it now sits just left of the search button */
-html body[data-active-page=invoices] #novaPageView.nx-frame>.nx-float-tools:not(#ux0#ux1#ux2){left:128px!important;top:20px!important;width:44px!important;max-width:44px!important}
 
 /* payment window opens next to «إتمام الدفع» (bottom of the rail) on wide screens: the mouse goes ~130px to «تأكيد البيع»
    instead of ~560px to the middle of the screen (Fitts ID 3.5 → about 1.5), and the cart stays visible while paying */
