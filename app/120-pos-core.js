@@ -830,10 +830,10 @@
       };
       const PROFILE_KEY = "nova-rx-pharmacy-profile-v1";
       const PROFILE_DEFAULTS = {
-        name: "صيدلية السوسي",
-        owner: "د. أحمد السوسي",
+        name: "صيدليتك",
+        owner: "",
         branch: "الفرع الرئيسي",
-        phone: "01143404023",
+        phone: "",
         address: "",
         receiptFooter: ""
       };
@@ -3582,7 +3582,7 @@
             const qTxt = l.unit === 'fraction' ? `${Number(l.qty) || 0}/${Number(l.unitFactor) || 1} علبة` : (l.unit === 'strip' ? `${Number(l.qty) || 0} شريط` : (l.unit === 'tablet' ? `${Number(l.qty) || 0} قرص` : String(Number(l.qty) || 0)));
             return `<tr><td>${escH(dispName(l.name))}</td><td dir="ltr">${qTxt}</td><td dir="ltr">${(Number(l.price) || 0).toFixed(2)}</td><td dir="ltr">${tot.toFixed(2)}</td></tr>`;
           }).join('');
-          const prof = window.novaPharmacyProfile ? window.novaPharmacyProfile.get() : { name: 'صيدلية السوسي', branch: '', phone: '', address: '', receiptFooter: '' };
+          const prof = window.novaPharmacyProfile ? window.novaPharmacyProfile.get() : { name: 'صيدليتك', branch: '', phone: '', address: '', receiptFooter: '' };
           const custProf = !!(window.novaPharmacyProfile && window.novaPharmacyProfile.isCustomized());
           const profMeta = custProf ? [prof.branch, prof.phone, prof.address].filter(Boolean).join(' · ') : '';
           const tendersTxt = Array.isArray(s.tenders) && s.tenders.length ? s.tenders.map(t => `${window.NovaFmt.payLabel(t.method)} ${(Number(t.amount) || 0).toFixed(2)}${t.ref ? ' #' + t.ref : ''}`).join(' + ') : '';

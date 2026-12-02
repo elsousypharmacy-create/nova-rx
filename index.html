@@ -48,7 +48,7 @@ if (navigator.locks?.request) navigator.locks.request('nova-rx-stock', () => Nov
 </style>
 
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>NOVA Rx | صيدلية السوسي</title>
+  <title>NOVA Rx</title>
   <link rel="preload" href="/fonts/cairo.woff" as="font" type="font/woff" crossorigin><style>@font-face{font-family:Cairo;src:url(/fonts/cairo.woff) format("woff");font-weight:200 1000;font-display:block}</style>
   <meta name="theme-color" content="#0A0B0E">
   <meta name="application-name" content="NOVA Rx">
@@ -128,7 +128,7 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
   <button class="nova-tab active" data-page="sale">البيع</button><button class="nova-tab" data-page="shift" data-nav-need="shift.close">الوردية</button><button class="nova-tab" data-page="products" data-nav-need="accounts.manage purchases.manage">المخزون</button><a id="novaPurchasesNav" class="nova-tab" href="/purchases">الطلبيات</a><button class="nova-tab" data-page="reports" data-nav-need="accounts.manage data.export">الحسابات</button><button class="nova-tab" data-page="tools" data-nav-need="accounts.manage">الأدوات</button><button class="nova-tab nova-tab-gear" data-page="settings" data-nav-need="accounts.manage" title="الإعدادات" aria-label="الإعدادات"></button><button class="nova-tab" data-page="receiving" hidden>استلام الطلبيات</button>
   <span class="nova-demo-label">نسخة تجريبية</span>
   
-  </nav><button type="button" class="nova-nav-chev prev" id="novaNavPrev" aria-label="Previous tabs">›</button><button type="button" class="nova-nav-chev next" id="novaNavNext" aria-label="More tabs">‹</button><div class="nova-nav-brand" dir="ltr"><div class="nova-brand-stack"><span class="nova-brand-name">NOVA <span>Rx</span></span><div class="pharmacy-banner-identity"><img class="elsousy-brand-mark" src="icon.svg" alt="" aria-hidden="true" width="30" height="30" loading="eager" decoding="async" onerror="this.style.display='none'"><div class="pharmacy-banner-copy"><strong>صيدلية السوسي</strong><span>د. أحمد السوسي</span></div></div></div><div class="pharmacy-banner-right"><button id="novaWaBtn" class="nova-refresh-icon nova-wa-icon" type="button" title="المحادثات (واتساب)" aria-label="المحادثات (واتساب)"><span id="novaWaBadge" class="nova-wa-badge" hidden aria-live="polite"></span></button><span class="pharmacy-banner-live" title="متصل" aria-label="حالة الاتصال"><b></b></span><button id="btnQuickTheme" class="nova-refresh-icon" type="button" title="تبديل المظهر" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button id="btnRefreshApp" class="nova-refresh-icon" type="button" title="تحديث التطبيق" aria-label="تحديث التطبيق"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div></div>
+  </nav><button type="button" class="nova-nav-chev prev" id="novaNavPrev" aria-label="Previous tabs">›</button><button type="button" class="nova-nav-chev next" id="novaNavNext" aria-label="More tabs">‹</button><div class="nova-nav-brand" dir="ltr"><div class="nova-brand-stack"><span class="nova-brand-name">NOVA <span>Rx</span></span><div class="pharmacy-banner-identity"><img class="elsousy-brand-mark" src="icon.svg" alt="" aria-hidden="true" width="30" height="30" loading="eager" decoding="async" onerror="this.style.display='none'"><div class="pharmacy-banner-copy"><strong>صيدليتك</strong><span>NOVA Rx</span></div></div></div><div class="pharmacy-banner-right"><button id="novaWaBtn" class="nova-refresh-icon nova-wa-icon" type="button" title="المحادثات (واتساب)" aria-label="المحادثات (واتساب)"><span id="novaWaBadge" class="nova-wa-badge" hidden aria-live="polite"></span></button><span class="pharmacy-banner-live" title="متصل" aria-label="حالة الاتصال"><b></b></span><button id="btnQuickTheme" class="nova-refresh-icon" type="button" title="تبديل المظهر" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button id="btnRefreshApp" class="nova-refresh-icon" type="button" title="تحديث التطبيق" aria-label="تحديث التطبيق"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div></div>
   
   <div id="novaPageView" class="nova-page-view" dir="rtl" hidden></div>
   <div class="pos-root">
@@ -522,7 +522,7 @@ window.NovaFmt=(function(){
   return {formatDateTime:formatDateTime,formatDate:formatDate,pluralItems:pluralItems,payLabel:payLabel,PAY:PAY};
 })();
 </script>
-  <script src="/assets/app-120-pos-core.0c427481d7.js"></script>
+  <script src="/assets/app-120-pos-core.225cd91232.js"></script>
 <script>if ('serviceWorker' in navigator) { var _swReg = 0; function _regSW() { if (_swReg) return; _swReg = 1; navigator.serviceWorker.register('/sw.js?v=7', {updateViaCache:'none'}).catch(function(){ _swReg = 0; }); } window.addEventListener('load', _regSW); window.addEventListener('online', _regSW); }</script>
 <script>
 (function(){
@@ -544,7 +544,7 @@ window.NovaFmt=(function(){
 })();
 </script>
 
-<script src="/assets/app-130-pages-nav.d0f6ca55fb.js"></script>
+<script src="/assets/app-130-pages-nav.8d524d7c73.js"></script>
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-570-sale-approval.12200458f4.js">
 
 <script src="/assets/app-140-ui-language.ffee42351d.js"></script>
@@ -628,7 +628,7 @@ window.NovaFmt=(function(){
 </footer>
 </div>
 </section>
-<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-190-sticker-studio.b93ed671f8.js">
+<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-190-sticker-studio.0d10c68b34.js">
 <link rel="prefetch" as="style" id="NOVA_STICKER_ONECLICK" data-nova-lazy-css="1" href="/assets/app-200-nova-sticker-oneclick.bd9ea76578.css">
 <link rel="stylesheet" id="NOVA_STICKER_ONECLICK_V2" href="/assets/app-210-nova-sticker-oneclick-v2.ee81523973.css">
 <link rel="prefetch" as="style" data-nova-lazy-css="1" href="/assets/app-211-labels-panel-lazy.efd53329b4.css">

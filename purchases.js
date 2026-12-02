@@ -1350,10 +1350,8 @@ function renderSupplierStatus(list) {
     d.dataset.supplierState = st;
     d.textContent = (s.name || s.id) + ': ' + M.label(st, localStorage.getItem('nova-rx-language'));
     if (st === 'auth_failed' || st === 'missing_credential') {
-      const a = document.createElement('a');
-      a.href = 'https://github.com/elsousypharmacy-create/nova-rx/actions/workflows/supplier-sessions.yml';
-      a.target = '_blank'; a.rel = 'noopener'; a.className = 'supplier-renew-link';
-      a.textContent = localStorage.getItem('nova-rx-language') === 'en' ? 'Open connection renewal' : 'فتح تجديد الاتصال';
+      const a = document.createElement('small');
+      a.textContent = localStorage.getItem('nova-rx-language') === 'en' ? ' — Reconnect the supplier account from server settings.' : ' — أعد ربط حساب المورد من إعدادات السيرفر.';
       d.appendChild(a);
     } else if (st === 'unknown' || st === 'down') {
       const n = document.createElement('small');
