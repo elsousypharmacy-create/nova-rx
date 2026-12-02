@@ -300,7 +300,10 @@ html body #novaPageView #novaPrintDay:not(#ux0#ux1#ux2):not(.ux-a):not(:focus-vi
 html body :is(.nova-refresh-icon,.nova-receipt-width-btn,.nova-printer-toggle,.nova-stock-notice,#novaDupes p,.nsw-row,.nova-auth-form,.checkout-amount-display):not(#ux0#ux1#ux2):not(.ux-a){border-radius:8px!important}
 html body .modal-card:not(#ux0#ux1#ux2):not(.ux-a){border-radius:12px!important}
 html body .nova-nav #novaInboxTab:not(#ux0#ux1#ux2){display:none!important}
-html body #novaWaBtn:not(#ux0#ux1#ux2){display:none!important}
+html body #novaWaBtn:not(#ux0#ux1#ux2){display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;height:36px!important;min-height:36px!important;padding:0 11px!important;border-radius:999px!important;background:#1c2229!important;border:1px solid #2c343e!important;color:#e8eef4!important;font-size:13px;font-weight:600;white-space:nowrap}
+html[data-nova-theme=light] body #novaWaBtn:not(#ux0#ux1#ux2){background:#f0f2f5!important;border-color:#d6dde6!important;color:#1d1d1f!important}
+html body #novaWaBtn>svg:not(#ux0#ux1#ux2){width:18px!important;height:18px!important;stroke:#16a34a!important;flex:none}
+@media (max-width:800px){html body #novaWaBtn:not(#ux0#ux1#ux2){min-width:44px!important;height:44px!important;min-height:44px!important;padding:0 10px!important}html body #novaWaBtn .wa-lbl{display:none}}
 html body #btnQuickTheme:not(#ux0#ux1#ux2){display:none!important}
 html body .nx-sum .row>span:not(#ux0#ux1#ux2),html body .nova-stock-more-bar:not(#ux0#ux1#ux2){font-size:13px!important}
 html body #novaRepEmpty>strong:not(#ux0#ux1#ux2){font-size:16px!important}
@@ -387,8 +390,8 @@ html[data-nova-theme=light] #novaPageView :is(.inv-go-receive,.nova-inv-more>sum
  #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2){display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 14px;border-radius:12px;background:#1c2229;border:.8px solid #2c343e;color:#e8eef4;font-size:14px;cursor:pointer}
  #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2)::after{content:'\2190';opacity:.55}
  #novaPageView .inv-mg[open]>summary:not(#ux0#ux1#ux2)::after{content:'\2193'}
- #novaPageView .nova-inv-tools>.nx-i:not(#ux0#ux1#ux2){display:none}
  html[data-nova-theme=light] #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2){background:#fff;border-color:#dde2e8;color:#1d1d1f}}
+#novaPageView .nova-inv-tools>.nx-i:not(#ux0#ux1#ux2),#novaPageView .nova-page-header>.nx-i:not(#ux0#ux1#ux2){display:none!important}
 @media (max-width:800px){
  html body #novaPageView.nx-rep>:not(.nx-rail):not(.rep-top):not(#ux0#ux1#ux2){display:none!important}
  html body #novaPageView.nx-rep>.nx-rail:not(#ux0#ux1#ux2){display:block!important;position:static;overflow:visible;margin:0 0 12px;padding:0;background:transparent;border:0!important;width:auto!important;height:auto!important;inset:auto!important}
@@ -440,7 +443,10 @@ html[data-nova-theme=light] body #novaPageView .nova-data-table.nova-cards td:no
 }
 html body #novaPageView .nx-sum:not(:has(>.row)):not(#ux0#ux1#ux2){height:auto!important}
 html body #novaPageView .nx-sum:not(:has(>.row))>.big:not(#ux0#ux1#ux2){height:76px!important;flex:none!important;border-bottom:0!important}
-@media (max-width:800px){html body #novaPageView .nova-inv-tools:not(#ux0#ux1#ux2){display:grid!important;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:center}
+@media (max-width:800px){html body .pos-root .top-header:not(#ux0#ux1#ux2){flex-wrap:wrap!important;gap:8px!important}
+ html body .header-actions.nova-sale-actions:not(#ux0#ux1#ux2){display:flex!important;flex-wrap:wrap!important;max-width:100%!important;width:100%!important;overflow:visible!important}
+ html body .header-actions.nova-sale-actions>:is(#btnSaleLabels,#btnSaleInvoices,#btnSaleCustomers,#btnHeldInvoices,#activeSaleNumber):not(#ux0#ux1#ux2){width:auto!important;flex:1 1 auto!important;min-width:0!important;max-width:100%!important;padding:0 10px!important}
+ html body #novaPageView .nova-inv-tools:not(#ux0#ux1#ux2){display:grid!important;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:center}
  html body #novaPageView .nova-inv-tools>.nova-search-wrap:not(#ux0#ux1#ux2){grid-column:1/-1}
  html body #novaPageView .nova-inv-tools>.nova-inventory-action:not(#ux0#ux1#ux2){min-width:0!important;padding:0 6px!important}
  html body #novaPageView .nova-inv-tools>.nova-inventory-action svg:not(#ux0#ux1#ux2){display:none}}

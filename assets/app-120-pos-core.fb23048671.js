@@ -2865,7 +2865,7 @@
             });
           });
           return by;
-        }, ['nova-rx-sales-v1', RKEY, FK]);
+        }, ['nova-rx-sales-v1', 'nova-rx-returns-v1', FK]);
         const sold = key => clean((Number(foldState().sold[key]) || 0) + (soldTotalByKey().get(key) || 0));
         const need = lines => {
           const m = new Map();

@@ -19,7 +19,23 @@ button{touch-action:manipulation;cursor:pointer}
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:12px;background:#1d242d;color:var(--text);font-weight:800;font-size:14px;transition:background .15s,filter .15s,transform .1s}
 .btn:hover{background:#252d37}.btn:active{transform:scale(.98)}
-.btn.primary{background:var(--blue-strong);border-color:#5c91ad}.btn.primary:hover{background:#357aa3}
+.btn.primary{background:#15803d;border-color:#15803d;color:#fff}.btn.primary:hover{background:#166534}
+[data-action="ai"]{display:none!important}
+html[data-nova-theme=light]{color-scheme:light;--bg:#f5f5f7;--panel:#ffffff;--panel2:#f0f2f5;--card:#ffffff;--field:#ffffff;--line:#e3e8ee;--line2:#cfd7e0;--text:#1d1d1f;--muted:#566372;--dim:#566372;--blue:#0b6ea8;--blue-strong:#0b6ea8;--green:#15803d}
+html[data-nova-theme=light] .topbar,html[data-nova-theme=light] .action-bar{background:#ffffff;border-color:#e3e8ee}
+html[data-nova-theme=light] .btn{background:#f0f2f5;border-color:#cfd7e0;color:#1d1d1f}
+html[data-nova-theme=light] .btn:hover{background:#e4e8ee}
+html[data-nova-theme=light] .btn.primary{background:#15803d;border-color:#15803d;color:#fff}
+html[data-nova-theme=light] .btn.primary:hover{background:#166534}
+html[data-nova-theme=light] .stage{background:#eef2f6;border-color:#d5dce4}
+html[data-nova-theme=light] .step i{background:#e4e9ef;color:#1d1d1f}
+html[data-nova-theme=light] .step.active{background:#e6f3fa;border-color:#7cc6ea;color:#0b4f78}
+html[data-nova-theme=light] .step.active i{background:#0b6ea8;color:#fff}
+html[data-nova-theme=light] .med-tab,html[data-nova-theme=light] .queue-card,html[data-nova-theme=light] .empty,html[data-nova-theme=light] .test-row{background:#f7f8fa;color:#1d1d1f;border-color:#dde2e8}
+html[data-nova-theme=light] .med-tab.active{background:#e6f3fa;border-color:#0b6ea8;color:#0b4f78}
+html[data-nova-theme=light] .approval{background:#ecfdf3;border-color:#86efac;color:#166534}
+html[data-nova-theme=light] .approval.pending{background:#fffbeb;border-color:#f59e0b;color:#78350f}
+html[data-nova-theme=light] .approval input{background:#fff}
 .btn.danger{background:#2c1c21;border-color:#69414a;color:#ffc4ca}
 .btn.ghost{background:transparent}
 .btn.small{min-height:36px;padding:0 12px;font-size:12px;border-radius:10px}

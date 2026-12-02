@@ -17,8 +17,8 @@ html[data-nx-page=sticker] .card-head{background:var(--nx-bg-surface)}
 html[data-nx-page=sticker] .card-head h2{font-size:var(--nx-fs-md);font-weight:var(--nx-fw-bold)}
 html[data-nx-page=sticker] .btn{background:var(--nx-bg-surface);border-color:var(--nx-border-subtle);color:var(--nx-text-main);border-radius:var(--nx-r-2);font-weight:var(--nx-fw-semibold);transition:background-color var(--nx-dur-fast) var(--nx-ease),border-color var(--nx-dur-fast) var(--nx-ease),transform var(--nx-dur-fast) var(--nx-ease)}
 html[data-nx-page=sticker] .btn:hover{background:var(--nx-bg-elevated);border-color:var(--nx-border-focus)}
-html[data-nx-page=sticker] .btn.primary{background:var(--nx-accent);border-color:var(--nx-accent);color:var(--nx-on-accent)}
-html[data-nx-page=sticker] .btn.primary:hover{background:var(--nx-accent);filter:brightness(1.08)}
+html[data-nx-page=sticker] .btn.primary{background:#15803d;border-color:#15803d;color:#fff}
+html[data-nx-page=sticker] .btn.primary:hover{background:#166534;filter:none}
 html[data-nx-page=sticker] .btn.danger{background:transparent;border-color:var(--nx-danger);color:var(--nx-danger)}
 html[data-nx-page=sticker] .btn.ghost{background:transparent}
 html[data-nx-page=sticker] input:focus,html[data-nx-page=sticker] select:focus,html[data-nx-page=sticker] textarea:focus{border-color:var(--nx-border-focus)}

@@ -55,6 +55,7 @@
    permissions and page rendering stay exactly as they are. Desktop is unchanged. */
 (function () {
   'use strict';
+  if (/[?&]embed=/.test(location.search) || window.parent !== window) return;
   if (window.__novaBottomNav) return; window.__novaBottomNav = true;
   var ICON = {
     sale: 'M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6 M10 20.5h.01 M17 20.5h.01',
@@ -73,7 +74,6 @@
     ['invoices', 'الفواتير'],
     ['customers', 'العملاء'],
     ['tools', 'بحث'],
-    ['wa', 'المحادثات (واتساب)'],
     ['settings', 'الإعدادات']
   ];
   var MORE_PAGES = { customers: 1, invoices: 1, receiving: 1, reports: 1, settings: 1, tools: 1 };
@@ -158,7 +158,7 @@
     sheet.addEventListener('click', function (e) {
       if (e.target === sheet) { closeSheet(sheet, btn); return; }
       var b = e.target.closest && e.target.closest('[data-more]');
-      if (b) { closeSheet(sheet, null); var k = b.getAttribute('data-more'); if (k === 'wa') { var w = document.getElementById('novaWaBtn'); if (w) w.click(); } else if (k === 'delivery' && window.novaDelivery) window.novaDelivery.show(); else go(b.getAttribute('data-more')); }
+      if (b) { closeSheet(sheet, null); var k = b.getAttribute('data-more'); if (k === 'delivery' && window.novaDelivery) window.novaDelivery.show(); else go(k); }
     });
     sheet.__key = function (e) {
       if (e.key === 'Escape') { e.preventDefault(); closeSheet(sheet, btn); return; }

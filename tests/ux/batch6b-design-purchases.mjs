@@ -84,11 +84,15 @@ try {
       const prepBg = prepBtn && !prepBtn.disabled ? getComputedStyle(prepBtn).backgroundColor : '';
       const drugNameEl = document.querySelector('.needs-name');
       const drugCs = drugNameEl ? getComputedStyle(drugNameEl) : null;
+      const waBg = waLink ? getComputedStyle(waLink).backgroundColor : '';
+      const hasOverflow = document.documentElement.scrollWidth > window.innerWidth;
       return {
         hasAccountsLink: topText.includes('الحسابات'),
         hasOldReports: topText.includes('التقارير'),
         hasTools: topText.includes('الأدوات'),
         hasWaLink: !!waLink,
+        waBg,
+        hasOverflow,
         hasEmoji: emojiRe.test(panelText),
         hasOldLowLabel: panelText.includes('قربوا يخلصوا'),
         hasNewLowLabel: (document.getElementById('counterLowBtn')?.textContent || '').includes('نواقص'),
@@ -102,7 +106,7 @@ try {
     });
 
     ok(purRes.hasAccountsLink && !purRes.hasOldReports, `${vp.name} /purchases topbar shows الحسابات not التقارير`);
-    ok(!purRes.hasTools && !purRes.hasWaLink, `${vp.name} /purchases topbar omits الأدوات & WhatsApp icon`);
+    ok(!purRes.hasTools && purRes.hasWaLink && purRes.waBg !== 'rgb(21, 128, 61)' && !purRes.hasOverflow, `${vp.name} /purchases topbar omits الأدوات & shows non-green WhatsApp pill cleanly`);
     ok(!purRes.hasEmoji, `${vp.name} /purchases #panelNeeds has 0 emojis`);
     ok(!purRes.hasOldLowLabel && purRes.hasNewLowLabel, `${vp.name} /purchases low filter reads نواقص`);
     ok(!purRes.hasOldPinCopy && purRes.hasNewPinCopy, `${vp.name} /purchases uses رمز فتح النواقص copy`);

@@ -77,14 +77,14 @@ ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s
   const allBody = Object.values(A).map(v => v.body).join('\n');
   ck('UX2: one green primary + 8/12 radius tokens present', allBody.includes('--ux-go:#15803d') && allBody.includes('--ds-r-1:8px;--ds-r-2:12px'));
   ck('UX2/B4: top bar order البيع › الوردية › المخزون › الطلبيات', /data-page="sale">البيع<\/button><button class="nova-tab" data-page="shift"[^>]*>الوردية<\/button><button class="nova-tab" data-page="products"[^>]*>المخزون<\/button><a id="novaPurchasesNav"[^>]*>الطلبيات<\/a>/.test(ix));
-  ck('rcv42: purchases bar order البيع › الوردية › الطلبيات and الوردية shown', /<a href="\/#sale">البيع<\/a><a href="\/#shift">الوردية<\/a><a id="novaPurchasesNav"/.test(P['/purchases'].body) && !P['/purchases.css'].body.includes('a[href="/#shift"]:not(#nx0){display:none'));
+  ck('rcv42: purchases bar order البيع › الوردية › المخزون › الطلبيات and الوردية shown', /<a href="\/#sale">البيع<\/a><a href="\/#shift">الوردية<\/a><a data-nav-need href="\/#products">المخزون<\/a><a id="novaPurchasesNav"/.test(P['/purchases'].body) && !P['/purchases.css'].body.includes('a[href="/#shift"]:not(#nx0){display:none'));
   ck('rcv42: cashier on reports becomes the real shift view', allBody.includes("window.novaSwitchPage('reports', 'shift')"));
-  ck('rcv42/B4: top-bar WA icon & theme button hidden (WA lives in ⋯)', allBody.includes('html body #novaWaBtn:not(#ux0#ux1#ux2){display:none!important}') && allBody.includes('html body #btnQuickTheme:not(#ux0#ux1#ux2){display:none!important}'));
+  ck('Owner 2026-12-02: prominent WA pill visible & theme button hidden in topbar', allBody.includes('html body #novaWaBtn:not(#ux0#ux1#ux2){display:inline-flex!important') && allBody.includes('html body #btnQuickTheme:not(#ux0#ux1#ux2){display:none!important}'));
   ck('rcv42: WA prewarm + hover/touch early load', allBody.includes('window.__novaWaPrewarm=') && allBody.includes('closest(\x27#novaWaBtn\x27)) loadLazy()'));
   ck('rcv42: delivery retries without a stale token', allBody.includes('return send(method, path, body, null).then(function (r2) { needLogin = r2.status === 401;'));
   ck('rcv42: WA prewarm skipped on the English UI', allBody.includes("var pw=function(){if(document.documentElement.lang==='en')return;boot();"));
   ck('UX2: receiving opens on «استلام» when an order waits', allBody.includes('window.novaPurWaiting = waiting'));
-  ck('rcv42: no second WhatsApp item in ⋯ (the header icon is the one place, cedfd43)', !allBody.includes("b.id = 'uxWaItem'") && allBody.includes('novaWaBtn'));
+  ck('Owner 2026-12-02: no duplicate WhatsApp item in ⋯ or More sheet (#novaWaBtn is the one place)', !allBody.includes("ux-wa-item") && allBody.includes('novaWaBtn'));
 }
 
 // rcv42 (owner 2026-12-01 «اعمل كله» + «اعمل المناسب»)

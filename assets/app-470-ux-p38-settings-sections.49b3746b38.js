@@ -82,8 +82,12 @@
   });
   applyView(g,nav,'');
  }
- function place(){var g=document.querySelector('#novaPageView .nova-settings-grid[data-secs]');if(!g)return;var nav=document.querySelector('#novaPageView .nova-set-nav'),allLink=nav&&nav.querySelector('[data-set-sec="all"]');
-  [].forEach.call(g.children,function(c){if(!c.classList.contains('nova-setting-card')||c.getAttribute('data-sec'))return;var k=secOf(c);c.setAttribute('data-sec',k);
+ function place(){var g=document.querySelector('#novaPageView .nova-settings-grid[data-secs]');if(!g)return;
+  var raw=[].filter.call(g.children,function(c){return c.classList&&c.classList.contains('nova-setting-card')&&!c.getAttribute('data-sec')});
+  if(!raw.length)return;
+  var nav=document.querySelector('#novaPageView .nova-set-nav'),allLink=nav&&nav.querySelector('[data-set-sec="all"]');
+  if(gObs)gObs.disconnect();
+  raw.forEach(function(c){var k=secOf(c);c.setAttribute('data-sec',k);
    var hd=document.getElementById('set-sec-'+k);
    if(!hd){var idx=-1;SECS.forEach(function(s,i){if(s[0]===k)idx=i});hd=document.createElement('h2');hd.className='nova-set-sec';hd.id='set-sec-'+k;hd.textContent=T(SECS[idx][1],SECS[idx][2]);
     var next=null;for(var i=idx+1;i<SECS.length&&!next;i++)next=document.getElementById('set-sec-'+SECS[i][0]);g.insertBefore(hd,next);g.insertBefore(c,next);
@@ -92,8 +96,10 @@
   });
   var sinp=document.getElementById('novaSetSearch');
   applyView(g,nav,sinp?sinp.value:'');
+  if(gObs&&window.MutationObserver)gObs.observe(g,{childList:true});
  }
- var gObs=null;function hook(){enhance();var g=document.querySelector('#novaPageView .nova-settings-grid[data-secs]');if(!g&&gObs){gObs.disconnect();gObs=null;hook.g=null}if(g&&window.MutationObserver&&g!==hook.g){hook.g=g;if(gObs)gObs.disconnect();gObs=new MutationObserver(place);gObs.observe(g,{childList:true})}place()}
+ var gObs=null,hookPend=false;function hookNow(){hookPend=false;enhance();var g=document.querySelector('#novaPageView .nova-settings-grid[data-secs]');if(!g&&gObs){gObs.disconnect();gObs=null;hookNow.g=null}if(g&&window.MutationObserver&&g!==hookNow.g){hookNow.g=g;if(gObs)gObs.disconnect();gObs=new MutationObserver(function(){if(document.querySelector('#novaPageView .nova-settings-grid[data-secs]> .nova-setting-card:not([data-sec])'))place()});gObs.observe(g,{childList:true})}place()}
+ function hook(){if(hookPend)return;hookPend=true;Promise.resolve().then(hookNow)}
  var v=document.getElementById('novaPageView');if(v&&window.MutationObserver)new MutationObserver(hook).observe(v,{childList:true});hook();
  window.addEventListener('load',function(){if(document.body.dataset.activePage!=='settings')return;var c=document.getElementById('novaAuthCard');if(c&&c.children.length)return;var tb=document.querySelector('.nova-tab[data-page=settings]');if(tb)tb.click()});
 })();

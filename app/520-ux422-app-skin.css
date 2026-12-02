@@ -1320,7 +1320,7 @@ html[data-nova-theme=light] body .nova-prod-cards .nova-stock-out:not(#nx0),html
 @media (min-width:801px){
  html body #novaPageView.nx-frame.nx-rep #novaKpiPeriod,html body #novaPageView.nx-frame.nx-rep .rep-card,html body #novaPageView.nx-frame.nx-rep .nova-rep-bento>.nova-panel,html body #novaPageView.nx-frame.nx-rep #novaKpiTotals,html body #novaPageView.nx-frame.nx-rep #novaProfitSlow,html body #novaPageView.nx-frame.nx-rep #novaRepMoney{position:relative}
  html body #novaPageView.nx-frame.nx-rep .rep-share{position:absolute;top:8px;inset-inline-end:8px;z-index:5}
- html body #novaPageView.nx-frame.nx-rep #novaRepMoney>.rep-share,html body #novaPageView.nx-frame.nx-rep #novaKpiTotals>.rep-share{top:-56px;inset-inline-end:0}
+ html body #novaPageView.nx-frame.nx-rep #novaKpiTotals>.rep-share{top:-56px;inset-inline-end:0}
  html body #novaPageView.nx-frame.nx-rep .rep-share-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:9px;border:0;background:transparent;color:#8896a4;cursor:pointer}
  html body #novaPageView.nx-frame.nx-rep .rep-share-btn:hover{background:#1b222c;color:#cfe8f3}
  html body #novaPageView.nx-frame.nx-rep .rep-share-pop{position:absolute;top:36px;inset-inline-end:0;min-width:120px;padding:6px;border-radius:10px;background:#151b23;border:.8px solid #2c3743;box-shadow:0 10px 24px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:4px}
@@ -1556,11 +1556,11 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
 @media (min-width:801px){
  html body #novaPageView.nx-rep>.nx-rail>.nx-rail-h:not(#nx0):not(#nx1){display:none!important}
  html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#nx0):not(#nx1){display:grid!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:44px!important;gap:10px!important;height:auto!important}
- html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1):not(#nx2){box-sizing:border-box;height:44px!important;min-height:0!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:6px!important;padding:0 8px!important;border-radius:12px!important;background:#1c2229!important;border:.8px solid #2c343e!important;color:#e6edf3!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1){box-sizing:border-box;height:44px!important;min-height:0!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:6px!important;padding:0 8px!important;border-radius:12px!important;background:#1c2229!important;border:.8px solid #2c343e!important;color:#e6edf3!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
  html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item svg:not(#nx0){width:18px!important;height:18px!important;flex:none}
- html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1){background:#152936!important;border-color:rgba(56,189,248,.45)!important;color:#38bdf8!important;font-weight:700!important}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1):not(#nx2){background:#152936!important;border-color:rgba(56,189,248,.45)!important;color:#38bdf8!important;font-weight:700!important}
  html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1):not(#nx2):not(#nx3){background:#f3f5f8!important;border-color:#dfe3e8!important;color:#1d2833!important}
- html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1):not(#nx2):not(#nx3){background:#e6f5fd!important;border-color:#7cc6ea!important;color:#0a6a99!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1):not(#nx2):not(#nx3):not(#nx4){background:#e6f5fd!important;border-color:#7cc6ea!important;color:#0b4f78!important}
 }
 @media (min-width:801px){
  html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#nx0):not(#nx1):not(#nx2){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%!important;min-width:0!important;overflow:hidden}
