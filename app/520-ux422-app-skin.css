@@ -156,8 +156,6 @@ html body #displayChangeDue{font-size:36px!important;font-weight:800;line-height
 .nova-inv-tools .nova-search-wrap{width:min(340px,40vw)}
 .nova-inv-tools #novaFilter{height:42px!important;min-height:42px!important;margin:0!important;padding-inline-start:36px!important;background:#111418 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238896a4' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat right 11px center/16px!important;border:1px solid #2a313a!important;border-radius:10px!important}
 .nova-inv-tools .nova-inventory-action{display:inline-flex!important;align-items:center;gap:8px;height:42px!important;min-height:42px!important;padding:0 16px!important;border-radius:10px!important;font-size:14px!important;font-weight:700!important;white-space:nowrap;margin:0!important;width:auto!important}
-.nova-inv-tools .nova-inv-primary{background:#387e9e!important;border:1px solid #387e9e!important;color:#fff!important}
-.nova-inv-tools .nova-inv-primary:hover{background:#4590b2!important}
 .nova-inv-more>summary{width:42px!important;height:42px!important}
 .nova-inv-more .nova-kebab-pop{min-width:250px}
 .nova-inv-more .nova-kebab-pop .nova-inventory-action{width:100%!important;justify-content:flex-start;background:transparent!important;border:0!important;color:#dfe5ea!important;font-weight:600!important;text-decoration:none}
@@ -186,7 +184,6 @@ html body #displayChangeDue{font-size:36px!important;font-weight:800;line-height
 @media (max-width:780px){
  .nova-inv-tools{width:100%;flex-wrap:wrap!important}
  .nova-inv-tools .nova-search-wrap{width:100%;order:-1}
- .nova-inv-tools .nova-inv-primary{flex:1;justify-content:center}
 }
 /* UX-P35 about card: visible facts instead of hidden paragraphs */
 #novaAboutCard .nova-about{margin:8px 0 0;display:flex;flex-direction:column}
@@ -1257,7 +1254,6 @@ html[data-nova-theme=light] body .nova-prod-cards .nova-stock-out:not(#nx0),html
    rows with a dot slot each), «تصفية» (one card: التصنيف / المورد), then the two actions; small grey headings */
 @media (min-width:801px){
  html body #novaPageView.nova-inv2 .inv-rail{gap:6px}
- html body #novaPageView.nova-inv2 .inv-h{margin:8px 6px 0;font-size:12px;font-weight:700;color:#8896a4;letter-spacing:0}
  html body #novaPageView.nova-inv2 .inv-rail #novaStockChips:not(#nx0),html body #novaPageView.nova-inv2 .inv-group{gap:0!important;border-radius:12px;background:#12171e;border:.8px solid #222b36;overflow:hidden;flex:none}
  html body #novaPageView.nova-inv2 .inv-group{display:flex;flex-direction:column}
  html body #novaPageView.nova-inv2 .inv-rail .nova-stock-chip:not(#nx0){height:40px!important;min-height:40px!important;border:0!important;border-radius:0!important;background:transparent!important;padding:0 14px 0 14px!important;padding-inline-start:32px!important;font-weight:600!important}
@@ -1512,7 +1508,7 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
 @media (min-width:801px){
  html body #novaPageView :is(.nx-rail,.inv-rail):not(#nx0):not(#nx1){gap:10px!important;padding-top:12px!important}
  html body #novaPageView :is(.nx-rail,.inv-rail)>:not(#nx0){margin-top:0!important;margin-bottom:0!important;flex:none}
- html body #novaPageView :is(.nx-rail-h,.inv-h):not(#nx0):not(#nx1){height:44px!important;margin:0!important;padding:0 4px 6px!important;display:flex!important;align-items:flex-end!important;box-sizing:border-box;line-height:1.2}
+ html body #novaPageView .nx-rail-h:not(#nx0):not(#nx1){height:44px!important;margin:0!important;padding:0 4px 6px!important;display:flex!important;align-items:flex-end!important;box-sizing:border-box;line-height:1.2}
  html body #novaPageView :is(.nx-sum,.inv-sum):not(#nx0){display:flex!important;flex-direction:column!important;height:auto!important}
  html body #novaPageView :is(.nx-sum,.inv-sum)>.row:not(#nx0){height:44px!important;min-height:44px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box;flex:none}
  html body #novaPageView :is(.nx-sum,.inv-sum)>.big:not(#nx0){height:64px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;justify-content:center!important;box-sizing:border-box;flex:none}
