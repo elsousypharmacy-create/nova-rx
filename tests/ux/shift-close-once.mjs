@@ -60,7 +60,12 @@ try {
     const recs = await page.evaluate(() => JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1') || '[]'));
     ok(recs.length === 1, `${tag} offline double press + clicks + Enter = ${recs.length} closing`);
     if (desk) {   // QA (Hamilton): after an in-page close the column rebuilds — status + ONE green «افتح» at its bottom, no count/expense rows
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(900); await page.evaluate(() => window.dispatchEvent(new Event('nova-archive-loaded')));   // a real redraw trigger
+      await page.waitForTimeout(1700);   // ≥2.5 s after the close (accounting review): the summary, «افتح وردية جديدة» and print stay
+      const sm = await page.evaluate(() => { const s = document.getElementById('novaShiftSummary'), t = s && s.offsetParent ? s.innerText : '', g = document.querySelector('.nx-rail .nx-acts .btn-primary'), p = document.getElementById('novaShiftPrintAfter');
+        return { t, rail: g && g.offsetParent ? g.innerText.trim() : '', print: !!(p && p.offsetParent) }; });
+      ok(/رصيد الافتتاح\s*100\.00/.test(sm.t) && /المتوقع في الدرج\s*167\.75/.test(sm.t) && /النقدي المعدود\s*160\.00/.test(sm.t) && /الفرق\s*-7\.75/.test(sm.t) && /تقفيل/.test(sm.t), `${tag} 2.5 s after close + redraw: summary shows opening, expected, counted, diff`);
+      ok(sm.rail === 'افتح وردية جديدة' && sm.print, `${tag} column button «${sm.rail}», print visible ${sm.print}`);
       const r = await page.evaluate(() => ({ st: document.querySelector('.nx-rail .nx-sum b').innerText.trim(), rows: [...document.querySelectorAll('.nx-rail :is([data-shift-go],#novaShiftExpGo)')].length,
         greens: [...document.querySelectorAll('#novaPageView .btn-primary')].filter(b => b.offsetParent).map(b => b.id + (b.closest('.nx-acts') ? '@rail' : '')), dlg: document.querySelectorAll('.nova-shift-modal').length }));
       ok(r.st === 'مقفولة' && r.rows === 0 && r.greens.length === 1 && /@rail$/.test(r.greens[0]) && r.dlg === 0, `${tag} column after close ${JSON.stringify(r)}`);
