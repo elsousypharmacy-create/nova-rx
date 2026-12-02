@@ -137,7 +137,8 @@
   (function (p, mo) {
     if (p) (mo = new MutationObserver(function () { if (p.classList.contains('open') && !window.__nova190Ready) { mo.disconnect(); loadLazy(); } })).observe(p, { attributes: true, attributeFilter: ['class'] });
   })(document.getElementById('novaLabelsPanel'));
-  ['pointerover', 'pointerdown', 'focusin'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!lazyPromise && e.target && e.target.closest && e.target.closest('#novaWaBtn')) loadLazy(); }, { capture: true, passive: true }); });
+  ['pointerover', 'pointerdown', 'focusin'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!lazyPromise && e.target && e.target.closest) { if (e.target.closest('#novaWaBtn')) loadLazy(); else if (e.target.closest('#btnCheckout,#btnOpenCheckout')) loadLazy(); } }, { capture: true, passive: true }); });
+  document.addEventListener('keydown', function (e) { if (!lazyPromise && e.key === 'F9') loadLazy(); }, true);
   window.addEventListener('hashchange', checkLazy);
   document.addEventListener('click', function (e) { var t = e.target && e.target.closest && e.target.closest('.nova-tab[data-page]'); if (t && LAZY_PAGES[t.getAttribute('data-page')]) loadLazy(); }, true);
   function boot() {
@@ -147,8 +148,8 @@
       mo.observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
     }
     var idle = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(function () { loadLazy(); }, { timeout: 4000 }); };
-    if (document.readyState === 'complete') setTimeout(idle, 2500);
-    else window.addEventListener('load', function () { setTimeout(idle, 2500); });
+    if (document.readyState === 'complete') setTimeout(idle, 12000);
+    else window.addEventListener('load', function () { setTimeout(idle, 12000); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

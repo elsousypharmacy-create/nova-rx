@@ -225,55 +225,116 @@
   }
   return next;
  }
+ const EXCL_SEL='script,style,option,.nova-data-table tbody,.cust-name,.nx-rail-name,#novaCustChipName,.cust-phone,.sugg-primary,.sugg-sub,.past-item-row,.past-inv-card,.offer-item,.invoice-table tbody,#receiptSlipContent';
  function uiText(node){
   const parent=node.parentElement;
   if(!parent)return false;
-  if(parent.closest('script,style,option,.nova-data-table tbody,.cust-name,.nx-rail-name,#novaCustChipName,.cust-phone,.sugg-primary,.sugg-sub,.past-item-row,.past-inv-card,.offer-item,.invoice-table tbody,#receiptSlipContent'))return false;
+  if(parent.closest(EXCL_SEL))return false;
   return true;
  }
- let busy=false;
- function apply(){
-  if(busy)return;busy=true;
-  const lang=localStorage.getItem(langKey)==='en'?'en':'ar';
-  const dir=lang==='ar'?'rtl':'ltr';
-  if(document.documentElement.lang!==lang)document.documentElement.lang=lang;if(document.documentElement.dir!==dir)document.documentElement.dir=dir;
-  document.body.classList.toggle('lang-ar',lang==='ar');
-  document.body.classList.toggle('lang-en',lang==='en');
-  document.querySelectorAll('#novaPageView [dir]').forEach(el=>{if(el.getAttribute('dir')!==dir)el.setAttribute('dir',dir)});
-  document.querySelectorAll('.nova-lang-btn').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-  for(const node of nodes){
-   let source=preserved.get(node);
-   const val=translateText(source===undefined?node.nodeValue:source,lang);
-   if(node.nodeValue===val){if(source===undefined)preserved.set(node,val);continue}
-   if(!uiText(node))continue;
-   if(source===undefined)preserved.set(node,node.nodeValue);
-   node.nodeValue=val;
+ function translateAttrs(el,lang){
+  for(const attr of ['placeholder','title','aria-label']){
+   if(!el.hasAttribute(attr))continue;
+   const key='novaOriginal'+attr.replace(/-([a-z])/g,(_,c)=>c.toUpperCase());let original=el.dataset[key];
+   if(original===undefined){original=el.getAttribute(attr);el.dataset[key]=original}
+   if(lang==='ar'&&el.getAttribute(attr)===original&&!/[A-Za-z]{2,}/.test(original))continue;
+   const extra={
+    'Search customer by name or phone... (Press Enter to skip)':lang==='ar'?'اسم العميل أو رقم موبايله، أو Enter للتخطي':'Search customer by name or phone... (Enter to skip)',
+    'Scan barcode or type medicine name...':lang==='ar'?'امسح الباركود أو اكتب اسم الدواء...':'Scan barcode or type medicine name...',
+    'Search product name or scan barcode...':lang==='ar'?'ابحث عن دواء أو امسح الباركود...':'Search product name or scan barcode...',
+    'بحث بالاسم أو الرقم أو الباركود':lang==='en'?'Search by name, number, or barcode':'بحث بالاسم أو الرقم أو الباركود',
+    'تحديث التطبيق':lang==='en'?'Refresh app':'تحديث التطبيق',
+    'التنقل الرئيسي':lang==='en'?'Main navigation':'التنقل الرئيسي',
+    'المحادثات (واتساب)':lang==='en'?'Conversations (WhatsApp)':'المحادثات (واتساب)'
+   };
+   const waM=/^المحادثات \(واتساب\) — (\d+) غير مقروء$/.exec(original);
+   if(waM)extra[original]=lang==='en'?'Conversations (WhatsApp) — '+waM[1]+' unread':original;
+   const tv=extra[original]||translateText(original,lang);if(el.getAttribute(attr)!==tv)el.setAttribute(attr,tv);
   }
-  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{
-   for(const attr of ['placeholder','title','aria-label']){
-    if(!el.hasAttribute(attr))continue;
-    const key='novaOriginal'+attr.replace(/-([a-z])/g,(_,c)=>c.toUpperCase());let original=el.dataset[key];
-    if(original===undefined){original=el.getAttribute(attr);el.dataset[key]=original}
-    const extra={
-      'Search customer by name or phone... (Press Enter to skip)':lang==='ar'?'اسم العميل أو رقم موبايله، أو Enter للتخطي':'Search customer by name or phone... (Enter to skip)',
-      'Scan barcode or type medicine name...':lang==='ar'?'امسح الباركود أو اكتب اسم الدواء...':'Scan barcode or type medicine name...',
-      'Search product name or scan barcode...':lang==='ar'?'ابحث عن دواء أو امسح الباركود...':'Search product name or scan barcode...',
-      'بحث بالاسم أو الرقم أو الباركود':lang==='en'?'Search by name, number, or barcode':'بحث بالاسم أو الرقم أو الباركود',
-      'تحديث التطبيق':lang==='en'?'Refresh app':'تحديث التطبيق',
-      'التنقل الرئيسي':lang==='en'?'Main navigation':'التنقل الرئيسي',
-      'المحادثات (واتساب)':lang==='en'?'Conversations (WhatsApp)':'المحادثات (واتساب)'
-    };
-    const waM=/^المحادثات \(واتساب\) — (\d+) غير مقروء$/.exec(original);
-    if(waM)extra[original]=lang==='en'?'Conversations (WhatsApp) — '+waM[1]+' unread':original;
-    const tv=extra[original]||translateText(original,lang);if(el.getAttribute(attr)!==tv)el.setAttribute(attr,tv);
+ }
+ function translateTextNode(node,lang){
+  const cur=node.nodeValue;
+  let source=preserved.get(node);
+  const base=source===undefined?cur:source;
+  if(lang==='ar'&&source===undefined&&!/[A-Za-z]{2,}/.test(base))return;
+  const val=translateText(base,lang);
+  if(cur===val){if(source===undefined)preserved.set(node,val);return}
+  if(!uiText(node))return;
+  if(source===undefined)preserved.set(node,cur);
+  node.nodeValue=val;
+ }
+ function translateSubtree(root,lang){
+  if(!root)return;
+  if(root.nodeType===3){translateTextNode(root,lang);return}
+  if(root.nodeType!==1||root.closest(EXCL_SEL))return;
+  const dir=lang==='ar'?'rtl':'ltr';
+  if(root.id==='novaPageView'||root.closest('#novaPageView')){
+   if(root.hasAttribute('dir')&&root.getAttribute('dir')!==dir)root.setAttribute('dir',dir);
+   root.querySelectorAll('[dir]').forEach(el=>{if(el.getAttribute('dir')!==dir)el.setAttribute('dir',dir)});
+  }
+  translateAttrs(root,lang);
+  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{if(!el.closest(EXCL_SEL))translateAttrs(el,lang)});
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
+   acceptNode:n=>{
+    if(n.nodeType===1){
+     if(n.matches('script,style,option,.cust-name,.nx-rail-name,#novaCustChipName,.cust-phone,.sugg-primary,.sugg-sub,.past-item-row,.past-inv-card,.offer-item,#receiptSlipContent')||(n.tagName==='TBODY'&&n.closest('.nova-data-table,.invoice-table')))return NodeFilter.FILTER_REJECT;
+     return NodeFilter.FILTER_SKIP;
+    }
+    return NodeFilter.FILTER_ACCEPT;
    }
   });
-  busy=false;
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  for(let i=0;i<nodes.length;i++)translateTextNode(nodes[i],lang);
  }
- let scheduled=false;
- const observer=new MutationObserver(()=>{if(busy||scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;apply()})});
+ let busy=false;
+ function apply(roots){
+  if(busy)return;busy=true;
+  try{
+   const lang=localStorage.getItem(langKey)==='en'?'en':'ar';
+   const dir=lang==='ar'?'rtl':'ltr';
+   if(document.documentElement.lang!==lang)document.documentElement.lang=lang;
+   if(document.documentElement.dir!==dir)document.documentElement.dir=dir;
+   document.body.classList.toggle('lang-ar',lang==='ar');
+   document.body.classList.toggle('lang-en',lang==='en');
+   if(!roots){
+    document.querySelectorAll('.nova-lang-btn').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
+    translateSubtree(document.body,lang);
+   }else{
+    for(const r of roots){
+     if(!r||!r.isConnected)continue;
+     if(r.nodeType===1&&(r.classList.contains('nova-lang-btn')||r.querySelector('.nova-lang-btn'))){
+      document.querySelectorAll('.nova-lang-btn').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
+     }
+     translateSubtree(r,lang);
+    }
+   }
+  }finally{busy=false}
+ }
+ let scheduled=false;const pending=new Set();
+ const observer=new MutationObserver(recs=>{
+  if(busy)return;
+  const lang=localStorage.getItem(langKey)==='en'?'en':'ar';
+  for(let i=0;i<recs.length;i++){
+   const rec=recs[i];
+   if(rec.type==='characterData'){
+    const t=rec.target;
+    if(t&&t.nodeType===3&&(lang==='en'||/[A-Za-z]{2,}/.test(t.nodeValue))&&uiText(t))pending.add(t);
+    continue;
+   }
+   const p=rec.target;
+   if(!p||p.nodeType!==1||p.closest(EXCL_SEL))continue;
+   for(let j=0;j<rec.addedNodes.length;j++){
+    const n=rec.addedNodes[j];
+    if(n.nodeType===1){if(!n.closest(EXCL_SEL))pending.add(n)}
+    else if(n.nodeType===3&&(lang==='en'||/[A-Za-z]{2,}/.test(n.nodeValue))&&uiText(n))pending.add(n);
+   }
+  }
+  if(!pending.size||scheduled)return;
+  scheduled=true;
+  const flush=()=>{scheduled=false;const batch=[...pending];pending.clear();apply(batch)};
+  if(typeof requestAnimationFrame==='function'&&document.visibilityState!=='hidden')requestAnimationFrame(flush);
+  else setTimeout(flush,16);
+ });
  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
  /* Delegated: the settings page renders these buttons after load, so per-button listeners never bound. */
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nova-lang-btn');if(!b)return;try{localStorage.setItem(langKey,b.dataset.lang)}catch(_){}apply();try{window.dispatchEvent(new CustomEvent('nova:lang-change',{detail:{lang:b.dataset.lang}}))}catch(_){}const t=document.querySelector('.nova-tab.active');if(t&&t.dataset.page&&t.dataset.page!=='sale')setTimeout(()=>{t.click();apply()},0)});

@@ -66,17 +66,21 @@ export function measureRepoSizes(rootDir = DEFAULT_ROOT) {
   }
 
   const localCssFiles = new Set();
+  const lazyJsFiles = new Set(), lazyCssFiles = new Set();
   for (const m of html.matchAll(/<link\b([^>]*)>/gi)) {
     const attrs = m[1] || '';
-    if (!/\brel\s*=\s*(?:"[^"]*\bstylesheet\b[^"]*"|'[^']*\bstylesheet\b[^']*'|stylesheet\b)/i.test(attrs)) {
-      continue;
-    }
     const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i);
     if (!hrefMatch) continue;
     const href = hrefMatch[1] || hrefMatch[2] || hrefMatch[3] || '';
-    if (!isExternalUrl(href)) {
-      const rel = normalizeLocalRef(href);
-      if (rel) localCssFiles.add(rel);
+    if (isExternalUrl(href)) continue;
+    const rel = normalizeLocalRef(href);
+    if (!rel) continue;
+    if (/\brel\s*=\s*(?:"[^"]*\bstylesheet\b[^"]*"|'[^']*\bstylesheet\b[^']*'|stylesheet\b)/i.test(attrs)) {
+      localCssFiles.add(rel);
+    } else if (/\bdata-nova-lazy-css\b/i.test(attrs)) {
+      lazyCssFiles.add(rel);
+    } else if (/\bdata-nova-lazy\b/i.test(attrs)) {
+      lazyJsFiles.add(rel);
     }
   }
 
@@ -107,15 +111,21 @@ export function measureRepoSizes(rootDir = DEFAULT_ROOT) {
   }
 
   const totalJsCssBytes = inlineJsBytes + inlineCssBytes + externalJsBytes + externalCssBytes;
+  let lazyJsBytes = 0, lazyCssBytes = 0;
+  for (const rel of lazyJsFiles) { const abs = path.resolve(rootDir, rel); if (abs.startsWith(rootDir) && fs.existsSync(abs) && fs.statSync(abs).isFile()) lazyJsBytes += fs.statSync(abs).size; }
+  for (const rel of lazyCssFiles) { const abs = path.resolve(rootDir, rel); if (abs.startsWith(rootDir) && fs.existsSync(abs) && fs.statSync(abs).isFile()) lazyCssBytes += fs.statSync(abs).size; }
 
   return {
     indexHtmlBytes,
     totalJsCssBytes,
+    lazyPrefetchBytes: lazyJsBytes + lazyCssBytes,
     breakdown: {
       inlineJsBytes,
       inlineCssBytes,
       externalJsBytes,
       externalCssBytes,
+      lazyJsBytes,
+      lazyCssBytes,
     },
     externalAssets,
     missingAssets,
@@ -196,7 +206,8 @@ function main() {
     `Breakdown: inlineJS=${fmtKb(result.breakdown.inlineJsBytes)}, ` +
     `inlineCSS=${fmtKb(result.breakdown.inlineCssBytes)}, ` +
     `extJS=${fmtKb(result.breakdown.externalJsBytes)}, ` +
-    `extCSS=${fmtKb(result.breakdown.externalCssBytes)}`
+    `extCSS=${fmtKb(result.breakdown.externalCssBytes)}, ` +
+    `lazyPrefetch=${fmtKb((result.breakdown.lazyJsBytes || 0) + (result.breakdown.lazyCssBytes || 0))} (JS ${fmtKb(result.breakdown.lazyJsBytes || 0)} + CSS ${fmtKb(result.breakdown.lazyCssBytes || 0)})`
   );
   if (result.missingAssets.length) {
     console.log(`Note: referenced local assets not found on disk: ${result.missingAssets.join(', ')}`);

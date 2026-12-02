@@ -343,9 +343,16 @@
           ranked.sort((a, b) => b.sc - a.sc || a.i - b.i);
           return ranked.slice(0, limit).map(x => x.p);
         };
-        return { search, products, len: products.length, first: products[0], last: products[products.length - 1] };
+        const rawCodes = new Map(), byId = new Map();
+        for (let i = 0; i < products.length; i++) {
+          const p = products[i];
+          if (p.barcode && !rawCodes.has(p.barcode)) rawCodes.set(p.barcode, p);
+          if (p.id && !byId.has(p.id)) byId.set(p.id, p);
+          if (p.barcode && !byId.has(p.barcode)) byId.set(p.barcode, p);
+        }
+        return { search, barcodes, rawCodes, byId, products, len: products.length, first: products[0], last: products[products.length - 1] };
       };
-      let activeSearchIdx = null;
+      let activeSearchIdx = null, idxWarmTm = 0;
       const getSearchIndex = () => {
         const list = (window.NOVA_DEMO && Array.isArray(window.NOVA_DEMO.products)) ? window.NOVA_DEMO.products : DEMO_PRODUCTS;
         if (!activeSearchIdx || activeSearchIdx.products !== list || activeSearchIdx.len !== list.length || activeSearchIdx.first !== list[0] || activeSearchIdx.last !== list[list.length - 1]) {
@@ -353,18 +360,23 @@
         }
         return activeSearchIdx;
       };
-      window.addEventListener("nova-catalog", () => { activeSearchIdx = null; });
+      const warmSearchIndex = () => {
+        if (idxWarmTm) return;
+        const idle = window.requestIdleCallback || (f => setTimeout(f, 80));
+        idxWarmTm = idle(() => { idxWarmTm = 0; try { getSearchIndex(); } catch (_) {} }, { timeout: 400 });
+      };
+      window.addEventListener("nova-catalog", () => { activeSearchIdx = null; warmSearchIndex(); });
       const searchProducts = (q, limit = 40) => getSearchIndex().search(q, limit);
       const findExactBarcodeProduct = q => {
         const raw = String(q ?? "").trim(), nq = normCode(raw);
         if (!raw) return null;
-        const list = (window.NOVA_DEMO && Array.isArray(window.NOVA_DEMO.products)) ? window.NOVA_DEMO.products : DEMO_PRODUCTS;
-        const hit = list.find(p => p.barcode === raw || (nq && (normCode(p.barcode) === nq || (p.gtin && normCode(p.gtin) === nq) || (Array.isArray(p.barcodes) && p.barcodes.some(b => normCode(b) === nq))))) || null;
+        const idx = getSearchIndex(), byNorm = k => { const i = k ? idx.barcodes.get(k) : undefined; return i !== undefined ? idx.products[i] : null; };
+        const hit = idx.rawCodes.get(raw) || byNorm(nq) || null;
         if (hit) return hit; // #109 GS1 DataMatrix / #108 extra barcodes run only after a miss; work before 594 (lazy) loads and offline; the refusal toast is queued so the caller's «not found» toast cannot replace it
         const gm = /^(?:\][A-Za-z]\d)?\x1d?01(\d{14})(?:17(\d{6}))?/.exec(raw);
-        if (gm) { const g = window.novaGs1 && window.novaGs1.parse ? window.novaGs1.parse(raw) : { gtin: gm[1], ean13: gm[1][0] === '0' ? gm[1].slice(1) : gm[1], expired: gm[2] ? ('20' + gm[2].slice(0, 2) + '-' + gm[2].slice(2, 4) + '-' + (gm[2].slice(4, 6) === '00' ? '31' : gm[2].slice(4, 6))) < new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : false }; if (g && g.expired) { setTimeout(() => showToast('تم رفض العبوة: منتهية الصلاحية', 'error'), 0); return null; } if (g && g.gtin) return list.find(p => normCode(p.barcode) === g.gtin || (g.ean13 && normCode(p.barcode) === g.ean13) || (p.gtin && normCode(p.gtin) === g.gtin)) || null; }
+        if (gm) { const g = window.novaGs1 && window.novaGs1.parse ? window.novaGs1.parse(raw) : { gtin: gm[1], ean13: gm[1][0] === '0' ? gm[1].slice(1) : gm[1], expired: gm[2] ? ('20' + gm[2].slice(0, 2) + '-' + gm[2].slice(2, 4) + '-' + (gm[2].slice(4, 6) === '00' ? '31' : gm[2].slice(4, 6))) < new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : false }; if (g && g.expired) { setTimeout(() => showToast('تم رفض العبوة: منتهية الصلاحية', 'error'), 0); return null; } if (g && g.gtin) return byNorm(g.gtin) || byNorm(g.ean13) || null; }
         const ak = nq && (window.novaAltBarcodes ? window.novaAltBarcodes.lookup(nq) : (() => { try { const al = JSON.parse(localStorage.getItem('nova-rx-alt-barcodes') || '[]'); for (const a of al) if (a && a.code === nq) return a.itemKey; } catch (_) {} return null; })());
-        return ak ? (list.find(p => p.id === ak || p.barcode === ak) || null) : null;
+        return ak ? (idx.byId.get(ak) || null) : null;
       };
       const UNIT_ALIAS = { mg: "مجم", مجم: "mg", مج: "mg", ملجم: "mg", g: "جم", جم: "g", جرام: "g", ml: "مل", مل: "ml", tab: "قرص", tabs: "قرص", قرص: "tabs", اقراص: "tabs", حبه: "tabs" };
       const highlightText = (text, query) => {
@@ -2634,7 +2646,8 @@
             });
             return { lots, cost: round2(cost) };
           },
-          isCancelled(saleId) { return retAll().some(r => r.saleId === saleId && r.kind === 'cancel'); },
+          cancelledSet() { return novaMemo('cancelledSet', () => { const s = new Set(); retAll().forEach(r => { if (r && r.kind === 'cancel') s.add(r.saleId); }); return s; }, [RKEY]); },
+          isCancelled(saleId) { return this.cancelledSet().has(saleId); },
           // Cancellation = return of everything still returnable, never an edit. Needs a reason, a role allowed to cancel, and a second named person approving (local names only; there is no login yet).
           CANCEL_ROLES: ['manager', 'owner'],
           cancelSale(sale, o) {
@@ -2780,7 +2793,9 @@
           if (typeof renderInvoice === 'function' && state && state.invoiceLines) renderInvoice();
           return { ok: true };
         };
-        const hasLots = key => { const k = keyOf(key); return !!k && (rawLotsRO().some(x => x.key === k) || fracsRO().some(x => x.key === k)); };
+        const rawLotsByKey = () => novaMemo('rawLotsByKey', () => { const m = new Map(); rawLotsRO().forEach(x => { let a = m.get(x.key); if (!a) m.set(x.key, a = []); a.push(x); }); return m; }, [LK]);
+        const fracsByKey = () => novaMemo('fracsByKey', () => { const m = new Map(); fracsRO().forEach(x => { let a = m.get(x.key); if (!a) m.set(x.key, a = []); a.push(x); }); return m; }, [AK]);
+        const hasLots = key => { const k = keyOf(key); return !!k && (rawLotsByKey().has(k) || fracsByKey().has(k)); };
         // ARCH-01: invoices moved to the archive leave their stock effect here (small, in localStorage): per item box units sold
         // (`sold`) and per lot units taken (`lots`). `pending` = ids being moved right now (counted by the fold, skipped in the list).
         const FK = 'nova-rx-sales-fold-v1';
@@ -2788,12 +2803,12 @@
         const pendingSet = () => novaMemo('foldPending', () => new Set(foldState().pending), [FK]);
         const lotList = k => {
           const map = new Map();
-          rawLotsRO().filter(x => x.key === k).forEach(x => {
+          (rawLotsByKey().get(k) || []).forEach(x => {
             const id = x.lot + ' ' + x.expiry;
             if (!map.has(id)) map.set(id, { key: k, lot: x.lot, expiry: x.expiry, receivedQty: 0, onHand: 0, cost: Number(x.cost) || 0, location: String(x.location || '') });
             const e = map.get(id); e.receivedQty += x.qty; e.onHand += x.qty; { const p = Number(x.price); if (Number.isFinite(p) && p > 0) e.price = p; }
           });
-          fracsRO().filter(x => x.key === k).forEach(x => {
+          (fracsByKey().get(k) || []).forEach(x => {
             const id = x.lot + ' ' + x.expiry; // same id as the receipt rows and the fold (NUL), else the open-box part became a separate lot
             if (!map.has(id)) map.set(id, { key: k, lot: x.lot, expiry: x.expiry, receivedQty: 0, onHand: 0, cost: Number(x.cost) || 0, location: '' });
             const e = map.get(id); e.onHand = clean(e.onHand + x.qty);
@@ -2904,7 +2919,19 @@
           return ok;
         };
         const holds = () => { try { const a = JSON.parse(localStorage.getItem(HK) || '[]'); const t = Date.now(); return Array.isArray(a) ? a.filter(h => h && h.exp > t) : []; } catch (_) { return []; } };
-        const findProd = key => DEMO_PRODUCTS.find(x => (x.barcode || x.name) === key || x.id === key);
+        let _pmSig = '', _pm = new Map();
+        const findProd = key => {
+          const sig = DEMO_PRODUCTS.length + '|' + (DEMO_PRODUCTS[0] && (DEMO_PRODUCTS[0].barcode || DEMO_PRODUCTS[0].name)) + '|' + (DEMO_PRODUCTS[DEMO_PRODUCTS.length - 1] && (DEMO_PRODUCTS[DEMO_PRODUCTS.length - 1].barcode || DEMO_PRODUCTS[DEMO_PRODUCTS.length - 1].name));
+          if (_pmSig !== sig) {
+            _pmSig = sig; _pm = new Map();
+            for (let i = 0; i < DEMO_PRODUCTS.length; i++) {
+              const x = DEMO_PRODUCTS[i]; if (!x) continue;
+              const k = x.barcode || x.name; if (k && !_pm.has(k)) _pm.set(k, x);
+              if (x.id && !_pm.has(x.id)) _pm.set(x.id, x);
+            }
+          }
+          return _pm.get(key);
+        };
         const limit = key => { const p = findProd(key); return p && Number.isFinite(p.stock) ? p.stock : null; };
         const lineBoxQty = (l, qOverride) => {
           const q = qOverride !== undefined ? qOverride : (Number(l && l.qty) || 0);
@@ -2917,21 +2944,22 @@
           if (!c.ok) return c;
           return { ok: true, value: c.stockFraction };
         };
-        const sold = key => {
-          let n = Number(foldState().sold[key]) || 0; const skip = pendingSet();
+        const soldTotalByKey = () => novaMemo('soldTotalByKey', () => {
+          const by = new Map(), skip = pendingSet();
           (window.novaSales.listRO || window.novaSales.list)().forEach(s => {
             if (skip.has(s.id)) return;
             const rq = window.novaSales.returnedQty(s.id);
             s.lines.forEach((l, i) => {
-              if (keyOf(l) !== key) return;
               const net = (Number(l.qty) || 0) - (rq[i] || 0);
               if (net <= 0) return;
-              const f = Number(l.unitFactor) > 0 ? Number(l.unitFactor) : 1;
-              n += f > 1 ? net / f : (lineBoxQty(l, net).value || net);
+              const kk = keyOf(l), f = Number(l.unitFactor) > 0 ? Number(l.unitFactor) : 1;
+              const add = f > 1 ? net / f : (lineBoxQty(l, net).value || net);
+              by.set(kk, (by.get(kk) || 0) + add);
             });
           });
-          return clean(n);
-        };
+          return by;
+        }, ['nova-rx-sales-v1', RKEY, FK]);
+        const sold = key => clean((Number(foldState().sold[key]) || 0) + (soldTotalByKey().get(key) || 0));
         const need = lines => {
           const m = new Map();
           for (const l of lines || []) {

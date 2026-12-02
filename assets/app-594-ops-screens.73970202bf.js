@@ -12468,7 +12468,7 @@
         if (!isAutoEnabled()) return;
         var num = ev && ev.detail && ev.detail.id != null ? String(ev.detail.id) : '';
         if (!num || !window.novaSales || typeof window.novaSales.list !== 'function') return;
-        var sale = null, all = window.novaSales.list();
+        var sale = null, all = (window.novaSales.listRO || window.novaSales.list)();
         for (var i = 0; i < all.length; i++) { if (String(all[i].number) === num) { sale = all[i]; break; } }
         if (!sale) return;
         var cash = sale.payment === 'cash';
