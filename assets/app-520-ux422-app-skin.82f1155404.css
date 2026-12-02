@@ -930,7 +930,6 @@ html body #checkoutModal .modal-card:not(#nx0){position:relative!important}
 #novaPageView[data-view=shift][data-shift-state=open] #novaShiftOpenBox,#novaPageView.nx-frame[data-view=shift] :is(#novaViewHead,#novaShiftExpBar):not(#nx0),#novaPageView[data-shift-state=closed] #novaShiftDo,#novaPageView[data-shift-state=open] .sh-c,#novaPageView[data-shift-state=closed] .sh-o{display:none!important}
 #novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBody,#novaPageView[data-view=shift][data-shift-state=closed] #novaShiftExpBar{display:none!important}
 #novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed]{padding:14px 16px!important}
-#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBox{margin-bottom:0!important}
 #novaPageView[data-view=shift] [data-shift-sale] span{color:var(--ui-muted,#9aa6b2)}
 #novaPageView[data-view=shift] .nova-shift-acts:not(#nx0){display:flex!important;gap:8px!important;margin-top:6px}
 #novaPageView[data-view=shift] :is(#novaShiftDo,.nx-acts>#novaShiftOpenBtn):not(#nx0){width:100%;min-height:56px!important;font-size:17px!important;font-weight:800!important;border-radius:14px!important;display:inline-flex;align-items:center;justify-content:center;gap:10px}

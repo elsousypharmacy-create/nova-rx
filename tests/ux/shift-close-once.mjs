@@ -65,6 +65,10 @@ try {
       const sm = await page.evaluate(() => { const s = document.getElementById('novaShiftSummary'), t = s && s.offsetParent ? s.innerText : '', g = document.querySelector('.nx-rail .nx-acts .btn-primary'), p = document.getElementById('novaShiftPrintAfter');
         return { t, rail: g && g.offsetParent ? g.innerText.trim() : '', print: !!(p && p.offsetParent) }; });
       ok(/رصيد الافتتاح\s*100\.00/.test(sm.t) && /المتوقع في الدرج\s*167\.75/.test(sm.t) && /النقدي المعدود\s*160\.00/.test(sm.t) && /الفرق\s*-7\.75/.test(sm.t) && /تقفيل/.test(sm.t), `${tag} 2.5 s after close + redraw: summary shows opening, expected, counted, diff`);
+      await page.click('#novaShiftPrintAfter'); await page.waitForTimeout(500);   // after-close print opens the shift report with the closing's numbers
+      const rp = await page.evaluate(() => { const m = document.getElementById('novaDayReportModal'); return m ? m.textContent : ''; });
+      ok(/167\.75/.test(rp) && /160\.00/.test(rp), `${tag} after-close «طباعة تقرير الوردية» opens the report (expected 167.75, counted 160) ${rp.length}`);
+      await page.keyboard.press('Escape');
       ok(sm.rail === 'افتح وردية جديدة' && sm.print, `${tag} column button «${sm.rail}», print visible ${sm.print}`);
       const r = await page.evaluate(() => ({ st: document.querySelector('.nx-rail .nx-sum b').innerText.trim(), rows: [...document.querySelectorAll('.nx-rail :is([data-shift-go],#novaShiftExpGo)')].length,
         greens: [...document.querySelectorAll('#novaPageView .btn-primary')].filter(b => b.offsetParent).map(b => b.id + (b.closest('.nx-acts') ? '@rail' : '')), dlg: document.querySelectorAll('.nova-shift-modal').length }));
