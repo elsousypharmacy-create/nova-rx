@@ -2,7 +2,7 @@
   "id": "/",
   "name": "NOVA Rx",
   "short_name": "NOVA Rx",
-  "description": "Pharmacy point of sale preview",
+  "description": "NOVA Rx — Pharmacy Point of Sale & Inventory",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

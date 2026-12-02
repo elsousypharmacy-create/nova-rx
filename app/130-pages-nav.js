@@ -1163,7 +1163,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     [['التصنيف', '__invCat', window.__invCats || [], lbl], ['المورد', '__invSup', window.__invSups || [], String]].forEach(function (f) {
       if (!f[2].length && !window[f[1]]) return;
       var box = document.createElement('label'); box.className = 'inv-sel' + (window[f[1]] ? ' on' : '');
-      box.innerHTML = '<span>' + f[0] + '</span><select aria-label="' + f[0] + '"><option value="">الكل</option>' + f[2].map(function (x) { return '<option value="' + esc(x) + '"' + (window[f[1]] === x ? ' selected' : '') + '>' + esc(f[3](x)) + '</option>'; }).join('') + '</select>';
+      box.innerHTML = '<span>' + f[0] + '</span><select aria-label="' + f[0] + '"><option value="">' + (EN ? 'All' : 'الكل') + '</option>' + f[2].map(function (x) { return '<option value="' + esc(x) + '"' + (window[f[1]] === x ? ' selected' : '') + '>' + esc(f[3](x)) + '</option>'; }).join('') + '</select>';
       box.querySelector('select').onchange = function (e) { window[f[1]] = e.target.value; rerender(); };
       grp.appendChild(box);
     });
@@ -1175,7 +1175,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     rail.appendChild(acts);
     // receiving lives in الطلبيات: a word link (not an icon) opens «استلام» there; the quick-receive button is phone-only
     var recv = document.getElementById('novaManualReceive'), more = tb.querySelector('.nova-inv-more');
-    var go = document.createElement('a'); go.className = 'inv-go-receive'; go.href = purl + '#receive'; go.textContent = EN ? 'Receive order ←' : 'استلام طلبية ←';
+    var go = document.createElement('a'); go.className = 'inv-go-receive'; go.href = purl + '#receive'; go.textContent = EN ? 'Receive order →' : 'استلام طلبية ←';
     tb.insertBefore(go, more); if (recv) recv.classList.add('inv-hide');
     v.insertBefore(rail, v.firstChild);
     v.classList.add('nova-inv2');

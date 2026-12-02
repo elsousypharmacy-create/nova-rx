@@ -1127,7 +1127,7 @@
           elements.searchModeTag.className = "search-mode-tag product";
           elements.searchModeTag.textContent = "Product";
           const productPh = "Scan barcode or type medicine name...";
-          elements.mainSearchInput.placeholder = productPh;
+          elements.mainSearchInput.placeholder = novaEn() ? productPh : "امسح الباركود أو اكتب اسم الدواء…";
           elements.mainSearchInput.dataset.novaOriginalplaceholder = productPh;
           elements.searchHintText.textContent = novaEn() ? "Enter: Add Item" : "Enter: إضافة";
         }
@@ -3494,7 +3494,7 @@
           const enc = new TextEncoder();
           const u16Hex = str => '<FEFF' + Array.from(String(str || '')).map(ch => ch.charCodeAt(0).toString(16).padStart(4, '0').toUpperCase()).join('') + '>';
           const ascii = str => '(' + String(str || '').replace(/[()\\]/g, '\\$&').replace(/[^\x20-\x7E]/g, '?') + ')';
-          const prof = window.novaPharmacyProfile ? window.novaPharmacyProfile.get() : { name: 'صيدلية السوسي', branch: '', phone: '', address: '', receiptFooter: '' };
+          const prof = window.novaPharmacyProfile ? window.novaPharmacyProfile.get() : { name: 'صيدليتك', branch: '', phone: '', address: '', receiptFooter: '' };
           const custProf = !!(window.novaPharmacyProfile && window.novaPharmacyProfile.isCustomized());
           const lines = [
             isCopy ? `نسخة مكررة — COPY #${copyNo}` : 'نسخة أصلية — ORIGINAL',

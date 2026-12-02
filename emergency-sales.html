@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex">
-<title>بيع طوارئ — صيدلية د. أحمد السوسي</title>
+<title>بيع طوارئ — صيدليتك</title>
 <style>
 @font-face{font-family:Cairo;src:url(fonts/cairo.woff) format('woff');font-weight:200 1000;font-display:swap}
 :root{color-scheme:dark;--bg:#08090b;--card:#111418;--field:var(--bg);--ink:#f1f3f5;--dim:#a4adb7;--line:#2a313a;--focus:var(--pri);--pri:#76b8d5;--pri-ink:#08090b;--warn:#2d2610;--warn-ink:#d9bf86;--bad:#3a1c1c;--bad-ink:#ffa8a8;--ok:#12302a;--ok-ink:#7fd4b4}
@@ -62,7 +62,7 @@ html[data-nx-page] .dt.kb input[type=datetime-local]{color:var(--ink)}
 </style>
 <link rel="stylesheet" href="./ux-tokens.css"><link rel="stylesheet" href="./ux-standalone.css"><style id="NOVA_FIX50">@media (hover:none),(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=color]):not([type=button]):not([type=submit]):not([type=image]),textarea,select{font-size:16px!important}}</style></head>
 <body>
-<header><h1>بيع طوارئ — صيدلية د. أحمد السوسي</h1><small>أسعار للقراءة فقط · فواتير مؤقتة</small></header>
+<header><h1>بيع طوارئ — صيدليتك</h1><small>أسعار للقراءة فقط · فواتير مؤقتة</small></header>
 <main>
   <div id="srcBanner" class="banner none" role="status"></div>
   <div id="warnBanner" class="banner err hide" role="alert"></div>
@@ -134,7 +134,7 @@ html[data-nx-page] .dt.kb input[type=datetime-local]{color:var(--ink)}
 var E = window.NovaEmergency, $ = function(i){return document.getElementById(i)};
 var SNAP_KEY='novaEmergencySnapshot', WHO_KEY='novaEmergencyStaff', PROFILE_KEY='nova-rx-pharmacy-profile-v1';
 var store = (function(){ try{ var s=window.localStorage; s.setItem('__t','1'); s.removeItem('__t'); return s; }catch(e){ var m={}; return {getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},_mem:true}; } })();
-var pharmacyName = (function(){ try{ var p=JSON.parse(store.getItem(PROFILE_KEY)||'null'); return (p&&p.name&&String(p.name).trim())||'صيدلية د. أحمد السوسي'; }catch(e){ return 'صيدلية د. أحمد السوسي'; } })();
+var pharmacyName = (function(){ try{ var p=JSON.parse(store.getItem(PROFILE_KEY)||'null'); return (p&&p.name&&String(p.name).trim())||'صيدليتك'; }catch(e){ return 'صيدليتك'; } })();
 try{ document.title='بيع طوارئ — '+pharmacyName; var h1=document.querySelector('header h1'); if(h1) h1.textContent='بيع طوارئ — '+pharmacyName; }catch(e){}
 var queue = E.createQueue(store), basket = E.emptyBasket(), snap = null, lastHits = [], curTab = 'Sell';
 

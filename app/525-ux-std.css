@@ -89,7 +89,7 @@ html[data-nova-theme=light] body :is(#btnSaleLabels,#btnAddLoyalty,#novaStockChi
 html[data-nova-theme=light] body .pos-root #invoiceTableBody :is(.item-generic,.item-lot):not(#ux0#ux1#ux2){color:#566372!important}
 html[data-nova-theme=light] body :is(.nova-subpill,.rep-per-btn,.rep-act-go,.quick-cash-btn,#novaSalesExport,#novaSalesImport,#novaInvoiceSearch .btn-secondary,.nova-more-labels):not(.active):not(#ux0#ux1#ux2){background-color:var(--ux-grey)!important}
 html body #novaPageView .nova-settings-grid>.nova-setting-card:not(#ux0#ux1#ux2){position:relative!important}
-html body #novaPageView .nova-settings-grid>.nova-setting-card>button.nx-i:not(#ux0#ux1#ux2){position:absolute!important;top:var(--ux-s4)!important;left:var(--ux-s5)!important;margin:0!important}
+html body #novaPageView .nova-settings-grid>.nova-setting-card>button.nx-i:not(#ux0#ux1#ux2){position:absolute!important;top:var(--ux-s4)!important;inset-inline-end:var(--ux-s5)!important;left:auto!important;margin:0!important}
 html body #novaPageView .nova-settings-grid>.nova-setting-card>.nova-lang-switch>button:not(#ux0#ux1#ux2){flex:1 1 auto!important;padding:0 var(--ux-s3)!important}
 /* shift page: the expenses card had no inner padding (fields touched the card edge); dividers were dark lines in the light theme */
 html[data-nova-theme=light] body #novaShiftClose div:not(#ux0#ux1#ux2){border-color:#e3e8ee!important}
@@ -463,6 +463,7 @@ html[data-nova-theme=dark] .rep-per-range label:not(#u0#u1#u2){color:#9aa7b4}
 #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2)::-webkit-details-marker{display:none}
 #novaPageView .inv-link:not(#ux0#ux1#ux2){display:flex;align-items:center;justify-content:space-between;width:100%;height:36px;padding:0 8px;border:0;border-radius:10px;background:none;color:#e8eef4;font-size:14px;font-weight:600;cursor:pointer;text-align:start}
 #novaPageView .inv-link:not(#ux0#ux1#ux2)::after{content:'\2190';opacity:.55}
+html[dir=ltr] #novaPageView .inv-link:not(#ux0#ux1#ux2)::after{content:'\2192'}
 #novaPageView .inv-link:hover:not(#ux0#ux1#ux2){background:#8883}
 html[data-nova-theme=light] #novaPageView .inv-mg:not(#ux0#ux1#ux2){border-color:#e3e8ee}
 html[data-nova-theme=light] #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2){color:var(--ux-mut-l)}
@@ -554,4 +555,7 @@ html[data-nova-theme=light] :is(.nova-set-grp,.rep-grp){color:#6e7781!important;
 html body #novaHintHide:not(#ux0#ux1#ux2){background:transparent!important;border:0!important;box-shadow:none!important;color:#9aa6b2!important;font-size:13px!important;font-weight:500!important;min-height:32px!important;padding:4px 10px!important}
 html[data-nova-theme=light] body #novaHintHide:not(#ux0#ux1#ux2){color:#566372!important}
 html[data-nova-theme=light] body #novaPageView [data-refill-badge]:not(#ux0#ux1#ux2){background:#fffbeb!important;border:1px solid #f59e0b!important;color:#92400e!important}
+html[data-nova-theme=light] .nova-prod-dlg-card label{color:#566372!important}
+html[data-nova-theme=light] .nova-prod-dlg-card .nova-dlg-x{color:#1d1d1f!important;background:#f0f2f5!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light] #novaQsPills [data-qs-pill]:not([style*="16a34a"]){background:#eef1f5!important;color:#525c68!important}
 @media(max-width:800px){.nova-set-grp,.nova-sale-sep{display:none!important}.rep-grp{margin-top:0!important;border-top:0!important;padding:10px 14px 4px!important;border-bottom:.8px solid #eef1f4!important}html[data-nova-theme=dark] .rep-grp{border-bottom-color:#222a34!important}html body .nova-nav-row>.nova-nav-brand:not(#ux0#ux1#ux2){border:0!important;flex:1 1 auto!important;width:100%!important;justify-content:space-between!important}}

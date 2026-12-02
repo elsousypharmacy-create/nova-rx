@@ -300,7 +300,7 @@
     if (!phone) return null;
     var phName = (window.novaPharmacyProfile && typeof window.novaPharmacyProfile.get === 'function')
       ? window.novaPharmacyProfile.get().name
-      : 'صيدلية السوسي';
+      : 'صيدليتك';
     var msg = 'أهلاً ' + rec.customer + '، ' + rec.item + ' وصل ' + phName + '. هنحجزه لك لحد بكرة.';
     return 'https://wa.me/20' + phone.slice(1) + '?text=' + encodeURIComponent(msg);
   }
