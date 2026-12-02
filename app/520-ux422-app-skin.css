@@ -1385,6 +1385,8 @@ html[data-nova-theme=light] .ntp{background:#fff;border-color:#dde2e8;color:#111
 html[data-nova-theme=light] .ntp-top{border-color:#e6e9ee;color:#1f7aa0}
 html[data-nova-theme=light] .ntp-top input{color:#111}
 html[data-nova-theme=light] .ntp-i:hover,html[data-nova-theme=light] .ntp-i.on{background:#f1f5f9}
+html[data-nova-theme=light] :is(.ntp-top kbd,.ntp-g h4,.ntp-i small,.ntp-none){color:#566372}
+html[data-nova-theme=light] .ntp-g h4 i{color:#0b4f78;background:#e6f3fa}
 html body #novaToolsPal .ntp-top input[type=search]:not(#nx0):not(#nx1),html body #novaToolsPal .ntp-top input[type=search]:not(#nx0):not(#nx1):focus{border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important;border-radius:0!important}
 /* TOOLS-PAL: a tool's own header (title + «→ رجوع») — the stock page's header rules squeezed it to 1px on المخزون-hosted tools */
 html body #novaPageView #novaViewHead:not(#nx0){display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px;min-height:44px}
