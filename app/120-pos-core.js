@@ -189,9 +189,10 @@
         .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
         .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
         .replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ء/g, "")
-        .replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+        .replace(/(\d)\.(\d)/g, "$1\x1f$2")
+        .replace(/[^\p{L}\p{N}\x1f\s]/gu, " ").replace(/\x1f/g, ".").replace(/\s+/g, " ").trim();
       const splitToks = s => foldKey(s).replace(/(\p{L})(\p{N})/gu, "$1 $2").replace(/(\p{N})(\p{L})/gu, "$1 $2").split(" ").filter(Boolean);
-      const NUM_RE = /^\d+$/;
+      const NUM_RE = /^\d+(?:\.\d+)?$/;
       const normCode = s => normDigits(s).replace(/[\s-]+/g, "");
       const STRENGTH_RE = /(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|g|mcg|ug|ml|iu|%|مجم|مج|ملجم|جم|جرام|مكج|مل|وحدة|وحده))(?![\p{L}])/iu;
       const PACK_RE = /(\d+\s*(?:tab(?:let)?s?|cap(?:let|sule)?s?|amp(?:oule)?s?|sachets?|strips?|vials?|bottles?|drops?|spra?y|tube|قرص|أقراص|اقراص|حبة|حبه|كبسولة|كبسوله|امبول|أمبول|شريط|كيس|عبوة|علبة|علبه|وحدة|وحده))(?![\p{L}])/iu;
@@ -1596,7 +1597,8 @@
         (last.items || []).forEach(it => {
           const product = DEMO_PRODUCTS.find(p => p.id === it.productId);
           const qty = Number(it.qty) || 1;
-          if (!product || !(product.stock >= qty)) { skipped.push(it.name); return; }
+          const avail = (window.novaStock && typeof window.novaStock.available === "function") ? window.novaStock.available(product) : product && product.stock;
+          if (!product || (avail !== Infinity && !(avail >= qty))) { skipped.push(it.name); return; }
           for (let i = 0; i < qty; i++) addProductToInvoice(product);
           added++;
         });
@@ -2176,6 +2178,12 @@
         if (o.available <= 0) removeLineNow(lid); else updateLineQty(lid, String(o.available));
       }
 
+      function lineGrossOf(line, segs) {
+        if (Number(line && line.unitFactor) > 1 && Number(line.boxPrice) > 0 && segs.every(g => g.price === line.price)) {
+          return Math.round((Number(line.boxPrice) * (Number(line.qty) || 0) / Number(line.unitFactor)) * 100) / 100;
+        }
+        return Math.round(segs.reduce((s, g) => s + (g.qty * g.price), 0) * 100) / 100;
+      }
       function renderInvoice() {
         persistActiveInvoice();
         document.body.classList.toggle("nova-cart-empty", state.invoiceLines.length === 0);
@@ -2193,7 +2201,7 @@
           elements.invoiceTableBody.innerHTML = state.invoiceLines.map((line, idx) => {
             const lid = ensureLineId(line);
             const segs = lineSegments(line);
-            const lineGross = segs.reduce((s, g) => s + (g.qty * g.price), 0);
+            const lineGross = lineGrossOf(line, segs);
             const lineTotal = Math.max(0, lineGross - line.discount);
             let lotHtml = "";
             if (window.novaStock && window.novaStock.hasLots(window.novaStock.keyOf(line))) {
@@ -2313,7 +2321,7 @@
           return none;
         }
         try {
-          return window.novaOffers.evaluate(state.invoiceLines.map(l => ({ barcode: l.barcode, productId: l.productId, category: l.category, qty: l.qty, gross: lineSegments(l).reduce((s, g) => s + g.qty * g.price, 0), discount: l.discount })), { coupon: state.coupon, saleId: state.invoiceKey });
+          return window.novaOffers.evaluate(state.invoiceLines.map(l => ({ barcode: l.barcode, productId: l.productId, category: l.category, qty: l.qty, gross: lineGrossOf(l, lineSegments(l)), discount: l.discount })), { coupon: state.coupon, saleId: state.invoiceKey });
         } catch (_) { return none; }
       }
       async function ensureOffersReady() {
@@ -2360,7 +2368,7 @@
         let totalQty = 0;
 
         state.invoiceLines.forEach(line => {
-          const lineGross = lineSegments(line).reduce((s, g) => s + (g.qty * g.price), 0);
+          const lineGross = lineGrossOf(line, lineSegments(line));
           subtotal += lineGross - line.discount;
           totalQty += line.qty;
         });
@@ -2716,6 +2724,7 @@
                 catch (ce) { this.removeReturn(r.id); return { ok: false, error: 'storage' }; }
               }
               try { if (window.novaSync) window.novaSync.afterReturn(sale, r); } catch (_) { /* S1-03: local stock movement only; never blocks a return */ }
+              try { if (window.novaControlled && typeof window.novaControlled.recordReturn === "function") window.novaControlled.recordReturn(sale, r); } catch (_) {}
               return { ok: true, ret: r };
             } catch (_) { return { ok: false, error: 'storage' }; }
           }
@@ -2862,7 +2871,7 @@
           const remAvail = clean(Math.max(0, available - skip0));
           if (!Number.isFinite(q) || q <= 0) return { ok: false, reason: 'invalid', expired: false, available: remAvail, expiredQty, picks: [], nearExpiry: [], hasNearExpiry: false };
           if (q > remAvail + EPS) {
-            const reason = recalledQty > 0 ? 'recalled' : !allowExp && expiredQty > 0 ? 'expired' : 'insufficient';
+            const reason = remAvail > EPS ? 'insufficient' : recalledQty > 0 ? 'recalled' : !allowExp && expiredQty > 0 ? 'expired' : 'insufficient';
             return { ok: false, reason, expired: reason === 'expired', recalled: reason === 'recalled', available: remAvail, expiredQty, picks: [], nearExpiry: [], hasNearExpiry: false };
           }
           let skip = skip0, rem = q; const picks = [];
@@ -3036,7 +3045,8 @@
               const expQty = hasLots(key) ? lots(key).filter(l => l.expired && l.onHand > 0).reduce((s, l) => s + l.onHand, 0) : 0;
               const isExp = isBlockExpired() && expQty > 0;
               const recQty = hasLots(key) ? lots(key).filter(l => l.recalled && l.onHand > 0).reduce((s, l) => s + l.onHand, 0) : 0;
-              return { ok: false, reason: recQty > 0 ? 'recalled' : isExp ? 'expired' : 'insufficient', recalled: recQty > 0, expired: isExp, expiredQty: expQty, name: (lines.find(l => keyOf(l) === key) || {}).name, available: clean(Math.max(0, a)) };
+              const reason = a > EPS ? 'insufficient' : recQty > 0 ? 'recalled' : isExp ? 'expired' : 'insufficient';
+              return { ok: false, reason, recalled: reason === 'recalled', expired: reason === 'expired', expiredQty: expQty, name: (lines.find(l => keyOf(l) === key) || {}).name, available: clean(Math.max(0, a)) };
             }
           }
           return { ok: true };
@@ -3394,7 +3404,7 @@
           lines: state.invoiceLines.flatMap(l => {
             const segs = lineSegments(l);
             const totalDiscCents = Math.round((Number(l.discount) || 0) * 100);
-            const totalVal = segs.reduce((s, g) => s + (g.qty * g.price), 0);
+            const totalVal = lineGrossOf(l, segs);
             let remCents = totalDiscCents;
             return segs.map((seg, i) => {
               let segDiscCents;

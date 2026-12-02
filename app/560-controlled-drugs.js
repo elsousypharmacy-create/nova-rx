@@ -95,11 +95,27 @@
     var b = String(barcode || '').trim();
     if (!b) return '';
     try {
-      if (window.novaSearch && typeof window.novaSearch.search === 'function' &&
-          window.novaStock && typeof window.novaStock.keyOf === 'function') {
-        var res = window.novaSearch.search(b, 1);
-        if (res && res.length && res[0]) {
-          var k = window.novaStock.keyOf(res[0]);
+      var keyOfFn = window.novaStock && typeof window.novaStock.keyOf === 'function' ? window.novaStock.keyOf : null;
+      if (!keyOfFn) return '';
+      if (window.NOVA_DEMO && Array.isArray(window.NOVA_DEMO.products)) {
+        for (var i = 0; i < window.NOVA_DEMO.products.length; i++) {
+          var p = window.NOVA_DEMO.products[i];
+          if (p && String(p.barcode || p.code || '').trim() === b) {
+            var dk = keyOfFn(p);
+            if (dk) return String(dk).trim();
+          }
+        }
+      }
+      if (window.novaSearch && typeof window.novaSearch.search === 'function') {
+        var res = window.novaSearch.search(b, 20);
+        if (res && res.length) {
+          for (var j = 0; j < res.length; j++) {
+            if (res[j] && String(res[j].barcode || res[j].code || '').trim() === b) {
+              var ek = keyOfFn(res[j]);
+              if (ek) return String(ek).trim();
+            }
+          }
+          var k = keyOfFn(res[0]);
           if (k) return String(k).trim();
         }
       }
@@ -700,12 +716,72 @@
     return added;
   }
 
+  function recordReturn(sale, ret) {
+    if (!ret || !Array.isArray(ret.lines) || !ret.lines.length) return [];
+    var saleLines = (sale && Array.isArray(sale.lines)) ? sale.lines : [];
+    var log = loadLog();
+    var existingIds = {};
+    for (var i = 0; i < log.length; i++) {
+      if (log[i] && log[i].id) existingIds[log[i].id] = true;
+    }
+    var u = currentUser();
+    var added = [];
+    for (var j = 0; j < ret.lines.length; j++) {
+      var rl = ret.lines[j];
+      if (!rl) continue;
+      var sl = typeof rl.idx === 'number' ? saleLines[rl.idx] : null;
+      var cand = sl ? Object.assign({}, sl, { name: rl.name || sl.name }) : { name: rl.name || '' };
+      if (!isControlled(cand)) continue;
+      var rk = resolveKey(cand);
+      var saleIdStr = String((sale && sale.id) || (ret && ret.saleId) || '');
+      var orig = null;
+      for (var k = log.length - 1; k >= 0; k--) {
+        var r = log[k];
+        if (r && r.saleId === saleIdStr && r.key === rk && r.kind !== 'return' && !r.correctionOf) {
+          orig = r;
+          break;
+        }
+      }
+      var entryId = 'CTRL-RET-' + String(ret.id || 'R') + '-' + String(rl.idx != null ? rl.idx : j);
+      if (existingIds[entryId]) continue;
+      var qtyNum = Math.abs(Number(rl.qty) || 0);
+      if (!qtyNum) continue;
+      var entry = {
+        id: entryId,
+        at: ret.at || new Date().toISOString(),
+        saleId: saleIdStr,
+        returnId: String(ret.id || ''),
+        kind: 'return',
+        key: rk,
+        name: String(rl.name || cand.name || ''),
+        qty: -qtyNum,
+        unit: String(rl.unit || (sl && sl.unit) || ''),
+        patientName: (orig && orig.patientName) || String((sale && sale.customer) || ''),
+        nationalId: (orig && orig.nationalId) || '',
+        doctor: (orig && orig.doctor) || '',
+        rxRef: (orig && orig.rxRef) || '',
+        reason: String(ret.reason || ret.kind || 'مرتجع'),
+        hasImage: false,
+        by: { id: u.id, name: u.name }
+      };
+      log.push(entry);
+      existingIds[entryId] = true;
+      added.push(entry);
+    }
+    if (added.length) {
+      saveLog(log);
+      renderRegisterIfMounted();
+    }
+    return added;
+  }
+
   window.novaControlled = {
     isControlled: isControlled,
     list: listControlled,
     setControlled: setControlled,
     capture: capture,
-    record: record
+    record: record,
+    recordReturn: recordReturn
   };
 
   /* -------------------- 1a. Item Card Injection -------------------- */
@@ -1113,7 +1189,7 @@
           var tKey = row.key || row.name || 'unknown';
           if (!totals[tKey]) totals[tKey] = { name: row.name || tKey, qty: 0, count: 0 };
           totals[tKey].qty += Number(row.qty) || 0;
-          if (!row.correctionOf) totals[tKey].count += 1;
+          if (!row.correctionOf && row.kind !== 'return') totals[tKey].count += 1;
 
           var tr = document.createElement('tr');
           var nidDisplay = unlockedBy
@@ -1121,7 +1197,12 @@
             : maskNationalId(row.nationalId);
 
           var itemCell = escapeHtml(row.name || row.key);
-          if (row.correctionOf) {
+          if (row.kind === 'return') {
+            itemCell += ' <span class="nova-ctrl-corr-tag">مرتجع</span>';
+            if (row.reason) {
+              itemCell += '<div style="font-size:11px;color:#ffa657;margin-top:2px;">السبب: ' + escapeHtml(row.reason) + '</div>';
+            }
+          } else if (row.correctionOf) {
             itemCell += ' <span class="nova-ctrl-corr-tag">تصحيح</span>';
             if (row.reason) {
               itemCell += '<div style="font-size:11px;color:#ffa657;margin-top:2px;">السبب: ' + escapeHtml(row.reason) + '</div>';

@@ -91,12 +91,13 @@
     return out;
   }
 
-  function parsePositiveInt(val) {
+  function parsePositiveQty(val) {
     var s = normalizeDigits(val).trim();
-    if (!/^\d+$/.test(s)) {
+    if (!/^\d+(?:\.\d{1,4})?$/.test(s)) {
       return NaN;
     }
-    return parseInt(s, 10);
+    var n = Math.round(parseFloat(s) * 10000) / 10000;
+    return n > 0 ? n : NaN;
   }
 
   function pad2(n) {
@@ -289,14 +290,14 @@
         toast(t('errQty'), 'error');
         return Promise.reject(new Error(t('errQty')));
       }
-      qty = parsePositiveInt(req.qty);
+      qty = parsePositiveQty(req.qty);
       lotKey = match.key + '|' + match.lot + '|' + match.expiry;
       prevUsed = usedByLot[lotKey] || 0;
-      if (isNaN(qty) || qty < 1 || (prevUsed + qty) > match.onHand) {
+      if (isNaN(qty) || qty <= 0 || (prevUsed + qty) > match.onHand + 1e-6) {
         toast(t('errQty'), 'error');
         return Promise.reject(new Error(t('errQty')));
       }
-      usedByLot[lotKey] = prevUsed + qty;
+      usedByLot[lotKey] = Math.round((prevUsed + qty) * 10000) / 10000;
       cost = Number(req.cost != null ? req.cost : match.cost);
       if (isNaN(cost) || cost < 0) {
         cost = match.cost;
@@ -602,7 +603,7 @@
           var tdQty = document.createElement('td');
           var qtyIn = document.createElement('input');
           qtyIn.type = 'text';
-          qtyIn.setAttribute('inputmode', 'numeric');
+          qtyIn.setAttribute('inputmode', 'decimal');
           qtyIn.className = 'nd-qty';
           qtyIn.value = String(lotItem.onHand);
           tdQty.appendChild(qtyIn);

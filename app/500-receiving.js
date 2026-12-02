@@ -460,7 +460,9 @@
       if (expBad || !usedAny) miss.push('الصلاحية');
       var mEl = ov.querySelector('#rcvMissing'); mEl.textContent = miss.length && !st.pending ? 'ناقص: ' + miss.join('، ') : '';
       var okBtn = ov.querySelector('#rcvOk'); if (okBtn && !st.pending) { var off = miss.length > 0; if (inline) { okBtn.disabled = false; okBtn.classList.toggle('is-off', off); } else okBtn.disabled = off; okBtn.setAttribute('aria-disabled', String(off)); }
-      ov.querySelector('#rcvSum').innerHTML = '<span>' + nItems(n) + '</span><span>' + nBox(b) + '</span><b>' + money(t) + '</b>';
+      var noLot = st.lines.filter(function (l) { return l.key && !String(l.lot || '').trim(); }).length;
+      ov.querySelector('#rcvSum').innerHTML = '<span>' + nItems(n) + '</span><span>' + nBox(b) + '</span><b>' + money(t) + '</b>'
+        + (noLot ? '<span class="rcv-lot-warn" style="color:#fbbf24">تنبيه: ' + nItems(noLot) + ' بدون تشغيلة مصنع</span>' : '');
       const po = st.poId ? read(POK).find(row => row.id === st.poId) : null;
       const lines = st.lines.filter(line => line.key).map(line => ({ ...line, code: line.code || line.key }));
       ov.querySelector('#rcvReview').innerHTML = po ? reviewTable(po, lines) : '';
@@ -631,8 +633,10 @@
         });
         if (completed) {
           close(true);
-          var doneTxt = 'اتسجلت ✓ ' + nItems(completed.lines.length) + ' (' + nBox(boxes(completed)) + ') من ' + completed.supplier + ' ودخلت المخزون';
-          if (inline) lastDone = doneTxt; else toast('تم استلام ' + nItems(completed.lines.length) + ' (' + nBox(boxes(completed)) + ') من ' + completed.supplier);
+          var autoLots = (completed.lines || []).filter(function (o) { return o && o.autoLot; }).length;
+          var autoLotWarn = autoLots ? ' — تنبيه: ' + nItems(autoLots) + ' بدون رقم تشغيلة مصنع' : '';
+          var doneTxt = 'اتسجلت ✓ ' + nItems(completed.lines.length) + ' (' + nBox(boxes(completed)) + ') من ' + completed.supplier + ' ودخلت المخزون' + autoLotWarn;
+          if (inline) lastDone = doneTxt; else toast('تم استلام ' + nItems(completed.lines.length) + ' (' + nBox(boxes(completed)) + ') من ' + completed.supplier + autoLotWarn);
           render();
         }
       } catch (_) {
