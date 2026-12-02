@@ -440,7 +440,7 @@
   function build() {
     var s = document.createElement('section');
     s.id = BAR_ID; s.className = 'nova-panel nse-one';
-    var g = document.getElementById('novaShiftExpGo');   // SHIFT-RAIL row
+    var g = document.getElementById('novaShiftExpGo');
     s.innerHTML = '<span id="novaShiftExpSum" class="nse-sum"></span>'
       + (g ? '' : '<button type="button" id="novaShiftExpGo" class="btn btn-secondary">' + tr('أضف مصروف ←', 'Add expense →') + '</button>');
     (g || s.querySelector('#novaShiftExpGo')).addEventListener('click', function () {

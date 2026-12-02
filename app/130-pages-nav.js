@@ -449,7 +449,7 @@ function novaStockChip(n){const out=n<=0,low=!out&&n<30,st=out?'out':low?'low':'
    box.dataset.closingId=rec.id;box.innerHTML='<strong style="color:#3ddc84">✔ '+tr('تم إقفال الوردية','Shift closed')+'</strong>'+[[tr('الفترة','Period'),esc(rec.periodLabel)],[tr('رصيد الافتتاح','Opening float'),money(rec.float)],[tr('المتوقع في الدرج','Expected in drawer'),money(rec.expected)],[tr('النقدي المعدود','Counted cash'),money(rec.counted)],[tr('الفرق','Difference'),rec.diff.toFixed(2)],[tr('الوقت','Time'),esc(window.NovaFmt.formatDateTime(new Date(rec.at)))]].concat(rec.cashier?[[tr('الكاشير','Cashier'),esc(rec.cashier)]]:[]).concat(prev?[[tr('الإقفال السابق','Previous closing'),esc(window.NovaFmt.formatDateTime(new Date(prev.at)))+' — '+Number(prev.diff).toFixed(2)]]:[]).map(r=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"><button type="button" id="novaShiftOpenNew" class="btn btn-primary nova-return-btn" style="min-height:44px">'+tr('افتح وردية جديدة','Open new shift')+'</button><button type="button" id="novaShiftPrintAfter" class="btn btn-secondary nova-return-btn" style="min-height:44px">🖨 '+tr('طباعة تقرير الوردية','Print shift report')+'</button></div>';
    const onNew=document.getElementById('novaShiftOpenNew');if(onNew)onNew.onclick=()=>{if(window.novaShiftOpen&&typeof window.novaShiftOpen.openDialog==='function')window.novaShiftOpen.openDialog();else{const ob=document.getElementById('novaShiftOpenBtn');if(ob)ob.click()}};
    const pa=document.getElementById('novaShiftPrintAfter');if(pa)pa.onclick=()=>{const pb=document.getElementById('novaPrintDay');if(pb)pb.click()};
-   if(sf)sf.value='';sc.value='';const snClear=document.getElementById('novaShiftNote');if(snClear)snClear.value='';applyCount();showLast();if(bd)bd.disabled=true;
+   setTimeout(()=>{const r=view.querySelector(':scope>.nx-rail'),ac=document.querySelector('.nova-shift-acts');if(r&&ac){ac.prepend(bd);r.remove()}},700);if(sf)sf.value='';sc.value='';const snClear=document.getElementById('novaShiftNote');if(snClear)snClear.value='';applyCount();showLast();if(bd)bd.disabled=true;
    // SHIFT-SIMPLE (owner 2026-11-29): closing prints the shift report right away (the preview closes itself after printing). Skipped under automation, where no printer dialog exists.
    if(!navigator.webdriver&&typeof openDayReportPreview==='function')setTimeout(()=>{try{openDayReportPreview();const ov=document.getElementById('novaDayReportModal'),g=document.getElementById('novaDayPrintGo');if(!ov||!g)return;const shut=()=>{window.removeEventListener('afterprint',shut);setTimeout(()=>{const x=ov.querySelector('[data-dlg-close]');if(x&&ov.isConnected)x.click()},200)};window.addEventListener('afterprint',shut);g.click()}catch(e){}},300)};
   if(bd){const dis=isShiftAlreadyClosed();bd.disabled=dis;bd.setAttribute('aria-disabled',String(dis));bd.addEventListener('click',doClose)}
@@ -1410,18 +1410,18 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     });
   }
 
-  /* SHIFT-RAIL (Jobs b4 #1): status, rows, one green button (the real #novaShiftDo = same once-guard) */
+  /* SHIFT-RAIL (Jobs b4 #1); doClose rebuilds it late (double press) */
   function shiftRail() {
     var pn = document.getElementById('novaShiftClose'), bd = document.getElementById('novaShiftDo'); if (!pn || !bd) return null;
     var on = pn.dataset.shiftState === 'open', at = 0, P = window.novaPerms, d = function (c, h) { var e = document.createElement('div'); e.className = c; e.innerHTML = h; return e; };
     try { at = +JSON.parse(localStorage.getItem('nova-rx-shift-v1')).openedAt || 0; } catch (e) {}
     var row = function (k, a, e) { return '<button type="button" class="nx-item" ' + k + '>' + T(a, e) + '</button>'; };
     var ob = document.getElementById('novaShiftOpenBtn'); if (ob) ob.remove();
-    var a = d('nx-acts', on ? '' : '<button type="button" id="novaShiftOpenBtn" class="btn btn-primary" onclick="novaShiftOpen.openDialog()">' + T('افتح الوردية', 'Open shift') + '</button>'); if (on) a.appendChild(bd);
+    var a = d('nx-acts', on ? '' : '<button type="button" id="novaShiftOpenBtn" class="btn btn-primary" onclick="novaShiftOpen.openDialog()">' + T('افتح الوردية', 'Open shift') + '</button>'), nw = document.getElementById('novaShiftOpenNew'); if (on || nw) a.replaceChildren(on ? bd : nw);
     var l = d('nx-list', (on ? row('data-shift-go="close"', 'عدّ الدرج', 'Count the drawer') + row('id="novaShiftExpGo"', 'أضف مصروف', 'Add expense') : '')
       + (!P || !P.can || P.can('reports.view') ? row('data-tool-go="novaStaffStatsCard"', 'الحضور ومبيعات الموظفين', 'Attendance & staff sales') : ''));
     return { rail: [d('nx-sum', '<div class="big"><small>' + T('الوردية', 'Shift') + '</small><b><span class="sh-o">' + T('مفتوحة', 'Open') + '</span><span class="sh-c">' + T('مقفولة', 'Closed') + '</span></b></div>'
-      + (on && at ? '<div class="row sh-o"><span>' + T('من', 'Since') + '</span><b dir="ltr">' + new Date(at).toTimeString().slice(0, 5) + '</b></div>' : '')),
+      + (on && at ? '<div class="row sh-o"><span>' + T('من', 'Since') + '</span><b>' + new Date(at).toTimeString().slice(0, 5) + '</b></div>' : '')),
       l.children.length ? l : null, a] };
   }
   var PAGES = {

@@ -59,6 +59,12 @@ try {
     await page.waitForTimeout(300);
     const recs = await page.evaluate(() => JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1') || '[]'));
     ok(recs.length === 1, `${tag} offline double press + clicks + Enter = ${recs.length} closing`);
+    if (desk) {   // QA (Hamilton): after an in-page close the column rebuilds — status + ONE green «افتح» at its bottom, no count/expense rows
+      await page.waitForTimeout(900);
+      const r = await page.evaluate(() => ({ st: document.querySelector('.nx-rail .nx-sum b').innerText.trim(), rows: [...document.querySelectorAll('.nx-rail :is([data-shift-go],#novaShiftExpGo)')].length,
+        greens: [...document.querySelectorAll('#novaPageView .btn-primary')].filter(b => b.offsetParent).map(b => b.id + (b.closest('.nx-acts') ? '@rail' : '')), dlg: document.querySelectorAll('.nova-shift-modal').length }));
+      ok(r.st === 'مقفولة' && r.rows === 0 && r.greens.length === 1 && /@rail$/.test(r.greens[0]) && r.dlg === 0, `${tag} column after close ${JSON.stringify(r)}`);
+    }
     ok(recs[0] && recs[0].expected.toFixed(2) === DRAWER && recs[0].counted === 160, `${tag} the closing keeps the same drawer number ${recs[0] && recs[0].expected}`);
     const outbox = await page.evaluate(() => { try { if (window.novaShiftSync) { window.novaShiftSync.flush(); window.novaShiftSync.flush(); } } catch (e) {} let a = []; try { a = JSON.parse(localStorage.getItem('nova.outbox') || '[]'); } catch (e) {} return (Array.isArray(a) ? a : []).filter(x => x && /^sh:/.test(x.key || x.id || '')).length; });
     ok(outbox <= 1, `${tag} at most one queued sync entry for the closing (${outbox})`);
