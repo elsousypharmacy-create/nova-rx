@@ -48,16 +48,28 @@ try {
     await page.goto(BASE, { waitUntil: 'load' }); await toInvoices();
     const s0 = await snap();
     ok(s0.rets === 0 && Number.isFinite(s0.stock) && Number.isFinite(s0.drawer), `${tag} start: ${JSON.stringify(s0)}`);
-    // offline: double press «مرتجع», then quantity 1 + reason, double press «تأكيد» + 2 more clicks + Enter
+    // offline: double press «مرتجع» must open 1 dialog and keep qty at '0' (must NOT hit #novaRetAll behind 2nd click)
     await ctx.setOffline(true);
     const retBtn = page.locator('[data-return="S-RET-1"]');
     await retBtn.scrollIntoViewIfNeeded(); await retBtn.dblclick();
     await page.waitForTimeout(150);
     const dlgs = await page.locator('.nova-return-overlay').count();
-    ok(dlgs <= 1, `${tag} double press on «مرتجع» opens ${dlgs} return dialog (never two)`);   // desktop: the 2nd press lands on the backdrop and closes it
-    if (!dlgs) await retBtn.click();
+    ok(dlgs === 1, `${tag} double press on «مرتجع» stays open as ${dlgs} dialog (never closes or opens two)`);
+    const initQty = await page.locator('.nova-return-overlay [data-ret-idx]').first().inputValue();
+    ok(initQty === '0', `${tag} dblclick on «مرتجع» did not click «إرجاع كل الأصناف» (qty=${initQty})`);
+    await page.waitForTimeout(420); // wait past the 400ms early-click guard
+
+    // Scanner burst inside #novaRetReason + Enter must NOT confirm a return
     await page.locator('.nova-return-overlay [data-ret-idx]').last().fill('1');
     await page.locator('.nova-return-overlay [data-ret-chip]').last().click();
+    await page.locator('#novaRetReason').focus();
+    await page.keyboard.type('6221234567890', { delay: 10 });
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+    ok((await snap()).rets === 0 && await page.locator('.nova-return-overlay').count() === 1, `${tag} scanner barcode + Enter in reason did not confirm return`);
+    await page.locator('#novaRetReason').fill('تالف');
+
+    // Sync double click on «تأكيد» + extra clicks + Enter = strictly 1 return
     await page.locator('.nova-return-overlay #novaRetOk').last().dblclick().catch(() => {});
     await page.evaluate(() => document.querySelectorAll('#novaRetOk').forEach(b => { b.click(); b.click(); }));
     await page.evaluate(() => { const r = document.getElementById('novaRetReason'); if (r) r.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
@@ -67,6 +79,8 @@ try {
     ok(await page.locator('.nova-return-overlay').count() === 0, `${tag} no return dialog left open`);
     ok(Math.abs(s1.stock - s0.stock - 1) < 1e-9, `${tag} stock moves once: ${s0.stock} → ${s1.stock}`);
     ok(Math.abs(s0.drawer - s1.drawer - 50) < 0.005, `${tag} drawer drops once by the refund: ${s0.drawer} → ${s1.drawer}`);
+    const tooMany = await page.evaluate(() => window.novaSales.addReturn(window.novaSales.findSale('S-RET-1'), [2], 'زيادة'));
+    ok(!tooMany.ok && tooMany.error === 'too-many', `${tag} over-return refused with too-many (${tooMany.error})`);
     const outbox = await page.evaluate(() => { let a = []; try { a = JSON.parse(localStorage.getItem('nova.outbox') || '[]'); } catch (e) {} return (Array.isArray(a) ? a : []).filter(x => /ret|return/i.test(JSON.stringify(x).slice(0, 200))).length; });
     ok(outbox <= 1, `${tag} at most one queued sync entry for the return (${outbox})`);
     // refresh (back online), press «مرتجع» again and close without confirming: still one return, nothing moved again
@@ -79,6 +93,33 @@ try {
     await page.waitForTimeout(150);
     ok((await snap()).rets === 1, `${tag} after refresh, opening and closing «مرتجع» adds nothing`);
     ok(errs.length === 0, `${tag} no page errors ${errs.join(' | ')}`);
+    await ctx.close();
+  }
+
+  // Credit sale without customerId must warn «آجل بدون عميل: ما اتخصمش من حساب»
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' });
+    await ctx.route('**/*', r => { const q = r.request(); return q.method() === 'GET' && q.url().startsWith(BASE) ? r.continue() : r.abort(); });
+    const CR = { ...SALE, id: 'S-CR-NOCUST', number: 'S-000902', payment: 'credit', customer: '', tenders: [{ method: 'credit', amount: 100 }] };
+    await ctx.addInitScript(([cr]) => {
+      localStorage.clear();
+      localStorage.setItem('nova-rx-sales-v1', JSON.stringify([cr]));
+      localStorage.setItem('nova-rx-language', 'ar');
+      window.print = () => {};
+    }, [CR]);
+    const page = await ctx.newPage();
+    await page.goto(BASE, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.novaSwitchPage && window.novaSales);
+    await page.evaluate(() => { window.__novaInvPer = 'all'; window.novaSwitchPage('invoices'); });
+    await page.waitForSelector('[data-return="S-CR-NOCUST"]');
+    await page.locator('[data-return="S-CR-NOCUST"]').click();
+    await page.waitForTimeout(420);
+    await page.locator('.nova-return-overlay #novaRetAll').click();
+    await page.locator('.nova-return-overlay [data-ret-chip]').first().click();
+    await page.locator('.nova-return-overlay #novaRetOk').click();
+    await page.waitForSelector('#novaRetToast', { timeout: 5000 });
+    const toast = await page.locator('#novaRetToast').innerText();
+    ok(toast.includes('آجل بدون عميل: ما اتخصمش من حساب'), `credit without customerId warns accurately: ${toast}`);
     await ctx.close();
   }
 } finally { await browser.close(); server.close(); }

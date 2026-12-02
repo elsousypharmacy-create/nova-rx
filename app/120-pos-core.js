@@ -4075,6 +4075,7 @@
           window.novaReceipt.reconnectAndRetry();
         });
 
+        window.novaScanEnter = e => e.key === "Enter" && (state.burst || '').length >= 6 && e.timeStamp - state.lastDigitAt < 150;   // CHK-SCAN, for other money dialogs
         // Global Keyboard Shortcuts
         window.addEventListener("keydown", e => {
           const checkoutOpen = elements.checkoutModal.classList.contains("active"), ci = elements.inputCashReceived;

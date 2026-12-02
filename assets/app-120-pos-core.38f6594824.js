@@ -3912,6 +3912,7 @@
           window.novaReceipt.reconnectAndRetry();
         });
 
+        window.novaScanEnter = e => e.key === "Enter" && (state.burst || '').length >= 6 && e.timeStamp - state.lastDigitAt < 150;
         window.addEventListener("keydown", e => {
           const checkoutOpen = elements.checkoutModal.classList.contains("active"), ci = elements.inputCashReceived;
           if (/^\d$/.test(e.key)) { if (e.timeStamp - (state.lastDigitAt || -1e9) > 150) { state.burst = ''; state.burstPrev = ci.value; } state.burst += e.key; state.lastDigitAt = e.timeStamp; }

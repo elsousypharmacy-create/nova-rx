@@ -502,7 +502,7 @@ if(window.novaSetup)window.novaSetup.mount(document.getElementById('novaSetupCar
  {const ir=document.querySelector('[data-inv-range]');if(ir&&window.novaPerRangeBtn){const on=(window.__novaInvPer||'all')==='range',dm=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?(+m[3])+'/'+(+m[2]):''};const f=window.__novaInvFrom||'',t=window.__novaInvTo||'';ir.replaceWith(window.novaPerRangeBtn(on,f===t?tr('يوم ','Day ')+dm(f):tr('من ','From ')+dm(f)+tr(' إلى ',' to ')+dm(t),[f,t],(a,b)=>{window.__novaInvPer='range';window.__novaInvFrom=a;window.__novaInvTo=b;const tb=document.querySelector('.nova-tab[data-page=invoices]');if(tb)tb.click();else if(window.novaSwitchPage)window.novaSwitchPage('invoices')}))}} /* PER-ONE */
 function novaReturnNotice(sale,ret,canUndo,rerender){
  const am=money(ret.amount),m=sale.payment;
- const how=m==='cash'?tr('ردّ المبلغ نقدًا','Hand back cash'):m==='credit'?tr('خصم من الآجل','Deducted from credit'):m==='mixed'?tr('ردّ المبلغ بنفس طريقة الدفع (مشترك)','Refund via original mixed payment'):tr('ردّ المبلغ على البطاقة','Refund to card');
+ const how=m==='cash'?tr('ردّ المبلغ نقدًا','Hand back cash'):m==='credit'?(sale.customerId&&window.NovaCredit?tr('خصم من الآجل','Deducted from credit'):tr('آجل بدون عميل: ما اتخصمش من حساب','Credit without a customer: no account changed')):m==='mixed'?tr('ردّ المبلغ بنفس طريقة الدفع (مشترك)','Refund via original mixed payment'):tr('ردّ المبلغ على البطاقة','Refund to card');
  let host=document.getElementById('novaRetToast');if(host)host.remove();
  const hasOv=!!document.querySelector('.nova-return-overlay,.modal-backdrop.active');
  host=document.createElement('div');host.id='novaRetToast';host.className='nova-ret-toast';host.setAttribute('role','status');host.setAttribute('aria-live','polite');host.dir='rtl';
@@ -553,7 +553,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   closeButton.focus();
  }
  function openInvoiceReturn(id,b,mode='both'){
-  const cancel=mode==='cancel';
+  const cancel=mode==='cancel';if(document.querySelector('.nova-return-overlay'))return;
   const sale=(()=>{const x=window.novaSales&&(window.novaSales.findSale?window.novaSales.findSale(id):window.novaSales.list().find(y=>y.id===id));return x&&x.source!=='DEMO'?x:null})();if(!sale)return;
   const done=window.novaSales.returnedQty(sale.id);
   const nothingLeft=sale.lines.every((l,k)=>l.qty-(done[k]||0)<=0);
@@ -581,7 +581,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   box.addEventListener('focusout',e=>{const i=e.target;if(!i.matches||!i.matches('[data-ret-idx]'))return;const v=Number(i.value),max=Number(i.max);i.value=String(Number.isFinite(v)?Math.min(max,Math.max(0,Math.floor(v))):0);upd()});
   box.querySelector('#novaRetAll').onclick=()=>{box.querySelectorAll('[data-ret-idx]:not([disabled])').forEach(i=>{i.value=i.max});clearRetMsg();upd()};
   box.querySelectorAll('[data-ret-chip]').forEach(c=>c.onclick=()=>{const r=box.querySelector('#novaRetReason');r.value=c.dataset.retChip;clearRetMsg();r.focus()});
-  box.querySelector('#novaRetReason').addEventListener('keydown',e=>{if(!cancel&&e.key==='Enter'&&e.target.value.trim()){e.preventDefault();box.querySelector('#novaRetOk').click()}});
+  box.querySelector('#novaRetReason').addEventListener('keydown',e=>{if(!cancel&&e.key==='Enter'&&e.target.value.trim()&&!(window.novaScanEnter&&window.novaScanEnter(e))){e.preventDefault();box.querySelector('#novaRetOk').click()}});
   const opener=b,prevOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
   const hh=box.querySelector('h3');hh.id='novaRetTitle';box.setAttribute('aria-labelledby','novaRetTitle');
   const closeRet=()=>{if(!ov.isConnected)return;ov.remove();document.removeEventListener('keydown',retKey,true);document.body.style.overflow=prevOverflow;
@@ -594,12 +594,13 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
    else if(e.shiftKey&&cur===first){e.preventDefault();last.focus()}
    else if(!e.shiftKey&&cur===last){e.preventDefault();first.focus()}}
   document.addEventListener('keydown',retKey,true);
-  box.querySelector('[data-dlg-close]').onclick=closeRet;ov.addEventListener('mousedown',e=>{if(e.target===ov)closeRet()});
+  box.querySelector('[data-dlg-close]').onclick=closeRet;const t0=Date.now(),early=()=>Date.now()-t0<400;let busy=0;   /* QA item 4: a double press on «مرتجع» must not act inside the new dialog; one confirm = one return */
+  ov.addEventListener('click',e=>{if(early()){e.stopPropagation();e.preventDefault()}},true);ov.addEventListener('mousedown',e=>{if(e.target===ov&&!early())closeRet()});
   box.querySelector('#novaRetCancel').onclick=closeRet;
-  box.querySelector('#novaCxOk').onclick=async()=>{if(mode==='return')return;if(window.novaAuthUI&&!window.novaAuthUI.allow('sale.cancel'))return;const g=id=>{const e=box.querySelector(id);return e?e.value:''};const cxErr=m=>{const e=box.querySelector('#novaCxErr');if(e)e.textContent=m||''};cxErr('');const payload=await window.__novaCxPayload(box,g('#novaRetReason'),cxErr);if(!payload)return;const res=window.novaSales.cancelSale(sale,payload);
+  box.querySelector('#novaCxOk').onclick=async()=>{if(mode==='return')return;if(window.novaAuthUI&&!window.novaAuthUI.allow('sale.cancel'))return;const g=id=>{const e=box.querySelector(id);return e?e.value:''};const cxErr=m=>{const e=box.querySelector('#novaCxErr');if(e)e.textContent=m||''};cxErr('');if(busy)return;busy=1;const payload=await window.__novaCxPayload(box,g('#novaRetReason'),cxErr);busy=0;if(!payload)return;const res=window.novaSales.cancelSale(sale,payload);busy=res.ok;
    if(!res.ok){box.querySelector('#novaRetMsg').textContent={reason:'اكتب سبب الإلغاء',permission:'ليس لديك صلاحية إلغاء الفاتورة (مدير أو مالك فقط)',approval:'اكتب اسمك واسم المعتمد','self-approval':'المعتمد لازم يكون شخصًا آخر','already-cancelled':'الفاتورة ملغاة بالفعل',empty:'لا توجد كميات متاحة للإلغاء','too-many':'لا توجد كميات متاحة للإلغاء',storage:'تعذر حفظ الإلغاء على هذا الجهاز'}[res.error]||'تعذر تنفيذ الإلغاء';return}
    closeRet();render(page,filter)};
-  box.querySelector('#novaRetOk').onclick=()=>{if(cancel)return;if(window.novaAuthUI&&!window.novaAuthUI.allow('sale.return'))return;const res=window.novaSales.addReturn(sale,qtys(),box.querySelector('#novaRetReason').value);
+  box.querySelector('#novaRetOk').onclick=()=>{if(cancel||busy)return;if(window.novaAuthUI&&!window.novaAuthUI.allow('sale.return'))return;const res=window.novaSales.addReturn(sale,qtys(),box.querySelector('#novaRetReason').value);busy=res.ok;
    if(!res.ok){box.querySelector('#novaRetMsg').textContent={reason:'اكتب سبب المرتجع',empty:'اختر كمية واحدة على الأقل','too-many':'الكمية أكبر من المتاح للإرجاع',invalid:'كمية غير صالحة',storage:'تعذر حفظ المرتجع على هذا الجهاز'}[res.error]||'تعذر تنفيذ المرتجع';return}
    if(sale.payment==='credit'&&sale.customerId&&window.NovaCredit&&res.ret){try{const l=ledger(),b=l.balance(String(sale.customerId)),a=Math.min(b,Math.round(res.ret.amount*100)/100);if(a>0)l.collect({id:'ret-'+res.ret.id,customerId:String(sale.customerId),amount:a,method:'return'})}catch(e){}}
    const credited=sale.payment==='credit'&&sale.customerId&&window.NovaCredit;
