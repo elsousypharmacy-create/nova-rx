@@ -417,6 +417,9 @@ html[data-nova-theme=light] #novaPageView :is(.inv-go-receive,.nova-inv-more>sum
  html body #novaPageView.nx-rep #novaRepHours>.rep-bars:not(#ux0#ux1#ux2){height:120px!important;flex:none!important}
  html body #novaPageView.nx-rep>#novaRepActs>.rep-act:not(#ux0#ux1#ux2){height:auto!important;min-height:54px!important;padding:6px 2px!important}
  html body #novaPageView.nx-rep .rep-top>.rep-pill:not(#ux0#ux1#ux2){flex:none}
+ @media (max-width:390px){html body #novaPageView.nx-rep>.nx-rail:not(#ux0#ux1#ux2){position:static;overflow:visible}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#ux0#ux1#ux2){flex-direction:column!important;width:auto;gap:6px;padding:0}
+ html body #novaPageView.nx-rep .rep-secs>.nx-item:not(#ux0#ux1#ux2){width:100%!important;justify-content:flex-start;border-radius:12px!important}}
 }
 html[data-nova-theme=light] body #novaPageView :is(.nfb-card-meta,.nova-auth-help,#novaAboutCard dt):not(#ux0#ux1#ux2){color:#566372!important}
 html[data-nova-theme=light] body #novaPageView #novaAboutCard :is(dd,bdi):not(#ux0#ux1#ux2){color:#1d1d1f!important}
