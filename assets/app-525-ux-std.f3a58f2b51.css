@@ -297,7 +297,7 @@ html body :is(.nova-kebab-pop,.toast):not(#ux0#ux1#ux2):not(.ux-a){box-shadow:va
 html body #novaPageView #novaPrintDay:not(#ux0#ux1#ux2):not(.ux-a):not(:focus-visible){box-shadow:none!important}
 html body :is(.nova-refresh-icon,.nova-receipt-width-btn,.nova-printer-toggle,.nova-stock-notice,#novaDupes p,.nsw-row,.nova-auth-form,.checkout-amount-display):not(#ux0#ux1#ux2):not(.ux-a){border-radius:8px!important}
 html body .modal-card:not(#ux0#ux1#ux2):not(.ux-a){border-radius:12px!important}
-html body .nova-nav :is(#novaInboxTab,#novaWaNavTab):not(#ux0#ux1#ux2){display:none!important}
+html body .nova-nav #novaInboxTab:not(#ux0#ux1#ux2){display:none!important}
 html body #novaWaBtn:not(#ux0#ux1#ux2){display:none!important}
 html body #btnQuickTheme:not(#ux0#ux1#ux2){display:none!important}
 html body .nx-sum .row>span:not(#ux0#ux1#ux2),html body .nova-stock-more-bar:not(#ux0#ux1#ux2){font-size:13px!important}

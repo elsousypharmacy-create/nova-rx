@@ -1855,23 +1855,3 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
 })();
 
 
-/* WA-TAB-ALWAYS (owner 2026-11-29 «كلمة الواتس اب مش ظاهرة في كل الصفحات»): the WhatsApp screen loads on first open, so its tab
-   used to appear only after that. This light tab sits in the same place from the start, opens WhatsApp, mirrors the unread
-   count of the header icon, and steps aside once the real tab exists. */
-(function () {
-  function add() {
-    var nav = document.querySelector('.nova-nav'); if (!nav) return false;
-    if (document.getElementById('novaWaNavTab')) return true;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'nova-tab'; b.id = 'novaWaNavTab'; b.textContent = 'WhatsApp';
-    var n = document.createElement('span'); n.className = 'nova-tab-badge'; n.hidden = true; n.setAttribute('aria-hidden', 'true'); b.appendChild(n);
-    b.addEventListener('click', function () { if (window.NovaOpenInbox) window.NovaOpenInbox(); });
-    var anchor = nav.querySelector('[data-page="settings"]');
-    nav.insertBefore(b, anchor ? anchor.nextSibling : null);
-    function sync() { var src = document.getElementById('novaWaBadge'); var t = src && !src.hidden ? src.textContent.trim() : ''; n.textContent = t; n.hidden = !t; }
-    var src = document.getElementById('novaWaBadge');
-    if (src) new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
-    sync();
-    return true;
-  }
-  if (!add()) { var k = 0, t = setInterval(function () { if (add() || ++k > 40) clearInterval(t); }, 250); }
-})();

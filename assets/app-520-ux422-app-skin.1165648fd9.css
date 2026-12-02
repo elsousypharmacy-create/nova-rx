@@ -1543,11 +1543,6 @@ html body #novaInboxTab .nova-tab-badge:not(#nx0){background:#25d366!important;c
  html body #novaInboxView .wa-main:not(#nx0):not(#nx1):not(#nx2){padding-top:11px!important}
  html body #novaInboxView .wa-composer:not(#nx0):not(#nx1):not(#nx2){height:44px!important;padding-block:0!important}
 }
-html body .nova-nav:has(#novaInboxTab) #novaWaNavTab:not(#nx0){display:none!important}
-html body #novaWaNavTab:not(#nx0){direction:ltr}
-html body #novaWaNavTab .nova-tab-badge:not(#nx0){display:inline-block;min-width:18px;height:18px;margin-inline-start:6px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#25d366;color:#06210f;font-size:12px;font-weight:700;line-height:18px;text-align:center}
-html body #novaWaNavTab .nova-tab-badge[hidden]:not(#nx0){display:none!important}
-@media (max-width:800px){html body #novaWaNavTab:not(#nx0){display:none!important}}
 html[data-nova-theme=light] #suggestionsBox .sugg-primary{color:#1d1d1f!important}
 html[data-nova-theme=light] #suggestionsBox .sugg-sub,html[data-nova-theme=light] #suggestionsBox .sugg-generic,html[data-nova-theme=light] #suggestionsBox .sugg-strength,html[data-nova-theme=light] #suggestionsBox .sugg-pack{color:#525c68!important}
 html[data-nova-theme=light] #suggestionsBox .sugg-price{color:#005f8a!important}

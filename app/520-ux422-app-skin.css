@@ -1728,11 +1728,6 @@ html body #novaInboxTab .nova-tab-badge:not(#nx0){background:#25d366!important;c
  html body #novaInboxView .wa-composer:not(#nx0):not(#nx1):not(#nx2){height:44px!important;padding-block:0!important}
 }
 /* WA-TAB-ALWAYS: the light tab hides once the real WhatsApp tab exists, and on phones (bottom bar instead) */
-html body .nova-nav:has(#novaInboxTab) #novaWaNavTab:not(#nx0){display:none!important}
-html body #novaWaNavTab:not(#nx0){direction:ltr}
-html body #novaWaNavTab .nova-tab-badge:not(#nx0){display:inline-block;min-width:18px;height:18px;margin-inline-start:6px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#25d366;color:#06210f;font-size:12px;font-weight:700;line-height:18px;text-align:center}
-html body #novaWaNavTab .nova-tab-badge[hidden]:not(#nx0){display:none!important}
-@media (max-width:800px){html body #novaWaNavTab:not(#nx0){display:none!important}}
 /* WA-LOGO-OFF (owner 2026-11-29 «شيل لوجو الواتس»): on desktop the «WhatsApp» tab replaces the header logo; phones keep the logo (no tab there) */
 /* AUDIT-30N LIGHT MODE, A11Y & RESPONSIVE POLISH (2026-11-30) */
 /* 1. Light Mode Search Autocomplete (#suggestionsBox) & Left/Right Rail Customer Header */

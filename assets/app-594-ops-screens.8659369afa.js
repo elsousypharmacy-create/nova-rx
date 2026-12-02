@@ -12986,7 +12986,7 @@
     novaInternalBarcodes: 1, novaOfficialPrices: 1, novaAltBarcodesCard: 1, novaGs1Card: 1 };
   var QUICK = [
     ['receiving', 'استلام فاتورة مورد', 'Receive a supplier invoice'],
-    ['purchases', 'الطلبيات والنواقص', 'Orders & shortages'],
+    ['purchases', 'الطلبيات', 'Orders'],
     ['shift', 'الوردية', 'Shift'],
     ['settings', 'الإعدادات', 'Settings']
   ];

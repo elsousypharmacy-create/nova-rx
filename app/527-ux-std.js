@@ -104,8 +104,8 @@
     var m = document.getElementById('novaSaleMoreMenu'), w = document.getElementById('novaWaBtn');
     if (!m || !w || m.querySelector('.ux-wa-item')) return;
     var it = document.createElement('button');
-    it.type = 'button'; it.className = 'nova-more-item ux-wa-item'; it.textContent = 'المحادثات (واتساب)';
-    it.onclick = function () { w.click(); };
+    it.type = 'button'; it.className = 'nova-more-item ux-wa-item'; it.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/></svg>المحادثات (واتساب)';
+    it.onclick = function () { w.click(); var o = new MutationObserver(function () { var i = document.getElementById('novaInboxTab'); if (i && i.classList.contains('active')) { o.disconnect(); document.querySelector('.nova-tab[data-page="sale"]').classList.add('active'); } }); o.observe(document.querySelector('.nova-nav'), { subtree: true, attributes: true, attributeFilter: ['class'] }); setTimeout(function () { o.disconnect(); }, 5000); };
     m.append(it);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
