@@ -11956,7 +11956,7 @@
     for (var di = 0; di < drawerList.length; di++) {
       var de = drawerList[di];
       if (!de || de.voided || recordMonth(de) !== m) continue;
-      if (/^(سداد مورد|Supplier payment)/.test(String(de.note || ''))) continue;
+      if (de.kind === 'supplier' || (!de.kind && /^(سداد مورد|Supplier payment)/.test(String(de.note || '')))) continue;
       drawerExpC += c(Math.max(0, Number(de.amount) || 0));
     }
 

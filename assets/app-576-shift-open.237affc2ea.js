@@ -97,6 +97,10 @@
   }
 
   function openShift(amount) {
+    if (window.novaPerms && !window.novaPerms.require('shift.close')) {
+      if (typeof window.showToast === 'function') window.showToast(isEn() ? 'Not allowed to open a shift' : 'ليس لديك صلاحية لفتح الوردية', 'error');
+      return false;
+    }
     var num = Number(amount);
     if (!isFinite(num) || num < 0) return false;
     num = Math.round((num + Number.EPSILON) * 100) / 100;
@@ -190,24 +194,41 @@
   }
 
   function showOpenDialog() {
+    if (window.novaPerms && !window.novaPerms.require('shift.close')) {
+      if (typeof window.showToast === 'function') window.showToast(isEn() ? 'Not allowed to open a shift' : 'ليس لديك صلاحية لفتح الوردية', 'error');
+      return;
+    }
     var m = createModal(t('openTitle'));
-    var form = el('form');
+    var form = el('form', { novalidate: 'novalidate' });
     var input = el('input', {
-      type: 'number', min: '0', step: '0.01', required: 'required',
-      style: 'width:100%;min-height:44px;padding:8px 12px;background:#0d1117;color:#e6edf3;border:1px solid #343b44;border-radius:6px;box-sizing:border-box;margin-bottom:14px;font-size:15px;'
+      type: 'number', min: '0', step: '0.01',
+      style: 'width:100%;min-height:44px;padding:8px 12px;background:#0d1117;color:#e6edf3;border:1px solid #343b44;border-radius:6px;box-sizing:border-box;margin-bottom:8px;font-size:15px;'
     });
+    var errEl = el('div', { id: 'novaShiftOpenErr', role: 'alert', style: 'color:#ff8a8a;font-size:13px;min-height:18px;margin-bottom:8px;' });
     var actions = el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' });
     var btnCancel = el('button', { type: 'button', className: 'btn btn-secondary', style: 'min-height:44px;' }, t('cancel'));
     var btnOk = el('button', { type: 'submit', className: 'btn btn-primary', style: 'min-height:44px;' }, t('openAction'));
     btnCancel.addEventListener('click', m.close);
+    input.addEventListener('input', function () {
+      errEl.textContent = '';
+      input.removeAttribute('aria-invalid');
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (input.value === '') return;
-      if (openShift(input.value)) m.close();
+      var raw = String(input.value || '').trim();
+      var v = Number(raw);
+      if (raw === '' || !isFinite(v) || v < 0) {
+        errEl.textContent = isEn() ? 'Enter a valid opening float (0 or more)' : 'أدخل رصيد الافتتاح (صفر أو أكثر)';
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      if (openShift(v)) m.close();
     });
     actions.appendChild(btnCancel);
     actions.appendChild(btnOk);
     form.appendChild(input);
+    form.appendChild(errEl);
     form.appendChild(actions);
     m.dialog.appendChild(form);
     input.focus();
@@ -431,7 +452,7 @@
   function updateSum() {
     var sp = document.getElementById('novaShiftExpSum'); if (!sp) return;
     var co = window.novaDrawerExpected ? Number(window.novaDrawerExpected().cashOut || 0) : 0;
-    sp.textContent = tr('مصروفات الوردية: ', 'Shift expenses: ') + money(co);
+    sp.textContent = tr('مصروفات وسداد موردين: ', 'Expenses & supplier payments: ') + money(co);
   }
   function build() {
     var s = document.createElement('section');

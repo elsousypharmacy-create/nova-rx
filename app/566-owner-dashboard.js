@@ -195,7 +195,8 @@
         expected: dr && dr.available ? dr.expected : null,
         cashSales: dr ? dr.cashSales : 0,
         cashRefunds: dr ? dr.cashReturns : 0,
-        cashOuts: dr ? dr.cashOut : 0
+        cashOuts: dr ? dr.cashOut : 0,
+        vaultOut: dr ? (dr.vaultOut || 0) : 0
       }
     };
   }
@@ -423,7 +424,7 @@
     var cKey = '';
     try {
       var st = window.localStorage;
-      cKey = Math.floor(ts / 200) + '|' + st.length + '|' + (st.getItem('nova-rx-sales-v1') || '').length + '|' + (st.getItem('nova-rx-lots-v1') || '').length + '|' + (st.getItem('nova-rx-lot-frac-v1') || '').length + '|' + (st.getItem('nova-rx-cash-out-v1') || '').length + '|' + (st.getItem('nova.credit') || '').length + '|' + (st.getItem('nova.supplierAccounts') || '').length + '|' + (st.getItem('nova-rx-shift-v1') || '').length + '|' + (st.getItem('nova-rx-shift-closings-v1') || '').length + '|' + (st.getItem('nova-rx-returns-v1') || '').length + '|' + (st.getItem('nova-rx-recalls-v1') || '').length + '|' + (st.getItem('nova-rx-custom-items-v1') || '').length + '|' + (st.getItem('nova-rx-last-backup-v1') || '').length + '|' + ((window.novaArchive && window.novaArchive.cache && window.novaArchive.cache.sales.length) || 0) + '|' + ((window.novaCatalog && window.novaCatalog.source) || '');
+      cKey = Math.floor(ts / 200) + '|' + st.length + '|' + (st.getItem('nova-rx-sales-v1') || '').length + '|' + (st.getItem('nova-rx-lots-v1') || '').length + '|' + (st.getItem('nova-rx-lot-frac-v1') || '').length + '|' + (st.getItem('nova-rx-cash-out-v1') || '').length + '|' + (st.getItem('nova-rx-vault-moves-v1') || '').length + '|' + (st.getItem('nova.credit') || '').length + '|' + (st.getItem('nova.supplierAccounts') || '').length + '|' + (st.getItem('nova-rx-shift-v1') || '').length + '|' + (st.getItem('nova-rx-shift-closings-v1') || '').length + '|' + (st.getItem('nova-rx-returns-v1') || '').length + '|' + (st.getItem('nova-rx-recalls-v1') || '').length + '|' + (st.getItem('nova-rx-custom-items-v1') || '').length + '|' + (st.getItem('nova-rx-last-backup-v1') || '').length + '|' + ((window.novaArchive && window.novaArchive.cache && window.novaArchive.cache.sales.length) || 0) + '|' + ((window.novaCatalog && window.novaCatalog.source) || '');
     } catch (e) {}
     if (_compCache && _compCache.k === cKey) return _compCache.v;
     var sc = computeSalesAndCash(ts);
@@ -673,7 +674,7 @@
 
     // 2. المتوقع في الدرج
     var cashSub = data.cashDrawer.available
-      ? ('مبيعات كاش: ' + fmtMoney(data.cashDrawer.cashSales) + ' | مصروف: ' + fmtMoney(data.cashDrawer.cashOuts))
+      ? ('مبيعات كاش: ' + fmtMoney(data.cashDrawer.cashSales) + ' | مصروفات وسداد: ' + fmtMoney(data.cashDrawer.cashOuts) + (data.cashDrawer.vaultOut > 0 ? ' | توريد خزنة: ' + fmtMoney(data.cashDrawer.vaultOut) : ''))
       : '—';
     grid.appendChild(createTile({
       id: 'cash-drawer',

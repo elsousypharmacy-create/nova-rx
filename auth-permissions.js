@@ -5,13 +5,13 @@
   'use strict';
 
   var ROLES = ['owner', 'manager', 'pharmacist', 'cashier', 'store', 'accountant', 'delivery'];
-  var ACTIONS = ['sale.create', 'sale.return', 'sale.cancel', 'data.export', 'data.import', 'stock.adjust', 'prices.edit', 'reports.view', 'accounts.manage', 'purchases.manage', 'delivery.update'];
+  var ACTIONS = ['sale.create', 'sale.return', 'sale.cancel', 'shift.close', 'data.export', 'data.import', 'stock.adjust', 'prices.edit', 'reports.view', 'accounts.manage', 'purchases.manage', 'delivery.update'];
   var MATRIX = {
     owner: ACTIONS.slice(),
     // managers add staff, but auth-local stops them granting owner/manager
-    manager: ['sale.create', 'sale.return', 'sale.cancel', 'data.export', 'data.import', 'stock.adjust', 'prices.edit', 'reports.view', 'accounts.manage', 'purchases.manage', 'delivery.update'],
-    pharmacist: ['sale.create', 'sale.return', 'stock.adjust', 'reports.view'],
-    cashier: ['sale.create', 'sale.return'],
+    manager: ['sale.create', 'sale.return', 'sale.cancel', 'shift.close', 'data.export', 'data.import', 'stock.adjust', 'prices.edit', 'reports.view', 'accounts.manage', 'purchases.manage', 'delivery.update'],
+    pharmacist: ['sale.create', 'sale.return', 'shift.close', 'stock.adjust', 'reports.view'],
+    cashier: ['sale.create', 'sale.return', 'shift.close'],
     store: ['stock.adjust', 'purchases.manage'],
     accountant: ['data.export', 'reports.view'],
     delivery: ['delivery.update']

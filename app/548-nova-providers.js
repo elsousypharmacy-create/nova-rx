@@ -12,11 +12,13 @@
 
   window.novaCashOut = {
     list: function () { return read(CASH_KEY); },
-    add: function (amount, note, by) {
+    add: function (amount, note, by, kind) {
       var n = Math.round(Number(amount) * 100) / 100;
       if (!Number.isFinite(n) || !(n > 0)) throw err('bad-amount');
+      var nt = norm(note).slice(0, 200);
+      var k = (kind === 'supplier' || kind === 'expense') ? kind : (/^(سداد مورد|Supplier payment)/.test(nt) ? 'supplier' : 'expense');
       var all = read(CASH_KEY);
-      all.push({ id: rid('co'), at: Date.now(), amount: n, note: norm(note).slice(0, 200), by: norm(by) });
+      all.push({ id: rid('co'), at: Date.now(), amount: n, note: nt, by: norm(by), kind: k });
       write(CASH_KEY, all);   // never truncate: older periods' shift reports depend on it
       // the shift close on the reports page computed its expected drawer at render: re-render so it includes this cash-out
       setTimeout(function () { if (/^tool:/.test(document.body.dataset.novaView || '')) return; /* 2026-12-01: inside a tool (supplier payment / expense) stay put — the reports page renders fresh when opened */ var tab = document.querySelector('.nova-tab.active[data-page="reports"],.nova-tab.active[data-page="shift"],.nova-hostmark.active[data-page="reports"]'); if (tab) tab.click(); }, 0);
@@ -53,7 +55,7 @@
       if (!A || typeof A.verifyAccount !== 'function') return Promise.resolve(null);
       return A.verifyAccount(name, password).then(function (v) { return v && (v.role === 'manager' || v.role === 'owner') ? v : null; });
     },
-    cashOut: function (amount, note) { var me = this.currentUser(); window.novaCashOut.add(amount, note, me ? me.name : ''); }
+    cashOut: function (amount, note, kind) { var me = this.currentUser(); window.novaCashOut.add(amount, note, me ? me.name : '', kind); }
   };
 
   /* RCV01 lazy screens: index.html lists the supplier accounts / supplier returns code as

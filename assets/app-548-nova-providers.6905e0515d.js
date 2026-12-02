@@ -9,11 +9,13 @@
 
   window.novaCashOut = {
     list: function () { return read(CASH_KEY); },
-    add: function (amount, note, by) {
+    add: function (amount, note, by, kind) {
       var n = Math.round(Number(amount) * 100) / 100;
       if (!Number.isFinite(n) || !(n > 0)) throw err('bad-amount');
+      var nt = norm(note).slice(0, 200);
+      var k = (kind === 'supplier' || kind === 'expense') ? kind : (/^(سداد مورد|Supplier payment)/.test(nt) ? 'supplier' : 'expense');
       var all = read(CASH_KEY);
-      all.push({ id: rid('co'), at: Date.now(), amount: n, note: norm(note).slice(0, 200), by: norm(by) });
+      all.push({ id: rid('co'), at: Date.now(), amount: n, note: nt, by: norm(by), kind: k });
       write(CASH_KEY, all);
       setTimeout(function () { if (/^tool:/.test(document.body.dataset.novaView || '')) return; var tab = document.querySelector('.nova-tab.active[data-page="reports"],.nova-tab.active[data-page="shift"],.nova-hostmark.active[data-page="reports"]'); if (tab) tab.click(); }, 0);
       return n;
@@ -47,7 +49,7 @@
       if (!A || typeof A.verifyAccount !== 'function') return Promise.resolve(null);
       return A.verifyAccount(name, password).then(function (v) { return v && (v.role === 'manager' || v.role === 'owner') ? v : null; });
     },
-    cashOut: function (amount, note) { var me = this.currentUser(); window.novaCashOut.add(amount, note, me ? me.name : ''); }
+    cashOut: function (amount, note, kind) { var me = this.currentUser(); window.novaCashOut.add(amount, note, me ? me.name : '', kind); }
   };
 
   var lazyPromise = null;

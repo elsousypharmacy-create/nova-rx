@@ -165,9 +165,11 @@
     bar.setAttribute('aria-label', 'التنقل الرئيسي (موبايل)');
     var built = '';
     var build = function () {
-      var admin = isAdmin(), key = admin ? 'a' : 's';
+      var admin = isAdmin(), canShift = !window.novaNavRoles || window.novaNavRoles.can('shift.close'), key = (admin ? 'a' : 's') + (canShift ? '1' : '0');
       if (built === key) return; built = key;
-      bar.innerHTML = (admin ? ADMIN_MAIN : STAFF_MAIN).map(function (m) {
+      bar.innerHTML = (admin ? ADMIN_MAIN : STAFF_MAIN).filter(function (m) {
+        return m[0] !== 'shift' || canShift;
+      }).map(function (m) {
         return '<button type="button" data-bnav="' + m[0] + '"' + (m[2] ? ' data-href="' + m[2] + '"' : '') + '>' + svg(ICON[m[0]]) + '<span>' + m[1] + '</span></button>';
       }).join('') + (admin ? '<button type="button" data-bnav="more" aria-haspopup="dialog">' + svg('M5 12h.01 M12 12h.01 M19 12h.01') + '<span>المزيد</span></button>' : '');
       sync();

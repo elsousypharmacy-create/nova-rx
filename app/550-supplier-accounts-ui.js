@@ -671,7 +671,7 @@
           }
           if (fromCash) {
             try {
-              provider.cashOut(amt, t('سداد مورد: ', 'Supplier payment: ') + supplier.name + (ref ? ' (' + ref + ')' : ''));
+              provider.cashOut(amt, t('سداد مورد: ', 'Supplier payment: ') + supplier.name + (ref ? ' (' + ref + ')' : ''), 'supplier');
             } catch (err) {
               state.flash = { kind: 'err', text: t('اتسجل السداد بس الخصم من الدرج فشل — ما تعيدش السداد، راجع الدرج.', 'Payment recorded but the drawer deduction failed — do not pay again; check the drawer.') };
               close();
@@ -1087,7 +1087,7 @@
     }
     try {
       const catText = CAT_LABELS[expense.category] ? CAT_LABELS[expense.category]() : expense.category;
-      provider.cashOut(expense.amount, t('مصروف: ', 'Expense: ') + catText + ' (' + expense.document + ')');
+      provider.cashOut(expense.amount, t('مصروف: ', 'Expense: ') + catText + ' (' + expense.document + ')', 'expense');
       state.flash = { kind: 'ok', text: t('اتصرف المصروف واتخصم من الدرج.', 'Expense paid and deducted from cash drawer.') };
     } catch (err) {
       state.flash = { kind: 'err', text: t('المصروف اتسجل مصروف بس الخصم من الدرج فشل — راجع الدرج قبل قفل الوردية.', 'Expense marked paid but the drawer deduction failed — check the drawer before closing the shift.') };

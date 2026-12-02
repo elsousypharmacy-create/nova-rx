@@ -75,7 +75,7 @@ ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s
 {
   const allBody = Object.values(A).map(v => v.body).join('\n');
   ck('UX2: one green primary + 8/12 radius tokens present', allBody.includes('--ux-go:#15803d') && allBody.includes('--ds-r-1:8px;--ds-r-2:12px'));
-  ck('UX2/B4: top bar order البيع › الوردية › المخزون › الطلبيات', /data-page="sale">البيع<\/button><button class="nova-tab" data-page="shift">الوردية<\/button><button class="nova-tab" data-page="products"[^>]*>المخزون<\/button><a id="novaPurchasesNav"[^>]*>الطلبيات<\/a>/.test(ix));
+  ck('UX2/B4: top bar order البيع › الوردية › المخزون › الطلبيات', /data-page="sale">البيع<\/button><button class="nova-tab" data-page="shift"[^>]*>الوردية<\/button><button class="nova-tab" data-page="products"[^>]*>المخزون<\/button><a id="novaPurchasesNav"[^>]*>الطلبيات<\/a>/.test(ix));
   ck('rcv42: purchases bar order البيع › الوردية › الطلبيات and الوردية shown', /<a href="\/#sale">البيع<\/a><a href="\/#shift">الوردية<\/a><a id="novaPurchasesNav"/.test(P['/purchases'].body) && !P['/purchases.css'].body.includes('a[href="/#shift"]:not(#nx0){display:none'));
   ck('rcv42: cashier on reports becomes the real shift view', allBody.includes("window.novaSwitchPage('reports', 'shift')"));
   ck('rcv42/B4: top-bar WA icon & theme button hidden (WA lives in ⋯)', allBody.includes('html body #novaWaBtn:not(#ux0#ux1#ux2){display:none!important}') && allBody.includes('html body #btnQuickTheme:not(#ux0#ux1#ux2){display:none!important}'));

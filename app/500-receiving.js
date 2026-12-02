@@ -23,6 +23,25 @@
       return receipt.lines.filter((line, index) => window.novaStock.hasReceiptLine(receipt.id + '/' + index)).length;
     } catch (_) { return 0; }
   }
+  function recordSupplierInvoice(receipt) {
+    try {
+      const amt = Math.round(total(receipt) * 100) / 100;
+      const supName = String(receipt.supplier || '').trim();
+      if (!(amt > 0) || !supName || !window.NovaSupplierAccounts || typeof window.NovaSupplierAccounts.createSupplierAccounts !== 'function') return;
+      const prov = window.__novaSupplierProvider;
+      const key = supName.toLowerCase();
+      let sup = prov && typeof prov.suppliers === 'function' ? prov.suppliers().find(s => s && String(s.name || '').trim().toLowerCase() === key) : null;
+      if (!sup && prov && typeof prov.addSupplier === 'function') {
+        try { sup = prov.addSupplier({ name: supName }); } catch (_) {}
+      }
+      const supId = String((sup && sup.id) || ('sup-rcv-' + key.replace(/[^a-z0-9\u0600-\u06ff]+/g, '-').slice(0, 32) || receipt.id));
+      const acct = window.NovaSupplierAccounts.createSupplierAccounts(localStorage, 'nova.supplierAccounts');
+      let raw = null;
+      try { raw = JSON.parse(localStorage.getItem('nova.supplierAccounts') || 'null'); } catch (_) {}
+      if (!raw || !raw.suppliers || !raw.suppliers[supId]) acct.setSupplier(supId, { name: supName, termDays: 30 });
+      acct.addInvoice({ id: String(receipt.id), supplierId: supId, amount: amt, at: Date.parse(receipt.at) || Date.now(), ref: receipt.invoice || receipt.id });
+    } catch (_) {}
+  }
   function applyReceipt(receipt) {
     const lines = receipt.lines;
     let poResult, grn;
@@ -52,6 +71,7 @@
     const finished = { ...receipt, pending: false, poState: poResult?.po.state || null,
       warnings: (poResult?.warnings || []).map(warning => warning.type) };
     saveReceipt(finished);
+    recordSupplierInvoice(finished);
     if (poResult) {
       try { window.novaReceiptSync?.afterReceive(poResult.po, grn); } catch (_) {}
     }

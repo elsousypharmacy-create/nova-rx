@@ -11,7 +11,7 @@
     'permission': ['ليس لديك صلاحية', 'Not allowed for your role'], 'no-session': ['سجّل الدخول أولًا', 'Sign in first']
   };
   var ROLE_AR = { owner: 'المالك', manager: 'المدير', pharmacist: 'الصيدلي', cashier: 'الكاشير', store: 'المخزن', accountant: 'المحاسب', delivery: 'المندوب' };
-  var ACT_AR = { 'sale.create': 'إنشاء بيع', 'sale.return': 'مرتجع بيع', 'sale.cancel': 'إلغاء بيع', 'data.export': 'تصدير البيانات', 'data.import': 'استيراد البيانات', 'stock.adjust': 'تعديل المخزون', 'prices.edit': 'تعديل الأسعار', 'reports.view': 'عرض التقارير', 'accounts.manage': 'إدارة الحسابات', 'purchases.manage': 'إدارة المشتريات', 'delivery.update': 'تحديث التوصيل' };
+  var ACT_AR = { 'sale.create': 'إنشاء بيع', 'sale.return': 'مرتجع بيع', 'sale.cancel': 'إلغاء بيع', 'shift.close': 'فتح وإقفال الوردية', 'data.export': 'تصدير البيانات', 'data.import': 'استيراد البيانات', 'stock.adjust': 'تعديل المخزون', 'prices.edit': 'تعديل الأسعار', 'reports.view': 'عرض التقارير', 'accounts.manage': 'إدارة الحسابات', 'purchases.manage': 'إدارة المشتريات', 'delivery.update': 'تحديث التوصيل' };
   var roleL = function (r) { return en() ? r : (ROLE_AR[r] || r); };
   var actL = function (a) { return en() ? a : (ACT_AR[a] || a); };
   var msg = function (e) { var m = ERR[e && e.code]; return m ? tr(m[0], m[1]) : tr('تعذر التنفيذ', 'Could not complete'); };

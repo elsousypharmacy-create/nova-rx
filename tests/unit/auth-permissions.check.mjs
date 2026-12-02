@@ -41,9 +41,18 @@ await t('each role gets exactly its matrix row; denial is logged with account an
     assert.ok(denied.every(x => x.role === r && x.account === 'u-' + r && x.why === 'role-denied'));
   }
 });
-await t('cashier cannot export, import, cancel; can sell and return', async () => {
+await t('cashier cannot export, import, cancel; can sell, return, and close shift; store/accountant/delivery cannot close shift', async () => {
   await auth.signIn('u-cashier', 'pass123');
-  assert.deepEqual(['data.export', 'data.import', 'sale.cancel', 'sale.create', 'sale.return'].map(a => perms.can(a)), [false, false, false, true, true]);
+  assert.deepEqual(['data.export', 'data.import', 'sale.cancel', 'sale.create', 'sale.return', 'shift.close'].map(a => perms.can(a)), [false, false, false, true, true, true]);
+  for (const r of ['store', 'accountant', 'delivery']) {
+    await auth.signIn('u-' + r, 'pass123');
+    assert.equal(perms.can('shift.close'), false, r + ' cannot shift.close');
+  }
+  for (const r of ['owner', 'manager', 'pharmacist', 'cashier']) {
+    if (r === 'owner') await auth.signIn('Ahmed', 'secret1');
+    else await auth.signIn('u-' + r, 'pass123');
+    assert.equal(perms.can('shift.close'), true, r + ' can shift.close');
+  }
 });
 await t('no escalation: manager cannot create owner/manager; cashier cannot create anyone; role is not an argument', async () => {
   await auth.signIn('u-manager', 'pass123');
