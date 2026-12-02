@@ -1,5 +1,5 @@
 # NOVA Rx — CURRENT (snapshot, 60 lines max; read this, not all of HANDOFF.md)
-Last updated: 2026-12-02 (Jobs Batch 3 complete + 4 independent reviews/recheck; Batch 4 #1–#5 committed concurrently; preview rcv42 rebuilt locally). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
+Last updated: 2026-12-02 (Jobs Batches 2, 3, and 4 complete + independent reviews/recheck; preview rcv42 rebuilt locally & ALL PASS). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
 
 ## Boot order
 1. `AGENTS.md`  2. `CURRENT.md`  3. Relevant section of `HANDOFF.md` + Issue #87  4. `docs/skills/nova/SKILL.md`  5. `docs/ERP_MASTER_PLAN.md` & `reports/erp-roadmap.json` for scope/acceptance. Related: `docs/procurement/SUPPLIER_OPERATION_RECONCILIATION_DESIGN.md`, `.github/workflows/deploy-worker.yml`, `tests/unit/worker-gemini-route.check.mjs`.
@@ -9,7 +9,7 @@ Last updated: 2026-12-02 (Jobs Batch 3 complete + 4 independent reviews/recheck;
 2. Commercial readiness for selling NOVA Rx to other pharmacies: white-label pharmacy profile (`nova-rx-pharmacy-profile-v1`), multi-tenant onboarding behind `NOVA_ONBOARDING` / `novaOnboarding`, clean operator/buyer deployment docs (`docs/product/GO-LIVE.md`).
 
 ## Team (from 2026-12-01)
-10 department personas in `docs/team/` (09 accounting Pacioli + 10 pharmacy Cohen added 2026-12-01: money changes add 09, item/stock/dispensing changes add 10) (README = who reviews what; `RUN.md` = how to run them, ready prompts). **Jobs (product) is the manager**: work questions go to him, the owner only for push / production / reversing his decisions. Every reviewer is an independent session (paper reviews: one session, up to 3 lenses; token rules in `RUN.md`, Jobs 2026-02); app runtime speed is the top rule. **Jobs Batches 2 & 3 complete (all Critical/High fixed & re-probed); Batch 4 (`53bcddf`..`f346ac9`) underway.**
+10 department personas in `docs/team/` (09 accounting Pacioli + 10 pharmacy Cohen added 2026-12-01: money changes add 09, item/stock/dispensing changes add 10) (README = who reviews what; `RUN.md` = how to run them, ready prompts). **Jobs (product) is the manager**: work questions go to him, the owner only for push / production / reversing his decisions. Every reviewer is an independent session (paper reviews: one session, up to 3 lenses; token rules in `RUN.md`, Jobs 2026-02); app runtime speed is the top rule. **Jobs Batches 2, 3 & 4 complete (all Critical/High fixed & re-probed; Batch 5 next: `shift.close` RBAC permission per `2026-12-02-batch4-decisions-jobs.md`).**
 
 ## Who is on what
 - **Antigravity:** Lead manager and primary implementer on `main` (batches reviewed independently before push).
@@ -26,7 +26,7 @@ Last updated: 2026-12-02 (Jobs Batch 3 complete + 4 independent reviews/recheck;
 - `218121f`, `9287c4c`, `3020e88` sale/payment: fast Enter, scanner-safe payment window, Esc cancels while opening, customer Enter (single/exact match), grey disabled checkout, lazy labels-panel CSS (`app/211`), receipt stickers button removed. Test: `tests/ux/checkout-fast-keys.mjs`.
 - Batch 2 (`19dc2d0`, `3bf5831`): drawer SSOT `novaDrawerExpected` (`المتوقع في الدرج`) & `novaStockNow` parity (`395,516.06` / `20` shortages), Invoices `HEAVY=1` `278ms` 1x / `2,847ms` 4x (default `اليوم`), Shift `298ms` warm 1x / `1,781ms` 4x + open/closed state, loyalty UI hidden + Stock cols gated. Reviews: `docs/team/reviews/2026-12-01-batch2-*.md`.
 - Batch 3 (`118f92f`, `0ac0202` + recheck): `/purchases#needs` 20/20 cold+warm parity + `tracked` zero + «الوردية», Accounts lazy cards + `HEAVY=1` `242ms` 1x / `1,781ms` 4x (`inc` `1,718ms` 4x) + 1 green btn/tab, Invoices 11 els/row + Light `نسخة` `15.11:1`, decision settings removed + `#novaExpensesSection` SSOT (cashier+owner), Purchases/Profit contrast `>=5:1`. Size ratchet `+1.73%` HTML / `+3.23%` JS/CSS. Test: `tests/ux/jobs-batch3.mjs`; reviews+recheck: `docs/team/reviews/2026-12-01-batch3-*.md`.
-- Batch 4 (`53bcddf`..`f346ac9`): Jobs Batch 4 items #1–#5 committed concurrently (WIP QA item 4 pending in working tree).
+- Batch 4 (`53bcddf`..`5ba507b` + Item 5 fix): Shift in shared frame (`74c7a3e`..`b0441d0`), top bar order + WA in `⋯` (`aea6bbe`..`e21a1b0`), Stock column (`913af57`..`c7b58d8`), Invoices/Customers layout + return-once guards (`5ba507b`: `400ms` early click, `busy` lock, scanner Enter, credit-no-customer warning; `tests/ux/return-once.mjs` ALL PASS), Accounts vertical list `<=800px` (`390`..`800` `0` offscreen, icon contrast `7.72:1`+, `fw=600`, dead `520` rules pruned; `tests/ux/accounts-phone-sections.mjs` PASS), `artifact-rcv42.check.mjs` ALL PASS, size ratchet `+1.73%` HTML / **`+3.13%`** JS/CSS (`1,313,077 B`). Reviews/decisions: `docs/team/reviews/2026-12-02-item*-*.md`, `2026-12-02-batch4-decisions-jobs.md`.
 
 ## Open PRs
 - Check GitHub for legacy draft PRs (`#553`, `#566`) and issues (`#545`, `#550`) before acting.

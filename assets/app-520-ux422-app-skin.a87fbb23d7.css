@@ -1218,22 +1218,6 @@ html[data-nova-theme=light] body .nova-prod-cards .nova-stock-out:not(#nx0),html
  html.rep-printing #novaRepPrint .nova-kpis,html.rep-printing #novaRepPrint.rep-money{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px}
 }
 #novaRepPrint{display:none}
-@media (min-width:801px){
- html body #novaPageView.nx-frame.nx-rep .nx-rail{gap:6px}
- html body #novaPageView.nx-frame.nx-rep .nx-rail-h{margin:8px 6px 0;font-size:12px;font-weight:700;color:#8896a4}
- html body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item:hover:not(#nx0){background:#171d25!important}
- html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item+.nx-item:not(#nx0){box-shadow:inset 0 .8px 0 #eef1f4!important}
- html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item:hover:not(#nx0){background:#f5f8fa!important}
-}
-@media (min-width:801px){
- html body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item svg:not(#nx0){color:#8fb3c7;flex:none;width:22px!important;height:22px!important;min-width:22px}
- html body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item:hover:not(#nx0){background:#202936!important}
- html body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item.active svg{color:#7cc4e0}
- html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item:not(#nx0){background:#f7f8fa!important;border-color:#dde2e8!important;color:#1d1d1f!important}
- html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item svg{color:#5b7484}
- html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item.active:not(#nx0){background:#e8f4fa!important;border-color:#1f7aa0!important;color:#0d3a4d!important}
- html[data-nova-theme=light] body #novaPageView.nx-frame.nx-rep .rep-secs>.nx-item.active svg{color:#1f7aa0}
-}
 #novaPurFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;visibility:hidden;pointer-events:none;clip-path:inset(48px 0 0 0);background:transparent}
 html.nova-pur-open #novaPurFrame{visibility:visible;pointer-events:auto}
 html.nova-pur-open body{overflow:hidden}
@@ -1296,7 +1280,6 @@ html body .pos-root #invoiceTableBody .qty-control:not(#nx0){height:auto!importa
 @media (min-width:801px){
  html body #novaPageView :is(.nova-stock-chip,.nx-seg .nova-tab,.nova-subpills .nova-tab,.nx-acts .btn,.nx-acts .nx-act,#novaAddProduct,#novaImportProductsBtn,#novaCustAdd,#novaSalesExport,#novaSalesImport,.rep-act-go,.rep-share-btn,.rep-per-btn,#novaPrintDay,.nova-lang-btn,.nova-theme-btn,#novaProfSave,#novaProfReset):not(#nx0):not(#nx1){min-height:44px!important;height:44px!important;border-radius:12px!important;font-size:14px!important;font-weight:600!important;box-sizing:border-box}
  html body #novaPageView .nx-rail select:not(#nx0),html body #novaPageView .nova-set-layout :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select):not(#nx0){min-height:44px!important;border-radius:12px!important;font-size:14px!important}
- html body #novaPageView .rep-secs .nx-item:not(#nx0):not(#nx1){height:76px!important;min-height:76px!important;border-radius:14px!important}
  html body #novaPageView .nx-seg:not(#nx0){gap:6px!important}
 }
 @media (min-width:801px){
@@ -1338,7 +1321,6 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
  html body #novaPageView :is(.nx-sum,.inv-sum):has(>.row:nth-child(4))>.big:not(#nx0){height:74px!important}
  html body #novaPageView :is(.nx-sum,.inv-sum):has(>.row:nth-child(5))>.big:not(#nx0){height:84px!important}
  html body #novaPageView :is(#novaStockChips,#novaCustChips,.nx-list,.inv-group,.nx-acts):not(#nx0):not(#nx1){gap:10px!important;row-gap:10px!important}
- html body #novaPageView .rep-secs .nx-item:not(#nx0):not(#nx1):not(#nx2){height:98px!important;min-height:98px!important}
  html body #novaPageView :is(.nx-frame,.nova-inv2)>.nova-panel:not(#nx0),html body #novaPageView.nx-frame>.nova-panel:not(#nx0),html body #novaPageView.nova-inv2>.nova-panel:not(#nx0){margin-top:0!important}
  html body #novaPageView:is(.nx-frame,.nova-inv2) table thead th:not(#nx0):not(#nx1){height:44px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box;vertical-align:middle}
  html body #novaPageView:is(.nx-frame,.nova-inv2) table tbody tr:not(#nx0){height:54px!important}

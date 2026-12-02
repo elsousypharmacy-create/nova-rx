@@ -21,7 +21,7 @@ html body #novaDupes>summary{min-height:var(--ux-h-sm)!important;border-radius:v
 html body button.nx-i:not(#ux0#ux1#ux2){width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important}
 
 html[data-nova-theme=light] body :is(.nova-kpis .nova-kpi small:not(#ux0#ux1#ux2),.nova-kpis .nova-kpi .nova-kpi-delta,#novaRepHours .rep-ax span,.nx-sum small,.nova-cust-en){color:var(--ux-mut-l)!important}
-html[data-nova-theme=light] body .rep-secs .nx-item span{color:#3f4b58!important}
+html[data-nova-theme=light] body .rep-secs .nx-item:not(.active) span{color:#3f4b58!important}
 html[data-nova-theme=light] body #novaPageView.nx-rep #novaKpiPeriod .nova-kpi[data-kpi=ret] strong:not(#nx0){color:#b45309!important}
 html[data-nova-theme=light] body #novaStockChips .nova-stock-chip b:not(#ux0#ux1#ux2){color:#0b5f86!important}
 html[data-nova-theme=light] body #novaPageView .nova-invoice-number{color:var(--ux-link-l)!important}
@@ -388,16 +388,17 @@ html[data-nova-theme=light] #novaPageView :is(.inv-go-receive,.nova-inv-more>sum
  html[data-nova-theme=light] #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2){background:#fff;border-color:#dde2e8;color:#1d1d1f}}
 @media (max-width:800px){
  html body #novaPageView.nx-rep>:not(.nx-rail):not(.rep-top):not(#ux0#ux1#ux2){display:none!important}
- html body #novaPageView.nx-rep>.nx-rail:not(#ux0#ux1#ux2){display:block!important;position:sticky;top:0;z-index:3;margin:0 0 12px;padding:8px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:var(--ux-page,#f3f4f6);border:0!important;width:auto!important;height:auto!important;inset:auto!important}
- html[data-nova-theme=dark] body #novaPageView.nx-rep>.nx-rail:not(#ux0#ux1#ux2){background:#0b1015}
+ html body #novaPageView.nx-rep>.nx-rail:not(#ux0#ux1#ux2){display:block!important;position:static;overflow:visible;margin:0 0 12px;padding:0;background:transparent;border:0!important;width:auto!important;height:auto!important;inset:auto!important}
+ html[data-nova-theme=dark] body #novaPageView.nx-rep>.nx-rail:not(#ux0#ux1#ux2){background:transparent}
  html body #novaPageView.nx-rep>.nx-rail>:not(.rep-secs):not(#ux0#ux1#ux2){display:none!important}
- html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#ux0#ux1#ux2){display:flex!important;flex-direction:row!important;gap:8px;width:max-content;padding:0 2px}
- html body #novaPageView.nx-rep .rep-secs>.nx-item:not(#ux0#ux1#ux2){display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;height:44px!important;min-height:44px!important;padding:0 16px!important;border-radius:22px!important;white-space:nowrap;font:600 14px/1 inherit;width:auto!important;margin:0!important;background:#fff;border:.8px solid #e3e8ee;color:#1d1d1f}
- html body #novaPageView.nx-rep .rep-secs>.nx-item svg:not(#ux0#ux1#ux2){width:18px;height:18px}
- html body #novaPageView.nx-rep .rep-secs>.nx-item:not(#ux0#ux1#ux2){font-size:14px!important}
- html body #novaPageView.nx-rep .rep-secs>.nx-item.active:not(#ux0#ux1#ux2){background:#e6f3fa;border-color:#0b6ea8;color:#0b4f78}
- html[data-nova-theme=dark] body #novaPageView.nx-rep .rep-secs>.nx-item:not(#ux0#ux1#ux2){background:#151a21;border-color:#2c343e;color:#e8eef4}
- html[data-nova-theme=dark] body #novaPageView.nx-rep .rep-secs>.nx-item.active:not(#ux0#ux1#ux2){background:#1d3340;border-color:#3d8fb3;color:#e8eef4}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#ux0#ux1#ux2){display:flex!important;flex-direction:column!important;gap:0!important;width:auto;padding:0;border-radius:12px;border:.8px solid #e3e8ee;background:#fff;overflow:hidden}
+ html[data-nova-theme=dark] body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#ux0#ux1#ux2){border-color:#2c343e;background:#151a21}
+ html body #novaPageView.nx-rep .rep-secs>.nx-item:not(#ux0#ux1#ux2){display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;height:44px!important;min-height:44px!important;padding:0 14px!important;border:0!important;border-bottom:.8px solid #eef1f4!important;border-radius:0!important;white-space:nowrap;font-size:14px!important;font-weight:600!important;line-height:1;width:100%!important;margin:0!important;background:transparent;color:#1d1d1f}
+ html body #novaPageView.nx-rep .rep-secs>.nx-item:last-child:not(#ux0#ux1#ux2){border-bottom:0!important}
+ html body #novaPageView.nx-rep .rep-secs>.nx-item svg:not(#ux0#ux1#ux2){width:18px;height:18px;color:inherit!important}
+ html body #novaPageView.nx-rep .rep-secs>.nx-item.active:not(#ux0#ux1#ux2){background:#e6f3fa;color:#0b4f78}
+ html[data-nova-theme=dark] body #novaPageView.nx-rep .rep-secs>.nx-item:not(#ux0#ux1#ux2){border-bottom-color:#222a34!important;background:transparent;color:#e8eef4}
+ html[data-nova-theme=dark] body #novaPageView.nx-rep .rep-secs>.nx-item.active:not(#ux0#ux1#ux2){background:#1d3340;color:#e8eef4}
  html body #novaPageView.nx-rep>.rep-top:not(#ux0#ux1#ux2){display:flex!important;gap:8px;overflow:visible;margin:0 0 4px}
  html body #novaPageView.nx-rep[data-rsec=sum]>:is(#novaKpiPeriod,#novaRepHours,#novaRepActs,#novaRepEmpty,#novaDemoData):not(#ux0#ux1#ux2),
  html body #novaPageView.nx-rep[data-rsec=sales]>:is(#novaKpiTotals,#novaExcelExport):not(#ux0#ux1#ux2),
@@ -417,9 +418,6 @@ html[data-nova-theme=light] #novaPageView :is(.inv-go-receive,.nova-inv-more>sum
  html body #novaPageView.nx-rep #novaRepHours>.rep-bars:not(#ux0#ux1#ux2){height:120px!important;flex:none!important}
  html body #novaPageView.nx-rep>#novaRepActs>.rep-act:not(#ux0#ux1#ux2){height:auto!important;min-height:54px!important;padding:6px 2px!important}
  html body #novaPageView.nx-rep .rep-top>.rep-pill:not(#ux0#ux1#ux2){flex:none}
- @media (max-width:390px){html body #novaPageView.nx-rep>.nx-rail:not(#ux0#ux1#ux2){position:static;overflow:visible}
- html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#ux0#ux1#ux2){flex-direction:column!important;width:auto;gap:6px;padding:0}
- html body #novaPageView.nx-rep .rep-secs>.nx-item:not(#ux0#ux1#ux2){width:100%!important;justify-content:flex-start;border-radius:12px!important}}
 }
 html[data-nova-theme=light] body #novaPageView :is(.nfb-card-meta,.nova-auth-help,#novaAboutCard dt):not(#ux0#ux1#ux2){color:#566372!important}
 html[data-nova-theme=light] body #novaPageView #novaAboutCard :is(dd,bdi):not(#ux0#ux1#ux2){color:#1d1d1f!important}

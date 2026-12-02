@@ -1401,7 +1401,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
           window.__novaRepSec = s[0]; v.dataset.rsec = s[0];
           secs.querySelectorAll('button').forEach(function (x) { var on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', String(on)); });
           try { window.dispatchEvent(new Event('nova-rsec-change')); } catch (e) {}
-          try { window.scrollTo(0, 0); } catch (e) {}
+          try { v.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
         });
         secs.appendChild(b);
       });

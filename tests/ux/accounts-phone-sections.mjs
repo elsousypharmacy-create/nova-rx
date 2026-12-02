@@ -15,21 +15,23 @@ async function rows(w, h) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, locale: 'ar-EG', serviceWorkers: 'block', hasTouch: w < 800, isMobile: w < 800 });
   await ctx.route('**/*', r => { const q = r.request(), u = q.url(); if (u.includes('/emergency/stock.json')) return r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }); if (q.method() !== 'GET' && q.method() !== 'HEAD') return r.abort(); return u.startsWith(BASE) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort(); });
   const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e.message || e)));
-  await page.addInitScript(() => { window.NOVA_STOCK_PROBE = true; window.print = () => {}; try { localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nova-rx-onboarding-done', '1'); } catch {} });
+  await page.addInitScript(() => { window.NOVA_STOCK_PROBE = true; window.print = () => {}; try { localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nova-rx-onboarding-done', '1'); localStorage.setItem('nova-rx-theme', 'light'); } catch {} });
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaSales && window.novaStock, null, { timeout: 30000 });
   await page.evaluate(() => window.novaSwitchPage('reports')); await page.waitForSelector('.rep-secs > .nx-item'); await page.waitForTimeout(400);
-  const o = await page.evaluate(() => ({ iw: innerWidth, sw: document.documentElement.scrollWidth, items: [...document.querySelectorAll('.rep-secs > .nx-item')].map(b => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), x: r.x, r: r.right, y: r.y, w: r.width, h: r.height }; }) }));
+  const o = await page.evaluate(() => ({ iw: innerWidth, sw: document.documentElement.scrollWidth, items: [...document.querySelectorAll('.rep-secs > .nx-item')].map(b => { const r = b.getBoundingClientRect(), cs = getComputedStyle(b); return { t: b.textContent.trim(), x: r.x, r: r.right, y: r.y, w: r.width, h: r.height, fw: cs.fontWeight, color: cs.color, icoColor: b.querySelector('svg') ? getComputedStyle(b.querySelector('svg')).color : '' }; }) }));
   // tapping «المصروفات» without any scroll opens the expenses section
-  if (w < 800) { await page.locator('.rep-secs > .nx-item[data-rsec=exp]').click(); await page.waitForTimeout(300); o.rsec = await page.evaluate(() => document.getElementById('novaPageView').dataset.rsec); }
+  if (w <= 800) { await page.locator('.rep-secs > .nx-item[data-rsec=exp]').click(); await page.waitForTimeout(300); o.rsec = await page.evaluate(() => document.getElementById('novaPageView').dataset.rsec); }
   assert.deepEqual(errs, [], 'no page errors'); await ctx.close(); return o;
 }
 try {
-  const m = await rows(390, 844);
-  assert.equal(m.items.length, 8, 'eight section tabs');
-  for (const i of m.items) { assert.ok(i.x >= 0 && i.r <= m.iw + 0.5, `tab «${i.t}» inside the viewport (x=${i.x}, right=${i.r})`); assert.ok(i.h >= 44, 'tap target >= 44px'); }
-  assert.ok(m.sw <= m.iw, 'no horizontal page scroll'); assert.equal(new Set(m.items.map(i => Math.round(i.y))).size, 8, 'one row per tab (vertical list)');
-  assert.equal(m.rsec, 'exp', 'tapping «المصروفات» (no scroll) switches the section');
+  for (const [w, h] of [[390, 844], [412, 915], [768, 1024]]) {
+    const m = await rows(w, h);
+    assert.equal(m.items.length, 8, `${w}: eight section tabs`);
+    for (const i of m.items) { assert.ok(i.x >= 0 && i.r <= m.iw + 0.5, `${w} tab «${i.t}» inside the viewport (x=${i.x}, right=${i.r})`); assert.ok(i.h >= 44, `${w} tap target >= 44px`); assert.equal(Number(i.fw), 600, `${w} fontWeight 600 (got ${i.fw})`); assert.equal(i.icoColor, i.color, `${w} icon inherits button color`); }
+    assert.ok(m.sw <= m.iw, `${w}: no horizontal page scroll`); assert.equal(new Set(m.items.map(i => Math.round(i.y))).size, 8, `${w}: one row per tab (vertical list)`);
+    assert.equal(m.rsec, 'exp', `${w}: tapping «المصروفات» (no scroll) switches the section`);
+  }
   const d = await rows(1366, 768);
   assert.equal(d.items.length, 8); assert.equal(new Set(d.items.map(i => Math.round(i.y))).size, 8, 'desktop rail still one column of 8 rows'); assert.ok(d.items.every(i => i.x > 1000 && i.w > 200), 'desktop rail still on the right, wide');
   console.log('accounts-phone-sections PASS');
