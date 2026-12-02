@@ -7,9 +7,9 @@
 :root{--ux-go:#15803d;--ux-go-h:#166534;--ux-r:12px;--ux-h:44px;--ux-h-sm:36px;--ux-mut-l:#566372;--ux-link-l:#0b6ea8}
 
 /* primary action green (sale, confirm, end-of-day print) */
-html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay):not(#ux0#ux1#ux2){background:var(--ux-go)!important;background-image:none!important;border-color:var(--ux-go)!important;color:#fff!important}
-html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay):not(#ux0#ux1#ux2):hover{background:var(--ux-go-h)!important}
-html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay):not(#ux0#ux1#ux2) :is(span,b,strong){color:#fff!important}
+html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay,#novaPageView #novaAddProductBtn):not(#ux0#ux1#ux2){background:var(--ux-go)!important;background-image:none!important;border-color:var(--ux-go)!important;color:#fff!important}
+html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay,#novaPageView #novaAddProductBtn):not(#ux0#ux1#ux2):hover{background:var(--ux-go-h)!important}
+html body :is(#btnCheckout:not(:disabled),#btnConfirmPayment:not(:disabled),#novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay,#novaPageView #novaAddProductBtn):not(#ux0#ux1#ux2) :is(span,b,strong){color:#fff!important}
 
 /* type scale */
 html body :is(.nova-cust-en,.nova-tier-badge){font-size:13px!important}
@@ -443,12 +443,23 @@ html:not([data-nova-theme=dark]) body :is(#novaPayBreakdown>div>span>small,#nova
 html[data-nova-theme=dark] body #novaPageView :is(.rep-per-btn:not(.active),.rep-per-pop,.rep-per-range input):not(#u0#u1#u2){background:#151b23;border-color:#2c343e;color:#e8eef4;color-scheme:dark}
 html[data-nova-theme=dark] .rep-per-range label:not(#u0#u1#u2){color:#9aa7b4}
 @media (max-width:800px){:is(#novaPageView>.rep-top,#novaPageView .nova-inv-per):not(#u0#u1#u2){position:relative}:is(#novaPageView>.rep-top,#novaPageView .nova-inv-per)>.rep-per:not(#u0#u1#u2){position:static}.rep-per-pop:not(#u0#u1#u2){inset-inline:0;width:auto}}
-/* STOCK-TOOLS: «أدوات المخزون» links in the stock rail (same 44px boxes as «المورد») */
-html body #novaPageView.nova-inv2 .inv-links:not(#ux0#ux1#ux2){display:flex;flex-direction:column;gap:8px}
-html body #novaPageView.nova-inv2 .inv-link:not(#ux0#ux1#ux2){height:44px;padding:0 16px;border-radius:12px;text-align:start;font:600 14px/1 inherit;cursor:pointer;background:#151a21;border:.8px solid #2c343e;color:#e8eef4;transition:background .15s}
-html body #novaPageView.nova-inv2 .inv-link:hover:not(#ux0#ux1#ux2){background:#1c2229}
-html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-link:not(#ux0#ux1#ux2){background:#fff;border-color:#e3e8ee;color:#1d1d1f}
-html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-link:hover:not(#ux0#ux1#ux2){background:#f0f2f5}
+/* STOCK-MGMT (Jobs batch 4 #3): «إدارة المخزون» = one section (rail on desktop, a collapsed row on the phone); rows, not filter buttons */
+html body #novaPageView .inv-mg:not(#ux0#ux1#ux2){border-top:.8px solid #2c343e;padding-top:10px}
+html body #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2){list-style:none;font:700 12px/1.2 inherit;color:#8896a4;padding:0 4px 4px;cursor:default}
+html body #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2)::-webkit-details-marker{display:none}
+html body #novaPageView .inv-link:not(#ux0#ux1#ux2){display:flex;align-items:center;justify-content:space-between;width:100%;height:44px;padding:0 8px;border:0;border-radius:10px;background:none;color:#e8eef4;font:600 14px/1 inherit;cursor:pointer;text-align:start}
+html body #novaPageView .inv-link:not(#ux0#ux1#ux2)::after{content:'\2039';opacity:.55}
+html body #novaPageView .inv-link:hover:not(#ux0#ux1#ux2){background:#1c2229}
+html[data-nova-theme=light] body #novaPageView .inv-mg:not(#ux0#ux1#ux2){border-color:#e3e8ee}
+html[data-nova-theme=light] body #novaPageView .inv-link:not(#ux0#ux1#ux2){color:#1d1d1f}
+html[data-nova-theme=light] body #novaPageView .inv-link:hover:not(#ux0#ux1#ux2){background:#f0f2f5}
+html body #novaPageView .inv-go-receive:not(#ux0#ux1#ux2),html body #novaPageView .nova-inv-more>summary:not(#ux0#ux1#ux2){display:inline-flex;align-items:center;justify-content:center;height:44px;min-height:44px;padding:0 14px;border-radius:12px;background:#1c2229;border:.8px solid #2c343e;color:#e8eef4;font:600 14px/1 inherit;text-decoration:none;white-space:nowrap;list-style:none}
+html[data-nova-theme=light] body #novaPageView :is(.inv-go-receive,.nova-inv-more>summary):not(#ux0#ux1#ux2){background:#fff;border-color:#dde2e8;color:#111}
+@media (max-width:800px){html body #novaPageView .inv-mg:not(#ux0#ux1#ux2){grid-column:1/-1;border:0;padding:0}
+ html body #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2){display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 14px;border-radius:12px;background:#1c2229;border:.8px solid #2c343e;color:#e8eef4;font-size:14px;cursor:pointer}
+ html body #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2)::after{content:'\2039';opacity:.55;transition:transform .15s}
+ html body #novaPageView .inv-mg[open]>summary:not(#ux0#ux1#ux2)::after{transform:rotate(-90deg)}
+ html[data-nova-theme=light] body #novaPageView .inv-mg>summary:not(#ux0#ux1#ux2){background:#fff;border-color:#dde2e8;color:#1d1d1f}}
 /* PHONE-REP (owner 2026-12-01 «اعمل كله»): «الحسابات» on a phone = the same sections as the desktop, as a sticky row of
    chips under the period pills, one section at a time (was the old dark «تقرير اليوم» card + every report stacked, ~9,000px) */
 @media (max-width:800px){
@@ -504,7 +515,7 @@ html[data-nova-theme=light] body #novaPageView .nova-data-table.nova-cards td:no
 }
 html body #novaPageView .nx-sum:not(:has(>.row)):not(#ux0#ux1#ux2){height:auto!important}
 html body #novaPageView .nx-sum:not(:has(>.row))>.big:not(#ux0#ux1#ux2){height:76px!important;flex:none!important;border-bottom:0!important}
-@media (max-width:800px){html body #novaPageView .nova-inv-tools:not(#ux0#ux1#ux2){display:grid!important;grid-template-columns:1fr 1fr 1fr 44px;gap:8px}
+@media (max-width:800px){html body #novaPageView .nova-inv-tools:not(#ux0#ux1#ux2){display:grid!important;grid-template-columns:1fr 1fr 24px 44px;gap:8px;align-items:center}
  html body #novaPageView .nova-inv-tools>.nova-search-wrap:not(#ux0#ux1#ux2){grid-column:1/-1}
  html body #novaPageView .nova-inv-tools>.nova-inventory-action:not(#ux0#ux1#ux2){min-width:0!important;padding:0 6px!important}
  html body #novaPageView .nova-inv-tools>.nova-inventory-action svg:not(#ux0#ux1#ux2){display:none}}
