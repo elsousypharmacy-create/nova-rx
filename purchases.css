@@ -830,7 +830,7 @@ html[data-nx-page=purchases] .needs-sclear{flex:none;min-width:34px!important;mi
 .needs-table .col-num{width:36px;color:#a8bfd4;font-variant-numeric:tabular-nums}
 .needs-table .col-name{min-width:180px}
 .needs-name-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.needs-name{font-weight:700;color:#e8edf2;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.needs-name{font-weight:700;color:#e8edf2;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 .needs-table .col-meta{display:none!important}
 .needs-offer-meta{display:block;font-size:11px;color:#a8bfd4;margin-top:2px}
 .needs-offer-warn{display:block;font-size:11px;color:#f5c26b;margin-top:2px}

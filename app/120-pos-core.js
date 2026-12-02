@@ -165,14 +165,26 @@
       window.NOVA_DEMO = { products: DEMO_PRODUCTS, customers: DEMO_CUSTOMERS };
       // --- REAL PRICE LIST (read-only STOCK LIVE snapshot, prices only) ---
       // Same-origin `/emergency/stock.json`. If it is missing (file://, offline, 404, bad data) the 12 demo products stay.
-      const dispName = n => { const t = String(n ?? "").replace(/\*\s*\(/g, "(").replace(/\*\s*\)/g, ")").replace(/^\*+|\*+$/g, "").replace(/\s{2,}/g, " ").trim(); const r = t.replace(/\s*\([A-Za-z][A-Za-z0-9 .%\/+-]*\)\s*$/, ""); return /[\u0600-\u06FF]/.test(r) ? r : t; };
+      const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩", FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+      const normDigits = s => String(s ?? "").replace(/[٠-٩۰-۹]/g, d => { const i = AR_DIGITS.indexOf(d); return String(i >= 0 ? i : FA_DIGITS.indexOf(d)); });
+      const dispName = n => {
+        const t = String(n ?? "").replace(/\*\s*\(/g, "(").replace(/\*\s*\)/g, ")").replace(/^\*+|\*+$/g, "").replace(/\s{2,}/g, " ").trim();
+        const m = t.match(/\s*\(([A-Za-z][A-Za-z0-9 .%\/+-]*)\)\s*$/);
+        if (!m) return t;
+        const r = t.slice(0, m.index).trim();
+        if (!/[\u0600-\u06FF]/.test(r)) return t;
+        const pNums = normDigits(m[1]).match(/\d+(?:[.,]\d+)?/g) || [];
+        if (pNums.length) {
+          const rNums = new Set(normDigits(r).match(/\d+(?:[.,]\d+)?/g) || []);
+          if (pNums.some(x => !rNums.has(x))) return t;
+        }
+        return r;
+      };
       window.novaDispName = dispName;
       const novaEn = () => localStorage.getItem('nova-rx-language') === 'en';
       const tierAr = t => novaEn() ? t : (({'VIP Gold':'ذهبي','Silver Member':'فضي','Bronze Member':'برونزي'})[t] || t);
       window.novaTierAr = tierAr;
       const escH = s => String(s ?? "").replace(/[&<>"'`]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" }[c]));
-      const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩", FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
-      const normDigits = s => String(s ?? "").replace(/[٠-٩۰-۹]/g, d => { const i = AR_DIGITS.indexOf(d); return String(i >= 0 ? i : FA_DIGITS.indexOf(d)); });
       const foldKey = s => normDigits(s).toLowerCase()
         .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
         .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
@@ -1663,11 +1675,13 @@
           showToast("تحويل الوحدة غير متاح لهذا الصنف", "error");
           return conv;
         }
-        const existingLine = state.invoiceLines.find(line => line.productId === product.id && (line.unit || "box") === conv.unit);
+        const existingLine = state.invoiceLines.find(line => line.productId === product.id && (line.unit || "box") === conv.unit && (conv.unit !== "fraction" || line.unitFactor === conv.perBox));
+        let addedLine = existingLine;
         if (existingLine) {
           existingLine.qty += 1;
         } else {
-          state.invoiceLines.push({
+          addedLine = {
+            lineId: String(product.id) + ":" + conv.unit + ":" + (++cartLineSeq),
             productId: product.id,
             name: product.name,
             generic: product.generic,
@@ -1680,54 +1694,74 @@
             price: conv.unitPrice, // Unit price for the selected sale unit
             qty: 1,
             discount: 0
-          });
+          };
+          state.invoiceLines.push(addedLine);
         }
         if (state.checkoutReserved && state.invoiceKey) { state.checkoutReserved = false; window.novaStock.release(state.invoiceKey); }
         renderInvoice();
         const k = window.novaStock && window.novaStock.keyOf(product);
         if (k && window.novaStock.hasLots(k)) {
-          const line = state.invoiceLines.find(l => l.productId === product.id);
-          const pick = line && window.novaStock.fefoPick(k, window.novaStock.boxQty(line));
+          const line = addedLine;
+          const pick = line && window.novaStock.fefoPick(k, window.novaStock.boxQty(line), { skipBoxes: priorBoxesForLine(line) });
           if (pick && !pick.ok && (pick.reason === "expired" || pick.reason === "recalled")) {
-            showToast((pick.reason === "recalled" ? "ممنوع: تشغيلة مسحوبة (Recall): " : "ممنوع بيع صنف منتهي الصلاحية: ") + escH(product.name) + " — المتاح الصالح " + pick.available, "error");
+            showToast((pick.reason === "recalled" ? "ممنوع: تشغيلة مسحوبة (Recall): " : "ممنوع بيع صنف منتهي الصلاحية: ") + escH(dispName(product.name)) + " — المتاح الصالح " + pick.available, "error");
             return conv;
           }
           if (pick && pick.ok && pick.hasNearExpiry) {
             const w = pick.nearExpiry[0];
-            showToast("تنبيه قرب انتهاء الصلاحية: " + escH(product.name) + " — تشغيلة " + escH(w.lot) + " (" + w.daysLeft + " يوم)");
+            showToast("تنبيه قرب انتهاء الصلاحية: " + escH(dispName(product.name)) + " — تشغيلة " + escH(w.lot) + " (" + w.daysLeft + " يوم)");
             return conv;
           }
         }
-        showToast(addedPrefix() + escH(product.name));
+        showToast(addedPrefix() + escH(dispName(product.name)));
         return conv;
       }
+      let cartLineSeq = 0;
+      function ensureLineId(l) {
+        if (l && !l.lineId) l.lineId = (l.productId != null ? String(l.productId) : "L") + ":" + (l.unit || "box") + ":" + (++cartLineSeq);
+        return l ? l.lineId : "";
+      }
+      function findCartLine(ref) {
+        if (ref == null || ref === "") return null;
+        const s = String(ref);
+        return state.invoiceLines.find(l => ensureLineId(l) === s) || state.invoiceLines.find(l => String(l.productId) === s) || null;
+      }
 
-      function updateLineUnit(productId, newUnit) {
-        const line = state.invoiceLines.find(l => l.productId === productId);
+      function updateLineUnit(lineRef, newUnit) {
+        const line = findCartLine(lineRef);
         if (!line) return { ok: false, error: "line-not-found" };
-        const prod = DEMO_PRODUCTS.find(p => p.id === productId || p.barcode === line.barcode) || line;
+        const prod = DEMO_PRODUCTS.find(p => p.id === line.productId || p.barcode === line.barcode) || line;
         const conv = window.novaUnits.convert(prod, line.qty, newUnit);
         if (!conv.ok) {
           renderInvoice();
           showToast("تحويل الوحدة غير متاح لهذا الصنف", "error");
           return conv;
         }
-        line.unit = conv.unit;
-        setUnitPref(productId, conv.unit);
-        line.unitFactor = conv.perBox;
-        if (line.boxPrice === undefined && prod.price !== undefined) line.boxPrice = prod.price;
-        line.price = conv.unitPrice;
+        setUnitPref(line.productId, conv.unit);
+        const dup = state.invoiceLines.find(o => o !== line && o.productId === line.productId && (o.unit || "box") === conv.unit && (conv.unit !== "fraction" || o.unitFactor === conv.perBox));
+        let activeId = ensureLineId(line);
+        if (dup) {
+          dup.qty += line.qty;
+          state.invoiceLines = state.invoiceLines.filter(l => l !== line);
+          activeId = ensureLineId(dup);
+        } else {
+          line.unit = conv.unit;
+          line.unitFactor = conv.perBox;
+          if (line.boxPrice === undefined && prod.price !== undefined) line.boxPrice = prod.price;
+          line.price = conv.unitPrice;
+        }
         if (state.checkoutReserved && state.invoiceKey) { state.checkoutReserved = false; window.novaStock.release(state.invoiceKey); }
         renderInvoice();
-        return conv;
+        return Object.assign({ lineId: activeId }, conv);
       }
       window.novaUnits.setLineUnit = updateLineUnit;
       const FRAC_PREF_KEY = "nova-rx-frac-den-v1";
       function getFracDenPref(id) { try { const m = JSON.parse(localStorage.getItem(FRAC_PREF_KEY) || "{}"); const v = Number(m[String(id)]); return Number.isSafeInteger(v) && v >= 2 && v <= 999 ? v : 0; } catch (_) { return 0; } }
       function setFracDenPref(id, d) { try { const m = JSON.parse(localStorage.getItem(FRAC_PREF_KEY) || "{}"); m[String(id)] = d; localStorage.setItem(FRAC_PREF_KEY, JSON.stringify(m)); } catch (_) {} }
-      function updateLineFraction(productId, num, den) {
-        const line = state.invoiceLines.find(l => l.productId === productId);
+      function updateLineFraction(lineRef, num, den) {
+        const line = findCartLine(lineRef);
         if (!line) return { ok: false, error: "line-not-found" };
+        const productId = line.productId;
         const ns = String(num == null ? "" : num).trim(), ds = String(den == null ? "" : den).trim();
         const n = /^\d+$/.test(ns) ? Number(ns) : NaN, d = /^\d+$/.test(ds) ? Number(ds) : NaN;
         if (!Number.isSafeInteger(n) || n < 1 || n > 999 || !Number.isSafeInteger(d) || d < 2 || d > 999) {
@@ -1769,13 +1803,14 @@
         }
         if (refocus) elements.mainSearchInput.focus();
       }
-      function openFractionPopover(productId, anchorBtn) {
+      function openFractionPopover(lineRef, anchorBtn) {
         const prev = document.getElementById("novaFracPopover");
-        const same = prev && prev.dataset.id === String(productId);
+        const line = findCartLine(lineRef);
+        const lid = line ? ensureLineId(line) : String(lineRef || "");
+        const same = prev && (prev.dataset.lineId ? prev.dataset.lineId === lid : prev.dataset.id === String(lineRef));
         closeFractionPopover(false);
-        if (same) return;
-        const line = state.invoiceLines.find(l => l.productId === productId);
-        if (!line) return;
+        if (same || !line) return;
+        const productId = line.productId;
         const prod = DEMO_PRODUCTS.find(p => p.id === productId || p.barcode === line.barcode) || line;
         const boxPrice = Number((line.boxPrice !== undefined ? line.boxPrice : prod.price) || 0);
         const en = novaEn();
@@ -1799,7 +1834,7 @@
           if (u === "strip" && strips) return { n: q, d: strips };
           return { n: baseDen, d: baseDen };
         };
-        let st = fromLine();
+        let st = fromLine(), curLid = lid;
         const quick = [{ key: "box", label: en ? "Full box" : "علبة كاملة", n: baseDen, d: baseDen, unit: "box", num: 1 }];
         if (strips) quick.push({ key: "strip", label: en ? "Strip" : "شريط", n: tabs ? tabs / strips : 1, d: tabs || strips, unit: "strip", num: 1 });
         if (tabs) quick.push({ key: "tablet", label: en ? "Tablet" : "قرص", n: 1, d: tabs, unit: "tablet", num: 1 });
@@ -1817,6 +1852,7 @@
         pop.id = "novaFracPopover";
         pop.className = "nova-frac-pop nova-frac-v3";
         pop.dataset.id = String(productId);
+        pop.dataset.lineId = lid;
         pop.setAttribute("role", "dialog");
         pop.setAttribute("aria-label", en ? "Split" : "تجزئة");
         pop.dir = en ? "ltr" : "rtl";
@@ -1845,7 +1881,7 @@
           const mEl = pop.querySelector("#novaFracMeaning"); if (mEl) mEl.textContent = (en ? "= " : "") + meaning(st.n, st.d);
           const up = pop.querySelector('.nova-frac-arrow[data-step="1"]'), dn = pop.querySelector('.nova-frac-arrow[data-step="-1"]');
           if (up) up.disabled = st.n >= st.d; if (dn) dn.disabled = st.n <= 1;
-          const ln = state.invoiceLines.find(l => l.productId === productId);
+          const ln = findCartLine(curLid);
           prevEl.textContent = ln ? `${(Math.round(Number(ln.price) * 100) * Number(ln.qty) / 100).toFixed(2)} ${cur}` : "—";
           const k = st.n === st.d ? "box" : (strips && st.d === (tabs || strips) && st.n === (tabs ? tabs / strips : 1) ? "strip" : (tabs && st.d === tabs && st.n === 1 ? "tablet" : (st.n * 2 === st.d ? "half" : "")));
           pop.querySelectorAll(".nova-frac-preset").forEach(b => b.classList.toggle("active", b.dataset.q === k));
@@ -1853,13 +1889,14 @@
         // apply n/d to the line, stored in the cleanest unit: full box, whole strips, tablets, or a plain fraction of the box
         const apply = () => {
           const { n, d } = st;
-          if (n >= d) { const res = updateLineUnit(productId, "box"); if (res && res.ok) updateLineQty(productId, "1"); st = { n: d, d }; }
+          const stepUnit = u => { const res = updateLineUnit(curLid, u); if (res && res.lineId) { curLid = res.lineId; pop.dataset.lineId = curLid; } return res; };
+          if (n >= d) { const res = stepUnit("box"); if (res && res.ok) updateLineQty(curLid, "1"); st = { n: d, d }; }
           else if (tabs && d === tabs) {
             const per = strips ? tabs / strips : 0;
-            if (per && n % per === 0) { const res = updateLineUnit(productId, "strip"); if (res && res.ok) updateLineQty(productId, String(n / per)); }
-            else { const res = updateLineUnit(productId, "tablet"); if (res && res.ok) updateLineQty(productId, String(n)); }
-          } else if (!tabs && strips && d === strips) { const res = updateLineUnit(productId, "strip"); if (res && res.ok) updateLineQty(productId, String(n)); }
-          else updateLineFraction(productId, n, d);
+            if (per && n % per === 0) { const res = stepUnit("strip"); if (res && res.ok) updateLineQty(curLid, String(n / per)); }
+            else { const res = stepUnit("tablet"); if (res && res.ok) updateLineQty(curLid, String(n)); }
+          } else if (!tabs && strips && d === strips) { const res = stepUnit("strip"); if (res && res.ok) updateLineQty(curLid, String(n)); }
+          else updateLineFraction(curLid, n, d);
           paint();
         };
         paint();
@@ -1880,7 +1917,7 @@
         if (numIn) { numIn.addEventListener("change", onField); denIn.addEventListener("change", onField); }
         const done = pop.querySelector("#novaFracApply");
         if (done) done.addEventListener("click", () => { onField(); closeFractionPopover(true); });
-        const onDown = e => { if (!pop.contains(e.target) && !(e.target.closest && e.target.closest('.nova-frac-btn[data-id="' + CSS.escape(String(productId)) + '"]'))) closeFractionPopover(false); };
+        const onDown = e => { if (!pop.contains(e.target) && !(e.target.closest && e.target.closest('.nova-frac-btn[data-line-id="' + CSS.escape(curLid) + '"]'))) closeFractionPopover(false); };
         const onKey = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeFractionPopover(false); } else if (e.key === "Enter" && pop.contains(e.target) && e.target.tagName === "INPUT") { e.preventDefault(); onField(); closeFractionPopover(true); } };
         setTimeout(() => document.addEventListener("mousedown", onDown), 0);
         document.addEventListener("keydown", onKey, true);
@@ -1890,13 +1927,13 @@
       }
       // q17 E: U cycles the unit (علبة → شريط → قرص) of the focused cart line, else of the last line; Alt+U also works while
       // typing in the search box. Ignored in other text fields, on other pages and while a dialog is open.
-      function cycleLineUnit(productId) {
-        const line = productId ? state.invoiceLines.find(l => l.productId === productId) : state.invoiceLines[state.invoiceLines.length - 1];
+      function cycleLineUnit(lineRef) {
+        const line = lineRef ? findCartLine(lineRef) : state.invoiceLines[state.invoiceLines.length - 1];
         if (!line) return { ok: false, error: "line-not-found" };
         const prod = DEMO_PRODUCTS.find(p => p.id === line.productId || p.barcode === line.barcode) || line;
         const us = window.novaUnits.availableUnits(prod);
         if (us.length < 2) return { ok: false, error: "single-unit" };
-        return updateLineUnit(line.productId, us[(us.indexOf(line.unit || "box") + 1) % us.length]);
+        return updateLineUnit(ensureLineId(line), us[(us.indexOf(line.unit || "box") + 1) % us.length]);
       }
       window.novaUnits.cycleLineUnit = cycleLineUnit;
       document.addEventListener("keydown", e => {
@@ -1906,15 +1943,17 @@
         const t = e.target, tag = (t && t.tagName || "").toLowerCase();
         const typing = tag === "textarea" || tag === "select" || (tag === "input" && !/^(button|checkbox|radio)$/i.test(t.type || "")) || !!(t && t.isContentEditable);
         if (typing && !(e.altKey && t === elements.mainSearchInput)) return;
-        const row = t && t.closest ? t.closest("#invoiceTableBody tr[data-id]") : null, id = row ? row.getAttribute("data-id") : null;
-        const r = cycleLineUnit(id);
+        const row = t && t.closest ? t.closest("#invoiceTableBody tr[data-id]") : null, lid = row ? (row.getAttribute("data-line-id") || row.getAttribute("data-id")) : null;
+        const r = cycleLineUnit(lid);
         if (r.ok || r.error === "single-unit") e.preventDefault();
-        if (r.ok && id) { const b = elements.invoiceTableBody.querySelector('tr[data-id="' + CSS.escape(id) + '"] .nova-frac-btn'); if (b) b.focus(); }
+        const focusId = (r && r.lineId) || lid;
+        if (r.ok && focusId) { const b = elements.invoiceTableBody.querySelector('tr[data-line-id="' + CSS.escape(focusId) + '"] .nova-frac-btn, tr[data-id="' + CSS.escape(focusId) + '"] .nova-frac-btn'); if (b) b.focus(); }
       });
 
-      function updateLineQty(productId, newQty) {
-        const line = state.invoiceLines.find(l => l.productId === productId);
+      function updateLineQty(lineRef, newQty) {
+        const line = findCartLine(lineRef);
         if (!line) return;
+        const lid = ensureLineId(line);
         const rawQty = String(newQty).trim();
         // Never interpret a scanned barcode or malformed input as a sale quantity.
         if (!/^\d+$/.test(rawQty)) {
@@ -1929,7 +1968,7 @@
           return;
         }
         if (q === 0) {
-          removeLine(productId);
+          removeLine(lid);
         } else {
           line.qty = q;
           if (state.checkoutReserved && state.invoiceKey) { state.checkoutReserved = false; window.novaStock.release(state.invoiceKey); }
@@ -1937,20 +1976,22 @@
           warnOversell(line);
           const k = window.novaStock && window.novaStock.keyOf(line);
           if (k && window.novaStock.hasLots(k)) {
-            const pick = window.novaStock.fefoPick(k, window.novaStock.boxQty(line));
+            const pick = window.novaStock.fefoPick(k, window.novaStock.boxQty(line), { skipBoxes: priorBoxesForLine(line) });
             if (!pick.ok && (pick.reason === "expired" || pick.reason === "recalled")) {
-              showToast((pick.reason === "recalled" ? "ممنوع: تشغيلة مسحوبة (Recall): " : "ممنوع بيع صنف منتهي الصلاحية: ") + escH(line.name) + " — المتاح الصالح " + pick.available, "error");
+              showToast((pick.reason === "recalled" ? "ممنوع: تشغيلة مسحوبة (Recall): " : "ممنوع بيع صنف منتهي الصلاحية: ") + escH(dispName(line.name)) + " — المتاح الصالح " + pick.available, "error");
             } else if (pick.ok && pick.hasNearExpiry) {
               const w = pick.nearExpiry[0];
-              showToast("تنبيه قرب انتهاء الصلاحية: " + escH(line.name) + " — تشغيلة " + escH(w.lot) + " (" + w.daysLeft + " يوم)");
+              showToast("تنبيه قرب انتهاء الصلاحية: " + escH(dispName(line.name)) + " — تشغيلة " + escH(w.lot) + " (" + w.daysLeft + " يوم)");
             }
           }
         }
       }
 
-      function removeLineNow(productId) {
+      function removeLineNow(lineRef) {
+        const target = findCartLine(lineRef);
+        if (!target) return;
         const snap = snapshotCart();
-        state.invoiceLines = state.invoiceLines.filter(l => l.productId !== productId);
+        state.invoiceLines = state.invoiceLines.filter(l => l !== target);
         renderInvoice();
         showUndoToast("تم حذف الصنف", () => restoreCart(snap));
       }
@@ -2081,27 +2122,46 @@
         return false;
       }
 
+      function priorBoxesForLine(line) {
+        if (!window.novaStock || !line) return 0;
+        const k = window.novaStock.keyOf(line); let sum = 0;
+        for (const l of state.invoiceLines) {
+          if (l === line) break;
+          if (window.novaStock.keyOf(l) === k) sum += window.novaStock.boxQty(l);
+        }
+        return Math.round(sum * 1e9) / 1e9;
+      }
+      function otherBoxesForLine(line) {
+        if (!window.novaStock || !line) return 0;
+        const k = window.novaStock.keyOf(line); let sum = 0;
+        for (const l of state.invoiceLines) {
+          if (l !== line && window.novaStock.keyOf(l) === k) sum += window.novaStock.boxQty(l);
+        }
+        return Math.round(sum * 1e9) / 1e9;
+      }
       function lineOverStock(line) {
         try {
           if (!window.novaStock) return null;
           const k = window.novaStock.keyOf(line);
           const a = window.novaStock.available(k, state.invoiceKey);
           if (!Number.isFinite(a)) return null;
+          const remBoxes = Math.max(0, a - otherBoxesForLine(line));
           const f = Number(line.unitFactor) > 1 ? Number(line.unitFactor) : 1;
           const need = window.novaStock.boxQty(line);
-          if (need - a <= 1e-7) return null;
-          return { available: Math.max(0, Math.floor(Math.max(0, a) * f + 1e-7)) };
+          if (need - remBoxes <= 1e-7) return null;
+          return { available: Math.max(0, Math.floor(remBoxes * f + 1e-7)) };
         } catch (_) { return null; }
       }
       function warnOversell(line) {
         const o = line && lineOverStock(line);
         if (o) showToast("المخزون لا يكفي: " + escH(dispName(line.name)) + " — المتاح " + o.available, "error");
       }
-      function clampLineToStock(productId) {
-        const line = state.invoiceLines.find(l => l.productId === productId);
+      function clampLineToStock(lineRef) {
+        const line = findCartLine(lineRef);
         const o = line && lineOverStock(line);
         if (!o) return;
-        if (o.available <= 0) removeLineNow(productId); else updateLineQty(productId, String(o.available));
+        const lid = ensureLineId(line);
+        if (o.available <= 0) removeLineNow(lid); else updateLineQty(lid, String(o.available));
       }
 
       function renderInvoice() {
@@ -2117,12 +2177,13 @@
 
           const offCalc = offersCalc();
           elements.invoiceTableBody.innerHTML = state.invoiceLines.map((line, idx) => {
+            const lid = ensureLineId(line);
             const segs = lineSegments(line);
             const lineGross = segs.reduce((s, g) => s + (g.qty * g.price), 0);
             const lineTotal = Math.max(0, lineGross - line.discount);
             let lotHtml = "";
             if (window.novaStock && window.novaStock.hasLots(window.novaStock.keyOf(line))) {
-              const pick = window.novaStock.fefoPick(window.novaStock.keyOf(line), window.novaStock.boxQty(line));
+              const pick = window.novaStock.fefoPick(window.novaStock.keyOf(line), window.novaStock.boxQty(line), { skipBoxes: priorBoxesForLine(line) });
               if (pick.ok) {
                 line._lots = pick.picks; line.lot = pick.lot; line.expiry = pick.expiry;
                 const lotSummary = pick.picks.map(p => /^9999-12/.test(p.expiry || "") ? `${escH(p.lot)}${pick.picks.length > 1 ? " ×" + p.qty : ""}` : `${escH(p.lot)} (${escH(p.expiry)}${pick.picks.length > 1 ? " ×" + p.qty : ""})`).join("، "); // opening batch has no real expiry
@@ -2147,10 +2208,11 @@
             const offNote = offCalc.lines[idx];
             if (offNote) lotHtml += `<div class="item-offer" data-offer-discount="${offNote.discount.toFixed(2)}" style="font-size:12px;color:#86efac;margin-top:2px">${en ? 'Offer: ' : 'عرض: '}${escH(offNote.name)} (−${offNote.discount.toFixed(2)})</div>`;
             const over = lineOverStock(line);
-            if (over) lotHtml += `<div class="item-oversell" role="alert" data-oversell="${over.available}" style="font-size:13px;color:#fecaca;background:#450a0a;border:1px solid #dc2626;padding:2px 8px;border-radius:4px;display:inline-flex;gap:8px;align-items:center;margin-top:2px">المتاح ${over.available} <button type="button" class="btn-oversell-fix" data-act="fixstock" data-id="${line.productId}" style="min-height:32px;background:#7f1d1d;color:#fff;border:1px solid #dc2626;border-radius:4px;padding:0 8px;cursor:pointer">اضبط على المتاح</button></div>`;
+            const eLid = escH(lid);
+            if (over) lotHtml += `<div class="item-oversell" role="alert" data-oversell="${over.available}" style="font-size:13px;color:#fecaca;background:#450a0a;border:1px solid #dc2626;padding:2px 8px;border-radius:4px;display:inline-flex;gap:8px;align-items:center;margin-top:2px">المتاح ${over.available} <button type="button" class="btn-oversell-fix" data-act="fixstock" data-id="${line.productId}" data-line-id="${eLid}" style="min-height:32px;background:#7f1d1d;color:#fff;border:1px solid #dc2626;border-radius:4px;padding:0 8px;cursor:pointer">اضبط على المتاح</button></div>`;
             // QTY-LEFT (owner 2026-11-29): quantity is the last column (left in RTL); no bin — «−» at 1 removes the line (qty 0 = remove)
             return `
-              <tr data-id="${line.productId}">
+              <tr data-id="${line.productId}" data-line-id="${eLid}">
                 <td class="col-item">
                   <div class="item-title" dir="auto">${escH(dispName(line.name))}</div>
                   <div class="item-generic">${escH(line.generic)}${line.generic && line.form ? " • " : ""}${escH(line.form)}${line.barcode ? `<span class="item-barcode" dir="ltr">${line.generic || line.form ? " • " : ""}${escH(line.barcode)}</span>` : ""}</div>
@@ -2161,11 +2223,11 @@
                 <td class="col-total">${lineTotal.toFixed(2)}</td>
                 <td class="col-qty">
                   <div class="qty-control">
-                    <button class="qty-btn" data-act="dec" data-id="${line.productId}">−</button>
-                    <input type="text" class="qty-input" data-id="${line.productId}" value="${line.qty}">
-                    <button class="qty-btn" data-act="inc" data-id="${line.productId}">+</button>
-                    <button type="button" class="nova-frac-btn${isSplit ? ' is-split' : ''}" data-act="frac" data-id="${line.productId}" aria-haspopup="dialog" title="${en ? 'Sell unit: box, strip, tablet or part of a box' : 'وحدة البيع: علبة أو شريط أو قرص أو جزء من العلبة'}">${fracLabel}</button>
-                    <button type="button" class="btn-icon-del" data-act="del" data-id="${line.productId}" title="${en ? 'Remove item' : 'حذف الصنف'}" aria-label="${en ? 'Remove item' : 'حذف الصنف'}">×</button>
+                    <button class="qty-btn" data-act="dec" data-id="${line.productId}" data-line-id="${eLid}">−</button>
+                    <input type="text" class="qty-input" data-id="${line.productId}" data-line-id="${eLid}" value="${line.qty}">
+                    <button class="qty-btn" data-act="inc" data-id="${line.productId}" data-line-id="${eLid}">+</button>
+                    <button type="button" class="nova-frac-btn${isSplit ? ' is-split' : ''}" data-act="frac" data-id="${line.productId}" data-line-id="${eLid}" aria-haspopup="dialog" title="${en ? 'Sell unit: box, strip, tablet or part of a box' : 'وحدة البيع: علبة أو شريط أو قرص أو جزء من العلبة'}">${fracLabel}</button>
+                    <button type="button" class="btn-icon-del" data-act="del" data-id="${line.productId}" data-line-id="${eLid}" title="${en ? 'Remove item' : 'حذف الصنف'}" aria-label="${en ? 'Remove item' : 'حذف الصنف'}">×</button>
                   </div>
                 </td>
               </tr>
@@ -2180,21 +2242,22 @@
       let segCache = null;
       function lineSegments(line) {
         if (!segCache) { segCache = new Map(); Promise.resolve().then(() => { segCache = null; }); }
-        const sig = [line.qty, line.unitFactor, line.price, line.unit, line.barcode, line.productId].join('|');
+        const prior = priorBoxesForLine(line);
+        const sig = [line.qty, line.unitFactor, line.price, line.unit, line.barcode, line.productId, prior].join('|');
         const hit = segCache.get(line);
         if (hit && hit.sig === sig) return hit.segs;
-        const segs = lineSegmentsRaw(line);
+        const segs = lineSegmentsRaw(line, prior);
         segCache.set(line, { sig, segs });
         return segs;
       }
-      function lineSegmentsRaw(line) {
+      function lineSegmentsRaw(line, prior) {
         const lineQty = Number(line.qty) || 0;
         const linePrice = Number(line.price) || 0;
         const stock = window.novaStock;
         if (!stock) return [{ qty: lineQty, price: linePrice }];
         const k = stock.keyOf(line);
         if (!stock.hasLots(k)) return [{ qty: lineQty, price: linePrice }];
-        const pick = stock.fefoPick(k, stock.boxQty(line));
+        const pick = stock.fefoPick(k, stock.boxQty(line), { skipBoxes: prior || 0 });
         if (!pick || !pick.ok || !pick.picks || !pick.picks.length) {
           return [{ qty: lineQty, price: linePrice }];
         }
@@ -2772,25 +2835,30 @@
         };
         const fefoPick = (key, qty = 1, opts) => {
           const k = keyOf(key), q = Number(qty);
+          const skip0 = opts && Number(opts.skipBoxes) > 0 ? clean(Number(opts.skipBoxes)) : 0;
           const all = lots(k, opts && opts.now);
           const allowExp = (opts && opts.allowExpired !== undefined) ? !!opts.allowExpired : !isBlockExpired();
           const sellable = all.filter(l => l.onHand > 0 && !l.recalled && (allowExp || !l.expired));
           const recalledQty = all.filter(l => l.recalled && l.onHand > 0).reduce((s, l) => s + l.onHand, 0);
           const expiredQty = all.filter(l => l.expired && l.onHand > 0).reduce((s, l) => s + l.onHand, 0);
-          const available = sellable.reduce((s, l) => s + l.onHand, 0);
-          if (!Number.isFinite(q) || q <= 0) return { ok: false, reason: 'invalid', expired: false, available, expiredQty, picks: [], nearExpiry: [], hasNearExpiry: false };
-          if (q > available) {
+          const available = clean(sellable.reduce((s, l) => s + l.onHand, 0));
+          const remAvail = clean(Math.max(0, available - skip0));
+          if (!Number.isFinite(q) || q <= 0) return { ok: false, reason: 'invalid', expired: false, available: remAvail, expiredQty, picks: [], nearExpiry: [], hasNearExpiry: false };
+          if (q > remAvail + EPS) {
             const reason = recalledQty > 0 ? 'recalled' : !allowExp && expiredQty > 0 ? 'expired' : 'insufficient';
-            return { ok: false, reason, expired: reason === 'expired', recalled: reason === 'recalled', available, expiredQty, picks: [], nearExpiry: [], hasNearExpiry: false };
+            return { ok: false, reason, expired: reason === 'expired', recalled: reason === 'recalled', available: remAvail, expiredQty, picks: [], nearExpiry: [], hasNearExpiry: false };
           }
-          let rem = q; const picks = [];
+          let skip = skip0, rem = q; const picks = [];
           for (const l of sellable) {
             if (rem <= 0) break;
-            const take = clean(Math.min(l.onHand, rem)); rem = clean(rem - take);
+            let free = l.onHand;
+            if (skip > 0) { const s = clean(Math.min(free, skip)); free = clean(free - s); skip = clean(skip - s); }
+            if (free <= EPS) continue;
+            const take = clean(Math.min(free, rem)); rem = clean(rem - take);
             picks.push({ lot: l.lot, expiry: l.expiry, qty: take, daysLeft: l.daysLeft, nearExpiry: l.nearExpiry, expired: l.expired, cost: l.cost, location: l.location, price: l.price });
           }
           const nearExpiry = picks.filter(p => p.nearExpiry);
-          return { ok: true, picks, lot: picks[0].lot, expiry: picks[0].expiry, available, expiredQty, nearExpiry, hasNearExpiry: nearExpiry.length > 0 };
+          return { ok: true, picks, lot: picks[0].lot, expiry: picks[0].expiry, available: remAvail, expiredQty, nearExpiry, hasNearExpiry: nearExpiry.length > 0 };
         };
         const addLot = (entry, receiptRef, opts) => {
           if (receiptRef) {
@@ -3884,22 +3952,22 @@
           const btn = e.target.closest("button");
           if (!btn) return;
           const act = btn.getAttribute("data-act");
-          const prodId = btn.getAttribute("data-id");
-          const line = state.invoiceLines.find(l => l.productId === prodId);
+          const lineRef = btn.getAttribute("data-line-id") || btn.getAttribute("data-id");
+          const line = findCartLine(lineRef);
           if (!line) return;
 
           if (act === "inc") {
-            updateLineQty(prodId, line.qty + 1);
+            updateLineQty(lineRef, line.qty + 1);
           } else if (act === "dec") {
-            updateLineQty(prodId, line.qty - 1);
+            updateLineQty(lineRef, line.qty - 1);
           } else if (act === "fixstock") {
-            clampLineToStock(prodId);
+            clampLineToStock(lineRef);
           } else if (act === "del") {
-            removeLine(prodId);
+            removeLine(lineRef);
           } else if (act === "unit") { // q17 E: one tap on the segmented unit toggle
-            if (btn.getAttribute("aria-checked") !== "true") updateLineUnit(prodId, btn.getAttribute("data-unit"));
+            if (btn.getAttribute("aria-checked") !== "true") updateLineUnit(lineRef, btn.getAttribute("data-unit"));
           } else if (act === "frac") {
-            openFractionPopover(prodId, btn);
+            openFractionPopover(lineRef, btn);
             return;
           }
           elements.mainSearchInput.focus();
@@ -3913,7 +3981,7 @@
           if (e.target.classList.contains("qty-input")) {
             if (e.key === "Enter") {
               e.preventDefault();
-              updateLineQty(e.target.getAttribute("data-id"), e.target.value);
+              updateLineQty(e.target.getAttribute("data-line-id") || e.target.getAttribute("data-id"), e.target.value);
               elements.mainSearchInput.focus();
             } else if (e.key === "Escape") {
               e.preventDefault();
@@ -3928,8 +3996,8 @@
 
         elements.invoiceTableBody.addEventListener("change", e => {
           if (e.target.classList.contains("qty-input")) {
-            const prodId = e.target.getAttribute("data-id");
-            updateLineQty(prodId, e.target.value);
+            const lineRef = e.target.getAttribute("data-line-id") || e.target.getAttribute("data-id");
+            updateLineQty(lineRef, e.target.value);
             if (!document.activeElement || document.activeElement === document.body) elements.mainSearchInput.focus();
           }
         });
@@ -4197,7 +4265,7 @@
               const units = window.novaUnits.availableUnits(prod);
               if (units.length > 1) {
                 const next = units[(units.indexOf(last.unit || "box") + 1) % units.length];
-                updateLineUnit(last.productId, next);
+                updateLineUnit(ensureLineId(last), next);
               }
             }
             elements.mainSearchInput.focus();
