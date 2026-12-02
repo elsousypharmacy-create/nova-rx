@@ -271,7 +271,7 @@
 
     if (Array.isArray(products)) {
       var nearThresholdMs = nowMs + (NEAR_EXPIRY_DAYS * DAY_MS);
-      var lowItems = [];
+      var lowItems = [], trackedCount = 0;
 
       for (var i = 0; i < products.length; i++) {
         var p = products[i];
@@ -280,6 +280,7 @@
         var rawStock = typeof window.novaStockNow === 'function' ? window.novaStockNow(p) : p.stock;
         var pStock = (rawStock === null || rawStock === undefined || rawStock === '') ? NaN : toNum(rawStock);
         if (isFinite(pStock)) {
+          trackedCount += 1;
           lowAvailable = true;
           if (pStock <= 0) {
             lowCount += 1;
@@ -334,7 +335,7 @@
         }
       }
       try {
-        localStorage.setItem('nova-rx-device-low-v1', JSON.stringify({ at: nowMs, items: lowItems }));
+        localStorage.setItem('nova-rx-device-low-v1', JSON.stringify({ at: nowMs, items: lowItems, tracked: trackedCount }));
       } catch (e) {}
     }
 

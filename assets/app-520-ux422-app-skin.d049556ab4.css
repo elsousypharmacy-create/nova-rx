@@ -1455,7 +1455,7 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
  html body #novaPageView.nx-rep>.nova-rep-bento>.nova-panel>div:not(.nova-panel-title):not(.rep-share):not(#nx0){box-sizing:border-box;min-height:44px;align-items:center;border-bottom:.8px solid #1e2630}
  html body #novaPageView.nx-rep .nps-kpis:not(#nx0):not(#nx1){gap:10px!important}
  html body #novaPageView.nx-rep .nps-sub:not(#nx0):not(#nx1){font-size:14px!important;font-weight:700!important;color:#dfe5ea!important;margin:14px 0 6px!important}
- html body #novaPageView.nx-rep .nps-badge:not(#nx0):not(#nx1){display:inline-block!important;width:auto!important;border:0!important;background:rgba(240,166,64,.13)!important;color:#f0a640!important;border-radius:6px!important;padding:1px 8px!important;font-size:11.5px!important}
+ html body #novaPageView.nx-rep .nps-badge{display:inline-block!important;width:auto!important;border:0!important;background:rgba(240,166,64,.13)!important;color:#f0a640!important;border-radius:999px!important;padding:1px 8px!important;font-size:12px!important}
  html body #novaPageView.nx-rep #novaProfitSlow>.nps-head:not(#nx0):not(#nx1){padding-inline-end:54px!important}
  html body #novaPageView.nx-frame.nx-rep>:not(.nx-rail):not(#nx0):not(#nx1):not(#nx2){margin-top:0!important;margin-bottom:0!important}
  html[data-nova-theme=light] body #novaPageView.nx-rep>:is(#novaKpiPeriod,#novaRepHours,#novaRepActs,#novaRepMoney,#novaKpiTotals,#novaProfitSlow,#novaExcelExport):not(#nx0):not(#nx1),
@@ -1561,7 +1561,7 @@ html[data-nova-theme=light] #novaProfitSlow .nps-kpi-val,html[data-nova-theme=li
 html[data-nova-theme=light] #novaProfitSlow .nps-wrap{border-color:#e2e6ec!important}
 html[data-nova-theme=light] #novaProfitSlow th{background:#f0f2f5!important;color:#525c68!important;border-bottom-color:#e2e6ec!important}
 html[data-nova-theme=light] #novaProfitSlow td{color:#1d1d1f!important;border-bottom-color:#eef1f5!important}
-html[data-nova-theme=light] #novaProfitSlow .nps-badge{background:#eef6fa!important;border-color:#98cde2!important;color:#005f8a!important}
+html[data-nova-theme=light] body #novaPageView.nx-rep .nps-badge{background:#fef3c7!important;color:#92400e!important}
 html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount,#novaLicenseReminders,#novaSupplierCheques,#novaShelfLabels,#novaExpiryClearance,#novaDoctorRx,#novaPharmacySwaps,#novaFamilyAccounts,#novaPayroll,#novaFridgeLog,#novaCustomerRequests){background:#ffffff!important;border-color:#e2e6ec!important;color:#1d1d1f!important}
 html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount,#novaFridgeLog,#novaCustomerRequests) :is(h1,h2,h3,h4,strong,b){color:#1d1d1f!important}
 html[data-nova-theme=light] :is(#novaSupplierAccountsSection,#novaStaffStatsCard,#novaStockCount) :is(.nsa-card,.nsa-kpi,.nsc-report-item,.nsc-dlg,.ctrl-card){background:#f7f8fa!important;border-color:#e2e6ec!important;color:#1d1d1f!important}

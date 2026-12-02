@@ -77,6 +77,22 @@ try {
       ]));
     }, now);
 
+    // Seed real supplier balance + draft/approved expenses using official store API (so green-button check covers populated tables)
+    await page.evaluate(() => {
+      if (window.__novaSupplierProvider && window.__novaSupplierProvider.addSupplier) {
+        window.__novaSupplierProvider.addSupplier({ name: 'مورد تجربة' });
+      }
+      if (window.NovaSupplierAccounts && window.NovaSupplierAccounts.createSupplierAccounts) {
+        const acct = window.NovaSupplierAccounts.createSupplierAccounts(localStorage, 'nova.supplierAccounts');
+        const sups = window.__novaSupplierProvider ? window.__novaSupplierProvider.suppliers() : [];
+        const sid = sups[0] ? sups[0].id : 'sup1';
+        acct.addInvoice({ id: 'inv-b3-1', supplierId: sid, amount: 500, document: 'INV-B3' });
+        acct.addExpense({ id: 'exp-b3-1', amount: 300, category: 'utilities', document: 'E-1', createdBy: 'u1' });
+        acct.addExpense({ id: 'exp-b3-2', amount: 350, category: 'rent', document: 'E-2', createdBy: 'u1' });
+        acct.approveExpense('exp-b3-2', 'u2');
+      }
+    });
+
     // Open Accounts -> triggers nova-rx-device-low-v1 sync + verify no hidden extra cards mount + no «الشيفت» wording
     await page.evaluate(() => window.novaSwitchPage('reports'));
     await page.waitForSelector('#novaRepActs');
@@ -99,7 +115,7 @@ try {
       const secs = [...document.querySelectorAll('.rep-secs [data-rsec]')].map(b => b.dataset.rsec);
       for (const s of secs) {
         document.querySelector(`.rep-secs [data-rsec="${s}"]`).click();
-        await new Promise(r => setTimeout(r, 80));
+        await new Promise(r => setTimeout(r, 200));
         const greens = [...document.querySelectorAll('#novaPageView button, #novaPageView .btn-primary')]
           .filter(b => b.offsetParent !== null && (b.classList.contains('btn-primary') || /rgb\(21,\s*128,\s*61\)|rgb\(30,\s*154,\s*96\)/.test(getComputedStyle(b).backgroundColor)))
           .map(b => b.id || b.innerText.trim());
@@ -248,13 +264,20 @@ try {
     const stripRow = rows.find(r => r.text.includes('30028481') || r.text.includes('دواء شريط'));
     assert.ok(stripRow && stripRow.text.includes('دواء شريط') && stripRow.text.includes('9'), 'cold /purchases computes 10 - (6-3)/3 = 9 with product name: ' + JSON.stringify(rows));
 
-    // Empty nova-rx-device-low-v1 must NOT overwrite valid novaNeedsLastStockV1
+    // Empty nova-rx-device-low-v1 without tracked must NOT overwrite valid novaNeedsLastStockV1
     await pCold.evaluate((ts) => {
       localStorage.setItem('nova-rx-device-low-v1', JSON.stringify({ at: ts + 5000, items: [] }));
       localStorage.setItem('novaNeedsLastStockV1', JSON.stringify({ at: ts, items: [{ id: '999', code: '999', name: 'محفوظ مسبقًا', unit: 'pack', stock: 2, minStock: 30, idealStock: 30, price: 15 }] }));
     }, nowMs);
     await pCold.reload({ waitUntil: 'load' });
     await pCold.waitForFunction(() => (document.getElementById('rows')?.innerText || '').includes('محفوظ مسبقًا'), null, { timeout: 10000 });
+
+    // Explicit synced-zero (tracked > 0, items: []) MUST replace stale novaNeedsLastStockV1 with 0 shortages
+    await pCold.evaluate((ts) => {
+      localStorage.setItem('nova-rx-device-low-v1', JSON.stringify({ at: ts + 8000, items: [], tracked: 15 }));
+    }, nowMs);
+    await pCold.reload({ waitUntil: 'load' });
+    await pCold.waitForFunction(() => Number(document.getElementById('countOutOfStock')?.textContent || 0) === 0 && Number(document.getElementById('countLowStock')?.textContent || 0) === 0 && !(document.getElementById('rows')?.innerText || '').includes('محفوظ مسبقًا'), null, { timeout: 10000 });
     assert.deepEqual(coldErrs, [], 'no page errors in cold /purchases');
     await ctx.close();
   }

@@ -1120,7 +1120,7 @@ html[data-nx-page=purchases] #counterLowBtn>span::before{background:#f5a524}
 html[data-nx-page=purchases] .needs-cnt b:not(#nx0){background:transparent!important;color:var(--px-mut)!important;font-size:14px;min-width:0;padding:0!important}
 html[data-nx-page=purchases] .needs-cnt[aria-pressed=true]:not(#nx0){border-color:var(--px-acc)!important;box-shadow:inset 0 0 0 1px var(--px-acc)}
 /* prepare order: the one clear primary button */
-html[data-nx-page=purchases] #prepareOrderBtn:not(#nx0){flex-direction:row!important;gap:8px!important;min-height:56px!important;height:56px;border-radius:14px!important;font-size:16px!important;font-weight:800!important;background:var(--px-acc)!important;border:0!important;color:#fff!important;opacity:1}
+html[data-nx-page=purchases] #prepareOrderBtn:not(#nx0){flex-direction:row!important;gap:8px!important;min-height:56px!important;height:56px;border-radius:14px!important;font-size:16px!important;font-weight:800!important;background:#15803d!important;border:0!important;color:#fff!important;opacity:1}
 html[data-nx-page=purchases] #prepareOrderBtn:disabled:not(#nx0){background:var(--px-tile)!important;border:1px solid var(--px-tile-b)!important;color:var(--px-mut)!important;opacity:1}
 html[data-nx-page=purchases] #prepareOrderBtn .i:not(#nx0){width:18px;height:18px}
 /* search: line icon, no hint chip */
@@ -1453,7 +1453,8 @@ html[data-nova-theme=light][data-nx-page=purchases] #needsFilterDialog .nf-chip[
 html[data-nova-theme=light][data-nx-page=purchases] #needsFilterDialog #days{background:#ffffff!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important}
 html[data-nova-theme=light][data-nx-page=purchases] .needs-tile .b,
 html[data-nova-theme=light][data-nx-page=purchases] #tileFilterBtn .b,
-html[data-nova-theme=light][data-nx-page=purchases] #phoneFilterBtn .b{background:#e6f4fa!important;color:#005f8a!important;border:1px solid #98cde2!important}
+html[data-nova-theme=light][data-nx-page=purchases] #phoneFilterBtn .b,
+html[data-nova-theme=light][data-nx-page=purchases] .needs-pill{background:#e6f4fa!important;color:#005f8a!important;border:1px solid #98cde2!important}
 @media (min-width:801px){
   html[data-nx-page=purchases] #needsTableWrap .needs-table th:last-child,
   html[data-nx-page=purchases] #needsTableWrap .needs-table td:last-child{padding-inline-end:18px!important}
@@ -1471,7 +1472,7 @@ html[data-nova-theme=light][data-nx-page=purchases] #phoneFilterBtn .b{backgroun
    - the search box fills its 44px field (the whole field is the click target); phones/tablets get 44px controls like the app */
 html[data-nova-theme=light][data-nx-page=purchases] body #panelNeeds #needsSearchInput:not(#ux0){color:#1d1d1f!important}
 html[data-nx-page=purchases] body #panelNeeds #needsSearchInput:not(#ux0),html[data-nx-page=purchases] body .needs-sel-wrap #coverageSelect:not(#ux0){height:100%!important;min-height:0!important}
-html[data-nova-theme=light][data-nx-page=purchases] :is(.needs-rail-h,#inlineSupplierBtn>span,.needs-sel-wrap>span):not(#ux0){color:#5b6672!important}
+html[data-nova-theme=light][data-nx-page=purchases] :is(.needs-rail-h,#inlineSupplierBtn>span,.needs-sel-wrap>span,.col-meta):not(#ux0){color:#5b6672!important}
 html[data-nova-theme=light][data-nx-page=purchases] #needsPhoneSummary:not(#ux0){color:#4a5560!important}
 @media (max-width:1024px),(pointer:coarse){
   html[data-nx-page=purchases] :is(.nova-topbar nav a,.nova-topbar .nova-refresh-icon,#phoneFilterBtn,#inlineSupplierBtn):not(#ux0){min-height:44px!important;box-sizing:border-box}

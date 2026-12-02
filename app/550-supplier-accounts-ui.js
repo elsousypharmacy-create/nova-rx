@@ -1116,7 +1116,7 @@
           <td>
             <div class="nsa-actions">
               <button type="button" class="btn btn-secondary" data-nsa-act="inv" data-sid="${esc(sid)}">${esc(t('فاتورة شراء', 'Add Invoice'))}</button>
-              <button type="button" class="btn btn-primary" data-nsa-act="pay" data-sid="${esc(sid)}" ${bal <= 0 ? 'disabled' : ''}>${esc(t('سداد', 'Pay'))}</button>
+              <button type="button" class="btn btn-secondary" data-nsa-act="pay" data-sid="${esc(sid)}" ${bal <= 0 ? 'disabled' : ''}>${esc(t('سداد', 'Pay'))}</button>
               <button type="button" class="btn btn-secondary" data-nsa-act="stmt" data-sid="${esc(sid)}">${esc(t('كشف حساب', 'Statement'))}</button>
               <button type="button" class="btn btn-secondary" data-nsa-act="rename" data-sid="${esc(sid)}">${esc(t('تعديل الاسم', 'Rename'))}</button>
             </div>
@@ -1179,14 +1179,14 @@
         if (x.status === 'draft') {
           actions = `
             <div class="nsa-actions">
-              <button type="button" class="btn btn-primary" data-nsa-act="approve" data-eid="${esc(x.id)}">${esc(t('اعتماد', 'Approve'))}</button>
+              <button type="button" class="btn btn-secondary" data-nsa-act="approve" data-eid="${esc(x.id)}">${esc(t('اعتماد', 'Approve'))}</button>
               <button type="button" class="btn btn-danger" data-nsa-act="reject" data-eid="${esc(x.id)}">${esc(t('رفض', 'Reject'))}</button>
             </div>
           `;
         } else if (x.status === 'approved') {
           actions = `
             <div class="nsa-actions">
-              <button type="button" class="btn btn-primary" data-nsa-act="payexp" data-eid="${esc(x.id)}">${esc(t('صرف من الدرج', 'Pay from Drawer'))}</button>
+              <button type="button" class="btn btn-secondary" data-nsa-act="payexp" data-eid="${esc(x.id)}">${esc(t('صرف من الدرج', 'Pay from Drawer'))}</button>
             </div>
           `;
         }

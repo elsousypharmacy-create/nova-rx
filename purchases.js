@@ -35,10 +35,13 @@ function readDeviceLowStock() {
     const par = window.parent && window.parent !== window ? window.parent : null;
     if (par && par.NOVA_DEMO && Array.isArray(par.NOVA_DEMO.products) && typeof par.novaStockNow === 'function') {
       const out = [];
+      let tracked = 0;
       for (const p of par.NOVA_DEMO.products) {
         if (!p) continue;
         const n = par.novaStockNow(p);
-        if (n == null || !Number.isFinite(Number(n)) || Number(n) >= 30) continue;
+        if (n == null || !Number.isFinite(Number(n))) continue;
+        tracked += 1;
+        if (Number(n) >= 30) continue;
         out.push({
           id: String(p.barcode || p.key || p.id || p.name || ''),
           code: String(p.barcode || p.key || p.id || ''),
@@ -50,12 +53,12 @@ function readDeviceLowStock() {
           price: Number(p.price) || null
         });
       }
-      return { at: Date.now(), items: out };
+      return { at: Date.now(), items: out, tracked };
     }
   } catch {}
   try {
     const saved = JSON.parse(localStorage.getItem('nova-rx-device-low-v1') || 'null');
-    if (saved && Array.isArray(saved.items)) return { at: saved.at || Date.now(), items: saved.items };
+    if (saved && Array.isArray(saved.items)) return { at: saved.at || Date.now(), items: saved.items, tracked: Number(saved.tracked) || 0 };
   } catch {}
   // Standalone cold fallback before index.html runs: mirror novaStock.lotList + allocLine + available from localStorage
   try {
@@ -164,13 +167,14 @@ function readDeviceLowStock() {
       const q = Math.max(0, Math.round(clean(avail) * 100) / 100);
       if (q < 30) items.push({ id: k, code: k, name: nameMap.get(k) || k, unit: 'pack', stock: q, minStock: 30, idealStock: 30, price: priceMap.has(k) ? priceMap.get(k) : null });
     }
-    return items.length ? { at: Date.now(), items } : null;
+    return { at: Date.now(), items, tracked: byKey.size };
   } catch { return null; }
 }
 function openLocal(ask) {
   const last = readLastStock();
   const dev = readDeviceLowStock();
-  const useDev = !!(dev && Array.isArray(dev.items) && dev.items.length > 0 && (!last || !last.items.length || Number(dev.at || 0) >= Number(last.at || 0)));
+  const hasSync = !!(dev && Array.isArray(dev.items) && (dev.items.length > 0 || Number(dev.tracked) > 0));
+  const useDev = !!(hasSync && (!last || !last.items.length || Number(dev.at || 0) >= Number(last.at || 0)));
   const src = useDev ? dev : last;
   rawItems = src ? src.items : [];
   lastUpdatedDate = src ? new Date(src.at) : null;

@@ -248,8 +248,8 @@ html[data-nova-theme=dark] body .nova-tier-badge:not(#ux0#ux1#ux2){background:#2
 html body .nova-tier-badge:not(#ux0#ux1#ux2)::before{content:'';width:8px;height:8px;border-radius:999px;background:#94a3b8;flex:none}
 html body .nova-tier-badge[data-tier=gold]:not(#ux0#ux1#ux2)::before{background:#d4a017}
 html body .nova-tier-badge[data-tier=bronze]:not(#ux0#ux1#ux2)::before{background:#b87333}
-html body .nova-act-return:not(#ux0#ux1#ux2){background:#ffffff!important;color:#1d2733!important;border:1px solid #d5dbe2!important}
-html[data-nova-theme=dark] body .nova-act-return:not(#ux0#ux1#ux2){background:#20262d!important;color:#e8eef3!important;border-color:#3a434d!important}
+html body :is(.nova-act-return,.nova-act-ghost):not(#ux0#ux1#ux2){background:#ffffff!important;color:#1d2733!important;border:1px solid #d5dbe2!important}
+html[data-nova-theme=dark] body :is(.nova-act-return,.nova-act-ghost):not(#ux0#ux1#ux2){background:#20262d!important;color:#e8eef3!important;border-color:#3a434d!important}
 html body .dlv-kpis:not(#ux0#ux1#ux2){gap:16px!important}
 :root:not(#ux0){--ds-r-1:8px;--ds-r-2:12px;--ds-r-3:12px;--ds-shadow-1:0 1px 3px rgba(15,23,42,.10);--ds-shadow-2:0 12px 32px rgba(15,23,42,.22);--ds-shadow-3:0 12px 32px rgba(15,23,42,.22)}
 html[data-nova-theme=dark]:not(#ux0){--ds-shadow-1:0 1px 3px rgba(0,0,0,.35);--ds-shadow-2:0 12px 32px rgba(0,0,0,.55);--ds-shadow-3:0 12px 32px rgba(0,0,0,.55)}
