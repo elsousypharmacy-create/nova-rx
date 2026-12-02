@@ -1,5 +1,5 @@
 # NOVA Rx — CURRENT (snapshot, 60 lines max; read this, not all of HANDOFF.md)
-Last updated: 2026-12-02 (Batch 6 A/B/C complete & verified locally; Batch 7 commercial next). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
+Last updated: 2026-12-02 (All 26/26 full-audit items complete across Batches 5, 6, 7 locally; NOT pushed). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
 
 ## Boot order
 1. `AGENTS.md`  2. `CURRENT.md`  3. Relevant section of `HANDOFF.md` + Issue #87  4. `docs/skills/nova/SKILL.md`  5. `docs/ERP_MASTER_PLAN.md` & `reports/erp-roadmap.json` for scope/acceptance. Related: `docs/procurement/SUPPLIER_OPERATION_RECONCILIATION_DESIGN.md`, `.github/workflows/deploy-worker.yml`, `tests/unit/worker-gemini-route.check.mjs`.
@@ -28,7 +28,8 @@ Last updated: 2026-12-02 (Batch 6 A/B/C complete & verified locally; Batch 7 com
 - Batch 3 (`118f92f`, `0ac0202` + recheck): `/purchases#needs` 20/20 cold+warm parity + `tracked` zero + «الوردية», Accounts lazy cards + `HEAVY=1` `242ms` 1x / `1,781ms` 4x (`inc` `1,718ms` 4x) + 1 green btn/tab, Invoices 11 els/row + Light `نسخة` `15.11:1`, decision settings removed + `#novaExpensesSection` SSOT (cashier+owner), Purchases/Profit contrast `>=5:1`. Size ratchet `+1.73%` HTML / `+3.23%` JS/CSS. Test: `tests/ux/jobs-batch3.mjs`; reviews+recheck: `docs/team/reviews/2026-12-01-batch3-*.md`.
 - Batch 4 (`53bcddf`..`2dfcc3a`): Shift shared frame, top bar order + WA in `⋯`, Stock column, `return-once`, Accounts vertical list (`tests/ux/accounts-phone-sections.mjs`), full 9-dept audit (`d5de1ae`).
 - Batch 5 (`71604b5`..`5fd40e0`): money atomicity, dispensing/FEFO/dispName, SW offline/backup, shift/fawry/suppliers, light contrast & 2-tab sync.
-- Batch 6 (`8bfe4fc`, `b7a8504`, Batch 6C): (6A) `stock-data` 300ms lookup, i18n, lazy prefetch; (6B) `/purchases` unified frame & contrast, Core design system, byte reclamation (`-2,493 B`), Arabic CSV import copy (`batch6b-design-purchases.mjs`); (6C) `splitToks` decimals, exact box fraction pricing, `novaItemCard` packaging & lot recall UI, fractional destruction/adjust (`adjustFraction`), controlled `addReturn` & barcode exact match, empty factory lot non-blocking warning, partial valid+recalled `insufficient`, `refillLastInvoice` stock check (`batch6c-pharmacy.mjs`). Ratchet: `+0.96%` HTML / `+4.85%` JS/CSS (`1,334,953 B`).
+- Batch 6 (`8bfe4fc`, `b7a8504`, `144d712`): (6A) 300ms lookup, i18n, lazy prefetch; (6B) `/purchases` unified, Core tokens, `-2,493 B`, CSV copy (`batch6b-design-purchases.mjs`); (6C) decimals, exact strip pricing, item card packaging/recall, `0.5` adjust/destruct, controlled returns, lot warn (`batch6c-pharmacy.mjs`).
+- Batch 7 (`650ae5a`, `e842aac`, `9139e85`, `b521c97`, Item 5): Egypt in `SUPPORTED-MATRIX.md`, white-label defaults + `/sticker-studio.html` dynamic profile + no GitHub link, honest local-auth/`#novaAboutCard` copy, optional `taxId` & honest receipt title, silent `/api/suppliers/status` offline + «مسح بيانات التجربة» (`batch7-commercial.mjs`).
 
 ## Open PRs
 - Check GitHub for legacy draft PRs (`#553`, `#566`) and issues (`#545`, `#550`) before acting.

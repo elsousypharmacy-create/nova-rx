@@ -10,8 +10,15 @@
       '<div class="nsw-main"><strong>' + esc(title) + '</strong><div class="nsw-body">' + body + '</div></div><div class="nsw-act">' + (actions || '') + '</div></div>';
   }
   var STATE = function () { return { ok: T('متصل', 'Connected'), expired: T('انتهت الجلسة', 'Session expired'), off: T('غير مربوط', 'Not connected') }; };
+  function isBackendEnabled() {
+    return !!(root.novaBackendFlag && typeof root.novaBackendFlag.config === 'function' && root.novaBackendFlag.config().enabled);
+  }
   async function suppliersRow() {
     var st = STATE(), body = '', ok = null;
+    if (!isBackendEnabled()) {
+      body = '<div class="nsw-hint">' + T('اختياري — يتفعل تلقائيًا عند ربط السيرفر والموردين.', 'Optional — activates when Server Link and suppliers are connected.') + '</div>';
+      return row(null, T('الموردين', 'Suppliers'), body, '<button type="button" class="btn" data-nsw="purchases">' + T('افتح المشتريات', 'Open purchases') + '</button>');
+    }
     try {
       var r = await fetch('/api/suppliers/status', { cache: 'no-store' });
       if (!r.ok) throw new Error('x');
@@ -37,7 +44,8 @@
       row(null, T('الأصناف والرصيد', 'Products and stock'), '<div class="nsw-hint">' + T('ارفع ملف الأصناف من صفحة المخزون (من قائمة ⋯ ← استيراد أصناف)، وبعده الرصيد الافتتاحي.', 'Upload your catalog from the Stock page (⋯ menu -> Import products), then the opening stock.') + '</div>', '<button type="button" class="btn" data-nsw="products">' + T('افتح المخزون', 'Open stock') + '</button>') +
       '<div data-nsw-slot="sup">' + row(null, T('الموردين', 'Suppliers'), '<div class="nsw-hint">…</div>', '') + '</div>' +
       row(null, T('واتس اب', 'WhatsApp'), '<div class="nsw-hint">' + T('افتح المحادثات وتأكد إن الرسائل بتوصل.', 'Open the conversations and make sure messages arrive.') + '</div>', '<button type="button" class="btn" data-nsw="wa">' + T('افتح المحادثات', 'Open conversations') + '</button>') +
-      syncRow() + '</div>';
+      syncRow() +
+      row(null, T('بيانات العرض التجريبي', 'Demo data'), '<div class="nsw-hint">' + T('امسح فواتير وورديات وحركات التجربة لبدء التشغيل الفعلي بدون مسح بيانات صيدليتك أو حساباتك أو كتالوجك.', 'Clear demo invoices, shifts and movements to start live use without erasing your pharmacy profile, accounts or catalog.') + '</div>', '<button type="button" class="btn btn-danger" data-nsw="clear-demo">' + T('مسح بيانات التجربة', 'Clear demo data') + '</button>') + '</div>';
     var slot = el.querySelector('[data-nsw-slot="sup"]');
     if (slot) slot.innerHTML = await suppliersRow();
     function openWaOverlay() {
@@ -67,10 +75,43 @@
       };
       arm();
     }
+    function clearDemoData() {
+      if (root.novaCatalogApi && typeof root.novaCatalogApi.canEdit === 'function' && !root.novaCatalogApi.canEdit()) {
+        if (typeof root.novaToast === 'function') root.novaToast(T('للمدير أو المالك فقط.', 'Manager or owner only.'));
+        return;
+      }
+      var msg = T('هيتمسح كل فواتير وورديات وحركات المخزون التجريبية من الجهاز ده، مع الحفاظ على بيانات الصيدلية والحسابات والكتالوج المخصص. متأكد؟', 'This will clear demo invoices, shifts, and stock movements on this device while preserving your pharmacy profile, accounts, and custom catalog. Continue?');
+      if (typeof root.confirm === 'function' && !root.confirm(msg)) return;
+      var dropKeys = [
+        'nova-rx-sales-v1', 'nova-rx-returns-v1', 'nova-rx-sales-fold-v1',
+        'nova-rx-shift-v1', 'nova-rx-shift-closings-v1', 'nova-rx-lots-v1',
+        'nova-rx-lot-frac-v1', 'nova-rx-recalls-v1', 'nova-rx-receipts-v1',
+        'nova-rx-adjustments-v1', 'nova-rx-destruction-v1', 'nova-rx-controlled-log-v1',
+        'nova-rx-expenses-v1', 'nova-rx-transfers-v1', 'nova-rx-stock-ledger-v1',
+        'nova-rx-holds-v1', 'nova-rx-active-invoice-v1', 'nova.purchase.orders'
+      ];
+      try {
+        dropKeys.forEach(function (k) { localStorage.removeItem(k); });
+        var extra = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var lk = localStorage.key(i);
+          if (lk && lk.indexOf('nova.credit') === 0) extra.push(lk);
+        }
+        extra.forEach(function (k) { localStorage.removeItem(k); });
+        localStorage.setItem('nova-rx-demo-mode', '0');
+      } catch (e) {}
+      if (typeof root.novaToast === 'function') root.novaToast(T('تم مسح بيانات العرض التجريبي.', 'Demo data cleared.'));
+      render(el);
+    }
     el.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-nsw]'); if (!b) return;
       var a = b.getAttribute('data-nsw');
-      if (a === 'refresh') render(el); else if (a === 'products') go('products'); else if (a === 'purchases') go('purchases'); else if (a === 'wa') openWaOverlay(); else if (a === 'wizard' && typeof root.novaOpenQuickSetup === 'function') root.novaOpenQuickSetup();
+      if (a === 'refresh') render(el);
+      else if (a === 'products') go('products');
+      else if (a === 'purchases') go('purchases');
+      else if (a === 'wa') openWaOverlay();
+      else if (a === 'wizard' && typeof root.novaOpenQuickSetup === 'function') root.novaOpenQuickSetup();
+      else if (a === 'clear-demo') clearDemoData();
     };
   }
   root.novaSetup = { mount: function (el) { if (!el) return; try { render(el); } catch (e) { el.innerHTML = ''; } } };
