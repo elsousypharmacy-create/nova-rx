@@ -585,5 +585,5 @@ window.__novaWaPrewarm=function(){if(box.hidden){try{draw()}catch(e){}if(!hist.l
 nav.addEventListener('click',function(e){if(e.target.closest('[data-page]')){if(document.documentElement.classList.contains('app-whatsapp')){e.stopPropagation();return}box.hidden=true;tab.classList.remove('active');hSched()}},true)}
 /* WA-PREWARM: this file runs after load (lazy) — in a quiet moment, create the hidden screen and draw it once.
    Arabic UI only: the conversations screen is Arabic, and an English page must not carry hidden Arabic text (tests/ux-batch1.mjs) */
-if(!on){var pw=function(){if(document.documentElement.lang==='en')return;boot();if(window.__novaWaPrewarm)window.__novaWaPrewarm()};(window.requestIdleCallback||function(f){setTimeout(f,300)})(pw,{timeout:3000})}
+if(!on){var pw=function(){if(document.documentElement.lang==='en')return;boot();if(window.__novaWaPrewarm)window.__novaWaPrewarm()};(window.requestIdleCallback||function(f){setTimeout(f,50)})(pw,{timeout:500})}
 if(on){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot()}})()

@@ -164,9 +164,9 @@
       var mo = new MutationObserver(function () { if (lazyPromise) { mo.disconnect(); return; } checkLazy(); });
       mo.observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
     }
-    var idle = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(function () { loadLazy(); }, { timeout: 2500 }); };
-    if (document.readyState === 'complete') setTimeout(idle, 2500);
-    else window.addEventListener('load', function () { setTimeout(idle, 2500); });
+    var idle = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(function () { loadLazy(); }, { timeout: 1800 }); };
+    if (document.readyState === 'complete') setTimeout(idle, 1800);
+    else window.addEventListener('load', function () { setTimeout(idle, 1800); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

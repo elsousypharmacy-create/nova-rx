@@ -11,7 +11,7 @@ body{font-family:var(--nx-font);text-rendering:optimizeLegibility}
 @media (pointer:coarse){.nova-nav .nova-tab{min-height:44px}}
 #novaPageView{background:var(--nx-bg-base);scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#2f3741 transparent}
 #novaPageView:not([hidden]){animation:nx422-in var(--nx-dur-slow) var(--nx-ease)}
-@keyframes nx422-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nx422-in{from{opacity:0}to{opacity:1}}
 #novaPageView .nova-page-header{margin-bottom:var(--nx-sp-5)}
 #novaPageView .nova-page-header h1{font-weight:800;letter-spacing:-.2px;color:var(--nx-text-main)}
 #novaPageView .nova-page-header p{font-size:var(--nx-fs-sm);color:var(--nx-text-muted);margin-top:var(--nx-sp-1)}

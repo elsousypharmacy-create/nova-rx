@@ -531,7 +531,7 @@
         if (location.protocol === "file:") return;
         // Browsers log every HTTP 404 as a console error, whatever JS does with it. So on a loopback static host
         // (no Worker route) and after a remembered miss we do not request the file at all: cached snapshot or demo data.
-        const MISS_KEY = "nova-stock-missing-v1", SNAP_KEY = "nova-stock-snapshot-v1", MISS_TTL = 6 * 3600 * 1000;
+        const MISS_KEY = "nova-stock-missing-v1", SNAP_KEY = "nova-stock-snapshot-v1", SNAP_AT = "nova-stock-snap-at-v1", MISS_TTL = 6 * 3600 * 1000, SNAP_TTL = 5 * 60 * 1000;
         const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
         const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
         const loopback = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -559,13 +559,16 @@
           return true;
         };
         const snap = lsGet(SNAP_KEY);
-        if (snap) apply(snap);
+        const snapOk = !!(snap && apply(snap));
+        const snapAt = Number(lsGet(SNAP_AT)) || 0;
+        if (snapOk && snapAt && Date.now() - snapAt < SNAP_TTL && !/[?&]refresh=/.test(location.search)) return;
         const missAt = Number(lsGet(MISS_KEY));
         if (missAt && Date.now() - missAt < MISS_TTL) return;
         if (loopback && !window.NOVA_STOCK_PROBE && !/[?&]stock=1\b/.test(location.search)) return;
         fetch("/emergency/stock.json", { cache: "no-cache" }).then(r => (r.ok ? r.text() : (lsSet(MISS_KEY, String(Date.now())), null))).then(txt => {
           if (!txt) return;
-          if (apply(txt)) { try { if (txt.length < 2500000) lsSet(SNAP_KEY, txt); } catch (e) {} }
+          if (snapOk && txt === snap) { lsSet(SNAP_AT, String(Date.now())); return; }
+          if (apply(txt)) { try { if (txt.length < 2500000) { lsSet(SNAP_KEY, txt); lsSet(SNAP_AT, String(Date.now())); } } catch (e) {} }
         }).catch(() => {});
       }
       const CUSTOM_ITEMS_KEY = "nova-rx-custom-items-v1";
