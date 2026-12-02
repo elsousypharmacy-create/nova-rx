@@ -87,31 +87,11 @@ try{
   await check('revoked approval blocks printing',(await page.locator('.toast').textContent()).includes('موافقة الصيدلي'));
 
   await seed(1);
-  let aiRequest;
-  await page.route('**/api/ai/medication-label',async route=>{
-    aiRequest=route.request().postDataJSON();
-    await sleep(350);
-    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({dose:'جرعة AI',frequency:'مرة',duration:'يوم',instructions:'تعليمات AI'})});
-  });
-  await page.locator('[data-action="ai"]').click();
-  await page.locator('[data-id="med-1"] [data-field="dose"]').fill('تعديل أثناء التوليد');
-  await sleep(650);
-  await check('AI payload preserves unanswered pregnancy as null',aiRequest.patient.pregnancy===null);
-  await check('AI payload preserves unanswered breastfeeding as null',aiRequest.patient.breastfeeding===null);
-  await check('late AI response preserves manual edit',await page.locator('[data-id="med-1"] [data-field="dose"]').inputValue()==='تعديل أثناء التوليد');
-  await check('stale AI response explains preservation',(await page.locator('[data-id="med-1"]').textContent()).includes('حُفظت تعديلاتك'));
-
-  await page.unroute('**/api/ai/medication-label');
-  await page.route('**/api/ai/medication-label',route=>route.fulfill({status:500,contentType:'application/json',body:JSON.stringify({error:'خدمة الذكاء الاصطناعي غير متاحة'})}));
-  const beforeError=await page.locator('.app').boundingBox();
-  await page.locator('[data-action="ai"]').click();
-  await page.waitForSelector('[data-id="med-1"] .status.err');
-  const afterError=await page.locator('.app').boundingBox();
-  await check('AI error keeps fixed workspace height',Math.abs(beforeError.height-afterError.height)<1);
-  await check('AI error preserves medicine name',await page.locator('[data-id="med-1"] [data-field="name"]').inputValue()==='دواء 1');
+  await check('Core §9 AI button stays hidden in workspace', await page.locator('[data-action="ai"]').isHidden());
+  await page.locator('[data-id="med-1"] [data-field="dose"]').fill('تعديل يدوي بعد التجميد');
   await page.reload();
   await check('refresh preserves medication draft',await page.locator('.sticker-preview').count()===1);
-  await check('refresh preserves manual dose',await page.locator('[data-id="med-1"] [data-field="dose"]').inputValue()==='تعديل أثناء التوليد');
+  await check('refresh preserves manual dose',await page.locator('[data-id="med-1"] [data-field="dose"]').inputValue()==='تعديل يدوي بعد التجميد');
   await check('refresh requires renewed approval',!(await page.locator('#pharmacistApproval').isChecked()));
 
   await seed(6,{pregnancy:'no',breastfeeding:'no'});

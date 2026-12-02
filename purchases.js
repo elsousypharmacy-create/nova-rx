@@ -18,6 +18,7 @@ const PINLESS_TIMEOUT_MS = 45000;
 // from this device's last loaded copy (+ manual items); only loading fresh stock (the source is PIN-protected on the
 // server) and SENDING a real order to a supplier ask for the dashboard PIN (sessionStorage, PERF-05 behaviour kept).
 const LAST_STOCK_KEY = 'novaNeedsLastStockV1';
+let needsRenderLimit = 50;
 let localMode = false;
 let pinAsk = false;
 function saveLastStock(list, at) {
@@ -627,7 +628,11 @@ function render() {
     tbl.classList.toggle('hide-col-sup', !hasSupCol);
   }
 
-  tbody.innerHTML = view.map((item, idx) => {
+  const shown = view.length > needsRenderLimit ? view.slice(0, needsRenderLimit) : view;
+  const moreRow = view.length > shown.length
+    ? `<tr class="needs-more-row"><td colspan="8" style="text-align:center;padding:12px"><button type="button" class="secondary" data-action="show-more">عرض المزيد (${fmt(shown.length)} / ${fmt(view.length)})</button></td></tr>`
+    : '';
+  tbody.innerHTML = shown.map((item, idx) => {
     const stk = numberOrNull(item.stock);
     const out = stk !== null && stk <= 0;
     const stkCls = out ? 'red' : 'amber';
@@ -671,7 +676,7 @@ function render() {
       + `<td class="col-del"><button type="button" class="needs-trash" data-action="delete" aria-label="احذف الصنف" title="احذف الصنف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></td>`
       + `<td class="col-meta">${phoneMeta}</td>`
       + `</tr>`;
-  }).join('');
+  }).join('') + moreRow;
 }
 
 function renderKeep() {
@@ -722,6 +727,7 @@ async function loadStock(auto = false) {
   setBusy(true);
   render();
   status('جارٍ قراءة النواقص من STOCK LIVE…');
+  let rendered = false;
   try {
     const result = await fetchStock(dashboardPin, !dashboardPin && PINLESS);
     if (!result.ok || !Array.isArray(result.items)) throw new Error(result.error || 'source-unavailable');
@@ -729,13 +735,16 @@ async function loadStock(auto = false) {
     if (dashboardPin) setSessionPin(dashboardPin);
     rawItems = result.items;
     localMode = false; pinAsk = false;
-    saveLastStock(rawItems, result.sourceUpdatedAt || result.generatedAt);
-    const d = new Date(result.sourceUpdatedAt || result.generatedAt || Date.now());
+    const stockTs = result.sourceUpdatedAt || result.generatedAt;
+    setTimeout(() => saveLastStock(rawItems, stockTs), 0);
+    const d = new Date(stockTs || Date.now());
     lastUpdatedDate = Number.isNaN(d.getTime()) ? new Date() : d;
     if ($('sourceState')) $('sourceState').textContent = 'النواقص مفتوحة';
     if ($('sourceTime')) $('sourceTime').textContent = relativeTimeLabel(lastUpdatedDate);
     loadingStock = false;
+    setBusy(false);
     rebuild();
+    rendered = true;
     status(`تمت قراءة ${fmt(rawItems.length)} صنف؛ ${fmt(items.length)} محتاج يتطلب.`);
   } catch (e) {
     const code = e.message;
@@ -762,7 +771,7 @@ async function loadStock(auto = false) {
   } finally {
     loadingStock = false;
     setBusy(false);
-    render();
+    if (!rendered) render();
     if (needPin) focusUnlock();
   }
 }
@@ -1332,8 +1341,10 @@ async function refreshSellers() {
   try {
     if (mockScenario) { sellers = mockScenario.sellers.map(s => ({ ...s, id: String(s.id) })); renderSellers(); return; }
     const r = await provider().listSellers();
-    sellers = (r.sellers || []).map(s => ({ ...s, id: String(s.id) }));
-    renderSellers();
+    const next = (r.sellers || []).map(s => ({ ...s, id: String(s.id) }));
+    const same = JSON.stringify(sellers) === JSON.stringify(next);
+    sellers = next;
+    if (!same || !$('sellers')?.querySelector('[data-seller]')) renderSellers();
   } catch {
     status('تعذر قراءة مخازن أوميت؛ الاختيارات المحفوظة لم تتغير', true);
   } finally {
@@ -1668,6 +1679,7 @@ if ($('phoneDraftsBtn')) $('phoneDraftsBtn').onclick = () => { if ($('needsFilte
   el.onclick = () => {
     const kind = el.dataset.stockChip;
     stockChipFilter = stockChipFilter === kind ? 'all' : kind;
+    needsRenderLimit = 50;
     render();
   };
 });
@@ -1801,11 +1813,16 @@ document.addEventListener('click', e => {
   }
 });
 
-// Table / Card row interactions (+, −, delete, offers)
+// Table / Card row interactions (+, −, delete, offers, show-more)
 if ($('rows')) {
   $('rows').addEventListener('click', e => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
+    if (btn.dataset.action === 'show-more') {
+      needsRenderLimit += 50;
+      renderKeep();
+      return;
+    }
     const row = btn.closest('tr[data-key]');
     if (!row) return;
     const key = row.dataset.key;

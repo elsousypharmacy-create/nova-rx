@@ -537,7 +537,10 @@
       : nArch ? '<button type="button" class="wa-archrow" data-wa-arch-open>' + IC_ARCH + '<span class="wa-archrow-t">المؤرشفة</span><span class="wa-archrow-n" data-arch-count="' + nArch + '">' + nArch + '</span></button>' : '';
     var more = moreHtml(meta.more);
     if (!items.length) return head + (loading && !rawQ ? LIST_LOADING : rawQ ? '<div class="wa-empty" data-wa-noresult>لا نتائج لـ “' + esc(rawQ) + '”</div>' : flt !== 'all' ? '<div class="wa-empty" data-wa-nofilter>' + FILTERS[flt][1] + '</div>' : '<div class="wa-empty">لا توجد محادثات</div>') + more;
-    return head + items.map(function (c) {
+    var lim = Number(meta.listLim) > 0 ? Number(meta.listLim) : items.length;
+    var shown = items.length > lim ? items.slice(0, lim) : items;
+    var listMore = items.length > shown.length ? '<button type="button" class="wa-more" data-wa-list-more>عرض المزيد (' + (items.length - shown.length) + ')</button>' : '';
+    return head + shown.map(function (c) {
       var ms = arr(c.messages), last = ms[ms.length - 1], u = uOf(c), name = dispName(c), pv = hits[c.id] || last, isP = !!pin[c.id], isA = !!ar[c.id], open = meta.menu === c.id, act = c.id === selId;
       /* UX408: row state like WhatsApp iOS. unread (unseen customer messages) or «لم يُرد» (last message from the customer) => green count
          badge + bold name + green time; replied (last message from the pharmacy/bot) => the grey ticks before the preview. The open chat
@@ -552,7 +555,7 @@
         (n ? '<span class="wa-badge" data-unread="' + n + '">' + (n > 99 ? '99+' : n) + '</span>' : stt === 'noreply' && !act ? '<span class="wa-wait" data-wa-wait title="لم يُرد"></span>' : '') + '</span></span></button>' +
         (open ? '<div class="wa-menu" role="menu" data-wa-menu-for="' + esc(c.id) + '"><button type="button" role="menuitem" data-wa-pin="' + esc(c.id) + '">' + IC_PIN + '<span>' + (isP ? 'إلغاء تثبيت المحادثة' : 'تثبيت المحادثة') + '</span></button>' +
           '<button type="button" role="menuitem" data-wa-arch="' + esc(c.id) + '">' + IC_ARCH + '<span>' + (isA ? 'إلغاء أرشفة المحادثة' : 'أرشفة المحادثة') + '</span></button></div>' : '') + '</div>';
-    }).join('') + more;
+    }).join('') + listMore + more;
   }
   /* UX408: filter chips under the search field: الكل / لم يُرد / غير مقروء (counts over the main, non-archived list) */
   var FILTERS = { all: ['الكل', ''], noreply: ['لم يُرد', 'مفيش محادثات مستنية رد — كله اترد عليه'], unread: ['غير مقروء', 'مفيش رسائل غير مقروءة'] };

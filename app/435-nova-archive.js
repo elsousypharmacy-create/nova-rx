@@ -75,11 +75,13 @@
     // invoices of the shift that is open now always stay (the drawer count reads them)
     var shiftFrom = today0; try { var so = JSON.parse(localStorage.getItem('nova-rx-shift-v1') || '{}') || {}, oa = Number(so.openedAt) || 0, ca = Number(so.closedAt) || 0; if (oa && !(ca >= oa)) shiftFrom = Math.min(today0, oa); } catch (_) {}
     var old = [], bad = [];
+    var lowCut = Math.min(shiftFrom, today0);
     // newest first in storage → walk from the end; isolate corrupt entries and skip locked recent returns instead of halting all archiving
     for (var i = all.length - 1; i >= 0 && (old.length + bad.length) < BATCH; i--) {
       var s = all[i], t = s ? Date.parse(s.at) : NaN, left = all.length - old.length - bad.length, cap = Number(api.hotMax) > 0 ? Number(api.hotMax) : HOT_MAX;
       if (!s || !Array.isArray(s.lines) || !Number.isFinite(t)) { bad.push({ idx: i, raw: s }); continue; }
-      if (!((t < shiftFrom || critical) && ((left > cap && t < today0) || (pressure && t < today0)))) break;
+      var spillSameDay = critical || left > 4500;
+      if (!spillSameDay && !((t < shiftFrom) && ((left > cap && t < today0) || (pressure && t < today0)))) break;
       if (recentRet.has(s.id)) continue;
       old.push(s);
     }
@@ -89,8 +91,8 @@
     var ids = new Set(old.map(function (s) { return s.id; }));
     var badCounts = Object.create(null);
     bad.forEach(function (b) { var js = JSON.stringify(b.raw); badCounts[js] = (badCounts[js] || 0) + 1; });
-    // returns move only when they are old too (today's/yesterday's stay for the shift and day reports; stock already counts them in the fold)
-    var oldRets = rets.filter(function (r) { return ids.has(r.saleId) && Date.parse(r.at) < cutoff; });
+    // returns move only when they are old too (unless critical pressure requires spilling)
+    var oldRets = rets.filter(function (r) { return ids.has(r.saleId) && (Date.parse(r.at) < cutoff || critical); });
     var at = new Date(now).toISOString();
     return tx(['sales', 'returns'], 'readwrite', function (t) {
       var ss = t.objectStore('sales'), rs = t.objectStore('returns');
@@ -124,7 +126,19 @@
       f.pending = [];
       localStorage.setItem(window.novaStock._fold.KEY, JSON.stringify(f));
       api.moved += old.length;
-      if (cache.from < Infinity) { old.forEach(function (s) { if (Date.parse(s.at) >= cache.from) addCache(Object.assign({}, s, { _fold: d.perSale[s.id] || null, _archivedAt: at }), null); }); oldRets.forEach(function (r) { addCache(null, r); }); }
+      var cachedAny = false;
+      old.forEach(function (s) {
+        var ts = Date.parse(s.at);
+        if (ts >= lowCut || (cache.from < Infinity && ts >= cache.from)) {
+          addCache(Object.assign({}, s, { _fold: d.perSale[s.id] || null, _archivedAt: at }), null);
+          cache.extraIds.add(s.id);
+          cachedAny = true;
+        }
+      });
+      if (cache.from < Infinity || cachedAny) {
+        oldRets.forEach(function (r) { addCache(null, r); cachedAny = true; });
+        if (cachedAny) changed();
+      }
       return old.length + bad.length;
     });
   }
@@ -189,15 +203,16 @@
     return Promise.resolve(0);
   }
 
-  var running = false;
+  var running = null;
   function run() {
-    if (running) return Promise.resolve(0);
-    running = true; api.runs++;
+    if (running) return running;
+    api.runs++;
     var total = 0;
     var loop = function (n) { return runOnce().then(function (moved) { if (moved > 0) { total += moved; if (n < 50) return loop(n + 1); } return total; }); };
     var job = function () { return loop(0).then(function (n) { return trimLedger().then(function () { return trimOutbox(); }).then(function () { return trimOutbox(); }).then(function () { return n; }); }); };
     var p = (navigator.locks && navigator.locks.request) ? navigator.locks.request('nova-archive', { ifAvailable: true }, function (lock) { return lock ? job() : 0; }) : job();
-    return p.then(function (n) { running = false; api.lastError = null; return n; }, function (e) { running = false; api.lastError = String(e && e.message || e); return 0; });
+    running = p.then(function (n) { running = null; api.lastError = null; return n; }, function (e) { running = null; api.lastError = String(e && e.message || e); return 0; });
+    return running;
   }
   var timer = 0;
   // at most one run per window: a pending timer is NOT pushed back by the next sale (at one invoice every few seconds a

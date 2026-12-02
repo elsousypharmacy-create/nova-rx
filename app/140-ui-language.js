@@ -197,10 +197,12 @@
   'View Keyboard Shortcuts':['View keyboard shortcuts','عرض اختصارات الكيبورد'],
   'Confirm & Print Receipt (Enter)':['Confirm & Print Receipt (Enter)','تأكيد وطباعة الإيصال (Enter)']
  };
- const arabicSource=new Set(Object.keys(arToEn).filter(x=>/[\u0600-\u06FF]/.test(x)));
- const englishSource=new Set(Object.keys(enToAr));
- const preserved=new WeakMap();
- const phraseCache={};
+ const preserved=new WeakMap(),phraseRe={};
+ function getPhraseRe(lang,dict){
+  if(lang in phraseRe)return phraseRe[lang];
+  const ks=Object.keys(dict).filter(k=>k.length>=7).sort((a,b)=>b.length-a.length);
+  return(phraseRe[lang]=ks.length?new RegExp(ks.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g'):null);
+ }
  /* SPEED (owner 2026-11-29 «التنقل بطئ»): apply() re-walks every text node after each DOM change, and the phrase loop
     below ran for each one — ~300ms per page switch. The result only depends on (text, lang), so it is memoised. */
  const memo={ar:new Map(),en:new Map()};
@@ -216,16 +218,24 @@
   const mixed=mixedText[trimmed];if(mixed)return text.replace(trimmed,mixed[lang==='en'?0:1]);
   const dict=lang==='en'?toEn:enToAr;
   if(dict[trimmed])return text.replace(trimmed,dict[trimmed]);
-  let next=text;
-  // Longer UI phrases first, but do not translate user/product data (UX441: sorted list built once per language, not per text node)
-  const phr=phraseCache[lang]||(phraseCache[lang]=Object.entries(dict).filter(e=>e[0].length>=7).sort((a,b)=>b[0].length-a[0].length));
-  for(let i=0;i<phr.length;i++){
-   const a=phr[i][0];
-   if(next.includes(a))next=next.split(a).join(phr[i][1]);
+  if(text.length>=7&&(lang==='en'?/[\u0600-\u06FF]/.test(text):/[A-Za-z]/.test(text))){
+   const re=getPhraseRe(lang,dict);
+   if(re)return text.replace(re,m=>dict[m]);
   }
-  return next;
+  return text;
  }
- const EXCL_SEL='script,style,option,.nova-data-table tbody,.cust-name,.nx-rail-name,#novaCustChipName,.cust-phone,.sugg-primary,.sugg-sub,.past-item-row,.past-inv-card,.offer-item,.invoice-table tbody,#receiptSlipContent';
+ const EXCL_SEL='script,style,option,#novaInboxView,.nova-data-table tbody,.cust-name,.nx-rail-name,#novaCustChipName,.cust-phone,.sugg-primary,.sugg-sub,.past-item-row,.past-inv-card,.offer-item,.invoice-table tbody,#receiptSlipContent';
+ const SKIP_CLS=/\b(?:nova-sec-hide|cust-name|nx-rail-name|cust-phone|sugg-primary|sugg-sub|past-item-row|past-inv-card|offer-item)\b/;
+ const isExclEl=n=>n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.tagName==='OPTION'||n.id==='novaInboxView'||n.id==='novaCustChipName'||n.id==='receiptSlipContent'||(typeof n.className==='string'&&SKIP_CLS.test(n.className))||(n.tagName==='TBODY'&&n.closest('.nova-data-table,.invoice-table'));
+ const ATTR_EXTRA={
+  'Search customer by name or phone... (Press Enter to skip)':['Search customer by name or phone... (Enter to skip)','اسم العميل أو رقم موبايله، أو Enter للتخطي'],
+  'Scan barcode or type medicine name...':['Scan barcode or type medicine name...','امسح الباركود أو اكتب اسم الدواء...'],
+  'Search product name or scan barcode...':['Search product name or scan barcode...','ابحث عن دواء أو امسح الباركود...'],
+  'بحث بالاسم أو الرقم أو الباركود':['Search by name, number, or barcode','بحث بالاسم أو الرقم أو الباركود'],
+  'تحديث التطبيق':['Refresh app','تحديث التطبيق'],
+  'التنقل الرئيسي':['Main navigation','التنقل الرئيسي'],
+  'المحادثات (واتساب)':['Conversations (WhatsApp)','المحادثات (واتساب)']
+ };
  function uiText(node){
   const parent=node.parentElement;
   if(!parent)return false;
@@ -238,28 +248,21 @@
    const key='novaOriginal'+attr.replace(/-([a-z])/g,(_,c)=>c.toUpperCase());let original=el.dataset[key];
    if(original===undefined){original=el.getAttribute(attr);el.dataset[key]=original}
    if(lang==='ar'&&el.getAttribute(attr)===original&&!/[A-Za-z]{2,}/.test(original))continue;
-   const extra={
-    'Search customer by name or phone... (Press Enter to skip)':lang==='ar'?'اسم العميل أو رقم موبايله، أو Enter للتخطي':'Search customer by name or phone... (Enter to skip)',
-    'Scan barcode or type medicine name...':lang==='ar'?'امسح الباركود أو اكتب اسم الدواء...':'Scan barcode or type medicine name...',
-    'Search product name or scan barcode...':lang==='ar'?'ابحث عن دواء أو امسح الباركود...':'Search product name or scan barcode...',
-    'بحث بالاسم أو الرقم أو الباركود':lang==='en'?'Search by name, number, or barcode':'بحث بالاسم أو الرقم أو الباركود',
-    'تحديث التطبيق':lang==='en'?'Refresh app':'تحديث التطبيق',
-    'التنقل الرئيسي':lang==='en'?'Main navigation':'التنقل الرئيسي',
-    'المحادثات (واتساب)':lang==='en'?'Conversations (WhatsApp)':'المحادثات (واتساب)'
-   };
-   const waM=/^المحادثات \(واتساب\) — (\d+) غير مقروء$/.exec(original);
-   if(waM)extra[original]=lang==='en'?'Conversations (WhatsApp) — '+waM[1]+' unread':original;
-   const tv=extra[original]||translateText(original,lang);if(el.getAttribute(attr)!==tv)el.setAttribute(attr,tv);
+   const ex=ATTR_EXTRA[original];
+   let tv=ex?ex[lang==='en'?0:1]:null;
+   if(!tv){const waM=/^المحادثات \(واتساب\) — (\d+) غير مقروء$/.exec(original);tv=waM?(lang==='en'?'Conversations (WhatsApp) — '+waM[1]+' unread':original):translateText(original,lang);}
+   if(el.getAttribute(attr)!==tv)el.setAttribute(attr,tv);
   }
  }
- function translateTextNode(node,lang){
+ function translateTextNode(node,lang,trusted){
   const cur=node.nodeValue;
+  if(!cur||!cur.trim())return;
   let source=preserved.get(node);
   const base=source===undefined?cur:source;
   if(lang==='ar'&&source===undefined&&!/[A-Za-z]{2,}/.test(base))return;
   const val=translateText(base,lang);
   if(cur===val){if(source===undefined)preserved.set(node,val);return}
-  if(!uiText(node))return;
+  if(!trusted&&!uiText(node))return;
   if(source===undefined)preserved.set(node,cur);
   node.nodeValue=val;
  }
@@ -268,23 +271,24 @@
   if(root.nodeType===3){translateTextNode(root,lang);return}
   if(root.nodeType!==1||root.closest(EXCL_SEL))return;
   const dir=lang==='ar'?'rtl':'ltr';
-  if(root.id==='novaPageView'||root.closest('#novaPageView')){
-   if(root.hasAttribute('dir')&&root.getAttribute('dir')!==dir)root.setAttribute('dir',dir);
-   root.querySelectorAll('[dir]').forEach(el=>{if(el.getAttribute('dir')!==dir)el.setAttribute('dir',dir)});
-  }
+  const pvDir=root.id==='novaPageView'||root.closest('#novaPageView');
+  if(pvDir&&root.hasAttribute('dir')&&root.getAttribute('dir')!==dir)root.setAttribute('dir',dir);
   translateAttrs(root,lang);
-  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>{if(!el.closest(EXCL_SEL))translateAttrs(el,lang)});
+  const attrEls=[],nodes=[];
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
    acceptNode:n=>{
     if(n.nodeType===1){
-     if(n.matches('script,style,option,.cust-name,.nx-rail-name,#novaCustChipName,.cust-phone,.sugg-primary,.sugg-sub,.past-item-row,.past-inv-card,.offer-item,#receiptSlipContent')||(n.tagName==='TBODY'&&n.closest('.nova-data-table,.invoice-table')))return NodeFilter.FILTER_REJECT;
+     if(n.hidden||isExclEl(n))return NodeFilter.FILTER_REJECT;
+     if(pvDir&&n.hasAttribute('dir')&&n.getAttribute('dir')!==dir)n.setAttribute('dir',dir);
+     if(n.hasAttribute('placeholder')||n.hasAttribute('title')||n.hasAttribute('aria-label'))attrEls.push(n);
      return NodeFilter.FILTER_SKIP;
     }
-    return NodeFilter.FILTER_ACCEPT;
+    return n.nodeValue&&n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;
    }
   });
-  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-  for(let i=0;i<nodes.length;i++)translateTextNode(nodes[i],lang);
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  for(let i=0;i<attrEls.length;i++)translateAttrs(attrEls[i],lang);
+  for(let i=0;i<nodes.length;i++)translateTextNode(nodes[i],lang,true);
  }
  let busy=false;
  function apply(roots){
@@ -337,6 +341,6 @@
  });
  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
  /* Delegated: the settings page renders these buttons after load, so per-button listeners never bound. */
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nova-lang-btn');if(!b)return;try{localStorage.setItem(langKey,b.dataset.lang)}catch(_){}apply();try{window.dispatchEvent(new CustomEvent('nova:lang-change',{detail:{lang:b.dataset.lang}}))}catch(_){}const t=document.querySelector('.nova-tab.active');if(t&&t.dataset.page&&t.dataset.page!=='sale')setTimeout(()=>{t.click();apply()},0)});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nova-lang-btn');if(!b)return;try{localStorage.setItem(langKey,b.dataset.lang)}catch(_){}const t=document.querySelector('.nova-tab.active');const onSub=!!(t&&t.dataset.page&&t.dataset.page!=='sale');if(onSub){const pv=document.getElementById('novaPageView');if(pv)pv.hidden=true;apply();if(pv)pv.hidden=false;setTimeout(()=>{t.click();if(pv)apply([pv])},0)}else{apply();try{window.dispatchEvent(new CustomEvent('nova:lang-change',{detail:{lang:b.dataset.lang}}))}catch(_){return}}if(onSub)try{window.dispatchEvent(new CustomEvent('nova:lang-change',{detail:{lang:b.dataset.lang}}))}catch(_){}});
  apply();
 })();

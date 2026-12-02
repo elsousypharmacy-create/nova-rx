@@ -2578,14 +2578,14 @@
               const all = readRO().slice(); // already parsed: no second JSON.parse of the whole ledger per sale
               if (all.some(x => x.id === sale.id)) return true; // idempotent on id
               all.unshift(sale);
-              const keep = all.slice(0, MAX); localStorage.setItem(KEY, JSON.stringify(keep)); novaMemo('sales', () => keep, [KEY]); // reuse, no re-parse
+              if (all.length > MAX - 500 && window.novaArchive && window.novaArchive.run) setTimeout(() => window.novaArchive.run(), 0); localStorage.setItem(KEY, JSON.stringify(all)); novaMemo('sales', () => all, [KEY]);
               if (!(opts && opts.skipSync)) {
                 try { if (window.novaSync) window.novaSync.afterSale(sale); } catch (_) {
                   if (typeof showToast === 'function') showToast(novaEn() ? 'Sale saved locally, but sync storage is full — take a backup.' : 'تم حفظ الفاتورة محليًا لكن ذاكرة المزامنة ممتلئة — خُد نسخة احتياطية.', 'error');
                 }
               }
               return true;
-            } catch (_) { return false; }
+            } catch (_) { if (window.novaArchive && window.novaArchive.run) window.novaArchive.run(); if (typeof showToast === 'function') showToast(novaEn() ? 'Storage full — archiving old invoices.' : 'ذاكرة الجهاز ممتلئة — جاري أرشفة الفواتير القديمة.', 'error'); return false; }
           },
           removeSale(id) {
             try {
@@ -2619,7 +2619,7 @@
             return { ok: true, lines, amount };
           },
           // Backup: plain JSON of this device's sales and returns. Import validates everything first and only ADDS records whose id is not already here.
-          exportBackup() { return JSON.stringify({ format: 'nova-rx-sales-backup', version: 1, exportedAt: new Date().toISOString(), sales: read(), returns: this.returns() }, null, 2); },
+          exportBackup() { const s = (this.uiList ? this.uiList(0) : read()).map(x => { if (!x || !x._archivedAt) return x; const y = Object.assign({}, x); delete y._fold; delete y._archivedAt; return y; }); const r = this.uiReturns ? this.uiReturns() : this.returns(); return JSON.stringify({ format: 'nova-rx-sales-backup', version: 1, exportedAt: new Date().toISOString(), sales: s, returns: r }, null, 2); },
           parseBackup(text, archIds) { // ARCH-02: archIds = { sales:[], returns:[] } already in the archive (never imported twice)
             let d; try { d = JSON.parse(text); } catch (_) { return { ok: false, error: 'not-json' }; }
             if (!d || d.format !== 'nova-rx-sales-backup' || d.version !== 1 || !Array.isArray(d.sales) || !Array.isArray(d.returns)) return { ok: false, error: 'wrong-format' };
@@ -2723,7 +2723,7 @@
             if (this.isArchived(sale) && window.novaStock && window.novaStock._fold) r.foldRestored = window.novaStock._fold.restorePlan(sale, q.lines, retAll());
             const creditRefund = round2((alloc.credit || 0) / 100);
             try {
-              const all = this.returns(); all.unshift(r); localStorage.setItem(RKEY, JSON.stringify(all.slice(0, MAX)));
+              const all = this.returns(); all.unshift(r); if (all.length > MAX - 500 && window.novaArchive && window.novaArchive.run) setTimeout(() => window.novaArchive.run(), 0); localStorage.setItem(RKEY, JSON.stringify(all));
               if (r.foldRestored) window.novaStock._fold.applyRestore(r);
               if (creditRefund > 0 && sale.customerId && window.NovaCredit) {
                 try { window.NovaCredit.createCreditLedger(localStorage, 'nova.credit').collect({ id: 'ret-' + r.id, customerId: String(sale.customerId), amount: creditRefund, method: 'return' }); }

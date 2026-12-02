@@ -123,13 +123,16 @@ $('nlResetSettings').onclick=()=>{Object.assign(settings,{preset:'50x30',customW
 panel.addEventListener('input',e=>{if(e.target.closest('.patient-card'))scheduleAuto()});panel.addEventListener('change',e=>{if(e.target.closest('.patient-card'))scheduleAuto()});(()=>{const bar=$('nlAddMedicine').parentElement,cd=$('nlClearDraft');if(bar&&cd)bar.appendChild(cd)})();$('nlOpenSettings').onclick=()=>{const ps=panel.querySelector('.nl-print-settings');ps.open=true;ps.scrollIntoView({block:'center',behavior:'smooth'})};$('nlTestPrint').onclick=()=>printPage([blankMedication('Test')],true);
 $('nlPrintAll').onclick=()=>{
   if(printBusy)return;
+  if(!state.approved){
+    toast('يلزم اعتماد الصيدلي قبل الطباعة','err');
+    const ap=$('nlPharmacistApproval');if(ap)ap.focus();
+    return;
+  }
   const {ready,waiting}=printSelection();
   if(!ready.length){
     toast($('nlBarWhy').textContent||'لا توجد استيكرات جاهزة للطباعة','err');
     return;
   }
-  state.approved=true;
-  $('nlPharmacistApproval').checked=true;
   printPage(ready,false,waiting>0);
 };
 }
@@ -160,10 +163,10 @@ const inter=document.createElement('div');inter.className='nl-inter';inter.hidde
 let editingId=null;
 const FIELDS=['name','dose','frequency','duration','instructions'];
 function sync(){const list=$('nlMedicineList');if(!list)return;list.querySelectorAll('.med-card').forEach((card,i)=>{const m=state.medications.find(x=>x.id===card.dataset.id);if(!m)return;let sum=card.querySelector(':scope>.med-sum');if(!sum){sum=document.createElement('button');sum.type='button';sum.className='med-sum';card.prepend(sum)}let done=card.querySelector(':scope>.med-done');if(!done){done=document.createElement('button');done.type='button';done.className='btn primary med-done';done.textContent='تم';card.append(done)}const hasWarn=Array.isArray(m.warnings)&&m.warnings.length>0,loading=m.aiStatus==='loading',ins=clean(m.instructions),filled=[m.dose,m.frequency,m.duration,ins].some(Boolean),failed=m.aiStatus==='error'&&!m.complete&&!filled,idle=!m.autoKey&&!loading&&!m.editRevision&&!filled&&!failed&&!m.complete;const cell=(v,cls)=>v?'<span class="c '+cls+'">'+esc(v)+'</span>':'<span class="c '+cls+(loading||idle?' wait':failed?' dash':' gap')+'">'+(loading?'…':(idle||failed)?'—':'ناقصة')+'</span>';const nm=splitName(m.name);let st;if(m.sentToPrint)st='<span class="c st ok">أُرسل للطباعة</span>';else if(m.selected===false)st='<span class="c st idle">'+(m.nonMedical?'صنف غير دوائي':'مستبعد من الطباعة')+'</span>';else if(loading)st='<span class="c st busy"><i class="spin"></i>جاري التوليد</span>';else if(idle)st='<span class="c st idle">بانتظار بيانات العميل</span>';else if(failed)st='<span class="c st err">فشل</span>';else if(!m.complete)st='<span class="c st warn">ناقص</span>';else if(hasWarn)st=m.warnAck?'<span class="c st ack">'+CHECKSVG+'اطلعت</span>':'<span class="c st err">'+WARNSVG+'تحذير — المس</span>';else st='<span class="c st ok">'+CHECKSVG+'جاهز</span>';const notes=(hasWarn?m.warnings.slice(0,2).map(w=>'<span class="wn">⚠ '+esc(w)+'</span>').join(''):'')+(failed&&m.aiError?(()=>{const ec=String(m.aiError).match(/^(.*?)\s*(\[[^\]]+\])\s*$/);return'<span class="wn">'+esc(ec?ec[1]:m.aiError)+(ec?' <small class="code">'+esc(ec[2])+'</small>':'')+'</span>'})():'');const html='<span class="c n">'+(i+1)+'</span><span class="c nm">'+esc(nm[0]||'دواء بدون اسم')+(nm[1]?'<small>'+esc(nm[1])+'</small>':'')+'</span>'+cell(m.dose,'dose')+cell(m.frequency,'freq')+cell(m.duration,'dur')+'<span class="c ins">'+(ins?esc(ins):(loading||idle?'…':failed?'':'<span class="gapt">ناقصة</span>'))+notes+'</span>'+st;if(sum.dataset.sig!==html){sum.dataset.sig=html;sum.innerHTML=html}card.classList.toggle('has-warn',hasWarn&&m.complete);card.classList.toggle('ai-fail',failed);card.classList.toggle('idle',idle);card.classList.toggle('editing',mq.matches&&card.dataset.id===editingId)});if(editingId&&!list.querySelector('.med-card.editing'))editingId=null;panel.classList.toggle('nl-editing',!!editingId&&mq.matches);retry.hidden=!state.medications.some(m=>m.selected!==false&&m.aiStatus==='error'&&!m.complete&&![m.dose,m.frequency,m.duration,clean(m.instructions)].some(Boolean));{const it=Array.isArray(state.interactions)?state.interactions:[];inter.hidden=!it.length||!mq.matches;if(!inter.hidden){const t='تداخلات بين أدوية الفاتورة: '+it.join(' · ');if(inter.textContent!==t)inter.textContent=t}}}
-function closeEdit(){const em=state.medications.find(x=>x.id===editingId);if(em&&Array.isArray(em.warnings)&&em.warnings.length&&!em.warnAck){em.warnAck=true;persist();syncBar()}editingId=null;sync()}
-$('nlMedicineList').addEventListener('click',e=>{const sum=e.target.closest('.med-sum');if(sum){const card=sum.closest('.med-card');editingId=card.dataset.id;const idx=state.medications.findIndex(m=>m.id===editingId);if(idx>=0){activeMed=idx;syncPrintOptions()}sync();const m=state.medications[idx];const f=FIELDS.find(k=>!clean(m&&m[k]))||'name';const el=card.querySelector('[data-field="'+f+'"]');if(el)setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!card.contains(a))el.focus()},30);return}if(e.target.closest('.med-done'))closeEdit()});
-back.addEventListener('click',closeEdit);
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&editingId){e.stopImmediatePropagation();e.preventDefault();closeEdit()}},true);
+function closeEdit(ack){if(ack===true){const em=state.medications.find(x=>x.id===editingId);if(em&&Array.isArray(em.warnings)&&em.warnings.length&&!em.warnAck){em.warnAck=true;persist();syncBar()}}editingId=null;sync()}
+$('nlMedicineList').addEventListener('click',e=>{const sum=e.target.closest('.med-sum');if(sum){const card=sum.closest('.med-card');editingId=card.dataset.id;const idx=state.medications.findIndex(m=>m.id===editingId);if(idx>=0){activeMed=idx;syncPrintOptions()}sync();const m=state.medications[idx];const f=FIELDS.find(k=>!clean(m&&m[k]))||'name';const el=card.querySelector('[data-field="'+f+'"]');if(el)setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!card.contains(a))el.focus()},30);return}if(e.target.closest('.med-done'))closeEdit(true)});
+back.addEventListener('click',()=>closeEdit(false));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&editingId){e.stopImmediatePropagation();e.preventDefault();closeEdit(false)}},true);
 $('nlMedicineList').addEventListener('input',()=>requestAnimationFrame(sync));
 new MutationObserver(()=>sync()).observe($('nlMedicineList'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 new MutationObserver(()=>{if(!panel.classList.contains('open')&&editingId)closeEdit()}).observe(panel,{attributes:true,attributeFilter:['class']});

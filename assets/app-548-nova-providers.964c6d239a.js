@@ -124,10 +124,17 @@
   window.novaLazy = { load: loadLazy };
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest && e.target.closest('#novaAiLaunch, #btnSaleLabels');
-    if (!t || t.onclick) return;
-    var p = document.getElementById('novaLabelsPanel');
-    if (p) p.classList.add('open');
-    loadLazy();
+    if (t && !t.onclick) {
+      var p = document.getElementById('novaLabelsPanel');
+      if (p) p.classList.add('open');
+      loadLazy();
+      return;
+    }
+    if (!window.novaItemCard && e.target && e.target.closest && !e.target.closest('button,input,select,a')) {
+      var row = e.target.closest('.nova-prod-panel tr.nova-row-focus');
+      var bar = row && row.querySelector('td.pc-bar');
+      if (bar) loadLazy().then(function () { if (window.novaItemCard) window.novaItemCard.open(bar.textContent.trim()); });
+    }
   });
   window.addEventListener('nova:invoice-completed', function (e) {
     if (window.__nova190Ready || !e.detail) return;

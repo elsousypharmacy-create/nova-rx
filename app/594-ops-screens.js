@@ -1,3 +1,34 @@
+window.__nova594Watch = window.__nova594Watch || (function () {
+  var hooks = [], queued = false, running = false;
+  function flush() {
+    queued = false;
+    running = true;
+    try {
+      for (var i = 0; i < hooks.length; i++) {
+        try { hooks[i](); } catch (e) {}
+      }
+    } finally {
+      running = false;
+    }
+  }
+  function kick() {
+    if (queued || running) return;
+    queued = true;
+    if (typeof Promise === 'function') Promise.resolve().then(flush);
+    else setTimeout(flush, 0);
+  }
+  var armed = false;
+  return function (fn) {
+    if (typeof fn === 'function') hooks.push(fn);
+    if (!armed) {
+      armed = true;
+      var pv = document.getElementById('novaPageView');
+      if (pv && typeof MutationObserver === 'function') new MutationObserver(kick).observe(pv, { childList: true });
+      if (document.body && typeof MutationObserver === 'function') new MutationObserver(kick).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
+      window.addEventListener('nova-rsec-change', kick);
+    }
+  };
+})();
 // app/594-license-reminders.js
 (function () {
   'use strict';
@@ -685,13 +716,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isReportsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -1481,13 +1511,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isReportsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -2170,12 +2199,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isProductsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
     ensureMounted();
   }
 
@@ -2896,13 +2925,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isReportsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -3712,13 +3740,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isReportsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -4818,13 +4845,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isReportsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -5615,12 +5641,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isProductsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
     ensureMounted();
   }
 
@@ -6726,13 +6752,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isReportsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -7639,13 +7664,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isReportsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -8428,12 +8452,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!mounting && !document.getElementById(CARD_ID) && isProductsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
     ensureMounted();
   }
 
@@ -9294,12 +9318,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isProductsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true, attributes: true, attributeFilter: ['hidden'] });
     ensureMounted();
   }
 
@@ -10556,13 +10580,12 @@
   function initObserver() {
     var pageView = document.getElementById('novaPageView');
     if (!pageView || observer) return;
-    observer = new MutationObserver(function () {
+    observer = 1;
+    window.__nova594Watch(function () {
       if (!document.getElementById(CARD_ID) && isReportsPage()) {
         ensureMounted();
       }
     });
-    observer.observe(pageView, { childList: true });
-    window.addEventListener('nova-rsec-change', ensureMounted);
     ensureMounted();
   }
 
@@ -11112,17 +11135,7 @@
   }
 
   function initObserver() {
-    var pv = document.getElementById('novaPageView');
-    if (pv && typeof MutationObserver === 'function') {
-      new MutationObserver(function () { tryMount(); }).observe(pv, { childList: true });
-      window.addEventListener('nova-rsec-change', tryMount);
-    }
-    if (document.body && typeof MutationObserver === 'function') {
-      new MutationObserver(function () { tryMount(); }).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
-    }
-    document.addEventListener('click', function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest('.nova-tab')) setTimeout(tryMount, 30);
-    });
+    window.__nova594Watch(tryMount);
     tryMount();
   }
 
@@ -11729,17 +11742,7 @@
   }
 
   function initObserver() {
-    var pv = document.getElementById('novaPageView');
-    if (pv && typeof MutationObserver === 'function') {
-      new MutationObserver(function () { tryMount(); }).observe(pv, { childList: true });
-      window.addEventListener('nova-rsec-change', tryMount);
-    }
-    if (document.body && typeof MutationObserver === 'function') {
-      new MutationObserver(function () { tryMount(); }).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
-    }
-    document.addEventListener('click', function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest('.nova-tab')) setTimeout(tryMount, 30);
-    });
+    window.__nova594Watch(tryMount);
     tryMount();
   }
 
@@ -12258,17 +12261,7 @@
   }
 
   function initObserver() {
-    var pv = document.getElementById('novaPageView');
-    if (pv && typeof MutationObserver === 'function') {
-      new MutationObserver(function () { tryMount(); }).observe(pv, { childList: true });
-      window.addEventListener('nova-rsec-change', tryMount);
-    }
-    if (document.body && typeof MutationObserver === 'function') {
-      new MutationObserver(function () { tryMount(); }).observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
-    }
-    document.addEventListener('click', function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest('.nova-tab')) setTimeout(tryMount, 30);
-    });
+    window.__nova594Watch(tryMount);
     tryMount();
   }
 
@@ -12546,10 +12539,10 @@
     function initObserver() {
       var root = document.getElementById('novaPageView');
       if (!root || observer) return;
-      observer = new MutationObserver(function () {
+      observer = 1;
+    window.__nova594Watch(function () {
           mountIfNeeded();
       });
-      observer.observe(root, { childList: true });
       mountIfNeeded();
     }
     if (document.readyState === 'loading') {
@@ -12818,10 +12811,10 @@
     function initObserver() {
       var root = document.getElementById('novaPageView');
       if (!root || observer) return;
-      observer = new MutationObserver(function () {
+      observer = 1;
+    window.__nova594Watch(function () {
           mountIfNeeded();
       });
-      observer.observe(root, { childList: true });
       mountIfNeeded();
     }
     if (document.readyState === 'loading') {
@@ -13030,10 +13023,10 @@
     function initObserver() {
       var root = document.getElementById('novaPageView');
       if (!root || observer) return;
-      observer = new MutationObserver(function () {
+      observer = 1;
+    window.__nova594Watch(function () {
           mountIfNeeded();
       });
-      observer.observe(root, { childList: true });
       mountIfNeeded();
     }
     if (document.readyState === 'loading') {
@@ -13143,8 +13136,7 @@
     };
   }
   // leaving the hub clears the click handler set above
-  new MutationObserver(function () { var v = document.getElementById('novaPageView'); if (v && document.body.dataset.activePage !== 'tools') v.onclick = null; })
-    .observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
+  window.__nova594Watch(function () { var v = document.getElementById('novaPageView'); if (v && document.body.dataset.activePage !== 'tools') v.onclick = null; });
   window.novaToolsHub = { render: render, open: open, TOOLS: TOOLS, GROUPS: GROUPS };
   if (document.body && document.body.dataset.activePage === 'tools') render();
 })();
