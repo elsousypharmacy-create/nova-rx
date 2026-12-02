@@ -834,6 +834,7 @@
         owner: "",
         branch: "الفرع الرئيسي",
         phone: "",
+        taxId: "",
         address: "",
         receiptFooter: ""
       };
@@ -853,6 +854,7 @@
             owner: s.owner !== undefined ? String(s.owner).trim() : PROFILE_DEFAULTS.owner,
             branch: String(s.branch || "").trim() || PROFILE_DEFAULTS.branch,
             phone: s.phone !== undefined ? String(s.phone).trim() : PROFILE_DEFAULTS.phone,
+            taxId: String(s.taxId || "").trim(),
             address: String(s.address || "").trim(),
             receiptFooter: String(s.receiptFooter || "").trim()
           };
@@ -884,6 +886,7 @@
             owner: pt.owner !== undefined ? String(pt.owner || "").trim() : (cur.owner !== undefined ? cur.owner : PROFILE_DEFAULTS.owner),
             branch: pt.branch !== undefined ? String(pt.branch || "").trim() : (cur.branch || PROFILE_DEFAULTS.branch),
             phone: pt.phone !== undefined ? String(pt.phone || "").trim() : (cur.phone !== undefined ? cur.phone : PROFILE_DEFAULTS.phone),
+            taxId: pt.taxId !== undefined ? String(pt.taxId || "").trim() : (cur.taxId || ""),
             address: pt.address !== undefined ? String(pt.address || "").trim() : (cur.address || ""),
             receiptFooter: pt.receiptFooter !== undefined ? String(pt.receiptFooter || "").trim() : (cur.receiptFooter || "")
           };
@@ -3591,7 +3594,8 @@
             <div style="text-align:center;border-bottom:1px dashed #94a3b8;padding-bottom:6px;margin-bottom:6px">
               <div style="font-weight:800;font-size:14px">${escH(prof.name)} — NOVA Rx</div>
               ${profMeta ? `<div style="font-size:11px;color:#334155">${escH(profMeta)}</div>` : ''}
-              <div style="font-size:12px">إيصال بيع ضريبي مبسط (${w})</div>
+              <div style="font-size:12px">${prof.taxId ? 'إيصال بيع ضريبي مبسط' : 'إيصال بيع'} (${w})</div>
+              ${prof.taxId ? `<div style="font-size:11px;color:#334155">الرقم الضريبي: <span dir="ltr">${escH(prof.taxId)}</span></div>` : ''}
             </div>
             <div style="font-size:12px;margin-bottom:6px">
               <div><strong>رقم الفاتورة:</strong> <span dir="ltr">${escH(s.number)}</span></div>
