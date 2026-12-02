@@ -2931,7 +2931,7 @@
           },
           recallCustomers(key, lot) {
             const k = keyOf(key), byName = new Map(), unreachable = { walkIn: 0, noPhone: 0 };
-            window.novaSales.list().forEach(s => {
+            (window.novaSales.uiList ? window.novaSales.uiList(0) : window.novaSales.list()).forEach(s => {
               const rq = window.novaSales.returnedQty(s.id);
               s.lines.forEach((l, i) => {
                 if (keyOf(l) !== k || (Number(l.qty) || 0) - (rq[i] || 0) <= 0) return;

@@ -232,7 +232,7 @@
       return Promise.reject(e);
     }
     // ARCH-02: invoices moved to the archive (IndexedDB) travel inside the same encrypted payload
-    var arch = (window.novaArchive && window.novaArchive.ready && window.novaArchive.dump) ? window.novaArchive.dump().catch(function () { return null; }) : Promise.resolve(null);
+    var arch = (window.novaArchive && window.novaArchive.available && window.novaArchive.dump) ? window.novaArchive.dump().catch(function () { return null; }) : Promise.resolve(null);
     return arch.then(function (a) {
       if (a) { payload.archive = a; payload.counts.archivedSales = a.sales.length; }
       return encryptText(JSON.stringify(payload), passphrase, ITER);
@@ -313,45 +313,37 @@
         }
       }
 
-      try {
-        for (var r = 0; r < currentKeys.length; r++) {
-          localStorage.removeItem(currentKeys[r]);
-        }
-        var incoming = Object.keys(payload.keys);
-        for (var w = 0; w < incoming.length; w++) {
-          var ik = incoming[w];
-          if (isBackupKey(ik)) {
-            localStorage.setItem(ik, payload.keys[ik]);
-          }
-        }
-        try {
-          localStorage.setItem(LAST_RESTORE_KEY, JSON.stringify({
-            at: new Date().toISOString(),
-            from: payload.createdAt || ''
-          }));
-        } catch (metaErr) {}
-      } catch (writeErr) {
-        /* Rollback from memory */
+      function rollbackLS() {
         try {
           var toClear = [];
           for (var c = 0; c < localStorage.length; c++) {
             var lk = localStorage.key(c);
             if (isBackupKey(lk)) toClear.push(lk);
           }
-          for (var d = 0; d < toClear.length; d++) {
-            localStorage.removeItem(toClear[d]);
-          }
+          for (var d = 0; d < toClear.length; d++) localStorage.removeItem(toClear[d]);
           var prevNames = Object.keys(previous);
-          for (var p = 0; p < prevNames.length; p++) {
-            localStorage.setItem(prevNames[p], previous[prevNames[p]]);
-          }
-        } catch (rollbackErr) {
-          /* Best-effort rollback */
+          for (var p = 0; p < prevNames.length; p++) localStorage.setItem(prevNames[p], previous[prevNames[p]]);
+        } catch (rollbackErr) {}
+      }
+      try {
+        for (var r = 0; r < currentKeys.length; r++) localStorage.removeItem(currentKeys[r]);
+        var incoming = Object.keys(payload.keys);
+        for (var w = 0; w < incoming.length; w++) {
+          var ik = incoming[w];
+          if (isBackupKey(ik)) localStorage.setItem(ik, payload.keys[ik]);
         }
+        try { localStorage.setItem(LAST_RESTORE_KEY, JSON.stringify({ at: new Date().toISOString(), from: payload.createdAt || '' })); } catch (metaErr) {}
+      } catch (writeErr) {
+        rollbackLS();
         fail('quota-or-write-failed', 'المساحة في المتصفح مش كافية لاسترجاع النسخة — تم إرجاع البيانات القديمة');
       }
 
-      if (payload.archive && window.novaArchive && window.novaArchive.replaceAll) return window.novaArchive.replaceAll(payload.archive).then(function () { return summary; });
+      if (window.novaArchive && window.novaArchive.available && window.novaArchive.replaceAll) {
+        return window.novaArchive.replaceAll(payload.archive || {}).then(function () { return summary; }, function () {
+          rollbackLS();
+          fail('archive-restore-failed', 'تعذر استرجاع الأرشيف — تم إرجاع البيانات القديمة');
+        });
+      }
       return summary;
     });
   }

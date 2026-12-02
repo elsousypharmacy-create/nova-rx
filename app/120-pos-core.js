@@ -3045,7 +3045,7 @@
           // Customers who bought this lot (net of returns), from saved sales. Only those whose name resolves to exactly one local customer with a phone can be notified.
           recallCustomers(key, lot) {
             const k = keyOf(key), byName = new Map(), unreachable = { walkIn: 0, noPhone: 0 };
-            window.novaSales.list().forEach(s => {
+            (window.novaSales.uiList ? window.novaSales.uiList(0) : window.novaSales.list()).forEach(s => {
               const rq = window.novaSales.returnedQty(s.id);
               s.lines.forEach((l, i) => {
                 if (keyOf(l) !== k || (Number(l.qty) || 0) - (rq[i] || 0) <= 0) return;

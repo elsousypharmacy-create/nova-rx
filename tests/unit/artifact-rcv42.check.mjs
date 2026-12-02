@@ -110,6 +110,9 @@ ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s
   const home = await get('/'); ck('GET / serves the app shell', home.s === 200 && /html/.test(home.t) && home.b === ix, home.s + ' ' + home.t);
   const splitAsset = await get('/' + tags[0].file); ck('GET split asset serves immutable file', splitAsset.s === 200 && splitAsset.b === readFileSync(join(ROOT, tags[0].file), 'utf8'));
   const pu = await get('/purchases'); ck('GET /purchases is 200 HTML with btnQuickTheme', pu.s === 200 && /html/.test(pu.t) && pu.b.includes('btnQuickTheme'), pu.s + ' ' + pu.t);
+  const emRaw = readFileSync(join(ROOT, 'emergency-sales.html'), 'utf8');
+  const em1 = await get('/emergency-sales'), em2 = await get('/emergency-sales.html');
+  ck('GET /emergency-sales and /emergency-sales.html both match repo file', em1.s === 200 && em2.s === 200 && em1.b === emRaw && em2.b === emRaw, em1.s + ' ' + em2.s);
   rmSync(dir2, { recursive: true });
 }
 

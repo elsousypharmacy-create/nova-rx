@@ -279,7 +279,7 @@
   function createQueue(storage, key) {
     key = key || 'novaEmergencyQueue';
     function read() { try { var v = JSON.parse(storage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-    function write(a) { storage.setItem(key, JSON.stringify(a)); }
+    function write(a) { try { storage.setItem(key, JSON.stringify(a)); } catch (e) { var err = new Error('storage-full'); err.code = 'storage-full'; throw err; } }
     return {
       list: read,
       get: function (id) { return read().filter(function (i) { return i.id === id; })[0] || null; },

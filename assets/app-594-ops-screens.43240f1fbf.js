@@ -5817,7 +5817,7 @@
   function getSalesList() {
     if (!window.novaSales || typeof window.novaSales.list !== 'function') return [];
     try {
-      var list = window.novaSales.list();
+      var list = typeof window.novaSales.uiList === 'function' ? window.novaSales.uiList(0) : window.novaSales.list();
       return Array.isArray(list) ? list : [];
     } catch (e) {
       return [];

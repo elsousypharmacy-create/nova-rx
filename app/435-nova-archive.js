@@ -74,24 +74,31 @@
     var critical = used > (Number(api.criticalChars) || 4600000); // nearly full: saving the next invoice matters more than the open-shift rule
     // invoices of the shift that is open now always stay (the drawer count reads them)
     var shiftFrom = today0; try { var so = JSON.parse(localStorage.getItem('nova-rx-shift-v1') || '{}') || {}, oa = Number(so.openedAt) || 0, ca = Number(so.closedAt) || 0; if (oa && !(ca >= oa)) shiftFrom = Math.min(today0, oa); } catch (_) {}
-    var old = [];
-    // newest first in storage → walk from the end; the moved set must be the OLDEST run (stock folds in order)
-    for (var i = all.length - 1; i >= 0 && old.length < BATCH; i--) {
-      var s = all[i], t = Date.parse(s.at), left = all.length - old.length, cap = Number(api.hotMax) > 0 ? Number(api.hotMax) : HOT_MAX;
-      var ok = s && Array.isArray(s.lines) && Number.isFinite(t) && !recentRet.has(s.id) && (t < shiftFrom || critical) && ((left > cap && t < today0) || (pressure && t < today0));
-      if (!ok) break;
+    var old = [], bad = [];
+    // newest first in storage → walk from the end; isolate corrupt entries and skip locked recent returns instead of halting all archiving
+    for (var i = all.length - 1; i >= 0 && (old.length + bad.length) < BATCH; i--) {
+      var s = all[i], t = s ? Date.parse(s.at) : NaN, left = all.length - old.length - bad.length, cap = Number(api.hotMax) > 0 ? Number(api.hotMax) : HOT_MAX;
+      if (!s || !Array.isArray(s.lines) || !Number.isFinite(t)) { bad.push({ idx: i, raw: s }); continue; }
+      if (!((t < shiftFrom || critical) && ((left > cap && t < today0) || (pressure && t < today0)))) break;
+      if (recentRet.has(s.id)) continue;
       old.push(s);
     }
-    if (!old.length) return moveOldReturns(all, rets, cutoff);
+    if (!old.length && !bad.length) return moveOldReturns(all, rets, cutoff);
     var snap = [localStorage.getItem(LK), localStorage.getItem(RK), localStorage.getItem(window.novaStock._fold.KEY)];
-    var d = window.novaStock._fold.delta(old);
+    var d = old.length ? window.novaStock._fold.delta(old) : { sold: {}, lots: {}, perSale: {} };
     var ids = new Set(old.map(function (s) { return s.id; }));
+    var badCounts = Object.create(null);
+    bad.forEach(function (b) { var js = JSON.stringify(b.raw); badCounts[js] = (badCounts[js] || 0) + 1; });
     // returns move only when they are old too (today's/yesterday's stay for the shift and day reports; stock already counts them in the fold)
     var oldRets = rets.filter(function (r) { return ids.has(r.saleId) && Date.parse(r.at) < cutoff; });
     var at = new Date(now).toISOString();
     return tx(['sales', 'returns'], 'readwrite', function (t) {
       var ss = t.objectStore('sales'), rs = t.objectStore('returns');
       old.forEach(function (s) { ss.put(Object.assign({}, s, { _fold: d.perSale[s.id] || null, _archivedAt: at })); });
+      bad.forEach(function (b) {
+        var qid = (b.raw && b.raw.id != null) ? String(b.raw.id) : ('corrupt-' + now + '-' + b.idx);
+        ss.put({ id: qid, at: at, number: String((b.raw && b.raw.number) || qid), _corrupt: true, raw: b.raw, _archivedAt: at });
+      });
       oldRets.forEach(function (r) { rs.put(r); });
     }).then(function () {
       // something changed stock or returns while writing: drop this round (the archive copy is harmless, put is by id)
@@ -102,7 +109,14 @@
       f.pending = Array.from(ids); f.count = (Number(f.count) || 0) + old.length; f.at = at;
       localStorage.setItem(window.novaStock._fold.KEY, JSON.stringify(f));
       var fresh = readArr(SK) || [];
-      localStorage.setItem(SK, JSON.stringify(fresh.filter(function (s) { return !ids.has(s.id); })));
+      localStorage.setItem(SK, JSON.stringify(fresh.filter(function (s) {
+        if (s && ids.has(s.id)) return false;
+        if (bad.length && (!s || !Array.isArray(s.lines) || !Number.isFinite(Date.parse(s.at)))) {
+          var js = JSON.stringify(s);
+          if (badCounts[js] > 0) { badCounts[js]--; return false; }
+        }
+        return true;
+      })));
       if (oldRets.length) {
         var rid = new Set(oldRets.map(function (r) { return r.id; })), fr = readArr(RK) || [];
         localStorage.setItem(RK, JSON.stringify(fr.filter(function (r) { return !rid.has(r.id); })));
@@ -111,7 +125,7 @@
       localStorage.setItem(window.novaStock._fold.KEY, JSON.stringify(f));
       api.moved += old.length;
       if (cache.from < Infinity) { old.forEach(function (s) { if (Date.parse(s.at) >= cache.from) addCache(Object.assign({}, s, { _fold: d.perSale[s.id] || null, _archivedAt: at }), null); }); oldRets.forEach(function (r) { addCache(null, r); }); }
-      return old.length;
+      return old.length + bad.length;
     });
   }
 
@@ -201,18 +215,21 @@
     if (r && !cache.returns.some(function (x) { return x.id === r.id; })) cache.returns.push(r);
   }
   function changed() { try { if (window.novaMemo && window.novaMemo.clear) window.novaMemo.clear(); } catch (_) {} try { window.dispatchEvent(new Event('nova-archive-loaded')); } catch (_) {} }
+  var pendingFrom = Infinity;
   api.ensure = function (fromMs) {
     fromMs = Number(fromMs);
     if (!Number.isFinite(fromMs) || fromMs >= cache.from) return Promise.resolve(false);
-    if (cache.loading) return cache.loading;
+    if (cache.loading) { pendingFrom = Math.min(pendingFrom, fromMs); return cache.loading.then(function () { return fromMs < cache.from ? api.ensure(fromMs) : false; }); }
     var to = cache.from === Infinity ? '9999' : new Date(cache.from).toISOString(), from = new Date(fromMs).toISOString();
     cache.loading = open().then(function (d) {
       var t = d.transaction(['sales', 'returns'], 'readonly');
       return Promise.all([req(t.objectStore('sales').index('at').getAll(IDBKeyRange.bound(from, to, false, true))), req(t.objectStore('returns').index('at').getAll(IDBKeyRange.lowerBound(from)))]);
     }).then(function (r) {
       r[0].forEach(function (s) { addCache(s, null); }); r[1].forEach(function (x) { addCache(null, x); });
-      cache.from = fromMs; cache.loading = null; changed(); return true;
-    }, function (e) { cache.loading = null; api.lastError = String(e && e.message || e); return false; });
+      cache.from = fromMs; cache.loading = null; changed();
+      if (pendingFrom < cache.from) { var nxt = pendingFrom; pendingFrom = Infinity; api.ensure(nxt); }
+      return true;
+    }, function (e) { pendingFrom = Infinity; cache.loading = null; api.lastError = String(e && e.message || e); return false; });
     return cache.loading;
   };
   // One invoice by number or id (search box): adds it with its returns to the cache. Resolves the invoice or null.

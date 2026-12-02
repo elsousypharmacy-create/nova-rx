@@ -60,6 +60,7 @@ for (const name of TABLES) {
   const table = JSON.parse(m[1]);
   for (const [route, entry] of Object.entries(table)) {
     if (route === '/purchases' || route === '/purchases.html') { const b = fs.readFileSync('purchases.html', 'utf8'); if (entry.body !== b) { entry.body = b; changed++; } continue; }
+    if (route === '/emergency-sales' || route === '/emergency-sales.html') { const b = fs.readFileSync('emergency-sales.html', 'utf8'); if (entry.body !== b) { entry.body = b; changed++; } continue; }
     if (route === '/sw.js') continue; // replaced by build-worker-artifact
     const f = fileFor(route);
     if (!fs.existsSync(f)) continue; // not a repo file (kept as is)
