@@ -276,7 +276,8 @@
         var id = ins[i].getAttribute('data-id');
         if (!(id in lastQty) || now[id] > lastQty[id]) {
           var tr = ins[i].closest('tr'); if (!tr) continue;
-          tr.classList.remove('nova-row-new'); void tr.offsetWidth; tr.classList.add('nova-row-new');
+          if (tr.classList.contains('nova-row-new')) { tr.classList.remove('nova-row-new'); void tr.offsetWidth; }
+          tr.classList.add('nova-row-new');
           ticked = true;
         }
       }
@@ -287,12 +288,24 @@
   function tickTotal() {
     var el = document.getElementById('displayGrandTotal'); if (!el) return;
     var t = el.textContent;
-    if (lastTotal !== null && t !== lastTotal) { el.classList.remove('nova-total-tick'); void el.offsetWidth; el.classList.add('nova-total-tick'); }
+    if (lastTotal !== null && t !== lastTotal) {
+      if (el.classList.contains('nova-total-tick')) { el.classList.remove('nova-total-tick'); void el.offsetWidth; }
+      el.classList.add('nova-total-tick');
+    }
     lastTotal = t;
   }
 
   var queued = false;
-  function run() { queued = false; stripHints(); syncQuickCash(); syncCoupon(); flashRows(); tickTotal(); }
+  function run() {
+    queued = false;
+    var ap = document.body && document.body.dataset ? document.body.dataset.activePage : '';
+    var cm = document.getElementById('checkoutModal');
+    if (ap && ap !== 'sale' && !(cm && cm.classList.contains('active'))) {
+      if (root.classList.contains('nova-touch')) stripHints();
+      return;
+    }
+    stripHints(); syncQuickCash(); syncCoupon(); flashRows(); tickTotal();
+  }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(run); } }
   function init() {
     syncTouch();

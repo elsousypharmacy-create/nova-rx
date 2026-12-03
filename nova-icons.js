@@ -27,6 +27,7 @@
     if (!root || !root.nodeType) return;
     var host = root.nodeType === 1 ? root : root.parentElement;
     if (!host) return;
+    if (!RE.test(host.textContent || '')) return;
     var els = [];
     if (host.matches && host.matches(SEL)) els.push(host);
     else if (host.closest) { var c = host.closest(SEL); if (c) els.push(c); }

@@ -190,12 +190,13 @@
         .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
         .replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ء/g, "")
         .replace(/(\d)\.(\d)/g, "$1\x1f$2")
-        .replace(/[^\p{L}\p{N}\x1f\s]/gu, " ").replace(/\x1f/g, ".").replace(/\s+/g, " ").trim();
-      const splitToks = s => foldKey(s).replace(/(\p{L})(\p{N})/gu, "$1 $2").replace(/(\p{N})(\p{L})/gu, "$1 $2").split(" ").filter(Boolean);
+        .replace(/[^a-z0-9\u00c0-\u024f\u0621-\u064a\u066e-\u06d5\x1f\s]+/g, " ").replace(/\x1f/g, ".").replace(/\s+/g, " ").trim();
+      const tokFolded = f => f ? f.replace(/([a-z\u00c0-\u024f\u0621-\u064a\u066e-\u06d5])(\d)/g, "$1 $2").replace(/(\d)([a-z\u00c0-\u024f\u0621-\u064a\u066e-\u06d5])/g, "$1 $2").split(" ").filter(Boolean) : [];
+      const splitToks = s => tokFolded(foldKey(s));
       const NUM_RE = /^\d+(?:\.\d+)?$/;
       const normCode = s => normDigits(s).replace(/[\s-]+/g, "");
-      const STRENGTH_RE = /(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|g|mcg|ug|ml|iu|%|مجم|مج|ملجم|جم|جرام|مكج|مل|وحدة|وحده))(?![\p{L}])/iu;
-      const PACK_RE = /(\d+\s*(?:tab(?:let)?s?|cap(?:let|sule)?s?|amp(?:oule)?s?|sachets?|strips?|vials?|bottles?|drops?|spra?y|tube|قرص|أقراص|اقراص|حبة|حبه|كبسولة|كبسوله|امبول|أمبول|شريط|كيس|عبوة|علبة|علبه|وحدة|وحده))(?![\p{L}])/iu;
+      const STRENGTH_RE = /(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|g|mcg|ug|ml|iu|%|مجم|مج|ملجم|جم|جرام|مكج|مل|وحدة|وحده))(?![A-Za-z\u00C0-\u024F\u0621-\u064A\u066E-\u06D5])/i;
+      const PACK_RE = /(\d+\s*(?:tab(?:let)?s?|cap(?:let|sule)?s?|amp(?:oule)?s?|sachets?|strips?|vials?|bottles?|drops?|spra?y|tube|قرص|أقراص|اقراص|حبة|حبه|كبسولة|كبسوله|امبول|أمبول|شريط|كيس|عبوة|علبة|علبه|وحدة|وحده))(?![A-Za-z\u00C0-\u024F\u0621-\u064A\u066E-\u06D5])/i;
       // UX11: presentation only. Unknown stock is never coerced to zero; source text is never corrected.
       const searchStockLabel = p => Number.isFinite(p && p.stock)
         ? (p.stock === 0 ? (novaEn() ? 'Stock: 0' : 'الرصيد: صفر') : (novaEn() ? 'Stock: ' : 'الرصيد: ') + p.stock)
@@ -256,19 +257,24 @@
         return null;
       };
       // CAT-05 instant search index: Arabic folding, Latin names, 1-2 edit typos, whole-number strength/pack, exact barcode.
+      const EMPTY_SET = new Set();
       const createCatalogIndex = list => {
         const products = Array.isArray(list) ? list : [];
-        const postings = new Map(), barcodes = new Map(), codes = new Map(), byLength = new Map(), meta = [], bList = [];
-        products.forEach((p, i) => {
+        const postings = new Map(), barcodes = new Map(), codes = new Map(), byLength = new Map(), meta = new Array(products.length), bList = [];
+        for (let i = 0; i < products.length; i++) {
+          const p = products[i];
           if (!p.name && (p.nameAr || p.nameEn)) p.name = p.nameAr && p.nameEn ? p.nameAr + " (" + p.nameEn + ")" : (p.nameAr || p.nameEn);
           if (!p.barcode && (p.gtin || (p.barcodes && p.barcodes[0]) || p.code)) p.barcode = String(p.gtin || (p.barcodes && p.barcodes[0]) || p.code);
           const str = extractStrength(p), pk = extractPack(p);
-          const text = [p.name, p.nameAr, p.nameEn, p.generic, p.activeIngredient, str, pk, p.category].filter(Boolean).join(" ");
-          const toks = new Set(splitToks(text));
-          const strengthNums = new Set(splitToks(str).filter(t => NUM_RE.test(t)));
-          const packNums = new Set(splitToks(pk).filter(t => NUM_RE.test(t)));
-          for (const n of strengthNums) toks.add(n);
-          for (const n of packNums) toks.add(n);
+          const fName = foldKey([p.name, p.nameAr, p.nameEn].filter(Boolean).join(" "));
+          const extra = [p.generic, p.activeIngredient, str, pk, p.category].filter(Boolean).join(" ");
+          const toks = new Set(tokFolded(extra ? fName + " " + foldKey(extra) : fName));
+          const sm = str ? normDigits(str).match(/\d+(?:\.\d+)?/g) : null;
+          const pm = pk ? normDigits(pk).match(/\d+(?:\.\d+)?/g) : null;
+          const strengthNums = sm ? new Set(sm) : EMPTY_SET;
+          const packNums = pm ? new Set(pm) : EMPTY_SET;
+          if (sm) for (const n of strengthNums) toks.add(n);
+          if (pm) for (const n of packNums) toks.add(n);
           for (const t of toks) { let a = postings.get(t); if (!a) { a = []; postings.set(t, a); } a.push(i); }
           for (const rawB of [p.barcode, p.gtin, ...(Array.isArray(p.barcodes) ? p.barcodes : [])].filter(Boolean)) {
             const nb = normCode(rawB);
@@ -276,8 +282,8 @@
           }
           const cid = normCode(p.id || p.code || "").toLowerCase();
           if (cid && !codes.has(cid)) codes.set(cid, i);
-          meta.push({ str, pk, strengthNums, packNums, fName: foldKey([p.name, p.nameAr, p.nameEn].filter(Boolean).join(" ")), active: p.active !== false });
-        });
+          meta[i] = { str, pk, strengthNums, packNums, fName, active: p.active !== false };
+        }
         const sorted = [...postings.keys()].sort();
         for (const t of sorted) if (!NUM_RE.test(t)) { let a = byLength.get(t.length); if (!a) { a = []; byLength.set(t.length, a); } a.push(t); }
         const lowerBound = t => { let lo = 0, hi = sorted.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (sorted[mid] < t) lo = mid + 1; else hi = mid; } return lo; };
@@ -380,13 +386,14 @@
         return ak ? (idx.byId.get(ak) || null) : null;
       };
       const UNIT_ALIAS = { mg: "مجم", مجم: "mg", مج: "mg", ملجم: "mg", g: "جم", جم: "g", جرام: "g", ml: "مل", مل: "ml", tab: "قرص", tabs: "قرص", قرص: "tabs", اقراص: "tabs", حبه: "tabs" };
+      let _hlQ = "", _hlW = null, _hlNq = "";
       const highlightText = (text, query) => {
         const str = String(text ?? "");
-        const qWords = splitToks(query);
-        const nq = normCode(query);
+        if (query !== _hlQ || !_hlW) { _hlQ = query; _hlW = splitToks(query); _hlNq = normCode(query); }
+        const qWords = _hlW, nq = _hlNq;
         if (!str || (!qWords.length && !nq)) return escH(str);
-        return str.split(/([\p{L}\p{N}]+)/gu).map(part => {
-          if (!part || !/[\p{L}\p{N}]/u.test(part)) return escH(part);
+        return str.split(/([a-zA-Z0-9\u00C0-\u024F\u0600-\u06FF]+)/g).map(part => {
+          if (!part || !/[a-zA-Z0-9\u00C0-\u024F\u0600-\u06FF]/.test(part)) return escH(part);
           const pToks = splitToks(part), pCode = normCode(part);
           const hit = (nq.length >= 4 && pCode.length >= 4 && pCode.includes(nq)) || pToks.some(pt => qWords.some(qt => {
             if (pt === qt || UNIT_ALIAS[pt] === qt) return true;
@@ -2559,7 +2566,7 @@
         const retLS = () => novaMemo('retLS', retParse, [RKEY]).slice(); // 2026-12-01 stress: the invoices list asked once per row (1.2 s with a month of returns)
         const retAll = () => novaMemo('retAll', () => { const a = retLS(), c = arch(); if (!c || !c.returns.length) return a; const ids = new Set(a.map(r => r.id)); return a.concat(c.returns.filter(r => !ids.has(r.id))); }, [RKEY]);
         return {
-          list: read,
+          list: () => readRO().slice(),
           listRO: readRO, // PERF-03: shared cached copy — never mutate
           // ARCH-02: invoices here + archived ones from fromMs on (null = only what is here). Asks the archive to load the period if needed.
           uiList(fromMs) {

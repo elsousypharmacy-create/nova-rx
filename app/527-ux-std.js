@@ -62,7 +62,10 @@
 /* UX-STD stage 2 (owner «صلح كله», 30 Nov 2026): the + / − buttons and the quantity box of each sale line get a spoken name
    (screen readers, voice control). Nothing visible changes; the buttons stay on screen as the owner decided. */
 (function () {
-  function nameOf(tr) { var td = tr && tr.querySelector('td'); return td ? (td.innerText || '').split('\n')[0].trim().slice(0, 60) : ''; }
+  function nameOf(tr) {
+    var el = tr && (tr.querySelector('.item-title') || tr.querySelector('td'));
+    return el ? (el.textContent || '').trim().split('\n')[0].trim().slice(0, 60) : '';
+  }
   function label() {
     var body = document.getElementById('invoiceTableBody'); if (!body) return;
     [].forEach.call(body.querySelectorAll('tr'), function (tr) {
