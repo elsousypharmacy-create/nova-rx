@@ -666,7 +666,7 @@ function render() {
       +   `</div>`
       + `</td>`
       + `<td class="col-name">`
-      +   `<div class="needs-name-wrap"><span class="needs-name">${esc(item.name)}</span>${isNew ? '<span class="needs-newtag">جديد</span>' : ''}</div>`
+      +   `<div class="needs-name-wrap"><span class="needs-name" dir="auto">${esc(item.name)}</span>${isNew ? '<span class="needs-newtag">جديد</span>' : ''}</div>`
       +   `${offerDetail}${expMsg}`
       + `</td>`
       + `<td class="col-stk ${stkCls}">${stk !== null ? fmt(stk) : '—'}</td>`
@@ -983,7 +983,7 @@ function renderDropdown() {
     const stkCls = stk !== null && stk <= 0 ? 'red' : stk !== null && stk <= 3 ? 'amber' : '';
     const pr = numberOrNull(c.price ?? c.purchasePrice);
     return `<div class="needs-dd-o${on ? ' on' : ''}" role="option" aria-selected="${on ? 'true' : 'false'}" data-sugg-idx="${idx}">`
-      + `<b>${esc(c.name)}</b>`
+      + `<b dir="auto">${esc(c.name)}</b>`
       + `<small class="needs-dd-stk">الرصيد <span class="${stkCls}">${stk !== null ? fmt(stk) : '—'}</span></small>`
       + `<span class="needs-dd-pr">${pr !== null ? fmtMoney(pr) + ' ج' : '—'}</span>`
       + `${on ? '<small class="needs-dd-enter" aria-hidden="true">↵ Enter</small>' : ''}`
@@ -1175,7 +1175,7 @@ function prepareLocalOrder() {
       + `<div><span>إجمالي العلب</span><b>${fmt(totalQty)}</b></div>`
       + `<div><span>التكلفة التقديرية</span><b>${estimatedTotal > 0 ? fmtMoney(estimatedTotal) + ' ج.م' : '—'}</b></div>`
       + `</div>`
-      + `<ul class="needs-draft-lines">${draft.items.map(l => `<li><span>${esc(l.name)}</span><b>× ${fmt(l.qty)}</b><small>${esc(l.supplier !== '—' ? l.supplier : '')}${l.price !== null ? ' · ' + fmtMoney(l.price) + ' ج' : ''}</small></li>`).join('')}</ul>`;
+      + `<ul class="needs-draft-lines">${draft.items.map(l => `<li><span dir="auto">${esc(l.name)}</span><b>× ${fmt(l.qty)}</b><small>${esc(l.supplier !== '—' ? l.supplier : '')}${l.price !== null ? ' · ' + fmtMoney(l.price) + ' ج' : ''}</small></li>`).join('')}</ul>`;
   }
   if ($('localDraftStatus')) $('localDraftStatus').textContent = 'اتحفظت المسودة على الجهاز بنجاح.';
   if ($('localDraftDialog') && !$('localDraftDialog').open) $('localDraftDialog').showModal();

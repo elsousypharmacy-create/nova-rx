@@ -154,6 +154,8 @@
       window.NOVA_DEMO = { products: DEMO_PRODUCTS, customers: DEMO_CUSTOMERS };
       const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩", FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
       const normDigits = s => String(s ?? "").replace(/[٠-٩۰-۹]/g, d => { const i = AR_DIGITS.indexOf(d); return String(i >= 0 ? i : FA_DIGITS.indexOf(d)); });
+      window.novaNameRe = /^(.*[\u0600-\u06FF][^(]*?)\s*\(([^\u0600-\u06FF]*[A-Za-z][^\u0600-\u06FF]*)\)$/;
+      window.novaNameHtml = (n, f) => { const s = String(n ?? ""), m = novaNameRe.exec(s); return m ? f(m[1]) + ' <bdi dir="ltr">(' + f(m[2]) + ")</bdi>" : f(s); };
       const dispName = n => {
         const t = String(n ?? "").replace(/\*\s*\(/g, "(").replace(/\*\s*\)/g, ")").replace(/^\*+|\*+$/g, "").replace(/\s{2,}/g, " ").trim();
         const m = t.match(/\s*\(([A-Za-z][A-Za-z0-9 .%\/+-]*)\)\s*$/);
@@ -1322,7 +1324,7 @@
           return `
           <div class="suggestion-item ${idx === state.selectedIndex ? 'selected' : ''}" data-idx="${idx}">
             <div class="sugg-product-text">
-              <div class="sugg-primary" dir="auto" data-hl="name">${highlightText(prod.name, q)}</div>
+              <div class="sugg-primary" dir="auto" data-hl="name">${novaNameHtml(prod.name, t => highlightText(t, q))}</div>
               <div class="sugg-sub">${sub}</div>
             </div>
             <div class="sugg-meta">
@@ -2170,7 +2172,7 @@
             return `
               <tr data-id="${line.productId}" data-line-id="${eLid}">
                 <td class="col-item">
-                  <div class="item-title" dir="auto">${escH(dispName(line.name))}</div>
+                  <div class="item-title" dir="auto">${novaNameHtml(dispName(line.name), escH)}</div>
                   <div class="item-generic">${escH(line.generic)}${line.generic && line.form ? " • " : ""}${escH(line.form)}${line.barcode ? `<span class="item-barcode" dir="ltr">${line.generic || line.form ? " • " : ""}${escH(line.barcode)}</span>` : ""}</div>
                   ${lotHtml}
                 </td>
@@ -3453,7 +3455,7 @@
           const rowsHtml = (s.lines || []).map(l => {
             const tot = ((Number(l.price) || 0) * (Number(l.qty) || 0)) - (Number(l.discount) || 0);
             const qTxt = l.unit === 'fraction' ? `${Number(l.qty) || 0}/${Number(l.unitFactor) || 1} علبة` : (l.unit === 'strip' ? `${Number(l.qty) || 0} شريط` : (l.unit === 'tablet' ? `${Number(l.qty) || 0} قرص` : String(Number(l.qty) || 0)));
-            return `<tr><td>${escH(dispName(l.name))}</td><td dir="ltr">${qTxt}</td><td dir="ltr">${(Number(l.price) || 0).toFixed(2)}</td><td dir="ltr">${tot.toFixed(2)}</td></tr>`;
+            return `<tr><td dir="auto">${novaNameHtml(dispName(l.name), escH)}</td><td dir="ltr">${qTxt}</td><td dir="ltr">${(Number(l.price) || 0).toFixed(2)}</td><td dir="ltr">${tot.toFixed(2)}</td></tr>`;
           }).join('');
           const prof = window.novaPharmacyProfile ? window.novaPharmacyProfile.get() : { name: 'صيدليتك', branch: '', phone: '', address: '', receiptFooter: '' };
           const custProf = !!(window.novaPharmacyProfile && window.novaPharmacyProfile.isCustomized());

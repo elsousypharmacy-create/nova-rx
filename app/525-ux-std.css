@@ -198,10 +198,6 @@ html[data-nova-theme=light] #novaRetToast{background:#ffffff!important;color:#1d
 /* 7. Customers: 0.00 balance calm muted (only >0 is red); tier badges high-contrast in Light Mode */
 html[data-nova-theme=light] td[data-debt][data-has-debt="0"]:not(#nx0){color:var(--ux-mut-l,#566372)!important;font-weight:500!important}
 html[data-nova-theme=light] td[data-debt][data-has-debt="1"]:not(#nx0){color:#b42318!important;font-weight:700!important}
-html[data-nova-theme=light] .nova-tier-badge{background:#eef2f6!important;border-color:#cbd5e1!important;color:#334155!important}
-html[data-nova-theme=light] .nova-tier-badge[data-tier=gold]{background:#fef3c7!important;border-color:#f59e0b!important;color:#92400e!important}
-html[data-nova-theme=light] .nova-tier-badge[data-tier=silver]{background:#f1f5f9!important;border-color:#94a3b8!important;color:#334155!important}
-html[data-nova-theme=light] .nova-tier-badge[data-tier=bronze]{background:#ffedd5!important;border-color:#fb923c!important;color:#9a3412!important}
 
 /* 8. Reports: show empty guidance in Sales tab too, and scope demo accordion cleanly to Summary tab */
 @media (min-width:801px){
@@ -302,11 +298,6 @@ html body :is(.chip,.nova-stock-chip,.nova-lang-btn,.wa-chip,.dlv-filter,.rep-pe
 html body :is(.chip,.nova-stock-chip,.nova-lang-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2) *{color:inherit!important}
 html[data-nova-theme=dark] body :is(.chip,.nova-stock-chip,.nova-lang-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2){background:#16303f!important;color:#8fd0f2!important;border-color:#4f9cc4!important}
 /* criterion 22: only real warnings look like warnings. Loyalty tiers are a neutral pill with a small coloured dot; «مرتجع / إلغاء» is a normal secondary button (the warning colour lives in the confirm dialog). */
-html body .nova-tier-badge:not(#ux0#ux1#ux2){background:#f0f2f5!important;border:1px solid #d5dbe2!important;color:#1d2733!important;display:inline-flex!important;align-items:center;gap:4px}
-html[data-nova-theme=dark] body .nova-tier-badge:not(#ux0#ux1#ux2){background:#20262d!important;border-color:#3a434d!important;color:#e8eef3!important}
-html body .nova-tier-badge:not(#ux0#ux1#ux2)::before{content:'';width:8px;height:8px;border-radius:999px;background:#94a3b8;flex:none}
-html body .nova-tier-badge[data-tier=gold]:not(#ux0#ux1#ux2)::before{background:#d4a017}
-html body .nova-tier-badge[data-tier=bronze]:not(#ux0#ux1#ux2)::before{background:#b87333}
 html body :is(.nova-act-return,.nova-act-ghost):not(#ux0#ux1#ux2){background:#ffffff!important;color:#1d2733!important;border:1px solid #d5dbe2!important}
 html[data-nova-theme=dark] body :is(.nova-act-return,.nova-act-ghost):not(#ux0#ux1#ux2){background:#20262d!important;color:#e8eef3!important;border-color:#3a434d!important}
 /* criterion 11: groups sit further apart than the things inside them */

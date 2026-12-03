@@ -293,7 +293,7 @@
           var lot = l.autoLot ? '—' : (l.lot || '—');
           var exp = String(l.expiry || '—').slice(0, 10);
           return '<div class="pur-hist-line-card" role="listitem">' +
-            '<div class="pur-hist-line-top"><b>' + esc(l.name || l.code || '—') + '</b><span class="pur-hist-line-tot" dir="ltr">' + esc(formatMoney(qty * cost)) + '</span></div>' +
+            '<div class="pur-hist-line-top"><b dir="auto">' + esc(l.name || l.code || '—') + '</b><span class="pur-hist-line-tot" dir="ltr">' + esc(formatMoney(qty * cost)) + '</span></div>' +
             '<div class="pur-hist-line-meta">' +
               '<span>الكمية: <b>' + esc(qty) + ' علبة</b></span>' +
               '<span>سعر العلبة: <b dir="ltr">' + esc(formatMoney(cost)) + '</b></span>' +
