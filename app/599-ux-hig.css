@@ -136,3 +136,8 @@ html[data-nova-theme=light] body #heldInvoicePanel button:is([data-act=delete],[
   html body #checkoutModal :is(.quick-cash-btn,#novaDlvSwitch):not(#hg0#hg1#hg2#hg3#hg4){min-height:var(--hig-hit)!important;min-width:var(--hig-hit)!important}
   html body #inputFixedDiscount:not(#hg0#hg1#hg2#hg3#hg4),html body #inputPercentDiscount:not(#hg0#hg1#hg2#hg3#hg4){min-width:var(--hig-hit)!important}
 }
+
+/* contrast-audit fixes (4.5:1): empty-invoice title/sub, active stock-chip count */
+html:not([data-nova-theme=dark]) #emptyInvoiceState>div:not([class]):not([id]):not(#hg0#hg1#hg2#hg3#hg4){color:#4f5a66}
+html:not([data-nova-theme=dark]) #emptyInvoiceState #emptyInvoiceSub:not(#hg0#hg1#hg2#hg3#hg4){opacity:1;color:#5b6672}
+#novaStockChips .nova-stock-chip.active b:not(#hg0#hg1#hg2#hg3#hg4){opacity:1}
