@@ -4,8 +4,9 @@ html body :is(.pharmacy-banner-copy strong,.item-generic,.nova-stock-t,.rep-grp,
 
 @media (pointer:coarse){
   html body #novaWaBtn:not(#hg0#hg1#hg2#hg3#hg4){min-height:var(--hig-hit)!important;height:var(--hig-hit)!important}
-  html body #cartTableBody .btn-icon-del:not(#hg0#hg1#hg2#hg3#hg4),html body .btn-icon-del:not(#hg0#hg1#hg2#hg3#hg4){min-width:var(--hig-hit)!important;min-height:var(--hig-hit)!important}
+  html body #invoiceTableBody .btn-icon-del:not(#hg0#hg1#hg2#hg3#hg4),html body .btn-icon-del:not(#hg0#hg1#hg2#hg3#hg4){min-width:var(--hig-hit)!important;min-height:var(--hig-hit)!important}
   html body .qty-control .qty-input:not(#hg0#hg1#hg2#hg3#hg4){min-width:var(--hig-hit)!important}
+  html body :is(#btnSaleInvoices,#btnSaleCustomers,#btnNewSale,#holdCurrentInvoice,#btnAddLoyalty,#novaShiftClock):not(#hg0#hg1#hg2#hg3#hg4){min-width:var(--hig-hit)!important;flex-shrink:0!important}
   html body .nx-list .nx-item:not(#hg0#hg1#hg2#hg3#hg4),html body .nova-set-nav>a:not(#hg0#hg1#hg2#hg3#hg4){min-height:var(--hig-hit)!important;display:flex!important;align-items:center!important}
   html body .rep-act-go:not(#hg0#hg1#hg2#hg3#hg4){min-height:var(--hig-hit)!important}
   html body .dlv-hint a:not(#hg0#hg1#hg2#hg3#hg4){display:inline-flex!important;align-items:center!important;min-height:var(--hig-hit)!important;padding:0 8px!important}
@@ -24,3 +25,25 @@ html body #novaWaBtn .nova-wa-badge:not(#hg0#hg1#hg2#hg3#hg4){top:-2px!important
 @media (min-width:1600px) and (pointer:fine){
   html body #novaPageView.nova-inv2>*:not(.inv-rail):not(#hg0#hg1#hg2#hg3#hg4){max-width:1240px!important;margin-inline:auto!important;width:100%!important;box-sizing:border-box!important}
 }
+
+@media (min-width:781px) and (max-width:899px){
+  html body .nova-nav-row>.nova-nav-brand:not(#hg0#hg1#hg2#hg3#hg4){flex:0 0 auto!important;width:auto!important;max-width:170px!important;min-width:0!important}
+  html body .nova-nav-row>.nova-nav:not(#hg0#hg1#hg2#hg3#hg4){flex:1 1 auto!important;min-width:0!important}
+  html body .nova-nav .nova-tab:not(.nova-tab-tools):not(.nova-tab-gear):not(#hg0#hg1#hg2#hg3#hg4){padding-inline:8px!important}
+}
+
+@media (min-width:781px) and (max-width:899px){
+  html body #novaShiftClock:not(#hg0#hg1#hg2#hg3#hg4){padding:0!important;justify-content:center!important}
+  html body #novaShiftClock:not(#hg0#hg1#hg2#hg3#hg4)::after{display:none!important}
+  html body #novaShiftClock:not(#hg0#hg1#hg2#hg3#hg4) svg{width:18px!important;height:18px!important;flex:none!important}
+}
+
+html body #invoiceTableBody :is(td.col-price,td.col-total):not(#hg0#hg1#hg2#hg3#hg4){font-size:max(13px,1em)!important}
+html body #invoiceTableBody td.col-total:not(#hg0#hg1#hg2#hg3#hg4){font-size:max(14px,1em)!important}
+html body .btn-icon-del:not(#hg0#hg1#hg2#hg3#hg4){color:#5b6672!important}
+html[data-nova-theme=dark] body .btn-icon-del:not(#hg0#hg1#hg2#hg3#hg4){color:#a7b1bc!important}
+@media (max-width:780px){html body .btn.nova-new-sale>span:not(#hg0#hg1#hg2#hg3#hg4){font-size:13px!important}}
+
+html body .invoice-footer .totals-breakdown:not(#hg0#hg1#hg2#hg3#hg4){margin-bottom:0!important}
+
+html[data-nova-theme=light] body #invoiceTableBody>tr:not(#hg0#hg1#hg2#hg3#hg4){border-bottom-color:#e3e7ec!important}
