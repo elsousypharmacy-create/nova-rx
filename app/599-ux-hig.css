@@ -67,3 +67,72 @@ html body .invoice-footer .totals-breakdown:not(#hg0#hg1#hg2#hg3#hg4){margin-bot
 
 /* phone cart rows: light theme used the dark theme's separator (#22272d), a heavy black rule between items; use a hairline */
 html[data-nova-theme=light] body #invoiceTableBody>tr:not(#hg0#hg1#hg2#hg3#hg4){border-bottom-color:#e3e7ec!important}
+
+/* ---------- round 3 ---------- */
+/* no refresh button in the top bar: the app updates itself (app/598-ux-hig.js); «تحديث التطبيق والأسعار» lives in «⋯» */
+html body #btnRefreshApp:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
+html body .hig-phone-only:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
+html body .hig-more-item:not(#hg0#hg1#hg2#hg3#hg4){display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:start}
+html body .hig-more-item svg{width:18px;height:18px;flex:none;opacity:.8}
+html body .hig-more-item .hig-t{flex:1 1 auto}
+html body .hig-more-item .hig-n{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e8f2fb;color:#0b5f86;font-size:13px;font-weight:700;line-height:22px;text-align:center}
+html[data-nova-theme=dark] body .hig-more-item .hig-n{background:#16303d;color:#9fd6ec}
+
+/* phone: one calm row (new invoice, stickers, customer, «⋯»); invoices, customers, hold, held and shift move into «⋯»
+   (shift is also on the bottom bar) */
+@media (max-width:780px){
+  html body .nova-sale-actions :is(#activeSaleNumber,#btnSaleInvoices,#btnSaleCustomers,#holdCurrentInvoice,#btnHeldInvoices,#novaShiftClock,.nova-sale-sep):not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
+  html body .nova-sale-actions .nova-more-wrap:not(#hg0#hg1#hg2#hg3#hg4){display:block!important;position:relative!important}
+  html body .nova-sale-actions #btnSaleMore:not(#hg0#hg1#hg2#hg3#hg4){display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:44px!important;min-height:44px!important;position:relative!important}
+  html body #btnSaleMore[data-hig-held]:not([data-hig-held=""])::after{content:attr(data-hig-held);position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#d97706;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}
+  html body .hig-phone-only:not(#hg0#hg1#hg2#hg3#hg4){display:flex!important}
+  html body #novaSaleMoreMenu:not(#hg0#hg1#hg2#hg3#hg4){min-width:240px!important;max-width:calc(100vw - 24px)!important}
+}
+
+/* table text: the main line of every data table 14px -> 16px (secondary lines such as the English name stay 13px) */
+html body #novaPageView table.nova-data-table tbody td:not(#hg0#hg1#hg2#hg3#hg4){font-size:16px!important}
+html body #novaPageView table.nova-data-table tbody td .nova-product-full-name:not(#hg0#hg1#hg2#hg3#hg4){font-size:16px!important}
+html body #novaPageView table.nova-data-table tbody td :is(.nova-product-en-name,small,.nova-stock-t):not(#hg0#hg1#hg2#hg3#hg4){font-size:13px!important}
+
+/* sale rail summary (landscape rail only) */
+html body #higRailSummary[hidden]{display:none!important}
+@media (max-width:999px){html body #higRailSummary:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}}
+html body #higRailSummary:not(#hg0#hg1#hg2#hg3#hg4){margin-top:12px;padding:14px 16px;border:1px solid #e2e6ec;border-radius:12px;background:#fff}
+html body #higRailSummary .hig-rail-sum-t{margin:0 0 8px;font-size:13px;font-weight:600;color:#566372}
+html body #higRailSummary dl{margin:0;display:flex;flex-direction:column;gap:6px}
+html body #higRailSummary .hig-rs-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px}
+html body #higRailSummary dt{color:#3c4652}
+html body #higRailSummary dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;color:#1d1d1f}
+html body #higRailSummary .hig-rs-disc dd{color:#b45309}
+html[data-nova-theme=dark] body #higRailSummary:not(#hg0#hg1#hg2#hg3#hg4){background:#151b23;border-color:#2a3440}
+html[data-nova-theme=dark] body #higRailSummary .hig-rail-sum-t{color:#9aa6b2}
+html[data-nova-theme=dark] body #higRailSummary dt{color:#c4ccd4}
+html[data-nova-theme=dark] body #higRailSummary dd{color:#eef2f6}
+html[data-nova-theme=dark] body #higRailSummary .hig-rs-disc dd{color:#f0b46a}
+@media (max-width:780px){
+  /* phone sale actions: one row; «⋯» opens as a bottom sheet above the tab bar (iOS action-sheet pattern) */
+  html body .nova-sale-actions:not(#hg0#hg1#hg2#hg3#hg4){flex-wrap:nowrap!important}
+  html body .nova-sale-actions :is(#btnNewSale,#btnSaleLabels):not(#hg0#hg1#hg2#hg3#hg4){flex:1 1 0!important;min-width:0!important;overflow:hidden!important;white-space:nowrap!important}
+  html body .nova-sale-actions :is(#btnNewSale,#btnSaleLabels)>span:not(#hg0#hg1#hg2#hg3#hg4){overflow:hidden;text-overflow:ellipsis}
+  html body .nova-sale-actions :is(#btnAddLoyalty,.nova-more-wrap):not(#hg0#hg1#hg2#hg3#hg4){flex:0 0 auto!important}
+  html body #novaSaleMoreMenu:not([hidden]):not(#hg0#hg1#hg2#hg3#hg4){position:fixed!important;inset-inline:10px!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:none!important;max-height:62vh!important;overflow:auto!important;z-index:2000!important;border-radius:14px!important;padding:6px!important;box-shadow:0 12px 40px rgba(0,0,0,.22)!important;transform:none!important}
+  html body #novaSaleMoreMenu #btnHelpShortcuts:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
+  html body #novaSaleMoreMenu>button:not(#hg0#hg1#hg2#hg3#hg4){min-height:48px!important;font-size:16px!important;border-radius:10px!important}
+}
+/* held-invoices window kept the dark palette in the light theme */
+html[data-nova-theme=light] body #heldInvoicePanel:not(#hg0#hg1#hg2#hg3#hg4){background:#fff!important;color:#1d1d1f!important;border:1px solid #e2e6ec!important;box-shadow:0 12px 40px rgba(16,24,40,.16)!important}
+html[data-nova-theme=light] body #heldInvoicePanel :is(.nova-held-heading,.nova-held-heading strong,strong,b):not(#hg0#hg1#hg2#hg3#hg4){color:#1d1d1f!important}
+html[data-nova-theme=light] body #heldInvoicePanel>*:not(.nova-held-heading):not(#hg0#hg1#hg2#hg3#hg4) :is(div,li,article):not(button){background-color:transparent}
+html[data-nova-theme=light] body #heldInvoicePanel :is(small,span,time):not(button *):not(#hg0#hg1#hg2#hg3#hg4){color:#566372}
+html[data-nova-theme=light] body #heldInvoicePanel #closeHeldInvoices:not(#hg0#hg1#hg2#hg3#hg4){color:#3c4652!important}
+@media (max-width:780px){
+  html body.lang-ar #btnSaleLabels>span:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
+  html body.lang-ar #btnSaleLabels:not(#hg0#hg1#hg2#hg3#hg4)::after{content:"استيكرات"}
+}
+html[data-nova-theme=light] body #heldInvoicePanel button:not(#closeHeldInvoices):not(#hg0#hg1#hg2#hg3#hg4){background:#eef4f9!important;color:#0b5f86!important;border:1px solid #cfe0ee!important}
+html[data-nova-theme=light] body #heldInvoicePanel button:is([data-act=delete],[data-action=delete],.danger,.nova-held-del,[class*=del]):not(#hg0#hg1#hg2#hg3#hg4){background:#fdeeee!important;color:#b42318!important;border-color:#f5c2c0!important}
+@media (pointer:coarse){
+  /* checkout on touch: quick-cash amounts and the delivery switch were 43px */
+  html body #checkoutModal :is(.quick-cash-btn,#novaDlvSwitch):not(#hg0#hg1#hg2#hg3#hg4){min-height:var(--hig-hit)!important;min-width:var(--hig-hit)!important}
+  html body #inputFixedDiscount:not(#hg0#hg1#hg2#hg3#hg4),html body #inputPercentDiscount:not(#hg0#hg1#hg2#hg3#hg4){min-width:var(--hig-hit)!important}
+}
