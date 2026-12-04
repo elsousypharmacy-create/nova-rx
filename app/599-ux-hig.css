@@ -1,0 +1,32 @@
+/* UX-HIG (4 Dec 2026, owner: «صلح اللي انت شايفه محتاج يتصلح … لحد اما توصل لمعايير ابل»).
+   Loaded in <head> (no layout jump). Small, targeted fixes measured against Apple's Human Interface Guidelines:
+   - Touch devices: every tappable control at least 44x44 (HIG minimum hit target). Visual size of the tiny "i" tip stays
+     24px; only its hit area grows.
+   - Readable text: nothing the user must read below 13px (HIG footnote size); bottom-tab labels keep their small size.
+   - Closed-shift screen reads as a calm empty state, not as a text field. */
+:root{--hig-hit:44px}
+
+/* text: 12px -> 13px for content people read (brand line, generic name, stock status, section labels, notes) */
+html body :is(.pharmacy-banner-copy strong,.item-generic,.nova-stock-t,.rep-grp,.nova-set-grp,.nova-demo-badge,.dlv-empty-s,.dlv-hint,.dlv-hint a,.nova-stock-chip b,.inv-rail .nova-stock-chip):not(#hg0#hg1#hg2#hg3#hg4){font-size:13px!important}
+
+@media (pointer:coarse){
+  html body #novaWaBtn:not(#hg0#hg1#hg2#hg3#hg4){min-height:var(--hig-hit)!important;height:var(--hig-hit)!important}
+  html body #cartTableBody .btn-icon-del:not(#hg0#hg1#hg2#hg3#hg4),html body .btn-icon-del:not(#hg0#hg1#hg2#hg3#hg4){min-width:var(--hig-hit)!important;min-height:var(--hig-hit)!important}
+  html body .qty-control .qty-input:not(#hg0#hg1#hg2#hg3#hg4){min-width:var(--hig-hit)!important}
+  html body .nx-list .nx-item:not(#hg0#hg1#hg2#hg3#hg4),html body .nova-set-nav>a:not(#hg0#hg1#hg2#hg3#hg4){min-height:var(--hig-hit)!important;display:flex!important;align-items:center!important}
+  html body .rep-act-go:not(#hg0#hg1#hg2#hg3#hg4){min-height:var(--hig-hit)!important}
+  html body .dlv-hint a:not(#hg0#hg1#hg2#hg3#hg4){display:inline-flex!important;align-items:center!important;min-height:var(--hig-hit)!important;padding:0 8px!important}
+  /* the "i" tip keeps its 24px look; an invisible ring makes it a 44px target */
+  html body button.nx-i:not(#hg0#hg1#hg2#hg3#hg4){position:relative!important;overflow:visible!important}
+  html body button.nx-i:not(#hg0#hg1#hg2#hg3#hg4)::after{content:"";position:absolute;inset:-10px;border-radius:50%}
+}
+
+/* closed shift: centred empty state with a soft clock mark, title and one line of help; the open button stays where it is */
+html body #novaPageView[data-shift-state=closed] #novaShiftOpenBox:not(#hg0#hg1#hg2#hg3#hg4){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;text-align:center!important;padding:28px 20px 24px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body #novaPageView[data-shift-state=closed] #novaShiftOpenBox:not(#hg0#hg1#hg2#hg3#hg4)::before{content:"";width:44px;height:44px;margin-bottom:6px;background:#8a96a3;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat}
+html body #novaShiftOpenBox .nsx-title:not(#hg0#hg1#hg2#hg3#hg4){font-size:17px!important;font-weight:700!important}
+html body #novaShiftOpenBox .nsx-sub:not(#hg0#hg1#hg2#hg3#hg4){font-size:14px!important;color:#566372!important;font-weight:400!important}
+html[data-nova-theme=dark] body #novaShiftOpenBox .nsx-sub:not(#hg0#hg1#hg2#hg3#hg4){color:#a7b1bc!important}
+
+/* WhatsApp unread badge: the top bar clips anything above y=0, so keep the badge inside it (phone, and tablet with the 44px button) */
+html body #novaWaBtn .nova-wa-badge:not(#hg0#hg1#hg2#hg3#hg4){top:-2px!important;color:#fff!important}

@@ -1322,7 +1322,7 @@
           return `
           <div class="suggestion-item ${idx === state.selectedIndex ? 'selected' : ''}" data-idx="${idx}">
             <div class="sugg-product-text">
-              <div class="sugg-primary" dir="auto" data-hl="name">${highlightText(prod.name, q)}</div>
+              <div class="sugg-primary" dir="auto" data-hl="name">${(() => { const n = String(prod.name || ""), m = /^(.*?)\s*(\([^()\u0600-\u06FF]*[A-Za-z][^()\u0600-\u06FF]*\))\s*$/.exec(n); return m && /[\u0600-\u06FF]/.test(m[1]) ? highlightText(m[1], q) + ' <bdi dir="ltr">' + highlightText(m[2], q) + "</bdi>" : highlightText(n, q); })()}</div>
               <div class="sugg-sub">${sub}</div>
             </div>
             <div class="sugg-meta">
