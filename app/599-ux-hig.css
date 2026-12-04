@@ -30,3 +30,9 @@ html[data-nova-theme=dark] body #novaShiftOpenBox .nsx-sub:not(#hg0#hg1#hg2#hg3#
 
 /* WhatsApp unread badge: the top bar clips anything above y=0, so keep the badge inside it (phone, and tablet with the 44px button) */
 html body #novaWaBtn .nova-wa-badge:not(#hg0#hg1#hg2#hg3#hg4){top:-2px!important;color:#fff!important}
+
+/* big computer screens: the stock list keeps the same reading width as the sale invoice (1240px, centred) so price and
+   barcode stay close to the item name instead of 1100px away */
+@media (min-width:1600px) and (pointer:fine){
+  html body #novaPageView.nova-inv2>*:not(.inv-rail):not(#hg0#hg1#hg2#hg3#hg4){max-width:1240px!important;margin-inline:auto!important;width:100%!important;box-sizing:border-box!important}
+}

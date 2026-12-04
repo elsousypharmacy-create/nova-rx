@@ -20,3 +20,7 @@ html body #novaShiftOpenBox .nsx-sub:not(#hg0#hg1#hg2#hg3#hg4){font-size:14px!im
 html[data-nova-theme=dark] body #novaShiftOpenBox .nsx-sub:not(#hg0#hg1#hg2#hg3#hg4){color:#a7b1bc!important}
 
 html body #novaWaBtn .nova-wa-badge:not(#hg0#hg1#hg2#hg3#hg4){top:-2px!important;color:#fff!important}
+
+@media (min-width:1600px) and (pointer:fine){
+  html body #novaPageView.nova-inv2>*:not(.inv-rail):not(#hg0#hg1#hg2#hg3#hg4){max-width:1240px!important;margin-inline:auto!important;width:100%!important;box-sizing:border-box!important}
+}
