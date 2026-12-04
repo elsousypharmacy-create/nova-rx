@@ -27,6 +27,7 @@
     var en = isEn();
     var map = {
       notOpen: en ? 'Shift is not open' : 'الوردية مش مفتوحة',
+      notOpenSub: en ? 'Open the shift to start recording sales and cash.' : 'افتح الوردية عشان تبدأ تسجّل المبيعات والفلوس.',
       openBtn: en ? 'Open shift' : 'افتح الوردية',
       openTitle: en ? 'Opening cash in the drawer' : 'رصيد الدرج في أول الوردية',
       openAction: en ? 'Open' : 'افتح',
@@ -336,7 +337,8 @@
     var isOpen = !!(st.openedAt && !(Math.max(Number(st.closedAt) || 0, lastAt) >= Number(st.openedAt)));
     syncShiftState(isOpen);
     if (!isOpen) {
-      box.appendChild(el('span', { style: 'font-weight:600;' }, t('notOpen')));
+      box.appendChild(el('span', { className: 'nsx-title', style: 'font-weight:600;' }, t('notOpen')));
+      box.appendChild(el('span', { className: 'nsx-sub' }, t('notOpenSub')));
       if (!document.getElementById('novaShiftSummary') && !document.getElementById('novaShiftOpenBtn')) {
         var btn = el('button', {
           id: 'novaShiftOpenBtn', type: 'button', className: 'btn btn-primary', style: 'min-height:44px;'

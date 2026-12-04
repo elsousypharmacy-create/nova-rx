@@ -65,7 +65,10 @@ for (const [name, size, mobile] of [['mobile', { width: 390, height: 844 }, true
   await ctx.close();
 }
 // UX34: listed sale-bar controls + purchases selectAll >= 44x44 at 1024x768 and 390x844; no toolbar wrap at 1024
-const UX34_IDS = ['btnNewSale', 'holdCurrentInvoice', 'btnHeldInvoices', 'btnAddLoyalty', 'btnSaleMore', 'searchModeTag', 'inputPercentDiscount', 'inputFixedDiscount', 'btnRefreshApp'];
+// UX-HIG (owner «نفذ» 2026-12-04): no refresh button in the top bar (the app updates itself; «تحديث التطبيق والأسعار» is in «⋯»);
+// on phones hold / held move into «⋯» too, so there they are checked as menu items instead of bar buttons.
+const UX34_IDS = ['btnNewSale', 'holdCurrentInvoice', 'btnHeldInvoices', 'btnAddLoyalty', 'btnSaleMore', 'searchModeTag', 'inputPercentDiscount', 'inputFixedDiscount'];
+const UX34_PHONE_MENU = { holdCurrentInvoice: 'higMoreHold', btnHeldInvoices: 'higMoreHeld' };
 for (const [name, size, mobile] of [['tablet1024', { width: 1024, height: 768 }, false], ['mobile390', { width: 390, height: 844 }, true]]) {
   const ctx = await browser.newContext({ viewport: size, locale: 'ar-EG', isMobile: mobile, hasTouch: mobile });
   await ctx.route('**/*', r => { const m = r.request().method(); const u = r.request().url(); if ((m !== 'GET' && m !== 'HEAD') || !(u.startsWith(BASE) || u.startsWith('data:') || u.startsWith('blob:'))) return r.abort(); return r.continue(); });
@@ -83,7 +86,12 @@ for (const [name, size, mobile] of [['tablet1024', { width: 1024, height: 768 },
     const bar = document.querySelector('.nova-sale-actions');
     const mids = bar ? [...bar.children].filter(c => c.getBoundingClientRect().width > 0).map(c => { const q = c.getBoundingClientRect(); return q.top + q.height / 2; }) : [];
     return { boxes, rows: mids.length && Math.max(...mids) - Math.min(...mids) > 22 ? 2 : 1 };
-  }, UX34_IDS);
+  }, mobile ? UX34_IDS.filter(id => !UX34_PHONE_MENU[id]) : UX34_IDS);
+  if (mobile) {
+    const inMenu = await page.evaluate(m => Object.values(m).every(id => !!document.getElementById(id)), UX34_PHONE_MENU);
+    console.log(`${inMenu ? 'PASS' : 'FAIL'} ${name} hold/held reachable from «⋯»`);
+    if (!inMenu) failed++;
+  }
   for (const [id, b] of res.boxes) {
     // discount inputs may sit in a collapsed panel on some layouts; zero-size = not rendered, reported as FAIL to stay honest
     const ok = b && b.w >= 43.5 && b.h >= 43.5;
