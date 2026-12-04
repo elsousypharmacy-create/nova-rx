@@ -977,3 +977,9 @@ Owner explicitly asked to execute the remaining review/merge/deploy. Latest head
   - Cart: line price/total 12px -> 13/14px; remove "x" 4.05:1 -> 4.5:1+; phone row separators used the dark-theme colour in light theme (heavy black rule) -> hairline.
   - Dark theme and English mode: no contrast, overflow or clipping findings.
   - Tests PASS: POS-01 (8), shift-open, batch5-item2-dispensing, mobile-bottom-nav, accounts-phone-sections, split check. `mobile-cart`, `mobile-header-brand-nav`, `mobile-sale-layout`, `mobile-tables` time out identically on `origin/main` in this sandbox (waitForFunction 8 s).
+
+### 2026-12-04 — UX-HIG round 3 + preview deploy (owner «نفذ»)
+- Phone: invoices/hold/held/shift moved into «⋯» (bottom sheet, held count badge). Refresh button hidden; app auto-updates quietly (SW check 30 min; reload only on empty sale screen, no dialog, 60 s idle). «تحديث التطبيق والأسعار» kept inside «⋯».
+- Table body text 16px; sale rail gets an invoice summary card (≥1000px). Files: app/598-ux-hig.js, app/599-ux-hig.css.
+- Preview artifact worker/live/nova-rx-preview.uxhig1.js (base rcv42); rollback = redeploy rcv42. rcv33 pruned.
+- Note: auto-deploy ancestry check needs full git history (`git fetch --unshallow`) when run locally.
