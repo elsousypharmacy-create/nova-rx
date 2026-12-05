@@ -498,3 +498,4 @@ html[data-nova-theme=dark] #novaImportModal .nova-imp-errs{background:#3a1d1d;co
 html[data-nova-theme=dark] #novaImportModal #novaImpState:not(:empty){background:#232b33;color:#9eacb9}
 #novaImportModal .nova-prod-dlg-card>div:last-child{position:sticky;bottom:-1px;background:inherit;padding:12px 0 4px;margin-top:8px;z-index:1}
 #novaImportModal #novaImpText{height:88px;min-height:88px}
+html[data-nova-theme=light] body #novaPageView .nx-rail-h:not(#ux0#ux1#ux2){color:#566372!important;font-size:13px!important}
