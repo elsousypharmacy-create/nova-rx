@@ -552,3 +552,7 @@ html body .hig-rs-row :is(dt,dd):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!im
 html body :is(#btnCheckout>span,#novaPrintDay,.rcv-sec-h h2,.change-due-box .title,.sret-list-head h2,.nsx-title,.rep-h,.nova-panel-title,.nova-kpi-group-title,#novaExcelExport h3,.ni-title,#novaPharmacySwaps h3):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
 html body :is(.nova-kpi strong,#displayGrandTotal,.rcv-kpi strong,.nx-sum .big b,.nova-page-header h1,.big .sh-c):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
 html body .inv-group label.inv-sel>span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:13px!important}
+html body #suggestionsBox .sugg-meta .sugg-stock:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block!important;font-size:12px;font-weight:600;color:#566372;margin-top:2px}
+html body #suggestionsBox .sugg-meta .sugg-stock[data-stock-zero=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318}
+html body #suggestionsBox .sugg-meta .sugg-tag[data-hl=barcode]:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px}
+html body #suggestionsBox .sugg-meta .sugg-stock[data-stock-known=false]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}

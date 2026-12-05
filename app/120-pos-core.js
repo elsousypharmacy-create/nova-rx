@@ -202,8 +202,16 @@
       const STRENGTH_RE = /(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|g|mcg|ug|ml|iu|%|مجم|مج|ملجم|جم|جرام|مكج|مل|وحدة|وحده))(?![A-Za-z\u00C0-\u024F\u0621-\u064A\u066E-\u06D5])/i;
       const PACK_RE = /(\d+\s*(?:tab(?:let)?s?|cap(?:let|sule)?s?|amp(?:oule)?s?|sachets?|strips?|vials?|bottles?|drops?|spra?y|tube|قرص|أقراص|اقراص|حبة|حبه|كبسولة|كبسوله|امبول|أمبول|شريط|كيس|عبوة|علبة|علبه|وحدة|وحده))(?![A-Za-z\u00C0-\u024F\u0621-\u064A\u066E-\u06D5])/i;
       // UX11: presentation only. Unknown stock is never coerced to zero; source text is never corrected.
-      const searchStockLabel = p => Number.isFinite(p && p.stock)
-        ? (p.stock === 0 ? (novaEn() ? 'Stock: 0' : 'الرصيد: صفر') : (novaEn() ? 'Stock: ' : 'الرصيد: ') + p.stock)
+      const stockOf = p => { try { const v = typeof window.novaStockNow === 'function' ? window.novaStockNow(p) : p.stock; return v === null || v === undefined || v === '' ? NaN : Number(v); } catch (_) { return NaN; } };
+      const stockBoxes = p => {
+        const s = stockOf(p); if (!Number.isFinite(s)) return '';
+        if (Math.abs(s - Math.round(s)) < 1e-6) return String(Math.round(s));
+        let strip = 0; try { const U = window.novaUnits; const v = U && U.validatePackaging(U.getPackaging(p)); strip = v && v.ok && v.perBox && v.perBox.strip > 1 ? v.perBox.strip : 0; } catch (_) {}
+        if (strip) { let w = Math.floor(s + 1e-9), r = Math.round((s - w) * strip); if (r >= strip) { w++; r = 0; } return novaEn() ? (r ? w + ' + ' + r + '/' + strip : String(w)) : (r ? w + ' علبة + ' + r + ' شريط' : String(w)); }
+        return String(Math.round(s * 100) / 100);
+      };
+      const searchStockLabel = p => Number.isFinite(stockOf(p))
+        ? (stockOf(p) <= 0 ? (novaEn() ? 'Out of stock' : 'خلصان') : (novaEn() ? 'In stock: ' : 'متاح: ') + stockBoxes(p))
         : (novaEn() ? 'Stock unknown' : 'الرصيد غير معروف');
       const sourceMeasureNeedsReview = value => /(?:^|\s)(?:[1-9]\d{2,})(?:[.,]\d+)?\s*(?:g|جم|جرام)\b/iu.test(normDigits(value));
       const extractStrength = p => {
@@ -1375,7 +1383,7 @@
             </div>
             <div class="sugg-meta">
               <div class="sugg-price">${Number(prod.price || 0).toFixed(2)} EGP</div>
-              <span class="sugg-stock" data-stock-known="${Number.isFinite(prod.stock)}">${escH(searchStockLabel(prod))}</span>
+              <span class="sugg-stock" data-stock-known="${Number.isFinite(stockOf(prod))}" data-stock-zero="${stockOf(prod) <= 0}">${escH(searchStockLabel(prod))}</span>
               <span class="sugg-tag" data-hl="barcode">${highlightText(prod.barcode, q)}</span>
             </div>
           </div>
