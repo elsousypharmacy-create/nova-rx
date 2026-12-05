@@ -1283,7 +1283,7 @@ html body .pur-hist-ws .pur-hist-top{width:100%}
 
 /* PUR-NAV (owner 2026-11-29): sections live in a window under «الطلبيات»; content starts right under the top bar */
 html[data-nx-page=purchases] #novaPurchasesNav{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-html[data-nx-page=purchases] #novaPurchasesNav .pur-nav-sub{font-weight:600;opacity:.8}
+html[data-nx-page=purchases] #novaPurchasesNav .pur-nav-sub{font-weight:600;opacity:1}
 html[data-nx-page=purchases] #novaPurchasesNav .pur-nav-sub:not(:empty)::before{content:"· ";opacity:.6}
 html[data-nx-page=purchases] #novaPurchasesNav .pur-nav-chev{opacity:.7;transition:transform .15s}
 html[data-nx-page=purchases] #novaPurchasesNav[aria-expanded="true"] .pur-nav-chev{transform:rotate(180deg)}

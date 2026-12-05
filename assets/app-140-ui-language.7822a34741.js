@@ -48,7 +48,7 @@
  'No items found':'لا توجد أصناف','items':'أصناف'
  };
  const enToAr={};for(const [ar,en] of Object.entries(arToEn)){if(/[\u0600-\u06FF]/.test(ar)&&!/[\u0600-\u06FF]/.test(en))enToAr[en]=ar;else if(!/[\u0600-\u06FF]/.test(ar)&&/[\u0600-\u06FF]/.test(en))enToAr[ar]=en;}
- const arOverrides={'Sales':'البيع','Invoices':'الفواتير','Products':'المنتجات','Customers':'العملاء','Reports':'التقارير','Accounts':'الحسابات','Settings':'الإعدادات','Demo':'نسخة تجريبية','Point of Sale':'نظام نقاط البيع','Elsousy Pharmacy':'صيدلية السوسي','Dr. Ahmed Elsousy':'د. أحمد السوسي','Name':'الاسم','Phone':'الهاتف','Visits':'الزيارات','Points':'النقاط','Amount':'القيمة','Date':'التاريخ','Stock':'الرصيد','Category':'التصنيف','Total Amount Payable':'إجمالي المستحق','Exact':'بالضبط','Cancel (Esc)':'إلغاء (Esc)','Walk-in Customer (No loyalty attached)':'عميل عابر','No loyalty attached':'بدون رقم عميل'};
+ const arOverrides={'Keyboard Shortcuts (F1)':'اختصارات الكيبورد (F1)','Sales':'البيع','Invoices':'الفواتير','Products':'المنتجات','Customers':'العملاء','Reports':'التقارير','Accounts':'الحسابات','Settings':'الإعدادات','Demo':'نسخة تجريبية','Point of Sale':'نظام نقاط البيع','Elsousy Pharmacy':'صيدلية السوسي','Dr. Ahmed Elsousy':'د. أحمد السوسي','Name':'الاسم','Phone':'الهاتف','Visits':'الزيارات','Points':'النقاط','Amount':'القيمة','Date':'التاريخ','Stock':'الرصيد','Category':'التصنيف','Total Amount Payable':'إجمالي المستحق','Exact':'بالضبط','Cancel (Esc)':'إلغاء (Esc)','Walk-in Customer (No loyalty attached)':'عميل عابر','No loyalty attached':'بدون رقم عميل'};
  Object.assign(enToAr,arOverrides);
  const toEn={};
  for(const [k,v] of Object.entries(arToEn)){
@@ -57,6 +57,13 @@
   else if(!kAr&&vAr){if(!(v in toEn))toEn[v]=k}
  }
  const enExtra={
+"الفواتير والمرتجعات":"Invoices & returns",
+"تعليق الفاتورة":"Hold invoice",
+"تحديث التطبيق والأسعار":"Update app & prices",
+"ملخص الفاتورة":"Invoice summary",
+"الأصناف":"Lines",
+"القطع":"Pieces",
+"قبل الخصم":"Before discount",
 "تعذر قراءة بيانات الاستلام. راجع مساحة التخزين ثم أعد المحاولة.":"Receipt data could not be read. Check storage space and retry.",
 "مراجعة الاستلام":"Review receipt",
 "مراجعة فروق الاستلام":"Review receipt differences",

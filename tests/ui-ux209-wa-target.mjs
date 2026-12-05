@@ -21,7 +21,7 @@ try {
     });
     console.log(name, JSON.stringify(r));
     chk(r.wa.w >= min && r.wa.h >= min, `${name}: #novaWaBtn ${r.wa.w}x${r.wa.h} >= ${min} (WA-ICON owner 2026-12-01: icon + unread badge on every size)`);
-    chk(r.rf.w >= min && r.rf.h >= min, `${name}: #btnRefreshApp ${r.rf.w}x${r.rf.h} >= ${min}`);
+    chk(r.rf.w === 0, `${name}: #btnRefreshApp hidden (UX-HIG 2026-12-04, owner «نفذ»: the app updates itself)`);
     chk(!!r.aria, `${name}: aria-label "${r.aria}"`);
     chk(r.over <= 0, `${name}: no horizontal overflow (${r.over})`);
     // BRAND-DOT (owner 2026-11-29): on desktop the online dot sits right before the pharmacy name (top of the right column);
