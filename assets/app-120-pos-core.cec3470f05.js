@@ -3404,7 +3404,8 @@
         state.customerGateSkipped = true;
         state.customerGatePending = false;
         setSearchMode("PRODUCT");
-        showToast(novaEn() ? "New sale ready." : "الفاتورة الجديدة جاهزة.");
+        { const dtg = document.getElementById("btnDiscountToggle"); if (dtg && dtg.getAttribute("aria-expanded") === "true" && !(state.percentDiscount || state.fixedDiscount)) dtg.click(); }
+        { const sd = document.getElementById("novaSaleDone"); if (!(sd && !sd.hidden && sd.offsetParent !== null)) showToast(novaEn() ? "New sale ready." : "الفاتورة الجديدة جاهزة."); }
       }
 
       window.novaReceipt = (function () {

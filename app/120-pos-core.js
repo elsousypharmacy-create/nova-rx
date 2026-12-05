@@ -3543,7 +3543,8 @@
         state.customerGateSkipped = true;
         state.customerGatePending = false;
         setSearchMode("PRODUCT");
-        showToast(novaEn() ? "New sale ready." : "الفاتورة الجديدة جاهزة.");
+        { const dtg = document.getElementById("btnDiscountToggle"); if (dtg && dtg.getAttribute("aria-expanded") === "true" && !(state.percentDiscount || state.fixedDiscount)) dtg.click(); } // APPLE-AUDIT: discount box closes with the new invoice
+        { const sd = document.getElementById("novaSaleDone"); if (!(sd && !sd.hidden && sd.offsetParent !== null)) showToast(novaEn() ? "New sale ready." : "الفاتورة الجديدة جاهزة."); } // APPLE-AUDIT: one message after a sale, not two
       }
 
       // POS-05 (this device only): Arabic PDF receipt, 58mm/80mm thermal layouts with SVG barcode, printer disconnect/reconnect handling, reprint with copy mark, and mock Bluetooth/HID barcode scanner.
