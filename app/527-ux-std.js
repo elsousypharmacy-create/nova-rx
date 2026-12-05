@@ -196,3 +196,166 @@
     var q=false;new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(function(){q=false;fixRoot(v)})}).observe(v,{childList:true,subtree:true});fixRoot(v);return true}
   if(!boot()){var k=0,iv=setInterval(function(){if(boot()||++k>80)clearInterval(iv)},250)}
 })();
+/* v2 (Hick): one discount field — «10%» = percent, «5» = pounds. It writes the two original inputs (kept, visually hidden) and fires their
+   input events, so every rule listening to them (totals, approval, draft save) still runs. F7 / focus on the old inputs lands here. */
+(function(){
+  function boot(){
+    var pc=document.getElementById('inputPercentDiscount'),fx=document.getElementById('inputFixedDiscount');
+    var wrap=pc&&pc.closest('.discount-inputs');if(!pc||!fx||!wrap)return false;
+    var en=function(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}};
+    var box=document.createElement('div');box.className='ux-disc-one';
+    var inp=document.createElement('input');inp.type='text';inp.id='uxDiscOne';inp.setAttribute('inputmode','decimal');inp.autocomplete='off';
+    var kind=document.createElement('span');kind.className='ux-disc-kind';
+    box.appendChild(inp);box.appendChild(kind);wrap.insertBefore(box,wrap.firstChild);document.body.classList.add('ux-disc-one-on');
+    inp.placeholder=en()?'e.g. 10% or 5':'مثلًا 10% أو 5';
+    inp.setAttribute('aria-label',en()?'Invoice discount: 10% for percent, 5 for pounds':'خصم الفاتورة: 10% نسبة، أو 5 بالجنيه');
+    var D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    function digits(s){var o='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c>=0x660&&c<=0x669)o+=String.fromCharCode(c-0x630);else if(c>=0x6F0&&c<=0x6F9)o+=String.fromCharCode(c-0x6C0);else if(c===0x66B||c===0x2C)o+='.';else o+=s.charAt(i)}return o}
+    function show(){var p=parseFloat(D.get.call(pc))||0,f=parseFloat(D.get.call(fx))||0;
+      if(document.activeElement!==inp)inp.value=p>0?p+'%':(f>0?String(f):'');
+      var k=p>0?(en()?'percent':'نسبة'):f>0?(en()?'EGP':'ج.م'):'';if(kind.textContent!==k)kind.textContent=k;}
+    var busy=false;
+    function setBoth(p,f){busy=true;try{
+        if((parseFloat(D.get.call(pc))||0)!==p){D.set.call(pc,p?String(p):'');pc.dispatchEvent(new Event('input',{bubbles:true}))}
+        if((parseFloat(D.get.call(fx))||0)!==f){D.set.call(fx,f?String(f):'');fx.dispatchEvent(new Event('input',{bubbles:true}))}
+      }finally{busy=false}show()}
+    inp.addEventListener('input',function(){var s=digits(inp.value).trim(),pct=/[%٪]/.test(s),n=parseFloat(s.replace(/[^0-9.]/g,''));
+      if(!isFinite(n)||n<0)n=0;if(pct){if(n>100)n=100;setBoth(n,0)}else setBoth(0,n)});
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();var m=document.getElementById('mainSearchInput');if(m)m.focus()}});
+    inp.addEventListener('blur',show);
+    [pc,fx].forEach(function(el){el.tabIndex=-1;
+      Object.defineProperty(el,'value',{configurable:true,get:function(){return D.get.call(this)},set:function(v){D.set.call(this,v);if(!busy)show()}});
+      el.addEventListener('focus',function(){inp.focus();inp.select()})});
+    var tg=document.getElementById('btnDiscountToggle');
+    if(tg)tg.addEventListener('click',function(){setTimeout(function(){show();if(tg.getAttribute('aria-expanded')==='true')inp.focus()},0)});
+    show();return true}
+  if(!boot()){var n=0,iv=setInterval(function(){if(boot()||++n>80)clearInterval(iv)},250)}
+})();
+/* v2 (ISMP look-alike / Tall Man): in the open search list, items of the same brand get their distinguishing words/strengths emphasised;
+   only the dangerous case — same name, different strength (كونكور 5 / كونكور 10) — gets a written warning, so it does not become noise. */
+(function(){
+  var UNIT={'حبة':1,'حبه':1,'قرص':1,'اقراص':1,'كيس':1,'اكياس':1,'امبول':1,'امبولات':1,'شريط':1,'كبسول':1,'كبسولة':1,'لبوس':1,'حقنة':1,'سي':1,'مل':1,'جرام':1};
+  var PACK=/^[0-9.]+(حبة|حبه|قرص|اقراص|كيس|اكياس|امبول|امبولات|شريط|كبسول|كبسولة|لبوس|حقنة|سي|مل)$/;
+  function en(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}}
+  function arName(p){var c=p.cloneNode(true);var x=c.querySelectorAll('.sugg-en,bdi[dir="ltr"]');for(var i=0;i<x.length;i++)x[i].remove();return c.textContent}
+  function parse(name){
+    var raw=name.replace(/[(),،]/g,' ').split(' '),t=[],i;
+    for(i=0;i<raw.length;i++){var s=raw[i].replace(/[.]+$/,'');if(s)t.push(s)}
+    var out=[];for(i=0;i<t.length;i++){var s2=t[i],k;
+      if(PACK.test(s2)||UNIT[s2])k='p';else if(/[0-9]/.test(s2))k=(i+1<t.length&&UNIT[t[i+1]])?'p':'s';else k='w';
+      out.push({t:s2,k:k})}
+    return out}
+  function key(list,k){return list.filter(function(o){return o.k===k}).map(function(o){return o.t}).sort().join('|')}
+  function wrap(p,set,cls){
+    var w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,null),n,nodes=[];
+    while((n=w.nextNode())){if(n.parentNode.closest&&n.parentNode.closest('.sugg-en,bdi[dir="ltr"],.ux-diff'))continue;nodes.push(n)}
+    nodes.forEach(function(node){
+      var parts=node.nodeValue.split(/( +)/),hit=false,i;for(i=0;i<parts.length;i++)if(set[parts[i].replace(/[.]+$/,'')]){hit=true;break}
+      if(!hit)return;var f=document.createDocumentFragment();
+      parts.forEach(function(s){var c=s.replace(/[.]+$/,'');if(c&&set[c]){var sp=document.createElement('span');sp.className=set[c]===2?'ux-diff ux-diff-str':'ux-diff';sp.textContent=s;f.appendChild(sp)}else if(s)f.appendChild(document.createTextNode(s))});
+      node.parentNode.replaceChild(f,node)})}
+  function run(box){
+    if(box.dataset.mode!=='PRODUCT')return;
+    var items=box.querySelectorAll('.suggestion-item:not([data-ux-lasa])');if(!items.length)return;
+    var all=box.querySelectorAll('.suggestion-item'),rows=[],groups={},i;
+    for(i=0;i<all.length;i++){var p=all[i].querySelector('.sugg-primary');if(!p)continue;var tk=parse(arName(p)),b=tk.filter(function(o){return o.k==='w'})[0];
+      var r={el:all[i],p:p,tk:tk,brand:b?b.t:''};rows.push(r);if(r.brand)(groups[r.brand]=groups[r.brand]||[]).push(r)}
+    Object.keys(groups).forEach(function(b){var g=groups[b];if(g.length<2)return;
+      var cnt={};g.forEach(function(r){var seen={};r.tk.forEach(function(o){if(o.k!=='p'&&!seen[o.t]){seen[o.t]=1;cnt[o.t]=(cnt[o.t]||0)+1}})});
+      g.forEach(function(r){
+        if(r.el.hasAttribute('data-ux-lasa'))return;r.el.setAttribute('data-ux-lasa','1');
+        var w=key(r.tk,'w'),s=key(r.tk,'s'),risky=s&&g.some(function(o){return o!==r&&key(o.tk,'w')===w&&key(o.tk,'s')!==s});
+        var set=Object.create(null);r.tk.forEach(function(o){if(o.k!=='p'&&o.t!==b&&cnt[o.t]<g.length)set[o.t]=(risky&&o.k==='s')?2:1});
+        wrap(r.p,set);
+        if(risky){var tx=r.el.querySelector('.sugg-product-text')||r.p.parentNode,d=document.createElement('div');d.className='ux-lasa';
+          d.textContent=en()?'⚠ Same name, different strength — check the strength':'⚠ نفس الاسم بتركيز تاني — اتأكد من التركيز';tx.appendChild(d)}
+      })});
+    for(i=0;i<items.length;i++)items[i].setAttribute('data-ux-lasa','1');
+  }
+  function boot(){var b=document.getElementById('suggestionsBox');if(!b)return false;var q=false;
+    new MutationObserver(function(){if(q)return;q=true;Promise.resolve().then(function(){q=false;run(b)})}).observe(b,{childList:true});run(b);return true}
+  if(!boot()){var n=0,iv=setInterval(function(){if(boot()||++n>80)clearInterval(iv)},250)}
+})();
+/* v2 (Tognazzini — anticipation): with a customer attached, a result this customer bought before shows «آخر مرة: 2 شريط».
+   A hint only: nothing is filled in for the cashier. Index built once per customer / sales count. */
+(function(){
+  var U={box:['علبة','box'],strip:['شريط','strip'],tablet:['قرص','tab'],piece:['قطعة','pc'],fraction:['جزء','part']};
+  var cache={id:null,n:-1,map:null};
+  function en(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}}
+  function mapFor(c){var L;try{L=(window.novaSales.listRO||window.novaSales.list)()}catch(e){return null}
+    if(!Array.isArray(L))return null;if(cache.id===c.id&&cache.n===L.length)return cache.map;
+    var m=Object.create(null),id=String(c.id);
+    for(var i=0;i<L.length;i++){var s=L[i];if(!s||String(s.customerId)!==id||!Array.isArray(s.lines))continue;var at=String(s.at||'');
+      for(var j=0;j<s.lines.length;j++){var l=s.lines[j],k=l&&l.barcode?String(l.barcode):'';if(!k)continue;if(!m[k]||m[k].at<at)m[k]={at:at,qty:Number(l.qty)||0,unit:l.unit||'box'}}}
+    cache={id:c.id,n:L.length,map:m};return m}
+  function run(box){
+    if(box.dataset.mode!=='PRODUCT')return;var c=window.novaAttachedCustomer;if(!c||c.id==null)return;
+    var items=box.querySelectorAll('.suggestion-item:not([data-ux-last])');if(!items.length)return;var m=mapFor(c);if(!m)return;var E=en();
+    for(var i=0;i<items.length;i++){var it=items[i];it.setAttribute('data-ux-last','1');
+      var bc=it.querySelector('.sugg-tag[data-hl="barcode"]'),k=bc?bc.textContent.trim():'',h=k&&m[k];if(!h||!h.qty)continue;
+      var u=U[h.unit]||[h.unit,h.unit],q=Math.round(h.qty*100)/100,d=h.at.slice(0,10).split('-');
+      var sp=document.createElement('span');sp.className='ux-last';
+      sp.textContent=(E?'Last time: ':'آخر مرة: ')+q+' '+(E?u[1]:u[0]);
+      if(d.length===3)sp.title=(E?'Bought on ':'اشتراه يوم ')+d[2]+'/'+d[1]+'/'+d[0];
+      var meta=it.querySelector('.sugg-meta');if(!meta)continue;var st=meta.querySelector('.sugg-stock');meta.insertBefore(sp,st||null)}
+  }
+  function boot(){var b=document.getElementById('suggestionsBox');if(!b)return false;var q=false;
+    new MutationObserver(function(){if(q)return;q=true;Promise.resolve().then(function(){q=false;run(b)})}).observe(b,{childList:true});return true}
+  if(!boot()){var n=0,iv=setInterval(function(){if(boot()||++n>80)clearInterval(iv)},250)}
+})();
+/* v2 (Raskin — one box, one job): choosing a customer no longer turns the product search box into a customer box. F3, «اختيار عميل» and
+   «تغيير» open a customer field of its own in the side rail (same search and attach rules, via window.novaCustomerPicker). The product box
+   never leaves product mode, so a barcode or a medicine name can't land in the wrong place. Falls back to the old mode when the rail is off. */
+(function(){
+  function en(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}}
+  var wrap=null,inp=null,list=null,rows=[],sel=-1,ledger=null,opening=false;
+  function api(){return window.novaCustomerPicker}
+  function debt(c){try{if(!ledger)ledger=window.NovaCredit&&window.NovaCredit.createCreditLedger(localStorage,'nova.credit');var v=ledger&&c&&c.id!=null?Number(ledger.balance(String(c.id))):0;return v>0.004?v:0}catch(e){return 0}}
+  function money(v){return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+  function build(host){
+    wrap=document.createElement('div');wrap.className='ux-cpick';wrap.hidden=true;
+    wrap.innerHTML='<div class="ux-cpick-box"><input id="uxCustPick" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="uxCustPickList" aria-autocomplete="list"><span class="ux-cpick-k">Esc</span></div><div class="ux-cpick-list" id="uxCustPickList" role="listbox"></div>';
+    host.insertBefore(wrap,host.firstChild);inp=wrap.querySelector('input');list=wrap.querySelector('.ux-cpick-list');
+    inp.addEventListener('input',render);
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!rows.length)return;sel=(sel+(e.key==='ArrowDown'?1:rows.length-1))%rows.length;mark();}
+      else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();var q=inp.value.trim();
+        if(!q){close(true);return}
+        if(sel>=0&&rows[sel]){pick(rows[sel]);return}
+        if(api().isNewPhone(q)){close(false);api().register(q);return}}
+      else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}
+    });
+    list.addEventListener('mousedown',function(e){e.preventDefault()});
+    list.addEventListener('click',function(e){var r=e.target.closest('[data-i]');if(r){pick(rows[Number(r.getAttribute('data-i'))]);return}
+      if(e.target.closest('.ux-cpick-reg')){var q=inp.value.trim();close(false);api().register(q)}});
+    wrap.addEventListener('focusout',function(e){if(!wrap.contains(e.relatedTarget))setTimeout(function(){if(!wrap.contains(document.activeElement))close(false)},0)});
+  }
+  function mark(){var it=list.querySelectorAll('[data-i]');for(var i=0;i<it.length;i++){var on=i===sel;it[i].classList.toggle('on',on);it[i].setAttribute('aria-selected',String(on));if(on)it[i].scrollIntoView({block:'nearest'})}}
+  function render(){
+    var q=inp.value.trim(),E=en();ledger=null;rows=q?api().search(q).slice(0,8):[];sel=rows.length?0:-1;
+    var h='';
+    if(!q)h='<div class="ux-cpick-note">'+(E?'Name or mobile number · empty Enter = cash sale':'اكتب الاسم أو رقم الموبايل · Enter فاضي = بيع نقدي')+'</div>';
+    else if(!rows.length)h=api().isNewPhone(q)?'<div class="ux-cpick-note">'+(E?'Number not registered':'الرقم ده مش مسجل')+' <button type="button" class="ux-cpick-reg">'+(E?'Register (Enter)':'سجّله (Enter)')+'</button></div>':'<div class="ux-cpick-note">'+(E?'No customer with this name':'مفيش عميل بالاسم ده')+'</div>';
+    else h=rows.map(function(c,i){var d=debt(c);return '<div class="ux-cpick-row" role="option" data-i="'+i+'"><span class="ux-cpick-n">'+esc(c.name)+'</span><span class="ux-cpick-p" dir="ltr">'+esc(c.phone)+'</span>'+(d?'<span class="ux-cpick-d">'+(E?'Owes ':'عليه ')+money(d)+(E?' EGP':' ج.م')+'</span>':'')+'</div>'}).join('');
+    list.innerHTML=h;inp.setAttribute('aria-expanded',String(rows.length>0));mark();
+  }
+  function open(){
+    var host=document.querySelector('body.nova-rail .nova-rail-cust');if(!host||!api())return false;
+    if(!wrap||!wrap.isConnected)build(host);
+    var E=en();inp.placeholder=E?'Customer name or mobile…':'اسم العميل أو رقم موبايله…';inp.setAttribute('aria-label',E?'Choose customer':'اختيار عميل');
+    host.classList.add('ux-cpick-on');wrap.hidden=false;inp.value='';render();inp.focus();return true}
+  function close(toSearch){if(!wrap||wrap.hidden)return;wrap.hidden=true;var host=wrap.parentNode;if(host)host.classList.remove('ux-cpick-on');list.innerHTML='';rows=[];
+    if(toSearch){var m=document.getElementById('mainSearchInput');if(m)m.focus()}}
+  function pick(c){if(!c)return;close(true);api().attach(c)}
+  function onMode(t){
+    if(opening||!t.classList.contains('customer'))return;
+    var co=document.getElementById('checkoutModal');if(co&&co.classList.contains('active'))return;
+    if(!document.body.classList.contains('nova-rail')||!api())return;
+    opening=true;try{api().productMode();open()}finally{opening=false}
+  }
+  function boot(){var t=document.getElementById('searchModeTag');if(!t)return false;
+    new MutationObserver(function(){onMode(t)}).observe(t,{attributes:true,attributeFilter:['class']});return true}
+  if(!boot()){var n=0,iv=setInterval(function(){if(boot()||++n>80)clearInterval(iv)},250)}
+  window.novaRailCustomerPicker={open:open,close:close};
+})();

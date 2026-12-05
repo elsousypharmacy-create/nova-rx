@@ -1,5 +1,5 @@
 # NOVA Rx — CURRENT (snapshot, 60 lines max; read this, not all of HANDOFF.md)
-Last updated: 2026-12-02 (26/26 complete + post-audit Design/QA Critical+High fixes & prominent WhatsApp pill verified locally; NOT pushed). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
+Last updated: 2026-12-06 (26/26 complete + post-audit Design/QA Critical+High fixes & prominent WhatsApp pill verified locally; NOT pushed). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
 
 ## Boot order
 1. `AGENTS.md`  2. `CURRENT.md`  3. Relevant section of `HANDOFF.md` + Issue #87  4. `docs/skills/nova/SKILL.md`  5. `docs/ERP_MASTER_PLAN.md` & `reports/erp-roadmap.json` for scope/acceptance. Related: `docs/procurement/SUPPLIER_OPERATION_RECONCILIATION_DESIGN.md`, `.github/workflows/deploy-worker.yml`, `tests/unit/worker-gemini-route.check.mjs`.
@@ -31,6 +31,7 @@ Last updated: 2026-12-02 (26/26 complete + post-audit Design/QA Critical+High fi
 - Batch 6 (`8bfe4fc`, `b7a8504`, `144d712`): (6A) 300ms lookup, i18n, lazy prefetch; (6B) `/purchases` unified, Core tokens, `-2,493 B`, CSV copy (`batch6b-design-purchases.mjs`); (6C) decimals, exact strip pricing, item card packaging/recall, `0.5` adjust/destruct, controlled returns, lot warn (`batch6c-pharmacy.mjs`).
 - Batch 7 (`650ae5a`, `e842aac`, `9139e85`, `b521c97`, `dee7605`): Egypt in `SUPPORTED-MATRIX.md`, white-label defaults + `/sticker-studio.html` dynamic profile + no GitHub link, honest local-auth/`#novaAboutCard` copy, optional `taxId` & honest receipt title, silent `/api/suppliers/status` offline + «مسح بيانات التجربة» (`batch7-commercial.mjs`).
 - Post-audit & Prominent WA (2026-12-02): `RKEY` checkout fix, `#novaWaBtn` non-green pill on `/` & `/purchases` (no dup in `⋯`/`المزيد`), SVG icons on `#load`/`#tileDraftsBtn`, `/purchases` nav order & embed no-dup bar, `#novaRepMoney` share & active rail contrast, mobile held-bar wrap, `/sticker-studio.html` Light theme + `#15803d` CTA + local Cairo font, `470` fast `place()` (`803ms` CPU x4) (`post-audit-fixes.mjs`).
+- Sale screen v2 (2026-12-06, Claude): HCI pass — expiry in search results, full debt on rail card, undo for add (Ctrl+Z), green new row, one discount field, look-alike/strength warning, «آخر مرة» hint, customer field in the rail (search box = products only), light quick-register. Report `docs/ux/SALE-V2-2026-12-06.md`.
 
 ## Open PRs
 - Check GitHub for legacy draft PRs (`#553`, `#566`) and issues (`#545`, `#550`) before acting.

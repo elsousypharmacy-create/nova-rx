@@ -202,6 +202,18 @@
         if (sv <= 0) return novaEn() ? 'Stock: 0' : 'الرصيد: صفر';
         return (novaEn() ? 'Stock: ' : 'الرصيد: ') + (typeof stockBoxes === 'function' ? stockBoxes(p, sv) : sv);
       };
+      const searchExpHtml = p => {
+        try {
+          const S = window.novaStock; if (!S || !S.hasLots(p)) return '';
+          const L = S.lots(p).filter(l => l.onHand > 0 && !l.unknownExpiry && !l.recalled);
+          if (!L.length) return '';
+          const n = L[0], m = /^(\d{4})-(\d{2})/.exec(String(n.expiry)); if (!m) return '';
+          const st = n.expired ? 'expired' : n.nearExpiry ? 'near' : 'ok', en = novaEn();
+          const lbl = (st === 'expired' ? (en ? 'Expired ' : 'فيه منتهي ') : (en ? 'Exp ' : 'صلاحية ')) + m[2] + '/' + m[1];
+          const tip = st === 'expired' ? (en ? 'Some stock is expired' : 'فيه علب منتهية في الرصيد') : st === 'near' ? (en ? 'Expires in ' + n.daysLeft + ' days' : 'تنتهي خلال ' + n.daysLeft + ' يوم') : (en ? 'Nearest expiry' : 'أقرب صلاحية');
+          return `<span class="sugg-exp" data-exp-state="${st}" title="${tip}"><bdi>${lbl}</bdi></span>`;
+        } catch (_) { return ''; }
+      };
       const sourceMeasureNeedsReview = value => /(?:^|\s)(?:[1-9]\d{2,})(?:[.,]\d+)?\s*(?:g|جم|جرام)\b/iu.test(normDigits(value));
       const extractStrength = p => {
         if (!p) return "";
@@ -1212,6 +1224,18 @@
         if (DEMO_CUSTOMERS.some(c => custPhoneDigits(c.phone) === p)) return false;
         return !findExactBarcodeProduct(q);
       }
+      window.novaCustomerPicker = {
+        search(query) {
+          const q0 = String(query || "").trim(); if (!q0) return [];
+          const normalize = window.novaNormAr || (value => value.toLowerCase());
+          const q = normalize(q0), phone = /^[+٠-٩۰-۹0-9 ()-]+$/.test(q0) ? custPhoneDigits(q0) : "";
+          return DEMO_CUSTOMERS.filter(c => normalize(c.name).includes(q) || (phone && custPhoneDigits(c.phone).includes(phone)));
+        },
+        isNewPhone: q => isNewCustomerPhone(q),
+        attach(c) { if (c) attachCustomer(c); },
+        register(q) { openQuickRegister(q); },
+        productMode() { if (state.mode !== "PRODUCT") setSearchMode("PRODUCT"); }
+      };
       function openQuickRegister(query) {
         const en = novaEn(), phone = custPhoneDigits(query);
         const old = document.getElementById("novaQuickReg"); if (old) { if (old._close) old._close(); else old.remove(); }
@@ -1343,7 +1367,7 @@
             </div>
             <div class="sugg-meta">
               <div class="sugg-price">${Number(prod.price || 0).toFixed(2)} EGP</div>
-              <span class="sugg-stock" data-stock-known="${Number.isFinite(stockOf(prod))}" data-stock-zero="${stockOf(prod) <= 0}">${escH(searchStockLabel(prod))}</span>
+              <span class="sugg-stock" data-stock-known="${Number.isFinite(stockOf(prod))}" data-stock-zero="${stockOf(prod) <= 0}">${escH(searchStockLabel(prod))}</span>${searchExpHtml(prod)}
               <span class="sugg-tag" data-hl="barcode">${highlightText(prod.barcode, q)}</span>
             </div>
           </div>
@@ -1392,7 +1416,6 @@
             if (barcodeMatch) {
               addProductToInvoice(barcodeMatch);
               setSearchMode("PRODUCT");
-              showToast(addedPrefix() + escH(barcodeMatch.name));
               return;
             }
           }
@@ -1421,7 +1444,6 @@
               addProductWithQty(exactBarcode, lineQty);
               elements.mainSearchInput.value = "";
               closeSuggestions();
-              showToast(addedPrefix() + escH(exactBarcode.name));
               return;
             }
           }
@@ -1657,6 +1679,7 @@
           showToast("تحويل الوحدة غير متاح لهذا الصنف", "error");
           return conv;
         }
+        const undoSnap = snapshotCart();
         const existingLine = state.invoiceLines.find(line => line.productId === product.id && (line.unit || "box") === conv.unit && (conv.unit !== "fraction" || line.unitFactor === conv.perBox));
         let addedLine = existingLine;
         if (existingLine) {
@@ -1681,6 +1704,7 @@
         }
         if (state.checkoutReserved && state.invoiceKey) { state.checkoutReserved = false; window.novaStock.release(state.invoiceKey); }
         renderInvoice();
+        try { const tr = elements.invoiceTableBody.querySelector('tr[data-line-id="' + CSS.escape(ensureLineId(addedLine)) + '"]'); if (tr) tr.classList.add('ux-just-added'); } catch (_) {}
         const k = window.novaStock && window.novaStock.keyOf(product);
         if (k && window.novaStock.hasLots(k)) {
           const line = addedLine;
@@ -1695,7 +1719,7 @@
             return conv;
           }
         }
-        showToast(addedPrefix() + escH(dispName(product.name)));
+        showUndoToast(addedPrefix() + escH(dispName(product.name)), () => restoreCart(undoSnap));
         return conv;
       }
       let cartLineSeq = 0;

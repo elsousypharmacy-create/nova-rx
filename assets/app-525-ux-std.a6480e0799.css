@@ -552,7 +552,7 @@ html body .hig-rs-row :is(dt,dd):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!im
 html body :is(#btnCheckout>span,#novaPrintDay,.rcv-sec-h h2,.change-due-box .title,.sret-list-head h2,.nsx-title,.rep-h,.nova-panel-title,.nova-kpi-group-title,#novaExcelExport h3,.ni-title,#novaPharmacySwaps h3):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
 html body :is(.nova-kpi strong,#displayGrandTotal,.rcv-kpi strong,.nx-sum .big b,.nova-page-header h1,.big .sh-c):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
 html body .inv-group label.inv-sel>span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:13px!important}
-html body #suggestionsBox .sugg-meta .sugg-stock:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block!important;font-size:12px;font-weight:600;color:#566372;margin-top:2px}
+html body #suggestionsBox .sugg-meta .sugg-stock:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-block!important;margin-inline-start:6px;font-size:12px;font-weight:600;color:#566372;margin-top:2px}
 html body #suggestionsBox .sugg-meta .sugg-stock[data-stock-zero=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318}
 html body #suggestionsBox .sugg-meta .sugg-tag[data-hl=barcode]:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px}
 html body #suggestionsBox .sugg-meta .sugg-stock[data-stock-known=false]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
@@ -656,3 +656,56 @@ html body .nova-settings-grid>.nova-setting-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){g
 html body #novaStockCountOverlay .nsc-bar :is(strong,h2,h3,span){font-size:16px}
 html body :is(#novaStockCountOverlay,#novaStockCountCancelDlg) .btn-secondary:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important}
 html body #novaStockCountOverlay .nsc-input:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){box-shadow:0 0 0 3px rgba(11,95,134,.18)!important}
+html body #suggestionsBox .sugg-meta .sugg-exp:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-block;font-size:12px;font-weight:700;line-height:18px;padding:0 8px;border-radius:999px;margin-top:3px;white-space:nowrap;background:#eef1f5;color:#525c68}
+html body #suggestionsBox .sugg-meta .sugg-exp[data-exp-state=near]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff3d6;color:#8a5300}
+html body #suggestionsBox .sugg-meta .sugg-exp[data-exp-state=expired]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fdecec;color:#b42318}
+html body.nova-rail .nova-rail-cust.is-on .nova-cust-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:auto!important;max-height:none!important;min-height:44px!important}
+html body.nova-rail .nova-rail-cust.is-on #novaCustCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-direction:column!important;align-items:stretch!important;gap:6px!important;height:auto!important;padding:10px 14px 10px 44px!important}
+html[dir=ltr] body.nova-rail .nova-rail-cust.is-on #novaCustCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:10px 44px 10px 14px!important}
+html body.nova-rail .nova-rail-cust.is-on #novaCustCard .ncc-badges:not(#ux0#ux1#ux2#ux3#ux4#ux5){max-width:100%!important;flex-wrap:wrap!important;overflow:visible!important;white-space:normal!important}
+html body.nova-rail .nova-rail-cust.is-on #novaCustCard .ncc-debt:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:13px!important;font-weight:800!important;max-width:none!important;overflow:visible!important;background:#fdecec!important;color:#b42318!important;border-color:#f5b5ae!important;padding:2px 10px!important}
+html body.nova-rail .nova-rail-cust.is-on #novaCustCard .ncc-chronic:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px!important;background:#fff3d6!important;color:#8a5300!important;border-color:#f0d58a!important;max-width:100%!important}
+html body.nova-rail .nova-rail-cust.is-on #novaCustCardX:not(#ux0#ux1#ux2#ux3#ux4#ux5){top:8px!important;transform:none!important}
+html body #toastContainer #btnUndoToast:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"Ctrl+Z";display:inline-block;margin:0 8px;font-size:11px;font-weight:600;opacity:.7;direction:ltr}
+html body #toastContainer #btnUndoToast:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-weight:700;min-height:28px}
+@keyframes uxJustAdded{0%{background-color:#d3f0de}70%{background-color:#e8f7ee}100%{background-color:transparent}}
+html body #invoiceTableBody tr.ux-just-added>td:not(#ux0#ux1#ux2#ux3#ux4#ux5){animation:uxJustAdded 1.6s ease-out 1}
+html body #invoiceTableBody tr.ux-just-added>td:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){box-shadow:inset -4px 0 0 #15803d}
+html[dir=ltr] body #invoiceTableBody tr.ux-just-added>td:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){box-shadow:inset 4px 0 0 #15803d}
+@media (prefers-reduced-motion:reduce){html body #invoiceTableBody tr.ux-just-added>td:not(#ux0#ux1#ux2#ux3#ux4#ux5){animation:none;background-color:#e8f7ee}}
+html body.ux-disc-one-on .discount-inputs>.input-grp:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0!important;margin:0!important;padding:0!important;border:0!important}
+html body .discount-inputs>.ux-disc-one:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;align-items:center;gap:8px;width:100%;flex:1 1 100%}
+html body .ux-disc-one>#uxDiscOne:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid #c9d2dc;border-radius:10px;padding:0 12px;font:inherit;font-size:16px;font-weight:700;background:#fff;color:#1d1d1f;text-align:start}
+html body .ux-disc-one>#uxDiscOne:not(#ux0#ux1#ux2#ux3#ux4#ux5)::placeholder{color:#8a94a0;font-weight:500;font-size:14px}
+html body .ux-disc-one>#uxDiscOne:not(#ux0#ux1#ux2#ux3#ux4#ux5):focus{outline:2px solid #0b5f86;outline-offset:1px;border-color:#0b5f86}
+html body .ux-disc-one>.ux-disc-kind:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:none;min-width:40px;font-size:13px;font-weight:700;color:#0b5f86}
+html body .ux-disc-one>.ux-disc-kind:empty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html body #suggestionsBox .sugg-primary .ux-diff:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#0b5f86;font-weight:800}
+html body #suggestionsBox .sugg-primary .ux-diff-str:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#8a5300;background:#fff3d6;border-radius:4px;padding:0 3px}
+html body #suggestionsBox .ux-lasa:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px;font-weight:700;color:#8a5300;margin-top:2px;line-height:1.5}
+html body #suggestionsBox .suggestion-item:not(.selected):not(:hover) .ux-lasa:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html body #suggestionsBox .sugg-meta .ux-last:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-block;font-size:12px;font-weight:700;line-height:18px;padding:0 8px;border-radius:999px;border:1px dashed #0b5f86;color:#0b5f86;background:#fff;white-space:nowrap;margin-top:3px}
+html body #suggestionsBox .suggestion-item .sugg-meta:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;max-width:300px}
+html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-price:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 0 100%}
+html body #suggestionsBox .suggestion-item .sugg-meta>:is(.sugg-stock,.sugg-exp,.ux-last):not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important}
+html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-tag[data-hl=barcode]:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 0 100%}
+html body .nova-rail-cust.ux-cpick-on>:not(.ux-cpick):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body .ux-cpick:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative;width:100%}
+html body .ux-cpick[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html body .ux-cpick-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;align-items:center;gap:6px;min-height:44px;border:2px solid #0b5f86;border-radius:12px;background:#fff;padding:0 10px;box-shadow:0 0 0 4px rgba(11,95,134,.12)}
+html body .ux-cpick-box>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#1d1d1f;min-height:40px}
+html body .ux-cpick-k:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:none;font-size:12px;border:1px solid #c9d2dc;border-radius:6px;padding:0 6px;color:#525c68;background:#f5f7fa}
+html body .ux-cpick-list:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:60;background:#fff;border:1px solid #c9d2dc;border-radius:12px;box-shadow:0 16px 40px rgba(16,24,40,.16);max-height:360px;overflow:auto}
+html body .ux-cpick-list:empty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html body .ux-cpick-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:10px 12px;border-bottom:1px solid #eef1f5;cursor:pointer;min-height:44px;box-sizing:border-box}
+html body .ux-cpick-row.on:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .ux-cpick-row:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#eef6fa;box-shadow:inset -3px 0 0 #0b5f86}
+html body .ux-cpick-n:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 100%;font-weight:700;font-size:15px;color:#1d1d1f}
+html body .ux-cpick-p:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:13px;color:#525c68}
+html body .ux-cpick-d:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px;font-weight:800;color:#b42318;background:#fdecec;border-radius:999px;padding:0 8px}
+html body .ux-cpick-note:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:12px;font-size:13px;color:#525c68;line-height:1.6}
+html body .ux-cpick-reg:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block;margin-top:8px;width:100%;min-height:40px;border-radius:10px;border:1px solid #0b5f86;background:#0b5f86;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+html body .ux-cpick-box>input:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .ux-cpick-box>input:not(#ux0#ux1#ux2#ux3#ux4#ux5):focus{border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important;padding:0!important}
+html body #novaQuickReg :is(#novaQrPhone,#novaQrName):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #c9d2dc!important;border-radius:10px!important;font-size:16px!important}
+html body #novaQuickReg :is(#novaQrPhone,#novaQrName):not(#ux0#ux1#ux2#ux3#ux4#ux5):focus{border-color:#0b5f86!important;outline:2px solid #0b5f86!important;outline-offset:1px}
+html body #novaQuickReg #novaQrCancel:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #c9d2dc!important;min-width:88px;min-height:44px}
+html body #novaQuickReg #novaQrErr:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318!important}

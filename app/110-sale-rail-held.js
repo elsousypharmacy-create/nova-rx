@@ -48,7 +48,7 @@
   function debtOf(c) {
     try { var l = window.NovaCredit && window.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); var v = l && c && c.id != null ? Number(l.balance(String(c.id))) : 0; return v > 0.004 ? v : 0; } catch (e) { return 0; }
   }
-  function money(v) { var r = Math.round(v * 100) / 100; return (r % 1 ? r.toFixed(2) : String(r)); }
+  function money(v) { return (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function renderCard(c) {
     var en = isEn(), cust = window.novaAttachedCustomer || null;
     ncc('name').textContent = c.name;
@@ -56,7 +56,7 @@
     var tier = txt('custCardTier'), pts = txt('custCardPoints');
     ncc('pts').textContent = [tier, pts !== '' ? pts + (en ? ' pts' : ' نقطة') : ''].filter(Boolean).join(' · ');
     var badges = ncc('badges'), html = '', debt = debtOf(cust);
-    if (debt) html += '<span class="ncc-b ncc-debt">' + (en ? 'Owes ' + money(debt) + ' EGP' : 'عليه ' + money(debt) + ' ج') + '</span>';
+    if (debt) html += '<span class="ncc-b ncc-debt">' + (en ? 'Owes ' + money(debt) + ' EGP' : 'عليه ' + money(debt) + ' ج.م') + '</span>';
     var canRefill = shown('custRefillBox');
     var chronic = canRefill ? txt('custChronicList') : '';
     if (chronic && chronic !== 'لا يوجد' && chronic !== 'None') {
