@@ -203,11 +203,11 @@
     var m = createModal(t('openTitle'));
     var form = el('form', { novalidate: 'novalidate' });
     var input = el('input', {
-      type: 'number', min: '0', step: '0.01',
+      type: 'number', min: '0', step: '0.01', className: 'nso-amt', inputmode: 'decimal',
       style: 'width:100%;min-height:44px;padding:8px 12px;background:#0d1117;color:#e6edf3;border:1px solid #343b44;border-radius:6px;box-sizing:border-box;margin-bottom:8px;font-size:15px;'
     });
     var errEl = el('div', { id: 'novaShiftOpenErr', role: 'alert', style: 'color:#ff8a8a;font-size:13px;min-height:18px;margin-bottom:8px;' });
-    var actions = el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' });
+    var actions = el('div', { className: 'nso-actions', style: 'display:flex;gap:8px;justify-content:flex-end;' });
     var btnCancel = el('button', { type: 'button', className: 'btn btn-secondary', style: 'min-height:44px;' }, t('cancel'));
     var btnOk = el('button', { type: 'submit', className: 'btn btn-primary', style: 'min-height:44px;' }, t('openAction'));
     btnCancel.addEventListener('click', m.close);
@@ -229,7 +229,11 @@
     });
     actions.appendChild(btnCancel);
     actions.appendChild(btnOk);
-    form.appendChild(input);
+    form.appendChild(el('p', { className: 'nso-hint' }, isEn() ? 'Count the cash in the drawer now and type it. Type 0 if it is empty.' : 'عِدّ الفلوس اللي في الدرج دلوقتي واكتبها. لو فاضي اكتب 0.'));
+    var amtWrap = el('div', { className: 'nso-amt-wrap' });
+    amtWrap.appendChild(input);
+    amtWrap.appendChild(el('span', { className: 'nso-cur' }, isEn() ? 'EGP' : 'ج.م'));
+    form.appendChild(amtWrap);
     form.appendChild(errEl);
     form.appendChild(actions);
     m.dialog.appendChild(form);

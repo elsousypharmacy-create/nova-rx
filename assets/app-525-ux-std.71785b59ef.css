@@ -604,3 +604,16 @@ html body #novaPageView [tabindex="-1"]:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5),html
 html body #mainSearchInput[placeholder^="اسم العميل"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f4fa!important;border-color:#0b5f86!important}
 html body #mainSearchInput[placeholder^="اسم العميل"]::placeholder{color:#0b5f86!important;opacity:1}
 html body #novaPageView .nova-data-table :is(td,th):is([data-label="السعر"],[data-label="القيمة"],[data-label="المديونية"],.nova-num):not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important}
+html body .nova-shift-modal:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:rgba(16,24,40,.45)!important}
+html body .nova-shift-modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #e2e6ec!important;border-radius:16px!important;padding:24px!important;max-width:440px!important;box-shadow:0 20px 48px rgba(16,24,40,.18)!important}
+html body .nova-shift-modal-card>h3:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important;color:#1d1d1f!important;margin:0 0 6px!important}
+html body .nova-shift-modal-card .nso-hint{margin:0 0 16px;font-size:14px;line-height:1.6;color:#525c68}
+html body .nova-shift-modal-card .nso-amt-wrap{position:relative;margin-bottom:6px}
+html body .nova-shift-modal-card input.nso-amt:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:64px!important;font-size:36px!important;font-weight:800!important;text-align:center!important;background:#f5f7fa!important;color:#1d1d1f!important;border:1px solid #c9d2dc!important;border-radius:12px!important;margin:0!important;padding:0 64px!important;font-variant-numeric:tabular-nums}
+html body .nova-shift-modal-card input.nso-amt:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#0b5f86!important;box-shadow:0 0 0 3px rgba(11,95,134,.18)!important;outline:none!important}
+html body .nova-shift-modal-card .nso-cur{position:absolute;inset-inline-start:16px;top:50%;transform:translateY(-50%);font-size:16px;font-weight:700;color:#525c68;pointer-events:none}
+html body .nova-shift-modal-card #novaShiftOpenErr:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318!important;font-size:13px!important}
+html body .nova-shift-modal-card .nso-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid!important;grid-template-columns:2fr 1fr;gap:8px!important}
+html body .nova-shift-modal-card .nso-actions .btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:48px!important;font-size:16px!important;font-weight:700!important;border-radius:12px!important}
+html body .nova-shift-modal-card .nso-actions .btn-primary:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-1;background:#15803d!important;color:#fff!important;border:0!important}
+html body .nova-shift-modal-card .nso-actions .btn-secondary:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important}
