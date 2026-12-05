@@ -88,6 +88,17 @@
   function nItems(n) { return n === 1 ? 'صنف واحد' : n === 2 ? 'صنفين' : n + (n >= 3 && n <= 10 ? ' أصناف' : ' صنف'); }
   function disp(name) { return window.novaDispName ? window.novaDispName(name) : String(name || ''); }
   var AR_M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  // dd/mm/yyyy (or d-m-yyyy, or ISO) -> yyyy-mm-dd; '' when invalid
+  function parseDmy(v) {
+    v = String(v || '').trim();
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v);
+    var y, mo, d;
+    if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else { m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/.exec(v); if (!m) return ''; d = +m[1]; mo = +m[2]; y = +m[3]; if (y < 100) y += 2000; }
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return '';
+    return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
   function fmtDate(s) {
     if (!s) return '—';
     var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s).trim());
@@ -366,7 +377,7 @@
       + '<div class="rcv-meta"><div class="rcv-supbox"><label for="rcvSup">المورد <b class="rcv-req" aria-hidden="true">*</b></label><select id="rcvSup" aria-required="true"></select>'
       + '<div id="rcvSupNewBox" class="rcv-supnew" hidden><input id="rcvSupNew" autocomplete="off" maxlength="60" placeholder="اسم المورد الجديد" aria-label="اسم المورد الجديد"><button type="button" class="rcv-btn sm primary" id="rcvSupAdd">إضافة</button></div></div>'
       + '<label for="rcvInv"><span>رقم الفاتورة <b class="rcv-req" aria-hidden="true">*</b></span><input id="rcvInv" dir="ltr" autocomplete="off" aria-required="true" value="' + esc(pre.invoice || '') + '" placeholder="مثلًا 10452"></label>'
-      + '<label>تاريخ الفاتورة<input id="rcvDate" type="date" dir="ltr" lang="ar-EG" value="' + esc(pre.date || today()) + '"></label></div>'
+      + '<label>تاريخ الفاتورة<input id="rcvDate" type="text" inputmode="numeric" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" value="' + esc(fmtDate(pre.date || today())) + '"></label></div>'
       + '<div id="rcvLines" class="rcv-grid"></div>'
       + '<button type="button" class="rcv-add" data-rcv-add>' + I.plus + 'إضافة صنف</button>'
       + '<section id="rcvReview" class="rcv-review" aria-label="مراجعة فروق الاستلام"></section>'
@@ -539,9 +550,10 @@
       else if (!e.target.closest('.rcv-pick')) ov.querySelectorAll('.rcv-sug').forEach(function (s) { s.hidden = true; });
     });
     function validateReceipt() {
-      var sup = supValue().trim(), inv = ov.querySelector('#rcvInv').value.trim(), date = ov.querySelector('#rcvDate').value || today();
+      var sup = supValue().trim(), inv = ov.querySelector('#rcvInv').value.trim(), date = parseDmy(ov.querySelector('#rcvDate').value) || today();
       if (!sup) { msg('اختر المورد'); supSel.focus(); return; }
       if (!inv) { msg('اكتب رقم الفاتورة'); ov.querySelector('#rcvInv').focus(); return; }
+      if (String(ov.querySelector('#rcvDate').value || '').trim() && !parseDmy(ov.querySelector('#rcvDate').value)) { msg('التاريخ مش صحيح — اكتبه يوم/شهر/سنة، مثلًا 05/12/2026'); ov.querySelector('#rcvDate').focus(); return; }
       const previous = receipts().find(r => r.supplier === sup && r.invoice === inv);
       if (previous) {
         msg(previous.pending ? 'الفاتورة دي محتاجة استكمال. اقفل النافذة واضغط «كمّل الاستلام» من القائمة.' : 'الفاتورة دي (' + inv + ') اتسجلت قبل كده للمورد ده');
