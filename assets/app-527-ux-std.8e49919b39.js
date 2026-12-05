@@ -97,3 +97,25 @@
     sync();new MutationObserver(sync).observe(src,{attributes:true,childList:true,characterData:true,subtree:true});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
+
+(function(){
+  var MAP={invoices:'sale',customers:'sale',receiving:'orders'};
+  function mark(page){
+    var kind=MAP[page];
+    if(!kind){[].slice.call(document.querySelectorAll('.nova-nav .nova-tab')).forEach(function(t){var dp=t.getAttribute('data-page'),mine=t.hasAttribute('data-ux-marked');t.removeAttribute('data-ux-marked');if(mine&&dp!==page)t.removeAttribute('aria-current');if(mine||(page!=='sale'&&dp==='sale')){if(dp!==page)t.classList.remove('active')}});return}
+    var tabs=[].slice.call(document.querySelectorAll('.nova-nav .nova-tab')), target=null;
+    if(kind==='sale') target=document.querySelector('.nova-nav .nova-tab[data-page="sale"]');
+    else target=tabs.filter(function(t){return /^\s*الطلبيات\s*$/.test(t.textContent)&&t.getBoundingClientRect().width>0})[0]||null;
+    if(!target) return;
+    tabs.forEach(function(t){t.classList.toggle('active',t===target); if(t===target) t.setAttribute('data-ux-marked','1'); else {if(t.hasAttribute('data-ux-marked'))t.removeAttribute('aria-current'); t.removeAttribute('data-ux-marked')}});
+    target.setAttribute('aria-current','page');
+  }
+  function wrap(){
+    var f=window.novaSwitchPage; if(typeof f!=='function'||f.__uxMark) return false;
+    var g=function(page){var r=f.apply(this,arguments);try{mark(page)}catch(e){}setTimeout(function(){try{mark(page)}catch(e){}},400);return r}; g.__uxMark=true;
+    for(var k in f) try{g[k]=f[k]}catch(e){}
+    window.novaSwitchPage=g; return true;
+  }
+  var n=0,iv=setInterval(function(){if(wrap()||++n>80)clearInterval(iv)},250);
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-page]');if(b&&MAP[b.getAttribute('data-page')])setTimeout(function(){mark(b.getAttribute('data-page'))},60)},true);
+})();
