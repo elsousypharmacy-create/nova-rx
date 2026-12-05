@@ -578,3 +578,14 @@ html body .invoice-table :is(th,td).col-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){widt
 }
 html body input[type=number]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::-webkit-inner-spin-button,html body input[type=number]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 html body input[type=number]:not(#ux0#ux1#ux2#ux3#ux4#ux5){-moz-appearance:textfield;appearance:textfield}
+html body #suggestionsBox .sugg-primary:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
+html body #suggestionsBox :is(.sugg-sub,.sugg-sub *,.sugg-generic,.sugg-pack,.sugg-strength):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:13px!important}
+html body #suggestionsBox .sugg-tag:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px!important}
+html body [style*="font-size:18px"]:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body [style*="font-size:17px"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
+html body [style*="font-size:15px"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important}
+html body [style*="font-size:19px"]:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body [style*="font-size:23px"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
+html body [style*="font-size:11px"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px!important}
+html[data-nova-theme=light] body .nx-rail :is(.nx-fl,[data-nx-filter],.chip) :is(span,small,i,b):not(:first-child):not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#566372!important}
+html[data-nova-theme=light] body [data-exp-state=d30] .nova-exp-date:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[data-nova-theme=light] body [data-exp-state=d90] .nova-exp-date:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#8a4b08!important}
+html[data-nova-theme=light] body #rcvForm :is(.rcv-req,label>b,label>span[style*="color"]):not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b45309!important}
+html body table td>strong:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important}
