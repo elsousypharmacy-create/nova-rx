@@ -507,3 +507,43 @@ html body #cartItems div:not(#ux0#ux1#ux2#ux3#ux4#ux5)[class*="empty"]{font-size
 html body #emptyInvoiceState>div:first-of-type:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
 @media (pointer:coarse){html body .nx-i::before{content:"";position:absolute;inset:-10px}}
 html.nova-touch body .nx-i::before{content:"";position:absolute;inset:-10px}
+
+html[data-nova-theme=light] body [style*="background:#14181d"]{background:#fff!important;color:#1b2430!important;border-color:#e3e8ee!important;box-shadow:0 12px 40px rgba(16,24,40,.18)!important}
+html[data-nova-theme=light] body [style*="background:#0d1117"],html[data-nova-theme=light] body [style*="background:#1b2129"],html[data-nova-theme=light] body [style*="background:#1b2027"],html[data-nova-theme=light] body [style*="background:#0f1318"],html[data-nova-theme=light] body [style*="background:#0e1419"],html[data-nova-theme=light] body [style*="background:#0b0e11"],html[data-nova-theme=light] body [style*="background:#0b0d10"],html[data-nova-theme=light] body [style*="background:#1c232b"],html[data-nova-theme=light] body [style*="background:#171c22"],html[data-nova-theme=light] body [style*="background:#29313a"]{background:#f5f7fa!important;color:#1b2430!important;border-color:#e3e8ee!important}
+html[data-nova-theme=light] body [style*="background:#5c1d1d"],html[data-nova-theme=light] body [style*="background:#3b240c"]{background:#fdecea!important}
+html[data-nova-theme=light] body [style*="background:#523b12"]{background:#fff4e0!important}
+html[data-nova-theme=light] body [style*="background:#132a1d"]{background:#e8f5ec!important}
+html[data-nova-theme=light] body [style*="background:#1c2b36"]{background:#e6f3fa!important}
+html[data-nova-theme=light] body [style*="color:#e6edf3"],html[data-nova-theme=light] body [style*="color:#e8eef3"],html[data-nova-theme=light] body [style*="color:#e7ebf0"],html[data-nova-theme=light] body [style*="color:#f1f3f5"]{color:#1b2430!important}
+html[data-nova-theme=light] body [style*="color:#79c9eb"],html[data-nova-theme=light] body [style*="color:#76b8d5"]{color:#0b6ea8!important}
+html[data-nova-theme=light] body [style*="color:#9fb0c2"],html[data-nova-theme=light] body [style*="color:#9eacb9"],html[data-nova-theme=light] body [style*="color:#9aa4b2"],html[data-nova-theme=light] body [style*="color:#aab1bb"],html[data-nova-theme=light] body [style*="color:#8b949e"],html[data-nova-theme=light] body [style*="color:#9aa7b4"],html[data-nova-theme=light] body [style*="color:#9fb0c0"],html[data-nova-theme=light] body [style*="color:#9aa6b2"]{color:#566372!important}
+html[data-nova-theme=light] body [style*="color:#ff8a8f"],html[data-nova-theme=light] body [style*="color:#f87171"],html[data-nova-theme=light] body [style*="color:#ff9b9b"],html[data-nova-theme=light] body [style*="color:#ff7b72"],html[data-nova-theme=light] body [style*="color:#ff8a8a"],html[data-nova-theme=light] body [style*="color:#ff5d5d"],html[data-nova-theme=light] body [style*="color:#fecaca"],html[data-nova-theme=light] body [style*="color:#ffb4a8"]{color:#b42318!important}
+html[data-nova-theme=light] body [style*="color:#4ade80"]{color:#15803d!important}
+html[data-nova-theme=light] body [style*="color:#fbbf24"],html[data-nova-theme=light] body [style*="color:#ffcf6b"],html[data-nova-theme=light] body [style*="color:#ffa657"],html[data-nova-theme=light] body [style*="color:#d29922"]{color:#b45309!important}
+html[data-nova-theme=light] body [style*="solid #2a3139"],html[data-nova-theme=light] body [style*="solid #343b44"],html[data-nova-theme=light] body [style*="solid #303841"]{border-color:#e3e8ee!important}
+html[data-nova-theme=light] body [style*="border-color:#79c9eb"]{border-color:#0b6ea8!important}
+html[data-nova-theme=light] body .nova-invoice-detail-overlay{background:rgba(16,24,40,.45)}
+html[data-nova-theme=light] body .nova-invoice-detail{background:#fff;color:#1b2430;border-color:#e3e8ee;box-shadow:0 12px 40px rgba(16,24,40,.18)}
+html[data-nova-theme=light] body .nova-invoice-detail h2{font-size:16px;font-weight:700}
+html[data-nova-theme=light] body .nova-invoice-detail li{border-top-color:#e3e8ee}
+html[data-nova-theme=light] body .nova-invoice-detail small,html[data-nova-theme=light] body .nova-invoice-detail .nova-muted{color:#566372}
+html[data-nova-theme=light] body .nova-invoice-detail summary{color:#0b6ea8}
+html[data-nova-theme=light] body .nova-dlg-x:not(#ux0#ux1#ux2){background:#fff;color:#566372;border:1px solid #d6dde5;width:36px;height:36px;min-height:36px;min-width:36px}
+html[data-nova-theme=light] body .nova-invoice-detail header .nova-dlg-x:not(#ux0#ux1#ux2){width:36px;height:36px;min-height:36px}
+html[data-nova-theme=light] body :is(.nova-invoice-detail,.nova-return-overlay,#novaPayDebt,#novaStatement,#rcvForm) .btn-secondary:not(#ux0#ux1#ux2){background:#f0f2f5;color:#1b2430;border:1px solid #d6dde5}
+html[data-nova-theme=light] body #rcvForm :is(input,select,textarea):not(#ux0#ux1#ux2){background:#f5f7fa!important;color:#1b2430!important;border:1px solid #d6dde5!important}
+html[data-nova-theme=light] body #rcvForm :is(input,textarea)::placeholder{color:#8a96a3!important}
+html[data-nova-theme=light] body :is(.nova-return-overlay,#novaPayDebt,#novaStatement) :is(input,select,textarea):not(#ux0#ux1#ux2){background:#f5f7fa!important;color:#1b2430!important;border:1px solid #d6dde5!important}
+html[data-nova-theme=light] body :is(.nova-return-overlay,#novaPayDebt,#novaStatement) :is(input,textarea)::placeholder{color:#8a96a3!important}
+html[data-nova-theme=light] body #novaSupplierAccountsDialogHost{background:rgba(16,24,40,.45)}
+html[data-nova-theme=light] body #novaSupplierAccountsDialogHost .nsa-dialog{background:#fff;color:#1b2430;border-color:#e3e8ee;box-shadow:0 12px 40px rgba(16,24,40,.18)}
+html[data-nova-theme=light] body #novaSupplierAccountsDialogHost .nsa-dialog-head{border-bottom-color:#e3e8ee}
+html[data-nova-theme=light] body #novaSupplierAccountsDialogHost .nsa-dialog-head h3{font-size:16px;font-weight:700}
+html[data-nova-theme=light] body #novaSupplierAccountsDialogHost .nsa-field label{color:#566372;font-size:13px}
+html[data-nova-theme=light] body #novaSupplierAccountsDialogHost :is(.nsa-field input,.nsa-field select,.nsa-field textarea){background:#f5f7fa;color:#1b2430;border-color:#d6dde5}
+html[data-nova-theme=light] body #novaSupplierAccountsDialogHost .nsa-check{color:#1b2430}
+html[data-nova-theme=light] body #novaSupplierAccountsDialogHost .nsa-dialog-err{color:#b42318;background:#fdecea;border-color:#f3b4ae}
+html[data-nova-theme=light] body #novaSupplierAccountsDialogHost .nsa-dialog-head .btn-secondary:not(#ux0#ux1#ux2){width:36px;height:36px;min-height:36px;padding:0;background:#fff;color:#566372;border:1px solid #d6dde5}
+html[data-nova-theme=light] body [style*="rgba(0,0,0,.72)"],html[data-nova-theme=light] body [style*="rgba(0,0,0,.6)"]{background:rgba(16,24,40,.45)!important}
+html[data-nova-theme=light] body :is(.btn-secondary.nova-return-btn,#novaSupplierAccountsDialogHost .nsa-dialog-foot .btn-secondary,[id^=novaCust] .btn-secondary,.nova-prod-dlg-card .btn-secondary):not(#ux0#ux1#ux2){background:#f0f2f5;color:#1b2430;border:1px solid #d6dde5}
+html[data-nova-theme=light] body #novaSupplierAccountsDialogHost input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
