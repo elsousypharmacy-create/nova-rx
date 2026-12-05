@@ -21,6 +21,7 @@
     ar: {
       title: 'الجرد',
       startNew: 'ابدأ جرد جديد',
+      intro: 'عدّ الرف بإيدك وقارنه بالرصيد في البرنامج — الفروق بتتسجل وبتتصلّح بعد ما تأكد.',
       continueCount: 'كمّل الجرد',
       toReview: 'مراجعة الفروق',
       openSession: 'جرد مفتوح من',
@@ -88,6 +89,7 @@
     en: {
       title: 'Stock count',
       startNew: 'Start a new count',
+      intro: 'Count the shelf by hand and compare it with the system stock; differences are recorded and corrected when you confirm.',
       continueCount: 'Continue the count',
       toReview: 'Review differences',
       openSession: 'Count open since',
@@ -941,6 +943,7 @@
     if (open) actions.appendChild(button('btn btn-danger nsc-btn nsc-cancel-btn', t('cancelCount'), function () { askCancel(open.id); }));
     head.appendChild(actions);
     card.appendChild(head);
+    if (!open) card.appendChild(el('p', 'nsc-intro', t('intro')));
 
     var rep = el('div', 'nsc-reports');
     rep.appendChild(el('strong', null, t('reports')));

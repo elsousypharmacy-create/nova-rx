@@ -683,3 +683,12 @@ html[data-nova-theme=light] body .nx-rail :is(.nx-fl,[data-nx-filter],.chip) :is
 html[data-nova-theme=light] body [data-exp-state=d30] .nova-exp-date:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[data-nova-theme=light] body [data-exp-state=d90] .nova-exp-date:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#8a4b08!important}
 html[data-nova-theme=light] body #rcvForm :is(.rcv-req,label>b,label>span[style*="color"]):not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b45309!important}
 html body table td>strong:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important}
+/* round 3: search-list price on the type scale */
+html body #suggestionsBox .sugg-price:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
+/* round 3: stock-count landing card — contained, no grey strips */
+html body #novaStockCount:not(#ux0#ux1#ux2#ux3#ux4#ux5){max-width:760px!important;margin:24px auto 0!important;padding:24px!important}
+html body #novaStockCount .nsc-head:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #novaStockCount .nsc-reports:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important}
+html body #novaStockCount .nsc-title:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
+html body #novaStockCount .nsc-intro{margin:0 0 8px;font-size:14px;line-height:1.6;color:#525c68}
+html body #novaStockCount .nsc-reports strong{font-size:16px}
+html body #novaStockCount .nsc-reports .nsc-lot-meta{font-size:14px;color:#525c68}
