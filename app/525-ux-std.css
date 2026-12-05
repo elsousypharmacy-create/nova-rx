@@ -885,3 +885,21 @@ html body.nova-rail .nova-rail-foot #discountControls .ux-disc-one:not(#ux0#ux1#
 html body.nova-rail[data-active-page=sale] .pos-root .top-header .header-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5) span{display:none!important}
 html body.nova-rail[data-active-page=sale] .pos-root .top-header .header-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:36px!important;padding:0!important;justify-content:center!important}
 }
+/* v3.1: cart row — quantity stepper, unit and delete are three separate controls (no single grey block) */
+html body #invoiceTableBody .qty-control:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center!important;gap:0!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;height:auto!important}
+html body #invoiceTableBody .qty-control>:is(.qty-btn,.qty-input):not(#ux0#ux1#ux2#ux3#ux4#ux5){height:38px!important;min-height:38px!important;margin:0!important;background:#fff!important;border:1px solid #c9d2dc!important;color:#1d1d1f!important;box-shadow:none!important}
+html body #invoiceTableBody .qty-control>.qty-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:38px!important;min-width:38px!important;font-size:20px!important;font-weight:700!important}
+html body #invoiceTableBody .qty-control>.qty-input:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:48px!important;border-inline-width:0!important;border-radius:0!important;text-align:center!important;font-weight:700!important;font-size:16px!important}
+html body #invoiceTableBody .qty-control>.qty-btn[data-act=dec]:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:0 10px 10px 0!important}
+html body #invoiceTableBody .qty-control>.qty-btn[data-act=inc]:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:10px 0 0 10px!important}
+html[dir=ltr] body #invoiceTableBody .qty-control>.qty-btn[data-act=dec]:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:10px 0 0 10px!important}
+html[dir=ltr] body #invoiceTableBody .qty-control>.qty-btn[data-act=inc]:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:0 10px 10px 0!important}
+html body #invoiceTableBody .qty-control>.qty-btn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f5f7fa!important}
+html body #invoiceTableBody .qty-control>.nova-frac-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:8px!important;height:38px!important;min-height:38px!important;min-width:72px!important;padding:0 12px!important;border:1px solid #c9d2dc!important;border-radius:10px!important;background:#fff!important;color:#1d1d1f!important;font-weight:600!important;font-size:14px!important}
+html body #invoiceTableBody .qty-control>.btn-icon-del:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:12px!important;width:36px!important;height:36px!important;min-height:36px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#525c68!important;font-size:20px!important}
+html body #invoiceTableBody .qty-control>.btn-icon-del:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fdecec!important;color:#b42318!important}
+html body .invoice-table :is(th,td).col-qty:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:276px!important;min-width:276px!important}
+/* v3.1: receipt footer — three quiet print actions in equal thirds, «فاتورة جديدة» full width and biggest under them (thumb/cursor lands on it) */
+html body #receiptModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+html body #receiptModal .modal-footer>#btnReceiptNewSale:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important;width:100%!important;min-height:52px!important;font-size:16px!important;font-weight:800!important;border-radius:12px!important;margin:0!important}
+html body #receiptModal .modal-footer>.btn-secondary:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;min-height:44px!important;margin:0!important;padding:0 8px!important;background:#fff!important;border:1px solid #c9d2dc!important;color:#1d1d1f!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}

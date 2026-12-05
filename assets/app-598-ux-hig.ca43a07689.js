@@ -83,10 +83,9 @@
     var hasDisc = !!(discRow && discRow.style.display !== 'none' && getComputedStyle(discRow).display !== 'none');
     var rows = [
       [tr('الأصناف', 'Lines'), String(lines.length)],
-      [tr('القطع', 'Pieces'), String(Math.round(pieces * 100) / 100)],
-      [tr('قبل الخصم', 'Before discount'), txt('displaySubtotal')]
+      [tr('القطع', 'Pieces'), String(Math.round(pieces * 100) / 100)]
     ];
-    if (hasDisc) rows.push([tr('الخصم', 'Discount'), txt('displayDiscount')]);
+    if (hasDisc) { rows.push([tr('قبل الخصم', 'Before discount'), txt('displaySubtotal')]); rows.push([tr('الخصم', 'Discount'), txt('displayDiscount')]); }
     var h = '<h3 class="hig-rail-sum-t">' + tr('ملخص الفاتورة', 'Invoice summary') + '</h3><dl>';
     rows.forEach(function (r, i) { h += '<div class="hig-rs-row' + (i === 3 ? ' hig-rs-disc' : '') + '"><dt>' + r[0] + '</dt><dd dir="ltr">' + r[1] + '</dd></div>'; });
     card.innerHTML = h + '</dl>';
