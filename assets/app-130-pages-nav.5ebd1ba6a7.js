@@ -1414,6 +1414,26 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       l.children.length ? l : null, a] };
   }
   var PAGES = {
+    receiving: function (v) {
+      var root = v.querySelector(':scope > .rcv'); if (!root || root.classList.contains('rcv-ws')) return null;
+      var hdr = root.querySelector(':scope > .rcv-head'), ks = root.querySelectorAll(':scope > .rcv-kpis .rcv-kpi');
+      if (!hdr || ks.length < 3) return null;
+      var kv = function (i) { var k = ks[i]; return [txt(k.querySelector('small')), txt(k.querySelector('strong')), txt(k.querySelector('span'))]; };
+      var a = kv(2), b = kv(0), c = kv(1);
+      var s = sum([a[0], a[1]], [[T('فواتير الشهر', 'Invoices this month'), a[2].replace(/[^0-9,]/g, '')], [b[0], b[1]], [c[0], c[1]]]);
+      var proxy = function (sel, cls) {
+        var src = hdr.querySelector(sel); if (!src) return null;
+        var x = document.createElement('button'); x.type = 'button'; x.className = cls; x.innerHTML = src.innerHTML;
+        x.addEventListener('click', function () { var o = v.querySelector('.rcv-head ' + sel); if (o) o.click(); });
+        return x;
+      };
+      var l = document.createElement('div'); l.className = 'nx-list';
+      var ret = document.createElement('button'); ret.type = 'button'; ret.className = 'nx-item'; ret.textContent = T('مرتجع للمورد', 'Supplier return');
+      ret.addEventListener('click', function () { var o = v.querySelector('[data-sret-open]'); if (o) o.click(); });
+      [proxy('[data-rcv=photo]', 'nx-item'), ret].forEach(function (x) { if (x) l.appendChild(x); });
+      hdr.classList.add('nx-gone'); root.querySelector(':scope > .rcv-kpis').classList.add('nx-gone');
+      return { rail: [s, l.children.length ? l : null, acts([proxy('[data-rcv=new]', 'btn btn-primary')])] };
+    },
     customers: function (v) {
       var hdr = v.querySelector(':scope > .nova-page-header'), chips = document.getElementById('novaCustChips');
       if (!hdr || !chips || !hdr.querySelector('#novaFilter')) return null;
@@ -1432,7 +1452,8 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       hdr.classList.add('nx-gone');
       if (per) per.querySelectorAll('[aria-pressed=true]').forEach(function (b) { b.classList.add('active'); });
       var h = document.createElement('h3'); h.className = 'nx-rail-h'; h.textContent = T('الفترة', 'Period');
-      return { rail: [st[0], per && h, per, acts([more, st[1]])] };
+      var k = kpis(v), kk = Object.keys(k)[0], s = kk ? sum([kk, k[kk]], []) : null; if (s) v.classList.add('nx-kpis-moved');
+      return { rail: [st[0], s, per && h, per, acts([more, st[1]])] };
     },
     tools: function (v) {
       var hdr = v.querySelector(':scope > .nova-page-header'), cats = document.getElementById('novaToolsCats');
