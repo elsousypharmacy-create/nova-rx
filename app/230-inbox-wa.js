@@ -553,7 +553,7 @@ function nMuted(){try{return localStorage.getItem('nova.wa.mute')==='1'}catch(e)
 function nPerm(){try{return typeof Notification==='undefined'?'unsupported':String(Notification.permission||'default')}catch(e){return 'unsupported'}}
 function nVis(){return !box.hidden&&!document.hidden}
 function nU(c){if(!nt)return 0;return c&&wa.sel===c.id&&nVis()?0:nt.count(c)}
-function nTotal(cs){cs=cs||convs();var ids={},n=0;cs.forEach(function(c){ids[c.id]=1;if(nU(c)>0)n++});Object.keys(nPushed).forEach(function(k){if(!ids[k]&&nt.count({id:k,messages:[]})>0)n++});return n}
+function nTotal(cs){cs=Array.isArray(cs)?cs:convs();var ids={},n=0;cs.forEach(function(c){ids[c.id]=1;if(nU(c)>0)n++});Object.keys(nPushed).forEach(function(k){if(!ids[k]&&nt.count({id:k,messages:[]})>0)n++});return n}
 function nHead(){return U.notifyHtml(nPerm(),nMuted())}
 function nBeep(){if(nMuted())return false;var t0=Date.now();if(t0-nLastSnd<1500)return false;var C=window.AudioContext||window.webkitAudioContext;if(!C)return false;try{nAc=nAc||new C();if(nAc.state==='suspended'&&nAc.resume)nAc.resume();var t=nAc.currentTime,o=nAc.createOscillator(),g=nAc.createGain();o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(1320,t+0.09);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.15,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.25);o.connect(g);g.connect(nAc.destination);o.start(t);o.stop(t+0.26);nLastSnd=t0;nStat.sounds++;return true}catch(e){return false}}
 /* background + system notifications on => the Service Worker already alerted (system sound); visible => in-app sound */
