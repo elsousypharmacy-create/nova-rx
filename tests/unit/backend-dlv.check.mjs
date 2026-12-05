@@ -119,8 +119,8 @@ assert.equal(j.kpis.delivered, 3); ok('board: custody 485 EGP with the winner, 3
 [s, j] = await call('POST', 'location/decide', { id: req, approve: false }); assert.equal(s, 409); ok('location change: driver requests, only a manager approves, once');
 
 // tenant isolation
-[s, j] = await call('GET', 'board', null, OTHER); assert.equal(s, 403);
-[s] = await call('POST', 'job/ready', { id: B }, OTHER); assert.equal(s, 403); ok('another pharmacy session is refused by this tenant-bound worker');
+[s, j] = await call('GET', 'board', null, OTHER); assert.equal(s, 200); assert.equal(j.jobs.length, 0); assert.equal(j.drivers.length, 0);
+[s] = await call('POST', 'job/ready', { id: B }, OTHER); assert.equal(s, 404); ok('another pharmacy sees none of these jobs and cannot touch them');
 [s] = await call('POST', 'deliver', { id: B }, loserTok); assert.equal(s, 404); ok('a driver cannot act on another driver\'s job');
 // open pharmacy screen (DLV-04): no token from the NOVA origin works; other origins, no origin and driver routes still refuse
 {

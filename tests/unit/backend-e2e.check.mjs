@@ -68,8 +68,8 @@ assert.equal(count('sync_ops', "tenant_id='ten-a'"), 1);
 // pull: session scoped to tenant; change feed rows for the sale
 const sess = async (token, extra) => KV.put('sess:' + (await sha256Hex(token)), JSON.stringify({ user: 'u', role: 'staff', expires: Math.floor(Date.now() / 1000) + 600, refreshExpires: Math.floor(Date.now() / 1000) + 600, reauthAt: Math.floor(Date.now() / 1000), ...extra }));
 const T1 = 'a'.repeat(40), T2 = 'b'.repeat(40);
-await sess(T1, { tenant: 'ten-a', tenantId: 'ten-a', roles: ['Cashier'], tenantBranchIds: sc.branchId ? [sc.branchId] : [], assignedBranchIds: [sc.branchId], activeBranchId: sc.branchId });
-await sess(T2, { tenant: 'ten-b', tenantId: 'ten-b', roles: ['Cashier'], tenantBranchIds: [scB.branchId], assignedBranchIds: [scB.branchId], activeBranchId: scB.branchId });
+await sess(T1, { role: 'cashier', tenant: 'ten-a', tenantId: 'ten-a', roles: ['Cashier'], tenantBranchIds: sc.branchId ? [sc.branchId] : [], assignedBranchIds: [sc.branchId], activeBranchId: sc.branchId });
+await sess(T2, { role: 'cashier', tenant: 'ten-b', tenantId: 'ten-b', roles: ['Cashier'], tenantBranchIds: [scB.branchId], assignedBranchIds: [scB.branchId], activeBranchId: scB.branchId });
 const ins = db.prepare('INSERT INTO change_feed (tenant_id,branch_id,entity,entity_id,deleted,payload_json) VALUES (?,?,?,?,0,?)');
 ins.run('ten-a', sc.branchId, 'sale', sale.saleId, JSON.stringify({ total: 1000 }));
 ins.run('ten-b', scB.branchId, 'sale', 'secret-sale', JSON.stringify({ total: 9 }));

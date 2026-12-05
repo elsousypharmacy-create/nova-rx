@@ -148,10 +148,7 @@ export async function authenticate(request, env, opts) {
   const hash = await sha256Hex(tok);
   const s = await kget(env.KV, 'sess:' + hash);
   if (!s || s.revoked || s.expires <= nowS(opts)) return fail('AUTH_EXPIRED', 'انتهت الجلسة. سجّل الدخول مرة أخرى.', 401);
-  // A tenant-bound Worker must not accept another pharmacy's session, even if KV is shared.
-  if (s.tenantId && env.NOVA_TENANT_ID && s.tenantId !== String(env.NOVA_TENANT_ID)) {
-    return fail('TENANT_MISMATCH', 'الجلسة مرتبطة بصيدلية أخرى.', 403);
-  }
+  // One Worker serves several pharmacies (multi-tenant): a session is scoped by its own tenantId, never by NOVA_TENANT_ID.
   return { session: s, hash };
 }
 
@@ -197,9 +194,6 @@ export async function refresh(env, body, opts) {
   const ref = await kget(kv, 'ref:' + rh);
   const s = ref && (await kget(kv, 'sess:' + ref.access));
   if (!s || s.refreshExpires <= t || s.refreshHash !== rh) return fail('AUTH_EXPIRED', 'انتهت الجلسة. سجّل الدخول مرة أخرى.', 401);
-  if (s.tenantId && env.NOVA_TENANT_ID && s.tenantId !== String(env.NOVA_TENANT_ID)) {
-    return fail('TENANT_MISMATCH', 'الجلسة مرتبطة بصيدلية أخرى.', 403);
-  }
   const user = await getUser(env, s.user);
   await dropSession(kv, ref.access, s); // rotate: old refresh token is single-use
   if (!user || !user.active) return fail('AUTH_EXPIRED', 'انتهت الجلسة. سجّل الدخول مرة أخرى.', 401);
