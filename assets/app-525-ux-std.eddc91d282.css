@@ -576,3 +576,5 @@ html body .invoice-table :is(th,td).col-price:not(#ux0#ux1#ux2#ux3#ux4#ux5){widt
 html body .invoice-table :is(th,td).col-disc:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:80px}
 html body .invoice-table :is(th,td).col-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:110px}
 }
+html body input[type=number]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::-webkit-inner-spin-button,html body input[type=number]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+html body input[type=number]:not(#ux0#ux1#ux2#ux3#ux4#ux5){-moz-appearance:textfield;appearance:textfield}

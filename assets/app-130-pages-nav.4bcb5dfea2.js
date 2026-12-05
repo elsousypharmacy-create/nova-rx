@@ -1425,7 +1425,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       if (!hdr || !form) return null;
       var st = subTabs(v), per = list(v.querySelector(':scope > .nova-inv-per'), '.chip'), more = hdr.querySelector('.nova-kebab');
       form.classList.add('nx-top-search');
-      if (more) more.classList.add('nx-tool-more');
+      if (more) { more.classList.add('nx-tool-more'); var mS = more.querySelector('summary'); if (mS && /^s*[⋯…]+s*$/.test(mS.textContent)) mS.textContent = T('المزيد', 'More'); }
       hdr.classList.add('nx-gone');
       if (per) per.querySelectorAll('[aria-pressed=true]').forEach(function (b) { b.classList.add('active'); });
       var h = document.createElement('h3'); h.className = 'nx-rail-h'; h.textContent = T('الفترة', 'Period');
