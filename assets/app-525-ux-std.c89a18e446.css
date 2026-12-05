@@ -617,3 +617,6 @@ html body .nova-shift-modal-card .nso-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){disp
 html body .nova-shift-modal-card .nso-actions .btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:48px!important;font-size:16px!important;font-weight:700!important;border-radius:12px!important}
 html body .nova-shift-modal-card .nso-actions .btn-primary:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-1;background:#15803d!important;color:#fff!important;border:0!important}
 html body .nova-shift-modal-card .nso-actions .btn-secondary:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important}
+html body #novaCustDetail .nova-cd-inv:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#1d1d1f!important;background:none!important;border-radius:0!important}
+html body #novaCustDetail .nova-cd-inv:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f5f7fa!important}
+html body #novaCustDetail .nova-cd-inv bdi:first-child{color:#0b5f86}

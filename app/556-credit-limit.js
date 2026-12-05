@@ -78,10 +78,7 @@
   function fmtMoney(n) {
     if (n === null || n === undefined || !isFinite(n)) return '—';
     var v = round2(n);
-    if (window.NovaFmt && typeof window.NovaFmt.money === 'function') {
-      return window.NovaFmt.money(v);
-    }
-    return v.toFixed(2) + ' ج.م';
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
   }
 
   function escHtml(s) {
