@@ -762,3 +762,5 @@ html body #novaPageView .nova-inv-panel .nova-invoice-row td:is([data-label="ا�
 /* round 5: return dialog — "return all" is a quiet link-style action */
 html body #novaRetAll:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;border:0!important;color:#0b5f86!important;font-weight:700!important;padding:0 4px!important;min-height:36px!important;box-shadow:none!important}
 html body #novaRetAll:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){text-decoration:underline}
+/* round 5: settings is one calm column (no lone half-width cards) */
+html body .nova-settings-grid>.nova-setting-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important}
