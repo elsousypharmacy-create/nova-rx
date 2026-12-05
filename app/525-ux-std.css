@@ -699,3 +699,8 @@ html body #rcvTitle:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
 html body .nova-invoice-row .nova-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:1!important}
 /* round 3: rail "المزيد" label fills its button */
 html body .nova-kebab.nx-tool-more>summary:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;min-width:0!important;height:100%!important;background:transparent!important;border:0!important;display:flex!important;align-items:center;justify-content:center;font-size:14px!important;font-weight:700}
+/* round 4: programmatic focus on page sections must not draw a ring (inputs/buttons keep theirs) */
+html body #novaPageView [tabindex="-1"]:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #novaPageView [tabindex="-1"]:focus-visible:not(#ux0#ux1#ux2#ux3#ux4#ux5){outline:none!important;box-shadow:none!important}
+/* round 4: customer-search mode is unmistakable (F3) */
+html body #mainSearchInput[placeholder^="اسم العميل"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f4fa!important;border-color:#0b5f86!important}
+html body #mainSearchInput[placeholder^="اسم العميل"]::placeholder{color:#0b5f86!important;opacity:1}
