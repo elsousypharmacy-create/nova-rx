@@ -692,3 +692,6 @@ html body #novaStockCount .nsc-title:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20p
 html body #novaStockCount .nsc-intro{margin:0 0 8px;font-size:14px;line-height:1.6;color:#525c68}
 html body #novaStockCount .nsc-reports strong{font-size:16px}
 html body #novaStockCount .nsc-reports .nsc-lot-meta{font-size:14px;color:#525c68}
+/* round 3: zero counts readable; receiving dialog title on scale */
+html body .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5)>*{color:#525c68!important}
+html body #rcvTitle:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
