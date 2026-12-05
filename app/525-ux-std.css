@@ -695,3 +695,7 @@ html body #novaStockCount .nsc-reports .nsc-lot-meta{font-size:14px;color:#525c6
 /* round 3: zero counts readable; receiving dialog title on scale */
 html body .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5)>*{color:#525c68!important}
 html body #rcvTitle:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
+/* round 3: invoice row actions always visible (was hover-only) */
+html body .nova-invoice-row .nova-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:1!important}
+/* round 3: rail "المزيد" label fills its button */
+html body .nova-kebab.nx-tool-more>summary:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;min-width:0!important;height:100%!important;background:transparent!important;border:0!important;display:flex!important;align-items:center;justify-content:center;font-size:14px!important;font-weight:700}
