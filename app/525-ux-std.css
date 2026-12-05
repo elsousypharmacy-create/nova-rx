@@ -644,3 +644,8 @@ html body #suggestionsBox .sugg-meta .sugg-stock:not(#ux0#ux1#ux2#ux3#ux4#ux5){d
 html body #suggestionsBox .sugg-meta .sugg-stock[data-stock-zero=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318}
 html body #suggestionsBox .sugg-meta .sugg-tag[data-hl=barcode]:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px}
 html body #suggestionsBox .sugg-meta .sugg-stock[data-stock-known=false]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+/* APPLE-AUDIT P1-17: contrast to WCAG AA (4.5:1) on small texts */
+html[data-nova-theme=light] body #btnCheckout .kbd-hint:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#0b3d20!important;color:#fff!important}
+html[data-nova-theme=light] body .rcv-missing:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b45309!important}
+html[data-nova-theme=light] body .rcv-dlg-f .rcv-msg:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318!important}
+html[data-nova-theme=light] body .nx-rail .nx-fl b:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[data-nova-theme=light] body .nx-rail [class*=chip] small:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#566372!important}

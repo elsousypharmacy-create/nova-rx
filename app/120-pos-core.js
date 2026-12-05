@@ -1174,10 +1174,10 @@
           elements.searchModeTag.className = "search-mode-tag customer";
           elements.searchModeTag.textContent = "Customer";
           const customerPh = "Search customer by name or phone... (Press Enter to skip)";
-          elements.mainSearchInput.placeholder = customerPh;
+          elements.mainSearchInput.placeholder = novaEn() ? customerPh : "اسم العميل أو رقم موبايله، أو Enter للتخطي";
           // Keep i18n cache in sync so MutationObserver apply() does not restore the previous mode's placeholder.
           elements.mainSearchInput.dataset.novaOriginalplaceholder = customerPh;
-          elements.searchHintText.textContent = "Enter: Select / Skip";
+          elements.searchHintText.textContent = novaEn() ? "Enter: Select / Skip" : "Enter: اختيار / تخطي";
         } else {
           elements.modePill.className = "status-pill product-mode";
           elements.modePillText.textContent = "Product / Barcode Scan Mode";
