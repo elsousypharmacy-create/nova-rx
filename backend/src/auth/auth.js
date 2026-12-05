@@ -63,7 +63,13 @@ export async function getUser(env, username) {
     let u;
     try { u = await findUser(env, username); } catch { return null; } // D1 unreachable: fail closed
     if (u) return u;
+    // Unscoped legacy KV accounts may only migrate into an unambiguous single-tenant DB.
+    // In a shared DB, the same username/password must never bootstrap another pharmacy.
+    let tenants;
+    try { tenants = await env.DB.prepare('SELECT COUNT(*) AS n FROM tenants').bind().first(); } catch { return null; }
+    if (!tenants || ![0, 1].includes(Number(tenants.n))) return null;
     const k = await kget(env.KV, 'user:' + username);
+    if (k?.tenantId && k.tenantId !== tenantOfEnv(env)) return null;
     return k && k.active !== false && k.password_hash ? { ...k, legacy: true } : null;
   }
   return kget(env.KV, 'user:' + username);
@@ -142,6 +148,10 @@ export async function authenticate(request, env, opts) {
   const hash = await sha256Hex(tok);
   const s = await kget(env.KV, 'sess:' + hash);
   if (!s || s.revoked || s.expires <= nowS(opts)) return fail('AUTH_EXPIRED', 'انتهت الجلسة. سجّل الدخول مرة أخرى.', 401);
+  // A tenant-bound Worker must not accept another pharmacy's session, even if KV is shared.
+  if (s.tenantId && env.NOVA_TENANT_ID && s.tenantId !== String(env.NOVA_TENANT_ID)) {
+    return fail('TENANT_MISMATCH', 'الجلسة مرتبطة بصيدلية أخرى.', 403);
+  }
   return { session: s, hash };
 }
 
@@ -164,11 +174,19 @@ export async function logout(request, env, opts) {
 }
 
 // Revoke every session of a user (and trusted devices are not auto-trusted afterwards).
-export async function revokeUserSessions(kv, username) {
+const tenantOfEnv = (env) => String(env.NOVA_TENANT_ID || 'default');
+
+export async function revokeUserSessions(kv, username, tenantId) {
   const idx = (await kget(kv, 'usess:' + username)) || [];
-  for (const h of idx) { const s = await kget(kv, 'sess:' + h); await dropSession(kv, h, s); }
-  await kv.delete('usess:' + username);
-  return idx.length;
+  const kept = []; let revoked = 0;
+  for (const h of idx) {
+    const s = await kget(kv, 'sess:' + h);
+    if (tenantId && s?.tenantId && s.tenantId !== tenantId) { kept.push(h); continue; }
+    await dropSession(kv, h, s); revoked++;
+  }
+  if (kept.length) await kput(kv, 'usess:' + username, kept);
+  else await kv.delete('usess:' + username);
+  return revoked;
 }
 
 export async function refresh(env, body, opts) {
@@ -179,6 +197,9 @@ export async function refresh(env, body, opts) {
   const ref = await kget(kv, 'ref:' + rh);
   const s = ref && (await kget(kv, 'sess:' + ref.access));
   if (!s || s.refreshExpires <= t || s.refreshHash !== rh) return fail('AUTH_EXPIRED', 'انتهت الجلسة. سجّل الدخول مرة أخرى.', 401);
+  if (s.tenantId && env.NOVA_TENANT_ID && s.tenantId !== String(env.NOVA_TENANT_ID)) {
+    return fail('TENANT_MISMATCH', 'الجلسة مرتبطة بصيدلية أخرى.', 403);
+  }
   const user = await getUser(env, s.user);
   await dropSession(kv, ref.access, s); // rotate: old refresh token is single-use
   if (!user || !user.active) return fail('AUTH_EXPIRED', 'انتهت الجلسة. سجّل الدخول مرة أخرى.', 401);

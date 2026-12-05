@@ -7,7 +7,7 @@ import { scopeFromSession } from './security/tenant.js';
 export const deliveryEnabled = (env) => !!env && String(env.NOVA_DELIVERY) === '1';
 export const FAILURE_REASONS = ['no_answer', 'wrong_address', 'refused', 'unavailable', 'other'];
 const NEXT = { new: ['assigned'], assigned: ['picked_up', 'assigned'], picked_up: ['delivered', 'failed'], delivered: ['collected'], failed: ['assigned'], collected: [] };
-const MANAGER = ['owner', 'pharmacist'];
+const MANAGER = ['owner', 'manager', 'pharmacist'];
 const str = (v, max) => (typeof v === 'string' && v.trim().length > 0 && v.length <= max ? v : null);
 
 class DeliveryError extends Error {
@@ -118,6 +118,7 @@ export function registerDeliveryRoutes(route, { errorResponse }, { authenticate 
     const a = await authenticate(request, env);
     if (a.fail) return errorResponse(a.fail.code, a.fail.message_ar, a.fail.status, requestId);
     const s = a.session;
+    if (s.driverId) return errorResponse('DELIVERY_FORBIDDEN', 'الطيار يستخدم مسارات التوصيل الخاصة به.', 403, requestId);
     const sc = scopeFromSession({
       actorId: s.user, tenantId: s.tenantId, roles: s.roles || [], tenantBranchIds: s.tenantBranchIds,
       assignedBranchIds: s.assignedBranchIds, activeBranchId: s.activeBranchId,
@@ -129,7 +130,7 @@ export function registerDeliveryRoutes(route, { errorResponse }, { authenticate 
       if (!body || typeof body !== 'object' || Array.isArray(body)) return errorResponse('DELIVERY_BAD_REQUEST', 'بيانات التوصيل غير صالحة.', 400, requestId);
     }
     try {
-      const c = { actor: s.user, roles: s.roles || (s.role ? [s.role] : []) };
+      const c = { actor: s.user, roles: s.role ? [s.role] : (s.roles || []) };
       return { ok: true, ...(await handler({ db: env.DB, t: sc.tenantId, body, url, c })), requestId };
     } catch (e) {
       if (e instanceof DeliveryError) return errorResponse(e.code, e.message_ar, e.status, requestId);

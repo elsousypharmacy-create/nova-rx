@@ -1,5 +1,6 @@
 // SEC-05: security headers, CSRF, KV token-bucket rate limits, log redaction, owner data export.
 // No network, no deps. Flag NOVA_HARDENING=1 (default OFF => handle() behaves exactly as before).
+import { syncScope } from '../sync-scope.js';
 export function hardeningEnabled(env) { return !!env && String(env.NOVA_HARDENING) === '1'; }
 
 export const SECURITY_HEADERS = Object.freeze({
@@ -104,10 +105,12 @@ export function safeLog(entry, sink = console.log) { try { sink(JSON.stringify(r
 // ---- Owner data export (re-auth required). Tables are a fixed whitelist; secrets stripped. ----
 export const EXPORT_TABLES = Object.freeze(['tenants', 'branches', 'users', 'roles', 'products', 'customers', 'suppliers', 'sales', 'sale_items', 'payments', 'purchase_orders', 'journal_entries', 'journal_lines']);
 
-export async function buildExport(db) {
+export async function buildExport(db, tenantId) {
+  if (typeof tenantId !== 'string' || !tenantId) throw new Error('EXPORT_SCOPE_REQUIRED');
   const data = {};
   for (const t of EXPORT_TABLES) {
-    try { data[t] = redact((await db.prepare('SELECT * FROM ' + t).all()).results || []); } catch { data[t] = []; }
+    const column = t === 'tenants' ? 'id' : 'tenant_id';
+    data[t] = redact((await db.prepare('SELECT * FROM ' + t + ' WHERE ' + column + ' = ?').bind(tenantId).all()).results || []);
   }
   return data;
 }
@@ -120,7 +123,9 @@ export function registerExportRoute(route, { json, errorResponse }, { authentica
     if (normalizeRole(a.session.role) !== 'owner') return errorResponse('PERMISSION_DENIED', 'ليست لديك صلاحية لهذه العملية.', 403, ctx.requestId);
     const re = requireReauth(a.session);
     if (re.fail) return errorResponse(re.fail.code, re.fail.message_ar, re.fail.status, ctx.requestId);
-    const data = ctx.env.DB ? await buildExport(ctx.env.DB) : {};
+    const sc = await syncScope(ctx.env, a.session, ctx.request, ctx.requestId);
+    if (!sc.ok) return errorResponse(sc.code, sc.message_ar, sc.status, ctx.requestId);
+    const data = ctx.env.DB ? await buildExport(ctx.env.DB, sc.tenantId) : {};
     return json({ ok: true, exportedAt: new Date().toISOString(), data, requestId: ctx.requestId }, 200, { 'X-Request-Id': ctx.requestId, 'Content-Disposition': 'attachment; filename="nova-export.json"' });
   });
 }

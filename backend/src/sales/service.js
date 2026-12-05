@@ -3,6 +3,7 @@
 // Stock = SUM(inventory_movements.qty_delta) (append-only ledger); DB triggers (0003/0005) enforce
 // returns <= sold, no negative stock, and no delete/rewrite of completed financial records (reversal rows instead).
 // Money = integer minor units. No network. Errors: { ok:false, status, code, message_ar, requestId }.
+import { findProduct, ProductCodeError } from '../products/identity.js';
 export const salesWritesEnabled = (env) => !!env && String(env.NOVA_SALES_WRITES) === '1' && !!env.DB;
 
 const MSG = {
@@ -12,6 +13,8 @@ const MSG = {
   RETURN_EXCEEDS_SOLD: ['كمية المرتجع تتجاوز الكمية المباعة.', 409],
   PAYMENT_MISMATCH: ['مجموع الدفعات لا يطابق إجمالي الفاتورة.', 400],
   NOT_FOUND: ['السجل غير موجود.', 404],
+  PRODUCT_CODE_AMBIGUOUS: ['كود الصنف مرتبط بأكثر من صنف. راجع الربط.', 409],
+  PRODUCT_LEGACY_SCOPE: ['مرجع الصنف القديم يحتاج مراجعة نطاق الصيدلية قبل المتابعة.', 409],
   SALE_NOT_COMPLETED: ['الفاتورة ملغاة بالفعل.', 409],
   VOID_HAS_RETURNS: ['لا يمكن إلغاء فاتورة لها مرتجعات.', 409],
   ALREADY_REVERSED: ['تم عكس هذه الحركة مسبقاً.', 409],
@@ -51,8 +54,10 @@ function journal(db, S, memo, refType, refId, debit, credit, amount) {
 
 // Stock on hand, derived from the ledger only.
 export async function stockOnHand(env, scope, productId) {
+  const product = await findProduct(env.DB, scope, productId);
+  if (!product) return 0;
   const r = await env.DB.prepare('SELECT COALESCE(SUM(qty_delta),0) AS qty FROM inventory_movements WHERE tenant_id=? AND branch_id=? AND product_id=?')
-    .bind(scope.tenantId, scope.branchId, productId).first();
+    .bind(scope.tenantId, scope.branchId, product.id).first();
   return r ? r.qty : 0;
 }
 
@@ -70,8 +75,12 @@ export async function recordStockMovement(env, scope, input, requestId, actor = 
   if (!['receipt', 'adjustment'].includes(i.kind) || !Number.isSafeInteger(delta) || delta === 0 || typeof i.productId !== 'string'
     || (i.kind === 'receipt' && delta < 0) || !nonNegInt(i.unitCostMinor ?? 0)) return fail('BAD_REQUEST', requestId);
   const S = { tenant_id: scope.tenantId, branch_id: scope.branchId };
+  let product;
+  try { product = await findProduct(env.DB, scope, i.productId); }
+  catch (e) { if (e instanceof ProductCodeError) return fail(e.code === 'SYNC_PRODUCT_LEGACY_SCOPE' ? 'PRODUCT_LEGACY_SCOPE' : 'PRODUCT_CODE_AMBIGUOUS', requestId); throw e; }
+  if (!product) return fail('NOT_FOUND', requestId);
   const id = uid('mv');
-  return exec(env, [ins(env.DB, 'inventory_movements', { id, ...S, product_id: i.productId, kind: i.kind, qty_delta: delta,
+  return exec(env, [ins(env.DB, 'inventory_movements', { id, ...S, product_id: product.id, kind: i.kind, qty_delta: delta,
     unit_cost_minor: i.unitCostMinor ?? 0, ref_type: 'manual', ref_id: null, note: i.note || null, created_by: actor })], requestId, { movementId: id });
 }
 
@@ -95,8 +104,12 @@ export async function createSale(env, scope, input, requestId, actor = null, opt
   const db = env.DB, S = { tenant_id: scope.tenantId, branch_id: scope.branchId }, saleId = (opts && opts.saleId) || uid('sale');
   const st = [ins(db, 'sales', { id: saleId, ...S, customer_id: i.customerId || null, cashier_session_id: i.cashierSessionId || null, total_minor: total, discount_minor: disc, status: 'completed' })];
   for (const it of items) {
-    st.push(ins(db, 'sale_items', { id: uid('si'), ...S, sale_id: saleId, product_id: it.productId, qty: it.qty, unit_price_minor: it.unitPriceMinor }));
-    st.push(ins(db, 'inventory_movements', { id: uid('mv'), ...S, product_id: it.productId, kind: 'sale', qty_delta: -it.qty, ref_type: 'sale', ref_id: saleId, created_by: actor }));
+    let product;
+    try { product = await findProduct(db, scope, it.productId); }
+    catch (e) { if (e instanceof ProductCodeError) return fail(e.code === 'SYNC_PRODUCT_LEGACY_SCOPE' ? 'PRODUCT_LEGACY_SCOPE' : 'PRODUCT_CODE_AMBIGUOUS', requestId); throw e; }
+    if (!product) return fail('NOT_FOUND', requestId);
+    st.push(ins(db, 'sale_items', { id: uid('si'), ...S, sale_id: saleId, product_id: product.id, qty: it.qty, unit_price_minor: it.unitPriceMinor }));
+    st.push(ins(db, 'inventory_movements', { id: uid('mv'), ...S, product_id: product.id, kind: 'sale', qty_delta: -it.qty, ref_type: 'sale', ref_id: saleId, created_by: actor }));
   }
   for (const p of pays) st.push(ins(db, 'payments', { id: uid('pay'), ...S, sale_id: saleId, method: p.method, amount_minor: p.amountMinor }));
   if (total > 0) st.push(...journal(db, S, 'sale', 'sale', saleId, '1000', '4000', total));

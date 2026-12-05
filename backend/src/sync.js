@@ -1,9 +1,12 @@
 // N101: POST /api/v1/sync/push. Flag NOVA_SYNC=1 (default OFF) + NOVA_AUTH session + DB binding. No network.
 // Ops: {key, kind:'ledger'|'master', entity, id?, payload, baseVersion?}. An op without kind (offline-outbox entry) is a ledger 'invoice'.
-import { authenticate } from './auth/auth.js';
+import { authenticate, sha256Hex } from './auth/auth.js';
 import { audit } from './audit.js';
 import { createSale, returnSale, salesWritesEnabled } from './sales/service.js';
 import { syncScope } from './sync-scope.js';
+import { decide } from './auth/permissions.js';
+import { findProduct, planProduct, ProductCodeError } from './products/identity.js';
+import { SOURCE as OPENING_SOURCE, normalizeExpiry, internalLot, openingKey, receiptSignature } from '../../opening-stock-import.mjs';
 
 // S1-02: with NOVA_SALES_WRITES=1 a ledger 'invoice' op is also applied as a real sale + stock movements, and a
 // change_feed row is written so /sync/pull returns it on the other devices. Everything (sale, stock, sync_ledger,
@@ -60,9 +63,11 @@ async function applyInvoice(db, tenant, op, id, data, ctx) {
     if (prior) return { ...JSON.parse(prior.result_json), duplicate: true };
   }
   if (r.code === 'INSUFFICIENT_STOCK') return { status: 'conflict', code: 'SYNC_STOCK_CONFLICT', message_ar: r.message_ar, transient: true };
+  if (r.code === 'PRODUCT_CODE_AMBIGUOUS') return { status: 'conflict', code: 'SYNC_PRODUCT_AMBIGUOUS', message_ar: r.message_ar, transient: true };
+  if (r.code === 'PRODUCT_LEGACY_SCOPE') return { status: 'conflict', code: 'SYNC_PRODUCT_LEGACY_SCOPE', message_ar: r.message_ar, transient: true };
   // The product is not on the server yet (opening stock / receipt not synced): the write fails on the product reference. That is a
   // "wait for stock" case, NOT a permanent refusal (a cached rejection would keep this invoice rejected even after the stock arrives).
-  if (r.code === 'WRITE_FAILED') return { status: 'conflict', code: 'SYNC_STOCK_CONFLICT', message_ar: 'الصنف غير مسجّل على الخادم بعد (الرصيد الافتتاحي أو الاستلام لم يصل).', transient: true };
+  if (r.code === 'WRITE_FAILED' || r.code === 'NOT_FOUND') return { status: 'conflict', code: 'SYNC_STOCK_CONFLICT', message_ar: 'الصنف غير مسجّل على الخادم بعد (الرصيد الافتتاحي أو الاستلام لم يصل).', transient: true };
   return rej('SYNC_SALE_REJECTED', r.message_ar);
 }
 
@@ -102,8 +107,9 @@ async function applyReturn(db, tenant, op, id, data, ctx) {
     if (!code || !Number.isInteger(qty) || qty <= 0) {
       return rej('SYNC_RETURN_INVALID', 'سطر المرتجع غير صالح.');
     }
-    const si = await db.prepare('SELECT id FROM sale_items WHERE sale_id = ? AND product_id = ? AND tenant_id = ? AND branch_id = ?')
-      .bind(saleId, code, ctx.scope.tenantId, ctx.scope.branchId).first();
+    const product = await findProduct(db, ctx.scope, code);
+    const si = product && await db.prepare('SELECT id FROM sale_items WHERE sale_id = ? AND product_id = ? AND tenant_id = ? AND branch_id = ?')
+      .bind(saleId, product.id, ctx.scope.tenantId, ctx.scope.branchId).first();
     if (!si) {
       return rej('SYNC_RETURN_INVALID', 'الصنف غير موجود في الفاتورة الأصلية.');
     }
@@ -198,11 +204,13 @@ async function applyReceipt(db, tenant, op, id, data, ctx) {
     }
 
     const unitCostMinor = Math.round(price * 100);
+    const name = typeof ln.name === 'string' && ln.name.trim() ? ln.name.trim().slice(0, 200) : code;
     const unit = typeof ln.unit === 'string' && ln.unit ? ln.unit : 'box';
     const perBox = Number.isFinite(Number(ln.perBox)) && Number(ln.perBox) > 0 ? Number(ln.perBox) : 1;
 
     normLines.push({
       code,
+      name,
       qty,
       unitCostMinor,
       lot,
@@ -214,30 +222,30 @@ async function applyReceipt(db, tenant, op, id, data, ctx) {
   }
 
   const { tenantId, branchId } = ctx.scope;
+  const opening = payload.source === OPENING_SOURCE;
   const createdBy = (typeof ctx.actor === 'string' ? ctx.actor : (ctx.actor && (ctx.actor.id || ctx.actor.username || ctx.actor.sub))) || null;
   const stmts = [];
   const feedItems = [];
 
   for (const ln of normLines) {
+    const product = await planProduct(db, ctx.scope, ln.code, ln.name);
     const btId = 'bt_' + crypto.randomUUID();
     const mvId = 'mv_' + crypto.randomUUID();
 
-    stmts.push(
-      db.prepare(
-        'INSERT OR IGNORE INTO products (id, tenant_id, branch_id, sku, name_ar) VALUES (?, ?, ?, ?, ?)'
-      ).bind(ln.code, tenantId, branchId, ln.code, ln.code)
-    );
+    stmts.push(...product.statements);
 
     stmts.push(
       db.prepare(
         'INSERT INTO inventory_batches (id, tenant_id, branch_id, product_id, batch_no, expiry_date, qty_on_hand, cost_minor) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(tenant_id, branch_id, product_id, batch_no) DO UPDATE SET qty_on_hand = qty_on_hand + excluded.qty_on_hand'
-      ).bind(btId, tenantId, branchId, ln.code, ln.lot, ln.expiry, ln.qty, ln.unitCostMinor)
+      ).bind(btId, tenantId, branchId, product.id, ln.lot, ln.expiry, ln.qty, ln.unitCostMinor)
     );
 
     stmts.push(
       db.prepare(
-        "INSERT INTO inventory_movements (id, tenant_id, branch_id, product_id, batch_id, kind, qty_delta, unit_cost_minor, ref_type, ref_id, created_by) SELECT ?, ?, ?, ?, b.id, 'receipt', ?, ?, 'stock_receipt', ?, ? FROM inventory_batches b WHERE b.tenant_id = ? AND b.branch_id = ? AND b.product_id = ? AND b.batch_no = ?"
-      ).bind(mvId, tenantId, branchId, ln.code, ln.qty, ln.unitCostMinor, id, createdBy, tenantId, branchId, ln.code, ln.lot)
+        "INSERT INTO inventory_movements (id, tenant_id, branch_id, product_id, batch_id, kind, qty_delta, unit_cost_minor, ref_type, ref_id, created_by) SELECT ?, ?, ?, ?, b.id, 'receipt', " +
+        (opening ? "CASE WHEN (SELECT COALESCE(SUM(qty_delta),0) FROM inventory_movements WHERE tenant_id=? AND branch_id=? AND product_id=?)=? THEN ? ELSE 0 END" : '?') +
+        ", ?, 'stock_receipt', ?, ? FROM inventory_batches b WHERE b.tenant_id = ? AND b.branch_id = ? AND b.product_id = ? AND b.batch_no = ?"
+      ).bind(mvId, tenantId, branchId, product.id, ...(opening ? [tenantId, branchId, product.id, payload.expectedQty, ln.qty] : [ln.qty]), ln.unitCostMinor, id, createdBy, tenantId, branchId, product.id, ln.lot)
     );
 
     feedItems.push({
@@ -255,10 +263,11 @@ async function applyReceipt(db, tenant, op, id, data, ctx) {
     receiptId: id,
     poId: payload.poId ? String(payload.poId) : '',
     ref: payload.ref ? String(payload.ref) : '',
-    items: feedItems
+    items: feedItems,
+    ...(opening ? { source: OPENING_SOURCE, openingScope: payload.openingScope, expectedQty: payload.expectedQty } : {})
   });
 
-  const opResult = { status: 'applied', receiptId: id };
+  const opResult = { status: 'applied', receiptId: id, ...(ctx.productRetryOf ? { recoveredFrom: ctx.productRetryOf } : {}) };
   const opResultJson = JSON.stringify(opResult);
 
   stmts.push(
@@ -293,6 +302,7 @@ async function applyReceipt(db, tenant, op, id, data, ctx) {
         return { ...stored, duplicate: true };
       }
     } catch (_) {}
+    if (opening) return { status: 'conflict', code: 'SYNC_OPENING_STOCK_CHANGED', message_ar: 'الرصيد السابق لا يطابق الاستلام أو تعذّر الحفظ. الاستلام معلّق للمراجعة.', transient: true };
     return rej('SYNC_WRITE_FAILED', 'تعذّر حفظ الاستلام.');
   }
 }
@@ -325,8 +335,46 @@ async function one(db, tenant, op, ctx) {
   if (!KEY_RE.test(id)) return rej('SYNC_OP_INVALID', 'معرّف السجل غير صالح.');
   const data = JSON.stringify(op.payload);
 
+  if (op.payload.source === OPENING_SOURCE) {
+    const p = op.payload, l = p.lines?.[0];
+    if (!salesWritesEnabled(ctx?.env)) return rej('SYNC_OPENING_DISABLED', 'تسجيل استلامات الرصيد غير مفعّل؛ الاستلام لم يُطبّق.');
+    if (!ctx?.scope || p.openingScope?.tenantId !== ctx.scope.tenantId || p.openingScope?.branchId !== ctx.scope.branchId) return rej('TENANT_MISMATCH', 'استلام CSV مرتبط بنطاق صيدلية آخر.');
+    try {
+      if (kind !== 'ledger' || entity !== 'stock_receipt' || p.lines.length !== 1 || !Number.isSafeInteger(p.expectedQty) || p.expectedQty < 0 ||
+          !Number.isSafeInteger(l.perBox) || l.perBox <= 0 || !Number.isSafeInteger(l.qty) || l.qty <= 0 || l.qty % l.perBox ||
+          typeof l.code !== 'string' || !/^\d{1,64}$/.test(l.code) || !VALID_UNITS.has(l.unit) || typeof l.price !== 'number' || l.price < 0 ||
+          !Number.isSafeInteger(Math.round(l.price * 100)) || Math.abs(l.price * 100 - Math.round(l.price * 100)) > 1e-7 ||
+          normalizeExpiry(l.expiry) !== l.expiry || internalLot(l.expiry) !== l.lot || await openingKey(l.code,l.expiry,ctx.scope) !== op.key || id !== op.key) throw Error('invalid');
+    } catch { return rej('SYNC_OPENING_INVALID', 'بيانات الرصيد الافتتاحي أو الصلاحية غير صالحة.'); }
+  }
+
   const prior = await db.prepare('SELECT result_json FROM sync_ops WHERE tenant_id=? AND op_key=?').bind(tenant, op.key).first();
-  if (prior) return { ...JSON.parse(prior.result_json), duplicate: true };
+  if (prior) {
+    const saved = JSON.parse(prior.result_json);
+    if (op.payload.source === OPENING_SOURCE && saved.status === 'applied') {
+      const old = await db.prepare("SELECT payload_json FROM sync_ledger WHERE tenant_id=? AND entity='stock_receipt' AND id=?").bind(tenant,id).first();
+      if (!old || receiptSignature(JSON.parse(old.payload_json)) !== receiptSignature(op.payload)) return { status: 'conflict', code: 'SYNC_OPENING_MISMATCH', message_ar: 'نفس الباركود والصلاحية له استلام مختلف. لن يُضاف الرصيد أو يُستبدل.' };
+    }
+    // A previous barcode collision refusal has no committed receipt. Preserve that original result,
+    // and record the corrected apply under a separate deterministic key, without touching the outbox.
+    if (saved.status === 'rejected' && saved.code === 'SYNC_PRODUCT_SCOPE' && kind === 'ledger' &&
+        entity === 'stock_receipt' && ctx?.scope && salesWritesEnabled(ctx.env)) {
+      const retryKey = 'barcode_v1:' + await sha256Hex(JSON.stringify([tenant, op.key, id]));
+      const retry = await db.prepare('SELECT result_json FROM sync_ops WHERE tenant_id=? AND op_key=?').bind(tenant, retryKey).first();
+      if (retry) {
+        const result = JSON.parse(retry.result_json);
+        return result.recoveredFrom === op.key ? { ...result, duplicate: true }
+          : { status: 'conflict', code: 'SYNC_PRODUCT_RECONCILIATION_REQUIRED', message_ar: 'راجع نتيجة الاستلام السابقة قبل إعادة المحاولة.' };
+      }
+      const materialized = await db.prepare("SELECT 1 AS x FROM sync_ledger WHERE tenant_id=? AND entity='stock_receipt' AND id=? UNION SELECT 1 AS x FROM inventory_movements WHERE tenant_id=? AND ref_type='stock_receipt' AND ref_id=? LIMIT 1")
+        .bind(tenant, id, tenant, id).first();
+      if (materialized) return { status: 'conflict', code: 'SYNC_PRODUCT_RECONCILIATION_REQUIRED', message_ar: 'الاستلام له أثر سابق ويحتاج مراجعة، لن يضاف الرصيد مرة أخرى.' };
+      const result = await applyReceipt(db, tenant, { ...op, key: retryKey }, id, data, { ...ctx, productRetryOf: op.key });
+      const { transient, ...out } = result;
+      return out;
+    }
+    return { ...saved, duplicate: true };
+  }
 
   let res;
   if (kind === 'ledger') {
@@ -415,11 +463,11 @@ async function one(db, tenant, op, ctx) {
         const code = String(ln.code);
         const nameAr = typeof ln.name === 'string' && ln.name.trim() ? ln.name : code;
         const unitCostMinor = Math.round(Number(ln.cost) * 100);
+        const product = await planProduct(db, ctx.scope, code, nameAr);
+        stmts.push(...product.statements);
         stmts.push(
-          db.prepare('INSERT OR IGNORE INTO products (id, tenant_id, branch_id, sku, name_ar) VALUES (?, ?, ?, ?, ?)')
-            .bind(code, tenantId, branchId, code, nameAr),
           db.prepare('INSERT OR IGNORE INTO purchase_order_items (id, tenant_id, branch_id, purchase_order_id, product_id, qty, unit_cost_minor) VALUES (?, ?, ?, ?, ?, ?, ?)')
-            .bind(poId + ':' + code, tenantId, branchId, poId, code, ln.qty, unitCostMinor)
+            .bind(poId + ':' + code, tenantId, branchId, poId, product.id, ln.qty, unitCostMinor)
         );
       }
       stmts.push(
@@ -505,10 +553,21 @@ export async function pushOps(db, tenant, ops, ctx = null) {
   const results = [];
   for (const op of ops) {
     let r;
-    try { r = await one(db, tenant, op, ctx); } catch { r = { status: 'error', code: 'SYNC_OP_FAILED', message_ar: 'فشلت معالجة العملية. أعد المحاولة.' }; }
+    try { r = await one(db, tenant, op, ctx); } catch (e) {
+      r = e instanceof ProductCodeError ? { status: 'conflict', code: e.code, message_ar: 'كود الصنف مرتبط بأكثر من صنف. راجع الربط قبل إعادة المحاولة.' }
+        : { status: 'error', code: 'SYNC_OP_FAILED', message_ar: 'فشلت معالجة العملية. أعد المحاولة.' };
+    }
     results.push({ key: op && typeof op.key === 'string' ? op.key : null, ...r });
   }
   return results;
+}
+
+// HTTP sync is a write boundary: enforce server roles even when the optional UI permission flag is off.
+function syncAction(op) {
+  if ((op?.kind || 'ledger') !== 'ledger') return 'accounts.manage';
+  const entity = op?.entity || (op?.kind ? '' : 'invoice');
+  return { invoice: 'sale.create', sale_return: 'sale.return', stock_receipt: 'stock.adjust',
+    purchase_order: 'purchases.manage', shift_close: 'shift.close' }[entity] || 'accounts.manage';
 }
 
 export function registerSyncRoutes(route, { json, errorResponse }) {
@@ -522,14 +581,16 @@ export function registerSyncRoutes(route, { json, errorResponse }) {
     const ops = body && (Array.isArray(body.ops) ? body.ops : Array.isArray(body.changes) ? body.changes : null);
     if (!ops) return errorResponse('SYNC_BAD_REQUEST', 'صيغة الطلب غير صالحة: ops مطلوبة.', 400, requestId);
     if (ops.length > MAX_OPS) return errorResponse('SYNC_TOO_MANY_OPS', 'عدد العمليات يتجاوز الحد المسموح.', 413, requestId);
-    const tenant = String(a.session.tenant || env.NOVA_TENANT_ID || 'default');
-    // S1-02: the sale needs a tenant+branch scope (from the session only). No scope => ledger-only, as before.
-    let applyCtx = null;
-    if (salesWritesEnabled(env)) {
-      const sc = await syncScope(env, a.session, ctx.request, requestId);
-      if (sc.ok) applyCtx = { env, requestId, actor: a.session.user, scope: { tenantId: sc.tenantId, branchId: sc.branchId } };
+    const sc = await syncScope(env, a.session, ctx.request, requestId);
+    if (!sc.ok) return errorResponse(sc.code, sc.message_ar, sc.status, requestId);
+    const applyCtx = { env, requestId, actor: a.session.user, scope: { tenantId: sc.tenantId, branchId: sc.branchId } };
+    const results = [];
+    for (const op of ops) {
+      if (!decide(a.session.role, syncAction(op)).ok) {
+        results.push({ key: typeof op?.key === 'string' ? op.key : null,
+          ...rej('PERMISSION_DENIED', 'ليست لديك صلاحية لتنفيذ هذه العملية.') });
+      } else results.push(...await pushOps(env.DB, sc.tenantId, [op], applyCtx));
     }
-    const results = await pushOps(env.DB, applyCtx ? applyCtx.scope.tenantId : tenant, ops, applyCtx); // one tenant for the sale AND the sync rows
     const c = (s) => results.filter((r) => r.status === s).length;
     await audit(env, { actor: a.session.user, action: 'sync.push', entity: 'sync', requestId, outcome: 'ALLOWED', after: { ops: ops.length, applied: c('applied'), conflict: c('conflict'), rejected: c('rejected') } });
     return json({ ok: true, results, requestId }, 200, { 'X-Request-Id': requestId });

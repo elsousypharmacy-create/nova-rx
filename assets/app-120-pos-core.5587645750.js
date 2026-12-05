@@ -174,6 +174,7 @@
       const tierAr = t => novaEn() ? t : (({'VIP Gold':'ذهبي','Silver Member':'فضي','Bronze Member':'برونزي'})[t] || t);
       window.novaTierAr = tierAr;
       const escH = s => String(s ?? "").replace(/[&<>"'`]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" }[c]));
+      const lotDisplay = lot => /^OCSV-\d{8}$/.test(String(lot)) ? (novaEn() ? 'Imported opening stock' : 'رصيد مستورد') : lot;
       const foldKey = s => normDigits(s).toLowerCase()
         .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
         .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
@@ -631,6 +632,7 @@
         } catch (_) { return false; }
       }
       window.novaCatalogApi = {
+        hasCode: code => DEMO_PRODUCTS.some(p => String(p.barcode || p.gtin || "") === code || (Array.isArray(p.barcodes) && p.barcodes.includes(code))),
         canEdit: canEditCatalog,
         getCustomItems: () => { const a = readJsonSafe(CUSTOM_ITEMS_KEY, []); return Array.isArray(a) ? a : []; },
         getOverrides: () => { const o = readJsonSafe(ITEM_OVERRIDES_KEY, {}); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; },
@@ -1677,7 +1679,7 @@
           }
           if (pick && pick.ok && pick.hasNearExpiry) {
             const w = pick.nearExpiry[0];
-            showToast("تنبيه قرب انتهاء الصلاحية: " + escH(dispName(product.name)) + " — تشغيلة " + escH(w.lot) + " (" + w.daysLeft + " يوم)");
+            showToast("تنبيه قرب انتهاء الصلاحية: " + escH(dispName(product.name)) + " — تشغيلة " + escH(lotDisplay(w.lot)) + " (" + w.daysLeft + " يوم)");
             return conv;
           }
         }
@@ -1940,7 +1942,7 @@
               showToast((pick.reason === "recalled" ? "ممنوع: تشغيلة مسحوبة (Recall): " : "ممنوع بيع صنف منتهي الصلاحية: ") + escH(dispName(line.name)) + " — المتاح الصالح " + pick.available, "error");
             } else if (pick.ok && pick.hasNearExpiry) {
               const w = pick.nearExpiry[0];
-              showToast("تنبيه قرب انتهاء الصلاحية: " + escH(dispName(line.name)) + " — تشغيلة " + escH(w.lot) + " (" + w.daysLeft + " يوم)");
+              showToast("تنبيه قرب انتهاء الصلاحية: " + escH(dispName(line.name)) + " — تشغيلة " + escH(lotDisplay(w.lot)) + " (" + w.daysLeft + " يوم)");
             }
           }
         }
@@ -2145,11 +2147,11 @@
               const pick = window.novaStock.fefoPick(window.novaStock.keyOf(line), window.novaStock.boxQty(line), { skipBoxes: priorBoxesForLine(line) });
               if (pick.ok) {
                 line._lots = pick.picks; line.lot = pick.lot; line.expiry = pick.expiry;
-                const lotSummary = pick.picks.map(p => /^9999-12/.test(p.expiry || "") ? `${escH(p.lot)}${pick.picks.length > 1 ? " ×" + p.qty : ""}` : `${escH(p.lot)} (${escH(p.expiry)}${pick.picks.length > 1 ? " ×" + p.qty : ""})`).join("، ");
+                const lotSummary = pick.picks.map(p => /^9999-12/.test(p.expiry || "") ? `${escH(lotDisplay(p.lot))}${pick.picks.length > 1 ? " ×" + p.qty : ""}` : `${escH(lotDisplay(p.lot))} (${escH(p.expiry)}${pick.picks.length > 1 ? " ×" + p.qty : ""})`).join("، ");
                 lotHtml = `<div class="item-lot" data-fefo-lot="${escH(pick.lot)}" data-fefo-expiry="${escH(pick.expiry)}" style="font-size:12px;color:#93c5fd;margin-top:2px">تشغيلة: ${lotSummary}</div>`;
                 if (pick.hasNearExpiry) {
                   const w = pick.nearExpiry[0];
-                  lotHtml += `<div class="item-expiry-warn" role="status" data-near-expiry="${escH(w.lot)}" style="font-size:12px;color:#fde68a;background:#422006;border:1px solid #b45309;padding:2px 6px;border-radius:var(--r-1);display:inline-block;margin-top:2px">تنبيه قرب انتهاء الصلاحية: ${escH(w.lot)} (${w.daysLeft} يوم)</div>`;
+                  lotHtml += `<div class="item-expiry-warn" role="status" data-near-expiry="${escH(w.lot)}" style="font-size:12px;color:#fde68a;background:#422006;border:1px solid #b45309;padding:2px 6px;border-radius:var(--r-1);display:inline-block;margin-top:2px">تنبيه قرب انتهاء الصلاحية: ${escH(lotDisplay(w.lot))} (${w.daysLeft} يوم)</div>`;
                 }
               } else {
                 line._lots = []; line.lot = null; line.expiry = null;
@@ -2960,6 +2962,7 @@
           keyOf, available: (key, owner) => avail(keyOf(key), owner, holds()), holds,
           _fold: { KEY: FK, state: foldState, delta: foldDelta, restorePlan, applyRestore, refold },
           boxQty: l => { const r = lineBoxQty(l); return r.ok ? r.value : 0; },
+          canSeedOpening: key => hasLots(key) || !(Number(foldState().sold[keyOf(key)]) || 0),
           hasLots, lots, fefoPick, addLot, adjustFraction, fractions: fracsRO, hasReceiptLine, setLots, clearLots, OPEN_LOT, isOpeningLot: isOpen,
           recalls, isRecalled,
           _takeLots(key, picks) {
@@ -3222,7 +3225,7 @@
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
         button.textContent = 'جاري حفظ الفاتورة…';
-        return Promise.resolve().then(ensureOffersReady).then(ok => ok ? ensureControlledCapture() : false).then(ok => ok ? ensureCreditApproval() : false).then(ok => ok ? ensureDiscountApproval() : false).then(ok => ok ? window.novaStock.withLock(confirmPaymentCore) : undefined).catch(() => {
+        return Promise.resolve().then(() => window.novaDelivery && window.novaDelivery.beforeCheckout ? window.novaDelivery.beforeCheckout() : true).then(ok => ok ? ensureOffersReady() : false).then(ok => ok ? ensureControlledCapture() : false).then(ok => ok ? ensureCreditApproval() : false).then(ok => ok ? ensureDiscountApproval() : false).then(ok => ok ? window.novaStock.withLock(confirmPaymentCore) : undefined).catch(() => {
           showToast(novaEn() ? 'Unable to confirm sale. Check saved invoices before retrying.' : 'تعذر تأكيد البيع. راجع الفواتير المحفوظة قبل المحاولة مرة أخرى.', 'error');
         }).finally(() => {
           state.paymentSubmitting = false;
@@ -3234,6 +3237,8 @@
 
       function confirmPaymentCore() {
         if (!elements.checkoutModal.classList.contains('active')) return;
+        const deliveryCheck = window.novaDelivery && window.novaDelivery.windowForSale ? window.novaDelivery.windowForSale() : { ok: true, window: null };
+        if (!deliveryCheck.ok) return;
         if (!state.attachedCustomer && !state.customerGateSkipped) { closeCheckout(); openCheckout(); return; }
         const { subtotal, actualDiscount, offerDiscount, offers, vatIncluded, grandTotal, totalQty } = recalculateFinancials();
         const usedCoupon = offers.coupon ? offers.coupon.code : '';
@@ -3273,6 +3278,7 @@
         const saleRecord = {
           id: saleKey,
           number: String(invNumber), at: now.toISOString(),
+          ...(deliveryCheck.window ? { deliveryWindow: deliveryCheck.window } : {}),
           ...(() => { try { const me = window.novaAuth && window.novaAuth.current && window.novaAuth.current(); return me && me.id ? { cashierId: me.id, cashier: me.name } : {}; } catch (_) { return {}; } })(),
           customer: state.attachedCustomer ? state.attachedCustomer.name : '',
           phone: state.attachedCustomer ? state.attachedCustomer.phone : '',

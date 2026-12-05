@@ -3,7 +3,7 @@
 // Disable is soft (active=0) and revokes that user's sessions; nothing is ever deleted. Passwords: PBKDF2 (hashPassword).
 import { authenticate, hashPassword, revokeUserSessions } from './auth.js';
 import { canAssignRole, normalizeRole } from './permissions.js';
-import { d1Usable, tenantExists, findUser, insertUser, listUsers, setActive, setRole, branchesOf } from './staff-store.js';
+import { d1Usable, tenantExists, findUser, insertUser, listUsers, setActive, setRole, branchesOf, tenantOf } from './staff-store.js';
 import { audit } from '../audit.js';
 
 const USER_RE = /^[a-z0-9._-]{3,40}$/;
@@ -45,7 +45,7 @@ export function registerStaffRoutes(route, { json, errorResponse }) {
     if (u.username === session.user) return { err: ['STAFF_SELF', 'لا يمكنك إيقاف حسابك.', 409] };
     if (!canManage(session.role, u.role)) return { err: ['FORBIDDEN', 'لا يمكنك إيقاف هذا الحساب.', 403] };
     await setActive(env, username, false);
-    const revoked = await revokeUserSessions(env.KV, username);
+    const revoked = await revokeUserSessions(env.KV, username, tenantOf(env));
     return { ok: { disabled: username, revokedSessions: revoked }, audit: { username } };
   }));
 
@@ -63,7 +63,7 @@ export function registerStaffRoutes(route, { json, errorResponse }) {
     if (u.username === session.user) return { err: ['STAFF_SELF', 'لا يمكنك تغيير دورك.', 409] };
     if (!canAssignRole(session.role, role).ok || !canManage(session.role, u.role) || (session.role !== 'owner' && role === 'manager')) return { err: ['FORBIDDEN', 'لا يمكنك تعيين هذا الدور.', 403] };
     await setRole(env, u, role);
-    await revokeUserSessions(env.KV, username); // new role takes effect at the next login
+    await revokeUserSessions(env.KV, username, tenantOf(env)); // new role takes effect at the next login
     return { ok: { username, role }, audit: { username, role } };
   }));
 }

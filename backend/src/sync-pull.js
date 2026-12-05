@@ -42,7 +42,7 @@ export function registerSyncPullRoutes(route, { errorResponse }, { authenticate 
     if (lim !== null && !/^\d{1,4}$/.test(lim)) return errorResponse('SYNC_BAD_LIMIT', 'حد الصفحة غير صالح.', 400, requestId);
     try {
       const out = await pullChanges(env.DB, { tenantId: sc.tenantId, branchId: sc.branchId, cursor, limit: lim === null ? DEFAULT_LIMIT : Number(lim) });
-      return { ok: true, ...out, requestId };
+      return { ok: true, ...out, scope: { tenantId: sc.tenantId, branchId: sc.branchId, role: a.session.role, actor: a.session.user }, requestId };
     } catch {
       return errorResponse('SYNC_FAILED', 'تعذّرت المزامنة. حاول مرة أخرى لاحقاً.', 503, requestId);
     }

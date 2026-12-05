@@ -12,7 +12,8 @@ const db = new DatabaseSync(':memory:');
 await applyMigrations(db, await loadMigrationsFromDir(fileURLToPath(new URL('../../backend/migrations', import.meta.url))));
 const D1 = { prepare: (sql) => ({ bind: (...a) => ({
   async run() { const r = db.prepare(sql).run(...a); return { meta: { changes: Number(r.changes) } }; },
-  async first() { return db.prepare(sql).get(...a) || null; } }) }) };
+  async first() { return db.prepare(sql).get(...a) || null; },
+  async all() { return { results: db.prepare(sql).all(...a) }; } }) }) };
 const kvm = new Map();
 const KV = { async get(k) { return kvm.has(k) ? kvm.get(k) : null; }, async put(k, v) { kvm.set(k, v); }, async delete(k) { kvm.delete(k); } };
 const env = { NOVA_AUTH: '1', NOVA_IMPORT: '1', DB: D1, KV };

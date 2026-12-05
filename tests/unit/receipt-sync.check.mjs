@@ -131,12 +131,13 @@ const p1 = await push([{ key: payloadP9.id, kind: 'ledger', entity: 'stock_recei
 assert.equal(p1[0].status, 'applied', JSON.stringify(p1[0]));
 assert.equal(await stockOnHand(env, sc, 'p9'), 60);
 
-const batches1 = db.prepare('SELECT qty_on_hand, batch_no FROM inventory_batches WHERE tenant_id = ? AND product_id = ?').all('ten-a', 'p9');
+const productId = db.prepare('SELECT id FROM products WHERE tenant_id=? AND sku=?').get('ten-a','p9').id;
+const batches1 = db.prepare('SELECT qty_on_hand, batch_no FROM inventory_batches WHERE tenant_id = ? AND product_id = ?').all('ten-a', productId);
 assert.equal(batches1.length, 1);
 assert.equal(batches1[0].qty_on_hand, 60);
 assert.equal(batches1[0].batch_no, 'L1');
 
-const prodP9 = db.prepare('SELECT id FROM products WHERE tenant_id = ? AND id = ?').get('ten-a', 'p9');
+const prodP9 = db.prepare('SELECT id FROM products WHERE tenant_id = ? AND sku = ?').get('ten-a', 'p9');
 assert.ok(prodP9);
 
 const pReplay = await push([{ key: payloadP9.id, kind: 'ledger', entity: 'stock_receipt', payload: payloadP9 }]);
@@ -153,7 +154,7 @@ const payloadP9b = {
 };
 const p2 = await push([{ key: payloadP9b.id, kind: 'ledger', entity: 'stock_receipt', payload: payloadP9b }]);
 assert.equal(p2[0].status, 'applied');
-const batches2 = db.prepare('SELECT qty_on_hand, batch_no FROM inventory_batches WHERE tenant_id = ? AND product_id = ?').all('ten-a', 'p9');
+const batches2 = db.prepare('SELECT qty_on_hand, batch_no FROM inventory_batches WHERE tenant_id = ? AND product_id = ?').all('ten-a', productId);
 assert.equal(batches2.length, 1);
 assert.equal(batches2[0].qty_on_hand, 66);
 

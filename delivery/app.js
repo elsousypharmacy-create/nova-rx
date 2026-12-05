@@ -117,7 +117,7 @@
         '<div class="trip-m"><span>المطلوب تحصيله <b dir="ltr">' + money(expect) + '</b></span><span>اتحصّل <b dir="ltr">' + money(got) + '</b></span></div><ol class="stops">' +
         js.map(function (j, i) {
           var st = stopState(j, pend), cur = st === 'todo' && left[0] && left[0].id === j.id;
-          return '<li><button class="stop ' + st + (cur ? ' current' : '') + '" data-open="' + esc(j.id) + '"><span class="num">' + (st === 'done' ? ico('check', 16) : i + 1) + '</span><span class="stop-t"><b>' + esc(j.customer || 'عميل') + '</b><small>' + esc(j.address || '—') + '</small></span><span class="stop-m"><b dir="ltr">' + money(j.status === 'delivered' ? j.collected : j.collect) + '</b><small>' + (st === 'pending' ? 'مستني النت' : st === 'done' ? 'اتسلّم' : st === 'failed' ? 'مشكلة' : cur ? 'الحالي' : 'لسه') + '</small></span></button></li>';
+          return '<li><button class="stop ' + st + (cur ? ' current' : '') + '" data-open="' + esc(j.id) + '"><span class="num">' + (st === 'done' ? ico('check', 16) : i + 1) + '</span><span class="stop-t"><b>' + esc(j.customer || 'عميل') + '</b><small>' + esc(j.address || '—') + '</small><small data-delivery-window>' + esc(j.deliveryWindowLabel || 'في أسرع وقت') + '</small></span><span class="stop-m"><b dir="ltr">' + money(j.status === 'delivered' ? j.collected : j.collect) + '</b><small>' + (st === 'pending' ? 'مستني النت' : st === 'done' ? 'اتسلّم' : st === 'failed' ? 'مشكلة' : cur ? 'الحالي' : 'لسه') + '</small></span></button></li>';
         }).join('') + '</ol></div>';
       if (!left.length) h += '<div class="dock"><button class="btn pri big" data-act="finish">إنهاء الرحلة والرجوع للصيدلية</button></div>';
     }
@@ -127,7 +127,7 @@
     else h += '<ul class="ready">' + ready.map(function (j) {
       var on = !!S.sel[j.id];
       return '<li><label class="order card' + (on ? ' on' : '') + (j.status === 'assigned' ? ' mine' : '') + '"><input type="checkbox" data-sel="' + esc(j.id) + '"' + (on ? ' checked' : '') + '><span class="box" aria-hidden="true">' + ico('check', 16) + '</span>' +
-        '<span class="o-t"><b>' + esc(j.customer || 'عميل') + '</b><small>' + esc(j.area || j.address || '—') + '</small><small class="muted">#' + esc(j.invoiceNo) + ' · مستني ' + since(j.readyAt || j.createdAt) + (j.status === 'assigned' ? ' · متعيّن ليك' : '') + (j.location ? ' · لوكيشن محفوظ' : '') + '</small></span>' +
+        '<span class="o-t"><b>' + esc(j.customer || 'عميل') + '</b><small>' + esc(j.area || j.address || '—') + '</small><small data-delivery-window>' + esc(j.deliveryWindowLabel || 'في أسرع وقت') + '</small><small class="muted">#' + esc(j.invoiceNo) + ' · مستني ' + since(j.readyAt || j.createdAt) + (j.status === 'assigned' ? ' · متعيّن ليك' : '') + (j.location ? ' · لوكيشن محفوظ' : '') + '</small></span>' +
         '<span class="o-m"><b dir="ltr">' + money(j.collect) + '</b><small>' + (j.collect ? 'يتحصّل' : 'مدفوعة') + '</small></span></label></li>';
     }).join('') + '</ul>';
     var ids = Object.keys(S.sel).filter(function (k) { return S.sel[k] && ready.some(function (j) { return j.id === k; }); });
@@ -167,6 +167,7 @@
     var h = '<div class="sheet" role="dialog" aria-modal="true" aria-label="تفاصيل الطلب"><header class="top"><button class="icon-btn" data-act="close" aria-label="رجوع">' + ico('back') + '</button><b>#' + esc(j.invoiceNo) + '</b><span></span></header><div class="pad sheet-body">' +
       '<h1 class="cust">' + esc(j.customer || 'عميل') + '</h1><p class="addr">' + esc(j.address || 'من غير عنوان مكتوب') + '</p>' +
       '<p class="loc ' + (j.location ? 'ok' : '') + '">' + (j.location ? 'لوكيشن العميل محفوظ — الاتجاهات هتوديك عليه' : 'أول توصيل للعميل ده: مكانك وقت التسليم هيتحفظ') + '</p>' +
+      '<p data-delivery-window>' + esc(j.deliveryWindowLabel || 'في أسرع وقت') + '</p>' +
       (j.notes ? '<p class="notes">' + esc(j.notes) + '</p>' : '') +
       '<div class="amount card"><small>' + (j.collect ? 'المبلغ المطلوب تحصيله' : 'الطلب مدفوع — مفيش تحصيل') + '</small><b class="huge" dir="ltr">' + money(j.collect) + '</b></div>' +
       '<div class="two-btn">' + (j.phone ? '<a class="btn" href="tel:' + esc(j.phone) + '">' + ico('phone') + '<span>اتصال</span></a>' : '<span class="btn" aria-disabled="true">' + ico('phone') + '<span>مفيش رقم</span></span>') + '<a class="btn" target="_blank" rel="noopener" href="' + maps + '">' + ico('nav') + '<span>الاتجاهات</span></a></div>';

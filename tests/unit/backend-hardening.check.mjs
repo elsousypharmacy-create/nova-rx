@@ -69,7 +69,7 @@ assert.ok(!logged.includes('zzz'));
 
 // export: owner + re-auth
 const eenv = { NOVA_HARDENING: '1', NOVA_AUTH: '1', KV: mockKV(), NOVA_API_PIN: 'pin-for-tests-1',
-  DB: { prepare: (q) => ({ async all() { return { results: q.includes('users') ? [{ username: 'owner', password_hash: 'h' }] : [] }; } }) } };
+  DB: { prepare: (q) => ({ bind() { return this; }, async all() { return { results: q.includes('users') ? [{ username: 'owner', password_hash: 'h' }] : q.includes('branches') ? [{ id: 'b1' }] : [] }; } }) } };
 const login = await (await handle(new Request('https://x.test/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ username: 'owner', password: 'pin-for-tests-1' }) }), eenv)).json();
 assert.ok(login.access_token, 'login');
 const auth = { Authorization: 'Bearer ' + login.access_token };

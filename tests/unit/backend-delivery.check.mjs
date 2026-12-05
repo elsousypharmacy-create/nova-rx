@@ -21,7 +21,7 @@ async function session(token, extra) {
 }
 const T1 = 'a'.repeat(40), T2 = 'b'.repeat(40), TM = 'c'.repeat(40);
 await session(T1, { tenantId: 't1', roles: ['Cashier'], tenantBranchIds: ['b1'], assignedBranchIds: ['b1'], activeBranchId: 'b1' });
-await session(TM, { user: 'mgr', tenantId: 't1', roles: ['Pharmacist'], tenantBranchIds: ['b1'], assignedBranchIds: ['b1'], activeBranchId: 'b1' });
+await session(TM, { user: 'mgr', role: 'manager', tenantId: 't1', roles: ['Owner'], tenantBranchIds: ['b1'], assignedBranchIds: ['b1'], activeBranchId: 'b1' });
 await session(T2, { tenantId: 't2', roles: ['Cashier'], tenantBranchIds: ['b9'], assignedBranchIds: ['b9'], activeBranchId: 'b9' });
 const env = { NOVA_DELIVERY: '1', DB: D1, KV };
 const call = async (method, path, body, tok = T1, e = env) => {

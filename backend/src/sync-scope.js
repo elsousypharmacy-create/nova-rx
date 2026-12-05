@@ -12,7 +12,12 @@ export async function syncScope(env, s, request, requestId) {
   const tenant = String(s.tenant || (env && env.NOVA_TENANT_ID) || 'default');
   try {
     const { results } = await env.DB.prepare('SELECT id FROM branches WHERE tenant_id = ?').bind(tenant).all();
-    if ((results || []).length === 1) return { ok: true, tenantId: tenant, branchId: results[0].id };
+    if ((results || []).length === 1) {
+      // Legacy single-branch sessions still go through request-scope validation.
+      return scopeFromSession({ actorId: s.user, tenantId: tenant, roles: ['Cashier'],
+        tenantBranchIds: [results[0].id], assignedBranchIds: [results[0].id], activeBranchId: results[0].id },
+      { query: Object.fromEntries(url.searchParams), headers: Object.fromEntries(request.headers) }, requestId);
+    }
   } catch { /* no branches table / DB error: fall through to the original refusal */ }
   return sc;
 }

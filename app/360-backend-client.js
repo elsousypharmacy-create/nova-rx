@@ -101,7 +101,15 @@
       return push().then(function (p) { return pull().then(function (q) { return { skipped: false, push: p, pull: q }; }); });
     }
 
-    return { endpoint: endpoint, enabled: enabled, baseUrl: baseUrl, setEnabled: setEnabled, setUrl: setUrl, push: push, pull: pull, syncAll: syncAll, feed: function () { return readJson(storage, K_FEED, []); } };
+    function context() {
+      if (!active()) return Promise.resolve({ error: 'backend-disabled' });
+      return doFetch(baseUrl() + '/api/v1/sync/pull?limit=1', { method: 'GET', headers: headers() })
+        .then(function (r) { if (!r.ok) throw new Error('http-' + r.status); return r.json(); })
+        .then(function (j) { return { scope: j.scope || null }; })
+        .catch(function (e) { return { error: String(e.message || e) }; });
+    }
+
+    return { endpoint: endpoint, context: context, enabled: enabled, baseUrl: baseUrl, setEnabled: setEnabled, setUrl: setUrl, push: push, pull: pull, syncAll: syncAll, feed: function () { return readJson(storage, K_FEED, []); } };
   }
 
   var api = { createBackendClient: createBackendClient, resolveBaseUrl: resolveBaseUrl, PRODUCTION_URL: PRODUCTION_URL, KEYS: { enabled: K_ENABLED, url: K_URL, token: K_TOKEN } };

@@ -10,39 +10,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const LOT_RE = /^[A-Za-z0-9_\-.]{1,40}$/;
-
-export function parseRows(text, isCsv) {
-  if (!isCsv) { const j = JSON.parse(text); return Array.isArray(j) ? j : []; }
-  const lines = String(text).replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
-  if (!lines.length) return [];
-  const head = lines[0].split(',').map((h) => h.trim().toLowerCase());
-  return lines.slice(1).map((l) => { const c = l.split(','); const o = {}; head.forEach((h, i) => { o[h] = (c[i] || '').trim(); }); return o; });
-}
-
-/* -> { ops, issues, totals }. A bad row never produces an op; nothing is guessed. */
-export function buildOps(rows) {
-  const ops = [], issues = [], seen = new Set(); let units = 0;
-  rows.forEach((r, i) => {
-    const row = i + 2, code = String(r.code == null ? '' : r.code).trim(), qty = Number(r.qty), cost = Number(r.cost == null || r.cost === '' ? 0 : r.cost);
-    const lot = String(r.lot || 'OPEN').trim(), expiry = String(r.expiry || '').trim();
-    const bad = (m) => issues.push({ row, code, message: m });
-    if (!code || code.length > 100) return bad('code missing or too long');
-    if (!Number.isSafeInteger(qty) || qty <= 0) return bad('qty must be a positive whole number (base units)');
-    if (!Number.isFinite(cost) || cost < 0) return bad('cost must be a number >= 0');
-    if (!LOT_RE.test(lot)) return bad('lot has invalid characters');
-    if (expiry && !/^\d{4}-\d{2}-\d{2}$/.test(expiry)) return bad('expiry must be YYYY-MM-DD');
-    const key = 'open:' + code.replace(/[^A-Za-z0-9_\-.]/g, '_') + ':' + lot;
-    if (key.length > 128) return bad('key too long');
-    if (seen.has(key)) return bad('duplicate code+lot in the file');
-    seen.add(key);
-    units += qty;
-    const line = { code, qty, price: Math.round(cost * 100) / 100, lot, expiry, unit: 'box', perBox: 1 };
-    if (r.name) line.name = String(r.name);
-    ops.push({ key, kind: 'ledger', entity: 'stock_receipt', payload: { id: key, op: 'receipt', poId: 'OPENING', ref: 'OPENING', lines: [line] } });
-  });
-  return { ops, issues, totals: { products: ops.length, units, rejected: issues.length } };
-}
+import {parseRows, buildOps} from '../../opening-stock-import.mjs';
+export {parseRows, buildOps};
 
 async function push(ops, url, token) {
   const out = { applied: 0, duplicate: 0, failed: [] };

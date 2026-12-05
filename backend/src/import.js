@@ -4,6 +4,7 @@
 import { authenticate, requireReauth } from './auth/auth.js';
 import { normalizeRole } from './auth/permissions.js';
 import { audit } from './audit.js';
+import { syncScope } from './sync-scope.js';
 
 export const BUNDLE_FORMAT = 'nova-rx-export';
 export const BUNDLE_VERSION = 1;
@@ -83,7 +84,9 @@ export function registerImportRoutes(route, { json, errorResponse }) {
     const bundle = body.bundle || (body.format ? body : null);
     const p = parseBundle(bundle);
     if (p.records.length > MAX_RECORDS) return { res: errorResponse('IMPORT_TOO_LARGE', 'حجم الحزمة يتجاوز الحد المسموح.', 413, requestId) };
-    return { a, body, p, tenant: String(a.session.tenant || env.NOVA_TENANT_ID || 'default') };
+    const sc = await syncScope(env, a.session, ctx.request, requestId);
+    if (!sc.ok) return { res: errorResponse(sc.code, sc.message_ar, sc.status, requestId) };
+    return { a, body, p, tenant: sc.tenantId };
   }
 
   route('POST', '/api/v1/import/dry-run', async (ctx) => {

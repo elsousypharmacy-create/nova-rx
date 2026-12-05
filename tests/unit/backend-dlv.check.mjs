@@ -24,9 +24,9 @@ async function session(token, extra) {
     tenantBranchIds: ['main'], assignedBranchIds: ['main'], activeBranchId: 'main', ...extra }));
 }
 const OWNER = 'o'.repeat(40), CASH = 'k'.repeat(40), OTHER = 'x'.repeat(40);
-await session(OWNER, { user: 'owner', tenantId: 'default', roles: ['Owner'] });
-await session(CASH, { user: 'cashier1', tenantId: 'default', roles: ['Cashier'] });
-await session(OTHER, { user: 'intruder', tenantId: 'other', roles: ['Owner'] });
+await session(OWNER, { user: 'owner', role: 'owner', tenantId: 'default', roles: ['Owner'] });
+await session(CASH, { user: 'cashier1', role: 'cashier', tenantId: 'default', roles: ['Cashier'] });
+await session(OTHER, { user: 'other-owner', role: 'owner', tenantId: 'other', roles: ['Owner'] });
 const env = { NOVA_DELIVERY: '1', NOVA_TENANT_ID: 'default', DB: D1, KV };
 const call = async (method, path, body, tok = OWNER, e = env) => {
   const r = await handle(new Request('https://x.test/api/v1/dlv/' + path, { method, headers: { ...(tok ? { Authorization: 'Bearer ' + tok } : {}), 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) }), e);
@@ -119,20 +119,20 @@ assert.equal(j.kpis.delivered, 3); ok('board: custody 485 EGP with the winner, 3
 [s, j] = await call('POST', 'location/decide', { id: req, approve: false }); assert.equal(s, 409); ok('location change: driver requests, only a manager approves, once');
 
 // tenant isolation
-[s, j] = await call('GET', 'board', null, OTHER); assert.equal(s, 200); assert.equal(j.jobs.length, 0); assert.equal(j.drivers.length, 0);
-[s] = await call('POST', 'job/ready', { id: B }, OTHER); assert.equal(s, 404); ok('another pharmacy sees none of these jobs and cannot touch them');
+[s, j] = await call('GET', 'board', null, OTHER); assert.equal(s, 403);
+[s] = await call('POST', 'job/ready', { id: B }, OTHER); assert.equal(s, 403); ok('another pharmacy session is refused by this tenant-bound worker');
 [s] = await call('POST', 'deliver', { id: B }, loserTok); assert.equal(s, 404); ok('a driver cannot act on another driver\'s job');
 // open pharmacy screen (DLV-04): no token from the NOVA origin works; other origins, no origin and driver routes still refuse
 {
-  const ORIGIN = 'https://nova-rx-preview.elsousypharmacy.workers.dev';
+  const ORIGIN = 'https://qa.invalid';
   const oenv = { ...env, NOVA_DLV_OPEN: '1', CORS_ALLOW_ORIGINS: ORIGIN };
   const go = async (method, path, origin, e = oenv) => { const r = await handle(new Request('https://x.test/api/v1/dlv/' + path, { method, headers: { 'Content-Type': 'application/json', ...(origin ? { Origin: origin } : {}) }, ...(method === 'POST' ? { body: '{}' } : {}) }), e); return [r.status, await r.json()]; };
-  let [st, jj] = await go('GET', 'board', ORIGIN); assert.equal(st, 200); assert.ok(Array.isArray(jj.jobs) && jj.jobs.length > 0);
+  let [st, jj] = await go('GET', 'board', ORIGIN); assert.equal(st, 401); assert.equal(jj.jobs, undefined);
   [st] = await go('GET', 'board', 'https://evil.example'); assert.equal(st, 401);
   [st] = await go('GET', 'board', null); assert.equal(st, 401);
   [st] = await go('GET', 'board', ORIGIN, env); assert.equal(st, 401);
   [st] = await go('GET', 'me', ORIGIN); assert.equal(st, 401);
-  ok('open pharmacy screen: only with NOVA_DLV_OPEN=1 and the NOVA origin; driver routes still need the PIN session');
+  ok('Origin and NOVA_DLV_OPEN never substitute for a staff or driver session');
 }
 // driver web app served by the Worker (DLV-03)
 {

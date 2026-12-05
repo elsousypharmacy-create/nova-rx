@@ -68,10 +68,15 @@
   var writeOut = function (v) { try { localStorage.setItem(OUT, JSON.stringify(v.slice(-200))); } catch (e) {} };
   var flushing = false;
   function flush() {
-    if (flushing) return; var list = readOut(); if (!list.length) return; flushing = true;
+    if (flushing) return; var list = readOut().filter(function (x) { return !x.lastError; }); if (!list.length) return; flushing = true;
     var next = function (i) {
       if (i >= list.length) { flushing = false; if (view && !view.hidden) load(); return; }
       req('POST', 'job', list[i]).then(function (r) {
+        if (r.status === 400 && r.j && r.j.code === 'DLV_BAD_WINDOW') {
+          writeOut(readOut().map(function (x) { return x.invoiceId === list[i].invoiceId ? Object.assign({}, x, { lastError: r.j.message_ar || 'ميعاد التوصيل مرفوض' }) : x; }));
+          toast(T('ميعاد التوصيل مرفوض؛ الفاتورة وطلب التوصيل محفوظان للمراجعة.', 'Delivery time rejected; invoice and delivery request kept for review.'), 'error');
+          flushing = false; return;
+        }
         if (r.status === 200 || r.status === 400 || r.status === 409) writeOut(readOut().filter(function (x) { return x.invoiceId !== list[i].invoiceId; }));
         if (r.status === 0 || r.status >= 500 || r.status === 401) { flushing = false; return; }
         next(i + 1);
@@ -81,8 +86,26 @@
   }
   setInterval(flush, 20000); window.addEventListener('online', flush); setTimeout(flush, 1500);
 
-  var wantDelivery = false, sw = null;
-  function paintSwitch() { if (sw) { sw.setAttribute('aria-pressed', String(wantDelivery)); sw.classList.toggle('on', wantDelivery); } }
+  var wantDelivery = false, sw = null, windowBox = null, windowPolicy = null;
+  var windowReady = import('/delivery-window.mjs').then(function (api) { windowPolicy = api; return api; }).catch(function () { return null; });
+  function windowError(message) { if (windowBox) windowBox.querySelector('[data-window-error]').textContent = message || ''; }
+  function windowForSale() {
+    if (!wantDelivery) return { ok: true, window: null };
+    var mode = windowBox.querySelector('#novaDlvWhen').value;
+    if (mode === 'asap') { windowError(''); return { ok: true, window: null }; }
+    if (!windowPolicy) { windowError(T('تعذر التحقق من ميعاد التوصيل. حاول مرة أخرى.', 'Delivery time validation is unavailable. Try again.')); return { ok: false }; }
+    try {
+      var value = windowPolicy.normalizeDeliveryWindow({ mode: mode, date: windowBox.querySelector('#novaDlvDate').value,
+        from: windowBox.querySelector('#novaDlvFrom').value, to: windowBox.querySelector('#novaDlvTo').value });
+      windowError(''); return { ok: true, window: value };
+    } catch (e) { windowError(windowPolicy.deliveryWindowError(e.code)); return { ok: false }; }
+  }
+  async function beforeCheckout() {
+    if (wantDelivery && windowBox.querySelector('#novaDlvWhen').value !== 'asap') await windowReady;
+    return windowForSale().ok;
+  }
+
+  function paintSwitch() { if (sw) { sw.setAttribute('aria-pressed', String(wantDelivery)); sw.classList.toggle('on', wantDelivery); } if (windowBox) windowBox.hidden = !wantDelivery; }
   function mountSwitch() {
     var modal = document.getElementById('checkoutModal'); if (!modal || document.getElementById('novaDlvSwitch')) return;
     var body = modal.querySelector('.modal-body'); if (!body) return;
@@ -93,12 +116,22 @@
       if (!wantDelivery && !window.novaAttachedCustomer) { toast(T('اختار العميل الأول علشان نعرف العنوان والتليفون.', 'Pick the customer first (address and phone).'), 'error'); }
       wantDelivery = !wantDelivery; paintSwitch();
     });
-    body.insertBefore(sw, body.firstChild); paintSwitch();
+    windowBox = document.createElement('div'); windowBox.hidden = true;
+    windowBox.innerHTML = '<label for="novaDlvWhen">' + T('ميعاد التوصيل', 'Delivery time') + '</label>' +
+      '<select id="novaDlvWhen"><option value="asap">' + T('في أسرع وقت', 'As soon as possible') + '</option><option value="window">' + T('اختيار يوم وفترة', 'Choose day and window') + '</option></select>' +
+      '<div id="novaDlvWindowFields" hidden><label for="novaDlvDate">' + T('اليوم', 'Day') + '</label><input id="novaDlvDate" type="date">' +
+      '<label for="novaDlvFrom">' + T('من', 'From') + '</label><input id="novaDlvFrom" type="time">' +
+      '<label for="novaDlvTo">' + T('إلى', 'To') + '</label><input id="novaDlvTo" type="time"><small>' + T('بتوقيت القاهرة — Africa/Cairo', 'Cairo time — Africa/Cairo') + '</small></div>' +
+      '<p data-window-error role="alert"></p>';
+    windowBox.querySelector('#novaDlvWhen').addEventListener('change', function () {
+      windowBox.querySelector('#novaDlvWindowFields').hidden = this.value !== 'window'; windowError('');
+    });
+    body.insertBefore(windowBox, body.firstChild); body.insertBefore(sw, body.firstChild); paintSwitch();
   }
   mountSwitch();
   window.addEventListener('nova:invoice-completed', function (ev) {
     if (!wantDelivery) return;
-    wantDelivery = false; paintSwitch();
+    wantDelivery = false; windowBox.querySelector('#novaDlvWhen').value = 'asap'; windowBox.querySelector('#novaDlvWindowFields').hidden = true; windowError(''); paintSwitch();
     var no = ev && ev.detail && ev.detail.id, c = window.novaAttachedCustomer || null, sale = null;
     try { var l = window.novaSales.list() || []; for (var i = l.length - 1; i >= 0; i--) if (String(l[i].number) === String(no)) { sale = l[i]; break; } } catch (e) {}
     if (!sale) return;
@@ -107,6 +140,7 @@
       : (sale.payment === 'cash' ? Number(sale.total) || 0 : 0);
     var job = { invoiceId: sale.id, invoiceNo: String(sale.number || ''), customerId: c && c.id != null ? String(c.id) : (sale.customerId != null ? String(sale.customerId) : ''),
       customer: (c && c.name) || sale.customer || '', phone: (c && c.phone) || sale.phone || '', address: (c && (c.address || c.area)) || '', notes: (c && c.notes) || '',
+      ...(sale.deliveryWindow ? { deliveryWindow: sale.deliveryWindow } : {}),
       total: Number(sale.total) || 0, collect: Math.round(toCollect * 100) / 100, ready: true };
     writeOut(readOut().filter(function (x) { return x.invoiceId !== job.invoiceId; }).concat([job]));
     flush();
@@ -206,17 +240,17 @@
       if (j.status === 'failed') acts += '<button type="button" class="dlv-btn pri" data-dlv-act="returned" data-id="' + esc(j.id) + '">' + esc(T('رجع الصيدلية', 'Back in pharmacy')) + '</button><button type="button" class="dlv-btn" data-dlv-act="retry" data-id="' + esc(j.id) + '">' + esc(T('يتبعت تاني', 'Send again')) + '</button>';
       if (['preparing', 'ready', 'assigned', 'out'].indexOf(j.status) >= 0) acts += '<button type="button" class="dlv-btn ghost" data-dlv-act="cancel" data-id="' + esc(j.id) + '">' + esc(T('إلغاء', 'Cancel')) + '</button>';
       var since = j.status === 'out' ? j.pickedAt : j.status === 'ready' || j.status === 'assigned' ? j.readyAt : j.status === 'preparing' ? j.createdAt : j.doneAt;
-      var late = ['ready', 'assigned', 'out'].indexOf(j.status) >= 0 && data.now - (j.readyAt || j.createdAt) > 45 * 60;
+      var late = j.late !== undefined ? j.late : ['ready', 'assigned', 'out'].indexOf(j.status) >= 0 && data.now - (j.readyAt || j.createdAt) > 45 * 60;
       var sub = [j.driverId && j.status !== 'assigned' ? T('الطيار: ', 'Driver: ') + drvName(j.driverId) : '', j.failReason ? (FAILS[j.failReason] ? T(FAILS[j.failReason][0], FAILS[j.failReason][1]) : j.failReason) : '', j.flag && j.flag.indexOf('override') === 0 ? T('اتسلّم برا النطاق (بسبب مكتوب)', 'Delivered outside range (reason given)') : ''].filter(Boolean).join(' · ');
       return '<article class="dlv-job" data-st="' + j.status + '"><div class="dlv-job-main"><div class="dlv-job-top"><b>' + esc(j.customer || T('عميل', 'Customer')) + '</b><span class="dlv-st">' + esc(T(ST[j.status][0], ST[j.status][1])) + '</span>' + (late ? '<span class="dlv-st late">' + esc(T('متأخر', 'Late')) + '</span>' : '') + '</div>' +
-        '<div class="dlv-job-meta"><span dir="ltr">#' + esc(j.invoiceNo) + '</span>' + (j.phone ? '<a href="tel:' + esc(j.phone) + '" dir="ltr">' + esc(j.phone) + '</a>' : '') + '<span>' + esc(j.address || T('من غير عنوان', 'No address')) + '</span>' + (j.location ? '<span class="dlv-loc">' + esc(T('لوكيشن محفوظ', 'Saved location')) + '</span>' : '') + '</div>' + (sub ? '<div class="dlv-job-sub">' + esc(sub) + '</div>' : '') + '</div>' +
+        '<div class="dlv-job-sub" data-delivery-window>' + esc(j.deliveryWindowLabel || 'في أسرع وقت') + '</div><div class="dlv-job-meta"><span dir="ltr">#' + esc(j.invoiceNo) + '</span>' + (j.phone ? '<a href="tel:' + esc(j.phone) + '" dir="ltr">' + esc(j.phone) + '</a>' : '') + '<span>' + esc(j.address || T('من غير عنوان', 'No address')) + '</span>' + (j.location ? '<span class="dlv-loc">' + esc(T('لوكيشن محفوظ', 'Saved location')) + '</span>' : '') + '</div>' + (sub ? '<div class="dlv-job-sub">' + esc(sub) + '</div>' : '') + '</div>' +
         '<div class="dlv-job-money"><b dir="ltr">' + money(j.status === 'delivered' ? j.collected : j.collect) + '</b><small>' + esc(j.status === 'delivered' ? T('اتحصّل', 'Collected') : j.collect ? T('يتحصّل', 'To collect') : T('مدفوعة', 'Prepaid')) + '</small><small>' + esc(mins(since)) + '</small></div>' +
         '<div class="dlv-job-acts">' + acts + '</div></article>';
     }).join('') + '</div>';
   }
   function draw() {
     if (!view || view.hidden) return;
-    view.innerHTML = '<aside class="dlv-rail">' + rail() + drivers() + '</aside><div class="dlv-main"><div class="dlv-head"><h2>' + esc(T('طلبات التوصيل', 'Delivery orders')) + '</h2><span class="dlv-hint">' + '<a href="' + esc(BASE() + '/delivery/') + '" target="_blank" rel="noopener">' + esc(T('افتح تطبيق الطيار', 'Open the driver app')) + '</a></span></div>' + requests() + jobs() + '</div>';
+    view.innerHTML = '<aside class="dlv-rail">' + rail() + drivers() + '</aside><div class="dlv-main"><div class="dlv-head"><h2>' + esc(T('طلبات التوصيل', 'Delivery orders')) + '</h2><span class="dlv-hint">' + '<a href="' + esc(BASE() + '/delivery/') + '" target="_blank" rel="noopener">' + esc(T('افتح تطبيق الطيار', 'Open the driver app')) + '</a></span></div>' + '<p role="status">' + readOut().filter(function (x) { return x.lastError; }).map(function (x) { return esc('#' + x.invoiceNo + ': ' + x.lastError); }).join(' · ') + '</p>' + requests() + jobs() + '</div>';
   }
   function act(path, body, okMsg) {
     return req('POST', path, body).then(function (r) {
@@ -258,5 +292,5 @@
   })();
   window.addEventListener('hashchange', function () { if (view && !view.hidden) hide(); });
   if (!mountTab()) { var k = 0, t = setInterval(function () { if (mountTab() || ++k > 40) clearInterval(t); }, 250); }
-  window.novaDelivery = { show: show, load: load, flush: flush, outbox: readOut };
+  window.novaDelivery = { beforeCheckout: beforeCheckout, windowForSale: windowForSale, show: show, load: load, flush: flush, outbox: readOut };
 })();

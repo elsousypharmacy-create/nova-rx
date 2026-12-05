@@ -225,6 +225,7 @@
 
   return {
     create: create,
-    receiptId: receiptId
+    receiptId: receiptId,
+    packaging: resolvePackaging
   };
 });

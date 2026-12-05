@@ -115,7 +115,7 @@
   }
 
   function fmtLotLabel(lotId) {
-    return isAutoLot(lotId) ? 'تلقائي' : String(lotId);
+    return /^OCSV-\d{8}$/.test(String(lotId)) ? 'رصيد مستورد' : isAutoLot(lotId) ? 'تلقائي' : String(lotId);
   }
 
   function fmtExpiry(exp) {

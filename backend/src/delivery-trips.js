@@ -6,6 +6,7 @@
 import { scopeFromSession } from './security/tenant.js';
 import { sha256Hex } from './auth/auth.js';
 import { DLV_ASSETS } from './delivery-assets.js';
+import { normalizeDeliveryWindow, deliveryWindowLabel, deliveryWindowError } from '../../delivery-window.mjs';
 
 export const dlvEnabled = (env) => !!env && String(env.NOVA_DELIVERY) === '1';
 export const STATUSES = ['preparing', 'ready', 'assigned', 'out', 'delivered', 'failed', 'returned', 'cancelled'];
@@ -59,8 +60,14 @@ const jobDto = (r, loc) => ({
   address: r.address, area: r.area, notes: r.notes, total: r.total_p, collect: r.collect_p, collected: r.collected_p,
   status: r.status, driverId: r.driver_id, tripId: r.trip_id, failReason: r.fail_reason, flag: r.dlv_flag, dist: r.dlv_dist,
   version: r.version, createdAt: r.created_at, readyAt: r.ready_at, pickedAt: r.picked_at, doneAt: r.done_at, updatedAt: r.updated_at,
+  deliveryWindow: JSON.parse(r.delivery_window || 'null'), deliveryWindowLabel: deliveryWindowLabel(JSON.parse(r.delivery_window || 'null')),
   location: loc ? { lat: loc.lat, lng: loc.lng } : null,
 });
+function isLate(j, at, lateMin) {
+  if (!['ready', 'assigned', 'out'].includes(j.status)) return false;
+  const w = JSON.parse(j.delivery_window || 'null');
+  return w ? at > Date.parse(w.endAt) / 1000 : at - (j.ready_at || j.created_at) > lateMin * 60;
+}
 // the driver sees only what the trip needs (no invoice lines, no medicines)
 const driverJobDto = (r, loc) => {
   const d = jobDto(r, loc);
@@ -120,12 +127,15 @@ export async function createJob(db, t, b, ctx, env) {
   const invoiceId = s(b.invoiceId, 80); if (!invoiceId) throw bad('رقم الفاتورة مطلوب.');
   const ex = await first(db, 'SELECT * FROM dlv_jobs WHERE tenant_id = ? AND invoice_id = ?', t, invoiceId);
   if (ex) return { job: jobDto(ex, await locOf(db, t, ex)), existed: true };
+  let deliveryWindow;
+  try { deliveryWindow = normalizeDeliveryWindow(b.deliveryWindow, nowS(env) * 1000); }
+  catch (e) { throw new DlvError('DLV_BAD_WINDOW', deliveryWindowError(e.code), 400, { reason: e.code }); }
   const total = piasters(b.total ?? 0), collect = b.collect === undefined ? total : piasters(b.collect);
   if (collect > total + 100000) throw bad('مبلغ التحصيل أكبر من الفاتورة.');
   const at = nowS(env), id = id8('j_'), status = b.ready ? 'ready' : 'preparing';
   try {
-    await run(db, 'INSERT INTO dlv_jobs (tenant_id, id, invoice_id, invoice_no, customer_id, customer, phone, address, area, notes, total_p, collect_p, status, created_at, ready_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-      t, id, invoiceId, s(b.invoiceNo, 40), s(b.customerId, 80), s(b.customer, 120), s(b.phone, 30), s(b.address, 300), s(b.area, 80), s(b.notes, 300), total, collect, status, at, b.ready ? at : null, at);
+    await run(db, 'INSERT INTO dlv_jobs (tenant_id, id, invoice_id, invoice_no, customer_id, customer, phone, address, area, notes, total_p, collect_p, status, created_at, ready_at, updated_at, delivery_window) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      t, id, invoiceId, s(b.invoiceNo, 40), s(b.customerId, 80), s(b.customer, 120), s(b.phone, 30), s(b.address, 300), s(b.area, 80), s(b.notes, 300), total, collect, status, at, b.ready ? at : null, at, deliveryWindow ? JSON.stringify(deliveryWindow) : null);
   } catch (e) {
     const again = await first(db, 'SELECT * FROM dlv_jobs WHERE tenant_id = ? AND invoice_id = ?', t, invoiceId);
     if (again) return { job: jobDto(again, await locOf(db, t, again)), existed: true };
@@ -174,10 +184,15 @@ export async function retryJob(db, t, b, ctx, env) {
 export async function updateFromInvoice(db, t, b, ctx, env) {
   const j = await getJob(db, t, b.id), at = nowS(env);
   if (['delivered', 'returned', 'cancelled'].includes(j.status)) throw badState('الطلب اتقفل خلاص.');
+  let deliveryWindow = j.delivery_window || null;
+  if (Object.prototype.hasOwnProperty.call(b, 'deliveryWindow')) {
+    try { const w = normalizeDeliveryWindow(b.deliveryWindow, at * 1000); deliveryWindow = w ? JSON.stringify(w) : null; }
+    catch (e) { throw new DlvError('DLV_BAD_WINDOW', deliveryWindowError(e.code), 400, { reason: e.code }); }
+  }
   const total = b.total === undefined ? j.total_p : piasters(b.total);
   const collect = b.collect !== undefined ? piasters(b.collect) : j.collect_p === j.total_p ? total : j.collect_p; // cash-on-delivery follows the new total
-  await run(db, 'UPDATE dlv_jobs SET total_p = ?, collect_p = ?, notes = ?, address = ?, version = version + 1, updated_at = ? WHERE tenant_id = ? AND id = ?',
-    total, collect, b.notes === undefined ? j.notes : s(b.notes, 300), b.address === undefined ? j.address : s(b.address, 300), at, t, j.id);
+  await run(db, 'UPDATE dlv_jobs SET total_p = ?, collect_p = ?, notes = ?, address = ?, delivery_window = ?, version = version + 1, updated_at = ? WHERE tenant_id = ? AND id = ?',
+    total, collect, b.notes === undefined ? j.notes : s(b.notes, 300), b.address === undefined ? j.address : s(b.address, 300), deliveryWindow, at, t, j.id);
   await event(db, t, j.id, 'invoice_changed', ctx.actor, j.status, j.status, { total, collect }, at);
   return { job: jobDto(await getJob(db, t, j.id)) };
 }
@@ -251,12 +266,12 @@ export async function board(db, t, env) {
   const lateMin = Number((env && env.NOVA_DLV_LATE_MIN) || 45);
   return {
     now: at,
-    jobs: jobs.map((j) => jobDto(j, lm.get(custKey(j)))),
+    jobs: jobs.map((j) => ({ ...jobDto(j, lm.get(custKey(j))), late: isLate(j, at, lateMin) })),
     drivers: out,
     requests,
     kpis: {
       today: jobs.filter((j) => j.created_at >= since).length, preparing: by('preparing'), ready: by('ready'), assigned: by('assigned'), out: by('out'),
-      late: jobs.filter((j) => ['ready', 'assigned', 'out'].includes(j.status) && at - (j.ready_at || j.created_at) > lateMin * 60).length,
+      late: jobs.filter((j) => isLate(j, at, lateMin)).length,
       delivered: doneToday.length, failed: by('failed'),
       custody: out.reduce((a, d) => a + d.custody.outstanding, 0),
       avgMin: durs.length ? Math.round(durs.reduce((a, x) => a + x, 0) / durs.length / 60) : null,
@@ -417,15 +432,7 @@ export function registerDlvRoutes(route, { errorResponse }, { authenticate }) {
     }
     try {
       if (kind === 'public') return { ok: true, ...(await handler({ db: env.DB, kv: env.KV, t: String(env.NOVA_TENANT_ID || 'default'), body, env })), requestId };
-      // DLV-04 (owner 2026-11-30 «شيل الحماية دي», told that customer names/phones/addresses become readable by anyone with the URL):
-      // with NOVA_DLV_OPEN=1 the pharmacy screen works with no sign-in when the request comes from an allowed NOVA origin.
-      // Driver routes still need the driver's PIN session. A request that does send a token is checked as before.
-      if (kind === 'staff' && String(env.NOVA_DLV_OPEN) === '1' && !request.headers.get('Authorization')) {
-        const origin = request.headers.get('Origin') || '';
-        const allowed = String(env.CORS_ALLOW_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean);
-        if (!origin || !allowed.includes(origin)) return errorResponse('AUTH_REQUIRED', 'سجّل الدخول الأول.', 401, requestId);
-        return { ok: true, ...(await handler({ db: env.DB, kv: env.KV, t: String(env.NOVA_TENANT_ID || 'default'), body, url, ctx: { actor: 'pharmacy', manager: true, driverId: null }, env })), requestId };
-      }
+      // Staff always need a verified session. An allowed Origin is not an identity or a role.
       const a = await authenticate(request, env);
       if (a.fail) return errorResponse(a.fail.code, a.fail.message_ar, a.fail.status, requestId);
       const ss = a.session;
@@ -434,7 +441,8 @@ export function registerDlvRoutes(route, { errorResponse }, { authenticate }) {
       if (!sc.ok) return errorResponse(sc.code, sc.message_ar, sc.status, requestId);
       if (kind === 'driver' && !ss.driverId) return errorResponse('DLV_FORBIDDEN', 'الشاشة دي للطيارين بس.', 403, requestId);
       if (kind === 'staff' && ss.driverId) return errorResponse('DLV_FORBIDDEN', 'الطيار مالوش صلاحية على الشاشة دي.', 403, requestId);
-      const roles = (ss.roles || []).concat(ss.role ? [ss.role] : []).map((r) => String(r).toLowerCase());
+      // Isolation roles are broader than business roles (e.g. accountant -> Pharmacist).
+      const roles = (ss.role ? [ss.role] : (ss.roles || [])).map((r) => String(r).toLowerCase());
       const ctx = { actor: ss.user, manager: roles.some((r) => MANAGER.includes(r)), driverId: ss.driverId };
       return { ok: true, ...(await handler({ db: env.DB, kv: env.KV, t: sc.tenantId, body, url, ctx, env })), requestId };
     } catch (e) {
