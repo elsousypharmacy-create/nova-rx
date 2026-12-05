@@ -764,3 +764,7 @@ html body #novaRetAll:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!impor
 html body #novaRetAll:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){text-decoration:underline}
 /* round 5: settings is one calm column (no lone half-width cards) */
 html body .nova-settings-grid>.nova-setting-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important}
+/* round 5: stock-count counting screen on the light design system */
+html body #novaStockCountOverlay .nsc-bar :is(strong,h2,h3,span){font-size:16px}
+html body :is(#novaStockCountOverlay,#novaStockCountCancelDlg) .btn-secondary:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important}
+html body #novaStockCountOverlay .nsc-input:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){box-shadow:0 0 0 3px rgba(11,95,134,.18)!important}

@@ -612,40 +612,40 @@
     s.id = STYLE_ID;
     s.textContent =
       '#novaStockCount,#novaStockCount *,#novaStockCountOverlay,#novaStockCountOverlay *{box-sizing:border-box}' +
-      '#novaStockCount{margin-top:16px;padding:16px;background:#14181d;border:1px solid #343b44;border-radius:10px;color:#e6edf3;max-width:100%}' +
+      '#novaStockCount{margin-top:16px;padding:16px;background:#ffffff;border:1px solid #e2e6ec;border-radius:10px;color:#1d1d1f;max-width:100%}' +
       '.nsc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}' +
-      '.nsc-title{margin:0;font-size:1.05rem;color:#79c9eb}' +
+      '.nsc-title{margin:0;font-size:1.05rem;color:#0b5f86}' +
       '.nsc-actions{display:flex;flex-wrap:wrap;gap:8px}' +
       '.nsc-btn{min-height:44px;padding:8px 14px;font-size:.95rem;cursor:pointer}' +
-      '.nsc-badge{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid #79c9eb;color:#79c9eb;font-size:.85rem}' +
-      '.nsc-reports{margin-top:14px;border-top:1px solid #343b44;padding-top:12px}' +
-      '.nsc-report-item{width:100%;text-align:inherit;background:#14181d;color:#e6edf3;border:1px solid #343b44;border-radius:8px;padding:10px 12px;margin-top:8px;min-height:44px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;cursor:pointer;font:inherit}' +
-      '.nsc-report-item:hover{border-color:#79c9eb}' +
-      '#novaStockCountOverlay{position:fixed;inset:0;z-index:9800;background:#14181d;color:#e6edf3;overflow-y:auto;overflow-x:hidden;padding:14px;display:flex;flex-direction:column;gap:12px}' +
-      '.nsc-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #343b44;padding-bottom:10px}' +
+      '.nsc-badge{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid #0b5f86;color:#0b5f86;font-size:.85rem}' +
+      '.nsc-reports{margin-top:14px;border-top:1px solid #e2e6ec;padding-top:12px}' +
+      '.nsc-report-item{width:100%;text-align:inherit;background:#ffffff;color:#1d1d1f;border:1px solid #e2e6ec;border-radius:8px;padding:10px 12px;margin-top:8px;min-height:44px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;cursor:pointer;font:inherit}' +
+      '.nsc-report-item:hover{border-color:#0b5f86}' +
+      '#novaStockCountOverlay{position:fixed;inset:0;z-index:9800;background:#f5f5f7;color:#1d1d1f;overflow-y:auto;overflow-x:hidden;padding:14px;display:flex;flex-direction:column;gap:12px}' +
+      '.nsc-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #e2e6ec;padding-bottom:10px}' +
       '.nsc-search-row{display:flex;gap:8px;width:100%}' +
-      '.nsc-input,.nsc-select{background:#14181d;color:#e6edf3;border:1px solid #343b44;border-radius:8px;padding:8px 10px;min-height:44px;font-size:1rem;width:100%;min-width:0}' +
-      '.nsc-input:focus,.nsc-select:focus{outline:none;border-color:#79c9eb}' +
+      '.nsc-input,.nsc-select{background:#ffffff;color:#1d1d1f;border:1px solid #e2e6ec;border-radius:8px;padding:8px 10px;min-height:44px;font-size:1rem;width:100%;min-width:0}' +
+      '.nsc-input:focus,.nsc-select:focus{outline:none;border-color:#0b5f86}' +
       '.nsc-results,.nsc-list{display:flex;flex-direction:column;gap:8px}' +
-      '.nsc-result-btn{text-align:inherit;background:#14181d;color:#e6edf3;border:1px solid #343b44;border-radius:8px;padding:10px;min-height:44px;cursor:pointer;font:inherit}' +
-      '.nsc-prod-card{border:1px solid #343b44;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}' +
-      '.nsc-prod-name{font-weight:700;color:#79c9eb;font-size:1rem;word-break:break-word}' +
-      '.nsc-lot-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #343b44}' +
+      '.nsc-result-btn{text-align:inherit;background:#ffffff;color:#1d1d1f;border:1px solid #e2e6ec;border-radius:8px;padding:10px;min-height:44px;cursor:pointer;font:inherit}' +
+      '.nsc-prod-card{border:1px solid #e2e6ec;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}' +
+      '.nsc-prod-name{font-weight:700;color:#0b5f86;font-size:1rem;word-break:break-word}' +
+      '.nsc-lot-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e2e6ec}' +
       '.nsc-parts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}' +
       '.nsc-part{display:flex;flex-direction:column;gap:4px;width:104px;max-width:33%;font-size:.8rem}' +
       '.nsc-lot-meta{font-size:.9rem;word-break:break-word}' +
-      '.nsc-unknown-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding-top:8px;border-top:1px dashed #343b44}' +
-      '.nsc-progress{font-size:.95rem;color:#79c9eb;font-weight:600}' +
-      '.nsc-footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid #343b44}' +
+      '.nsc-unknown-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding-top:8px;border-top:1px dashed #e2e6ec}' +
+      '.nsc-progress{font-size:.95rem;color:#0b5f86;font-weight:600}' +
+      '.nsc-footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid #e2e6ec}' +
       '.nsc-table-wrap{width:100%;overflow-x:auto}' +
       '.nsc-table{width:100%;border-collapse:collapse;font-size:.9rem}' +
-      '.nsc-table th,.nsc-table td{border:1px solid #343b44;padding:8px 6px;text-align:inherit;vertical-align:top}' +
-      '.nsc-table th{color:#79c9eb}' +
-      '.nsc-summary{padding:12px;border:1px solid #79c9eb;border-radius:8px;font-weight:700;color:#79c9eb}' +
-      '#novaStockCountCancelDlg{position:fixed;inset:0;z-index:9900;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:14px;color:#e6edf3}' +
-      '.nsc-dlg{background:#14181d;border:1px solid #343b44;border-radius:10px;padding:16px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}' +
-      '.nsc-capped{color:#fbbf24}' +
-      '.nsc-diff-neg{color:#f87171;font-weight:700}.nsc-diff-pos{color:#4ade80;font-weight:700}';
+      '.nsc-table th,.nsc-table td{border:1px solid #e2e6ec;padding:8px 6px;text-align:inherit;vertical-align:top}' +
+      '.nsc-table th{color:#0b5f86}' +
+      '.nsc-summary{padding:12px;border:1px solid #0b5f86;border-radius:8px;font-weight:700;color:#0b5f86}' +
+      '#novaStockCountCancelDlg{position:fixed;inset:0;z-index:9900;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;padding:14px;color:#1d1d1f}' +
+      '.nsc-dlg{background:#ffffff;border:1px solid #e2e6ec;border-radius:10px;padding:16px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}' +
+      '.nsc-capped{color:#8a5300}' +
+      '.nsc-diff-neg{color:#b42318;font-weight:700}.nsc-diff-pos{color:#15803d;font-weight:700}';
     document.head.appendChild(s);
   }
 

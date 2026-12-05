@@ -653,3 +653,6 @@ html body #novaPageView .nova-inv-panel .nova-invoice-row td:is([data-label="Ø§Ù
 html body #novaRetAll:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;border:0!important;color:#0b5f86!important;font-weight:700!important;padding:0 4px!important;min-height:36px!important;box-shadow:none!important}
 html body #novaRetAll:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){text-decoration:underline}
 html body .nova-settings-grid>.nova-setting-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important}
+html body #novaStockCountOverlay .nsc-bar :is(strong,h2,h3,span){font-size:16px}
+html body :is(#novaStockCountOverlay,#novaStockCountCancelDlg) .btn-secondary:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important}
+html body #novaStockCountOverlay .nsc-input:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){box-shadow:0 0 0 3px rgba(11,95,134,.18)!important}

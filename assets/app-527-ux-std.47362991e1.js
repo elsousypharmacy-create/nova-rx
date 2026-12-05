@@ -160,3 +160,22 @@
   function boot(){var b=document.getElementById('suggestionsBox');if(!b)return false;new MutationObserver(function(){fix(b)}).observe(b,{childList:true,subtree:true});fix(b);return true}
   if(!boot()){var n=0,iv=setInterval(function(){if(boot()||++n>80)clearInterval(iv)},250)}
 })();
+(function(){
+  var RX=/^([\s\S]*?[؀-ۿ][\s\S]*?)(\s*)\(([A-Za-z0-9][^()؀-ۿ]*)\)(\s*)$/;
+  function fixRoot(root){
+    var cells=root.querySelectorAll('td:not([data-ux-bidi])');
+    for(var i=0;i<cells.length&&i<800;i++){
+      var td=cells[i];td.setAttribute('data-ux-bidi','1');
+      if(td.textContent.indexOf('(')<0)continue;
+      var w=document.createTreeWalker(td,NodeFilter.SHOW_TEXT,null),n,list=[];
+      while((n=w.nextNode()))if(n.nodeValue.indexOf('(')>-1&&!(n.parentNode.closest&&n.parentNode.closest('bdi')))list.push(n);
+      for(var j=0;j<list.length;j++){var t=list[j],m=RX.exec(t.nodeValue);if(!m)continue;
+        var b=document.createElement('bdi');b.setAttribute('dir','ltr');b.textContent='('+m[3]+')';
+        var f=document.createDocumentFragment();f.appendChild(document.createTextNode(m[1]+m[2]));f.appendChild(b);if(m[4])f.appendChild(document.createTextNode(m[4]));
+        t.parentNode.replaceChild(f,t);}
+    }
+  }
+  function boot(){var v=document.getElementById('novaPageView');if(!v)return false;
+    var q=false;new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(function(){q=false;fixRoot(v)})}).observe(v,{childList:true,subtree:true});fixRoot(v);return true}
+  if(!boot()){var k=0,iv=setInterval(function(){if(boot()||++k>80)clearInterval(iv)},250)}
+})();
