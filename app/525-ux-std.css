@@ -649,3 +649,7 @@ html[data-nova-theme=light] body #btnCheckout .kbd-hint:not(#ux0#ux1#ux2#ux3#ux4
 html[data-nova-theme=light] body .rcv-missing:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b45309!important}
 html[data-nova-theme=light] body .rcv-dlg-f .rcv-msg:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318!important}
 html[data-nova-theme=light] body .nx-rail .nx-fl b:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[data-nova-theme=light] body .nx-rail [class*=chip] small:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#566372!important}
+/* inline styles set through style.cssText are serialised as rgb(): same light mapping */
+html[data-nova-theme=light] body :is([style*="background: rgb(27, 32, 39)"],[style*="background: rgb(13, 17, 23)"],[style*="background: rgb(27, 33, 41)"]){background:#f5f7fa!important;color:#1b2430!important;border-color:#e3e8ee!important}
+html[data-nova-theme=light] body [style*="background: rgb(20, 24, 29)"]{background:#fff!important;color:#1b2430!important;border-color:#e3e8ee!important}
+html[data-nova-theme=light] body [style*="border: 1px solid rgb(52, 59, 68)"]{border-color:#e3e8ee!important}

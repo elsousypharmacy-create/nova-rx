@@ -211,9 +211,12 @@
         return String(Math.round(s * 100) / 100);
       };
       window.novaStockBoxes = stockBoxes;
-      const searchStockLabel = p => Number.isFinite(stockOf(p))
-        ? (stockOf(p) <= 0 ? (novaEn() ? 'Out of stock' : 'خلصان') : (novaEn() ? 'In stock: ' : 'متاح: ') + stockBoxes(p))
-        : (novaEn() ? 'Stock unknown' : 'الرصيد غير معروف');
+      const searchStockLabel = p => {
+        const sv = typeof stockOf === 'function' ? stockOf(p) : (p && Number.isFinite(p.stock) ? p.stock : NaN);
+        if (!Number.isFinite(sv)) return novaEn() ? 'Stock unknown' : 'الرصيد غير معروف';
+        if (sv <= 0) return novaEn() ? 'Stock: 0' : 'الرصيد: صفر';
+        return (novaEn() ? 'Stock: ' : 'الرصيد: ') + (typeof stockBoxes === 'function' ? stockBoxes(p, sv) : sv);
+      };
       const sourceMeasureNeedsReview = value => /(?:^|\s)(?:[1-9]\d{2,})(?:[.,]\d+)?\s*(?:g|جم|جرام)\b/iu.test(normDigits(value));
       const extractStrength = p => {
         if (!p) return "";
