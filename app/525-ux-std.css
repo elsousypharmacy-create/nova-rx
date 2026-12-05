@@ -730,3 +730,9 @@ html body .search-container{position:relative}
 html body .ux-cust-title{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);z-index:3;display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:#0b5f86;color:#fff;pointer-events:none;font-size:13px;white-space:nowrap}
 html body .ux-cust-title strong{font-size:13px}
 html body .ux-cust-title span{font-size:12px;opacity:.9}
+/* round 5: invoices shortcut gets its word back on desktop (was a nameless 📄 icon); F1 sheet lighter rules; discount pair reads as one control */
+@media (min-width:1200px){
+html body.nova-rail .pos-root .top-header .header-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important;width:auto!important;max-width:none!important;padding:0 12px!important;gap:6px!important}
+html body.nova-rail .pos-root .top-header .header-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5) span{display:inline!important}
+}
+html body #helpModal :is(tr,td,th,li,.shortcut-row,dt,dd):not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#e2e6ec!important}
