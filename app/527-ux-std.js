@@ -100,3 +100,13 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', name); else name();
   setTimeout(name, 1500);
 })();
+
+/* sale toolbar: WhatsApp one tap away, with the unread count (mirrors the top-bar badge) */
+(function(){
+  function boot(){var b=document.getElementById('btnSaleWa');if(!b)return;
+    b.addEventListener('click',function(){var w=document.getElementById('novaWaBtn');if(w)w.click()});
+    var src=document.getElementById('novaWaBadge'),dst=document.getElementById('btnSaleWaBadge');if(!src||!dst)return;
+    function sync(){var t=(src.textContent||'').trim();if(src.hidden||!t){dst.hidden=true;dst.textContent='';}else{dst.hidden=false;dst.textContent=t;}}
+    sync();new MutationObserver(sync).observe(src,{attributes:true,childList:true,characterData:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();

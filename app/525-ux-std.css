@@ -653,3 +653,9 @@ html[data-nova-theme=light] body .nx-rail .nx-fl b:not(#ux0#ux1#ux2#ux3#ux4#ux5)
 html[data-nova-theme=light] body :is([style*="background: rgb(27, 32, 39)"],[style*="background: rgb(13, 17, 23)"],[style*="background: rgb(27, 33, 41)"]){background:#f5f7fa!important;color:#1b2430!important;border-color:#e3e8ee!important}
 html[data-nova-theme=light] body [style*="background: rgb(20, 24, 29)"]{background:#fff!important;color:#1b2430!important;border-color:#e3e8ee!important}
 html[data-nova-theme=light] body [style*="border: 1px solid rgb(52, 59, 68)"]{border-color:#e3e8ee!important}
+/* WhatsApp up front in the sale toolbar (same size/weight as stickers) */
+html body .nova-sale-actions #btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;gap:6px;height:44px;padding:0 14px!important;border-radius:12px;border:1px solid #b7dfc4!important;background:#e8f5ec!important;color:#15803d!important;font-size:14px!important;font-weight:700!important;position:relative;flex:none;white-space:nowrap}
+html body .nova-sale-actions #btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5):hover{background:#d8eddf!important}
+html body .nova-sale-actions #btnSaleWa span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important;font-weight:700!important}
+html body #btnSaleWaBadge:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#d92d20;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+html body #btnSaleWaBadge[hidden]{display:none!important}
