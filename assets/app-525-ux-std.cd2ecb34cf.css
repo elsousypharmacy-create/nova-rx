@@ -474,3 +474,27 @@ html[data-nova-theme=light] .nova-prod-dlg-card label{color:#566372!important}
 html[data-nova-theme=light] .nova-prod-dlg-card .nova-dlg-x{color:#1d1d1f!important;background:#f0f2f5!important;border-color:#d5dbe2!important}
 html[data-nova-theme=light] #novaQsPills [data-qs-pill]:not([style*="16a34a"]){background:#eef1f5!important;color:#525c68!important}
 @media(max-width:800px){.nova-set-grp,.nova-sale-sep{display:none!important}.rep-grp{margin-top:0!important;border-top:0!important;padding:10px 14px 4px!important;border-bottom:.8px solid #eef1f4!important}html[data-nova-theme=dark] .rep-grp{border-bottom-color:#222a34!important}html body .nova-nav-row>.nova-nav-brand:not(#ux0#ux1#ux2){border:0!important;flex:1 1 auto!important;width:100%!important;justify-content:space-between!important}}
+#novaImportModal .nova-imp-lead{margin:0 0 12px;font-size:14px;line-height:1.6;color:inherit}
+#novaImportModal .nova-imp-rules{margin:0 0 12px;font-size:13px}
+#novaImportModal .nova-imp-rules summary{cursor:pointer;color:#0b6ea8;min-height:24px;font-weight:600}
+#novaImportModal .nova-imp-rules p{margin:8px 0 0;line-height:1.7;color:#566372}
+#novaImportModal .nova-imp-pick{display:flex;align-items:center;gap:12px;flex:1;min-width:200px;min-height:44px;padding:4px 4px 4px 12px;border:1px dashed #b9c4cf;border-radius:12px;cursor:pointer;background:transparent}
+#novaImportModal .nova-imp-pick:hover{border-color:#0b6ea8}
+#novaImportModal .nova-imp-pick:focus-within{outline:2px solid #0b6ea8;outline-offset:2px}
+#novaImportModal .nova-imp-pick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#novaImportModal .nova-imp-pick-btn{flex:none;min-height:36px;padding:0 16px;display:inline-flex;align-items:center;border-radius:12px;background:#e6f3fa;color:#0b5f86;font-weight:700;font-size:14px}
+#novaImportModal .nova-imp-pick-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#566372;font-size:14px}
+#novaImportModal .nova-imp-lbl{display:block;margin:4px 0 8px;font-size:13px;color:#566372}
+#novaImportModal .nova-imp-errs{list-style:none;margin:0;padding:12px 16px;border-radius:12px;background:#fdecec;color:#9b1c1c;display:grid;gap:4px;font-size:13px;line-height:1.5}
+#novaImportModal .nova-imp-errs b{font-weight:700;margin-inline-end:4px}
+#novaImportModal #novaImpState:not(:empty){padding:8px 12px;border-radius:12px;background:#f0f2f5;color:#566372}
+#novaImportModal #novaImpPreview td[dir=ltr]{white-space:nowrap}
+#novaImportModal #novaImpPreview th,#novaImportModal #novaImpPreview td{padding:8px 12px;text-align:start}
+html[data-nova-theme=dark] #novaImportModal .nova-imp-rules summary{color:#5eb4e6}
+html[data-nova-theme=dark] #novaImportModal .nova-imp-rules p,html[data-nova-theme=dark] #novaImportModal .nova-imp-pick-name,html[data-nova-theme=dark] #novaImportModal .nova-imp-lbl{color:#9eacb9}
+html[data-nova-theme=dark] #novaImportModal .nova-imp-pick{border-color:#3a4652}
+html[data-nova-theme=dark] #novaImportModal .nova-imp-pick-btn{background:#173a4d;color:#9fd6f2}
+html[data-nova-theme=dark] #novaImportModal .nova-imp-errs{background:#3a1d1d;color:#ffb4b4}
+html[data-nova-theme=dark] #novaImportModal #novaImpState:not(:empty){background:#232b33;color:#9eacb9}
+#novaImportModal .nova-prod-dlg-card>div:last-child{position:sticky;bottom:-1px;background:inherit;padding:12px 0 4px;margin-top:8px;z-index:1}
+#novaImportModal #novaImpText{height:88px;min-height:88px}
