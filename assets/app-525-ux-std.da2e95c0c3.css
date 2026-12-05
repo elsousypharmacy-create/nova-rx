@@ -505,3 +505,5 @@ html body .rep-mc>span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:13px!important}
 html body .nova-empty-card>strong:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
 html body #cartItems div:not(#ux0#ux1#ux2#ux3#ux4#ux5)[class*="empty"]{font-size:16px!important}
 html body #emptyInvoiceState>div:first-of-type:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
+@media (pointer:coarse){html body .nx-i::before{content:"";position:absolute;inset:-10px}}
+html.nova-touch body .nx-i::before{content:"";position:absolute;inset:-10px}
