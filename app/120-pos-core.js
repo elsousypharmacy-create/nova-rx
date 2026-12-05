@@ -1151,14 +1151,16 @@
         btn.style.cssText = "margin-inline-start:8px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:4px;padding:2px 10px;cursor:pointer;font:inherit;min-height:24px";
         btn.addEventListener("click", () => { runUndo(); elements.mainSearchInput.focus(); });
         toast.appendChild(btn);
-        pendingUndo = { restore, onExpire, toast, timer: setTimeout(expireUndo, 6000) };
+        pendingUndo = { restore, onExpire, toast, page: document.body.dataset.activePage || "", timer: setTimeout(expireUndo, 6000) };
       }
       document.addEventListener("keydown", e => {
-        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && pendingUndo) {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && pendingUndo && pendingUndo.page === (document.body.dataset.activePage || "")) {
           e.preventDefault();
           runUndo();
         }
       }, true);
+      // v3: an undo belongs to the page it was made on — leaving the page settles it (no silent cart change from another screen)
+      new MutationObserver(() => { if (pendingUndo && pendingUndo.page !== (document.body.dataset.activePage || "")) expireUndo(); }).observe(document.body, { attributes: true, attributeFilter: ["data-active-page"] });
       function snapshotCart() {
         return {
           lines: JSON.parse(JSON.stringify(state.invoiceLines)),

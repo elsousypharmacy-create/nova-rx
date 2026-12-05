@@ -48,7 +48,7 @@ try {
     const foot = await page.evaluate(() => document.querySelector('.totals-breakdown, #displayGrandTotal')?.closest('.invoice-footer, .totals-breakdown, body').innerText.replace(/\s+/g, ' ') || '');
     const btn = (await page.textContent('#btnCheckout')).replace(/\s+/g, ' ').trim();
     if (lang === 'ar') {
-      check('ar: CHECKOUT / NET TOTAL / EGP are Arabic', !/CHECKOUT|NET TOTAL|EGP|items/.test(foot + ' ' + btn) && /إتمام الدفع/.test(btn), `${btn} | ${foot.slice(0, 120)}`);
+      check('ar: CHECKOUT / NET TOTAL / EGP are Arabic', !/CHECKOUT|NET TOTAL|EGP|items/.test(foot + ' ' + btn) && /ادفع/.test(btn), `${btn} | ${foot.slice(0, 120)}`);
     } else {
       check('en: totals labels are English', /CHECKOUT/.test(btn) && /EGP/.test(foot) && !AR.test(btn), `${btn} | ${foot.slice(0, 100)}`);
     }

@@ -157,10 +157,11 @@
 /* round 5: search results — the English trade name "(PANADOL 24TAB)" moves to a quiet LTR line under the Arabic name (bidi-safe). Runs once per render; cheap regex on a few rows. */
 (function(){
   var RE=/\s*\(([A-Za-z0-9][A-Za-z0-9 .,&\/%+\-*'<>="\w]*)\)\s*$/;
+  /* v3: the pack/strength line under a result repeats words already in the name (بانادول 24حبة / 24حبة): hide the repeats */  function dedupeSub(p){var sub=p.parentNode&&p.parentNode.querySelector('.sugg-sub');if(!sub)return;var name=p.textContent.replace(/ +/g,''),kids=sub.children,left=0;    for(var j=0;j<kids.length;j++){var k=kids[j],t=(k.firstChild&&k.firstChild.nodeType===3?k.firstChild.nodeValue:k.textContent).replace(/ +/g,'');if(t&&name.indexOf(t)>-1)k.style.display='none';else left++}    if(!left)sub.style.display='none'}
   function fix(box){
     var ps=box.querySelectorAll('.sugg-primary:not([data-ux-en])');
     for(var i=0;i<ps.length;i++){
-      var p=ps[i];p.setAttribute('data-ux-en','1');
+      var p=ps[i];p.setAttribute('data-ux-en','1');dedupeSub(p);
       var bd=p.querySelector('bdi[dir="ltr"]');
       if(bd){var t=bd.textContent.trim();if(t.charAt(0)==='('&&t.charAt(t.length-1)===')'&&/[؀-ۿ]/.test(p.textContent.replace(t,''))){
         var f=bd.firstChild,l=bd.lastChild;
