@@ -630,3 +630,25 @@ html body.nova-rail .pos-root .top-header .header-actions>#btnSaleInvoices:not(#
 html body.nova-rail .pos-root .top-header .header-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5) span{display:inline!important}
 }
 html body #helpModal :is(tr,td,th,li,.shortcut-row,dt,dd):not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#e2e6ec!important}
+html body #suggestionsBox .sugg-primary .sugg-en{display:block;font-size:12px!important;font-weight:500!important;color:#525c68!important;text-align:right;unicode-bidi:isolate;margin-top:2px}
+html body #btnPrinterStatus:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;border:0!important;box-shadow:none!important;color:#525c68!important;font-size:13px!important;font-weight:500!important;padding:0 8px!important;min-height:36px!important;display:inline-flex;align-items:center;gap:6px}
+html body #btnPrinterStatus:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"";width:8px;height:8px;border-radius:50%;background:#9aa6b2}
+html body #btnPrinterStatus[data-printer-state="connected"]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{background:#15803d}
+html body #btnPrinterStatus[data-printer-state="disconnected"]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{background:#b42318}
+html body #btnPrinterStatus:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#1d1d1f!important;text-decoration:underline}
+html body #invoiceTableBody .btn-icon-del:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#525c68!important;font-size:16px!important}
+html body #invoiceTableBody .btn-icon-del:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318!important;background:#fdecec!important}
+html body #novaPageView .nova-invoice-row td[data-label="التاريخ"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important}
+@media (min-width:1000px){
+html body #novaPageView .nova-inv-panel table.nova-data-table:not(#ux0#ux1#ux2#ux3#ux4#ux5){table-layout:fixed!important;width:100%!important}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(1){width:110px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(2){width:150px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(3){width:130px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(4){width:80px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(5){width:110px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(6){width:96px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8){width:156px}
+html body #novaPageView .nova-inv-panel .nova-invoice-row td:is([data-label="الأصناف"],[data-label="العميل"]):not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+}
+html body #novaRetAll:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;border:0!important;color:#0b5f86!important;font-weight:700!important;padding:0 4px!important;min-height:36px!important;box-shadow:none!important}
+html body #novaRetAll:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){text-decoration:underline}

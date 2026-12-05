@@ -154,3 +154,25 @@
   function boot(){var t=tag();if(!t)return false;new MutationObserver(sync).observe(t,{attributes:true,attributeFilter:['class']});sync();return true}
   if(!boot()){var n=0,iv=setInterval(function(){if(boot()||++n>80)clearInterval(iv)},250)}
 })();
+/* round 5: search results — the English trade name "(PANADOL 24TAB)" moves to a quiet LTR line under the Arabic name (bidi-safe). Runs once per render; cheap regex on a few rows. */
+(function(){
+  var RE=/\s*\(([A-Za-z0-9][A-Za-z0-9 .,&\/%+\-*'<>="\w]*)\)\s*$/;
+  function fix(box){
+    var ps=box.querySelectorAll('.sugg-primary:not([data-ux-en])');
+    for(var i=0;i<ps.length;i++){
+      var p=ps[i];p.setAttribute('data-ux-en','1');
+      var bd=p.querySelector('bdi[dir="ltr"]');
+      if(bd){var t=bd.textContent.trim();if(t.charAt(0)==='('&&t.charAt(t.length-1)===')'&&/[؀-ۿ]/.test(p.textContent.replace(t,''))){
+        var f=bd.firstChild,l=bd.lastChild;
+        if(f&&f.nodeType===3)f.nodeValue=f.nodeValue.replace(/^\s*\(/,'');
+        if(l&&l.nodeType===3)l.nodeValue=l.nodeValue.replace(/\)\s*$/,'');
+        bd.classList.add('sugg-en');}
+        continue;}
+      var h=p.innerHTML,m=RE.exec(h);
+      if(!m||!/[؀-ۿ]/.test(h.slice(0,m.index)))continue;
+      p.innerHTML=h.slice(0,m.index)+'<span class="sugg-en" dir="ltr">'+m[1]+'</span>';
+    }
+  }
+  function boot(){var b=document.getElementById('suggestionsBox');if(!b)return false;new MutationObserver(function(){fix(b)}).observe(b,{childList:true,subtree:true});fix(b);return true}
+  if(!boot()){var n=0,iv=setInterval(function(){if(boot()||++n>80)clearInterval(iv)},250)}
+})();
