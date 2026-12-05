@@ -133,3 +133,24 @@
   var n=0,iv=setInterval(function(){if(wrap()||++n>80)clearInterval(iv)},250);
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-page]');if(b&&MAP[b.getAttribute('data-page')])setTimeout(function(){mark(b.getAttribute('data-page'))},60)},true);
 })();
+/* round 5: F3 customer search reads as its own sheet — scrim + title over the search box; Esc / click outside returns to product search. Logic stays in 120-pos-core (setSearchMode). */
+(function(){
+  function tag(){return document.getElementById('searchModeTag')}
+  function inMode(){var t=tag();return !!(t&&/\bcustomer\b/.test(t.className))}
+  var scrim=null,title=null;
+  function sync(){
+    var on=inMode(),b=document.body;if(!b)return;
+    b.classList.toggle('ux-cust-mode',on);
+    var box=document.querySelector('.search-container');
+    if(on){
+            if(box&&!title){title=document.createElement('div');title.className='ux-cust-title';title.innerHTML='<strong>اختيار عميل</strong><span>Esc للرجوع</span>';}
+      var w=box&&(box.querySelector('.search-box-wrapper')||box);if(w&&title&&!title.isConnected)w.appendChild(title);
+    }else{
+      if(title&&title.isConnected)title.remove();
+    }
+  }
+  function exit(){var t=tag();if(t&&inMode())t.click();var i=document.getElementById('mainSearchInput');if(i)i.focus()}
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&inMode()){var sb=document.getElementById('suggestionsBox');e.preventDefault();e.stopPropagation();exit();if(sb)sb.classList.remove('active')}},true);
+  function boot(){var t=tag();if(!t)return false;new MutationObserver(sync).observe(t,{attributes:true,attributeFilter:['class']});sync();return true}
+  if(!boot()){var n=0,iv=setInterval(function(){if(boot()||++n>80)clearInterval(iv)},250)}
+})();

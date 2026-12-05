@@ -620,3 +620,8 @@ html body .nova-shift-modal-card .nso-actions .btn-secondary:not(#ux0#ux1#ux2#ux
 html body #novaCustDetail .nova-cd-inv:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#1d1d1f!important;background:none!important;border-radius:0!important}
 html body #novaCustDetail .nova-cd-inv:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f5f7fa!important}
 html body #novaCustDetail .nova-cd-inv bdi:first-child{color:#0b5f86}
+html body.ux-cust-mode :is(.invoice-table,#emptyInvoiceState):not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:.3;transition:opacity .15s}
+html body .search-container{position:relative}
+html body .ux-cust-title{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);z-index:3;display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:#0b5f86;color:#fff;pointer-events:none;font-size:13px;white-space:nowrap}
+html body .ux-cust-title strong{font-size:13px}
+html body .ux-cust-title span{font-size:12px;opacity:.9}
