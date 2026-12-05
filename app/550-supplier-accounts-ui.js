@@ -87,11 +87,7 @@
   function fmtDate(ts) {
     if (!ts) return '—';
     try {
-      return new Date(ts).toLocaleDateString(en() ? 'en-GB' : 'ar-EG-u-nu-latn', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      });
+      return new Date(ts).toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' });
     } catch (e) {
       return String(ts);
     }

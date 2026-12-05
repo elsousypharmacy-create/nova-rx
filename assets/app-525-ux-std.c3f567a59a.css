@@ -547,3 +547,8 @@ html[data-nova-theme=light] body #novaSupplierAccountsDialogHost .nsa-dialog-hea
 html[data-nova-theme=light] body [style*="rgba(0,0,0,.72)"],html[data-nova-theme=light] body [style*="rgba(0,0,0,.6)"]{background:rgba(16,24,40,.45)!important}
 html[data-nova-theme=light] body :is(.btn-secondary.nova-return-btn,#novaSupplierAccountsDialogHost .nsa-dialog-foot .btn-secondary,[id^=novaCust] .btn-secondary,.nova-prod-dlg-card .btn-secondary):not(#ux0#ux1#ux2){background:#f0f2f5;color:#1b2430;border:1px solid #d6dde5}
 html[data-nova-theme=light] body #novaSupplierAccountsDialogHost input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+html body .nova-brand-name:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
+html body .hig-rs-row :is(dt,dd):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important}
+html body :is(#btnCheckout>span,#novaPrintDay,.rcv-sec-h h2,.change-due-box .title,.sret-list-head h2,.nsx-title,.rep-h,.nova-panel-title,.nova-kpi-group-title,#novaExcelExport h3,.ni-title,#novaPharmacySwaps h3):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
+html body :is(.nova-kpi strong,#displayGrandTotal,.rcv-kpi strong,.nx-sum .big b,.nova-page-header h1,.big .sh-c):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
+html body .inv-group label.inv-sel>span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:13px!important}

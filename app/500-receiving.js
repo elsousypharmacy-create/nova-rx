@@ -91,9 +91,9 @@
   function fmtDate(s) {
     if (!s) return '—';
     var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s).trim());
-    if (m && +m[2] >= 1 && +m[2] <= 12) return +m[3] + ' ' + AR_M[+m[2] - 1] + ' ' + +m[1];
+    if (m && +m[2] >= 1 && +m[2] <= 12) return String(+m[3]).padStart(2, '0') + '/' + String(+m[2]).padStart(2, '0') + '/' + m[1];
     var d = new Date(s);
-    return !isNaN(d.getTime()) ? d.getUTCDate() + ' ' + AR_M[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : String(s);
+    return !isNaN(d.getTime()) ? String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear() : String(s);
   }
   var lastDone = ''; // RCV-WS: the «اتسجلت» note shown in the fresh inline invoice after a save
   function toast(m) { if (typeof window.novaToast === 'function') window.novaToast(m); }

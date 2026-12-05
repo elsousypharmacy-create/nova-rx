@@ -74,6 +74,7 @@
     }
   }
 
+  function agNum(n) { var v = Number(round2(n)); return isFinite(v) ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '0'; }
   function fmtMoney(n) {
     if (n === null || n === undefined || !isFinite(n)) return '—';
     var v = round2(n);
@@ -273,12 +274,12 @@
       +   '</div>'
       + '</div>'
       + '<div style="font-size:12px;color:#9eacb9;margin-bottom:4px">تعمير المديونية</div>'
-      + '<div data-cl-aging style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:11px">'
-      +   '<div style="background:#14181d;border:1px solid #343b44;border-radius:6px;padding:4px 2px"><div style="color:#9eacb9">جاري</div><strong>' + escHtml(round2(ag.current)) + '</strong></div>'
-      +   '<div style="background:#14181d;border:1px solid #343b44;border-radius:6px;padding:4px 2px"><div style="color:#9eacb9">1-30</div><strong>' + escHtml(round2(ag.d1_30)) + '</strong></div>'
-      +   '<div style="background:#14181d;border:1px solid #343b44;border-radius:6px;padding:4px 2px"><div style="color:#9eacb9">31-60</div><strong>' + escHtml(round2(ag.d31_60)) + '</strong></div>'
-      +   '<div style="background:#14181d;border:1px solid #343b44;border-radius:6px;padding:4px 2px"><div style="color:#9eacb9">61-90</div><strong>' + escHtml(round2(ag.d61_90)) + '</strong></div>'
-      +   '<div style="background:#14181d;border:1px solid #343b44;border-radius:6px;padding:4px 2px"><div style="color:#ff8a8f">90+</div><strong>' + escHtml(round2(ag.d90_plus)) + '</strong></div>'
+      + '<div data-cl-aging style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:12px">'
+      +   '<div style="background:#14181d;border:1px solid #343b44;border-radius:6px;padding:4px 2px"><div style="color:#9eacb9">جاري</div><strong>' + escHtml(agNum(ag.current)) + '</strong></div>'
+      +   '<div style="background:#14181d;border:1px solid #343b44;border-radius:6px;padding:4px 2px"><div style="color:#9eacb9">1-30</div><strong>' + escHtml(agNum(ag.d1_30)) + '</strong></div>'
+      +   '<div style="background:#14181d;border:1px solid #343b44;border-radius:6px;padding:4px 2px"><div style="color:#9eacb9">31-60</div><strong>' + escHtml(agNum(ag.d31_60)) + '</strong></div>'
+      +   '<div style="background:#14181d;border:1px solid #343b44;border-radius:6px;padding:4px 2px"><div style="color:#9eacb9">61-90</div><strong>' + escHtml(agNum(ag.d61_90)) + '</strong></div>'
+      +   '<div style="background:#14181d;border:1px solid #343b44;border-radius:6px;padding:4px 2px"><div style="color:#ff8a8f">90+</div><strong>' + escHtml(agNum(ag.d90_plus)) + '</strong></div>'
       + '</div>'
       + '<div data-cl-perm-err role="alert" style="color:#ff8a8f;font-size:13px;margin-top:6px;min-height:0"></div>'
       + '<div data-cl-form-wrap></div>';

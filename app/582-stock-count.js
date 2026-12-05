@@ -628,7 +628,7 @@
     if (onClick) b.addEventListener('click', onClick);
     return b;
   }
-  function fmtDate(iso) { return String(iso || '').slice(0, 10); }
+  function fmtDate(iso) { var m = /^(d{4})-(d{2})-(d{2})/.exec(String(iso || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(iso || '').slice(0, 10); }
 
   function injectStyles() {
     if (document.getElementById(STYLE_ID)) return;
