@@ -82,3 +82,9 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+(function () {
+  function name() { var b = document.getElementById('btnSaleLabels'); if (!b) return; var t = (b.textContent || '').trim(); if (t) { if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', t); if (!b.title) b.title = t; } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', name); else name();
+  setTimeout(name, 1500);
+})();

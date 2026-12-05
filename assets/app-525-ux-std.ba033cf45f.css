@@ -499,3 +499,4 @@ html[data-nova-theme=dark] #novaImportModal #novaImpState:not(:empty){background
 #novaImportModal .nova-prod-dlg-card>div:last-child{position:sticky;bottom:-1px;background:inherit;padding:12px 0 4px;margin-top:8px;z-index:1}
 #novaImportModal #novaImpText{height:88px;min-height:88px}
 html[data-nova-theme=light] body #novaPageView .nx-rail-h:not(#ux0#ux1#ux2){color:#566372!important;font-size:13px!important}
+@media (max-width:780px){html body .nova-sale-actions #btnSaleLabels:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important;font-weight:700!important;gap:6px!important}}
