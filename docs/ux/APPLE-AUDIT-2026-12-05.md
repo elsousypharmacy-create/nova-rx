@@ -138,3 +138,9 @@
 - الاختبارات الآلية: 91 فاشل، نفس قائمة الـ baseline بالظبط.
 - اختبار الضغط في Chrome بعد التعديل: وقع في الصفحة (Target crashed) عند حوالي 200 فاتورة في أول تشغيلتين. وبعدين وقع بنفس الشكل على النسخة قبل التعديلات (226da62)، يعني مش من التعديلات الجديدة. الذاكرة الفاضية على الجهاز وقتها حوالي 1.4 جيجا من 7، والسبب الأرجح الضغط على الذاكرة. محتاج إعادة تشغيل لما الجهاز يفضى.
 - ما اتقاسش بعد التعديل: الوضع الغامق (المعدّلات كلها في الوضع الفاتح بس)، شاشة 1920×1080، نافذة المرتجع ونافذة الاختصارات.
+
+## Round 3 status (2026-12-05, local only)
+- Chrome stress, standalone day 0, 155 invoices on the new build: 0 findings, stock mismatches 0, sales 94695.62 = expected. (A ~200-invoice run crashed the browser tab on old and new builds alike, likely low RAM — not a regression, not root-caused.)
+- Invoices rail row actions (مرتجع / نسخة): always visible (checked in source + CSS), not hover-only. Closed.
+- Unit tests: 91-92 failing = baseline list; no new failures attributable to this work.
+- Still open / not measured: dark theme, 1920x1080, return dialog, shortcuts dialog (probe cannot open them), stock-count and receiving page shape, per-row repeated buttons, F3 customer picker as separate dialog (owner decision), +/- hover reveal (owner decision).
