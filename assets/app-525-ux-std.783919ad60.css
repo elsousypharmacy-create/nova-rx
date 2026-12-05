@@ -603,3 +603,4 @@ html body .nova-kebab.nx-tool-more>summary:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:1
 html body #novaPageView [tabindex="-1"]:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #novaPageView [tabindex="-1"]:focus-visible:not(#ux0#ux1#ux2#ux3#ux4#ux5){outline:none!important;box-shadow:none!important}
 html body #mainSearchInput[placeholder^="اسم العميل"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f4fa!important;border-color:#0b5f86!important}
 html body #mainSearchInput[placeholder^="اسم العميل"]::placeholder{color:#0b5f86!important;opacity:1}
+html body #novaPageView .nova-data-table :is(td,th):is([data-label="السعر"],[data-label="القيمة"],[data-label="المديونية"],.nova-num):not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important}
