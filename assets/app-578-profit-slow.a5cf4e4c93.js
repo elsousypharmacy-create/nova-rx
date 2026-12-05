@@ -471,6 +471,7 @@
       kpis.appendChild(kBox);
     }
     body.appendChild(kpis);
+    (function () { var miss = 0, tot = data.items.length; for (var q = 0; q < tot; q++) if (data.items[q].costMissing) miss++; if (miss) { var warn = el('div', 'nps-warn', t('تنبيه: الربح والهامش محسوبين على ' + (tot - miss) + ' صنف من ' + tot + ' — ' + miss + ' صنف تكلفته لسه ما اتسجلتش.', 'Note: profit and margin cover ' + (tot - miss) + ' of ' + tot + ' items — ' + miss + ' have no recorded cost yet.')); warn.setAttribute('role', 'note'); warn.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:8px;background:#fff4e0;color:#8a4b08;font-size:13px;font-weight:600'; body.appendChild(warn); } })();
 
     body.appendChild(el('div', 'nps-sub', t('الربح لكل صنف', 'Profit by Item')));
     var wrap1 = el('div', 'nps-wrap');

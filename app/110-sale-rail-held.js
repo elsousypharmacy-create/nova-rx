@@ -92,6 +92,7 @@
     if (n === 1) return 'صنف واحد'; if (n === 2) return 'صنفان'; if (n >= 3 && n <= 10) return n + ' أصناف'; return n + ' صنفًا';
   }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
+  function heldTime(x) { try { var d = new Date(x.created); if (isNaN(d.getTime())) return ''; return ' · ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); } catch (e) { return ''; } }
   function renderHeld() {
     if (!on) { heldBox.innerHTML = ''; return; }
     var list = [];
@@ -99,7 +100,7 @@
     var first = list, back = isEn() ? 'Resume' : 'استرجاع', del = isEn() ? 'Delete' : 'حذف'; // UI-BATCH1: the rail is the one held list on desktop
     var html = first.map(function (x) {
       var who = x.customerName ? ' · <span class="nx-rail-name">' + esc(x.customerName) + '</span>' : '';
-      return '<div class="nova-rail-row">' + SVG.clock + '<span class="nx-meta">' + esc(x.saleNumber || x.id) + ' · ' + esc(itemsText(x.lines.length)) + who + '</span><button type="button" data-rail-resume="' + esc(x.id) + '" aria-label="' + back + ' ' + esc(x.saleNumber || x.id) + '">' + back + '</button><button type="button" class="nx-del" data-rail-delete="' + esc(x.id) + '" aria-label="' + del + ' ' + esc(x.saleNumber || x.id) + '">' + del + '</button></div>';
+      return '<div class="nova-rail-row">' + SVG.clock + '<span class="nx-meta">' + esc(x.saleNumber || x.id) + ' · ' + esc(itemsText(x.lines.length)) + heldTime(x) + who + '</span><button type="button" data-rail-resume="' + esc(x.id) + '" aria-label="' + back + ' ' + esc(x.saleNumber || x.id) + '">' + back + '</button><button type="button" class="nx-del" data-rail-delete="' + esc(x.id) + '" aria-label="' + del + ' ' + esc(x.saleNumber || x.id) + '">' + del + '</button></div>';
     }).join('');
     heldBox.innerHTML = html;
   }
