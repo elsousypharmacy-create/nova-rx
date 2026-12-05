@@ -2262,7 +2262,7 @@
             const over = lineOverStock(line);
             const eLid = escH(lid);
             if (over) lotHtml += `<div class="item-oversell" role="alert" data-oversell="${over.available}" style="font-size:13px;color:#fecaca;background:#450a0a;border:1px solid #dc2626;padding:2px 8px;border-radius:4px;display:inline-flex;gap:8px;align-items:center;margin-top:2px">المتاح ${over.available} <button type="button" class="btn-oversell-fix" data-act="fixstock" data-id="${line.productId}" data-line-id="${eLid}" style="min-height:32px;background:#7f1d1d;color:#fff;border:1px solid #dc2626;border-radius:4px;padding:0 8px;cursor:pointer">اضبط على المتاح</button></div>`;
-            // QTY-LEFT (owner 2026-11-29): quantity is the last column (left in RTL); no bin — «−» at 1 removes the line (qty 0 = remove)
+            // QTY-AFTER-ITEM (APPLE-AUDIT 2026-12-05, owner: "the right outcome wins"): quantity sits right after the item name; no bin — «−» at 1 removes the line (qty 0 = remove)
             return `
               <tr data-id="${line.productId}" data-line-id="${eLid}">
                 <td class="col-item">
@@ -2270,9 +2270,6 @@
                   <div class="item-generic">${escH(line.generic)}${line.generic && line.form ? " • " : ""}${escH(line.form)}${line.barcode ? `<span class="item-barcode" dir="ltr">${line.generic || line.form ? " • " : ""}${escH(line.barcode)}</span>` : ""}</div>
                   ${lotHtml}
                 </td>
-                <td class="col-price">${segs.length > 1 ? segs.map(g => g.price.toFixed(2)).join(' / ') : (segs[0] ? segs[0].price : line.price).toFixed(2)}</td>
-                <td class="col-disc${line.discount > 0 ? "" : " no-disc"}" style="color:var(--text-dim);">${line.discount.toFixed(2)}</td>
-                <td class="col-total">${lineTotal.toFixed(2)}</td>
                 <td class="col-qty">
                   <div class="qty-control">
                     <button class="qty-btn" data-act="dec" data-id="${line.productId}" data-line-id="${eLid}">−</button>
@@ -2282,6 +2279,9 @@
                     <button type="button" class="btn-icon-del" data-act="del" data-id="${line.productId}" data-line-id="${eLid}" title="${en ? 'Remove item' : 'حذف الصنف'}" aria-label="${en ? 'Remove item' : 'حذف الصنف'}">×</button>
                   </div>
                 </td>
+                <td class="col-price">${segs.length > 1 ? segs.map(g => g.price.toFixed(2)).join(' / ') : (segs[0] ? segs[0].price : line.price).toFixed(2)}</td>
+                <td class="col-disc${line.discount > 0 ? "" : " no-disc"}" style="color:var(--text-dim);">${line.discount.toFixed(2)}</td>
+                <td class="col-total">${lineTotal.toFixed(2)}</td>
               </tr>
             `;
           }).join("");

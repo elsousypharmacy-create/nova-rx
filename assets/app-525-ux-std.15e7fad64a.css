@@ -568,3 +568,11 @@ html body .nova-sale-actions #btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5):hover{back
 html body .nova-sale-actions #btnSaleWa span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important;font-weight:700!important}
 html body #btnSaleWaBadge:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#d92d20;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
 html body #btnSaleWaBadge[hidden]{display:none!important}
+@media(min-width:1000px){
+html body .invoice-table{table-layout:fixed}
+html body .invoice-table th.col-item:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:auto}
+html body .invoice-table :is(th,td).col-qty:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:236px}
+html body .invoice-table :is(th,td).col-price:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100px}
+html body .invoice-table :is(th,td).col-disc:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:80px}
+html body .invoice-table :is(th,td).col-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:110px}
+}

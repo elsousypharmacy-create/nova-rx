@@ -2190,9 +2190,6 @@
                   <div class="item-generic">${escH(line.generic)}${line.generic && line.form ? " • " : ""}${escH(line.form)}${line.barcode ? `<span class="item-barcode" dir="ltr">${line.generic || line.form ? " • " : ""}${escH(line.barcode)}</span>` : ""}</div>
                   ${lotHtml}
                 </td>
-                <td class="col-price">${segs.length > 1 ? segs.map(g => g.price.toFixed(2)).join(' / ') : (segs[0] ? segs[0].price : line.price).toFixed(2)}</td>
-                <td class="col-disc${line.discount > 0 ? "" : " no-disc"}" style="color:var(--text-dim);">${line.discount.toFixed(2)}</td>
-                <td class="col-total">${lineTotal.toFixed(2)}</td>
                 <td class="col-qty">
                   <div class="qty-control">
                     <button class="qty-btn" data-act="dec" data-id="${line.productId}" data-line-id="${eLid}">−</button>
@@ -2202,6 +2199,9 @@
                     <button type="button" class="btn-icon-del" data-act="del" data-id="${line.productId}" data-line-id="${eLid}" title="${en ? 'Remove item' : 'حذف الصنف'}" aria-label="${en ? 'Remove item' : 'حذف الصنف'}">×</button>
                   </div>
                 </td>
+                <td class="col-price">${segs.length > 1 ? segs.map(g => g.price.toFixed(2)).join(' / ') : (segs[0] ? segs[0].price : line.price).toFixed(2)}</td>
+                <td class="col-disc${line.discount > 0 ? "" : " no-disc"}" style="color:var(--text-dim);">${line.discount.toFixed(2)}</td>
+                <td class="col-total">${lineTotal.toFixed(2)}</td>
               </tr>
             `;
           }).join("");
