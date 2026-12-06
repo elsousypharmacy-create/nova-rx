@@ -33,7 +33,7 @@ import { registerWaBridgeRoutes } from './whatsapp-bridge.js';
 import { registerMsgMonitorRoutes } from './msg-monitor.js';
 import { scheduledBackup } from './backup.js';
 import { scheduledWaProcess } from './whatsapp-process.js';
-import { scheduledMetaMediaRetry } from './wa-meta-direct.js';
+import { scheduledMetaMediaRetry, retryDue } from './wa-meta-direct.js';
 
 export function newRequestId() {
   const b = new Uint8Array(8);
@@ -159,5 +159,5 @@ async function handleInner(request, env, ec) {
 
 export default {
   fetch: (request, env, ec) => handle(request, env, ec),
-  scheduled: (event, env, ctx) => { const p = Promise.all([scheduledBackup(env), scheduledWaProcess(env).catch(() => null), scheduledMetaMediaRetry(env).catch(() => null)]).then((r) => r[0]); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; },
+  scheduled: (event, env, ctx) => { const p = Promise.all([scheduledBackup(env), scheduledWaProcess(env).catch(() => null), (retryDue(event && event.scheduledTime) ? scheduledMetaMediaRetry(env).catch(() => null) : null)]).then((r) => r[0]); if (ctx && ctx.waitUntil) ctx.waitUntil(p); return p; },
 };

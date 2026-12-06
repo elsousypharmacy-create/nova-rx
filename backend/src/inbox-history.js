@@ -82,22 +82,43 @@ export async function checkPin(request, env, opts) {
   return r.bad || null;
 }
 
-// WA-SPEED (owner 2026-12-06 «ليه بطء كدا»): the list used one query per conversation for its last message (106 D1 round trips,
-// about 1.4 s for 105 chats, repeated by every 4 s poll). Now two queries: the conversations, and every last message in one window query.
-const LIST_SQL = 'SELECT c.id, c.customer, c.updated_at, (SELECT COUNT(*) FROM inbox_messages m WHERE m.tenant_id = c.tenant_id AND m.conversation_id = c.id) AS n ' +
-  'FROM inbox_conversations c WHERE c.tenant_id = ? ORDER BY ' + MS('c.updated_at') + ' DESC, c.id ASC LIMIT 300';
-const LAST_SQL = 'SELECT * FROM (SELECT m.*, ROW_NUMBER() OVER (PARTITION BY m.conversation_id ORDER BY ' + MS('m.at') + ' DESC, m.rowid DESC) AS rn_ ' +
-  'FROM inbox_messages m WHERE m.tenant_id = ? AND m.conversation_id IN (SELECT id FROM (' + LIST_SQL.replace('SELECT c.id, c.customer, c.updated_at, (SELECT COUNT(*) FROM inbox_messages m WHERE m.tenant_id = c.tenant_id AND m.conversation_id = c.id) AS n ', 'SELECT c.id ') + '))) WHERE rn_ = 1';
+// WA-SPEED (owner 2026-12-06 «ليه بطء كدا»): the list used one query per conversation for its last message (106 D1 round trips).
+// WA-READS (2026-12-06, the account hit D1's free 5M row reads/day): the list was re-read in full by every 4 s poll
+// (~11,500 rows: a COUNT per conversation + a window query). Now the full list is ONE scan of the messages (count and
+// last message per conversation via SQLite's max() bare-column rule) + the conversations, and polls ask
+// «what changed since version N» (inbox_ver, migration 0030): 1 row when nothing changed, only the changed chats otherwise.
+const CONV_SQL = 'SELECT id, customer, updated_at FROM inbox_conversations WHERE tenant_id = ? ORDER BY ' + MS('updated_at') + ' DESC, id ASC LIMIT 300';
+// k_ orders by time, then rowid (newest insert wins a tie), like the chat itself; the bare columns (*) come from that row.
+// ms * 4096 stays below 2^53 until 2039, so D1 returns k_ as an exact JS number.
+const AGG_SQL = 'SELECT COUNT(*) AS n_, MAX(' + MS('at') + ' * 4096 + (rowid % 4096)) AS k_, * FROM inbox_messages WHERE tenant_id = ? GROUP BY conversation_id';
+const ONE_SQL = 'SELECT COUNT(*) OVER () AS n_, * FROM inbox_messages WHERE tenant_id = ? AND conversation_id = ? ORDER BY ' + MS('at') + ' DESC, rowid DESC LIMIT 1';
+export const DELTA_MAX = 40;
+const convOut = (c, last, n) => ({ id: c.id, customer: c.customer || c.id, updatedAt: atMs(c.updated_at), count: Number(n) || 0, last: last ? toMsg(last) : null });
 export async function listHistory(db, t) {
-  const [{ results }, lasts] = await Promise.all([db.prepare(LIST_SQL).bind(t).all(), db.prepare(LAST_SQL).bind(t, t).all()]);
+  const [{ results }, agg] = await Promise.all([db.prepare(CONV_SQL).bind(t).all(), db.prepare(AGG_SQL).bind(t).all()]);
   const lastOf = new Map();
-  for (const r of (lasts && lasts.results) || []) { const { rn_, ...row } = r; lastOf.set(row.conversation_id, row); }
-  const out = [];
-  for (const c of results || []) {
-    const last = lastOf.get(c.id);
-    out.push({ id: c.id, customer: c.customer || c.id, updatedAt: atMs(c.updated_at), count: Number(c.n) || 0, last: last ? toMsg(last) : null });
+  for (const r of (agg && agg.results) || []) lastOf.set(r.conversation_id, r);
+  return (results || []).map((c) => { const l = lastOf.get(c.id); return convOut(c, l, l && l.n_); });
+}
+// The inbox change counter (migration 0030), or null before 0030 is applied.
+export async function inboxVersion(db, t) {
+  try { const r = await db.prepare('SELECT v FROM inbox_ver WHERE tenant_id = ?').bind(t).first(); return r ? Number(r.v) || 0 : 0; } catch { return null; }
+}
+// GET conversations[?since=N]: { conversations, v } | { unchanged: true, v } | { delta: true, conversations: <changed only>, v }.
+export async function listChanges(db, t, since) {
+  const v = await inboxVersion(db, t); // read first: a write after this is seen again by the next poll, never lost
+  if (v === null) return { conversations: await listHistory(db, t) };
+  const s = since == null || since === '' ? NaN : Number(since);
+  if (Number.isSafeInteger(s) && s > 0 && s <= v) {
+    if (s === v) return { unchanged: true, v };
+    const { results } = await db.prepare('SELECT id, customer, updated_at FROM inbox_conversations WHERE tenant_id = ? AND ver > ? ORDER BY ver DESC LIMIT ?').bind(t, s, DELTA_MAX + 1).all();
+    const ch = results || [];
+    if (ch.length <= DELTA_MAX) {
+      const lasts = await Promise.all(ch.map((c) => db.prepare(ONE_SQL).bind(t, c.id).first()));
+      return { delta: true, v, conversations: ch.map((c, i) => convOut(c, lasts[i], lasts[i] && lasts[i].n_)) };
+    }
   }
-  return out;
+  return { v, conversations: await listHistory(db, t) };
 }
 
 // A reply sent from NOVA is stored as ps_<uuid> (kind 'pharm'); the bot forwards the same message back as wb_<wamid> (kind 'bot').
@@ -171,7 +192,7 @@ export function registerInboxHistoryRoutes(route, { errorResponse }) {
       return errorResponse('HISTORY_FAILED', 'تعذّر تحميل المحادثات. حاول مرة أخرى.', 503, requestId);
     }
   };
-  route('GET', '/api/v1/inbox/history/conversations', guard(async ({ db, t }) => ({ conversations: await listHistory(db, t) })));
+  route('GET', '/api/v1/inbox/history/conversations', guard(async ({ db, t, url }) => listChanges(db, t, url.searchParams.get('since'))));
   route('GET', '/api/v1/inbox/history/metrics', guard(async ({ db, t }) => ({ data: await metricsData(db, t) })));
   // UX405: cached media bytes (KV) for one message; same gate as the chat history. Arabic JSON fallback when absent.
   route('GET', '/api/v1/inbox/history/media', async (ctx) => {

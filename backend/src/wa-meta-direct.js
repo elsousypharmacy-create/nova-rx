@@ -151,20 +151,21 @@ export async function handleMetaDirect(env, payload, waitUntil = null, now = Dat
 }
 
 // Scheduled: one more try for media whose background download never finished (row still not cached, never marked).
+// WA-READS: run every RETRY_EVERY_MIN minutes (the cron fires every minute); both queries match the partial index
+// idx_inbox_messages_media_todo (media_id IS NOT NULL AND media_cached IS NOT 1), so they read only rows still to fetch.
+export const RETRY_EVERY_MIN = 10;
+export const retryDue = (scheduledTime) => new Date(Number(scheduledTime) || Date.now()).getUTCMinutes() % RETRY_EVERY_MIN === 0;
+const MS_AT = "(CASE WHEN at > 0 AND at < 1000000000000 THEN at * 1000 ELSE at END)";
+const MEDIA_TODO = "SELECT id, media_id FROM inbox_messages WHERE tenant_id = ? AND (id LIKE 'wa\\_%' ESCAPE '\\' OR id LIKE 'we\\_%' ESCAPE '\\') AND media_id IS NOT NULL AND media_cached IS NOT 1 AND ";
+export const RETRY_SQL = MEDIA_TODO + 'media_skipped IS NULL AND ' + MS_AT + ' BETWEEN ? AND ? ORDER BY ' + MS_AT + ' DESC LIMIT ?';
+// WA-BIGMEDIA: skipped as too large under the old 5 MB limit, but known to fit today's limit. One try each:
+// success clears media_skipped; a failure becomes fetch_failed (or too_large with the real size) and is not picked again.
+export const BIG_RETRY_SQL = MEDIA_TODO + "media_skipped = 'too_large' AND media_size > 0 AND media_size <= ? AND " + MS_AT + ' BETWEEN ? AND ? ORDER BY ' + MS_AT + ' DESC LIMIT ?';
 export async function scheduledMetaMediaRetry(env, now = Date.now()) {
   if (!waMetaDirectEnabled(env) || !env.DB || !env.KV) return null;
   const tenant = historyTenant(env);
-  const MS = (c) => `(CASE WHEN ${c} > 0 AND ${c} < 1000000000000 THEN ${c} * 1000 ELSE ${c} END)`;
-  const { results } = await env.DB.prepare(
-    "SELECT id, media_id FROM inbox_messages WHERE tenant_id = ? AND (id LIKE 'wa\\_%' ESCAPE '\\' OR id LIKE 'we\\_%' ESCAPE '\\') AND media_id IS NOT NULL " +
-    'AND COALESCE(media_cached, 0) = 0 AND media_skipped IS NULL AND ' + MS('at') + ' BETWEEN ? AND ? ORDER BY ' + MS('at') + ' DESC LIMIT ?',
-  ).bind(tenant, now - RETRY_MAX_AGE_MS, now - RETRY_MIN_AGE_MS, RETRY_LIMIT).all();
-  // WA-BIGMEDIA: skipped as too large under the old 5 MB limit, but known to fit today's limit. One try each:
-  // success clears media_skipped; a failure becomes fetch_failed (or too_large with the real size) and is not picked again.
-  const big = await env.DB.prepare(
-    "SELECT id, media_id FROM inbox_messages WHERE tenant_id = ? AND (id LIKE 'wa\\_%' ESCAPE '\\' OR id LIKE 'we\\_%' ESCAPE '\\') AND media_id IS NOT NULL " +
-    "AND COALESCE(media_cached, 0) = 0 AND media_skipped = 'too_large' AND media_size > 0 AND media_size <= ? AND " + MS('at') + ' BETWEEN ? AND ? ORDER BY ' + MS('at') + ' DESC LIMIT ?',
-  ).bind(tenant, MAX_MEDIA_DOWNLOAD, now - BIG_RETRY_MAX_AGE_MS, now - RETRY_MIN_AGE_MS, BIG_RETRY_LIMIT).all();
+  const { results } = await env.DB.prepare(RETRY_SQL).bind(tenant, now - RETRY_MAX_AGE_MS, now - RETRY_MIN_AGE_MS, RETRY_LIMIT).all();
+  const big = await env.DB.prepare(BIG_RETRY_SQL).bind(tenant, MAX_MEDIA_DOWNLOAD, now - BIG_RETRY_MAX_AGE_MS, now - RETRY_MIN_AGE_MS, BIG_RETRY_LIMIT).all();
   const rows = (results || []).concat(big.results || []);
   let ok = 0;
   for (const row of rows) if (await fetchAndStore(env, tenant, row.id, row.media_id)) ok++;
