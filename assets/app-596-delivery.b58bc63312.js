@@ -121,7 +121,7 @@ windowBox.innerHTML = '<label for="novaDlvWhen">' + T('ميعاد التوصيل
 '<select id="novaDlvWhen"><option value="asap">' + T('في أسرع وقت', 'As soon as possible') + '</option><option value="window">' + T('اختيار يوم وفترة', 'Choose day and window') + '</option></select>' +
 '<div id="novaDlvWindowFields" hidden><label for="novaDlvDate">' + T('اليوم', 'Day') + '</label><input id="novaDlvDate" type="date">' +
 '<label for="novaDlvFrom">' + T('من', 'From') + '</label><input id="novaDlvFrom" type="time">' +
-'<label for="novaDlvTo">' + T('إلى', 'To') + '</label><input id="novaDlvTo" type="time"><small>' + T('بتوقيت القاهرة — Africa/Cairo', 'Cairo time — Africa/Cairo') + '</small></div>' +
+'<label for="novaDlvTo">' + T('إلى', 'To') + '</label><input id="novaDlvTo" type="time"><small>' + T('بتوقيت القاهرة', 'Cairo time — Africa/Cairo') + '</small></div>' +
 '<p data-window-error role="alert"></p>';
 windowBox.querySelector('#novaDlvWhen').addEventListener('change', function () {
 windowBox.querySelector('#novaDlvWindowFields').hidden = this.value !== 'window'; windowError('');
