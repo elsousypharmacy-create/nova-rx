@@ -631,7 +631,7 @@ html body.nova-rail .pos-root .top-header .header-actions>#btnSaleInvoices:not(#
 }
 html body #helpModal :is(tr,td,th,li,.shortcut-row,dt,dd):not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#e2e6ec!important}
 html body #suggestionsBox .sugg-primary .sugg-en{display:block;font-size:12px!important;font-weight:500!important;color:#525c68!important;text-align:right;unicode-bidi:isolate;margin-top:2px}
-html body #btnPrinterStatus:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;border:0!important;box-shadow:none!important;color:#525c68!important;font-size:13px!important;font-weight:500!important;padding:0 8px!important;min-height:36px!important;display:inline-flex;align-items:center;gap:6px}
+html body #btnPrinterStatus:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;border:0!important;box-shadow:none!important;color:#525c68!important;font-size:13px!important;font-weight:500!important;padding:0 8px!important;min-height:44px!important;display:inline-flex;align-items:center;gap:6px}
 html body #btnPrinterStatus:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"";width:8px;height:8px;border-radius:50%;background:#9aa6b2}
 html body #btnPrinterStatus[data-printer-state="connected"]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{background:#15803d}
 html body #btnPrinterStatus[data-printer-state="disconnected"]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{background:#b42318}

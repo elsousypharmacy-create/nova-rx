@@ -68,7 +68,9 @@ try {
   });
   // NAV-01: on phones the page tabs live in the bottom bar
   if (await page.locator('#novaBottomNav [data-bnav="invoices"]').isVisible()) await page.locator('#novaBottomNav [data-bnav="invoices"]').click();
-  else await page.locator('.nova-tab[data-page="invoices"]').click();
+  else if (await page.locator('#novaBottomNav [data-bnav="more"]').isVisible()) { // admin phone bar: «الفواتير» lives in «المزيد»
+    await page.locator('#novaBottomNav [data-bnav="more"]').click(); await page.locator('[data-more="invoices"]').click();
+  } else await page.locator('.nova-tab[data-page="invoices"]:visible').first().click();
   const invoiceSearch = page.locator('#novaFilter');
   await expect(invoiceSearch).toBeFocused();
   await invoiceSearch.fill('٠١٠٠٠٠٠٠٠٠٢');
@@ -91,7 +93,7 @@ try {
   await expect(page.locator('[data-ret-idx="0"]')).toHaveValue('0');
   await page.keyboard.press('Escape');
   await expect(invoiceSearch).toBeFocused();
-  await invoiceSearch.fill('S-DOES-NOT-EXIST');
+  await invoiceSearch.fill('S-99999'); // only invoice-shaped codes are looked up (5b1fba0)
   await invoiceSearch.press('Enter');
   await expect(page.locator('#novaInvoiceSearchStatus')).toHaveText('الفاتورة مش موجودة');
 

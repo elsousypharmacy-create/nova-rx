@@ -65,7 +65,7 @@ await t('desktop width too: same single screen', async () => {
 await t('the normal app is unchanged: tab strip and POS visible, own title, no app class', async () => {
   const { ctx, page, errs } = await open(BASE);
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('app-whatsapp')), false);
-  assert.equal(await page.title(), 'NOVA Rx | صيدلية السوسي');
+  assert.equal(await page.title(), 'NOVA Rx | صيدليتك'); // whitelabel default name (e842aac)
   assert.equal(await page.locator('meta[name=apple-mobile-web-app-title]').getAttribute('content'), 'NOVA Rx');
   assert.match(await page.locator('link[rel=manifest]').getAttribute('href'), /manifest\.webmanifest\?v=3/);
   assert.ok(!(await page.locator('link[rel=manifest]').getAttribute('href')||'').includes('whatsapp'), 'main app keeps NOVA Rx manifest');

@@ -48,7 +48,7 @@ await t('Invoices tab lists the saved sales (newest first) with the real total',
   await page.locator('.nova-tab[data-page=invoices]').click(); await page.waitForTimeout(200);
   const txt = await page.locator('body').innerText();
   const list = await page.evaluate(() => window.novaSales.list());
-  assert.ok(txt.includes('فواتير محفوظة على هذا الجهاز')); assert.ok(txt.includes(list[0].number) && txt.includes(list[1].number));
+  assert.ok(txt.includes('فواتير محفوظة')); /* rail layout hides the long page subtitle */ assert.ok(txt.includes(list[0].number) && txt.includes(list[1].number));
   assert.ok(txt.includes(list[0].total.toFixed(2) + ' ج.م'));
 });
 await t('Reports tab shows today’s real sales and top items, separate from the demo block', async () => {

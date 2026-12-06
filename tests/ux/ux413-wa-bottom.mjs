@@ -31,7 +31,7 @@ const ctx = await browser.newContext({
   serviceWorkers: 'block', hasTouch: true, isMobile: true, userAgent: IPHONE_UA,
 });
 await ctx.addInitScript(() => {
-  try { localStorage.setItem('nova-theme', 'dark'); } catch (e) {} // the colours below are the dark theme; the default follows the clock
+  try { localStorage.setItem('nova-theme', 'dark'); } catch (e) {} // an old stored dark choice: light only since 2026-12-05, so the colours below are the light ones
   Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => true });
   const real = window.matchMedia.bind(window);
   window.matchMedia = (q) => {
@@ -121,9 +121,11 @@ assert.ok(Math.abs(listGeom.viewBottom - listGeom.vh) <= 1, 'inbox reaches the b
 assert.ok(Math.abs(listGeom.sideBottom - listGeom.vh) <= 1, 'list pane reaches the bottom');
 assert.ok(Math.abs(listGeom.listBottom - listGeom.vh) <= 1, 'list scroll area reaches the bottom (no dark band / spacer)');
 assert.equal(listGeom.listPadB, '34px', 'safe-area padding is inside the list scroll area');
-assert.equal(listGeom.listBg, 'rgb(20, 23, 28)', 'list background #14171c');
-assert.equal(listGeom.bodyBg, 'rgb(20, 23, 28)', 'body uses the list colour (not near-black #050607)');
-assert.equal(listGeom.htmlBg, 'rgb(20, 23, 28)', 'html uses the list colour');
+assert.equal(listGeom.listBg, 'rgb(245, 245, 247)', 'list background #f5f5f7 (light only)');
+// light only: under the list (iPhone overscroll) body/html must be light too, never the old near-black
+const light = c => (c.match(/\d+/g) || []).slice(0, 3).every(v => +v >= 240);
+assert.ok(light(listGeom.bodyBg), 'body is light: ' + listGeom.bodyBg);
+assert.ok(light(listGeom.htmlBg), 'html is light: ' + listGeom.htmlBg);
 assert.ok(!listGeom.viewMaxH || listGeom.viewMaxH === 'none' || listGeom.viewMaxH === '844px', 'no 100dvh max-height cap ' + listGeom.viewMaxH);
 
 function assertPad16(name, box) {

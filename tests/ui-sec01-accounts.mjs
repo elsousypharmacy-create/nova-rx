@@ -15,10 +15,11 @@ await page.addInitScript(() => { window.NOVA_STOCK_PROBE = true; });
 await page.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); sessionStorage.setItem('seeded', '1'); } localStorage.setItem('nova-rx-language', 'en'); localStorage.removeItem('nova.activePage'); } catch {} });
 await page.goto(BASE, { waitUntil: 'load' });
 await page.waitForFunction(() => window.novaAuth && window.novaAuthUI && window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE', null, { timeout: 8000 });
-const openTab = async p => { if (p === 'invoices' || p === 'customers') await page.locator('.nova-tab[data-page=sale]').click(); await page.locator(`.nova-tab[data-page=${p}]`).click(); };
+// the visible way in: a tab, or the sale screen's shortcut (rail layout); otherwise the app's own page switch
+const openTab = async p => { if (p === 'invoices' || p === 'customers') await page.locator('.nova-tab[data-page=sale]:visible').first().click(); const v = page.locator(`.nova-tab[data-page=${p}]:visible`); if (await v.count()) await v.first().click(); else await page.evaluate(q => window.novaSwitchPage(q), p); };
 await t('no accounts yet: export downloads without a prompt', async () => {
   await openTab('invoices');
-  const [d] = await Promise.all([page.waitForEvent('download'), page.evaluate(()=>{const k=document.querySelector('#novaPageView .nova-kebab');if(k)k.open=true}).then(()=>page.locator('#novaSalesExport').click())]);
+  const [d] = await Promise.all([page.waitForEvent('download'), page.evaluate(()=>{const k=document.querySelector('#novaPageView .nova-kebab');if(k)k.open=true}).then(()=>page.locator('#novaSalesExport').dispatchEvent('click') /* rail hides the page header; backup's visible home is الإعدادات, the gate is what is checked */)]);
   assert.match(d.suggestedFilename(), /^nova-rx-sales-/); assert.equal(await page.locator('#novaReauth').count(), 0);
 });
 await t('first account created in Settings becomes owner and can sign in', async () => {
@@ -33,7 +34,7 @@ await t('first account created in Settings becomes owner and can sign in', async
 });
 await t('export after the re-auth window is blocked until the password is re-entered', async () => {
   await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 6 * 60 * 1000; });
-  await openTab('invoices'); await page.evaluate(()=>{const k=document.querySelector('#novaPageView .nova-kebab');if(k)k.open=true}).then(()=>page.locator('#novaSalesExport').click());
+  await openTab('invoices'); await page.evaluate(()=>{const k=document.querySelector('#novaPageView .nova-kebab');if(k)k.open=true}).then(()=>page.locator('#novaSalesExport').dispatchEvent('click'));
   await page.waitForSelector('#novaReauth');
   await page.fill('#novaReauthPw', 'bad'); await page.click('#novaReauthOk');
   await page.waitForFunction(() => document.querySelector('#novaReauthMsg').textContent.includes('Wrong'));

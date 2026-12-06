@@ -1,6 +1,6 @@
 import { openWa } from '../lib/open-wa.mjs';
-// UX416: light mode. Settings > Appearance (داكن / فاتح / تلقائي), saved on the device, applied before first paint, also on /purchases.
-// Light = the same page colour-inverted (filter on <html>) with photos kept; dark stays the default and is untouched.
+// Light only since 2026-12-05 (owner): every stored choice, time of day and device setting gives the light page; no invert filter.
+// (Was UX416/q17: dark/light/time/auto switching; that switch is gone.)
 // Fake data only. Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/ux415-theme.mjs   (SHOTS=dir to save screenshots)
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -40,90 +40,40 @@ const root = (page) => page.evaluate(() => ({ t: document.documentElement.getAtt
 const bright = async (page, clip) => { const buf = await page.screenshot(clip ? { clip } : {}); return page.evaluate(async (b64) => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += (d[i] + d[i + 1] + d[i + 2]) / 3; return s / (d.length / 4); }, buf.toString('base64')); };
 const pix = async (page, x, y) => { const buf = await page.screenshot({ clip: { x, y, width: 1, height: 1 } }); return page.evaluate(async (b64) => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode(); const c = document.createElement('canvas'); c.width = 1; c.height = 1; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return Array.from(x.getImageData(0, 0, 1, 1).data.slice(0, 3)); }, buf.toString('base64')); };
 
-{ // q17: default = «تلقائي حسب الوقت» — 21:17 is night, so dark
+{ // night (21:17) on a dark device with nothing stored -> light
   const { ctx, page, errors } = await open({});
-  const r = await root(page); assert.equal(r.t, 'dark'); assert.equal(r.p, 'time'); assert.equal(r.f, 'none'); assert.equal(r.ls, null, 'nothing stored by default');
-  assert.ok(await bright(page) < 60, 'dark page is dark: ' + await bright(page)); assert.deepEqual(errors, []); await ctx.close(); ok('default is by time: 21:17 -> dark, no filter, nothing stored');
+  const r = await root(page); assert.equal(r.t, 'light'); assert.equal(r.f, 'none'); assert.equal(r.ls, null, 'nothing stored by default');
+  assert.ok(await bright(page) > 200, 'page is light: ' + await bright(page)); assert.deepEqual(errors, []); await ctx.close(); ok('night + dark device + nothing stored -> light, no filter');
 }
-{ // q17: by time of day — light 07:00-18:59, else dark; decided before first paint; re-checked every 15 min; a manual choice wins
-  for (const [hm, want] of [['06:59', 'dark'], ['07:00', 'light'], ['12:30', 'light'], ['18:59', 'light'], ['19:00', 'dark']]) {
-    const { ctx, page } = await open({ at: Date.parse('2026-11-18T' + hm + ':00+03:00') });
-    assert.equal((await root(page)).t, want, hm + ' -> ' + want);
-    await page.reload({ waitUntil: 'domcontentloaded' }); assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-nova-theme')), want, hm + ': set at DOMContentLoaded');
-    await ctx.close();
+{ // an old stored choice (dark / auto / time / junk) never brings dark back
+  for (const pref of ['dark', 'auto', 'time', '<script>']) {
+    const { ctx, page, errors } = await open({ pref }); const r = await root(page);
+    assert.equal(r.t, 'light', 'stored ' + pref + ' -> light'); assert.equal(r.f, 'none'); assert.deepEqual(errors, []); await ctx.close();
   }
-  const { ctx, page } = await open({ at: Date.parse('2026-11-18T18:50:00+03:00'), live: true });
-  assert.equal((await root(page)).t, 'light', '18:50 light');
-  await page.clock.runFor(15 * 60 * 1000); await page.waitForTimeout(100);
-  assert.equal((await root(page)).t, 'dark', 'after 15 min (19:05) the theme turns dark by itself');
-  await ctx.close();
-  const m = await open({ pref: 'dark', at: Date.parse('2026-11-18T12:00:00+03:00') }); assert.equal((await root(m.page)).t, 'dark', 'manual dark at noon stays dark'); await m.ctx.close();
-  ok('by time: 06:59 dark, 07:00-18:59 light, 19:00 dark, live 15-min re-check, manual choice respected');
+  ok('stored dark/auto/time/junk -> light');
 }
-{ // settings: manual theme card removed (auto-by-time decision); NovaTheme.set switches live without invert filter
-  const { ctx, page, errors } = await open({ hash: 'settings' });
-  assert.equal(await page.locator('#novaThemeCard').count(), 0, '#novaThemeCard removed from Settings (auto-by-time)');
-  await page.evaluate(() => window.NovaTheme.set('light')); await page.waitForTimeout(300);
-  let r = await root(page); assert.equal(r.t, 'light'); assert.equal(r.p, 'light'); assert.equal(r.f, 'none', 'native light tokens, no invert filter'); assert.equal(r.ls, 'light'); assert.equal(r.tc, '#f5f5f7', 'browser bar colour follows');
-  assert.ok(await bright(page) > 200, 'light page is light: ' + await bright(page));
-  if (SHOTS) await page.screenshot({ path: SHOTS + '/ux416-settings-light.png' });
-  await page.evaluate(() => window.NovaTheme.set('dark')); await page.waitForTimeout(200); r = await root(page); assert.equal(r.t, 'dark'); assert.equal(r.f, 'none'); assert.ok(await bright(page) < 60); assert.equal(r.tc, '#0A0B0E', 'bar colour restored');
-  assert.deepEqual(errors, []); await ctx.close(); ok('NovaTheme live light/dark switch: saved, bar colour follows, no invert filter');
+{ // NovaTheme.set('dark') at runtime stays light; the browser bar colour is the light one
+  const { ctx, page, errors } = await open({});
+  await page.evaluate(() => window.NovaTheme.set('dark')); await page.waitForTimeout(200);
+  assert.equal((await root(page)).t, 'light');
+  assert.equal(await page.evaluate(() => document.querySelector('meta[name=theme-color]').getAttribute('content')), '#f5f5f7');
+  assert.deepEqual(errors, []); await ctx.close(); ok('NovaTheme.set(dark) keeps light; bar colour #f5f5f7');
 }
-{ // persists across reload and is in place BEFORE first paint
-  const { ctx, page } = await open({ pref: 'light' });
-  assert.equal((await root(page)).t, 'light'); await page.reload({ waitUntil: 'domcontentloaded' });
-  assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-nova-theme')), 'light', 'set at DOMContentLoaded, before the app scripts');
-  await ctx.close();
-  const { ctx: c2, page: p2 } = await open({ pref: 'light', hash: 'invoices' }); assert.equal((await root(p2)).t, 'light'); await c2.close(); ok('light survives reload and page changes; set before first paint');
+{ // no theme switch is offered in Settings (Arabic and English)
+  for (const lang of ['ar', 'en']) {
+    const { ctx, page } = await open({ lang, hash: 'settings' }); await page.evaluate(() => window.novaSwitchPage && window.novaSwitchPage('settings')); await page.waitForTimeout(300);
+    assert.equal(await page.locator('[data-nova-theme-btn]:visible').count(), 0, 'no visible theme buttons (' + lang + ')'); await ctx.close();
+  }
+  ok('no theme switch in Settings');
 }
-{ // auto follows the device, live
-  const { ctx, page } = await open({ pref: 'auto', scheme: 'light' });
-  let r = await root(page); assert.equal(r.p, 'auto'); assert.equal(r.t, 'light', 'device light -> light');
-  await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(200); r = await root(page); assert.equal(r.t, 'dark', 'device turns dark -> dark live'); assert.equal(r.f, 'none');
-  await page.emulateMedia({ colorScheme: 'light' }); await page.waitForTimeout(200); assert.equal((await root(page)).t, 'light');
-  await ctx.close();
-  const { ctx: c2, page: p2 } = await open({ pref: 'dark', scheme: 'light' }); assert.equal((await root(p2)).t, 'dark', 'dark means dark even on a light device'); await c2.close();
-  const { ctx: c3, page: p3 } = await open({ pref: 'light', scheme: 'dark' }); assert.equal((await root(p3)).t, 'light', 'light means light even on a dark device'); await c3.close();
-  ok('auto follows the device live; explicit dark/light ignore the device');
-}
-{ // junk in storage falls back to the default (by time; 21:17 -> dark)
-  const { ctx, page } = await open({ pref: '<script>' }); const r = await root(page); assert.equal(r.t, 'dark'); assert.equal(r.p, 'time'); await ctx.close(); ok('an unknown stored value falls back to by-time');
-}
-{ // photos keep their real colours, UI inverts, fixed layout intact, print is not inverted
-  const { ctx, page, errors } = await open({ pref: 'light', hash: 'sale', vp: { width: 390, height: 844 }, touch: true });
-  await openWa(page); await page.locator('[data-conv="wa_1"]').click(); await page.locator('img.wa-mimg').waitFor(); await page.waitForTimeout(900);
-  const box = await page.locator('img.wa-mimg').boundingBox();
-  const c = await pix(page, Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2));
-  assert.ok(c.every((v, i) => Math.abs(v - [0x4a, 0x90, 0xa4][i]) <= 6), 'the photo keeps its colours (#4a90a4): ' + c);
-  const bg = await pix(page, 195, 700); assert.ok(bg.every((v) => v > 200), 'chat background is light: ' + bg);
-  assert.equal(await page.locator('img.wa-mimg').evaluate((e) => getComputedStyle(e).filter), 'none', 'photo needs no re-invert filter');
-  if (SHOTS) await page.screenshot({ path: SHOTS + '/ux416-chat-light.png' });
-  await page.emulateMedia({ media: 'print' }); const pf = await page.evaluate(() => [getComputedStyle(document.documentElement).filter, getComputedStyle(document.querySelector('img.wa-mimg')).filter]); assert.deepEqual(pf, ['none', 'none'], 'printing is never inverted');
-  await page.emulateMedia({ media: 'screen' });
-  assert.deepEqual(errors, []); await ctx.close(); ok('photos keep their colours, chat is light, printing is not inverted');
-}
-{ // a fixed element stays put while the page scrolls (the filter is on <html>: no containing-block side effect)
-  const { ctx, page } = await open({ pref: 'light', hash: 'products' });
-  const probe = async () => page.evaluate(() => { const e = document.querySelector('.nova-nav'); const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; });
-  const before = await probe(); await page.evaluate(() => { window.scrollTo(0, 300); document.scrollingElement.scrollTop = 300; }); await page.waitForTimeout(200);
-  const f = await page.evaluate(() => { const d = document.createElement('div'); d.id = 'fx'; d.style.cssText = 'position:fixed;left:10px;bottom:10px;width:20px;height:20px;background:#f00'; document.body.appendChild(d); const r = d.getBoundingClientRect(); window.scrollTo(0, 600); const r2 = d.getBoundingClientRect(); return [Math.round(r.bottom), Math.round(r2.bottom), innerHeight - 10]; });
-  assert.equal(f[0], f[2]); assert.equal(f[1], f[2], 'position:fixed is still relative to the screen'); assert.deepEqual(await probe(), before); await ctx.close(); ok('position:fixed elements stay relative to the screen in light mode');
-}
-{ // English labels
-  const { ctx, page } = await open({ lang: 'en', hash: 'settings' });
-  assert.equal(await page.locator('#novaThemeCard').count(), 0, '#novaThemeCard absent in English Settings too');
-  const t = (await page.locator('#novaPageView').innerText()).replace(/\s+/g, ' '); assert.ok(!/[؀-ۿ]/.test(t), 'no Arabic left in English Settings: ' + t); await ctx.close(); ok('English labels in Settings');
-}
-{ // other pages: purchases page follows the same choice with native light palette
-  const { ctx, page, errors } = await open({ pref: 'light', path: 'purchases.html' });
+{ // purchases page is light too
+  const { ctx, page, errors } = await open({ pref: 'dark', path: 'purchases.html' });
   const r = await root(page); assert.equal(r.t, 'light'); assert.equal(r.f, 'none'); assert.ok(await bright(page) > 200, 'purchases page is light: ' + await bright(page));
-  assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'dark', 'the page keeps its own data-theme (ux-tokens light palette is NOT switched on)');
-  if (SHOTS) await page.screenshot({ path: SHOTS + '/ux416-purchases-light.png' }); assert.deepEqual(errors, []); await ctx.close(); ok('purchases page follows the saved choice and does not double-invert');
+  assert.deepEqual(errors, []); await ctx.close(); ok('purchases page light even with stored dark');
 }
 { // the theme code is identical on both pages
   const grab = (f) => { const h = readFileSync(new URL('../../' + f, import.meta.url), 'utf8'); const a = h.indexOf('<script id="NOVA_THEME_JS">'), b = h.indexOf('</style>', h.indexOf('id="NOVA_THEME_CSS"')) + 8; return h.slice(a, b); };
   assert.ok(grab('index.html').includes('NovaTheme') && grab('index.html') === grab('purchases.html'), 'index.html and purchases.html carry the same theme block'); ok('same theme block in index.html and purchases.html');
 }
 await browser.close();
-console.log(`PASS ux415 theme: ${n} groups`);
+console.log(`PASS ux415 theme (light only): ${n} groups`);

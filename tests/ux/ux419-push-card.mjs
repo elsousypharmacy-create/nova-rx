@@ -33,7 +33,7 @@ async function open({ perm = 'default', existing = false, pushEnabled = true, su
     return u.startsWith(origin) || u.startsWith('data:') ? r.continue() : r.abort();
   });
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(BASE + 'index.html#settings', { waitUntil: 'load' }); await page.locator('#novaPushCard').waitFor(); await page.waitForTimeout(500);
+  await page.goto(BASE + 'index.html#settings', { waitUntil: 'load' }); await page.locator('[data-set-sec="sync"]').click(); /* UX-P38: the card lives in «الربط بالخدمات» */ await page.locator('#novaPushCard').waitFor(); await page.waitForTimeout(500);
   return { ctx, page, errors, st };
 }
 const state = (page) => page.evaluate(() => { const e = document.getElementById('novaPushState'); return [e.textContent.trim(), e.getAttribute('data-state')]; });

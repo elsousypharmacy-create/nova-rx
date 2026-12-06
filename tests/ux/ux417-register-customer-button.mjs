@@ -24,7 +24,10 @@ for (const [theme, lang] of [['dark', 'ar'], ['light', 'ar'], ['dark', 'en']]) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/ux417-${theme}-${lang}.png`, clip: { x: 1010, y: 48, width: 270, height: 200 } });
   // it still does its job: click -> customer search mode (the search box asks for a customer)
   await page.locator('#btnAddLoyalty').click(); await page.waitForTimeout(300);
-  const ph = await page.locator('#mainSearchInput').getAttribute('placeholder'); assert.match(ph, lang === 'en' ? /customer/i : /العميل/, 'click switches the search to customers: ' + ph);
+  // Sale v3 (2026-12-06): on the rail layout the button opens its own customer box (#uxCustPick); otherwise the search switches mode
+  const rail = await page.evaluate(() => document.body.classList.contains('nova-rail'));
+  const box = page.locator(rail ? '#uxCustPick' : '#mainSearchInput'); if (rail) assert.ok(await box.isVisible(), 'customer box opens');
+  const ph = await box.getAttribute('placeholder'); assert.match(ph, lang === 'en' ? /customer/i : /العميل/, 'click asks for a customer: ' + ph);
   assert.deepEqual(errors, []); await ctx.close(); ok(`${theme}/${lang}: filled primary button, big, readable (label, sub text, F3), still opens customer search`);
 }
 await browser.close();

@@ -83,15 +83,23 @@ try {
   });
 
   await t('entering discount and pressing Enter applies discount and returns focus to #mainSearchInput', async () => {
-    const disc = page.locator('#inputPercentDiscount');
+    // Sale v3: one discount box (#uxDiscOne, «10%» = percent, «5» = amount) sits over the old two fields when present
+    const one = page.locator('#uxDiscOne'), useOne = await one.isVisible();
+    const disc = useOne ? one : page.locator('#inputPercentDiscount');
     const discToggle = page.locator('#btnDiscountToggle');
-    if (!(await disc.isVisible()) && (await discToggle.isVisible())) await discToggle.click();
+    if (!useOne && !(await disc.isVisible()) && (await discToggle.isVisible())) await discToggle.click();
     await disc.click();
-    await disc.fill('10');
+    await disc.fill(useOne ? '10%' : '10');
     await disc.press('Enter');
     assert.equal(await activeId(), 'mainSearchInput');
-    const discVisible = await page.evaluate(() => getComputedStyle(document.getElementById('discountRow')).display !== 'none');
-    assert.ok(discVisible);
+    // the discount is applied: the old row shows it, or (rail layout) the summary's «الخصم» line does
+    await page.waitForTimeout(150); // the rail summary redraws 30 ms after the totals change
+    const applied = await page.evaluate(() => {
+      const row = document.getElementById('discountRow'), amt = (document.getElementById('displayDiscount') || {}).textContent || '';
+      const railDisc = [...document.querySelectorAll('dt')].some(d => /الخصم|Discount/.test(d.textContent) && d.getBoundingClientRect().width > 0);
+      return { shown: getComputedStyle(row).display !== 'none' || railDisc, amt };
+    });
+    assert.ok(applied.shown, 'discount line visible'); assert.ok(/[1-9]/.test(applied.amt), 'discount amount is not zero: ' + applied.amt);
   });
 
   await t('clear invoice (F4) resets lines and keeps focus on #mainSearchInput', async () => {

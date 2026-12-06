@@ -308,13 +308,13 @@
    document.body.classList.toggle('lang-ar',lang==='ar');
    document.body.classList.toggle('lang-en',lang==='en');
    if(!roots){
-    document.querySelectorAll('.nova-lang-btn').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
+    document.querySelectorAll('.nova-lang-btn[data-lang]').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
     translateSubtree(document.body,lang);
    }else{
     for(const r of roots){
      if(!r||!r.isConnected)continue;
      if(r.nodeType===1&&(r.classList.contains('nova-lang-btn')||r.querySelector('.nova-lang-btn'))){
-      document.querySelectorAll('.nova-lang-btn').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
+      document.querySelectorAll('.nova-lang-btn[data-lang]').forEach(b=>{b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang))});
      }
      translateSubtree(r,lang);
     }
@@ -348,6 +348,6 @@
  });
  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
  /* Delegated: the settings page renders these buttons after load, so per-button listeners never bound. */
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nova-lang-btn');if(!b)return;try{localStorage.setItem(langKey,b.dataset.lang)}catch(_){}const t=document.querySelector('.nova-tab.active');const onSub=!!(t&&t.dataset.page&&t.dataset.page!=='sale');if(onSub){const pv=document.getElementById('novaPageView');if(pv)pv.hidden=true;apply();if(pv)pv.hidden=false;setTimeout(()=>{t.click();if(pv)apply([pv])},0)}else{apply();try{window.dispatchEvent(new CustomEvent('nova:lang-change',{detail:{lang:b.dataset.lang}}))}catch(_){return}}if(onSub)try{window.dispatchEvent(new CustomEvent('nova:lang-change',{detail:{lang:b.dataset.lang}}))}catch(_){}});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nova-lang-btn[data-lang]');if(!b)return; /* push buttons share the class for looks only (ux419) */try{localStorage.setItem(langKey,b.dataset.lang)}catch(_){}const t=document.querySelector('.nova-tab.active');const onSub=!!(t&&t.dataset.page&&t.dataset.page!=='sale');if(onSub){const pv=document.getElementById('novaPageView');if(pv)pv.hidden=true;apply();if(pv)pv.hidden=false;setTimeout(()=>{t.click();if(pv)apply([pv])},0)}else{apply();try{window.dispatchEvent(new CustomEvent('nova:lang-change',{detail:{lang:b.dataset.lang}}))}catch(_){return}}if(onSub)try{window.dispatchEvent(new CustomEvent('nova:lang-change',{detail:{lang:b.dataset.lang}}))}catch(_){}});
  apply();
 })();

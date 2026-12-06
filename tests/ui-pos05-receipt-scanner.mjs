@@ -94,7 +94,7 @@ try {
     assert.ok(origReceipt.number && origReceipt.number.startsWith('S-'), `expected sale number, got ${origReceipt.number}`);
     assert.equal(origReceipt.isCopy, 'false', 'first receipt after checkout must not be marked as copy');
     assert.equal(origReceipt.hasCopyBanner, false, 'original receipt must not display copy banner');
-    assert.ok(origReceipt.text.includes('صيدلية السوسي'), 'receipt must include Arabic pharmacy header');
+    assert.ok(origReceipt.text.includes('صيدليتك'), 'receipt must include the Arabic pharmacy header (whitelabel default name, e842aac)');
     assert.ok(origReceipt.text.includes('الإجمالي المستحق'), 'receipt must include Arabic net total label');
     assert.equal(origReceipt.barcodeValue, origReceipt.number, 'SVG barcode must encode invoice number');
     assert.ok(origReceipt.barcodeRects >= 25, `SVG barcode should render bars, got ${origReceipt.barcodeRects}`);
@@ -129,7 +129,7 @@ try {
     assert.ok(pdfContent.startsWith('%PDF-1.4'), 'exported file must be a valid PDF-1.4 document');
     assert.ok(pdfContent.includes('/Lang (ar-EG)'), 'PDF catalog must declare Arabic language');
     assert.ok(pdfContent.includes(origReceipt.number), 'PDF must contain the invoice number');
-    assert.ok(pdfContent.includes('<FEFF0635064A062F0644064A0629'), 'PDF must contain UTF-16BE encoded Arabic pharmacy title');
+    assert.ok(pdfContent.includes('<FEFF0635064A062F0644064A062A0643' /* «صيدليتك» whitelabel default */), 'PDF must contain UTF-16BE encoded Arabic pharmacy title');
     assert.ok(pdfContent.includes('ORIGINAL'), 'original PDF must be marked ORIGINAL');
 
     // Printer disconnect handling: toggle printer offline, attempt print -> alert shown, window.print not called
