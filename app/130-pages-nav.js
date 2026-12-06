@@ -1259,7 +1259,9 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     var d = document.createElement('section'); d.id = 'novaRepHours'; d.className = 'rep-card';
     d.innerHTML = '<div class="rep-h">' + (hourly ? T('المبيعات بالساعة', 'Sales by hour') : T('المبيعات باليوم', 'Sales by day')) + '</div><div class="rep-bars" role="img" aria-label="' + (hourly ? T('المبيعات بالساعة', 'Sales by hour') : T('المبيعات باليوم', 'Sales by day')) + '">'
       + b.map(function (x, k) { return '<i title="' + lab[k] + (hourly ? ':00' : '') + ' — ' + repMoney(x) + '" class="' + (k === nowK ? 'now' : '') + '" style="height:' + (mx > 0 ? Math.max(x > 0 ? 4 : 0, Math.round(x / mx * 100)) : 0) + '%"></i>'; }).join('')
-      + '</div><div class="rep-ax"><span>' + lab[0] + (hourly ? T(' ص', ' am') : '') + '</span><span>' + lab[Math.floor(lab.length / 2)] + (hourly ? '' : '') + '</span><span>' + lab[lab.length - 1] + (hourly ? T(' م', ' pm') : '') + '</span></div>';
+      + '</div><div class="rep-ax"><span>' + ax(lab[0]) + '</span><span>' + ax(lab[Math.floor(lab.length / 2)]) + '</span><span>' + ax(lab[lab.length - 1]) + '</span></div>';
+    /* Ive re-check: 12-hour labels with ص/م on every hour label (was «2 ص · 13 · 23 م», 24-hour mixed with ص/م) */
+    function ax(x) { return hourly ? ((x % 12) || 12) + (x < 12 ? T(' ص', ' am') : T(' م', ' pm')) : x; }
     var k0 = v.querySelector(':scope > #novaKpiPeriod'); k0.after(d);
   }
   function repFill(v) {

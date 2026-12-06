@@ -285,7 +285,7 @@
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
    acceptNode:n=>{
     if(n.nodeType===1){
-     if((n.hidden&&lang!=='en')||isExclEl(n))return NodeFilter.FILTER_REJECT; /* FIX-ALL: English mode also translates hidden dialogs (Arabic mode keeps the fast skip) */
+     if((n.hidden&&lang!=='en'&&!everEn)||isExclEl(n))return NodeFilter.FILTER_REJECT; /* FIX-ALL: English mode also translates hidden dialogs (Arabic mode keeps the fast skip) */
      if(pvDir&&n.hasAttribute('dir')&&n.getAttribute('dir')!==dir)n.setAttribute('dir',dir);
      if(n.hasAttribute('placeholder')||n.hasAttribute('title')||n.hasAttribute('aria-label'))attrEls.push(n);
      return NodeFilter.FILTER_SKIP;
@@ -297,11 +297,11 @@
   for(let i=0;i<attrEls.length;i++)translateAttrs(attrEls[i],lang);
   for(let i=0;i<nodes.length;i++)translateTextNode(nodes[i],lang,true);
  }
- let busy=false;
+ let busy=false;var everEn=false; /* Torvalds review: once English was shown, Arabic passes walk hidden dialogs too (else they stay English until reload) */
  function apply(roots){
   if(busy)return;busy=true;
   try{
-   const lang=localStorage.getItem(langKey)==='en'?'en':'ar';
+   const lang=localStorage.getItem(langKey)==='en'?'en':'ar';if(lang==='en')everEn=true;
    const dir=lang==='ar'?'rtl':'ltr';
    if(document.documentElement.lang!==lang)document.documentElement.lang=lang;
    if(document.documentElement.dir!==dir)document.documentElement.dir=dir;

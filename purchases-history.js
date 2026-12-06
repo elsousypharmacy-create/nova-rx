@@ -293,10 +293,10 @@
           var lot = l.autoLot ? '—' : (l.lot || '—');
           var exp = String(l.expiry || '—').slice(0, 10);
           return '<div class="pur-hist-line-card" role="listitem">' +
-            '<div class="pur-hist-line-top"><b dir="auto">' + esc(l.name || l.code || '—') + '</b><span class="pur-hist-line-tot" dir="ltr">' + esc(formatMoney(qty * cost)) + '</span></div>' +
+            '<div class="pur-hist-line-top"><b dir="auto">' + esc(l.name || l.code || '—') + '</b><span class="pur-hist-line-tot" dir="rtl">' + esc(formatMoney(qty * cost)) + '</span></div>' +
             '<div class="pur-hist-line-meta">' +
               '<span>الكمية: <b>' + esc(qty) + ' علبة</b></span>' +
-              '<span>سعر العلبة: <b dir="ltr">' + esc(formatMoney(cost)) + '</b></span>' +
+              '<span>سعر العلبة: <b dir="rtl">' + esc(formatMoney(cost)) + '</b></span>' +
               '<span>الصلاحية: <b dir="ltr">' + esc(exp) + '</b></span>' +
               '<span>التشغيلة: <b dir="ltr">' + esc(lot) + '</b></span>' +
             '</div>' +
@@ -338,7 +338,7 @@
             '<div><small>الحالة</small><span class="st ' + stClass + '">' + esc(item.statusLabel + (item.raw && item.raw.pending ? ' · يحتاج استكمال' : '')) + '</span></div>' +
             '<div><small>عدد الأصناف</small><b>' + esc(item.lines.length) + '</b></div>' +
             '<div><small>إجمالي العلب</small><b>' + esc(item.boxes) + ' علبة</b></div>' +
-            '<div><small>إجمالي الفاتورة</small><b dir="ltr">' + esc(item.totalFormatted) + '</b></div>' +
+            '<div><small>إجمالي الفاتورة</small><b dir="rtl">' + esc(item.totalFormatted) + '</b></div>' +
           '</div>' +
           '<h3>الأصناف المستلمة</h3>' +
           linesHtml +
@@ -515,7 +515,7 @@
             (state.from || state.to ? '<button type="button" class="pur-hist-range-x" data-pur-hist-range-x aria-label="شيل التاريخ" title="كل المدة">×</button>' : '') +
           '</div>' +
           '<div class="pur-hist-sum">' +
-            '<div class="big"><small>إجمالي ' + esc(rangeLabel()) + '</small><b dir="ltr">' + esc(formatMoney(sumTotal)) + '</b></div>' +
+            '<div class="big"><small>إجمالي ' + esc(rangeLabel()) + '</small><b dir="rtl">' + esc(formatMoney(sumTotal)) + '</b></div>' +
             '<div class="row"><span>الفواتير</span><b>' + filtered.length + '</b></div>' +
             '<div class="row"><span>الموردين</span><b>' + Object.keys(supCount).length + '</b></div>' +
             '<div class="row"><span>فيها فرق</span><b>' + filtered.filter(function (it) { return it.hasDiff; }).length + '</b></div>' +

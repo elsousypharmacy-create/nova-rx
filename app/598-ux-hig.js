@@ -95,15 +95,16 @@
     card.hidden = !lines.length;
     if (!lines.length) return;
     var discRow = document.getElementById('discountRow');
-    var hasDisc = !!(discRow && discRow.style.display !== 'none' && getComputedStyle(discRow).display !== 'none');
+    var hasDisc = !!(discRow && discRow.style.display !== 'none'); /* QA2 #4: the rail hides that row by CSS (total once), so only its own on/off state counts */
     var rows = [
       /* FIX-ALL (Ive #9): lines and pieces on one row */
-      [tr('الأصناف · القطع', 'Lines · Pieces'), String(lines.length) + ' · ' + String(Math.round(pieces * 100) / 100)]
+      /* the two numbers follow the label's reading order (Arabic: lines on the right) — Ive re-check */
+      [tr('الأصناف · القطع', 'Lines · Pieces'), String(lines.length) + ' · ' + String(Math.round(pieces * 100) / 100), document.documentElement.dir === 'ltr' ? 'ltr' : 'rtl']
     ];
     // v3: «قبل الخصم» only when there is a discount — otherwise it repeats the total under it
     if (hasDisc) { rows.push([tr('قبل الخصم', 'Before discount'), txt('displaySubtotal')]); rows.push([tr('الخصم', 'Discount'), txt('displayDiscount')]); }
     var h = '<h3 class="hig-rail-sum-t">' + tr('ملخص الفاتورة', 'Invoice summary') + '</h3><dl>';
-    rows.forEach(function (r, i) { h += '<div class="hig-rs-row' + (i === 2 ? ' hig-rs-disc' : '') + '"><dt>' + r[0] + '</dt><dd dir="ltr">' + r[1] + '</dd></div>'; });
+    rows.forEach(function (r, i) { h += '<div class="hig-rs-row' + (i === 2 ? ' hig-rs-disc' : '') + '"><dt>' + r[0] + '</dt><dd dir="' + (r[2] || 'ltr') + '">' + r[1] + '</dd></div>'; });
     card.innerHTML = h + '</dl>';
   }
   var sumTimer = 0;

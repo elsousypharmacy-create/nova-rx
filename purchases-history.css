@@ -646,4 +646,6 @@ html[data-nova-theme=light] .pur-hist-dlg {
   letter-spacing: 0 !important;
 }
 /* FIX-ALL (Ive #10, 2026-12-06): an empty date box shows no browser mm/dd/yyyy (English inside an Arabic screen) */
-.pur-hist-period input[type=date][data-empty]:not(:focus)::-webkit-datetime-edit{color:transparent}
+.pur-hist-period input[type=date][data-empty]:not(:focus):valid::-webkit-datetime-edit{color:transparent}
+/* FIX-ALL (Ive 2026-12-06): amounts read «8,485.40 ج.م» like the rest of the app (currency after the number in Arabic order) */
+.pur-hist-card.inv .amt{direction:rtl;unicode-bidi:isolate}

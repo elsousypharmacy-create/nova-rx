@@ -953,13 +953,11 @@ html body .inv-rail #novaStockChips .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux
 html body .inv-rail #novaStockChips .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:none!important;display:none!important}
 html body .inv-rail #novaStockChips .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5) b{font-size:13px!important;font-weight:700!important;opacity:1!important}
 /* FIX-ALL (Ive #5): 30 identical «سداد» buttons — the button shows on the row under the pointer or keyboard focus only */
-html body #novaPageView tr[data-cust-row]:not(:hover):not(:focus-within) [data-pay-debt]:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:0!important}
+@media (hover:hover){html body #novaPageView tr[data-cust-row]:not(:hover):not(:focus-within) [data-pay-debt]:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:0!important}}
 /* FIX-ALL (Ive #4): one coloured pill on the empty sale bar (WhatsApp, owner 2026-12-02); stickers and the closed-shift clock are quiet */
 html body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #dde2e8!important}
 html body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:not(#ux0#ux1#ux2#ux3#ux4#ux5) svg{color:#525c68!important}
 html body[data-active-page=sale] .nova-sale-actions>#novaShiftClock:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f7f8fa!important;color:#525c68!important;border-color:#dde2e8!important}
-/* FIX-ALL (Ive #8): no «الطابعة غير معروفة» status when there is no printer state (browser print) */
-html body #btnPrinterStatus[data-printer-state=unknown]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 /* FIX-ALL (Ive #9): «الكمية» starts where the − 1 + stepper starts (was centred over stepper + unit + ×, 65px off) */
 html body .invoice-table th.col-qty:not(#ux0#ux1#ux2#ux3#ux4#ux5){text-align:start!important;padding-inline-start:10px!important}
 /* FIX-ALL (Ive #9): the invoice number sits under the summary instead of floating above the discount; the pay block keeps the bottom */

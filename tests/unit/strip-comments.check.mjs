@@ -22,6 +22,8 @@ const cases = [
   ['if (x) return /a\\/b/.test(y)', 'if (x) return /a\\/b/.test(y)'],
   // PERF-08: indentation goes, but never inside a template literal (multi-line HTML) or a continued string
   ['if (a) {\n    b();\n\t\tc();\n}', 'if (a) {\nb();\nc();\n}'],
+  ['a();\n  // note\n  b();', 'a();\nb();'],
+  ['var h = `x\n    // not a comment\n    y`;', 'var h = `x\n    // not a comment\n    y`;'],
   ['var h = `<div>\n    <b>x</b>\n  </div>`;\n    go(h)', 'var h = `<div>\n    <b>x</b>\n  </div>`;\ngo(h)'],
   ["var s = 'a\\\n    b';\n  x()", "var s = 'a\\\n    b';\nx()"],
 ];

@@ -13,7 +13,7 @@ function dropComment(o, src, i, hadNewline) {
     // the comment was alone on its line(s): skip the rest of the line too (spaces + one newline)
     while (src[i] === ' ' || src[i] === '\t') i++;
     if (src[i] === '\r') i++;
-    if (src[i] === '\n') i++;
+    if (src[i] === '\n') { i++; while (src[i] === ' ' || src[i] === '\t') i++; } // PERF-08: and the next line's indentation
   } else if (hadNewline) {
     o.push('\n'); // a multi-line block comment is a line terminator (ASI) — keep one
   } else if (src[i] !== undefined && !/\s/.test(src[i])) {

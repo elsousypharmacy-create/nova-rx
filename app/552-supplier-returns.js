@@ -628,7 +628,8 @@
     });
 
     cancelBtn.addEventListener('click', close);
-    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(); });
+    var openedAt = Date.now(); // QA2 #7: the second click of a double-click lands on the backdrop and closed it at once
+    backdrop.addEventListener('click', function (e) { if (e.target === backdrop && Date.now() - openedAt > 500) close(); });
 
     printBtn.addEventListener('click', function () {
       if (lastSaved) printSlip(lastSaved);

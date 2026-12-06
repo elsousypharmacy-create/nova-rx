@@ -1454,9 +1454,19 @@
         } else if (e.key === "Enter") {
           if (e.isComposing) return;
           e.preventDefault();
-          // QA 6 (2026-12-06): with the pay window open a scan is CHK-SCAN's job (window keydown: adds once and refreshes
-          // the total). Handling it here too added every scanned item twice.
-          if (elements.checkoutModal.classList.contains("active")) return;
+          // QA 6 (2026-12-06): with the pay window open a scanner Enter is CHK-SCAN's job (window keydown: adds once and
+          // refreshes the total). Handling it here too added every scanned item twice.
+          if (elements.checkoutModal.classList.contains("active")) {
+            if (window.novaScanEnter && window.novaScanEnter(e)) return;
+            // Torvalds review: any other Enter typed here must never reach the window handler, which confirms the payment
+            e.stopPropagation();
+            const prod = query ? findExactBarcodeProduct(query) : null;
+            if (prod) {
+              closeCheckout(); addProductWithQty(prod, lineQty); elements.mainSearchInput.value = ""; closeSuggestions(); openCheckout();
+              showToast((novaEn() ? "Added: " : "اتضاف: ") + escH(prod.name));
+            }
+            return;
+          }
 
           // Workflow A: Enter on blank customer search skips customer and switches to Product Mode!
           if (state.mode === "CUSTOMER" && query === "") {
@@ -3622,6 +3632,7 @@
             btn.textContent = st === 'connected' ? (en ? 'Printer Ready' : 'الطابعة متصلة') : st === 'disconnected' ? (en ? 'Printer Offline' : 'الطابعة غير متصلة') : (en ? 'Printer: browser print' : 'الطابعة غير معروفة');
           }
           if (msg) msg.textContent = en ? 'Check power/cable and retry' : 'تحقق من التوصيل أو البلوتوث ثم أعد المحاولة';
+          const rb = document.getElementById('btnReconnectPrinter'); if (rb) rb.textContent = en ? 'Reconnect & Retry' : 'إعادة الاتصال والطباعة'; // was English in the Arabic alert
           if (al) al.hidden = st !== 'disconnected';
           return st;
         }
@@ -3674,14 +3685,14 @@
               <tbody>${rowsHtml}</tbody>
             </table>
             <div style="font-size:12px;border-top:1px dashed #94a3b8;padding-top:6px">
-              <div style="display:flex;justify-content:space-between"><span>المجموع الفرعي (${window.NovaFmt.pluralItems((s.lines || []).length)}):</span><span dir="ltr">${(Number(s.subtotal) || 0).toFixed(2)} ج.م</span></div>
-              ${(Number(s.rounding) || 0) !== 0 ? `<div style="display:flex;justify-content:space-between"><span>تقريب:</span><span dir="ltr">${(Number(s.rounding) || 0) > 0 ? '+' : ''}${(Number(s.rounding) || 0).toFixed(2)} ج.م</span></div>` : ''}
-              ${(Number(s.discount) || 0) > 0 ? `<div style="display:flex;justify-content:space-between"><span>الخصم:</span><span dir="ltr">-${(Number(s.discount) || 0).toFixed(2)} ج.م</span></div>` : ''}
-              <div style="display:flex;justify-content:space-between"><span>ضريبة القيمة المضافة (${window.novaVat.label(Number(s.vatRate) >= 0 && s.vatRate != null ? Number(s.vatRate) : undefined)}%):</span><span dir="ltr">${(Number(s.vat) || 0).toFixed(2)} ج.م</span></div>
-              <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-top:2px"><span>الإجمالي المستحق:</span><span dir="ltr">${(Number(s.total) || 0).toFixed(2)} ج.م</span></div>
+              <div style="display:flex;justify-content:space-between"><span>المجموع الفرعي (${window.NovaFmt.pluralItems((s.lines || []).length)}):</span><span dir="rtl">${(Number(s.subtotal) || 0).toFixed(2)} ج.م</span></div>
+              ${(Number(s.rounding) || 0) !== 0 ? `<div style="display:flex;justify-content:space-between"><span>تقريب:</span><span dir="rtl">${(Number(s.rounding) || 0) > 0 ? '+' : ''}${(Number(s.rounding) || 0).toFixed(2)} ج.م</span></div>` : ''}
+              ${(Number(s.discount) || 0) > 0 ? `<div style="display:flex;justify-content:space-between"><span>الخصم:</span><span dir="rtl">-${(Number(s.discount) || 0).toFixed(2)} ج.م</span></div>` : ''}
+              <div style="display:flex;justify-content:space-between"><span>ضريبة القيمة المضافة (${window.novaVat.label(Number(s.vatRate) >= 0 && s.vatRate != null ? Number(s.vatRate) : undefined)}%):</span><span dir="rtl">${(Number(s.vat) || 0).toFixed(2)} ج.م</span></div>
+              <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-top:2px"><span>الإجمالي المستحق:</span><span dir="rtl">${(Number(s.total) || 0).toFixed(2)} ج.م</span></div>
               <div style="display:flex;justify-content:space-between"><span>طريقة الدفع:</span><span>${escH(payLabel(s.payment))}${tendersTxt && (s.tenders.length > 1 || s.tenders.some(t => t.ref)) ?' (' + escH(tendersTxt) + ')' : ''}</span></div>
-              <div style="display:flex;justify-content:space-between"><span>المدفوع نقدًا:</span><span dir="ltr">${(Number(s.received) || 0).toFixed(2)} ج.م</span></div>
-              <div style="display:flex;justify-content:space-between"><span>الباقي:</span><span dir="ltr">${(Number(s.change) || 0).toFixed(2)} ج.م</span></div>
+              <div style="display:flex;justify-content:space-between"><span>المدفوع نقدًا:</span><span dir="rtl">${(Number(s.received) || 0).toFixed(2)} ج.م</span></div>
+              <div style="display:flex;justify-content:space-between"><span>الباقي:</span><span dir="rtl">${(Number(s.change) || 0).toFixed(2)} ج.م</span></div>
             </div>
             <div class="nova-receipt-barcode">${barcodeSvg(s.number)}</div>
             ${custProf && prof.receiptFooter ? `<div style="text-align:center;font-size:11px;color:#334155;margin-top:4px">${escH(prof.receiptFooter)}</div>` : ''}
