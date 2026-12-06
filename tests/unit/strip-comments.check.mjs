@@ -1,4 +1,4 @@
-// PERF-07: tools/strip-comments.mjs removes comments only. Run: node tests/unit/strip-comments.check.mjs
+// PERF-07/08: tools/strip-comments.mjs removes comments and leading indentation only. Run: node tests/unit/strip-comments.check.mjs
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,9 +20,14 @@ const cases = [
   ['a/* x */b', 'a b'],
   ['/*! keep */x', '/*! keep */x'],
   ['if (x) return /a\\/b/.test(y)', 'if (x) return /a\\/b/.test(y)'],
+  // PERF-08: indentation goes, but never inside a template literal (multi-line HTML) or a continued string
+  ['if (a) {\n    b();\n\t\tc();\n}', 'if (a) {\nb();\nc();\n}'],
+  ['var h = `<div>\n    <b>x</b>\n  </div>`;\n    go(h)', 'var h = `<div>\n    <b>x</b>\n  </div>`;\ngo(h)'],
+  ["var s = 'a\\\n    b';\n  x()", "var s = 'a\\\n    b';\nx()"],
 ];
 for (const [src, want] of cases) { const got = stripJs(src); ck('js ' + JSON.stringify(src).slice(0, 50), got === want, JSON.stringify(got)); }
-ck('css keeps strings', stripCss('a{content:"/* no */"}/* yes */\nb{}') === 'a{content:"/* no */"}\nb{}', JSON.stringify(stripCss('a{content:"/* no */"}/* yes */\nb{}')));
+ck('css drops indentation, keeps strings', stripCss('a{\n  color:red;\n  content:"  x"}') === 'a{\ncolor:red;\ncontent:"  x"}');
+ck('css keeps strings',stripCss('a{content:"/* no */"}/* yes */\nb{}') === 'a{content:"/* no */"}\nb{}', JSON.stringify(stripCss('a{content:"/* no */"}/* yes */\nb{}')));
 
 // every app/ file: the stripped copy equals the source minus comment spans and whitespace, and JS still parses
 const dir = mkdtempSync(join(tmpdir(), 'strip-')), tmp = join(dir, 't.js');

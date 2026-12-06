@@ -1,7 +1,8 @@
 // PERF-07: the split build (tools/split-index.mjs) ships app/NNN-*.js|css without comments. The comments stay in app/
 // (the source of truth); only the hashed assets/app-* copies lose them. Token-aware: strings, template literals (with
 // ${} nesting) and regex literals are copied byte for byte. Keeps /*! … */ and @license / @preserve blocks.
-// A comment that filled its whole line takes the line with it; nothing else (code, strings, templates) is reformatted.
+// A comment that filled its whole line takes the line with it. PERF-08: leading indentation is dropped too (never inside
+// strings, templates or regex literals, which are copied whole); nothing else is reformatted.
 const KW = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await']);
 
 // o: output pieces; whitespace is always pushed one character at a time, so trimming pops single pieces
@@ -66,6 +67,7 @@ export function stripJs(src) {
     if (/[\w$]/.test(c)) { let j = i; while (j < n && /[\w$]/.test(src[j])) j++; const w = src.slice(i, j); o.push(w); last = w; i = j; continue; }
     if (!/\s/.test(c)) last = c;
     o.push(c); i++;
+    if (c === '\n') while (src[i] === ' ' || src[i] === '\t') i++; // PERF-08: drop indentation (strings/templates/regex are copied whole above)
   }
   if (tpl.length) throw new Error('unterminated template expression');
   return o.join('');
@@ -84,6 +86,7 @@ export function stripCss(src) {
       i = dropComment(o, src, j + 2, false); continue;
     }
     o.push(c); i++;
+    if (c === '\n') while (src[i] === ' ' || src[i] === '\t') i++; // PERF-08: drop indentation (strings are copied whole above)
   }
   return o.join('');
 }
