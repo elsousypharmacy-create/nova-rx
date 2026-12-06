@@ -82,14 +82,19 @@ export async function checkPin(request, env, opts) {
   return r.bad || null;
 }
 
+// WA-SPEED (owner 2026-12-06 «ليه بطء كدا»): the list used one query per conversation for its last message (106 D1 round trips,
+// about 1.4 s for 105 chats, repeated by every 4 s poll). Now two queries: the conversations, and every last message in one window query.
+const LIST_SQL = 'SELECT c.id, c.customer, c.updated_at, (SELECT COUNT(*) FROM inbox_messages m WHERE m.tenant_id = c.tenant_id AND m.conversation_id = c.id) AS n ' +
+  'FROM inbox_conversations c WHERE c.tenant_id = ? ORDER BY ' + MS('c.updated_at') + ' DESC, c.id ASC LIMIT 300';
+const LAST_SQL = 'SELECT * FROM (SELECT m.*, ROW_NUMBER() OVER (PARTITION BY m.conversation_id ORDER BY ' + MS('m.at') + ' DESC, m.rowid DESC) AS rn_ ' +
+  'FROM inbox_messages m WHERE m.tenant_id = ? AND m.conversation_id IN (SELECT id FROM (' + LIST_SQL.replace('SELECT c.id, c.customer, c.updated_at, (SELECT COUNT(*) FROM inbox_messages m WHERE m.tenant_id = c.tenant_id AND m.conversation_id = c.id) AS n ', 'SELECT c.id ') + '))) WHERE rn_ = 1';
 export async function listHistory(db, t) {
-  const { results } = await db.prepare(
-    'SELECT c.id, c.customer, c.updated_at, (SELECT COUNT(*) FROM inbox_messages m WHERE m.tenant_id = c.tenant_id AND m.conversation_id = c.id) AS n ' +
-    'FROM inbox_conversations c WHERE c.tenant_id = ? ORDER BY ' + MS('c.updated_at') + ' DESC, c.id ASC LIMIT 300',
-  ).bind(t).all();
+  const [{ results }, lasts] = await Promise.all([db.prepare(LIST_SQL).bind(t).all(), db.prepare(LAST_SQL).bind(t, t).all()]);
+  const lastOf = new Map();
+  for (const r of (lasts && lasts.results) || []) { const { rn_, ...row } = r; lastOf.set(row.conversation_id, row); }
   const out = [];
   for (const c of results || []) {
-    const last = await db.prepare('SELECT * FROM inbox_messages WHERE tenant_id = ? AND conversation_id = ? ORDER BY ' + MS('at') + ' DESC, rowid DESC LIMIT 1').bind(t, c.id).first();
+    const last = lastOf.get(c.id);
     out.push({ id: c.id, customer: c.customer || c.id, updatedAt: atMs(c.updated_at), count: Number(c.n) || 0, last: last ? toMsg(last) : null });
   }
   return out;
