@@ -58,10 +58,62 @@ export async function putMediaBytes(kv, tenant, mid, bytes) {
   try { await kv.put(mediaKey(tenant, mid), bytes); return true; } catch { return false; }
 }
 
+// WA-DIMS: pixel size from the image header (PNG, GIF, WebP, JPEG incl. EXIF rotation 5-8), or null. Reads at most the
+// first 256 KB; never throws. Used so the chat can reserve the photo's real box before the bytes arrive.
+export function imageDims(input) {
+  try {
+    const b = input instanceof Uint8Array ? input : new Uint8Array(input || []);
+    const n = Math.min(b.length, 262144);
+    const u16 = (i, le) => (le ? b[i] | (b[i + 1] << 8) : (b[i] << 8) | b[i + 1]);
+    const u32be = (i) => ((b[i] << 24) >>> 0) + (b[i + 1] << 16) + (b[i + 2] << 8) + b[i + 3];
+    const ok = (w, h) => (w > 0 && h > 0 && w <= 30000 && h <= 30000 ? [w, h] : null);
+    if (n >= 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return ok(u32be(16), u32be(20));
+    if (n >= 10 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return ok(u16(6, true), u16(8, true));
+    if (n >= 30 && b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) {
+      const c = String.fromCharCode(b[12], b[13], b[14], b[15]);
+      if (c === 'VP8 ') return ok(u16(26, true) & 0x3fff, u16(28, true) & 0x3fff);
+      if (c === 'VP8L') { const v = b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24); return ok((v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1); }
+      if (c === 'VP8X') return ok(1 + (b[24] | (b[25] << 8) | (b[26] << 16)), 1 + (b[27] | (b[28] << 8) | (b[29] << 16)));
+      return null;
+    }
+    if (n >= 4 && b[0] === 0xff && b[1] === 0xd8) {
+      let i = 2, rot = false;
+      while (i + 9 < n) {
+        if (b[i] !== 0xff) return null;
+        const m = b[i + 1];
+        if (m === 0xff) { i++; continue; }
+        if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue; }
+        if (m === 0xd9 || m === 0xda) return null;
+        const len = u16(i + 2);
+        if (m === 0xe1 && b[i + 4] === 0x45 && b[i + 5] === 0x78 && b[i + 6] === 0x69 && b[i + 7] === 0x66) { // Exif orientation
+          const t = i + 10, le = b[t] === 0x49, rd16 = (k) => u16(t + k, le), rd32 = (k) => (le ? (b[t + k] | (b[t + k + 1] << 8) | (b[t + k + 2] << 16) | (b[t + k + 3] << 24)) >>> 0 : u32be(t + k));
+          const ifd = rd32(4), cnt = t + ifd + 2 <= n ? rd16(ifd) : 0;
+          for (let e = 0; e < cnt && t + ifd + 2 + e * 12 + 10 <= n; e++) { const o = ifd + 2 + e * 12; if (rd16(o) === 0x0112) { const v = rd16(o + 8); rot = v >= 5 && v <= 8; break; } }
+        }
+        if ((m >= 0xc0 && m <= 0xc3) || (m >= 0xc5 && m <= 0xc7) || (m >= 0xc9 && m <= 0xcb) || (m >= 0xcd && m <= 0xcf)) {
+          const h = u16(i + 5), w = u16(i + 7);
+          return rot ? ok(h, w) : ok(w, h);
+        }
+        i += 2 + len;
+      }
+    }
+  } catch { /* unknown format */ }
+  return null;
+}
+
+// WA-DIMS: store the pixel size of a cached photo (best effort, never throws).
+export async function saveDims(db, tenant, mid, bytes) {
+  const d = imageDims(bytes);
+  if (!d || !db) return null;
+  try { await db.prepare('UPDATE inbox_messages SET media_w = ?, media_h = ? WHERE tenant_id = ? AND id = ?').bind(d[0], d[1], tenant, mid).run(); } catch { return null; }
+  return d;
+}
+
 export function mediaOfRow(r) {
   if (!r || !isMediaType(r.media_type)) return null;
   return { type: r.media_type, mime: r.media_mime || null, filename: r.media_filename || null, size: r.media_size == null ? null : Number(r.media_size),
-    skipped: r.media_skipped || null, caption: r.media_caption || null, cached: Number(r.media_cached) === 1 };
+    skipped: r.media_skipped || null, caption: r.media_caption || null, cached: Number(r.media_cached) === 1,
+    ...(Number(r.media_w) > 0 && Number(r.media_h) > 0 ? { w: Number(r.media_w), h: Number(r.media_h) } : {}) };
 }
 
 const MISSING = { too_large: 'الملف أكبر من 5 ميجا، ما اتحفظش هنا. افتحه من واتساب على الموبايل.', fetch_failed: 'تعذّر تحميل الملف من واتساب. افتحه من واتساب على الموبايل.' };
@@ -71,13 +123,14 @@ export const missingText = (reason) => MISSING[reason] || 'الملف مش مت�
 export async function mediaResponse(env, tenant, id, errorResponse, requestId) {
   const mid = typeof id === 'string' && id.length > 0 && id.length <= 120 ? id : null;
   if (!mid) return errorResponse('MEDIA_BAD_ID', 'معرّف الملف غير صالح.', 400, requestId);
-  const r = await env.DB.prepare('SELECT media_type, media_mime, media_filename, media_skipped, media_cached FROM inbox_messages WHERE tenant_id = ? AND id = ?').bind(tenant, mid).first();
+  const r = await env.DB.prepare('SELECT media_type, media_mime, media_filename, media_skipped, media_cached, media_w FROM inbox_messages WHERE tenant_id = ? AND id = ?').bind(tenant, mid).first();
   if (!r || !isMediaType(r.media_type)) return errorResponse('MEDIA_NOT_FOUND', 'الملف غير موجود.', 404, requestId);
   let bytes = null;
   if (env.KV && Number(r.media_cached) === 1) {
     try { bytes = await env.KV.get(mediaKey(tenant, mid), 'arrayBuffer'); } catch { bytes = null; }
   }
   if (!bytes) return errorResponse('MEDIA_UNAVAILABLE', missingText(r.media_skipped), 404, requestId);
+  if ((r.media_type === 'image' || r.media_type === 'sticker') && r.media_w == null) await saveDims(env.DB, tenant, mid, bytes); // WA-DIMS: rows stored before 0028
   const mime = SAFE_MIME.test(r.media_mime || '') ? r.media_mime : 'application/octet-stream';
   const fname = String(r.media_filename || (mid.replace(/[^\w.-]/g, '_') + '')).replace(/["\\\r\n]/g, '_');
   const disp = (INLINE.test(mime) || mime === 'application/pdf' ? 'inline' : 'attachment') + '; filename="' + fname.replace(/[^\x20-\x7e]/g, '_') + '"; filename*=UTF-8\'\'' + encodeURIComponent(fname);
