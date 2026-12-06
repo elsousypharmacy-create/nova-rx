@@ -56,7 +56,8 @@ assert.deepEqual([row('wa_big1').media_skipped, row('wa_big1').media_cached, row
 assert.equal(row('wa_ff1').media_skipped, 'fetch_failed');
 assert.equal(row('wa_txt1').media_type, null); assert.equal(row('wa_txt1').text, 'عايز بنادول');
 assert.deepEqual([...kvm.get(mediaKey(T, 'wa_img1'))], [...PNG]);
-assert.ok(puts.every(([k, o]) => k.startsWith('wamedia:default:wa_') && o.expirationTtl > 0));
+// Owner 2026-12-06 (option B): media is kept for later review, so no KV expiry.
+assert.ok(puts.every(([k, o]) => k.startsWith('wamedia:default:wa_') && !(o && o.expirationTtl)));
 assert.ok(!kvm.has(mediaKey(T, 'wa_big1')));
 // base64 is never persisted in D1
 assert.ok(!JSON.stringify(db.prepare('SELECT * FROM inbox_messages').all()).includes(b64(PNG)));

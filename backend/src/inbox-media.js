@@ -46,10 +46,16 @@ export function decodeBase64(b64) {
 
 // Cache the bytes in KV. Returns true when cached. Failures never throw (the message is still stored).
 export async function cacheMedia(kv, tenant, mid, b64) {
-  if (!kv || typeof kv.put !== 'function') return false;
   const bytes = decodeBase64(b64);
   if (!bytes || !bytes.length) return false;
-  try { await kv.put(mediaKey(tenant, mid), bytes, { expirationTtl: MEDIA_TTL_S }); return true; } catch { return false; }
+  return putMediaBytes(kv, tenant, mid, bytes);
+}
+
+// Owner 2026-12-06 (option B, no R2): media is kept for later review, so KV values no longer expire.
+// MEDIA_TTL_S stays exported for older callers/tests but is not applied any more.
+export async function putMediaBytes(kv, tenant, mid, bytes) {
+  if (!kv || typeof kv.put !== 'function' || !bytes || !bytes.length) return false;
+  try { await kv.put(mediaKey(tenant, mid), bytes); return true; } catch { return false; }
 }
 
 export function mediaOfRow(r) {

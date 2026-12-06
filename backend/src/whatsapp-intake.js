@@ -2,6 +2,10 @@
 // GET verify, X-Hub-Signature-256 check, dedup by Meta message id, queue + retry + dead-letter.
 // No network calls here: the processor is injected (mock in tests).
 // Secrets by NAME only: WA_APP_SECRET, WA_VERIFY_TOKEN (WA_TOKEN / WA_PHONE_ID are used only by the future sender).
+import { waMetaDirectEnabled, handleMetaDirect } from './wa-meta-direct.js';
+import { schedulePush } from './inbox-push.js';
+import { historyTenant } from './inbox-history.js';
+
 const enc = new TextEncoder();
 export const MAX_ATTEMPTS = 5;
 export const MAX_BODY = 1024 * 1024;
@@ -79,7 +83,7 @@ export async function processQueue(db, processor, { now = Math.floor(Date.now() 
 export function registerWhatsAppRoutes(route, { json, errorResponse }) {
   const off = (ctx) => errorResponse('WA_INTAKE_DISABLED', 'استقبال واتساب غير مفعّل.', 404, ctx.requestId);
   route('GET', '/api/v1/webhooks/whatsapp', (ctx) => {
-    if (!waIntakeEnabled(ctx.env)) return off(ctx);
+    if (!waIntakeEnabled(ctx.env) && !waMetaDirectEnabled(ctx.env)) return off(ctx);
     const p = ctx.url.searchParams;
     const tok = ctx.env.WA_VERIFY_TOKEN;
     if (!tok || p.get('hub.mode') !== 'subscribe' || !timingSafeEqual(p.get('hub.verify_token') || '', tok)) {
@@ -88,7 +92,7 @@ export function registerWhatsAppRoutes(route, { json, errorResponse }) {
     return new Response(String(p.get('hub.challenge') || ''), { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   });
   route('POST', '/api/v1/webhooks/whatsapp', async (ctx) => {
-    if (!waIntakeEnabled(ctx.env)) return off(ctx);
+    if (!waIntakeEnabled(ctx.env) && !waMetaDirectEnabled(ctx.env)) return off(ctx);
     const raw = await ctx.request.text();
     if (raw.length > MAX_BODY) return errorResponse('WA_PAYLOAD_TOO_LARGE', 'حجم الطلب كبير جداً.', 413, ctx.requestId);
     if (!(await verifySignature(ctx.env.WA_APP_SECRET, raw, ctx.request.headers.get('X-Hub-Signature-256')))) {
@@ -97,6 +101,12 @@ export function registerWhatsAppRoutes(route, { json, errorResponse }) {
     let payload;
     try { payload = JSON.parse(raw); } catch { return errorResponse('WA_BAD_JSON', 'صيغة الطلب غير صالحة.', 400, ctx.requestId); }
     if (!ctx.env.DB) return errorResponse('WA_NO_DB', 'قاعدة البيانات غير متاحة.', 503, ctx.requestId);
+    if (waMetaDirectEnabled(ctx.env)) {
+      // WA-META-DIRECT: write straight into the inbox (no bot, no queue); media downloads continue after the answer.
+      const r = await handleMetaDirect(ctx.env, payload, ctx.waitUntil);
+      schedulePush(ctx, ctx.env, historyTenant(ctx.env), r.fresh);
+      return json({ ok: true, direct: true, added: r.added, duplicates: r.duplicates, skipped: r.skipped, media: r.media, requestId: ctx.requestId }, 200, { 'X-Request-Id': ctx.requestId });
+    }
     const res = await enqueue(ctx.env.DB, extractMessages(payload));
     return json({ ok: true, ...res, requestId: ctx.requestId }, 200, { 'X-Request-Id': ctx.requestId });
   });
