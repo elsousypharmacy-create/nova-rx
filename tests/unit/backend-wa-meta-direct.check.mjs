@@ -119,6 +119,23 @@ assert.equal(row('wa_wamid.RT').media_cached, 1);
 assert.deepEqual(await scheduledMetaMediaRetry(env), { tried: 0, ok: 0 });
 assert.equal(await scheduledMetaMediaRetry({ ...env, NOVA_WA_META_DIRECT: '0' }), null);
 
+// 8b) WA-BIGMEDIA: files the old bot skipped at 5 MB are fetched again when their known size fits 20 MB and Meta still
+// has them (< 29 days). One try each: a file Graph reports as still too big gets its real size and is never picked again.
+assert.equal(row('wa_wamid.HG').media_size, 50 * 1024 * 1024, 'too_large records the real size');
+const big = (id, mediaId, size, ageDays) => db.prepare("INSERT INTO inbox_messages (tenant_id, id, conversation_id, dir, text, at, media_type, media_id, media_cached, media_skipped, media_size) VALUES ('default',?,'wa_201001','in','[فيديو]',?, 'video',?,0,'too_large',?)").run(id, Date.now() - ageDays * 86400000, mediaId, size);
+big('wa_wamid.B6', 'MEDIA_B6', 6368433, 4);           // 6.4 MB, 4 days: fetched now
+big('wa_wamid.BH', 'MEDIA_HUGE', 6000000, 5);         // row says 6 MB, Graph says 50 MB: tried once, size corrected
+big('wa_wamid.B30', 'MEDIA_B30', 30 * 1024 * 1024, 3); // known to be over 20 MB: never tried
+big('wa_wamid.BOLD', 'MEDIA_BOLD', 6000000, 31);      // older than Meta keeps files: never tried
+big('wa_wamid.BNS', 'MEDIA_BNS', null, 3);            // size unknown: never tried
+fetches.length = 0;
+assert.deepEqual(await scheduledMetaMediaRetry(env), { tried: 2, ok: 1 });
+assert.deepEqual([row('wa_wamid.B6').media_cached, row('wa_wamid.B6').media_skipped, row('wa_wamid.B6').media_size], [1, null, JPG.length]);
+assert.ok(kvm.has(mediaKey('default', 'wa_wamid.B6')));
+assert.deepEqual([row('wa_wamid.BH').media_skipped, row('wa_wamid.BH').media_size], ['too_large', 50 * 1024 * 1024]);
+assert.ok(!fetches.some(([u]) => /MEDIA_B30|MEDIA_BOLD|MEDIA_BNS/.test(u)));
+assert.deepEqual(await scheduledMetaMediaRetry(env), { tried: 0, ok: 0 }, 'nothing is retried twice');
+
 // 9) other message kinds become readable text; removed reactions are skipped
 assert.deepEqual(contentOf({ type: 'reaction', reaction: { emoji: '' } }), null);
 assert.equal(contentOf({ type: 'interactive', interactive: { button_reply: { title: 'نعم' } } }).text, 'نعم');

@@ -3,6 +3,12 @@
 > **Start with `CURRENT.md`** (about 40 lines: priorities, who is on what, open PRs, breakages, what waits on the owner). This file is the history and evidence archive: read only the section for your task (search its issue or PR number, or read the last 60 lines), not the whole file. Nothing here is deleted.
 
 Last documented: 2026-11-05 (Asia/Riyadh). This document is a handoff, not proof of current CI status. Verify GitHub before making changes.
+## WA-BIGMEDIA (2026-12-06) — videos the old bot skipped at 5 MB
+- Owner: «الفديوهات اللي اكبر من ٥ ميجا مش بتظهر». The old bot stopped at 5 MB (`media_skipped='too_large'`); Meta direct downloads up to 20 MB.
+- `scheduledMetaMediaRetry` (every minute) now also re-fetches from Graph up to 2 rows per run with `too_large`, a known `media_size` ≤ 20 MB, age < 29 days (Meta keeps media ~30 days). One try each: success clears `media_skipped`; a still-too-big answer records the real size so it is never picked again.
+- Wording «أكبر من 5 ميجا» → «أكبر من 20 ميجا» (backend + page). Preview artifact walite4. `unified-inbox.js` re-synced with `app/220-fix43-inbox-lib.js` (tests read it).
+- Rollback: preview → walite3; backend → previous staging version (no schema change).
+
 ## Checkpoint 2026-11-10 — Issue #117: Shortages-to-procurement mapping audit and isolated adapter
 - Completed Issue #117: Shortages-to-procurement mapping audit and isolated adapter.
 - Added files: worker/procurement/shortages-adapter.js, tests/unit/shortages-adapter.check.mjs, docs/erp/BUY-OPS_SHORTAGES_MAPPING_AUDIT.md.-

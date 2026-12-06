@@ -153,7 +153,7 @@ function nameHtml(n) { return /^[\d\s+]+$/.test(String(n)) ? '<bdi dir="ltr">' +
 var IC_PERSON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4zm0 2.1c-3.6 0-7.2 1.8-7.2 4.5v1.8h14.4v-1.8c0-2.7-3.6-4.5-7.2-4.5z"/></svg>';
 function avatarHtml(c) { var n = String((c && c.customer) || '').trim(); return !n || numberish(n) || n === String((c && c.id) || '') ? IC_PERSON : esc(initial(n)); }
 var MT_AR = { image: 'صورة', sticker: 'ملصق', audio: 'رسالة صوتية', video: 'فيديو', document: 'مستند' };
-var MISS_AR = { too_large: 'الملف أكبر من 5 ميجا ومش متاح هنا — افتحه من واتساب على الموبايل', fetch_failed: 'تعذّر تحميل الملف من واتساب — افتحه من واتساب على الموبايل' };
+var MISS_AR = { too_large: 'الملف أكبر من 20 ميجا ومش متاح هنا — افتحه من واتساب على الموبايل', fetch_failed: 'تعذّر تحميل الملف من واتساب — افتحه من واتساب على الموبايل' };
 var IC_M = {
 image: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',
 audio: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',

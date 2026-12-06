@@ -89,7 +89,7 @@ for (const [id, code, st] of [['wa_big1', 'MEDIA_UNAVAILABLE', 404], ['wa_txt1',
   r = await get('/api/v1/inbox/history/media?id=' + id); j = await r.json();
   assert.deepEqual([r.status, j.code], [st, code], id); assert.match(j.message_ar, /[؀-ۿ]/);
 }
-r = await get('/api/v1/inbox/history/media?id=wa_big1'); assert.match((await r.json()).message_ar, /5 ميجا/);
+r = await get('/api/v1/inbox/history/media?id=wa_big1'); assert.match((await r.json()).message_ar, /20 ميجا/);
 kvm.delete(mediaKey(T, 'wa_vid1'));
 r = await get('/api/v1/inbox/history/media?id=wa_vid1'); assert.equal(r.status, 404); assert.equal((await r.json()).code, 'MEDIA_UNAVAILABLE');
 // unsafe mime is never served inline (no HTML/SVG from the API origin)
