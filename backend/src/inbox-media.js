@@ -116,7 +116,7 @@ export function mediaOfRow(r) {
     ...(Number(r.media_w) > 0 && Number(r.media_h) > 0 ? { w: Number(r.media_w), h: Number(r.media_h) } : {}) };
 }
 
-const MISSING = { too_large: 'الملف أكبر من 5 ميجا، ما اتحفظش هنا. افتحه من واتساب على الموبايل.', fetch_failed: 'تعذّر تحميل الملف من واتساب. افتحه من واتساب على الموبايل.' };
+const MISSING = { too_large: 'الملف أكبر من 20 ميجا، ما اتحفظش هنا. افتحه من واتساب على الموبايل.', fetch_failed: 'تعذّر تحميل الملف من واتساب. افتحه من واتساب على الموبايل.' };
 export const missingText = (reason) => MISSING[reason] || 'الملف مش متاح هنا. افتحه من واتساب على الموبايل.';
 
 // GET /api/v1/inbox/history/media?id=<message id>. Same gate as the history routes (checkPin). SELECT + KV read only.

@@ -17,6 +17,9 @@ export const MAX_MEDIA_DOWNLOAD = 20 * 1024 * 1024; // KV allows 25 MiB per valu
 export const RETRY_LIMIT = 5;          // media rows retried per scheduled run
 export const RETRY_MIN_AGE_MS = 2 * 60 * 1000;
 export const RETRY_MAX_AGE_MS = 2 * 24 * 3600 * 1000;
+// WA-BIGMEDIA: files the old bot skipped at 5 MB can still come from Graph while Meta keeps them (~30 days).
+export const BIG_RETRY_MAX_AGE_MS = 29 * 24 * 3600 * 1000;
+export const BIG_RETRY_LIMIT = 2;      // big files per scheduled run (each up to 20 MB)
 
 export function waMetaDirectEnabled(env) { return !!env && env.NOVA_WA_META_DIRECT === '1'; }
 
@@ -105,12 +108,12 @@ export async function downloadMetaMedia(env, mediaId, f = (env && env.NOVA_FETCH
     if (!r1 || !r1.ok) return { skipped: 'fetch_failed' };
     const j = await r1.json();
     if (!j || typeof j.url !== 'string' || !metaMediaHostOk(j.url)) return { skipped: 'fetch_failed' };
-    if (Number(j.file_size) > MAX_MEDIA_DOWNLOAD) return { skipped: 'too_large' };
+    if (Number(j.file_size) > MAX_MEDIA_DOWNLOAD) return { skipped: 'too_large', size: Number(j.file_size) };
     const r2 = await f(j.url, { headers: auth });
     if (!r2 || !r2.ok) return { skipped: 'fetch_failed' };
     const bytes = new Uint8Array(await r2.arrayBuffer());
     if (!bytes.length) return { skipped: 'fetch_failed' };
-    if (bytes.length > MAX_MEDIA_DOWNLOAD) return { skipped: 'too_large' };
+    if (bytes.length > MAX_MEDIA_DOWNLOAD) return { skipped: 'too_large', size: bytes.length };
     return { bytes, mime: s(j.mime_type, 120), size: bytes.length };
   } catch { return { skipped: 'fetch_failed' }; }
 }
@@ -125,7 +128,10 @@ export async function fetchAndStore(env, tenant, mid, mediaId, f) {
       await saveDims(env.DB, tenant, mid, r.bytes); // WA-DIMS: the chat reserves the photo's real box
       return true;
     }
-    await env.DB.prepare('UPDATE inbox_messages SET media_skipped = ? WHERE tenant_id = ? AND id = ?').bind(r.skipped || 'fetch_failed', tenant, mid).run();
+    // A too_large answer records the real size, so the big-file retry never picks the same file again.
+    const size = r.skipped === 'too_large' && Number(r.size) > 0 ? Number(r.size) : null;
+    await env.DB.prepare('UPDATE inbox_messages SET media_skipped = ?, media_size = COALESCE(?, media_size) WHERE tenant_id = ? AND id = ?')
+      .bind(r.skipped || 'fetch_failed', size, tenant, mid).run();
   } catch { /* the message row itself is already stored */ }
   return false;
 }
@@ -151,7 +157,14 @@ export async function scheduledMetaMediaRetry(env, now = Date.now()) {
     "SELECT id, media_id FROM inbox_messages WHERE tenant_id = ? AND (id LIKE 'wa\\_%' ESCAPE '\\' OR id LIKE 'we\\_%' ESCAPE '\\') AND media_id IS NOT NULL " +
     'AND COALESCE(media_cached, 0) = 0 AND media_skipped IS NULL AND ' + MS('at') + ' BETWEEN ? AND ? ORDER BY ' + MS('at') + ' DESC LIMIT ?',
   ).bind(tenant, now - RETRY_MAX_AGE_MS, now - RETRY_MIN_AGE_MS, RETRY_LIMIT).all();
+  // WA-BIGMEDIA: skipped as too large under the old 5 MB limit, but known to fit today's limit. One try each:
+  // success clears media_skipped; a failure becomes fetch_failed (or too_large with the real size) and is not picked again.
+  const big = await env.DB.prepare(
+    "SELECT id, media_id FROM inbox_messages WHERE tenant_id = ? AND (id LIKE 'wa\\_%' ESCAPE '\\' OR id LIKE 'we\\_%' ESCAPE '\\') AND media_id IS NOT NULL " +
+    "AND COALESCE(media_cached, 0) = 0 AND media_skipped = 'too_large' AND media_size > 0 AND media_size <= ? AND " + MS('at') + ' BETWEEN ? AND ? ORDER BY ' + MS('at') + ' DESC LIMIT ?',
+  ).bind(tenant, MAX_MEDIA_DOWNLOAD, now - BIG_RETRY_MAX_AGE_MS, now - RETRY_MIN_AGE_MS, BIG_RETRY_LIMIT).all();
+  const rows = (results || []).concat(big.results || []);
   let ok = 0;
-  for (const row of results || []) if (await fetchAndStore(env, tenant, row.id, row.media_id)) ok++;
-  return { tried: (results || []).length, ok };
+  for (const row of rows) if (await fetchAndStore(env, tenant, row.id, row.media_id)) ok++;
+  return { tried: rows.length, ok };
 }

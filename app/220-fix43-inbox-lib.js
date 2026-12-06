@@ -179,7 +179,7 @@
      image/sticker -> thumbnail (tap = fullscreen lightbox), audio/video -> native players, document -> chip (open/download).
      Without cached bytes (too_large / fetch_failed / KV miss / load error) a clear Arabic fallback replaces the media. */
   var MT_AR = { image: 'صورة', sticker: 'ملصق', audio: 'رسالة صوتية', video: 'فيديو', document: 'مستند' };
-  var MISS_AR = { too_large: 'الملف أكبر من 5 ميجا ومش متاح هنا — افتحه من واتساب على الموبايل', fetch_failed: 'تعذّر تحميل الملف من واتساب — افتحه من واتساب على الموبايل' };
+  var MISS_AR = { too_large: 'الملف أكبر من 20 ميجا ومش متاح هنا — افتحه من واتساب على الموبايل', fetch_failed: 'تعذّر تحميل الملف من واتساب — افتحه من واتساب على الموبايل' };
   var IC_M = {
     image: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>',
     audio: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',

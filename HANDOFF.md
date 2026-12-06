@@ -3,6 +3,12 @@
 > **Start with `CURRENT.md`** (about 40 lines: priorities, who is on what, open PRs, breakages, what waits on the owner). This file is the history and evidence archive: read only the section for your task (search its issue or PR number, or read the last 60 lines), not the whole file. Nothing here is deleted.
 
 Last documented: 2026-11-05 (Asia/Riyadh). This document is a handoff, not proof of current CI status. Verify GitHub before making changes.
+## WA-BIGMEDIA (2026-12-06) — videos the old bot skipped at 5 MB
+- Owner: «الفديوهات اللي اكبر من ٥ ميجا مش بتظهر». The old bot stopped at 5 MB (`media_skipped='too_large'`); Meta direct downloads up to 20 MB.
+- `scheduledMetaMediaRetry` (every minute) now also re-fetches from Graph up to 2 rows per run with `too_large`, a known `media_size` ≤ 20 MB, age < 29 days (Meta keeps media ~30 days). One try each: success clears `media_skipped`; a still-too-big answer records the real size so it is never picked again.
+- Wording «أكبر من 5 ميجا» → «أكبر من 20 ميجا» (backend + page). Preview artifact walite4. `unified-inbox.js` re-synced with `app/220-fix43-inbox-lib.js` (tests read it).
+- Rollback: preview → walite3; backend → previous staging version (no schema change).
+
 ## Checkpoint 2026-11-10 — Issue #117: Shortages-to-procurement mapping audit and isolated adapter
 - Completed Issue #117: Shortages-to-procurement mapping audit and isolated adapter.
 - Added files: worker/procurement/shortages-adapter.js, tests/unit/shortages-adapter.check.mjs, docs/erp/BUY-OPS_SHORTAGES_MAPPING_AUDIT.md.-
@@ -1002,3 +1008,4 @@ Owner explicitly asked to execute the remaining review/merge/deploy. Latest head
 - Not done: photos are still served at full size (900–1254 px wide); no PIN lock on the page (staging inbox is pinless); no test on a real phone by the team.
 - 2026-12-06 15:3xZ WA-SPEED (owner «ليه بطء كدا»): conversations API took ~1.5 s per call (polled every 4 s) because `listHistory` ran one D1 query per chat (106 round trips). PR #588: last messages in one ROW_NUMBER() query; same result 105/105 on staging D1. Staging deployed (dry run 47666811290, real 47666907381). API now 0.15–0.4 s; `/wa` list 1.5 s (was 2.5 s) from a fast network. Still open: full-size photos (70–300 KB each), first visit installs the SW precache (~3 MB) in the background.
 - 2026-12-06 16:0xZ WA-SMOOTH (owner «حاسه بيحمل بطريقه مش سلسله»): loading showed 3 different screens (rows jumped; tablet shift 0.142). PR #589: boot + skeleton drawn at the real list sizes, chat pane shows its final screen while loading, photos load as a grey box and fade in, SW registers 4 s after load. Artifact walite2 auto-deployed. Live, slow-phone network: phone list 2.3 s shift 0.0007; tablet 2.2 s shift 0.0016; no page errors. Rollback: redeploy walite1.
+- 2026-12-06 16:5xZ WA-DIMS (owner «الصور ليه مكانها مش بيبقي محجوز»): PR #590 + #591. Migration 0028 (media_w/media_h, additive) applied on staging; size read from the file header when Meta media is downloaded, old rows filled on first serve (backfill pass: 231/231 photos). API returns media.w/h; the page reserves the real box before the photo loads, hides the broken-image mark, fades in. Preview walite3 live. Live check: 7 photos, same box before and after loading. Rollback: previous staging Worker version (columns additive), preview walite2.
