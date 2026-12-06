@@ -50,7 +50,7 @@ try {
   const r = await page.evaluate(() => { const s = window.novaSales.list().find(x => x.id.startsWith('c2-')); return window.novaSales.addReturn(s, { 0: 1 }, 'test'); });
   assert.ok(r.ok, 'return saved ' + JSON.stringify(r));
   let clicks = 0;
-  await page.locator('#novaShiftClock').click(); clicks++; await sleep(500); // SHIFT-CLOCK: the shift clock on the sale screen (1 click)
+  await page.locator('.nova-nav .nova-tab[data-page="shift"]').click(); clicks++; await sleep(500); // TOPBAR-1: the «الوردية» tab (its dot = open/closed), 1 click
   assert.ok(clicks <= 2, 'clicks ' + clicks);
   assert.ok(await page.locator('#novaShiftClose').isVisible(), 'panel visible');
   const d = await page.evaluate(() => window.__novaRepData);

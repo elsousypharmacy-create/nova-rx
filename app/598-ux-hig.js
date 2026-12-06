@@ -15,6 +15,8 @@
   /* ---------- 1. «⋯» menu ---------- */
   var ITEMS = [
     { id: 'higMoreInvoices', src: 'btnSaleInvoices', ar: 'الفواتير والمرتجعات', en: 'Invoices & returns', phone: true },
+    /* TOPBAR-1 (owner 2026-12-06): on wide screens stickers leave the top bar for this menu (525 CSS shows the item only at >=1200px; below, the header button stays) */
+    { id: 'higMoreLabels', src: 'btnSaleLabels', ar: 'استيكرات الأدوية', en: 'Medicine stickers', phone: false },
     { id: 'higMoreHold', src: 'holdCurrentInvoice', ar: 'تعليق الفاتورة', en: 'Hold invoice', phone: true },
     { id: 'higMoreHeld', src: 'btnHeldInvoices', ar: 'الفواتير المعلقة', en: 'Held invoices', phone: true, count: 'heldInvoiceCount' },
     { id: 'higMoreShift', src: 'novaShiftClock', ar: 'الوردية', en: 'Shift', phone: true },

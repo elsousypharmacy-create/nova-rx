@@ -54,7 +54,7 @@ try {
     assert.equal(await page.locator('#novaOpsNav, .nova-ops').count(), 0, 'no «العمليات» dropdown');
     await shot(page, 'q21-owner-sale-1366');
     // f) «الوردية»: its own entry, the actions on top without scrolling
-    await page.locator('#novaShiftClock').click(); // SHIFT-CLOCK: «الوردية» is the clock next to ⋯ on the sale screen
+    await page.locator('.nova-nav .nova-tab[data-page="shift"]').click(); // TOPBAR-1: «الوردية» tab (the clock left the top bar)
     await page.waitForFunction(() => document.getElementById('novaShiftClose') && document.getElementById('novaShiftOpenBtn'), null, { timeout: 10000 });
     await page.waitForTimeout(500);
     assert.equal(await page.evaluate(() => document.body.dataset.activePage + '/' + document.body.dataset.novaView), 'reports/shift');

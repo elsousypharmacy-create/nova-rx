@@ -5,6 +5,7 @@ var tr = function (ar, e) { return en() ? e : ar; };
 
 var ITEMS = [
 { id: 'higMoreInvoices', src: 'btnSaleInvoices', ar: 'الفواتير والمرتجعات', en: 'Invoices & returns', phone: true },
+{ id: 'higMoreLabels', src: 'btnSaleLabels', ar: 'استيكرات الأدوية', en: 'Medicine stickers', phone: false },
 { id: 'higMoreHold', src: 'holdCurrentInvoice', ar: 'تعليق الفاتورة', en: 'Hold invoice', phone: true },
 { id: 'higMoreHeld', src: 'btnHeldInvoices', ar: 'الفواتير المعلقة', en: 'Held invoices', phone: true, count: 'heldInvoiceCount' },
 { id: 'higMoreShift', src: 'novaShiftClock', ar: 'الوردية', en: 'Shift', phone: true },

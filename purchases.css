@@ -1502,3 +1502,22 @@ html body .pur-hist-ws .pur-hist-side .pur-hist-chips:not(#nx0#nx1){background:#
 html body .pur-hist-ws .pur-hist-side .pur-hist-chip:not(#nx0#nx1){color:#334}
 html body .pur-hist-ws .pur-hist-side .pur-hist-chip.active:not(#nx0#nx1),html body .pur-hist-ws .pur-hist-side .pur-hist-chip[aria-pressed="true"]:not(#nx0#nx1){background:#e6f3fa!important;color:#0b4f78!important}
 html body .pur-hist-ws .pur-hist-side .pur-hist-chip:not(#nx0#nx1) .val{color:inherit!important}
+
+/* TOPBAR-1 (owner 2026-12-06): inside the app (shell) on wide screens the «طلب | استلام | سجل الفواتير» row leaves the full-width
+   strip and sits at the top of the side column, like «الفواتير | العملاء» (white box, 1px #dde2e8, 12px corners, 44px);
+   the page content moves up so its search starts at y 60 like every other page; the side columns start below the switch. */
+@media (min-width:1200px){
+ html.pur-shell .pur-shell-strip{position:fixed;top:60px;right:10px;left:auto;z-index:30;box-sizing:border-box;width:259px;height:48px;padding:4px;gap:4px;background:#fff!important;border:1px solid #dde2e8!important;border-radius:12px}
+ html.pur-shell:not(.nx-rail-right) .pur-shell-strip{right:auto;left:10px}
+ html.pur-shell .pur-shell-btn{flex:1 1 auto;min-width:0;min-height:0;height:100%;padding:0 10px;border:0!important;border-radius:8px;background:#f0f2f5!important;color:#334!important;font:600 14px/1 Cairo,sans-serif;white-space:nowrap}
+ html.pur-shell .pur-shell-btn.active{background:#e6f3fa!important;color:#0b4f78!important;font-weight:600}
+ html.pur-shell .pur-shell-btn:hover:not(.active){background:#e6eaf0!important}
+ html.pur-shell .pur-hist-side{padding-top:60px!important}
+ html.pur-shell[data-nx-page=purchases] #needsRail:not(#nx0):not(#nx1):not(#nx2){padding-top:60px!important}
+ /* no invoices yet: the empty card has no rail of its own, so it keeps clear of the strip's column (review: Ive) */
+ html.pur-shell:not(.nx-rail-right) .pur-history-empty{margin:0 14px 14px 294px}
+ html.pur-shell.nx-rail-right .pur-history-empty{margin:0 294px 14px 14px}
+ /* the second row is 48px on every page: search boxes and the square tools next to them */
+ html.pur-shell[data-nx-page=purchases] .needs-tools .needs-tool:not(#nx0):not(#nx1):not(#nx2){width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important}
+ html.pur-shell[data-nx-page=purchases] :is(#needsSearchBox,#needsSearchField,.pur-hist-search-wrap):not(#nx0):not(#nx1):not(#nx2){height:48px!important;min-height:48px!important;box-sizing:border-box;background:#fff!important}
+}

@@ -834,7 +834,6 @@ html body #novaQuickReg #novaQrErr:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318!i
 /* ===== v3 layout (mockup-sale-v2): one top bar, full-width search, one-line results, quiet rail ===== */
 @media (min-width:1200px){
 /* top bar: on the sale page the sale actions move up into the nav row; WhatsApp shows once */
-html body[data-active-page=sale] #novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body[data-active-page=sale] .top-header .nova-sale-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:fixed!important;top:6px!important;left:98px!important;right:auto!important;height:36px!important;z-index:1002!important;display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;padding:0!important;width:auto!important;background:transparent!important;border:0!important}
 html[dir=ltr] body[data-active-page=sale] .top-header .nova-sale-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){left:auto!important;right:98px!important}
 html body[data-active-page=sale] .nova-sale-actions>.nova-sale-sep:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
@@ -963,3 +962,31 @@ html body .invoice-table th.col-qty:not(#ux0#ux1#ux2#ux3#ux4#ux5){text-align:sta
 /* FIX-ALL (Ive #9): the invoice number sits under the summary instead of floating above the discount; the pay block keeps the bottom */
 html body.nova-rail .nova-rail-box>#activeSaleNumber:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1!important;margin:8px 0 0!important}
 html body.nova-rail .nova-rail-box>.nova-rail-foot:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:auto!important}
+/* ===== TOPBAR-1 (owner 2026-12-06 «اعمل المناسب ويفضل لو كله»): one top bar on every page + one second row =====
+   Top bar = tabs + ⚙ + 🔍 + واتساب (green, the same button on every page). Sale-only buttons leave it: stickers and
+   الفواتير go into «⋯», «مقفولة» becomes a dot on the «الوردية» tab (110), «⋯» moves next to the search (like المخزون).
+   Second row = 48px high, 12px corners, starts at y 60, edges 14px — sale search, page searches, page buttons, period pills. */
+html body #novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e8f5ec!important;border:1px solid #b7dfc4!important;color:#15803d!important;font-weight:700!important}
+html body #novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5):hover{background:#d8eddf!important}
+html body #novaWaBtn>svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){stroke:#15803d!important}
+html body .nova-nav .nova-tab[data-page="shift"][data-shift]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-start:6px;vertical-align:middle;background:#15803d;flex:none}
+html body .nova-nav .nova-tab[data-page="shift"][data-shift="closed"]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{background:#d97706}
+html body #higMoreLabels:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
+html body .nova-sale-actions>#btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important} /* the top bar's واتساب is the one button, at every width */
+@media (min-width:1200px){
+html body[data-active-page=sale] .nova-sale-actions>:is(#btnSaleWa,#btnSaleLabels,#novaShiftClock):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+/* «الفواتير» (returns start there, many times a day) stays one tap away: a page button next to the search, like المخزون's «استلام طلبية» */
+html body[data-active-page=sale] .nova-sale-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;order:1!important;height:48px!important;min-height:48px!important;padding:0 14px!important;border-radius:12px!important;background:#fff!important;border:1px solid #dde2e8!important;color:#111!important;font-size:14px!important;font-weight:600!important}
+html body[data-active-page=sale] .nova-sale-actions>.nova-more-wrap:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2!important}
+html body[data-active-page=sale] .top-header>.nova-sale-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:10px!important}
+html body #higMoreLabels:not(#hg0#hg1#hg2#hg3#hg4){display:flex!important}
+/* «⋯» joins the second row, at the end of the search (RTL: left), like المخزون's */
+html body[data-active-page=sale] .top-header:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:12px 0 0!important;padding-inline:13px 18px!important;gap:0!important;align-items:center!important}
+html body[data-active-page=sale] .top-header>.search-container:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-end:10px!important}
+html body[data-active-page=sale] .top-header .nova-sale-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:static!important;top:auto!important;left:auto!important;right:auto!important;height:48px!important;z-index:auto!important;margin:0!important;padding:0!important}
+html body[data-active-page=sale] .top-header #mainSearchInput:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:48px!important;min-height:48px!important;border-radius:12px!important}
+html body[data-active-page=sale] .nova-sale-actions .nova-more-action:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #novaPageView .nova-inv-more>summary:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;border-radius:12px!important;background:#fff!important;border:1px solid #dde2e8!important;color:#1d1d1f!important}
+html body #novaPageView .inv-go-receive:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:48px!important;border-radius:12px!important}
+html body #novaPageView>.rep-top:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-top:3px!important}
+html body #novaPageView .rep-top>.rep-pill:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #novaPageView .rep-top>.rep-per>.rep-pill:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:48px!important;min-height:48px!important;border-radius:12px!important}
+}

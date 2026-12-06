@@ -392,6 +392,14 @@ return { txt: Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2), from: ('0' 
 } catch (e) { return null; }
 }
 function render() {
+var s = state();
+var tip = s ? (en() ? 'Shift open since ' : 'الوردية مفتوحة من ') + s.from : (en() ? 'Shift is closed — tap to open it' : 'الوردية مقفولة — افتحها');
+var tab = document.querySelector('.nova-nav .nova-tab[data-page="shift"]');
+if (tab) {
+var st = s ? 'open' : 'closed';
+if (tab.getAttribute('data-shift') !== st) tab.setAttribute('data-shift', st);
+if (tab.title !== tip) tab.title = tip;
+}
 var wrap = document.querySelector('.nova-more-wrap'); if (!wrap || !wrap.parentNode) return;
 var b = document.getElementById('novaShiftClock');
 if (!b) {
@@ -400,10 +408,9 @@ b.type = 'button'; b.id = 'novaShiftClock'; b.className = 'btn nova-shift-clock'
 b.addEventListener('click', function () { var t = document.querySelector('.nova-tab[data-page="shift"]'); if (t) t.click(); });
 }
 if (b.nextSibling !== wrap) wrap.parentNode.insertBefore(b, wrap);
-var s = state(), label = s ? s.txt : (en() ? 'Closed' : 'مقفولة');
+var label = s ? s.txt : (en() ? 'Closed' : 'مقفولة');
 if (b.getAttribute('data-time') !== label) b.setAttribute('data-time', label);
-b.setAttribute('data-open', s ? '1' : '0');
-var tip = s ? (en() ? 'Shift open since ' : 'الوردية مفتوحة من ') + s.from : (en() ? 'Shift is closed — tap to open it' : 'الوردية مقفولة — افتحها');
+var op = s ? '1' : '0'; if (b.getAttribute('data-open') !== op) b.setAttribute('data-open', op);
 if (b.title !== tip) { b.title = tip; b.setAttribute('aria-label', tip); }
 }
 function init() {

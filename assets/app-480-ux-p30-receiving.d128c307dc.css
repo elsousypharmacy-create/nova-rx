@@ -387,3 +387,5 @@ html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label>span{display:inline-flex;
 html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-supbox select#rcvSup:not(#nx0),html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#nx0){background-color:#fff!important;background:#fff;border-color:#dde2e8!important}
 html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label input:not(#nx0){color:#111!important;background:transparent!important}
 html body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label[for=rcvSup]:not(#nx0){align-items:center!important;line-height:44px!important;height:44px!important;margin:0!important;padding:0!important}
+@media (min-width:1200px){html.nova-embed body .rcv-ws .rcv-side:not(#nx0){padding-top:60px!important}}
+@media (min-width:1200px){html.nova-embed body .rcv-ws :is(#rcvScan,.rcv-tool):not(#nx0):not(#nx1):not(#nx2){height:48px!important;min-height:48px!important}html.nova-embed body .rcv-ws .rcv-tool:not(#nx0):not(#nx1):not(#nx2){width:48px!important;min-width:48px!important}html.nova-embed body .rcv-ws #rcvScan:not(#nx0):not(#nx1):not(#nx2){background:#fff!important}}
