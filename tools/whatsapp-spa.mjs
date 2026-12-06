@@ -20,6 +20,7 @@ export function isWhatsAppPath(pathname) {
 export const WA_HEAD_REPS = [
   ['<html lang="en" dir="ltr">', '<html lang="en" dir="ltr" class="app-whatsapp">'],
   ['<title>NOVA Rx | صيدلية السوسي</title>', '<title>NOVA WhatsApp</title>'],
+  ['<title>NOVA Rx</title>', '<title>NOVA WhatsApp</title>'], // white-label title (Batch 7) — the POS head no longer names the pharmacy
   ['<meta name="application-name" content="NOVA Rx">', '<meta name="application-name" content="NOVA WhatsApp">'],
   ['<meta name="apple-mobile-web-app-title" content="NOVA Rx">', '<meta name="apple-mobile-web-app-title" content="NOVA WhatsApp">'],
   ['<link rel="manifest" href="/manifest.webmanifest?v=3">', '<link rel="manifest" href="/manifest-whatsapp.webmanifest?v=2">'],

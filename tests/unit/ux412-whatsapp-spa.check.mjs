@@ -25,7 +25,7 @@ ck('manifest display standalone', manifest.display === 'standalone');
 ck('manifest uses existing WhatsApp icons', Array.isArray(manifest.icons) && manifest.icons.some(i => i.src === '/icons/nova-whatsapp-192.png') && manifest.icons.some(i => i.src === '/icons/nova-whatsapp-512.png'));
 
 const html = readAppHtml(join(ROOT, 'index.html'), 'utf8');
-ck('POS index keeps NOVA Rx head (iOS reads this on /)', html.includes('<meta name="apple-mobile-web-app-title" content="NOVA Rx">') && html.includes('href="/manifest.webmanifest?v=3">') && html.includes('<title>NOVA Rx |'));
+ck('POS index keeps NOVA Rx head (iOS reads this on /)', html.includes('<meta name="apple-mobile-web-app-title" content="NOVA Rx">') && html.includes('href="/manifest.webmanifest?v=3">') && html.includes('<title>NOVA Rx</title>')); // white-label title since Batch 7
 ck('isWhatsAppPath covers /whatsapp and /wa', isWhatsAppPath('/whatsapp') && isWhatsAppPath('/whatsapp/') && isWhatsAppPath('/wa') && isWhatsAppPath('/wa/') && !isWhatsAppPath('/') && !isWhatsAppPath('/index.html') && !isWhatsAppPath('/whatsappx'));
 ck('novaWhatsAppSpaHtml leaves / unchanged', novaWhatsAppSpaHtml('/', html) === html);
 const wa = novaWhatsAppSpaHtml('/whatsapp', html);
@@ -36,7 +36,7 @@ ck('rewritten /whatsapp HTML has static NOVA WhatsApp title, apple title, manife
   wa.includes('href="/manifest-whatsapp.webmanifest?v=2">') &&
   wa.includes('href="/icons/nova-whatsapp-180.png">') &&
   wa.includes('class="app-whatsapp"') &&
-  !wa.includes('<title>NOVA Rx |'));
+  !wa.includes('<title>NOVA Rx'));
 ck('embedded worker fn matches module rewrite', (() => {
   const names = (0, eval)(WA_SPA_FN + '; ({novaWhatsAppSpaHtml})');
   return names.novaWhatsAppSpaHtml('/whatsapp', html) === wa && names.novaWhatsAppSpaHtml('/', html) === html;
@@ -63,7 +63,7 @@ ck('inject is idempotent', once === twice);
 ck('strip after inject restores pre-route worker (modulo nothing)', stripWaSpa(once) === readFileSync(copy, 'utf8'));
 rmSync(dir, { recursive: true });
 
-ck('index.html keeps /whatsapp even without the query', html.includes("path==='/whatsapp'||path==='/wa'") && html.includes('function waKeepUrl()') && html.includes("var swUrl = '/sw.js?v=7';"));
+ck('index.html keeps /whatsapp even without the query', html.includes("path==='/whatsapp'||path==='/wa'") && html.includes('function waKeepUrl()') && html.includes("register('/sw.js?v=7'"));
 ck('index.html opens inbox in standalone when the launch URL is marked', html.includes("display-mode: standalone") && html.includes("sessionStorage.setItem('nova.wa.standalone','1')"));
 
 console.log(fail ? 'FAILED ' + fail : 'ALL PASS');

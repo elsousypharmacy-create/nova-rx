@@ -158,7 +158,7 @@ await t('raw /whatsapp HTML already has NOVA WhatsApp head (no JS)', async () =>
   assert.match(head, /manifest-whatsapp\.webmanifest/);
   assert.match(head, /nova-whatsapp-180\.png/);
   assert.match(head, /class="app-whatsapp"/);
-  assert.doesNotMatch(head, /<title>NOVA Rx \|/);
+  assert.doesNotMatch(head, /<title>NOVA Rx/);
   assert.doesNotMatch(head, /apple-mobile-web-app-title" content="NOVA Rx"/);
 });
 
@@ -166,7 +166,7 @@ await t('raw / still has the NOVA Rx head', async () => {
   const res = await fetch(origin + '/');
   const src = await res.text();
   const head = src.slice(0, src.indexOf('</head>'));
-  assert.match(head, /<title>NOVA Rx \|/);
+  assert.match(head, /<title>NOVA Rx<\/title>/); // white-label title since Batch 7
   assert.match(head, /apple-mobile-web-app-title" content="NOVA Rx"/);
   assert.match(head, /<link rel="manifest" href="\/manifest\.webmanifest\?v=3">/);
   assert.doesNotMatch(head, /<link rel="manifest" href="\/manifest-whatsapp/);
