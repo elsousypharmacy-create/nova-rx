@@ -101,6 +101,82 @@ export function imageDims(input) {
   return null;
 }
 
+// WA-VIEW: MP4 / MOV / 3GP: picture size of the video track (rotation applied) and length in seconds, or null.
+// Boxes are walked by size (the index can sit after the video data); never throws.
+export function mp4Info(input) {
+  try {
+    const b = input instanceof Uint8Array ? input : new Uint8Array(input || []);
+    const n = b.length;
+    const u32 = (i) => ((b[i] << 24) >>> 0) + (b[i + 1] << 16) + (b[i + 2] << 8) + b[i + 3];
+    const i32 = (i) => u32(i) | 0;
+    const u64 = (i) => u32(i) * 4294967296 + u32(i + 4);
+    const type = (i) => String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]);
+    const boxes = (start, end, fn) => {
+      let i = start, guard = 0;
+      while (i + 8 <= end && guard++ < 100000) {
+        let size = u32(i), head = 8;
+        if (size === 1) { if (i + 16 > end) return; size = u64(i + 8); head = 16; } else if (size === 0) size = end - i;
+        if (size < head || i + size > end) { if (i + head <= end) fn(type(i + 4), i + head, end); return; }
+        fn(type(i + 4), i + head, i + size);
+        i += size;
+      }
+    };
+    if (n < 12 || type(4) !== 'ftyp') return null;
+    let dur = null, w = 0, h = 0;
+    boxes(0, n, (t, s, e) => {
+      if (t !== 'moov') return;
+      boxes(s, e, (t2, s2, e2) => {
+        if (t2 === 'mvhd' && s2 + 32 <= e2) {
+          const v1 = b[s2] === 1, ts = v1 ? u32(s2 + 20) : u32(s2 + 12), d = v1 ? u64(s2 + 24) : u32(s2 + 16);
+          if (ts > 0 && d > 0 && d < 0xffffffff) dur = d / ts;
+        }
+        if (t2 === 'trak' && !w) boxes(s2, e2, (t3, s3, e3) => {
+          if (t3 !== 'tkhd') return;
+          const v1 = b[s3] === 1, mx = s3 + (v1 ? 52 : 40), wi = s3 + (v1 ? 88 : 76);
+          if (wi + 8 > e3) return;
+          const tw = Math.round(u32(wi) / 65536), th = Math.round(u32(wi + 4) / 65536);
+          if (tw > 0 && th > 0) { const a = i32(mx), c = i32(mx + 4); const turn = a === 0 && Math.abs(c) === 65536; w = turn ? th : tw; h = turn ? tw : th; }
+        });
+      });
+    });
+    const out = {};
+    if (w > 0 && h > 0 && w <= 30000 && h <= 30000) { out.w = w; out.h = h; }
+    if (dur > 0 && dur < 86400) out.dur = Math.round(dur * 10) / 10;
+    return out.w || out.dur ? out : null;
+  } catch { return null; }
+}
+
+// WA-VIEW: Ogg Opus voice note length in seconds (last page's granule position minus pre-skip, 48 kHz), or null.
+export function oggDuration(input) {
+  try {
+    const b = input instanceof Uint8Array ? input : new Uint8Array(input || []);
+    const n = b.length;
+    if (n < 47 || b[0] !== 0x4f || b[1] !== 0x67 || b[2] !== 0x67 || b[3] !== 0x53) return null;
+    let head = -1;
+    for (let i = 0; i + 19 <= Math.min(n, 4096); i++) if (b[i] === 0x4f && b[i + 1] === 0x70 && b[i + 2] === 0x75 && b[i + 3] === 0x73 && b[i + 4] === 0x48 && b[i + 5] === 0x65 && b[i + 6] === 0x61 && b[i + 7] === 0x64) { head = i; break; }
+    if (head < 0) return null; // only Opus (WhatsApp voice notes)
+    const pre = b[head + 10] | (b[head + 11] << 8);
+    for (let i = n - 27; i >= 0; i--) {
+      if (b[i] === 0x4f && b[i + 1] === 0x67 && b[i + 2] === 0x67 && b[i + 3] === 0x53) {
+        let g = 0; for (let k = 7; k >= 0; k--) g = g * 256 + b[i + 6 + k];
+        const d = (g - pre) / 48000;
+        return d > 0 && d < 86400 ? Math.round(d * 10) / 10 : null;
+      }
+    }
+  } catch { /* unknown format */ }
+  return null;
+}
+
+// WA-VIEW: video size + length, voice note length (best effort, never throws). 0 = read but unknown, so it is read once.
+export async function saveAvMeta(db, tenant, mid, bytes, kind) {
+  if (!db || (kind !== 'video' && kind !== 'audio')) return null;
+  const v = mp4Info(bytes) || {};
+  const dur = v.dur || (kind === 'audio' ? oggDuration(bytes) : null) || 0;
+  const w = kind === 'video' && v.w ? v.w : null, h = kind === 'video' && v.h ? v.h : null;
+  try { await db.prepare('UPDATE inbox_messages SET media_dur = ?, media_w = COALESCE(?, media_w), media_h = COALESCE(?, media_h) WHERE tenant_id = ? AND id = ?').bind(dur, w, h, tenant, mid).run(); } catch { return null; }
+  return { w, h, dur };
+}
+
 // WA-DIMS: store the pixel size of a cached photo (best effort, never throws).
 export async function saveDims(db, tenant, mid, bytes) {
   const d = imageDims(bytes);
@@ -113,7 +189,8 @@ export function mediaOfRow(r) {
   if (!r || !isMediaType(r.media_type)) return null;
   return { type: r.media_type, mime: r.media_mime || null, filename: r.media_filename || null, size: r.media_size == null ? null : Number(r.media_size),
     skipped: r.media_skipped || null, caption: r.media_caption || null, cached: Number(r.media_cached) === 1,
-    ...(Number(r.media_w) > 0 && Number(r.media_h) > 0 ? { w: Number(r.media_w), h: Number(r.media_h) } : {}) };
+    ...(Number(r.media_w) > 0 && Number(r.media_h) > 0 ? { w: Number(r.media_w), h: Number(r.media_h) } : {}),
+    ...(Number(r.media_dur) > 0 ? { duration: Number(r.media_dur) } : {}) };
 }
 
 const MISSING = { too_large: 'الملف أكبر من 20 ميجا، ما اتحفظش هنا. افتحه من واتساب على الموبايل.', fetch_failed: 'تعذّر تحميل الملف من واتساب. افتحه من واتساب على الموبايل.' };
@@ -123,7 +200,7 @@ export const missingText = (reason) => MISSING[reason] || 'الملف مش مت�
 export async function mediaResponse(env, tenant, id, errorResponse, requestId) {
   const mid = typeof id === 'string' && id.length > 0 && id.length <= 120 ? id : null;
   if (!mid) return errorResponse('MEDIA_BAD_ID', 'معرّف الملف غير صالح.', 400, requestId);
-  const r = await env.DB.prepare('SELECT media_type, media_mime, media_filename, media_skipped, media_cached, media_w FROM inbox_messages WHERE tenant_id = ? AND id = ?').bind(tenant, mid).first();
+  const r = await env.DB.prepare('SELECT media_type, media_mime, media_filename, media_skipped, media_cached, media_w, media_dur FROM inbox_messages WHERE tenant_id = ? AND id = ?').bind(tenant, mid).first();
   if (!r || !isMediaType(r.media_type)) return errorResponse('MEDIA_NOT_FOUND', 'الملف غير موجود.', 404, requestId);
   let bytes = null;
   if (env.KV && Number(r.media_cached) === 1) {
@@ -131,6 +208,7 @@ export async function mediaResponse(env, tenant, id, errorResponse, requestId) {
   }
   if (!bytes) return errorResponse('MEDIA_UNAVAILABLE', missingText(r.media_skipped), 404, requestId);
   if ((r.media_type === 'image' || r.media_type === 'sticker') && r.media_w == null) await saveDims(env.DB, tenant, mid, bytes); // WA-DIMS: rows stored before 0028
+  if ((r.media_type === 'video' || r.media_type === 'audio') && r.media_dur == null) await saveAvMeta(env.DB, tenant, mid, bytes, r.media_type); // WA-VIEW: rows stored before 0029
   const mime = SAFE_MIME.test(r.media_mime || '') ? r.media_mime : 'application/octet-stream';
   const fname = String(r.media_filename || (mid.replace(/[^\w.-]/g, '_') + '')).replace(/["\\\r\n]/g, '_');
   const disp = (INLINE.test(mime) || mime === 'application/pdf' ? 'inline' : 'attachment') + '; filename="' + fname.replace(/[^\x20-\x7e]/g, '_') + '"; filename*=UTF-8\'\'' + encodeURIComponent(fname);

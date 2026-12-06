@@ -11,7 +11,7 @@
 // WA_TOKEN (media download). The token is only ever sent to graph.facebook.com and Meta's media host.
 import { ingestDirect } from './whatsapp-bridge.js';
 import { historyTenant } from './inbox-history.js';
-import { isMediaType, putMediaBytes, saveDims } from './inbox-media.js';
+import { isMediaType, putMediaBytes, saveDims, saveAvMeta } from './inbox-media.js';
 
 export const MAX_MEDIA_DOWNLOAD = 20 * 1024 * 1024; // KV allows 25 MiB per value
 export const RETRY_LIMIT = 5;          // media rows retried per scheduled run
@@ -125,7 +125,9 @@ export async function fetchAndStore(env, tenant, mid, mediaId, f) {
     if (r.bytes && await putMediaBytes(env.KV, tenant, mid, r.bytes)) {
       await env.DB.prepare('UPDATE inbox_messages SET media_cached = 1, media_skipped = NULL, media_size = ?, media_mime = COALESCE(media_mime, ?) WHERE tenant_id = ? AND id = ?')
         .bind(r.size, r.mime, tenant, mid).run();
-      await saveDims(env.DB, tenant, mid, r.bytes); // WA-DIMS: the chat reserves the photo's real box
+      const mk = /^video\//i.test(r.mime || '') ? 'video' : /^audio\//i.test(r.mime || '') ? 'audio' : '';
+      if (mk) await saveAvMeta(env.DB, tenant, mid, r.bytes, mk); // WA-VIEW: video box + «0:31» before it loads
+      else await saveDims(env.DB, tenant, mid, r.bytes); // WA-DIMS: the chat reserves the photo's real box
       return true;
     }
     // A too_large answer records the real size, so the big-file retry never picks the same file again.
