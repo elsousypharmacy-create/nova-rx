@@ -3,6 +3,29 @@
 > **Start with `CURRENT.md`** (about 40 lines: priorities, who is on what, open PRs, breakages, what waits on the owner). This file is the history and evidence archive: read only the section for your task (search its issue or PR number, or read the last 60 lines), not the whole file. Nothing here is deleted.
 
 Last documented: 2026-11-05 (Asia/Riyadh). This document is a handoff, not proof of current CI status. Verify GitHub before making changes.
+## WA-READS (2026-12-06) — the account ran out of D1's free daily reads
+- 2026-12-06 ~17:40 UTC every D1 query on the account (staging, production, elsousy-fast) answered «exceeded D1's free tier daily row read limit» (5M rows/day) until 00:00 UTC. The WhatsApp page showed «تعذّر تحميل المحادثات». Incoming Meta webhooks got 500, so Meta retries them (up to 7 days): no message lost.
+- Cause (D1 query analytics): every open WhatsApp page re-read the whole list every 4 s (COUNT per chat ~2.4k rows + WA-SPEED window query ~9k rows); per-chat polls; media retry scanning the table every minute.
+- Fix: migration 0030 (`inbox_ver` counter + triggers on inbox_messages / inbox_conversations, `inbox_conversations.ver` + index, partial index for media still to fetch). `GET conversations?since=v` → `{unchanged}` (1 row) / `{delta, conversations: changed only}` / full list; full list is one scan (COUNT + max() bare columns). Page (app/230 hPoll/hMerge) sends `since`. Media retry every 10 min (`retryDue`) on the partial index.
+- Tests: tests/unit/backend-wa-reads.check.mjs (2,400-message inbox, query plans), tests/ux/wa-reads.mjs. Preview artifact walite6.
+- Rollback: preview → walite5; backend → previous staging version (the triggers only add counter writes; harmless to keep).
+- If it happens again before the fix is live: wait for 00:00 UTC (02:00 Cairo) or the owner moves the account to Workers Paid ($5/month).
+
+## WA-VIEW (2026-12-06) — photos and videos like the WhatsApp app
+- Owner: «انا عايز نفس تجربه التطبيق الحقيقي» (after «تبويب الصوره بيتغير و شكله مزعج»).
+- Video bubble: first frame in a box reserved from the server's size (no jump when it loads), round play button, «🎥 0:31» badge, no browser controls; tap opens the viewer.
+- Viewer (`openViewer` / `mediaItems` in app/220): back arrow, sender («أنت» / customer) + day and time, caption, download; swipe sideways (RTL: drag right = newer) or side arrows / arrow keys between every photo and video of the chat; videos play there with controls; tap hides/shows the bars; swipe down closes.
+- Phone back button: closes the viewer, then the chat (list), not the page (one history entry each; app/230 `hNav`).
+- Server: migration 0029 `media_dur`; `mp4Info` (video size incl. rotation + length) and `oggDuration` (voice notes) read at download or on first serve (`saveAvMeta`); API returns `w/h/duration`. Checked on the real staging files (480x854, 31.8 s / 61.7 s; voice notes 1.8–18.8 s).
+- Tests: tests/unit/backend-wa-avmeta.check.mjs, tests/ux/wa-view.mjs (fixture tests/fixtures/wa-view-tiny.mp4, synthetic), artifact-walite5.
+- Rollback: preview → walite4; backend → previous staging version (column additive).
+
+## WA-BIGMEDIA (2026-12-06) — videos the old bot skipped at 5 MB
+- Owner: «الفديوهات اللي اكبر من ٥ ميجا مش بتظهر». The old bot stopped at 5 MB (`media_skipped='too_large'`); Meta direct downloads up to 20 MB.
+- `scheduledMetaMediaRetry` (every minute) now also re-fetches from Graph up to 2 rows per run with `too_large`, a known `media_size` ≤ 20 MB, age < 29 days (Meta keeps media ~30 days). One try each: success clears `media_skipped`; a still-too-big answer records the real size so it is never picked again.
+- Wording «أكبر من 5 ميجا» → «أكبر من 20 ميجا» (backend + page). Preview artifact walite4. `unified-inbox.js` re-synced with `app/220-fix43-inbox-lib.js` (tests read it).
+- Rollback: preview → walite3; backend → previous staging version (no schema change).
+
 ## Checkpoint 2026-11-10 — Issue #117: Shortages-to-procurement mapping audit and isolated adapter
 - Completed Issue #117: Shortages-to-procurement mapping audit and isolated adapter.
 - Added files: worker/procurement/shortages-adapter.js, tests/unit/shortages-adapter.check.mjs, docs/erp/BUY-OPS_SHORTAGES_MAPPING_AUDIT.md.-
@@ -983,3 +1006,23 @@ Owner explicitly asked to execute the remaining review/merge/deploy. Latest head
 - Table body text 16px; sale rail gets an invoice summary card (≥1000px). Files: app/598-ux-hig.js, app/599-ux-hig.css.
 - Preview artifact worker/live/nova-rx-preview.uxhig1.js (base rcv42); rollback = redeploy rcv42. rcv33 pruned.
 - Note: auto-deploy ancestry check needs full git history (`git fetch --unshallow`) when run locally.
+
+## 2026-12-06 — Claude: WhatsApp straight to NOVA, no bot (owner: «مش عايز البوت … عايز الرسايل تتخزن عشان التقييم»)
+- Findings on the live page: 9–16 s load on a phone (it loads the whole POS, ~155 requests), photos served at full size, and team replies typed in the WhatsApp app never reach NOVA (the bot logs echoes to its sheet but does not forward them), so "لم يُرد" is inflated. Page is pinless on staging by the 2026-11-19 decision.
+- Built, source only (no merge, no deploy, flag OFF): `backend/src/wa-meta-direct.js`, Meta webhook -> inbox tables; echoes = `we_` staff replies; media from Graph into KV with no expiry (owner chose option B, no R2). Setup/rollback: `docs/whatsapp/META_DIRECT.md`.
+- Tests: new `tests/unit/backend-wa-meta-direct.check.mjs`; all 67 backend unit checks PASS. `backend-inbox-media` updated for the agreed no-expiry change.
+- Not tested: real Meta webhook, real token, real media, phone. Pending owner: secrets + Meta callback switch, and accepting what stops with the bot (list in the doc).
+- 2026-12-06 13:5x: PR #586 merged by the owner; staging backend deployed with the guarded workflow (dry run, then real; run 47657364337). It also shipped the backend commits merged since the previous staging deploy of 2026-11-19 (DLV-03/04, auth session-lock change, ChatGPT QA package). Rollback: worker version 2b3e11cf-fb58-4feb-a4e1-89f692265140. Checked after deploy: 105 conversations listed, metrics 200, webhook GET with bad token 403, unsigned POST 401, phone page loads and opens a chat. Meta still points to the bot (not switched); live bridge forwarding not re-tested with a real message.
+- 2026-12-06 14:26Z: SWITCHED (owner «اتعامل انت»). Worker secrets WA_TOKEN / WA_APP_SECRET entered by the owner through secure forms (never in chat), moved by a temporary box Worker that was deleted after; token checked against Graph, app secret checked with appsecret_proof. WA_VERIFY_TOKEN set by Claude. Meta switch = per-WABA override on the real WABA 505759262610446 (number id 515646411625617, Cloud API + business app): `POST /505759262610446/subscribed_apps override_callback_uri=<staging>/api/v1/webhooks/whatsapp`. The app-level callback (wispy-cloud-00a7 -> bot) is untouched. ROLLBACK to the bot: `POST /505759262610446/subscribed_apps` with no override parameters. First real customer messages stored at 14:27Z. Team reply (echo) and photo download still to be confirmed live.
+
+### 2026-12-06 — WA-LITE: light WhatsApp page (owner «نفذ», then «لو في تحسينات على الشكل نفذها»)
+- `/whatsapp` and `/wa` now serve `whatsapp.html`, which loads only the conversations code (app/220, app/230, KPI panel, WA CSS) and none of the POS. `tools/build-wa-lite.mjs` generates it from `index.html`; `tools/split-index.mjs` regenerates it and `--check` fails when it is stale. Never edit it by hand.
+- Look: Cairo font as in NOVA; the list loads behind placeholder rows; an empty floating date pill is hidden (both pages). The page registers the same SW (push keeps working).
+- Test `tests/ux/wa-lite.mjs` (fake data, 1.6 Mbps, 4x CPU, phone): list in 2.6 s vs 13.8 s, 22 vs 154 requests, 0.4 vs 2.3 MB.
+- PR #587 merged 15:1xZ, artifact `worker/live/nova-rx-preview.walite1.js` (base uxsale33, routes only, no Worker code change) auto-deployed. Live check, real data, phone viewport, fast network: `/wa` list 2.5 s, 29 requests, 430 KB, no page errors, chat opens 0.3 s, 4/4 photos load when scrolled to; old `/?app=whatsapp` 3.8 s, 163 requests, 1.4 MB.
+- ROLLBACK: old page is still at `/?app=whatsapp`; full rollback = redeploy `uxsale33`.
+- Red CI on #587 is all pre-existing on main: ux412 index-head asserts (3), purchasing `module-worker.check.mjs` (pruned pur-04 + stale purchase markers), contrast ratchet (#15803d on #e8f5ec «واتساب» pill 4.47:1), smoke `ui-invoice-search`.
+- Not done: photos are still served at full size (900–1254 px wide); no PIN lock on the page (staging inbox is pinless); no test on a real phone by the team.
+- 2026-12-06 15:3xZ WA-SPEED (owner «ليه بطء كدا»): conversations API took ~1.5 s per call (polled every 4 s) because `listHistory` ran one D1 query per chat (106 round trips). PR #588: last messages in one ROW_NUMBER() query; same result 105/105 on staging D1. Staging deployed (dry run 47666811290, real 47666907381). API now 0.15–0.4 s; `/wa` list 1.5 s (was 2.5 s) from a fast network. Still open: full-size photos (70–300 KB each), first visit installs the SW precache (~3 MB) in the background.
+- 2026-12-06 16:0xZ WA-SMOOTH (owner «حاسه بيحمل بطريقه مش سلسله»): loading showed 3 different screens (rows jumped; tablet shift 0.142). PR #589: boot + skeleton drawn at the real list sizes, chat pane shows its final screen while loading, photos load as a grey box and fade in, SW registers 4 s after load. Artifact walite2 auto-deployed. Live, slow-phone network: phone list 2.3 s shift 0.0007; tablet 2.2 s shift 0.0016; no page errors. Rollback: redeploy walite1.
+- 2026-12-06 16:5xZ WA-DIMS (owner «الصور ليه مكانها مش بيبقي محجوز»): PR #590 + #591. Migration 0028 (media_w/media_h, additive) applied on staging; size read from the file header when Meta media is downloaded, old rows filled on first serve (backfill pass: 231/231 photos). API returns media.w/h; the page reserves the real box before the photo loads, hides the broken-image mark, fades in. Preview walite3 live. Live check: 7 photos, same box before and after loading. Rollback: previous staging Worker version (columns additive), preview walite2.

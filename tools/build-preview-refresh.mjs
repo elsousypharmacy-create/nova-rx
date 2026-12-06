@@ -22,7 +22,14 @@ const EXTRA_ROUTES = {
   '/supplier-accounts.js': ['supplier-accounts.js', 'application/javascript; charset=utf-8'], // AUDIT-03 supplier accounts + expenses screen (FIN-04 logic)
   '/emergency-sales.html': ['emergency-sales.html', 'text/html; charset=utf-8'], // offline emergency sales page (was 404 on the preview); loads /emergency-core.js and /emergency/stock.json
   '/emergency-sales': ['emergency-sales.html', 'text/html; charset=utf-8'],
-  '/emergency-core.js': ['emergency-core.js', 'application/javascript; charset=utf-8']
+  '/emergency-core.js': ['emergency-core.js', 'application/javascript; charset=utf-8'],
+  // WA-LITE (owner 2026-12-06): /whatsapp and /wa serve the light WhatsApp page (tools/build-wa-lite.mjs) instead of the whole POS.
+  // This table is checked before the Worker's old /whatsapp route, so no Worker code changes. The old page stays at /?app=whatsapp.
+  '/whatsapp.html': ['whatsapp.html', 'text/html'],
+  '/whatsapp': ['whatsapp.html', 'text/html'],
+  '/whatsapp/': ['whatsapp.html', 'text/html'],
+  '/wa': ['whatsapp.html', 'text/html'],
+  '/wa/': ['whatsapp.html', 'text/html']
 };
 const TABLES = ['NOVA_PURCHASING_ASSETS', 'NOVA_STATIC_ASSETS'];
 const [base, out] = process.argv.slice(2);
@@ -62,6 +69,7 @@ for (const name of TABLES) {
     if (route === '/purchases' || route === '/purchases.html') { const b = fs.readFileSync('purchases.html', 'utf8'); if (entry.body !== b) { entry.body = b; changed++; } continue; }
     if (route === '/emergency-sales' || route === '/emergency-sales.html') { const b = fs.readFileSync('emergency-sales.html', 'utf8'); if (entry.body !== b) { entry.body = b; changed++; } continue; }
     if (route === '/sw.js') continue; // replaced by build-worker-artifact
+    if (EXTRA_ROUTES[route]) { const b = fs.readFileSync(EXTRA_ROUTES[route][0], 'utf8'); if (entry.body !== b) { entry.body = b; changed++; } continue; } // e.g. /wa -> whatsapp.html (the route name is not the file name)
     const f = fileFor(route);
     if (!fs.existsSync(f)) continue; // not a repo file (kept as is)
     const b = fs.readFileSync(f, 'utf8');

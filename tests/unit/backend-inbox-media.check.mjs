@@ -56,7 +56,8 @@ assert.deepEqual([row('wa_big1').media_skipped, row('wa_big1').media_cached, row
 assert.equal(row('wa_ff1').media_skipped, 'fetch_failed');
 assert.equal(row('wa_txt1').media_type, null); assert.equal(row('wa_txt1').text, 'عايز بنادول');
 assert.deepEqual([...kvm.get(mediaKey(T, 'wa_img1'))], [...PNG]);
-assert.ok(puts.every(([k, o]) => k.startsWith('wamedia:default:wa_') && o.expirationTtl > 0));
+// Owner 2026-12-06 (option B): media is kept for later review, so no KV expiry.
+assert.ok(puts.every(([k, o]) => k.startsWith('wamedia:default:wa_') && !(o && o.expirationTtl)));
 assert.ok(!kvm.has(mediaKey(T, 'wa_big1')));
 // base64 is never persisted in D1
 assert.ok(!JSON.stringify(db.prepare('SELECT * FROM inbox_messages').all()).includes(b64(PNG)));
@@ -88,7 +89,7 @@ for (const [id, code, st] of [['wa_big1', 'MEDIA_UNAVAILABLE', 404], ['wa_txt1',
   r = await get('/api/v1/inbox/history/media?id=' + id); j = await r.json();
   assert.deepEqual([r.status, j.code], [st, code], id); assert.match(j.message_ar, /[؀-ۿ]/);
 }
-r = await get('/api/v1/inbox/history/media?id=wa_big1'); assert.match((await r.json()).message_ar, /5 ميجا/);
+r = await get('/api/v1/inbox/history/media?id=wa_big1'); assert.match((await r.json()).message_ar, /20 ميجا/);
 kvm.delete(mediaKey(T, 'wa_vid1'));
 r = await get('/api/v1/inbox/history/media?id=wa_vid1'); assert.equal(r.status, 404); assert.equal((await r.json()).code, 'MEDIA_UNAVAILABLE');
 // unsafe mime is never served inline (no HTML/SVG from the API origin)
