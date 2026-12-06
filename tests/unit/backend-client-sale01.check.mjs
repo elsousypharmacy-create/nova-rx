@@ -95,5 +95,6 @@ assert.equal((await runBadge({ 'novaBackend.url': PROD }, { 'novaBackend.token':
 assert.match(html, /baseUrl:function\(\)\{return localStorage\.getItem\('novaBackend\.url'\)\|\|'https:\/\/nova-rx-api\.elsousypharmacy\.workers\.dev'\}/, 'inbox remote defaults to production');
 assert.match(html, /function hUrl\(\)\{var u='';try\{u=localStorage\.getItem\('novaBackend\.url'\)\|\|'';if\(!u&&localStorage\.getItem\('novaBackend\.enabled'\)==='true'\)u='https:\/\/nova-rx-api\.elsousypharmacy\.workers\.dev'\}/, 'history: production only when the flag is on');
 assert.match(html, /id="novaBackendCard"/);
-assert.match(html, /window\.novaBackendFlag\.mount\(document\.getElementById\('novaBackendCard'\)\)/);
+// 130-pages-nav.js uses its local alias `_gi = id => document.getElementById(id)` since 11ad767
+assert.match(html, /window\.novaBackendFlag\.mount\((?:document\.getElementById|_gi)\('novaBackendCard'\)\)/);
 console.log('backend-client-sale01.check OK');
