@@ -9,9 +9,20 @@ test('blank customer search switches to product search', async ({ page }) => {
   const search = page.locator('#mainSearchInput');
   await expect(search).toBeVisible();
   await page.locator('#btnAddLoyalty').click();
-  await expect(search).toHaveAttribute('placeholder', /Search customer/);
-  await search.fill('');
-  await search.press('Enter');
+  if (await page.evaluate(() => document.body.classList.contains('nova-rail'))) {
+    // Sale v3 (2026-12-06): on the rail layout the customer button opens its own picker (#uxCustPick);
+    // an empty Enter closes it and hands focus back to the product search.
+    const pick = page.locator('#uxCustPick');
+    await expect(pick).toBeVisible();
+    await expect(pick).toHaveAttribute('placeholder', /Customer name or mobile/);
+    await pick.press('Enter');
+    await expect(pick).toBeHidden();
+    await expect(search).toBeFocused();
+  } else {
+    await expect(search).toHaveAttribute('placeholder', /Search customer/);
+    await search.fill('');
+    await search.press('Enter');
+  }
   await expect(search).toHaveAttribute('placeholder', /Scan barcode or type medicine/);
 });
 
