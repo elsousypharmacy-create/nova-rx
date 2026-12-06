@@ -1406,6 +1406,7 @@ updateSelectedSuggestionDOM();
 } else if (e.key === "Enter") {
 if (e.isComposing) return;
 e.preventDefault();
+          if (elements.checkoutModal.classList.contains("active")) return;
 
           if (state.mode === "CUSTOMER" && query === "") {
 setSearchMode("PRODUCT");

@@ -688,6 +688,7 @@ initObserver();
 
 window.novaSupplierReturns = {
 list: listReturns,
-save: saveReturn
+save: saveReturn,
+open: openReturnDialog
 };
 })();

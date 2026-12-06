@@ -510,8 +510,8 @@
           '<aside class="pur-hist-side" aria-label="تصفية وإجماليات">' +
           '<div class="pur-hist-chips" role="group" aria-label="تصفية الفواتير">' + chipsHtml + '</div>' +
           '<div class="pur-hist-period' + (state.from || state.to ? ' on' : '') + '" role="group" aria-label="المدة">' +
-            '<label>من <input type="date" id="purHistFrom" lang="ar-EG" value="' + esc(state.from) + '"' + (state.to ? ' max="' + esc(state.to) + '"' : '') + '></label>' +
-            '<label>إلى <input type="date" id="purHistTo" lang="ar-EG" value="' + esc(state.to) + '"' + (state.from ? ' min="' + esc(state.from) + '"' : '') + '></label>' +
+            '<label>من <input type="date" id="purHistFrom" lang="ar-EG"' + (state.from ? '' : ' data-empty') + ' value="' + esc(state.from) + '"' + (state.to ? ' max="' + esc(state.to) + '"' : '') + '></label>' +
+            '<label>إلى <input type="date" id="purHistTo" lang="ar-EG"' + (state.to ? '' : ' data-empty') + ' value="' + esc(state.to) + '"' + (state.from ? ' min="' + esc(state.from) + '"' : '') + '></label>' +
             (state.from || state.to ? '<button type="button" class="pur-hist-range-x" data-pur-hist-range-x aria-label="شيل التاريخ" title="كل المدة">×</button>' : '') +
           '</div>' +
           '<div class="pur-hist-sum">' +

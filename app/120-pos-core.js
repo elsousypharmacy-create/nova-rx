@@ -1454,6 +1454,9 @@
         } else if (e.key === "Enter") {
           if (e.isComposing) return;
           e.preventDefault();
+          // QA 6 (2026-12-06): with the pay window open a scan is CHK-SCAN's job (window keydown: adds once and refreshes
+          // the total). Handling it here too added every scanned item twice.
+          if (elements.checkoutModal.classList.contains("active")) return;
 
           // Workflow A: Enter on blank customer search skips customer and switches to Product Mode!
           if (state.mode === "CUSTOMER" && query === "") {

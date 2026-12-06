@@ -97,13 +97,13 @@
     var discRow = document.getElementById('discountRow');
     var hasDisc = !!(discRow && discRow.style.display !== 'none' && getComputedStyle(discRow).display !== 'none');
     var rows = [
-      [tr('الأصناف', 'Lines'), String(lines.length)],
-      [tr('القطع', 'Pieces'), String(Math.round(pieces * 100) / 100)]
+      /* FIX-ALL (Ive #9): lines and pieces on one row */
+      [tr('الأصناف · القطع', 'Lines · Pieces'), String(lines.length) + ' · ' + String(Math.round(pieces * 100) / 100)]
     ];
     // v3: «قبل الخصم» only when there is a discount — otherwise it repeats the total under it
     if (hasDisc) { rows.push([tr('قبل الخصم', 'Before discount'), txt('displaySubtotal')]); rows.push([tr('الخصم', 'Discount'), txt('displayDiscount')]); }
     var h = '<h3 class="hig-rail-sum-t">' + tr('ملخص الفاتورة', 'Invoice summary') + '</h3><dl>';
-    rows.forEach(function (r, i) { h += '<div class="hig-rs-row' + (i === 3 ? ' hig-rs-disc' : '') + '"><dt>' + r[0] + '</dt><dd dir="ltr">' + r[1] + '</dd></div>'; });
+    rows.forEach(function (r, i) { h += '<div class="hig-rs-row' + (i === 2 ? ' hig-rs-disc' : '') + '"><dt>' + r[0] + '</dt><dd dir="ltr">' + r[1] + '</dd></div>'; });
     card.innerHTML = h + '</dl>';
   }
   var sumTimer = 0;

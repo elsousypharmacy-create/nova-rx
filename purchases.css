@@ -1496,3 +1496,9 @@ html[data-nx-page=purchases] .nova-topbar #novaWaBtn:hover{border-color:#3d8fb3!
 html[data-nx-page=purchases] .nova-topbar #novaWaBtn svg{stroke:#16a34a!important;flex:none}
 html[data-nx-page=purchases] #purProfName{font-size:11px;font-weight:700;color:var(--px-mut);margin-inline-start:6px}
 @media (max-width:800px){html[data-nx-page=purchases] #purProfName{display:none}}
+/* FIX-ALL 2026-12-06 (light-only since 05/12): the orders-log segment fell back to the dark #fff-on-grey active chip when
+   data-nova-theme was not set yet — light colours without the theme gate */
+html body .pur-hist-ws .pur-hist-side .pur-hist-chips:not(#nx0#nx1){background:#fff;border-color:#dde2e8}
+html body .pur-hist-ws .pur-hist-side .pur-hist-chip:not(#nx0#nx1){color:#334}
+html body .pur-hist-ws .pur-hist-side .pur-hist-chip.active:not(#nx0#nx1),html body .pur-hist-ws .pur-hist-side .pur-hist-chip[aria-pressed="true"]:not(#nx0#nx1){background:#e6f3fa!important;color:#0b4f78!important}
+html body .pur-hist-ws .pur-hist-side .pur-hist-chip:not(#nx0#nx1) .val{color:inherit!important}

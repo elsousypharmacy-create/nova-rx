@@ -645,3 +645,5 @@ html[data-nova-theme=light] .pur-hist-dlg {
 .pur-hist-wrap * {
   letter-spacing: 0 !important;
 }
+/* FIX-ALL (Ive #10, 2026-12-06): an empty date box shows no browser mm/dd/yyyy (English inside an Arabic screen) */
+.pur-hist-period input[type=date][data-empty]:not(:focus)::-webkit-datetime-edit{color:transparent}

@@ -1229,15 +1229,20 @@ if (v.querySelector(':scope > #novaRepHours') || !window.novaSales || !v.querySe
 var day0 = function (iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : NaN; };
 var rr = repRange(), f0 = day0(rr[0]), t0 = day0(rr[1]); if (isNaN(t0)) t0 = sod; if (isNaN(f0)) return;
 var hourly = f0 === t0, b = [], lab = [], i, from = f0, n, end = new Date(new Date(t0).setDate(new Date(t0).getDate() + 1)).getTime();
-if (hourly) { for (i = 8; i < 24; i++) { b.push(0); lab.push(i); } }
+var h0 = 8;
+if (hourly) { }
 else { n = Math.round((t0 - f0) / 864e5) + 1; if (n > 62) return; for (i = 0; i < n; i++) { var dd = new Date(f0); dd.setDate(dd.getDate() + i); b.push(0); lab.push(dd.getDate()); } }
 var list = []; try { list = (window.novaSales.uiList ? window.novaSales.uiList(from) : window.novaSales.list()) || []; } catch (e) {}
+if (hourly) {
+list.forEach(function (x) { var t = Date.parse(x.at); if (t >= from && t < end) h0 = Math.min(h0, new Date(t).getHours()); });
+for (i = h0; i < 24; i++) { b.push(0); lab.push(i); }
+}
 list.forEach(function (x) {
 var t = Date.parse(x.at); if (!(t >= from && t < end)) return;
-var k = hourly ? new Date(t).getHours() - 8 : Math.round((new Date(new Date(t).setHours(0, 0, 0, 0)).getTime() - from) / 864e5);
+var k = hourly ? new Date(t).getHours() - h0 : Math.round((new Date(new Date(t).setHours(0, 0, 0, 0)).getTime() - from) / 864e5);
 if (k >= 0 && k < b.length) b[k] += Number(x.total) || 0;
 });
-var mx = Math.max.apply(null, b), nowK = hourly ? (f0 === sod ? now.getHours() - 8 : -1) : (t0 === sod ? b.length - 1 : -1);
+var mx = Math.max.apply(null, b), nowK = hourly ? (f0 === sod ? now.getHours() - h0 : -1) : (t0 === sod ? b.length - 1 : -1);
 var d = document.createElement('section'); d.id = 'novaRepHours'; d.className = 'rep-card';
 d.innerHTML = '<div class="rep-h">' + (hourly ? T('المبيعات بالساعة', 'Sales by hour') : T('المبيعات باليوم', 'Sales by day')) + '</div><div class="rep-bars" role="img" aria-label="' + (hourly ? T('المبيعات بالساعة', 'Sales by hour') : T('المبيعات باليوم', 'Sales by day')) + '">'
 + b.map(function (x, k) { return '<i title="' + lab[k] + (hourly ? ':00' : '') + ' — ' + repMoney(x) + '" class="' + (k === nowK ? 'now' : '') + '" style="height:' + (mx > 0 ? Math.max(x > 0 ? 4 : 0, Math.round(x / mx * 100)) : 0) + '%"></i>'; }).join('')
@@ -1429,7 +1434,7 @@ return x;
 };
 var l = document.createElement('div'); l.className = 'nx-list';
       var ret = document.createElement('button'); ret.type = 'button'; ret.className = 'nx-item'; ret.textContent = T('مرتجع للمورد', 'Supplier return');
-ret.addEventListener('click', function () { var o = v.querySelector('[data-sret-open]'); if (o) o.click(); });
+ret.addEventListener('click', function () { var s = window.novaSupplierReturns; if (s && s.open) { s.open(); return; } var o = v.querySelector('[data-sret-open]'); if (o) o.click(); });
 [proxy('[data-rcv=photo]', 'nx-item'), ret].forEach(function (x) { if (x) l.appendChild(x); });
 hdr.classList.add('nx-gone'); root.querySelector(':scope > .rcv-kpis').classList.add('nx-gone');
 return { rail: [s, l.children.length ? l : null, acts([proxy('[data-rcv=new]', 'btn btn-primary')])] };

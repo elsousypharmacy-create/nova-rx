@@ -781,8 +781,8 @@ html body.nova-rail .nova-rail-cust.is-on #novaCustCard .ncc-debt:not(#ux0#ux1#u
 html body.nova-rail .nova-rail-cust.is-on #novaCustCard .ncc-chronic:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px!important;background:#fff3d6!important;color:#8a5300!important;border-color:#f0d58a!important;max-width:100%!important}
 html body.nova-rail .nova-rail-cust.is-on #novaCustCardX:not(#ux0#ux1#ux2#ux3#ux4#ux5){top:8px!important;transform:none!important}
 /* v2: undo after add — show the shortcut on the button */
-html body #toastContainer #btnUndoToast:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"Ctrl+Z";display:inline-block;margin:0 8px;font-size:11px;font-weight:600;opacity:.7;direction:ltr}
-html body #toastContainer #btnUndoToast:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-weight:700;min-height:28px}
+html body #toastContainer #btnUndoToast:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"Ctrl+Z";display:inline-block;margin:0 8px;font-size:12px;font-weight:600;opacity:.75;direction:ltr}
+html body #toastContainer #btnUndoToast:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-weight:700;min-height:44px!important;min-width:88px!important;padding:0 14px!important;border-radius:8px!important;font-size:14px!important;white-space:nowrap!important}
 /* v2: row just added — green flash + bar (Norman feedback) */
 @keyframes uxJustAdded{0%{background-color:#d3f0de}70%{background-color:#e8f7ee}100%{background-color:transparent}}
 html body #invoiceTableBody tr.ux-just-added>td:not(#ux0#ux1#ux2#ux3#ux4#ux5){animation:uxJustAdded 1.6s ease-out 1}
@@ -945,3 +945,23 @@ html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-stock[data-stock-kno
 html body #suggestionsBox .suggestion-item:not(.selected):not(#ux0#ux1#ux2#ux3#ux4#ux5){border-left:2px solid transparent!important}
 /* review fix (Hamilton Low): the one discount field shows when what was typed is not a discount */
 html body #uxDiscOne[aria-invalid=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#b42318!important;box-shadow:0 0 0 3px rgba(180,35,24,.15)!important}
+/* FIX-ALL 2026-12-06 (Ive #6): stock filters use the customer filter rows (one component, Core principle 4): separate 44px white
+   rows with a border, count on the far side, no colour dots without a key */
+html body .inv-rail #novaStockChips:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;gap:8px!important;overflow:visible!important;padding:0!important}
+html body .inv-rail #novaStockChips .nova-stock-chip:not(.active):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border:1px solid #dde2e8!important}
+html body .inv-rail #novaStockChips .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:8px!important;padding:0 14px!important;font-size:14px!important;gap:8px!important;height:44px!important;min-height:44px!important}
+html body .inv-rail #novaStockChips .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:none!important;display:none!important}
+html body .inv-rail #novaStockChips .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5) b{font-size:13px!important;font-weight:700!important;opacity:1!important}
+/* FIX-ALL (Ive #5): 30 identical «سداد» buttons — the button shows on the row under the pointer or keyboard focus only */
+html body #novaPageView tr[data-cust-row]:not(:hover):not(:focus-within) [data-pay-debt]:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:0!important}
+/* FIX-ALL (Ive #4): one coloured pill on the empty sale bar (WhatsApp, owner 2026-12-02); stickers and the closed-shift clock are quiet */
+html body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #dde2e8!important}
+html body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:not(#ux0#ux1#ux2#ux3#ux4#ux5) svg{color:#525c68!important}
+html body[data-active-page=sale] .nova-sale-actions>#novaShiftClock:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f7f8fa!important;color:#525c68!important;border-color:#dde2e8!important}
+/* FIX-ALL (Ive #8): no «الطابعة غير معروفة» status when there is no printer state (browser print) */
+html body #btnPrinterStatus[data-printer-state=unknown]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+/* FIX-ALL (Ive #9): «الكمية» starts where the − 1 + stepper starts (was centred over stepper + unit + ×, 65px off) */
+html body .invoice-table th.col-qty:not(#ux0#ux1#ux2#ux3#ux4#ux5){text-align:start!important;padding-inline-start:10px!important}
+/* FIX-ALL (Ive #9): the invoice number sits under the summary instead of floating above the discount; the pay block keeps the bottom */
+html body.nova-rail .nova-rail-box>#activeSaleNumber:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1!important;margin:8px 0 0!important}
+html body.nova-rail .nova-rail-box>.nova-rail-foot:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:auto!important}

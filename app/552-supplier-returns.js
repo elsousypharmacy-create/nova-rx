@@ -703,6 +703,7 @@
 
   window.novaSupplierReturns = {
     list: listReturns,
-    save: saveReturn
+    save: saveReturn,
+    open: openReturnDialog // QA 7: the rail button opens it even mid re-render (before mountUI adds the page button)
   };
 })();
