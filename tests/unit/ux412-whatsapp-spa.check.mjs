@@ -4,7 +4,7 @@ import { readAppHtml } from '../lib/app-html.mjs'; // PERF-02: index.html + spli
 // not fall back to the cached POS shell, Worker route inject/strip is idempotent.
 // No network, no deploy, never prints secrets.
 // Run: node tests/unit/ux412-whatsapp-spa.check.mjs
-import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +49,10 @@ ck('PERF-02 SW precaches the content-hashed app files and serves them cache-firs
 ck('SW treats /whatsapp and ?app=whatsapp as network-first navigations', sw.includes("url.searchParams.get('app')==='whatsapp'") && sw.includes("path==='/whatsapp'") && sw.includes("path==='/wa'"));
 ck('SW never falls back from a WhatsApp navigation to cached /', sw.includes("if(p==='/'||p==='/index.html')return Promise.reject"));
 
-const art = readFileSync(join(ROOT, 'worker/live/nova-rx-preview.pur-04.js'), 'utf8');
+// The newest preview artifact (by its NOVA_BUILD stamp): a fixed name broke when old artifacts were pruned (pur-04).
+const LIVE = join(ROOT, 'worker/live');
+const newest = readdirSync(LIVE).filter((f) => /^nova-rx-preview\..+\.js$/.test(f)).map((f) => { const m = /"built_at":"([^"]+)"/.exec(readFileSync(join(LIVE, f), 'utf8').slice(0, 600)); return [m ? m[1] : '', f]; }).sort().pop()[1];
+const art = readFileSync(join(LIVE, newest), 'utf8');
 ck('artifact has /whatsapp route and rewrite fn', art.includes('novaWhatsAppSpaHtml(url.pathname,') && art.includes("url.pathname==='/whatsapp'") && art.includes('function novaWhatsAppSpaHtml'));
 const dir = mkdtempSync(join(tmpdir(), 'ux412-spa-'));
 const copy = join(dir, 'w.js');
