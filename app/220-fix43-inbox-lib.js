@@ -383,7 +383,7 @@
     '.wa-root[data-kbd] .wa-composer{padding-bottom:8px}';
   /* UX400: no PIN on staging/preview; while the first list loads the empty list says so (no lock state). */
   /* WA-LITE: the list loads behind WhatsApp-like placeholder rows instead of a bare line of text */
-  var LIST_LOADING = '<div class="wa-lsk" data-wa-list-loading role="status" aria-label="جاري تحميل المحادثات…">' + new Array(9).join('<div class="wa-lsk-r"><span class="wa-lsk-a"></span><span class="wa-lsk-l"><i></i><i></i></span></div>') + '</div>';
+  var LIST_LOADING = '<div class="wa-lsk" data-wa-list-loading role="status" aria-label="جاري تحميل المحادثات…">' + new Array(13).join('<div class="wa-lsk-r"><span class="wa-lsk-a"></span><span class="wa-lsk-l"><i></i><i></i></span></div>') + '</div>';
   /* UX236: Arabic-insensitive search key: tashkeel/tatweel removed, hamza/alef forms, ya/alef-maqsura, ta-marbuta, Arabic-Indic digits folded */
   /* UX405: media bubbles (Black Edition) */
   WA_CSS += '.wa-has-media{padding:3px 3px 6px}.wa-cap{display:block;padding:5px 6px 0}.wa-media-only{padding:3px 3px 20px}.wa-mo-ov{padding:3px}.wa-mo-ov .wa-meta{bottom:7px;right:10px;left:auto;padding:1px 6px;border-radius:8px;background:rgba(0,0,0,.45);color:#f2f3f5}' +
@@ -474,7 +474,7 @@
     'html[data-nova-theme=light] #novaInboxView .wa-date span{background:#ffffff!important;color:#54656f!important;border-color:#e2e6ec!important;box-shadow:0 1px 2px rgba(15,23,42,.06)}' +
     'html[data-nova-theme=light] #novaInboxView .wa-pill{background:#ffffff!important;border-color:#d5dbe2!important}' +
     'html[data-nova-theme=light] #novaInboxView .wa-pill input{color:#111b21!important}' +
-    'html[data-nova-theme=light] #novaInboxView .wa-composer input:disabled{background:#f0f2f5!important;color:#667781!important}' +
+    'html[data-nova-theme=light] #novaInboxView .wa-composer input:disabled{background:#f0f2f5!important;color:#667781!important}html[data-nova-theme=light] #novaInboxView .wa-composer .wa-pill input:disabled{background:transparent!important}' +
     'html[data-nova-theme=light] #novaInboxView .wa-send{background:#15803d!important;color:#ffffff!important}' +
     'html[data-nova-theme=light] #novaInboxView .wa-send:disabled{background:#e2e6ec!important;color:#8696a0!important}' +
     'html[data-nova-theme=light] #novaInboxView .wa-cbtn,html[data-nova-theme=light] #novaInboxView .wa-back,html[data-nova-theme=light] #novaInboxView .wa-home,html[data-nova-theme=light] #novaInboxView .wa-qx,html[data-nova-theme=light] #novaInboxView .wa-archhead svg{color:#54656f!important}' +
@@ -490,7 +490,10 @@
     'html[data-nova-theme=light] #novaInboxView .wa-menu button:hover,html[data-nova-theme=light] #novaInboxView .wa-emo:hover{background:#eef1f5!important}' +
     'html[data-nova-theme=light] #novaInboxView .wa-att-note{color:#54656f!important;border-top-color:#e2e6ec!important}' +
     'html[data-nova-theme=light] #novaInboxView .wa-sk{background:#e5e9ef!important}' +
-    '.wa-lsk-r{display:flex;align-items:center;gap:12px;padding:12px 14px}.wa-lsk-a{flex:none;width:46px;height:46px;border-radius:50%;background:#1b2027;animation:waSk 1.2s ease-in-out infinite}.wa-lsk-l{flex:1;min-width:0}.wa-lsk-l i{display:block;height:12px;width:55%;margin:6px 0;border-radius:6px;background:#1b2027;animation:waSk 1.2s ease-in-out infinite}.wa-lsk-l i+i{width:80%;height:10px}@media(prefers-reduced-motion:reduce){.wa-lsk-a,.wa-lsk-l i{animation:none}}' +
+    '.wa-lsk-r{display:flex;align-items:center;gap:13px;height:72px;box-sizing:border-box;padding:0 16px;border-bottom:1px solid #1f252d}.wa-lsk-a{flex:none;width:49px;height:49px;border-radius:50%;background:#1b2027;animation:waSk 1.2s ease-in-out infinite}.wa-lsk-l{flex:1;min-width:0}.wa-lsk-l i{display:block;height:13px;width:45%;margin:0 0 12px;border-radius:7px;background:#1b2027;animation:waSk 1.2s ease-in-out infinite}.wa-lsk-l i+i{width:72%;height:10px;margin:0}@media(prefers-reduced-motion:reduce){.wa-lsk-a,.wa-lsk-l i{animation:none}}' +
+    'html[data-nova-theme=light] #novaInboxView .wa-lsk-r{border-color:#eef1f5!important}' +
+    /* WA-SMOOTH: a photo that is still loading is a quiet grey box (was black with the browser broken-image mark), then fades in */
+    '.wa-m-image .wa-mimg.wa-ph{opacity:0}.wa-m-image .wa-mimg{transition:opacity .2s}html[data-nova-theme=light] #novaInboxView .wa-m-image,html[data-nova-theme=light] #novaInboxView .wa-mimg{background:#e9edef!important}@media(prefers-reduced-motion:reduce){.wa-m-image .wa-mimg{transition:none}}' +
     'html[data-nova-theme=light] #novaInboxView .wa-lsk-a,html[data-nova-theme=light] #novaInboxView .wa-lsk-l i{background:#eef1f4!important}' +
     'html[data-nova-theme=light] #novaInboxView .wa-sys span,html[data-nova-theme=light] #novaInboxView .wa-window-note,html[data-nova-theme=light] #novaInboxView .wa-stale{background:#fffbeb!important;color:#78350f!important;border-color:#fde68a!important}' +
     'html[data-nova-theme=light] #novaInboxView .wa-send-err,html[data-nova-theme=light] #novaInboxView .wa-chat-err{background:#fef2f2!important;color:#b91c1c!important;border-color:#fecaca!important}' +
@@ -634,7 +637,7 @@
         (tel ? '<a class="wa-hbtn" data-wa-call href="tel:+' + esc(tel[1]) + '" aria-label="اتصال بالعميل">' + IC_CALL + '</a>' : '<button type="button" class="wa-hbtn" data-wa-call aria-disabled="true" aria-label="اتصال (الرقم غير معروف)">' + IC_CALL + '</button>') + '</span></div>' +
         '<div class="wa-msgs" id="waMsgs" data-wa-wallpaper role="log" aria-live="polite"' + (opts.chatLoading ? ' aria-busy="true"' : '') + ' aria-label="رسائل المحادثة مع ' + esc(name) + '" tabindex="-1">' + (opts.chatLoading ? '' : '<div class="wa-dfloat" data-wa-dfloat aria-hidden="true"><span></span></div>') + (opts.chatLoading ? CHAT_LOADING : '') + (opts.chatError ? '<div class="wa-chat-err" role="alert" data-chat-error><span>' + esc(opts.chatError) + '</span><button type="button" data-wa-reload>إعادة المحاولة</button></div>' : '') + (opts.chatLoading ? '' : olderBtn) + (opts.chatLoading ? '' : bubbles(hid ? allMs.slice(hid) : sel.messages, now, { url: opts.mediaUrl, dims: opts.mediaDims, fail: opts.mediaFail, quotes: opts.quotes, reply: !!opts.sendEnabled, name: name, all: allMs })) + '</div>' +
         '<button type="button" class="wa-tolatest" data-wa-latest' + (opts.newCount ? '' : ' hidden') + ' aria-label="انزل للأحدث' + (opts.newCount ? ' (' + Number(opts.newCount) + ' رسالة جديدة)' : '') + '">' + IC_DOWN + '<span class="wa-fab-n" data-wa-fab-n' + (opts.newCount ? '>' + (opts.newCount > 99 ? '99+' : Number(opts.newCount)) : ' hidden>') + '</span></button>'
-      : opts.loading && !arr(convs).length ? LIST_LOADING
+      /* WA-SMOOTH: while the list loads, the chat pane already shows its final «choose a chat» screen (no second skeleton that then jumps) */
       : '<div class="wa-empty wa-intro" data-wa-intro><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><h2>محادثات واتساب الصيدلية</h2><span>اختر محادثة لعرضها</span><p>الرسائل بتظهر هنا زي واتساب ويب. ابحث بالاسم أو الرقم أو نص الرسالة.</p></div>';
     var en = !!opts.sendEnabled;
     return '<style>' + WA_CSS + (opts.notifHead ? NOTIF_CSS : '') + '</style><div class="wa-root" dir="rtl" data-wa-root data-wa-inbox-open data-view="' + (sel ? 'chat' : 'list') + '"' + (opts.anim === 'open' || opts.anim === 'back' ? ' data-anim="' + opts.anim + '"' : '') + '>' +
