@@ -11,7 +11,7 @@
 // WA_TOKEN (media download). The token is only ever sent to graph.facebook.com and Meta's media host.
 import { ingestDirect } from './whatsapp-bridge.js';
 import { historyTenant } from './inbox-history.js';
-import { isMediaType, putMediaBytes } from './inbox-media.js';
+import { isMediaType, putMediaBytes, saveDims } from './inbox-media.js';
 
 export const MAX_MEDIA_DOWNLOAD = 20 * 1024 * 1024; // KV allows 25 MiB per value
 export const RETRY_LIMIT = 5;          // media rows retried per scheduled run
@@ -122,6 +122,7 @@ export async function fetchAndStore(env, tenant, mid, mediaId, f) {
     if (r.bytes && await putMediaBytes(env.KV, tenant, mid, r.bytes)) {
       await env.DB.prepare('UPDATE inbox_messages SET media_cached = 1, media_skipped = NULL, media_size = ?, media_mime = COALESCE(media_mime, ?) WHERE tenant_id = ? AND id = ?')
         .bind(r.size, r.mime, tenant, mid).run();
+      await saveDims(env.DB, tenant, mid, r.bytes); // WA-DIMS: the chat reserves the photo's real box
       return true;
     }
     await env.DB.prepare('UPDATE inbox_messages SET media_skipped = ? WHERE tenant_id = ? AND id = ?').bind(r.skipped || 'fetch_failed', tenant, mid).run();

@@ -206,11 +206,14 @@
     var md = m && m.media, t = md && MT_AR[md.type] ? md.type : null;
     if (!t) return '';
     var dm = mopts && typeof mopts.dims === 'function' ? mopts.dims(m.id) : null;
+    /* WA-DIMS: the server reads each photo's pixel size when it stores it, so its real box is reserved before the bytes arrive */
+    var seen = !!dm; /* the page measured it, so it loaded here before: show it at once (no fade on every redraw) */
+    if (!dm && Number(md.w) > 0 && Number(md.h) > 0) dm = [Number(md.w), Number(md.h)];
     var src = md.cached && !md.skipped && mopts && typeof mopts.url === 'function' && !(mopts.fail && mopts.fail[m.id]) ? String(mopts.url(m.id) || '') : '';
     if (md.local && /^data:(image\/(jpeg|png)|audio\/(ogg|mp4|mpeg|aac|amr|webm));base64,[A-Za-z0-9+\/=]+$/.test(String(md.local))) src = String(md.local); /* UX411/413: the photo / voice note being sent from this screen is shown from memory until the server copy exists */
     if (!src) return mediaMiss(t, md.skipped || (md.cached ? 'error' : 'missing'), md.filename);
     var a = ' data-wa-mid="' + esc(m.id) + '"';
-    if (t === 'image' || t === 'sticker') return '<button type="button" class="wa-media wa-m-' + t + '" data-wa-media="' + t + '" data-wa-media-open="' + esc(src) + '"' + a + ' aria-label="عرض ال' + MT_AR[t] + ' بالحجم الكامل"><img class="wa-mimg' + (t === 'image' ? (dm ? ' wa-dim' : ' wa-ph') : '') + '" data-wa-mimg' + a + (t === 'image' ? dimAttrs(dm) : '') + ' src="' + esc(src) + '" alt="' + MT_AR[t] + (m.dir === 'out' ? '' : ' من العميل') + '" loading="lazy" decoding="async"></button>';
+    if (t === 'image' || t === 'sticker') return '<button type="button" class="wa-media wa-m-' + t + '" data-wa-media="' + t + '" data-wa-media-open="' + esc(src) + '"' + a + ' aria-label="عرض ال' + MT_AR[t] + ' بالحجم الكامل"><img class="wa-mimg' + (t === 'image' ? (dm ? ' wa-dim' : ' wa-ph') : '') + '" data-wa-mimg' + (seen ? ' data-ok' : '') + a + (t === 'image' ? dimAttrs(dm) : '') + ' src="' + esc(src) + '" alt="' + MT_AR[t] + (m.dir === 'out' ? '' : ' من العميل') + '" loading="lazy" decoding="async"></button>';
     /* UX401: voice note like WhatsApp: round play/pause, progress track (tap to seek), duration (md.duration seconds when the API has it,
        else read from the file metadata by the page), mic badge. The <audio> element is the real player (no controls UI). */
     if (t === 'audio') return '<div class="wa-media wa-m-audio wa-voice" data-wa-media="audio" data-wa-voice><button type="button" class="wa-vplay" data-wa-vplay' + a + ' aria-label="تشغيل الرسالة الصوتية" aria-pressed="false">' + IC_PLAY + IC_PAUSE + '</button>' +
@@ -493,7 +496,7 @@
     '.wa-lsk-r{display:flex;align-items:center;gap:13px;height:72px;box-sizing:border-box;padding:0 16px;border-bottom:1px solid #1f252d}.wa-lsk-a{flex:none;width:49px;height:49px;border-radius:50%;background:#1b2027;animation:waSk 1.2s ease-in-out infinite}.wa-lsk-l{flex:1;min-width:0}.wa-lsk-l i{display:block;height:13px;width:45%;margin:0 0 12px;border-radius:7px;background:#1b2027;animation:waSk 1.2s ease-in-out infinite}.wa-lsk-l i+i{width:72%;height:10px;margin:0}@media(prefers-reduced-motion:reduce){.wa-lsk-a,.wa-lsk-l i{animation:none}}' +
     'html[data-nova-theme=light] #novaInboxView .wa-lsk-r{border-color:#eef1f5!important}' +
     /* WA-SMOOTH: a photo that is still loading is a quiet grey box (was black with the browser broken-image mark), then fades in */
-    '.wa-m-image .wa-mimg.wa-ph{opacity:0}.wa-m-image .wa-mimg{transition:opacity .2s}html[data-nova-theme=light] #novaInboxView .wa-m-image,html[data-nova-theme=light] #novaInboxView .wa-mimg{background:#e9edef!important}@media(prefers-reduced-motion:reduce){.wa-m-image .wa-mimg{transition:none}}' +
+    '.wa-m-image .wa-mimg:not([data-ok]){opacity:0}.wa-m-image .wa-mimg{transition:opacity .2s}html[data-nova-theme=light] #novaInboxView .wa-m-image,html[data-nova-theme=light] #novaInboxView .wa-mimg{background:#e9edef!important}@media(prefers-reduced-motion:reduce){.wa-m-image .wa-mimg{transition:none}}' +
     'html[data-nova-theme=light] #novaInboxView .wa-lsk-a,html[data-nova-theme=light] #novaInboxView .wa-lsk-l i{background:#eef1f4!important}' +
     'html[data-nova-theme=light] #novaInboxView .wa-sys span,html[data-nova-theme=light] #novaInboxView .wa-window-note,html[data-nova-theme=light] #novaInboxView .wa-stale{background:#fffbeb!important;color:#78350f!important;border-color:#fde68a!important}' +
     'html[data-nova-theme=light] #novaInboxView .wa-send-err,html[data-nova-theme=light] #novaInboxView .wa-chat-err{background:#fef2f2!important;color:#b91c1c!important;border-color:#fecaca!important}' +
