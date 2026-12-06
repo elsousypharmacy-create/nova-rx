@@ -58,12 +58,12 @@ export async function putMediaBytes(kv, tenant, mid, bytes) {
   try { await kv.put(mediaKey(tenant, mid), bytes); return true; } catch { return false; }
 }
 
-// WA-DIMS: pixel size from the image header (PNG, GIF, WebP, JPEG incl. EXIF rotation 5-8), or null. Reads at most the
-// first 256 KB; never throws. Used so the chat can reserve the photo's real box before the bytes arrive.
+// WA-DIMS: pixel size from the image header (PNG, GIF, WebP, JPEG incl. EXIF rotation 5-8), or null. JPEG is walked
+// segment by segment (phone photos can carry 250 KB+ of metadata before the size); never throws. Used so the chat can reserve the photo's real box before the bytes arrive.
 export function imageDims(input) {
   try {
     const b = input instanceof Uint8Array ? input : new Uint8Array(input || []);
-    const n = Math.min(b.length, 262144);
+    const n = b.length;
     const u16 = (i, le) => (le ? b[i] | (b[i + 1] << 8) : (b[i] << 8) | b[i + 1]);
     const u32be = (i) => ((b[i] << 24) >>> 0) + (b[i + 1] << 16) + (b[i + 2] << 8) + b[i + 3];
     const ok = (w, h) => (w > 0 && h > 0 && w <= 30000 && h <= 30000 ? [w, h] : null);

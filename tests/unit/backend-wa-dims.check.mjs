@@ -33,6 +33,11 @@ assert.deepEqual(imageDims(png(1254, 941)), [1254, 941], 'PNG');
 assert.deepEqual(imageDims(jpeg(1200, 1600)), [1200, 1600], 'JPEG SOF0');
 assert.deepEqual(imageDims(jpeg(1600, 1200, 6)), [1200, 1600], 'JPEG rotated by EXIF (6) is shown upright');
 assert.deepEqual(imageDims(jpeg(1600, 1200, 1)), [1600, 1200], 'JPEG EXIF orientation 1 unchanged');
+{ // phone photos: 4 x 64 KB APP segments before the size (found on staging: 9 photos)
+  const j = jpeg(1600, 900), app = []; for (let k = 0; k < 4; k++) { app.push(0xff, 0xe5 + k, 0xff, 0x7e); for (let z = 0; z < 0xff7c; z++) app.push(0); }
+  const big = new Uint8Array(j.length + app.length); big.set(j.slice(0, 20)); big.set(app, 20); big.set(j.slice(20), 20 + app.length);
+  assert.deepEqual(imageDims(big), [1600, 900], 'JPEG with 256 KB of metadata before the size');
+}
 assert.deepEqual(imageDims(gif(320, 240)), [320, 240], 'GIF');
 assert.deepEqual(imageDims(webpX(512, 512)), [512, 512], 'WebP VP8X (stickers)');
 assert.equal(imageDims(new Uint8Array([1, 2, 3])), null, 'unknown bytes');
