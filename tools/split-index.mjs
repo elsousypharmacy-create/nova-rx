@@ -6,6 +6,7 @@
 //
 //   node tools/split-index.mjs              rebuild: re-hash app/*, rewrite the tags in index.html, regenerate
 //                                           assets/app-*, drop stale assets/app-*, rewrite the sw.js precache list
+//                                           and regenerate whatsapp.html (the light WhatsApp page, tools/build-wa-lite.mjs)
 //   node tools/split-index.mjs --check      exit 1 if index.html / assets / sw.js are not in sync with app/ (CI)
 //   node tools/split-index.mjs --join [OUT] print (or write) the old single-file page: shell with every block inlined
 //   node tools/split-index.mjs --extract    one-time migration: move big inline blocks of index.html into app/
@@ -18,6 +19,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stripJs, stripCss } from './strip-comments.mjs';
+import { buildWaLite } from './build-wa-lite.mjs'; // WA-LITE: whatsapp.html points at the same hashed files, so it is rebuilt with them
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC_DIR = 'app';
@@ -124,6 +126,7 @@ export function check(root = ROOT) {
   }
   for (const f of staleAssets(root, new Set(assets.keys()))) errs.push('unreferenced ' + f);
   if (rd(root, 'sw.js') !== sw) errs.push('sw.js precache list / CACHE version out of date');
+  if (fs.existsSync(path.join(root, 'whatsapp.html')) && rd(root, 'whatsapp.html') !== buildWaLite(shell)) errs.push('whatsapp.html out of date (run: node tools/split-index.mjs)');
   const used = new Set(splitTags(shell).map(t => t.src));
   if (fs.existsSync(path.join(root, SRC_DIR))) for (const f of fs.readdirSync(path.join(root, SRC_DIR))) if (/\.(js|css)$/.test(f) && !used.has(`${SRC_DIR}/${f}`)) errs.push(`${SRC_DIR}/${f} is not used by index.html`);
   return errs;
@@ -136,6 +139,7 @@ export function write(root = ROOT) {
   for (const f of staleAssets(root, new Set(assets.keys()))) fs.unlinkSync(path.join(root, f));
   fs.writeFileSync(path.join(root, 'index.html'), shell);
   fs.writeFileSync(path.join(root, 'sw.js'), sw);
+  fs.writeFileSync(path.join(root, 'whatsapp.html'), buildWaLite(shell));
   return { shell, assets };
 }
 

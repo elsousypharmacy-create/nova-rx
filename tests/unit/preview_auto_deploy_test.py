@@ -133,7 +133,9 @@ def test_real_git_ancestry_and_cli_refusal():
 def test_build_tools_write_nova_build_stamp():
     """Verify build-worker-artifact.mjs and build-preview-refresh.mjs write NOVA_BUILD."""
     tmp = Path(tempfile.mkdtemp())
-    base = Path(ROOT, "worker/live/nova-rx-preview.pur-04.js")
+    # newest artifact by its NOVA_BUILD stamp (a fixed name broke when pur-04 was pruned)
+    live = Path(ROOT, "worker/live")
+    base = max(live.glob("nova-rx-preview.*.js"), key=lambda f: (P.parse_build_stamp(f) or {}).get("built_at", ""))
     out1 = tmp / "nova-rx-preview.unit-t1.js"
     subprocess.run(
         ["node", os.path.join(ROOT, "tools/build-worker-artifact.mjs"), str(base), os.path.join(ROOT, "index.html"), str(out1)],
