@@ -24,6 +24,7 @@ export function kindOf(id, dir) {
   if (m) return KIND[m[1]];
   if (/^wb_/.test(String(id || ''))) return 'bot'; // FIX51: bot reply forwarded by the bridge
   if (/^ps_/.test(String(id || ''))) return 'pharm'; // WA-SEND: pharmacist reply sent from NOVA
+  if (/^we_/.test(String(id || ''))) return 'pharm'; // WA-META-DIRECT: reply typed in the WhatsApp app on the phone (Meta echo)
   if (/^sf_/.test(String(id || ''))) return 'sys'; // WhatsApp accepted a message but failed to deliver it: a system line forwarded by the bot
   return dir === 'out' ? 'out' : 'in';
 }

@@ -74,7 +74,8 @@ export async function ingestDirect(db, tenant, items, now = Date.now(), kv = nul
     if (md) m[type] = { filename: md.filename || undefined, caption: md.caption || undefined };
     const text = messageText(m);
     if (!from || !text) { skipped++; continue; }
-    const mid = (out ? 'wb_' : 'wa_') + it.id, cid = 'wa_' + from;
+    // WA-META-DIRECT: a reply the team typed in the WhatsApp app on the phone (Meta echo) is we_<wamid>, a staff reply.
+    const mid = (out ? (it.echo === true ? 'we_' : 'wb_') : 'wa_') + it.id, cid = 'wa_' + from;
     const at = Math.min(tsMs(it.timestamp) || now, now + 5 * 60 * 1000);
     const dup = await db.prepare('SELECT id FROM inbox_messages WHERE tenant_id = ? AND id = ?').bind(tenant, mid).first();
     if (dup) { duplicates++; continue; }

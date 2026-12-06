@@ -983,3 +983,9 @@ Owner explicitly asked to execute the remaining review/merge/deploy. Latest head
 - Table body text 16px; sale rail gets an invoice summary card (≥1000px). Files: app/598-ux-hig.js, app/599-ux-hig.css.
 - Preview artifact worker/live/nova-rx-preview.uxhig1.js (base rcv42); rollback = redeploy rcv42. rcv33 pruned.
 - Note: auto-deploy ancestry check needs full git history (`git fetch --unshallow`) when run locally.
+
+## 2026-12-06 — Claude: WhatsApp straight to NOVA, no bot (owner: «مش عايز البوت … عايز الرسايل تتخزن عشان التقييم»)
+- Findings on the live page: 9–16 s load on a phone (it loads the whole POS, ~155 requests), photos served at full size, and team replies typed in the WhatsApp app never reach NOVA (the bot logs echoes to its sheet but does not forward them), so "لم يُرد" is inflated. Page is pinless on staging by the 2026-11-19 decision.
+- Built, source only (no merge, no deploy, flag OFF): `backend/src/wa-meta-direct.js`, Meta webhook -> inbox tables; echoes = `we_` staff replies; media from Graph into KV with no expiry (owner chose option B, no R2). Setup/rollback: `docs/whatsapp/META_DIRECT.md`.
+- Tests: new `tests/unit/backend-wa-meta-direct.check.mjs`; all 67 backend unit checks PASS. `backend-inbox-media` updated for the agreed no-expiry change.
+- Not tested: real Meta webhook, real token, real media, phone. Pending owner: secrets + Meta callback switch, and accepting what stops with the bot (list in the doc).
