@@ -7,6 +7,8 @@ const ctx={$:()=>panel,window:{NovaSupplierStatus:model},document:{createElement
 vm.createContext(ctx);vm.runInContext(source+';this.render=renderSupplierStatus;',ctx);
 ctx.render([{id:'a',state:'ok'},{id:'b',state:'expired'},{id:'c',state:'off'},{id:'d',state:'unknown'}]);
 assert.deepEqual(panel.children.slice(0,4).map(n=>n.dataset.supplierState),['connected','auth_failed','missing_credential','unknown']);
-assert.equal(panel.children[0].children.length,0);assert.match(panel.children[1].children[0].href,/actions\/workflows\/supplier-sessions.yml$/);assert.equal(panel.children[2].children[0].target,'_blank');assert.equal(panel.children[3].children[0].href,undefined);
-lang='en';ctx.render([{id:'test',state:'expired'}]);assert.match(panel.children[0].textContent,/Sign-in failed/);assert.equal(panel.children[0].children[0].textContent,'Open connection renewal');
-console.log('PASS UX07 status presentation and existing-workflow link, Arabic/English; no network, no renewal');
+// whitelabel (e842aac, 2026-12-02): the GitHub workflow link became a plain hint; no link, nothing runs.
+assert.equal(panel.children[0].children.length,0);assert.match(panel.children[1].children[0].textContent,/أعد ربط حساب المورد/);assert.match(panel.children[2].children[0].textContent,/أعد ربط حساب المورد/);assert.match(panel.children[3].children[0].textContent,/أعد فحص الاتصال/);
+assert.ok(panel.children.slice(0,4).every(n=>n.children.every(c=>c.href===undefined)),'no links');
+lang='en';ctx.render([{id:'test',state:'expired'}]);assert.match(panel.children[0].textContent,/Sign-in failed/);assert.match(panel.children[0].children[0].textContent,/Reconnect the supplier account/);
+console.log('PASS UX07 status presentation and reconnect hint, Arabic/English; no network, no renewal');

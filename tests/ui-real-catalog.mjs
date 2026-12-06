@@ -134,8 +134,10 @@ await t('scanning a hostile-named item by barcode or by code never runs its mark
   // Customer mode (F3) has two more scan paths with their own toasts: typing-speed match (handleSearchInput) and Enter.
   for (const q of ['6221000000002', '12345']) {
     await page.keyboard.press('F3'); await page.waitForTimeout(100);
-    await page.locator('#mainSearchInput').fill(q); await page.waitForTimeout(350);
-    if (await page.evaluate(() => document.querySelector('#mainSearchInput').value) !== '') { await page.locator('#mainSearchInput').press('Enter'); await page.waitForTimeout(350); }
+    // Sale v3 (2026-12-06): on the rail layout F3 opens its own customer box (#uxCustPick); the main search stays a product search.
+    const box = await page.evaluate(() => document.body.classList.contains('nova-rail')) ? '#uxCustPick' : '#mainSearchInput';
+    await page.locator(box).fill(q); await page.waitForTimeout(350);
+    if (await page.locator(box).isVisible() && await page.locator(box).inputValue() !== '') { await page.locator(box).press('Enter'); await page.waitForTimeout(350); }
     assert.equal(await page.evaluate(() => window.__pwned), undefined, 'onerror ran after customer-mode scan ' + q);
     const toast = await page.locator('.toast').innerText();
     // Since «speed up new sales» (#546) Enter in customer mode links the ONE customer a query matches. «12345» is also a customer's number in the demo data,
