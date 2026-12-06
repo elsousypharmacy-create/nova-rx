@@ -43,6 +43,9 @@ NOVA_SALES_WRITES = "1"
 # FIX51: bot -> NOVA live forward (bridge). DIRECT writes the message into the inbox tables immediately (no cron queue / tenant map).
 NOVA_WA_BRIDGE_INTAKE = "1"
 NOVA_WA_BRIDGE_DIRECT = "1"
+# WA-META-DIRECT (owner 2026-12-06 «انت المدير اعمل المناسب»): Meta webhook -> inbox, no bot. Inert until the owner sets the
+# Worker secrets WA_APP_SECRET / WA_VERIFY_TOKEN / WA_TOKEN and points the Meta callback here (every unsigned POST is 401).
+NOVA_WA_META_DIRECT = "1"
 # DLV-03 (owner 2026-11-30 «اتعامل و ارفعه»): NOVA Delivery routes /api/v1/dlv/* + the driver app at /delivery/.
 NOVA_DELIVERY = "1"
 # DLV-04 (owner 2026-11-30 «شلها دلوقتي»): the «التوصيل» page needs no sign-in from the NOVA origin (drivers still use their PIN).
