@@ -1,5 +1,5 @@
 # NOVA Rx — CURRENT (snapshot, 60 lines max; read this, not all of HANDOFF.md)
-Last updated: 2026-12-06 (26/26 complete + post-audit Design/QA Critical+High fixes & prominent WhatsApp pill verified locally; NOT pushed). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
+Last updated: 2026-12-06 (26/26 complete + post-audit Design/QA Critical+High fixes & prominent WhatsApp pill verified locally; pushed 2026-12-06 `51214f9`, production NOT deployed). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
 
 ## Boot order
 1. `AGENTS.md`  2. `CURRENT.md`  3. Relevant section of `HANDOFF.md` + Issue #87  4. `docs/skills/nova/SKILL.md`  5. `docs/ERP_MASTER_PLAN.md` & `reports/erp-roadmap.json` for scope/acceptance. Related: `docs/procurement/SUPPLIER_OPERATION_RECONCILIATION_DESIGN.md`, `.github/workflows/deploy-worker.yml`, `tests/unit/worker-gemini-route.check.mjs`.
@@ -21,7 +21,7 @@ Last updated: 2026-12-06 (26/26 complete + post-audit Design/QA Critical+High fi
 - Batches 2–7 (`rcv32`–`rcv37`): catalog CRUD, pharmacy profile, light mode, setup wizard, settings/tools/reports declutter, unified sale header + rail, purchases/receiving/inventory UX (details: `HANDOFF.md`).
 - Claude 2026-11-29..12-01 (`8ed7544`, pushed, CI green, production NOT deployed): tour fixes, tools «بحث» hub, stock shelf-label button.
 
-## Local only — not pushed (push needs owner «ارفعه»)
+## Pushed 2026-12-06 (`51214f9`, CI: perf/backend/secret green, preview uxsale32 deployed, production NOT deployed; Playwright only fails the old ux-batch1 EN-mode Arabic text check)
 - `2b6f812` the Core (design system, renamed from "design bible") `docs/ux/DESIGN-SYSTEM.md`; `9c0c9a9`..`8e24896` team personas + reviews (`docs/team/`).
 - `218121f`, `9287c4c`, `3020e88` sale/payment: fast Enter, scanner-safe payment window, Esc cancels while opening, customer Enter (single/exact match), grey disabled checkout, lazy labels-panel CSS (`app/211`), receipt stickers button removed. Test: `tests/ux/checkout-fast-keys.mjs`.
 - Batch 2 (`19dc2d0`, `3bf5831`): drawer SSOT `novaDrawerExpected` (`المتوقع في الدرج`) & `novaStockNow` parity (`395,516.06` / `20` shortages), Invoices `HEAVY=1` `278ms` 1x / `2,847ms` 4x (default `اليوم`), Shift `298ms` warm 1x / `1,781ms` 4x + open/closed state, loyalty UI hidden + Stock cols gated. Reviews: `docs/team/reviews/2026-12-01-batch2-*.md`.
