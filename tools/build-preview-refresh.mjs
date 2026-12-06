@@ -69,6 +69,7 @@ for (const name of TABLES) {
     if (route === '/purchases' || route === '/purchases.html') { const b = fs.readFileSync('purchases.html', 'utf8'); if (entry.body !== b) { entry.body = b; changed++; } continue; }
     if (route === '/emergency-sales' || route === '/emergency-sales.html') { const b = fs.readFileSync('emergency-sales.html', 'utf8'); if (entry.body !== b) { entry.body = b; changed++; } continue; }
     if (route === '/sw.js') continue; // replaced by build-worker-artifact
+    if (EXTRA_ROUTES[route]) { const b = fs.readFileSync(EXTRA_ROUTES[route][0], 'utf8'); if (entry.body !== b) { entry.body = b; changed++; } continue; } // e.g. /wa -> whatsapp.html (the route name is not the file name)
     const f = fileFor(route);
     if (!fs.existsSync(f)) continue; // not a repo file (kept as is)
     const b = fs.readFileSync(f, 'utf8');

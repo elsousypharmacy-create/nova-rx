@@ -48,18 +48,30 @@ ${langJs}
 <link rel="stylesheet" href="${asset('240-ux209-wa-target')}">
 <link rel="stylesheet" href="${asset('320-ux430-wa-kpi-css')}">
 <style id="NOVA_WA_LITE">html,body{margin:0;font-family:"Cairo",Tahoma,Arial,sans-serif}body :not(svg):not(svg *){font-family:"Cairo",Tahoma,Arial,sans-serif!important}.nova-nav-row,#novaPageView{display:none!important}
-#waLiteBoot{position:fixed;inset:0;z-index:1;overflow:hidden;background:#fff;color:#111b21;padding:env(safe-area-inset-top) 0 0}
-#waLiteBoot .b-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}#waLiteBoot .b-h b{font-size:22px;font-weight:800}#waLiteBoot .b-h span{font-size:12px;color:#667781}
-#waLiteBoot .b-s{height:34px;margin:6px 16px 10px;border-radius:17px;background:#f0f2f5}
-#waLiteBoot .b-r{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f0f2f5}#waLiteBoot .b-a{flex:none;width:46px;height:46px;border-radius:50%;background:#eef1f4}
-#waLiteBoot .b-l{flex:1}#waLiteBoot .b-l i{display:block;height:12px;border-radius:6px;background:#eef1f4;margin:6px 0;width:55%}#waLiteBoot .b-l i+i{width:80%;height:10px}
-#waLiteBoot .b-a,#waLiteBoot .b-l i,#waLiteBoot .b-s{animation:waLiteP 1.2s ease-in-out infinite alternate}@keyframes waLiteP{to{opacity:.45}}
+/* WA-SMOOTH: the boot screen is drawn with the same sizes as the real list (header, search, chips, 72px rows), so nothing jumps when the app takes over */
+#waLiteBoot{position:fixed;inset:0;z-index:1;display:flex;background:#f0f2f5;overflow:hidden}
+#waLiteBoot .b-side{width:30%;min-width:280px;max-width:420px;height:100%;background:#fff;border-inline-start:1px solid #e2e6ec;box-sizing:border-box}
+#waLiteBoot .b-h{height:59px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#f7f8fa}
+#waLiteBoot .b-h b{font-size:20px;font-weight:700;line-height:1.2;color:#111b21}#waLiteBoot .b-h span{font-size:12px;font-weight:500;color:#54656f}
+#waLiteBoot .b-s{padding:8px 16px}#waLiteBoot .b-s span{display:flex;align-items:center;height:35px;box-sizing:border-box;padding:0 14px;border-radius:10px;background:#f0f2f5;border:1px solid #d5dbe2;font-size:14px;color:#667781}
+#waLiteBoot .b-c{display:flex;gap:8px;padding:0 16px 8px}#waLiteBoot .b-c i{display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 14px;border-radius:22px;background:#f0f2f5;border:1px solid #dde2e8;font:normal 500 14px/1 Cairo,Tahoma,Arial,sans-serif;color:#111b21}
+#waLiteBoot .b-c i:first-child{background:#e6f4fa;border-color:#98cde2;color:#0b5f85}
+#waLiteBoot .b-r{display:flex;align-items:center;gap:13px;height:72px;box-sizing:border-box;padding:0 16px;border-bottom:1px solid #eef1f5}
+#waLiteBoot .b-a{flex:none;width:49px;height:49px;border-radius:50%;background:#eef1f4}
+#waLiteBoot .b-l{flex:1;min-width:0}#waLiteBoot .b-l i{display:block;height:13px;width:45%;margin:0 0 12px;border-radius:7px;background:#eef1f4}#waLiteBoot .b-l i+i{height:10px;width:72%;margin:0}
+#waLiteBoot .b-a,#waLiteBoot .b-l i{animation:waLiteP 1.2s ease-in-out infinite}@keyframes waLiteP{50%{opacity:.4}}
 @media(prefers-reduced-motion:reduce){#waLiteBoot *{animation:none!important}}
-html[data-nova-theme=dark] #waLiteBoot{background:#111b21;color:#e9edef}html[data-nova-theme=dark] #waLiteBoot .b-s,html[data-nova-theme=dark] #waLiteBoot .b-a,html[data-nova-theme=dark] #waLiteBoot .b-l i{background:#202c33}html[data-nova-theme=dark] #waLiteBoot .b-r{border-color:#202c33}
+#waLiteBoot .b-main{flex:1;min-width:0;display:flex;background:#f0f2f5;border-bottom:6px solid #15803d;box-sizing:border-box}
+#waLiteBoot .b-in{margin:auto;max-width:460px;padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;color:#54656f;font-size:16px}
+#waLiteBoot .b-in svg{width:72px;height:72px;color:#76b8d5}#waLiteBoot .b-in h2{margin:0;font-size:22px;font-weight:500;color:#111b21}#waLiteBoot .b-in p{margin:0;font-size:14px;line-height:1.7}
+@media(min-width:701px){#waLiteBoot{border:1px solid #dfe3e8}}
+@media(max-width:700px){#waLiteBoot .b-main{display:none}#waLiteBoot .b-side{width:100%;max-width:none;border:0}#waLiteBoot .b-h{height:56px}#waLiteBoot .b-h b{font-size:24px}}
+html[data-nova-theme=dark] #waLiteBoot{background:#0d0f12}html[data-nova-theme=dark] #waLiteBoot .b-side{background:#14171c;border-color:#2a313a}html[data-nova-theme=dark] #waLiteBoot .b-h{background:#1a1e24}html[data-nova-theme=dark] #waLiteBoot .b-h b{color:#f2f3f5}
+html[data-nova-theme=dark] #waLiteBoot .b-s span{background:#0d0f12;border-color:#2a313a}html[data-nova-theme=dark] #waLiteBoot .b-c i{background:#1f252c;border-color:#1f252c;color:#cfd8df}html[data-nova-theme=dark] #waLiteBoot .b-c i:first-child{color:#79c9eb}html[data-nova-theme=dark] #waLiteBoot .b-c i:empty,html[data-nova-theme=dark] #waLiteBoot .b-a,html[data-nova-theme=dark] #waLiteBoot .b-l i{background:#1f252c;border-color:#1f252c}html[data-nova-theme=dark] #waLiteBoot .b-r{border-color:#1f252d}
 </style>
 </head>
 <body data-active-page="inbox">
-<div id="waLiteBoot" role="status" aria-label="جاري فتح المحادثات"><div class="b-h"><b>المحادثات</b><span>جاري التحميل…</span></div><div class="b-s"></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div></div>
+<div id="waLiteBoot" role="status" aria-label="جاري فتح المحادثات"><div class="b-side"><div class="b-h"><b>المحادثات</b><span>جاري التحميل…</span></div><div class="b-s"><span>ابحث أو ابدأ محادثة جديدة</span></div><div class="b-c"><i>الكل</i><i>لم يُرد</i><i>غير مقروء</i></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div><div class="b-r"><span class="b-a"></span><span class="b-l"><i></i><i></i></span></div></div><div class="b-main"><div class="b-in"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><h2>محادثات واتساب الصيدلية</h2><span>اختر محادثة لعرضها</span><p>الرسائل بتظهر هنا زي واتساب ويب. ابحث بالاسم أو الرقم أو نص الرسالة.</p></div></div></div>
 <div class="nova-nav-row" hidden><nav class="nova-nav" aria-label="NOVA"><button type="button" class="nova-tab" data-page="settings" hidden>settings</button></nav></div>
 <div id="novaPageView" class="nova-page-view" hidden></div>
 <script src="/nova-icons.js" defer></script>
@@ -73,7 +85,7 @@ html[data-nova-theme=dark] #waLiteBoot{background:#111b21;color:#e9edef}html[dat
 <script>(function(){function done(){var b=document.getElementById('waLiteBoot');var v=document.getElementById('novaInboxView');if(b&&v&&!v.hidden&&v.firstChild){b.remove();return true}return false}
 function tick(){if(!done())setTimeout(tick,60)}document.addEventListener('DOMContentLoaded',function(){if(window.NovaOpenInbox)window.NovaOpenInbox();tick()});
 setTimeout(function(){var b=document.getElementById('waLiteBoot');if(b)b.remove()},8000)})();</script>
-<script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js?v=7',{updateViaCache:'none'}).catch(function(){})});</script>
+<script>/* the SW install precaches the whole app (~3 MB): start it 4 s after load so it never competes with the first screen */if('serviceWorker' in navigator)window.addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('/sw.js?v=7',{updateViaCache:'none'}).catch(function(){})},4000)});</script>
 </body>
 </html>
 `;
