@@ -746,7 +746,7 @@ html body.nova-rail .nova-rail-foot .totals-breakdown>.grand-total>span:first-ch
 html body.nova-rail .nova-rail-foot #displayGrandTotal:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:36px!important;font-weight:800!important;color:#1d1d1f!important;letter-spacing:-.5px;white-space:nowrap}
 html body.nova-rail .nova-rail-foot #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:72px!important;min-height:72px!important;font-size:22px!important;font-weight:800!important;border-radius:14px!important}
 html body.nova-rail #activeSaleNumber:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px!important;color:#5f6b78!important;min-height:0!important;height:auto!important}
-html body.nova-rail:has(#btnSaleMore:not([data-hig-held]),#btnSaleMore[data-hig-held=""]) .nova-rail-held-head:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body.nova-rail:not(.hig-has-held) .nova-rail-held-head:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body.nova-rail .nova-rail-foot .totals-breakdown>.grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-wrap:wrap!important;justify-content:space-between!important;row-gap:0!important}
 html body.nova-rail .nova-rail-foot #displayGrandTotal:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:auto!important;max-width:100%}
 html body.nova-rail .nova-rail-foot #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"خصم";flex:none;font-size:14px;font-weight:700;color:#525c68}
@@ -801,3 +801,6 @@ html body #novaCxNoAccNote:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#8a5300!important
 html body #novaCxErr:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318!important}
 html body label[for^=novaCx]:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#3c4650!important;font-size:13px!important;font-weight:600!important}
 html body :is(#novaCxBy,#novaCxRole,#novaCxApprover):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;height:44px!important;box-sizing:border-box!important;padding:0 12px!important;background:#fff!important;color:#1d1d1f!important;border:1px solid #c9d2dc!important;border-radius:10px!important;font-size:14px!important}
+html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-stock[data-stock-known=false]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-block!important;background:#eef1f5!important;color:#525c68!important}
+html body #suggestionsBox .suggestion-item:not(.selected):not(#ux0#ux1#ux2#ux3#ux4#ux5){border-left:2px solid transparent!important}
+html body #uxDiscOne[aria-invalid=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#b42318!important;box-shadow:0 0 0 3px rgba(180,35,24,.15)!important}

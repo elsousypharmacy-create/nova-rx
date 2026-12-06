@@ -27,6 +27,7 @@
       var c = document.getElementById(it.count), n = c ? parseInt(c.textContent, 10) || 0 : 0, k = b.querySelector('.hig-n');
       if (k) { k.textContent = String(n); k.hidden = n < 1; }
       var more = document.getElementById('btnSaleMore'); if (more) more.dataset.higHeld = n > 0 ? String(n) : '';
+      document.body.classList.toggle('hig-has-held', n > 0); // review fix (Torvalds): a class instead of a body :has() rule, cheaper on every DOM change
     }
   }
   function buildMenu() {

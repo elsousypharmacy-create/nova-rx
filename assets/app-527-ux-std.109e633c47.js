@@ -141,7 +141,8 @@
 })();
 (function(){
   var RE=/\s*\(([A-Za-z0-9][A-Za-z0-9 .,&\/%+\-*'<>="\w]*)\)\s*$/;
-function dedupeSub(p){var sub=p.parentNode&&p.parentNode.querySelector('.sugg-sub');if(!sub)return;var name=p.textContent.replace(/ +/g,''),kids=sub.children,left=0;    for(var j=0;j<kids.length;j++){var k=kids[j],t=(k.firstChild&&k.firstChild.nodeType===3?k.firstChild.nodeValue:k.textContent).replace(/ +/g,'');if(t&&name.indexOf(t)>-1)k.style.display='none';else left++}    if(!left)sub.style.display='none'}
+  function inName(n,t){var i=n.indexOf(t);while(i>-1){if(!/[0-9٠-٩.]/.test(n.charAt(i-1))&&!/[0-9٠-٩.]/.test(n.charAt(i+t.length)))return true;i=n.indexOf(t,i+1)}return false}
+  function dedupeSub(p){var sub=p.parentNode&&p.parentNode.querySelector('.sugg-sub');if(!sub)return;var name=p.textContent.replace(/ +/g,''),kids=sub.children,left=0;    for(var j=0;j<kids.length;j++){var k=kids[j],t=(k.firstChild&&k.firstChild.nodeType===3?k.firstChild.nodeValue:k.textContent).replace(/ +/g,'');if(t&&inName(name,t))k.style.display='none';else left++}    if(!left)sub.style.display='none'}
   function fix(box){
     var ps=box.querySelectorAll('.sugg-primary:not([data-ux-en])');
     for(var i=0;i<ps.length;i++){
@@ -192,7 +193,7 @@ function dedupeSub(p){var sub=p.parentNode&&p.parentNode.querySelector('.sugg-su
     inp.placeholder=en()?'e.g. 10% or 5':'مثلًا 10% أو 5';
     inp.setAttribute('aria-label',en()?'Invoice discount: 10% for percent, 5 for pounds':'خصم الفاتورة: 10% نسبة، أو 5 بالجنيه');
     var D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
-    function digits(s){var o='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c>=0x660&&c<=0x669)o+=String.fromCharCode(c-0x630);else if(c>=0x6F0&&c<=0x6F9)o+=String.fromCharCode(c-0x6C0);else if(c===0x66B||c===0x2C)o+='.';else o+=s.charAt(i)}return o}
+    function digits(s){var o='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c>=0x660&&c<=0x669)o+=String.fromCharCode(c-0x630);else if(c>=0x6F0&&c<=0x6F9)o+=String.fromCharCode(c-0x6C0);else if(c===0x66B)o+='.';else if(c===0x2C||c===0x60C)o+='';else o+=s.charAt(i)}return o}
     function show(){var p=parseFloat(D.get.call(pc))||0,f=parseFloat(D.get.call(fx))||0;
       if(document.activeElement!==inp)inp.value=p>0?p+'%':(f>0?String(f):'');
       var k=p>0?(en()?'percent':'نسبة'):f>0?(en()?'EGP':'ج.م'):'';if(kind.textContent!==k)kind.textContent=k;}
@@ -201,8 +202,9 @@ function dedupeSub(p){var sub=p.parentNode&&p.parentNode.querySelector('.sugg-su
         if((parseFloat(D.get.call(pc))||0)!==p){D.set.call(pc,p?String(p):'');pc.dispatchEvent(new Event('input',{bubbles:true}))}
         if((parseFloat(D.get.call(fx))||0)!==f){D.set.call(fx,f?String(f):'');fx.dispatchEvent(new Event('input',{bubbles:true}))}
       }finally{busy=false}show()}
-    inp.addEventListener('input',function(){var s=digits(inp.value).trim(),pct=/[%٪]/.test(s),n=parseFloat(s.replace(/[^0-9.]/g,''));
-      if(!isFinite(n)||n<0)n=0;if(pct){if(n>100)n=100;setBoth(n,0)}else setBoth(0,n)});
+    inp.addEventListener('input',function(){var s=digits(inp.value).replace(/\s+/g,'').replace(/٪/g,'%'),pct=/^%|%$/.test(s),b=s.replace(/^%|%$/,'');
+      var ok=s===''||/^[0-9]+(\.[0-9]+)?$/.test(b);inp.setAttribute('aria-invalid',ok?'false':'true');
+      var n=ok&&b?parseFloat(b):0;if(!isFinite(n)||n<0)n=0;if(pct){if(n>100)n=100;setBoth(n,0)}else setBoth(0,n)});
     inp.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();var m=document.getElementById('mainSearchInput');if(m)m.focus()}});
     inp.addEventListener('blur',show);
     [pc,fx].forEach(function(el){el.tabIndex=-1;
@@ -294,10 +296,12 @@ function dedupeSub(p){var sub=p.parentNode&&p.parentNode.querySelector('.sugg-su
     host.insertBefore(wrap,host.firstChild);inp=wrap.querySelector('input');list=wrap.querySelector('.ux-cpick-list');
     inp.addEventListener('input',render);
     inp.addEventListener('keydown',function(e){
-      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!rows.length)return;sel=(sel+(e.key==='ArrowDown'?1:rows.length-1))%rows.length;mark();}
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!rows.length)return;sel=sel<0?(e.key==='ArrowDown'?0:rows.length-1):(sel+(e.key==='ArrowDown'?1:rows.length-1))%rows.length;mark();}
       else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();var q=inp.value.trim();
         if(!q){close(true);return}
         if(sel>=0&&rows[sel]){pick(rows[sel]);return}
+        if(!rows.length&&/^[0-9]{6,14}$/.test(q)){var hit=null;try{hit=window.novaSearch&&window.novaSearch.search(q,1)[0]}catch(x){}
+          if(hit&&String(hit.barcode||'')===q){close(true);var m=document.getElementById('mainSearchInput');if(m){m.value=q;m.dispatchEvent(new Event('input',{bubbles:true}));m.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))}return}}
         if(api().isNewPhone(q)){close(false);api().register(q);return}}
       else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true)}
     });
@@ -308,9 +312,9 @@ function dedupeSub(p){var sub=p.parentNode&&p.parentNode.querySelector('.sugg-su
   }
   function mark(){var it=list.querySelectorAll('[data-i]');for(var i=0;i<it.length;i++){var on=i===sel;it[i].classList.toggle('on',on);it[i].setAttribute('aria-selected',String(on));if(on)it[i].scrollIntoView({block:'nearest'})}}
   function render(){
-    var q=inp.value.trim(),E=en();ledger=null;rows=q?api().search(q).slice(0,8):[];sel=rows.length?0:-1;
+    var q=inp.value.trim(),E=en();ledger=null;rows=q?api().search(q).slice(0,8):[];sel=rows.length===1?0:-1;
     var h='';
-    if(!q)h='<div class="ux-cpick-note">'+(E?'Name or mobile number · empty Enter = cash sale':'اكتب الاسم أو رقم الموبايل · Enter فاضي = بيع نقدي')+'</div>';
+    if(!q)h='<div class="ux-cpick-note">'+(E?'Name or mobile number · empty Enter = back to items':'اكتب الاسم أو رقم الموبايل · Enter فاضي = رجوع للأصناف')+'</div>';
     else if(!rows.length)h=api().isNewPhone(q)?'<div class="ux-cpick-note">'+(E?'Number not registered':'الرقم ده مش مسجل')+' <button type="button" class="ux-cpick-reg">'+(E?'Register (Enter)':'سجّله (Enter)')+'</button></div>':'<div class="ux-cpick-note">'+(E?'No customer with this name':'مفيش عميل بالاسم ده')+'</div>';
     else h=rows.map(function(c,i){var d=debt(c);return '<div class="ux-cpick-row" role="option" data-i="'+i+'"><span class="ux-cpick-n">'+esc(c.name)+'</span><span class="ux-cpick-p" dir="ltr">'+esc(c.phone)+'</span>'+(d?'<span class="ux-cpick-d">'+(E?'Owes ':'عليه ')+money(d)+(E?' EGP':' ج.م')+'</span>':'')+'</div>'}).join('');
     list.innerHTML=h;inp.setAttribute('aria-expanded',String(rows.length>0));mark();

@@ -1094,6 +1094,7 @@
       }
       function runUndo() {
         if (!pendingUndo) return false;
+        if (pendingUndo.sale !== activeSaleNumber || elements.checkoutModal.classList.contains("active") || elements.receiptModal.classList.contains("active")) { expireUndo(); return false; }
         const u = pendingUndo; pendingUndo = null;
         clearTimeout(u.timer);
         u.toast && u.toast.remove();
@@ -1114,7 +1115,7 @@
         btn.style.cssText = "margin-inline-start:8px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:4px;padding:2px 10px;cursor:pointer;font:inherit;min-height:24px";
         btn.addEventListener("click", () => { runUndo(); elements.mainSearchInput.focus(); });
         toast.appendChild(btn);
-        pendingUndo = { restore, onExpire, toast, page: document.body.dataset.activePage || "", timer: setTimeout(expireUndo, 6000) };
+        pendingUndo = { restore, onExpire, toast, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) };
       }
       document.addEventListener("keydown", e => {
         if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && pendingUndo && pendingUndo.page === (document.body.dataset.activePage || "")) {
@@ -2446,6 +2447,7 @@
         { const R0 = cashRound(grandTotal); elements.inputCashReceived.value = R0.due.toFixed(2); state.cashReceived = R0.due; updateChangeDue(R0.due, R0.due); }
         refreshChange();
 
+        expireUndo();
         elements.checkoutModal.classList.add("active"); state.checkoutOpenedAt = performance.now();
         elements.inputCashReceived.focus();
         elements.inputCashReceived.select?.();
@@ -3733,6 +3735,7 @@
       }
       let activeSaleNumber = nextSaleNumber();
       function renderSaleNumber() {
+        if (pendingUndo && pendingUndo.sale !== activeSaleNumber) expireUndo();
         const el = document.getElementById('activeSaleNumber');
         if (el) el.textContent = activeSaleNumber;
       }
@@ -3904,6 +3907,7 @@
           const lineRef = btn.getAttribute("data-line-id") || btn.getAttribute("data-id");
           const line = findCartLine(lineRef);
           if (!line) return;
+          if (act !== "frac") expireUndo();
 
           if (act === "inc") {
             updateLineQty(lineRef, line.qty + 1);
@@ -3930,6 +3934,7 @@
           if (e.target.classList.contains("qty-input")) {
             if (e.key === "Enter") {
               e.preventDefault();
+              expireUndo();
               updateLineQty(e.target.getAttribute("data-line-id") || e.target.getAttribute("data-id"), e.target.value);
               elements.mainSearchInput.focus();
             } else if (e.key === "Escape") {
