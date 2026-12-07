@@ -51,7 +51,7 @@ ck('/sw.js is the repo sw.js', S['/sw.js'].body === readFileSync(join(ROOT, 'sw.
 ck('light page loads only the WhatsApp code (no sale screen, purchases, stickers)', !/app-(1[0-9]{2}|5[0-9]{2})-/.test(lite) && !/purchases|sticker/i.test(lite));
 ck('light page registers the service worker (push notifications)', lite.includes("navigator.serviceWorker.register('/sw.js?v=7'"));
 const appAll = Object.values(A).map((v) => v.body).join('\n');
-ck('RCV-WHITE: white receiving rail CSS shipped (build strips comments: check the rule)', appAll.includes('aside.rcv-side:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important}'));
+ck('RCV-WHITE: white receiving rail CSS shipped (build strips comments: check the rule)', appAll.includes('aside.rcv-side:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;overflow-y:auto!important}'));
 ck('SHIFT-BACK: «الحسابات» row in the shift rail', appAll.includes('data-shift-back') && appAll.includes("window.novaSwitchPage('reports')"));
 ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s*['"][^'"]+['"]/.test(art));
 

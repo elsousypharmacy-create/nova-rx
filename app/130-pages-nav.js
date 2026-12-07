@@ -1433,8 +1433,12 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       + (!P || !P.can || P.can('reports.view') ? row('data-tool-go="novaStaffStatsCard"', 'الحضور ومبيعات الموظفين', 'Attendance & staff sales') : ''));
     /* SHIFT-BACK (owner 2026-12-07): on wide screens «الوردية» is the first entry of الحسابات, so its rail leads back there
        (only for a role that sees «الحسابات»; 525 CSS hides it below 1200 where «الوردية» is its own tab) */
-    var rt = document.querySelector('.nova-nav .nova-tab[data-page="reports"]'), bk = null;
-    if (rt && !rt.hidden) { bk = d('nx-list nx-shift-back', '<button type="button" class="nx-item" data-shift-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span></span></button>'); bk.querySelector('span').textContent = T('الحسابات', 'Accounts'); bk.firstChild.addEventListener('click', function () { if (window.novaSwitchPage) window.novaSwitchPage('reports'); }); }
+    /* review: a role without reports.view lands back on the shift page from #reports (dead click), and roles can change after
+       the rail is built → one listener re-checks every back row on 'nova-nav-roles' */
+    var canBack = function () { var t = document.querySelector('.nova-nav .nova-tab[data-page="reports"]'), Q = window.novaPerms; return !!t && !t.hidden && (!Q || !Q.can || Q.can('reports.view')); };
+    if (!window.__nxShiftBackL) { window.__nxShiftBackL = 1; window.addEventListener('nova-nav-roles', function () { var ok = canBack(); document.querySelectorAll('.nx-shift-back').forEach(function (e) { e.hidden = !ok; }); }); }
+    var bk = null;
+    { bk = d('nx-list nx-shift-back','<button type="button" class="nx-item" data-shift-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span></span></button>'); bk.querySelector('span').textContent = T('الحسابات', 'Accounts'); bk.firstChild.addEventListener('click', function () { if (window.novaSwitchPage) window.novaSwitchPage('reports'); }); bk.hidden = !canBack(); }
     return { rail: [bk, d('nx-sum', '<div class="big"><small>' + T('الوردية', 'Shift') + '</small><b><span class="sh-o">' + T('مفتوحة', 'Open') + '</span><span class="sh-c">' + T('مقفولة', 'Closed') + '</span></b></div>'
       + (on && at ? '<div class="row sh-o"><span>' + T('من', 'Since') + '</span><b>' + new Date(at).toTimeString().slice(0, 5) + '</b></div>' : '') + (on && window.__novaRepData && isFinite(window.__novaRepData.expected) ? '<div class="row sh-o"><span>' + T('المتوقع في الدرج', 'Expected drawer') + '</span><b dir="ltr">' + repMoney(window.__novaRepData.expected) + '</b></div>' : '')),
       l.children.length ? l : null, a] };

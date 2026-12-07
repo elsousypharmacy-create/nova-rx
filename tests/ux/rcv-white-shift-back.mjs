@@ -66,6 +66,35 @@ try {
     console.log('  ok shift back row', JSON.stringify(pos));
     await ctx.close();
   }
+  // review: 1240 (the 1200-1319 media band), roles that lose «الحسابات», a role without reports.view
+  {
+    const { ctx, page, errors } = await open(1240, 768, 'ar', 'index.html#shift');
+    const back = page.locator('[data-shift-back]');
+    await back.waitFor({ state: 'visible', timeout: 10000 });
+    assert.ok((await back.boundingBox()).height >= 44, 'back row is 44px (list row)');
+    await page.evaluate(() => { document.querySelector('.nova-nav .nova-tab[data-page="reports"]').hidden = true; window.dispatchEvent(new Event('nova-nav-roles')); });
+    assert.equal(await page.locator('[data-shift-back]:visible').count(), 0, 'back row hides when «الحسابات» is hidden by a role change');
+    await page.evaluate(() => { document.querySelector('.nova-nav .nova-tab[data-page="reports"]').hidden = false; window.dispatchEvent(new Event('nova-nav-roles')); });
+    assert.equal(await page.locator('[data-shift-back]:visible').count(), 1, 'back row returns with «الحسابات»');
+    await page.evaluate(() => { const P = window.novaPerms; if (P) P.can = (k) => k !== 'reports.view'; else window.novaPerms = { can: (k) => k !== 'reports.view' }; window.dispatchEvent(new Event('nova-nav-roles')); });
+    assert.equal(await page.locator('[data-shift-back]:visible').count(), 0, 'no back row for a role without reports.view (it would land on the shift page again)');
+    assert.deepEqual(errors, [], 'no page errors');
+    console.log('  ok 1240 + roles');
+    await ctx.close();
+  }
+  // review: a short window still reaches «استلام الفاتورة» with the new-supplier row open
+  {
+    const { ctx, page } = await open(1280, 480, 'ar', 'index.html?pur=receive');
+    let f = null;
+    for (let i = 0; i < 60 && !f; i++) { f = page.frames().find(x => /embed=receiving/.test(x.url())); if (!f) await page.waitForTimeout(250); }
+    await f.waitForSelector('aside.rcv-side #rcvOk', { timeout: 20000 });
+    await f.selectOption('#rcvSup', '__new'); await page.waitForTimeout(200);
+    const r = await f.evaluate(() => { const a = document.querySelector('aside.rcv-side'); a.scrollTop = a.scrollHeight; const b = document.getElementById('rcvOk').getBoundingClientRect(), ar = a.getBoundingClientRect(); return { inView: b.bottom <= ar.bottom + 1 && b.top >= ar.top, addGreen: getComputedStyle(document.getElementById('rcvSupAdd')).backgroundColor === getComputedStyle(document.getElementById('rcvOk')).backgroundColor }; });
+    assert.ok(r.inView, '«استلام الفاتورة» reachable in a 480px window');
+    assert.ok(!r.addGreen, '«إضافة» is not a second green button');
+    console.log('  ok short window + new supplier');
+    await ctx.close();
+  }
   // English: «Accounts»
   {
     const { ctx, page } = await open(1366, 768, 'en', 'index.html#shift');
