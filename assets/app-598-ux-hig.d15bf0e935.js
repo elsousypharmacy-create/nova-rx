@@ -82,9 +82,9 @@ try { lines = window.novaCartItems ? window.novaCartItems() : []; } catch (e) { 
 card.hidden = !lines.length;
 if (!lines.length) return;
 var discRow = document.getElementById('discountRow');
-if (wide && !(discRow && discRow.style.display !== 'none')) { card.hidden = true; return; }
 var hasDisc = !!(discRow && discRow.style.display !== 'none');
 var wide = !!(window.matchMedia && window.matchMedia('(min-width:1200px)').matches);
+if (wide && !hasDisc) { card.hidden = true; return; }
 var pieces = lines.reduce(function (s, l) { var q = Number(l.qty); return s + (isFinite(q) ? q : 0); }, 0);
 var rows = wide ? [] : [[tr('الأصناف · القطع', 'Lines · Pieces'), String(lines.length) + ' · ' + String(Math.round(pieces * 100) / 100), document.documentElement.dir === 'ltr' ? 'ltr' : 'rtl']];
 if (hasDisc) { rows.push([tr('قبل الخصم', 'Before discount'), txt('displaySubtotal')]); rows.push([tr('الخصم', 'Discount'), txt('displayDiscount')]); }

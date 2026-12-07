@@ -98,11 +98,11 @@
     card.hidden = !lines.length;
     if (!lines.length) return;
     var discRow = document.getElementById('discountRow');
-    if (wide && !(discRow && discRow.style.display !== 'none')) { card.hidden = true; return; }
     var hasDisc = !!(discRow && discRow.style.display !== 'none'); /* QA2 #4: the rail hides that row by CSS (total once), so only its own on/off state counts */
     /* SALE-CLEAN (owner 2026-12-07): on wide screens no «الأصناف · القطع» row (the table shows the lines); the card is only for a
        discount there. Tablets keep the row (review #6). */
     var wide = !!(window.matchMedia && window.matchMedia('(min-width:1200px)').matches);
+    if (wide && !hasDisc) { card.hidden = true; return; }
     var pieces = lines.reduce(function (s, l) { var q = Number(l.qty); return s + (isFinite(q) ? q : 0); }, 0);
     var rows = wide ? [] : [[tr('الأصناف · القطع', 'Lines · Pieces'), String(lines.length) + ' · ' + String(Math.round(pieces * 100) / 100), document.documentElement.dir === 'ltr' ? 'ltr' : 'rtl']];
     // v3: «قبل الخصم» only when there is a discount — otherwise it repeats the total under it
