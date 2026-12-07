@@ -3,6 +3,12 @@
 > **Start with `CURRENT.md`** (about 40 lines: priorities, who is on what, open PRs, breakages, what waits on the owner). This file is the history and evidence archive: read only the section for your task (search its issue or PR number, or read the last 60 lines), not the whole file. Nothing here is deleted.
 
 Last documented: 2026-11-05 (Asia/Riyadh). This document is a handoff, not proof of current CI status. Verify GitHub before making changes.
+## WA-ANDROID (2026-12-07) — composer hidden on the owner's Android phone
+- Owner's screenshot (home-screen app on Android): no composer, newest messages cut under the navigation bar.
+- Cause: app/020 `fit()` (UX413 iPhone band fix) used screen.height for any standalone page; on Android screen.height also counts the status and navigation bars. Now only when `navigator.standalone === true` (iOS).
+- Test: tests/ux/wa-android.mjs (Android standalone fits innerHeight; iPhone keeps 844). Preview walite7 (on uxsale38).
+- Rollback: preview → uxsale38.
+
 ## WA-READS (2026-12-06) — the account ran out of D1's free daily reads
 - 2026-12-06 ~17:40 UTC every D1 query on the account (staging, production, elsousy-fast) answered «exceeded D1's free tier daily row read limit» (5M rows/day) until 00:00 UTC. The WhatsApp page showed «تعذّر تحميل المحادثات». Incoming Meta webhooks got 500, so Meta retries them (up to 7 days): no message lost.
 - Cause (D1 query analytics): every open WhatsApp page re-read the whole list every 4 s (COUNT per chat ~2.4k rows + WA-SPEED window query ~9k rows); per-chat polls; media retry scanning the table every minute.
