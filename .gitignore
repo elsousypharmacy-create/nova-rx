@@ -7,3 +7,6 @@ test-results/
 
 # DLV-02 local delivery server data
 .nova/delivery-dev/
+
+# QA screenshots are run outputs, not source (cleanup 2026-12-07)
+.nova/**/*.png

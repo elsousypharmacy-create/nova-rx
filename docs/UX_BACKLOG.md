@@ -38,7 +38,7 @@ Out of scope (product gaps, not UX): stock ledger, RBAC, returns, purchasing, ba
 
 ## How to work (rules)
 1. One batch per branch, one draft PR. Re-verify each ID on `main` first; record "not reproducible" instead of changing code.
-2. Each batch: minimal edits to `index.html`, a Playwright check per ID, run the four baseline checks above, update `BUILD_REPORT.md`/`HANDOFF.md`.
+2. Each batch: minimal edits to `index.html`, a Playwright check per ID, run the four baseline checks above, update `HANDOFF.md`.
 3. Test at 1440×900, 1194×834, 834×1112 and 390×844. Arabic RTL default, Black Edition kept.
 4. No merge or deploy without owner approval.
 

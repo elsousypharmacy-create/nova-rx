@@ -38,6 +38,9 @@ Last updated: 2026-12-07 (receiving + «طلب» rails as rows + shift back row,
 - Sale clean (2026-12-07, Claude): rail = customer, shift note when closed, discount, total, pay; table item | total | qty | ✕; no logo/search icon/«الوردية» tab on wide screens («الوردية» first in الحسابات); search results trimmed. Review: `docs/team/reviews/2026-12-07-sale-clean-review.md`.
 - RCV-WHITE + SHIFT-BACK (2026-12-07, Claude, local only, owner: desktop ≥1200 only until he says): «الطلبيات › استلام» rail white with field rows + total/button at the bottom; «الحسابات» back row on the shift rail. Test `tests/ux/rcv-white-shift-back.mjs`; preview `uxsale37`; review `docs/team/reviews/2026-12-07-rcv-white-shift-back-review.md`. NEEDS-ROWS: «طلب» rail the same (filter rows, «الموردين» row, «تكفي» 158px field; `purchases.css`), test `tests/ux/needs-rows.mjs`, preview `uxsale38`, review `docs/team/reviews/2026-12-07-needs-rows-review.md`.
 
+## Cleanup 2026-12-07 (Claude, owner «نضف و نظم»)
+- README rewritten (Egypt, real deploy map); `BUILD_REPORT.md`, `QA-REPORT.md`, `KIMI_CONTEXT.md` → `docs/archive/root-2026-11/`; 6 one-off probe workflows (aumet-*, kimi, poc-kimi, push-probe) → `docs/archive/workflows/*.disabled`; 292 QA screenshots under `.nova/` removed from git (`.gitignore`). No app/backend code changed. API production deploy: dry run green 2026-12-07 (run 47839542177), real run waits for the owner.
+
 ## Open PRs
 - Check GitHub for legacy draft PRs (`#553`, `#566`) and issues (`#545`, `#550`) before acting.
 
