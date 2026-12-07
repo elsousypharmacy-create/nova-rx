@@ -129,7 +129,8 @@ await t('scanning a hostile-named item by barcode or by code never runs its mark
   for (const q of ['6221000000002', '777002']) {
     await page.locator('#mainSearchInput').fill(q); await page.locator('#mainSearchInput').press('Enter'); await page.waitForTimeout(350);
     assert.equal(await page.evaluate(() => window.__pwned), undefined, 'onerror ran after scanning ' + q);
-    assert.ok((await page.locator('.toast').innerText()).includes('<img src=x'), 'the toast shows the tag as text for ' + q);
+    // SALE-CLEAN (owner 2026-12-07): adding an item no longer shows a toast; the name must reach the invoice as text
+    assert.ok((await page.locator('#invoiceTableBody').innerText()).includes('<img src=x'), 'the invoice shows the tag as text for ' + q);
   }
   // Customer mode (F3) has two more scan paths with their own toasts: typing-speed match (handleSearchInput) and Enter.
   for (const q of ['6221000000002', '12345']) {
@@ -139,11 +140,11 @@ await t('scanning a hostile-named item by barcode or by code never runs its mark
     await page.locator(box).fill(q); await page.waitForTimeout(350);
     if (await page.locator(box).isVisible() && await page.locator(box).inputValue() !== '') { await page.locator(box).press('Enter'); await page.waitForTimeout(350); }
     assert.equal(await page.evaluate(() => window.__pwned), undefined, 'onerror ran after customer-mode scan ' + q);
-    const toast = await page.locator('.toast').innerText();
+    const toast = (await page.locator('.toast').count()) ? await page.locator('.toast').last().innerText() : '';
     // Since «speed up new sales» (#546) Enter in customer mode links the ONE customer a query matches. «12345» is also a customer's number in the demo data,
     // so it now links that customer (the hostile product is not scanned on that path); the product-scan toast stays covered by the first query.
     if (q === '12345') assert.ok(toast.includes('تم ربط العميل') && !toast.includes('<'), 'a query that matches exactly one customer links it: ' + toast);
-    else assert.ok(toast.includes('<img src=x'), 'customer-mode toast shows the tag as text for ' + q);
+    else assert.ok(toast.includes('<img src=x') || (await page.locator('#invoiceTableBody').innerText()).includes('<img src=x'), 'customer-mode scan shows the tag as text (toast or invoice) for ' + q);
   }
   await ctx.close();
 });

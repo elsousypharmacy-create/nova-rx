@@ -995,6 +995,7 @@ html body #novaPageView .rep-top>.rep-pill:not(#ux0#ux1#ux2#ux3#ux4#ux5),html bo
    no empty «ملاحظات التسليم (0)» and no «تحديث التطبيق» (updates are automatic) in «⋯» */
 html body #invoiceTableBody .qty-control>.nova-frac-btn.nx-one-unit:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-tag[data-hl=barcode]:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-stock[data-stock-known=false]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important} /* replaces the grey «الرصيد غير معروف» chip of FIX-ALL (owner: not used) */
+html body #suggestionsBox.nx-code-q .suggestion-item .sugg-meta>.sugg-tag[data-hl=barcode]:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){display:inline-block!important;visibility:visible!important} /* typed digits: show the matched code */
 html body #novaSaleMoreMenu .nsn-empty-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #higMoreRefresh:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
 html body :is(#higMoreTools,#nxShiftNote):not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
 @media (max-width:1199.98px){html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}}

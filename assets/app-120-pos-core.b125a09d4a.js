@@ -1353,6 +1353,7 @@ return;
 }
 
 const q = state.searchQuery;
+elements.suggestionsBox.classList.toggle("nx-code-q", /^\s*\d{3,}\s*$/.test(String(q || "")));
 const heading = state.mode === "CUSTOMER"
 ? `<div class="sugg-sub" style="padding:8px 12px">${novaEn() ? "No customer with this name — matching medicines" : "مفيش عميل بالاسم ده — أصناف مطابقة"}</div>`
 : "";
