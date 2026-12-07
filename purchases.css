@@ -1521,3 +1521,24 @@ html body .pur-hist-ws .pur-hist-side .pur-hist-chip:not(#nx0#nx1) .val{color:in
  html.pur-shell[data-nx-page=purchases] .needs-tools .needs-tool:not(#nx0):not(#nx1):not(#nx2){width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important}
  html.pur-shell[data-nx-page=purchases] :is(#needsSearchBox,#needsSearchField,.pur-hist-search-wrap):not(#nx0):not(#nx1):not(#nx2){height:48px!important;min-height:48px!important;box-sizing:border-box;background:#fff!important}
 }
+
+/* ===== NEEDS-ROWS (owner 2026-12-07 «اعمله», desktop >=1200 only): the «طلب» rail like the receiving and sale rails —
+   خلصانين / نواقص are filter rows (dot + name right, count left) instead of two boxed tiles; «الموردين» is a list row that
+   opens its window (value + ‹ at the end); «تكفي» is a label + one 158px field. Rows of one group split by a thin line. */
+@media (min-width:1200px){
+html[data-nx-page=purchases] body #needsRailOpen>.needs-cnt2:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:column!important;gap:0!important}
+html[data-nx-page=purchases] body #needsRailOpen>.needs-cnt2>.needs-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;height:44px!important;min-height:44px!important;padding:0 8px!important;border:0!important;border-bottom:1px solid #e3e8ee!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#1d1d1f!important;font-size:14px!important;font-weight:600!important}
+html[data-nx-page=purchases] body #needsRailOpen>.needs-cnt2>.needs-cnt b:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important;font-weight:700!important;line-height:1!important}
+html[data-nx-page=purchases] body #needsRailOpen>.needs-cnt2>.needs-cnt:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#eef1f5!important}
+html[data-nx-page=purchases] body #needsRailOpen>.needs-cnt2>.needs-cnt[aria-pressed=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f4fa!important;color:#00537a!important;box-shadow:inset 3px 0 0 #0071a4!important}
+html[data-nx-page=purchases] body #needsRailOpen>.needs-rail-h:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:36px!important;margin:6px 8px 0!important;padding:0 0 4px!important}
+html[data-nx-page=purchases] body #needsRailOpen>.needs-inline-ctrls:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:0!important}
+html[data-nx-page=purchases] body #needsRailOpen .needs-inline-ctrls>.needs-sel:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;height:auto!important;min-height:52px!important;padding:6px 8px!important;border:0!important;border-bottom:1px solid #e3e8ee!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#1d1d1f!important}
+html[data-nx-page=purchases] body #needsRailOpen #inlineSupplierBtn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#eef1f5!important}
+html[data-nx-page=purchases] body #needsRailOpen #inlineSupplierBtn>b:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:end;font-size:14px;font-weight:600}
+html[data-nx-page=purchases] body #needsRailOpen .needs-inline-ctrls>.needs-sel>span:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:none;font-size:13px!important;font-weight:400!important;color:#525c68!important}
+html[data-nx-page=purchases] body #needsRailOpen .needs-sel-wrap:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:space-between!important}
+html[data-nx-page=purchases] body #needsRailOpen .needs-sel-wrap #coverageSelect:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 158px!important;width:158px!important;height:38px!important;min-height:38px!important;padding:0 12px!important;border:1px solid #d5dbe2!important;border-radius:8px!important;background-color:#fff!important;box-shadow:none!important;font-size:14px!important;font-weight:600!important;color:#1d1d1f!important}
+html[data-nx-page=purchases] body #needsRailOpen .needs-sel-wrap #coverageSelect:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#0071a4!important;box-shadow:0 0 0 3px rgba(0,113,164,.18)!important;outline:0}
+html[data-nx-page=purchases] body #needsRailOpen>.needs-g2:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:12px!important}
+}
