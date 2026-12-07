@@ -23,7 +23,7 @@ const shape = () => {
   const out = document.getElementById('counterOutBtn'), low = document.getElementById('counterLowBtn');
   const lowB = low.querySelector('b').getBoundingClientRect(), lowL = low.querySelector('span').getBoundingClientRect();
   return { out: box(out), low: box(low), stacked: low.getBoundingClientRect().top >= out.getBoundingClientRect().bottom - 1, countLeft: lowB.right < lowL.left,
-    sup: box(document.getElementById('inlineSupplierBtn')), cov: box(document.querySelector('.needs-sel-wrap')), sel: box(document.getElementById('coverageSelect')) };
+    sup: box(document.getElementById('inlineSupplierBtn')), cov: box(document.querySelector('.needs-sel-wrap')), sel: box(document.getElementById('coverageSelect')), countX: Math.round(lowB.left) };
 };
 try {
   {
@@ -37,10 +37,11 @@ try {
     assert.ok(s.countLeft, 'count sits at the end (left) of its row');
     assert.ok(s.out.h >= 44 && s.low.h >= 44, 'filter rows are 44px');
     assert.equal(s.sel.w, 158, '«تكفي» field is 158px like the receiving fields');
+    assert.ok(s.sel.x === s.low.x && s.countX === s.low.x && s.sup.x === s.low.x, 'field, counts and rows start on one edge (review: was 8px inside) ' + JSON.stringify([s.sel.x, s.countX, s.sup.x, s.low.x]));
     // filter still works: pressing «نواقص» marks it and shows the pressed row colour
     await f.click('#counterLowBtn'); await f.waitForTimeout(200);
-    const pr = await f.evaluate(() => ({ p: document.getElementById('counterLowBtn').getAttribute('aria-pressed'), bg: getComputedStyle(document.getElementById('counterLowBtn')).backgroundColor }));
-    assert.equal(pr.p, 'true', '«نواقص» filter toggles'); assert.equal(pr.bg, 'rgb(230, 244, 250)', 'pressed row is light blue');
+    const pr = await f.evaluate(() => ({ p: document.getElementById('counterLowBtn').getAttribute('aria-pressed'), bg: getComputedStyle(document.getElementById('counterLowBtn')).backgroundColor, n: getComputedStyle(document.getElementById('countLowStock')).color }));
+    assert.equal(pr.p, 'true', '«نواقص» filter toggles'); assert.equal(pr.n, 'rgb(146, 64, 14)', 'pressed count is dark enough (4.5:1 on light blue)'); assert.equal(pr.bg, 'rgb(230, 244, 250)', 'pressed row is light blue');
     await f.click('#counterLowBtn'); await f.waitForTimeout(150);
     assert.deepEqual(errors, [], 'no page errors');
     console.log('  ok 1366 rows', JSON.stringify({ out: s.out.h, sup: s.sup.h, sel: s.sel.w }));
