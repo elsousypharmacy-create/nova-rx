@@ -20,7 +20,9 @@
     { id: 'higMoreHold', src: 'holdCurrentInvoice', ar: 'تعليق الفاتورة', en: 'Hold invoice', phone: true },
     { id: 'higMoreHeld', src: 'btnHeldInvoices', ar: 'الفواتير المعلقة', en: 'Held invoices', phone: true, count: 'heldInvoiceCount' },
     { id: 'higMoreShift', src: 'novaShiftClock', ar: 'الوردية', en: 'Shift', phone: true },
-    { id: 'higMoreRefresh', src: 'btnRefreshApp', ar: 'تحديث التطبيق والأسعار', en: 'Update app & prices', phone: false }
+    { id: 'higMoreRefresh', src: 'btnRefreshApp', ar: 'تحديث التطبيق والأسعار', en: 'Update app & prices', phone: false },
+    /* SALE-CLEAN (owner 2026-12-07): the top-bar search icon left; its pages-and-tools search (Ctrl+K) is here (525 CSS: wide screens) */
+    { id: 'higMoreTools', src: 'novaToolsTab', ar: 'بحث في الصفحات والأدوات (Ctrl+K)', en: 'Search pages & tools (Ctrl+K)', phone: false }
   ];
   function label(it) {
     var b = document.getElementById(it.id); if (!b) return;
@@ -93,20 +95,20 @@
     }
     var lines = [];
     try { lines = window.novaCartItems ? window.novaCartItems() : []; } catch (e) { lines = []; }
-    var pieces = lines.reduce(function (s, l) { var q = Number(l.qty); return s + (isFinite(q) ? q : 0); }, 0);
     card.hidden = !lines.length;
     if (!lines.length) return;
     var discRow = document.getElementById('discountRow');
+    if (wide && !(discRow && discRow.style.display !== 'none')) { card.hidden = true; return; }
     var hasDisc = !!(discRow && discRow.style.display !== 'none'); /* QA2 #4: the rail hides that row by CSS (total once), so only its own on/off state counts */
-    var rows = [
-      /* FIX-ALL (Ive #9): lines and pieces on one row */
-      /* the two numbers follow the label's reading order (Arabic: lines on the right) — Ive re-check */
-      [tr('الأصناف · القطع', 'Lines · Pieces'), String(lines.length) + ' · ' + String(Math.round(pieces * 100) / 100), document.documentElement.dir === 'ltr' ? 'ltr' : 'rtl']
-    ];
+    /* SALE-CLEAN (owner 2026-12-07): on wide screens no «الأصناف · القطع» row (the table shows the lines); the card is only for a
+       discount there. Tablets keep the row (review #6). */
+    var wide = !!(window.matchMedia && window.matchMedia('(min-width:1200px)').matches);
+    var pieces = lines.reduce(function (s, l) { var q = Number(l.qty); return s + (isFinite(q) ? q : 0); }, 0);
+    var rows = wide ? [] : [[tr('الأصناف · القطع', 'Lines · Pieces'), String(lines.length) + ' · ' + String(Math.round(pieces * 100) / 100), document.documentElement.dir === 'ltr' ? 'ltr' : 'rtl']];
     // v3: «قبل الخصم» only when there is a discount — otherwise it repeats the total under it
     if (hasDisc) { rows.push([tr('قبل الخصم', 'Before discount'), txt('displaySubtotal')]); rows.push([tr('الخصم', 'Discount'), txt('displayDiscount')]); }
     var h = '<h3 class="hig-rail-sum-t">' + tr('ملخص الفاتورة', 'Invoice summary') + '</h3><dl>';
-    rows.forEach(function (r, i) { h += '<div class="hig-rs-row' + (i === 2 ? ' hig-rs-disc' : '') + '"><dt>' + r[0] + '</dt><dd dir="' + (r[2] || 'ltr') + '">' + r[1] + '</dd></div>'; });
+    rows.forEach(function (r, i) { h += '<div class="hig-rs-row' + (i === rows.length - 1 && hasDisc ? ' hig-rs-disc' : '') + '"><dt>' + r[0] + '</dt><dd dir="' + (r[2] || 'ltr') + '">' + r[1] + '</dd></div>'; });
     card.innerHTML = h + '</dl>';
   }
   var sumTimer = 0;

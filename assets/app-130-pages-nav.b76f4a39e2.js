@@ -1489,6 +1489,15 @@ try { v.scrollTop = 0; window.scrollTo(0, 0); } catch (e) {}
 secs.appendChild(b);
 });
 v.dataset.rsec = cur; v.classList.add('nx-rep');
+var shTab = document.querySelector('.nova-nav .nova-tab[data-page="shift"]');
+if (shTab) {
+var shb = document.createElement('button'); shb.type = 'button'; shb.className = 'nx-item nx-rep-shift'; shb.hidden = shTab.hidden;
+window.addEventListener('nova-nav-roles', function () { var t = document.querySelector('.nova-nav .nova-tab[data-page="shift"]'); shb.hidden = !t || t.hidden; });
+shb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span>';
+shb.lastChild.textContent = T('الوردية', 'Shift');
+shb.addEventListener('click', function () { var t = document.querySelector('.nova-nav .nova-tab[data-page="shift"]'); if (t) t.click(); });
+secs.insertBefore(shb, secs.firstChild);
+}
 repFill(v);
 if (seg) {
 var top = document.createElement('div'); top.className = 'rep-top'; top.setAttribute('role', 'group'); top.setAttribute('aria-label', T('الفترة', 'Period'));
@@ -1744,6 +1753,7 @@ window.novaTools = { open: open, back: back, palette: palette, title: title, TOO
 function arrange() {
 var t = tab(), tools = document.querySelector('.nova-nav-row .nova-top-tools'), gear = tools && tools.querySelector('.nova-tab-gear');
 if (!t || !tools || innerWidth < 781) return;
+if (!t.id) t.id = 'novaToolsTab';
 if (!t.classList.contains('nova-tab-tools')) { t.classList.add('nova-tab-tools'); t.innerHTML = ICO; t.title = en() ? 'Search (Ctrl+K)' : 'بحث'; t.setAttribute('aria-label', en() ? 'Search' : 'بحث'); t.setAttribute('aria-haspopup', 'dialog'); }
 if (t.parentElement !== tools) tools.insertBefore(t, gear || null);
 }

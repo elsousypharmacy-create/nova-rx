@@ -425,6 +425,19 @@
       if (tab.getAttribute('data-shift') !== st) tab.setAttribute('data-shift', st);
       if (tab.title !== tip) tab.title = tip;
     }
+    /* SALE-CLEAN (owner 2026-12-07): «الوردية» left the top bar (wide screens, 525 CSS) for الحسابات; a closed shift shows one
+       orange line in the sale rail that opens it. Nothing when the shift is open or the role may not open it. */
+    var box = document.querySelector('.customer-sidebar .nova-rail-box'), note = document.getElementById('nxShiftNote');
+    if (box) {
+      if (!note) {
+        note = document.createElement('button'); note.type = 'button'; note.id = 'nxShiftNote'; note.className = 'nx-shift-note';
+        note.addEventListener('click', function () { var t = document.querySelector('.nova-nav .nova-tab[data-page="shift"]'); if (t) t.click(); });
+        var cust = box.querySelector('.nova-rail-cust'); box.insertBefore(note, cust ? cust.nextSibling : box.firstChild);
+      }
+      var txt = en() ? 'Shift is closed — open it' : 'الوردية مقفولة — افتحها', hide = !!s || !tab || tab.hidden;
+      if (note.textContent !== txt) note.textContent = txt;
+      if (note.hidden !== hide) note.hidden = hide;
+    }
     var wrap = document.querySelector('.nova-more-wrap'); if (!wrap || !wrap.parentNode) return;
     var b = document.getElementById('novaShiftClock');
     if (!b) {
@@ -441,6 +454,7 @@
   function init() {
     render(); setInterval(render, 15000);
     window.addEventListener('storage', render);
+    window.addEventListener('nova-nav-roles', render); /* review #4: the closed-shift note follows the role */
     document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
     document.addEventListener('click', function () { setTimeout(render, 400); }, true);
   }

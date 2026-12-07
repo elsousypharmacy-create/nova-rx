@@ -1139,8 +1139,10 @@
         showToast("تم التراجع.");
         return true;
       }
-      function showUndoToast(msg, restore, onExpire) {
+      function showUndoToast(msg, restore, onExpire, silent) {
         expireUndo();
+        /* SALE-CLEAN (owner 2026-12-07): adding an item shows no toast (a scanner sale flashed one per item); Ctrl+Z still undoes it */
+        if (silent) { pendingUndo = { restore, onExpire, toast: null, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) }; return; }
         showToast(msg);
         const toast = elements.toastContainer.lastElementChild;
         const btn = document.createElement("button");
@@ -1155,6 +1157,8 @@
         pendingUndo = { restore, onExpire, toast, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) };
       }
       document.addEventListener("keydown", e => {
+        const ae = document.activeElement; /* review #3: Ctrl+Z inside a field with text undoes the typing, not the cart */
+        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.value) return;
         if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && pendingUndo && pendingUndo.page === (document.body.dataset.activePage || "")) {
           e.preventDefault();
           runUndo();
@@ -1403,11 +1407,14 @@
         elements.suggestionsBox.innerHTML = heading + matches.map((prod, idx) => {
           const str = extractStrength(prod), pk = extractPack(prod), gen = prod.generic || prod.activeIngredient || "";
           const measureNote = sourceMeasureNeedsReview(str) ? (novaEn() ? 'Source value — verify pack/strength' : 'قيمة من المصدر — راجع العبوة والتركيز') : (novaEn() ? 'Source description' : 'وصف المصدر');
-          const sub = [
-            gen ? `<span class="sugg-generic">${highlightText(gen, q)}</span>` : "",
-            str ? `<span class="sugg-strength" data-hl="strength" title="${escH(measureNote)}">${highlightText(str, q)} <small>${escH(measureNote)}</small></span>` : "",
-            pk && pk !== str ? `<span class="sugg-pack" data-hl="pack">${highlightText(pk, q)}</span>` : ""
-          ].filter(Boolean).join(" • ");
+          /* SALE-CLEAN (owner 2026-12-07): strength/pack that the name already shows are kept in the DOM but hidden (no «200مج •» line) */
+          const nmFlat = String(prod.name || "").replace(/\s+/g, ""), inName = v => !!v && nmFlat.includes(String(v).replace(/\s+/g, ""));
+          const subParts = [
+            gen ? [`<span class="sugg-generic">${highlightText(gen, q)}</span>`, false] : null,
+            str ? [`<span class="sugg-strength" data-hl="strength" title="${escH(measureNote)}"__H__>${highlightText(str, q)} <small>${escH(measureNote)}</small></span>`, inName(str)] : null,
+            pk && pk !== str ? [`<span class="sugg-pack" data-hl="pack"__H__>${highlightText(pk, q)}</span>`, inName(pk)] : null
+          ].filter(Boolean);
+          const sub = subParts.filter(x => !x[1]).map(x => x[0].replace("__H__", "")).join(" • ") + subParts.filter(x => x[1]).map(x => x[0].replace("__H__", " hidden")).join("");
           return `
           <div class="suggestion-item ${idx === state.selectedIndex ? 'selected' : ''}" data-idx="${idx}">
             <div class="sugg-product-text">
@@ -1800,7 +1807,7 @@
             return conv;
           }
         }
-        showUndoToast(addedPrefix() + escH(dispName(product.name)), () => restoreCart(undoSnap));
+        showUndoToast(addedPrefix() + escH(dispName(product.name)), () => restoreCart(undoSnap), null, true);
         return conv;
       }
       let cartLineSeq = 0;
@@ -2257,6 +2264,9 @@
         }
         return Math.round(segs.reduce((s, g) => s + (g.qty * g.price), 0) * 100) / 100;
       }
+      const splitCache = new Map(); // SALE-CLEAN: productId -> can be sold by strip/tablet
+      window.addEventListener("nova-catalog", () => splitCache.clear());
+      window.addEventListener("storage", () => splitCache.clear());
       function renderInvoice() {
         persistActiveInvoice();
         document.body.classList.toggle("nova-cart-empty", state.invoiceLines.length === 0);
@@ -2299,6 +2309,17 @@
             const uf = Number(line.unitFactor) || 1;
             const isSplit = (curUnit !== "box" || uf > 1);
             const unitTxt = curUnit === "strip" ? (en ? "Strip" : "شريط") : (curUnit === "tablet" ? (en ? "Tab" : "قرص") : (en ? "Box" : "علبة"));
+            /* SALE-CLEAN (owner 2026-12-07): the unit button only on items that can be split (box/strip/tablet); a syrup is a box */
+            /* review (Torvalds #1): availableUnits reads the packaging store and scans the catalog — once per product, cached */
+            let canSplit = isSplit;
+            if (!canSplit) {
+              if (!splitCache.has(line.productId)) splitCache.set(line.productId, window.novaUnits.availableUnits((activeSearchIdx && (activeSearchIdx.byId.get(line.productId) || activeSearchIdx.byId.get(line.barcode))) || line).length > 1);
+              canSplit = splitCache.get(line.productId);
+            }
+            /* «13.50 × 2» only when it adds up to the line total exactly (no discount, no rounding of strips/fractions) — review #2 */
+            const eachPrice = segs.length > 1 ? null : (segs[0] ? segs[0].price : line.price);
+            const eachOk = eachPrice != null && Number(line.qty) !== 1 && !(line.discount > 0) && Math.abs(Number(eachPrice) * Number(line.qty) - lineTotal) < 0.005;
+            const eachTxt = eachOk ? `${Number(eachPrice).toFixed(2)} × ${line.qty}` : "";
             const fracLabel = curUnit === "fraction" ? `<span class="nova-frac-mini" dir="ltr"><b>${line.qty}</b><b>${uf}</b></span>` : (isSplit ? unitTxt : (en ? "Box" : "علبة"));
             const offNote = offCalc.lines[idx];
             if (offNote) lotHtml += `<div class="item-offer" data-offer-discount="${offNote.discount.toFixed(2)}" style="font-size:12px;color:#86efac;margin-top:2px">${en ? 'Offer: ' : 'عرض: '}${escH(offNote.name)} (−${offNote.discount.toFixed(2)})</div>`;
@@ -2318,13 +2339,13 @@
                     <button class="qty-btn" data-act="dec" data-id="${line.productId}" data-line-id="${eLid}">−</button>
                     <input type="text" class="qty-input" data-id="${line.productId}" data-line-id="${eLid}" value="${line.qty}">
                     <button class="qty-btn" data-act="inc" data-id="${line.productId}" data-line-id="${eLid}">+</button>
-                    <button type="button" class="nova-frac-btn${isSplit ? ' is-split' : ''}" data-act="frac" data-id="${line.productId}" data-line-id="${eLid}" aria-haspopup="dialog" title="${en ? 'Sell unit: box, strip, tablet or part of a box' : 'وحدة البيع: علبة أو شريط أو قرص أو جزء من العلبة'}">${fracLabel}</button>
+                    <button type="button" class="nova-frac-btn${isSplit ? ' is-split' : ''}${canSplit ? '' : ' nx-one-unit'}" data-act="frac" data-id="${line.productId}" data-line-id="${eLid}" aria-haspopup="dialog" title="${en ? 'Sell unit: box, strip, tablet or part of a box' : 'وحدة البيع: علبة أو شريط أو قرص أو جزء من العلبة'}">${fracLabel}</button>
                     <button type="button" class="btn-icon-del" data-act="del" data-id="${line.productId}" data-line-id="${eLid}" title="${en ? 'Remove item' : 'حذف الصنف'}" aria-label="${en ? 'Remove item' : 'حذف الصنف'}">×</button>
                   </div>
                 </td>
                 <td class="col-price">${segs.length > 1 ? segs.map(g => g.price.toFixed(2)).join(' / ') : (segs[0] ? segs[0].price : line.price).toFixed(2)}</td>
                 <td class="col-disc${line.discount > 0 ? "" : " no-disc"}" style="color:var(--text-dim);">${line.discount.toFixed(2)}</td>
-                <td class="col-total">${lineTotal.toFixed(2)}</td>
+                <td class="col-total"${eachTxt ? ` data-each="${eachTxt}"` : ""}>${lineTotal.toFixed(2)}</td>
               </tr>
             `;
           }).join("");

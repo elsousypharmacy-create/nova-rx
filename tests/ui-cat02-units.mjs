@@ -124,7 +124,9 @@ await t('fractional stock boundary: after selling 1 strip of a 1-box item, selli
 
 await t('unknown units and unavailable conversions are refused across UI, novaUnits, and novaStock', async () => {
   await addByBarcode(OTRIVIN);
-  await page.locator('#invoiceTableBody .nova-frac-btn').first().click();
+  // SALE-CLEAN (owner 2026-12-07): an item that cannot be split shows no unit button; its popover still refuses other units
+  assert.equal(await page.locator('#invoiceTableBody .nova-frac-btn').first().isVisible(), false, 'single-unit item has no unit button');
+  await page.locator('#invoiceTableBody .nova-frac-btn').first().evaluate(b => b.click());
   const opts = await page.locator('#novaFracPopover [data-frac-unit]').evaluateAll(o => o.map(x => x.dataset.fracUnit));
   assert.deepEqual(opts, [], 'spray product without strip/tablet packaging shows full-box-only note without split buttons');
   assert.ok(await page.locator('#novaFracPopover .nova-frac-none').isVisible(), 'full-box-only message shown');

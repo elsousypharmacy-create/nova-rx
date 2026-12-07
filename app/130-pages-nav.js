@@ -1512,6 +1512,18 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
         secs.appendChild(b);
       });
       v.dataset.rsec = cur; v.classList.add('nx-rep');
+      /* SALE-CLEAN (owner 2026-12-07): «الوردية» left the top bar on wide screens; it is the first entry here (525 CSS shows it
+         only there). It opens the same shift page as the hidden tab, so permissions stay the tab's (hidden tab = no entry). */
+      var shTab = document.querySelector('.nova-nav .nova-tab[data-page="shift"]');
+      if (shTab) {
+        var shb = document.createElement('button'); shb.type = 'button'; shb.className = 'nx-item nx-rep-shift'; shb.hidden = shTab.hidden;
+        /* review #4: roles can change after the rail is built */
+        window.addEventListener('nova-nav-roles', function () { var t = document.querySelector('.nova-nav .nova-tab[data-page="shift"]'); shb.hidden = !t || t.hidden; });
+        shb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span>';
+        shb.lastChild.textContent = T('الوردية', 'Shift');
+        shb.addEventListener('click', function () { var t = document.querySelector('.nova-nav .nova-tab[data-page="shift"]'); if (t) t.click(); });
+        secs.insertBefore(shb, secs.firstChild);
+      }
       repFill(v);
       // REP-DASH (owner 2026-11-29, like his pharmacy dashboard): period pills on the first line of the page, «…» opens the
       // other periods + custom range; the rail keeps the four sections and the green print button.
@@ -1778,6 +1790,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   function arrange() {
     var t = tab(), tools = document.querySelector('.nova-nav-row .nova-top-tools'), gear = tools && tools.querySelector('.nova-tab-gear');
     if (!t || !tools || innerWidth < 781) return;
+    if (!t.id) t.id = 'novaToolsTab'; /* SALE-CLEAN: the «⋯» menu item clicks it */
     if (!t.classList.contains('nova-tab-tools')) { t.classList.add('nova-tab-tools'); t.innerHTML = ICO; t.title = en() ? 'Search (Ctrl+K)' : 'بحث'; t.setAttribute('aria-label', en() ? 'Search' : 'بحث'); t.setAttribute('aria-haspopup', 'dialog'); }
     if (t.parentElement !== tools) tools.insertBefore(t, gear || null);
   }

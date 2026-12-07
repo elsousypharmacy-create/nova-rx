@@ -1,5 +1,5 @@
 # NOVA Rx — CURRENT (snapshot, 60 lines max; read this, not all of HANDOFF.md)
-Last updated: 2026-12-07 (top bar + left rail; 26/26 complete + post-audit Design/QA Critical+High fixes & prominent WhatsApp pill verified locally; pushed 2026-12-06 `51214f9`, production NOT deployed). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
+Last updated: 2026-12-07 (sale clean + top bar + left rail; 26/26 complete + post-audit Design/QA Critical+High fixes & prominent WhatsApp pill verified locally; pushed 2026-12-06 `51214f9`, production NOT deployed). GitHub `main` wins; old log: `docs/archive/current-history/CURRENT-until-2026-11-23.md`.
 
 ## Boot order
 1. `AGENTS.md`  2. `CURRENT.md`  3. Relevant section of `HANDOFF.md` + Issue #87  4. `docs/skills/nova/SKILL.md`  5. `docs/ERP_MASTER_PLAN.md` & `reports/erp-roadmap.json` for scope/acceptance. Related: `docs/procurement/SUPPLIER_OPERATION_RECONCILIATION_DESIGN.md`, `.github/workflows/deploy-worker.yml`, `tests/unit/worker-gemini-route.check.mjs`.
@@ -35,6 +35,7 @@ Last updated: 2026-12-07 (top bar + left rail; 26/26 complete + post-audit Desig
 - Sale screen v3 layout (2026-12-06, Claude): one top bar (WhatsApp once), full-width search, one-line results with chips, rail with open discount field + 36px total + 72px «ادفع F9», undo scoped to page. v3.1: discount rows only with a discount, segmented qty, receipt footer. Report `docs/ux/SALE-V3-2026-12-06.md`.
 - Pages round 1 (2026-12-06, Claude): «الطلبيات» gets the rail frame, list pages share one search/table rhythm, invoices/accounts period buttons unified, return window light colours. Report `docs/ux/PAGES-1-2026-12-06.md`; 3 reviews + fixes in `docs/team/reviews/2026-12-06-sale-v3-pages1-*.md` (364a4f8). Size: owner chose «قلّل» — PERF-08 build drops leading indentation (`tools/strip-comments.mjs`), ratchet +6.56% → +1.52% with the limit unchanged. Fix-all batch (owner «صلحهم كلهم»): QA 6 double scan, QA 7, design leftovers, EN text; 3 reviews + fixes in `docs/team/reviews/2026-12-06-fixall-*.md`.
 - Top bar round (2026-12-07, Claude): one top bar on every page (WhatsApp green, stickers in «⋯», shift state = dot on «الوردية»), one 48px second row on every desktop page, orders sub-tabs in the rail, rail on the LEFT by default (`nova-rail-side=right` restores). 11 hidden CI tests updated + 2 real fixes (language buttons, printer chip 44px). Reviews: `docs/team/reviews/2026-12-07-topbar-reviews.md`; preview `uxsale34`.
+- Sale clean (2026-12-07, Claude): rail = customer, shift note when closed, discount, total, pay; table item | total | qty | ✕; no logo/search icon/«الوردية» tab on wide screens («الوردية» first in الحسابات); search results trimmed. Review: `docs/team/reviews/2026-12-07-sale-clean-review.md`.
 
 ## Open PRs
 - Check GitHub for legacy draft PRs (`#553`, `#566`) and issues (`#545`, `#550`) before acting.

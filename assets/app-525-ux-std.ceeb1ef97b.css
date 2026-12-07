@@ -837,3 +837,30 @@ html body #novaPageView .inv-go-receive:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:48p
 html body #novaPageView>.rep-top:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-top:3px!important}
 html body #novaPageView .rep-top>.rep-pill:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #novaPageView .rep-top>.rep-per>.rep-pill:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:48px!important;min-height:48px!important;border-radius:12px!important}
 }
+html body #invoiceTableBody .qty-control>.nova-frac-btn.nx-one-unit:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-tag[data-hl=barcode]:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-stock[data-stock-known=false]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body #novaSaleMoreMenu .nsn-empty-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #higMoreRefresh:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
+html body :is(#higMoreTools,#nxShiftNote):not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
+@media (max-width:1199.98px){html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}}
+html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+@media (min-width:1200px){
+html body .nova-nav-row>.nova-nav-brand:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .nova-top-tools>.nova-tab-tools:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .nova-nav .nova-tab[data-page="shift"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body .nova-nav-row>.nova-nav:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-left:10px!important}
+html body[data-nova-view=shift] .nova-nav .nova-tab[data-page="reports"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f4fa!important;color:#005f8a!important;box-shadow:inset 0 0 0 1px rgba(0,113,164,.25)!important}
+html body.nova-rail .nova-rail-foot #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0!important;padding-top:0!important;background:transparent!important}
+html body .customer-sidebar .nova-rail-tiles:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .customer-sidebar #activeSaleNumber:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body :is(#higMoreHold,#higMoreShift,#higMoreTools):not(#hg0#hg1#hg2#hg3#hg4){display:flex!important}
+html body .customer-sidebar #nxShiftNote:not([hidden]):not(#hg0#hg1#hg2#hg3#hg4){display:flex!important;align-items:center;justify-content:center;width:100%;height:44px;margin:0;padding:0 12px;border:1px solid #f3c98b;border-radius:12px;background:#fff6e8;color:#9a4d00;font:600 14px/1 Cairo,sans-serif;cursor:pointer}
+html body .customer-sidebar #nxShiftNote:hover:not(#hg0#hg1#hg2#hg3#hg4){background:#ffedd2}
+html body.nova-rail .pos-root .invoice-table tr:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:stretch}
+html body.nova-rail .pos-root .invoice-table :is(th,td):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:column;justify-content:center;box-sizing:border-box}
+html body.nova-rail .pos-root .invoice-table :is(th,td).col-item:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1;flex:1 1 auto!important;width:auto!important;min-width:0}
+html body.nova-rail .pos-root .invoice-table :is(th,td).col-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2;flex:0 0 130px!important;width:130px!important;min-width:130px!important;align-items:center;text-align:center}
+html body.nova-rail .pos-root .invoice-table :is(th,td).col-qty:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:3;flex:0 0 276px!important;width:276px!important;min-width:276px!important}
+html body.nova-rail .pos-root .invoice-table :is(th,td).col-price:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body.nova-rail .pos-root .invoice-table :is(th,td).col-disc:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2;flex:0 0 90px!important;width:90px!important;min-width:90px!important;align-items:center;text-align:center}
+html body.nova-rail .pos-root .invoice-table:not(:has(#invoiceTableBody td.col-disc:not(.no-disc))) :is(th,td).col-disc:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body.nova-rail .pos-root #invoiceTableBody .qty-control:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%}
+html body.nova-rail .pos-root #invoiceTableBody .qty-control>.btn-icon-del:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:auto!important}
+html body.nova-rail .pos-root #invoiceTableBody td.col-total[data-each]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:attr(data-each);display:block;margin-top:2px;font-size:12px;font-weight:400;color:#5b6774;direction:ltr}
+}

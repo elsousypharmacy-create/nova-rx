@@ -136,8 +136,8 @@ try {
     await shot(page, '02-payment-1366-after');
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     // hold two invoices -> the rail lists both with «رجّعها» + «حذف»; the held button opens no second popup
-    await page.locator('#holdCurrentInvoice').click(); await page.waitForTimeout(250);
-    await addByBarcode(page, [1]); await page.locator('#holdCurrentInvoice').click(); await page.waitForTimeout(300);
+    await page.evaluate(() => document.getElementById('holdCurrentInvoice').click()) /* SALE-CLEAN: «تعليق» is in «⋯» on wide screens */; await page.waitForTimeout(250);
+    await addByBarcode(page, [1]); await page.evaluate(() => document.getElementById('holdCurrentInvoice').click()) /* SALE-CLEAN: «تعليق» is in «⋯» on wide screens */; await page.waitForTimeout(300);
     assert.equal(await page.locator('.nova-rail-held .nova-rail-row').count(), 2, 'rail lists every held invoice');
     assert.equal(await page.locator('.nova-rail-held [data-rail-delete]').count(), 2, 'rail rows have a delete');
     await page.locator('#btnHeldInvoices').click(); await page.waitForTimeout(250);
@@ -153,7 +153,7 @@ try {
   // ---------- 3 + 4: phone held popup in Arabic, one digit style ----------
   {
     const { ctx, page } = await open({ width: 390, height: 844 });
-    await addByBarcode(page, [2, 1]); await page.locator('#holdCurrentInvoice').click(); await page.waitForTimeout(250);
+    await addByBarcode(page, [2, 1]); await page.evaluate(() => document.getElementById('holdCurrentInvoice').click()) /* SALE-CLEAN: «تعليق» is in «⋯» on wide screens */; await page.waitForTimeout(250);
     await page.locator('#btnHeldInvoices').click(); await page.waitForTimeout(250);
     assert.equal(await page.locator('#heldInvoicePanel').isHidden(), false, 'phone: held popup is the held UI');
     const txt = await page.locator('#heldInvoiceList').innerText();

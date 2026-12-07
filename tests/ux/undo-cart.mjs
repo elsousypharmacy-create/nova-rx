@@ -42,7 +42,7 @@ try {
   assert.equal(await rows(), 0, 'Ctrl+Z after expiry does nothing');
   // held invoice delete: no native dialog, undo restores
   await add(prods[0]);
-  await page.locator('#holdCurrentInvoice').click();
+  await page.evaluate(() => document.getElementById('holdCurrentInvoice').click()) /* SALE-CLEAN: «تعليق» is in «⋯» on wide screens */;
   // UI-BATCH1: on desktop (1280) the sale rail is the one held list; its «حذف» delegates to the app's delete (same undo)
   const railDel = page.locator('.nova-rail-held [data-rail-delete]');
   assert.equal(await railDel.count(), 1);
