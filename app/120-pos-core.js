@@ -1186,7 +1186,7 @@
       }
 
       function formatMoney(val) {
-        return (Math.max(0, val) || 0).toFixed(2) + " EGP";
+        return (Math.max(0, val) || 0).toFixed(2) + (document.documentElement.lang === "en" ? " EGP" : " ج.م"); /* EGYPT-AR: Arabic currency at the source, not only via the translator */
       }
 
       // --- SWITCH SEARCH MODE ---
@@ -1424,7 +1424,7 @@
               <div class="sugg-sub">${sub}</div>
             </div>
             <div class="sugg-meta">
-              <div class="sugg-price">${Number(prod.price || 0).toFixed(2)} EGP</div>
+              <div class="sugg-price">${Number(prod.price || 0).toFixed(2)}${(document.documentElement.lang === "en" ? " EGP" : " ج.م")}</div>
               <span class="sugg-stock" data-stock-known="${Number.isFinite(stockOf(prod))}" data-stock-zero="${stockOf(prod) <= 0}">${escH(searchStockLabel(prod))}</span>${searchExpHtml(prod)}
               <span class="sugg-tag" data-hl="barcode">${highlightText(prod.barcode, q)}</span>
             </div>
@@ -1742,7 +1742,7 @@
                 </div>
               </div>
               <div class="cust-purchase-side">
-                <span class="cust-purchase-price">${Number(price || 0).toFixed(2)} EGP</span>
+                <span class="cust-purchase-price">${Number(price || 0).toFixed(2)}${(document.documentElement.lang === "en" ? " EGP" : " ج.م")}</span>
                 <button class="btn-add-history" data-prod-id="${item.productId}" title="إضافة للفاتورة بالسعر الحالي" aria-label="إضافة ${escH(item.name)} للفاتورة">+</button>
               </div>
             </div>`;
@@ -2506,7 +2506,7 @@
 
         if (actualDiscount > 0) {
           elements.discountRow.style.display = "flex";
-          elements.displayDiscount.textContent = "\u2066-" + formatMoney(actualDiscount).replace(" EGP", "\u2069 EGP"); // isolate the signed number so RTL keeps the minus in front
+          elements.displayDiscount.textContent = "\u2066-" + formatMoney(actualDiscount).replace(/ (EGP|ج\.م)$/, "\u2069 $1"); // isolate the signed number so RTL keeps the minus in front
         } else {
           elements.discountRow.style.display = "none";
         }

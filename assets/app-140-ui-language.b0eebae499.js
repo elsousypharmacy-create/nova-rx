@@ -162,7 +162,7 @@ const enUx={'خصم بالنسبة':'Percent discount','خصم بالنسبة %'
 'التاريخ':'Date','المورد':'Supplier','رقم الفاتورة':'Invoice no.','الأصناف':'Items','الإجمالي':'Total','استلم':'Receive','مستني':'Waiting','وصل جزء':'Partly received','الفترة':'Period',
 'الفاتورة':'Invoice','سجل العميل':'Customer history','رجوع للكاشير':'Back to cashier','جارٍ تحميل المحادثات…':'Loading conversations…','تعذر تحميل المحادثات خلال 10 ثوانٍ.':'Could not load conversations within 10 seconds.','إعادة المحاولة':'Retry','تعذر تحميل النواقص خلال 15 ثانية.':'Could not load shortages within 15 seconds.','تعذر تحميل شاشة الاستلام خلال 15 ثانية.':'Could not load receiving screen within 15 seconds.','أوفلاين':'Offline','غير متصل بالإنترنت':'Offline','بدون إنترنت':'Offline'};
 for(const [k,v] of Object.entries(enUx))if(!(k in toEn))toEn[k]=v;
-const arExtra={'CHECKOUT':'ادفع','NET TOTAL':'الإجمالي','F9 / Pay':'F9','items)':'صنف)',
+const arExtra={'CHECKOUT':'ادفع','Enter: Select / Skip':'Enter: اختيار / تخطي','Printer: browser print':'الطابعة: طباعة المتصفح','Start New Sale (F2 / Enter)':'فاتورة جديدة (F2 / Enter)','NET TOTAL':'الإجمالي','F9 / Pay':'F9','items)':'صنف)',
 'Added to invoice:':'تمت الإضافة للفاتورة:','Scanned product added:':'تمت إضافة المنتج بالباركود:','Barcode match added:':'تمت الإضافة بالباركود:','Product added:':'تمت إضافة المنتج:',
 'Customer skipped (Walk-in). Switched to Product Scan mode.':'تم تخطي العميل (عميل عابر). تم التحويل لبحث المنتجات.','No customer found. Searching medicines instead.':'لا يوجد عميل بهذا البحث. جارٍ البحث عن الأدوية.',
 'Customer attached:':'تم ربط العميل:','Customer detached. Operating in Walk-in mode.':'تم فصل العميل. الفاتورة لعميل عابر.','Invalid quantity. Enter a number from 1 to 999.':'كمية غير صالحة. اكتب رقمًا من 1 إلى 999.',

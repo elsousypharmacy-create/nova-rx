@@ -142,7 +142,7 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
           <span id="offlineChip" class="offline-chip" role="status" aria-live="polite" hidden></span>
           <div id="modePill" class="status-pill customer-mode">
             <span class="dot" style="width:6px; height:6px; border-radius:50%; background:currentColor;"></span>
-            <span id="modePillText">Customer Search Mode</span>
+            <span id="modePillText">وضع البحث عن عميل</span>
           </div>
         </div>
 
@@ -150,9 +150,9 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
           <button id="btnSaleInvoices" class="btn nova-tab nova-sale-shortcut" data-page="invoices" type="button" title="الفواتير والمرتجعات" aria-label="الفواتير والمرتجعات"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>الفواتير</span></button>
           <button id="btnSaleCustomers" class="btn nova-tab nova-sale-shortcut" data-page="customers" type="button" title="العملاء والمديونيات" aria-label="العملاء والمديونيات"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>العملاء</span></button>
           <span class="nova-sale-sep" aria-hidden="true"></span>
-          <button id="btnNewSale" class="btn nova-new-sale" type="button" title="فاتورة جديدة (F2)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New Sale</span></button>
+          <button id="btnNewSale" class="btn nova-new-sale" type="button" title="فاتورة جديدة (F2)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>فاتورة جديدة</span></button>
           <button id="holdCurrentInvoice" class="btn nova-hold-action" type="button" title="تعليق الفاتورة الحالية" aria-label="تعليق الفاتورة الحالية"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16H6z"/><path d="M10 9v6m4-6v6"/></svg><span>تعليق</span></button>
-          <button id="btnHeldInvoices" class="btn nova-held-action" type="button" title="الفواتير المعلقة" aria-label="الفواتير المعلقة"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 8v8m4-8v8"/></svg><span>Held</span><span id="heldInvoiceCount" class="nova-held-count">0</span></button>
+          <button id="btnHeldInvoices" class="btn nova-held-action" type="button" title="الفواتير المعلقة" aria-label="الفواتير المعلقة"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 8v8m4-8v8"/></svg><span>معلقة</span><span id="heldInvoiceCount" class="nova-held-count">0</span></button>
           <button id="btnSaleLabels" class="btn nova-sale-labels" type="button" title="تصميم وطباعة استيكرات الأدوية" aria-label="طباعة استيكرات الأدوية"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><span>استيكرات الأدوية</span></button>
           <button id="btnSaleWa" class="btn nova-sale-wa" type="button" title="محادثات واتساب" aria-label="محادثات واتساب"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg><span>واتساب</span><b id="btnSaleWaBadge" hidden></b></button>
           <button id="btnAddLoyalty" class="btn nova-customer-action" type="button" title="إضافة أو تغيير العميل (F3)" aria-label="إضافة أو تغيير العميل"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/></svg></button>
@@ -160,18 +160,18 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
           <div class="nova-more-wrap">
             <button id="btnSaleMore" class="btn nova-more-action" type="button" aria-label="المزيد من الإجراءات" title="المزيد من الإجراءات" aria-expanded="false" aria-controls="novaSaleMoreMenu"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
             <div id="novaSaleMoreMenu" class="nova-more-menu" hidden>
-              <button id="btnHelpShortcuts" class="nova-more-item" type="button" title="عرض اختصارات الكيبورد (F1)">Keyboard Shortcuts (F1)</button>
+              <button id="btnHelpShortcuts" class="nova-more-item" type="button" title="عرض اختصارات الكيبورد (F1)">اختصارات الكيبورد (F1)</button>
             </div>
           </div>
         </div>
       </header>
 
-      <div id="heldInvoicePanel" class="nova-held-panel" hidden role="dialog" aria-label="الفواتير المعلقة"><div class="nova-held-heading"><strong>Held Invoices</strong><button id="closeHeldInvoices" type="button" aria-label="إغلاق">×</button></div><div id="heldInvoiceList" class="nova-held-list"></div></div>
+      <div id="heldInvoicePanel" class="nova-held-panel" hidden role="dialog" aria-label="الفواتير المعلقة"><div class="nova-held-heading"><strong>الفواتير المعلقة</strong><button id="closeHeldInvoices" type="button" aria-label="إغلاق">×</button></div><div id="heldInvoiceList" class="nova-held-list"></div></div>
 
       <div class="search-container">
         <div class="search-box-wrapper">
           <button type="button" id="searchModeTag" class="search-mode-tag product" title="التبديل بين البحث عن دواء وعميل" aria-label="تبديل وضع البحث">
-            Product
+            منتج
           </button>
           <input 
             type="text" 
@@ -184,7 +184,7 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
             autofocus
           >
           <div class="search-hints">
-            <span id="searchHintText">Enter: Select / Skip</span>
+            <span id="searchHintText">Enter: اختيار / تخطي</span>
             <kbd>Esc</kbd>
           </div>
         </div>
@@ -196,11 +196,11 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
         <table class="invoice-table">
           <thead>
             <tr>
-              <th class="col-item">Product & Description</th>
-              <th class="col-qty">Quantity</th>
-              <th class="col-price">Price</th>
-              <th class="col-disc">Discount</th>
-              <th class="col-total">Total</th>
+              <th class="col-item">الصنف والوصف</th>
+              <th class="col-qty">الكمية</th>
+              <th class="col-price">السعر</th>
+              <th class="col-disc">الخصم</th>
+              <th class="col-total">الإجمالي</th>
             </tr>
           </thead>
           <tbody id="invoiceTableBody">
@@ -213,19 +213,19 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <path d="M16 10a4 4 0 0 1-8 0"></path>
           </svg>
-          <div style="font-weight: 600; font-size: 14px;">Invoice is Empty</div>
+          <div style="font-weight: 600; font-size: 14px;">الفاتورة فاضية</div>
           <div id="novaFirstRunHint" class="nova-first-run-hint" role="note" dir="auto" hidden>
             <ol class="nova-hint-steps"><li>امسح الباركود أو اكتب الاسم</li><li><kbd>Enter</kbd> للإضافة</li><li><kbd>F9</kbd> للدفع</li></ol>
             <button type="button" id="novaHintHide" class="btn btn-secondary" aria-label="إخفاء نصائح البدء" title="إخفاء نصائح البدء">إخفاء النصائح</button>
           </div>
-          <div id="emptyInvoiceSub" class="empty-invoice-sub" style="font-size: 12px;">Scan product barcode or type medicine name in the search bar above.</div>
+          <div id="emptyInvoiceSub" class="empty-invoice-sub" style="font-size: 12px;">امسح الباركود أو ابحث باسم الدواء في الأعلى.</div>
         </div>
       </div>
 
       <footer class="invoice-footer">
         <div class="discount-controls" id="discountControls">
           <div class="discount-title">
-            <span>Overall Invoice Discount</span>
+            <span>خصم الفاتورة</span>
           </div>
           <div class="discount-inputs">
             <div class="input-grp">
@@ -245,26 +245,26 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
             <span>خصم الفاتورة</span><span class="discount-toggle-caret" aria-hidden="true">▾</span>
           </button>
           <div class="tot-row">
-            <span>Subtotal (<span id="totalItemsCount">0</span>)</span>
-            <span id="displaySubtotal">0.00 EGP</span>
+            <span>المجموع الفرعي (<span id="totalItemsCount">0</span>)</span>
+            <span id="displaySubtotal">0.00 ج.م</span>
           </div>
           <div id="discountRow" class="tot-row discount-applied" style="display:none;">
-            <span>Discount Applied</span>
-            <span id="displayDiscount">-0.00 EGP</span>
+            <span>الخصم المطبق</span>
+            <span id="displayDiscount">-0.00 ج.م</span>
           </div>
           <div class="tot-row">
-            <span id="displayVatLabel">VAT (14% Included)</span>
-            <span id="displayVat">0.00 EGP</span>
+            <span id="displayVatLabel">ضريبة ⁦14%⁩ (متضمنة)</span>
+            <span id="displayVat">0.00 ج.م</span>
           </div>
           <div class="tot-row grand-total">
-            <span>NET TOTAL</span>
-            <span id="displayGrandTotal">0.00 EGP</span>
+            <span>الإجمالي</span>
+            <span id="displayGrandTotal">0.00 ج.م</span>
           </div>
         </div>
 
         <div class="checkout-action-box">
           <button id="btnCheckout" class="btn-checkout" disabled>
-            <span>CHECKOUT</span>
+            <span>ادفع</span>
             <kbd class="kbd-hint">F9 / Pay</kbd>
           </button>
         </div>
@@ -462,20 +462,20 @@ return{get:get,set:set,calc:calc,label:label,DEFAULT:D}})();</script>
             <button type="button" id="btnReceiptWidth80" class="nova-receipt-width-btn active" data-receipt-width="80mm">80mm</button>
             <button type="button" id="btnReceiptWidth58" class="nova-receipt-width-btn" data-receipt-width="58mm">58mm</button>
           </div>
-          <button type="button" id="btnPrinterStatus" class="nova-printer-toggle" data-connected="true" data-printer-state="unknown">Printer: browser print</button>
+          <button type="button" id="btnPrinterStatus" class="nova-printer-toggle" data-connected="true" data-printer-state="unknown">الطابعة: طباعة المتصفح</button>
         </div>
         <div id="receiptPrinterAlert" class="nova-receipt-alert" role="alert" hidden>
-          <span id="receiptPrinterAlertMsg">Check power/cable and retry</span>
-          <button type="button" id="btnReconnectPrinter" class="btn btn-secondary" style="min-height:44px;">Reconnect &amp; Retry</button>
+          <span id="receiptPrinterAlertMsg">تحقق من التوصيل أو البلوتوث ثم أعد المحاولة</span>
+          <button type="button" id="btnReconnectPrinter" class="btn btn-secondary" style="min-height:44px;">إعادة التوصيل والمحاولة</button>
         </div>
         <div id="receiptSlipContent" class="receipt-slip" data-width="80mm">
         </div>
       </div>
       <div class="modal-footer" style="flex-wrap:wrap; gap:var(--sp-2);">
-        <button id="btnPrintReceiptBtn" class="btn btn-secondary">Print</button>
-        <button id="btnReprintReceipt" class="btn btn-secondary">Reprint Copy</button>
-        <button id="btnExportReceiptPdf" class="btn btn-secondary">Download PDF</button>
-        <button id="btnReceiptNewSale" class="btn btn-primary">Start New Sale (F2 / Enter)</button>
+        <button id="btnPrintReceiptBtn" class="btn btn-secondary">طباعة</button>
+        <button id="btnReprintReceipt" class="btn btn-secondary">إعادة طباعة نسخة</button>
+        <button id="btnExportReceiptPdf" class="btn btn-secondary">تحميل PDF</button>
+        <button id="btnReceiptNewSale" class="btn btn-primary">فاتورة جديدة (F2 / Enter)</button>
       </div>
     </div>
   </div>
@@ -526,7 +526,7 @@ window.NovaFmt=(function(){
   return {formatDateTime:formatDateTime,formatDate:formatDate,pluralItems:pluralItems,payLabel:payLabel,PAY:PAY};
 })();
 </script>
-  <script src="/assets/app-120-pos-core.b125a09d4a.js"></script>
+  <script src="/assets/app-120-pos-core.824891632c.js"></script>
 <script>if ('serviceWorker' in navigator) { var _swReg = 0; function _regSW() { if (_swReg) return; _swReg = 1; navigator.serviceWorker.register('/sw.js?v=7', {updateViaCache:'none'}).catch(function(){ _swReg = 0; }); } window.addEventListener('load', _regSW); window.addEventListener('online', _regSW); }</script>
 <script>
 (function(){
@@ -551,7 +551,7 @@ window.NovaFmt=(function(){
 <script src="/assets/app-130-pages-nav.fbe1cd45d9.js"></script>
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-570-sale-approval.784eb44b55.js">
 
-<script src="/assets/app-140-ui-language.8af5bb1238.js"></script>
+<script src="/assets/app-140-ui-language.b0eebae499.js"></script>
 <script>
 (function(){
  const toggle=document.getElementById('btnSaleMore');const menu=document.getElementById('novaSaleMoreMenu');

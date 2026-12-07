@@ -37,6 +37,6 @@ assert.equal(load('garbage').get(), 14);
 // wiring
 for (const t of ['window.novaVat.calc(grandTotal)', 'vatRate: window.novaVat.get()', 'id="novaVatRate"', 'راجع المحاسب', "window.novaVat.label()+'%)',money(d.vat)", "window.novaVat.label(Number(s.vatRate)"]) assert.ok(html.includes(t), t);
 assert.ok(!html.includes('15 / 115'), 'no hardcoded rate');
-assert.ok(html.includes('<span id="displayVatLabel">VAT (14% Included)</span>'), 'initial label 14%');
+assert.ok(html.includes('<span id="displayVatLabel">ضريبة \u206614%\u2069 (متضمنة)</span>'), 'initial label 14% (Arabic in the source, Egypt)');
 assert.ok(!/VAT \(15% Included\)|\(15% متضمنة\)/.test(html), 'no 15% label left');
 console.log('vat-rate checks PASS');
