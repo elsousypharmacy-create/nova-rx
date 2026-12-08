@@ -889,3 +889,53 @@ html body #novaPageView>.nx-rail>.nx-shift-back>.nx-item:hover:not(#ux0#ux1#ux2#
 html[dir=ltr] body .rcv-ov.rcv-inline .rcv-side .rcv-supbox select#rcvSup:not(#ux0#ux1#ux2#ux3#ux4#ux5){background-position:right 10px center!important}
 html[dir=ltr] body #novaPageView>.nx-rail>.nx-shift-back svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){transform:scaleX(-1)}
 }
+@media (min-width:1200px){
+html body .discount-inputs>.ux-disc-one:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative;gap:0;min-width:0;max-width:100%}
+html body .ux-disc-one>.ux-disc-kind:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);min-width:0;pointer-events:none;line-height:1}
+html body .ux-disc-one>#uxDiscOne:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-inline-end:52px;width:100%}
+html body.nova-rail .nova-rail-foot #discountControls .discount-inputs:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-width:0!important;max-width:100%!important}
+html body #higRailSummary.hig-rs-at-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:auto!important;margin-bottom:6px!important}
+html body #novaFracPopover .nx-pk-setup:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:8px;font-size:14px;color:#1d1d1f}
+html body #novaFracPopover .nx-pk-setup>p:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1;margin:0;font-size:13px;line-height:1.5;color:#566372}
+html body #novaFracPopover .nx-pk-setup>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#3a4552}
+html body #novaFracPopover .nx-pk-setup input:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:44px;box-sizing:border-box;width:100%;padding:0 10px;background:#fff!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important;border-radius:10px;font:700 16px/1 inherit;text-align:center}
+html body #novaFracPopover .nx-pk-setup input:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){outline:2px solid #0071a4;outline-offset:1px;border-color:#0071a4!important}
+html body #novaFracPopover .nx-pk-setup>.nx-pk-prev:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:#0b4f78}
+html body #novaFracPopover .nx-pk-setup>.nx-pk-prev:empty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html body #novaFracPopover .nx-pk-setup>.nx-pk-err:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318;font-weight:600;min-height:0}
+html body #novaFracPopover .nx-pk-setup>.nx-pk-err:empty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html body #novaFracPopover .nx-pk-setup>button:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1;min-height:44px;width:100%;font-size:14px;font-weight:700;background:#e6f3fa!important;color:#0b4f78!important;border:1px solid #b9dcef!important;border-radius:10px}
+html body #higRailSummary.hig-rs-at-total:not([hidden])+.nova-rail-foot:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:0!important}
+html body #checkoutModal .nx-pay-shift:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;box-sizing:border-box;padding:4px 4px 4px 12px;margin:0 0 12px;border:1px solid #f5c26b;border-radius:10px;background:#fff7e8;color:#8a4b00;font-size:13px;font-weight:600}
+html body #checkoutModal .nx-pay-shift>button:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:none;min-height:38px;padding:0 12px;border:1px solid #d9a441;border-radius:8px;background:#fff;color:#8a4b00;font:inherit;font-weight:700;cursor:pointer}
+html body #checkoutModal .nx-pay-shift>button:focus-visible:not(#ux0#ux1#ux2#ux3#ux4#ux5){outline:2px solid #0071a4;outline-offset:2px}
+}
+@media (max-width:1199.98px){html body #checkoutModal .nx-pay-shift{display:none!important}}
+@media (min-width:1200px){
+html[dir=rtl]:not(.nx-rail-right) body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr].nx-rail-right body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-end!important}
+html[dir=rtl].nx-rail-right body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr]:not(.nx-rail-right) body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-start!important}
+html body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:400px!important}
+html body #checkoutModal .modal-body:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:column!important}
+html body #checkoutModal .modal-body>#nxPayShift:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:0}
+html body #checkoutModal .modal-body>#cashDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .modal-body>#walletDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .modal-body>#splitDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .modal-body>.checkout-mock-note:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1}
+html body #checkoutModal .modal-body>div:has(>.pay-methods-grid):not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2;margin-top:12px}
+html body #checkoutModal .modal-body>#novaDlvSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .modal-body>#novaDlvSwitch+div:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:3}
+html body #checkoutModal .modal-body>div:has(>.pay-methods-grid)>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body #checkoutModal .pay-methods-grid:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:0!important;padding:3px!important}
+html body #checkoutModal .pay-methods-grid>.pay-method-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:40px!important;height:40px!important;padding:0 4px!important;font-size:13px!important}
+html body #checkoutModal .pay-methods-grid>.pay-method-btn kbd:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .pay-methods-grid>.pay-method-btn [data-nova-key]>:first-child:not(:only-child):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body #checkoutModal .quick-cash-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body #checkoutModal #cashDetailsBox.nx-no-change .change-due-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){visibility:hidden!important}
+html body #checkoutModal .modal-body>div:has(>.pay-methods-grid):not(#ux0#ux1#ux2#ux3#ux4#ux5){position:sticky;bottom:0;z-index:2;background:#fff;padding-block:4px}
+html body #checkoutModal #checkoutCreditHint:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318;font-size:13px}
+html body #checkoutModal #novaDlvSwitch+div label:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block}
+html body #checkoutModal #novaDlvSwitch+div select:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal #novaDlvSwitch+div input:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%;box-sizing:border-box}
+html body #checkoutModal .modal-body>#checkoutExtras:empty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body #checkoutModal .modal-body>#nxPayShift:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .modal-body>#novaDlvSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important}
+html body #checkoutModal .modal-body>div:has(>.pay-methods-grid):not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:0}
+html body #checkoutModal .pay-methods-grid [data-nova-key]::before{display:none!important}
+html body #checkoutModal .pay-methods-grid>.pay-method-btn *:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .pay-methods-grid>.pay-method-btn ::after{white-space:nowrap!important}
+html body #checkoutModal #novaDlvSwitch i:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#8a96a3}
+html body #checkoutModal #novaDlvSwitch i::after{background:#fff!important;box-shadow:0 1px 2px rgba(15,23,42,.25)}
+html body #checkoutModal #novaDlvSwitch.on i:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#15803d}
+}

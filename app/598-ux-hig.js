@@ -103,6 +103,11 @@
        discount there. Tablets keep the row (review #6). */
     var wide = !!(window.matchMedia && window.matchMedia('(min-width:1200px)').matches);
     if (wide && !hasDisc) { card.hidden = true; return; }
+    /* SALE-APPLE (owner 2026-12-08): on wide screens the discount breakdown sits right above the total it explains, not at the top */
+    var foot = wide && box.querySelector('.nova-rail-foot');
+    if (foot && foot.parentNode === box && card.nextSibling !== foot) box.insertBefore(card, foot);
+    else if (!wide && card.previousSibling !== head) head.parentNode.insertBefore(card, head.nextSibling);
+    card.classList.toggle('hig-rs-at-total', !!foot);
     var pieces = lines.reduce(function (s, l) { var q = Number(l.qty); return s + (isFinite(q) ? q : 0); }, 0);
     var rows = wide ? [] : [[tr('الأصناف · القطع', 'Lines · Pieces'), String(lines.length) + ' · ' + String(Math.round(pieces * 100) / 100), document.documentElement.dir === 'ltr' ? 'ltr' : 'rtl']];
     // v3: «قبل الخصم» only when there is a discount — otherwise it repeats the total under it

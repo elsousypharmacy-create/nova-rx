@@ -348,9 +348,10 @@ for (const [i, s] of scores) if (m.has(i)) next.set(i, s + m.get(i));
 scores = next;
 if (!scores.size) return [];
 }
-const phrase = words.join(" "), ranked = [];
+const phrase = words.join(" "), ranked = [], pop = salesPop();
 for (const [i, base] of scores) {
 const m = meta[i]; let sc = base;
+if (pop.size) { const pp = products[i], c = pop.get(String(pp.id)) || pop.get(String(pp.barcode)) || 0; if (c) sc += Math.min(2.9, Math.log2(1 + c) * 0.7); }
 if (m.fName.includes(phrase)) sc += 6;
 if (m.fName.startsWith(phrase)) sc += 3;
 for (const w of words) if (NUM_RE.test(w)) { if (m.strengthNums.has(w)) sc += 3; if (m.packNums.has(w)) sc += 2; }
@@ -369,6 +370,10 @@ if (p.barcode && !byId.has(p.barcode)) byId.set(p.barcode, p);
 }
 return { search, barcodes, rawCodes, byId, products, len: products.length, first: products[0], last: products[products.length - 1] };
 };
+let popMap = new Map(), popTick = null, popBusy = 0;
+const buildPop = () => { popBusy = 0; try { const S = window.novaSales; if (!S) return; const m = new Map(); for (const sl of (S.listRO || S.list)()) for (const l of (sl && sl.lines) || []) { const k = String((l && (l.productId || l.barcode)) || ''); if (k) m.set(k, (m.get(k) || 0) + 1); if (l && l.barcode && l.productId && String(l.barcode) !== String(l.productId)) m.set(String(l.barcode), (m.get(String(l.barcode)) || 0) + 1); } popMap = m; } catch (_) {} };
+const salesPop = () => { try { const t = novaMemo('salesPopTick', () => ({}), ['nova-rx-sales-v1']); if (t !== popTick) { popTick = t; if (!popBusy) popBusy = (window.requestIdleCallback || (f => setTimeout(f, 50)))(buildPop, { timeout: 1500 }); } } catch (_) {} return popMap; };
+setTimeout(() => { try { salesPop(); } catch (_) {} }, 1200);
 let activeSearchIdx = null, idxWarmTm = 0;
 const getSearchIndex = () => {
 const list = (window.NOVA_DEMO && Array.isArray(window.NOVA_DEMO.products)) ? window.NOVA_DEMO.products : DEMO_PRODUCTS;
@@ -1177,8 +1182,8 @@ elements.mainSearchInput.focus();
 }
 
 function parseQtyQuery(raw) {
-const t = String(raw || "").trim();
-let m = t.match(/^\*\s*(\d{1,3})\s+(.+)$/) || t.match(/^\*(\d{1,3})(\D.*)$/);
+const t = normDigits(String(raw || "")).trim();
+let m = t.match(/^\*\s*(\d{1,3})\s+(.+)$/) || t.match(/^\*(\d{1,3})(\D.*)$/) || t.match(/^(\d{1,3})\s*[*×]\s*(\D.*)$/);
 if (m) return { qty: Math.max(1, +m[1]), query: m[2].trim() };
 m = t.match(/^(.*\D)\s*\*\s*(\d{1,3})$/) || t.match(/^(\d+)\s*\*\s*(\d{1,3})$/);
 if (m && m[1].trim()) return { qty: Math.max(1, +m[2]), query: m[1].trim() };
@@ -1188,7 +1193,7 @@ function addProductWithQty(product, qty) {
 const r = addProductToInvoice(product);
 if (qty > 1 && r && r.ok !== false) {
 const line = state.invoiceLines.find(l => l.productId === product.id && (l.unit || "box") === r.unit);
-if (line) { line.qty += qty - 1; renderInvoice(); warnOversell(line); }
+if (line) { const before = line.qty; line.qty += qty - 1; renderInvoice(); warnOversell(line); if ((line.unit || "box") === "box" && line.qty >= BIG_QTY && !stockKnown(line)) bigQtyWarn(line, before); }
 }
 return r;
 }
@@ -1397,6 +1402,12 @@ const parsedQ = state.mode === "PRODUCT" ? parseQtyQuery(elements.mainSearchInpu
 const query = parsedQ.query;
 const lineQty = parsedQ.qty;
 
+if (e.key === "Tab" && !e.shiftKey && state.mode === "PRODUCT" && !elements.mainSearchInput.value.trim() && state.invoiceLines.length) {
+const body = elements.invoiceTableBody, lid = state.lastLineId;
+let qi = null; try { qi = lid ? body.querySelector('tr[data-line-id="' + CSS.escape(lid) + '"] .qty-input') : null; } catch (_) {}
+if (!qi) { const all = body.querySelectorAll("tr[data-line-id] .qty-input"); qi = all[all.length - 1] || null; }
+if (qi) { e.preventDefault(); closeSuggestions(); qi.focus(); try { qi.select(); } catch (_) {} return; }
+}
 if (e.key === "ArrowDown") {
 e.preventDefault();
 if (state.suggestions.length > 0) {
@@ -1722,7 +1733,7 @@ state.invoiceLines.push(addedLine);
 }
 if (state.checkoutReserved && state.invoiceKey) { state.checkoutReserved = false; window.novaStock.release(state.invoiceKey); }
 renderInvoice();
-try { const tr = elements.invoiceTableBody.querySelector('tr[data-line-id="' + CSS.escape(ensureLineId(addedLine)) + '"]'); if (tr) tr.classList.add('ux-just-added'); } catch (_) {}
+try { const tr = elements.invoiceTableBody.querySelector('tr[data-line-id="' + CSS.escape(ensureLineId(addedLine)) + '"]'); if (tr) { tr.classList.add('ux-just-added'); requestAnimationFrame(() => { if (!tr.isConnected) return; const b = tr.getBoundingClientRect(); if (b.bottom > window.innerHeight || b.top < 0) tr.scrollIntoView({ block: 'nearest' }); }); } state.lastLineId = ensureLineId(addedLine); } catch (_) {}
 const k = window.novaStock && window.novaStock.keyOf(product);
 if (k && window.novaStock.hasLots(k)) {
 const line = addedLine;
@@ -1876,7 +1887,13 @@ pop.setAttribute("role", "dialog");
 pop.setAttribute("aria-label", en ? "Split" : "تجزئة");
 pop.dir = en ? "ltr" : "rtl";
 const head = `<div class="nova-frac-head"><strong>${escH(dispName(line.name))}</strong><button type="button" class="nova-frac-x" aria-label="${en ? "Close" : "إغلاق"}">×</button></div>`;
-if (!divisible) {
+const hintTabs = !divisible && !window.novaUnits.getPackaging(prod) ? tabsInName(line.name) : 0;
+if (!divisible && hintTabs) {
+pop.innerHTML = head + `<form class="nx-pk-setup" novalidate><p>${en ? "Set this item's box once, then sell by strip or tablet." : "اكتب العلبة فيها إيه مرة واحدة، وبعدها تبيع بالشريط أو القرص."}</p>`
++ `<label>${en ? "Tablets in the box" : "أقراص العلبة"}<input id="nxPkTabs" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="${hintTabs}"></label>`
++ `<label>${en ? "Strips in the box" : "شرايط العلبة"}<input id="nxPkStrips" type="text" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="${en ? "e.g. 2" : "مثلًا 2"}"></label>`
++ `<p class="nx-pk-prev" aria-live="polite"></p><p class="nx-pk-err" role="alert"></p><button type="submit" class="btn">${en ? "Save" : "احفظ"}</button></form>`;
+} else if (!divisible) {
 pop.innerHTML = head + `<div class="nova-frac-none">${en ? "This item is sold as a full box only." : "الصنف ده بيتباع علبة كاملة بس."}</div>`;
 } else {
 pop.innerHTML = head
@@ -1919,6 +1936,21 @@ paint();
 };
 paint();
 pop.querySelector(".nova-frac-x").onclick = () => closeFractionPopover(true);
+const pkForm = pop.querySelector(".nx-pk-setup");
+const pkPrev = () => { const v = id => { const x = normDigits(String(pop.querySelector(id).value || "")).trim(); return /^\d{1,3}$/.test(x) ? Number(x) : 0; }; const t = v("#nxPkTabs"), sp = v("#nxPkStrips"), el = pop.querySelector(".nx-pk-prev"); if (!el) return; const f = n => (Math.floor((2 * Math.round(boxPrice * 100) + n) / (2 * n)) / 100).toFixed(2); const parts = []; if (sp >= 2 && t >= sp && t % sp === 0) parts.push((en ? "Strip " : "الشريط ") + f(sp) + " " + cur); if (t >= 2) parts.push((en ? "Tablet " : "القرص ") + f(t) + " " + cur); el.textContent = parts.join(" · "); };
+if (pkForm) { pkForm.addEventListener("input", pkPrev); pkPrev(); }
+if (pkForm) pkForm.addEventListener("submit", ev => {
+ev.preventDefault();
+const rd = id => { const v = normDigits(String(pop.querySelector(id).value || "")).trim(); return v === "" ? 0 : (/^\d{1,3}$/.test(v) ? Number(v) : -1); };
+const t = rd("#nxPkTabs"), sp = rd("#nxPkStrips"), err = pop.querySelector(".nx-pk-err");
+if (t < 2 || sp < 0 || sp === 1 || (sp && (sp >= t || t % sp))) { err.textContent = en ? "Tablets 2 or more; strips must divide the tablets evenly." : "الأقراص 2 أو أكتر، والشرايط لازم تقسم الأقراص بالتساوي."; return; }
+const res = window.novaUnits.setPackaging(prod, sp ? { unitsPerBox: t, stripsPerBox: sp, unitsPerStrip: t / sp } : { unitsPerBox: t });
+if (!res || !res.ok) { err.textContent = en ? "Could not save on this device." : "ما اتحفظش على الجهاز ده."; return; }
+splitCache.delete(productId);
+closeFractionPopover(false); renderInvoice();
+const nb = elements.invoiceTableBody.querySelector('.nova-frac-btn[data-line-id="' + CSS.escape(lid) + '"]');
+if (nb) openFractionPopover(lid, nb);
+});
 pop.querySelectorAll(".nova-frac-preset").forEach(b => b.addEventListener("click", () => {
 const q = quick.find(x => x.key === b.dataset.q); if (!q) return;
 st = { n: q.n, d: q.d }; apply();
@@ -1936,11 +1968,11 @@ if (numIn) { numIn.addEventListener("change", onField); denIn.addEventListener("
 const done = pop.querySelector("#novaFracApply");
 if (done) done.addEventListener("click", () => { onField(); closeFractionPopover(true); });
 const onDown = e => { if (!pop.contains(e.target) && !(e.target.closest && e.target.closest('.nova-frac-btn[data-line-id="' + CSS.escape(curLid) + '"]'))) closeFractionPopover(false); };
-const onKey = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeFractionPopover(false); } else if (e.key === "Enter" && pop.contains(e.target) && e.target.tagName === "INPUT") { e.preventDefault(); onField(); closeFractionPopover(true); } };
+const onKey = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeFractionPopover(true); } else if (e.key === "Enter" && pop.contains(e.target) && e.target.tagName === "INPUT") { e.preventDefault(); if (pkForm) { pkForm.requestSubmit(); return; } onField(); closeFractionPopover(true); } };
 setTimeout(() => document.addEventListener("mousedown", onDown), 0);
 document.addEventListener("keydown", onKey, true);
 pop._cleanup = () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey, true); };
-const firstFocus = pop.querySelector(".nova-frac-preset.active") || pop.querySelector(".nova-frac-preset") || pop.querySelector(".nova-frac-x");
+const firstFocus = pop.querySelector("#nxPkStrips") || pop.querySelector(".nova-frac-preset.active") || pop.querySelector(".nova-frac-preset") || pop.querySelector(".nova-frac-x");
 if (firstFocus) firstFocus.focus();
 }
 function cycleLineUnit(lineRef) {
@@ -1970,10 +2002,11 @@ function updateLineQty(lineRef, newQty) {
 const line = findCartLine(lineRef);
 if (!line) return;
 const lid = ensureLineId(line);
-const rawQty = String(newQty).trim();
+const rawQty = normDigits(String(newQty)).trim();
 if (!/^\d+$/.test(rawQty)) {
 renderInvoice();
-showToast("Invalid quantity. Enter a number from 1 to 999.");
+if (/^\d+[.,٫]\d+$/.test(rawQty)) showToast(novaEn() ? "For part of a box, use the unit button next to the quantity" : "لبيع جزء من العلبة: دوس زرار الوحدة اللي جنب الكمية", "error");
+else showToast("Invalid quantity. Enter a number from 1 to 999.");
 return;
 }
 const q = Number(rawQty);
@@ -1985,10 +2018,12 @@ return;
 if (q === 0) {
 removeLine(lid);
 } else {
+const prevQty = Number(line.qty) || 1;
 line.qty = q;
 if (state.checkoutReserved && state.invoiceKey) { state.checkoutReserved = false; window.novaStock.release(state.invoiceKey); }
 renderInvoice();
 warnOversell(line);
+if ((line.unit || "box") === "box" && q >= BIG_QTY && q > prevQty && !stockKnown(line)) bigQtyWarn(line, prevQty);
 const k = window.novaStock && window.novaStock.keyOf(line);
 if (k && window.novaStock.hasLots(k)) {
 const pick = window.novaStock.fefoPick(k, window.novaStock.boxQty(line), { skipBoxes: priorBoxesForLine(line) });
@@ -2159,6 +2194,13 @@ if (need - remBoxes <= 1e-7) return null;
 return { available: Math.max(0, Math.floor(remBoxes * f + 1e-7)) };
 } catch (_) { return null; }
 }
+const BIG_QTY = 20;
+const stockKnown = line => { try { return !!window.novaStock && Number.isFinite(window.novaStock.available(window.novaStock.keyOf(line), state.invoiceKey)); } catch (_) { return false; } };
+function bigQtyWarn(line, prevQty) {
+const lid = ensureLineId(line), en = novaEn(), u = (line.unit || "box") === "fraction" ? (en ? "parts" : "جزء") : window.novaUnits.label(line.unit || "box", en ? "en" : "ar");
+showUndoToast((en ? "Large quantity: " : "كمية كبيرة: ") + line.qty + " " + u + " — " + escH(dispName(line.name)), () => { const l = findCartLine(lid); if (l) { l.qty = prevQty; renderInvoice(); } });
+try { const t = elements.toastContainer.lastElementChild; if (t) t.classList.add("nx-big-qty"); } catch (_) {}
+}
 function warnOversell(line) {
 const o = line && lineOverStock(line);
 if (o) showToast("المخزون لا يكفي: " + escH(dispName(line.name)) + " — المتاح " + o.available, "error");
@@ -2177,6 +2219,7 @@ return Math.round((Number(line.boxPrice) * (Number(line.qty) || 0) / Number(line
 }
 return Math.round(segs.reduce((s, g) => s + (g.qty * g.price), 0) * 100) / 100;
 }
+const tabsInName = name => { const m = /(?<![\d/.\\])(\d{1,3})\s*(?:حبة|حبه|حبات|قرص|اقراص|أقراص|كبسولة|كبسوله|كبسولات|كبسول|tabs?|tablets?|caps?|capsules?|caplets?)(?![A-Za-zء-ي])/i.exec(normDigits(String(name || ""))); const n = m ? Number(m[1]) : 0; return n >= 2 && n <= 500 ? n : 0; };
 const splitCache = new Map();
 window.addEventListener("nova-catalog", () => splitCache.clear());
 window.addEventListener("storage", () => splitCache.clear());
@@ -2225,7 +2268,7 @@ const unitTxt = curUnit === "strip" ? (en ? "Strip" : "شريط") : (curUnit ===
 let canSplit = isSplit;
 if (!canSplit) {
 if (!splitCache.has(line.productId)) splitCache.set(line.productId, window.novaUnits.availableUnits((activeSearchIdx && (activeSearchIdx.byId.get(line.productId) || activeSearchIdx.byId.get(line.barcode))) || line).length > 1);
-canSplit = splitCache.get(line.productId);
+canSplit = splitCache.get(line.productId) || !!tabsInName(line.name);
 }
 const eachPrice = segs.length > 1 ? null : (segs[0] ? segs[0].price : line.price);
 const eachOk = eachPrice != null && Number(line.qty) !== 1 && !(line.discount > 0) && Math.abs(Number(eachPrice) * Number(line.qty) - lineTotal) < 0.005;
@@ -2235,7 +2278,7 @@ const offNote = offCalc.lines[idx];
 if (offNote) lotHtml += `<div class="item-offer" data-offer-discount="${offNote.discount.toFixed(2)}" style="font-size:12px;color:#86efac;margin-top:2px">${en ? 'Offer: ' : 'عرض: '}${escH(offNote.name)} (−${offNote.discount.toFixed(2)})</div>`;
 const over = lineOverStock(line);
 const eLid = escH(lid);
-if (over) lotHtml += `<div class="item-oversell" role="alert" data-oversell="${over.available}" style="font-size:13px;color:#fecaca;background:#450a0a;border:1px solid #dc2626;padding:2px 8px;border-radius:4px;display:inline-flex;gap:8px;align-items:center;margin-top:2px">المتاح ${over.available} <button type="button" class="btn-oversell-fix" data-act="fixstock" data-id="${line.productId}" data-line-id="${eLid}" style="min-height:32px;background:#7f1d1d;color:#fff;border:1px solid #dc2626;border-radius:4px;padding:0 8px;cursor:pointer">اضبط على المتاح</button></div>`;
+if (over) lotHtml += `<div class="item-oversell" role="alert" data-oversell="${over.available}" style="font-size:13px;font-weight:600;color:#b42318;background:#fdecec;border:1px solid #f3b4b4;padding:2px 4px 2px 10px;border-radius:8px;display:inline-flex;gap:8px;align-items:center;margin-top:4px">المتاح ${over.available} <button type="button" class="btn-oversell-fix" data-act="fixstock" data-id="${line.productId}" data-line-id="${eLid}" style="min-height:32px;background:#fff;color:#b42318;border:1px solid #e59a9a;border-radius:6px;padding:0 10px;font-weight:700;cursor:pointer">اضبط على المتاح</button></div>`;
 return `
               <tr data-id="${line.productId}" data-line-id="${eLid}">
                 <td class="col-item">
@@ -3459,7 +3502,7 @@ state.customerGateSkipped = true;
 state.customerGatePending = false;
 setSearchMode("PRODUCT");
 { const dtg = document.getElementById("btnDiscountToggle"); if (dtg && dtg.getAttribute("aria-expanded") === "true" && !(state.percentDiscount || state.fixedDiscount)) dtg.click(); }
-{ const sd = document.getElementById("novaSaleDone"); if (!(sd && !sd.hidden && sd.offsetParent !== null)) showToast(novaEn() ? "New sale ready." : "الفاتورة الجديدة جاهزة."); }
+{ const sd = document.getElementById("novaSaleDone"); if (!(sd && sd.classList.contains("show")) && !(Date.now() - (window.__novaSaleDoneAt || 0) < 3000)) showToast(novaEn() ? "New sale ready." : "الفاتورة الجديدة جاهزة."); }
 }
 
 window.novaReceipt = (function () {

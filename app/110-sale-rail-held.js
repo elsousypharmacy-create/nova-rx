@@ -345,6 +345,11 @@
   function fmt(v) { return (Math.round((Number(v) || 0) * 100) / 100).toFixed(2); }
   window.novaSaleDone = function (sale) {
     if (!sale) return;
+    /* SALE-APPLE (owner 2026-12-08): one message after a sale — the card replaces «الفاتورة الجديدة جاهزة» whichever came first */
+    window.__novaSaleDoneAt = Date.now();
+    var tc = document.getElementById('toastContainer');
+    if (tc) [].slice.call(tc.children).forEach(function (t) { if (/الفاتورة الجديدة جاهزة|New sale ready/.test(t.textContent || '')) t.remove(); });
+    if (tc && !tc.__nsdObs && window.MutationObserver) { tc.__nsdObs = 1; new MutationObserver(function (m) { if (Date.now() - (window.__novaSaleDoneAt || 0) > 800 && m.some(function (r) { return r.addedNodes.length; })) hide(); }).observe(tc, { childList: true }); } /* a later message never sits under the card */
     var card = document.getElementById('novaSaleDone');
     if (!card) {
       card = document.createElement('div'); card.id = 'novaSaleDone'; card.setAttribute('role', 'status'); card.setAttribute('aria-live', 'polite');
@@ -437,6 +442,7 @@
       var txt = en() ? 'Shift is closed — open it' : 'الوردية مقفولة — افتحها', hide = !!s || !tab || tab.hidden;
       if (note.textContent !== txt) note.textContent = txt;
       if (note.hidden !== hide) note.hidden = hide;
+      payShift(); /* review (Torvalds #10): the pay-window line follows the shift state, not only the window opening */
     }
     var wrap = document.querySelector('.nova-more-wrap'); if (!wrap || !wrap.parentNode) return;
     var b = document.getElementById('novaShiftClock');
@@ -451,8 +457,36 @@
     var op = s ? '1' : '0'; if (b.getAttribute('data-open') !== op) b.setAttribute('data-open', op);
     if (b.title !== tip) { b.title = tip; b.setAttribute('aria-label', tip); }
   }
+  /* SALE-APPLE (owner 2026-12-08): selling with the shift closed stays allowed (unchanged), but the pay window says so at the
+     moment of the sale, with one tap to open the shift — the rail note alone was easy to miss. */
+  function payShift() {
+    var m = document.getElementById('checkoutModal'); if (!m) return;
+    var body = m.querySelector('.modal-body'), note = document.getElementById('nxShiftNote'), w = document.getElementById('nxPayShift');
+    var closed = !!(note && !note.hidden), act = m.classList.contains('active');
+    if (!w && body) {
+      w = document.createElement('div'); w.id = 'nxPayShift'; w.className = 'nx-pay-shift'; w.setAttribute('role', 'status');
+      w.innerHTML = '<span></span><button type="button"></button>';
+      w.querySelector('button').addEventListener('click', function () { var x = document.getElementById('btnCloseCheckout'); if (x) x.click(); var t = document.querySelector('.nova-nav .nova-tab[data-page="shift"]'); if (t) t.click(); });
+      body.insertBefore(w, body.firstChild);
+    }
+    /* PAY-CALM review: on wide screens the methods row follows «المبلغ المستلم» in the DOM too, so Tab goes in the order you see */
+    if (body && act) { var cash = document.getElementById('cashDetailsBox'), mg = body.querySelector('.pay-methods-grid'), row = mg && mg.parentNode, wide = !!(window.matchMedia && window.matchMedia('(min-width:1200px)').matches);
+      if (row && cash && row.parentNode === body) { if (wide && cash.nextElementSibling !== row) body.insertBefore(row, cash.nextSibling); else if (!wide && row.nextElementSibling && row.nextElementSibling.id !== 'walletDetailsBox' && document.getElementById('walletDetailsBox')) body.insertBefore(row, document.getElementById('walletDetailsBox')); } }
+    if (!w) return;
+    w.querySelector('span').textContent = en() ? 'The shift is closed' : 'الوردية مقفولة';
+    w.querySelector('button').textContent = en() ? 'Open shift' : 'افتح الوردية';
+    w.hidden = !(closed && act);
+  }
   function init() {
     render(); setInterval(render, 15000);
+    var cm = document.getElementById('checkoutModal');
+    if (cm && window.MutationObserver) new MutationObserver(payShift).observe(cm, { attributes: true, attributeFilter: ['class'] });
+    /* PAY-CALM (owner 2026-12-08): «الباقي» shows only when the cash received is more than the total */
+    var chg = document.getElementById('displayChangeDue'), box = document.getElementById('cashDetailsBox');
+    if (chg && box && window.MutationObserver) {
+      var syncChange = function () { var v = parseFloat(String(chg.textContent || '').replace(/[^0-9.-]/g, '')); box.classList.toggle('nx-no-change', !(v > 0.004)); };
+      new MutationObserver(syncChange).observe(chg, { childList: true, characterData: true, subtree: true }); syncChange();
+    }
     window.addEventListener('storage', render);
     window.addEventListener('nova-nav-roles', render); /* review #4: the closed-shift note follows the role */
     document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });

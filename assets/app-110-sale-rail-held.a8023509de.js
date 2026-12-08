@@ -325,6 +325,10 @@ function en() { return document.body.classList.contains('lang-en'); }
 function fmt(v) { return (Math.round((Number(v) || 0) * 100) / 100).toFixed(2); }
 window.novaSaleDone = function (sale) {
 if (!sale) return;
+window.__novaSaleDoneAt = Date.now();
+var tc = document.getElementById('toastContainer');
+if (tc) [].slice.call(tc.children).forEach(function (t) { if (/الفاتورة الجديدة جاهزة|New sale ready/.test(t.textContent || '')) t.remove(); });
+if (tc && !tc.__nsdObs && window.MutationObserver) { tc.__nsdObs = 1; new MutationObserver(function (m) { if (Date.now() - (window.__novaSaleDoneAt || 0) > 800 && m.some(function (r) { return r.addedNodes.length; })) hide(); }).observe(tc, { childList: true }); }
 var card = document.getElementById('novaSaleDone');
 if (!card) {
 card = document.createElement('div'); card.id = 'novaSaleDone'; card.setAttribute('role', 'status'); card.setAttribute('aria-live', 'polite');
@@ -410,6 +414,7 @@ var cust = box.querySelector('.nova-rail-cust'); box.insertBefore(note, cust ? c
 var txt = en() ? 'Shift is closed — open it' : 'الوردية مقفولة — افتحها', hide = !!s || !tab || tab.hidden;
 if (note.textContent !== txt) note.textContent = txt;
 if (note.hidden !== hide) note.hidden = hide;
+payShift();
 }
 var wrap = document.querySelector('.nova-more-wrap'); if (!wrap || !wrap.parentNode) return;
 var b = document.getElementById('novaShiftClock');
@@ -424,8 +429,32 @@ if (b.getAttribute('data-time') !== label) b.setAttribute('data-time', label);
 var op = s ? '1' : '0'; if (b.getAttribute('data-open') !== op) b.setAttribute('data-open', op);
 if (b.title !== tip) { b.title = tip; b.setAttribute('aria-label', tip); }
 }
+function payShift() {
+var m = document.getElementById('checkoutModal'); if (!m) return;
+var body = m.querySelector('.modal-body'), note = document.getElementById('nxShiftNote'), w = document.getElementById('nxPayShift');
+var closed = !!(note && !note.hidden), act = m.classList.contains('active');
+if (!w && body) {
+w = document.createElement('div'); w.id = 'nxPayShift'; w.className = 'nx-pay-shift'; w.setAttribute('role', 'status');
+w.innerHTML = '<span></span><button type="button"></button>';
+w.querySelector('button').addEventListener('click', function () { var x = document.getElementById('btnCloseCheckout'); if (x) x.click(); var t = document.querySelector('.nova-nav .nova-tab[data-page="shift"]'); if (t) t.click(); });
+body.insertBefore(w, body.firstChild);
+}
+if (body && act) { var cash = document.getElementById('cashDetailsBox'), mg = body.querySelector('.pay-methods-grid'), row = mg && mg.parentNode, wide = !!(window.matchMedia && window.matchMedia('(min-width:1200px)').matches);
+if (row && cash && row.parentNode === body) { if (wide && cash.nextElementSibling !== row) body.insertBefore(row, cash.nextSibling); else if (!wide && row.nextElementSibling && row.nextElementSibling.id !== 'walletDetailsBox' && document.getElementById('walletDetailsBox')) body.insertBefore(row, document.getElementById('walletDetailsBox')); } }
+if (!w) return;
+w.querySelector('span').textContent = en() ? 'The shift is closed' : 'الوردية مقفولة';
+w.querySelector('button').textContent = en() ? 'Open shift' : 'افتح الوردية';
+w.hidden = !(closed && act);
+}
 function init() {
 render(); setInterval(render, 15000);
+var cm = document.getElementById('checkoutModal');
+if (cm && window.MutationObserver) new MutationObserver(payShift).observe(cm, { attributes: true, attributeFilter: ['class'] });
+var chg = document.getElementById('displayChangeDue'), box = document.getElementById('cashDetailsBox');
+if (chg && box && window.MutationObserver) {
+var syncChange = function () { var v = parseFloat(String(chg.textContent || '').replace(/[^0-9.-]/g, '')); box.classList.toggle('nx-no-change', !(v > 0.004)); };
+new MutationObserver(syncChange).observe(chg, { childList: true, characterData: true, subtree: true }); syncChange();
+}
 window.addEventListener('storage', render);
 window.addEventListener('nova-nav-roles', render);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });

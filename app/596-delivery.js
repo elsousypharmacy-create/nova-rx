@@ -128,9 +128,11 @@
     sw = document.createElement('button'); sw.type = 'button'; sw.id = 'novaDlvSwitch'; sw.className = 'nova-dlv-switch';
     sw.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span></span><i aria-hidden="true"></i>';
     sw.querySelector('span').textContent = T('توصيل للعميل', 'Home delivery');
+    sw.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.stopPropagation(); }); /* PAY-CALM review: Enter on the switch toggles it only, it does not also confirm the sale */
     sw.addEventListener('click', function () {
       if (!wantDelivery && !window.novaAttachedCustomer) { toast(T('اختار العميل الأول علشان نعرف العنوان والتليفون.', 'Pick the customer first (address and phone).'), 'error'); }
       wantDelivery = !wantDelivery; paintSwitch();
+      if (wantDelivery && windowBox && windowBox.scrollIntoView) windowBox.scrollIntoView({ block: 'nearest' }); /* review (Hamilton #9): the time field below the switch stays in view on short windows */
     });
     windowBox = document.createElement('div'); windowBox.hidden = true;
     windowBox.innerHTML = '<label for="novaDlvWhen">' + T('ميعاد التوصيل', 'Delivery time') + '</label>' +
@@ -142,7 +144,7 @@
     windowBox.querySelector('#novaDlvWhen').addEventListener('change', function () {
       windowBox.querySelector('#novaDlvWindowFields').hidden = this.value !== 'window'; windowError('');
     });
-    body.insertBefore(windowBox, body.firstChild); body.insertBefore(sw, body.firstChild); paintSwitch();
+    if (window.matchMedia && window.matchMedia('(min-width:1200px)').matches) { body.appendChild(sw); body.appendChild(windowBox); } else { body.insertBefore(windowBox, body.firstChild); body.insertBefore(sw, body.firstChild); } paintSwitch(); /* SALE-APPLE (owner 2026-12-08, desktop only): how the customer pays comes first; delivery is the optional last step */
   }
   mountSwitch(); // the checkout dialog is part of the page shell, so it is already there
   window.addEventListener('nova:invoice-completed', function (ev) {

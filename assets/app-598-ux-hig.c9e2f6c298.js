@@ -85,6 +85,10 @@ var discRow = document.getElementById('discountRow');
 var hasDisc = !!(discRow && discRow.style.display !== 'none');
 var wide = !!(window.matchMedia && window.matchMedia('(min-width:1200px)').matches);
 if (wide && !hasDisc) { card.hidden = true; return; }
+var foot = wide && box.querySelector('.nova-rail-foot');
+if (foot && foot.parentNode === box && card.nextSibling !== foot) box.insertBefore(card, foot);
+else if (!wide && card.previousSibling !== head) head.parentNode.insertBefore(card, head.nextSibling);
+card.classList.toggle('hig-rs-at-total', !!foot);
 var pieces = lines.reduce(function (s, l) { var q = Number(l.qty); return s + (isFinite(q) ? q : 0); }, 0);
 var rows = wide ? [] : [[tr('الأصناف · القطع', 'Lines · Pieces'), String(lines.length) + ' · ' + String(Math.round(pieces * 100) / 100), document.documentElement.dir === 'ltr' ? 'ltr' : 'rtl']];
 if (hasDisc) { rows.push([tr('قبل الخصم', 'Before discount'), txt('displaySubtotal')]); rows.push([tr('الخصم', 'Discount'), txt('displayDiscount')]); }
