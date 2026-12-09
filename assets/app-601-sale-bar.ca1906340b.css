@@ -1,0 +1,650 @@
+@media (min-width:1200px){
+html.nx-sale-bar body .pos-root>.customer-sidebar:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body .pos-root>.main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 auto!important;width:100%!important;max-width:none!important;align-items:stretch!important}
+html.nx-sale-bar body .pos-root .main-workspace>:is(.top-header,.search-container,.table-container,#nxCustLine,#nxDiscLine,#nxSaleBar):not(#ux0#ux1#ux2#ux3#ux4#ux5){max-width:none!important;width:auto!important}
+html.nx-sale-bar body #nxCustLine:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto;border-bottom:1px solid #e3e8ee;background:#f7fafc}
+html.nx-sale-bar body #nxCustLine .nova-rail-cust:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+html.nx-sale-bar body #nxCustLine #btnAddLoyalty:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;height:44px!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:0 16px!important;color:#0b4f78!important;font:600 15px Cairo,sans-serif!important}
+html.nx-sale-bar body #nxCustLine .nova-rail-cust.is-on #btnAddLoyalty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxCustLine #btnAddLoyalty .nx-rail-sub:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline!important;color:#5b6774!important;font-weight:500!important;font-size:13px!important}
+html.nx-sale-bar body #nxCustLine #btnAddLoyalty .nx-k:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:9;position:static!important;margin:0!important;padding:2px 6px!important;border:1px solid #c9d6e2!important;border-radius:6px!important;font:600 12px Cairo,sans-serif!important;color:#5b6774!important}
+html.nx-sale-bar body #nxCustLine .nova-cust-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;display:flex!important;align-items:center;gap:8px;margin:0!important;padding:0 8px 0 16px!important;min-height:48px;border:0!important;border-radius:0!important;background:#f1f7fc!important;box-shadow:none!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:14px!important;min-height:48px;padding:0!important;text-align:start;background:transparent!important;border:0!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-hist:not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:auto!important;color:#0b6ea8!important}
+html.nx-sale-bar body #nxDiscLine:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;border-top:1px solid #cfe9d8;background:#f2fbf5;color:#15803d;font:600 15px Cairo,sans-serif}
+html.nx-sale-bar body #nxDiscLine .nx-dl-v:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:auto;font-weight:700;direction:ltr}
+html.nx-sale-bar body #nxDiscLine .nx-dl-x:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:44px;height:44px;border:0;background:transparent;color:#5b6774;font-size:20px;cursor:pointer}
+html.nx-sale-bar body #nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #dfe4ea;background:#fff;box-shadow:0 -4px 16px rgba(15,23,42,.05)}
+html.nx-sale-bar body #nxSaleBar #nxShiftNote:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:auto!important;height:40px!important;flex:0 0 auto;font-size:13px!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;display:flex!important;flex-direction:row!important;align-items:center!important;gap:16px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;position:static!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center;gap:6px;margin:0!important;padding:0!important;border:0!important;flex:0 0 auto}
+html.nx-sale-bar body #nxSaleBar #discountControls .discount-inputs:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:150px!important;margin:0!important}
+html.nx-sale-bar body #nxSaleBar .nx-seg:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;height:40px;border:1px solid #dfe4ea;border-radius:10px;overflow:hidden}
+html.nx-sale-bar body #nxSaleBar .nx-seg button:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:44px;border:0;background:#fff;color:#5b6774;font:700 14px Cairo,sans-serif;cursor:pointer}
+html.nx-sale-bar body #nxSaleBar .nx-seg button[aria-pressed=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f3fa;color:#0b4f78}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;margin:0!important;padding:0!important;border:0!important;display:flex!important;justify-content:flex-end;align-items:center}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.tot-row:not(.grand-total):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;justify-content:space-between;align-items:center;padding:8px 0!important;margin:0!important;border:0!important;font:500 15px Cairo,sans-serif!important;color:#5b6774!important}
+html.nx-sale-bar body #nxSaleBar .grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:baseline!important;gap:12px!important;margin:0!important;padding:0!important;border:0!important;min-height:0!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 240px;margin:0!important;padding:0!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:56px!important;min-height:0!important;width:100%!important}
+html.nx-sale-bar body #nxCustLine .nova-rail-cust:not(.is-on) .nova-cust-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-direction:row!important;background:transparent!important;box-shadow:none!important}
+html.nx-sale-bar body #nxSaleBar #discountControls .discount-inputs:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block!important}
+html.nx-sale-bar body #nxSaleBar #discountControls::before{content:'خصم';font:600 14px Cairo,sans-serif;color:#5b6774}
+html.nx-sale-bar body #nxSaleBar .grand-total>span:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:600 15px Cairo,sans-serif!important;color:#5b6774!important}
+html.nx-sale-bar body #nxSaleBar #displayGrandTotal:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:800 32px/1.1 Cairo,sans-serif!important;color:#1d2935!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:10px!important;font-size:20px!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important}
+html.nx-sale-bar body #nxSaleBar :is(.invoice-footer,.checkout-action-box,.totals-breakdown):not(#ux0#ux1#ux2#ux3#ux4#ux5){height:auto!important;min-height:0!important}
+html.nx-sale-bar body #nxDiscLine .nx-dl-t:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 1 480px}
+html.nx-sale-bar body #nxDiscLine .nx-dl-v:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important;flex:0 0 130px;text-align:center}
+html.nx-sale-bar body #nxDiscLine .nx-dl-x:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:auto}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-name:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto!important;width:auto!important;font:700 15px Cairo,sans-serif!important;color:#0b4f78!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard :is(.ncc-row,.ncc-badges,.ncc-hist):not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;gap:10px;font:500 13px Cairo,sans-serif!important;color:#5b6774!important}
+html[dir=rtl].nx-sale-bar body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=rtl].nx-sale-bar.nx-rail-right body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-start!important}
+html[dir=ltr].nx-sale-bar body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr].nx-sale-bar.nx-rail-right body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-end!important}
+html.nx-sale-bar body #nxCustLine #novaCustCardX:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:static!important;flex:0 0 44px;width:44px!important;height:44px!important;inset:auto!important}
+html.nx-sale-bar body #nxCustLine .ncc-pts:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#eef2f6!important;color:#3d4a57!important}
+html.nx-sale-bar body .pos-root .main-workspace>:is(.top-header,.search-container,.table-container,#nxCustLine,#nxDiscLine,#nxSaleBar):not(#ux0#ux1#ux2#ux3#ux4#ux5){align-self:stretch!important;width:auto!important;max-width:none!important;margin-inline:0!important}
+html.nx-sale-bar body #nxSaleBar #nxShiftNote:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center;padding:0 14px!important;border:1px solid #f3c98b!important;border-radius:12px!important;background:#fff6e8!important;color:#9a4d00!important;font:600 14px/1 Cairo,sans-serif!important;height:44px!important;cursor:pointer}
+html.nx-sale-bar body .pos-root .table-container .invoice-table thead:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:sticky!important;top:0;z-index:3;background:#f4f6f8}
+html.nx-sale-bar body:has(.pos-root .main-workspace>#nxSaleBar) #toastContainer:not(#ux0#ux1#ux2#ux3#ux4#ux5){bottom:auto!important;top:116px!important}
+html.nx-sale-bar body #nxSaleBar #uxDiscOne:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #nxSaleBar .nx-seg:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:44px!important;box-sizing:border-box!important}
+html.nx-sale-bar body #nxDiscLine .nx-dl-x:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-end:-6px}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-hist:not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5){font:600 14px Cairo,sans-serif!important;color:#0b6ea8!important}
+html.nx-sale-bar body #novaSaleMoreMenu #higMoreHeld:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #novaSaleMoreMenu #higMoreHold:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important}
+html.nx-sale-bar body .pos-root .main-workspace>:is(.top-header,#nxCustLine,#nxDiscLine,#nxSaleBar,.table-container):not(#ux0#ux1#ux2#ux3#ux4#ux5){box-sizing:border-box!important;padding-inline:max(20px,calc((100% - 1000px)/2))!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:16px!important}
+html.nx-sale-bar body #nxDiscLine .nx-dl-t:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 auto}
+html.nx-sale-bar body #nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:20px!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 220px}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:center!important}
+html.nx-sale-bar body .pos-root .table-container .invoice-table tbody tr:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:0}
+html.nx-sale-bar body #nxCustLine #novaCustCard :is(.ncc-phone,.ncc-pts):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body .pos-root .table-container:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;flex:1 1 auto}
+html.nx-sale-bar body .pos-root .table-container tr[data-id] .qty-control .qty-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:0;pointer-events:none;transition:opacity .12s}
+html.nx-sale-bar body .pos-root .table-container tr[data-id]:is(:hover,:focus-within) .qty-control .qty-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:1;pointer-events:auto}
+html.nx-sale-bar body .pos-root .table-container tr[data-id] .qty-control .qty-input:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:transparent!important;background:transparent!important;box-shadow:none!important;font-weight:700!important}
+html.nx-sale-bar body .pos-root .table-container tr[data-id]:is(:hover,:focus-within) .qty-control .qty-input:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#dfe4ea!important;background:#fff!important}
+html.nx-sale-bar body .pos-root #invoiceTableBody tr[data-id] .qty-control>.nova-frac-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:transparent!important;background:transparent!important;color:#5b6774!important;box-shadow:none!important}
+html.nx-sale-bar body .pos-root #invoiceTableBody tr[data-id]:is(:hover,:focus-within) .qty-control>.nova-frac-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#dfe4ea!important;background:#fff!important}
+html.nx-sale-bar body .pos-root .table-container tr[data-id] .btn-icon-del:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:.45}
+html.nx-sale-bar body .pos-root .table-container tr[data-id]:is(:hover,:focus-within) .btn-icon-del:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:1}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto!important;margin-inline-start:auto!important;justify-content:flex-end!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-1;opacity:.85}
+html.nx-sale-bar body #nxSaleBar #discountControls .discount-inputs:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:120px!important}
+html.nx-sale-bar body #nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:16px!important}
+html.nx-sale-bar body #nxSaleBar:not(.nx-disc-open) #discountControls>:not(#nxDiscBtn):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar.nx-disc-open #nxDiscBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:none!important}
+html.nx-sale-bar body #nxSaleBar #nxDiscBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:44px;padding:0 4px;border:0;background:transparent;color:#0b6ea8;font:600 15px Cairo,sans-serif;cursor:pointer;white-space:nowrap}
+html.nx-sale-bar body #nxSaleBar #nxDiscBtn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){text-decoration:underline}
+html.nx-sale-bar body #nxDiscLine .nx-dl-t:not(#ux0#ux1#ux2#ux3#ux4#ux5){cursor:pointer}
+html.nx-sale-bar body #novaSaleMoreMenu .nova-more-item:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;min-height:48px!important;padding:0 16px!important;text-align:start!important;font:600 15px Cairo,sans-serif!important}
+html.nx-sale-bar body #novaSaleMoreMenu .nova-more-item:not(:has(svg,img)):not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:'';flex:0 0 20px;width:20px;height:20px}
+html.nx-sale-bar body #novaSaleMoreMenu .nova-more-item svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 20px;width:20px;height:20px}
+html.nx-sale-bar body #novaSaleMoreMenu #nxLayoutSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:6px!important;border-top:1px solid #eef1f4!important;color:#5b6774!important}
+html.nx-sale-bar body #novaSaleMoreMenu:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-width:280px!important;width:max-content!important;max-width:360px!important}
+html.nx-sale-bar body #novaSaleMoreMenu .nova-more-item:not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important}
+html.nx-sale-bar body .nova-nav-row .nova-nav:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative;justify-content:center!important;gap:0!important;padding-block:8px!important}
+html.nx-sale-bar body .nova-nav>.nova-tab:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important;border:0!important;border-radius:0!important;background:#eef0f3!important;color:#4a5662!important;font:600 15px Cairo,sans-serif!important;box-shadow:none!important}
+html.nx-sale-bar body .nova-nav>.nova-tab:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-start-start-radius:12px!important;border-end-start-radius:12px!important}
+html.nx-sale-bar body .nova-nav>#novaDlvTab:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-start-end-radius:12px!important;border-end-end-radius:12px!important}
+html.nx-sale-bar body .nova-nav>.nova-tab.active:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d2935!important;font-weight:700!important;border-radius:10px!important;box-shadow:0 0 0 3px #eef0f3,0 1px 4px rgba(15,23,42,.18)!important;position:relative;z-index:1}
+html.nx-sale-bar body .nova-nav>.nova-tab:not(.active):hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e4e8ec!important}
+html.nx-sale-bar body .nova-nav>.nova-top-tools:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute!important;left:16px!important;right:auto!important;top:50%;transform:translateY(-50%);margin:0!important}
+html.nx-sale-bar body .nova-nav>.nova-tab:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:40px!important;min-width:104px!important;padding:0 16px!important;justify-content:center!important;text-align:center!important}
+html.nx-sale-bar body .nova-nav .nova-top-tools .nova-tab:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body .nova-nav .nova-top-tools button:not(#novaWaBtn):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;min-width:0!important;border-radius:10px!important;box-shadow:none!important;height:40px!important;width:40px!important;padding:0!important}
+html.nx-sale-bar body .nova-nav>#novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:40px!important;width:40px!important;min-width:0!important;padding:0!important;justify-content:center!important;position:relative}
+html.nx-sale-bar body .nova-nav>#novaWaBtn .wa-lbl:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body .nova-nav>#novaWaBtn svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:20px!important;height:20px!important}
+html.nx-sale-bar body .nova-nav>#novaWaBtn .nova-wa-badge:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute!important;top:2px!important;inset-inline-end:2px!important}
+html.nx-sale-bar body #novaSaleMoreMenu:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;padding:8px!important;width:400px!important;min-width:0!important;max-width:none!important;max-height:none!important;overflow:visible!important}
+html.nx-sale-bar body #novaSaleMoreMenu .nova-more-item:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:46px!important;padding:0 12px!important;border-radius:10px!important;font-size:14px!important;gap:10px!important;border:0!important}
+html.nx-sale-bar body #novaSaleMoreMenu .nova-more-item:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f1f5f8!important}
+html.nx-sale-bar body #novaSaleMoreMenu .nsn-empty-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #novaSaleMoreMenu :is(#higMoreTools,#nxLayoutSwitch):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1}
+html.nx-sale-bar body #novaSaleMoreMenu #nxLayoutSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:2px!important;border-top:1px solid #eef1f4!important;border-radius:0 0 10px 10px!important}
+html.nx-sale-bar body #novaSaleMoreMenu :is(#higMoreInvoices,#higMoreLabels,#higMoreRefresh,#higMoreTools,#btnHelpShortcuts):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>:is(#btnSaleInvoices,#btnSaleCustomers):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #novaSaleMoreMenu #novaMoreCustomers:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;justify-content:center;position:relative;width:48px!important;height:48px!important;min-width:0!important;padding:0!important;border:.8px solid #dde2e8!important;border-radius:12px!important;background:#fff!important;color:#3d4a57!important;box-shadow:none!important}
+html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels span:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:20px!important;height:20px!important}
+html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f1f5f8!important}
+html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:'طباعة الاستعمال';position:absolute;top:calc(100% + 8px);inset-inline-start:50%;transform:translateX(50%);padding:6px 10px;border-radius:8px;background:#1d2935;color:#fff;font:600 13px Cairo,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:60}
+html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:is(:hover,:focus-visible):not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{opacity:1}
+html.nx-sale-bar body #novaSaleMoreMenu:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:row!important;gap:6px!important;padding:8px!important;width:auto!important}
+html.nx-sale-bar body #novaSaleMoreMenu .nova-more-item:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto!important;flex-direction:column!important;justify-content:center!important;gap:6px!important;width:96px!important;min-height:72px!important;padding:8px 6px!important;text-align:center!important;white-space:normal!important;line-height:1.25!important;font-size:13px!important}
+html.nx-sale-bar body #novaSaleMoreMenu .nova-more-item:not(:has(svg,img)):not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{display:none!important}
+html.nx-sale-bar body #novaSaleMoreMenu #nxLayoutSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar #nxCustBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:44px;padding:0 6px;border:0;background:transparent;color:#0b6ea8;font:600 15px Cairo,sans-serif;cursor:pointer;white-space:nowrap;order:-2}
+html.nx-sale-bar body #nxSaleBar #nxCustBtn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){text-decoration:underline}
+html.nx-sale-bar body #nxSaleBar.nx-has-cust #nxCustBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body .nova-sale-actions>#nxCustBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-5!important;display:inline-flex!important;align-items:center;justify-content:center;position:relative;width:48px!important;height:48px!important;padding:0!important;border:.8px solid #dde2e8!important;border-radius:12px!important;background:#fff!important;color:#3d4a57!important;cursor:pointer;text-decoration:none!important}
+html.nx-sale-bar body .nova-sale-actions>#nxCustBtn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f1f5f8!important}
+html.nx-sale-bar body .nova-sale-actions>#nxCustBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:'إضافة عميل (F3)';position:absolute;top:calc(100% + 8px);inset-inline-start:50%;transform:translateX(50%);padding:6px 10px;border-radius:8px;background:#1d2935;color:#fff;font:600 13px Cairo,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:60}
+html.nx-sale-bar body .nova-sale-actions>#nxCustBtn:is(:hover,:focus-visible):not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{opacity:1}
+html.nx-sale-bar body #nxSaleBar #nxCustBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body .nova-nav>#novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;margin:0!important;border:0!important;border-radius:0 12px 12px 0!important;border-start-end-radius:0!important;border-end-end-radius:0!important;border-start-start-radius:0!important;border-end-start-radius:0!important;border-start-end-radius:12px!important;border-end-end-radius:12px!important;background:#eef0f3!important;width:52px!important;height:40px!important;box-shadow:none!important}
+html.nx-sale-bar body .nova-nav>#novaWaBtn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e4e8ec!important}
+html.nx-sale-bar body .nova-nav>#novaDlvTab:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-start-end-radius:0!important;border-end-end-radius:0!important}
+html.nx-sale-bar body .nx-rep-link svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:22px!important;height:22px!important}
+html.nx-sale-bar body .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid!important;grid-template-columns:280px minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto auto!important;column-gap:0!important;row-gap:0!important}
+html.nx-sale-bar body .pos-root .main-workspace>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:2!important;min-width:0}
+html.nx-sale-bar body .pos-root .main-workspace>.top-header:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-row:1!important}
+html.nx-sale-bar body .pos-root .main-workspace>#nxCustLine:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-row:2!important}
+html.nx-sale-bar body .pos-root .main-workspace>.table-container:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-row:3!important}
+html.nx-sale-bar body .pos-root .main-workspace>#nxDiscLine:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-row:4!important}
+html.nx-sale-bar body .pos-root .main-workspace>#nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1!important;grid-row:1/-1!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:14px!important;padding:12px 10px 14px!important;border:0!important;border-inline-end:1px solid #dfe4ea!important;box-shadow:none!important;background:#fff!important}
+html.nx-sale-bar body .pos-root .main-workspace>:is(.top-header,#nxCustLine,#nxDiscLine,.table-container):not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-inline:16px!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-direction:column!important;align-items:stretch!important;gap:18px!important;flex:0 0 auto!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto!important;width:100%!important;margin:0!important;justify-content:space-between!important}
+html.nx-sale-bar body #nxSaleBar .grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;justify-content:space-between!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto!important;width:100%!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-1;flex:0 0 auto!important}
+html.nx-sale-bar body #nxSaleBar #nxShiftNote:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;justify-content:center}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-start}
+html.nx-sale-bar body #nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:12px!important;justify-content:flex-start!important}
+html.nx-sale-bar body #nxSaleBar .nova-rail-cust:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:0;display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1;flex:0 0 auto!important}
+html.nx-sale-bar body #nxSaleBar .nova-rail-tiles:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2;display:flex!important;flex-direction:column!important;gap:0!important;margin:6px 0 0!important;padding:0!important;border:0!important;background:transparent!important}
+html.nx-sale-bar body #nxSaleBar .nova-rail-held-head:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:3;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+html.nx-sale-bar body #nxSaleBar :is(.nova-rail-tiles>.btn,.nova-rail-tiles>button,.nova-rail-held-head>button):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;width:100%!important;height:46px!important;min-height:0!important;padding:0 6px!important;border:0!important;border-top:1px solid #eef1f4!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#1d2935!important;font:600 15px Cairo,sans-serif!important}
+html.nx-sale-bar body #nxSaleBar :is(.nova-rail-tiles>.btn,.nova-rail-tiles>button,.nova-rail-held-head>button):hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f6f8fa!important}
+html.nx-sale-bar body #nxSaleBar #btnAddLoyalty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;height:52px!important;min-height:0!important;margin:0!important;padding:0 14px!important;border:1px solid #dfe4ea!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;color:#0b4f78!important;font:600 15px Cairo,sans-serif!important}
+html.nx-sale-bar body #nxSaleBar .nova-rail-cust.is-on #btnAddLoyalty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .nova-rail-cust:not(.is-on) .nova-cust-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .nova-cust-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center;gap:8px;margin:0!important;padding:10px 14px!important;border:1px solid #dfe4ea!important;border-radius:12px!important;background:#f1f7fc!important;box-shadow:none!important;min-height:0!important}
+html.nx-sale-bar body #nxSaleBar #novaCustCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:0!important;background:transparent!important;border:0!important;text-align:start}
+html.nx-sale-bar body #nxSaleBar #novaCustCardX:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:static!important;flex:0 0 36px;width:36px!important;height:36px!important;inset:auto!important}
+html.nx-sale-bar body .pos-root .main-workspace>#nxCustLine:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block!important;grid-row:2!important}
+html.nx-sale-bar body #nxCustLine:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:52px;background:#f7fafc}
+html.nx-sale-bar body #nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-start!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 auto!important;display:flex!important;flex-direction:column!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown .grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:auto!important;padding-top:14px!important;border-top:1px solid #eef1f4!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:14px!important}
+html.nx-sale-bar body #novaSaleMoreMenu :is(#btnNewSale,#btnClearInvoice):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:96px!important;min-height:72px!important;padding:8px 6px!important;gap:6px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#1d2935!important;font:600 13px Cairo,sans-serif!important;box-shadow:none!important}
+html.nx-sale-bar body #novaSaleMoreMenu :is(#btnNewSale,#btnClearInvoice):hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f1f5f8!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>#discountRow+.tot-row:not(.grand-total):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>#discountRow[style*="none"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.tot-row:not(.grand-total):not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:40px;box-sizing:border-box;border-bottom:1px solid #f0f3f6!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.tot-row:not(.grand-total)>:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-weight:500!important;color:#5b6774!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.tot-row:not(.grand-total)>:last-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-weight:700!important;color:#1d2935!important;text-align:end;font-variant-numeric:tabular-nums}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>#discountRow>:last-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#15803d!important}
+html.nx-sale-bar body #nxSaleBar .grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){align-items:center!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:contents!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-3;margin:0!important;padding:4px 2px 12px!important;border:0!important;border-bottom:1px solid #eef1f4!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-2!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.tot-row:not(.grand-total):not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-1!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:0;margin-top:14px!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:6px!important}
+html.nx-sale-bar body #nxSaleBar #displayGrandTotal:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:800 34px/1.15 Cairo,sans-serif!important}
+html.nx-sale-bar body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:fixed!important;top:var(--nx-pay-top,48px)!important;bottom:var(--nx-pay-bottom,0px)!important;width:280px!important;min-width:0!important;max-width:280px!important;height:auto!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:auto!important;padding:12px 10px 14px!important;background:#fff!important;transform:none!important}
+html[dir=rtl].nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){right:0!important;left:auto!important;border-inline-end:1px solid #dfe4ea!important}
+html[dir=ltr].nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){left:0!important;right:auto!important;border-inline-end:1px solid #dfe4ea!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;padding:0!important;height:auto!important;position:static!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:auto!important;min-width:0!important;height:42px!important;padding:0 6px!important;white-space:nowrap}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:1px solid #dfe4ea!important;border-radius:10px!important;background:#fff!important;box-shadow:none!important;justify-content:center!important;font:600 14px Cairo,sans-serif!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid>:is(.active,[aria-pressed=true],[aria-checked=true],.selected):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f3fa!important;border-color:#0b6ea8!important;color:#0b4f78!important}
+html.nx-sale-bar body #checkoutModal .modal-body:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important}
+html.nx-sale-bar body #checkoutModal .modal-body>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-shrink:0!important}
+html.nx-sale-bar body #checkoutModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:none!important;height:auto!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:none}
+html.nx-sale-bar body #checkoutModal :has(>.pay-methods-grid):not(#ux0#ux1#ux2#ux3#ux4#ux5){position:static!important;margin:6px 0!important;padding:0!important}
+html.nx-sale-bar body #checkoutModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:sticky!important;bottom:-14px!important;background:#fff!important;padding:8px 0 14px!important;border-top:1px solid #eef1f4!important;z-index:2}
+html.nx-sale-bar body #checkoutModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important;width:auto!important;max-width:100%!important;box-sizing:border-box!important}
+html.nx-sale-bar body #checkoutModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0 20px!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid>:last-child:nth-child(odd):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important}
+html.nx-sale-bar body #checkoutModal .checkout-mock-note:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px!important;line-height:1.5!important;color:#8a6d1f!important;background:#fffaf0!important;border:1px solid #f1e3bf!important;border-radius:10px!important;padding:8px 10px!important;margin:8px 0!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-template-columns:repeat(6,1fr)!important;gap:5px!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:span 2!important;height:36px!important;font-size:13px!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid>:nth-child(n+4):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:span 3!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid>:last-child:nth-child(odd):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:span 2!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid>[data-method=wallet] span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:0!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid>[data-method=wallet] span::after:not(#ux0#ux1#ux2#ux3#ux4#ux5){content:"محفظة / إنستاباي";font-size:12px}
+html.nx-sale-bar body #checkoutModal .modal-body:not(:has([data-method=card].active))>.checkout-mock-note:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox[style*=none]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-template-rows:auto auto!important;grid-auto-flow:column!important;margin-bottom:4px!important}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important;align-self:end}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;min-width:0!important}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox:not([style*=none]):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid!important;grid-template-columns:1fr 1fr!important;gap:2px 8px!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;border:0!important;box-shadow:none!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid>:nth-child(n+4):last-child:nth-child(odd):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:span 3!important}
+html.nx-sale-bar body #nxQuickCash:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block!important;width:100%!important;height:44px!important;margin-top:8px!important;border:1px solid #157a3d!important;border-radius:12px!important;background:#fff!important;color:#157a3d!important;font:700 15px Cairo,sans-serif!important;cursor:pointer}
+html.nx-sale-bar body #btnCheckout:disabled+#nxQuickCash:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:.4!important;pointer-events:none!important}
+html.nx-sale-bar body #nxSaleBar #nxPayShift:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-2!important}
+html.nx-sale-bar body #checkoutModal .checkout-mock-note:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-1!important}
+html.nx-sale-bar body #checkoutModal #cashDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1!important}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2!important}
+html.nx-sale-bar body #checkoutModal .modal-body>:has(>.pay-methods-grid):not(#ux0#ux1#ux2#ux3#ux4#ux5){order:3!important}
+html.nx-sale-bar body #checkoutModal #checkoutExtras:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:4!important}
+html.nx-sale-bar body #checkoutModal #novaDlvSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:5!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid:not(:has([data-method=wallet].active))>:not([data-method=wallet]):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal :has(>.pay-methods-grid:not(:has([data-method=wallet].active)))>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal .pay-methods-grid:not(:has([data-method=wallet].active))>[data-method=wallet]:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important;height:34px!important;font-size:12px!important;color:#5b6773!important}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox:not([style*=none]):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-template-columns:repeat(3,1fr)!important;gap:2px 6px!important}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:11px!important;line-height:1.3!important}
+html.nx-sale-bar body #checkoutModal .modal-body>:has(>.pay-methods-grid):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal #walletDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:3!important}
+html.nx-sale-bar body .pos-root .main-workspace>#nxCustLine:not(:has(.is-on)):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body .nova-sale-actions>#btnAddLoyalty:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-4!important;display:inline-flex!important;align-items:center;gap:8px;width:auto!important;max-width:200px;height:48px!important;min-height:0!important;padding:0 14px!important;border:1px solid #dfe4ea!important;border-radius:12px!important;background:#fff!important;color:#1d1d1f!important;font:600 14px Cairo,sans-serif!important;box-shadow:none!important;white-space:nowrap;overflow:hidden}
+html.nx-sale-bar body .nova-sale-actions>#btnAddLoyalty:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f1f5f8!important}
+html.nx-sale-bar body .nova-sale-actions>#btnAddLoyalty :is(.nx-k,.nx-rail-sub):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body .nova-sale-actions>#btnAddLoyalty .nx-rail-label:not(#ux0#ux1#ux2#ux3#ux4#ux5){overflow:hidden;text-overflow:ellipsis}
+html.nx-sale-bar body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:column!important;gap:8px!important}
+html.nx-sale-bar body #nxQuickCash:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-1!important;margin:0!important;height:52px!important;background:#157a3d!important;border-color:#157a3d!important;color:#fff!important;font-size:17px!important;font-weight:800!important}
+html.nx-sale-bar body #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important;height:44px!important;background:#fff!important;color:#1d1d1f!important;border:1px solid #c9d2dc!important;box-shadow:none!important;border-radius:12px!important}
+html.nx-sale-bar body #btnCheckout:disabled+#nxQuickCash:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:.4!important;pointer-events:none!important}
+html.nx-sale-bar body .nova-sale-actions>#btnAddLoyalty>svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:1px solid #dfe4ea!important;border-radius:14px!important;padding:10px!important;background:#fff!important}
+html.nx-sale-bar body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"دفع";order:-2;font:700 13px Cairo,sans-serif;color:#5b6773;padding:0 2px 2px}
+html.nx-sale-bar body #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:0!important;position:relative}
+html.nx-sale-bar body #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"متنوع";font:700 15px Cairo,sans-serif;color:#1d1d1f;margin-inline-end:10px}
+html.nx-sale-bar body .checkout-action-box>:is(#nxQuickCash,#btnCheckout):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:auto!important;margin:0 10px!important;align-self:stretch}
+html.nx-sale-bar body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{padding:0 12px 2px!important}
+html.nx-sale-bar body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:10px 0 12px!important}
+html.nx-sale-bar body .checkout-action-box>:is(#nxQuickCash,#btnCheckout):not(#ux0#ux1#ux2#ux3#ux4#ux5){box-sizing:border-box!important;width:calc(100% - 20px)!important;max-width:none!important;margin:0 10px!important;align-self:center!important}
+html.nx-sale-bar body #checkoutModal .checkout-amount-display>:is(.label,#modalAmountDue):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar #nxPayShift:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal .modal-header:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:0!important;padding:0!important;margin:0!important}
+html.nx-sale-bar body #checkoutModal #checkoutTitle:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-top:1px solid #eef1f4!important}
+html.nx-sale-bar:has(#checkoutModal.active) body #nxSaleBar :is(#discountControls,.tot-row:not(.grand-total),#discountRow):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body .nova-sale-actions>#btnAddLoyalty:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:48px!important;max-width:48px!important;padding:0!important;justify-content:center!important;position:relative}
+html.nx-sale-bar body .nova-sale-actions>#btnAddLoyalty .nx-rail-label:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:0!important;display:inline-flex!important}
+html.nx-sale-bar body .nova-sale-actions>#btnAddLoyalty .nx-rail-label svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:22px!important;height:22px!important}
+html.nx-sale-bar body .nova-sale-actions>#btnAddLoyalty:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"اختيار عميل (F3)";position:absolute;top:calc(100% + 8px);inset-inline-start:50%;transform:translateX(50%);padding:5px 9px;border-radius:8px;background:#1d1d1f;color:#fff;font:600 12px Cairo,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:30}
+html.nx-sale-bar body .nova-sale-actions>#btnAddLoyalty:is(:hover,:focus-visible):not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{opacity:1}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox:not([style*=none]):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-template-columns:84px 1fr!important;grid-auto-flow:row!important;grid-template-rows:none!important;gap:6px 8px!important;align-items:center;margin:0 0 6px!important}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:13px!important;font-weight:700!important;color:#1d1d1f!important;align-self:center!important;line-height:1.3!important}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:38px!important;font-size:16px!important;font-weight:700!important}
+html.nx-sale-bar body #checkoutModal #cashDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid!important;grid-template-columns:84px 1fr;gap:6px 8px;align-items:center;margin:0 0 6px!important}
+html.nx-sale-bar body #checkoutModal #cashDetailsBox[style*=none]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal #cashDetailsBox>:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:contents!important}
+html.nx-sale-bar body #checkoutModal #cashDetailsBox>:first-child>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:13px!important;font-weight:700!important;color:#1d1d1f!important}
+html.nx-sale-bar body #checkoutModal #cashDetailsBox>:first-child>span:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal #inputCashReceived:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:38px!important;font-size:16px!important}
+html.nx-sale-bar body #checkoutModal #cashDetailsBox>:not(:first-child):not(#inputCashReceived):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1}
+html.nx-sale-bar:has(#checkoutModal.active) body #nxQuickCash:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:38px!important;font-size:15px!important}
+html.nx-sale-bar:has(#checkoutModal.active) body #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:36px!important}
+html.nx-sale-bar:has(#checkoutModal.active) body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:6px 0 8px!important;gap:6px!important}
+html.nx-sale-bar body #checkoutModal #checkoutCreditHint:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:11px!important;margin:0!important;padding:0!important;line-height:1.3!important}
+html.nx-sale-bar body #checkoutModal .checkout-amount-display:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:0!important;margin:0!important;min-height:0!important}
+html.nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-top:4px!important}
+html.nx-sale-bar body #checkoutModal .modal-header:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute!important;top:0!important;inset-inline-start:6px!important;inset-inline-end:auto!important;height:22px!important;z-index:3}
+html.nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-top:20px!important}
+html.nx-sale-bar body #checkoutModal :is(#cashDetailsBox,#splitDetailsBox,#walletDetailsBox):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1!important;display:flex;flex-direction:column;gap:8px;margin:0 0 6px}
+html.nx-sale-bar body #checkoutModal .nx-pa-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;gap:8px}
+html.nx-sale-bar body #nxSaleBar #nxPayAmt:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;min-width:0;height:44px;border:1px solid #c9d2dc;border-radius:10px;padding:0 10px;font:700 20px Cairo,sans-serif;text-align:center;background:#fff}
+html.nx-sale-bar body #nxSaleBar #nxPayPlus:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:44px;padding:0 16px;border:0;border-radius:10px;background:#0b6ea8;color:#fff;font:700 15px Cairo,sans-serif;cursor:pointer}
+html.nx-sale-bar body #checkoutModal .nx-pa-kinds:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+html.nx-sale-bar body #checkoutModal .nx-pa-kinds button:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:36px;border:1px solid #dfe4ea;border-radius:10px;background:#fff;font:600 13px Cairo,sans-serif;cursor:pointer;color:#1d1d1f}
+html.nx-sale-bar body #checkoutModal .nx-pa-kinds button.on:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f3fa;border-color:#0b6ea8;color:#0b4f78}
+html.nx-sale-bar body #checkoutModal .nx-pa-kinds button:disabled:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:.4;cursor:not-allowed}
+html.nx-sale-bar body #nxSaleBar #nxPayRef:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:38px;border:1px solid #c9d2dc;border-radius:10px;padding:0 10px;font:600 14px Cairo,sans-serif}
+html.nx-sale-bar body #nxSaleBar #nxPayRef[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html.nx-sale-bar body #checkoutModal .nx-pa-line:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;align-items:center;gap:8px;height:34px;padding:0 4px;border-bottom:1px solid #eef1f4;font:600 14px Cairo,sans-serif}
+html.nx-sale-bar body #checkoutModal .nx-pa-line span:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1}
+html.nx-sale-bar body #checkoutModal .nx-pa-line button:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0;background:none;color:#8a96a3;font-size:18px;cursor:pointer}
+html.nx-sale-bar body #nxSaleBar #nxPayRem:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:700 14px Cairo,sans-serif;color:#157a3d}
+html.nx-sale-bar body #nxSaleBar #nxPayRem.nx-short:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318}
+html.nx-sale-bar body #checkoutModal #splitDetailsBox:not([style*=none]):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal #cashDetailsBox:not([style*=none]):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal .nx-pa-line:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#1d1d1f!important;opacity:1!important}
+html.nx-sale-bar body #checkoutModal .nx-pa-line :is(span,b):not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#1d1d1f!important;opacity:1!important}
+html.nx-sale-bar body #checkoutModal #checkoutAllocation:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar #nxPayRem:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:2px 4px}
+html.nx-sale-bar body .pos-root .main-workspace>#nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:14px 16px 16px!important;gap:12px!important}
+html.nx-sale-bar body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0!important;border-radius:0!important;padding:4px 0 0!important;background:transparent!important;gap:8px!important;box-shadow:none!important}
+html.nx-sale-bar body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{padding:0!important;font:600 12px Cairo,sans-serif!important;color:#8a96a3!important}
+html.nx-sale-bar body .checkout-action-box>:is(#nxQuickCash,#btnCheckout):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;margin:0!important;border-radius:12px!important}
+html.nx-sale-bar:has(#checkoutModal.active) body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:2px 0 0!important}
+html.nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:12px 16px 16px!important;border-top:1px solid #eef1f4!important}
+html.nx-sale-bar body #checkoutModal .modal-header:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal #checkoutCreditHint:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:static!important;display:block;margin:0 0 8px!important;font:600 12px Cairo,sans-serif!important;text-align:start}
+html.nx-sale-bar body #checkoutModal #checkoutCreditHint[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #checkoutModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important;padding:10px 0 0!important;bottom:-16px!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important}
+html.nx-sale-bar body #checkoutModal .modal-body:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:0!important}
+html.nx-sale-bar body #checkoutModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:10px 0 0!important}
+html.nx-sale-bar body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+html.nx-sale-bar body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{grid-column:1/-1}
+html.nx-sale-bar body .checkout-action-box>#btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important}
+html.nx-sale-bar body .checkout-action-box>:is(#nxQuickCash,#nxQuickCard):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:auto!important;width:100%!important;margin:0!important;order:-1!important;height:52px!important;border-radius:12px!important;font:800 16px Cairo,sans-serif!important;cursor:pointer}
+html.nx-sale-bar body #nxQuickCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block!important;background:#0b6ea8!important;border:1px solid #0b6ea8!important;color:#fff!important}
+html.nx-sale-bar body #btnCheckout:disabled~:is(#nxQuickCash,#nxQuickCard):not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:.4!important;pointer-events:none!important}
+html.nx-sale-bar:has(#checkoutModal.active) body #nxQuickCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:38px!important;font-size:15px!important}
+html.nx-sale-bar body #nxSaleBar #nxShiftNote:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-10!important;height:32px!important;font-size:12px!important;border-radius:10px!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-5!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.tot-row:not(.grand-total):not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-4!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1!important;margin:auto 0 0!important;padding:14px 2px 10px!important;border:0!important;border-top:1px solid #e3e8ee!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2!important;padding:0!important}
+html.nx-sale-bar body .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{display:none!important}
+html.nx-sale-bar body .checkout-action-box>#nxQuickCash:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important;height:56px!important;font-size:18px!important}
+html.nx-sale-bar body .checkout-action-box>:is(#nxQuickCard,#btnCheckout):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:auto!important;height:44px!important;font-size:14px!important}
+html.nx-sale-bar body .checkout-action-box>#btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-1!important}
+html.nx-sale-bar:has(#checkoutModal.active) body .checkout-action-box>#nxQuickCash:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:44px!important;font-size:16px!important}
+html.nx-sale-bar:has(#checkoutModal.active) body .checkout-action-box>:is(#nxQuickCard,#btnCheckout):not(#ux0#ux1#ux2#ux3#ux4#ux5){height:38px!important}
+html.nx-sale-bar body .checkout-action-box>#nxQuickCash:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-3!important}
+html.nx-sale-bar body .checkout-action-box>#nxQuickCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-2!important}
+html.nx-sale-bar body .checkout-action-box>#btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-1!important;grid-column:auto!important}
+}
+
+html.nx-sale-bar body .pos-root .main-workspace>#nxCustLine:has(.ux-cpick-on):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block!important;grid-row:2!important}
+html.nx-sale-bar body #nxPayAdd .nx-pa-kinds button.nx-need:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:.55}
+
+html.nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){overflow-y:auto!important;background:#fff!important;padding:14px 16px 0!important}
+html.nx-sale-bar body #checkoutModal #checkoutCreditHint:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #checkoutModal .checkout-amount-display:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1!important;display:flex!important;flex-direction:column;gap:10px;margin:0!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-head:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;justify-content:space-between;align-items:center}
+html.nx-sale-bar body #nxSaleBar .nx-pp-head b:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:800 18px Cairo,sans-serif;color:#1d1d1f}
+html.nx-sale-bar body #nxSaleBar #nxPayBack:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0;background:none;color:#0b6ea8;font:600 13px Cairo,sans-serif;cursor:pointer;padding:4px 0}
+html.nx-sale-bar body #nxSaleBar .nx-pp-due:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #eef1f4;padding:0 0 10px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-due span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:600 13px Cairo,sans-serif;color:#5b6773}
+html.nx-sale-bar body #nxSaleBar .nx-pp-due b:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:800 30px Cairo,sans-serif;color:#1d1d1f}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:700 14px Cairo,sans-serif;color:#1d1d1f;margin:0}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>:is(input,button):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%;box-sizing:border-box;height:46px;border:1px solid #c9d2dc;border-radius:10px;padding:0 12px;font:700 19px Cairo,sans-serif;text-align:center;background:#fff;color:#1d1d1f}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=cash]>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#157a3d;border-width:2px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>input:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){outline:0;border-color:#0b6ea8;box-shadow:0 0 0 3px rgba(11,110,168,.15)}
+html.nx-sale-bar body #nxSaleBar #nxPayCust:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-style:dashed;color:#0b6ea8;font:700 14px Cairo,sans-serif;cursor:pointer}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row [hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #nxSaleBar .nx-pp-wsub[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;flex-direction:column;gap:6px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>:is(select,input):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block!important;width:100%;box-sizing:border-box;height:40px;border:1px solid #c9d2dc;border-radius:10px;padding:0 10px;font:600 14px Cairo,sans-serif}
+html.nx-sale-bar body #nxSaleBar #nxPayRem:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:700 15px Cairo,sans-serif;color:#157a3d;padding:2px 0;min-height:24px}
+html.nx-sale-bar body #nxSaleBar #nxPayRem.nx-short:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318}
+html.nx-sale-bar body #nxSaleBar #nxPayRem.nx-change:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:22px;font-weight:800}
+html.nx-sale-bar body #checkoutModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative!important;background:#fff!important;padding:10px 0 14px!important;margin:0!important;border-top:1px solid #eef1f4!important;z-index:2}
+
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-6!important;margin:0!important;padding:14px 0 12px!important;border:0!important;border-bottom:1px solid #e3e8ee!important;flex-direction:column!important;align-items:center!important;gap:0!important;text-align:center}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total>span:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:600 13px Cairo,sans-serif!important;color:#5b6773!important}
+html.nx-sale-bar body #nxSaleBar #displayGrandTotal:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:800 42px/1.25 Cairo,sans-serif!important;color:#1d1d1f!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:auto!important}
+html.nx-sale-bar body #nxSaleBar #nxLastSale:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-3;display:flex;align-items:center;gap:8px;border:1px solid #e3e8ee;border-radius:10px;padding:0 12px;height:40px;font:600 13px Cairo,sans-serif;color:#5b6773}
+html.nx-sale-bar body #nxSaleBar #nxLastSale[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar #nxLastSale>b:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;font:800 15px Cairo,sans-serif;color:#1d1d1f}
+html.nx-sale-bar body #nxSaleBar #nxLastSale>button:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0;background:none;color:#0b6ea8;font:700 13px Cairo,sans-serif;cursor:pointer}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>:is(#nxQuickCard,#btnCheckout):not(#ux0#ux1#ux2#ux3#ux4#ux5){height:48px!important}
+
+html.nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:column!important;padding:12px 16px 16px!important}
+html.nx-sale-bar body #checkoutModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:static!important;margin:auto 0 0!important;padding:0!important;border:0!important}
+html.nx-sale-bar body #checkoutModal #btnConfirmPayment:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:12px!important;height:56px!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-due:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-direction:column;align-items:center;justify-content:center;padding:6px 0 12px;gap:0}
+html.nx-sale-bar body #nxSaleBar .nx-pp-due b:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:800 42px/1.25 Cairo,sans-serif}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>:is(input,button):not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #nxSaleBar #novaDlvSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>:is(select,input):not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:12px!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:15px!important}
+html.nx-sale-bar body #nxSaleBar{padding-bottom:16px!important}
+
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-5!important;margin:12px 0 4px!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-4!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.tot-row:not(.grand-total):not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-3!important}
+html.nx-sale-bar body #nxSaleBar #nxLastSale:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:-2!important;margin-top:8px}
+html.nx-sale-bar body #checkoutModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:14px 0 0!important}
+
+html.nx-sale-bar body #nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f2f2f7!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border:0!important;border-radius:14px!important;padding:12px 14px!important;margin:12px 0 0!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:12px 0 0!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#nxQuickCash:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important;height:54px!important;width:100%!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>:is(#nxQuickCard,#btnCheckout):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:auto!important;width:100%!important;min-width:0!important;height:50px!important;margin:0!important;box-sizing:border-box!important;border-radius:12px!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border-radius:14px 14px 0 0!important;margin:12px 0 0!important;padding:0 14px!important;min-height:46px;box-sizing:border-box}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.tot-row:not(.grand-total):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border-top:1px solid #ececf0!important;padding:0 14px!important;min-height:46px;box-sizing:border-box;align-items:center}
+html.nx-sale-bar body #nxSaleBar #nxLastSale:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff;border:0;border-top:1px solid #ececf0;border-radius:0 0 14px 14px;margin:0;height:46px;padding:0 14px;box-sizing:border-box}
+html.nx-sale-bar body #nxSaleBar #nxLastSale>button[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html.nx-sale-bar body #nxSaleBar .nx-pp-due:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff;border:0;border-radius:14px;padding:12px 14px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-list:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:0 14px;min-height:52px;border-top:1px solid #ececf0}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-top:0}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>:is(input,button):not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0!important;background:transparent!important;height:50px;text-align:left;border-radius:0!important;padding:0!important;box-shadow:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=cash]>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#157a3d}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>input:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){box-shadow:none!important;color:#0b6ea8}
+html.nx-sale-bar body #nxSaleBar #nxPayCust:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0!important;text-align:left}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:8px 14px 12px;border-top:1px solid #ececf0}
+html.nx-sale-bar body #checkoutModal #novaDlvSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0!important;border-radius:14px!important;background:#fff!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-head:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:0 2px}
+html.nx-sale-bar body .pos-root .main-workspace>#nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f2f2f7!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.tot-row:not(.grand-total):not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:-12px 0 0!important}
+html.nx-sale-bar body #nxSaleBar #nxLastSale:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:-12px 0 0!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout .kbd-hint:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:static!important;margin:0 0 0 8px!important;transform:none!important;inset:auto!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center;justify-content:center;padding:0 8px!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout .kbd-hint:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+
+html.nx-sale-bar body .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f2f2f7!important}
+html.nx-sale-bar body .pos-root .main-workspace>:is(.top-header,.search-container):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;border:0!important;box-shadow:none!important}
+html.nx-sale-bar body .pos-root .main-workspace .main-search-input:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 0 0 1px #e5e5ea!important;height:48px}
+html.nx-sale-bar body .pos-root .main-workspace .main-search-input:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){box-shadow:0 0 0 2px #0b6ea8!important}
+html.nx-sale-bar body .pos-root .main-workspace .nova-sale-actions>button:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 0 0 1px #e5e5ea!important}
+html.nx-sale-bar body .pos-root .main-workspace>.table-container:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border:0!important;border-radius:14px!important;margin:0 16px 16px!important;overflow:auto;box-shadow:none!important;padding-inline:0!important}
+html.nx-sale-bar body .pos-root .main-workspace>.table-container thead th:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border-bottom:1px solid #ececf0!important;color:#6b7280!important;font-weight:600!important}
+html.nx-sale-bar body .pos-root .main-workspace>.table-container tbody td:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-bottom:1px solid #f0f0f4!important}
+html.nx-sale-bar body .pos-root .main-workspace>#nxCustLine:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border:0!important;border-radius:14px!important;margin:0 16px 12px!important;overflow:hidden}
+html.nx-sale-bar body .pos-root .main-workspace .main-search-input:not(#ux0#ux1#ux2#ux3#ux4#ux5){background-color:#fff!important}
+html.nx-sale-bar body .pos-root .main-workspace>:is(.table-container,#nxCustLine):not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline:16px!important;width:auto!important;align-self:stretch!important}
+html.nx-sale-bar body .pos-root .main-workspace .main-search-input:not(#ux0#ux1#ux2#ux3#ux4#ux5){background-color:transparent!important;box-shadow:none!important;border:0!important;outline:0!important}
+html.nx-sale-bar body .pos-root .main-workspace .search-input-wrap:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body .pos-root .main-workspace .main-search-input:not(#ux0#ux1#ux2#ux3#ux4#ux5)~*:not(#ux0#ux1#ux2#ux3#ux4#ux5){outline:0}
+html.nx-sale-bar body .pos-root .main-workspace .search-box-wrapper:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 0 0 1px #e5e5ea!important}
+html.nx-sale-bar body .pos-root .main-workspace .search-box-wrapper:focus-within:not(#ux0#ux1#ux2#ux3#ux4#ux5){box-shadow:0 0 0 2px #0b6ea8!important}
+
+html.nx-sale-bar{--i-cash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='12' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3C/svg%3E");--i-card:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 10h18M7 15h3'/%3E%3C/svg%3E");--i-mix:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h9M17 8h3M4 16h3M11 16h9'/%3E%3Ccircle cx='15' cy='8' r='2'/%3E%3Ccircle cx='9' cy='16' r='2'/%3E%3C/svg%3E");--i-pct:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 5L5 19'/%3E%3Ccircle cx='7.5' cy='7.5' r='2'/%3E%3Ccircle cx='16.5' cy='16.5' r='2'/%3E%3C/svg%3E");--i-rcpt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 8h6M9 12h6'/%3E%3C/svg%3E");--i-srch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");--i-user:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E");--i-wal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2z'/%3E%3Cpath d='M4 7l11-3v3M16 14h2'/%3E%3C/svg%3E");}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.tot-row:not(.grand-total):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative!important;padding:16px!important;margin:0!important}
+html.nx-sale-bar body #nxSaleBar #nxCnt:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute;top:14px;inset-inline-start:16px;font:600 12px Cairo,sans-serif;color:#8e8e93}
+html.nx-sale-bar body #nxSaleBar #nxShiftNote:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){height:36px!important;border-radius:12px!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:12px!important;margin:0!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#nxQuickCash:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:56px!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>:is(#nxQuickCard,#btnCheckout):not(#ux0#ux1#ux2#ux3#ux4#ux5){height:48px!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>:is(#nxQuickCash,#nxQuickCard,#btnCheckout):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center;justify-content:center;gap:8px;font:800 16px Cairo,sans-serif!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>:is(#nxQuickCash,#nxQuickCard,#btnCheckout):not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--i-cash) center/contain no-repeat;mask:var(--i-cash) center/contain no-repeat;margin:0}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#nxQuickCard:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{-webkit-mask-image:var(--i-card);mask-image:var(--i-card)}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{-webkit-mask-image:var(--i-mix);mask-image:var(--i-mix)}
+html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"متنوع";font:800 16px Cairo,sans-serif;color:#1d1d1f}
+html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:0!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{color:#1d1d1f}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:14px!important;margin:0!important;padding:0 16px!important;min-height:48px}
+html.nx-sale-bar body #nxSaleBar #nxDiscBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center;gap:10px;width:100%;height:48px;justify-content:flex-start;font:600 15px Cairo,sans-serif}
+html.nx-sale-bar body #nxSaleBar #nxDiscBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--i-pct) center/contain no-repeat;mask:var(--i-pct) center/contain no-repeat}
+html.nx-sale-bar body #nxSaleBar #nxLastSale:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:14px!important;margin:0!important;height:48px!important;padding:0 16px!important}
+html.nx-sale-bar body #nxSaleBar #nxLastSale>span:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;align-items:center;gap:10px}
+html.nx-sale-bar body #nxSaleBar #nxLastSale>span:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--i-rcpt) center/contain no-repeat;mask:var(--i-rcpt) center/contain no-repeat}
+html.nx-sale-bar body .pos-root .main-workspace .search-box-wrapper:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative}
+html.nx-sale-bar body .pos-root .main-workspace .search-box-wrapper:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"";position:absolute;inset-inline-start:14px;top:50%;width:20px;height:20px;margin-top:-10px;background:#8e8e93;-webkit-mask:var(--i-srch) center/contain no-repeat;mask:var(--i-srch) center/contain no-repeat;pointer-events:none}
+html.nx-sale-bar body .pos-root .main-workspace .main-search-input:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-inline-start:44px!important}
+html.nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:16px!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-due:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:16px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-template-columns:104px 1fr;min-height:48px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>:is(input,button):not(#ux0#ux1#ux2#ux3#ux4#ux5){height:48px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;align-items:center;gap:10px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>label:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--i-cash) center/contain no-repeat;mask:var(--i-cash) center/contain no-repeat;color:#8e8e93}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=card]>label:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{-webkit-mask-image:var(--i-card);mask-image:var(--i-card)}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=credit]>label:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{-webkit-mask-image:var(--i-user);mask-image:var(--i-user)}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=wallet]>label:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{-webkit-mask-image:var(--i-wal);mask-image:var(--i-wal)}
+html.nx-sale-bar body #checkoutModal #novaDlvSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:48px!important}
+html.nx-sale-bar body #checkoutModal #btnConfirmPayment:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:56px!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>input:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){outline:none!important;background:#f2f7fb!important;border-radius:8px!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total>#nxCnt:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute!important;top:14px!important;inset-inline-start:16px!important;font:600 12px Cairo,sans-serif!important;color:#8e8e93!important}
+
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total>#nxCnt:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:static!important;display:block;order:3;margin-top:2px;font:500 12px Cairo,sans-serif!important;color:#8e8e93!important;text-align:center}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total>#nxCnt:empty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total>#nxCnt.nx-loss:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318!important;font-weight:700!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total>#nxCnt:not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap;font-size:11.5px!important}
+html.nx-sale-bar body #nxSaleBar.nx-disc-open #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-wrap:wrap!important;padding:8px 12px!important;gap:8px!important;overflow:hidden;height:auto!important}
+html.nx-sale-bar body #nxSaleBar.nx-disc-open #discountControls>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-width:0;max-width:100%;box-sizing:border-box}
+
+html.nx-sale-bar body #nxSaleBar:is(.nx-disc-open,:not(.nx-disc-open)) #discountControls>#nxDiscBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar:is(.nx-disc-open,:not(.nx-disc-open)) #discountControls{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:8px!important;padding:12px 16px!important;height:auto!important;min-height:0}
+html.nx-sale-bar body #nxSaleBar:is(.nx-disc-open,:not(.nx-disc-open)) #discountControls>.discount-title:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #nxSaleBar:is(.nx-disc-open,:not(.nx-disc-open)) #discountControls>.discount-hint:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar:is(.nx-disc-open,:not(.nx-disc-open)) #discountControls>.discount-inputs:not(#nxDiscBtn):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block!important;flex:1 1 90px;min-width:0}
+html.nx-sale-bar body #nxSaleBar:is(.nx-disc-open,:not(.nx-disc-open)) #discountControls>.nx-seg:not(#nxDiscBtn):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex:none}
+html.nx-sale-bar body #nxSaleBar:is(.nx-disc-open,:not(.nx-disc-open)) #discountControls>.nx-dchips:not(#nxDiscBtn):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;gap:8px;flex:1 0 100%}
+html.nx-sale-bar body #nxSaleBar:is(.nx-disc-open,:not(.nx-disc-open)) #discountControls>.nx-dchips>button:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;height:36px;border:0;border-radius:12px;background:#f2f2f7;color:#1d1d1f;font:700 14px Cairo,sans-serif;cursor:pointer}
+html.nx-sale-bar body #nxSaleBar:is(.nx-disc-open,:not(.nx-disc-open)) #discountControls>.nx-dchips>button.on:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f3fa;color:#0b4f78}
+html.nx-sale-bar body #nxSaleBar #uxDiscOne:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:44px!important;border-radius:12px!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>input::placeholder{color:#8e8e93;font-weight:600}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#nxQuickCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#nxDlv:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1!important;order:2!important;display:flex!important;align-items:center;gap:10px;height:48px;padding:0 16px;border:1px solid #d1d1d6;border-radius:12px;background:#fff;color:#1c1c1e;font:700 15px Cairo,sans-serif;cursor:pointer}
+html.nx-sale-bar body #nxSaleBar #nxDlv>span:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;text-align:start}
+html.nx-sale-bar body #nxSaleBar #nxDlv>i:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:38px;height:22px;border-radius:11px;background:#8a96a3;position:relative;flex:none}
+html.nx-sale-bar body #nxSaleBar #nxDlv>i::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+html.nx-sale-bar body #nxSaleBar #nxDlv.on>i:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#15803d}
+html.nx-sale-bar body #nxSaleBar #nxDlv.on>i::after{inset-inline-start:18px}
+html.nx-sale-bar body #checkoutModal #novaDlvSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=wallet]>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:0!important;gap:0!important;flex:none}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=wallet]>#inputWalletKind:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block!important;flex:1;width:auto!important;max-width:130px;margin-inline-start:10px!important;height:36px!important;border:0!important;background:transparent!important;padding:0 4px!important;font:700 15px Cairo,sans-serif!important;color:#3c3c43!important;cursor:pointer}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=wallet]:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-template-columns:20px 96px 1fr;gap:4px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=wallet]>#inputWalletKind:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important;max-width:none;font-size:14px!important;min-width:0}
+html.nx-sale-bar body #checkoutModal:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){animation:none!important;transition:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-head:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative;height:0;padding:0;margin:0;z-index:3;overflow:visible}
+html.nx-sale-bar body #nxSaleBar #nxPayBack:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute;top:6px;right:6px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;color:#0b6ea8;background:#f2f2f7}
+html.nx-sale-bar body #nxSaleBar .nx-pp-due:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:130px;box-sizing:border-box}
+html.nx-sale-bar body #nxSaleBar .nx-pp-due:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:-21px;min-height:133px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-due>:is(span,b):not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative;top:-12px}
+html.nx-sale-bar body #checkoutModal .modal-body:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 auto!important}
+
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:column!important;flex:1 1 auto!important;gap:10px!important;min-height:0!important;overflow:visible}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:contents!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1!important;margin:0!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>.nx-pp-list:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>#nxPayRem:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:3!important;margin:0!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>.nx-pp-wsub:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:4!important;background:#fff;border-radius:14px;border:0!important;margin:0!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:5!important;margin:auto 0 0!important;opacity:1!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:6!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;gap:10px!important;border:0!important;background:transparent!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{display:none!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>:is(#nxQuickCash,#nxQuickCard):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#nxDlv:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1!important;width:100%!important;box-sizing:border-box}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2!important;display:flex!important;align-items:center;justify-content:center;width:100%!important;height:56px!important;border:0!important;border-radius:12px!important;background:#157a3d!important;color:#fff!important;font:800 17px Cairo,sans-serif!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"تأكيد البيع"}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#btnCheckout:disabled:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#d1d1d6!important;color:#8e8e93!important;cursor:not-allowed}
+html.nx-sale-bar.nx-hidepay body #checkoutModal:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+html.nx-sale-bar body #nxPayRem.nx-shake{animation:nx-shake .3s}
+@keyframes nx-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box>#btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{display:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #d1d1d6!important;border-radius:10px!important;height:44px!important;padding:0 12px!important;text-align:start!important;font:600 14px Cairo,sans-serif!important}
+html.nx-sale-bar body .pos-root .main-workspace>#nxCustLine:has(.ux-cpick-on):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-row:1!important;grid-column:2!important;align-self:start!important;z-index:40;margin:0!important;padding:0 16px!important;height:60px;box-sizing:border-box!important;background:#f2f2f7!important;border-radius:0!important;overflow:visible!important;display:flex!important;align-items:center}
+html.nx-sale-bar body #nxCustLine:has(.ux-cpick-on) .nova-rail-cust:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%;position:relative}
+html.nx-sale-bar body #nxCustLine .ux-cpick:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%;position:relative}
+html.nx-sale-bar body #nxCustLine .ux-cpick-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border-radius:12px!important;box-shadow:0 0 0 1px #e5e5ea!important;height:48px!important;margin:0!important;display:flex;align-items:center}
+html.nx-sale-bar body #nxCustLine .ux-cpick-list:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute!important;top:54px;inset-inline:0;background:#fff!important;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:50}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>#nxPayRem:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center;justify-content:space-between;min-height:48px;box-sizing:border-box;padding:0 16px!important;border-radius:14px;font:700 15px Cairo,sans-serif!important;background:transparent;color:#1d1d1f}
+html.nx-sale-bar body #nxSaleBar #nxPayRem>b:not(#ux0#ux1#ux2#ux3#ux4#ux5){font:800 20px Cairo,sans-serif}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>#nxPayRem.nx-short:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fdecea;color:#b42318}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>#nxPayRem.nx-change:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e7f4ea;color:#157a3d}
+html.nx-sale-bar body #nxCustLine .ux-cpick-list:empty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:46px}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row>:is(input,button):not(#ux0#ux1#ux2#ux3#ux4#ux5){height:46px}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>.nx-pp-wsub:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:6px 10px!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:38px!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>#nxPayRem:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:42px}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){overflow-y:auto!important;gap:8px!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative!important;background:#f2f2f7!important;padding-top:4px!important;z-index:5}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 0!important;min-height:0!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-wrap:nowrap!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer>*:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #nxSaleBar #nxPayAdd>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-shrink:0!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:sticky!important;bottom:0!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){scrollbar-width:none!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5)::-webkit-scrollbar{display:none!important}
+
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=wallet]:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-template-columns:104px 1fr!important;gap:8px!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-row[data-k=wallet]>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important;gap:10px!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>.nx-pp-wsub:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:0!important;gap:0!important;overflow:hidden}
+html.nx-sale-bar body #nxSaleBar .nx-wseg:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;margin:8px 10px;border:1px solid #d1d1d6;border-radius:10px;overflow:hidden}
+html.nx-sale-bar body #nxSaleBar .nx-wseg>button:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;height:34px;border:0;background:#fff;color:#5b6774;font:600 13px Cairo,sans-serif;cursor:pointer;margin:0;padding:0;border-radius:0}
+html.nx-sale-bar body #nxSaleBar .nx-wseg>button+button:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-inline-start:1px solid #d1d1d6}
+html.nx-sale-bar body #nxSaleBar .nx-wseg>button[aria-pressed=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f3fa;color:#0b4f78}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0!important;border-top:1px solid #ececf0!important;border-radius:0!important;height:44px!important;padding:0 14px!important;box-shadow:none!important;outline:0!important;margin:0!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>input:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f5fafd!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){scrollbar-width:none!important}
+html.nx-sale-bar body .pos-root .main-workspace>#nxCustLine:has(.ux-cpick-on):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:transparent!important;pointer-events:none}
+html.nx-sale-bar body #nxCustLine .ux-cpick:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){align-self:stretch;height:100%}
+html.nx-sale-bar body #nxCustLine .ux-cpick-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute!important;pointer-events:auto;box-sizing:border-box!important;box-shadow:0 0 0 2px #0b6ea8!important;padding:0 14px!important}
+html.nx-sale-bar body #nxCustLine .ux-cpick-box>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:100%!important;font-size:16px!important}
+html.nx-sale-bar body #nxCustLine .ux-cpick-list:not(#ux0#ux1#ux2#ux3#ux4#ux5){pointer-events:auto}
+html.nx-sale-bar body #nxCustLine .nova-cust-card :is(.ncc-row,.ncc-chronic,.ncc-refill,#novaCustCardRefill):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-badges:not(:has(.ncc-debt)):not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"بدون مديونية";font:600 13px Cairo,sans-serif;color:#8e8e93}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-debt:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fdecea!important;color:#b3261e!important;border:0!important;border-radius:8px!important;padding:3px 10px!important;font:700 13px Cairo,sans-serif!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-hist:not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:0!important;margin-inline-start:auto!important;display:inline-flex!important;align-items:center;gap:6px;height:32px;padding:0 12px!important;border-radius:9px!important;background:#fff!important;box-shadow:0 0 0 1px #d1d1d6!important;color:#0b6ea8!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-hist:not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"";width:15px;height:15px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-hist:not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"سجل العميل";font:600 13px Cairo,sans-serif}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-badges:not(:has(.ncc-debt)):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;font-size:0!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-badges:not(:has(.ncc-debt)):not(#ux0#ux1#ux2#ux3#ux4#ux5)>*{display:none!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2!important;margin:0!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>.nx-pp-list:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:3!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>.nx-pp-wsub:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:4!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>#nxPayRem:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:5!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:auto!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>.nx-pp-row[data-k=wallet]:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-top:0!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>.nx-pp-row[data-k=wallet]>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:0!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub .nx-wseg:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:8px 10px 0!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>.nx-pp-wsub:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative;cursor:text}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>.nx-pp-wsub:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"";position:absolute;inset-inline-start:14px;bottom:8px;width:40px;height:44px;background:#0b6ea8!important;opacity:.14;-webkit-mask-image:var(--i-wal);mask-image:var(--i-wal);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>.nx-pp-row[data-k=wallet]:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-template-columns:1fr!important;min-height:52px!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>.nx-pp-row[data-k=wallet]>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>.nx-pp-row[data-k=wallet]>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;height:48px!important;font-size:22px!important;background:transparent!important;box-shadow:none!important;border:0!important;outline:0!important;position:relative;z-index:1}
+html.nx-sale-bar body .nova-receipt-doc:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-family:Cairo,sans-serif!important;font-size:12px!important;line-height:1.55!important;color:#000!important;font-variant-numeric:tabular-nums}
+html.nx-sale-bar body .nova-receipt-doc>div:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-bottom:8px!important;margin-bottom:8px!important;border-bottom:1px dashed #000!important}
+html.nx-sale-bar body .nova-receipt-doc>div:first-child>div:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important;font-weight:800!important}
+html.nx-sale-bar body .nova-receipt-doc>div:first-child>div+div:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:11px!important;color:#333!important}
+html.nx-sale-bar body .nova-receipt-doc>div:nth-child(2)>div:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;justify-content:space-between!important;gap:8px}
+html.nx-sale-bar body .nova-receipt-doc>div:nth-child(2) strong:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-weight:400!important;color:#333!important}
+html.nx-sale-bar body .nova-receipt-doc .nova-receipt-table:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:12px!important;margin:6px 0!important}
+html.nx-sale-bar body .nova-receipt-doc .nova-receipt-table :is(th,td):not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:4px 2px!important;vertical-align:top!important;border:0!important;text-align:left!important;white-space:nowrap}
+html.nx-sale-bar body .nova-receipt-doc .nova-receipt-table th:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-weight:700!important;border-bottom:1px solid #000!important}
+html.nx-sale-bar body .nova-receipt-doc .nova-receipt-table td:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-bottom:1px dotted #999!important}
+html.nx-sale-bar body .nova-receipt-doc .nova-receipt-table :is(th,td):first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:46%;text-align:right!important;white-space:normal}
+html.nx-sale-bar body .nova-receipt-doc .nova-receipt-table :is(th,td):nth-child(2):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:12%;text-align:center!important}
+html.nx-sale-bar body .nova-receipt-doc .nova-receipt-table :is(th,td):nth-child(3):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:20%}
+html.nx-sale-bar body .nova-receipt-doc .nova-receipt-table :is(th,td):nth-child(4):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:22%;font-weight:700}
+html.nx-sale-bar body .nova-receipt-doc>div[style*="border-top"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-top:0!important;padding-top:2px!important;font-size:12px!important}
+html.nx-sale-bar body .nova-receipt-doc>div[style*="border-top"]>div:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:12px!important;font-weight:400!important;margin:0!important;padding:1px 0}
+html.nx-sale-bar body .nova-receipt-doc>div[style*="border-top"]>div>span:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#333}
+html.nx-sale-bar body .nova-receipt-doc>div[style*="border-top"]>div[style*="font-weight:800"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important;font-weight:800!important;border-top:1px solid #000!important;border-bottom:1px solid #000!important;padding:5px 0!important;margin:4px 0!important}
+html.nx-sale-bar body .nova-receipt-doc>div[style*="border-top"]>div[style*="font-weight:800"]>span:first-child:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#000}
+html.nx-sale-bar body .nova-receipt-doc .nova-receipt-barcode:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:10px!important;padding-top:8px!important;border-top:1px dashed #000!important;text-align:center}
+@media print{html.nx-sale-bar body #receiptModal .modal-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>.nx-pp-wsub:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:10px!important;gap:8px!important;display:flex!important;flex-direction:column!important}
+html.nx-sale-bar body #nxSaleBar #nxPayAdd>.nx-pp-wsub:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub .nx-wseg:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important}
+html.nx-sale-bar body #nxSaleBar .nx-wseg>button:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:38px!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>.nx-pp-row[data-k=wallet]:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative;min-height:52px!important;height:52px;padding:0 14px!important;border:0!important;border-radius:10px!important;box-shadow:0 0 0 1px #d1d1d6!important;overflow:hidden;cursor:text}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>.nx-pp-row[data-k=wallet]:focus-within:not(#ux0#ux1#ux2#ux3#ux4#ux5){box-shadow:0 0 0 2px #0b6ea8!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>.nx-pp-row[data-k=wallet]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:"";position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:32px;height:32px;background:#0b6ea8;opacity:.15;-webkit-mask-image:var(--i-wal);mask-image:var(--i-wal);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;pointer-events:none}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub[data-kind=instapay]>.nx-pp-row[data-k=wallet]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z'/%3E%3C/svg%3E")}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub>.nx-pp-row[data-k=wallet]>input:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:50px!important;padding:0!important;text-align:left!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-wsub:not(.picked)>.nx-pp-row[data-k=wallet]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #novaLabelsPanel:not(#ux0#ux1#ux2#ux3#ux4#ux5){--bg:#f2f2f7;--panel:#fff;--panel2:#f7f7fa;--field:#fff;--line:#e5e5ea;--line2:#d1d1d6;--text:#1d1d1f;--muted:#5b6774;--dim:#8e8e93;--blue:#0b6ea8;--blue-strong:#0b6ea8;--green:#1a7a3f;--amber:#9a6700;color:#1d1d1f}
+html.nx-sale-bar body #novaLabelsPanel.open:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:rgba(0,0,0,.35)!important}
+html.nx-sale-bar body #novaLabelsPanel :is(.labels-toolbar,.action-bar):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border-color:#e5e5ea!important}
+html.nx-sale-bar body #novaLabelsPanel :is(.med-list,.nl-cond,.patient-card,.test-row):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border-color:#e5e5ea!important}
+html.nx-sale-bar body #novaLabelsPanel .nl-thead:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f7f7fa!important;color:#8e8e93!important;border-color:#e5e5ea!important}
+html.nx-sale-bar body #novaLabelsPanel :is(button,.btn):not(.danger):not(.primary):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #d1d1d6!important;box-shadow:none!important}
+html.nx-sale-bar body #novaLabelsPanel :is(button,.btn)[aria-pressed=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #novaLabelsPanel :is(button,.btn).active:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #novaLabelsPanel :is(button,.btn).selected:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f3fa!important;color:#0b4f78!important;border:2px solid #0b6ea8!important}
+html.nx-sale-bar body #novaLabelsPanel .btn.danger:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#b3261e!important;border:1px solid #f1c4c0!important}
+html.nx-sale-bar body #novaLabelsPanel .btn.primary:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#1a7a3f!important;color:#fff!important;border:0!important}
+html.nx-sale-bar body #novaLabelsPanel .btn.primary.is-blocked:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e5e5ea!important;color:#8e8e93!important}
+html.nx-sale-bar body #novaLabelsPanel :is(textarea,input:not([type=checkbox]):not([type=radio]),select):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #d1d1d6!important}
+html.nx-sale-bar body #novaLabelsPanel :is(.c.nm,.c.ins,span):not(#ux0#ux1#ux2#ux3#ux4#ux5){color:inherit}
+html.nx-sale-bar body #novaLabelsPanel .c.nm:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#1d1d1f!important}
+html.nx-sale-bar body #novaLabelsPanel .c.ins:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#5b6774!important}
+html.nx-sale-bar body #novaLabelsPanel button[aria-pressed=true]:not(.danger):not(.primary):not(.x):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f3fa!important;color:#0b4f78!important;border:2px solid #0b6ea8!important}
+html.nx-sale-bar body #novaLabelsPanel .c.st.err:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b3261e!important;font-weight:700}
+html.nx-sale-bar body #novaLabelsPanel .c.st.ok:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#1a7a3f!important}
+html.nx-sale-bar body .pos-root .main-workspace>#nxCustLine:has(.is-on):not(:has(.ux-cpick-on)):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 0 0 1px #e5e5ea!important;margin:0 16px 8px!important;padding:0 12px!important;min-height:0!important;height:44px!important;display:flex!important;align-items:center}
+html.nx-sale-bar body #nxCustLine .nova-rail-cust.is-on:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%;height:44px}
+html.nx-sale-bar body #nxCustLine .nova-rail-cust.is-on .nova-cust-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding:0!important;min-height:0!important;height:44px;background:transparent!important;gap:4px!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:12px!important;background:transparent!important;padding:0!important;height:44px;min-height:0!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-name:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;gap:10px!important;font:700 14px Cairo,sans-serif!important;color:#0b4f78!important;background:transparent!important;padding:0!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-name>svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-name[data-i]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:attr(data-i);width:28px;height:28px;border-radius:50%;background:#e6f3fa;color:#0b4f78;display:inline-flex;align-items:center;justify-content:center;font:700 13px Cairo,sans-serif;flex:none}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-debt:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-radius:7px!important;padding:2px 8px!important;font-size:12px!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-hist:not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5){box-shadow:none!important;background:transparent!important;height:32px!important;padding:0 8px!important}
+html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-hist:not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"السجل"!important}
+html.nx-sale-bar body #nxCustLine #novaCustCardX:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 32px!important;width:32px!important;height:32px!important;min-height:0!important;border:0!important;background:transparent!important;color:#8e8e93!important;box-shadow:none!important}
+html.nx-sale-bar body #novaLabelsPanel .nl-print-settings:not([open]):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}

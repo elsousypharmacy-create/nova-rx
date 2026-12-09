@@ -961,7 +961,7 @@
       applyLocalCatalogCustomizations();
       if (window.novaCatalog) window.novaCatalog.count = DEMO_PRODUCTS.length;
       window.novaPharmacyProfile.apply();
-      window.novaCartItems=()=>{try{return state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}catch(e){return[]}};
+      window.novaCartItems=()=>{try{return state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}catch(e){return[]}};window.novaCartLines=()=>state.invoiceLines;
       const state = {
         mode: "PRODUCT", // "CUSTOMER" or "PRODUCT"
         attachedCustomer: null,
@@ -2671,8 +2671,8 @@
         const allocation = document.getElementById('checkoutAllocation');
         if (allocation) {
           allocation.hidden = !split;
-          const n = id => Math.max(0, Number(document.getElementById(id).value) || 0);
-          const assigned = Math.round((n('inputCashReceived') + n('inputCardAmount') + n('inputCreditAmount')) * 100) / 100;
+          const n = id => Math.max(0, Number((document.getElementById(id) || {}).value) || 0);
+          const assigned = Math.round((n('inputCashReceived') + n('inputCardAmount') + n('inputCreditAmount') + n('nxWalletAmt')) * 100) / 100;
           const remaining = Math.round((grandTotal - assigned) * 100) / 100;
           allocation.textContent = ((localStorage.getItem("nova-rx-language") === "en") ? 'Allocated: ' : 'الموزّع: ') + formatMoney(assigned) + ' · ' +
             (remaining < 0 ? ((localStorage.getItem("nova-rx-language") === "en") ? 'Excess: ' : 'الزيادة: ') : ((localStorage.getItem("nova-rx-language") === "en") ? 'Remaining: ' : 'المتبقي: ')) + formatMoney(Math.abs(remaining));
@@ -4392,7 +4392,7 @@
             const { grandTotal } = recalculateFinancials(), dueNow = dueForMethod(grandTotal, state.checkoutPaymentMethod).due;
             let amount = dueNow;
             if (val === "exact" && state.checkoutPaymentMethod === "split") {
-              const n = id => Math.max(0, Number(document.getElementById(id).value) || 0);
+              const n = id => Math.max(0, Number((document.getElementById(id) || {}).value) || 0);
               amount = Math.max(0, Math.round((dueNow - n("inputCardAmount") - n("inputCreditAmount")) * 100) / 100);
             } else if (val !== "exact") {
               amount = parseFloat(val);

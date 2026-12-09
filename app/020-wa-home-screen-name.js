@@ -20,7 +20,8 @@
      and max-height:100dvh then leaves a near-black #050607 gap under the list. Size the shell to window.innerHeight. */
   function fit(){var h=window.innerHeight||0;try{var c=document.documentElement.clientHeight;if(c>h)h=c}catch(e){}
   /* owner's iPhone (home-screen app, black-translucent): innerHeight and clientHeight are 47pt shorter than the screen, which left a band under the composer. Portrait standalone only, and only when the gap is plausible (<=120). */
-  try{var st=navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);if(st&&window.innerHeight>=window.innerWidth){var sh=Math.max(window.screen.height||0,window.screen.width||0);if(sh>h&&sh-h<=120)h=sh}}catch(e){}
+  /* WA-ANDROID (owner's Android phone, 2026-12-07): navigator.standalone exists on iOS only. On Android screen.height also counts the status bar and the navigation bar, so using it there pushed the composer and the newest messages under the navigation bar. */
+  try{var st=navigator.standalone===true;if(st&&window.innerHeight>=window.innerWidth){var sh=Math.max(window.screen.height||0,window.screen.width||0);if(sh>h&&sh-h<=120)h=sh}}catch(e){}
   if(h)document.documentElement.style.setProperty('--wa-app-h',h+'px')}
   window.NovaWaFitAppHeight=fit;fit();
   window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);window.addEventListener('pageshow',fit);

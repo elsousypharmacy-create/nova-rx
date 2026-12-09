@@ -1093,7 +1093,11 @@ html body #checkoutModal .pay-methods-grid:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-hei
 html body #checkoutModal .pay-methods-grid>.pay-method-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:40px!important;height:40px!important;padding:0 4px!important;font-size:13px!important}
 html body #checkoutModal .pay-methods-grid>.pay-method-btn kbd:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .pay-methods-grid>.pay-method-btn [data-nova-key]>:first-child:not(:only-child):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body #checkoutModal .quick-cash-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
-html body #checkoutModal #cashDetailsBox.nx-no-change .change-due-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){visibility:hidden!important} /* review: space kept, the amount field never jumps */
+html body #checkoutModal #cashDetailsBox .change-due-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center;justify-content:space-between;height:48px!important;min-height:0!important;box-sizing:border-box!important;margin-top:10px!important;padding:0 14px!important}
+html body #checkoutModal #cashDetailsBox .change-due-box .title:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:15px!important}
+html body #checkoutModal #cashDetailsBox .change-due-box .amount:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
+html body #checkoutModal #cashDetailsBox.nx-no-change .change-due-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f5f7f9!important;border-color:#e3e8ee!important}
+html body #checkoutModal #cashDetailsBox.nx-no-change .change-due-box :is(.title,.amount):not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#5b6774!important} /* RAIL-RIGHT: one quiet 44px «الباقي» row instead of an 80px hidden block (owner: odd gap) */
 html body #checkoutModal .modal-body>div:has(>.pay-methods-grid):not(#ux0#ux1#ux2#ux3#ux4#ux5){position:sticky;bottom:0;z-index:2;background:#fff;padding-block:4px}
 html body #checkoutModal #checkoutCreditHint:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318;font-size:13px}
 html body #checkoutModal #novaDlvSwitch+div label:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block}
@@ -1106,4 +1110,20 @@ html body #checkoutModal .pay-methods-grid>.pay-method-btn *:not(#ux0#ux1#ux2#ux
 html body #checkoutModal #novaDlvSwitch i:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#8a96a3}
 html body #checkoutModal #novaDlvSwitch i::after{background:#fff!important;box-shadow:0 1px 2px rgba(15,23,42,.25)}
 html body #checkoutModal #novaDlvSwitch.on i:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#15803d}
+}
+/* RAIL-RIGHT (owner 2026-12-08 «شكله غريب» → «نفّذه», desktop >=1200 only): the rail is on the right by default (index.html /
+   purchases.html, nova-rail-side=left moves it). Invoice rows: the item name is at most 480px so total and quantity sit next to it;
+   the quantity cell takes the rest and ✕ stays at the far edge. Pay methods size to their words (no clipped «محفظة»). */
+@media (min-width:1200px){
+html body.nova-rail .pos-root .invoice-table :is(th,td).col-item:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 1 480px!important}
+html body.nova-rail .pos-root .invoice-table :is(th,td).col-qty:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 0 276px!important;width:auto!important}
+html body #checkoutModal .pay-methods-grid:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;gap:2px!important}
+html body #checkoutModal .pay-methods-grid>.pay-method-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 auto!important;min-width:0!important;width:auto!important;padding:0 8px!important}
+}
+@media (min-width:1440px) and (orientation:landscape){ /* RAIL-RIGHT: the 1240px invoice sits next to the rail, not centred with a gap */
+html[dir=rtl].nx-rail-right body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr]:not(.nx-rail-right) body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5){align-items:flex-start!important}
+html[dir=rtl]:not(.nx-rail-right) body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr].nx-rail-right body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5){align-items:flex-end!important}
+}
+@media (min-width:1200px){ /* RAIL-RIGHT review: in split payment «الباقي 0.00» means nothing, so it hides when zero (as before) */
+html body #checkoutModal .modal-body:has(>#splitDetailsBox[style*=block]) #cashDetailsBox.nx-no-change .change-due-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 }

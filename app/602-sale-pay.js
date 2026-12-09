@@ -1,0 +1,178 @@
+/* SALE-BAR trial (LOCAL ONLY): the pay panel always works as "split" - cash / card / credit / wallet fields side by side, cash auto-fills the rest.
+   It only clicks the existing «مختلط» button. Wallet-in-split: novaPay.plan already takes {alt}; this adds it from the extra field (no change to the plan rules). */
+(function () {
+  'use strict';
+  if (window.__nx602) return; window.__nx602 = 1; // loaded early by app/600, again by the lazy loader
+  var d = document, $ = function (i) { return d.getElementById(i); }, m = $('checkoutModal'), sp = $('splitDetailsBox'); if (!m || !sp) return;
+  if (!d.documentElement.classList.contains('nx-sale-bar')) return; // old layout: leave the pay window untouched
+  var w = d.createElement('input'), wl = d.createElement('label'), P = window.novaPay, o = P && P.plan;
+  w.id = 'nxWalletAmt'; w.type = 'number'; w.min = '0'; w.step = '0.01'; w.placeholder = '0.00'; w.className = 'history-search-input'; w.setAttribute('aria-label', 'محفظة');
+  wl.htmlFor = 'nxWalletAmt'; wl.textContent = 'محفظة'; wl.style.cssText = sp.querySelector('label').style.cssText; sp.appendChild(wl); sp.appendChild(w);
+  function num(e) { var x = Number(e.value); return x > 0 ? x : 0; }
+  function wbox(on) { var b = $('walletDetailsBox'); if (b) b.style.display = on ? 'block' : 'none'; }
+  if (o) P.plan = function (T, t, h) {
+    if (t && !t.alt && num(w) && 'card' in t && 'credit' in t && 'cash' in t) t = Object.assign({}, t, { alt: { method: $('inputWalletKind').value, amount: w.value, ref: $('inputWalletRef').value } });
+    var tk = ''; if (t && t.alt && Number(t.alt.amount) > 0 && !String(t.alt.ref == null ? '' : t.alt.ref).trim()) { tk = 'nx-noref-' + Date.now(); t = Object.assign({}, t, { alt: Object.assign({}, t.alt, { ref: tk }) }); } // the transaction number is optional now (owner 2026-12-09): the core still wants one, so a stand-in goes in and comes out of the result
+    var r = o.call(this, T, t, h); if (tk && r && r.tenders) r.tenders.forEach(function (x) { if (x.ref === tk) delete x.ref; }); return r;
+  };
+  function rest() { // cash = total - card - credit - wallet (core already did the first three; wallet is ours)
+    var t = parseFloat(($('modalAmountDue').textContent || '').replace(/[^\d.]/g, '')), c = $('inputCashReceived'); if (!(t >= 0)) return;
+    c.value = Math.max(0, Math.round((t - num($('inputCardAmount')) - num($('inputCreditAmount')) - num(w)) * 100) / 100).toFixed(2); c.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  ['inputCardAmount', 'inputCreditAmount'].forEach(function (i) { $(i).addEventListener('input', function () { if (num(w)) rest(); }); });
+  w.addEventListener('input', function () { wbox(num(w) > 0); rest(); });
+  $('inputWalletKind').addEventListener('change', function () { var r = $('inputCashReceived'); r.dispatchEvent(new Event('input', { bubbles: true })); });
+  // PAY = four fixed rows living IN the right column (owner 2026-12-09): cash / card / credit / wallet, one amount each, a status line, one confirm button. No step, no window.
+  // The rows are summed into the four existing fields of the (hidden) payment window when «تأكيد البيع» is pressed, so the pay rules are untouched. Cash = the rest, unless typed (more than the rest = change).
+  var NAMES = { cash: 'نقدي', card: 'بطاقة', credit: 'آجل', wallet: 'محفظة' }, manual = false, want = 0, busy = 0, box = d.createElement('div'), H = d.documentElement, cb = $('btnCheckout'), gt = $('displayGrandTotal');
+  box.id = 'nxPayAdd';
+  box.innerHTML = '<div class="nx-pp-list">' +
+    ['cash', 'card', 'credit', 'wallet'].map(function (k) { return '<div class="nx-pp-row" data-k="' + k + '"><label for="nxP_' + k + '">' + NAMES[k] + '</label><input id="nxP_' + k + '" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">' + (k === 'credit' ? '<button type="button" id="nxPayCust">اختر عميل</button>' : '') + '</div>'; }).join('') +
+    '</div><div id="nxPayRem"></div><div class="nx-pp-wsub" id="nxPayWsub" hidden><div class="nx-wseg" role="group" aria-label="نوع المحفظة"><button type="button" data-w="wallet">محفظة كاش</button><button type="button" data-w="instapay">إنستاباي</button></div></div><div hidden id="nxPayHid"></div>';
+  var ft = d.querySelector('#nxSaleBar .invoice-footer'); if (!ft || !cb) return; ft.appendChild(box);
+  var wsub = $('nxPayWsub'), kind = $('inputWalletKind'), wref = $('inputWalletRef'); if (kind) $('nxPayHid').appendChild(kind); if (wref) $('nxPayHid').appendChild(wref); wsub.appendChild(box.querySelector('.nx-pp-row[data-k=wallet]')); // the real fields move here (the wallet type select is only read by the core; the sub-rows set it): the core keeps reading them by id
+  var picked = false, sv = { ref: '', kind: 'wallet' }; if (kind) kind.value = sv.kind; // the payment window clears type + ref when it opens: keep our copy. No wallet is pre-picked: the amount box shows only after a tap (owner 2026-12-09; cash wallets + InstaPay, no Fawry)
+  if (wref) wref.addEventListener('input', function () { sv.ref = wref.value; }); if (kind) kind.addEventListener('change', function () { sv.kind = kind.value; });
+  function tot() { return parseFloat((gt.textContent || '').replace(/[^0-9.]/g, '')) || 0; }
+  function n(k) { var v = Number($('nxP_' + k).value); return v > 0 ? v : 0; }
+  function others() { return n('card') + n('credit') + n('wallet'); }
+  function need() { return Math.max(0, Math.round((tot() - others()) * 100) / 100); }
+  function cust() { return !!window.novaAttachedCustomer; }
+  function fire(e) { e.dispatchEvent(new Event('input', { bubbles: true })); }
+  function setv(id, v) { var e = $(id); e.value = v > 0 ? v.toFixed(2) : ''; fire(e); }
+  function rem() { return Math.round((tot() - others() - (manual ? n('cash') : need())) * 100) / 100; }
+  function push() { // rows -> the four fields of the payment window
+    setv('inputCardAmount', n('card')); setv('inputCreditAmount', cust() ? n('credit') : 0); setv('nxWalletAmt', n('wallet'));
+    var c = $('inputCashReceived'); c.value = (manual ? n('cash') : need()).toFixed(2); fire(c);
+  }
+  function render() {
+    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem');
+    if (!manual) { ce.value = ''; ce.placeholder = need().toFixed(2); } // the rest is only a grey hint until something is typed (confirm on an empty form = all cash)
+    $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = false;
+    re.innerHTML = !(tot() > 0) || r === 0 ? '' : '<span>' + (r > 0 ? 'المتبقي' : 'الباقي للعميل') + '</span><b>' + Math.abs(r).toFixed(2) + ' ج.م</b>'; re.className = r > 0 ? 'nx-short' : r < 0 ? 'nx-change' : ''; // nothing is said when it is exactly paid
+  }
+  function reset() { manual = false; picked = false; if (window.__nxWp) window.__nxWp();
+    ['cash', 'card', 'credit', 'wallet'].forEach(function (k) { $('nxP_' + k).value = ''; }); if (wref) wref.value = ''; sv.ref = ''; render(); }
+  box.addEventListener('input', function (e) {
+    var row = e.target.closest && e.target.closest('.nx-pp-row'); if (!row) return;
+    manual = row.dataset.k === 'cash' ? e.target.value !== '' : manual; render();
+  });
+  box.addEventListener('change', function (e) { // card / credit / wallet can't exceed what is left
+    var row = e.target.closest && e.target.closest('.nx-pp-row'), k = row && row.dataset.k; if (!k || k === 'cash') return;
+    var room = Math.max(0, Math.round((tot() - others() + n(k)) * 100) / 100); if (n(k) > room) { e.target.value = room > 0 ? room.toFixed(2) : ''; render(); }
+  });
+  box.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || !ev.target.matches || !ev.target.matches('input,select')) return; ev.preventDefault(); ev.stopPropagation();
+    if (!busy && rem() <= 0 && tot() > 0) { confirmSale(); return; }
+    var f = [].filter.call(box.querySelectorAll('input,select,button'), function (x) { return !x.hidden && !x.disabled && x.offsetParent; }), i = f.indexOf(ev.target); if (f[i + 1]) f[i + 1].focus();
+  });
+  wsub.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !busy && rem() <= 0 && tot() > 0) { ev.preventDefault(); ev.stopPropagation(); confirmSale(); } }, true); // the ref field has its own Enter handling in the core
+  function custMode() { // the customer is searched in the SAME search bar (the core's customer mode, F3), not in a second bar
+    var i = $('mainSearchInput'); if (!i) return; i.focus(); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'F3', code: 'F3', bubbles: true, cancelable: true })); i.focus(); try { i.select(); } catch (e) {}
+  }
+  // a new invoice starts on the customer field (owner 2026-12-09): the same bar as the medicine search; Enter on an empty field = straight to the items
+  function newInv() {
+    setTimeout(function () {
+      var L = window.novaCartLines && window.novaCartLines(), P = window.novaRailCustomerPicker, a = d.activeElement;
+      if (!H.classList.contains('nx-sale-bar') || window.novaAttachedCustomer || (L && L.length) || !P || d.body.dataset.activePage !== 'sale') return;
+      if (a && a !== d.body && a.id !== 'mainSearchInput' && a.tagName !== 'BUTTON') return; // typing somewhere else: leave it
+      P.open();
+    }, 450);
+  }
+  window.addEventListener('nova:invoice-completed', newInv);
+  // Enter on an EMPTY medicine search used to sell at once (core opens checkout, the hidden pay step confirms it) — a scanner's extra Enter closed the invoice (owner 2026-12-09). Now it only goes to the cash row; Enter there confirms.
+  d.addEventListener('keydown', function (e) { var t = e.target, L = window.novaCartLines && window.novaCartLines(); if (e.key === 'Enter' && t && t.id === 'mainSearchInput' && !t.value.trim() && H.classList.contains('nx-sale-bar') && L && L.length) { e.preventDefault(); e.stopImmediatePropagation(); var c = $('nxP_cash'); if (c) { c.focus(); c.select(); } } }, true);
+  // Enter no longer closes the receipt (owner 2026-12-09: «لو دوست انتر الفاتورة بتتقفل»): a stray Enter or a scanner's Enter must not drop it. Esc / F2 / the button still close it.
+  d.addEventListener('keydown', function (e) { var m = $('receiptModal'); if (e.key === 'Enter' && H.classList.contains('nx-sale-bar') && m && m.classList.contains('active')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  (function () { var nb = $('btnReceiptNewSale'); if (nb) nb.textContent = 'فاتورة جديدة (F2)'; })();
+  d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#btnNewSale,#btnClearInvoice')) newInv(); }, true);
+  d.addEventListener('keydown', function (e) { if (e.key === 'F2' || e.key === 'F4') newInv(); }, true);
+  setTimeout(newInv, 1200);
+  d.addEventListener('click', function (e) { if (H.classList.contains('nx-sale-bar') && e.target.closest && e.target.closest('#btnAddLoyalty')) { e.stopImmediatePropagation(); e.preventDefault(); custMode(); } }, true);
+  var wseg = box.querySelector('.nx-wseg');
+  function wpaint() { wsub.dataset.kind = sv.kind; wsub.classList.toggle('picked', picked); [].forEach.call(wseg.children, function (b) { b.setAttribute('aria-pressed', String(picked && b.dataset.w === sv.kind)); }); }
+  window.__nxWp = wpaint;
+  wseg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (picked && sv.kind === b.dataset.w) { picked = false; var wi = $('nxP_wallet'); wi.value = ''; wi.dispatchEvent(new Event('input', { bubbles: true })); wpaint(); return; } // tap the chosen one again = no wallet
+    picked = true; sv.kind = b.dataset.w; if (kind) { kind.value = sv.kind; kind.dispatchEvent(new Event('change', { bubbles: true })); } wpaint(); $('nxP_wallet').focus(); });
+  wpaint();
+  wsub.addEventListener('click', function (e) { if (!e.target.closest('button,input')) $('nxP_wallet').focus(); }); // the whole wallet card is one tap target (owner 2026-12-09)
+  $('nxPayCust').onclick = function () { // credit needs a customer: customer search in the main bar, then show the credit amount when one is attached
+    custMode(); var k = 0, t = setInterval(function () {
+      if (window.novaAttachedCustomer) { clearInterval(t); render(); $('nxP_credit').focus(); } else if (++k > 120) clearInterval(t);
+    }, 500);
+  };
+  // confirm = open the normal payment window (hidden), write the rows into its fields, press its confirm; any refusal closes it and says so under the rows
+  function fin() { busy = 0; want = 0; H.classList.remove('nx-hidepay'); }
+  function bail(t) { var x = $('btnCloseCheckout'); if (x) x.click(); fin(); var re = $('nxPayRem'); re.innerHTML = '<span>' + (t || 'راجع الدفع') + '</span>'; re.className = 'nx-short'; }
+  function go() { // the window is open and set up: pay
+    if (rem() > 0) return bail('المتبقي ' + rem().toFixed(2));
+    busy = 1; H.classList.add('nx-hidepay'); if (kind) { kind.value = sv.kind; fire(kind); kind.dispatchEvent(new Event('change', { bubbles: true })); } if (wref) { wref.value = sv.ref; fire(wref); } push();
+    var wt = 0, wi = setInterval(function () { // the window validates after its fields change: wait for its confirm to turn on
+      var c = $('btnConfirmPayment'); if (c.disabled && ++wt < 30) return; clearInterval(wi); if (c.disabled) return bail(); c.click();
+      var k = 0, t = setInterval(function () { if (!m.classList.contains('active')) { clearInterval(t); fin(); } else if (++k > 160) { clearInterval(t); H.classList.remove('nx-hidepay'); busy = 0; } }, 25); // the sale is saving: stay hidden until the window closes
+    }, 30);
+  }
+  function confirmSale() {
+    if (busy || cb.disabled || !(tot() > 0)) return;
+    if (rem() > 0) { var re = $('nxPayRem'); re.className = 'nx-short'; re.classList.remove('nx-shake'); void re.offsetWidth; re.classList.add('nx-shake'); var e = $('nxP_cash'); e.focus(); return; }
+    want = 1; busy = 1; H.classList.add('nx-hidepay'); window.__nxGo = 1; cb.click(); window.__nxGo = 0;
+    setTimeout(function () { if (want && !m.classList.contains('active')) fin(); }, 4000); // refused (gate, expired stock, role): the core says why
+  }
+  cb.addEventListener('click', function (e) { if (window.__nxGo || !H.classList.contains('nx-sale-bar')) return; e.stopImmediatePropagation(); e.preventDefault(); if (e.isTrusted) confirmSale(); else { var c = $('nxP_cash'); c.focus(); c.select(); } }, true); // a person's click = confirm; a script's click (hotkey) only goes to the cash row
+  d.addEventListener('keydown', function (e) { // F9: first press = the cash row, press again from the rows = confirm
+    if (e.key !== 'F9' || !H.classList.contains('nx-sale-bar')) return; e.preventDefault(); e.stopImmediatePropagation();
+    if (d.activeElement && box.contains(d.activeElement)) confirmSale(); else { var c = $('nxP_cash'); c.focus(); c.select(); }
+  }, true);
+  function nxAct() {
+    if (!m.classList.contains('active')) { m._nxs = 0; return; }
+    if (m._nxs || !H.classList.contains('nx-sale-bar')) return; m._nxs = 1;
+    var b = m.querySelector('.pay-method-btn[data-method="split"]'), c = $('inputCashReceived'), l = m.querySelector('label[for="inputCashReceived"]');
+    if (b) b.click(); w.value = ''; wbox(false); if (l) l.textContent = 'نقدي'; [['inputCardAmount', 'بطاقة'], ['inputCreditAmount', 'آجل']].forEach(function (x) { var q = m.querySelector('label[for="' + x[0] + '"]'); if (q) q.textContent = x[1]; });
+    H.classList.add('nx-hidepay'); want = 0; setTimeout(go, 0); // opened by confirm, or later by the core after its customer gate: either way the rows are what is paid
+  }
+  new MutationObserver(nxAct).observe(m, { attributes: true, attributeFilter: ['class'] });
+  if (gt) new MutationObserver(function () { if (!(tot() > 0)) reset(); else render(); }).observe(gt, { childList: true, characterData: true, subtree: true });
+  window.addEventListener('nova:invoice-completed', reset);
+  // the customer field sits exactly on the medicine search box (owner 2026-12-09: the bar keeps its size, the buttons stay)
+  function cplace() {
+    var c = $('nxCustLine'), pk = c && c.querySelector('.ux-cpick'), inp = $('mainSearchInput'); if (!pk || pk.hidden || !inp) return;
+    var bx = pk.querySelector('.ux-cpick-box'), ls = pk.querySelector('.ux-cpick-list'), a = inp.getBoundingClientRect(), o = pk.getBoundingClientRect(); if (!a.width) return;
+    var L = (a.left - o.left) + 'px', W = a.width + 'px';
+    if (bx) { bx.style.left = L; bx.style.width = W; bx.style.top = (a.top - o.top) + 'px'; bx.style.height = a.height + 'px'; }
+    if (ls) { ls.style.left = L; ls.style.width = W; ls.style.right = 'auto'; ls.style.top = (a.bottom - o.top + 6) + 'px'; }
+  }
+  // the attached customer: its own slim line under the search (owner 2026-12-09, after trying it inside the bar); the name's first letter goes in a round badge
+  function cchip() { var n = d.querySelector('#nxCustLine .nx-rail-name[data-ncc=name]'); if (n) { var t = (n.textContent || '').replace(/^(د.|دs|dr.?)s*/i, '').trim(); n.parentNode.setAttribute('data-i', t.charAt(0)); } }
+  window.addEventListener('resize', cplace);
+  var cl = $('nxCustLine'); if (cl) new MutationObserver(function () { render(); cplace(); requestAnimationFrame(cchip); }).observe(cl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] }); // a customer attached/removed anywhere: show or hide the credit row
+  render(); nxAct();
+  var cbT = $('btnCheckout'); if (cbT) cbT.title = 'تأكيد البيع (F9)';
+  function ensureDlv() {
+    var sw = $('novaDlvSwitch'); if (!sw || $('nxDlv')) return;
+    var k = d.createElement('button'); k.id = 'nxDlv'; k.type = 'button'; k.innerHTML = sw.querySelector('svg').outerHTML + '<span>توصيل للعميل</span><i aria-hidden="true"></i>';
+    k.onclick = function () { sw.click(); }; cb.parentNode.insertBefore(k, cb); k.classList.toggle('on', sw.classList.contains('on'));
+    new MutationObserver(function () { k.classList.toggle('on', sw.classList.contains('on')); }).observe(sw, { attributes: true, attributeFilter: ['class'] });
+  }
+  setTimeout(ensureDlv, 0); setTimeout(ensureDlv, 800);
+  // ONE light line under the total (owner 2026-12-09): items · units · profit (so a discount never goes below cost). Profit = what is paid (minus the VAT shown) - the FEFO lots' cost; if any line has no known cost the line says so instead of a misleading number.
+  var tci = $('totalItemsCount'), gtl = d.querySelector('#nxSaleBar .totals-breakdown>.grand-total'), dv = $('displayVat');
+  if (tci && gtl) {
+    var ct = d.createElement('span'); ct.id = 'nxCnt'; gtl.appendChild(ct);
+    var mny = function (e) { return e ? parseFloat((e.textContent || '').replace(/[^0-9.\-]/g, '')) || 0 : 0; };
+    var cn = function () {
+      var L = (window.novaCartLines && window.novaCartLines()) || [], S = window.novaStock, t = mny(gt), parts = [], x = (tci.textContent || '').trim(), cost = 0, unk = 0, skip = {}, u = 0;
+      ct.className = ''; ct.title = '';
+      if (!L.length) { ct.textContent = ''; return; }
+      if (x) parts.push(x);
+      L.forEach(function (l) { u += Number(l.qty) || 0; if (!S) { unk++; return; } var k = S.keyOf(l), q = S.boxQty(l), pk = S.hasLots(k) ? S.fefoPick(k, q, { skipBoxes: skip[k] || 0 }) : null; if (!pk || !pk.ok) { unk++; return; } skip[k] = (skip[k] || 0) + q; pk.picks.forEach(function (p) { cost += p.qty * (Number(p.cost) || 0); }); });
+      if (u) parts.push(u + ' وحدة');
+      if (cost > 0 && unk) parts.push('مكسب: تكلفة ناقصة'); else if (cost > 0) { var rev = t - mny(dv), m = Math.round((rev - cost) * 100) / 100, pc = rev > 0 ? Math.round(m / rev * 100) : 0; parts.push((m <= 0 ? 'خسارة ' + (-m).toFixed(2) : 'مكسب ' + m.toFixed(2) + ' (' + pc + '%)') ); if (m <= 0) ct.className = 'nx-loss'; }
+      ct.textContent = parts.join(' · ');
+    };
+    cn(); [tci, gt].forEach(function (e) { if (e) new MutationObserver(cn).observe(e, { childList: true, characterData: true, subtree: true }); });
+  }
+  // discount: the field is always there (no «+ خصم» step); no chips, no % switch (owner 2026-12-09) - a plain number is EGP, «10%» typed is a percentage
+  var du0 = $('uxDiscOne'); if (du0) { du0.placeholder = 'خصم'; new MutationObserver(function () { if (du0.placeholder !== 'خصم') du0.placeholder = 'خصم'; }).observe(du0, { attributes: true, attributeFilter: ['placeholder'] }); } // no example text in the field
+  // Enter inside the quick-register dialog must only submit it, never reach the pay window's Enter (= confirm the sale)
+  d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.closest && e.target.closest('#novaQuickReg')) e.stopPropagation(); }, true);
+})();
