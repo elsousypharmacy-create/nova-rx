@@ -76,8 +76,6 @@
       if (seg && seg.parentNode) seg.parentNode.removeChild(seg); if (dbtn && dbtn.parentNode) dbtn.parentNode.removeChild(dbtn); if (bar) bar.classList.remove('nx-disc-open');
       [cust, disc, bar, qk].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
     }
-    // the sticker button next to the search: its hover text says what it prints (owner 2026-12-08)
-    var lb = $('btnSaleLabels'); if (lb) { if (on) { lb._nx = [lb.getAttribute('title'), lb.getAttribute('aria-label')]; lb.title = 'طباعة الاستعمال'; lb.setAttribute('aria-label', 'طباعة الاستعمال'); } else if (lb._nx) { lb.setAttribute('title', lb._nx[0]); lb.setAttribute('aria-label', lb._nx[1]); } }
   }
   // after the field's own handler has written the totals (this listener runs first: capture)
   function later() { setTimeout(paint, 0); }
@@ -104,6 +102,9 @@
   new MutationObserver(function () { if (q || !on) return; q = true; requestAnimationFrame(function () { q = false; paint(); }); })
     .observe($('displayDiscount') || document.body, { childList: true, characterData: true, subtree: true });
   if (mq.addEventListener) mq.addEventListener('change', apply);
+  // ⋯ layout switch (owner 2026-12-09), reloads; icon in 601
+  function menuItem() { var m = $('novaSaleMoreMenu'), b = $('nxLayoutToggle'); if (!m) return; if (!b) { b = el('button', 'nxLayoutToggle', 'nova-more-item'); b.type = 'button'; b.onclick = function () { try { localStorage.setItem(KEY, on ? 'old' : 'new'); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); location.reload(); }; m.insertBefore(b, m.firstChild); } b.hidden = !(mq && mq.matches); b.textContent = wanted() ? 'الشكل القديم' : 'الشكل الجديد'; }
+  menuItem(); if (mq && mq.addEventListener) mq.addEventListener('change', menuItem);
   if (wanted()) css(); // start the trial CSS now, in parallel with the core boot (was: only after the invoice footer existed)
   function boot() { if (!document.querySelector('.customer-sidebar .invoice-footer') && !on) return false; apply(); return true; }
   if (!boot()) { var n = 0, iv = setInterval(function () { if (boot() || ++n > 80) clearInterval(iv); }, 250); }

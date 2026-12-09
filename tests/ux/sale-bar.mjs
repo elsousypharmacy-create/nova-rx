@@ -86,8 +86,8 @@ try {
     assert.ok(await page.evaluate(() => !document.getElementById('checkoutModal').classList.contains('active') && document.getElementById('nxPayAdd').closest('#nxSaleBar') !== null), 'rows are in the panel, no pay window');
     await page.keyboard.press('Enter'); await page.waitForTimeout(1800);
     assert.equal(await page.locator('#invoiceTableBody tr[data-id]').count(), 0, 'sale completed');
-    // owner 2026-12-08: no menu item; ?layout=old / ?layout=new switches the trial
-    assert.equal(await page.locator('#nxLayoutSwitch').count(), 0, 'no «الشكل» item in ⋯');
+    // owner 2026-12-09 «ضيفه في «⋯»» (reverses 12-08): «⋯ → الشكل القديم» switches back (reloads); ?layout=old / ?layout=new still work
+    await page.click('#btnSaleMore'); assert.equal((await page.textContent('#nxLayoutToggle')).trim(), 'الشكل القديم', '⋯ offers «الشكل القديم» in the new layout'); await page.keyboard.press('Escape');
     await page.goto(BASE + 'index.html?layout=old#sale', { waitUntil: 'load' }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(900);
     let o = await page.evaluate(() => ({ cls: document.documentElement.classList.contains('nx-sale-bar'), foot: !!document.querySelector('.customer-sidebar .invoice-footer #btnCheckout'), bar: !!document.getElementById('nxSaleBar'), ls: localStorage.getItem('nova-sale-layout') }));
     assert.deepEqual(o, { cls: false, foot: true, bar: false, ls: 'old' }, 'old layout: everything back in the rail');

@@ -88,6 +88,8 @@
   d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#btnNewSale,#btnClearInvoice')) newInv(); }, true);
   d.addEventListener('keydown', function (e) { if (e.key === 'F2' || e.key === 'F4') newInv(); }, true);
   setTimeout(newInv, 1200);
+  // the sticker button next to the search: its hover text says what it prints (owner 2026-12-08; moved here from 600 for the size budget)
+  (function () { var lb = d.getElementById('btnSaleLabels'); if (lb) { lb.title = 'طباعة الاستعمال'; lb.setAttribute('aria-label', 'طباعة الاستعمال'); } })();
   d.addEventListener('click', function (e) { if (H.classList.contains('nx-sale-bar') && e.target.closest && e.target.closest('#btnAddLoyalty')) { e.stopImmediatePropagation(); e.preventDefault(); custMode(); } }, true);
   var wseg = box.querySelector('.nx-wseg');
   function wpaint() { wsub.dataset.kind = sv.kind; wsub.classList.toggle('picked', picked); [].forEach.call(wseg.children, function (b) { b.setAttribute('aria-pressed', String(picked && b.dataset.w === sv.kind)); }); }
