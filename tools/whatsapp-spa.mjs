@@ -24,8 +24,8 @@ export const WA_HEAD_REPS = [
   ['<meta name="application-name" content="NOVA Rx">', '<meta name="application-name" content="NOVA WhatsApp">'],
   ['<meta name="apple-mobile-web-app-title" content="NOVA Rx">', '<meta name="apple-mobile-web-app-title" content="NOVA WhatsApp">'],
   ['<link rel="manifest" href="/manifest.webmanifest?v=3">', '<link rel="manifest" href="/manifest-whatsapp.webmanifest?v=2">'],
-  ['<link rel="icon" href="/icon.svg?v=3" type="image/svg+xml">', '<link rel="icon" href="/icons/nova-whatsapp-192.png" type="image/png">'],
-  ['<link rel="apple-touch-icon" href="/icon.svg">', '<link rel="apple-touch-icon" href="/icons/nova-whatsapp-180.png">'],
+  ['<link rel="icon" href="/icons/nova-rx-32.png?v=4" sizes="32x32" type="image/png"><link rel="icon" href="/icons/nova-rx-192.png?v=4" sizes="192x192" type="image/png">', '<link rel="icon" href="/icons/nova-whatsapp-192.png" type="image/png">'],
+  ['<link rel="apple-touch-icon" href="/icons/nova-rx-180.png">', '<link rel="apple-touch-icon" href="/icons/nova-whatsapp-180.png">'],
 ];
 
 export function patchWhatsAppHtml(html) {
