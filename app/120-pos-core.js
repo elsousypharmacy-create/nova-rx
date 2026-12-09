@@ -1298,7 +1298,7 @@
         productMode() { if (state.mode !== "PRODUCT") setSearchMode("PRODUCT"); }
       };
       function openQuickRegister(query) {
-        const en = novaEn(), phone = custPhoneDigits(query);
+        const en = novaEn(), isPhone = /[0-9٠-٩۰-۹]/.test(String(query || "")), phone = isPhone ? custPhoneDigits(query) : "", name0 = isPhone ? "" : String(query || "").trim();
         const old = document.getElementById("novaQuickReg"); if (old) { if (old._close) old._close(); else old.remove(); }
         closeSuggestions();
         const ov = document.createElement("div");
@@ -1310,7 +1310,7 @@
           <label for="novaQrPhone" style="font-size:13px;color:#aab1bb">${en ? "Mobile" : "الموبايل"}</label>
           <input id="novaQrPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="off" value="${escH(phone)}" style="${inp};text-align:left">
           <label for="novaQrName" style="font-size:13px;color:#aab1bb">${en ? "Name" : "الاسم"}</label>
-          <input id="novaQrName" autocomplete="off" dir="auto" style="${inp}" placeholder="${en ? "Customer name" : "اسم العميل"}">
+          <input id="novaQrName" autocomplete="off" dir="auto" style="${inp}" value="${escH(name0)}" placeholder="${en ? "Customer name" : "اسم العميل"}">
           <div id="novaQrErr" role="alert" style="color:#ff8a8f;min-height:18px;font-size:13px"></div>
           <div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary" style="min-height:44px;flex:1">${en ? "Save and attach" : "حفظ وربط بالفاتورة"}</button><button type="button" class="btn btn-secondary" id="novaQrCancel" style="min-height:44px">${en ? "Cancel" : "إلغاء"}</button></div>
         </form>`;
@@ -1342,7 +1342,7 @@
           setSearchMode("PRODUCT");
           showToast((en ? "Customer registered and attached: " : "تم تسجيل العميل وربطه بالفاتورة: ") + customer.name);
         });
-        nm.focus();
+        (name0 && !phone ? ph : nm).focus(); // a name was typed: it is filled, the mobile is what is missing
       }
 
       function renderCustomerSuggestions(matches) {
