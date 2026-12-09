@@ -1,7 +1,7 @@
-// Preview artifact uxnew02 = uxnew01 + English words for the new sale panel (CI ux-batch1).
+// Preview artifact uxnew03 = uxfs01 + SALE-NEW-ONLY: new sale layout only on desktop, held list from «⋯», English words for the panel.
 // Owner 2026-12-09 «انا عايز الجديد بس الشكل القديم مش عايزه».
-// Built by tools/build-preview-refresh.mjs from uxnew01. No deploy, no network.
-// Run: node tests/unit/artifact-uxnew02.check.mjs
+// Built by tools/build-preview-refresh.mjs from uxfs01. No deploy, no network.
+// Run: node tests/unit/artifact-uxnew03.check.mjs
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,22 +11,22 @@ import { splitTags, check as splitCheck } from '../../tools/split-index.mjs';
 import { buildWaLite } from '../../tools/build-wa-lite.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const ART = join(ROOT, 'worker/live/nova-rx-preview.uxnew02.js');
-const BASE = join(ROOT, 'worker/live/nova-rx-preview.uxnew01.js');
+const ART = join(ROOT, 'worker/live/nova-rx-preview.uxnew03.js');
+const BASE = join(ROOT, 'worker/live/nova-rx-preview.uxfs01.js');
 let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
 const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
 
 execFileSync(process.execPath, ['--check', ART]); ck('node --check', true);
 const stampMatch = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(art);
 const stamp = stampMatch ? JSON.parse(stampMatch[1]) : null;
-ck('NOVA_BUILD stamp present with built_at, main_sha, task=uxnew02', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'uxnew02'));
+ck('NOVA_BUILD stamp present with built_at, main_sha, task=uxnew03', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'uxnew03'));
 
-const dir = mkdtempSync(join(tmpdir(), 'uxnew02-'));
+const dir = mkdtempSync(join(tmpdir(), 'uxnew03-'));
 execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '--extract', ART, join(dir, 'app.html')], { stdio: 'pipe' });
 const ix = readFileSync(join(ROOT, 'index.html'), 'utf8');
 ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
 const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP|PWA)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
-ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to uxnew01', strip(art) === strip(base));
+ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to uxfs01', strip(art) === strip(base));
 
 const table = (c, name) => JSON.parse(new RegExp('const ' + name + '=(\\{.*?\\});\\n', 's').exec(c)[1]);
 const A = table(art, 'NOVA_APP_ASSETS'), P = table(art, 'NOVA_PURCHASING_ASSETS'), S = table(art, 'NOVA_STATIC_ASSETS');
@@ -61,7 +61,7 @@ ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s
 
 // Local Worker fetch check
 {
-  const dir2 = mkdtempSync(join(tmpdir(), 'uxnew02-run-')), file = join(dir2, 'worker.mjs');
+  const dir2 = mkdtempSync(join(tmpdir(), 'uxnew03-run-')), file = join(dir2, 'worker.mjs');
   writeFileSync(file, art);
   const mod = await import(pathToFileURL(file).href);
   const ctx = { waitUntil() {}, passThroughOnException() {} };

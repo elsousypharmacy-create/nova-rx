@@ -180,6 +180,12 @@
   }
   // discount: the field is always there (no «+ خصم» step); no chips, no % switch (owner 2026-12-09) - a plain number is EGP, «10%» typed is a percentage
   var du0 = $('uxDiscOne'), DP = (function () { try { return localStorage.getItem('nova-rx-language') === 'en' ? 'Discount' : 'خصم'; } catch (e) { return 'خصم'; } })(); if (du0) { du0.placeholder = DP; new MutationObserver(function () { if (du0.placeholder !== DP) du0.placeholder = DP; }).observe(du0, { attributes: true, attributeFilter: ['placeholder'] }); } // no example text in the field
+  // «⋯ → الفواتير المعلقة»: the core sends desktop to the rail's held list, which this layout hides (the item did nothing):
+  // open the held panel instead (2026-12-09, found when the new layout became the only one)
+  var hbn = $('btnHeldInvoices'); if (hbn) hbn.addEventListener('click', function () {
+    if (!H.classList.contains('nx-sale-bar') || !d.body.classList.contains('nova-rail')) return;
+    d.body.classList.remove('nova-rail'); setTimeout(function () { d.body.classList.add('nova-rail'); });
+  }, true);
   // Enter inside the quick-register dialog must only submit it, never reach the pay window's Enter (= confirm the sale)
   d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.closest && e.target.closest('#novaQuickReg')) e.stopPropagation(); }, true);
 })();

@@ -166,6 +166,10 @@ ct.textContent = parts.join(' · ');
 cn(); [tci, gt].forEach(function (e) { if (e) new MutationObserver(cn).observe(e, { childList: true, characterData: true, subtree: true }); });
 }
 var du0 = $('uxDiscOne'), DP = (function () { try { return localStorage.getItem('nova-rx-language') === 'en' ? 'Discount' : 'خصم'; } catch (e) { return 'خصم'; } })(); if (du0) { du0.placeholder = DP; new MutationObserver(function () { if (du0.placeholder !== DP) du0.placeholder = DP; }).observe(du0, { attributes: true, attributeFilter: ['placeholder'] }); }
+var hbn = $('btnHeldInvoices'); if (hbn) hbn.addEventListener('click', function () {
+if (!H.classList.contains('nx-sale-bar') || !d.body.classList.contains('nova-rail')) return;
+d.body.classList.remove('nova-rail'); setTimeout(function () { d.body.classList.add('nova-rail'); });
+}, true);
 d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.closest && e.target.closest('#novaQuickReg')) e.stopPropagation(); }, true);
 })();
 (function () {
