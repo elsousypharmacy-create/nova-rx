@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (the new sale layout is the only one on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // #82 at sale (queue 10, rcv24): the REAL checkout in app/120 (ensureControlledCapture → novaControlled.capture before the sale is saved,
 // novaControlled.record after it is saved). No mocks of novaControlled / novaSales.
 //  1) a normal sale completes with zero extra prompts (no controlled dialog, no native dialog) and is stamped with the signed-in seller (#90);
@@ -25,7 +26,7 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG', serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 800 }, locale: 'ar-EG', serviceWorkers: 'block' });
   await ctx.route('**/*', r => { const q = r.request(); return q.url().startsWith(BASE) || q.url().startsWith('data:') ? r.continue() : r.abort(); });
   const page = await ctx.newPage();
   const errors = [];

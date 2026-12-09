@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (new sale layout only on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // U1: a completed sale is saved on this device and shows in the Invoices and Reports tabs. Isolated: price list from the committed snapshot.
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ const snapshot = readFileSync(new URL('../data/emergency-stock.json', import.met
 let n = 0;
 const t = async (name, fn) => { try { await fn(); } catch (e) { console.log('  FAIL', name, '\n   ', String(e.message).split('\n')[0]); process.exit(1); } n++; console.log('  ok', name); };
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG' });
+const ctx = await browser.newContext({ viewport: { width: 1180, height: 800 }, locale: 'ar-EG' });
 await ctx.route('**/*', r => { const u = r.request().url(); if (u.startsWith(new URL(BASE).origin) || u.startsWith('data:')) return r.continue(); return r.abort(); });
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
 await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));

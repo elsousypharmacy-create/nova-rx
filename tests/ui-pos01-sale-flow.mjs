@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (new sale layout only on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // POS-01: one-screen sale flow (search/scan, quantity, discount, payment on one screen; keyboard & touch keep focus; 3-item invoice <= 20s).
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -23,7 +24,7 @@ const browser = await chromium.launch({
 });
 
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG', hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 800 }, locale: 'ar-EG', hasTouch: true });
   await ctx.route('**/*', r => {
     const u = r.request().url();
     if (u.startsWith(new URL(BASE).origin) || u.startsWith('data:')) return r.continue();

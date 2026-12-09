@@ -1,15 +1,14 @@
 /* SALE-BAR trial (owner 2026-12-08, desktop >=1200, LOCAL ONLY until «تمام»): no side rail. The rail's parts are MOVED, so keys/totals/rules stay.
    Customer → line above the invoice (shown once chosen) + «+ عميل» icon next to the search; discount → line under the items + «+ خصم»; total + «ادفع F9» + shift note → bottom bar.
-   OFF by default: localStorage nova-sale-layout=new (or ?layout=new / ?layout=old). Below 1200 nothing changes. */
+   The only layout on desktop (owner 2026-12-09 «انا عايز الجديد بس الشكل القديم مش عايزه»): no switch back. Below 1200 nothing changes. */
 (function () {
   'use strict';
-  var KEY = 'nova-sale-layout', html = document.documentElement, mq = window.matchMedia && window.matchMedia('(min-width:1200px)');
+  var html = document.documentElement, mq = window.matchMedia && window.matchMedia('(min-width:1200px)');
   var $ = function (id) { return document.getElementById(id); };
   var ws = document.querySelector('.pos-root>.main-workspace'), tc = ws && ws.querySelector('.table-container');
   if (!mq || !ws || !tc) return;
-  try { var q0 = /[?&]layout=(new|old)(?![a-z])/.exec(location.search + ' ' + ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).name); if (q0) localStorage.setItem('nova-sale-layout', q0[1]); } catch (e) {} // trial switch without a menu item: ?layout=old / ?layout=new
   var marks = [], bar, cust, disc, seg, dbtn, qk, on = false;
-  function wanted() { try { return mq.matches && localStorage.getItem(KEY) === 'new'; } catch (e) { return false; } }
+  function wanted() { return mq.matches; }
   // move an element into the bar layout; a newer placeholder replaces an older one (app/110 may have moved it meanwhile)
   function move(el, to, before) {
     if (!el || el.parentNode === to) return;

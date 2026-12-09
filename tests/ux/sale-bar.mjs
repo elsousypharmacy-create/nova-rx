@@ -1,6 +1,6 @@
 // SALE-BAR trial (owner 2026-12-08 «ابدأ», desktop >=1200, local only until «تمام»): the sale screen without the side rail —
 // customer line above the invoice, discount line under it (amount or %, ✕ removes it), total + «ادفع» in one bottom bar.
-// Off by default; «⋯» → «الشكل الجديد» (localStorage nova-sale-layout=new) turns it on. Real price list at 1366x768.
+// The only sale layout on desktop (owner 2026-12-09 «انا عايز الجديد بس الشكل القديم مش عايزه»). Real price list at 1366x768.
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -30,10 +30,12 @@ const add = async (page, s, q) => { await s.click(); await s.fill(''); await s.t
 const dsc = async (page) => { const b = page.locator('#nxDiscBtn'); if (await b.isVisible()) { await b.click(); await page.waitForTimeout(100); } }; // discount field opens from «+ خصم»
 const num = t => parseFloat(String(t).replace(/[^\d.]/g, ''));
 try {
-  { // default: the old layout, nothing moved
-    const { ctx, page, errors } = await open(null);
-    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('nx-sale-bar') || !!document.getElementById('nxSaleBar')), false, 'off by default during the trial');
-    assert.deepEqual(errors, []); await ctx.close(); console.log('  ok default = old layout');
+  { // default: the new layout; an old saved choice or ?layout=old no longer brings the rail back
+    const { ctx, page, errors } = await open('old');
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('nx-sale-bar') && !!document.querySelector('#nxSaleBar .invoice-footer #btnCheckout')), true, 'new layout by default, even with nova-sale-layout=old saved');
+    await page.goto(BASE + 'index.html?layout=old#sale', { waitUntil: 'load' }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(900);
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('nx-sale-bar')), true, '?layout=old does nothing');
+    assert.deepEqual(errors, []); await ctx.close(); console.log('  ok default = new layout, no way back');
   }
   {
     const { ctx, page, errors, s } = await open('new');
@@ -86,14 +88,7 @@ try {
     assert.ok(await page.evaluate(() => !document.getElementById('checkoutModal').classList.contains('active') && document.getElementById('nxPayAdd').closest('#nxSaleBar') !== null), 'rows are in the panel, no pay window');
     await page.keyboard.press('Enter'); await page.waitForTimeout(1800);
     assert.equal(await page.locator('#invoiceTableBody tr[data-id]').count(), 0, 'sale completed');
-    // owner 2026-12-08: no menu item; ?layout=old / ?layout=new switches the trial
-    assert.equal(await page.locator('#nxLayoutSwitch').count(), 0, 'no «الشكل» item in ⋯');
-    await page.goto(BASE + 'index.html?layout=old#sale', { waitUntil: 'load' }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(900);
-    let o = await page.evaluate(() => ({ cls: document.documentElement.classList.contains('nx-sale-bar'), foot: !!document.querySelector('.customer-sidebar .invoice-footer #btnCheckout'), bar: !!document.getElementById('nxSaleBar'), ls: localStorage.getItem('nova-sale-layout') }));
-    assert.deepEqual(o, { cls: false, foot: true, bar: false, ls: 'old' }, 'old layout: everything back in the rail');
-    await page.goto(BASE + 'index.html?layout=new#sale', { waitUntil: 'load' }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
-    o = await page.evaluate(() => !!document.querySelector('#nxSaleBar .invoice-footer #btnCheckout') && !!document.querySelector('.nova-sale-actions>#btnAddLoyalty'));
-    assert.ok(o, 'and back to the bar');
+    assert.equal(await page.locator('#nxLayoutSwitch, #nxLayoutToggle').count(), 0, 'no «الشكل» item in ⋯ (only one layout)');
     assert.deepEqual(errors, []); await ctx.close(); console.log('  ok 1366 bar layout');
   }
   { // below 1200 nothing changes even when chosen

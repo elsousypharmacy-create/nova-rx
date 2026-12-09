@@ -95,13 +95,18 @@ if (window.novaAttachedCustomer) { clearInterval(t); render(); $('nxP_credit').f
 }, 500);
 };
 function fin() { busy = 0; want = 0; H.classList.remove('nx-hidepay'); }
+function dlg() { return [].some.call(d.querySelectorAll('[aria-modal="true"],dialog[open]'), function (x) { return !m.contains(x) && x.getClientRects().length; }); }
 function bail(t) { var x = $('btnCloseCheckout'); if (x) x.click(); fin(); var re = $('nxPayRem'); re.innerHTML = '<span>' + (t || 'راجع الدفع') + '</span>'; re.className = 'nx-short'; }
 function go() {
 if (rem() > 0) return bail('المتبقي ' + rem().toFixed(2));
 busy = 1; H.classList.add('nx-hidepay'); if (kind) { kind.value = sv.kind; fire(kind); kind.dispatchEvent(new Event('change', { bubbles: true })); } if (wref) { wref.value = sv.ref; fire(wref); } push();
 var wt = 0, wi = setInterval(function () {
 var c = $('btnConfirmPayment'); if (c.disabled && ++wt < 30) return; clearInterval(wi); if (c.disabled) return bail(); c.click();
-var k = 0, t = setInterval(function () { if (!m.classList.contains('active')) { clearInterval(t); fin(); } else if (++k > 160) { clearInterval(t); H.classList.remove('nx-hidepay'); busy = 0; } }, 25);
+var k = 0, t = setInterval(function () {
+if (!m.classList.contains('active')) { clearInterval(t); return fin(); }
+if (dlg()) { k = 0; return; }
+if (++k > 24 && !c.disabled) { clearInterval(t); bail('البيع ما اتمش'); } else if (k > 12000) { clearInterval(t); bail(); }
+}, 50);
 }, 30);
 }
 function confirmSale() {

@@ -80,24 +80,13 @@ try {
     const d = await page.evaluate(() => { const k = document.querySelector('.ux-disc-kind').getBoundingClientRect(), i = document.getElementById('uxDiscOne').getBoundingClientRect(), rail = document.querySelector('.customer-sidebar .nova-rail-box').getBoundingClientRect(), sum = document.getElementById('higRailSummary').getBoundingClientRect(), foot = document.querySelector('.nova-rail-foot').getBoundingClientRect(); return { inside: k.left >= i.left && k.right <= i.right, inRail: i.left >= rail.left - 0.5, gap: Math.round(foot.top - sum.bottom) }; });
     assert.ok(d.inside && d.inRail, '«نسبة» sits inside the field, field inside the rail ' + JSON.stringify(d));
     assert.ok(d.gap >= 0 && d.gap <= 24, 'discount breakdown sits right above the total (gap ' + d.gap + ')');
-    // pay window: closed-shift line, method before delivery
-    await page.keyboard.press('F9'); await page.waitForSelector('#checkoutModal.active');
-    const pw = await page.evaluate(() => { const y = id => document.getElementById(id).getBoundingClientRect().top; const sh = document.getElementById('nxPayShift'); return { shift: !!sh && !sh.hidden && sh.getBoundingClientRect().height >= 44, order: y('nxPayShift') < document.querySelector('#checkoutModal .pay-methods-grid').getBoundingClientRect().top && document.querySelector('#checkoutModal .pay-methods-grid').getBoundingClientRect().top < y('novaDlvSwitch') }; });
-    assert.ok(pw.shift, 'pay window says the shift is closed');
     // RAIL-RIGHT (owner 2026-12-08 «شكله غريب» → «نفّذه»): rail on the right by default, item name at most 480px, ✕ at the far edge
     const rr = await page.evaluate(() => { const r = e => e.getBoundingClientRect(), rail = r(document.querySelector('.customer-sidebar')), tr = document.querySelector('#invoiceTableBody tr[data-id]'), tbl = r(tr);
-      return { right: document.documentElement.classList.contains('nx-rail-right') && rail.left > innerWidth / 2, item: Math.round(r(tr.querySelector('.col-item')).width), del: Math.round(r(tr.querySelector('.btn-icon-del')).left - tbl.left) }; });
-    assert.ok(rr.right && rr.item <= 480 && rr.del <= 40, 'rail right, name column <=480, ✕ at the far edge ' + JSON.stringify(rr));
-    // PAY-CALM (owner «الدفع مش سلس… مش عايز مبالغ جاهزة»): over the rail, amount first, methods one row under it, no ready amounts,
-    // «الباقي» only when there is change
-    const calm = await page.evaluate(() => { const r = e => e.getBoundingClientRect(), card = r(document.querySelector('#checkoutModal .modal-card')), rail = r(document.querySelector('.customer-sidebar .nova-rail-box')), y = s => r(document.querySelector(s)).top;
-      return { overRail: card.left <= rail.right && card.right >= rail.left, w: Math.round(card.width), amountFirst: y('#inputCashReceived') < y('#checkoutModal .pay-methods-grid') && y('#checkoutModal .pay-methods-grid') < y('#novaDlvSwitch'),
-        ready: r(document.querySelector('#checkoutModal .quick-cash-row')).height, change: (e => ({ h: Math.round(e.getBoundingClientRect().height), quiet: document.getElementById('cashDetailsBox').classList.contains('nx-no-change') }))(document.querySelector('#checkoutModal .change-due-box')),
-        clipped: [...document.querySelectorAll('#checkoutModal .pay-method-btn')].filter(b => b.offsetParent && b.scrollWidth > b.clientWidth + 1).map(b => b.innerText) }; });
-    assert.ok(calm.overRail && calm.w >= 380 && calm.w <= 400, 'pay window opens over the rail ' + JSON.stringify(calm));
-    assert.ok(calm.amountFirst, 'amount, then methods, then delivery'); assert.equal(calm.ready, 0, 'no ready amounts'); assert.ok(calm.change.h > 0 && calm.change.h <= 48 && calm.change.quiet, 'RAIL-RIGHT: «الباقي» is one quiet row when paid exactly ' + JSON.stringify(calm.change)); assert.deepEqual(calm.clipped, [], 'RAIL-RIGHT: no pay method clipped');
-    await page.evaluate(() => { const i = document.getElementById('inputCashReceived'); i.value = String(Math.ceil(parseFloat(document.getElementById('modalAmountDue').textContent) + 20)); i.dispatchEvent(new Event('input', { bubbles: true })); }); await page.waitForTimeout(150); // total + 20
-    assert.ok(await page.evaluate(() => !document.getElementById('cashDetailsBox').classList.contains('nx-no-change') && parseFloat(document.getElementById('displayChangeDue').textContent) > 0), '«الباقي» shows the change');
+      const bar = document.getElementById('nxSaleBar'); return { right: !!bar && r(bar).left > innerWidth / 2, item: Math.round(r(tr.querySelector('.col-item')).width), del: Math.round(r(tr.querySelector('.btn-icon-del')).left - tbl.left) }; });
+    assert.ok(rr.right && rr.item <= 480 && rr.del <= 40, 'sale panel on the right, name column <=480, ✕ at the far edge ' + JSON.stringify(rr));
+    // 2026-12-09: the new sale layout is the only one at 1366 — the old pay-window checks (closed-shift line, PAY-CALM) run below 1200 only;
+    // pay here = F9 (cash row) then Enter (tests/ux/sale-bar-steps.mjs covers the steps that ask first)
+    await page.keyboard.press('F9'); await page.waitForTimeout(250);
     await page.keyboard.press('Enter'); await page.waitForTimeout(1500);
     const after = await page.evaluate(() => ({ card: !!document.querySelector('#novaSaleDone.show'), t: document.getElementById('toastContainer').innerText }));
     assert.ok(after.card, '«تم البيع» card'); assert.doesNotMatch(after.t, /الفاتورة الجديدة جاهزة/, 'one message after a sale, not two');

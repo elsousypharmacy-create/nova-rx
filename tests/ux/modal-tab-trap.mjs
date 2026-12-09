@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (the new sale layout is the only one on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // UX9: closed modals must not be Tab-reachable; open checkout traps Tab; Esc returns focus to search.
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -17,7 +18,7 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, locale: 'ar-EG' });
+const ctx = await browser.newContext({ viewport: { width: 1180, height: 768 }, locale: 'ar-EG' });
 await ctx.route('**/*', r => { const m = r.request().method(); const u = r.request().url(); if ((m !== 'GET' && m !== 'HEAD') || !(u.startsWith(BASE) || u.startsWith('data:') || u.startsWith('blob:'))) return r.abort(); return r.continue(); });
 const page = await ctx.newPage();
 await page.addInitScript(() => { try { localStorage.setItem('nova-rx-language', 'ar'); } catch {} });

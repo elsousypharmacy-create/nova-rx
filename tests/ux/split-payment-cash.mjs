@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (new sale layout only on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // UX60: split payment auto-fills the cash remainder; change and receipt stay consistent.
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ const BASE = process.env.NOVA_URL || 'http://127.0.0.1:8765/';
 const snapshot = readFileSync(new URL('../../data/emergency-stock.json', import.meta.url), 'utf8');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG' });
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 800 }, locale: 'ar-EG' });
   await ctx.route('**/*', r => {
     const u = r.request().url();
     if (u.startsWith(new URL(BASE).origin) || u.startsWith('data:')) return r.continue();

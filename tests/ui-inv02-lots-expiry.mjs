@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (new sale layout only on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // N18 / INV-02: track lot/expiry per stock entry, pick FEFO when selling, block selling expired stock by default, and show a configurable near-expiry warning (default 90 days).
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -16,7 +17,7 @@ const NEAR_DATE = isoDaysFromNow(45);
 const FAR_DATE = isoDaysFromNow(200);
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG' });
+const ctx = await browser.newContext({ viewport: { width: 1180, height: 800 }, locale: 'ar-EG' });
 await ctx.route('**/*', r => {
   const u = r.request().url();
   if (u.startsWith(new URL(BASE).origin) || u.startsWith('data:')) return r.continue();
