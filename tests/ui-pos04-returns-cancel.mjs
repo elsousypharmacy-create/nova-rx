@@ -55,7 +55,7 @@ await t('approved cancellation returns the remainder, records who approved, bloc
 });
 await t('UI: cancel box refuses a cashier, accepts manager + other approver, row shows cancelled', async () => {
   await seed('u1', 'cash');
-  await page.locator('.nova-tab[data-page=invoices]').click(); await page.locator('[data-return="u1"]').click();
+  await page.evaluate(() => document.querySelector('.nova-tab[data-page="invoices"]').click()); await page.locator('[data-return="u1"]').click();
   await page.locator('#novaRetReason').fill('خطأ'); await page.locator('#novaCancelBox summary').click();
   await page.locator('#novaCxBy').fill('Ali'); await page.locator('#novaCxApprover').fill('Dr Ahmed'); await page.locator('#novaCxOk').click();
   assert.ok((await page.locator('#novaRetMsg').innerText()).includes('صلاحية'));
