@@ -1,7 +1,7 @@
-// Preview artifact walite5 = walite4 + WhatsApp-like video bubble and full-screen viewer (swipe, who/when, back button) (WA-VIEW, owner «انا عايز نفس تجربه التطبيق الحقيقي»). walite4 = walite3 + "file over 20 MB" wording (WA-BIGMEDIA: videos up to 20 MB now load). walite4 = walite2 + photo boxes reserved at their real size (WA-DIMS, owner «الصور ليه مكانها مش بيبقي محجوز»). walite4 = smoother loading. walite1 added the light WhatsApp page (WA-LITE, owner 2026-12-06 «نفذ»):
-// /whatsapp, /whatsapp/, /wa, /wa/ and /whatsapp.html serve whatsapp.html (tools/build-wa-lite.mjs) instead of the whole POS.
-// The old page stays at /?app=whatsapp. Built by tools/build-preview-refresh.mjs. No deploy, no network.
-// Run: node tests/unit/artifact-walite5.check.mjs
+// Preview artifact uxsale42 = uxsale41 + sale-bar rounds 41-54 (wallet segment, customer line, Enter-to-cash, receipt, sticker panel) merged with origin/main (WA-ANDROID):
+// rail on the right by default (nova-rail-side=left restores), calm «الباقي» row, item column <=480; lazy app-601-sale-bar.css + app-600-sale-bar.js, «⋯» → «الشكل الجديد».
+// Built by tools/build-preview-refresh.mjs from uxsale39. No deploy, no network.
+// Run: node tests/unit/artifact-uxsale42.check.mjs
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,22 +11,22 @@ import { splitTags, check as splitCheck } from '../../tools/split-index.mjs';
 import { buildWaLite } from '../../tools/build-wa-lite.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const ART = join(ROOT, 'worker/live/nova-rx-preview.walite5.js');
-const BASE = join(ROOT, 'worker/live/nova-rx-preview.walite4.js');
+const ART = join(ROOT, 'worker/live/nova-rx-preview.uxsale42.js');
+const BASE = join(ROOT, 'worker/live/nova-rx-preview.uxsale40.js');
 let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
 const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
 
 execFileSync(process.execPath, ['--check', ART]); ck('node --check', true);
 const stampMatch = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(art);
 const stamp = stampMatch ? JSON.parse(stampMatch[1]) : null;
-ck('NOVA_BUILD stamp present with built_at, main_sha, task=walite5', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'walite5'));
+ck('NOVA_BUILD stamp present with built_at, main_sha, task=uxsale42', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'uxsale42'));
 
-const dir = mkdtempSync(join(tmpdir(), 'walite5-'));
+const dir = mkdtempSync(join(tmpdir(), 'uxsale42-'));
 execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '--extract', ART, join(dir, 'app.html')], { stdio: 'pipe' });
 const ix = readFileSync(join(ROOT, 'index.html'), 'utf8');
 ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
 const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
-ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to walite4', strip(art) === strip(base));
+ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to uxsale39', strip(art) === strip(base));
 
 const table = (c, name) => JSON.parse(new RegExp('const ' + name + '=(\\{.*?\\});\\n', 's').exec(c)[1]);
 const A = table(art, 'NOVA_APP_ASSETS'), P = table(art, 'NOVA_PURCHASING_ASSETS'), S = table(art, 'NOVA_STATIC_ASSETS');
@@ -38,7 +38,7 @@ ck('no route removed or renamed', Object.keys(PB).every((k) => k in P) && Object
 ck('content types unchanged for existing routes', Object.keys(PB).every((k) => P[k].type === PB[k].type) && Object.keys(SB).every((k) => S[k].type === SB[k].type));
 const lite = readFileSync(join(ROOT, 'whatsapp.html'), 'utf8');
 ck('whatsapp.html is up to date with index.html (node tools/build-wa-lite.mjs)', lite === buildWaLite(ix));
-ck('light page routes added', ['/whatsapp.html', '/whatsapp', '/whatsapp/', '/wa', '/wa/'].every((k) => P[k] && P[k].body === lite && P[k].type === 'text/html'));
+ck('light page routes kept', ['/whatsapp.html', '/whatsapp', '/whatsapp/', '/wa', '/wa/'].every((k) => P[k] && P[k].body === lite && P[k].type === 'text/html'));
 
 const all = { ...S, ...P, ...A };
 const refs = new Set();
@@ -49,11 +49,18 @@ ck('every script/style the pages load is served with the current file body (' + 
 ck('/sw.js is the repo sw.js', S['/sw.js'].body === readFileSync(join(ROOT, 'sw.js'), 'utf8'));
 ck('light page loads only the WhatsApp code (no sale screen, purchases, stickers)', !/app-(1[0-9]{2}|5[0-9]{2})-/.test(lite) && !/purchases|sticker/i.test(lite));
 ck('light page registers the service worker (push notifications)', lite.includes("navigator.serviceWorker.register('/sw.js?v=7'"));
+const appAll = Object.values(A).map((v) => v.body).join('\n');
+ck('RCV-WHITE: white receiving rail CSS shipped (build strips comments: check the rule)', appAll.includes('aside.rcv-side:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;overflow-y:auto!important}'));
+ck('SHIFT-BACK: «الحسابات» row in the shift rail', appAll.includes('data-shift-back') && appAll.includes("window.novaSwitchPage('reports')"));
+ck('NEEDS-ROWS: /purchases.css is the repo file with the «طلب» rail rows', P['/purchases.css'] && P['/purchases.css'].body === readFileSync(join(ROOT, 'purchases.css'), 'utf8') && P['/purchases.css'].body.includes('#needsRailOpen>.needs-cnt2>.needs-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-direction:row!important'));
+ck('PAY-CALM: no ready amounts in the pay window', appAll.includes('html body #checkoutModal .quick-cash-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}'));
+ck('SALE-APPLE: shift-closed line + packaging setup form shipped', appAll.includes('nxPayShift') && appAll.includes('nxPkTabs') && appAll.includes('nx-pay-shift'));
+ck('SALE-BAR trial shipped (lazy css + js, toggle in ⋯)', appAll.includes('nxSaleBar') && appAll.includes('nxLayoutSwitch') && appAll.includes('nx-sale-bar'));
 ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s*['"][^'"]+['"]/.test(art));
 
 // Local Worker fetch check
 {
-  const dir2 = mkdtempSync(join(tmpdir(), 'walite5-run-')), file = join(dir2, 'worker.mjs');
+  const dir2 = mkdtempSync(join(tmpdir(), 'uxsale42-run-')), file = join(dir2, 'worker.mjs');
   writeFileSync(file, art);
   const mod = await import(pathToFileURL(file).href);
   const ctx = { waitUntil() {}, passThroughOnException() {} };
@@ -64,6 +71,9 @@ ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s
   for (const m of lite.matchAll(/(?:src|href)="(\/[^"?#]+)/g)) { if (/^\/(fonts|icons)\/|webmanifest$/.test(m[1])) continue; const r = await get(m[1]); if (r.s !== 200) miss.push(m[1] + ' ' + r.s); }
   ck('every script/style of the light page answers 200', miss.length === 0, miss.join(', '));
   const pu = await get('/purchases'); ck('GET /purchases still 200 HTML', pu.s === 200 && /html/.test(pu.t), pu.s + ' ' + pu.t);
+  ck('/purchases carries the right-rail default (RAIL-RIGHT)', pu.b.includes("localStorage.getItem('nova-rail-side')!=='left'"));
+  const pc = await get('/purchases.css'); ck('GET /purchases.css is the repo file (rail strip)', pc.s === 200 && pc.b === readFileSync(join(ROOT, 'purchases.css'), 'utf8') && pc.b.includes('pur-shell-strip'), String(pc.s));
+  const root = await get('/'); ck('/ carries the right-rail default (RAIL-RIGHT)', root.b.includes("localStorage.getItem('nova-rail-side')!=='left'"));
   rmSync(dir2, { recursive: true });
 }
 
