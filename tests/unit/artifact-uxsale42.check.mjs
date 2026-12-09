@@ -1,6 +1,6 @@
-// Preview artifact uxsale42 = uxsale41 + sale-bar rounds 41-54 (wallet segment, customer line, Enter-to-cash, receipt, sticker panel) merged with origin/main (WA-ANDROID):
+// Preview artifact uxsale42 = walite7 + SALE-APPLE + RAIL-RIGHT + SALE-BAR trial rounds 1-54 (desktop >=1200, trial OFF by default) + sale-bar load speed (600 not deferred, picker on idle):
 // rail on the right by default (nova-rail-side=left restores), calm «الباقي» row, item column <=480; lazy app-601-sale-bar.css + app-600-sale-bar.js, «⋯» → «الشكل الجديد».
-// Built by tools/build-preview-refresh.mjs from uxsale39. No deploy, no network.
+// Built by tools/build-preview-refresh.mjs from walite7. No deploy, no network.
 // Run: node tests/unit/artifact-uxsale42.check.mjs
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +12,7 @@ import { buildWaLite } from '../../tools/build-wa-lite.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const ART = join(ROOT, 'worker/live/nova-rx-preview.uxsale42.js');
-const BASE = join(ROOT, 'worker/live/nova-rx-preview.uxsale40.js');
+const BASE = join(ROOT, 'worker/live/nova-rx-preview.walite7.js');
 let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
 const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
 
@@ -26,7 +26,7 @@ execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '
 const ix = readFileSync(join(ROOT, 'index.html'), 'utf8');
 ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
 const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
-ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to uxsale39', strip(art) === strip(base));
+ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to walite7', strip(art) === strip(base));
 
 const table = (c, name) => JSON.parse(new RegExp('const ' + name + '=(\\{.*?\\});\\n', 's').exec(c)[1]);
 const A = table(art, 'NOVA_APP_ASSETS'), P = table(art, 'NOVA_PURCHASING_ASSETS'), S = table(art, 'NOVA_STATIC_ASSETS');

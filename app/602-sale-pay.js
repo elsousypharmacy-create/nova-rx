@@ -87,7 +87,8 @@
   (function () { var nb = $('btnReceiptNewSale'); if (nb) nb.textContent = 'فاتورة جديدة (F2)'; })();
   d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#btnNewSale,#btnClearInvoice')) newInv(); }, true);
   d.addEventListener('keydown', function (e) { if (e.key === 'F2' || e.key === 'F4') newInv(); }, true);
-  setTimeout(newInv, 1200);
+  // page load: open the picker only once the screen is idle, so it never delays the first ready screen (speed 09 Dec)
+  if (window.requestIdleCallback) requestIdleCallback(function () { newInv(); }, { timeout: 3000 }); else setTimeout(newInv, 1200);
   d.addEventListener('click', function (e) { if (H.classList.contains('nx-sale-bar') && e.target.closest && e.target.closest('#btnAddLoyalty')) { e.stopImmediatePropagation(); e.preventDefault(); custMode(); } }, true);
   var wseg = box.querySelector('.nx-wseg');
   function wpaint() { wsub.dataset.kind = sv.kind; wsub.classList.toggle('picked', picked); [].forEach.call(wseg.children, function (b) { b.setAttribute('aria-pressed', String(picked && b.dataset.w === sv.kind)); }); }

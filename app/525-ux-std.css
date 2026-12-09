@@ -27,7 +27,7 @@ html body #btnCloseCheckout:not(#ux0#ux1#ux2){width:var(--ux-h-sm)!important;hei
 html body #btnConfirmPayment:not(#ux0#ux1#ux2){min-height:56px!important;border-radius:var(--ux-r)!important}
 html body #novaPageView .nova-inv-per .chip{height:var(--ux-h-sm)!important;min-height:var(--ux-h-sm)!important;border-radius:999px!important;padding:0 14px!important}
 html body #novaDupes>summary{min-height:var(--ux-h-sm)!important;border-radius:var(--ux-r)!important;display:inline-flex;align-items:center}
-html body button.nx-i:not(#ux0#ux1#ux2){width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important}
+html body button.nx-i:not(#ux0#ux1#ux2){width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
 
 /* light theme: readable muted text */
 html[data-nova-theme=light] body :is(.nova-kpis .nova-kpi small:not(#ux0#ux1#ux2),.nova-kpis .nova-kpi .nova-kpi-delta,#novaRepHours .rep-ax span,.nx-sum small,.nova-cust-en,.inv-sum .big small,.inv-sel>span,[data-ret-reasons-empty],.customer-empty-text,#checkoutModal .checkout-amount-display .label,#checkoutModal label):not(#ux0#ux1#ux2){color:var(--ux-mut-l)!important}
@@ -654,7 +654,7 @@ html[data-nova-theme=light] body :is([style*="background: rgb(27, 32, 39)"],[sty
 html[data-nova-theme=light] body [style*="background: rgb(20, 24, 29)"]{background:#fff!important;color:#1b2430!important;border-color:#e3e8ee!important}
 html[data-nova-theme=light] body [style*="border: 1px solid rgb(52, 59, 68)"]{border-color:#e3e8ee!important}
 /* WhatsApp up front in the sale toolbar (same size/weight as stickers) */
-html body .nova-sale-actions #btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;gap:6px;height:44px;padding:0 14px!important;border-radius:12px;border:1px solid #b7dfc4!important;background:#e8f5ec!important;color:#15803d!important;font-size:14px!important;font-weight:700!important;position:relative;flex:none;white-space:nowrap}
+html body .nova-sale-actions #btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;gap:6px;height:44px;padding:0 14px!important;border-radius:12px;border:1px solid #b7dfc4!important;background:#e8f5ec!important;color:#166534!important;font-size:14px!important;font-weight:700!important;position:relative;flex:none;white-space:nowrap}
 html body .nova-sale-actions #btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5):hover{background:#d8eddf!important}
 html body .nova-sale-actions #btnSaleWa span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important;font-weight:700!important}
 html body #btnSaleWaBadge:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#d92d20;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
@@ -966,7 +966,7 @@ html body.nova-rail .nova-rail-box>.nova-rail-foot:not(#ux0#ux1#ux2#ux3#ux4#ux5)
    Top bar = tabs + ⚙ + 🔍 + واتساب (green, the same button on every page). Sale-only buttons leave it: stickers and
    الفواتير go into «⋯», «مقفولة» becomes a dot on the «الوردية» tab (110), «⋯» moves next to the search (like المخزون).
    Second row = 48px high, 12px corners, starts at y 60, edges 14px — sale search, page searches, page buttons, period pills. */
-html body #novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e8f5ec!important;border:1px solid #b7dfc4!important;color:#15803d!important;font-weight:700!important}
+html body #novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e8f5ec!important;border:1px solid #b7dfc4!important;color:#166534!important;font-weight:700!important}
 html body #novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5):hover{background:#d8eddf!important}
 html body #novaWaBtn>svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){stroke:#15803d!important}
 html body .nova-nav .nova-tab[data-page="shift"][data-shift]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-start:6px;vertical-align:middle;background:#15803d;flex:none}

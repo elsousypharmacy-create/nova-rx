@@ -93,6 +93,7 @@ var q = false;
 new MutationObserver(function () { if (q || !on) return; q = true; requestAnimationFrame(function () { q = false; paint(); }); })
 .observe($('displayDiscount') || document.body, { childList: true, characterData: true, subtree: true });
 if (mq.addEventListener) mq.addEventListener('change', apply);
+if (wanted()) css();
 function boot() { if (!document.querySelector('.customer-sidebar .invoice-footer') && !on) return false; apply(); return true; }
 if (!boot()) { var n = 0, iv = setInterval(function () { if (boot() || ++n > 80) clearInterval(iv); }, 250); }
 })();
