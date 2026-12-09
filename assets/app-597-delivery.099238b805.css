@@ -1,8 +1,8 @@
 .nova-dlv{display:flex;direction:rtl;height:calc(100dvh - 48px);background:#0c0e12;color:#e8edf3;font-family:inherit;overflow:hidden}
 .nova-dlv[hidden]{display:none!important}
-.nova-dlv .dlv-rail{flex:0 0 280px;width:280px;box-sizing:border-box;background:#111418;border-left:.8px solid #2a313a;padding:12px 10px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
-.nova-dlv .dlv-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px;overflow-y:auto}
-.nova-dlv .dlv-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nova-dlv .dlv-rail{flex:0 0 280px;width:280px;box-sizing:border-box;background:#111418;border-left:.8px solid #2a313a;padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.nova-dlv .dlv-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:12px 16px 16px;overflow-y:auto}
+.nova-dlv .dlv-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .nova-dlv .dlv-kpi{height:44px;box-sizing:border-box;border-radius:12px;background:#171e27;border:.8px solid #222b36;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .nova-dlv .dlv-kpi small{font-size:12px;color:#8c97a6}
 .nova-dlv .dlv-kpi b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -11,12 +11,12 @@
 .nova-dlv .dlv-cust small{flex:1 0 100%;font-size:12px;color:#8c97a6}
 .nova-dlv .dlv-cust b{font-size:22px;color:#3ecf8e;font-variant-numeric:tabular-nums}
 .nova-dlv .dlv-cust span{font-size:12px;color:#8c97a6}
-.nova-dlv .dlv-filters{display:flex;flex-direction:column;gap:10px}
-.nova-dlv .dlv-f{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-radius:12px;border:0;background:transparent;color:#c9d2dd;font:inherit;font-size:14px;cursor:pointer}
+.nova-dlv .dlv-filters{display:flex;flex-direction:column;gap:0;border-radius:14px;overflow:hidden}
+.nova-dlv .dlv-f{height:47px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-radius:0;border:0;background:transparent;color:#c9d2dd;font:inherit;font-size:14px;cursor:pointer}
 .nova-dlv .dlv-f:hover{background:#161b22}
 .nova-dlv .dlv-f.on{background:#1b2430;color:#fff;font-weight:700}
 .nova-dlv .dlv-f em{font-style:normal;min-width:26px;height:22px;line-height:22px;border-radius:11px;background:#222b36;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
-.nova-dlv .dlv-sec-h{display:flex;align-items:center;justify-content:space-between;height:44px;flex:none;padding:0 4px;border-top:.8px solid #222b36}
+.nova-dlv .dlv-sec-h{display:flex;align-items:center;justify-content:space-between;height:44px;flex:none;padding:0 4px}
 .nova-dlv .dlv-sec-h b{font-size:14px}
 .nova-dlv .dlv-link{background:none;border:0;color:#3ecf8e;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0 6px;min-height:32px}
 .nova-dlv .dlv-drv{min-height:98px;flex:none;justify-content:center;border-radius:14px;background:#171e27;border:.8px solid #222b36;padding:10px;display:flex;flex-direction:column;gap:8px}
@@ -36,14 +36,14 @@
 .nova-dlv .dlv-btn.pri:hover{background:#4fdb9b}
 .nova-dlv .dlv-btn.ghost{background:transparent;color:#ef8b8b;border-color:transparent}
 .nova-dlv .dlv-btn:focus-visible,.nova-dlv .dlv-f:focus-visible,.nova-dlv .dlv-sel:focus-visible,.nova-dlv .dlv-link:focus-visible{outline:2px solid #3ecf8e;outline-offset:2px}
-.nova-dlv .dlv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px;flex:none}
+.nova-dlv .dlv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;height:48px;flex:none}
 .nova-dlv .dlv-head h2{margin:0;font-size:18px;font-weight:700}
 .nova-dlv .dlv-hint{font-size:12px;color:#8c97a6}.nova-dlv .dlv-hint a{color:#3ecf8e}
 .nova-dlv .dlv-reqs{display:flex;flex-direction:column;gap:10px}
 .nova-dlv .dlv-req{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px;box-sizing:border-box;padding:0 0 0 0;padding-inline:12px 0;border-radius:14px;background:rgba(240,166,64,.08);border:.8px solid rgba(240,166,64,.35);font-size:13px}
 .nova-dlv .dlv-req>span{flex:1;min-width:200px}
-.nova-dlv .dlv-list{display:flex;flex-direction:column;gap:10px}
-.nova-dlv .dlv-job{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;align-items:center;gap:10px 14px;min-height:98px;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#12171e;border:.8px solid #222b36}
+.nova-dlv .dlv-list{display:flex;flex-direction:column;gap:8px}
+.nova-dlv .dlv-job{display:grid;grid-template-columns:minmax(0,1fr) 150px 300px;align-items:center;gap:10px 14px;min-height:98px;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:#12171e;border:.8px solid #222b36}
 .nova-dlv .dlv-job[data-st=delivered],.nova-dlv .dlv-job[data-st=returned],.nova-dlv .dlv-job[data-st=cancelled]{opacity:.7}
 .nova-dlv .dlv-job-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .nova-dlv .dlv-job-top b{font-size:16px}
@@ -60,15 +60,15 @@
 .nova-dlv .dlv-job-money b{font-size:18px;font-variant-numeric:tabular-nums}
 .nova-dlv .dlv-job-money small{font-size:12px;color:#8c97a6}
 .nova-dlv .dlv-job-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-.nova-dlv .dlv-empty{flex:1;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:16px;border:.8px dashed #2a313a;color:#8c97a6;padding:24px}
+.nova-dlv .dlv-empty{flex:1;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:14px;border:.8px dashed #2a313a;color:#8c97a6;padding:24px}
 .nova-dlv .dlv-empty b{color:#e8edf3;font-size:16px}
 .nova-dlv .dlv-empty-s{margin:0;font-size:12px;color:#8c97a6;padding:0 4px}
 @media (max-width:1100px){.nova-dlv .dlv-job{grid-template-columns:minmax(0,1fr) 130px}.nova-dlv .dlv-job-acts{grid-column:1/-1;justify-content:flex-start}}
 @media (max-width:800px){.nova-dlv{flex-direction:column;height:auto;overflow:visible}.nova-dlv .dlv-rail{width:auto;flex:none;border-left:0;border-bottom:.8px solid #2a313a}}
-html[data-nova-theme=light] .nova-dlv{background:#f5f6f8;color:#1b2430}
-html[data-nova-theme=light] .nova-dlv .dlv-rail{background:#fff;border-left-color:#e2e6ec}
-html[data-nova-theme=light] .nova-dlv :is(.dlv-kpi,.dlv-drv){background:#f5f6f8;border-color:#e2e6ec}
-html[data-nova-theme=light] .nova-dlv :is(.dlv-cust,.dlv-job){background:#fff;border-color:#e2e6ec}
+html[data-nova-theme=light] .nova-dlv{background:#f2f2f7;color:#1b2430}
+html[data-nova-theme=light] .nova-dlv .dlv-rail{background:#f2f2f7;border-left:1px solid #dfe4ea}
+html[data-nova-theme=light] .nova-dlv :is(.dlv-kpi,.dlv-drv,.dlv-filters){background:#fff;border:0}
+html[data-nova-theme=light] .nova-dlv :is(.dlv-cust,.dlv-job){background:#fff;border:0}
 html[data-nova-theme=light] .nova-dlv :is(.dlv-btn,.dlv-form input,.dlv-sel){background:#fff;border-color:#dfe3e8;color:#1b2430}
 html[data-nova-theme=light] .nova-dlv .dlv-btn.pri{background:#1f9d63;border-color:#1f9d63;color:#fff}
 html[data-nova-theme=light] .nova-dlv .dlv-f{color:#3a4654}
@@ -80,8 +80,8 @@ html[data-nova-theme=light] .nova-dlv .dlv-job[data-st=ready] .dlv-st:not(.late)
 html[data-nova-theme=light] .nova-dlv .dlv-job[data-st=out] .dlv-st:not(.late),html[data-nova-theme=light] .nova-dlv .dlv-job[data-st=assigned] .dlv-st:not(.late){background:#dbeafe;color:#1e40af}
 html[data-nova-theme=light] .nova-dlv .dlv-job[data-st=failed] .dlv-st{background:#fee2e2;color:#991b1b}
 html[data-nova-theme=light] .nova-dlv :is(.dlv-drv-meta b,.dlv-empty b,.dlv-job-meta a){color:#1b2430}
-html[data-nova-theme=light] .nova-dlv .dlv-sec-h{border-top-color:#e2e6ec}
-html[data-nova-theme=light] .nova-dlv .dlv-empty{border-color:#cbd5e1;color:#566372}
+html[data-nova-theme=light] .nova-dlv .dlv-f+.dlv-f{border-top:1px solid #ececf0}
+html[data-nova-theme=light] .nova-dlv .dlv-empty{background:#fff;border:0;color:#566372}
 html[data-nova-theme=light] .nova-dlv :is(.dlv-kpi small,.dlv-cust small,.dlv-cust span,.dlv-hint,.dlv-empty-s,.dlv-job-meta,.dlv-job-money small,.dlv-drv-meta){color:#566372}
 html[data-nova-theme=light] .nova-dlv :is(.dlv-link,.dlv-hint a,.dlv-loc){color:#15803d}
 .nova-dlv-switch{display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:0 0 10px;padding:0 12px;border-radius:12px;border:.8px solid #2c343e;background:#12171e;color:#c9d2dd;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
@@ -103,7 +103,8 @@ html body #novaDlvTab .nova-tab-badge[hidden]:not(#nx0){display:none!important}
 .nova-dlv .dlv-kpis{grid-template-columns:1fr 1fr 1fr}
 .nova-dlv .dlv-kpi small{font-size:11px}
 .nova-dlv .dlv-cust{height:auto}
-.nova-dlv .dlv-filters{flex-direction:row;overflow-x:auto;gap:8px;scrollbar-width:none;margin:0 -10px;padding:0 10px}
+.nova-dlv .dlv-filters{flex-direction:row;overflow-x:auto;gap:8px;scrollbar-width:none;margin:0 -10px;padding:0 10px;border-radius:0;background:none!important}
+html[data-nova-theme] .nova-dlv .dlv-f{border-top:.8px solid #2c343e;border-radius:12px;height:44px}
 .nova-dlv .dlv-filters::-webkit-scrollbar{display:none}
 .nova-dlv .dlv-f{flex:none;gap:8px;border:.8px solid #2c343e}
 .nova-dlv .dlv-head{height:auto;flex-wrap:wrap}
