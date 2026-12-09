@@ -111,14 +111,15 @@ async function runFlow(page,vp,errors){
   await page.click('#nlOpenSettings');
   await page.selectOption('#nlPreset','100x50');
   await page.evaluate(()=>{window.__printEvents=[];window.addEventListener('nova:sticker-print',e=>window.__printEvents.push(e.detail))});
-  await approve(page); await page.click('#nlPrintAll');
+  await page.click('#nlPrintAll'); // the tap is the approval (2026-12-09: the tick is hidden, so no test may tick it by script)
+  check(`${L}: the print tap approved the review`,await page.$eval('#nlPharmacistApproval',e=>e.checked));
   await page.waitForFunction(()=>window.__printEvents.length>0,null,{timeout:6000});
   check(`${L}: prints only the ready medicine`,await page.evaluate(()=>window.__printEvents[0].count===1&&window.__printEvents[0].partial&&document.getElementById('nlPrintFrame').contentDocument.querySelector('.med').textContent==='Panadol Extra'));
   await page.waitForTimeout(500);
   check(`${L}: partial print keeps the review open`,await page.$eval('#novaLabelsPanel',e=>e.classList.contains('open')));
   await fillCard(page,2,'Augmentin 1g');
   await page.evaluate(()=>{window.__printEvents=[]});
-  await approve(page); await page.click('#nlPrintAll');
+  await page.click('#nlPrintAll'); // the tap is the approval (2026-12-09: the tick is hidden, so no test may tick it by script)
   await page.waitForFunction(()=>window.__printEvents.length>0,null,{timeout:6000});
   check(`${L}: manual recovery prints just the remaining medicine`,await page.evaluate(()=>window.__printEvents[0].count===1&&!window.__printEvents[0].partial&&document.getElementById('nlPrintFrame').contentDocument.querySelector('.med').textContent==='Augmentin 1g'));
   await reopenAfterPrint(page);
@@ -129,7 +130,7 @@ async function runFlow(page,vp,errors){
 
   // Print: one tap is the approval; no popup is opened
   await page.evaluate(()=>{window.__opens=0;window.open=()=>{window.__opens++;return null};window.__printEvents=[];window.addEventListener('nova:sticker-print',e=>window.__printEvents.push(e.detail))});
-  await approve(page); await page.click('#nlPrintAll');
+  await page.click('#nlPrintAll'); // the tap is the approval (2026-12-09: the tick is hidden, so no test may tick it by script)
   await page.waitForFunction(()=>window.__printEvents.length>0,null,{timeout:6000});
   check(`${L}: printing started for both medicines`,(await page.evaluate(()=>window.__printEvents[0].count))===2);
   check(`${L}: no popup window used`,(await page.evaluate(()=>window.__opens))===0);
@@ -145,7 +146,7 @@ async function runFlow(page,vp,errors){
   await fillCard(page,1,'Panadol Extra',{instructions:long(3)});
   check(`${L}: long text shows a card hint`,await page.$eval('#nlMedicineList .med-card:nth-child(1)',c=>c.textContent.includes('النص طويل')));
   await page.evaluate(()=>{window.__printEvents=[]});
-  await approve(page); await page.click('#nlPrintAll');
+  await page.click('#nlPrintAll'); // the tap is the approval (2026-12-09: the tick is hidden, so no test may tick it by script)
   await page.waitForFunction(()=>window.__printEvents.length>0,null,{timeout:6000}).catch(async e=>{console.log('DEBUG ai',await page.evaluate(()=>window.__ai),await page.evaluate(()=>document.querySelector('#nlPrintAll').className+'|'+!!document.getElementById('nlPrintFrame')),'toast:',await toastText(page),'| why:',await page.$eval('#nlBarWhy',x=>x.textContent));throw e});
   const shrunk=await page.evaluate(()=>{const i=document.getElementById('nlPrintFrame').contentDocument.querySelector('.instruction');return parseFloat(i.style.fontSize||'7')});
   check(`${L}: long text is shrunk, not refused`,shrunk<7&&shrunk>=4.8);
@@ -153,7 +154,7 @@ async function runFlow(page,vp,errors){
 
   await fillCard(page,1,'Panadol Extra',{instructions:long(10)});
   await page.evaluate(()=>{window.__printEvents=[]});
-  await approve(page); await page.click('#nlPrintAll');
+  await page.click('#nlPrintAll'); // the tap is the approval (2026-12-09: the tick is hidden, so no test may tick it by script)
   await sleep(1500);
   check(`${L}: text too long even when shrunk is refused with a clear message`,(await toastText(page)).includes('مقاسًا أكبر')&&(await page.evaluate(()=>window.__printEvents.length))===0);
   check(`${L}: refused print leaves no frame behind`,await page.evaluate(()=>!document.getElementById('nlPrintFrame')));
@@ -163,7 +164,7 @@ async function runFlow(page,vp,errors){
   check(`${L}: size link opens the print settings`,await page.$eval('.nl-print-settings',e=>e.open&&!!e.querySelector('#nlPreset')));
   await page.selectOption('#nlPreset','100x50');
   await page.evaluate(()=>{window.__printEvents=[]});
-  await approve(page); await page.click('#nlPrintAll');
+  await page.click('#nlPrintAll'); // the tap is the approval (2026-12-09: the tick is hidden, so no test may tick it by script)
   await page.waitForFunction(()=>window.__printEvents.length>0,null,{timeout:6000});
   check(`${L}: a bigger size prints the long text`,true);
   await reopenAfterPrint(page);

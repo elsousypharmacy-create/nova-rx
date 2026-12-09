@@ -123,16 +123,15 @@ $('nlResetSettings').onclick=()=>{Object.assign(settings,{preset:'50x30',customW
 panel.addEventListener('input',e=>{if(e.target.closest('.patient-card'))scheduleAuto()});panel.addEventListener('change',e=>{if(e.target.closest('.patient-card'))scheduleAuto()});(()=>{const bar=$('nlAddMedicine').parentElement,cd=$('nlClearDraft');if(bar&&cd)bar.appendChild(cd)})();$('nlOpenSettings').onclick=()=>{const ps=panel.querySelector('.nl-print-settings');ps.open=true;ps.scrollIntoView({block:'center',behavior:'smooth'})};$('nlTestPrint').onclick=()=>printPage([blankMedication('Test')],true);
 $('nlPrintAll').onclick=()=>{
   if(printBusy)return;
-  if(!state.approved){
-    toast('يلزم اعتماد الصيدلي قبل الطباعة','err');
-    const ap=$('nlPharmacistApproval');if(ap)ap.focus();
-    return;
-  }
+  // the tap on «راجع وطباعة» IS the pharmacist's approval (owner-approved one-screen flow, 2026-11-07); the separate
+  // approval box is hidden, so requiring it (2026-12-02) blocked every print — restored 2026-12-09 (owner «مش بيطبع الاستيكر»)
   const {ready,waiting}=printSelection();
   if(!ready.length){
     toast($('nlBarWhy').textContent||'لا توجد استيكرات جاهزة للطباعة','err');
     return;
   }
+  state.approved=true;
+  $('nlPharmacistApproval').checked=true;
   printPage(ready,false,waiting>0);
 };
 }

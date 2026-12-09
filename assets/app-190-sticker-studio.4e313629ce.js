@@ -123,16 +123,13 @@ $('nlResetSettings').onclick=()=>{Object.assign(settings,{preset:'50x30',customW
 panel.addEventListener('input',e=>{if(e.target.closest('.patient-card'))scheduleAuto()});panel.addEventListener('change',e=>{if(e.target.closest('.patient-card'))scheduleAuto()});(()=>{const bar=$('nlAddMedicine').parentElement,cd=$('nlClearDraft');if(bar&&cd)bar.appendChild(cd)})();$('nlOpenSettings').onclick=()=>{const ps=panel.querySelector('.nl-print-settings');ps.open=true;ps.scrollIntoView({block:'center',behavior:'smooth'})};$('nlTestPrint').onclick=()=>printPage([blankMedication('Test')],true);
 $('nlPrintAll').onclick=()=>{
 if(printBusy)return;
-if(!state.approved){
-toast('يلزم اعتماد الصيدلي قبل الطباعة','err');
-const ap=$('nlPharmacistApproval');if(ap)ap.focus();
-return;
-}
 const {ready,waiting}=printSelection();
 if(!ready.length){
 toast($('nlBarWhy').textContent||'لا توجد استيكرات جاهزة للطباعة','err');
 return;
 }
+state.approved=true;
+$('nlPharmacistApproval').checked=true;
 printPage(ready,false,waiting>0);
 };
 }
