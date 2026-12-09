@@ -88,6 +88,9 @@ for (const name of TABLES) {
   if (!m) throw new Error('NOVA_PWA_ASSETS not found');
   const table = JSON.parse(m[1]);
   table['/fonts/cairo.woff'] = { body: fs.readFileSync('fonts/cairo.woff').toString('base64'), type: 'font/woff', encoding: 'base64' };
+  // APP-ICON (owner 2026-12-09): pharmacy «S» app icons + the manifest that points at them
+  for (const f of fs.readdirSync('icons').filter((n) => /^nova-rx-[0-9]+[.]png$/.test(n))) table['/icons/' + f] = { body: fs.readFileSync('icons/' + f).toString('base64'), type: 'image/png', encoding: 'base64' };
+  table['/manifest.webmanifest'] = { body: fs.readFileSync('manifest.webmanifest', 'utf8'), type: 'application/manifest+json' };
   code = code.replace(re, () => 'const NOVA_PWA_ASSETS=' + JSON.stringify(table) + ';\n');
 }
 const app = refreshAppAssets(code); code = app.code;

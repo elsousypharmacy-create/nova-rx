@@ -1,5 +1,5 @@
 // Preview artifact uxfs01 = uxsale42 + FULLSCREEN default (lazy app-604-fullscreen.js: first tap/key goes full screen on desktop, Esc locked, ⚙ → الطابعات والأجهزة switch, localStorage nova-fullscreen=off).
-// Owner 2026-12-09 «يلا حطها مافتراضي».
+// Owner 2026-12-09 «يلا حطها مافتراضي» + APP-ICON «ايوه و انشره» (icons/nova-rx-*.png, manifest).
 // Built by tools/build-preview-refresh.mjs from uxsale42. No deploy, no network.
 // Run: node tests/unit/artifact-uxfs01.check.mjs
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -25,7 +25,7 @@ const dir = mkdtempSync(join(tmpdir(), 'uxfs01-'));
 execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '--extract', ART, join(dir, 'app.html')], { stdio: 'pipe' });
 const ix = readFileSync(join(ROOT, 'index.html'), 'utf8');
 ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
-const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
+const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP|PWA)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
 ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to uxsale42', strip(art) === strip(base));
 
 const table = (c, name) => JSON.parse(new RegExp('const ' + name + '=(\\{.*?\\});\\n', 's').exec(c)[1]);
@@ -74,6 +74,9 @@ ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s
   const pu = await get('/purchases'); ck('GET /purchases still 200 HTML', pu.s === 200 && /html/.test(pu.t), pu.s + ' ' + pu.t);
   ck('/purchases carries the right-rail default (RAIL-RIGHT)', pu.b.includes("localStorage.getItem('nova-rail-side')!=='left'"));
   const pc = await get('/purchases.css'); ck('GET /purchases.css is the repo file (rail strip)', pc.s === 200 && pc.b === readFileSync(join(ROOT, 'purchases.css'), 'utf8') && pc.b.includes('pur-shell-strip'), String(pc.s));
+  for (const n of ['32', '180', '192', '512']) { const r = await mod.default.fetch(new Request('https://x.test/icons/nova-rx-' + n + '.png'), {}, ctx); const buf = Buffer.from(await r.arrayBuffer()); ck('APP-ICON: /icons/nova-rx-' + n + '.png is the repo PNG', r.status === 200 && (r.headers.get('content-type') || '').startsWith('image/png') && buf.equals(readFileSync(join(ROOT, 'icons/nova-rx-' + n + '.png'))), String(r.status)); }
+  { const r = await get('/manifest.webmanifest'); ck('APP-ICON: manifest is the repo file (pharmacy S icons)', r.s === 200 && r.b === readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8') && r.b.includes('/icons/nova-rx-512.png'), String(r.s)); }
+  ck('APP-ICON: index.html tab + touch icons point at the new PNGs', ix.includes('href="/icons/nova-rx-32.png?v=4"') && ix.includes('apple-touch-icon" href="/icons/nova-rx-180.png"'));
   const root = await get('/'); ck('/ carries the right-rail default (RAIL-RIGHT)', root.b.includes("localStorage.getItem('nova-rail-side')!=='left'"));
   rmSync(dir2, { recursive: true });
 }
