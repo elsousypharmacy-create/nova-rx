@@ -1,0 +1,84 @@
+// Preview artifact uxnew03 = uxfs01 + SALE-NEW-ONLY: new sale layout only on desktop, held list from «⋯», English words for the panel.
+// Owner 2026-12-09 «انا عايز الجديد بس الشكل القديم مش عايزه».
+// Built by tools/build-preview-refresh.mjs from uxfs01. No deploy, no network.
+// Run: node tests/unit/artifact-uxnew03.check.mjs
+import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { splitTags, check as splitCheck } from '../../tools/split-index.mjs';
+import { buildWaLite } from '../../tools/build-wa-lite.mjs';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const ART = join(ROOT, 'worker/live/nova-rx-preview.uxnew03.js');
+const BASE = join(ROOT, 'worker/live/nova-rx-preview.uxfs01.js');
+let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
+const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
+
+execFileSync(process.execPath, ['--check', ART]); ck('node --check', true);
+const stampMatch = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(art);
+const stamp = stampMatch ? JSON.parse(stampMatch[1]) : null;
+ck('NOVA_BUILD stamp present with built_at, main_sha, task=uxnew03', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'uxnew03'));
+
+const dir = mkdtempSync(join(tmpdir(), 'uxnew03-'));
+execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '--extract', ART, join(dir, 'app.html')], { stdio: 'pipe' });
+const ix = readFileSync(join(ROOT, 'index.html'), 'utf8');
+ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
+const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP|PWA)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
+ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to uxfs01', strip(art) === strip(base));
+
+const table = (c, name) => JSON.parse(new RegExp('const ' + name + '=(\\{.*?\\});\\n', 's').exec(c)[1]);
+const A = table(art, 'NOVA_APP_ASSETS'), P = table(art, 'NOVA_PURCHASING_ASSETS'), S = table(art, 'NOVA_STATIC_ASSETS');
+const PB = table(base, 'NOVA_PURCHASING_ASSETS'), SB = table(base, 'NOVA_STATIC_ASSETS');
+const tags = splitTags(ix);
+ck('split files are in sync with app/', splitCheck(ROOT).length === 0, splitCheck(ROOT).join('; '));
+ck('NOVA_APP_ASSETS has all split files of index.html', Object.keys(A).length === tags.length && tags.every((t) => A['/' + t.file] && A['/' + t.file].body === readFileSync(join(ROOT, t.file), 'utf8')));
+ck('no route removed or renamed', Object.keys(PB).every((k) => k in P) && Object.keys(SB).every((k) => k in S));
+ck('content types unchanged for existing routes', Object.keys(PB).every((k) => P[k].type === PB[k].type) && Object.keys(SB).every((k) => S[k].type === SB[k].type));
+const lite = readFileSync(join(ROOT, 'whatsapp.html'), 'utf8');
+ck('whatsapp.html is up to date with index.html (node tools/build-wa-lite.mjs)', lite === buildWaLite(ix));
+ck('light page routes kept', ['/whatsapp.html', '/whatsapp', '/whatsapp/', '/wa', '/wa/'].every((k) => P[k] && P[k].body === lite && P[k].type === 'text/html'));
+
+const all = { ...S, ...P, ...A };
+const refs = new Set();
+for (const f of ['index.html', 'purchases.html', 'whatsapp.html']) for (const m of readFileSync(join(ROOT, f), 'utf8').matchAll(/(?:src|href)="(\/[A-Za-z0-9_.\-/]+\.(?:js|css))(?:\?[^"]*)?"/g)) refs.add(m[1]);
+const bad = [];
+for (const r of refs) { const f = join(ROOT, r.slice(1)); if (!existsSync(f)) continue; if (!all[r]) bad.push('missing ' + r); else if (all[r].body !== readFileSync(f, 'utf8')) bad.push('stale ' + r); }
+ck('every script/style the pages load is served with the current file body (' + refs.size + ' referenced)', bad.length === 0, bad.join(', '));
+ck('/sw.js is the repo sw.js', S['/sw.js'].body === readFileSync(join(ROOT, 'sw.js'), 'utf8'));
+ck('light page loads only the WhatsApp code (no sale screen, purchases, stickers)', !/app-(1[0-9]{2}|5[0-9]{2})-/.test(lite) && !/purchases|sticker/i.test(lite));
+ck('light page registers the service worker (push notifications)', lite.includes("navigator.serviceWorker.register('/sw.js?v=7'"));
+const appAll = Object.values(A).map((v) => v.body).join('\n');
+ck('RCV-WHITE: white receiving rail CSS shipped (build strips comments: check the rule)', appAll.includes('aside.rcv-side:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;overflow-y:auto!important}'));
+ck('SHIFT-BACK: «الحسابات» row in the shift rail', appAll.includes('data-shift-back') && appAll.includes("window.novaSwitchPage('reports')"));
+ck('NEEDS-ROWS: /purchases.css is the repo file with the «طلب» rail rows', P['/purchases.css'] && P['/purchases.css'].body === readFileSync(join(ROOT, 'purchases.css'), 'utf8') && P['/purchases.css'].body.includes('#needsRailOpen>.needs-cnt2>.needs-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-direction:row!important'));
+ck('PAY-CALM: no ready amounts in the pay window', appAll.includes('html body #checkoutModal .quick-cash-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}'));
+ck('SALE-APPLE: shift-closed line + packaging setup form shipped', appAll.includes('nxPayShift') && appAll.includes('nxPkTabs') && appAll.includes('nx-pay-shift'));
+ck('SALE-NEW-ONLY: sale bar always on at desktop (no layout key or ?layout switch)', appAll.includes('nxSaleBar') && appAll.includes('function wanted() { return mq.matches; }') && !appAll.includes('nova-sale-layout'));
+ck('FULLSCREEN default shipped (lazy 604: requestFullscreen + Escape lock + settings switch)', appAll.includes('nxFullscreen') && appAll.includes('requestFullscreen') && appAll.includes("lock(['Escape'])") && ix.includes("app-604-fullscreen.") && ix.includes("data-nova-lazy=\"1\" href=\"/assets/app-604-fullscreen."));
+ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s*['"][^'"]+['"]/.test(art));
+
+// Local Worker fetch check
+{
+  const dir2 = mkdtempSync(join(tmpdir(), 'uxnew03-run-')), file = join(dir2, 'worker.mjs');
+  writeFileSync(file, art);
+  const mod = await import(pathToFileURL(file).href);
+  const ctx = { waitUntil() {}, passThroughOnException() {} };
+  const get = async (path) => { const r = await mod.default.fetch(new Request('https://x.test' + path), {}, ctx); return { s: r.status, t: r.headers.get('content-type') || '', b: await r.text() }; };
+  for (const p of ['/whatsapp', '/whatsapp/', '/wa', '/wa/', '/whatsapp.html', '/whatsapp?app=whatsapp']) { const r = await get(p); ck('GET ' + p + ' serves the light page', r.s === 200 && /^text\/html/.test(r.t) && r.b === lite, r.s + ' ' + r.t); }
+  for (const p of ['/', '/?app=whatsapp']) { const r = await get(p); ck('GET ' + p + ' still serves the full app', r.s === 200 && r.b === ix, String(r.s)); }
+  const miss = [];
+  for (const m of lite.matchAll(/(?:src|href)="(\/[^"?#]+)/g)) { if (/^\/(fonts|icons)\/|webmanifest$/.test(m[1])) continue; const r = await get(m[1]); if (r.s !== 200) miss.push(m[1] + ' ' + r.s); }
+  ck('every script/style of the light page answers 200', miss.length === 0, miss.join(', '));
+  const pu = await get('/purchases'); ck('GET /purchases still 200 HTML', pu.s === 200 && /html/.test(pu.t), pu.s + ' ' + pu.t);
+  ck('/purchases carries the right-rail default (RAIL-RIGHT)', pu.b.includes("localStorage.getItem('nova-rail-side')!=='left'"));
+  const pc = await get('/purchases.css'); ck('GET /purchases.css is the repo file (rail strip)', pc.s === 200 && pc.b === readFileSync(join(ROOT, 'purchases.css'), 'utf8') && pc.b.includes('pur-shell-strip'), String(pc.s));
+  for (const n of ['32', '180', '192', '512']) { const r = await mod.default.fetch(new Request('https://x.test/icons/nova-rx-' + n + '.png'), {}, ctx); const buf = Buffer.from(await r.arrayBuffer()); ck('APP-ICON: /icons/nova-rx-' + n + '.png is the repo PNG', r.status === 200 && (r.headers.get('content-type') || '').startsWith('image/png') && buf.equals(readFileSync(join(ROOT, 'icons/nova-rx-' + n + '.png'))), String(r.status)); }
+  { const r = await get('/manifest.webmanifest'); ck('APP-ICON: manifest is the repo file (pharmacy S icons)', r.s === 200 && r.b === readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8') && r.b.includes('/icons/nova-rx-512.png'), String(r.s)); }
+  ck('APP-ICON: index.html tab + touch icons point at the new PNGs', ix.includes('href="/icons/nova-rx-32.png?v=4"') && ix.includes('apple-touch-icon" href="/icons/nova-rx-180.png"'));
+  const root = await get('/'); ck('/ carries the right-rail default (RAIL-RIGHT)', root.b.includes("localStorage.getItem('nova-rail-side')!=='left'"));
+  rmSync(dir2, { recursive: true });
+}
+
+if (fail) { console.log('FAILED ' + fail); process.exit(1); } console.log('ALL PASS');

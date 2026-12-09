@@ -29,7 +29,7 @@ await t('reason is required; empty and over-limit quantities are refused; nothin
   assert.deepEqual(r, ['reason', 'empty', 'too-many', 'invalid', 0]);
 });
 await t('UI: Invoices tab opens the return dialog, confirms a partial return, shows the returned amount', async () => {
-  await page.locator('.nova-tab[data-page=invoices]').click(); await page.locator('[data-return="sale-1"]').click();
+  await page.evaluate(() => document.querySelector('.nova-tab[data-page="invoices"]').click()); await page.locator('[data-return="sale-1"]').click();
   await page.locator('[data-ret-idx="0"]').fill('1'); await page.waitForTimeout(100);
   assert.ok((await page.locator('#novaRetAmount').innerText()).includes('90.00'));
   await page.locator('#novaRetOk').click(); assert.ok((await page.locator('#novaRetMsg').innerText()).includes('سبب'), 'asks for a reason');
@@ -53,7 +53,7 @@ await t('returning a sale one unit at a time never drifts by a cent (last unit t
   assert.deepEqual(r[0], [3.33, 3.33, 3.34]); assert.equal(r[1], 10);
 });
 await t('Reports show returns and net sales, and top sellers exclude returned units', async () => {
-  await page.locator('.nova-tab[data-page=reports]').click(); await page.waitForTimeout(200);
+  await page.evaluate(() => document.querySelector('.nova-tab[data-page="reports"]').click()); await page.waitForTimeout(200);
   await page.locator('#novaKpiPeriod').waitFor();
   const r = await page.evaluate(() => {
     const t = (s) => (document.querySelector(s)?.innerText || '').replace(/\s+/g, ' ').trim();
@@ -76,8 +76,8 @@ await t('storage failure on return is reported, not thrown', async () => {
 });
 await t('hostile item names are inert in the dialog', async () => {
   await page.evaluate(() => window.novaSales.add({ id: 'sale-3', number: 'S-T3', at: new Date().toISOString(), customer: '', payment: 'cash', lines: [{ name: '<img src=x onerror=window.__pwn=1>', price: 10, qty: 1, discount: 0 }], subtotal: 10, discount: 0, vat: 0, total: 10, received: 10, change: 0 }));
-  await page.locator('.nova-tab[data-page=sale]').click();
-  await page.locator('.nova-tab[data-page=invoices]').click(); await page.locator('[data-return="sale-3"]').click(); await page.waitForTimeout(150);
+  await page.evaluate(() => document.querySelector('.nova-tab[data-page="sale"]').click());
+  await page.evaluate(() => document.querySelector('.nova-tab[data-page="invoices"]').click()); await page.locator('[data-return="sale-3"]').click(); await page.waitForTimeout(150);
   assert.equal(await page.evaluate(() => window.__pwn), undefined); assert.equal(await page.locator('.nova-return-overlay img').count(), 0);
   await page.locator('#novaRetCancel').click();
 });

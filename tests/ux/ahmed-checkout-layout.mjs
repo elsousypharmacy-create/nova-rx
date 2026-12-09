@@ -1,3 +1,4 @@
+// 2026-12-09: the payment window only exists below 1200 now (new sale layout only on desktop), so the desktop shots run at 1180.
 // Working-tree browser checks with synthetic data. Every request is intercepted.
 import {chromium} from '@playwright/test';import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';
 const SHA=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),OUT=process.env.NOVA_UX_OUT||'test-results/ahmed-ux';fs.mkdirSync(OUT,{recursive:true});
@@ -28,7 +29,7 @@ async function open(route='sale',width=1280,height=800,purchases=false){
 async function shot(id,page,detail){await page.screenshot({path:`${OUT}/${id}-after.png`});evidence.screens[id]={file:`${id}-after.png`,viewport:page.viewportSize(),url:page.url(),...detail};console.log('CAPTURED',id);}
 async function addProduct(page){await page.locator('#mainSearchInput').fill('990000');await page.locator('#suggestionsBox .suggestion-item').first().click();}
 async function checkout(page){await addProduct(page);await page.locator('#btnCheckout').click();await page.locator('#checkoutModal.active').waitFor();await page.waitForTimeout(250);}
-try{for(const [w,h] of [[1280,800],[1280,720],[390,844]]){const {page,context}=await open('sale',w,h);await checkout(page);await page.locator('[data-method=split]').click();await page.waitForTimeout(400);const g=await page.locator('#btnConfirmPayment').boundingBox();if(!g||g.y<0||g.y+g.height>h)throw Error('Confirmation outside viewport '+w+'x'+h+JSON.stringify(g));await shot('13-'+w+'x'+h,page,{geometry:g});await context.close();}console.log('PASS checkout confirmation visible at all 3 sizes');
+try{for(const [w,h] of [[1180,800],[1180,720],[390,844]]){const {page,context}=await open('sale',w,h);await checkout(page);await page.locator('[data-method=split]').click();await page.waitForTimeout(400);const g=await page.locator('#btnConfirmPayment').boundingBox();if(!g||g.y<0||g.y+g.height>h)throw Error('Confirmation outside viewport '+w+'x'+h+JSON.stringify(g));await shot('13-'+w+'x'+h,page,{geometry:g});await context.close();}console.log('PASS checkout confirmation visible at all 3 sizes');
 for(const [w,h] of [[1280,800],[390,844]]){
  const {page,context}=await open('invoices',w,h);
  await page.locator('#novaInvStartSale').click();

@@ -17,7 +17,8 @@ try {
   const rows = () => page.locator('#invoiceTableBody tr').count();
   const qtys = () => page.evaluate(() => [...document.querySelectorAll('#invoiceTableBody .qty-input')].map(i => i.value));
   await add(prods[0]); await add(prods[1]);
-  await page.locator('#invoiceTableBody [data-act="inc"]').first().click();
+  // new sale layout (only one on desktop since 2026-12-09): «+/−» show on hover, like a person's mouse over the row
+  await page.locator('#invoiceTableBody tr').first().hover(); await page.locator('#invoiceTableBody [data-act="inc"]').first().click();
   assert.equal(await rows(), 2);
   const before = await qtys();
   // F4 clear -> in-app dialog (AUDIT-02) -> undo button
@@ -28,7 +29,7 @@ try {
   assert.equal(await rows(), 2);
   assert.deepEqual(await qtys(), before);
   // delete one line («−» on the qty-1 line removes it), Ctrl+Z
-  await page.locator('#invoiceTableBody [data-act="dec"]').last().click();
+  await page.locator('#invoiceTableBody tr').last().hover(); await page.locator('#invoiceTableBody [data-act="dec"]').last().click();
   assert.equal(await rows(), 1);
   await page.keyboard.press('Control+z');
   assert.equal(await rows(), 2);
@@ -43,15 +44,15 @@ try {
   // held invoice delete: no native dialog, undo restores
   await add(prods[0]);
   await page.evaluate(() => document.getElementById('holdCurrentInvoice').click()) /* SALE-CLEAN: «تعليق» is in «⋯» on wide screens */;
-  // UI-BATCH1: on desktop (1280) the sale rail is the one held list; its «حذف» delegates to the app's delete (same undo)
-  const railDel = page.locator('.nova-rail-held [data-rail-delete]');
-  assert.equal(await railDel.count(), 1);
-  await railDel.click();
-  assert.equal(await page.locator('[data-held-delete]').count(), 0);
-  assert.equal(await railDel.count(), 0);
+  // new sale layout (only one on desktop since 2026-12-09): no rail; the held list opens from «⋯ → الفواتير المعلقة»
+  await page.keyboard.press('Escape'); await page.locator('#btnSaleMore').click(); await page.locator('#higMoreHeld').click();
+  const heldDel = page.locator('[data-held-delete]');
+  await heldDel.first().waitFor();
+  assert.equal(await heldDel.count(), 1);
+  await heldDel.first().click();
+  assert.equal(await heldDel.count(), 0);
   await page.locator('#btnUndoToast').click();
-  assert.equal(await page.locator('[data-held-delete]').count(), 1, 'held invoice restored');
-  assert.equal(await railDel.count(), 1, 'held invoice restored in the rail');
+  assert.equal(await heldDel.count(), 1, 'held invoice restored');
   assert.equal(dialogs.length, 0, 'no native dialogs: F4 asks in-app (AUDIT-02); line/held deletions do not ask');
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
   assert.deepEqual(errors, []);

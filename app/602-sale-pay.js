@@ -103,13 +103,20 @@
   };
   // confirm = open the normal payment window (hidden), write the rows into its fields, press its confirm; any refusal closes it and says so under the rows
   function fin() { busy = 0; want = 0; H.classList.remove('nx-hidepay'); }
+  function dlg() { return [].some.call(d.querySelectorAll('[aria-modal="true"],dialog[open]'), function (x) { return !m.contains(x) && x.getClientRects().length; }); } // another step's window is open
   function bail(t) { var x = $('btnCloseCheckout'); if (x) x.click(); fin(); var re = $('nxPayRem'); re.innerHTML = '<span>' + (t || 'راجع الدفع') + '</span>'; re.className = 'nx-short'; }
   function go() { // the window is open and set up: pay
     if (rem() > 0) return bail('المتبقي ' + rem().toFixed(2));
     busy = 1; H.classList.add('nx-hidepay'); if (kind) { kind.value = sv.kind; fire(kind); kind.dispatchEvent(new Event('change', { bubbles: true })); } if (wref) { wref.value = sv.ref; fire(wref); } push();
     var wt = 0, wi = setInterval(function () { // the window validates after its fields change: wait for its confirm to turn on
       var c = $('btnConfirmPayment'); if (c.disabled && ++wt < 30) return; clearInterval(wi); if (c.disabled) return bail(); c.click();
-      var k = 0, t = setInterval(function () { if (!m.classList.contains('active')) { clearInterval(t); fin(); } else if (++k > 160) { clearInterval(t); H.classList.remove('nx-hidepay'); busy = 0; } }, 25); // the sale is saving: stay hidden until the window closes
+      // the sale is saving, or a step asks first (controlled-drug data, manager approval): stay hidden while it is open;
+      // a step cancelled = the core gives the confirm back without saving: close the hidden window and say so under the rows
+      var k = 0, t = setInterval(function () {
+        if (!m.classList.contains('active')) { clearInterval(t); return fin(); }
+        if (dlg()) { k = 0; return; }
+        if (++k > 24 && !c.disabled) { clearInterval(t); bail('البيع ما اتمش'); } else if (k > 12000) { clearInterval(t); bail(); }
+      }, 50);
     }, 30);
   }
   function confirmSale() {
@@ -172,7 +179,53 @@
     cn(); [tci, gt].forEach(function (e) { if (e) new MutationObserver(cn).observe(e, { childList: true, characterData: true, subtree: true }); });
   }
   // discount: the field is always there (no «+ خصم» step); no chips, no % switch (owner 2026-12-09) - a plain number is EGP, «10%» typed is a percentage
-  var du0 = $('uxDiscOne'); if (du0) { du0.placeholder = 'خصم'; new MutationObserver(function () { if (du0.placeholder !== 'خصم') du0.placeholder = 'خصم'; }).observe(du0, { attributes: true, attributeFilter: ['placeholder'] }); } // no example text in the field
+  var du0 = $('uxDiscOne'), DP = (function () { try { return localStorage.getItem('nova-rx-language') === 'en' ? 'Discount' : 'خصم'; } catch (e) { return 'خصم'; } })(); if (du0) { du0.placeholder = DP; new MutationObserver(function () { if (du0.placeholder !== DP) du0.placeholder = DP; }).observe(du0, { attributes: true, attributeFilter: ['placeholder'] }); } // no example text in the field
+  // «⋯ → الفواتير المعلقة»: the core sends desktop to the rail's held list, which this layout hides (the item did nothing):
+  // open the held panel instead (2026-12-09, found when the new layout became the only one)
+  var hbn = $('btnHeldInvoices'); if (hbn) hbn.addEventListener('click', function () {
+    if (!H.classList.contains('nx-sale-bar') || !d.body.classList.contains('nova-rail')) return;
+    d.body.classList.remove('nova-rail'); setTimeout(function () { d.body.classList.add('nova-rail'); });
+  }, true);
   // Enter inside the quick-register dialog must only submit it, never reach the pay window's Enter (= confirm the sale)
   d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.closest && e.target.closest('#novaQuickReg')) e.stopPropagation(); }, true);
 })();
+/* SALE NEW-ONLY English (appended to 602 so it runs with the panel) (2026-12-09): the new sale panel (app/600 + 602) writes Arabic words; with the app in English
+   they are swapped here. Does nothing in Arabic (the pharmacy's language), so it costs nothing there. */
+(function () {
+  if (window.__nx605) return; window.__nx605 = 1;
+  try { if (localStorage.getItem('nova-rx-language') !== 'en') return; } catch (e) { return; }
+  var d = document, W = [ // longest first
+    ['تأكيد البيع (F9)', 'Confirm sale (F9)'], ['فاتورة جديدة (F2)', 'New invoice (F2)'], ['مكسب: تكلفة ناقصة', 'Profit: cost missing'],
+    ['طباعة الاستعمال', 'Print usage labels'], ['الباقي للعميل', 'Change due'], ['البيع ما اتمش', 'Sale not completed'],
+    ['راجع الدفع', 'Check the payment'], ['توصيل للعميل', 'Home delivery'], ['اختر عميل', 'Choose customer'], ['محفظة كاش', 'Cash wallet'],
+    ['إنستاباي', 'InstaPay'], ['نوع المحفظة', 'Wallet type'], ['نوع الخصم', 'Discount type'], ['إلغاء الخصم', 'Remove discount'],
+    ['المتبقي', 'Remaining'], ['مكسب', 'Profit'], ['خسارة', 'Loss'], ['خصم', 'Discount'], ['محفظة', 'Wallet'], ['نقدي', 'Cash'],
+    ['بطاقة', 'Card'], ['آجل', 'Credit'], ['وحدة', 'unit(s)'], ['ج.م', 'EGP']
+  ], AR = /[؀-ۿ]/, SEL = '#nxSaleBar,#nxPayAdd,#btnCheckout,#btnSaleLabels,#uxDiscOne,#nxDiscBtn,#nxDlv,#nxWalletAmt,label[for="nxWalletAmt"],.nx-seg,.nx-wseg,.nx-dl-t,.nx-dl-x', ATT = ['placeholder', 'title', 'aria-label'];
+  function tr(s) { // whole words only: a match touching another Arabic letter is part of a longer word, left alone
+    if (!AR.test(s)) return s;
+    for (var i = 0; i < W.length; i++) { var a = W[i][0], j = 0, k;
+      while ((k = s.indexOf(a, j)) >= 0) { if (!AR.test(s.charAt(k - 1)) && !AR.test(s.charAt(k + a.length))) { s = s.slice(0, k) + W[i][1] + s.slice(k + a.length); j = k + W[i][1].length; } else j = k + a.length; } }
+    return s;
+  }
+  function inScope(e) { return e && e.closest && e.closest(SEL); }
+  function fix(n) {
+    if (n.nodeType === 3) { if (inScope(n.parentElement)) { var t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } return; }
+    if (n.nodeType !== 1) return;
+    var els = [n].concat([].slice.call(n.querySelectorAll('*')));
+    els.forEach(function (e) {
+      if (!inScope(e)) return;
+      ATT.forEach(function (a) { var v = e.getAttribute(a); if (v && AR.test(v)) { var t = tr(v); if (t !== v) e.setAttribute(a, t); } });
+      [].forEach.call(e.childNodes, function (c) { if (c.nodeType === 3 && AR.test(c.nodeValue)) { var t = tr(c.nodeValue); if (t !== c.nodeValue) c.nodeValue = t; } });
+    });
+  }
+  fix(d.body);
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      if (m.type === 'characterData') return fix(m.target);
+      if (m.type === 'attributes') return fix(m.target);
+      [].forEach.call(m.addedNodes, fix); if (m.target.nodeType === 1 && inScope(m.target)) fix(m.target);
+    });
+  }).observe(d.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATT });
+})();
+

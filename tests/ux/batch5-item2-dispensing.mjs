@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (the new sale layout is the only one on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // Batch 5 Item 2 verification:
 // T1: Same product in 2 units (strip + box) in 1 invoice -> unique data-line-id, + / - / delete hits exact row, cumulative FEFO across rows
 // T2: dispName() preserves English strength/pack across all emergency-stock.json items (0 lost numbers) + POS cart & receipt show 500MG 20 TAB
@@ -29,7 +30,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 try {
   // === T1 + T2 ===
   {
-    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ viewport: { width: 1180, height: 768 }, serviceWorkers: 'block' });
     await ctx.route('**/*', r => { const q = r.request(); return (q.method() === 'GET' && q.url().startsWith(BASE)) ? r.continue() : r.abort(); });
     await ctx.addInitScript(() => {
       localStorage.clear();

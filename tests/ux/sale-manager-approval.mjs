@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (the new sale layout is the only one on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // Task 4 (#100): with accounts on the device a cashier needs a manager's approval (password) to delete an item or to
 // finish a sale with a discount above the limit; a manager/owner is exempt. Usage: node tests/ux/sale-manager-approval.mjs
 import { chromium } from 'playwright';
@@ -21,7 +22,7 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG', serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 800 }, locale: 'ar-EG', serviceWorkers: 'block' });
   await ctx.route('**/*', r => { const q = r.request(); return q.url().startsWith(BASE) || q.url().startsWith('data:') ? r.continue() : r.abort(); });
   const page = await ctx.newPage();
   const errors = [];

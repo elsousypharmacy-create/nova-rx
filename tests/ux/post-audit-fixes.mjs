@@ -73,13 +73,10 @@ try {
     await page.waitForSelector('#suggestionsBox .suggestion-item', { timeout: 5000 });
     await page.locator('#suggestionsBox .suggestion-item').first().click();
     await page.waitForSelector('#btnCheckout:not([disabled])', { timeout: 5000 });
+    // 2026-12-09: the new sale layout is the only one at 1366 — «تأكيد البيع» in the panel saves the sale (no pay window)
     await page.click('#btnCheckout');
-    await page.locator('[data-skip-customer], #btnCheckoutSkipCustomer').first().click({ timeout: 2000 }).catch(() => {});
-    await page.waitForSelector('#checkoutModal.active', { timeout: 5000 });
-    const modalActive = await page.locator('#checkoutModal.active').count();
-    await page.click('#btnConfirmPayment');
-    await page.waitForFunction(() => window.novaSales.list().length >= 1, null, { timeout: 5000 });
-    ok(modalActive === 1 && (await page.evaluate(() => window.novaSales.list().length)) >= 1,
+    await page.waitForFunction(() => window.novaSales.list().length >= 1, null, { timeout: 8000 });
+    ok((await page.evaluate(() => window.novaSales.list().length)) >= 1,
       'T1 Checkout opens and completes on brand-new device item with ZERO lots (RKEY fixed)');
     await page.keyboard.press('Escape');
 

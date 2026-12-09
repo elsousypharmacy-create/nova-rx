@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (new sale layout only on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // POS-05: Arabic PDF receipt, 58mm/80mm thermal layouts with SVG barcode,
 // printer disconnect/reconnect recovery, reprint with copy mark, and mock Bluetooth scanner
 // across desktop and tablet layouts.
@@ -22,7 +23,7 @@ const stockFixture={source:'STOCK LIVE',exportedAt:'2026-11-16T00:00:00Z',items:
 try {
   // 1. Desktop (mouse) layout + full receipt, thermal 58/80mm, barcode, PDF, printer disconnect, reprint, and Bluetooth scanner flow
   {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, hasTouch: false, serviceWorkers: 'block' });
+    const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 }, hasTouch: false, serviceWorkers: 'block' });
     const page = await ctx.newPage();
     await (await page.addInitScript({ content: "try{var P=function(){localStorage.setItem('nova-rx-receipt-preview','1')},C=Storage.prototype.clear;Storage.prototype.clear=function(){C.call(this);if(this===localStorage)P()};P()}catch(e){}" }), page).addInitScript(() => {window.NOVA_STOCK_PROBE=true});
     await page.route('**/emergency/stock.json', route => route.fulfill({json:stockFixture}));
@@ -215,7 +216,7 @@ try {
   // 2. Tablet (touch / coarse pointer) layout verification at 1280x800
   {
     const ctx = await browser.newContext({
-      viewport: { width: 1280, height: 800 },
+      viewport: { width: 1180, height: 800 },
       serviceWorkers: 'block',
       hasTouch: true,
       isMobile: true

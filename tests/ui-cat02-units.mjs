@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (new sale layout only on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // N19 / CAT-02: per-item unit conversions (box/strip/tablet), selling in a smaller unit deducts the exact fraction from stock; unknown/unavailable conversions are refused.
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ const t = async (name, fn) => {
 };
 
 const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG' });
+const ctx = await browser.newContext({ viewport: { width: 1180, height: 800 }, locale: 'ar-EG' });
 await ctx.route('**/*', r => {
   const u = r.request().url();
   if (u.startsWith(new URL(BASE).origin) || u.startsWith('data:')) return r.continue();

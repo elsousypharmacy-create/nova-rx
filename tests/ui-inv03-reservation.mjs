@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (new sale layout only on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // N24 / INV-03: the last unit cannot sell twice (two tabs, same device). Reservation with expiry + idempotent commit.
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -5,7 +6,7 @@ const BASE = process.env.NOVA_URL || 'http://127.0.0.1:8765/';
 let n = 0;
 const t = async (name, fn) => { try { await fn(); } catch (e) { console.log('  FAIL', name, '\n   ', String(e.message).split('\n')[0]); process.exit(1); } n++; console.log('  ok', name); };
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG' });
+const ctx = await browser.newContext({ viewport: { width: 1180, height: 800 }, locale: 'ar-EG' });
 await ctx.route('**/*', r => { const u = r.request().url(); if (u.startsWith(new URL(BASE).origin) || u.startsWith('data:')) return r.continue(); return r.abort(); });
 await ctx.route('**/emergency/stock.json', r => r.fulfill({ status: 404, body: '' })); // demo products (numeric stock) stay
 await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { if (!localStorage.getItem('n24-seeded')) { localStorage.clear(); localStorage.setItem('n24-seeded', '1'); } sessionStorage.setItem('seeded', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.removeItem('nova.activePage'); } catch {} });

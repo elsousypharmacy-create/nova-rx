@@ -1,3 +1,4 @@
+// 2026-12-09: runs at 1180 — the payment window only exists below 1200 now (the new sale layout is the only one on desktop; its steps: tests/ux/sale-bar-steps.mjs).
 // Task 7 (CTRL-01 wiring): a controlled drug in the cart opens the patient/ID/doctor dialog before the sale is saved.
 // Cancel = no sale, no register row. Fill = sale saved + register row linked to the sale id. Uncontrolled cart = no dialog.
 // Usage: node tests/ux/sale-controlled.mjs  (NOVA_URL optional; otherwise a local static server is started)
@@ -22,7 +23,7 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG', serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 800 }, locale: 'ar-EG', serviceWorkers: 'block' });
   await ctx.route('**/*', r => { const q = r.request(); return q.url().startsWith(BASE) || q.url().startsWith('data:') ? r.continue() : r.abort(); });
   const page = await ctx.newPage();
   const errors = [];

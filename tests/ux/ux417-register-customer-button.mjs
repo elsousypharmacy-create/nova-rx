@@ -17,10 +17,17 @@ for (const [theme, lang] of [['dark', 'ar'], ['light', 'ar'], ['dark', 'en']]) {
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(BASE + 'index.html#sale', { waitUntil: 'load' }); await page.locator('#btnAddLoyalty').waitFor(); await page.waitForTimeout(700);
   const b = await page.locator('#btnAddLoyalty').evaluate((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(), sub = e.querySelector('.nx-rail-sub'), key = e.querySelector('.nx-k'); return { bg: c.backgroundColor, fg: c.color, border: c.borderStyle, w: r.width, h: r.height, fs: parseFloat(c.fontSize), text: e.innerText.replace(/\s+/g, ' ').trim(), subVis: !!(sub && getComputedStyle(sub).display !== 'none'), subColor: sub && getComputedStyle(sub).color, keyColor: key && getComputedStyle(key).color, vis: r.width > 0 && r.height > 0 }; });
-  assert.ok(b.vis && b.h >= 44 && b.w >= 200, 'big enough: ' + b.w + 'x' + b.h);
-  assert.notEqual(b.bg, 'rgba(0, 0, 0, 0)', 'filled, not transparent'); assert.equal(b.border, 'solid', 'solid border, not dashed'); assert.ok(b.fs >= 14, 'text at least 14px: ' + b.fs);
-  assert.ok(ratio(b.fg, b.bg) >= 4.5, 'label contrast ' + ratio(b.fg, b.bg).toFixed(2)); if (b.subVis) assert.ok(ratio(b.subColor, b.bg) >= 4.5, 'sub text contrast'); assert.ok(ratio(b.keyColor, b.bg) >= 4.5, 'F3 hint contrast');
-  assert.match(b.text, lang === 'en' ? /(Register|Choose) customer/ : /اختيار عميل/); assert.match(b.text, /F3/);   // Q21-2k: «تسجيل عميل» → «اختيار عميل»
+  // 2026-12-09: the new sale layout is the only one on desktop: the button is the «+ عميل» icon next to the search (owner-approved),
+  // so it is checked as an icon (>=44px target, named, opens the customer search); the wide rail-button checks stay for other layouts
+  const nx = await page.evaluate(() => document.documentElement.classList.contains('nx-sale-bar'));
+  if (nx) { const a = await page.locator('#btnAddLoyalty').evaluate((e) => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '') + ' ' + e.textContent);
+    assert.ok(b.vis && b.h >= 44 && b.w >= 44, 'icon big enough to press: ' + b.w + 'x' + b.h); assert.match(a, lang === 'en' ? /customer/i : /عميل/, 'icon is named: ' + a);
+  } else {
+    assert.ok(b.vis && b.h >= 44 && b.w >= 200, 'big enough: ' + b.w + 'x' + b.h);
+    assert.notEqual(b.bg, 'rgba(0, 0, 0, 0)', 'filled, not transparent'); assert.equal(b.border, 'solid', 'solid border, not dashed'); assert.ok(b.fs >= 14, 'text at least 14px: ' + b.fs);
+    assert.ok(ratio(b.fg, b.bg) >= 4.5, 'label contrast ' + ratio(b.fg, b.bg).toFixed(2)); if (b.subVis) assert.ok(ratio(b.subColor, b.bg) >= 4.5, 'sub text contrast'); assert.ok(ratio(b.keyColor, b.bg) >= 4.5, 'F3 hint contrast');
+    assert.match(b.text, lang === 'en' ? /(Register|Choose) customer/ : /اختيار عميل/); assert.match(b.text, /F3/);   // Q21-2k: «تسجيل عميل» → «اختيار عميل»
+  }
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/ux417-${theme}-${lang}.png`, clip: { x: 1010, y: 48, width: 270, height: 200 } });
   // it still does its job: click -> customer search mode (the search box asks for a customer)
   await page.locator('#btnAddLoyalty').click(); await page.waitForTimeout(300);
