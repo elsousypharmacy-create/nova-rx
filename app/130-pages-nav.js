@@ -1532,6 +1532,17 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
         shb.addEventListener('click', function () { var t = document.querySelector('.nova-nav .nova-tab[data-page="shift"]'); if (t) t.click(); });
         secs.insertBefore(shb, secs.firstChild);
       }
+      /* SALE-BAR (owner 2026-12-08 «خلي الفواتير والعملاء في الحسابات»): «الفواتير والمرتجعات» and «العملاء والمديونيات» are entries here too
+         (the sale screen's own buttons stay for the old layout); they open the same pages as those buttons, so roles stay theirs. */
+      [['btnSaleInvoices', 'الفواتير والمرتجعات', 'Invoices & returns'], ['btnSaleCustomers', 'العملاء والمديونيات', 'Customers & debts']].forEach(function (e, i) {
+        var src = document.getElementById(e[0]); if (!src) return;
+        var xb = document.createElement('button'); xb.type = 'button'; xb.className = 'nx-item nx-rep-link'; xb.hidden = src.hidden;
+        xb.innerHTML = (src.querySelector('svg') ? src.querySelector('svg').outerHTML : '') + '<span></span>';
+        xb.lastChild.textContent = T(e[1], e[2]);
+        window.addEventListener('nova-nav-roles', function () { xb.hidden = src.hidden; });
+        xb.addEventListener('click', function () { var t = document.getElementById(e[0]); if (t) t.click(); });
+        secs.insertBefore(xb, secs.querySelector('.rep-grp'));
+      });
       repFill(v);
       // REP-DASH (owner 2026-11-29, like his pharmacy dashboard): period pills on the first line of the page, «…» opens the
       // other periods + custom range; the rail keeps the four sections and the green print button.

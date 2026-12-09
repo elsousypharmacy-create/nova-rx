@@ -139,9 +139,9 @@ try {
   await page.locator('#dashboard-style').waitFor({ state: 'visible' });
   await page.locator('#dashboard-style').fill('synthetic-owner-pin');
   await page.locator('[data-empty-act=unlock]').click();
-  await page.locator('[data-action=offers]').first().waitFor();
+  await page.locator('[data-action=compare]').first().waitFor(); // NEEDS-CMP: the supplier column hides with no supplier; «قارن» opens the same offers
 
-  await page.locator('[data-action=offers]').first().click();
+  await page.locator('[data-action=compare]').first().click();
   await page.locator('#offers .offer').first().waitFor({ state: 'visible' });
 
   const modalText = await page.locator('#offerRows').innerText();

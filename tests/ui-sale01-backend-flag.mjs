@@ -129,7 +129,7 @@ try {
     await d.page.locator('#mainSearchInput').press('Enter');
     await d.page.keyboard.press('F9');
     await d.page.waitForFunction(() => document.getElementById('checkoutModal').classList.contains('active'), null, { timeout: 3000 });
-    await d.page.locator('.quick-cash-btn[data-val="exact"]').click();
+    /* PAY-CALM (owner 2026-12-08): no ready-amount buttons; opening the pay window already fills the exact amount */ if (!(Number(await d.page.inputValue('#inputCashReceived')) > 0)) throw new Error('cash amount not prefilled');
     await d.page.keyboard.press('Enter');
     await d.page.waitForFunction(() => document.getElementById('receiptModal').classList.contains('active'), null, { timeout: 3000 });
     assert.equal(await d.page.evaluate(() => window.novaSales.list().length), before + 1);

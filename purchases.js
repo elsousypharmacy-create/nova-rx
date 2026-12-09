@@ -673,7 +673,7 @@ function render() {
       + `<td class="col-rate">${esc(wWide)}</td>`
       + `<td class="col-sup"><button type="button" class="needs-sup-btn" data-action="offers" aria-label="العروض لصنف ${esc(item.name)}">${esc(sup)}</button></td>`
       + `<td class="col-price">${esc(prText)}</td>`
-      + `<td class="col-del"><button type="button" class="needs-trash" data-action="delete" aria-label="احذف الصنف" title="احذف الصنف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></td>`
+      + `<td class="col-del"><button type="button" class="needs-cmp" data-action="compare" aria-label="قارن عروض الموردين لصنف ${esc(item.name)}">قارن</button><button type="button" class="needs-trash" data-action="delete" aria-label="احذف الصنف" title="احذف الصنف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></td>`
       + `<td class="col-meta">${phoneMeta}</td>`
       + `</tr>`;
   }).join('') + moreRow;
@@ -1853,7 +1853,7 @@ if ($('rows')) {
       }
     } else if (act === 'delete') {
       removeItemWithUndo(key);
-    } else if (act === 'offers') {
+    } else if (act === 'offers' || act === 'compare') {
       openOffers(item);
     }
   });

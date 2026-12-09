@@ -174,7 +174,7 @@ try {
     assert.equal(await activeId(), 'inputCashReceived');
 
     // Touch/click quick-cash button keeps focus on #inputCashReceived
-    await page.locator('.quick-cash-btn[data-val="exact"]').click();
+    /* PAY-CALM (owner 2026-12-08): no ready-amount buttons; opening the pay window already fills the exact amount */ if (!(Number(await page.inputValue('#inputCashReceived')) > 0)) throw new Error('cash amount not prefilled');
     assert.equal(await activeId(), 'inputCashReceived');
 
     // Press Enter in checkout modal to confirm payment

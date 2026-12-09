@@ -1544,3 +1544,11 @@ html[data-nx-page=purchases] body #needsRailOpen .needs-sel-wrap #coverageSelect
 html[data-nx-page=purchases] body #needsRailOpen .needs-sel-wrap #coverageSelect:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){border-color:#0071a4!important;box-shadow:0 0 0 3px rgba(0,113,164,.18)!important;outline:0}
 html[data-nx-page=purchases] body #needsRailOpen>.needs-g2:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:12px!important}
 }
+/* NEEDS-CMP (owner 2026-12-09 «نفّذ (ب)»): when no row has a supplier the supplier column hides (Batch 6B) and with it the only way to
+   open supplier offers; a small «قارن» button then sits before the trash in the same row. Shown only while the column is hidden. */
+html[data-nx-page=purchases] .needs-table .needs-cmp{display:none}
+html[data-nx-page=purchases] .needs-table.hide-col-sup .col-del{width:auto;white-space:nowrap}
+html[data-nx-page=purchases] .needs-table.hide-col-sup .needs-cmp{display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:32px;padding:0 10px;margin-inline-end:6px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--light);font:inherit;font-size:13px;font-weight:700;cursor:pointer;vertical-align:middle}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-table.hide-col-sup .needs-cmp{border-color:#b9dcef;color:#00537a;background:#fff}
+html[data-nx-page=purchases] .needs-table.hide-col-sup .needs-cmp:hover{background:#e6f3fa;color:#00537a}
+html[data-nx-page=purchases] .needs-table .needs-cmp:focus-visible{outline:2px solid #0071a4;outline-offset:2px}

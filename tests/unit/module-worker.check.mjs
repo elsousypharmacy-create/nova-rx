@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
 import fs from 'node:fs';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
-const artifact=process.argv[2]||'worker/live/nova-rx-preview.pur-04.js';
+// Default: the newest preview artifact by NOVA_BUILD.built_at (pur-04 was pruned from worker/live).
+const newest=()=>fs.readdirSync('worker/live').filter(f=>/^nova-rx-preview..+.js$/.test(f)).map(f=>{const h=fs.readFileSync('worker/live/'+f,'utf8').slice(0,400);const m=h.match(/built_at"?:s*"([^"]+)"/);return [m?m[1]:'',f];}).sort().pop()[1];
+const artifact=process.argv[2]||'worker/live/'+newest();
 const code=fs.readFileSync(artifact,'utf8');
 const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 let journalReads=0;
@@ -19,6 +21,7 @@ for(let i=0;i<8;i++)assert.equal((await worker.fetch(new Request('https://fixtur
 assert.equal((await worker.fetch(new Request('https://fixture.test/api/suppliers/session',{method:'POST',headers:{'X-Ingest-Secret':'wrong-secret','Content-Type':'application/json'},body:'{}'}),env,ctx)).status,429,'rate limiter persists across requests in module adapter');
 // Release checks: the embedded code is the merged #112 / #119 / #120 behavior, not a stale bundle.
 for(const marker of ['IncompleteSearchError','AUMET_MAX_PAGES','cart-seller-not-selected','Fail closed: a missing or malformed selection means NO Aumet warehouse','aumetSearchTimeoutMs','MSG_SCHEMA','readable: stat.readable','sellerSample','resolveSellerId'])assert(code.includes(marker),'artifact is missing release code: '+marker);
-const page=await (await request('/purchases')).text();for(const marker of ['id="scopeChip"','offer-state','data-state=\\"incomplete\\"'])assert(page.includes(marker)||code.includes(marker),'purchases page is missing: '+marker);
+const page=await (await request('/purchases')).text();// #580 (OPS-NEEDS) removed the scope chip and the «incomplete» row state from the purchases page.
+for(const marker of ['offer-state'])assert(page.includes(marker)||code.includes(marker),'purchases page is missing: '+marker);
 assert((await (await request('/supplier-provider.js')).text()).includes('savePurchasePrefs'),'provider must expose savePurchasePrefs (DOM layer must not write storage)');
 console.log('PASS module Worker: original POS/stickers, purchasing assets, D1 scope, persistent auth limiter');

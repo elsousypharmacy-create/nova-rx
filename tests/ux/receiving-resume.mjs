@@ -2,6 +2,8 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 
 const origin = process.env.NOVA_RECEIVING_URL || 'http://127.0.0.1:8790';
+// desktop: «استلام جديد» shows as a rail copy that clicks the header button; press the header button itself (2026-12-09)
+const newReceipt = page => page.evaluate(() => document.querySelector('.rcv-head [data-rcv=new]').click());
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 try {
   for (const [linked, width, height] of [[false, 1280, 800], [true, 1280, 800], [false, 1440, 900], [true, 1440, 900]]) {
@@ -26,12 +28,11 @@ try {
       assert.equal(await page.locator('#modeManual').getAttribute('aria-pressed'), 'true');
       await page.locator('#closeFilterDialog').click();
     }
-    await page.goto(origin + '/index.html#sale');
+    // #novaOpsNav was removed by the top-bar round: open receiving directly (as receiving-controls.mjs does)
+    await page.goto(origin + '/index.html#receiving');
     await page.locator('#novaSplash').waitFor({ state: 'hidden' });
-    await page.locator('#novaOpsNav summary').click();
-    await page.locator('#novaOpsNav [data-page=receiving]').click();
-    assert.equal(await page.locator('[data-rcv=new]:visible').count(), 1);
-    await page.locator(linked ? '[data-rcv-po]' : '[data-rcv=new]').click();
+    await page.locator('.rcv-head [data-rcv=new]').waitFor({ state: 'attached' });
+    if (linked) await page.locator('[data-rcv-po]').first().click(); else await newReceipt(page);
     { const sup = page.locator('#rcvSup'); if (await sup.isDisabled()) assert.equal(await sup.inputValue(), 'Test supplier'); else await sup.selectOption({ index: 1 }); } // linked to an order (#551): the supplier is fixed; otherwise pick a known supplier from the select
     await page.locator('#rcvInv').fill('TEST-RESUME');
     const codes = ['6281001234567', '6281001234568'];
@@ -45,7 +46,8 @@ try {
       const quantity = row.locator('[data-f=qty]');
       await quantity.fill('4');
       await quantity.press('Enter');
-      assert.ok(await row.locator('[data-f=exp]').evaluate(input => input === document.activeElement));
+      // RCV-WS: Enter on qty moves to the next field of the same row (bonus in the full form, expiry inline)
+      assert.ok(await row.evaluate(r => r.contains(document.activeElement) && ['bonus', 'exp'].includes(document.activeElement.getAttribute('data-f'))));
       await row.locator('[data-f=exp]').fill('2035-12');
       await row.locator('[data-f=cost]').fill('25');
     }
@@ -71,7 +73,7 @@ try {
     });
     assert.deepEqual(receipt, { pending: false, stock: [4, 4] });
     if (linked) assert.equal(await page.locator('[data-rcv-po]').count(), 0);
-    await page.locator('[data-rcv=new]').first().click();
+    await newReceipt(page);
     await page.locator('#rcvSup').selectOption(await page.evaluate(() => JSON.parse(localStorage.getItem('nova-rx-receipts-v1'))[0].supplier)); // same supplier + invoice as the saved receipt
     await page.locator('#rcvInv').fill('TEST-RESUME');
     { const row = page.locator('.rcv-line').first(); // the confirm button stays disabled until an item and an expiry are valid

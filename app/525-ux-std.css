@@ -27,7 +27,7 @@ html body #btnCloseCheckout:not(#ux0#ux1#ux2){width:var(--ux-h-sm)!important;hei
 html body #btnConfirmPayment:not(#ux0#ux1#ux2){min-height:56px!important;border-radius:var(--ux-r)!important}
 html body #novaPageView .nova-inv-per .chip{height:var(--ux-h-sm)!important;min-height:var(--ux-h-sm)!important;border-radius:999px!important;padding:0 14px!important}
 html body #novaDupes>summary{min-height:var(--ux-h-sm)!important;border-radius:var(--ux-r)!important;display:inline-flex;align-items:center}
-html body button.nx-i:not(#ux0#ux1#ux2){width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important}
+html body button.nx-i:not(#ux0#ux1#ux2){width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important}
 
 /* light theme: readable muted text */
 html[data-nova-theme=light] body :is(.nova-kpis .nova-kpi small:not(#ux0#ux1#ux2),.nova-kpis .nova-kpi .nova-kpi-delta,#novaRepHours .rep-ax span,.nx-sum small,.nova-cust-en,.inv-sum .big small,.inv-sel>span,[data-ret-reasons-empty],.customer-empty-text,#checkoutModal .checkout-amount-display .label,#checkoutModal label):not(#ux0#ux1#ux2){color:var(--ux-mut-l)!important}
@@ -654,7 +654,7 @@ html[data-nova-theme=light] body :is([style*="background: rgb(27, 32, 39)"],[sty
 html[data-nova-theme=light] body [style*="background: rgb(20, 24, 29)"]{background:#fff!important;color:#1b2430!important;border-color:#e3e8ee!important}
 html[data-nova-theme=light] body [style*="border: 1px solid rgb(52, 59, 68)"]{border-color:#e3e8ee!important}
 /* WhatsApp up front in the sale toolbar (same size/weight as stickers) */
-html body .nova-sale-actions #btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;gap:6px;height:44px;padding:0 14px!important;border-radius:12px;border:1px solid #b7dfc4!important;background:#e8f5ec!important;color:#15803d!important;font-size:14px!important;font-weight:700!important;position:relative;flex:none;white-space:nowrap}
+html body .nova-sale-actions #btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;gap:6px;height:44px;padding:0 14px!important;border-radius:12px;border:1px solid #b7dfc4!important;background:#e8f5ec!important;color:#166534!important;font-size:14px!important;font-weight:700!important;position:relative;flex:none;white-space:nowrap}
 html body .nova-sale-actions #btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5):hover{background:#d8eddf!important}
 html body .nova-sale-actions #btnSaleWa span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important;font-weight:700!important}
 html body #btnSaleWaBadge:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#d92d20;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
@@ -966,7 +966,7 @@ html body.nova-rail .nova-rail-box>.nova-rail-foot:not(#ux0#ux1#ux2#ux3#ux4#ux5)
    Top bar = tabs + ⚙ + 🔍 + واتساب (green, the same button on every page). Sale-only buttons leave it: stickers and
    الفواتير go into «⋯», «مقفولة» becomes a dot on the «الوردية» tab (110), «⋯» moves next to the search (like المخزون).
    Second row = 48px high, 12px corners, starts at y 60, edges 14px — sale search, page searches, page buttons, period pills. */
-html body #novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e8f5ec!important;border:1px solid #b7dfc4!important;color:#15803d!important;font-weight:700!important}
+html body #novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e8f5ec!important;border:1px solid #b7dfc4!important;color:#166534!important;font-weight:700!important}
 html body #novaWaBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5):hover{background:#d8eddf!important}
 html body #novaWaBtn>svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){stroke:#15803d!important}
 html body .nova-nav .nova-tab[data-page="shift"][data-shift]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-start:6px;vertical-align:middle;background:#15803d;flex:none}
@@ -1051,4 +1051,79 @@ html body #novaPageView>.nx-rail>.nx-shift-back>.nx-item>span:not(#ux0#ux1#ux2#u
 html body #novaPageView>.nx-rail>.nx-shift-back>.nx-item:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#eef1f5!important}
 html[dir=ltr] body .rcv-ov.rcv-inline .rcv-side .rcv-supbox select#rcvSup:not(#ux0#ux1#ux2#ux3#ux4#ux5){background-position:right 10px center!important}
 html[dir=ltr] body #novaPageView>.nx-rail>.nx-shift-back svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){transform:scaleX(-1)}
+}
+/* SALE-APPLE (owner 2026-12-08 «صلح كله», desktop >=1200 only): «نسبة / ج.م» sits inside the discount field (it pushed the field
+   23px past the rail edge); the discount breakdown sits right above the total it explains. */
+@media (min-width:1200px){
+html body .discount-inputs>.ux-disc-one:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative;gap:0;min-width:0;max-width:100%}
+html body .ux-disc-one>.ux-disc-kind:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);min-width:0;pointer-events:none;line-height:1}
+html body .ux-disc-one>#uxDiscOne:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-inline-end:52px;width:100%}
+html body.nova-rail .nova-rail-foot #discountControls .discount-inputs:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-width:0!important;max-width:100%!important}
+html body #higRailSummary.hig-rs-at-total:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:auto!important;margin-bottom:6px!important}
+html body #novaFracPopover .nx-pk-setup:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:8px;font-size:14px;color:#1d1d1f}
+html body #novaFracPopover .nx-pk-setup>p:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1;margin:0;font-size:13px;line-height:1.5;color:#566372}
+html body #novaFracPopover .nx-pk-setup>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#3a4552}
+html body #novaFracPopover .nx-pk-setup input:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:44px;box-sizing:border-box;width:100%;padding:0 10px;background:#fff!important;color:#1d1d1f!important;border:1px solid #d5dbe2!important;border-radius:10px;font:700 16px/1 inherit;text-align:center}
+html body #novaFracPopover .nx-pk-setup input:focus:not(#ux0#ux1#ux2#ux3#ux4#ux5){outline:2px solid #0071a4;outline-offset:1px;border-color:#0071a4!important}
+html body #novaFracPopover .nx-pk-setup>.nx-pk-prev:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:#0b4f78}
+html body #novaFracPopover .nx-pk-setup>.nx-pk-prev:empty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html body #novaFracPopover .nx-pk-setup>.nx-pk-err:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318;font-weight:600;min-height:0}
+html body #novaFracPopover .nx-pk-setup>.nx-pk-err:empty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none}
+html body #novaFracPopover .nx-pk-setup>button:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1;min-height:44px;width:100%;font-size:14px;font-weight:700;background:#e6f3fa!important;color:#0b4f78!important;border:1px solid #b9dcef!important;border-radius:10px}
+html body #higRailSummary.hig-rs-at-total:not([hidden])+.nova-rail-foot:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:0!important}
+html body #checkoutModal .nx-pay-shift:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;box-sizing:border-box;padding:4px 4px 4px 12px;margin:0 0 12px;border:1px solid #f5c26b;border-radius:10px;background:#fff7e8;color:#8a4b00;font-size:13px;font-weight:600}
+html body #checkoutModal .nx-pay-shift>button:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:none;min-height:38px;padding:0 12px;border:1px solid #d9a441;border-radius:8px;background:#fff;color:#8a4b00;font:inherit;font-weight:700;cursor:pointer}
+html body #checkoutModal .nx-pay-shift>button:focus-visible:not(#ux0#ux1#ux2#ux3#ux4#ux5){outline:2px solid #0071a4;outline-offset:2px}
+}
+@media (max-width:1199.98px){html body #checkoutModal .nx-pay-shift{display:none!important}}
+/* PAY-CALM (owner 2026-12-08 «الدفع مش سلس… مش عايز مبالغ جاهزة» → «يلا», desktop >=1200 only): the pay window opens over the
+   rail, where «ادفع» is (it opened on the far side since RAIL-LEFT); cash first with only «المبلغ المستلم»; «الباقي» only when there is
+   change; the other methods are one small row under it; no ready amounts. */
+@media (min-width:1200px){
+html[dir=rtl]:not(.nx-rail-right) body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr].nx-rail-right body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-end!important}
+html[dir=rtl].nx-rail-right body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr]:not(.nx-rail-right) body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-start!important}
+html body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:400px!important}
+html body #checkoutModal .modal-body:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:column!important}
+html body #checkoutModal .modal-body>#nxPayShift:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:0}
+html body #checkoutModal .modal-body>#cashDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .modal-body>#walletDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .modal-body>#splitDetailsBox:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .modal-body>.checkout-mock-note:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:1}
+html body #checkoutModal .modal-body>div:has(>.pay-methods-grid):not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2;margin-top:12px}
+html body #checkoutModal .modal-body>#novaDlvSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .modal-body>#novaDlvSwitch+div:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:3}
+html body #checkoutModal .modal-body>div:has(>.pay-methods-grid)>label:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body #checkoutModal .pay-methods-grid:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:0!important;padding:3px!important}
+html body #checkoutModal .pay-methods-grid>.pay-method-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){min-height:40px!important;height:40px!important;padding:0 4px!important;font-size:13px!important}
+html body #checkoutModal .pay-methods-grid>.pay-method-btn kbd:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .pay-methods-grid>.pay-method-btn [data-nova-key]>:first-child:not(:only-child):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body #checkoutModal .quick-cash-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body #checkoutModal #cashDetailsBox .change-due-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center;justify-content:space-between;height:48px!important;min-height:0!important;box-sizing:border-box!important;margin-top:10px!important;padding:0 14px!important}
+html body #checkoutModal #cashDetailsBox .change-due-box .title:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:15px!important}
+html body #checkoutModal #cashDetailsBox .change-due-box .amount:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
+html body #checkoutModal #cashDetailsBox.nx-no-change .change-due-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f5f7f9!important;border-color:#e3e8ee!important}
+html body #checkoutModal #cashDetailsBox.nx-no-change .change-due-box :is(.title,.amount):not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#5b6774!important} /* RAIL-RIGHT: one quiet 44px «الباقي» row instead of an 80px hidden block (owner: odd gap) */
+html body #checkoutModal .modal-body>div:has(>.pay-methods-grid):not(#ux0#ux1#ux2#ux3#ux4#ux5){position:sticky;bottom:0;z-index:2;background:#fff;padding-block:4px}
+html body #checkoutModal #checkoutCreditHint:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318;font-size:13px}
+html body #checkoutModal #novaDlvSwitch+div label:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:block}
+html body #checkoutModal #novaDlvSwitch+div select:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal #novaDlvSwitch+div input:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:100%;box-sizing:border-box}
+html body #checkoutModal .modal-body>#checkoutExtras:empty:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body #checkoutModal .modal-body>#nxPayShift:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .modal-body>#novaDlvSwitch:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important}
+html body #checkoutModal .modal-body>div:has(>.pay-methods-grid):not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-top:0}
+html body #checkoutModal .pay-methods-grid [data-nova-key]::before{display:none!important}
+html body #checkoutModal .pay-methods-grid>.pay-method-btn *:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #checkoutModal .pay-methods-grid>.pay-method-btn ::after{white-space:nowrap!important}
+html body #checkoutModal #novaDlvSwitch i:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#8a96a3}
+html body #checkoutModal #novaDlvSwitch i::after{background:#fff!important;box-shadow:0 1px 2px rgba(15,23,42,.25)}
+html body #checkoutModal #novaDlvSwitch.on i:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#15803d}
+}
+/* RAIL-RIGHT (owner 2026-12-08 «شكله غريب» → «نفّذه», desktop >=1200 only): the rail is on the right by default (index.html /
+   purchases.html, nova-rail-side=left moves it). Invoice rows: the item name is at most 480px so total and quantity sit next to it;
+   the quantity cell takes the rest and ✕ stays at the far edge. Pay methods size to their words (no clipped «محفظة»). */
+@media (min-width:1200px){
+html body.nova-rail .pos-root .invoice-table :is(th,td).col-item:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 1 480px!important}
+html body.nova-rail .pos-root .invoice-table :is(th,td).col-qty:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 0 276px!important;width:auto!important}
+html body #checkoutModal .pay-methods-grid:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;gap:2px!important}
+html body #checkoutModal .pay-methods-grid>.pay-method-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 auto!important;min-width:0!important;width:auto!important;padding:0 8px!important}
+}
+@media (min-width:1440px) and (orientation:landscape){ /* RAIL-RIGHT: the 1240px invoice sits next to the rail, not centred with a gap */
+html[dir=rtl].nx-rail-right body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr]:not(.nx-rail-right) body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5){align-items:flex-start!important}
+html[dir=rtl]:not(.nx-rail-right) body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr].nx-rail-right body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5){align-items:flex-end!important}
+}
+@media (min-width:1200px){ /* RAIL-RIGHT review: in split payment «الباقي 0.00» means nothing, so it hides when zero (as before) */
+html body #checkoutModal .modal-body:has(>#splitDetailsBox[style*=block]) #cashDetailsBox.nx-no-change .change-due-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 }
