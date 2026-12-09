@@ -72,7 +72,7 @@ try {
   await t('checkout: saved invoice has vatRate 14 and vat = 14/114 of total; receipt shows 14%', async () => {
     await page.keyboard.press('F9');
     await page.waitForFunction(() => document.getElementById('checkoutModal').classList.contains('active'), null, { timeout: 3000 });
-    await page.locator('.quick-cash-btn[data-val="exact"]').click();
+    /* PAY-CALM (owner 2026-12-08): no ready-amount buttons; opening the pay window already fills the exact amount */ if (!(Number(await page.inputValue('#inputCashReceived')) > 0)) throw new Error('cash amount not prefilled');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.getElementById('receiptModal').classList.contains('active'), null, { timeout: 3000 });
     const s = await page.evaluate(() => window.novaSales.list()[0]);
