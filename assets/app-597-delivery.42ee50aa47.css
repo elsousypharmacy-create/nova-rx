@@ -83,7 +83,7 @@ html[data-nova-theme=light] .nova-dlv :is(.dlv-drv-meta b,.dlv-empty b,.dlv-job-
 html[data-nova-theme=light] .nova-dlv .dlv-f+.dlv-f{border-top:1px solid #ececf0}
 html[data-nova-theme=light] .nova-dlv .dlv-empty{background:#fff;border:0;color:#566372}
 html[data-nova-theme=light] .nova-dlv :is(.dlv-kpi small,.dlv-cust small,.dlv-cust span,.dlv-hint,.dlv-empty-s,.dlv-job-meta,.dlv-job-money small,.dlv-drv-meta){color:#566372}
-html[data-nova-theme=light] .nova-dlv :is(.dlv-link,.dlv-hint a,.dlv-loc){color:#15803d}
+html[data-nova-theme=light] .nova-dlv :is(.dlv-link,.dlv-hint a,.dlv-loc){color:#14763a}
 .nova-dlv-switch{display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:0 0 10px;padding:0 12px;border-radius:12px;border:.8px solid #2c343e;background:#12171e;color:#c9d2dd;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .nova-dlv-switch span{flex:1;text-align:start}
 .nova-dlv-switch i,#checkoutModal #novaDlvSwitch i{width:38px;height:22px;border-radius:11px;background:#2a313a;position:relative;flex:none;transition:background .15s}

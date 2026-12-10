@@ -12,7 +12,7 @@ import { buildWaLite } from '../../tools/build-wa-lite.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const ART = join(ROOT, 'worker/live/nova-rx-preview.clean01.js');
-const BASE = join(ROOT, 'worker/live/nova-rx-preview.dlvsize01.js');
+const BASE = join(ROOT, 'worker/live/nova-rx-preview.uxfast02.js'); // dlvsize01 never reached main: clean01 replaces it
 let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
 const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
 
@@ -26,7 +26,7 @@ execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '
 const ix = readFileSync(join(ROOT, 'index.html'), 'utf8');
 ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
 const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP|PWA)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
-ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to dlvsize01', strip(art) === strip(base));
+ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to uxfast02', strip(art) === strip(base));
 
 const table = (c, name) => JSON.parse(new RegExp('const ' + name + '=(\\{.*?\\});\\n', 's').exec(c)[1]);
 const A = table(art, 'NOVA_APP_ASSETS'), P = table(art, 'NOVA_PURCHASING_ASSETS'), S = table(art, 'NOVA_STATIC_ASSETS');
