@@ -89,14 +89,15 @@
     requestAnimationFrame(function () { rq = false; if (!on) return; place(); });
   });
   function place() {
-    var P = '.pos-root ', rc = document.querySelector(P + '.nova-rail-cust'); move(rc, cust); move($('btnAddLoyalty'), $('btnSaleLabels').parentNode, $('btnSaleLabels')); adopt(); var mn = $('novaSaleMoreMenu'); if (mn) ['btnNewSale', 'btnClearInvoice'].forEach(function (i) { move($(i), mn); });
+    move(document.querySelector('.pos-root .nova-rail-cust'),cust); move($('btnAddLoyalty'), $('btnSaleLabels').parentNode, $('btnSaleLabels')); adopt(); var mn = $('novaSaleMoreMenu'); if (mn) ['btnNewSale', 'btnClearInvoice'].forEach(function (i) { move($(i), mn); });
     move(document.querySelector('.pos-root .invoice-footer'), bar);
-    var dc = $('discountControls'); if (dc && seg.parentNode !== dc) dc.appendChild(seg); if (dc && dbtn.parentNode !== dc) dc.insertBefore(dbtn, dc.firstChild);
+    var dc=$('discountControls');if(dc&&seg.parentNode!==dc)dc.appendChild(seg);if(dc&&dbtn.parentNode!==dc)dc.insertBefore(dbtn,dc.firstChild);
     var cb = $('btnCheckout'); if (cb && !(qk && qk.parentNode)) { // one-tap cash: the normal F9 path, then confirm; the customer gate / any refusal stops it
       qk = qk || el('button', 'nxQuickCash'); qk.type = 'button'; qk.textContent = 'نقدي'; cb.parentNode.appendChild(qk);
       qk.onclick = function () { window.nxQ && window.nxQ('cash'); };
     }
-    var wa = $('novaWaBtn'), dl = $('novaDlvTab'); if (wa && dl) move(wa, dl.parentNode, dl.nextSibling); // WhatsApp icon next to the tabs
+    var wa=$('novaWaBtn'),dl=$('novaDlvTab');if(wa&&dl)move(wa,dl.parentNode,dl.nextSibling); // WhatsApp icon next to the tabs
+    else if(wa&&(place.n=(place.n||0)+1)<40)setTimeout(function(){on&&place()},250); // CLEAN-1: the «التوصيل» tab can come later — the icon stayed a «واتساب» pill on some opens
 
   }
   var q = false;

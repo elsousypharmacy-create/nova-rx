@@ -85,10 +85,13 @@ try {
     ok(await closings() === 1, `${tag} after refresh, pressing again (even force-enabled) = ${await closings()} closing`);
     if (desk) ok(await page.locator('#novaPageView > .nx-rail #novaShiftOpenBtn').isVisible() && !(await page.locator('#novaPageView > .nx-rail #novaShiftDo').count()), `${tag} after refresh the side column offers «افتح الوردية», not a second close`);
     if (desk) {   // click budget (Jobs): open = 2 clicks + number + Enter, close = 2 clicks + number + Enter
-      await page.click('.nova-tab[data-page="shift"]'); await page.click('#novaPageView > .nx-rail #novaShiftOpenBtn');
+      // CLEAN-1: the new sale layout hides the old «الوردية» tab — the visible way in is the «الوردية مقفولة — افتحها» line (same tab behind it)
+      const shiftTab = async () => { const t = page.locator('.nova-tab[data-page="shift"]'), n = page.locator('#nxShiftNote');
+        if (await t.isVisible()) await t.click(); else if (await n.isVisible()) await n.click(); else await page.evaluate(() => document.querySelector('.nova-tab[data-page="shift"]').click()); };
+      await shiftTab(); await page.click('#novaPageView > .nx-rail #novaShiftOpenBtn');
       await page.keyboard.type('200'); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
       ok(await page.evaluate(() => window.novaShiftOpen.state().float === 200 && window.novaShiftOpen.state().openedAt > 0), `${tag} open = 2 clicks + number + Enter`);
-      await page.click('.nova-tab[data-page="shift"]'); await page.waitForTimeout(300); await page.click('#novaPageView > .nx-rail [data-shift-go="close"]');
+      await shiftTab(); await page.waitForTimeout(300); await page.click('#novaPageView > .nx-rail #novaShiftDo'); // CLEAN-1: the side column's close button is now «تقفيل الوردية» itself
       await page.keyboard.type('200'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
       ok(await closings() === 2, `${tag} close = 2 clicks + number + Enter (${await closings()} closings)`);
     }

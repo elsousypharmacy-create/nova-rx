@@ -23,6 +23,9 @@ const EXTRA_ROUTES = {
   '/emergency-sales.html': ['emergency-sales.html', 'text/html; charset=utf-8'], // offline emergency sales page (was 404 on the preview); loads /emergency-core.js and /emergency/stock.json
   '/emergency-sales': ['emergency-sales.html', 'text/html; charset=utf-8'],
   '/emergency-core.js': ['emergency-core.js', 'application/javascript; charset=utf-8'],
+  // CLEAN-1: imported by app/596 (delivery) and app/130 (opening stock) at runtime; both were 404 on the preview
+  '/delivery-window.mjs': ['delivery-window.mjs', 'text/javascript; charset=utf-8'],
+  '/opening-stock-import.mjs': ['opening-stock-import.mjs', 'text/javascript; charset=utf-8'],
   // WA-LITE (owner 2026-12-06): /whatsapp and /wa serve the light WhatsApp page (tools/build-wa-lite.mjs) instead of the whole POS.
   // This table is checked before the Worker's old /whatsapp route, so no Worker code changes. The old page stays at /?app=whatsapp.
   '/whatsapp.html': ['whatsapp.html', 'text/html'],

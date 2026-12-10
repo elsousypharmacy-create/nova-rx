@@ -13,7 +13,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 const origin = new URL(BASE).origin;
 const cors = { 'Access-Control-Allow-Origin': origin };
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ar-EG', serviceWorkers: 'block' });
-let mode = 'gated', calls = 0; const posts = [], pins = [];
+let mode = '500', calls = 0; const posts = [], pins = []; // CLEAN-1: start on a server error; the 401 case (now a staff sign-in card, SEC-01) is checked last
 await ctx.route('**/*', (r) => {
   const q = r.request(), u = q.url();
   if (!['GET', 'HEAD', 'OPTIONS'].includes(q.method())) { posts.push(q.method() + ' ' + u); return r.abort(); }
@@ -42,15 +42,9 @@ const noPinUi = async () => {
   assert.ok(!/PIN/i.test(await view.innerText()), 'no PIN wording');
 };
 
-// 1. opening loads at once; a still-gated backend (401) => plain «not open» error + retry, never a PIN prompt
-await state('gated').waitFor();
-assert.match(await state('gated').innerText(), /مش فاتح المحادثات/);
-await noPinUi();
-assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'waHistRetry', 'focus on retry');
-await shot('gated');
-// 2. 500 -> server panel, retry reloads and recovers
-mode = '500'; await view.locator('#waHistRetry').click();
+// 1+2. opening loads at once; 500 -> server panel with retry (focused), never a PIN prompt
 await state('error').waitFor();
+assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'waHistRetry', 'focus on retry');
 assert.match(await state('error').innerText(), /السيرفر مش بيرد/);
 await noPinUi();
 await shot('server-500');
@@ -64,7 +58,7 @@ await shot('empty');
 // 4. network abort on refresh from empty panel
 mode = 'abort'; await view.locator('#waHistRetry').click();
 await state('network').waitFor();
-assert.match(await state('network').innerText(), /تعذّر الاتصال/);
+assert.match(await state('network').innerText(), /مش متوصل|تعذّر الاتصال/); // CLEAN-1: wording is Egyptian now
 await shot('network');
 // 5. offline flag
 await ctx.setOffline(true);
@@ -77,6 +71,13 @@ await view.locator('#waHistRetry').click();
 await state('empty').waitFor();
 assert.equal(await state('empty').locator('#waHistRetry').count(), 1);
 await noPinUi();
+// 6. a backend that answers 401 => plain «not open» panel (no staff accounts on this device) or the staff sign-in card
+//    (staff accounts on, SEC-01) — never a PIN prompt
+mode = 'gated'; await view.locator('#waHistRetry').click();
+await view.locator('.wa-state[data-state="gated"], #waLoginCard').first().waitFor();
+if (await state('gated').count()) assert.match(await state('gated').innerText(), /مش فاتح المحادثات/);
+await noPinUi();
+await shot('gated');
 assert.deepEqual(posts, []);
 assert.deepEqual(pins, [], 'UI never sends X-Nova-Pin');
 assert.deepEqual(errors, [], errors.join(' | '));
