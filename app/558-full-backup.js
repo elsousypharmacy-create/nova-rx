@@ -1,7 +1,7 @@
 /* NOVA Rx — BACKUP-01 (owner decision 2026-11-20) full encrypted backup file + daily reminder. Reviewed Gemini Neon draft, integrated
    by Claude; loaded lazily (app/548). The passphrase is never stored. Cloud copies come later with the backend.
    Vanilla JS, no framework, no template literals, Egyptian Arabic UI, Western digits.
-   Exposes window.novaFullBackup = { collect, create, restore, lastBackup }. */
+   Exposes window.novaFullBackup = { collect, collectFull, create, restore, restorePayload, lastBackup }. */
 (function (root) {
   'use strict';
 
@@ -292,6 +292,14 @@
       } catch (e) {
         fail('invalid-payload-json', 'محتوى النسخة تالف');
       }
+      return restorePayload(payload, opts);
+    });
+  }
+
+  /* PHASE1-CB: shared by the file restore above and the server copy (app/559), which decrypts with its own device key. */
+  function restorePayload(payload, opts) {
+    opts = opts || {};
+    return Promise.resolve().then(function () {
       var summary = validatePayload(payload);
       if (opts.dryRun) {
         return summary;
@@ -345,6 +353,17 @@
         });
       }
       return summary;
+    });
+  }
+
+  /* PHASE1-CB: the same payload create() encrypts (local keys + archived invoices), not encrypted. */
+  function collectFull() {
+    var payload;
+    try { payload = collect(); } catch (e) { return Promise.reject(e); }
+    var arch = (window.novaArchive && window.novaArchive.available && window.novaArchive.dump) ? window.novaArchive.dump().catch(function () { return null; }) : Promise.resolve(null);
+    return arch.then(function (a) {
+      if (a) { payload.archive = a; payload.counts.archivedSales = a.sales.length; }
+      return payload;
     });
   }
 
@@ -950,6 +969,9 @@
 
   root.novaFullBackup = {
     collect: collect,
+    collectFull: collectFull,
+    restorePayload: restorePayload,
+    _ui: { openDialog: openDialog, showMessageDialog: showMessageDialog, checkPerm: checkPerm },
     create: create,
     restore: restore,
     lastBackup: lastBackup
