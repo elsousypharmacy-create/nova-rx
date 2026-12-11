@@ -94,14 +94,15 @@ await step('the cashier is refused a cancel, the invoice stays, and the refusal 
 await step('the cashier opening reports lands on the drawer close, with no profit anywhere', async () => {
   await page.evaluate(() => window.novaSwitchPage('reports'));
   await page.waitForTimeout(900);
-  assert.equal(await page.locator('[data-od-card="profit-today"], [data-nps-tab="profit"], #novaIncomeCard').count(), 0);
+  assert.equal(await page.locator('[data-od-card="profit-today"], [data-kpi="profit"], [data-nps-tab="profit"], #novaIncomeCard').count(), 0);
 });
 
 await step('the pharmacist sees slow-moving stock but no profit, no cost and no income statement', async () => {
   assert.equal(await signIn('هاني'), 'pharmacist');
   await reports('sum');
-  await page.locator('#novaOwnerDash, [data-od-card]').first().waitFor({ state: 'attached', timeout: 10000 }).catch(() => {});
-  assert.equal(await page.locator('[data-od-card="profit-today"]').count(), 0, 'profit tile on the summary');
+  await page.locator('#novaKpiPeriod').waitFor({ state: 'attached', timeout: 10000 });
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('[data-od-card="profit-today"], [data-kpi="profit"]').count(), 0, 'profit on the summary');
   await reports('profit');
   await page.locator('#novaProfitSlow').waitFor({ timeout: 10000 });
   assert.equal(await page.locator('#novaProfitSlow [data-nps-tab="profit"]').count(), 0, 'profit tab');
@@ -116,7 +117,7 @@ await step('the pharmacist sees slow-moving stock but no profit, no cost and no 
 await step('the manager sees today\'s profit (70) and the profit report', async () => {
   assert.equal(await signIn('منى'), 'manager');
   await reports('sum');
-  const tile = page.locator('[data-od-card="profit-today"]');
+  const tile = page.locator('#novaKpiPeriod [data-kpi="profit"]');
   await tile.waitFor({ timeout: 10000 });
   assert.ok((await tile.textContent()).includes('70.00'), await tile.textContent()); // (50 - 30) x 2 + (80 - 50)
   await reports('profit');
