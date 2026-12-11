@@ -318,7 +318,8 @@
       var sched = null;
       if (root.NovaBackendClient && typeof root.fetch === 'function') {
         var client = root.NovaBackendClient.createBackendClient({ storage: ls, fetch: root.fetch.bind(root), outbox: outbox,
-          getToken: function () { try { return root.sessionStorage.getItem('novaBackend.token'); } catch (e) { return null; } } });
+          getToken: function () { try { return root.sessionStorage.getItem('novaBackend.token'); } catch (e) { return null; } },
+          renew: function () { return root.novaBackendFlag && root.novaBackendFlag.renew ? root.novaBackendFlag.renew() : Promise.resolve(null); } });
         sched = createScheduler({ client: client, wire: wire, storage: ls, onDone: refresh, getSale: getSaleFn,
           extras: function () { return [root.novaCreditSync, root.novaReceiptSync, root.novaShiftSync, root.novaPoSync, root.novaOpeningImport].filter(Boolean); },
           isHidden: function () { return !!(root.document && root.document.hidden); },

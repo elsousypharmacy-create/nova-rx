@@ -26,6 +26,14 @@
   function createBackendClient(deps) {
     var storage = deps.storage, doFetch = deps.fetch, outbox = deps.outbox;
     var getToken = deps.getToken || function () { return null; };
+    /* PHASE1-SIGNIN: on 401 (no token yet, or the hour ran out) ask deps.renew() once for a new token, then retry the same call. */
+    var renew = deps.renew || function () { return Promise.resolve(null); };
+    function call(url, opts) {
+      return doFetch(url, opts).then(function (r) {
+        if (r.status !== 401) return r;
+        return renew().then(function (t) { if (!t) return r; opts.headers = headers(); return doFetch(url, opts); });
+      });
+    }
 
     function enabled() { try { return storage.getItem(K_ENABLED) === 'true'; } catch (e) { return false; } }
     function baseUrl() { return resolveBaseUrl(storage); }
@@ -47,7 +55,8 @@
         else if (req && req.payload && req.payload.op === 'shift') { op.kind = 'ledger'; op.entity = 'shift_close'; } // S2-06
         else if (req && req.payload && req.payload.op === 'receipt') { op.kind = 'ledger'; op.entity = 'stock_receipt'; } // S2-03
         else if (req && req.payload && req.payload.op === 'po') { op.kind = 'ledger'; op.entity = 'purchase_order'; } // S2-04
-        return doFetch(baseUrl() + '/api/v1/sync/push', { method: 'POST', headers: headers(), body: JSON.stringify({ ops: [op] }) })
+        else if (req && req.payload && req.payload.op === 'stock') { op.kind = 'ledger'; op.entity = 'stock_set'; } // PHASE1-SS
+        return call(baseUrl() + '/api/v1/sync/push', { method: 'POST', headers: headers(), body: JSON.stringify({ ops: [op] }) })
           .then(function (r) { if (!r.ok) return { error: 'http-' + r.status }; return r.json(); })
           .then(function (j) {
             var x = j && j.results && j.results[0];
@@ -69,7 +78,7 @@
       if (!active()) return Promise.resolve({ skipped: true, items: 0 });
       var cursor = storage.getItem(K_CURSOR) || '';
       // S1-02: the real route is GET /api/v1/sync/pull?cursor= -> { changes:[{seq,entity,id,deleted,data}], nextCursor, hasMore }.
-      return doFetch(baseUrl() + '/api/v1/sync/pull?cursor=' + encodeURIComponent(cursor), { method: 'GET', headers: headers() })
+      return call(baseUrl() + '/api/v1/sync/pull?cursor=' + encodeURIComponent(cursor), { method: 'GET', headers: headers() })
         .then(function (r) { if (!r.ok) throw new Error('http-' + r.status); return r.json(); })
         .then(function (j) {
           var items = j && Array.isArray(j.changes) ? j.changes : null;
@@ -102,7 +111,7 @@
 
     function context() {
       if (!active()) return Promise.resolve({ error: 'backend-disabled' });
-      return doFetch(baseUrl() + '/api/v1/sync/pull?limit=1', { method: 'GET', headers: headers() })
+      return call(baseUrl() + '/api/v1/sync/pull?limit=1', { method: 'GET', headers: headers() })
         .then(function (r) { if (!r.ok) throw new Error('http-' + r.status); return r.json(); })
         .then(function (j) { return { scope: j.scope || null }; })
         .catch(function (e) { return { error: String(e.message || e) }; });
