@@ -33,7 +33,8 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('dialog', (d) => d.dismiss().catch(() => {}));
 const fails = [];
-async function shot(name) { await page.waitForTimeout(500); await page.screenshot({ path: OUT + '/' + name + '.png' }); console.log('  shot', name); }
+async function shot(name) { await page.waitForTimeout(500); await page.screenshot({ path: OUT + '/' + name + '.png' }); console.log('  shot', name);
+  if (process.env.CI) console.log('FINAL-SHOT ' + name + ' BEGIN\n' + readFileSync(OUT + '/' + name + '.png').toString('base64').replace(/.{1,2000}/g, '$&\n') + 'FINAL-SHOT ' + name + ' END'); }
 async function step(name, fn) {
   try { await fn(); console.log('  ok  ', name); }
   catch (e) { fails.push(name); console.log('  FAIL', name, String(e.message).split('\n').slice(0, 6).join(' | ')); try { await page.screenshot({ path: OUT + '/FAILED-' + name.replace(/[^a-z0-9-]+/gi, '_').slice(0, 40) + '.png' }); } catch (_) {} }
