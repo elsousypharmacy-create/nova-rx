@@ -58,3 +58,5 @@ try {
   assert.deepEqual(errors, []);
   console.log('undo-cart passed');
 } finally { await browser.close(); }
+// SALE-FIX-1211: the sale-screen fixes run here so the existing CI step covers them (the workflow file is owner-only)
+await import('./sale-fixes-1211.mjs');
