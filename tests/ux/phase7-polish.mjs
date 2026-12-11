@@ -129,6 +129,28 @@ await step('the app asks its own question: one close button, Enter says yes, Esc
   assert.deepEqual(dialogs, [], 'no browser box');
 });
 
+await step('the server-link switch and the sticker «clear» ask in the same box (Esc changes nothing)', async () => {
+  const shown = () => page.locator('#novaDlg [role=alertdialog]').waitFor({ timeout: 4000 }).then(() => page.locator('#novaDlgText').textContent());
+  await page.evaluate(() => window.novaSwitchPage('settings'));
+  await page.locator('#novaBackendToggle').waitFor({ state: 'attached', timeout: 15000 });
+  await page.evaluate(() => document.getElementById('novaBackendToggle').click());
+  assert.match(await shown(), /تفعيل الربط بسيرفر الإنتاج/);
+  await page.keyboard.press('Escape');
+  await page.locator('#novaDlg').waitFor({ state: 'detached', timeout: 4000 });
+  assert.equal(await page.evaluate(() => localStorage.getItem('novaBackend.enabled')), null, 'Esc left the server link off');
+  await page.evaluate(() => window.novaSwitchPage('sale'));
+  await page.locator('#nlClearDraft').waitFor({ state: 'attached', timeout: 15000 });
+  await page.evaluate(() => document.getElementById('nlClearDraft').click());
+  assert.match(await shown(), /مسح مسودة الاستيكرات/);
+  assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'novaDlgCancel', 'a clear starts on «رجوع»');
+  await page.keyboard.press('Escape');
+  await page.locator('#novaDlg').waitFor({ state: 'detached', timeout: 4000 });
+  await page.evaluate(() => document.getElementById('nlClearDraft').click());
+  await shown(); await page.locator('#novaDlgOk').click();
+  await page.locator('#novaDlg').waitFor({ state: 'detached', timeout: 4000 });
+  assert.deepEqual(dialogs, [], 'no browser box');
+});
+
 await step('nothing was sent, no browser box and no page errors', async () => {
   assert.equal(writes, 0, 'non-GET requests');
   assert.deepEqual(dialogs, []);
