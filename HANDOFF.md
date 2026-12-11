@@ -1044,3 +1044,9 @@ Owner explicitly asked to execute the remaining review/merge/deploy. Latest head
 - Size ratchet had 4 B left. Assets are comment-stripped, so the display/focus code went into lazy app/602 and 4 dead rules were removed from app/525 (`#nseCat`, `#nseAdd`, `#cartItems`: no element left).
 - Test `tests/ux/sale-fixes-1211.mjs` (1366x768, screenshots in the CI artifact `test-results/sale-fixes-1211/`), chained from `tests/ux/undo-cart.mjs` because workflow edits are owner-only; the owner may add it as its own step.
 - Not tested: real printer, real data on his device, a real cashier day.
+
+## 2026-12-11 — Claude: FINAL1211, the whole NOVA Rx plan published (owner «ايوه يلا انشره»)
+- Merged to main in order: #602 (sale fixes, auto-deployed as `sale1211`), then #603 to #614 (phases 0 to 7). Stack branches were brought up to date with main by merge commits (only generated files conflicted: assets/, index.html, sw.js, regenerated with `tools/split-index.mjs`).
+- Artifact `worker/live/nova-rx-preview.final1211.js` = sale1211 + current repo files (routes and content only, no Worker code change), check `tests/unit/artifact-final1211.check.mjs`. Deployed by auto-deploy on merge.
+- ROLLBACK: redeploy `sale1211` (sha256 007a67a88c7fd6576bbaba8e82e1dd5ca759d8f816b513d120759d59f8f5dc4b) with "Deploy NOVA Worker"; before that, `clean01`.
+- Backend flag stays OFF on devices (no backend deploy in this step). R2 backup waits for the owner (needs a card). Not tested: real printer, scanner, a real cashier day.
