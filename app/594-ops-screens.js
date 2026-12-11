@@ -13140,3 +13140,73 @@ window.__nova594Watch = window.__nova594Watch || (function () {
   window.novaToolsHub = { render: render, open: open, TOOLS: TOOLS, GROUPS: GROUPS };
   if (document.body && document.body.dataset.activePage === 'tools') render();
 })();
+// PHASE4 (11 Dec 2026): «استيراد عملاء» next to «إضافة عميل». The importer itself (/customer-import.mjs) loads only on click.
+(function () {
+  'use strict';
+  function place() {
+    if (document.body.dataset.activePage !== 'customers') return;
+    var en = localStorage.getItem('nova-rx-language') === 'en';
+    var adds = document.querySelectorAll('#novaCustAdd');
+    for (var i = 0; i < adds.length; i++) {
+      var a = adds[i];
+      if (a.nextElementSibling && a.nextElementSibling.classList.contains('nova-cust-import')) continue;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn btn-secondary nova-cust-import';
+      if (!document.getElementById('novaCustImport')) b.id = 'novaCustImport';
+      b.style.minHeight = '44px';
+      b.textContent = en ? 'Import customers' : 'استيراد عملاء';
+      b.title = en ? 'Customers and what they owe, from the old program' : 'العملاء وديونهم من البرنامج القديم';
+      b.addEventListener('click', function (e) {
+        var me = e.currentTarget;
+        import('/customer-import.mjs').then(function (m) { m.open(window, me); }).catch(function () {
+          if (window.showToast) window.showToast(en ? 'Could not open the importer; check the connection.' : 'تعذر فتح الاستيراد؛ اتأكد من الاتصال.');
+        });
+      });
+      a.insertAdjacentElement('afterend', b);
+    }
+  }
+  window.__nova594Watch(place);
+  new MutationObserver(function () { if (document.body.dataset.activePage === 'customers' && document.querySelector('#novaCustAdd') && !document.querySelector('.nova-cust-import')) place(); })
+    .observe(document.getElementById('novaPageView') || document.body, { childList: true, subtree: true });
+  place();
+})();
+// PHASE4: the drawer close also shows what went out on credit in the same window (not in the drawer, so not in the expected total).
+(function () {
+  'use strict';
+  function fill() {
+    var exp = document.getElementById('novaShiftExpected');
+    if (!exp) return;
+    var en = localStorage.getItem('nova-rx-language') === 'en';
+    var st = {}; try { st = JSON.parse(localStorage.getItem('nova-rx-shift-v1') || '{}') || {}; } catch (e) {}
+    var last = 0; try { var cl = JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1') || '[]'); if (cl.length) last = Number(cl[cl.length - 1].at) || 0; } catch (e) {}
+    var op = Number(st.openedAt) || 0, open = op > 0 && !(Math.max(Number(st.closedAt) || 0, last) >= op);
+    var d = new Date(), from = open ? op : new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), to = open ? Infinity : from + 864e5;
+    var cents = 0, n = 0, opening = 0;
+    try {
+      var lg = JSON.parse(localStorage.getItem('nova.credit') || 'null'), mv = (lg && lg.moves) || [], rv = {};
+      mv.forEach(function (m) { if (m && m.type === 'reversal' && m.target) rv[m.target] = 1; });
+      mv.forEach(function (m) {
+        var at = typeof m.at === 'number' ? m.at : Date.parse(m.at);
+        if (!m || rv[m.id] || !(at >= from && at < to)) return;
+        if (m.type === 'charge') { cents += Number(m.cents) || 0; n++; }
+      });
+    } catch (e) {}
+    var row = document.querySelector('[data-shift-sale="credit"]');
+    var amt = (cents / 100).toFixed(2);
+    if (row && row.getAttribute('data-amount') === amt) return;
+    var html = '<span>' + (en ? 'Sold on credit (not in the drawer)' : 'مبيعات آجل (مش في الدرج)') + (n ? ' · ' + n : '') + '</span><strong dir="ltr">' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (en ? ' EGP' : ' ج.م') + '</strong>';
+    if (!row) {
+      var sales = document.querySelectorAll('[data-shift-sale]'), anchor = sales[sales.length - 1];
+      if (!anchor) return;
+      row = anchor.cloneNode(false); row.setAttribute('data-shift-sale', 'credit');
+      anchor.insertAdjacentElement('afterend', row);
+    }
+    row.setAttribute('data-amount', amt); row.innerHTML = html;
+  }
+  window.__nova594Watch(fill);
+  new MutationObserver(function () { if (document.getElementById('novaShiftExpected') && !document.querySelector('[data-shift-sale="credit"]')) fill(); })
+    .observe(document.getElementById('novaPageView') || document.body, { childList: true, subtree: true });
+  window.addEventListener('storage', function (e) { if (e.key === 'nova.credit') { var r = document.querySelector('[data-shift-sale="credit"]'); if (r) r.removeAttribute('data-amount'); fill(); } });
+  fill();
+})();
