@@ -110,3 +110,6 @@ try {
 }
 // PHASE0 (11 Dec 2026): invoices list layout on the counter computer (1366 / 1440), same local server
 await import('./ux/phase0-invoices-layout.mjs');
+
+// PHASE1 (11 Dec 2026): first day at the counter, rehearsed end to end at 1366x768
+await import('./ux/phase1-first-day.mjs');
