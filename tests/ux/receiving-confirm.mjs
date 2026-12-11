@@ -2,6 +2,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
+import { autoAnswer } from './_dlg.mjs';
 
 const origin = process.env.NOVA_RECEIVING_URL || 'http://127.0.0.1:8766';
 const shotDir = 'qa/screens/PUR-01b'; mkdirSync(shotDir, { recursive: true });
@@ -12,6 +13,7 @@ try {
   const page = await context.newPage();
   const errors = []; page.on('pageerror', e => errors.push(String(e)));
   page.on('dialog', d => d.accept());
+  await autoAnswer(page);
   await page.goto(origin + '/index.html#sale');
   await page.locator('#novaSplash').waitFor({ state: 'hidden' });
   await page.evaluate(() => { location.hash = '#receiving'; });

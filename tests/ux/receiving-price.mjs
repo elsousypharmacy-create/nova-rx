@@ -2,6 +2,7 @@
 // today's line shape; a bad price blocks saving. Fake/local data; non-GET and external requests blocked.
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { autoAnswer } from './_dlg.mjs';
 
 const BASE = (process.env.NOVA_URL || process.env.NOVA_UX_URL || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
@@ -11,6 +12,7 @@ try {
   const page = await context.newPage();
   const errors = []; page.on('pageerror', e => errors.push(String(e)));
   page.on('dialog', d => d.accept());
+  await autoAnswer(page);
   await page.goto(BASE + (BASE.includes('127.0.0.1') ? 'index.html' : '') + '#sale');
   await page.locator('#novaSplash').waitFor({ state: 'hidden' });
   const Q = await page.evaluate(() => { for (const q of ['6281001234567', 'panadol', 'بانادول', 'a', 'ا']) { const p = window.novaSearch.search(q, 1)[0]; if (p && p.barcode && window.novaSearch.search(p.barcode, 1)[0]) return p.barcode; } return null; });

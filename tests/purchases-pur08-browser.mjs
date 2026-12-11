@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { autoAnswer } from './ux/_dlg.mjs';
 
 const OUT_DIR = 'qa/screens/PUR-08';
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -73,6 +74,7 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('dialog', d => d.accept());
+  await autoAnswer(page);
 
   // 1. S-03 & P-03: Mobile 390x844 initial طلب tab (empty state / unlock card)
   await page.goto(`${origin}/purchases.html`, { waitUntil: 'load' });

@@ -55,4 +55,84 @@
   window.novaToast = toast;
   if (typeof window.showToast !== 'function') window.showToast = toast;
   window.alert = function (msg) { toast(msg, 'error'); };
+
+  /* One question box for the whole app, in place of the browser's confirm (grey, English buttons, a different look per
+     browser). It uses the app's own modal parts (.modal-backdrop / .modal-card / header with one ✕ / footer), so it looks
+     like the payment window. novaDialog.confirm(text, {title, ok, cancel, danger}) gives a Promise of true or false.
+     Keyboard: Enter answers with the focused button (the main one at first), Esc or ✕ or a click outside is «no»,
+     Tab stays inside. While it is open no other key reaches the page (the sale screen's F-keys, the receiving form). */
+  var openDlg = null;
+  function isEn() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
+  function confirmBox(message, opts) {
+    opts = opts || {};
+    if (!document.body) return Promise.resolve(false);
+    if (openDlg) openDlg.done(false);
+    var en = isEn();
+    var prev = document.activeElement;
+    var bd = document.createElement('div');
+    bd.className = 'modal-backdrop active nova-dlg';
+    bd.id = 'novaDlg';
+    bd.style.zIndex = '2147483200';
+    var card = document.createElement('div');
+    card.className = 'modal-card';
+    card.setAttribute('role', 'alertdialog');
+    card.setAttribute('aria-modal', 'true');
+    card.setAttribute('aria-labelledby', 'novaDlgTitle');
+    card.setAttribute('aria-describedby', 'novaDlgText');
+    card.style.cssText = 'width:calc(100% - 32px);max-width:440px';
+    var head = document.createElement('div'); head.className = 'modal-header';
+    var h = document.createElement('h3'); h.id = 'novaDlgTitle'; h.textContent = opts.title || (en ? 'Confirm' : 'تأكيد');
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'btn-icon-del'; x.id = 'novaDlgClose';
+    x.setAttribute('aria-label', en ? 'Close' : 'إغلاق'); x.textContent = '✕';
+    head.appendChild(h); head.appendChild(x);
+    var body = document.createElement('div'); body.className = 'modal-body';
+    var p = document.createElement('p'); p.id = 'novaDlgText'; p.dir = 'auto';
+    p.style.cssText = 'margin:0;white-space:pre-line;line-height:1.7';
+    p.textContent = String(message == null ? '' : message);
+    body.appendChild(p);
+    var foot = document.createElement('div'); foot.className = 'modal-footer';
+    foot.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+    var no = document.createElement('button'); no.type = 'button'; no.className = 'btn btn-secondary'; no.id = 'novaDlgCancel';
+    no.style.minHeight = '44px'; no.textContent = opts.cancel || (en ? 'Back' : 'رجوع');
+    var yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary'); yes.id = 'novaDlgOk';
+    yes.style.minHeight = '44px'; yes.textContent = opts.ok || (en ? 'Confirm' : 'تأكيد');
+    if (opts.danger) yes.style.cssText += ';background:#e5484d;border-color:#e5484d;color:#fff';
+    foot.appendChild(no); foot.appendChild(yes);
+    card.appendChild(head); card.appendChild(body); card.appendChild(foot);
+    bd.appendChild(card);
+    return new Promise(function (resolve) {
+      var finished = false;
+      function done(v) {
+        if (finished) return;
+        finished = true;
+        window.removeEventListener('keydown', onKey, true);
+        bd.remove();
+        if (openDlg && openDlg.el === bd) openDlg = null;
+        if (prev && typeof prev.focus === 'function' && document.contains(prev)) { try { prev.focus(); } catch (e) {} }
+        resolve(v);
+      }
+      function onKey(e) {
+        e.stopImmediatePropagation();
+        if (e.key === 'Escape') { e.preventDefault(); done(false); return; }
+        if (e.key === 'Enter') { e.preventDefault(); var a = document.activeElement; if (a === no || a === x) done(false); else done(true); return; }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          var order = [yes, no, x], i = order.indexOf(document.activeElement);
+          order[(i + (e.shiftKey ? order.length - 1 : 1) + order.length) % order.length].focus();
+          return;
+        }
+        if (e.key === ' ' && (document.activeElement === yes || document.activeElement === no || document.activeElement === x)) return;
+        e.preventDefault();
+      }
+      yes.addEventListener('click', function () { done(true); });
+      no.addEventListener('click', function () { done(false); });
+      x.addEventListener('click', function () { done(false); });
+      bd.addEventListener('mousedown', function (e) { if (e.target === bd) done(false); });
+      window.addEventListener('keydown', onKey, true);
+      document.body.appendChild(bd);
+      openDlg = { el: bd, done: done };
+      (opts.danger ? no : yes).focus();
+    });
+  }
+  window.novaDialog = { confirm: confirmBox };
 })();

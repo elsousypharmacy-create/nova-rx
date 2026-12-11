@@ -97,6 +97,36 @@ await step('the accountant pressing open shift now gets an answer (it used to sh
   assert.equal(await page.locator('.nova-shift-modal').count(), 0, 'no open-shift window without the right');
 });
 
+await step('the app asks its own question: one close button, Enter says yes, Esc and the close say no', async () => {
+  const ask = () => page.evaluate(() => { window.__dlgAns = 'open'; window.novaDialog.confirm('حذف طلبية المورد؟\nمش هتظهر تاني.', { title: 'حذف الطلبية', ok: 'احذف' }).then((v) => { window.__dlgAns = v; }); });
+  const answer = () => page.waitForFunction(() => window.__dlgAns !== 'open', null, { timeout: 4000 }).then(() => page.evaluate(() => window.__dlgAns));
+  await page.waitForFunction(() => window.novaDialog && typeof window.novaDialog.confirm === 'function', null, { timeout: 20000 });
+  await ask();
+  const box = page.locator('#novaDlg [role=alertdialog]');
+  await box.waitFor({ timeout: 4000 });
+  const look = await page.evaluate(() => {
+    const d = document.querySelector('#novaDlg');
+    return { closes: d.querySelectorAll('.modal-header button').length, title: d.querySelector('#novaDlgTitle').textContent, ok: d.querySelector('#novaDlgOk').textContent, no: d.querySelector('#novaDlgCancel').textContent, focus: document.activeElement && document.activeElement.id, text: d.querySelector('#novaDlgText').textContent };
+  });
+  assert.deepEqual(look, { closes: 1, title: 'حذف الطلبية', ok: 'احذف', no: 'رجوع', focus: 'novaDlgOk', text: 'حذف طلبية المورد؟\nمش هتظهر تاني.' });
+  { const file = OUT + '/question-box.jpg'; await page.screenshot({ path: file, type: 'jpeg', quality: 60 }); if (process.env.CI) console.log('PHASE7-LOOK BEGIN\n' + readFileSync(file).toString('base64').replace(/.{1,2000}/g, '$&\n') + 'PHASE7-LOOK END'); }
+  await page.keyboard.press('Enter');
+  assert.equal(await answer(), true, 'Enter = yes');
+  await ask(); await box.waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await answer(), false, 'Esc = no');
+  await ask(); await box.waitFor();
+  await page.locator('#novaDlgClose').click();
+  assert.equal(await answer(), false, 'the close = no');
+  await ask(); await box.waitFor();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'novaDlgCancel', 'Tab stays inside');
+  await page.keyboard.press('Enter');
+  assert.equal(await answer(), false, 'Enter on «رجوع» = no');
+  assert.equal(await page.locator('#novaDlg').count(), 0);
+  assert.deepEqual(dialogs, [], 'no browser box');
+});
+
 await step('nothing was sent, no browser box and no page errors', async () => {
   assert.equal(writes, 0, 'non-GET requests');
   assert.deepEqual(dialogs, []);

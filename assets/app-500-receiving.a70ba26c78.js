@@ -192,7 +192,7 @@ if (!request) {
 if (inputs.some(input => input.value.trim() === '')) throw new Error('bad-qty');
 const reason = view.overlay.querySelector('#rcvCorrectionReason').value.trim();
 if (!reason) throw new Error('reason-required');
-if (!window.confirm('تأكيد تسجيل فرق الكميات على المخزون؟')) return;
+if (!(await ask('تأكيد تسجيل فرق الكميات على المخزون؟', { title: 'تعديل الكميات', ok: 'سجّل الفرق' }))) return;
 request = { id: operationId, receiptId: id, version: (receipt.corrections || []).length,
 quantities: inputs.map(input => Number(input.value)), reason };
 }
@@ -251,7 +251,7 @@ try {
 const actor = actionActor('purchases.manage');
 const reason = view.overlay.querySelector('#rcvCloseReason').value.trim();
 if (!reason) throw new Error('reason-required');
-if (!window.confirm('تأكيد إنهاء الطلبية وإلغاء الكمية التي لم تصل؟')) return;
+if (!(await ask('تأكيد إنهاء الطلبية وإلغاء الكمية التي لم تصل؟', { title: 'إنهاء الطلبية', ok: 'أنهِ الطلبية' }))) return;
 await window.novaStock.withLock(() => {
 const currentActor = actionActor('purchases.manage');
 if (receipts().some(row => row.poId === id && row.pending)) throw new Error('pending-receipt');
@@ -264,11 +264,14 @@ finally { save.disabled = false; }
 };
 }
 
-function cancelOrder(id) {
+function ask(text, opts) {
+return window.novaDialog && typeof window.novaDialog.confirm === 'function' ? window.novaDialog.confirm(text, opts) : Promise.resolve(window.confirm(text));
+}
+async function cancelOrder(id) {
 const po = read(POK).find(row => row.id === id);
 if (!po) return '';
 if (po.state === 'partial' || (po.grns && po.grns.length)) { closeRemaining(id); return ''; }
-if (!window.confirm('حذف طلبية ' + po.supplier + ' (' + nItems(po.lines.length) + ')؟\nمش هتظهر في الطلبيات المستنية تاني.')) return '';
+if (!(await ask('حذف طلبية ' + po.supplier + ' (' + nItems(po.lines.length) + ')؟\nمش هتظهر في الطلبيات المستنية تاني.', { title: 'حذف الطلبية', ok: 'احذف', danger: true }))) return '';
 try {
 const actor = actionActor('purchases.manage');
 if (receipts().some(row => row.poId === id && row.pending)) throw new Error('pending-receipt');
@@ -517,7 +520,7 @@ else addLine();
 function addLine() { if (inline) { ov.querySelector('#rcvScan').focus(); return; } st.lines.push(blankLine()); draw(); box.lastElementChild.querySelector('[data-f=q]').focus(); }
 function msg(m, warn) { var el = ov.querySelector('#rcvMsg'); el.textContent = m || ''; el.className = 'rcv-msg' + (warn ? ' warn' : ''); }
 function dirty() { return ov.querySelector('#rcvInv').value.trim() || st.lines.some(function (l) { return l.key || l.qty || bonusRaw(l) || l.lot; }); }
-function close(force) { if (!force && !st.pending && dirty() && !window.confirm('تقفل من غير ما تحفظ الاستلام؟')) return; ov.remove(); document.removeEventListener('keydown', key, true); form = null; if (inline) { setTimeout(function () { if (!form) render(); }, 0); return; } if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } }
+function close(force) { if (!force && !st.pending && dirty()) { ask('تقفل من غير ما تحفظ الاستلام؟', { title: 'قفل الاستلام', ok: 'اقفل من غير حفظ', cancel: 'كمّل الاستلام' }).then(function (v) { if (v && form && form.ov === ov) close(true); }); return; } ov.remove(); document.removeEventListener('keydown', key, true); form = null; if (inline) { setTimeout(function () { if (!form) render(); }, 0); return; } if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } }
 function key(e) {
 if (inline) { if (e.key === 'Escape') { var s0 = ov.querySelector('.rcv-sug:not([hidden])'), m0 = ov.querySelector('.rcv-menu:not([hidden])'), p0 = ov.querySelector('.rcv-pos-pop:not([hidden])'); if (s0 || m0 || p0) { e.preventDefault(); if (s0) s0.hidden = true; if (m0) m0.hidden = true; if (p0) { p0.hidden = true; var pb0 = ov.querySelector('[data-rcv-pos]'); pb0.setAttribute('aria-expanded', 'false'); pb0.focus(); } } } return; }
 if (e.key === 'Escape') { var s = ov.querySelector('.rcv-sug:not([hidden])'); e.preventDefault(); e.stopPropagation(); if (s) { s.hidden = true; return; } close(); }
@@ -536,7 +539,7 @@ if (e.target.closest('[data-rcv-close]')) close();
 else if (e.target.closest('[data-rcv-add]')) addLine();
 else if (!e.target.closest('.rcv-pick')) ov.querySelectorAll('.rcv-sug').forEach(function (s) { s.hidden = true; });
 });
-function validateReceipt() {
+function validateReceipt(mode) {
 var sup = supValue().trim(), inv = ov.querySelector('#rcvInv').value.trim(), date = parseDmy(ov.querySelector('#rcvDate').value) || today();
 if (!sup) { msg('اختر المورد'); supSel.focus(); return; }
 if (!inv) { msg('اكتب رقم الفاتورة'); ov.querySelector('#rcvInv').focus(); return; }
@@ -590,7 +593,7 @@ if (r.costChanged) dl.push('• ' + nm + ': سعر الشراء اتغير');
 if (dl.length) diffTxt = '\nالفرق عن الطلبية:\n' + dl.slice(0, 6).join('\n') + (dl.length > 6 ? '\nو' + (dl.length - 6) + ' كمان' : '');
 } catch (_) {}
 }
-if (!asOrdered && !window.confirm('تأكيد استلام ' + nItems(out.length) + ' (' + bTxt + ') من ' + sup + ' وإضافتهم للمخزون؟' + diffTxt + (short ? '\nتنبيه: ' + short + ' صنف صلاحيته أقل من 3 شهور.' : ''))) return;
+if (mode === 'ask') return { ask: asOrdered ? '' : 'تأكيد استلام ' + nItems(out.length) + ' (' + bTxt + ') من ' + sup + ' وإضافتهم للمخزون؟' + diffTxt + (short ? '\nتنبيه: ' + short + ' صنف صلاحيته أقل من 3 شهور.' : '') };
 if (st.poId) {
 const po = pendingPOs().find(entry => entry.id === st.poId);
 if (!po || po.grns?.some(entry => entry.ref === inv)) { msg('الفاتورة دي اتسجلت قبل كده للطلبية أو الطلبية اكتملت'); return; }
@@ -614,6 +617,11 @@ if (submit.disabled) return;
 if (inline && submit.classList.contains('is-off')) ov.classList.add('rcv-tried');
 submit.disabled = true;
 try {
+if (!st.pending) {
+const pre = validateReceipt('ask');
+if (!pre) return;
+if (pre.ask && !(await ask(pre.ask, { title: 'استلام الفاتورة', ok: 'استلم' }))) return;
+}
 const completed = await window.novaStock.withLock(() => {
 if (st.pending) {
 const current = receipts().find(r => r.id === st.pending.id);
@@ -663,7 +671,7 @@ scan.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preve
 scanSug.addEventListener('mousedown', function (e) { var b = e.target.closest('[data-spick]'); if (b) { e.preventDefault(); scanAdd(scanRes[+b.getAttribute('data-spick')]); } });
 ov.addEventListener('click', function (e) {
 var del = e.target.closest('[data-rcv-po-del]');
-if (del) { e.stopPropagation(); var did = del.getAttribute('data-rcv-po-del'); if (st.poId === did) { msg('الطلبية دي مفتوحة دلوقتي. افتح فاتورة جديدة الأول وبعدين احذفها.', true); return; } var dm2 = cancelOrder(did); if (dm2 && form) { var mEl = form.ov.querySelector('#rcvMsg'); mEl.textContent = dm2; mEl.className = 'rcv-msg' + (/اتحذفت/.test(dm2) ? ' ok' : ''); } return; }
+if (del) { e.stopPropagation(); var did = del.getAttribute('data-rcv-po-del'); if (st.poId === did) { msg('الطلبية دي مفتوحة دلوقتي. افتح فاتورة جديدة الأول وبعدين احذفها.', true); return; } cancelOrder(did).then(function (dm2) { if (dm2 && form) { var mEl = form.ov.querySelector('#rcvMsg'); mEl.textContent = dm2; mEl.className = 'rcv-msg' + (/اتحذفت/.test(dm2) ? ' ok' : ''); } }); return; }
 var mb = e.target.closest('[data-rcv-more]'), menu = ov.querySelector('.rcv-menu'), pb = e.target.closest('[data-rcv-pos]'), pop = ov.querySelector('.rcv-pos-pop');
 if (pb) { pop.hidden = !pop.hidden; pb.setAttribute('aria-expanded', String(!pop.hidden)); menu.hidden = true; if (!pop.hidden) { var f0 = pop.querySelector('button'); if (f0) f0.focus(); } return; }
 if (!e.target.closest('.rcv-pos-pop')) { pop.hidden = true; ov.querySelector('[data-rcv-pos]').setAttribute('aria-expanded', 'false'); }
