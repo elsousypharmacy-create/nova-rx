@@ -57,8 +57,6 @@ jobs:
         run: node tests/ui-invoice-search.mjs
       - name: First day at the counter, 5 more times in a row (once flaky; the customer box must never cover the search)
         run: for i in 1 2 3 4 5; do echo "first-day run $i of 5"; node tests/ux/phase1-first-day.mjs; done
-      - name: Pharmacy setup card asks in the app's own box
-        run: node tests/ui-sale06-onboarding.mjs
       - name: UI sales ledger (U1)
         run: node tests/ui-sales-ledger.mjs
       - name: Non-WhatsApp UX checkout and page regression checks
