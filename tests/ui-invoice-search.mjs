@@ -119,3 +119,6 @@ await import('./ux/phase1-cloud-backup.mjs');
 
 // PHASE1-SS (11 Dec 2026): one stock source, device stock totals reach the real backend handler in-process
 await import('./ux/phase1-stock-sync.mjs');
+
+// PHASE1-SIGNIN (11 Dec 2026): the counter signs in once and stays connected after the tab is reopened
+await import('./ux/phase1-counter-signin.mjs');
