@@ -1,0 +1,108 @@
+// PHASE7 (11 Dec 2026): one way to tell the person something.
+// Forty places in the app call window.novaToast / window.showToast «if it exists», and nothing defined them, so their
+// messages never showed (for example a cashier pressing «افتح الوردية» got no answer at all). app/595-feedback.js defines
+// both on the app's own toast strip, and the browser's grey alert box becomes an error toast with the same words.
+// Nothing is sent anywhere: every non-GET request is blocked and counted.
+// Run: python3 -m http.server 8765 --bind 127.0.0.1 & node tests/ux/phase7-polish.mjs
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync } from 'node:fs';
+
+const BASE = process.env.NOVA_URL || 'http://127.0.0.1:8765/';
+const origin = new URL(BASE).origin;
+const OUT = 'test-results/phase7-polish';
+mkdirSync(OUT, { recursive: true });
+
+let writes = 0;
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, locale: 'ar-EG', serviceWorkers: 'block' });
+await ctx.route('**/*', async (r) => {
+  const q = r.request(), u = q.url();
+  if (q.method() !== 'GET' && q.method() !== 'HEAD') { writes++; return r.abort(); }
+  return u.startsWith(origin) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort();
+});
+await ctx.addInitScript(() => {
+  try { if (!sessionStorage.getItem('p7-seeded')) { localStorage.clear(); sessionStorage.setItem('p7-seeded', '1'); localStorage.setItem('nova-rx-language', 'ar'); } } catch (e) {}
+  window.print = function () {};
+});
+
+const fails = [];
+let shots = 0;
+const page = await ctx.newPage();
+const errors = [];
+const dialogs = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('dialog', (d) => { dialogs.push(d.type() + ': ' + d.message()); d.dismiss().catch(() => {}); });
+async function step(name, fn) {
+  try { await fn(); console.log('  ok  ', name); }
+  catch (e) {
+    fails.push(name); console.log('  FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 10).join('\n     '));
+    try {
+      const file = OUT + '/' + name.slice(0, 30).replace(/[^a-z0-9-]+/gi, '_') + '.jpg';
+      await page.screenshot({ path: file, type: 'jpeg', quality: 55 });
+      if (process.env.CI && shots < 2) { shots++; console.log('PHASE7-SHOT ' + name.slice(0, 30) + ' BEGIN\n' + readFileSync(file).toString('base64').replace(/.{1,2000}/g, '$&\n') + 'PHASE7-SHOT END'); }
+    } catch (_) {}
+  }
+}
+const toasts = () => page.evaluate(() => [].map.call(document.querySelectorAll('#toastContainer .toast'), (t) => ({ text: t.textContent.trim(), cls: t.className, role: t.getAttribute('role') })));
+const clear = () => page.evaluate(() => { const c = document.getElementById('toastContainer'); if (c) c.replaceChildren(); });
+
+await page.goto(BASE + '#sale', { waitUntil: 'load' });
+await page.waitForFunction(() => window.novaSwitchPage && window.novaAuth && window.novaPerms, null, { timeout: 30000 });
+console.log('PHASE7 polish: one toast strip for every message, no browser alert box');
+
+await step('the toast strip is ready a few seconds after start', async () => {
+  await page.waitForFunction(() => typeof window.novaToast === 'function' && typeof window.showToast === 'function', null, { timeout: 20000 });
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('toastContainer')).pointerEvents), 'none', 'the strip never blocks a click');
+});
+
+await step('a message shows once, errors are announced, at most three at a time', async () => {
+  await clear();
+  await page.evaluate(() => { window.showToast('تم الحفظ', 'success'); window.showToast('تم الحفظ', 'success'); });
+  let t = await toasts();
+  assert.equal(t.length, 1, 'the same words twice show once');
+  assert.ok(t[0].cls.includes('success') && t[0].role === 'status');
+  await page.evaluate(() => { ['واحد', 'اتنين', 'تلاتة'].forEach((m) => window.novaToast(m)); window.novaToast('تعذر الحفظ', 'error'); });
+  t = await toasts();
+  assert.equal(t.length, 3, 'three at most: ' + JSON.stringify(t));
+  assert.equal(t[2].text, 'تعذر الحفظ'); assert.ok(t[2].cls.includes('error') && t[2].role === 'alert');
+  await page.waitForTimeout(3900);
+  t = await toasts();
+  assert.deepEqual(t.map((x) => x.text), ['تعذر الحفظ'], 'ordinary ones leave after a few seconds, the error stays a little longer');
+  await page.waitForTimeout(1400);
+  assert.equal((await toasts()).length, 0);
+});
+
+await step('a refused step is told on the strip, not in the browser box', async () => {
+  await clear();
+  await page.evaluate(async () => {
+    const A = window.novaAuth;
+    await A.createAccount({ name: 'أحمد', password: 'owner-pass-1' }); await A.signIn('أحمد', 'owner-pass-1');
+    await A.createAccount({ name: 'سارة', role: 'cashier', password: 'staff-pass-1' });
+    await A.createAccount({ name: 'ليلى', role: 'accountant', password: 'staff-pass-1' });
+    await A.signIn('سارة', 'staff-pass-1');
+  });
+  assert.equal(await page.evaluate(() => window.novaAuthUI.allow('sale.cancel')), false);
+  const t = await toasts();
+  assert.ok(t.some((x) => x.text.includes('ليس لديك صلاحية') && x.cls.includes('error')), JSON.stringify(t));
+  assert.deepEqual(dialogs, [], 'no browser box');
+});
+
+await step('the accountant pressing open shift now gets an answer (it used to show nothing)', async () => {
+  await clear();
+  await page.evaluate(() => window.novaAuth.signIn('ليلى', 'staff-pass-1'));
+  await page.evaluate(() => window.novaShiftOpen.openDialog());
+  const t = await toasts();
+  assert.ok(t.some((x) => x.text.includes('صلاحية') && x.cls.includes('error')), 'the refusal shows: ' + JSON.stringify(t));
+  assert.equal(await page.locator('.nova-shift-modal').count(), 0, 'no open-shift window without the right');
+});
+
+await step('nothing was sent, no browser box and no page errors', async () => {
+  assert.equal(writes, 0, 'non-GET requests');
+  assert.deepEqual(dialogs, []);
+  assert.deepEqual(errors, []);
+});
+
+await browser.close();
+if (fails.length) throw new Error('phase7-polish failed: ' + fails.join(' | '));
+console.log('PHASE7-POLISH: all passed');
