@@ -131,3 +131,6 @@ await import('./ux/phase2-shelf.mjs');
 
 // PHASE3 (11 Dec 2026): one shortage rule, purchases list, receive, pay and a supplier return against the real backend handler
 await import('./ux/phase3-buying.mjs');
+
+// PHASE4 (11 Dec 2026): customers and their old debts from Excel, statement, a collection and the drawer close
+await import('./ux/phase4-money.mjs');
