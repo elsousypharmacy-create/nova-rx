@@ -842,6 +842,9 @@
     var act = window.NovaPerms && window.NovaPerms.ACTIONS && window.NovaPerms.ACTIONS.indexOf('profit.view') >= 0 ? 'profit.view' : 'reports.view';
     try { may = !window.novaPerms || typeof window.novaPerms.can !== 'function' || window.novaPerms.can(act); } catch (e) { may = false; }
     if (!may || (window.__novaRepPeriod || 'day') !== 'day') { if (ex) ex.remove(); return; }
+    // the profit module (app/578) may arrive a moment after this one: look again shortly instead of waiting for a redraw
+    if (!window.novaProfitSlow) { if ((profitKpi.tries = (profitKpi.tries || 0) + 1) < 20) setTimeout(profitKpi, 500); return; }
+    profitKpi.tries = 0;
     var pt;
     try { pt = compute(Date.now()).profitToday; } catch (e) { pt = null; }
     if (!pt || !pt.available) { if (ex) ex.remove(); return; }
