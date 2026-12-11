@@ -66,6 +66,13 @@ return { id: window.novaUser.id || '', name: window.novaUser.name || '' };
 return null;
 }
 
+function whoOf(x) {
+if (!x) return '';
+var v = x.cashier || x.by || x.user || x.actor || '';
+if (v && typeof v === 'object') v = v.name || v.username || '';
+return String(v || '').slice(0, 40);
+}
+
 function keyOf(item) {
 if (!item) return '';
 try {
@@ -271,7 +278,8 @@ events.push({
 ts: rTs,
 type: 'استلام',
 ref: refParts.join(' — ') || (r.id || '—'),
-qty: rQty
+qty: rQty,
+by: whoOf(r)
 });
 }
 
@@ -324,7 +332,8 @@ events.push({
 ts: sTs,
 type: 'بيع',
 ref: String(sRef),
-qty: -boxes
+qty: -boxes,
+by: whoOf(sale)
 });
 }
 }
@@ -358,7 +367,8 @@ events.push({
 ts: crTs,
 type: crLabel,
 ref: String(crRef),
-qty: rBoxes
+qty: rBoxes,
+by: whoOf(ret) || whoOf(ret.approval)
 });
 }
 }
@@ -446,9 +456,10 @@ if (aQty === 0) continue;
 adjustSum += aQty;
 events.push({
 ts: aTs,
-type: adj.reason || 'تسوية مخزون',
-ref: adj.note || adj.id || '—',
-qty: -aQty
+type: /^CNT-/.test(String(adj.id || '')) ? 'جرد: عجز' : (adj.reason || 'تسوية مخزون'),
+ref: /^CNT-/.test(String(adj.id || '')) ? (adj.note || 'جرد') : (adj.note || adj.id || '—'),
+qty: -aQty,
+by: whoOf(adj)
 });
 }
 }
@@ -460,6 +471,19 @@ if (!x || String(x.key) !== key || !toNumber(x.qty, 0)) return;
 events.push({ ts: parseTimestamp(x.at), type: 'جرد (علبة مفتوحة)', ref: x.ref || '—', qty: toNumber(x.qty, 0) });
 });
 
+var countInSum = 0;
+var cSess = safeReadJSON('nova-rx-stock-count-v1', []);
+if (Array.isArray(cSess)) cSess.forEach(function (cs) {
+if (!cs || !cs.plan || !Array.isArray(cs.plan.ins)) return;
+cs.plan.ins.forEach(function (pl) {
+if (!pl || !pl.done || String(pl.key) !== key) return;
+var q = toNumber(pl.qty, 0);
+if (!q) return;
+countInSum += q;
+events.push({ ts: parseTimestamp(cs.closedAt || cs.lockedAt || cs.startedAt), type: 'جرد: زيادة', ref: (cs.plan.note || 'جرد') + (pl.lot ? ' — ' + pl.lot : ''), qty: q, by: whoOf(cs) });
+});
+});
+
 var totalLotReceived = 0;
 for (var l = 0; l < lots.length; l++) {
 var lt = lots[l];
@@ -468,7 +492,7 @@ var recVal = lt.receivedQty != null ? lt.receivedQty : (lt.received != null ? lt
 totalLotReceived += toNumber(recVal, 0);
 }
 
-var openingQty = totalLotReceived - receiptQtySum - transfersInSum + supplierRetSum + adjustSum + transfersOutSum;
+var openingQty = totalLotReceived - receiptQtySum - transfersInSum + supplierRetSum + adjustSum + transfersOutSum - countInSum;
 var openingLabel = 'رصيد افتتاحي/يدوي';
 if (!lots.length && Number.isFinite(catalogStock) && catalogStock > 0) { openingQty = catalogStock; openingLabel = 'رصيد قائمة الأصناف'; }
 
@@ -698,7 +722,7 @@ html += '</tbody></table>';
 
 html += '<h3>حركة الصنف</h3>'
 + '<table><thead><tr>'
-+ '<th>التاريخ</th><th>النوع</th><th>المرجع</th><th>الكمية</th><th>الرصيد</th>'
++ '<th>التاريخ</th><th>النوع</th><th>المرجع</th><th>بواسطة</th><th>الكمية</th><th>الرصيد</th>'
 + '</tr></thead><tbody>';
 
 var showRows = timeline.rows.slice(0, MAX_TIMELINE_ROWS);
@@ -708,6 +732,7 @@ html += '<tr>'
 + '<td>' + esc(ev.isOpening ? '—' : fmtDateTime(ev.ts)) + '</td>'
 + '<td>' + esc(ev.type) + '</td>'
 + '<td>' + esc(ev.ref) + '</td>'
++ '<td>' + esc(ev.by || '—') + '</td>'
 + '<td dir="ltr">' + esc(fmtSignedQty(ev.qty)) + '</td>'
 + '<td dir="ltr">' + esc(fmtQty(ev.balance)) + '</td>'
 + '</tr>';
@@ -816,7 +841,7 @@ tlHtml = '<p class="nova-ic-note">مفيش حركات مسجلة للصنف ده
 } else {
 var visibleRows = timeline.rows.slice(0, MAX_TIMELINE_ROWS);
 tlHtml = '<div class="nova-ic-table-wrap"><table class="nova-ic-table"><thead><tr>'
-+ '<th>التاريخ</th><th>النوع</th><th>المرجع</th><th class="num">الكمية</th><th class="num">الرصيد</th>'
++ '<th>التاريخ</th><th>النوع</th><th>المرجع</th><th>بواسطة</th><th class="num">الكمية</th><th class="num">الرصيد</th>'
 + '</tr></thead><tbody>';
 for (var t = 0; t < visibleRows.length; t++) {
 var ev = visibleRows[t];
@@ -825,6 +850,7 @@ tlHtml += '<tr>'
 + '<td dir="ltr">' + esc(ev.isOpening ? '—' : fmtDateTime(ev.ts)) + '</td>'
 + '<td>' + esc(ev.type) + '</td>'
 + '<td>' + esc(ev.ref) + '</td>'
++ '<td>' + esc(ev.by || '—') + '</td>'
 + '<td class="num ' + qtyCls + '">' + esc(fmtSignedQty(ev.qty)) + '</td>'
 + '<td class="num">' + esc(fmtQty(ev.balance)) + '</td>'
 + '</tr>';
