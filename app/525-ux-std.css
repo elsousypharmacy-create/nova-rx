@@ -757,8 +757,8 @@ html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(2){width:1
 html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(3){width:110px}
 html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(4){width:72px}
 html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(5){width:104px}
-html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(6){width:150px}
-html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8){width:212px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(6){width:166px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8){width:226px}
 html body #novaPageView .nova-inv-panel .nova-invoice-row td.nova-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important}
 html body #novaPageView .nova-inv-panel .nova-invoice-row td[data-label="المرتجع"] .nova-ret-history>summary:not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important}
 html body #novaPageView .nova-inv-panel .nova-invoice-row td:is([data-label="الأصناف"],[data-label="العميل"]):not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
