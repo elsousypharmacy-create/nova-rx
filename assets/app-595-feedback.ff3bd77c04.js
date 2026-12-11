@@ -51,6 +51,7 @@ window.alert = function (msg) { toast(msg, 'error'); };
 
 var openDlg = null;
 function isEn() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
+function host() { var m; try { m = document.querySelectorAll('dialog:modal'); } catch (e) { m = document.querySelectorAll('dialog[open]'); } return m.length ? m[m.length - 1] : document.body; }
 function confirmBox(message, opts) {
 opts = opts || {};
 if (!document.body) return Promise.resolve(false);
@@ -118,7 +119,7 @@ no.addEventListener('click', function () { done(false); });
 x.addEventListener('click', function () { done(false); });
 bd.addEventListener('mousedown', function (e) { if (e.target === bd) done(false); });
 window.addEventListener('keydown', onKey, true);
-document.body.appendChild(bd);
+host().appendChild(bd);
 openDlg = { el: bd, done: done };
 (opts.danger ? no : yes).focus();
 });

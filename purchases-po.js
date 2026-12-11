@@ -1,5 +1,5 @@
 /* N29 / BUY-05 UI: local purchase orders + receiving (GRN). On-device only; never contacts a supplier.
-   Every state change asks the person to confirm (window.confirm) and passes {confirmed:true} to the store. */
+   Every state change asks the person to confirm (the app's own question box, nova-dialog.js) and passes {confirmed:true} to the store. */
 (function () {
   'use strict';
   var PO = window.NovaPurchaseOrders, L = window.NovaStockLedger;
@@ -12,11 +12,12 @@
   function say(m) { $('poStatus').textContent = m; }
   function err(e) { say(ERR[e.code] || ('خطأ: ' + (e.code || e.message))); }
   function lines(id) { return $(id).value.split('\n').map(function (s) { return s.split(',').map(function (x) { return x.trim(); }); }).filter(function (a) { return a.length > 1 || a[0]; }); }
+  function ask(text, opts) { return window.novaDialog && typeof window.novaDialog.confirm === 'function' ? window.novaDialog.confirm(text, opts) : Promise.resolve(window.confirm(text)); }
   function locked(fn) {
     function run() { window.NovaReceiptOperations.recover(localStorage); return fn(); }
     return navigator.locks?.request ? navigator.locks.request('nova-rx-stock', run) : Promise.resolve().then(run);
   }
-  function act(label, fn) { var b = el('button', label, 'row-action'); b.type = 'button'; b.onclick = async function () { if (b.disabled || !window.confirm(label + '؟')) return; b.disabled = true; try { await locked(fn); say('تم'); } catch (e) { err(e); } render(); }; return b; }
+  function act(label, fn) { var b = el('button', label, 'row-action'); b.type = 'button'; b.onclick = async function () { if (b.disabled || !(await ask(label + '؟', { title: label, ok: label }))) return; b.disabled = true; try { await locked(fn); say('تم'); } catch (e) { err(e); } render(); }; return b; }
   function render() {
     var box = $('poList'); box.textContent = '';
     var all = store.list(); if (!all.length) box.appendChild(el('p', 'لا توجد أوامر شراء محلية', 'hint'));
@@ -45,7 +46,7 @@
   };
   $('grnSave').onclick = async function () {
     var id = $('grnPo').value.trim();
-    if (!window.confirm('تأكيد استلام البضاعة وإضافتها للمخزون؟')) return;
+    if (!(await ask('تأكيد استلام البضاعة وإضافتها للمخزون؟', { title: 'استلام البضاعة', ok: 'استلم' }))) return;
     try {
       var inv = {}; lines('grnInvoice').forEach(function (a) { inv[a[0]] = Number(a[1]); });
       var grn = { ref: $('grnRef').value.trim(), invoice: { qty: inv }, lines: lines('grnLines').map(function (a) { return { code: a[0], lot: a[1], expiry: a[2], qty: Number(a[3]), cost: Number(a[4]) }; }) };

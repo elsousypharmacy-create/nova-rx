@@ -5,6 +5,7 @@
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { autoAnswer } from './ux/_dlg.mjs';
 
 const BASE = process.env.NOVA_URL || 'http://127.0.0.1:8765/';
 const PROD = 'https://nova-rx-api.elsousypharmacy.workers.dev';
@@ -36,7 +37,8 @@ async function open() {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => logs.push(m.text()));
-  page.on('dialog', (d) => d.accept());
+  let nativeDlg = 0; page.on('dialog', (d) => { nativeDlg++; d.accept(); });
+  await autoAnswer(page);
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await (await page.addInitScript({ content: "try{var P=function(){localStorage.setItem('nova-rx-receipt-preview','1')},C=Storage.prototype.clear;Storage.prototype.clear=function(){C.call(this);if(this===localStorage)P()};P()}catch(e){}" }), page).addInitScript(() => {
     try {
@@ -46,7 +48,7 @@ async function open() {
   });
   await page.goto(origin + '/', { waitUntil: 'load' });
   await page.waitForFunction(() => window.novaBackendFlag && window.novaSales && window.novaPay, null, { timeout: 10000 });
-  return { ctx, page, errors, prodCalls, blocked, logs };
+  return { ctx, page, errors, prodCalls, blocked, logs, native: () => nativeDlg };
 }
 const openSettings = async (page) => {
   await page.evaluate(() => document.querySelector('.nova-tab[data-page=settings]').click());
@@ -80,8 +82,11 @@ try {
 
   await t('flag ON (this device): card shows production, token kept in sessionStorage only', async () => {
     await openSettings(page);
+    await page.waitForFunction(() => window.novaDialog, null, { timeout: 10000 });
     await page.locator('#novaBackendToggle').click();
-    assert.equal(await page.evaluate(() => localStorage.getItem('novaBackend.enabled')), 'true');
+    await page.waitForFunction(() => localStorage.getItem('novaBackend.enabled') === 'true', null, { timeout: 5000 });
+    assert.ok((await page.evaluate(() => window.__novaDlgSeen || [])).some((x) => /تفعيل الربط/.test(x)), 'the app asked in its own box');
+    assert.equal(s.native(), 0, 'no browser confirm');
     assert.equal(await page.locator('#novaBackendState').getAttribute('data-state'), 'on');
     assert.match(await page.locator('#novaBackendState').innerText(), /nova-rx-api\.elsousypharmacy\.workers\.dev/);
     assert.match(await page.locator('#novaBackendState').innerText(), /الإنتاج/);

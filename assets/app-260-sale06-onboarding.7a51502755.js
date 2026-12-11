@@ -81,7 +81,7 @@ cur.innerHTML='<p id="novaOnbTenantState" data-status="'+esc(t.status)+'">الص
 var on=function(sel,fn){var b=cur.querySelector(sel);if(b)b.onclick=fn};
 on('#novaOnbRefresh',function(){show(t.id)});
 on('#novaOnbSkipImport',function(){run(function(){return skipImport(t.id)},'تم تخطّي خطوة الاستيراد.',t.id)});
-on('#novaOnbDisable',function(){if(typeof confirm==='function'&&!confirm('تعطيل هذه الصيدلية؟ البيانات تفضل محفوظة ويمكن إعادة التفعيل.'))return;run(function(){return disable(t.id)},'تم التعطيل. لم يُمسح أي شيء.',t.id)});
+on('#novaOnbDisable',function(){var q='تعطيل هذه الصيدلية؟ البيانات تفضل محفوظة ويمكن إعادة التفعيل.',go=function(y){if(y)run(function(){return disable(t.id)},'تم التعطيل. لم يُمسح أي شيء.',t.id)};if(window.novaDialog&&typeof window.novaDialog.confirm==='function')window.novaDialog.confirm(q,{title:'تعطيل الصيدلية',ok:'عطّل',danger:true}).then(go);else go(typeof confirm!=='function'||confirm(q))});
 on('#novaOnbEnable',function(){run(function(){return enable(t.id)},'تمت إعادة التفعيل.',t.id)})})}
 function run(fn,okMsg,id){if(busy)return;busy=true;return fn().then(function(r){say(r,okMsg);busy=false;return show(r&&r.ok?(r.tenantId||id):id)},function(){busy=false;say(null)})}
 el.querySelector('#novaOnbCreate').onclick=function(){var pw=el.querySelector('#novaOnbPass');var input={tenantId:el.querySelector('#novaOnbTenant').value,name:el.querySelector('#novaOnbName').value,branches:el.querySelector('#novaOnbBranches').value,username:el.querySelector('#novaOnbUser').value,password:pw.value};pw.value='';

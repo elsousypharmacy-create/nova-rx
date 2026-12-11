@@ -9,6 +9,7 @@
   var SEARCH_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 
   var EN = {
+    'سلة المورد': 'Supplier cart', 'أضف للسلة': 'Add to cart',
     'الموردين': 'Suppliers',
     'الرصيد': 'Stock',
     'منخفض': 'Low',
@@ -312,7 +313,7 @@
         }
         b.disabled=true;b.textContent=tr('جارٍ مراجعة سلة المورد…');
         try {
-          var r=await provider().addToSupplierCart({supplierId:row.supplierId,productId:row.supplierProductId,sellerId:row.sellerId,quantity:qty,price:row.unitPrice,query:row.productName},function(p){return window.confirm(row.supplierName+' — '+(row.sellerName||'')+'\n'+row.productName+'\n'+tr('في السلة')+': '+p.before+' + '+p.quantity+' = '+p.target+'\n'+tr('تأكيد الإضافة الفعلية لسلة المورد؟'));});
+          var r=await provider().addToSupplierCart({supplierId:row.supplierId,productId:row.supplierProductId,sellerId:row.sellerId,quantity:qty,price:row.unitPrice,query:row.productName},function(p){var q=row.supplierName+' — '+(row.sellerName||'')+'\n'+row.productName+'\n'+tr('في السلة')+': '+p.before+' + '+p.quantity+' = '+p.target+'\n'+tr('تأكيد الإضافة الفعلية لسلة المورد؟');return window.novaDialog&&typeof window.novaDialog.confirm==='function'?window.novaDialog.confirm(q,{title:tr('سلة المورد'),ok:tr('أضف للسلة')}):window.confirm(q);});
           if(r.ok&&r.state==='verified') {b.textContent=tr('تم التأكد من الإضافة عند المورد');return;}
           if(r.state==='cancelled'){b.textContent=tr('إضافة لسلة المورد');b.disabled=false;return;}
           throw new Error(r.error||'cart-readback-unavailable');

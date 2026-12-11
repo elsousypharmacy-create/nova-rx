@@ -67,6 +67,8 @@
      Tab stays inside. While it is open no other key reaches the page (the sale screen's F-keys, the receiving form). */
   var openDlg = null;
   function isEn() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
+  // a page's own modal <dialog> sits in the browser's top layer and makes the rest of the page dead to clicks: the box goes inside it
+  function host() { var m; try { m = document.querySelectorAll('dialog:modal'); } catch (e) { m = document.querySelectorAll('dialog[open]'); } return m.length ? m[m.length - 1] : document.body; }
   function confirmBox(message, opts) {
     opts = opts || {};
     if (!document.body) return Promise.resolve(false);
@@ -134,7 +136,7 @@
       x.addEventListener('click', function () { done(false); });
       bd.addEventListener('mousedown', function (e) { if (e.target === bd) done(false); });
       window.addEventListener('keydown', onKey, true);
-      document.body.appendChild(bd);
+      host().appendChild(bd);
       openDlg = { el: bd, done: done };
       (opts.danger ? no : yes).focus();
     });

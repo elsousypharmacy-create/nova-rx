@@ -4,6 +4,7 @@
 export async function autoAnswer(page, yes = true) {
   await page.addInitScript((accept) => {
     const watch = () => new MutationObserver(() => {
+      if (window.__novaDlgManual) return; // the test answers this one itself (keys)
       const b = document.getElementById(accept ? 'novaDlgOk' : 'novaDlgCancel');
       if (!b || b.dataset.autoAnswer) return;
       b.dataset.autoAnswer = '1';

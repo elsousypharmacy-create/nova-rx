@@ -44,7 +44,7 @@
     var key=cartKey(line);if(cartInflight.has(key))return cartInflight.get(key);
     var task=(async function(){
       var plan=await prepareCart(line.supplierId,line);if(!plan.ok)throw new Error(plan.error||'cart-preview-failed');
-      if(!confirmAddition(plan))return {ok:false,state:'cancelled'};
+      if(!(await confirmAddition(plan)))return {ok:false,state:'cancelled'};
       return applyPreparedCart(line.supplierId,line,plan);
     })();cartInflight.set(key,task);task.then(function(){cartInflight.delete(key);},function(){cartInflight.delete(key);});return task;
   }
