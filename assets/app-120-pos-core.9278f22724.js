@@ -2248,7 +2248,7 @@ if (window.novaStock && window.novaStock.hasLots(window.novaStock.keyOf(line))) 
 const pick = window.novaStock.fefoPick(window.novaStock.keyOf(line), window.novaStock.boxQty(line), { skipBoxes: priorBoxesForLine(line) });
 if (pick.ok) {
 line._lots = pick.picks; line.lot = pick.lot; line.expiry = pick.expiry;
-const lotSummary = pick.picks.map(p => /^9999-12/.test(p.expiry || "") ? `${escH(lotDisplay(p.lot))}${pick.picks.length > 1 ? " ×" + p.qty : ""}` : `${escH(lotDisplay(p.lot))} (${escH(p.expiry)}${pick.picks.length > 1 ? " ×" + p.qty : ""})`).join("، ");
+const lotSummary = pick.picks.map(p => /^9999-12/.test(p.expiry || "") ? `${escH(lotDisplay(p.lot))}${pick.picks.length > 1 ? " ×" + p.qty : ""}` : `<bdi>${escH(lotDisplay(p.lot))}</bdi> (<bdi dir="ltr">${escH(/^\d{4}-\d{2}/.test(p.expiry || "") ? p.expiry.slice(5, 7) + "/" + p.expiry.slice(0, 4) : p.expiry)}</bdi>${pick.picks.length > 1 ? " ×" + p.qty : ""})`).join("، ");
 lotHtml = `<div class="item-lot" data-fefo-lot="${escH(pick.lot)}" data-fefo-expiry="${escH(pick.expiry)}" style="font-size:12px;color:#93c5fd;margin-top:2px">تشغيلة: ${lotSummary}</div>`;
 if (pick.hasNearExpiry) {
 const w = pick.nearExpiry[0];
