@@ -162,7 +162,7 @@ ct.className = ''; ct.title = '';
 if (!L.length) { ct.textContent = ''; return; }
 if (x) parts.push(x);
 L.forEach(function (l) { u += Number(l.qty) || 0; if (!S) { unk++; return; } var k = S.keyOf(l), q = S.boxQty(l), pk = S.hasLots(k) ? S.fefoPick(k, q, { skipBoxes: skip[k] || 0 }) : null; if (!pk || !pk.ok) { unk++; return; } skip[k] = (skip[k] || 0) + q; pk.picks.forEach(function (p) { cost += p.qty * (Number(p.cost) || 0); }); });
-if (u) parts.push(u + ' وحدة');
+if (u) parts.push(u === 2 ? 'وحدتان' : u + (u > 2 && u < 11 && u % 1 === 0 ? ' وحدات' : ' وحدة'));
 if (cost > 0 && unk) parts.push('مكسب: تكلفة ناقصة'); else if (cost > 0) { var rev = t - mny(dv), m = Math.round((rev - cost) * 100) / 100, pc = rev > 0 ? Math.round(m / rev * 100) : 0; parts.push((m <= 0 ? 'خسارة ' + (-m).toFixed(2) : 'مكسب ' + m.toFixed(2) + ' (' + pc + '%)') ); if (m <= 0) ct.className = 'nx-loss'; }
 ct.textContent = parts.join(' · ');
 };
@@ -184,7 +184,7 @@ var d = document, W = [
 ['راجع الدفع', 'Check the payment'], ['توصيل للعميل', 'Home delivery'], ['اختر عميل', 'Choose customer'], ['محفظة كاش', 'Cash wallet'],
 ['إنستاباي', 'InstaPay'], ['نوع المحفظة', 'Wallet type'], ['نوع الخصم', 'Discount type'], ['إلغاء الخصم', 'Remove discount'],
 ['المتبقي', 'Remaining'], ['مكسب', 'Profit'], ['خسارة', 'Loss'], ['خصم', 'Discount'], ['محفظة', 'Wallet'], ['نقدي', 'Cash'],
-['بطاقة', 'Card'], ['آجل', 'Credit'], ['وحدة', 'unit(s)'], ['ج.م', 'EGP']
+['بطاقة', 'Card'], ['آجل', 'Credit'], ['وحدتان', '2 units'], ['وحدات', 'units'], ['وحدة', 'unit(s)'], ['ج.م', 'EGP']
 ], AR = /[؀-ۿ]/, SEL = '#nxSaleBar,#nxPayAdd,#btnCheckout,#btnSaleLabels,#uxDiscOne,#nxDiscBtn,#nxDlv,#nxWalletAmt,label[for="nxWalletAmt"],.nx-seg,.nx-wseg,.nx-dl-t,.nx-dl-x', ATT = ['placeholder', 'title', 'aria-label'];
 function tr(s) {
 if (!AR.test(s)) return s;
@@ -213,3 +213,22 @@ if (m.type === 'attributes') return fix(m.target);
 }).observe(d.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATT });
 })();
 
+(function () {
+var $ = function (id) { return document.getElementById(id); }, wide = function () { return document.documentElement.classList.contains('nx-sale-bar'); };
+var tb = $('invoiceTableBody'), row = $('discountRow'), lp = $('novaLabelsPanel'), was = !!(lp && lp.classList.contains('open'));
+function disc() { var d = $('nxDiscLine'); if (d && !d.hidden && (!(tb && tb.querySelector('tr')) || (row && row.style.display === 'none'))) d.hidden = true; }
+var mo = new MutationObserver(disc);
+if (tb) mo.observe(tb, { childList: true });
+if (row) mo.observe(row, { attributes: true, attributeFilter: ['style'] });
+disc();
+if (lp) new MutationObserver(function () {
+var open = lp.classList.contains('open'); if (open === was) return; was = open;
+if (open || !wide() || (document.body.dataset.activePage || 'sale') !== 'sale') return;
+var back = function () {
+var a = document.activeElement, s = $('mainSearchInput');
+if (!s || lp.classList.contains('open') || document.querySelector('.nova-dlg-ov,.modal-overlay.active')) return;
+if (!a || a === document.body || lp.contains(a) || a.id === 'btnSaleLabels' || a.id === 'btnSaleMore' || (a.closest && a.closest('[role=menu],#novaMoreSheet'))) s.focus();
+};
+[0, 120, 400].forEach(function (t) { setTimeout(back, t); });
+}).observe(lp, { attributes: true, attributeFilter: ['class'] });
+})();
