@@ -29,7 +29,9 @@ for (const vp of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
   await page.addInitScript(() => { try { localStorage.setItem('nova-rx-language', 'ar'); } catch {} });
   await page.goto(BASE + '/index.html', { waitUntil: 'load' });
   await page.waitForSelector('#mainSearchInput');
-  await page.evaluate(() => { const p = window.NOVA_DEMO.products; p[0].stock = 0; p[1].stock = 120; p[2].stock = 28; });
+  await page.evaluate(() => { const p = window.NOVA_DEMO.products; p[0].stock = 0; p[1].stock = 120; p[2].stock = 28;
+    // PHASE3: «low» means under the item's minimum; give p[2] a minimum of 30 and p[1] one of 30 (120 stays ok)
+    const k = (x) => String(window.novaStock.keyOf(x)); localStorage.setItem('nova-rx-item-limits-v1', JSON.stringify({ [k(p[2])]: { min: 30, max: 60, shelf: '' }, [k(p[1])]: { min: 30, max: 60, shelf: '' } })); });
   await page.evaluate(() => document.querySelector('.nova-tab[data-page=products]').click());
   await page.waitForSelector('#novaLowKpi');
   const tag = `[${vp.width}x${vp.height}] `;

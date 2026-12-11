@@ -251,6 +251,32 @@
     return out;
   }
 
+  /* PHASE3: the shortage list for the owner dashboard and the purchases page, from the one rule in
+     window.novaReorderMin (app/130): an item is short only when its stock is under its minimum. The minimum
+     is the pharmacist's own one, else 7 days of what it sold in the last 30 days (max = 21 days). An item
+     that did not sell in 30 days and has no minimum of its own is not a shortage. */
+  function reorderList() {
+    var products = getProducts(), items = [], tracked = 0, out = 0, i;
+    if (typeof window.novaReorderMin !== 'function') return null;
+    for (i = 0; i < products.length; i++) {
+      var p = products[i];
+      if (!p) continue;
+      var n = typeof window.novaStockNow === 'function' ? window.novaStockNow(p) : null;
+      if (n === null || n === undefined || n === '' || !isFinite(Number(n))) continue;
+      n = Number(n); tracked += 1;
+      var r = window.novaReorderMin(p);
+      if (r.min === null || !(n < r.min)) continue;
+      if (n <= 0) out += 1;
+      items.push({
+        id: String(p.barcode || keyOf(p) || p.name || ''), code: String(p.barcode || keyOf(p) || ''), name: String(p.name || ''), unit: 'pack',
+        stock: n, minStock: r.min, idealStock: r.max, dailySales: Math.round(r.daily * 1000) / 1000, observedDays: 30,
+        sold30: Math.round(r.daily * 3000) / 100, ownLimit: !!r.own, price: Number(p.price) || null
+      });
+    }
+    items.sort(function (a, b) { return (a.stock - a.minStock) - (b.stock - b.minStock) || b.sold30 - a.sold30; });
+    return { at: Date.now(), items: items, tracked: tracked, out: out, rule: 'sales30' };
+  }
+
   function shelfOf(key) {
     return getEntry(key).shelf;
   }
@@ -261,6 +287,7 @@
     suggest: suggestLimits,
     below: computeBelow,
     above: computeAbove,
+    reorder: reorderList,
     shelfOf: shelfOf
   };
 

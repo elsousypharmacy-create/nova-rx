@@ -339,6 +339,11 @@
           }
         }
       }
+      // PHASE3: the shortage count and list follow the one rule in novaItemLimits.reorder (sales + minimum),
+      // not «under 30 boxes», so the dashboard and the purchases list show the same items.
+      var RL = null;
+      try { RL = window.novaItemLimits && typeof window.novaItemLimits.reorder === 'function' ? window.novaItemLimits.reorder() : null; } catch (e) { RL = null; }
+      if (RL && Array.isArray(RL.items)) { lowItems = RL.items; lowCount = RL.items.length; outCount = RL.out || 0; }
       try {
         localStorage.setItem('nova-rx-device-low-v1', JSON.stringify({ at: nowMs, items: lowItems, tracked: trackedCount }));
       } catch (e) {}
