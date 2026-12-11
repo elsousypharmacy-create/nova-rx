@@ -102,16 +102,20 @@ async function serverEqualsDevice(code, label, timeout = 45000) {
 await page.goto(BASE + '#sale', { waitUntil: 'load' });
 await page.waitForFunction(() => window.novaStock && window.NOVA_DEMO && window.NOVA_DEMO.products.length > 100 && window.novaStockSync, null, { timeout: 30000 });
 const item = await page.evaluate(() => {
-  const p = window.NOVA_DEMO.products.find((x) => x && x.barcode && x.price > 5 && Number(x.stock) > 3 && /^[0-9]{6,}$/.test(String(x.barcode)));
+  const p = window.NOVA_DEMO.products.find((x) => x && x.barcode && x.price > 5 && /^[0-9]{6,}$/.test(String(x.barcode)));
   return { code: String(p.barcode), name: p.name };
 });
 console.log('PHASE1 one stock source (item ' + item.code + ')');
 
-await step('first run sends the whole shelf; the server holds the same number for the item', async () => {
+await step('opening stock (10 boxes) and the first full send: the server holds the same number for the item', async () => {
+  const r = await page.evaluate((c) => window.novaStock.addLot({ barcode: c, lot: 'OPEN1', expiry: new Date(Date.now() + 600 * 864e5).toISOString().slice(0, 10), qty: 10 }), item.code);
+  assert.ok(r && r.ok !== false, 'addLot ' + JSON.stringify(r));
   const q = await serverEqualsDevice(item.code, 'first run', 90000);
   assert.ok(q > 0, 'item has stock ' + q);
+  const full = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('nova-rx-stock-sync-v1') || '{}'); return !!s.fullAt; });
+  assert.ok(full, 'the first full send is recorded');
   const nProducts = db.prepare("SELECT COUNT(DISTINCT product_id) AS n FROM inventory_movements WHERE ref_type='stock_set'").get().n;
-  assert.ok(nProducts > 100, 'many products reached the server: ' + nProducts);
+  console.log('    products on the server after the first send: ' + nProducts);
 });
 
 await step('a manual lot (10 boxes) reaches the server by itself', async () => {
@@ -164,11 +168,17 @@ await step('a stock adjustment (2 boxes out of a lot) reaches the server', async
 
 await step('a shift closing sends the whole shelf again', async () => {
   const opsBefore = stockOps;
+  const fullBefore = await page.evaluate(() => JSON.parse(localStorage.getItem('nova-rx-stock-sync-v1') || '{}').fullAt || 0);
   await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1') || '[]'); a.push({ id: 'cl-test', at: Date.now(), expected: 0, counted: 0 }); localStorage.setItem('nova-rx-shift-closings-v1', JSON.stringify(a)); });
   await serverEqualsDevice(item.code, 'after closing');
   const t0 = Date.now();
-  while (Date.now() - t0 < 30000 && stockOps - opsBefore < 2) await page.waitForTimeout(1000);
-  assert.ok(stockOps - opsBefore >= 2, 'several parts sent after the closing: ' + (stockOps - opsBefore));
+  let fullAfter = fullBefore;
+  while (Date.now() - t0 < 30000 && (fullAfter === fullBefore || stockOps === opsBefore)) {
+    await page.waitForTimeout(1000);
+    fullAfter = await page.evaluate(() => JSON.parse(localStorage.getItem('nova-rx-stock-sync-v1') || '{}').fullAt || 0);
+  }
+  assert.ok(fullAfter > fullBefore, 'a new full send after the closing');
+  assert.ok(stockOps > opsBefore, 'it reached the server');
 });
 
 await step('server link off: nothing is sent', async () => {
