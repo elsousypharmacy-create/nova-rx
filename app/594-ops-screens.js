@@ -13140,7 +13140,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
   window.novaToolsHub = { render: render, open: open, TOOLS: TOOLS, GROUPS: GROUPS };
   if (document.body && document.body.dataset.activePage === 'tools') render();
 })();
-// PHASE4 (11 Dec 2026): «استيراد من Excel» next to «إضافة عميل». The importer itself (/customer-import.mjs) loads only on click.
+// PHASE4 (11 Dec 2026): «استيراد عملاء» next to «إضافة عميل». The importer itself (/customer-import.mjs) loads only on click.
 (function () {
   'use strict';
   function place() {
@@ -13155,7 +13155,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
       b.className = 'btn btn-secondary nova-cust-import';
       if (!document.getElementById('novaCustImport')) b.id = 'novaCustImport';
       b.style.minHeight = '44px';
-      b.textContent = en ? 'Import from Excel' : 'استيراد من Excel';
+      b.textContent = en ? 'Import customers' : 'استيراد عملاء';
       b.title = en ? 'Customers and what they owe, from the old program' : 'العملاء وديونهم من البرنامج القديم';
       b.addEventListener('click', function (e) {
         var me = e.currentTarget;

@@ -13090,7 +13090,7 @@ b.type = 'button';
 b.className = 'btn btn-secondary nova-cust-import';
 if (!document.getElementById('novaCustImport')) b.id = 'novaCustImport';
 b.style.minHeight = '44px';
-b.textContent = en ? 'Import from Excel' : 'استيراد من Excel';
+b.textContent = en ? 'Import customers' : 'استيراد عملاء';
 b.title = en ? 'Customers and what they owe, from the old program' : 'العملاء وديونهم من البرنامج القديم';
 b.addEventListener('click', function (e) {
 var me = e.currentTarget;
