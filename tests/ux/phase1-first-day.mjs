@@ -188,6 +188,8 @@ await step(page, 'day report opens and shows the day', async () => {
   assert.ok(await rep.isVisible(), 'report preview is visible on screen');
   const txt = await rep.innerText();
   assert.match(txt, /120/, 'report shows the 120 sale and refund');
+  assert.match(txt, /عدد الفواتير\s+1(?!\d)/, 'report counts the one invoice of the shift');
+  assert.ok(await page.locator('#novaDayReport .nova-dr-head').isVisible() && (await page.locator('#novaDayReport .nova-dr-head').boundingBox()).y >= 0, 'report opens at its top (pharmacy name visible)');
   assert.ok(await overflow(page) <= 1, 'report sideways scroll');
   if (process.env.CI) { const b = (await page.screenshot({ type: 'jpeg', quality: 60 })).toString('base64'); console.log('PHASE1-OK-SHOT day-report BEGIN\n' + b.match(/.{1,4000}/g).join('\n') + '\nPHASE1-OK-SHOT day-report END'); }
   // what the printer gets: only the report, not the app behind it

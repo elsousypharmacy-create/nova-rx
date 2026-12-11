@@ -48,9 +48,9 @@ const sales=Array.isArray(opts.sales)?opts.sales:(hasSales?(window.novaSales.uiL
 const rets=Array.isArray(opts.returns)?opts.returns:(window.novaSales?(window.novaSales.uiReturns?window.novaSales.uiReturns():window.novaSales.returns()):[]);
 let salesById=null;
 const getById=()=>{if(salesById)return salesById;salesById=Object.create(null);for(let i=0;i<sales.length;i++){const s=sales[i];if(s&&s.id!=null)salesById[String(s.id)]=s}return salesById};
-let cashSales=0,cardSales=0,walletSales=0;
+let cashSales=0,cardSales=0,walletSales=0,count=0,vat=0;
 for(let i=0;i<sales.length;i++){
-const x=sales[i];if(!x||!inWin(toMs(x.at)))continue;
+const x=sales[i];if(!x||!inWin(toMs(x.at)))continue;count++;vat+=Number(x.vat)||0;
 if(Array.isArray(x.tenders)&&x.tenders.length){
 for(let j=0;j<x.tenders.length;j++){const t=x.tenders[j];if(!t)continue;const a=Number(t.amount)||0;if(t.method==='cash')cashSales+=a;else if(t.method==='card')cardSales+=a;else if(t.method==='wallet'||t.method==='instapay'||t.method==='fawry')walletSales+=a}
 }else{
@@ -74,7 +74,7 @@ let vaultOut=0,hasVaultOut=false;
 try{const rawVm=localStorage.getItem('nova-rx-vault-moves-v1'),vm=rawVm?JSON.parse(rawVm):null;if(Array.isArray(vm)){hasVaultOut=true;for(let i=0;i<vm.length;i++){const m=vm[i];if(!m||m.type!=='drawer_in'||!inWin(toMs(m.at)))continue;const vc=(typeof m.amountCents==='number'&&Number.isFinite(m.amountCents))?Math.max(0,Math.round(m.amountCents)):Math.max(0,Math.round((Number(m.amount)||0)*100));vaultOut+=vc}vaultOut/=100}}catch(e){}
 const drawer=cashSales-cashReturns;
 const expected=Math.round((shiftFloat+drawer+cashDebt-cashOut-vaultOut)*100)/100;
-return {isOpen,openedAt,from,float:shiftFloat,cashSales,cardSales,walletSales,cashReturns,cashDebt,cashOut,vaultOut,drawer,expected,available:hasSales||hasCashOut||hasVaultOut};
+return {isOpen,openedAt,from,float:shiftFloat,count,vat:Math.round(vat*100)/100,cashSales,cardSales,walletSales,cashReturns,cashDebt,cashOut,vaultOut,drawer,expected,available:hasSales||hasCashOut||hasVaultOut};
 };
 window.novaWantCard=function(id){
 var b=typeof document!=='undefined'&&document.body,d=b&&b.dataset;if(!d)return false;
@@ -442,7 +442,7 @@ if(isShiftView){
 dr=window.novaDrawerExpected({nowMs:nowD.getTime()});
 split.cash=dr.cashSales;split.card=dr.cardSales;split.wallet=dr.walletSales;
 const g=dr.cashSales+dr.cardSales+dr.walletSales;
-window.__novaRepData={per,vat:0,sales:g,returns:dr.cashReturns,net:g-dr.cashReturns,count:0,split,shiftCashSales:dr.cashSales,shiftCardSales:dr.cardSales,shiftWalletSales:dr.walletSales,cashReturns:dr.cashReturns,drawer:dr.drawer,cashDebt:dr.cashDebt,cashOut:dr.cashOut,vaultOut:dr.vaultOut||0,float:dr.float,expected:dr.expected,counted:null,shiftClosedNow:!dr.isOpen};
+window.__novaRepData={per,vat:dr.vat||0,sales:g,returns:dr.cashReturns,net:g-dr.cashReturns,count:dr.count||0,split,shiftCashSales:dr.cashSales,shiftCardSales:dr.cardSales,shiftWalletSales:dr.walletSales,cashReturns:dr.cashReturns,drawer:dr.drawer,cashDebt:dr.cashDebt,cashOut:dr.cashOut,vaultOut:dr.vaultOut||0,float:dr.float,expected:dr.expected,counted:null,shiftClosedNow:!dr.isOpen};
 }else{
 const sv0=window.novaSales?(window.novaSales.listRO?window.novaSales.listRO():window.novaSales.list()):[];svAny=sv0.length||(window.novaStock&&window.novaStock._fold&&window.novaStock._fold.state().count)||0;
 const lastClose=(()=>{try{const a=JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1')||'[]');return Array.isArray(a)&&a.length?Number(a[a.length-1].at)||0:0}catch(e){return 0}})();
@@ -558,7 +558,7 @@ document.body.appendChild(ov);const rel=dlgA11y(ov);const close=()=>{document.bo
 function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}}document.addEventListener('keydown',key,true);
 ov.querySelectorAll('[data-dlg-close]').forEach(x=>x.addEventListener('click',close));ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
 ov.querySelector('#novaDayPrintGo').addEventListener('click',()=>{const msg=ov.querySelector('#novaDayPrintMsg');msg.textContent='';document.body.classList.add('nova-printing-report');let tm=null;const done=()=>{if(tm){clearTimeout(tm);tm=null}document.body.classList.remove('nova-printing-report');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);try{if(typeof window.print!=='function')throw new Error('blocked');window.print()}catch(e){done();msg.textContent=tr('الطباعة محجوبة على هذا المتصفح — يمكنك الحفظ أو التصوير من المعاينة','Printing is blocked on this browser — you can save or screenshot from the preview')}finally{tm=setTimeout(done,window.__novaPrintFallbackMs||60000)}});
-ov.querySelector('#novaDayPrintGo').focus();};
+ov.querySelector('#novaDayPrintGo').focus({preventScroll:true});};
 const sp=_gi('novaShiftPrint');if(sp)sp.addEventListener('click',()=>{if(window.__novaShiftNoteOk&&!window.__novaShiftNoteOk()){const n=_gi('novaShiftNote');if(n)n.focus();return}openDayReportPreview()});
 const pd=document.getElementById('novaPrintDay');if(pd)pd.onclick=openDayReportPreview;
 if(window.novaBackendFlag)window.novaBackendFlag.mount(_gi('novaBackendCard'));
