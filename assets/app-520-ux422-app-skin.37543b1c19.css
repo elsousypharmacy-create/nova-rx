@@ -77,12 +77,11 @@ html body :is(#novaPageView,.app>main,dialog,.rcv-ov) :is(.btn-primary,button.pr
 html body :is(#novaPageView,.app>main,dialog,.rcv-ov) :is(.btn-primary,button.primary,.rcv-btn.primary):disabled{background:var(--ds-surface-2)!important;border:1px solid var(--ds-border)!important;color:#6b7785!important}
 html body :is(#novaPageView,.app>main,dialog,.rcv-ov) :is(.btn-secondary,button.secondary,a.secondary,.rcv-btn:not(.primary)):not(.close):not(.row-action):not(.chip){background:var(--ds-surface-2)!important;border:1px solid var(--ds-border)!important;color:var(--ds-text)!important}
 html body :is(#novaPageView,.app>main,dialog,.rcv-ov) :is(.btn-secondary,button.secondary,a.secondary,.rcv-btn:not(.primary)):not(.close):not(.row-action):not(.chip):not(:disabled):hover{background:var(--ds-surface-3)!important;border-color:#4a8aa6!important;color:#fff!important}
-.btn-sm{min-height:var(--ds-h-sm)}@media(max-width:640px){.btn-sm{min-height:var(--ds-h)}}
 :is(#novaPageView,.nova-page-view,.pos-root) .btn-checkout:not(:disabled),#checkoutModal #btnConfirmPayment:not(:disabled){background:#1e9a60!important;border-color:#55d497!important;color:#fff!important;font-size:20px!important;font-weight:800!important;box-shadow:0 4px 16px rgba(30,154,96,.38)!important}
 #checkoutModal #btnConfirmPayment:disabled{background:var(--ds-surface-2,#20262d)!important;border-color:var(--ds-border,#343b44)!important;color:#6b7785!important;opacity:.65!important;cursor:not-allowed!important;box-shadow:none!important}
 :is(#novaPageView,.nova-page-view,.pos-root) .btn-checkout:hover:not(:disabled),#checkoutModal #btnConfirmPayment:hover:not(:disabled){background:#23ad6c!important}
 #checkoutModal #btnConfirmPayment{min-height:52px}
-#checkoutModal .modal-content,#checkoutModal [role="dialog"]{display:flex!important;flex-direction:column!important;max-height:92dvh!important;overflow:hidden!important}
+#checkoutModal [role="dialog"]{display:flex!important;flex-direction:column!important;max-height:92dvh!important;overflow:hidden!important}
 #checkoutModal .modal-body{overflow-y:auto!important;flex:1 1 auto!important;min-height:0!important}
 #checkoutModal .modal-footer{position:sticky!important;bottom:0!important;flex:0 0 auto!important;background:var(--ds-bg,#14181d)!important;border-top:1px solid var(--ds-border,#343b44)!important;z-index:2}
 #checkoutModal .pay-methods{flex-wrap:wrap!important}
@@ -161,8 +160,6 @@ html body .nova-nav .nova-tab[hidden],html:not(.nova-nav-ready) body .nova-nav .
 html body .nova-nav .nova-tab.nova-tab-gear{min-width:44px;padding-inline:10px!important;justify-content:center}
 .nova-tab-gear::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/20px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/20px no-repeat}
 .nova-inv-panel>div{max-height:none!important;overflow:visible!important}
-@media(min-width:801px){
-}
 .nx-src{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important;border:0!important}
 .nx-i{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;margin-inline:8px 0;vertical-align:middle;border:1px solid #55616d;border-radius:50%;color:#a4adb7;font:italic 700 13px/1 Georgia,"Times New Roman",serif;cursor:help;-webkit-tap-highlight-color:transparent;flex:none}
 html body button.nx-i,html body #novaPageView button.nx-i,html body #novaPageView .nova-page-header button.nx-i{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;border-radius:50%!important}
@@ -237,7 +234,7 @@ html[data-nova-theme=light] .pos-root .top-header,html[data-nova-theme=light] .p
 html[data-nova-theme=light] .pos-root .top-header button:not(.btn-primary):not(.nova-btn-danger){background:#f0f2f5!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
 html[data-nova-theme=light] .pharmacy-banner-copy strong{color:#1d1d1f!important}
 html[data-nova-theme=light] .pharmacy-banner-copy span{color:#6e7781!important}
-html[data-nova-theme=light] .main-search-input,html[data-nova-theme=light] .search-container .main-search-box,html[data-nova-theme=light] #novaPageView .nova-page-search,html[data-nova-theme=light] #novaPageView .nova-field{background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
+html[data-nova-theme=light] .main-search-input,html[data-nova-theme=light] #novaPageView .nova-page-search,html[data-nova-theme=light] #novaPageView .nova-field{background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
 html[data-nova-theme=light] .search-mode-tag{background:#e6f4fa!important;color:#005f8a!important;border-color:#b8ddec!important}
 html[data-nova-theme=light] .suggestions-dropdown{background:#ffffff!important;border-color:#d5dbe2!important;box-shadow:0 12px 32px rgba(0,0,0,.12)!important}
 html[data-nova-theme=light] .suggestion-item{background:#ffffff!important;color:#1d1d1f!important;border-bottom-color:#eef1f5!important}
@@ -245,7 +242,6 @@ html[data-nova-theme=light] .suggestion-item:hover,html[data-nova-theme=light] .
 html[data-nova-theme=light] .invoice-table th,html[data-nova-theme=light] #novaPageView table th{background:#f0f2f5!important;color:#525c68!important;border-color:#e2e6ec!important}
 html[data-nova-theme=light] .invoice-table td,html[data-nova-theme=light] #novaPageView table td{background:#ffffff!important;color:#1d1d1f;border-color:#eef1f5!important}
 html[data-nova-theme=light] .invoice-table .item-title{color:#1d1d1f!important}
-html[data-nova-theme=light] .invoice-table .item-sub,html[data-nova-theme=light] .invoice-table .item-meta{color:#525c68!important}
 html[data-nova-theme=light] .qty-control,html[data-nova-theme=light] .qty-input{background:#f0f2f5!important;border-color:#d5dbe2!important;color:#1d1d1f!important}
 html[data-nova-theme=light] .qty-btn{background:#ffffff!important;color:#1d1d1f!important;border-color:#d5dbe2!important}
 html[data-nova-theme=light] .input-grp,html[data-nova-theme=light] .input-grp input{background:#ffffff!important;border-color:#d5dbe2!important;color:#1d1d1f!important}
@@ -265,14 +261,13 @@ html[data-nova-theme=light] body.nova-rail .nova-rail-tiles>#btnClearInvoice,htm
 html[data-nova-theme=light] body.nova-rail .nova-rail-cust>#btnAddLoyalty{background:#e6f4fa!important;border-color:#98cde2!important;color:#00537a!important}
 html[data-nova-theme=light] body.nova-rail .nova-rail-cust>#btnAddLoyalty .nx-rail-sub,html[data-nova-theme=light] body.nova-rail .nova-rail-cust>#btnAddLoyalty .nx-k{color:#0b5f85!important}
 html[data-nova-theme=light] #novaCustCard{background:#e6f4fa!important;border-color:#76b8d5!important;color:#1d1d1f!important}
-html[data-nova-theme=light] .unit-seg{background:#f0f2f5!important;border-color:#d5dbe2!important}
 html[data-nova-theme=light] .unit-seg-btn{color:#1d1d1f!important;border-color:#d5dbe2!important}
 html[data-nova-theme=light] .unit-seg-btn[aria-checked=true]{background:#0071a4!important;color:#ffffff!important}
 html[data-nova-theme=light] .unit-seg-btn[aria-checked=true] small{color:#e6f4fa!important}
 html[data-nova-theme=light] :is(#novaPageView,.nova-page-view,.pos-root) .btn-checkout:not(:disabled),html[data-nova-theme=light] #btnCheckout.btn-checkout:not(:disabled),html[data-nova-theme=light] #checkoutModal #btnConfirmPayment:not(:disabled){background:#16a34a!important;border-color:#15803d!important;color:#ffffff!important;box-shadow:0 4px 16px rgba(22,163,74,.28)!important}
 html[data-nova-theme=light] :is(#novaPageView,.nova-page-view,.pos-root) .btn-checkout:hover:not(:disabled),html[data-nova-theme=light] #btnCheckout.btn-checkout:hover:not(:disabled),html[data-nova-theme=light] #checkoutModal #btnConfirmPayment:hover:not(:disabled){background:#15803d!important}
 html[data-nova-theme=light] #btnCheckout.btn-checkout:disabled,html[data-nova-theme=light] #btnCheckout.btn-checkout:disabled:hover,html[data-nova-theme=light] .btn-checkout:disabled{background:#e8ecf0!important;border:1px dashed #b8c2cc!important;color:#525c68!important;box-shadow:none!important}
-html[data-nova-theme=light] .grand-total-val,html[data-nova-theme=light] #displayGrandTotal{color:#005f8a!important}
+html[data-nova-theme=light] #displayGrandTotal{color:#005f8a!important}
 html[data-nova-theme=light] #novaPageView .nova-setting-card{background:#ffffff!important;border-color:#e2e6ec!important;color:#1d1d1f!important;box-shadow:none!important}
 html[data-nova-theme=light] #novaPageView .nova-panel,html[data-nova-theme=light] #novaPageView .nova-kpi{background:#ffffff!important;border-color:#e2e6ec!important;color:#1d1d1f!important;box-shadow:0 1px 3px rgba(0,0,0,.06)!important}
 html[data-nova-theme=light] body #novaPageView .nova-set-nav{background:#ffffff!important;border-color:#e2e6ec!important;box-shadow:0 1px 3px rgba(0,0,0,.05)}
@@ -429,9 +424,6 @@ html[data-nova-theme=light] .nova-prod-cards .pc-name .nova-product-en-name{colo
 .nova-frac-pop{width:min(340px,calc(100vw - 16px));gap:12px;padding:14px}
 .nova-frac-units{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
 .nova-frac-unit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:8px 4px}
-.nova-frac-unit .nfu-name{font-size:16px;font-weight:800}
-.nova-frac-unit .nfu-price{font-size:14px;font-weight:700;opacity:.9}
-.nova-frac-unit .nfu-sub{font-size:11px;font-weight:600;opacity:.65}
 .nova-frac-custom{padding-top:12px}
 .nova-frac-row{display:flex;align-items:center;gap:14px}
 .nova-frac-stack{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}

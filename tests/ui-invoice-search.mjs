@@ -108,3 +108,5 @@ try {
 } finally {
   await browser.close();
 }
+// PHASE0 (11 Dec 2026): invoices list layout on the counter computer (1366 / 1440), same local server
+await import('./ux/phase0-invoices-layout.mjs');
