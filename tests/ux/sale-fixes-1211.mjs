@@ -134,7 +134,7 @@ try {
     await page.evaluate(() => { const k = 'nova-rx-sales-v1', a = JSON.parse(localStorage.getItem(k) || '[]'); a.unshift({ id: 'sf-bad', number: 'S-999', at: 'not-a-date', lines: [{ name: null, qty: 'x' }], total: 'abc', payment: 7 }); a.unshift({ id: 'sf-bad2', number: null, at: new Date().toISOString(), lines: [null], total: null }); localStorage.setItem(k, JSON.stringify(a)); });
     await page.reload(); await page.waitForFunction(() => window.novaSales && window.novaCatalog && window.novaCatalog.source); await page.waitForTimeout(800);
     const r = await openInvoices('damaged'); console.log('    ' + JSON.stringify(r));
-    assert.equal(r.hash, '#invoices'); assert.equal(r.active, 'invoices'); assert.ok(r.rows >= 6, 'good rows still listed (' + r.rows + ')');
+    assert.equal(r.hash, '#invoices'); assert.equal(r.active, 'invoices'); assert.ok(r.rows >= 6, 'good rows still listed (' + r.rows + ')'); assert.equal(r.err, '', 'no page render threw (reports included)');
   });
   console.log('    pageerrors=' + errors.length);
   if (fails.length) throw new Error('sale-fixes-1211 failed: ' + fails.join(' | '));
