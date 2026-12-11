@@ -33,6 +33,14 @@ async function newCtx() {
       localStorage.setItem('nova-rx-receipt-preview', '1');
     } catch (e) {}
     window.NOVA_STOCK_PROBE = true; // read the price list from /emergency/stock.json (answered from the committed snapshot)
+    // trail of what the page did before a failure: clicks, keys, and every switch of the search bar to customer mode
+    window.__p1trail = [];
+    const tr = (s) => { window.__p1trail.push(Math.round(performance.now()) + ' ' + s); if (window.__p1trail.length > 40) window.__p1trail.shift(); };
+    addEventListener('click', (e) => { const t = e.target; tr('click ' + (t && (t.id || t.className || t.tagName)) + ' ' + String((t && t.textContent) || '').trim().slice(0, 20) + (e.isTrusted ? '' : ' (script)')); }, true);
+    addEventListener('keydown', (e) => { if (/^F\d|Escape|Enter/.test(e.key)) tr('key ' + e.key + (e.isTrusted ? '' : ' (script)')); }, true);
+    addEventListener('focusin', (e) => { const t = e.target; if (t && t.id) tr('focus #' + t.id); }, true);
+    document.addEventListener('DOMContentLoaded', () => { const t = document.getElementById('searchModeTag'); if (!t) return; const d = Object.getOwnPropertyDescriptor(Element.prototype, 'className');
+      Object.defineProperty(t, 'className', { configurable: true, get() { return d.get.call(this); }, set(v) { if (/customer/.test(v)) tr('mode customer @ ' + String(new Error().stack).split('\n').slice(2, 7).map((s) => s.trim().replace(/https?:\/\/[^/]+/g, '')).join(' < ')); d.set.call(this, v); } }); }, true);
     window.__p1prints = 0;
     window.print = function () { window.__p1prints++; };
   });
@@ -47,6 +55,8 @@ async function diag(page, label) {
         hash: location.hash,
         dialogs: [...document.querySelectorAll('[role=dialog],.modal.active,.nova-return-overlay')].filter(vis).map((e) => (e.id || e.className || '').toString().slice(0, 40)),
         buttons: [...document.querySelectorAll('button')].filter(vis).map((b) => (b.id ? '#' + b.id + ' ' : '') + b.textContent.trim().replace(/\s+/g, ' ').slice(0, 30)).slice(0, 40),
+        trail: window.__p1trail || [],
+        active: document.activeElement && (document.activeElement.id || document.activeElement.tagName),
         inputs: [...document.querySelectorAll('input,textarea')].filter(vis).map((i) => (i.id ? '#' + i.id : i.name || i.type) + '=' + (i.getAttribute('aria-label') || i.placeholder || '').slice(0, 24)).slice(0, 20),
       };
     });
@@ -61,7 +71,7 @@ async function diag(page, label) {
 
 async function step(page, name, fn) {
   try { await fn(); console.log('  ok  ', name); }
-  catch (e) { fails.push(name); console.log('  FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 4).join('\n     ')); await diag(page, name.slice(0, 40)); }
+  catch (e) { fails.push(name); console.log('  FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 12).join('\n     ')); await diag(page, name.slice(0, 40)); }
 }
 
 async function clickText(page, re, scope = 'button') {
