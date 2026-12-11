@@ -510,6 +510,8 @@ if (document.getElementById(STYLE_ID)) return;
 var style = document.createElement('style');
 style.id = STYLE_ID;
 style.textContent = [
+'@media (min-width:801px){html body #novaPageView.nx-rep #novaKpiPeriod .nova-kpis:has(>[data-kpi="profit"]){grid-template-columns:repeat(5,minmax(0,1fr))!important}}',
+'#novaKpiPeriod [data-kpi="profit"]{cursor:pointer}',
 '#' + SECTION_ID + ' {',
 '  background: #1b2027;',
 '  border: 1px solid #343b44;',
@@ -810,6 +812,44 @@ if (document.body && document.body.dataset && document.body.dataset.novaView) re
 return !!document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
 }
 
+function profitKpi() {
+var row = document.querySelector('#novaPageView > #novaKpiPeriod .nova-kpis-period');
+if (!row) return;
+var ex = row.querySelector('[data-kpi="profit"]');
+var may = true;
+try { may = !window.novaPerms || typeof window.novaPerms.can !== 'function' || window.novaPerms.can('profit.view'); } catch (e) { may = false; }
+if (!may || (window.__novaRepPeriod || 'day') !== 'day') { if (ex) ex.remove(); return; }
+var pt;
+try { pt = compute(Date.now()).profitToday; } catch (e) { pt = null; }
+if (!pt || !pt.available) { if (ex) ex.remove(); return; }
+injectStyles();
+var sub = (pt.marginPct == null ? odT('مفيش تكلفة متسجلة', 'No cost recorded') : odT('هامش ', 'Margin ') + Number(pt.marginPct).toFixed(1) + '%') +
+(pt.costMissing ? ' · ' + fmtInt(pt.costMissing) + odT(' صنف من غير تكلفة', ' items without cost') : '');
+var key = [pt.profit, sub].join('|');
+if (ex && ex.dataset.key === key) return;
+var el = ex || document.createElement('div');
+el.className = 'nova-kpi nova-kpi-period';
+el.dataset.kpi = 'profit';
+el.dataset.odCard = 'profit-kpi';
+el.dataset.key = key;
+el.setAttribute('role', 'button');
+el.tabIndex = 0;
+el.innerHTML = '<small></small><strong dir="auto"></strong><span class="nova-kpi-delta" data-dir="none"></span>';
+el.children[0].textContent = odT('ربح النهارده', 'Today profit');
+el.children[1].textContent = fmtMoney(pt.profit);
+el.children[2].textContent = sub;
+if (pt.profit < 0) el.children[1].style.color = '#e5484d';
+if (!ex) {
+var go = function () {
+var b = document.querySelector('#novaPageView .rep-secs [data-rsec="profit"]');
+if (b) b.click();
+};
+el.addEventListener('click', go);
+el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+row.appendChild(el);
+}
+}
+
 function mountIfNeeded() {
 if (isMounting) return;
 if (!isReportsActive()) return;
@@ -819,6 +859,7 @@ if (!container) return;
 
 var existing = document.getElementById(SECTION_ID);
 if (existing && existing.parentNode === container && container.firstChild === existing) {
+profitKpi();
 return;
 }
 
@@ -832,6 +873,7 @@ existing.parentNode.removeChild(existing);
 var data = compute(Date.now());
 var section = buildSection(data);
 container.insertBefore(section, container.firstChild);
+profitKpi();
 } finally {
 isMounting = false;
 if (observer) observer.observe(container, { childList: true });
