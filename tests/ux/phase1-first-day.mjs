@@ -151,9 +151,10 @@ await step(page, 'full return from the invoices list puts the stock back', async
   await nav(page, 'invoices');
   await page.locator('[data-return]').filter({ visible: true }).first().click({ timeout: 4000 });
   await page.waitForSelector('.nova-return-overlay', { timeout: 4000 });
+  await page.waitForTimeout(500); // the dialog ignores presses in its first 400 ms (double-press guard)
   await page.locator('#novaRetAll').click();
-  const chip = page.locator('#novaRetChips button').filter({ visible: true }).first();
-  if (await chip.count()) await chip.click();
+  await page.locator('[data-ret-chip="رجوع العميل"]').click();
+  assert.equal(await page.locator('#novaRetReason').inputValue(), 'رجوع العميل', 'reason chip fills the reason');
   await page.locator('#novaRetOk').click();
   await page.waitForFunction(() => window.novaSales.returns().length >= 1, null, { timeout: 5000 });
   const s2 = await stockNow();
@@ -183,9 +184,24 @@ await step(page, 'day report opens and shows the day', async () => {
   await page.waitForTimeout(400);
   await page.locator('#novaShiftPrintAfter, #novaShiftPrint, #novaPrintDay').filter({ visible: true }).first().click({ timeout: 4000 });
   await page.waitForSelector('#novaDayReportModal', { timeout: 4000 });
-  const txt = await page.locator('#novaDayReportModal').innerText();
-  assert.match(txt, /[0-9]/, 'report has numbers');
+  const rep = page.locator('#novaDayReportModal #novaDayReport');
+  assert.ok(await rep.isVisible(), 'report preview is visible on screen');
+  const txt = await rep.innerText();
+  assert.match(txt, /120/, 'report shows the 120 sale and refund');
   assert.ok(await overflow(page) <= 1, 'report sideways scroll');
+  if (process.env.CI) { const b = (await page.screenshot({ type: 'jpeg', quality: 60 })).toString('base64'); console.log('PHASE1-OK-SHOT day-report BEGIN\n' + b.match(/.{1,4000}/g).join('\n') + '\nPHASE1-OK-SHOT day-report END'); }
+  // what the printer gets: only the report, not the app behind it
+  await page.evaluate(() => document.body.classList.add('nova-printing-report'));
+  await page.emulateMedia({ media: 'print' });
+  try {
+    assert.ok(await rep.isVisible(), 'report is printed');
+    const box = await rep.boundingBox();
+    assert.ok(box && box.height > 100, 'printed report has content');
+    assert.equal(await page.locator('#btnCheckout, #novaDayPrintGo').filter({ visible: true }).count(), 0, 'app screen and print button are not printed');
+  } finally {
+    await page.emulateMedia({ media: 'screen' });
+    await page.evaluate(() => document.body.classList.remove('nova-printing-report'));
+  }
   await page.keyboard.press('Escape');
 });
 

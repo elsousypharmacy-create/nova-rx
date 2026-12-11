@@ -1093,19 +1093,24 @@ body > *:not(#receiptModal) { display: none !important; }
 .nova-rep-seg button{min-height:44px;padding:0 16px;background:var(--bg-surface);color:var(--text-main);border:0;font-family:inherit;font-size:14px;cursor:pointer}
 .nova-rep-seg button.active{background:var(--accent-cyan);color:#fff;font-weight:700}
 #novaDayReport{display:none}
+#novaDayReportModal #novaDayReport{display:block}
 #novaDayReport .nova-dr-head{text-align:center;margin:0 0 6px;font-size:12px;line-height:1.5}#novaDayReport .nova-dr-ph{font-size:17px}
 #novaDayReport .nova-dr-blank{display:inline-block;min-width:40mm;border-bottom:1px solid #000}
 #novaDayReport .nova-dr-sigs{display:flex;gap:6mm;margin-top:14mm;font-size:12px}#novaDayReport .nova-dr-sigs>div{flex:1;text-align:center}#novaDayReport .nova-dr-sigs i{display:block;border-bottom:1px solid #000;height:12mm}
-@media print{
-@page{margin:8mm}
-body.nova-printing-report>*:not(#novaDayReport){display:none!important}
-body.nova-printing-report>#novaDayReport{display:block!important;background:#fff;color:#000;font-family:Cairo,sans-serif;max-width:80mm;margin:0 auto;padding:0}
 #novaDayReport h1{font-size:16px;margin:0 0 4px}#novaDayReport p{font-size:12px;margin:0 0 8px}
 #novaDayReport table{width:100%;border-collapse:collapse;font-size:13px}
 #novaDayReport td{padding:4px 2px;border-bottom:1px dashed #666;color:#000}#novaDayReport td+td{text-align:left}
+@media print{
+@page{margin:8mm}
+body.nova-printing-report>*:not(#novaDayReport):not(#novaDayReportModal){display:none!important}
+body.nova-printing-report>#novaDayReportModal{position:static!important;display:block!important;background:none!important;padding:0!important}
+body.nova-printing-report>#novaDayReportModal>div{width:auto!important;max-height:none!important;overflow:visible!important;background:#fff!important;border:0!important;padding:0!important}
+body.nova-printing-report>#novaDayReportModal>div>:not(#novaDayReport){display:none!important}
+body.nova-printing-report #novaDayReportModal #novaDayReport{display:block!important;font-family:Cairo,sans-serif;max-width:80mm;margin:0 auto!important;padding:0!important}
+body.nova-printing-report>#novaDayReport{display:block!important;background:#fff;color:#000;font-family:Cairo,sans-serif;max-width:80mm;margin:0 auto;padding:0}
 }
-@media print and (min-width:150mm){body.nova-printing-report>#novaDayReport{max-width:190mm!important}#novaDayReport table{font-size:14px}}
-@media print and (max-width:60mm){body.nova-printing-report>#novaDayReport{max-width:54mm!important}#novaDayReport table{font-size:11px}}
+@media print and (min-width:150mm){body.nova-printing-report #novaDayReport{max-width:190mm!important}#novaDayReport table{font-size:14px}}
+@media print and (max-width:60mm){body.nova-printing-report #novaDayReport{max-width:54mm!important}#novaDayReport table{font-size:11px}}
 
 
 #novaStmtDoc{display:none}
