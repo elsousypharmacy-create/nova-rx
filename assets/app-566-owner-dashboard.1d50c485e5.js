@@ -55,7 +55,7 @@ return isFinite(ms) && ms >= range.start && ms < range.end;
 
 function fmtMoney(val) {
 if (val === null || val === undefined || !isFinite(val)) return '—';
-return Number(val).toFixed(2) + ' ج.م';
+return Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
 }
 
 function fmtInt(val) {
@@ -147,7 +147,7 @@ var sTotal = toNum(sale.total);
 if (!isFinite(sTotal)) sTotal = 0;
 
 if (inRange(sAt, today)) {
-salesTodayGross += sTotal;
+salesTodayGross += sTotal + (toNum(sale.rounding) || 0);
 invoicesToday += 1;
 } else if (inRange(sAt, lastWeek)) {
 salesLastWeekGross += sTotal;
@@ -417,13 +417,22 @@ found = true;
 return found ? totalDiff : null;
 }
 
+function computeProfitToday(nowMs) {
+var P = window.novaProfitSlow;
+if (!P || typeof P.profit !== 'function') return { available: false };
+try {
+var r = dayRange(nowMs, 0), x = P.profit(r.start, r.end - 1);
+return { available: true, profit: x.profit, marginPct: x.marginPct, revenue: x.revenue, costMissing: x.costMissing || 0 };
+} catch (e) { return { available: false }; }
+}
+
 var _compCache = null;
 function compute(nowMs) {
 var ts = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
 var cKey = '';
 try {
 var st = window.localStorage;
-cKey = Math.floor(ts / 200) + '|' + st.length + '|' + (st.getItem('nova-rx-sales-v1') || '').length + '|' + (st.getItem('nova-rx-lots-v1') || '').length + '|' + (st.getItem('nova-rx-lot-frac-v1') || '').length + '|' + (st.getItem('nova-rx-cash-out-v1') || '').length + '|' + (st.getItem('nova-rx-vault-moves-v1') || '').length + '|' + (st.getItem('nova.credit') || '').length + '|' + (st.getItem('nova.supplierAccounts') || '').length + '|' + (st.getItem('nova-rx-shift-v1') || '').length + '|' + (st.getItem('nova-rx-shift-closings-v1') || '').length + '|' + (st.getItem('nova-rx-returns-v1') || '').length + '|' + (st.getItem('nova-rx-recalls-v1') || '').length + '|' + (st.getItem('nova-rx-custom-items-v1') || '').length + '|' + (st.getItem('nova-rx-last-backup-v1') || '').length + '|' + ((window.novaArchive && window.novaArchive.cache && window.novaArchive.cache.sales.length) || 0) + '|' + ((window.novaCatalog && window.novaCatalog.source) || '');
+cKey = Math.floor(ts / 200) + '|' + st.length + '|' + (st.getItem('nova-rx-sales-v1') || '').length + '|' + (st.getItem('nova-rx-lots-v1') || '').length + '|' + (st.getItem('nova-rx-lot-frac-v1') || '').length + '|' + (st.getItem('nova-rx-cash-out-v1') || '').length + '|' + (st.getItem('nova-rx-vault-moves-v1') || '').length + '|' + (st.getItem('nova.credit') || '').length + '|' + (st.getItem('nova.supplierAccounts') || '').length + '|' + (st.getItem('nova-rx-shift-v1') || '').length + '|' + (st.getItem('nova-rx-shift-closings-v1') || '').length + '|' + (st.getItem('nova-rx-returns-v1') || '').length + '|' + (st.getItem('nova-rx-recalls-v1') || '').length + '|' + (st.getItem('nova-rx-custom-items-v1') || '').length + '|' + (st.getItem('nova-rx-last-backup-v1') || '').length + '|' + ((window.novaArchive && window.novaArchive.cache && window.novaArchive.cache.sales.length) || 0) + '|' + ((window.novaCatalog && window.novaCatalog.source) || '') + '|' + !!window.novaProfitSlow;
 } catch (e) {}
 if (_compCache && _compCache.k === cKey) return _compCache.v;
 var sc = computeSalesAndCash(ts);
@@ -482,6 +491,7 @@ alerts = alerts.slice(0, 5);
 var out = {
 nowMs: ts,
 salesToday: sc.salesToday,
+profitToday: computeProfitToday(ts),
 cashDrawer: sc.cashDrawer,
 credit: credit,
 supplierDues: suppliers,
@@ -500,6 +510,8 @@ if (document.getElementById(STYLE_ID)) return;
 var style = document.createElement('style');
 style.id = STYLE_ID;
 style.textContent = [
+'@media (min-width:801px){html body #novaPageView.nx-rep #novaKpiPeriod .nova-kpis:has(>[data-kpi="profit"]){grid-template-columns:repeat(5,minmax(0,1fr))!important}}',
+'#novaKpiPeriod [data-kpi="profit"]{cursor:pointer}',
 '#' + SECTION_ID + ' {',
 '  background: #1b2027;',
 '  border: 1px solid #343b44;',
@@ -639,6 +651,8 @@ tile.addEventListener('click', opts.onClick);
 return tile;
 }
 
+function odT(ar, en) { try { return localStorage.getItem('nova-rx-language') === 'en' ? en : ar; } catch (e) { return ar; } }
+
 function buildSection(data) {
 var section = document.createElement('section');
 section.id = SECTION_ID;
@@ -668,6 +682,16 @@ sub: salesSub,
 onClick: function () {
 scrollToSelector('#novaSensitiveLog') || scrollToSelector('#novaPageView');
 }
+}));
+
+var pt = data.profitToday || { available: false };
+grid.appendChild(createTile({
+id: 'profit-today',
+label: odT('ربح النهارده', 'Today profit'),
+value: pt.available ? fmtMoney(pt.profit) : '—',
+sub: !pt.available ? odT('التقارير لسه بتحمّل', 'Reports still loading') : (pt.marginPct == null ? odT('مفيش تكلفة متسجلة للأصناف المباعة', 'No cost recorded for items sold') : odT('هامش ', 'Margin ') + Number(pt.marginPct).toFixed(1) + '%') + (pt.costMissing ? ' | ' + fmtInt(pt.costMissing) + odT(' صنف من غير تكلفة', ' items without cost') : ''),
+danger: !!(pt.available && pt.profit < 0),
+onClick: function () { if (window.novaSwitchPage) window.novaSwitchPage('reports'); }
 }));
 
 var cashSub = data.cashDrawer.available
@@ -788,6 +812,47 @@ if (document.body && document.body.dataset && document.body.dataset.novaView) re
 return !!document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]');
 }
 
+function profitKpi() {
+var row = document.querySelector('#novaPageView > #novaKpiPeriod .nova-kpis-period');
+if (!row) return;
+var ex = row.querySelector('[data-kpi="profit"]');
+var may = true;
+var act = window.NovaPerms && window.NovaPerms.ACTIONS && window.NovaPerms.ACTIONS.indexOf('profit.view') >= 0 ? 'profit.view' : 'reports.view';
+try { may = !window.novaPerms || typeof window.novaPerms.can !== 'function' || window.novaPerms.can(act); } catch (e) { may = false; }
+if (!may || (window.__novaRepPeriod || 'day') !== 'day') { if (ex) ex.remove(); return; }
+if (!window.novaProfitSlow) { if ((profitKpi.tries = (profitKpi.tries || 0) + 1) < 20) setTimeout(profitKpi, 500); return; }
+profitKpi.tries = 0;
+var pt;
+try { pt = compute(Date.now()).profitToday; } catch (e) { pt = null; }
+if (!pt || !pt.available) { if (ex) ex.remove(); return; }
+injectStyles();
+var sub = (pt.marginPct == null ? odT('مفيش تكلفة متسجلة', 'No cost recorded') : odT('هامش ', 'Margin ') + Number(pt.marginPct).toFixed(1) + '%') +
+(pt.costMissing ? ' · ' + fmtInt(pt.costMissing) + odT(' صنف من غير تكلفة', ' items without cost') : '');
+var key = [pt.profit, sub].join('|');
+if (ex && ex.dataset.key === key) return;
+var el = ex || document.createElement('div');
+el.className = 'nova-kpi nova-kpi-period';
+el.dataset.kpi = 'profit';
+el.dataset.odCard = 'profit-kpi';
+el.dataset.key = key;
+el.setAttribute('role', 'button');
+el.tabIndex = 0;
+el.innerHTML = '<small></small><strong dir="auto"></strong><span class="nova-kpi-delta" data-dir="none"></span>';
+el.children[0].textContent = odT('ربح النهارده', 'Today profit');
+el.children[1].textContent = fmtMoney(pt.profit);
+el.children[2].textContent = sub;
+if (pt.profit < 0) el.children[1].style.color = '#e5484d';
+if (!ex) {
+var go = function () {
+var b = document.querySelector('#novaPageView .rep-secs [data-rsec="profit"]');
+if (b) b.click();
+};
+el.addEventListener('click', go);
+el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+row.appendChild(el);
+}
+}
+
 function mountIfNeeded() {
 if (isMounting) return;
 if (!isReportsActive()) return;
@@ -797,6 +862,7 @@ if (!container) return;
 
 var existing = document.getElementById(SECTION_ID);
 if (existing && existing.parentNode === container && container.firstChild === existing) {
+profitKpi();
 return;
 }
 
@@ -810,6 +876,7 @@ existing.parentNode.removeChild(existing);
 var data = compute(Date.now());
 var section = buildSection(data);
 container.insertBefore(section, container.firstChild);
+profitKpi();
 } finally {
 isMounting = false;
 if (observer) observer.observe(container, { childList: true });
@@ -831,6 +898,12 @@ observer.observe(container, { childList: true });
 }
 
 mountIfNeeded();
+window.addEventListener('nova:lang-change', function () {
+if (!isReportsActive()) return;
+var ex = document.getElementById(SECTION_ID);
+if (ex && ex.parentNode) ex.parentNode.removeChild(ex);
+mountIfNeeded();
+});
 window.addEventListener('nova-archive-loaded', function () {
 if (!isReportsActive()) return;
 var ex = document.getElementById(SECTION_ID);

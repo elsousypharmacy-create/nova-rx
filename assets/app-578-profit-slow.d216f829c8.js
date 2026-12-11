@@ -94,8 +94,8 @@ if (start > end) { var tmp = start; start = new Date(new Date(end).setHours(0, 0
 return { fromMs: start, toMs: end };
 }
 
-function getSalesList() {
-var S = window.novaSales, rng = getPeriodRange();
+function getSalesList(fromMs) {
+var S = window.novaSales, rng = typeof fromMs === 'number' && isFinite(fromMs) ? { fromMs: fromMs } : getPeriodRange();
 var list = S && typeof S.uiList === 'function' ? S.uiList(rng.fromMs)
 : (S && typeof S.list === 'function' ? S.list() : null);
 if (Array.isArray(list) && list.length > 0) return list;
@@ -138,7 +138,7 @@ return { known: true, cost: sum };
 }
 
 function profit(fromMs, toMs) {
-var sales = getSalesList();
+var sales = getSalesList(fromMs);
 var totalRev = 0;
 var totalCost = 0;
 var knownRev = 0;
@@ -269,6 +269,8 @@ revenue: round2(totalRev),
 cost: round2(totalCost),
 profit: round2(totalProfit),
 marginPct: marginPct,
+knownRevenue: round2(knownRev),
+costMissing: items.filter(function (x) { return x.costMissing; }).length,
 items: items,
 days: days
 };
