@@ -649,6 +649,8 @@ tile.addEventListener('click', opts.onClick);
 return tile;
 }
 
+function odT(ar, en) { try { return localStorage.getItem('nova-rx-language') === 'en' ? en : ar; } catch (e) { return ar; } }
+
 function buildSection(data) {
 var section = document.createElement('section');
 section.id = SECTION_ID;
@@ -683,9 +685,9 @@ scrollToSelector('#novaSensitiveLog') || scrollToSelector('#novaPageView');
 var pt = data.profitToday || { available: false };
 grid.appendChild(createTile({
 id: 'profit-today',
-label: 'ربح النهارده',
+label: odT('ربح النهارده', 'Today profit'),
 value: pt.available ? fmtMoney(pt.profit) : '—',
-sub: !pt.available ? 'التقارير لسه بتحمّل' : (pt.marginPct == null ? 'مفيش تكلفة متسجلة للأصناف المباعة' : 'هامش ' + Number(pt.marginPct).toFixed(1) + '%') + (pt.costMissing ? ' | ' + fmtInt(pt.costMissing) + ' صنف من غير تكلفة' : ''),
+sub: !pt.available ? odT('التقارير لسه بتحمّل', 'Reports still loading') : (pt.marginPct == null ? odT('مفيش تكلفة متسجلة للأصناف المباعة', 'No cost recorded for items sold') : odT('هامش ', 'Margin ') + Number(pt.marginPct).toFixed(1) + '%') + (pt.costMissing ? ' | ' + fmtInt(pt.costMissing) + odT(' صنف من غير تكلفة', ' items without cost') : ''),
 danger: !!(pt.available && pt.profit < 0),
 onClick: function () { if (window.novaSwitchPage) window.novaSwitchPage('reports'); }
 }));
@@ -851,6 +853,12 @@ observer.observe(container, { childList: true });
 }
 
 mountIfNeeded();
+window.addEventListener('nova:lang-change', function () {
+if (!isReportsActive()) return;
+var ex = document.getElementById(SECTION_ID);
+if (ex && ex.parentNode) ex.parentNode.removeChild(ex);
+mountIfNeeded();
+});
 window.addEventListener('nova-archive-loaded', function () {
 if (!isReportsActive()) return;
 var ex = document.getElementById(SECTION_ID);
