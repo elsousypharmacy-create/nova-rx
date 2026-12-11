@@ -125,6 +125,24 @@ await step('a manual lot (10 boxes) reaches the server by itself', async () => {
   assert.ok(after > before, 'went up ' + before + ' -> ' + after);
 });
 
+async function clickText(re) { await page.locator('button').filter({ hasText: re }).filter({ visible: true }).first().click({ timeout: 4000 }); }
+async function nav(name) {
+  await page.locator('.nova-tab[data-page="' + name + '"]').filter({ visible: true }).first().click({ timeout: 4000 })
+    .catch(() => page.evaluate((p) => window.novaSwitchPage(p), name));
+  await page.waitForTimeout(400);
+}
+await step('open the shift (the cashier sells only in an open shift)', async () => {
+  const note = page.locator('#nxShiftNote');
+  if (await note.isVisible().catch(() => false)) await note.click(); else await nav('shift');
+  await page.waitForTimeout(500);
+  await clickText(/^\s*افتح الوردية\s*$/);
+  await page.waitForTimeout(300);
+  await page.locator('[role=dialog] input, .modal.active input').filter({ visible: true }).first().fill('500');
+  await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح\s*$/ }).filter({ visible: true }).first().click();
+  await page.waitForTimeout(500);
+  await nav('sale');
+});
+
 await step('a sale held back on the network, a stock change after it: the server still lands on the device number', async () => {
   holdSales = true;
   const before = await page.evaluate(() => window.novaSales.list().length);
