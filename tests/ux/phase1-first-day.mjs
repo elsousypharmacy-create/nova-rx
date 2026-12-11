@@ -126,11 +126,18 @@ await step(page, 'sell one box by code, pay cash, receipt', async () => {
   assert.ok(await page.locator('#invoiceTableBody tr').count() >= 1, 'line added');
   total = money(await page.locator('#displayGrandTotal').textContent());
   assert.ok(total > 0, 'total ' + total);
+  // the cashier's keys: F9 (cash amount is prefilled), then Enter; the big button is the fallback
   await page.keyboard.press('F9');
-  await page.waitForTimeout(700);
-  if (await page.evaluate(() => { const m = document.getElementById('checkoutModal'); return !!(m && m.classList.contains('active')); })) await page.keyboard.press('Enter');
-  else await clickText(page, /تأكيد البيع/);
-  await page.waitForFunction((n) => window.novaSales.list().length > n, before, { timeout: 6000 });
+  await page.waitForTimeout(500);
+  await page.keyboard.press('Enter');
+  const sold = await page.waitForFunction((n) => window.novaSales.list().length > n, before, { timeout: 3000 }).then(() => true, () => false);
+  if (!sold) {
+    console.log('    F9 + Enter did not finish the sale; trying the button');
+    await page.locator('#btnCheckout').click({ timeout: 3000 });
+    await page.waitForTimeout(500);
+    if (await page.evaluate(() => { const m = document.getElementById('checkoutModal'); return !!(m && m.classList.contains('active')); })) await page.keyboard.press('Enter');
+    await page.waitForFunction((n) => window.novaSales.list().length > n, before, { timeout: 5000 });
+  }
   const sale = await page.evaluate(() => window.novaSales.list()[0]);
   saleNo = sale.number; assert.equal(sale.status, 'final');
   assert.ok(Math.abs(Number(sale.total) - total) < 0.01, 'sale total ' + sale.total + ' vs screen ' + total);
@@ -172,9 +179,9 @@ await step(page, 'close the shift: count matches the expected drawer', async () 
 });
 
 await step(page, 'day report opens and shows the day', async () => {
-  await nav(page, 'reports');
+  await nav(page, 'shift');
   await page.waitForTimeout(400);
-  await clickText(page, /تقرير اليوم/);
+  await page.locator('#novaShiftPrintAfter, #novaShiftPrint, #novaPrintDay').filter({ visible: true }).first().click({ timeout: 4000 });
   await page.waitForSelector('#novaDayReportModal', { timeout: 4000 });
   const txt = await page.locator('#novaDayReportModal').innerText();
   assert.match(txt, /[0-9]/, 'report has numbers');
