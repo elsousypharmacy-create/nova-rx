@@ -112,10 +112,15 @@ await step('the owner dashboard says the same: net 160, 3 invoices, +100% on las
   assert.deepEqual([money2(o.s.net), o.s.invoices, Math.round(o.s.vsLastWeekPct)], [160, 3, 100], JSON.stringify(o.s));
   assert.deepEqual([o.p.available, o.p.profit, o.p.costMissing], [true, 40, 1], JSON.stringify(o.p));
   await page.evaluate(() => { window.__novaRepPeriod = 'day'; window.novaSwitchPage('reports'); });
-  const tile = page.locator('[data-od-card="profit-today"]');
+  // the summary's own number row gets a fifth number: today's profit (the old dashboard section is kept out of that view)
+  const tile = page.locator('#novaKpiPeriod [data-kpi="profit"]');
   await tile.waitFor({ timeout: 10000 });
   const txt = await tile.textContent();
   assert.ok(txt.includes('40.00') && txt.includes('1 صنف من غير تكلفة'), txt);
+  const row = await page.evaluate(() => { const r = document.querySelector('#novaKpiPeriod .nova-kpis').getBoundingClientRect(); return [...document.querySelectorAll('#novaKpiPeriod .nova-kpi')].map((k) => Math.round(k.getBoundingClientRect().top - r.top)); });
+  assert.equal(new Set(row).size, 1, 'five numbers on one line at 1366x768: ' + row);
+  await tile.click();
+  await page.waitForFunction(() => document.getElementById('novaPageView').dataset.rsec === 'profit', null, { timeout: 8000 });
 });
 
 await step('nothing was sent and no page errors', async () => {
