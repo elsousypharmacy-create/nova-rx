@@ -2583,7 +2583,7 @@ elements.displayChangeDue.textContent = formatMoney(change);
 window.novaSales = (function () {
 const KEY = 'nova-rx-sales-v1', MAX = 6000;
 const RKEY = 'nova-rx-returns-v1', round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
-const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
+const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.lines)).map(x => (x.lines.includes(null) && (x.lines = x.lines.map(l => l || { name: '', qty: 0, price: 0 })), x)) : []; } catch (_) { return []; } };
 const readRO = () => novaMemo('sales', read, [KEY]);
 const arch = () => (window.novaArchive && window.novaArchive.cache) || null;
 const retParse = () => { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && x.saleId && Array.isArray(x.lines)) : []; } catch (_) { return []; } };

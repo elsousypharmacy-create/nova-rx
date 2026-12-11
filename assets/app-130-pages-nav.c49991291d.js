@@ -16,7 +16,7 @@ const invoicePhone=value=>invoiceCode(value).replace(/[^0-9]/g,'');
 const payLbl=m=>m==='cash'?tr('نقدي','Cash'):m==='credit'?tr('آجل','Credit'):m==='mixed'?tr('مشترك','Mixed'):m==='card'?tr('بطاقة','Card'):m==='wallet'?tr('محفظة موبايل','Mobile wallet'):m==='instapay'?tr('إنستاباي','InstaPay'):m==='fawry'?tr('فوري','Fawry'):'—';
 const RET_REASONS=[['عيب/تالف',tr('عيب/تالف','Defective/damaged')],['خطأ في الصرف',tr('خطأ في الصرف','Dispensing error')],['رجوع العميل',tr('رجوع العميل','Customer return')],['انتهاء صلاحية',tr('انتهاء صلاحية','Expired')]];
 const retCat=t=>{const k=String(t||'').trim();const h=RET_REASONS.find(r=>r[0]===k);return h?h[0]:'__other'};
-const retHistory=(sid,saleLines,rsList)=>{const rs=rsList||(window.novaSales?window.novaSales.returns():[]).filter(r=>r.saleId===sid);if(!rs.length)return '';return '<details class="nova-ret-history" data-ret-history="'+esc(sid)+'" style="margin-top:6px"><summary style="cursor:pointer;min-height:32px">'+tr('سجل المرتجعات','Return history')+' ('+rs.length+')</summary><div style="overflow:auto">'+rs.map(r=>'<div data-ret-entry style="padding:6px 0;border-top:1px solid #2a3139;font-size:13px;line-height:1.7"><div><span dir="ltr">'+esc(window.NovaFmt.formatDateTime(r.at))+'</span>'+(r.kind==='cancel'?' <b>'+tr('إلغاء','Void')+'</b>':'')+'</div><div data-ret-items>'+(r.lines||[]).filter(Boolean).map(l=>{const sl=saleLines&&saleLines[l.idx];return esc((l.name||(sl&&sl.name)||'')+' ×'+l.qty)}).join('، ')+'</div><div>'+tr('المبلغ','Amount')+': <b>'+money(r.amount)+'</b> — '+tr('طريقة الرد','Refund method')+': <span data-ret-method>'+esc(payLbl(r.method))+'</span></div><div>'+tr('السبب','Reason')+': <span data-ret-reason>'+esc(r.reason||'—')+'</span></div></div>').join('')+'</div></details>'};
+const retHistory=(sid,saleLines,rsList)=>{const rs=rsList||(window.novaSales?window.novaSales.returns():[]).filter(r=>r.saleId===sid);if(!rs.length)return '';return '<details class="nova-ret-history" data-ret-history="'+esc(sid)+'" style="margin-top:6px"><summary style="cursor:pointer;min-height:32px">'+tr('سجل المرتجعات','Return history')+' ('+rs.length+')</summary><div style="overflow:auto">'+rs.map(r=>'<div data-ret-entry style="padding:6px 0;border-top:1px solid #2a3139;font-size:13px;line-height:1.7"><div><span dir="ltr">'+esc(window.NovaFmt.formatDateTime(r.at))+'</span>'+(r.kind==='cancel'?' <b>'+tr('إلغاء','Void')+'</b>':'')+'</div><div data-ret-items>'+r.lines.map(l=>{const sl=saleLines&&saleLines[l.idx];return esc((l.name||(sl&&sl.name)||'')+' ×'+l.qty)}).join('، ')+'</div><div>'+tr('المبلغ','Amount')+': <b>'+money(r.amount)+'</b> — '+tr('طريقة الرد','Refund method')+': <span data-ret-method>'+esc(payLbl(r.method))+'</span></div><div>'+tr('السبب','Reason')+': <span data-ret-reason>'+esc(r.reason||'—')+'</span></div></div>').join('')+'</div></details>'};
 const head=(title,subtitle,search=false)=>'<div class="nova-page-header"><div><h1>'+title+'</h1><p>'+subtitle+'</p></div>'+(search?'<input class="nova-page-search" id="novaFilter" placeholder="بحث بالاسم أو الرقم أو الباركود" aria-label="بحث في الصفحة">':'')+'</div>';
 const kpi=(label,val)=>'<div class="nova-kpi"><small>'+label+'</small><strong>'+val+'</strong></div>';
 const expInfo=p=>{try{const L=window.novaStock.hasLots(p)?window.novaStock.lots(p).filter(l=>l.onHand>0&&!l.unknownExpiry):[];if(!L.length)return null;const n=L[0],d=n.daysLeft;return{lots:L.length,expiry:n.expiry,days:d,st:d<0?'expired':d<=30?'d30':d<=90?'d90':'ok'};}catch(_){return null;}};
@@ -397,7 +397,7 @@ if(!inPerMs(x.at))return false;
 if(!q)return true;
 const cust=x.customer||tr('عميل نقدي','Walk-in Customer');
 if(nAr(x.number).includes(q)||nAr(cust).includes(q)||nAr(window.NovaFmt.formatDateTime(x.at)).includes(q))return true;
-if(Array.isArray(x.lines)&&x.lines.some(l=>l&&nAr(l.name).includes(q)))return true;
+if(x.lines&&x.lines.some(l=>nAr(l.name).includes(q)))return true;
 if(phoneQuery){const ph=x.phone?invoicePhone(x.phone):(phoneByCustomer.get(String(x.customerId))||'');if(ph.includes(phoneQuery))return true}
 return false;
 });
@@ -412,9 +412,9 @@ for(let i=0;i<allRets.length;i++){const r=allRets[i];if(r&&shownIds.has(r.saleId
 const saved=shownRecs.map(x=>{
 const rs=retsBySale.get(x.id)||[];
 let retAmt=0,cx=false;const rq={};
-for(let i=0;i<rs.length;i++){const r=rs[i];retAmt+=Number(r.amount)||0;if(r.kind==='cancel')cx=true;if(Array.isArray(r.lines))for(let j=0;j<r.lines.length;j++){const l=r.lines[j];if(l)rq[l.idx]=(rq[l.idx]||0)+l.qty}}
-const xl=Array.isArray(x.lines)?x.lines:[];const full=xl.length>0&&xl.every((l,k)=>!l||l.qty-(rq[k]||0)<=0);
-return {at:x.at,sid:x.id,ret:Math.round(retAmt*100)/100,cx,id:x.number,date:window.NovaFmt.formatDateTime(x.at),customer:x.customer||tr('عميل نقدي','Walk-in Customer'),total:x.total,pay:payLbl(x.payment),items:xl.filter(Boolean).map(l=>(l.name||'')+' ×'+l.qty).join('، '),hist:retHistory(x.id,xl,rs),full};
+for(let i=0;i<rs.length;i++){const r=rs[i];retAmt+=Number(r.amount)||0;if(r.kind==='cancel')cx=true;if(Array.isArray(r.lines))for(let j=0;j<r.lines.length;j++){const l=r.lines[j];rq[l.idx]=(rq[l.idx]||0)+l.qty}}
+const full=x.lines.length>0&&x.lines.every((l,k)=>l.qty-(rq[k]||0)<=0);
+return {at:x.at,sid:x.id,ret:Math.round(retAmt*100)/100,cx,id:x.number,date:window.NovaFmt.formatDateTime(x.at),customer:x.customer||tr('عميل نقدي','Walk-in Customer'),total:x.total,pay:payLbl(x.payment),items:x.lines.map(l=>l.name+' ×'+l.qty).join('، '),hist:retHistory(x.id,x.lines,rs),full};
 });
 const perBar=hasAnySaved?'<div class="nova-inv-per" role="group" aria-label="'+tr('الفترة','Period')+'">'+[['all',tr('الكل','All')],['today',tr('اليوم','Today')],['month',tr('الشهر','This month')]].map(p=>'<button type="button" class="chip" data-inv-per="'+p[0]+'" aria-pressed="'+(per===p[0])+'">'+p[1]+'</button>').join('')+'<span data-inv-range></span></div>':'';
 const compactItems=t=>{const p=String(t||'').split('، ').map(x=>x.replace(/\s*\([A-Za-z0-9 .,&\/%+-]+\)/g,'').trim()).filter(Boolean);return p.length>2?p.slice(0,2).join('، ')+tr(' +'+(p.length-2)+' أصناف',' +'+(p.length-2)+' more'):p.join('، ')};
