@@ -42,8 +42,12 @@ try {
       const scroller = document.querySelector('.nova-inv-panel > div');
       const sr = scroller.getBoundingClientRect();
       const rows = [...document.querySelectorAll('#novaInvRows tr.nova-invoice-row')];
-      const out = { overflowX: scroller.scrollWidth - scroller.clientWidth, rows: rows.length, clipped: [], wrappedAmount: [], wrappedHistory: [] };
+      const out = { overflowX: scroller.scrollWidth - scroller.clientWidth, rows: rows.length, clipped: [], wrappedAmount: [], wrappedHistory: [], cutNumber: [] };
       rows.forEach((tr, k) => {
+        const nb = tr.querySelector('.nova-invoice-number');
+        if (nb && nb.scrollWidth > nb.clientWidth + 1) out.cutNumber.push(k + ':' + nb.textContent.trim());
+        const cu = tr.querySelector('td[data-label="العميل"]');
+        if (cu && /نقدي/.test(cu.textContent) && cu.scrollWidth > cu.clientWidth + 1) out.cutNumber.push(k + ': customer ' + cu.textContent.trim());
         tr.querySelectorAll('td.nova-actions button').forEach(b => {
           const r = b.getBoundingClientRect();
           if (r.left < sr.left - 0.5 || r.right > sr.right + 0.5) out.clipped.push(k + ':' + b.textContent.trim() + ' [' + Math.round(r.left) + ',' + Math.round(r.right) + '] in [' + Math.round(sr.left) + ',' + Math.round(sr.right) + ']');
@@ -61,6 +65,7 @@ try {
     check('six invoices listed', () => assert.ok(m.rows >= 6, String(m.rows)));
     check('no sideways scroll in the invoices table', () => assert.ok(m.overflowX <= 1, String(m.overflowX)));
     check('every action button fully visible', () => assert.deepEqual(m.clipped, []));
+    check('the invoice number and «عميل نقدي» are shown whole, not cut with dots', () => assert.deepEqual(m.cutNumber, []));
     check('returned amount on one line', () => assert.deepEqual(m.wrappedAmount, []));
     check('«سجل المرتجعات» on one line', () => assert.deepEqual(m.wrappedHistory, []));
     check('no page errors', () => assert.deepEqual(errors, []));

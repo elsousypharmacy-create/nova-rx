@@ -2,6 +2,7 @@
 // (fixed bar above the bottom nav on the shift page; sticky footer in the receiving dialog). SHOT_DIR=<dir> saves screenshots.
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
+import { autoAnswer } from './_dlg.mjs';
 
 const BASE = process.env.NOVA_URL || 'http://127.0.0.1:8765/';
 const SHOT = process.env.SHOT_DIR || '';
@@ -33,6 +34,7 @@ const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(String(e.message)));
 page.on('dialog', d => d.dismiss().catch(() => {}));
+await autoAnswer(page, false);
 try {
   await page.goto(BASE + 'index.html', { waitUntil: 'load' });
   await page.waitForSelector('#mainSearchInput', { timeout: 15000 });

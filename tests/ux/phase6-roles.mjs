@@ -81,6 +81,7 @@ await step('the rule table: who may see profit and who may cancel', async () => 
 });
 
 await step('the cashier is refused a cancel, the invoice stays, and the refusal is logged for the owner', async () => {
+  await page.waitForFunction(() => typeof window.novaToast === 'function', null, { timeout: 20000 });
   assert.equal(await signIn('سارة'), 'cashier');
   await page.evaluate(() => window.novaPerms.clearDenied());
   const ok = await page.evaluate(() => window.novaAuthUI.allow('sale.cancel'));
@@ -88,7 +89,10 @@ await step('the cashier is refused a cancel, the invoice stays, and the refusal 
   assert.equal(await page.evaluate(() => window.novaSales.isCancelled('P6-S1')), false, 'invoice still standing');
   const log = await page.evaluate(() => window.novaPerms.denied());
   assert.equal(log.length, 1); assert.equal(log[0].action, 'sale.cancel'); assert.equal(log[0].role, 'cashier'); assert.equal(log[0].account, 'سارة');
-  assert.ok(dialogs.length >= 1, 'the cashier was told');
+  // PHASE7: the refusal is told on the app's own toast strip, not in the browser's grey box
+  const told = await page.locator('#toastContainer .toast.error').filter({ hasText: 'ليس لديك صلاحية' }).count();
+  assert.ok(told >= 1, 'the cashier was told on the toast strip');
+  assert.equal(dialogs.length, 0, 'no browser box: ' + dialogs.join(' | '));
 });
 
 await step('the cashier opening reports lands on the drawer close, with no profit anywhere', async () => {

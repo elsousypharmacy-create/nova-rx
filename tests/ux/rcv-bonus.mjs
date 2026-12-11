@@ -2,6 +2,7 @@
 // Lines without bonus keep today's shape. Fake/local data; non-GET and external requests blocked.
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { autoAnswer } from './_dlg.mjs';
 
 const BASE = (process.env.NOVA_URL || process.env.NOVA_UX_URL || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
@@ -11,6 +12,7 @@ try {
   const page = await context.newPage();
   const errors = []; page.on('pageerror', e => errors.push(String(e)));
   let confirmMsg = ''; page.on('dialog', d => { confirmMsg = d.message(); d.accept(); });
+  await autoAnswer(page);
   await page.goto(BASE + (BASE.includes('127.0.0.1') ? 'index.html' : '') + '#sale');
   await page.locator('#novaSplash').waitFor({ state: 'hidden' });
   const pickQuery = () => page.evaluate(() => { for (const q of ['6281001234567', 'panadol', 'بانادول', 'a', 'ا']) { const p = window.novaSearch.search(q, 1)[0]; if (p && p.barcode && window.novaSearch.search(p.barcode, 1)[0]) return p.barcode; } return null; });
@@ -50,7 +52,8 @@ try {
   await row2.locator('[data-f=qty]').fill('2'); await row2.locator('[data-f=cost]').fill('5'); await row2.locator('[data-f=exp]').fill('12/35'); await row2.locator('[data-f=lot]').fill('L2');
   await page.locator('#rcvOk').click();
   await page.locator('#rcvForm').waitFor({ state: 'detached' });
-  assert.match(confirmMsg, /12 \+ 1 بونص = 13 علبة/, confirmMsg);
+  const asked = confirmMsg + (await page.evaluate(() => (window.__novaDlgSeen || []).join('\n')));
+  assert.match(asked, /12 \+ 1 بونص = 13 علبة/, asked);
   const rec = await page.evaluate(() => JSON.parse(localStorage.getItem('nova-rx-receipts-v1')).find(r => r.invoice === 'BON-1'));
   assert.equal(rec.pending, false);
   const [l1, l2] = rec.lines;

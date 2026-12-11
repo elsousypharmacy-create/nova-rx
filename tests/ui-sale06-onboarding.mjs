@@ -6,6 +6,7 @@
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { autoAnswer } from './ux/_dlg.mjs';
 
 const BASE = process.env.NOVA_URL || 'http://127.0.0.1:8765/';
 const PROD = 'https://nova-rx-api.elsousypharmacy.workers.dev';
@@ -65,7 +66,8 @@ async function open({ serverOff = false } = {}) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => logs.push(m.text()));
-  page.on('dialog', (d) => d.accept());
+  page.on('dialog', (d) => { (globalThis.__nativeDlg = (globalThis.__nativeDlg || 0) + 1); d.accept(); });
+  await autoAnswer(page);
   await page.route('**/emergency/stock.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: snapshot }));
   await page.addInitScript(() => {
     try {
@@ -160,8 +162,11 @@ try {
     await noLeak(b);
   });
   await t('local: soft-disable then re-enable (nothing deleted)', async () => {
+    await b.page.waitForFunction(() => window.novaDialog, null, { timeout: 10000 });
     await b.page.locator('#novaOnbDisable').click();
     await b.page.waitForSelector('#novaOnbTenantState[data-status=disabled]');
+    assert.ok((await b.page.evaluate(() => window.__novaDlgSeen || [])).some((x) => /تعطيل هذه الصيدلية/.test(x)), 'the app asked in its own box');
+    assert.equal(globalThis.__nativeDlg || 0, 0, 'no browser confirm');
     const st = await b.page.evaluate(() => JSON.parse(localStorage.getItem('novaOnboarding.local')));
     assert.equal(st.tenants.length, 1); assert.equal(st.tenants[0].status, 'disabled');
     await b.page.locator('#novaOnbEnable').click();

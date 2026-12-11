@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { autoAnswer } from './_dlg.mjs';
 
 // PERF-02: receipt-before.html is main's index.html (a shell). Its split files /assets/app-*.<hash> may not exist in this
 // checkout when the branch changed them, so serve those from the fetched main commit instead.
@@ -61,6 +62,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', dialog => dialog.accept());
+    await autoAnswer(page);
     await page.goto(origin + '/index.html#receiving');
     await page.locator('#novaSplash').waitFor({ state: 'hidden' });
     await prepareReceipt(page);

@@ -1431,7 +1431,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     try { at = +JSON.parse(localStorage.getItem('nova-rx-shift-v1')).openedAt || 0; } catch (e) {}
     var row = function (k, a, e) { return '<button type="button" class="nx-item" ' + k + '>' + T(a, e) + '</button>'; };
     var ob = document.getElementById('novaShiftOpenBtn'); if (ob) ob.remove();
-    var a = d('nx-acts', on ? '' : '<button type="button" id="novaShiftOpenBtn" class="btn btn-primary" onclick="novaShiftOpen.openDialog()">' + T('افتح الوردية', 'Open shift') + '</button>'), nw = document.getElementById('novaShiftOpenNew'); if (on || nw) a.replaceChildren(on ? bd : nw);
+    var a = d('nx-acts', on ? '' : '<button type="button" id="novaShiftOpenBtn" class="btn btn-primary" onclick="novaLazy.load().then(()=>novaShiftOpen.openDialog())">' + T('افتح الوردية', 'Open shift') + '</button>'), nw = document.getElementById('novaShiftOpenNew'); if (on || nw) a.replaceChildren(on ? bd : nw);
     var l = d('nx-list', (on ? row('id="novaShiftExpGo"', 'أضف مصروف', 'Add expense') : '')
       + (!P || !P.can || P.can('reports.view') ? row('data-tool-go="novaStaffStatsCard"', 'الحضور ومبيعات الموظفين', 'Attendance & staff sales') : ''));
     /* SHIFT-BACK (owner 2026-12-07): on wide screens «الوردية» is the first entry of الحسابات, so its rail leads back there

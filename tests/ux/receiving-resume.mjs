@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { autoAnswer } from './_dlg.mjs';
 
 const origin = process.env.NOVA_RECEIVING_URL || 'http://127.0.0.1:8790';
 // desktop: «استلام جديد» shows as a rail copy that clicks the header button; press the header button itself (2026-12-09)
@@ -11,6 +12,7 @@ try {
     await context.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
     const page = await context.newPage();
     page.on('dialog', dialog => dialog.accept());
+    await autoAnswer(page);
     await page.goto(origin + '/purchases.html');
     if (linked) {
       await page.evaluate(() => { const d = document.getElementById('draftsDialog'); if (d && !d.open) d.showModal(); });

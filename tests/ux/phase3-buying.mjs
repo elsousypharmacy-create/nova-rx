@@ -15,6 +15,7 @@ import { handle } from '../../backend/src/index.js';
 import { createTenant } from '../../backend/src/onboarding.js';
 import { sha256Hex } from '../../backend/src/auth/auth.js';
 import { stockOnHand } from '../../backend/src/sales/service.js';
+import { autoAnswer } from './_dlg.mjs';
 
 const BASE = process.env.NOVA_URL || 'http://127.0.0.1:8765/';
 const origin = new URL(BASE).origin;
@@ -78,6 +79,7 @@ const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('dialog', (d) => d.accept().catch(() => {}));
+await autoAnswer(page);
 async function step(name, fn) {
   try { await fn(); console.log('  ok  ', name); }
   catch (e) {
