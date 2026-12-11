@@ -754,7 +754,7 @@ html body #novaPageView .nova-inv-panel table.nova-data-table:not(#ux0#ux1#ux2#u
    and the action cell (156px) clipped its second button («نسخة»); widen both, take the room from number/date/customer */
 html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(1){width:112px}
 html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(2){width:136px}
-html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(3){width:94px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(3){width:110px}
 html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(4){width:72px}
 html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(5){width:104px}
 html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(6){width:166px}
