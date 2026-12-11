@@ -11,10 +11,55 @@ var TICK_MS = 60 * 1000;
 var SECTION_ID = 'novaCloudBackupSection';
 var inFlight = null;
 
+var EN = {
+'آخر محاولة ما نجحتش': 'Last attempt failed',
+'آخر نسخة على السيرفر:': 'Last server copy:',
+'آخر نسخة ناجحة:': 'Last good copy:',
+'آخر نسخة:': 'Last copy:',
+'إلغاء': 'Cancel',
+'ارفع نسخة دلوقتي': 'Upload a copy now',
+'استرجاع': 'Restore',
+'استرجاع من السيرفر': 'Restore from server',
+'استرجاع من النسخة اللي على السيرفر': 'Restore from a server copy',
+'اكتب باسورد النسخة': 'Type the backup password',
+'اكتبه تاني': 'Type it again',
+'الاسترجاع بيستبدل كل بيانات الجهاز ده بالنسخة اللي هتختارها.': 'Restoring replaces all data on this device with the copy you pick.',
+'الاسترجاع للمالك بس. سجّل دخول المالك على الجهاز ده.': 'Only the owner can restore. Sign in as the owner on this device.',
+'الباسورد لازم يكون 8 حروف على الأقل': 'The password must be at least 8 characters',
+'الباسورد مش متطابق': 'The passwords do not match',
+'البيانات رجعت. الصفحة هتتحمل من جديد.': 'Data restored. The page will reload.',
+'الجهاز مش متوصل بالسيرفر. فعّل الربط وسجّل الدخول الأول.': 'This device is not connected to the server. Turn on the link and sign in first.',
+'الجهاز هيرفع نسخة مشفرة بعد كل تقفيل وردية ومرة كل يوم. السيرفر ميقدرش يقرأها. اكتب باسورد للنسخة واحفظه في مكان آمن: من غيره محدش يقدر يفتح النسخة، ولا إحنا.': 'This device will upload an encrypted copy after every shift closing and once a day. The server cannot read it. Choose a backup password and keep it somewhere safe: without it nobody can open the copy, not even us.',
+'المتصفح مش بيدعم التشفير': 'This browser does not support encryption',
+'النسخة تالفة': 'The copy is damaged',
+'باسورد النسخة': 'Backup password',
+'باسورد النسخة (8 حروف على الأقل)': 'Backup password (at least 8 characters)',
+'باسورد النسخة غلط': 'Wrong backup password',
+'بنجيب النسخ…': 'Loading copies…',
+'بنسترجع…': 'Restoring…',
+'تعذر الاسترجاع': 'Could not restore',
+'تعذر التفعيل': 'Could not turn it on',
+'تعذر الحفظ على الجهاز': 'Could not save on this device',
+'تعذر جلب النسخ من السيرفر.': 'Could not load copies from the server.',
+'تفعيل': 'Turn on',
+'تفعيل النسخة على السيرفر': 'Turn on the server copy',
+'تم الاسترجاع': 'Restored',
+'سجّل دخول المالك تاني وبعدين جرب': 'Sign in as the owner again, then retry',
+'متفعلة. أول نسخة هتترفع خلال دقيقة.': 'On. The first copy uploads within a minute.',
+'متفعلة، بس الجهاز مش متوصل بالسيرفر دلوقتي. هتترفع أول ما يتوصل.': 'On, but this device is not connected to the server right now. It will upload once connected.',
+'محتاج صلاحية المالك': 'Owner permission needed',
+'مش متفعلة. فعّلها مرة واحدة من جهاز الكاونتر.': 'Off. Turn it on once from the counter PC.',
+'مفيش نسخ على السيرفر لسه.': 'No server copies yet.',
+'نسخة على السيرفر': 'Server copy',
+'هنجرب تاني لوحدنا.': 'It will retry by itself.',
+'وحدة النسخ مش جاهزة': 'The backup module is not ready'
+};
+function T(ar) { return (document.documentElement.lang === 'en' && EN[ar]) || ar; }
+
 function fail(code, msg) { var e = new Error(msg || code); e.code = code; throw e; }
 function rd(k) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } }
 function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
-function cry() { var c = root.crypto; if (!c || !c.subtle) fail('no-webcrypto', 'المتصفح مش بيدعم التشفير'); return c; }
+function cry() { var c = root.crypto; if (!c || !c.subtle) fail('no-webcrypto', T('المتصفح مش بيدعم التشفير')); return c; }
 function b64(buf) { var b = new Uint8Array(buf), s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
 function unb64(s) { var r = atob(s), b = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; }
 function rand(n) { return cry().getRandomValues(new Uint8Array(n)); }
@@ -43,7 +88,7 @@ return cry().subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, raw);
 var prev = rd(STATE_KEY);
 var st = { v: 1, deviceId: (prev && prev.deviceId) || ('dev-' + b64(rand(9)).replace(/[+/=]/g, 'x')), key: b64(raw), setAt: new Date().toISOString(),
 wrap: { format: 'nova-rx-key-wrap', iter: ITER, salt: b64(salt), iv: b64(iv), data: b64(ct) } };
-if (!wr(STATE_KEY, st)) fail('storage', 'تعذر الحفظ على الجهاز');
+if (!wr(STATE_KEY, st)) fail('storage', T('تعذر الحفظ على الجهاز'));
 return { ok: true, deviceId: st.deviceId };
 });
 }
@@ -62,16 +107,16 @@ if (!env || env.format !== 'nova-rx-cloud-backup' || env.version !== 1 || !env.w
 var w = env.wrap;
 return passKey(pass, unb64(w.salt), w.iter, ['decrypt']).then(function (k) {
 return cry().subtle.decrypt({ name: 'AES-GCM', iv: unb64(w.iv) }, k, unb64(w.data));
-}).then(function (raw) { return aesKey(new Uint8Array(raw), ['decrypt']); }, function () { fail('bad-passphrase', 'باسورد النسخة غلط'); })
+}).then(function (raw) { return aesKey(new Uint8Array(raw), ['decrypt']); }, function () { fail('bad-passphrase', T('باسورد النسخة غلط')); })
 .then(function (k) { return cry().subtle.decrypt({ name: 'AES-GCM', iv: unb64(env.iv) }, k, unb64(env.data)); })
-.then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); }, function (e) { if (e && e.code) throw e; fail('tampered', 'النسخة تالفة'); });
+.then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); }, function (e) { if (e && e.code) throw e; fail('tampered', T('النسخة تالفة')); });
 }
 
 function loadFull() {
 if (root.novaFullBackup && root.novaFullBackup.collectFull) return Promise.resolve(root.novaFullBackup);
 var l = root.novaLazy && root.novaLazy.load ? root.novaLazy.load() : Promise.resolve();
 return Promise.resolve(l).then(function () {
-if (!root.novaFullBackup || !root.novaFullBackup.collectFull) fail('no-backup-module', 'وحدة النسخ مش جاهزة');
+if (!root.novaFullBackup || !root.novaFullBackup.collectFull) fail('no-backup-module', T('وحدة النسخ مش جاهزة'));
 return root.novaFullBackup;
 });
 }
@@ -129,7 +174,7 @@ function restoreFrom(item, pass) {
 var b = backend(); if (!b) return Promise.reject(Object.assign(new Error('offline'), { code: 'offline-or-signed-out' }));
 var q = '?device=' + encodeURIComponent(item.deviceId) + '&stamp=' + encodeURIComponent(item.stamp);
 return api(b, 'GET', '/api/v1/device-backups/file' + q).then(function (r) {
-var env; try { env = JSON.parse(r.text); } catch (e) { fail('wrong-format', 'النسخة تالفة'); }
+var env; try { env = JSON.parse(r.text); } catch (e) { fail('wrong-format', T('النسخة تالفة')); }
 return open(env, pass);
 }).then(function (payload) { return loadFull().then(function (fb) { return fb.restorePayload(payload); }); });
 }
@@ -140,11 +185,14 @@ var p = function (n) { return (n < 10 ? '0' : '') + n; };
 return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
 }
 function statusLine() {
-var st = state(), l = last();
-if (!st) return 'مش متفعلة. فعّلها مرة واحدة من جهاز الكاونتر.';
-if (!backend()) return 'متفعلة، بس الجهاز مش متوصل بالسيرفر دلوقتي. هتترفع أول ما يتوصل.' + (l.at ? ' آخر نسخة: ' + fmt(l.at) : '');
-if (l.failAt && (!l.at || l.failAt > l.at)) return 'آخر محاولة ما نجحتش (' + fmt(l.failAt) + '). هنجرب تاني لوحدنا.' + (l.at ? ' آخر نسخة ناجحة: ' + fmt(l.at) : '');
-return l.at ? 'آخر نسخة على السيرفر: ' + fmt(l.at) : 'متفعلة. أول نسخة هتترفع خلال دقيقة.';
+var st = state(), l = last(), tail;
+if (!st) return T('مش متفعلة. فعّلها مرة واحدة من جهاز الكاونتر.');
+if (!backend()) return T('متفعلة، بس الجهاز مش متوصل بالسيرفر دلوقتي. هتترفع أول ما يتوصل.') + (l.at ? ' ' + T('آخر نسخة:') + ' ' + fmt(l.at) : '');
+if (l.failAt && (!l.at || l.failAt > l.at)) {
+tail = l.at ? ' ' + T('آخر نسخة ناجحة:') + ' ' + fmt(l.at) : '';
+return T('آخر محاولة ما نجحتش') + ' (' + fmt(l.failAt) + '). ' + T('هنجرب تاني لوحدنا.') + tail;
+}
+return l.at ? T('آخر نسخة على السيرفر:') + ' ' + fmt(l.at) : T('متفعلة. أول نسخة هتترفع خلال دقيقة.');
 }
 function refreshSection() { var el = document.getElementById('ncbStatus'); if (el) el.textContent = statusLine(); }
 
@@ -159,58 +207,58 @@ function ui() { return root.novaFullBackup && root.novaFullBackup._ui; }
 
 function openSetup() {
 var U = ui(); if (!U) return;
-if (!U.checkPerm('data.export')) { U.showMessageDialog('نسخة على السيرفر', 'محتاج صلاحية المالك'); return; }
+if (!U.checkPerm('data.export')) { U.showMessageDialog(T('نسخة على السيرفر'), T('محتاج صلاحية المالك')); return; }
 var busy = false;
 U.openDialog({ titleId: 'ncbSetupTitle', canClose: function () { return !busy; }, render: function (dlg, close) {
-var h = document.createElement('h3'); h.id = 'ncbSetupTitle'; h.textContent = 'تفعيل النسخة على السيرفر'; dlg.appendChild(h);
+var h = document.createElement('h3'); h.id = 'ncbSetupTitle'; h.textContent = T('تفعيل النسخة على السيرفر'); dlg.appendChild(h);
 var n = document.createElement('div'); n.className = 'nfb-note';
-n.textContent = 'الجهاز هيرفع نسخة مشفرة بعد كل تقفيل وردية ومرة كل يوم. السيرفر ميقدرش يقرأها. اكتب باسورد للنسخة واحفظه في مكان آمن: من غيره محدش يقدر يفتح النسخة، ولا إحنا.';
+n.textContent = T('الجهاز هيرفع نسخة مشفرة بعد كل تقفيل وردية ومرة كل يوم. السيرفر ميقدرش يقرأها. اكتب باسورد للنسخة واحفظه في مكان آمن: من غيره محدش يقدر يفتح النسخة، ولا إحنا.');
 dlg.appendChild(n);
-var p1 = field(dlg, 'ncbPass1', 'باسورد النسخة (8 حروف على الأقل)'), p2 = field(dlg, 'ncbPass2', 'اكتبه تاني');
+var p1 = field(dlg, 'ncbPass1', T('باسورد النسخة (8 حروف على الأقل)')), p2 = field(dlg, 'ncbPass2', T('اكتبه تاني'));
 var err = document.createElement('div'); err.className = 'nfb-error'; err.setAttribute('role', 'alert'); dlg.appendChild(err);
 var acts = document.createElement('div'); acts.className = 'nfb-actions';
-var ok = btn('تفعيل', function () {
+var ok = btn(T('تفعيل'), function () {
 if (busy) return; err.textContent = '';
-if (p1.value.length < 8) { err.textContent = 'الباسورد لازم يكون 8 حروف على الأقل'; p1.focus(); return; }
-if (p1.value !== p2.value) { err.textContent = 'الباسورد مش متطابق'; p2.focus(); return; }
+if (p1.value.length < 8) { err.textContent = T('الباسورد لازم يكون 8 حروف على الأقل'); p1.focus(); return; }
+if (p1.value !== p2.value) { err.textContent = T('الباسورد مش متطابق'); p2.focus(); return; }
 busy = true; ok.disabled = true;
 setup(p1.value).then(function () { p1.value = ''; p2.value = ''; busy = false; close(); refreshSection(); mountSection(); tick(); },
-function (e) { busy = false; ok.disabled = false; err.textContent = (e && e.message) || 'تعذر التفعيل'; });
+function (e) { busy = false; ok.disabled = false; err.textContent = (e && e.message) || T('تعذر التفعيل'); });
 });
 ok.className = 'btn btn-primary';
-acts.appendChild(btn('إلغاء', function () { if (!busy) close(); })); acts.appendChild(ok); dlg.appendChild(acts);
+acts.appendChild(btn(T('إلغاء'), function () { if (!busy) close(); })); acts.appendChild(ok); dlg.appendChild(acts);
 setTimeout(function () { p1.focus(); }, 0);
 } });
 }
 
 function openRestore() {
 var U = ui(); if (!U) return;
-if (!U.checkPerm('data.import')) { U.showMessageDialog('استرجاع من السيرفر', 'محتاج صلاحية المالك'); return; }
+if (!U.checkPerm('data.import')) { U.showMessageDialog(T('استرجاع من السيرفر'), T('محتاج صلاحية المالك')); return; }
 var busy = false;
 U.openDialog({ titleId: 'ncbRestoreTitle', canClose: function () { return !busy; }, render: function (dlg, close) {
-var h = document.createElement('h3'); h.id = 'ncbRestoreTitle'; h.textContent = 'استرجاع من النسخة اللي على السيرفر'; dlg.appendChild(h);
-var box = document.createElement('div'); box.className = 'nfb-summary'; box.id = 'ncbList'; box.textContent = 'بنجيب النسخ…'; dlg.appendChild(box);
+var h = document.createElement('h3'); h.id = 'ncbRestoreTitle'; h.textContent = T('استرجاع من النسخة اللي على السيرفر'); dlg.appendChild(h);
+var box = document.createElement('div'); box.className = 'nfb-summary'; box.id = 'ncbList'; box.textContent = T('بنجيب النسخ…'); dlg.appendChild(box);
 var warn = document.createElement('div'); warn.className = 'nfb-note nfb-danger-box';
-warn.textContent = 'الاسترجاع بيستبدل كل بيانات الجهاز ده بالنسخة اللي هتختارها.'; dlg.appendChild(warn);
-var pass = field(dlg, 'ncbRestorePass', 'باسورد النسخة'); pass.autocomplete = 'current-password';
+warn.textContent = T('الاسترجاع بيستبدل كل بيانات الجهاز ده بالنسخة اللي هتختارها.'); dlg.appendChild(warn);
+var pass = field(dlg, 'ncbRestorePass', T('باسورد النسخة')); pass.autocomplete = 'current-password';
 var err = document.createElement('div'); err.className = 'nfb-error'; err.setAttribute('role', 'alert'); dlg.appendChild(err);
 var acts = document.createElement('div'); acts.className = 'nfb-actions';
 var chosen = null;
-var go = btn('استرجاع', function () {
+var go = btn(T('استرجاع'), function () {
 if (busy || !chosen) return; err.textContent = '';
-if (!pass.value) { err.textContent = 'اكتب باسورد النسخة'; pass.focus(); return; }
-busy = true; go.disabled = true; go.textContent = 'بنسترجع…';
-restoreFrom(chosen, pass.value).then(function () { pass.value = ''; busy = false; close(); U.showMessageDialog('تم الاسترجاع', 'البيانات رجعت. الصفحة هتتحمل من جديد.'); setTimeout(function () { try { location.reload(); } catch (e) {} }, 1200); },
+if (!pass.value) { err.textContent = T('اكتب باسورد النسخة'); pass.focus(); return; }
+busy = true; go.disabled = true; go.textContent = T('بنسترجع…');
+restoreFrom(chosen, pass.value).then(function () { pass.value = ''; busy = false; close(); U.showMessageDialog(T('تم الاسترجاع'), T('البيانات رجعت. الصفحة هتتحمل من جديد.')); setTimeout(function () { try { location.reload(); } catch (e) {} }, 1200); },
 function (e) {
-busy = false; go.disabled = false; go.textContent = 'استرجاع';
-err.textContent = e && e.code === 'REAUTH_REQUIRED' ? 'سجّل دخول المالك تاني وبعدين جرب' : ((e && e.message) || 'تعذر الاسترجاع');
+busy = false; go.disabled = false; go.textContent = T('استرجاع');
+err.textContent = e && e.code === 'REAUTH_REQUIRED' ? T('سجّل دخول المالك تاني وبعدين جرب') : ((e && e.message) || T('تعذر الاسترجاع'));
 });
 });
 go.className = 'btn btn-primary'; go.disabled = true;
-acts.appendChild(btn('إلغاء', function () { if (!busy) close(); })); acts.appendChild(go); dlg.appendChild(acts);
+acts.appendChild(btn(T('إلغاء'), function () { if (!busy) close(); })); acts.appendChild(go); dlg.appendChild(acts);
 list().then(function (items) {
 box.textContent = '';
-if (!items.length) { box.textContent = 'مفيش نسخ على السيرفر لسه.'; return; }
+if (!items.length) { box.textContent = T('مفيش نسخ على السيرفر لسه.'); return; }
 items.slice(0, 8).forEach(function (it, i) {
 var row = document.createElement('label'); row.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer';
 var r = document.createElement('input'); r.type = 'radio'; r.name = 'ncbPick'; r.value = String(i);
@@ -221,7 +269,7 @@ row.appendChild(r); row.appendChild(t); box.appendChild(row);
 if (i === 0) { r.checked = true; chosen = it; go.disabled = false; }
 });
 }, function (e) {
-box.textContent = e && (e.code === 'DEVICE_BACKUP_FORBIDDEN' || e.status === 403) ? 'الاسترجاع للمالك بس. سجّل دخول المالك على الجهاز ده.' : (e && e.code === 'offline-or-signed-out' ? 'الجهاز مش متوصل بالسيرفر. فعّل الربط وسجّل الدخول الأول.' : 'تعذر جلب النسخ من السيرفر.');
+box.textContent = e && (e.code === 'DEVICE_BACKUP_FORBIDDEN' || e.status === 403) ? T('الاسترجاع للمالك بس. سجّل دخول المالك على الجهاز ده.') : (e && e.code === 'offline-or-signed-out' ? T('الجهاز مش متوصل بالسيرفر. فعّل الربط وسجّل الدخول الأول.') : T('تعذر جلب النسخ من السيرفر.'));
 });
 } });
 }
@@ -231,15 +279,15 @@ var card = document.getElementById('novaFullBackupCard'); if (!card) return;
 var sec = document.getElementById(SECTION_ID);
 if (!sec) { sec = document.createElement('div'); sec.id = SECTION_ID; card.appendChild(sec); }
 sec.textContent = '';
-var h = document.createElement('h4'); h.textContent = 'نسخة على السيرفر'; h.style.cssText = 'margin:14px 0 4px;font-size:14px'; sec.appendChild(h);
+var h = document.createElement('h4'); h.textContent = T('نسخة على السيرفر'); h.style.cssText = 'margin:14px 0 4px;font-size:14px'; sec.appendChild(h);
 var s = document.createElement('div'); s.id = 'ncbStatus'; s.className = 'nfb-card-meta'; s.setAttribute('role', 'status'); s.textContent = statusLine(); sec.appendChild(s);
 var a = document.createElement('div'); a.className = 'nfb-card-actions';
 if (state()) {
-a.appendChild(btn('ارفع نسخة دلوقتي', function (ev) { var b = ev.currentTarget; b.disabled = true; uploadNow('manual').then(function () { b.disabled = false; }); }));
+a.appendChild(btn(T('ارفع نسخة دلوقتي'), function (ev) { var b = ev.currentTarget; b.disabled = true; uploadNow('manual').then(function () { b.disabled = false; }); }));
 } else {
-a.appendChild(btn('تفعيل', openSetup));
+a.appendChild(btn(T('تفعيل'), openSetup));
 }
-a.appendChild(btn('استرجاع من السيرفر', openRestore));
+a.appendChild(btn(T('استرجاع من السيرفر'), openRestore));
 sec.appendChild(a);
 }
 
@@ -250,12 +298,17 @@ page.__ncbObserved = true;
 mountSection();
 new MutationObserver(function () { if (!document.getElementById(SECTION_ID)) mountSection(); }).observe(page, { childList: true, subtree: true });
 }
+function watchLang() {
+var html = document.documentElement;
+if (html.__ncbLang) return; html.__ncbLang = true;
+new MutationObserver(function () { if (document.getElementById(SECTION_ID)) mountSection(); }).observe(html, { attributes: true, attributeFilter: ['lang'] });
+}
 
 root.novaCloudBackup = { status: function () { return { setUp: !!state(), connected: !!backend(), last: last() }; },
 setup: setup, uploadNow: uploadNow, list: list, restoreFrom: restoreFrom, due: due, tick: tick, _seal: seal, _open: open };
 
 if (typeof document !== 'undefined') {
-var start = function () { watchSettings(); setTimeout(tick, 20000); setInterval(tick, TICK_MS); };
+var start = function () { watchSettings(); watchLang(); setTimeout(tick, 20000); setInterval(tick, TICK_MS); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 }
 })(typeof window !== 'undefined' ? window : this);
