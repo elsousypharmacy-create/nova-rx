@@ -229,7 +229,6 @@ html body .nova-setting-card>h3.nova-ux-sub:not(#ux0#ux1#ux2){margin-top:8px!imp
 html body nav.nova-set-nav:not(#ux0#ux1#ux2){padding-top:4px!important;padding-bottom:4px!important;padding-right:4px!important}
 html body #novaShiftOpenBox:not(#ux0#ux1#ux2){margin-bottom:16px!important}
 html body .nse-bar .nse-src:not(#ux0#ux1#ux2){align-self:start}
-html body .nse-bar #nseCat:not(#ux0#ux1#ux2){height:44px!important;min-height:44px!important}
 html:not(.nova-touch) body .nse-bar .nse-src:not(#ux0#ux1#ux2){height:44px!important;box-sizing:border-box!important;align-items:stretch!important}
 html:not(.nova-touch) body .nse-bar .nse-src>button:not(#ux0#ux1#ux2){height:auto!important;min-height:0!important}
 html body .nova-cx-body:not(#ux0#ux1#ux2){padding:0 12px 12px!important}
@@ -247,8 +246,6 @@ html body :is(button,.btn,[role=button],summary,a.nova-tab):not(:disabled):not([
 html body :is(.btn.btn-primary,.rcv-btn.primary):not(:disabled):not(#nseAdd):not(#ux0#ux1#ux2){background:var(--ux-go)!important;background-image:none!important;border-color:var(--ux-go)!important;color:#fff!important}
 html body :is(.btn.btn-primary,.rcv-btn.primary):not(:disabled):not(#nseAdd):not(#ux0#ux1#ux2) :is(span,b,strong,svg){color:#fff!important}
 html body :is(.btn.btn-primary,.rcv-btn.primary):not(:disabled):not(#nseAdd):not(#ux0#ux1#ux2):hover{background:var(--ux-go-h)!important;border-color:var(--ux-go-h)!important}
-html body #nseAdd:not(#ux0#ux1#ux2){background:#ffffff!important;background-image:none!important;color:#1d2733!important;border:1px solid #d5dbe2!important}
-html[data-nova-theme=dark] body #nseAdd:not(#ux0#ux1#ux2){background:#20262d!important;color:#e8eef3!important;border-color:#3a434d!important}
 html body :is(.chip,.nova-stock-chip,.nova-lang-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2){background:#e6f3fa!important;background-image:none!important;color:#0b6ea8!important;border:1px solid #0b6ea8!important;box-shadow:none!important}
 html body :is(.chip,.nova-stock-chip,.nova-lang-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2) *{color:inherit!important}
 html[data-nova-theme=dark] body :is(.chip,.nova-stock-chip,.nova-lang-btn,.wa-chip,.dlv-filter,.rep-per-btn,.nova-sort-btn):is(.active,[aria-pressed=true],[aria-selected=true]):not(#ux0#ux1#ux2){background:#16303f!important;color:#8fd0f2!important;border-color:#4f9cc4!important}
@@ -503,7 +500,6 @@ html[data-nova-theme=light] body #novaPageView .nx-rail-h:not(#ux0#ux1#ux2){colo
 html body .rep-mc>b:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:20px!important}
 html body .rep-mc>span:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:13px!important}
 html body .nova-empty-card>strong:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
-html body #cartItems div:not(#ux0#ux1#ux2#ux3#ux4#ux5)[class*="empty"]{font-size:16px!important}
 html body #emptyInvoiceState>div:first-of-type:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:16px!important}
 @media (pointer:coarse){html body .nx-i::before{content:"";position:absolute;inset:-10px}}
 html.nova-touch body .nx-i::before{content:"";position:absolute;inset:-10px}
