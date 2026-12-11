@@ -161,11 +161,14 @@ await step(p2, 'without "remember", the sign-in lasts for this tab only', async 
 });
 
 await step(p2, 'English mode: the sign-in card has no Arabic left', async () => {
-  await p2.evaluate(() => { document.documentElement.lang = 'en'; });
-  await p2.waitForTimeout(300);
-  const t = await p2.locator('#novaCounterSignIn').innerText();
+  await p2.evaluate(() => localStorage.setItem('nova-rx-language', 'en'));
+  await p2.reload({ waitUntil: 'load' });
+  await p2.waitForFunction(() => window.novaSwitchPage && window.novaBackendFlag && document.documentElement.lang === 'en', null, { timeout: 20000 });
+  await settings(p2);
+  const t = await p2.locator('#novaBackendCard').innerText();
   assert.ok(!/[؀-ۿ]/.test(t), 'Arabic in EN: ' + t);
-  await p2.evaluate(() => { document.documentElement.lang = 'ar'; });
+  assert.match(t, /Signed in as/);
+  await p2.evaluate(() => localStorage.setItem('nova-rx-language', 'ar'));
 });
 
 await step(p2, 'no page errors, no other writes leave the page, passwords never stored', async () => {
