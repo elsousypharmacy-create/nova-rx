@@ -116,3 +116,6 @@ await import('./ux/phase1-first-day.mjs');
 
 // PHASE1 (11 Dec 2026): the counter's encrypted server copy, against the real backend handler in-process
 await import('./ux/phase1-cloud-backup.mjs');
+
+// PHASE1-SS (11 Dec 2026): one stock source, device stock totals reach the real backend handler in-process
+await import('./ux/phase1-stock-sync.mjs');

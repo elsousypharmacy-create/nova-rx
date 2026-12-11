@@ -41,6 +41,9 @@ if (!invoice.move || typeof invoice.move !== 'object' || Array.isArray(invoice.m
 if (!invoice.record || typeof invoice.record !== 'object' || Array.isArray(invoice.record)) fail('bad-record');
 } else if (invoice.op === 'po') {
 if (!invoice.po || typeof invoice.po !== 'object' || Array.isArray(invoice.po) || typeof invoice.key !== 'string') fail('bad-po');
+} else if (invoice.op === 'stock') {
+if (!Array.isArray(invoice.products) || !invoice.products.length) fail('no-products');
+invoice.products.forEach(function (p) { if (!p || typeof p.code !== 'string' || !p.code || !isInt(p.qty) || p.qty < 0) fail('bad-product'); });
 } else {
 if (!Array.isArray(invoice.lines) || !invoice.lines.length) fail('no-lines');
 invoice.lines.forEach(function (l) {

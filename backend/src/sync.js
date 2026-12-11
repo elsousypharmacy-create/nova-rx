@@ -6,6 +6,7 @@ import { createSale, returnSale, salesWritesEnabled } from './sales/service.js';
 import { syncScope } from './sync-scope.js';
 import { decide } from './auth/permissions.js';
 import { findProduct, planProduct, ProductCodeError } from './products/identity.js';
+import { applyStockSet, stockSetAction } from './stock-set.js';
 import { SOURCE as OPENING_SOURCE, normalizeExpiry, internalLot, openingKey, receiptSignature } from '../../opening-stock-import.mjs';
 
 // S1-02: with NOVA_SALES_WRITES=1 a ledger 'invoice' op is also applied as a real sale + stock movements, and a
@@ -428,6 +429,10 @@ async function one(db, tenant, op, ctx) {
       res = await applyReceipt(db, tenant, op, id, data, ctx);
       if (res.transient) { const { transient, ...out } = res; return out; }
       if (res.status === 'applied') return res;
+    } else if (entity === 'stock_set' && ctx && ctx.scope && salesWritesEnabled(ctx.env)) { // PHASE1-SS: device stock totals
+      res = await applyStockSet(db, tenant, op, id, data, ctx, { planProduct });
+      if (res.transient) { const { transient, ...out } = res; return out; }
+      if (res.status === 'applied') return res;
     } else if (entity === 'purchase_order' && ctx && ctx.scope && op.payload && op.payload.po && typeof op.payload.key === 'string') { // S2-04
       const key = op.payload.key;
       const po = op.payload.po;
@@ -566,6 +571,7 @@ export async function pushOps(db, tenant, ops, ctx = null) {
 function syncAction(op) {
   if ((op?.kind || 'ledger') !== 'ledger') return 'accounts.manage';
   const entity = op?.entity || (op?.kind ? '' : 'invoice');
+  if (entity === 'stock_set') return stockSetAction(op.payload);
   return { invoice: 'sale.create', sale_return: 'sale.return', stock_receipt: 'stock.adjust',
     purchase_order: 'purchases.manage', shift_close: 'shift.close' }[entity] || 'accounts.manage';
 }
