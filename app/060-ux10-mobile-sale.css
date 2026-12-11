@@ -35,9 +35,8 @@
  .invoice-table tbody{display:block}
  .invoice-table tbody tr{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-2);align-items:center;padding:8px;border-bottom:1px solid #22272d;max-width:100%;box-sizing:border-box}
  .invoice-table tbody td{display:block;padding:0!important;border:0!important;min-width:0;box-sizing:border-box}
- .invoice-table td.col-idx,.invoice-table td.col-barcode{display:none!important}
+ .invoice-table td.col-barcode{display:none!important}
  .invoice-table td.col-item{order:1;flex:1 1 calc(100% - 60px);min-width:0;overflow-wrap:anywhere}
- .invoice-table td.col-act{order:2;flex:0 0 auto}
  .invoice-table td.col-price{order:3;flex:0 0 auto}
  .invoice-table td.col-qty{order:4;flex:1 1 auto;min-width:0}
  .invoice-table td.col-disc{display:block!important;order:5;flex:0 0 auto;font-size:11px}

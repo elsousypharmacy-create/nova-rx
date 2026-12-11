@@ -750,13 +750,17 @@ html body #novaPageView .nova-invoice-row td[data-label="التاريخ"]:not(#u
 /* round 5: invoices table — items get the room, one line each (full list in the cell title) */
 @media (min-width:1000px){
 html body #novaPageView .nova-inv-panel table.nova-data-table:not(#ux0#ux1#ux2#ux3#ux4#ux5){table-layout:fixed!important;width:100%!important}
-html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(1){width:110px}
-html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(2){width:150px}
-html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(3){width:130px}
-html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(4){width:80px}
-html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(5){width:110px}
-html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(6){width:96px}
-html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8){width:156px}
+/* PHASE0 (11 Dec): at 1366 the returns cell (amount + badge + history) was 96px and broke «20.00 ج.م» over two lines,
+   and the action cell (156px) clipped its second button («نسخة»); widen both, take the room from number/date/customer */
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(1){width:96px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(2){width:136px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(3){width:110px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(4){width:72px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(5){width:104px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(6){width:150px}
+html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8){width:212px}
+html body #novaPageView .nova-inv-panel .nova-invoice-row td.nova-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important}
+html body #novaPageView .nova-inv-panel .nova-invoice-row td[data-label="المرتجع"] .nova-ret-history>summary:not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important}
 html body #novaPageView .nova-inv-panel .nova-invoice-row td:is([data-label="الأصناف"],[data-label="العميل"]):not(#ux0#ux1#ux2#ux3#ux4#ux5){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 }
 /* round 5: return dialog — "return all" is a quiet link-style action */

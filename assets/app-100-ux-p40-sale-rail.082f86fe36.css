@@ -112,7 +112,6 @@ html body.nova-rail .pos-root .top-header .nova-sale-actions{flex:0 0 auto!impor
 #novaCustCardRefill:hover{background:#13232c}
 #novaCustCardRefill:focus-visible{outline:2px solid #79c9eb;outline-offset:2px}
 #novaCustCard.has-refill{padding-bottom:12px}
-.unit-seg{display:inline-flex;align-items:stretch;border:1px solid #343b44;border-radius:var(--r-1,8px);overflow:hidden;background:#14181d;margin-inline-start:6px}
 .unit-seg-btn{min-height:44px;min-width:48px;padding:2px 8px;border:0;border-inline-start:1px solid #343b44;background:transparent;color:#c9d1d9;font:inherit;font-size:13px;line-height:1.1;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .unit-seg-btn:first-child{border-inline-start:0}
 .unit-seg-btn small{font-size:11px;color:#8b949e}
