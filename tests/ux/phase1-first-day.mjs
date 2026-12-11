@@ -32,6 +32,7 @@ async function newCtx() {
       if (!sessionStorage.getItem('p1-seeded')) { localStorage.clear(); sessionStorage.setItem('p1-seeded', '1'); localStorage.setItem('nova-rx-language', 'ar'); }
       localStorage.setItem('nova-rx-receipt-preview', '1');
     } catch (e) {}
+    window.NOVA_STOCK_PROBE = true; // read the price list from /emergency/stock.json (answered from the committed snapshot)
     window.__p1prints = 0;
     window.print = function () { window.__p1prints++; };
   });
