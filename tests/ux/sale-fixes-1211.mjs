@@ -19,6 +19,7 @@ try {
   page.on('pageerror', e => { errors.push(String(e && e.stack || e)); console.log('[pageerror] ' + (e && e.stack || e)); });
   page.on('console', m => { if (m.type() === 'error') console.log('[console.error] ' + m.text()); });
   page.on('dialog', d => { console.log('[dialog] ' + d.type() + ': ' + d.message()); d.dismiss().catch(() => {}); });
+  const shot = async name => { await page.screenshot({ path: OUT + '/' + name + '.png' }); const b = (await page.screenshot({ type: 'jpeg', quality: 72 })).toString('base64'); const n = Math.ceil(b.length / 3000); for (let i = 0; i < n; i++) console.log('SHOT ' + name + ' ' + i + '/' + n + ' ' + b.slice(i * 3000, (i + 1) * 3000)); };
   await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); } catch {} });
   await page.goto(BASE + 'index.html');
   await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source && window.NOVA_DEMO && window.NOVA_DEMO.products.length && window.novaSales);
@@ -36,7 +37,7 @@ try {
     await add(prods[0]);
     for (let k = 0; k < 2; k++) { await page.locator('#invoiceTableBody tr').first().hover(); await page.locator('#invoiceTableBody [data-act="inc"]').first().click(); await page.waitForTimeout(100); }
     const txt = await page.evaluate(() => document.body.innerText);
-    await page.screenshot({ path: OUT + '/4-units.png' });
+    await shot('4-units');
     assert.ok(!/(^|\s)3 وحدة(\s|$)/.test(txt), 'no «3 وحدة»');
     assert.ok(/3 وحدات/.test(txt), '«3 وحدات» shown');
   });
@@ -45,10 +46,11 @@ try {
   await check('2a discount line hidden after F4 clear', async () => {
     await setDisc('10%');
     assert.equal(await discShown(), true, 'discount line shows while there are items');
+    await shot('2a-before-clear');
     await search.focus(); await search.press('F4'); await clearDlg();
     assert.equal(await rows(), 0);
     await page.waitForTimeout(300);
-    await page.screenshot({ path: OUT + '/2a-after-clear.png' });
+    await shot('2a-after-clear');
     assert.equal(await discShown(), false, 'discount line hidden on an empty invoice');
     await page.locator('#btnUndoToast').click(); await page.waitForTimeout(300);
     assert.equal(await rows(), 1, 'undo restores the item');
@@ -64,7 +66,7 @@ try {
     await add(prods[1]);
     const d = await page.evaluate(() => (document.getElementById('displayDiscount') || {}).textContent || '');
     const row = await page.evaluate(() => { const r = document.getElementById('discountRow'); return r ? r.style.display : ''; });
-    await page.screenshot({ path: OUT + '/2b-next-customer.png' });
+    await shot('2b-next-customer');
     assert.equal(row, 'none', 'the next customer does not inherit the old 10% (' + d + ')');
   });
 
@@ -72,7 +74,7 @@ try {
   await check('3 undo toast stays ~6 s', async () => {
     await search.focus(); await search.press('F4'); await clearDlg();
     await page.waitForTimeout(4500);
-    await page.screenshot({ path: OUT + '/3-undo-at-4.5s.png' });
+    await shot('3-undo-at-4.5s');
     assert.equal(await page.locator('#btnUndoToast').count(), 1, 'undo button still there at 4.5 s');
     assert.ok(await page.locator('#btnUndoToast').isVisible(), 'undo button visible at 4.5 s');
     await page.waitForTimeout(2500);
@@ -95,6 +97,7 @@ try {
     await page.waitForTimeout(500);
     const ae2 = await page.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.tagName));
     console.log('    after close button focus=' + ae2);
+    await search.type('بان', { delay: 40 }); await page.waitForTimeout(500); await shot('6-focus-after-close'); await search.fill('');
     assert.equal(ae1, 'mainSearchInput', 'Escape → search');
     assert.equal(ae2, 'mainSearchInput', 'close button → search');
   });
@@ -107,7 +110,7 @@ try {
     console.log('    [' + tag + '] rail link count=' + await link.count() + ' hash=' + await page.evaluate(() => location.hash));
     if (await link.count()) await link.click(); else await page.evaluate(() => document.getElementById('btnSaleInvoices').click());
     await page.waitForTimeout(1200);
-    await page.screenshot({ path: OUT + '/1-invoices-' + tag + '.png' });
+    await shot('1-invoices-' + tag);
     return page.evaluate(() => ({ hash: location.hash, active: document.body.dataset.activePage, rows: document.querySelectorAll('#novaInvRows tr.nova-invoice-row').length, empty: !!document.querySelector('.nova-empty-card,#novaInvRows [role=status]'), filter: !!document.getElementById('novaFilter'), err: window.__novaRenderErr || '' }));
   };
   await check('1a invoices page opens (fresh device)', async () => {
@@ -126,7 +129,7 @@ try {
     const r = await openInvoices('seeded'); console.log('    ' + JSON.stringify(r));
     assert.equal(r.hash, '#invoices'); assert.equal(r.active, 'invoices'); assert.ok(r.rows >= 6, 'six rows listed (' + r.rows + ')');
     await page.locator('#novaInvRows .nova-invoice-number').first().click(); await page.waitForTimeout(600);
-    await page.screenshot({ path: OUT + '/1-invoice-details.png' });
+    await shot('1-invoice-details');
     assert.ok(await page.locator('#novaInvoiceDetails').count(), 'details open');
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   });
