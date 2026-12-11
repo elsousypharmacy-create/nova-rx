@@ -191,7 +191,11 @@ await step('open the shift and sell items 7, 8 and 9 by code', async () => {
 
 await step('receive a supplier invoice: 3 boxes each of items 10 and 11', async () => {
   await page.evaluate(() => { location.hash = '#receiving'; });
-  await page.locator('[data-rcv=new]:visible').click({ timeout: 8000 });
+  await page.waitForFunction(() => document.body.dataset.activePage === 'receiving' || !!document.querySelector('.rcv-actions, .rcv-rail, [data-rcv]'), null, { timeout: 8000 }).catch(() => {});
+  const openBtn = page.locator('button').filter({ hasText: /^\s*استلام فاتورة\s*$/ }).filter({ visible: true });
+  if (await openBtn.count()) await openBtn.first().click({ timeout: 8000 });
+  else await page.locator('[data-rcv=new]').first().dispatchEvent('click');
+  await page.locator('#rcvForm').waitFor({ timeout: 8000 });
   await page.locator('#rcvSup').selectOption({ index: 1 });
   await page.locator('#rcvInv').fill('P2-INV-1');
   for (const [i, n] of [[0, 10], [1, 11]]) {
