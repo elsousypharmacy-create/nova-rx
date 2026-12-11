@@ -113,3 +113,6 @@ await import('./ux/phase0-invoices-layout.mjs');
 
 // PHASE1 (11 Dec 2026): first day at the counter, rehearsed end to end at 1366x768
 await import('./ux/phase1-first-day.mjs');
+
+// PHASE1 (11 Dec 2026): the counter's encrypted server copy, against the real backend handler in-process
+await import('./ux/phase1-cloud-backup.mjs');

@@ -284,6 +284,13 @@ payload = JSON.parse(plainText);
 } catch (e) {
 fail('invalid-payload-json', 'محتوى النسخة تالف');
 }
+return restorePayload(payload, opts);
+});
+}
+
+function restorePayload(payload, opts) {
+opts = opts || {};
+return Promise.resolve().then(function () {
 var summary = validatePayload(payload);
 if (opts.dryRun) {
 return summary;
@@ -336,6 +343,16 @@ fail('archive-restore-failed', 'تعذر استرجاع الأرشيف — تم 
 });
 }
 return summary;
+});
+}
+
+function collectFull() {
+var payload;
+try { payload = collect(); } catch (e) { return Promise.reject(e); }
+var arch = (window.novaArchive && window.novaArchive.available && window.novaArchive.dump) ? window.novaArchive.dump().catch(function () { return null; }) : Promise.resolve(null);
+return arch.then(function (a) {
+if (a) { payload.archive = a; payload.counts.archivedSales = a.sales.length; }
+return payload;
 });
 }
 
@@ -930,6 +947,9 @@ init();
 
 root.novaFullBackup = {
 collect: collect,
+collectFull: collectFull,
+restorePayload: restorePayload,
+_ui: { openDialog: openDialog, showMessageDialog: showMessageDialog, checkPerm: checkPerm },
 create: create,
 restore: restore,
 lastBackup: lastBackup
