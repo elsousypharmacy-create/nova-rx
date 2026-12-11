@@ -1110,7 +1110,7 @@ return true;
 function showUndoToast(msg, restore, onExpire, silent) {
 expireUndo();
 if (silent) { pendingUndo = { restore, onExpire, toast: null, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) }; return; }
-showToast(msg);
+showToast(msg, "info", true);
 const toast = elements.toastContainer.lastElementChild;
 const btn = document.createElement("button");
 btn.type = "button";
@@ -2042,6 +2042,7 @@ const target = findCartLine(lineRef);
 if (!target) return;
 const snap = snapshotCart();
 state.invoiceLines = state.invoiceLines.filter(l => l !== target);
+if (!state.invoiceLines.length) { state.coupon = ''; state.percentDiscount = state.fixedDiscount = 0; elements.inputPercentDiscount.value = elements.inputFixedDiscount.value = ""; }
 renderInvoice();
 showUndoToast("تم حذف الصنف", () => restoreCart(snap));
 }

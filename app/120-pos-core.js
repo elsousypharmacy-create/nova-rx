@@ -1152,7 +1152,7 @@
         expireUndo();
         /* SALE-CLEAN (owner 2026-12-07): adding an item shows no toast (a scanner sale flashed one per item); Ctrl+Z still undoes it */
         if (silent) { pendingUndo = { restore, onExpire, toast: null, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) }; return; }
-        showToast(msg);
+        showToast(msg, "info", true); // stays until expireUndo
         const toast = elements.toastContainer.lastElementChild;
         const btn = document.createElement("button");
         btn.type = "button";
@@ -2132,6 +2132,8 @@
         if (!target) return;
         const snap = snapshotCart();
         state.invoiceLines = state.invoiceLines.filter(l => l !== target);
+        // last item gone = empty invoice: drop the discount too (undo restores it)
+        if (!state.invoiceLines.length) { state.coupon = ''; state.percentDiscount = state.fixedDiscount = 0; elements.inputPercentDiscount.value = elements.inputFixedDiscount.value = ""; }
         renderInvoice();
         showUndoToast("تم حذف الصنف", () => restoreCart(snap));
       }
