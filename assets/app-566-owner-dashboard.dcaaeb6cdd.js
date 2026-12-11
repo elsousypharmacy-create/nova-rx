@@ -55,7 +55,7 @@ return isFinite(ms) && ms >= range.start && ms < range.end;
 
 function fmtMoney(val) {
 if (val === null || val === undefined || !isFinite(val)) return '—';
-return Number(val).toFixed(2) + ' ج.م';
+return Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
 }
 
 function fmtInt(val) {
@@ -147,7 +147,7 @@ var sTotal = toNum(sale.total);
 if (!isFinite(sTotal)) sTotal = 0;
 
 if (inRange(sAt, today)) {
-salesTodayGross += sTotal;
+salesTodayGross += sTotal + (toNum(sale.rounding) || 0);
 invoicesToday += 1;
 } else if (inRange(sAt, lastWeek)) {
 salesLastWeekGross += sTotal;
@@ -417,6 +417,15 @@ found = true;
 return found ? totalDiff : null;
 }
 
+function computeProfitToday(nowMs) {
+var P = window.novaProfitSlow;
+if (!P || typeof P.profit !== 'function') return { available: false };
+try {
+var r = dayRange(nowMs, 0), x = P.profit(r.start, r.end - 1);
+return { available: true, profit: x.profit, marginPct: x.marginPct, revenue: x.revenue, costMissing: x.costMissing || 0 };
+} catch (e) { return { available: false }; }
+}
+
 var _compCache = null;
 function compute(nowMs) {
 var ts = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
@@ -482,6 +491,7 @@ alerts = alerts.slice(0, 5);
 var out = {
 nowMs: ts,
 salesToday: sc.salesToday,
+profitToday: computeProfitToday(ts),
 cashDrawer: sc.cashDrawer,
 credit: credit,
 supplierDues: suppliers,
@@ -668,6 +678,16 @@ sub: salesSub,
 onClick: function () {
 scrollToSelector('#novaSensitiveLog') || scrollToSelector('#novaPageView');
 }
+}));
+
+var pt = data.profitToday || { available: false };
+grid.appendChild(createTile({
+id: 'profit-today',
+label: 'ربح النهارده',
+value: pt.available ? fmtMoney(pt.profit) : '—',
+sub: !pt.available ? 'التقارير لسه بتحمّل' : (pt.marginPct == null ? 'مفيش تكلفة متسجلة للأصناف المباعة' : 'هامش ' + Number(pt.marginPct).toFixed(1) + '%') + (pt.costMissing ? ' | ' + fmtInt(pt.costMissing) + ' صنف من غير تكلفة' : ''),
+danger: !!(pt.available && pt.profit < 0),
+onClick: function () { if (window.novaSwitchPage) window.novaSwitchPage('reports'); }
 }));
 
 var cashSub = data.cashDrawer.available

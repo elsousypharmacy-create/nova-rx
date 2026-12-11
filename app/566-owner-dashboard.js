@@ -59,7 +59,7 @@
 
   function fmtMoney(val) {
     if (val === null || val === undefined || !isFinite(val)) return '—';
-    return Number(val).toFixed(2) + ' ج.م';
+    return Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م'; // one money format everywhere: 1,250.00 ج.م
   }
 
   function fmtInt(val) {
@@ -151,7 +151,7 @@
       if (!isFinite(sTotal)) sTotal = 0;
 
       if (inRange(sAt, today)) {
-        salesTodayGross += sTotal;
+        salesTodayGross += sTotal + (toNum(sale.rounding) || 0); // PHASE5: same net as the reports page (rounding included)
         invoicesToday += 1;
       } else if (inRange(sAt, lastWeek)) {
         salesLastWeekGross += sTotal;
@@ -423,6 +423,17 @@
     return found ? totalDiff : null;
   }
 
+  /* PHASE5: today's gross profit at the real cost of the lots each sale took (app/578). Lines whose lot had no cost
+     are left out of the profit and counted, so the number never looks better than it is. */
+  function computeProfitToday(nowMs) {
+    var P = window.novaProfitSlow;
+    if (!P || typeof P.profit !== 'function') return { available: false };
+    try {
+      var r = dayRange(nowMs, 0), x = P.profit(r.start, r.end - 1);
+      return { available: true, profit: x.profit, marginPct: x.marginPct, revenue: x.revenue, costMissing: x.costMissing || 0 };
+    } catch (e) { return { available: false }; }
+  }
+
   var _compCache = null;
   function compute(nowMs) {
     var ts = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
@@ -488,6 +499,7 @@
     var out = {
       nowMs: ts,
       salesToday: sc.salesToday,
+      profitToday: computeProfitToday(ts),
       cashDrawer: sc.cashDrawer,
       credit: credit,
       supplierDues: suppliers,
@@ -675,6 +687,17 @@
       onClick: function () {
         scrollToSelector('#novaSensitiveLog') || scrollToSelector('#novaPageView');
       }
+    }));
+
+    // PHASE5: ربح النهارده بالتكلفة الحقيقية
+    var pt = data.profitToday || { available: false };
+    grid.appendChild(createTile({
+      id: 'profit-today',
+      label: 'ربح النهارده',
+      value: pt.available ? fmtMoney(pt.profit) : '—',
+      sub: !pt.available ? 'التقارير لسه بتحمّل' : (pt.marginPct == null ? 'مفيش تكلفة متسجلة للأصناف المباعة' : 'هامش ' + Number(pt.marginPct).toFixed(1) + '%') + (pt.costMissing ? ' | ' + fmtInt(pt.costMissing) + ' صنف من غير تكلفة' : ''),
+      danger: !!(pt.available && pt.profit < 0),
+      onClick: function () { if (window.novaSwitchPage) window.novaSwitchPage('reports'); }
     }));
 
     // 2. المتوقع في الدرج

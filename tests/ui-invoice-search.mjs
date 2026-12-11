@@ -134,3 +134,6 @@ await import('./ux/phase3-buying.mjs');
 
 // PHASE4 (11 Dec 2026): customers and their old debts from Excel, statement, a collection and the drawer close
 await import('./ux/phase4-money.mjs');
+
+// PHASE5 (11 Dec 2026): a hand-worked week against the reports page, the profit report and the owner dashboard
+await import('./ux/phase5-reports.mjs');
