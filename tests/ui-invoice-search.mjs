@@ -122,3 +122,6 @@ await import('./ux/phase1-stock-sync.mjs');
 
 // PHASE1-SIGNIN (11 Dec 2026): the counter signs in once and stays connected after the tab is reopened
 await import('./ux/phase1-counter-signin.mjs');
+
+// LEGACY-IMPORT (11 Dec 2026): first stock load from the old program's Excel file, against the real backend handler
+await import('./ux/legacy-import.mjs');

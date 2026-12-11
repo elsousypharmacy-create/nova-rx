@@ -35,11 +35,18 @@ export function buildOps(rows) {
 
 export const SOURCE = 'opening-csv-v1';
 const digits = s => String(s ?? '').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).trim();
+/* LEGACY-IMPORT (11 Dec 2026): old programs write dates many ways. Accepted: 2027-05-31, 2027/5/31, 31/05/2027, 31-5-2027, 31.5.27,
+   month only (05/2027, 2027-05: the last day of that month), and Excel day numbers (46538). Day before month, as in Egypt. */
 export function normalizeExpiry(value) {
-  const s=digits(value); let y,m,d;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) [y,m,d]=s.split('-').map(Number);
-  else if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) [d,m,y]=s.split('/').map(Number);
+  const s=digits(value).replace(/\s+\d{1,2}:\d{2}(:\d{2})?$/,''); let y,m,d,g;
+  if ((g=/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(s))) [y,m,d]=[+g[1],+g[2],+g[3]];
+  else if ((g=/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})$/.exec(s))) [d,m,y]=[+g[1],+g[2],+g[3]];
+  else if ((g=/^(\d{1,2})[-/.](\d{4})$/.exec(s))) [m,y,d]=[+g[1],+g[2],0];
+  else if ((g=/^(\d{4})[-/.](\d{1,2})$/.exec(s))) [y,m,d]=[+g[1],+g[2],0];
+  else if (/^\d{5}(\.\d+)?$/.test(s)) { const t=new Date(Date.UTC(1899,11,30)+Math.floor(Number(s))*864e5); [y,m,d]=[t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()]; }
   else throw Error('EXPIRY_FORMAT');
+  if (y<100) y+=2000;
+  if (d===0&&m>=1&&m<=12) d=new Date(Date.UTC(y,m,0)).getUTCDate();
   if(y<2000||y>2199||m<1||m>12||d<1||d>new Date(Date.UTC(y,m,0)).getUTCDate()) throw Error('EXPIRY_DATE');
   return [y,String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
 }
@@ -47,36 +54,80 @@ export const internalLot = expiry => 'OCSV-'+expiry.replaceAll('-','');
 async function hash(value){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');}
 export const openingKey = async(code,expiry,scope=null)=>'csvopen-v1:'+await hash(JSON.stringify([code,expiry,scope?.tenantId||null,scope?.branchId||null]));
 export const receiptSignature = p => JSON.stringify((p.lines||[]).map(l=>[l.code,l.qty,Math.round(Number(l.price)*100),l.lot,l.expiry,l.unit,l.perBox]));
-const aliases={name:['name','الاسم'],barcode:['barcode','code','الباركود','باركود'],price:['price','السعر'],stock:['stock','qty','الكمية','الرصيد'],expiry:['expiry','الصلاحية'],cost:['cost','التكلفة'],pack:['pack','العبوة'],category:['category','التصنيف']};
-const column = s => Object.keys(aliases).find(k=>aliases[k].includes(String(s).replace(/^\uFEFF/,'').trim().toLowerCase()))||'';
+/* LEGACY-IMPORT: header names as old pharmacy programs and Excel sheets write them. Within a field the first alias is the strongest:
+   a real barcode column wins over an internal code column. Columns we do not use are listed and skipped, never a reason to refuse. */
+const aliases={name:['name','الاسم','اسم الصنف','الصنف','اسم الدواء','اسم المنتج','الاسم التجاري','item name','product name','item','product','description','البيان'],
+ barcode:['barcode','الباركود','باركود','ean','gtin','الكود الدولي','code','الكود','كود','كود الصنف','رقم الصنف','item code','sku'],
+ price:['price','السعر','سعر البيع','سعر الجمهور','سعر المستهلك','سعر بيع','sell price','sale price','selling price','public price','retail price','unit price'],
+ stock:['stock','qty','الكمية','الرصيد','رصيد','الرصيد الحالي','رصيد المخزن','quantity','on hand','balance'],
+ expiry:['expiry','الصلاحية','صلاحية','تاريخ الصلاحية','تاريخ الانتهاء','الانتهاء','expiry date','exp','exp date','expiration','expiration date'],
+ cost:['cost','التكلفة','تكلفة','سعر الشراء','سعر التكلفة','cost price','purchase price','buy price'],
+ pack:['pack','العبوة','عبوة','package'],category:['category','التصنيف','المجموعة','الفئة','group']};
+const norm = s => String(s).replace(/^\uFEFF/,'').trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[_.\-:]+/g,' ').replace(/\s+/g,' ');
+const ALIAS=new Map();Object.keys(aliases).forEach(k=>aliases[k].forEach((a,i)=>{if(!ALIAS.has(norm(a)))ALIAS.set(norm(a),[k,i]);}));
+/* -> { fields: one field name or '' per column, ignored: names of skipped columns } */
+export function mapHeaders(names){const hit=names.map(n=>ALIAS.get(norm(n))||null),best={};
+ hit.forEach((h,j)=>{if(h&&(!(h[0] in best)||h[1]<hit[best[h[0]]][1]))best[h[0]]=j;});
+ const fields=names.map((n,j)=>hit[j]&&best[hit[j][0]]===j?hit[j][0]:'');return {fields,ignored:names.filter((n,j)=>!fields[j]&&String(n).trim())};}
 function cells(line,sep){const out=[];let v='',quoted=false,closed=false;
  for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){v+='"';i++;}else if(quoted){quoted=false;closed=true;}else if(!v.trim()&&!closed)quoted=true;else throw Error('CSV_QUOTES');}
  else if(c===sep&&!quoted){out.push(v.trim());v='';closed=false;}else {if(closed&&c.trim())throw Error('CSV_QUOTES');v+=c;}}
  if(quoted)throw Error('CSV_MULTILINE_UNSUPPORTED');out.push(v.trim());return out;
 }
-function number(s,whole=false){const v=digits(s).replace('٫','.');if(!(whole?/^\d+$/:/^\d+(?:\.\d{1,2})?$/).test(v))throw Error(whole?'QUANTITY_INTEGER':'MONEY_FORMAT');const n=Number(v);if(!Number.isSafeInteger(Math.round(n*100)))throw Error('NUMBER_TOO_LARGE');return n;}
+function number(s,whole=false){const v=digits(s).replace('٫','.').replace(/^(\d+)\.0+$/,'$1');if(!(whole?/^\d+$/:/^\d+(?:\.\d+)?$/).test(v))throw Error(whole?'QUANTITY_INTEGER':'MONEY_FORMAT');const n=whole?Number(v):Math.round(Number(v)*100)/100;if(!Number.isSafeInteger(Math.round(n*100)))throw Error('NUMBER_TOO_LARGE');return n;}
 export async function previewCsv(raw){const rows=[],issues=[],seen=new Set(),catalog=new Map();const lines=String(raw).replace(/^\uFEFF/,'').split(/\r?\n/);let first=lines.findIndex(l=>l.trim());
  const bad=(row,code,detail)=>issues.push({row,code,detail});if(first<0)return {rows,issues:[{row:1,code:'EMPTY_FILE'}]};if(lines.slice(first+1).filter(l=>l.trim()).length>5000)return {rows,issues:[{row:first+1,code:'FILE_TOO_LARGE'}]};
- const header=lines[first];const sep=header.includes('\t')?'\t':header.includes(';')?';':',';let headers;
- try{headers=cells(header,sep).map(column);}catch(e){return {rows,issues:[{row:first+1,code:e.message}]};}
- if(headers.some(h=>!h)||new Set(headers).size!==headers.length)bad(first+1,'HEADERS','عمود غير مدعوم أو مكرر');
+ const header=lines[first];const sep=header.includes('\t')?'\t':header.includes(';')?';':',';let headers,ignored=[];
+ try{const m=mapHeaders(cells(header,sep));headers=m.fields;ignored=m.ignored;}catch(e){return {rows,issues:[{row:first+1,code:e.message}]};}
+ if(!headers.some(Boolean))bad(first+1,'HEADERS','مفيش ولا عمود معروف');
  if(!headers.includes('barcode'))bad(first+1,'BARCODE_REQUIRED');
  if(headers.includes('stock')!==headers.includes('expiry'))bad(first+1,'STOCK_EXPIRY_COLUMNS');
  if(issues.length)return {rows,issues};
  for(let i=first+1;i<lines.length;i++){if(!lines[i].trim())continue;try{
-  const values=cells(lines[i],sep);if(values.length!==headers.length)throw Error('COLUMN_COUNT');const r={row:i+1};headers.forEach((h,j)=>r[h]=values[j]);
+  const values=cells(lines[i],sep);if(values.length>headers.length&&values.slice(headers.length).some(v=>v))throw Error('COLUMN_COUNT');const r={row:i+1};headers.forEach((h,j)=>{if(h)r[h]=values[j]==null?'':values[j];});
+  if(!headers.some((h,j)=>h&&values[j]))continue;
   r.barcode=digits(r.barcode);if(!/^\d{1,64}$/.test(r.barcode))throw Error('BARCODE_REQUIRED');
   if([r.pack||'',r.category||''].some(v=>v.length>80||/[\x00-\x1f]/.test(v)))throw Error('CATALOG_TEXT_INVALID');
   const hasName=!!r.name,hasPrice=!!r.price;if(hasName!==hasPrice||!hasName)throw Error('NAME_PRICE_PAIR');
   if(hasName){if(r.name.length>160||/[\x00-\x1f]/.test(r.name))throw Error('NAME_INVALID');r.price=number(r.price);if(r.price<=0)throw Error('PRICE_POSITIVE');
    const meta=JSON.stringify([r.name,r.price,r.pack||'',r.category||'']);if(catalog.has(r.barcode)&&catalog.get(r.barcode)!==meta)throw Error('CATALOG_CONFLICT');catalog.set(r.barcode,meta);}
-  const hasQty=r.stock!==undefined&&r.stock!=='';if(hasQty){r.stock=number(r.stock,true);if(r.stock<=0)throw Error('QUANTITY_POSITIVE');r.expiry=normalizeExpiry(r.expiry);r.cost=r.cost?number(r.cost):0;r.id=await openingKey(r.barcode,r.expiry);if(seen.has(r.id))throw Error('DUPLICATE_BARCODE_EXPIRY');seen.add(r.id);}
+  let hasQty=r.stock!==undefined&&r.stock!=='';if(hasQty&&/^0+(\.0+)?$/.test(digits(r.stock))&&hasName){hasQty=false;r.stock='';r.expiry='';r.cost='';} // LEGACY-IMPORT: zero stock = catalog only
+  if(hasQty){r.stock=number(r.stock,true);if(r.stock<=0)throw Error('QUANTITY_POSITIVE');r.expiry=normalizeExpiry(r.expiry);r.cost=r.cost?number(r.cost):0;r.id=await openingKey(r.barcode,r.expiry);if(seen.has(r.id))throw Error('DUPLICATE_BARCODE_EXPIRY');seen.add(r.id);}
   else{if(r.expiry||r.cost)throw Error('QUANTITY_REQUIRED');if(!hasName)throw Error('CATALOG_OR_STOCK_REQUIRED');r.id='csvcatalog:'+await hash(JSON.stringify([r.barcode,r.name,r.price,r.pack||'',r.category||'']));r.expiry='';r.stock=null;}
   rows.push(r);
  }catch(e){bad(i+1,e.message);}}
- if(!rows.length&&!issues.length)bad(first+1,'EMPTY_FILE');return {rows,issues};
+ if(!rows.length&&!issues.length)bad(first+1,'EMPTY_FILE');return {rows,issues,ignored};
 }
 export const templateCsv = (en=false) => '\uFEFF'+(en?'name,barcode,price,stock,expiry,cost':'الاسم,الباركود,السعر,الكمية,الصلاحية,التكلفة')+'\n'+(en?'Synthetic A':'صنف تجريبي أ')+',0622123456789,20,10,2030-01-31,8\n'+(en?'Synthetic A':'صنف تجريبي أ')+',0622123456789,20,5,30/06/2030,8\n';
+/* LEGACY-IMPORT: read the file the pharmacist picked. .xlsx (first sheet) becomes tab-separated text; text files are read as UTF-8,
+   or as Windows Arabic (1256), the encoding older Egyptian pharmacy programs export in. Old binary .xls is refused with a clear ask. */
+const xmlText=s=>s.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi,(m,n)=>String.fromCodePoint(parseInt(n,16))).replace(/&amp;/g,'&');
+async function unzip(buf){const b=new Uint8Array(buf),v=new DataView(b.buffer,b.byteOffset,b.byteLength),out=new Map();let e=-1;
+ for(let i=b.length-22;i>=Math.max(0,b.length-66000);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break;}if(e<0)throw Error('XLSX_INVALID');
+ let p=v.getUint32(e+16,true);const n=v.getUint16(e+10,true),dec=new TextDecoder();
+ for(let k=0;k<n;k++){if(v.getUint32(p,true)!==0x02014b50)throw Error('XLSX_INVALID');const meth=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);
+  const name=dec.decode(b.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;if(!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/.test(name))continue;
+  const start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),raw=b.subarray(start,start+size);
+  out.set(name,meth===0?dec.decode(raw):meth===8?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():'');}
+ return out;}
+export async function xlsxToText(buf){const z=await unzip(buf);let sheet='xl/worksheets/sheet1.xml';
+ const first=/<sheet\b[^>]*\br:id="([^"]+)"/.exec(z.get('xl/workbook.xml')||''),rels=z.get('xl/_rels/workbook.xml.rels')||'';
+ if(first){const t=new RegExp('<Relationship\\b[^>]*Id="'+first[1]+'"[^>]*Target="([^"]+)"').exec(rels)||new RegExp('<Relationship\\b[^>]*Target="([^"]+)"[^>]*Id="'+first[1]+'"').exec(rels);if(t)sheet='xl/'+t[1].replace(/^\/?xl\//,'').replace(/^\//,'');}
+ const xml=z.get(sheet);if(!xml)throw Error('XLSX_INVALID');
+ const shared=[...(z.get('xl/sharedStrings.xml')||'').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>[...m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t=>xmlText(t[1])).join(''));
+ const grid=[];for(const row of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)){const line=[];
+  for(const c of row[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){const ref=/\br="([A-Z]+)\d+"/.exec(c[1]),type=(/\bt="([^"]+)"/.exec(c[1])||[])[1],body=c[2]||'';
+   let col=line.length;if(ref){col=0;for(const ch of ref[1])col=col*26+ch.charCodeAt(0)-64;col--;}
+   let val='';const vv=/<v>([\s\S]*?)<\/v>/.exec(body);
+   if(type==='s')val=vv?shared[+vv[1]]||'':'';else if(type==='inlineStr')val=[...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t=>xmlText(t[1])).join('');
+   else if(vv){val=xmlText(vv[1]);if(type!=='str'&&/^-?\d+(\.\d+)?(e[-+]?\d+)?$/i.test(val)){const num=Number(val);val=Number.isSafeInteger(num)?String(num):String(Math.round(num*1e6)/1e6);}}
+   while(line.length<col)line.push('');line[col]=val;}
+  grid.push(line);}
+ return grid.map(l=>l.map(c=>{c=String(c).replace(/[\r\n\t]+/g,' ').trim();return /"/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join('\t')).join('\n');}
+export async function readFile(file){const name=String(file&&file.name||'').toLowerCase(),buf=await file.arrayBuffer(),head=new Uint8Array(buf.slice(0,8));
+ if(head[0]===0x50&&head[1]===0x4b)return xlsxToText(buf);
+ if(head[0]===0xd0&&head[1]===0xcf&&head[2]===0x11&&head[3]===0xe0||/\.xls$/.test(name))throw Error('XLS_OLD_FORMAT');
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){return new TextDecoder('windows-1256').decode(buf);}}
 const sameScope=(a,b)=>a&&b&&a.tenantId===b.tenantId&&a.branchId===b.branchId;
 // Dependencies are the existing outbox/client/catalog/stock adapters, replaceable only in local tests.
 export function createImporter(d){let busy=null,confirming=false,lastSummary=null;
@@ -98,7 +149,7 @@ export function createImporter(d){let busy=null,confirming=false,lastSummary=nul
   try{d.ledger.append({kind:'receive',code:ln.code,qty:ln.qty,ref:p.id,lot:ln.lot,expiry:ln.expiry,cost:ln.price});}catch(e){if(e.code!=='duplicate-movement')throw e;}record.projected=true;record.error=null;
  }
  async function state(){const c=await context(),{box}=adapters(c),records=read(c.journal,[]);return records.map(r=>{const op=r.payload&&box.get(r.id);return {...r,status:((!r.catalog||r.catalogDone)&&(!r.payload||r.projected))?'synced':'pending',error:r.catalogError||r.error||op?.lastError||(op?.status==='review'?op.conflicts?.[0]?.code:null)||null,server:r.feedConfirmed?'synced':op?.status||(r.remote?'synced':'pending')};});}
- async function confirmPlan(model){if(model.issues.length||!model.rows.length)throw Error('PREVIEW_HAS_ERRORS');if(!d.canEdit())throw Error('CATALOG_PERMISSION');const c=await context(true),{box}=adapters(c),records=read(c.journal,[]);if(!['owner','manager'].includes(c.scope.role))throw Error('IMPORT_PERMISSION_REQUIRED');
+ async function confirmPlan(model){if(!model.rows.length)throw Error('PREVIEW_HAS_ERRORS');/* LEGACY-IMPORT: rows with problems are skipped and listed; the good ones go in */if(!d.canEdit())throw Error('CATALOG_PERMISSION');const c=await context(true),{box}=adapters(c),records=read(c.journal,[]);if(!['owner','manager'].includes(c.scope.role))throw Error('IMPORT_PERMISSION_REQUIRED');
   // Plan every row before any write. Rows of the same code/expiry are opening allocations, never replacements.
   const planned=[];for(const row of model.rows){const id=row.stock!==null?await openingKey(row.barcode,row.expiry,c.scope):row.id;const previous=records.find(r=>r.id===id);let payload=null;
    if(row.stock!==null){if(!d.canSeedOpening(row.barcode))throw Error('LEGACY_OPENING_RECONCILIATION_REQUIRED');const pkg=d.packaging(row.barcode);if(!Number.isSafeInteger(pkg.basePerBox)||pkg.basePerBox<=0)throw Error('PACKAGING_INVALID');
@@ -127,5 +178,6 @@ export function installBrowser(w){if(w.novaOpeningImport)return w.novaOpeningImp
  const get=()=>{if(engine)return engine;if(!w.NovaOutbox||!w.NovaBackendClient||!w.novaStock||!w.NovaReceiptSync)throw Error('IMPORT_NOT_READY');
   engine=createImporter({lock:work=>w.navigator.locks?w.navigator.locks.request('nova-opening-import-v1',{mode:'exclusive'},work):Promise.reject(Error('IMPORT_LOCK_REQUIRED')),storage:w.localStorage,Backend:w.NovaBackendClient,Outbox:w.NovaOutbox,fetch:(...a)=>w.fetch(...a),token:()=>w.sessionStorage.getItem('novaBackend.token'),offline:()=>w.navigator.onLine===false,
    canEdit:()=>w.novaCatalogApi?.canEdit(),hasProduct:code=>w.novaCatalogApi.hasCode(code),canSeedOpening:code=>w.novaStock.canSeedOpening(code),importCatalog:rows=>w.novaCatalogApi.importItems(rows),packaging:code=>w.NovaReceiptSync.packaging(w.localStorage,code),quantity:code=>{if(w.novaStock.hasLots(code))return w.novaStock.lots(code).reduce((sum,l)=>sum+l.onHand,0);const q=w.novaStock.available(code);return Number.isFinite(q)?q+w.novaStock.holds().filter(h=>h.key===code).reduce((sum,h)=>sum+h.qty,0):q},hasReceipt:ref=>w.novaStock.hasReceiptLine(ref),addLot:(...a)=>w.novaStock.addLot(...a),ledger:w.NovaStockLedger.createLedger(w.localStorage),changed:()=>w.dispatchEvent(new CustomEvent('nova-opening-import-updated'))});return engine;};
- const api={preview:previewCsv,confirm:m=>get().confirm(m),retry:()=>get().retry(),sync:()=>get().sync(),status:()=>get().status(),flush:()=>{try{return get().flush();}catch{return {queued:0};}}};w.novaOpeningImport=api;return api;
+ const ready=async()=>{try{if(!w.sessionStorage.getItem('novaBackend.token')&&w.novaBackendFlag?.renew)await w.novaBackendFlag.renew();}catch(e){}};
+ const api={preview:previewCsv,readFile,confirm:m=>ready().then(()=>get().confirm(m)),retry:()=>ready().then(()=>get().retry()),sync:()=>ready().then(()=>get().sync()),status:()=>ready().then(()=>get().status()),flush:()=>{try{return get().flush();}catch{return {queued:0};}}};w.novaOpeningImport=api;return api;
 }
