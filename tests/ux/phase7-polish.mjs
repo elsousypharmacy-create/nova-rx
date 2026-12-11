@@ -108,6 +108,8 @@ await step('the app asks its own question: one close button, Enter says yes, Esc
     const d = document.querySelector('#novaDlg');
     return { closes: d.querySelectorAll('.modal-header button').length, title: d.querySelector('#novaDlgTitle').textContent, ok: d.querySelector('#novaDlgOk').textContent, no: d.querySelector('#novaDlgCancel').textContent, focus: document.activeElement && document.activeElement.id, text: d.querySelector('#novaDlgText').textContent };
   });
+  const ink = await page.evaluate(() => ['#novaDlgTitle', '#novaDlgText'].map((q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(), c = getComputedStyle(e).color.match(/\d+/g).map(Number); return { shown: r.width > 0 && r.height > 0, dark: c[0] + c[1] + c[2] < 200 }; }));
+  assert.deepEqual(ink, [{ shown: true, dark: true }, { shown: true, dark: true }], 'title and words are shown in dark ink');
   assert.deepEqual(look, { closes: 1, title: 'حذف الطلبية', ok: 'احذف', no: 'رجوع', focus: 'novaDlgOk', text: 'حذف طلبية المورد؟\nمش هتظهر تاني.' });
   { const file = OUT + '/question-box.jpg'; await page.screenshot({ path: file, type: 'jpeg', quality: 60 }); if (process.env.CI) console.log('PHASE7-LOOK BEGIN\n' + readFileSync(file).toString('base64').replace(/.{1,2000}/g, '$&\n') + 'PHASE7-LOOK END'); }
   await page.keyboard.press('Enter');

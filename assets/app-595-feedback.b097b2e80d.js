@@ -10,7 +10,10 @@ var s = document.createElement('style');
 s.id = 'novaFeedbackCss';
 s.textContent = '#toastContainer .toast.error{border-color:#e5484d!important}' +
 '#toastContainer .toast.success{border-color:#30a46c!important}' +
-'#toastContainer .toast span{white-space:pre-line}';
+'#toastContainer .toast span{white-space:pre-line}' +
+'html body #novaDlg .modal-header h3:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){display:block!important;margin:0!important;font-size:16px!important;font-weight:700!important;color:#111827!important}' +
+'html body #novaDlg #novaDlgText:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){color:#1f2937!important;font-size:15px!important;opacity:1!important}' +
+'html body #novaDlg .modal-header:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px}';
 document.head.appendChild(s);
 }
 function box() {
@@ -51,6 +54,7 @@ function isEn() { try { return localStorage.getItem('nova-rx-language') === 'en'
 function confirmBox(message, opts) {
 opts = opts || {};
 if (!document.body) return Promise.resolve(false);
+style();
 if (openDlg) openDlg.done(false);
 var en = isEn();
 var prev = document.activeElement;
