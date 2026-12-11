@@ -819,7 +819,8 @@ var row = document.querySelector('#novaPageView > #novaKpiPeriod .nova-kpis-peri
 if (!row) return;
 var ex = row.querySelector('[data-kpi="profit"]');
 var may = true;
-try { may = !window.novaPerms || typeof window.novaPerms.can !== 'function' || window.novaPerms.can('profit.view'); } catch (e) { may = false; }
+var act = window.NovaPerms && window.NovaPerms.ACTIONS && window.NovaPerms.ACTIONS.indexOf('profit.view') >= 0 ? 'profit.view' : 'reports.view';
+try { may = !window.novaPerms || typeof window.novaPerms.can !== 'function' || window.novaPerms.can(act); } catch (e) { may = false; }
 if (!may || (window.__novaRepPeriod || 'day') !== 'day') { if (ex) ex.remove(); return; }
 var pt;
 try { pt = compute(Date.now()).profitToday; } catch (e) { pt = null; }
