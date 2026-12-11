@@ -125,3 +125,6 @@ await import('./ux/phase1-counter-signin.mjs');
 
 // LEGACY-IMPORT (11 Dec 2026): first stock load from the old program's Excel file, against the real backend handler
 await import('./ux/legacy-import.mjs');
+
+// PHASE2 (11 Dec 2026): shelf rehearsal (import, count, 3 sales, receipt, return) against the real backend handler
+await import('./ux/phase2-shelf.mjs');
