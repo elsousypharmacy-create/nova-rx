@@ -12196,6 +12196,9 @@ var existing = document.getElementById(CARD_ID);
 var canView = true;
 try { if (window.novaPerms && typeof window.novaPerms.can === 'function') canView = !!window.novaPerms.can('reports.view') && !!window.novaPerms.can('profit.view'); } catch (e) { canView = false; }
 var incBtn = document.querySelector('.rep-secs [data-rsec="inc"]'); if (incBtn) incBtn.hidden = !canView;
+if (!document.getElementById('novaIncGateCss')) { var gs = document.createElement('style'); gs.id = 'novaIncGateCss'; gs.textContent = 'html[data-nova-noprofit] .rep-secs [data-rsec="inc"]{display:none!important}'; document.head.appendChild(gs); }
+if (canView) document.documentElement.removeAttribute('data-nova-noprofit'); else document.documentElement.setAttribute('data-nova-noprofit', '');
+if (!canView && pv.dataset.rsec === 'inc') { var sumBtn = document.querySelector('.rep-secs [data-rsec="sum"]'); if (sumBtn) setTimeout(function () { if (pv.dataset.rsec === 'inc') sumBtn.click(); }, 0); }
 if (!isReportsActive() || !canView) {
 if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
 return;

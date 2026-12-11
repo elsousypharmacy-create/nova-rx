@@ -12245,6 +12245,11 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     // PHASE6: the income statement is profit and cost, so it needs «profit.view» too (owner, manager, accountant).
     try { if (window.novaPerms && typeof window.novaPerms.can === 'function') canView = !!window.novaPerms.can('reports.view') && !!window.novaPerms.can('profit.view'); } catch (e) { canView = false; }
     var incBtn = document.querySelector('.rep-secs [data-rsec="inc"]'); if (incBtn) incBtn.hidden = !canView;
+    // The side list of report sections is drawn again on its own, so a page-level mark keeps the entry out of view after a redraw.
+    if (!document.getElementById('novaIncGateCss')) { var gs = document.createElement('style'); gs.id = 'novaIncGateCss'; gs.textContent = 'html[data-nova-noprofit] .rep-secs [data-rsec="inc"]{display:none!important}'; document.head.appendChild(gs); }
+    if (canView) document.documentElement.removeAttribute('data-nova-noprofit'); else document.documentElement.setAttribute('data-nova-noprofit', '');
+    // Someone who may not see it and lands on that section goes to the summary, not to an empty page.
+    if (!canView && pv.dataset.rsec === 'inc') { var sumBtn = document.querySelector('.rep-secs [data-rsec="sum"]'); if (sumBtn) setTimeout(function () { if (pv.dataset.rsec === 'inc') sumBtn.click(); }, 0); }
     if (!isReportsActive() || !canView) {
       if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
       return;
