@@ -44,7 +44,8 @@ async function step(name, fn) {
     } catch (_) {}
   }
 }
-const num = (s) => Number(String(s || '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.-]/g, ''));
+// The first number in the text (the currency «ج.م» has a dot, so stripping letters alone leaves "1250.50." = NaN).
+const num = (s) => { const m = String(s || '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/); return m ? Number(m[0]) : NaN; };
 const bal = (id) => page.evaluate((i) => window.NovaCredit.createCreditLedger(localStorage, 'nova.credit').balance(i), id);
 const custCount = () => page.evaluate(() => window.NOVA_DEMO.customers.length);
 
