@@ -66,8 +66,11 @@ wsub.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !busy
 function custMode() {
 var i = $('mainSearchInput'); if (!i) return; i.focus(); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'F3', code: 'F3', bubbles: true, cancelable: true })); i.focus(); try { i.select(); } catch (e) {}
 }
-function newInv() {
+var acts = 0; window.addEventListener('pointerdown', function () { acts++; }, true); window.addEventListener('keydown', function () { acts++; }, true);
+function newInv(start) {
+var at = start === true ? 0 : acts;
 setTimeout(function () {
+if (acts !== at) return;
 var L = window.novaCartLines && window.novaCartLines(), P = window.novaRailCustomerPicker, a = d.activeElement;
 if (!H.classList.contains('nx-sale-bar') || window.novaAttachedCustomer || (L && L.length) || !P || d.body.dataset.activePage !== 'sale') return;
 if (a && a !== d.body && a.id !== 'mainSearchInput' && a.tagName !== 'BUTTON') return;
@@ -80,7 +83,7 @@ d.addEventListener('keydown', function (e) { var m = $('receiptModal'); if (e.ke
 (function () { var nb = $('btnReceiptNewSale'); if (nb) nb.textContent = 'فاتورة جديدة (F2)'; })();
 d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#btnNewSale,#btnClearInvoice')) newInv(); }, true);
 d.addEventListener('keydown', function (e) { if (e.key === 'F2' || e.key === 'F4') newInv(); }, true);
-setTimeout(newInv, 1200);
+setTimeout(function () { newInv(true); }, 1200);
 d.addEventListener('click', function (e) { if (H.classList.contains('nx-sale-bar') && e.target.closest && e.target.closest('#btnAddLoyalty')) { e.stopImmediatePropagation(); e.preventDefault(); custMode(); } }, true);
 var wseg = box.querySelector('.nx-wseg');
 function wpaint() { wsub.dataset.kind = sv.kind; wsub.classList.toggle('picked', picked); [].forEach.call(wseg.children, function (b) { b.setAttribute('aria-pressed', String(picked && b.dataset.w === sv.kind)); }); }

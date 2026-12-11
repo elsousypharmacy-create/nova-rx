@@ -129,6 +129,9 @@ await step(page, 'open the shift with 500 in the drawer', async () => {
 
 await step(page, 'sell one box by code, pay cash, receipt', async () => {
   await nav(page, 'sale');
+  // the cashier already clicked around (shift page and back): the start-up «new invoice starts on the customer» open must not land now
+  await page.waitForTimeout(1500);
+  assert.ok(!(await page.locator('#uxCustPick').isVisible().catch(() => false)), 'the customer box opened over the search after the shift was opened');
   const before = await page.evaluate(() => window.novaSales.list().length);
   const s = page.locator('#mainSearchInput');
   await s.click(); await s.fill(item.code); await s.press('Enter');
