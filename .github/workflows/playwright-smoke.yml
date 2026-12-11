@@ -49,94 +49,15 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/nova-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && exit 0; sleep 1; done
           exit 1
-      - name: Run isolated demo smoke test
-        run: npx playwright test tests/nova-pos-smoke.spec.cjs --browser=chromium --reporter=line,html
-      - name: Run real-catalog UI checks (endpoint answered from the committed snapshot, no backend)
-        run: node tests/ui-real-catalog.mjs
-      - name: Mobile invoice search and returns
-        run: node tests/ui-invoice-search.mjs
-      - name: First day at the counter, 5 more times in a row (once flaky; the customer box must never cover the search)
-        run: for i in 1 2 3 4 5; do echo "first-day run $i of 5"; node tests/ux/phase1-first-day.mjs; done
-      - name: UI sales ledger (U1)
-        run: node tests/ui-sales-ledger.mjs
-      - name: Non-WhatsApp UX checkout and page regression checks
-        run: |
-          node tests/unit/ahmed-ux-render.check.mjs
-          node tests/unit/ux11-search.check.mjs
-          node tests/unit/ux12-13-checkout.check.mjs
-          node tests/unit/ux07-supplier-view.check.mjs
-          node tests/ux/ahmed-checkout-layout.mjs
-          NOVA_UX_URL=http://127.0.0.1:8765/ node tests/ux/undo-cart.mjs
-      - name: WhatsApp-only link (/?app=whatsapp)
-        run: node tests/ux/wa-app-mode.mjs
-      - name: UX409 conversations bell, iPhone flush, PWA name
-        run: |
-          node tests/ux/ux409-wa-bell.mjs
-          node tests/ux/ux409-wa-flush.mjs
-      - name: UX411 /?app=whatsapp opens conversations (fresh + service worker)
-        run: node tests/ux/ux411-wa-app-open.mjs
-      - name: UX412 /whatsapp dedicated path opens conversations
-        run: node tests/ux/ux412-wa-path.mjs
-      - name: Send a photo from the conversations screen + 24 h note
-        run: |
-          node tests/ux/ux411-wa-send-photo.mjs
-          node tests/ux/ux412-wa-stale-note.mjs
-          node tests/ux/ux413-wa-voice.mjs
-          node tests/ux/ux414-wa-smooth-redraw.mjs
-          node tests/ux/ux415-theme.mjs
-          node tests/ux/ux419-push-card.mjs
-          node tests/ux/ux420-wa-push-renew.mjs
-          node tests/ux/ux417-register-customer-button.mjs
-          node tests/ux/ux418-image-no-shift.mjs
-      - name: UX413 standalone list flush + 16px edge inset
-        run: node tests/ux/ux413-wa-bottom.mjs
-      - name: POS-01 sale flow on one screen (N34)
-        run: node tests/ui-pos01-sale-flow.mjs
-      - name: POS-02 atomic invoice and payment (N35)
-        run: node tests/ui-pos02-payment.mjs
-      - name: UI returns (U2)
-        run: node tests/ui-returns.mjs
-      - name: UI products packaging (N05, runs once the test is on the branch)
-        run: |
-          if [ -f tests/ui-products-packaging.mjs ]; then node tests/ui-products-packaging.mjs; else echo "tests/ui-products-packaging.mjs not present yet, skipped"; fi
-      - name: Sale sticker modal (N01)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/sale-sticker-modal.mjs
-      - name: INV-03 reservation, last unit cannot sell twice (N24)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-inv03-reservation.mjs
-      - name: INV-02 lots and expiry, FEFO + block expired (N18)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-inv02-lots-expiry.mjs
-      - name: INV-05 branch transfers and lot recall (N33)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-inv05-transfers-recall.mjs
-      - name: SEC-01 accounts and sessions (N45)
-        run: |
-          node tests/unit/auth-local.check.mjs
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-sec01-accounts.mjs
-      - name: SEC-02 permissions matrix (N46)
-        run: |
-          node tests/unit/auth-permissions.check.mjs
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-sec02-permissions.mjs
-      - name: POS-04 returns and cancellation (N37)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-pos04-returns-cancel.mjs
-      - name: POS-05 receipt PDF and printer/scanner (N38)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-pos05-receipt-scanner.mjs
-      - name: Catalog duplicate detection (N21)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-catalog-duplicates.mjs
-      - name: CAT-02 units and conversion (N19)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-cat02-units.mjs
-      - name: CAT-05 instant search UI and 5000-item perf check (N17)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-cat05-instant-search.mjs
-      - name: BUY-03 supplier selection and split (N28)
-        run: |
-          CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" node tests/ui-buy03-supplier-split.mjs
+      - name: Final look screenshots for the owner (temporary branch, not a test)
+        run: node tests/ux/final-shots.mjs
+      - name: Upload final screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-final-shots
+          path: test-results/final-shots/
+          retention-days: 3
       - name: Write machine-readable result
         if: always()
         run: |
