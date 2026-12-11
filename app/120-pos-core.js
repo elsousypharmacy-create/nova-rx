@@ -1152,7 +1152,7 @@
         expireUndo();
         /* SALE-CLEAN (owner 2026-12-07): adding an item shows no toast (a scanner sale flashed one per item); Ctrl+Z still undoes it */
         if (silent) { pendingUndo = { restore, onExpire, toast: null, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) }; return; }
-        showToast(msg);
+        showToast(msg, "info", true); // stays until expireUndo
         const toast = elements.toastContainer.lastElementChild;
         const btn = document.createElement("button");
         btn.type = "button";
@@ -2132,6 +2132,8 @@
         if (!target) return;
         const snap = snapshotCart();
         state.invoiceLines = state.invoiceLines.filter(l => l !== target);
+        // last item gone = empty invoice: drop the discount too (undo restores it)
+        if (!state.invoiceLines.length) { state.coupon = ''; state.percentDiscount = state.fixedDiscount = 0; elements.inputPercentDiscount.value = elements.inputFixedDiscount.value = ""; }
         renderInvoice();
         showUndoToast("تم حذف الصنف", () => restoreCart(snap));
       }
@@ -2695,7 +2697,7 @@
       window.novaSales = (function () {
         const KEY = 'nova-rx-sales-v1', MAX = 6000; // ARCH-01: invoices older than yesterday move to the archive (app/435), so this is only a safety cap
         const RKEY = 'nova-rx-returns-v1', round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
-        const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.lines)) : []; } catch (_) { return []; } };
+        const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.lines)).map(x => (x.lines.includes(null) && (x.lines = x.lines.map(l => l || { name: '', qty: 0, price: 0 })), x)) : []; } catch (_) { return []; } }; // a null line (old/synced data) broke the invoices and reports pages
         const readRO = () => novaMemo('sales', read, [KEY]);
         // ARCH-02: screens (not stock) may also need archived invoices. The archive (app/435) keeps a cache of the periods
         // a screen asked for; these helpers merge it with the invoices still here. Stock never uses them (the fold covers it).
