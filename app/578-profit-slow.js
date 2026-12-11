@@ -589,6 +589,7 @@
     body.appendChild(controls);
 
     var data = slow(state.slowDays);
+    var showCost = canProfit(); // PHASE6: the cost column and the idle value are for profit.view only
     var wrap = el('div', 'nps-wrap');
     var tbl = el('table');
     var thead = el('thead');
@@ -600,6 +601,7 @@
       t('آخر بيع', 'Last Sale'),
       t('أقرب صلاحية', 'Nearest Expiry')
     ];
+    if (!showCost) headers.splice(2, 1);
     for (i = 0; i < headers.length; i++) hr.appendChild(el('th', '', headers[i]));
     thead.appendChild(hr);
     tbl.appendChild(thead);
@@ -608,7 +610,7 @@
     if (data.items.length === 0) {
       var er = el('tr');
       var ec = el('td', 'nps-empty', t('لا توجد أصناف راكدة', 'No slow-moving items'));
-      ec.colSpan = 5;
+      ec.colSpan = headers.length;
       er.appendChild(ec);
       tbody.appendChild(er);
     } else {
@@ -617,7 +619,7 @@
         var tr = el('tr');
         tr.appendChild(el('td', '', it.name));
         tr.appendChild(el('td', '', it.onHand));
-        tr.appendChild(el('td', '', fmtMoney(it.costValue)));
+        if (showCost) tr.appendChild(el('td', '', fmtMoney(it.costValue)));
         tr.appendChild(el('td', '', it.lastSale ? it.lastSale : t('ما اتباعش', 'Never sold')));
         tr.appendChild(el('td', '', it.nearestExpiry ? it.nearestExpiry : '—'));
         tbody.appendChild(tr);
@@ -625,26 +627,34 @@
     }
 
     var totTr = el('tr', 'nps-total-row');
+    if (showCost) {
     totTr.appendChild(el('td', '', t('فلوس نايمة على الرف', 'Idle shelf value')));
     totTr.appendChild(el('td', '', ''));
     totTr.appendChild(el('td', '', fmtMoney(data.totalCostValue)));
     totTr.appendChild(el('td', '', ''));
     totTr.appendChild(el('td', '', ''));
     tbody.appendChild(totTr);
+    }
 
     tbl.appendChild(tbody);
     wrap.appendChild(tbl);
     body.appendChild(wrap);
   }
 
+  // PHASE6: profit and cost are for the owner, the manager and the accountant only (permission «profit.view»).
+  function canProfit() { try { return !window.novaPerms || window.novaPerms.can('profit.view'); } catch (e) { return false; } }
+
   function renderCard() {
     var card = document.getElementById(CARD_ID);
     if (!card) return;
+    var showProfit = canProfit();
+    if (!showProfit) state.tab = 'slow';
     card.setAttribute('data-per', perKey());
+    card.setAttribute('data-profit', canProfit() ? '1' : '0');
     while (card.firstChild) card.removeChild(card.firstChild);
 
     var head = el('div', 'nps-head');
-    head.appendChild(el('h3', 'nps-title', t('تقرير الربح والأصناف الراكدة', 'Profit & Slow-Moving Stock')));
+    head.appendChild(el('h3', 'nps-title', showProfit ? t('تقرير الربح والأصناف الراكدة', 'Profit & Slow-Moving Stock') : t('الأصناف الراكدة', 'Slow-Moving Stock')));
 
     var tabs = el('div', 'nps-tabs');
     var bProfit = el('button', 'btn btn-secondary' + (state.tab === 'profit' ? ' nps-tab-active' : ''), t('الربح', 'Profit'));
@@ -663,8 +673,7 @@
       renderCard();
     });
 
-    tabs.appendChild(bProfit);
-    tabs.appendChild(bSlow);
+    if (showProfit) { tabs.appendChild(bProfit); tabs.appendChild(bSlow); }
     head.appendChild(tabs);
     card.appendChild(head);
 
@@ -679,13 +688,16 @@
 
   function ensure() {
     if (ensuring) return;
+    // PHASE6: without «profit.view» the section is only the slow-moving list, so its name says that.
+    var secBtn = document.querySelector('.rep-secs [data-rsec="profit"] span');
+    if (secBtn && !canProfit()) { var nm = t('الأصناف الراكدة', 'Slow-moving'); if (secBtn.textContent !== nm) secBtn.textContent = nm; }
     if (typeof window.novaWantCard === 'function' ? !window.novaWantCard(CARD_ID) : !document.querySelector('.nova-tab.active[data-page="reports"],.nova-hostmark.active[data-page="reports"]')) return;
     var pageView = document.getElementById('novaPageView');
     if (!pageView) return;
     var had = document.getElementById(CARD_ID);
     if (had) {
       // 2026-12-01 stress: the reports page keeps this card across redraws — a new period pill must redraw it too
-      if (had.getAttribute('data-per') !== perKey()) { ensuring = true; try { renderCard(); } finally { ensuring = false; } }
+      if (had.getAttribute('data-per') !== perKey() || had.getAttribute('data-profit') !== (canProfit() ? '1' : '0')) { ensuring = true; try { renderCard(); } finally { ensuring = false; } }
       return;
     }
 

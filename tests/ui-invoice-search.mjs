@@ -137,3 +137,4 @@ await import('./ux/phase4-money.mjs');
 
 // PHASE5 (11 Dec 2026): a hand-worked week against the reports page, the profit report and the owner dashboard
 await import('./ux/phase5-reports.mjs');
+await import('./ux/phase6-roles.mjs');

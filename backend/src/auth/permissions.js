@@ -1,7 +1,7 @@
 // SEC-02: server permission matrix (port of auth-permissions.js). Pure, no network, no deps.
 // Flag NOVA_PERMISSIONS defaults OFF: when off, enforcement is skipped (local mode unchanged).
 export const ROLES = Object.freeze(['owner', 'manager', 'pharmacist', 'cashier', 'stock', 'accountant', 'delivery']);
-export const ACTIONS = Object.freeze(['sale.create', 'sale.return', 'sale.cancel', 'shift.close', 'data.export', 'data.import', 'stock.adjust', 'prices.edit', 'reports.view', 'accounts.manage', 'purchases.manage', 'delivery.update']);
+export const ACTIONS = Object.freeze(['sale.create', 'sale.return', 'sale.cancel', 'shift.close', 'data.export', 'data.import', 'stock.adjust', 'prices.edit', 'reports.view', 'accounts.manage', 'purchases.manage', 'delivery.update', 'profit.view']);
 const ALL = ACTIONS.slice();
 export const MATRIX = Object.freeze({
   owner: Object.freeze(ALL.slice()),
@@ -9,7 +9,7 @@ export const MATRIX = Object.freeze({
   pharmacist: Object.freeze(['sale.create', 'sale.return', 'shift.close', 'stock.adjust', 'reports.view']),
   cashier: Object.freeze(['sale.create', 'sale.return', 'shift.close']),
   stock: Object.freeze(['stock.adjust', 'purchases.manage']),
-  accountant: Object.freeze(['data.export', 'reports.view']),
+  accountant: Object.freeze(['data.export', 'reports.view', 'profit.view']),
   delivery: Object.freeze(['delivery.update']),
 });
 // the client app calls the stock role "store"

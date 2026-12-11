@@ -12242,7 +12242,9 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     if (!pv) return;
     var existing = document.getElementById(CARD_ID);
     var canView = true;
-    try { if (window.novaPerms && typeof window.novaPerms.can === 'function') canView = !!window.novaPerms.can('reports.view'); } catch (e) { canView = false; }
+    // PHASE6: the income statement is profit and cost, so it needs «profit.view» too (owner, manager, accountant).
+    try { if (window.novaPerms && typeof window.novaPerms.can === 'function') canView = !!window.novaPerms.can('reports.view') && !!window.novaPerms.can('profit.view'); } catch (e) { canView = false; }
+    var incBtn = document.querySelector('.rep-secs [data-rsec="inc"]'); if (incBtn) incBtn.hidden = !canView;
     if (!isReportsActive() || !canView) {
       if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
       return;

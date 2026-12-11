@@ -683,7 +683,9 @@ scrollToSelector('#novaSensitiveLog') || scrollToSelector('#novaPageView');
 }));
 
 var pt = data.profitToday || { available: false };
-grid.appendChild(createTile({
+var canProfit = true;
+try { canProfit = !window.novaPerms || window.novaPerms.can('profit.view'); } catch (e) { canProfit = false; }
+if (canProfit) grid.appendChild(createTile({
 id: 'profit-today',
 label: odT('ربح النهارده', 'Today profit'),
 value: pt.available ? fmtMoney(pt.profit) : '—',

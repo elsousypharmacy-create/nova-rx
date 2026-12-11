@@ -694,7 +694,9 @@
 
     // PHASE5: ربح النهارده بالتكلفة الحقيقية
     var pt = data.profitToday || { available: false };
-    grid.appendChild(createTile({
+    var canProfit = true; // PHASE6: profit only for owner, manager and accountant
+    try { canProfit = !window.novaPerms || window.novaPerms.can('profit.view'); } catch (e) { canProfit = false; }
+    if (canProfit) grid.appendChild(createTile({
       id: 'profit-today',
       label: odT('ربح النهارده', 'Today profit'),
       value: pt.available ? fmtMoney(pt.profit) : '—',
