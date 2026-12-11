@@ -31,9 +31,25 @@ function saveLastStock(list, at) {
 function readLastStock() {
   try { const o = JSON.parse(localStorage.getItem(LAST_STOCK_KEY) || 'null'); return o && Array.isArray(o.items) ? o : null; } catch { return null; }
 }
+let reorderLoading = false;
+function novaKeepsStock() {
+  try { return localStorage.getItem('novaBackend.enabled') === 'true' && (JSON.parse(localStorage.getItem('nova-rx-lots-v1') || '[]') || []).length > 0; } catch { return false; }
+}
 function readDeviceLowStock() {
   try {
     const par = window.parent && window.parent !== window ? window.parent : null;
+    // PHASE3: one shortage rule with the owner dashboard (sales of the last 30 days + the item's minimum).
+    if (par && par.novaItemLimits && typeof par.novaItemLimits.reorder === 'function') {
+      const r = par.novaItemLimits.reorder();
+      if (r && Array.isArray(r.items)) return r;
+    }
+    if (par && par.novaLazy && typeof par.novaLazy.load === 'function' && par.NOVA_DEMO) {
+      if (!reorderLoading) {
+        reorderLoading = true;
+        par.novaLazy.load().then(() => { if (localMode && par.novaItemLimits && par.novaItemLimits.reorder) openLocal(pinAsk); }, () => {});
+      }
+      return { at: 0, items: [], tracked: 0, loading: true };
+    }
     if (par && par.NOVA_DEMO && Array.isArray(par.NOVA_DEMO.products) && typeof par.novaStockNow === 'function') {
       const out = [];
       let tracked = 0;
@@ -713,6 +729,9 @@ function focusUnlock() {
 async function loadStock(auto = false) {
   if (busy) return;
   if (auto !== true) auto = false;
+  // PHASE3: once NOVA keeps the stock (server link on and lots on this device), the list opens from NOVA's own
+  // stock and sales; the old program's sheet is read only when someone asks for it.
+  if (auto && novaKeepsStock()) { openLocal(false); return; }
   /* PERF-05: fail fast when no PIN is stored in this tab session and the env is not PINLESS-auto */
   if (!dashboardPin && !PINLESS) { // q17 C: no PIN -> the list opens anyway; a manual refresh shows the PIN card next to it
     wrongPin = false;

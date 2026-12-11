@@ -69,6 +69,8 @@ try {
         { key: '30028481', lot: 'L1', expiry: '2027-12-31', qty: 5 },
         { key: '30017213', lot: 'L2', expiry: '2027-12-31', qty: 1 }
       ]));
+      // PHASE3: a shortage needs a minimum: P1 has the pharmacist's own minimum (10), P2 sold 1 box this month (minimum 1).
+      localStorage.setItem('nova-rx-item-limits-v1', JSON.stringify({ '30028481': { min: 10, max: 20, shelf: '' } }));
       localStorage.setItem('nova-rx-sales-v1', JSON.stringify([
         { id: 'S-1', number: 'S-000001', at: new Date(nowMs - 60000).toISOString(), payment: 'cash', total: 40, vat: 0, lines: [{ key: '30017213', name: 'P2', barcode: '30017213', unit: 'box', unitFactor: 1, price: 40, qty: 1 }] }
       ]));

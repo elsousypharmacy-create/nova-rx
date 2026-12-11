@@ -80,6 +80,8 @@ try {
       localStorage.setItem('nova-rx-lots-v1', JSON.stringify([
         { key: '30000426', lot: 'L1', expiry: '2027-12-31', qty: 5 }
       ]));
+      // PHASE3: a shortage needs a minimum (the item's own, or 7 days of its sales)
+      localStorage.setItem('nova-rx-item-limits-v1', JSON.stringify({ '30000426': { min: 10, max: 20, shelf: '' } }));
     }, { tBase });
 
     // Inject an archived sale into novaSales.uiList while keeping list() hot-only (reproduces the 395,516 vs 110,344 bug)

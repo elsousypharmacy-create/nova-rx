@@ -335,6 +335,9 @@ expValue += onHand * unitCost;
 }
 }
 }
+var RL = null;
+try { RL = window.novaItemLimits && typeof window.novaItemLimits.reorder === 'function' ? window.novaItemLimits.reorder() : null; } catch (e) { RL = null; }
+if (RL && Array.isArray(RL.items)) { lowItems = RL.items; lowCount = RL.items.length; outCount = RL.out || 0; }
 try {
 localStorage.setItem('nova-rx-device-low-v1', JSON.stringify({ at: nowMs, items: lowItems, tracked: trackedCount }));
 } catch (e) {}
