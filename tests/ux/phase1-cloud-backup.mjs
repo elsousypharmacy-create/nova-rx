@@ -73,7 +73,11 @@ async function step(page, name, fn) {
 async function settings(page) {
   await page.evaluate(() => window.novaSwitchPage('settings'));
   await page.evaluate(() => window.novaLazy && window.novaLazy.load());
-  await page.waitForSelector('#novaCloudBackupSection', { timeout: 15000 });
+  await page.waitForSelector('#novaCloudBackupSection', { state: 'attached', timeout: 15000 });
+  // Settings shows one section at a time: open «النسخ الاحتياطي» the way the owner would.
+  const link = page.locator('[data-set-sec="backup"]');
+  if (await link.count()) await link.first().click();
+  await page.waitForSelector('#novaCloudBackupSection', { timeout: 5000 });
   await page.locator('#novaCloudBackupSection').scrollIntoViewIfNeeded();
 }
 const sealed = () => [...kvm.entries()].filter(([k]) => k.startsWith('dbk:t1:b1:'));
