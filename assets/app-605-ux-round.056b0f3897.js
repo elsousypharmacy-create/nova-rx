@@ -99,6 +99,7 @@ var rt = $('novaRetToast'); if (rt) rt.remove();
 var sd = $('novaSaleDone'); if (sd) sd.classList.remove('show');
 }
 
+var t0 = Date.now();
 function shiftBan(on) {
 var b = $('nxShiftBan'), inp = $('mainSearchInput'), main = d.querySelector('.pos-root main.main-workspace');
 var closed = on && !shiftOpen();
@@ -110,6 +111,7 @@ b.innerHTML = '<div><span>' + T('الوردية مقفولة', 'The shift is clo
 b.querySelector('button').addEventListener('click', openShiftDlg);
 main.insertBefore(b, main.firstChild);
 }
+var cp = $('uxCustPick'); if (cp && !cp.closest('[hidden]') && Date.now() - t0 < 8000 && window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false);
 if (inp && !inp.hasAttribute('data-nx-lock')) { inp.setAttribute('data-nx-lock', inp.placeholder || ''); inp.readOnly = true; inp.placeholder = T('افتح الوردية الأول', 'Open the shift first'); }
 } else {
 if (b) b.remove();
