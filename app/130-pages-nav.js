@@ -551,8 +551,8 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
    try{const o=shiftSt();o.closedId=rec.id;o.closedAt=rec.at;localStorage.setItem('nova-rx-shift-v1',JSON.stringify(o))}catch(e){}
    const panel=_gi('novaShiftClose');if(panel)panel.dataset.shiftState='closed';if(view&&view.dataset&&document.body&&document.body.dataset&&document.body.dataset.novaView==='shift')view.dataset.shiftState='closed';window.__novaShiftSum=rec.id;shSum(rec,prev);
    setTimeout(()=>{const r=view.querySelector(':scope>.nx-rail'),ac=document.querySelector('.nova-shift-acts');if(r&&ac){ac.prepend(bd);r.remove()}},700);if(sf)sf.value='';sc.value='';const snClear=_gi('novaShiftNote');if(snClear)snClear.value='';applyCount();showLast();if(bd)bd.disabled=true;
-   // SHIFT-SIMPLE (owner 2026-11-29): closing prints the shift report right away (the preview closes itself after printing). Skipped under automation, where no printer dialog exists.
-   if(!navigator.webdriver)setTimeout(()=>openDayReportPreview().then(()=>{const ov=_gi('novaDayReportModal'),g=_gi('novaDayPrintGo');if(!ov||!g)return;const shut=()=>{window.removeEventListener('afterprint',shut);setTimeout(()=>{const x=ov.querySelector('[data-dlg-close]');if(x&&ov.isConnected)x.click()},200)};window.addEventListener('afterprint',shut);g.click()}),300)};
+   // UX2 1212 (owner: the preview hung after a real close): closing opens the report preview with «طباعة» ready; printing waits for the cashier's own press (a print dialog the script opens by itself can freeze the page)
+   if(!navigator.webdriver)setTimeout(openDayReportPreview,300)};
   if(bd){const dis=isShiftAlreadyClosed();bd.disabled=dis;bd.setAttribute('aria-disabled',String(dis));bd.addEventListener('click',doClose)}
   sc.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doClose()}});
   showLast();{const a=shiftClosings(),l=a[a.length-1];if(l&&l.id===window.__novaShiftSum&&isShiftAlreadyClosed())shSum(l,a[a.length-2])}

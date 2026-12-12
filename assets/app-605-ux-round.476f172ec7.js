@@ -24,6 +24,17 @@ var f = window.novaSaleDisc, S = window.novaSales; if (!f || !S) return 0;
 var from = Number((J('nova-rx-shift-v1', {}) || {}).openedAt) || 0;
 return (S.listRO ? S.listRO() : S.list()).filter(function (x) { return Date.parse(x.at) >= from; }).reduce(function (a, x) { return a + f(x); }, 0);
 }
+function dlgUp() { var g = $('novaDlg'); return !!(g && g.getClientRects().length); }
+function repKill() {
+[].forEach.call(d.querySelectorAll('#novaDayReportModal'), function (o) { try { if (o._novaClose) o._novaClose(); } catch (e) {} if (o.isConnected) o.remove(); });
+d.body.classList.remove('nova-printing-report'); repClose = null;
+if (!d.querySelector('[aria-modal="true"]')) d.body.style.overflow = '';
+}
+if (!window.__nxRepGuard) {
+window.__nxRepGuard = 1;
+d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#novaDayReportModal [data-dlg-close]')) setTimeout(repKill, 0); }, true);
+window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('novaDayReportModal') && !dlgUp()) setTimeout(repKill, 0); }, true);
+}
 window.novaDayReport = function (k) {
 var dd = window.__novaRepData; if (!dd) return;
 var lc0 = (J('nova-rx-shift-closings-v1', []) || []).slice(-1)[0];
@@ -77,7 +88,7 @@ window.removeEventListener('keydown', key, true);
 rel();
 if (!d.querySelector('[aria-modal="true"]')) d.body.style.overflow = '';
 }
-function key(e) { if (e.key === 'Escape' && !$('novaDlg')) { e.preventDefault(); e.stopImmediatePropagation(); close(); } }
+function key(e) { if (e.key === 'Escape' && !dlgUp()) { e.preventDefault(); e.stopImmediatePropagation(); close(); } }
 window.addEventListener('keydown', key, true);
 repClose = close; ov._novaClose = close;
 [].forEach.call(ov.querySelectorAll('[data-dlg-close]'), function (x) { x.addEventListener('click', close); });
