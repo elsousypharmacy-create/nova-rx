@@ -718,7 +718,7 @@ html body .nova-return-overlay .nova-chip:hover:not(#u0#u1#u2#u3#u4#u5#u6){backg
 html body .nova-return-overlay .nova-chip[aria-pressed=true]:not(#u0#u1#u2#u3#u4#u5#u6){background:#e3f0fb;color:#0b4f7c;border-color:#1f6fa8}
 html body #nxRetWhy:not(#u0#u1#u2#u3#u4#u5#u6){color:#3a4654;font-size:15px}
 html body #nxRetWhy:not(#u0#u1#u2#u3#u4#u5#u6) b{color:#1d2939}
-html body .nova-invoice-row .nova-actions .nova-return-btn:not(#u0#u1#u2#u3#u4#u5#u6){min-height:44px;min-width:64px}
+html body .nova-invoice-row .nova-actions :is(.nova-act-return,.nova-act-ghost):not(#u0#u1#u2#u3#u4#u5#u6){min-height:44px!important;min-width:64px!important}
 html body .nova-invoice-row .nova-ret-badge:not(#u0#u1#u2#u3#u4#u5#u6){display:table;margin-top:6px}
 html body .nova-invoice-row>td:not(#u0#u1#u2#u3#u4#u5#u6){height:56px}
 html body #novaPageView[data-view=shift] #novaShiftDo[data-timer]:not(#u0#u1#u2#u3#u4#u5#u6)::after{font-family:Cairo,sans-serif}
