@@ -786,3 +786,5 @@ html.nx-sale-bar body .pos-root #invoiceTableBody>tr>td:not(#u0#u1#u2#u3#u4#u5#u
 html.nx-sale-bar body #nxSaleBar .nx-seg>button:not(#u0#u1#u2#u3#u4#u5#u6){padding:0 8px!important}
 html.nx-sale-bar body #nxSaleBar .ux-disc-one>#uxDiscOne:not(#u0#u1#u2#u3#u4#u5#u6){padding-inline:8px 36px!important;font-variant-numeric:tabular-nums}
 html.nx-sale-bar body #nxSaleBar .ux-disc-one>.ux-disc-kind:not(#u0#u1#u2#u3#u4#u5#u6){inset-inline-end:8px!important}
+/* invoice list: the cut item list read «بانادول 00…» (the 5 of 500 cut off); it wraps instead, full list stays in the tooltip */
+html body #novaPageView .nova-inv-panel .nova-invoice-row td[data-label="الأصناف"]:not(#u0#u1#u2#u3#u4#u5#u6){white-space:normal!important;text-overflow:clip!important;font-size:13px;line-height:1.35;min-width:150px}
