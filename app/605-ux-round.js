@@ -13,6 +13,15 @@
   function T(ar, e) { return en() ? e : ar; }
   function J(k, f) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? f : v; } catch (e) { return f; } }
   function page() { return (d.body && d.body.dataset.activePage) || ''; }
+  /* TEMP layout probe (preview only, removed before the round closes): ?nxdbg=1&nxq=sel|sel */
+  if (/[?&]nxdbg=1/.test(location.search)) setInterval(function () {
+    var q = decodeURIComponent((/[?&]nxq=([^&#]*)/.exec(location.search) || [])[1] || '').split('|'), o = $('nxDbg');
+    if (!o) { o = d.createElement('pre'); o.id = 'nxDbg'; o.style.cssText = 'position:fixed;left:0;bottom:0;z-index:2147483647;max-width:60vw;max-height:50vh;overflow:auto;margin:0;padding:4px;font:11px monospace;background:#ffe;color:#000;direction:ltr;text-align:left;pointer-events:none;white-space:pre-wrap'; d.body.appendChild(o); }
+    o.textContent = 'vw ' + innerWidth + ' page ' + page() + ' act ' + (d.activeElement && (d.activeElement.id || d.activeElement.className)) + '\n' + q.filter(Boolean).map(function (s) {
+      var l = [].slice.call(d.querySelectorAll(s), 0, 4); return s + ' x' + d.querySelectorAll(s).length + (l.length ? '' : ' NONE') + l.map(function (e) { var r = e.getBoundingClientRect(), c = getComputedStyle(e);
+        return '\n  .' + String(e.className && e.className.baseVal != null ? e.className.baseVal : e.className).slice(0, 60) + ' [' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + '] ' + c.display + ' ' + c.position + ' gtc:' + c.gridTemplateColumns.slice(0, 40) + ' mw:' + c.maxWidth + ' pi:' + c.paddingInlineStart; }).join('');
+    }).join('\n');
+  }, 1500);
 
   /* ---------- 1. Day / shift report preview ----------
      Owner 2026-12-11: the ✕, the bottom «إغلاق» and Esc must all close it. The title bar (with a 44×44 ✕) and the
