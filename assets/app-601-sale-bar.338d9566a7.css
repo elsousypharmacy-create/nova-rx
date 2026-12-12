@@ -704,3 +704,22 @@ html[lang=en].nx-sale-bar body .pos-root #btnAddLoyalty:not(#u0#u1#u2#u3#u4#u5#u
 html body .pos-root #searchModeTag~#mainSearchInput:not(#u0#u1#u2#u3#u4#u5#u6){border-color:transparent!important;box-shadow:none!important;outline:0!important;background:transparent!important}
 html.nx-sale-bar body #nxSaleBar .nx-seg:not(#u0#u1#u2#u3#u4#u5#u6){flex:none!important;width:auto!important;min-width:max-content!important}
 html.nx-sale-bar body .pos-root .invoice-table thead :is(tr,th):not(#u0#u1#u2#u3#u4#u5#u6){background:transparent!important}
+html.nx-sale-bar body .pos-root #btnAddLoyalty:not(#u0#u1#u2#u3#u4#u5#u6)::after{opacity:1!important;transform:none!important;padding:0!important;pointer-events:none}
+html.nx-sale-bar body .pos-root .nova-sale-actions>#nxInvBtn:not(#u0#u1#u2#u3#u4#u5#u6){display:inline-flex!important;align-items:center;justify-content:center;height:48px!important;flex:0 0 auto}
+html.nx-sale-bar body .pos-root .invoice-table thead:not(#u0#u1#u2#u3#u4#u5#u6){background:#fff!important}
+html.nx-sale-bar body.nx-shift-closed #nxSaleBar #nxShiftNote:not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-seg>button:not(#u0#u1#u2#u3#u4#u5#u6){width:auto!important;min-width:44px!important;flex:none!important}
+html.nx-sale-bar body #nxSaleBar #discountControls :is(#uxDiscOne,#uxDiscOne+*):not(#u0#u1#u2#u3#u4#u5#u6){min-width:0!important}
+html.nx-sale-bar body #nxSaleBar #discountControls>:not(.nx-seg):not(#nxDiscBtn):not(#u0#u1#u2#u3#u4#u5#u6){flex:1 1 0!important;min-width:0!important}
+html.nx-sale-bar body #toastContainer:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8){top:auto!important;bottom:24px!important}
+html body .nova-return-overlay .nx-ret-q button:not(#u0#u1#u2#u3#u4#u5#u6){background:#fff;color:#1d2939;border-color:#c5ced8}
+html body .nova-return-overlay .nx-ret-q button:hover:not(:disabled):not(#u0#u1#u2#u3#u4#u5#u6){background:#eef3f8;border-color:#7f97ad}
+html body .nova-return-overlay .nova-chip:hover:not(#u0#u1#u2#u3#u4#u5#u6){background:#eef3f8;color:#1d2939;border-color:#7f97ad}
+html body .nova-return-overlay .nova-chip[aria-pressed=true]:not(#u0#u1#u2#u3#u4#u5#u6){background:#e3f0fb;color:#0b4f7c;border-color:#1f6fa8}
+html body #nxRetWhy:not(#u0#u1#u2#u3#u4#u5#u6){color:#3a4654;font-size:15px}
+html body #nxRetWhy:not(#u0#u1#u2#u3#u4#u5#u6) b{color:#1d2939}
+html body .nova-invoice-row .nova-actions .nova-return-btn:not(#u0#u1#u2#u3#u4#u5#u6){min-height:44px;min-width:64px}
+html body .nova-invoice-row .nova-ret-badge:not(#u0#u1#u2#u3#u4#u5#u6){display:table;margin-top:6px}
+html body .nova-invoice-row>td:not(#u0#u1#u2#u3#u4#u5#u6){height:56px}
+html body #novaPageView[data-view=shift] #novaShiftDo[data-timer]:not(#u0#u1#u2#u3#u4#u5#u6)::after{font-family:Cairo,sans-serif}
+html.nx-sale-bar body .pos-root #invoiceTableBody>tr>td:not(#u0#u1#u2#u3#u4#u5#u6){height:56px}

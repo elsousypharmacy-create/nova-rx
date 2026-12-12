@@ -204,7 +204,7 @@
     var b = d.createElement('button'); b.type = 'button'; b.id = 'nxInvBtn'; b.className = 'btn nx-inv-btn';
     b.textContent = T('الفواتير', 'Invoices'); b.title = T('الفواتير والمرتجعات', 'Invoices & returns');
     b.addEventListener('click', function () { if (typeof window.novaSwitchPage === 'function') window.novaSwitchPage('invoices'); else { var s = $('btnSaleInvoices'); if (s) s.click(); } });
-    more.parentNode.insertBefore(b, more);
+    var at = more.parentNode.classList.contains('nova-more-wrap') ? more.parentNode : more; at.parentNode.insertBefore(b, at);
   }
 
   /* ---------- 8. Stock filters say «غير معروف» when no item's stock / expiry is known; delivery keeps its own address ---------- */
