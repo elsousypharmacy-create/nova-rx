@@ -37,11 +37,17 @@
     window.__nxRepGuard = 1;
     d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#novaDayReportModal [data-dlg-close]')) setTimeout(repKill, 0); }, true);
     window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('novaDayReportModal') && !dlgUp()) setTimeout(repKill, 0); }, true);
+    /* «طباعة تقرير الوردية» under a closed shift reopens the numbers of that shift, not the whole day mixed with the shift's drawer rows */
+    d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#novaShiftPrintAfter')) window.__nxAfter = 1; }, true);
   }
   window.novaDayReport = function (k) {
     var dd = window.__novaRepData; if (!dd) return;
     var lc0 = (J('nova-rx-shift-closings-v1', []) || []).slice(-1)[0]; // the preview that opens right after closing lost the counted cash and difference rows
-    if (dd.counted == null && lc0 && Date.now() - lc0.at < 15000) { dd.float = lc0.float; dd.expected = lc0.expected; dd.counted = lc0.counted; }
+    var aft = window.__nxAfter; window.__nxAfter = 0;
+    var snap = window.__nxShiftSnap, useSnap = !!(aft && snap && lc0 && snap.id === lc0.id);
+    var isShift = useSnap || !!(!aft && lc0 && Date.now() - lc0.at < 15000);
+    if (useSnap) dd = snap.dd;
+    else if (isShift) { if (dd.counted == null) { dd.float = lc0.float; dd.expected = lc0.expected; dd.counted = lc0.counted; } window.__nxShiftSnap = { id: lc0.id, dd: JSON.parse(JSON.stringify(dd)) }; }
     if (repClose) repClose();
     var old = $('novaDayReportModal'); if (old) old.remove();
     var o2 = $('novaDayReport'); if (o2) o2.remove();
@@ -54,7 +60,7 @@
     var phName = (prof && prof.name) || (d.querySelector('.pharmacy-banner-copy strong') || {}).textContent || 'صيدليتك';
     var phOwner = prof && prof.owner !== undefined ? prof.owner : ((d.querySelector('.pharmacy-banner-copy span') || {}).textContent || '');
     var phBranch = (prof && prof.branch) || tr('الفرع الرئيسي', 'Main branch');
-    var closeAt = window.NovaFmt ? window.NovaFmt.formatDateTime(new Date()) : new Date().toLocaleString();
+    var cAt = new Date(isShift ? lc0.at : Date.now()), closeAt = window.NovaFmt ? window.NovaFmt.formatDateTime(cAt) : cAt.toLocaleString();
     var hdr = '<div class="nova-dr-head" data-dr="header"><strong class="nova-dr-ph">' + esc(phName) + '</strong>' + (phOwner ? '<div>' + esc(phOwner) + '</div>' : '') +
       (cust && prof && prof.phone ? '<div>' + tr('الهاتف', 'Phone') + ': <span dir="ltr">' + esc(prof.phone) + '</span></div>' : '') +
       (cust && prof && prof.address ? '<div>' + esc(prof.address) + '</div>' : '') +
@@ -69,7 +75,7 @@
       r('<b>' + tr('المتوقع في الدرج', 'Expected in drawer') + '</b>', '<b>' + money(dd.expected) + '</b>') +
       (dd.counted != null ? r(tr('النقدي المعدود', 'Counted cash'), money(dd.counted)) + r('<b>' + tr('الفرق', 'Difference') + '</b>', '<b>' + (dd.counted - dd.expected).toFixed(2) + '</b>') : '') +
       r(tr('عدد الفواتير', 'Invoices'), dd.count) + r(tr('ضريبة متضمنة', 'VAT included') + ' (' + window.novaVat.label() + '%)', money(vat));
-    var isShift = !!(lc0 && Date.now() - lc0.at < 15000); var html = hdr + '<h1>' + (isShift ? tr('تقرير تقفيل الوردية', 'Shift closing report') : tr('تقرير اليوم', 'Day report')) + '</h1><p>' + (isShift ? tr('أرقام الوردية اللي اتقفلت دلوقتي', 'Numbers of the shift just closed') : tr('أرقام ', 'Numbers of ') + esc(pn) + tr(' (كل الورديات)', ' (all shifts)')) + '</p><table>' + rows + '</table>' + sig;
+    var html = hdr + '<h1>' + (isShift ? tr('تقرير تقفيل الوردية', 'Shift closing report') : tr('تقرير اليوم', 'Day report')) + '</h1><p>' + (isShift ? tr('أرقام الوردية اللي اتقفلت دلوقتي', 'Numbers of the shift just closed') : tr('أرقام ', 'Numbers of ') + esc(pn) + tr(' (كل الورديات)', ' (all shifts)')) + '</p><table>' + rows + '</table>' + sig;
     var ov = d.createElement('div'); ov.id = 'novaDayReportModal';
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', tr('معاينة التقرير', 'Report preview')); ov.dir = 'rtl';
     ov.innerHTML = '<div class="nx-rep-box"><div class="nx-rep-head"><b>' + tr('معاينة التقرير', 'Report preview') + '</b><button type="button" class="nova-dlg-x" aria-label="' + tr('إغلاق', 'Close') + '" data-dlg-close>✕</button></div>' +
