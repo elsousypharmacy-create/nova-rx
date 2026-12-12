@@ -270,7 +270,7 @@
       var cnt={};g.forEach(function(r){var seen={};r.tk.forEach(function(o){if(o.k!=='p'&&!seen[o.t]){seen[o.t]=1;cnt[o.t]=(cnt[o.t]||0)+1}})});
       g.forEach(function(r){
         if(r.el.hasAttribute('data-ux-lasa'))return;r.el.setAttribute('data-ux-lasa','1');
-        var w=key(r.tk,'w'),s=key(r.tk,'s'),risky=s&&g.some(function(o){return o!==r&&key(o.tk,'w')===w&&key(o.tk,'s')!==s});
+        var s=key(r.tk,'s'),risky=s&&g.some(function(o){var t=key(o.tk,'s');return o!==r&&t&&t!==s});
         var set=Object.create(null);r.tk.forEach(function(o){if(o.k!=='p'&&o.t!==b&&cnt[o.t]<g.length)set[o.t]=(risky&&o.k==='s')?2:1});
         wrap(r.p,set);
         if(risky){var tx=r.el.querySelector('.sugg-product-text')||r.p.parentNode,d=document.createElement('div');d.className='ux-lasa';
