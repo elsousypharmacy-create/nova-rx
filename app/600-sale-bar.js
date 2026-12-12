@@ -22,7 +22,7 @@
     cust = el('div', 'nxCustLine'); disc = el('div', 'nxDiscLine'); disc.hidden = true; bar = el('div', 'nxSaleBar');
     disc.innerHTML = '<span class="nx-dl-t"></span><span class="nx-dl-v"></span><button type="button" class="nx-dl-x" aria-label="إلغاء الخصم">×</button>';
     seg = el('div', '', 'nx-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'نوع الخصم');
-    seg.innerHTML = '<button type="button" data-k="f">ج.م</button><button type="button" data-k="p">%</button>';
+    seg.innerHTML = '<button type="button" data-k="f">جنيه</button><button type="button" data-k="p">% نسبة</button>';
     disc.querySelector('.nx-dl-x').addEventListener('click', function () { setDisc(''); });
     // round 3 (owner «الزراير في كل حته»): the discount field + switch stay hidden behind one quiet «+ خصم» link until wanted
     dbtn = el('button', 'nxDiscBtn'); dbtn.type = 'button'; dbtn.textContent = '+ خصم';
@@ -69,7 +69,7 @@
       build();
       ws.insertBefore(cust, tc); ws.insertBefore(disc, tc.nextSibling); ws.insertBefore(bar, disc.nextSibling);
       place(); paint();
-      [].forEach.call(document.querySelectorAll('link[href*="app-602"]'), function (l) { var s = el('script'); s.src = l.href; document.body.appendChild(s); }); // the pay/last-sale parts now, not at idle
+      [].forEach.call(document.querySelectorAll('link[href*="app-60"][as=script]'), function (l) { var s = el('script'); s.src = l.href; document.body.appendChild(s); }); // the pay/last-sale parts now, not at idle
     } else {
       while (marks.length) { var m = marks.pop(); if (m[1].parentNode) m[1].parentNode.replaceChild(m[0], m[1]); }
       if (seg && seg.parentNode) seg.parentNode.removeChild(seg); if (dbtn && dbtn.parentNode) dbtn.parentNode.removeChild(dbtn); if (bar) bar.classList.remove('nx-disc-open');

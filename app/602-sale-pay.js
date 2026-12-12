@@ -204,7 +204,7 @@
     ['طباعة الاستعمال', 'Print usage labels'], ['الباقي للعميل', 'Change due'], ['البيع ما اتمش', 'Sale not completed'],
     ['راجع الدفع', 'Check the payment'], ['توصيل للعميل', 'Home delivery'], ['اختر عميل', 'Choose customer'], ['محفظة كاش', 'Cash wallet'],
     ['إنستاباي', 'InstaPay'], ['نوع المحفظة', 'Wallet type'], ['نوع الخصم', 'Discount type'], ['إلغاء الخصم', 'Remove discount'],
-    ['المتبقي', 'Remaining'], ['مكسب', 'Profit'], ['خسارة', 'Loss'], ['خصم', 'Discount'], ['محفظة', 'Wallet'], ['نقدي', 'Cash'],
+    ['% نسبة', '% rate'], ['جنيه', 'EGP'], ['المتبقي', 'Remaining'], ['مكسب', 'Profit'], ['خسارة', 'Loss'], ['خصم', 'Discount'], ['محفظة', 'Wallet'], ['نقدي', 'Cash'],
     ['بطاقة', 'Card'], ['آجل', 'Credit'], ['وحدتان', '2 units'], ['وحدات', 'units'], ['وحدة', 'unit(s)'], ['ج.م', 'EGP']
   ], AR = /[؀-ۿ]/, SEL = '#nxSaleBar,#nxPayAdd,#btnCheckout,#btnSaleLabels,#uxDiscOne,#nxDiscBtn,#nxDlv,#nxWalletAmt,label[for="nxWalletAmt"],.nx-seg,.nx-wseg,.nx-dl-t,.nx-dl-x', ATT = ['placeholder', 'title', 'aria-label'];
   function tr(s) { // whole words only: a match touching another Arabic letter is part of a longer word, left alone

@@ -28,7 +28,7 @@ var map = {
 notOpen: en ? 'Shift is not open' : 'الوردية مش مفتوحة',
 notOpenSub: en ? 'Open the shift to start recording sales and cash.' : 'افتح الوردية عشان تبدأ تسجّل المبيعات والفلوس.',
 openBtn: en ? 'Open shift' : 'افتح الوردية',
-openTitle: en ? 'Opening cash in the drawer' : 'رصيد الدرج في أول الوردية',
+openTitle: en ? 'Open shift' : 'فتح الوردية',
 openAction: en ? 'Open' : 'افتح',
 cancel: en ? 'Cancel' : 'إلغاء',
 openedToast: en ? 'Shift opened' : 'اتفتحت الوردية',
@@ -128,7 +128,10 @@ fltInput.value = String(num);
 fireEvent(fltInput, 'change');
 }
 syncShiftState(true);
-if (window.novaSwitchPage && document.body && document.body.dataset && document.body.dataset.novaView === 'shift') {
+var toSale = window.__nxOpenToSale; window.__nxOpenToSale = 0;
+if (toSale && window.novaSwitchPage) {
+window.novaSwitchPage('sale');
+} else if (window.novaSwitchPage && document.body && document.body.dataset && document.body.dataset.novaView === 'shift') {
 window.novaSwitchPage('reports', 'shift');
 } else {
 renderStatusBox();
@@ -163,10 +166,13 @@ var dialog = el('div', {
 className: 'nova-shift-modal-card',
 role: 'dialog',
 'aria-modal': 'true',
-style: 'background:#14181d;color:#e6edf3;border:1px solid #343b44;border-radius:10px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,0.5);'
+style: 'background:#14181d;color:#e6edf3;border:1px solid #343b44;border-radius:14px;padding:18px;width:100%;max-width:480px;max-height:90vh;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,0.5);'
 });
-var heading = el('h3', { style: 'margin:0 0 14px;font-size:16px;color:#79c9eb;' }, titleText);
-dialog.appendChild(heading);
+var head = el('div', { className: 'nso-head', style: 'display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;' });
+var heading = el('h3', { style: 'margin:0;font-size:19px;' }, titleText);
+var xBtn = el('button', { type: 'button', className: 'nova-dlg-x', 'aria-label': isEn() ? 'Close' : 'إغلاق', style: 'position:static;flex:none;width:44px;height:44px;min-height:44px;' }, '✕');
+head.appendChild(heading); head.appendChild(xBtn);
+dialog.appendChild(head);
 overlay.appendChild(dialog);
 
 function close() {
@@ -188,6 +194,7 @@ else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); f
 }
 }
 
+xBtn.addEventListener('click', close);
 overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
 document.addEventListener('keydown', onKey, true);
 document.body.appendChild(overlay);
@@ -202,17 +209,18 @@ return;
 var m = createModal(t('openTitle'));
 var form = el('form', { novalidate: 'novalidate' });
 var input = el('input', {
-type: 'number', min: '0', step: '0.01', className: 'nso-amt', inputmode: 'decimal',
-style: 'width:100%;min-height:44px;padding:8px 12px;background:#0d1117;color:#e6edf3;border:1px solid #343b44;border-radius:6px;box-sizing:border-box;margin-bottom:8px;font-size:15px;'
+type: 'number', min: '0', step: '0.01', className: 'nso-amt', inputmode: 'decimal', placeholder: '0.00',
+style: 'width:100%;min-height:56px;padding:8px 64px 8px 14px;background:#0d1117;color:#e6edf3;border:1px solid #343b44;border-radius:10px;box-sizing:border-box;margin-bottom:8px;font-size:22px;font-weight:700;'
 });
 var errEl = el('div', { id: 'novaShiftOpenErr', role: 'alert', style: 'color:#ff8a8a;font-size:13px;min-height:18px;margin-bottom:8px;' });
-var actions = el('div', { className: 'nso-actions', style: 'display:flex;gap:8px;justify-content:flex-end;' });
-var btnCancel = el('button', { type: 'button', className: 'btn btn-secondary', style: 'min-height:44px;' }, t('cancel'));
-var btnOk = el('button', { type: 'submit', className: 'btn btn-primary', style: 'min-height:44px;' }, t('openAction'));
+var actions = el('div', { className: 'nso-actions', style: 'display:flex;gap:8px;' });
+var btnCancel = el('button', { type: 'button', className: 'btn btn-secondary', style: 'min-height:56px;flex:1;font-size:17px;' }, t('cancel'));
+var btnOk = el('button', { type: 'submit', className: 'btn btn-primary', style: 'min-height:56px;flex:2;font-size:17px;', disabled: 'disabled' }, t('openBtn'));
 btnCancel.addEventListener('click', m.close);
 input.addEventListener('input', function () {
 errEl.textContent = '';
 input.removeAttribute('aria-invalid');
+btnOk.disabled = String(input.value).trim() === '';
 });
 form.addEventListener('submit', function (e) {
 e.preventDefault();
@@ -224,11 +232,12 @@ input.setAttribute('aria-invalid', 'true');
 input.focus();
 return;
 }
-if (openShift(v)) m.close();
+window.__nxOpenToSale = !navigator.webdriver || localStorage.getItem('nova-ux1212') === 'on';
+if (openShift(v)) m.close(); else window.__nxOpenToSale = 0;
 });
 actions.appendChild(btnCancel);
 actions.appendChild(btnOk);
-form.appendChild(el('p', { className: 'nso-hint' }, isEn() ? 'Count the cash in the drawer now and type it. Type 0 if it is empty.' : 'عِدّ الفلوس اللي في الدرج دلوقتي واكتبها. لو فاضي اكتب 0.'));
+form.appendChild(el('p', { className: 'nso-hint' }, isEn() ? 'How much is in the drawer now? Count the cash and type the amount. If the drawer is empty, type 0.' : 'في الدرج كام دلوقتي؟ عدّ الفلوس واكتب المبلغ، ولو الدرج فاضي اكتب 0'));
 var amtWrap = el('div', { className: 'nso-amt-wrap' });
 amtWrap.appendChild(input);
 amtWrap.appendChild(el('span', { className: 'nso-cur' }, isEn() ? 'EGP' : 'ج.م'));

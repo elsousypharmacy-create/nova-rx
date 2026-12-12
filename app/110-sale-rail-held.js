@@ -368,7 +368,7 @@
       (change > 0.004 ? '<span class="nsd-change"><small>' + (en() ? 'Change due' : 'الباقي للعميل') + '</small><b>' + fmt(change) + ' ' + (en() ? 'EGP' : 'ج.م') + '</b></span>' : '') +
       '<button type="button" class="nsd-btn" data-act="receipt">' + (en() ? 'Receipt' : 'الإيصال') + '</button>';
     card.classList.remove('show'); void card.offsetWidth; card.classList.add('show');
-    clearTimeout(timer); timer = setTimeout(hide, change > 0.004 ? 7000 : 4000);
+    clearTimeout(timer); timer = setTimeout(hide, 5000);
   };
   function hide() { var c = document.getElementById('novaSaleDone'); if (c) c.classList.remove('show'); clearTimeout(timer); }
 })();
