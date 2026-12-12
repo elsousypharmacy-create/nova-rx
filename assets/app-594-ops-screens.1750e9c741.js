@@ -11474,7 +11474,7 @@ if (!empKey) { unattributed++; continue; }
 var erow = ensure(empKey, String(src.cashierName || src.cashier || empKey));
 var tot = Number(s.total != null ? s.total : (s.grandTotal != null ? s.grandTotal : (s.amount != null ? s.amount : 0))) || 0;
 var ref = Number(s.refunded != null ? s.refunded : (s.returnAmount != null ? s.returnAmount : 0)) || 0;
-var disc = Number(s.discount != null ? s.discount : (s.discountTotal != null ? s.discountTotal : 0)) || 0;
+var disc = (Number(s.discount != null ? s.discount : (s.discountTotal != null ? s.discountTotal : 0)) || 0) + (Array.isArray(s.lines) ? s.lines.reduce(function (a, l) { return a + (Number(l && l.discount) || 0); }, 0) : 0);
 if (s.type === 'return' || tot < 0) {
 erow.returnsCents += Math.round(Math.abs(tot) * 100);
 } else {
@@ -13072,7 +13072,7 @@ var c = e.target.closest && e.target.closest('[data-cat]'); if (c) { activeCat =
 var t = e.target.closest && e.target.closest('[data-tool]'); if (t) { open(t.getAttribute('data-tool')); return; }
 var k = e.target.closest && e.target.closest('[data-quick]'); if (!k) return;
 var p = k.getAttribute('data-quick');
-if (p === 'purchases') { location.href = '/purchases'; return; }
+if (p === 'purchases') { if (window.novaPurShell && innerWidth >= 801) window.novaPurShell.open(''); else location.href = '/purchases'; return; }
 if (window.novaSwitchPage) window.novaSwitchPage(p);
 };
 }

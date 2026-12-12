@@ -335,7 +335,7 @@ card = document.createElement('div'); card.id = 'novaSaleDone'; card.setAttribut
 document.body.appendChild(card);
 card.addEventListener('click', function (e) {
 var b = e.target.closest('[data-act]');
-if (b && b.getAttribute('data-act') === 'receipt' && window.novaReceipt && card.__sale) window.novaReceipt.reopenSale(card.__sale);
+if (b && b.getAttribute('data-act') === 'receipt' && window.novaReceipt && card.__sale) window.novaReceipt.reopenSale(card.__sale, { copy: false });
 hide();
 });
 }
@@ -447,7 +447,7 @@ w.querySelector('button').textContent = en() ? 'Open shift' : 'افتح الور
 w.hidden = !(closed && act);
 }
 function init() {
-render(); setInterval(render, 15000);
+render(); setInterval(render, 15000); window.__nxClk = render;
 var cm = document.getElementById('checkoutModal');
 if (cm && window.MutationObserver) new MutationObserver(payShift).observe(cm, { attributes: true, attributeFilter: ['class'] });
 var chg = document.getElementById('displayChangeDue'), box = document.getElementById('cashDetailsBox');

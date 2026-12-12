@@ -4,7 +4,7 @@
 var en = function () { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } };
 var T = function (a, e) { return en() ? e : a; };
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-var go = function (page) { var b = document.querySelector('.nova-tab[data-page="' + page + '"]'); if (b) b.click(); else if (page === 'purchases') location.href = '/purchases'; };
+var go = function (page) { var b = document.querySelector('.nova-tab[data-page="' + page + '"]'); if (b) b.click(); else if (page === 'purchases') { if (window.novaPurShell && innerWidth >= 801) window.novaPurShell.open(''); else location.href = '/purchases'; } };
 function row(ok, title, body, actions) {
 return '<div class="nsw-row" data-ok="' + (ok === true ? '1' : ok === false ? '0' : '') + '"><span class="nsw-dot" aria-hidden="true">' + (ok === true ? '✓' : ok === false ? '!' : '·') + '</span>' +
 '<div class="nsw-main"><strong>' + esc(title) + '</strong><div class="nsw-body">' + body + '</div></div><div class="nsw-act">' + (actions || '') + '</div></div>';

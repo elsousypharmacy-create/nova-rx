@@ -1196,7 +1196,7 @@ html.rep-printing #novaRepPrint .nova-kpis,html.rep-printing #novaRepPrint.rep-m
 }
 #novaRepPrint{display:none}
 #novaPurFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;visibility:hidden;pointer-events:none;clip-path:inset(48px 0 0 0);background:transparent}
-html.nova-pur-open #novaPurFrame{visibility:visible;pointer-events:auto}
+html.nova-pur-open #novaPurFrame{visibility:visible;pointer-events:auto}html.nova-pur-open,html.nova-pur-open body{overflow:hidden!important}
 html.nova-pur-open body{overflow:hidden}
 html body .nova-nav-row .nova-top-tools>.nova-tab-tools:not(#nx0){position:relative}
 html body .nova-nav-row .nova-top-tools>.nova-tab-tools::after{display:none!important}

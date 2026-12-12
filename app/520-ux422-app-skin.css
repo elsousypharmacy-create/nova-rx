@@ -1340,7 +1340,7 @@ html[data-nova-theme=light] body .nova-prod-cards .nova-stock-out:not(#nx0),html
 #novaRepPrint{display:none}
 /* PUR-SHELL: the kept-alive «الطلبيات» frame — hidden but laid out (instant paint), clipped below the app bar */
 #novaPurFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;visibility:hidden;pointer-events:none;clip-path:inset(48px 0 0 0);background:transparent}
-html.nova-pur-open #novaPurFrame{visibility:visible;pointer-events:auto}
+html.nova-pur-open #novaPurFrame{visibility:visible;pointer-events:auto}html.nova-pur-open,html.nova-pur-open body{overflow:hidden!important}
 html.nova-pur-open body{overflow:hidden}
 /* TOOLS-PAL: the tools icon beside ⚙ and the Ctrl+K window (same look as the sections popovers) */
 html body .nova-nav-row .nova-top-tools>.nova-tab-tools:not(#nx0){position:relative}
