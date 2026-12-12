@@ -115,7 +115,12 @@ var tc = $('toastContainer');
 if (tc && !tc.__nx5o) {
 tc.__nx5o = 1;
 [].forEach.call(tc.children, function (n) { life(n, 5000); });
-new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { life(n, n.querySelector && n.querySelector('button') ? 9000 : 5000); }); }); }).observe(tc, { childList: true });
+new MutationObserver(function (ms) {
+ms.forEach(function (m) { if (m.target === tc) [].forEach.call(m.addedNodes, function (n) { life(n, n.querySelector && n.querySelector('button') ? 9000 : 5000); }); });
+var u = tc.querySelector('#btnUndoToast'), tb = $('invoiceTableBody'), pg = d.body.dataset.activePage || 'sale';
+if (u && tb && pg === 'sale') { var r = tb.getBoundingClientRect(); tc.style.setProperty('--nx-near', Math.max(120, Math.min(r.bottom + 10, innerHeight - 90)) + 'px'); tc.classList.add('nx-near'); }
+else tc.classList.remove('nx-near');
+}).observe(tc, { childList: true, subtree: true });
 }
 var rt = $('novaRetToast'); if (rt) life(rt, 5000);
 }
@@ -326,8 +331,18 @@ e.preventDefault(); i.focus(); try { i.select(); } catch (er) {}
 }, true);
 d.addEventListener('focusin', function (e) { var t = e.target; if (!live() || !t.matches || !t.matches('#nxPayAdd input,.nso-amt,#nxSaleBar #uxDiscOne')) return; setTimeout(function () { try { if (d.activeElement === t) t.select(); } catch (er) {} }, 0); });
 }
+function doneNear() {
+var o = window.novaSaleDone; if (!o || o.__nx) return;
+var f = function (s) {
+o(s); var c = $('novaSaleDone'), b = $('btnCheckout'); if (!c) return;
+var r = b && innerWidth >= 1400 && live() ? b.getBoundingClientRect() : null;
+if (!r || !r.width) { c.classList.remove('nx-near'); return; }
+c.style.setProperty('--nx-l', Math.max(230, Math.min(r.left + r.width / 2, innerWidth - 230)) + 'px'); c.style.setProperty('--nx-t', Math.min(r.bottom + 12, innerHeight - 90) + 'px'); c.classList.add('nx-near');
+};
+f.__nx = 1; window.novaSaleDone = f;
+}
 function start() {
-receiptClose(); amtBoxes();
+receiptClose(); amtBoxes(); doneNear();
 if (live() && /^#delivery/.test(location.hash) && window.novaDelivery) setTimeout(function () { window.novaDelivery.show(); }, 0);
 tick(); setInterval(tick, 1000);
 new MutationObserver(soon).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active-page', 'data-shift-state'] });

@@ -847,8 +847,11 @@ html.nx-sale-bar body #nxSaleBar #nxDlv:not(#u0#u1#u2#u3#u4#u5#u6){order:48!impo
 html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#u0#u1#u2#u3#u4#u5#u6){order:50!important;margin-top:4px!important}
 html.nx-sale-bar body .pos-root .main-workspace>:is(.top-header,#nxCustLine,#nxDiscLine,.table-container):not(#u0#u1#u2#u3#u4#u5#u6){padding-inline:16px!important}
 }
-/* owner 1920 notes (12-12): a search row keeps name, price, stock and expiry together (the name no longer pushes them to the far edge) */
-@media (min-width:1000px){html body #suggestionsBox .suggestion-item>.sugg-product-text:not(#u0#u1#u2#u3#u4#u5#u6){flex:0 1 320px!important;max-width:320px!important}
-html body #suggestionsBox .suggestion-item .sugg-meta:not(#u0#u1#u2#u3#u4#u5#u6){margin-inline-start:0!important}}
+/* owner 1920 notes (12-12): the search list is wide enough for the whole name, with price, stock and expiry right beside it */
+@media (min-width:1400px){html.nx-sale-bar body #suggestionsBox:not(#u0#u1#u2#u3#u4#u5#u6){width:max(100%,760px)!important;max-width:760px!important;inset-inline-start:0!important;inset-inline-end:auto!important}}
 html.nx-sale-bar body .pos-root #invoiceTableBody tr[data-id] .qty-control>.nova-frac-btn:not(#u0#u1#u2#u3#u4#u5#u6){min-height:44px!important;height:44px!important;border-color:#dfe4ea!important;background:#fff!important}
 @media (min-width:1400px){html body #novaPageView .nova-inv-panel:not(#u0#u1#u2#u3#u4#u5#u6){max-width:1200px!important;margin-inline:auto!important}}
+html body #toastContainer.nx-near:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9){top:var(--nx-near)!important;bottom:auto!important}
+/* owner 1920 notes (12-12): the sale card sits under «تأكيد البيع»; windows are wide enough on big screens for money, names and buttons on one line */
+html body #novaSaleDone.nx-near:not(#u0#u1#u2#u3#u4#u5#u6){left:var(--nx-l)!important;top:var(--nx-t)!important;bottom:auto!important}
+@media (min-width:1400px){html body :is(.nova-shift-modal-card,.nova-ret-box,.nova-invoice-detail,#receiptModal .modal-card):not(#u0#u1#u2#u3#u4#u5#u6){max-width:760px!important;width:min(760px,calc(100vw - 48px))!important}}
