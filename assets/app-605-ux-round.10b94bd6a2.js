@@ -223,7 +223,6 @@ while (p.firstChild && keep.indexOf(p.firstChild) < 0) p.removeChild(p.firstChil
 [].slice.call(p.childNodes).forEach(function (n) { if (keep.indexOf(n) < 0) p.removeChild(n); });
 p.insertBefore(nm, p.firstChild);
 if (str) { var b = d.createElement('span'); b.className = 'nx-str'; b.textContent = str; p.insertBefore(b, nm.nextSibling); }
-it.classList.toggle('nx-clash', !!it.querySelector('.ux-lasa'));
 p.__nxS = q + '|' + p.textContent;
 }
 function hlInto(el, t, q) {
@@ -244,6 +243,19 @@ var meta = it.querySelector('.sugg-meta'); if (!meta) return;
 var st = meta.querySelector('.sugg-stock');
 if (st && st.getAttribute('data-stock-known') === '0' && st.textContent.indexOf(T('غير معروف', 'unknown')) < 0) st.textContent = T('المخزون غير معروف', 'Stock unknown');
 if (!meta.querySelector('.sugg-exp')) { var e = d.createElement('span'); e.className = 'sugg-exp'; e.setAttribute('data-exp-state', 'unknown'); e.textContent = T('الصلاحية غير معروفة', 'Expiry unknown'); meta.appendChild(e); }
+});
+var g = {};
+[].forEach.call(box.querySelectorAll('.suggestion-item'), function (it) {
+var n = it.querySelector('.sugg-primary .nx-nm'), st = it.querySelector('.sugg-primary .nx-str'); if (!n || !st) return;
+var k = n.textContent.replace(/\s+/g, ' ').trim(); (g[k] = g[k] || []).push({ it: it, s: st.textContent.replace(/\s+/g, '') });
+});
+Object.keys(g).forEach(function (k) {
+var L = g[k], clash = L.some(function (a) { return a.s !== L[0].s; });
+L.forEach(function (a) {
+a.it.classList.toggle('nx-clash', clash);
+var w = a.it.querySelector('.ux-lasa');
+if (clash && !w) { w = d.createElement('div'); w.className = 'ux-lasa'; w.textContent = T('⚠ نفس الاسم بتركيز تاني — اتأكد من التركيز', '⚠ Same name, different strength — check the strength'); var tx = a.it.querySelector('.sugg-product-text') || a.it.querySelector('.sugg-primary').parentNode; tx.appendChild(w); }
+});
 });
 }
 function tidyCart() { [].forEach.call(d.querySelectorAll('.pos-root #invoiceTableBody .item-title, .pos-root #invoiceTableBody .item-name'), tidyText); }
