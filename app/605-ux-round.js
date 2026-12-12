@@ -469,8 +469,27 @@
     };
     f.__nx = 1; window.novaSaleDone = f;
   }
+  /* owner 1920 test (12-12): after «تأكيد البيع» the card froze the counter (no receipt, no nav, no typing until reload).
+     The sale then opened the browser print window by itself although no printer is set up yet; that window can hold the
+     whole page. With no printer set up the sale no longer opens it: «الإيصال» on the card opens the receipt and its
+     «طباعة». A printer marked connected keeps printing right after the sale. The card gets a written «إغلاق» and
+     leaves as soon as the cashier types or goes to another screen. */
+  function doneSafe() {
+    var R = window.novaReceipt;
+    if (R && R.autoPrint && !R.autoPrint.__nx) {
+      var ap = R.autoPrint, g = function (s) { var k = null; try { k = localStorage.getItem('nova-rx-printer-connected-v1'); } catch (e) {} if (live() && k == null) return { ok: true, skipped: 'no-printer' }; return ap.apply(this, arguments); };
+      g.__nx = 1; R.autoPrint = g;
+    }
+    var o = window.novaSaleDone; if (!o || o.__nx2) return;
+    var f = function (s) {
+      o(s); var c = $('novaSaleDone'); if (!c || !live()) return;
+      if (!c.querySelector('[data-act=close]')) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nsd-btn nx-nsd-x'; b.setAttribute('data-act', 'close'); b.textContent = T('إغلاق', 'Close'); c.appendChild(b); }
+    };
+    f.__nx = f.__nx2 = 1; window.novaSaleDone = f;
+    d.addEventListener('input', function (e) { var c = $('novaSaleDone'); if (c && c.classList.contains('show') && e.target && e.target.id === 'mainSearchInput') c.classList.remove('show'); }, true);
+  }
   function start() {
-    receiptClose(); amtBoxes(); doneNear();
+    receiptClose(); amtBoxes(); doneNear(); doneSafe();
     if (live() && /^#delivery/.test(location.hash) && window.novaDelivery) setTimeout(function () { window.novaDelivery.show(); }, 0);
     tick(); setInterval(tick, 1000);
     new MutationObserver(soon).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active-page', 'data-shift-state'] });

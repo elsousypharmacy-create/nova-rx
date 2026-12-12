@@ -438,8 +438,22 @@ c.style.setProperty('--nx-l', Math.max(230, Math.min(r.left + r.width / 2, inner
 };
 f.__nx = 1; window.novaSaleDone = f;
 }
+function doneSafe() {
+var R = window.novaReceipt;
+if (R && R.autoPrint && !R.autoPrint.__nx) {
+var ap = R.autoPrint, g = function (s) { var k = null; try { k = localStorage.getItem('nova-rx-printer-connected-v1'); } catch (e) {} if (live() && k == null) return { ok: true, skipped: 'no-printer' }; return ap.apply(this, arguments); };
+g.__nx = 1; R.autoPrint = g;
+}
+var o = window.novaSaleDone; if (!o || o.__nx2) return;
+var f = function (s) {
+o(s); var c = $('novaSaleDone'); if (!c || !live()) return;
+if (!c.querySelector('[data-act=close]')) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nsd-btn nx-nsd-x'; b.setAttribute('data-act', 'close'); b.textContent = T('إغلاق', 'Close'); c.appendChild(b); }
+};
+f.__nx = f.__nx2 = 1; window.novaSaleDone = f;
+d.addEventListener('input', function (e) { var c = $('novaSaleDone'); if (c && c.classList.contains('show') && e.target && e.target.id === 'mainSearchInput') c.classList.remove('show'); }, true);
+}
 function start() {
-receiptClose(); amtBoxes(); doneNear();
+receiptClose(); amtBoxes(); doneNear(); doneSafe();
 if (live() && /^#delivery/.test(location.hash) && window.novaDelivery) setTimeout(function () { window.novaDelivery.show(); }, 0);
 tick(); setInterval(tick, 1000);
 new MutationObserver(soon).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active-page', 'data-shift-state'] });
