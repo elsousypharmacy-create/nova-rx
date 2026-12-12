@@ -730,4 +730,4 @@ html body #novaPageView .nova-inv-panel .nova-invoice-row td[data-label="الأ�
 html body #novaPageView:not(#u0#u1#u2#u3#u4#u5#u6){scrollbar-color:#c5ccd5 transparent}
 html.nx-sale-bar body #btnClearInvoice>.nx-k:not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
 html.nx-sale-bar body #novaSaleMoreMenu #btnClearInvoice>.nx-rail-add:not(.nx-k):not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
-@media (min-width:1000px){html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:158px!important}html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(2):not(#u0#u1#u2#u3#u4#u5#u6){width:128px!important}}
+@media (min-width:1000px){html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:168px!important}}

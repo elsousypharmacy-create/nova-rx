@@ -795,4 +795,4 @@ html.nx-sale-bar body #btnClearInvoice>.nx-k:not(#u0#u1#u2#u3#u4#u5#u6){display:
 /* «⋯» menu: the rail's own small trash icon (with inner lines) showed squeezed under the menu's icon */
 html.nx-sale-bar body #novaSaleMoreMenu #btnClearInvoice>.nx-rail-add:not(.nx-k):not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
 /* invoice list: the action column kept 226px for two 64px buttons, so item names got ~120px; give the names that room */
-@media (min-width:1000px){html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:158px!important}html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(2):not(#u0#u1#u2#u3#u4#u5#u6){width:128px!important}}
+@media (min-width:1000px){html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:168px!important}}
