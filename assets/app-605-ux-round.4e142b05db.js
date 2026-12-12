@@ -12,9 +12,11 @@ function page() { return (d.body && d.body.dataset.activePage) || ''; }
 var repClose = null;
 function discOf(dd) {
 if (dd && dd.disc != null) return dd.disc;
+return discIn(Number((J('nova-rx-shift-v1', {}) || {}).openedAt) || 0, Infinity);
+}
+function discIn(from, to) {
 var f = window.novaSaleDisc, S = window.novaSales; if (!f || !S) return 0;
-var from = Number((J('nova-rx-shift-v1', {}) || {}).openedAt) || 0;
-return (S.listRO ? S.listRO() : S.list()).filter(function (x) { return Date.parse(x.at) >= from; }).reduce(function (a, x) { return a + f(x); }, 0);
+return Math.round((S.listRO ? S.listRO() : S.list()).filter(function (x) { var t = Date.parse(x.at); return t >= from && t <= to; }).reduce(function (a, x) { return a + f(x); }, 0) * 100) / 100;
 }
 function dlgUp() { var g = $('novaDlg'); return !!(g && g.getClientRects().length); }
 function repKill() {
@@ -35,7 +37,10 @@ var aft = window.__nxAfter; window.__nxAfter = 0;
 var snap = window.__nxShiftSnap, useSnap = !!(aft && snap && lc0 && snap.id === lc0.id);
 var isShift = useSnap || !!(!aft && lc0 && Date.now() - lc0.at < 15000);
 if (useSnap) dd = snap.dd;
-else if (isShift) { if (dd.counted == null) { dd.float = lc0.float; dd.expected = lc0.expected; dd.counted = lc0.counted; } window.__nxShiftSnap = { id: lc0.id, dd: JSON.parse(JSON.stringify(dd)) }; }
+else if (isShift) { if (dd.counted == null) { dd.float = lc0.float; dd.expected = lc0.expected; dd.counted = lc0.counted; }
+var oa = Number((J('nova-rx-shift-v1', {}) || {}).openedAt) || 0, op = (J('nova-rx-shift-opens-v1', []) || []).filter(function (x) { return x && String(x.closingId) === String(lc0.id); })[0];
+if (op && op.openedAt) oa = Number(op.openedAt); if (oa && dd.disc == null) dd.disc = discIn(oa, Number(lc0.at) || Infinity);
+window.__nxShiftSnap = { id: lc0.id, dd: JSON.parse(JSON.stringify(dd)) }; }
 if (repClose) repClose();
 var old = $('novaDayReportModal'); if (old) old.remove();
 var o2 = $('novaDayReport'); if (o2) o2.remove();
