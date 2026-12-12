@@ -1579,7 +1579,7 @@ if (lang && lang !== cur() && frame) { frame.remove(); frame = null; }
 var fresh = !frame; if (fresh) window.__novaPurHash = hash || '';
 var f = make();
 if (hash && !fresh) { try { if (f.contentWindow.location.pathname === '/purchases') f.contentWindow.location.hash = hash; } catch (e) {} }
-open = true; document.documentElement.classList.add('nova-pur-open'); f.removeAttribute('aria-hidden'); f.tabIndex = 0;
+open = true; try { scrollTo(0, 0); } catch (e) {} document.documentElement.classList.add('nova-pur-open'); f.removeAttribute('aria-hidden'); f.tabIndex = 0;
 document.querySelectorAll('.nova-nav .nova-tab').forEach(function (t) { t.classList.toggle('active', t === nav); });
 nav.setAttribute('aria-current', 'page');
 try { history.replaceState(null, '', '#purchases'); } catch (e) {}
@@ -1620,7 +1620,7 @@ window.addEventListener('hashchange', function () { if (open && !/^#purchases/.t
 new MutationObserver(function () { if (frame) syncTheme(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-nova-theme'] });
 function warm() { make(); }
 addEventListener('resize', function () { if (open && !wide()) hide(); });
-var start = function () { if (!wide()) { var pq = /[?&]pur=([a-z]+)/.exec(location.search); if (pq) location.replace('/purchases?standalone=1#' + pq[1]); return; } var pur = /[?&]pur=([a-z]+)/.exec(location.search); if (pur) { try { history.replaceState(null, '', location.pathname); } catch (e) {} show('#' + pur[1]); return; } warmWhenQuiet(); };
+var start = function () { if (!wide()) { var pq = /[?&]pur=([a-z]+)/.exec(location.search); if (pq) location.replace('/purchases?standalone=1#' + pq[1]); return; } var pur = /[?&]pur=([a-z]+)/.exec(location.search); if (pur) { try { history.replaceState(null, '', location.pathname); } catch (e) {} show('#' + pur[1]); return; } if (/^#purchases/.test(location.hash)) { var sh = location.hash.split(':')[1]; show(sh ? '#' + sh : ''); return; } warmWhenQuiet(); };
 function warmWhenQuiet() { var t = 0, done = false; var ev = ["keydown", "pointerdown", "input"]; function off() { ev.forEach(function (e) { removeEventListener(e, kick, true); }); } function fire() { if (done) return; if (document.querySelector("#invoiceTableBody tr[data-id]")) { kick(); return; } done = true; off(); (window.requestIdleCallback || function (f) { setTimeout(f, 50); })(warm, { timeout: 3000 }); } function kick() { if (done) return; clearTimeout(t); t = setTimeout(fire, 15000); } ev.forEach(function (e) { addEventListener(e, kick, true); }); kick(); }
 if (document.readyState === 'complete') setTimeout(start, 600); else window.addEventListener('load', function () { setTimeout(start, 600); }, { once: true });
 })();

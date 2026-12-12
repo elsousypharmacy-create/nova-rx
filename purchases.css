@@ -1552,3 +1552,16 @@ html[data-nx-page=purchases] .needs-table.hide-col-sup .needs-cmp{display:inline
 html[data-nova-theme=light][data-nx-page=purchases] .needs-table.hide-col-sup .needs-cmp{border-color:#b9dcef;color:#00537a;background:#fff}
 html[data-nx-page=purchases] .needs-table.hide-col-sup .needs-cmp:hover{background:#e6f3fa;color:#00537a}
 html[data-nx-page=purchases] .needs-table .needs-cmp:focus-visible{outline:2px solid #0071a4;outline-offset:2px}
+/* UX2 1212 (owner): orders loading / error / unknown states in the middle, readable, a real spinner, «حاول تاني» 56px */
+#needsStateBox{min-height:min(60vh,520px)}
+#needsStateBox .pur-loading{display:flex;flex-direction:column;align-items:center;gap:14px;font:700 17px/1.6 Cairo,sans-serif;color:#e6edf3}
+#needsStateBox .pur-loading .spin{width:44px;height:44px;border-width:4px;margin:0;vertical-align:0}
+#needsStateBox .pur-slow{font-size:14px;font-weight:600;color:#a8bfd4}
+#needsStateBox .needs-error-card{max-width:460px;padding:24px}
+#needsStateBox .needs-error-card .load-error{font:700 17px/1.7 Cairo,sans-serif}
+#needsStateBox .pur-retry{min-height:56px;min-width:200px;padding:0 24px;font:800 17px/1 Cairo,sans-serif;border-radius:12px;cursor:pointer}
+html[data-nova-theme=light] #needsStateBox .pur-loading{color:#1f2933}
+html[data-nova-theme=light] #needsStateBox .pur-loading .spin{border-color:#d5dbe2;border-top-color:#0b6fa0}
+html[data-nova-theme=light] #needsStateBox .pur-slow{color:#4b5563}
+html[data-nova-theme=light] #needsStateBox .needs-error-card{background:#fff;border-color:#e2e6ec}
+html[data-nova-theme=light] #needsStateBox .needs-error-card .load-error{color:#9a3412}

@@ -195,7 +195,7 @@ function openLocal(ask) {
   const src = useDev ? dev : last;
   rawItems = src ? src.items : [];
   lastUpdatedDate = src ? new Date(src.at) : null;
-  needPin = false; loadError = ''; loadingStock = false; localMode = true; pinAsk = !!ask;
+  needPin = false; loadError = ''; loadingStock = false; localMode = true; pinAsk = !!ask; unknownNeeds = !src;
   if ($('sourceState')) $('sourceState').textContent = (src && src.items.length) ? (useDev ? 'نواقص مخزون الجهاز' : 'آخر نسخة محفوظة على الجهاز') : 'قائمة يدوية · حدّث من المخزون برمز فتح النواقص (من المدير)';
   status('');
   rebuild();
@@ -258,6 +258,8 @@ let pendingExcludedSellers = new Set();
 let stockChipFilter = 'all'; // 'all' | 'out' | 'low'
 let loadingStock = false;
 let loadError = '';
+let unknownNeeds = false; // UX2 1212: no stock source yet (no count, no purchase invoice)
+let slowLoad = false, slowTimer = 0;
 let needPin = false;
 let wrongPin = false;
 let mockScenario = null;
@@ -581,15 +583,15 @@ function updatePanelVisibility() {
   if (unlockHint) unlockHint.hidden = !wrongPin;
 
   if (stateBox) {
-    stateBox.hidden = isLocked || isReady;
+    stateBox.hidden = isLocked || isReady || (loadingStock && rawItems.length > 0);
     if (loadingStock) {
-      stateBox.innerHTML = '<div class="stock-skeleton" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span>جارٍ تحميل النواقص من مخزون الصيدلية…</span><div class="skel-bar" aria-hidden="true"></div><div class="skel-bar short" aria-hidden="true"></div></div>';
+      stateBox.innerHTML = '<div class="stock-skeleton pur-loading" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span>جارٍ تحميل النواقص من مخزون الصيدلية…</span>' + (slowLoad ? '<span class="pur-slow">المخزون كبير وبياخد وقت، لسه بيقرا. مفيش حاجة واقفة.</span>' : '') + '</div>';
     } else if (isError) {
-      stateBox.innerHTML = `<div class="needs-error-card"><span class="load-note load-error">${esc(loadError)}</span><button type="button" class="primary" data-empty-act="retry">أعد المحاولة</button></div>`;
+      stateBox.innerHTML = `<div class="needs-error-card" role="alert"><span class="load-note load-error">${esc(loadError)}</span><button type="button" class="primary pur-retry" data-empty-act="retry">حاول تاني</button></div>`;
     }
   }
 
-  if (tableWrap) tableWrap.hidden = !isReady;
+  if (tableWrap) tableWrap.hidden = !(isReady || (loadingStock && rawItems.length > 0));
 }
 
 function render() {
@@ -629,7 +631,7 @@ function render() {
   const tbl = tbody.closest('table');
   if (!view.length) {
     if (tbl) tbl.classList.remove('hide-col-rate', 'hide-col-sup');
-    tbody.innerHTML = `<tr><td colspan="7" class="needs-empty-row"><span>${items.length ? 'مفيش أصناف مطابقة للتصفية الحالية.' : 'مفيش نواقص دلوقتي — استخدم خانة البحث فوق لإضافة أي صنف للطلبية.'}</span></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="needs-empty-row"><span>${items.length ? 'مفيش أصناف مطابقة للتصفية الحالية.' : (unknownNeeds ? 'النواقص غير معروفة لحد أول جرد أو فاتورة شراء. تقدر تضيف أي صنف بإيدك من خانة البحث فوق.' : 'مفيش نواقص دلوقتي — استخدم خانة البحث فوق لإضافة أي صنف للطلبية.')}</span></td></tr>`;
     return;
   }
 
@@ -743,9 +745,12 @@ async function loadStock(auto = false) {
   needPin = false;
   loadError = '';
   loadingStock = true;
+  // UX2 1212: the last list saved on this device shows right away while the fresh read runs
+  if (!rawItems.length) { const last = readLastStock(); if (last && last.items.length) { rawItems = last.items; const ld = new Date(last.at); lastUpdatedDate = Number.isNaN(ld.getTime()) ? null : ld; } }
+  slowLoad = false; clearTimeout(slowTimer); slowTimer = setTimeout(() => { if (loadingStock) { slowLoad = true; render(); } }, 8000);
   setBusy(true);
-  render();
-  status('جارٍ قراءة النواقص من STOCK LIVE…');
+  if (rawItems.length) rebuild(); else render();
+  status(rawItems.length ? 'دي آخر قايمة محفوظة على الجهاز، وبتتحدّث دلوقتي من مخزون الصيدلية…' : 'جارٍ قراءة النواقص من STOCK LIVE…');
   let rendered = false;
   try {
     const result = await fetchStock(dashboardPin, !dashboardPin && PINLESS);
@@ -753,7 +758,7 @@ async function loadStock(auto = false) {
     // Save PIN to sessionStorage ONLY after a 200 OK stock response!
     if (dashboardPin) setSessionPin(dashboardPin);
     rawItems = result.items;
-    localMode = false; pinAsk = false;
+    localMode = false; pinAsk = false; unknownNeeds = false;
     const stockTs = result.sourceUpdatedAt || result.generatedAt;
     setTimeout(() => saveLastStock(rawItems, stockTs), 0);
     const d = new Date(stockTs || Date.now());
@@ -779,16 +784,18 @@ async function loadStock(auto = false) {
         ? 'اكتب رقم موردين نوفا عند طلبه للاتصال'
         : code === 'source-not-ready'
           ? 'مصدر المشتريات يحتاج تحديث السيرفر؛ لم يتم تحميل بيانات قديمة بدلًا منه'
-          : 'تعذر الاتصال بمصدر المخزون؛ أعد المحاولة';
+          : 'تعذر قراءة مخزون الصيدلية: ' + (navigator.onLine === false ? 'الجهاز مش متصل بالإنترنت.' : code === 'source-unavailable' ? 'شيت المخزون مردّش على الطلب.' : /fetch|network|load failed/i.test(String(code)) ? 'مفيش اتصال بسيرفر نوفا.' : 'رد غير متوقع من السيرفر (' + String(code || 'بدون سبب').slice(0, 60) + ').');
       status(loadError, true);
       if (code !== 'pin-required' && code !== 'source-not-ready') {
         const msg = loadError;
         openLocal(false);   // Q21-2l: was an empty page with only «أعد المحاولة»
-        status(msg + ' — شغالين على القائمة اللي على الجهاز', true);
+        // UX2 1212: nothing saved on the device either -> the reason and «حاول تاني» in the middle, not an empty list
+        if (unknownNeeds && !rawItems.length) loadError = msg;
+        else status(msg + ' — شغالين على القائمة اللي على الجهاز', true);
       }
     }
   } finally {
-    loadingStock = false;
+    loadingStock = false; slowLoad = false; clearTimeout(slowTimer);
     setBusy(false);
     if (!rendered) render();
     if (needPin) focusUnlock();
@@ -2163,12 +2170,13 @@ document.addEventListener('keydown', e => {
 // Keep active tab scrolled into view on mobile topbar
 (function () {
   try {
-    const a = document.querySelector('.nova-topbar nav [aria-current]');
+    const a = window.parent === window && document.querySelector('.nova-topbar nav [aria-current]'); // UX2 1212: inside the app frame this scrolled the app's own bar up
     if (a && a.scrollIntoView) a.scrollIntoView({ inline: 'center', block: 'nearest' });
   } catch {}
 })();
 
 // Boot
+window.__purReady = true; // UX2 1212: the page's boot check knows the module ran
 syncFilterUI();
 updateDraftsCountUI();
 showTab(tabFromHash(location.hash), { push: false });
