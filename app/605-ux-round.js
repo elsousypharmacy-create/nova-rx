@@ -5,7 +5,7 @@
    wording, shift-close card, invoices entry in the sale menu, page titles. */
 (function () {
   'use strict';
-  if (window.__nx605) return; window.__nx605 = 1;
+  if (window.__nx605u) return; window.__nx605u = 1; // own flag: app/602's English block already uses __nx605, and when it ran first this file quit (closed-shift banner missing)
   try { var um = /[?&]ux1212=(on|off)/.exec(location.search); if (um) { if (um[1] === 'on') localStorage.setItem('nova-ux1212', 'on'); else localStorage.removeItem('nova-ux1212'); } } catch (e) {} // a test browser can opt in to the new screens
   var d = document, H = d.documentElement;
   function $(id) { return d.getElementById(id); }
