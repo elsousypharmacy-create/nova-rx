@@ -50,7 +50,11 @@ function render() {
 var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem');
 if (!manual) { ce.value = ''; ce.placeholder = need().toFixed(2); }
 $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
-re.innerHTML = !(tot() > 0) || r === 0 ? '' : '<span>' + (r > 0 ? 'المتبقي' : 'الباقي للعميل') + '</span><b>' + Math.abs(r).toFixed(2) + ' ج.م</b>'; re.className = r > 0 ? 'nx-short' : r < 0 ? 'nx-change' : '';
+var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : need())) * 100) / 100;
+function L(a, v, c) { return '<div class="nx-ps' + (c ? ' ' + c : '') + '"><span>' + a + '</span><b>' + v + ' ج.م</b></div>'; }
+re.innerHTML = !(T > 0) ? '' : (ds > 0 ? L('الإجمالي قبل الخصم', sub.toFixed(2)) + L('الخصم', '− ' + ds.toFixed(2), 'nx-ps-d') : '') + L('الإجمالي', T.toFixed(2), 'nx-ps-t') + L('المدفوع', pd.toFixed(2)) +
+(r === 0 ? '' : L(r > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(r).toFixed(2), r > 0 ? 'nx-ps-s' : 'nx-ps-c'));
+re.className = (T > 0 ? 'nx-sum ' : '') + (r > 0 ? 'nx-short' : r < 0 ? 'nx-change' : '');
 }
 function reset() { manual = false; picked = false; if (window.__nxWp) window.__nxWp();
 ['cash', 'card', 'credit', 'wallet'].forEach(function (k) { $('nxP_' + k).value = ''; }); [].forEach.call(box.querySelectorAll('.nx-pp-w input'), function (x) { x.value = ''; }); if (wref) wref.value = ''; sv.ref = ''; render(); }
@@ -119,7 +123,7 @@ if (++k > 24 && !c.disabled) { clearInterval(t); bail('البيع ما اتمش'
 }
 function confirmSale() {
 if (busy || cb.disabled || !(tot() > 0)) return;
-if (rem() > 0) { var re = $('nxPayRem'); re.className = 'nx-short'; re.classList.remove('nx-shake'); void re.offsetWidth; re.classList.add('nx-shake'); var e = $('nxP_cash'); e.focus(); return; }
+if (rem() > 0) { var re = $('nxPayRem'); re.classList.add('nx-short'); re.classList.remove('nx-shake'); void re.offsetWidth; re.classList.add('nx-shake'); var e = $('nxP_cash'); e.focus(); return; }
 want = 1; busy = 1; H.classList.add('nx-hidepay'); window.__nxGo = 1; cb.click(); window.__nxGo = 0;
 setTimeout(function () { if (want && !m.classList.contains('active')) fin(); }, 4000);
 }
