@@ -120,7 +120,7 @@ await step(page, 'open the shift with 500 in the drawer', async () => {
   await page.waitForTimeout(300);
   const box = page.locator('[role=dialog] input, .modal.active input').filter({ visible: true }).first();
   await box.fill('500');
-  await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح\s*$/ }).filter({ visible: true }).first().click();
+  await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح( الوردية)?\s*$/ }).filter({ visible: true }).first().click();
   await page.waitForTimeout(500);
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem('nova-rx-shift-v1') || 'null'));
   assert.ok(st && (st.open || st.openedAt || st.start || Object.keys(st).length), 'shift state ' + JSON.stringify(st));

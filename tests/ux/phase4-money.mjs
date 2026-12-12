@@ -74,7 +74,7 @@ await step('open the shift with an empty drawer', async () => {
   await page.locator('button').filter({ hasText: /^\s*افتح الوردية\s*$/ }).filter({ visible: true }).first().click({ timeout: 15000 });
   await page.waitForTimeout(300);
   await page.locator('[role=dialog] input, .modal.active input').filter({ visible: true }).first().fill('0');
-  await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح\s*$/ }).filter({ visible: true }).first().click();
+  await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح( الوردية)?\s*$/ }).filter({ visible: true }).first().click();
   await page.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('nova-rx-shift-v1') || '{}'); return !!s.openedAt; }, null, { timeout: 8000 });
 });
 

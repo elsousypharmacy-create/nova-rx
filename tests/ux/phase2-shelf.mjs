@@ -168,7 +168,7 @@ await step('open the shift and sell items 7, 8 and 9 by code', async () => {
   await page.locator('button').filter({ hasText: /^\s*افتح الوردية\s*$/ }).filter({ visible: true }).first().click({ timeout: 4000 });
   await page.waitForTimeout(300);
   await page.locator('[role=dialog] input, .modal.active input').filter({ visible: true }).first().fill('500');
-  await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح\s*$/ }).filter({ visible: true }).first().click();
+  await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح( الوردية)?\s*$/ }).filter({ visible: true }).first().click();
   await page.waitForTimeout(500);
   await nav('sale');
   for (const n of [7, 8, 9]) {

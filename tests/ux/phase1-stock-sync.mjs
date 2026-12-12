@@ -138,7 +138,7 @@ await step('open the shift (the cashier sells only in an open shift)', async () 
   await clickText(/^\s*افتح الوردية\s*$/);
   await page.waitForTimeout(300);
   await page.locator('[role=dialog] input, .modal.active input').filter({ visible: true }).first().fill('500');
-  await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح\s*$/ }).filter({ visible: true }).first().click();
+  await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح( الوردية)?\s*$/ }).filter({ visible: true }).first().click();
   await page.waitForTimeout(500);
   await nav('sale');
 });
