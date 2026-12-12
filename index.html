@@ -36,12 +36,12 @@ html.nova-staff-locked body{overflow:hidden!important}
 if (navigator.locks?.request) navigator.locks.request('nova-rx-stock', () => NovaReceiptOperations.recover(localStorage)).catch(() => {});
 </script>
 <style id="NOVA_SPLASH">
-#novaSplash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-5);background:#08090b;color:#f1f3f5;opacity:1;transition:opacity .3s ease;pointer-events:none;direction:ltr}
+#novaSplash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-5);background:#f2f2f5;color:#1d2935;opacity:1;transition:opacity .3s ease;pointer-events:none;direction:ltr}
 #novaSplash.out{opacity:0}
-#novaSplash .ns-mark{font:800 44px/1 Cairo,Tahoma,Arial,sans-serif;letter-spacing:.5px}
-#novaSplash .ns-mark small{font-size:20px;font-weight:700;color:#76b8d5;margin-left:4px}
+#novaSplash .ns-mark{font:800 24px/1 Cairo,Tahoma,Arial,sans-serif;letter-spacing:.5px}
+#novaSplash .ns-mark small{font-size:12px;font-weight:700;color:#76b8d5;margin-left:4px}
 #novaSplash .ns-sub{font:600 14px/1.4 Cairo,Tahoma,Arial,sans-serif;color:#808b96;direction:rtl}
-#novaSplash .ns-bar{width:min(240px,60vw);height:4px;border-radius:var(--r-1);background:#1b2026;overflow:hidden}
+#novaSplash .ns-bar{width:min(240px,60vw);height:4px;border-radius:var(--r-1);background:#e4e8ec;overflow:hidden}
 #novaSplash .ns-bar i{display:block;height:100%;width:40%;border-radius:var(--r-1);background:#387e9e;animation:nsslide 1.1s ease-in-out infinite}
 @keyframes nsslide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){#novaSplash .ns-bar i{animation:none;width:100%;opacity:.6}}
@@ -670,11 +670,11 @@ window.NovaFmt=(function(){
 <link rel="stylesheet" id="nova-ui-system" href="/assets/app-490-nova-ui-system.f03961b1d1.css">
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-500-receiving.a70ba26c78.js">
 <script id="UX_HIG_JS" defer="" src="/assets/app-598-ux-hig.c9e2f6c298.js"></script>
-<link rel="prefetch" as="style" id="SALE_BAR_CSS" data-nova-lazy-css="1" href="/assets/app-601-sale-bar.861d80b6e8.css">
+<link rel="prefetch" as="style" id="SALE_BAR_CSS" data-nova-lazy-css="1" href="/assets/app-601-sale-bar.8891b2b6c3.css">
 <script id="SALE_BAR_JS" src="/assets/app-600-sale-bar.e1b10ce104.js"></script>
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-602-sale-pay.3f5caf59c2.js">
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-604-fullscreen.23f5ce37bf.js">
-<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-605-ux-round.8405359e65.js">
+<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-605-ux-round.08d53abbcd.js">
 </body>
 <script>(function(){function c(){var n=document.querySelector('.nova-nav');if(!n)return;var a=n.querySelector('.nova-tab.active');if(!a)return;var nr=n.getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.left<nr.left+24||ar.right>nr.right-24){var t=n.scrollLeft+(ar.left-nr.left)-(nr.width-ar.width)/2;n.scrollTo({left:t,behavior:'auto'})}}
 function init(){var n=document.querySelector('.nova-nav');if(!n)return;n.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.nova-tab');if(t&&t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest',behavior:'auto'});setTimeout(c,60)});new MutationObserver(function(){requestAnimationFrame(c)}).observe(n,{attributes:true,subtree:true,attributeFilter:['class']});c();window.addEventListener('resize',c)}

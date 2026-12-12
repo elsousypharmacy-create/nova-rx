@@ -59,14 +59,7 @@
     function r(a, b) { return '<tr><td>' + a + '</td><td>' + b + '</td></tr>'; }
     var prof = window.novaPharmacyProfile && window.novaPharmacyProfile.get ? window.novaPharmacyProfile.get() : null;
     var cust = !!(window.novaPharmacyProfile && window.novaPharmacyProfile.isCustomized && window.novaPharmacyProfile.isCustomized());
-    var cashier = String((J('nova-rx-shift-v1', {}) || {}).cashier || '');
-    if (!cashier) {
-      try {
-        var lc = (J('nova-rx-shift-closings-v1', []) || []).slice(-1)[0], u = window.novaAuth && window.novaAuth.current && window.novaAuth.current();
-        cashier = String((lc && lc.cashier) || (u && (u.name || u.username)) || '');
-      } catch (e) {}
-    }
-    if (!cashier) cashier = (prof && prof.owner) || tr('مستخدم الجهاز ده', 'This device user');
+    var cashier = who();
     var phName = (prof && prof.name) || (d.querySelector('.pharmacy-banner-copy strong') || {}).textContent || 'صيدليتك';
     var phOwner = prof && prof.owner !== undefined ? prof.owner : ((d.querySelector('.pharmacy-banner-copy span') || {}).textContent || '');
     var phBranch = (prof && prof.branch) || tr('الفرع الرئيسي', 'Main branch');
@@ -282,8 +275,16 @@
   function tidyCart() { [].forEach.call(d.querySelectorAll('.pos-root #invoiceTableBody .item-title, .pos-root #invoiceTableBody .item-name'), tidyText); }
 
   /* ---------- 6. Shift close card: opening shown (not typed again), the money in order, «تقفيل الوردية» at its bottom ---------- */
+  function who() { // the cashier name shown on the close card and printed on the report
+    var c = String((J('nova-rx-shift-v1', {}) || {}).cashier || '');
+    if (!c) { try { var lc = (J('nova-rx-shift-closings-v1', []) || []).slice(-1)[0], u = window.novaAuth && window.novaAuth.current && window.novaAuth.current(); c = String((lc && lc.cashier) || (u && (u.name || u.username)) || ''); } catch (e) {} }
+    var pf = window.novaPharmacyProfile && window.novaPharmacyProfile.get ? window.novaPharmacyProfile.get() : null;
+    return c || (pf && pf.owner) || T('مستخدم الجهاز ده', 'This device user');
+  }
   function shiftCard() {
     var pn = $('novaShiftClose'), body = $('novaShiftOpenBody'); if (!pn || !body || pn.dataset.shiftState !== 'open') return;
+    var cw = $('nxShiftWho'); if (!cw) { cw = d.createElement('div'); cw.id = 'nxShiftWho'; cw.className = 'nx-shift-who'; body.insertBefore(cw, body.firstChild); }
+    var wt = T('الكاشير: ', 'Cashier: ') + who(); if (cw.textContent !== wt) cw.textContent = wt; /* spec screen 11: the cashier's name shows on the close card */
     var f = $('novaShiftFloat'); if (f && !f.readOnly) { f.readOnly = true; f.classList.add('nx-ro'); f.tabIndex = -1; }
     var lb = body.querySelector('label[for=novaShiftCount]'); if (lb && !lb.__nx) { lb.__nx = 1; lb.textContent = T('اللي عديته في الدرج', 'Cash you counted'); }
     var diff = $('novaShiftDiff'), sales = body.querySelectorAll('[data-shift-sale]');
