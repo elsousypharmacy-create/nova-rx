@@ -77,7 +77,7 @@
       '<div>' + tr('الفرع', 'Branch') + ': ' + esc(phBranch) + '</div><div>' + tr('الكاشير', 'Cashier') + ': ' + esc(cashier) + '</div><div>' + tr('وقت الإغلاق', 'Closing time') + ': ' + esc(closeAt) + '</div></div>';
     var sig = '<div class="nova-dr-sigs" data-dr="signatures"><div><span>' + tr('توقيع الكاشير', 'Cashier signature') + '</span><i></i></div><div><span>' + tr('توقيع المراجع / المدير', 'Reviewer / manager signature') + '</span><i></i></div></div>';
     var vat = dd.sales > 0 ? dd.vat * dd.net / dd.sales : dd.vat; // the tax inside what stayed sold (returns take their share back)
-    var rows = r(tr('المبيعات', 'Sales'), money(dd.sales)) + r(tr('الخصومات', 'Discounts'), money(discOf(dd))) + r(tr('المرتجعات', 'Returns'), money(dd.returns)) + r('<b>' + tr('الصافي', 'Net') + '</b>', '<b>' + money(dd.net) + '</b>') +
+    var rows = r(tr('إجمالي قبل الخصم', 'Total before discount'), money((Number(dd.sales) || 0) + (Number(discOf(dd)) || 0))) + r(tr('خصومات', 'Discounts'), money(discOf(dd))) + r(tr('مبيعات بعد الخصم', 'Sales after discount'), money(dd.sales)) + r(tr('مرتجعات', 'Returns'), money(dd.returns)) + r('<b>' + tr('صافي', 'Net') + '</b>', '<b>' + money(dd.net) + '</b>') +
       r(tr('نقدي', 'Cash'), money(dd.split.cash)) + r(tr('بطاقة', 'Card'), money(dd.split.card)) + r(tr('آجل', 'Credit'), money(dd.split.credit)) +
       r(tr('رصيد الافتتاح', 'Opening float'), money(dd.float)) + floatFixes().map(function (x) { return r(tr('تصحيح رصيد البداية', 'Opening float fix') + ' <small>' + esc((window.NovaFmt ? window.NovaFmt.formatDateTime(new Date(x.at)) : new Date(x.at).toLocaleString())) + ' — ' + esc(x.reason) + (x.by ? ' — ' + esc(x.by) : '') + '</small>', money(x.from) + ' ← ' + money(x.to)); }).join('') + (dd.cashReturns !== dd.returns ? r(tr('مرتجعات نقدية', 'Cash returns'), money(-dd.cashReturns)) : '') +
       r(tr('تحصيل مديونيات نقدًا', 'Cash debt collections'), money(dd.cashDebt)) + (dd.cashOut ? r(tr('مصروفات وسداد من الدرج', 'Paid out of drawer'), money(-dd.cashOut)) : '') +
@@ -433,6 +433,11 @@
   function discKpi() { // accounts: «خصومات» next to sales / returns / net / invoices
     var g = d.querySelector('#novaKpiPeriod .nova-kpis'), dd = window.__novaRepData; if (!g || !dd) return;
     var v = (Number(discOf(dd)) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + T(' ج.م', ' EGP'), k = g.querySelector('[data-kpi="disc"]');
+    var sl = g.querySelector('[data-kpi="sales"]'), ss = sl && sl.querySelector('strong'), sm = sl && sl.querySelector('small'), gv = ((parseFloat(((ss && ss.textContent) || '').replace(/[^0-9.\-]/g, '')) || 0) + (Number(discOf(dd)) || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + T(' ج.م', ' EGP');
+    if (sm && sm.textContent !== T('مبيعات بعد الخصم', 'Sales after discount')) sm.textContent = T('مبيعات بعد الخصم', 'Sales after discount'); /* owner test 1212: «مبيعات» is already after the discount */
+    var gk = g.querySelector('[data-kpi="gross"]');
+    if (!gk) { gk = d.createElement('div'); gk.className = 'nova-kpi nova-kpi-period'; gk.dataset.kpi = 'gross'; gk.innerHTML = '<small>' + T('إجمالي قبل الخصم', 'Total before discount') + '</small><strong></strong>'; g.insertBefore(gk, g.firstChild); }
+    var gs = gk.querySelector('strong'); if (gs.textContent !== gv) gs.textContent = gv;
     if (k) { var st = k.querySelector('strong'); if (st && st.textContent !== v) st.textContent = v; return; }
     k = d.createElement('div'); k.className = 'nova-kpi nova-kpi-period'; k.dataset.kpi = 'disc'; k.innerHTML = '<small>' + T('خصومات', 'Discounts') + '</small><strong>' + v + '</strong>';
     var inv = g.querySelector('[data-kpi="inv"]'); g.insertBefore(k, inv || null); g.classList.add('nx-kd');
