@@ -208,10 +208,38 @@ var w = d.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
 while ((n = w.nextNode())) { var t = spaced(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
 el.__nxT = el.textContent;
 }
+var SR = /\d+(?:[.,]\d+)?\s?(?:ملجم|مجم|مج|ميكروجرام|مل|جم|وحدة|%)(?:\s?\/\s?\d*(?:[.,]\d+)?\s?مل)?/;
+function strBadge(it) {
+var p = it.querySelector('.sugg-primary'); if (!p || !it.hasAttribute('data-ux-lasa')) return;
+var q = (($('mainSearchInput') || {}).value || '').trim();
+if (p.__nxS && p.__nxS === q + '|' + p.textContent) return;
+var keep = [].filter.call(p.childNodes, function (n) { return n.nodeType === 1 && n.matches('.sugg-en,bdi[dir="ltr"],[data-ux-en]'); });
+var txt = '';
+[].forEach.call(p.childNodes, function (n) { if (keep.indexOf(n) < 0) txt += n.textContent; });
+var body = txt.trim(), m = SR.exec(body), name = body, str = '';
+if (m) { str = m[0]; name = (body.slice(0, m.index) + ' ' + body.slice(m.index + str.length)).replace(/\s+/g, ' ').trim(); }
+var nm = d.createElement('span'); nm.className = 'nx-nm'; hlInto(nm, name, q);
+while (p.firstChild && keep.indexOf(p.firstChild) < 0) p.removeChild(p.firstChild);
+[].slice.call(p.childNodes).forEach(function (n) { if (keep.indexOf(n) < 0) p.removeChild(n); });
+p.insertBefore(nm, p.firstChild);
+if (str) { var b = d.createElement('span'); b.className = 'nx-str'; b.textContent = str; p.insertBefore(b, nm.nextSibling); }
+it.classList.toggle('nx-clash', !!it.querySelector('.ux-lasa'));
+p.__nxS = q + '|' + p.textContent;
+}
+function hlInto(el, t, q) {
+var N = window.novaNormAr || function (x) { return String(x).toLowerCase(); }, f = '', map = [], i, j;
+var nq = q ? N(q).trim() : '';
+for (i = 0; i < t.length; i++) { var c = N(t[i]); for (j = 0; j < c.length; j++) { f += c[j]; map.push(i); } }
+var at = nq ? f.indexOf(nq) : -1;
+if (at < 0) { el.textContent = t; return; }
+var a = map[at], b = map[at + nq.length - 1] + 1, mk = d.createElement('mark');
+mk.className = 'nova-hl'; mk.textContent = t.slice(a, b);
+el.appendChild(d.createTextNode(t.slice(0, a))); el.appendChild(mk); el.appendChild(d.createTextNode(t.slice(b)));
+}
 function tidySearch() {
 var box = $('suggestionsBox'); if (!box) return;
 [].forEach.call(box.querySelectorAll('.suggestion-item'), function (it) {
-tidyText(it.querySelector('.sugg-primary'));
+tidyText(it.querySelector('.sugg-primary')); strBadge(it);
 var meta = it.querySelector('.sugg-meta'); if (!meta) return;
 var st = meta.querySelector('.sugg-stock');
 if (st && st.getAttribute('data-stock-known') === '0' && st.textContent.indexOf(T('غير معروف', 'unknown')) < 0) st.textContent = T('المخزون غير معروف', 'Stock unknown');

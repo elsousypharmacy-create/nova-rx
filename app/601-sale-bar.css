@@ -876,7 +876,7 @@ html body .nx-float-fix:not(#u0#u1#u2#u3#u4#u5#u6){display:block;min-height:44px
 @media (min-width:1000px){html body #novaPageView .nova-inv-panel .nova-data-table.nx-act2 th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:auto!important}html body #novaPageView .nova-inv-panel .nova-data-table.nx-act2 th:nth-child(2):not(#u0#u1#u2#u3#u4#u5#u6){width:168px!important}html body #novaPageView .nova-inv-panel .nova-data-table.nx-act2:has(.nova-act-done) th:nth-child(2):not(#u0#u1#u2#u3#u4#u5#u6){width:226px!important}html body #novaPageView .nova-inv-panel .nova-data-table.nx-act2 :is(td,th):nth-child(2):not(#u0#u1#u2#u3#u4#u5#u6){text-align:start}}
 /* final spec screen 3: «العميل» shows the customer state next to the search; 48px */
 html.nx-sale-bar body .pos-root #btnAddLoyalty[data-nx-cust]:not(#u0#u1#u2#u3#u4#u5#u6)::after{content:"العميل: " attr(data-nx-cust)!important;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.nx-sale-bar body .pos-root #btnAddLoyalty:not(#u0#u1#u2#u3#u4#u5#u6){min-height:48px!important}
+html.nx-sale-bar body .pos-root #btnAddLoyalty:not(#u0#u1#u2#u3#u4#u5#u6){min-height:48px!important;max-width:none!important;flex:none!important}
 html.nx-sale-bar body .pos-root #btnAddLoyalty.nx-has-cust:not(#u0#u1#u2#u3#u4#u5#u6){background:#e8f3fa!important;border-color:#7fb6d4!important}
 
 html body.nx-cpick .pos-root #searchModeTag:not(#u0#u1#u2#u3#u4#u5#u6){background:#fff1e0!important;color:#9a4d00!important}
@@ -884,3 +884,7 @@ html body.nx-cpick .pos-root #searchModeTag:not(#u0#u1#u2#u3#u4#u5#u6)::after{co
 @media (min-width:1400px){html body .nova-shift-modal-card:not(#u0#u1#u2#u3#u4#u5#u6){max-width:720px!important;padding:32px!important}}
 html body .nova-shift-modal-card .nso-actions .btn:not(#u0#u1#u2#u3#u4#u5#u6){min-height:56px!important;font-size:18px!important}
 html body .nova-shift-modal-card input.nso-amt::placeholder{color:#b8c0ca!important;opacity:1}
+html body #suggestionsBox .sugg-primary .nx-str:not(#u0#u1#u2#u3#u4#u5#u6){display:inline-block;margin-inline-start:8px;padding:1px 8px;border:1px solid #c9d6e2;border-radius:6px;background:#f1f5f9;color:#1d2939;font-weight:800;font-size:.92em;line-height:1.5;white-space:nowrap}
+html body #suggestionsBox .suggestion-item.nx-clash .sugg-primary .nx-str:not(#u0#u1#u2#u3#u4#u5#u6){background:#fff3d6;border-color:#e8b75c;color:#8a5300}
+html body #suggestionsBox .suggestion-item .ux-lasa:not(#u0#u1#u2#u3#u4#u5#u6){display:block!important}
+html body #suggestionsBox .sugg-primary mark.nova-hl:not(#u0#u1#u2#u3#u4#u5#u6){background:#e0f0fa;color:inherit;border-radius:3px;padding:0 1px}
