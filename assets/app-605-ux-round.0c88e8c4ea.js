@@ -10,6 +10,12 @@ function J(k, f) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); 
 function page() { return (d.body && d.body.dataset.activePage) || ''; }
 
 var repClose = null;
+function discOf(dd) {
+if (dd && dd.disc != null) return dd.disc;
+var f = window.novaSaleDisc, S = window.novaSales; if (!f || !S) return 0;
+var from = Number((J('nova-rx-shift-v1', {}) || {}).openedAt) || 0;
+return (S.listRO ? S.listRO() : S.list()).filter(function (x) { return Date.parse(x.at) >= from; }).reduce(function (a, x) { return a + f(x); }, 0);
+}
 window.novaDayReport = function (k) {
 var dd = window.__novaRepData; if (!dd) return;
 var lc0 = (J('nova-rx-shift-closings-v1', []) || []).slice(-1)[0];
@@ -40,7 +46,7 @@ var hdr = '<div class="nova-dr-head" data-dr="header"><strong class="nova-dr-ph"
 '<div>' + tr('الفرع', 'Branch') + ': ' + esc(phBranch) + '</div><div>' + tr('الكاشير', 'Cashier') + ': ' + esc(cashier) + '</div><div>' + tr('وقت الإغلاق', 'Closing time') + ': ' + esc(closeAt) + '</div></div>';
 var sig = '<div class="nova-dr-sigs" data-dr="signatures"><div><span>' + tr('توقيع الكاشير', 'Cashier signature') + '</span><i></i></div><div><span>' + tr('توقيع المراجع / المدير', 'Reviewer / manager signature') + '</span><i></i></div></div>';
 var vat = dd.sales > 0 ? dd.vat * dd.net / dd.sales : dd.vat;
-var rows = r(tr('المبيعات', 'Sales'), money(dd.sales)) + r(tr('المرتجعات', 'Returns'), money(dd.returns)) + r('<b>' + tr('الصافي', 'Net') + '</b>', '<b>' + money(dd.net) + '</b>') +
+var rows = r(tr('المبيعات', 'Sales'), money(dd.sales)) + r(tr('الخصومات', 'Discounts'), money(discOf(dd))) + r(tr('المرتجعات', 'Returns'), money(dd.returns)) + r('<b>' + tr('الصافي', 'Net') + '</b>', '<b>' + money(dd.net) + '</b>') +
 r(tr('نقدي', 'Cash'), money(dd.split.cash)) + r(tr('بطاقة', 'Card'), money(dd.split.card)) + r(tr('آجل', 'Credit'), money(dd.split.credit)) +
 r(tr('رصيد الافتتاح', 'Opening float'), money(dd.float)) + (dd.cashReturns !== dd.returns ? r(tr('مرتجعات نقدية', 'Cash returns'), money(-dd.cashReturns)) : '') +
 r(tr('تحصيل مديونيات نقدًا', 'Cash debt collections'), money(dd.cashDebt)) + (dd.cashOut ? r(tr('مصروفات وسداد من الدرج', 'Paid out of drawer'), money(-dd.cashOut)) : '') +
@@ -96,6 +102,7 @@ var rt = $('novaRetToast'); if (rt) life(rt, 5000);
 }
 var lastPage = null;
 function pageChanged(p) {
+if (p === 'invoices') { try { window.scrollTo(0, 0); var vw = $('novaPageView'); if (vw) vw.scrollTop = 0; } catch (e) {} }
 var tc = $('toastContainer'); if (tc) tc.replaceChildren();
 var rt = $('novaRetToast'); if (rt) rt.remove();
 var sd = $('novaSaleDone'); if (sd) sd.classList.remove('show');
@@ -216,16 +223,57 @@ if (L) {
 if (p === 'sale') { invBtn(); tidyCart(); }
 tidySearch();
 var rb = d.querySelector('.nova-return-overlay .nova-ret-box'); if (rb) retBox(rb);
+var iov = $('novaInvoiceDetails'); if (iov) invDetail(iov);
 var df = d.querySelector('#novaInvoiceDetails footer'); if (df && !df.querySelector('.nx-dlg-done')) {
 var cb = d.createElement('button'); cb.type = 'button'; cb.className = 'btn btn-secondary nova-return-btn nx-dlg-done'; cb.textContent = en() ? 'Close' : 'إغلاق';
 cb.onclick = function () { var x = d.querySelector('#novaInvoiceDetails [data-dlg-close]'); if (x) x.click(); }; df.appendChild(cb);
 }
+if (p === 'reports') discKpi();
 shiftCard(); dlvHash(p); if (p === 'products') unknownCounts();
 }
 } catch (e) {} finally { busy = false; }
 }
 var q = 0;
 function soon() { if (q) return; q = requestAnimationFrame(function () { q = 0; tick(); }); }
+function M(n) { return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + T(' ج.م', ' EGP'); }
+function E(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function PL(m) { try { return window.NovaFmt.payLabel(m); } catch (e) { return m || ''; } }
+function DT(x) { try { return window.NovaFmt.formatDateTime(x); } catch (e) { return x || ''; } }
+function invDetail(ov) {
+if (ov.dataset.nx2) return; ov.dataset.nx2 = '1';
+var S = window.novaSales, tb = ov.querySelector('#novaInvoiceTitle bdi'), sale = S && tb && S.findSale ? S.findSale(tb.textContent.trim()) : null;
+var body = ov.querySelector('.nova-invoice-detail-body'); if (!sale || !body) return;
+var lines = sale.lines || [], gross = 0, lineDisc = 0;
+var rows = lines.map(function (l) {
+var g = (Number(l.price) || 0) * (Number(l.qty) || 0), ld = Number(l.discount) || 0; gross += g; lineDisc += ld;
+return '<tr><td dir="auto">' + E(l.name) + '</td><td>' + M(l.price) + '</td><td>' + E(l.qty) + '</td><td>' + M(g - ld) + '</td></tr>';
+}).join('');
+var disc = Math.round((lineDisc + (Number(sale.discount) || 0)) * 100) / 100, total = Number(sale.total) || 0;
+var tend = Array.isArray(sale.tenders) && sale.tenders.length ? sale.tenders.reduce(function (a, t) { return a + (Number(t && t.amount) || 0); }, 0) : 0;
+var paid = sale.received != null && sale.payment === 'cash' ? Number(sale.received) : (tend || total), change = Number(sale.change) || Math.max(0, Math.round((paid - total) * 100) / 100);
+var ml = function (k, v, cls) { return '<div class="nx2-ml' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><bdi>' + v + '</bdi></div>'; };
+var rets = (S.returns ? S.returns() : []).filter(function (r) { return r.saleId === sale.id; }).sort(function (a, b) { return Date.parse(a.at) - Date.parse(b.at); });
+var rlog = rets.length ? '<h3 class="nx2-h">' + T('المرتجعات', 'Returns') + ' (' + rets.length + ')</h3><table class="nx2-t"><thead><tr><th>' + T('الوقت', 'Time') + '</th><th>' + T('الصنف', 'Item') + '</th><th>' + T('الكمية', 'Qty') + '</th><th>' + T('المبلغ', 'Amount') + '</th></tr></thead><tbody>'
++ rets.map(function (r) {
+var it = (r.lines || []).map(function (l) { var sl = lines[l.idx]; return E(l.name || (sl && sl.name) || '') + ' ×' + E(l.qty); }).join('، ');
+var qn = (r.lines || []).reduce(function (a, l) { return a + (Number(l.qty) || 0); }, 0);
+return '<tr><td><bdi>' + E(DT(r.at)) + '</bdi></td><td dir="auto">' + (r.kind === 'cancel' ? '<b>' + T('إلغاء الفاتورة', 'Void') + '</b> ' : '') + it + (r.reason ? '<small>' + T('السبب: ', 'Reason: ') + E(r.reason) + '</small>' : '') + '</td><td>' + qn + '</td><td>' + M(r.amount) + '</td></tr>';
+}).join('') + '</tbody></table>' : '';
+body.innerHTML = '<p class="nx2-meta"><bdi>' + E(DT(sale.at)) + '</bdi> · ' + E(PL(sale.payment)) + (sale.customer ? ' · <span dir="auto">' + E(sale.customer) + '</span>' : '') + '</p>'
++ '<table class="nx2-t"><thead><tr><th>' + T('الصنف', 'Item') + '</th><th>' + T('سعر الوحدة', 'Unit price') + '</th><th>' + T('الكمية', 'Qty') + '</th><th>' + T('الإجمالي', 'Line total') + '</th></tr></thead><tbody>' + rows + '</tbody></table>'
++ '<div class="nx2-money">' + ml(T('المجموع قبل الخصم', 'Subtotal before discount'), M(gross)) + ml(T('الخصم', 'Discount'), M(disc)) + ml(T('الإجمالي', 'Total'), M(total), 'nx2-tot')
++ ml(T('المدفوع', 'Paid'), M(paid)) + ml(T('الباقي للعميل', 'Change'), M(change)) + '</div>' + rlog;
+ov.querySelector('.nova-invoice-detail').classList.add('nx2');
+var x = ov.querySelector('[data-dlg-close]'); if (x) { x.textContent = T('إغلاق', 'Close'); x.classList.add('nx2-x'); }
+var pr = ov.querySelector('[data-detail-print]'); if (pr) pr.textContent = T('طباعة نسخة', 'Print copy');
+}
+function discKpi() {
+var g = d.querySelector('#novaKpiPeriod .nova-kpis'), dd = window.__novaRepData; if (!g || !dd) return;
+var v = (Number(discOf(dd)) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + T(' ج.م', ' EGP'), k = g.querySelector('[data-kpi="disc"]');
+if (k) { var st = k.querySelector('strong'); if (st && st.textContent !== v) st.textContent = v; return; }
+k = d.createElement('div'); k.className = 'nova-kpi nova-kpi-period'; k.dataset.kpi = 'disc'; k.innerHTML = '<small>' + T('خصومات', 'Discounts') + '</small><strong>' + v + '</strong>';
+var inv = g.querySelector('[data-kpi="inv"]'); g.insertBefore(k, inv || null);
+}
 function receiptClose() {
 var pb = $('btnPrintReceiptBtn'); if (!pb || $('nxReceiptClose')) return;
 var cb = d.createElement('button'); cb.type = 'button'; cb.id = 'nxReceiptClose'; cb.className = 'btn btn-secondary'; cb.textContent = T('إغلاق', 'Close');

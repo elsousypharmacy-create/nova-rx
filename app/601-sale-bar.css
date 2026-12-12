@@ -800,3 +800,18 @@ html.nx-sale-bar body #novaSaleMoreMenu #btnClearInvoice>.nx-rail-add:not(.nx-k)
 /* UX2 1212 screen 4: receipt footer gets a text «إغلاق» beside «طباعة» — four equal quiet buttons, «فاتورة جديدة» full width under them */
 html body #receiptModal .modal-footer.nx-rc4:not(#u0#u1#u2#u3#u4#u5#u6){grid-template-columns:repeat(4,minmax(0,1fr))!important}
 html body #receiptModal #nxReceiptClose:not(#u0#u1#u2#u3#u4#u5#u6){min-height:44px!important;min-width:44px!important}
+/* UX2 1212 screen 2: invoice details — wider window, items table, money lines next to their names, returns log, big «عمل مرتجع» */
+html body .nova-invoice-detail.nx2:not(#u0#u1#u2#u3#u4#u5#u6){width:min(100%,680px)!important;max-height:min(92dvh,820px)!important}
+html body .nova-invoice-detail.nx2 .nx2-meta:not(#u0#u1#u2#u3#u4#u5#u6){margin:0 0 10px!important;font-size:15px!important;opacity:.85}
+html body .nova-invoice-detail.nx2 .nx2-t:not(#u0#u1#u2#u3#u4#u5#u6){width:100%!important;border-collapse:collapse!important;font-size:15px!important;margin:0 0 12px!important}
+html body .nova-invoice-detail.nx2 .nx2-t :is(th,td):not(#u0#u1#u2#u3#u4#u5#u6){padding:8px 6px!important;border-bottom:1px solid rgba(127,140,155,.3)!important;text-align:start!important;vertical-align:top!important}
+html body .nova-invoice-detail.nx2 .nx2-t th:not(#u0#u1#u2#u3#u4#u5#u6){font-size:13px!important;font-weight:700!important;opacity:.75}
+html body .nova-invoice-detail.nx2 .nx2-t :is(th,td):not(:first-child):not(#u0#u1#u2#u3#u4#u5#u6){white-space:nowrap!important;text-align:end!important}
+html body .nova-invoice-detail.nx2 .nx2-t small:not(#u0#u1#u2#u3#u4#u5#u6){display:block!important;opacity:.75}
+html body .nova-invoice-detail.nx2 .nx2-money:not(#u0#u1#u2#u3#u4#u5#u6){display:grid!important;gap:2px!important;margin:0 0 12px!important;max-width:360px!important;margin-inline-start:auto!important}
+html body .nova-invoice-detail.nx2 .nx2-ml:not(#u0#u1#u2#u3#u4#u5#u6){display:flex!important;justify-content:space-between!important;gap:16px!important;padding:4px 0!important;font-size:15px!important}
+html body .nova-invoice-detail.nx2 .nx2-tot:not(#u0#u1#u2#u3#u4#u5#u6){font-weight:800!important;font-size:17px!important;border-top:1px solid rgba(127,140,155,.4)!important;padding-top:8px!important}
+html body .nova-invoice-detail.nx2 .nx2-h:not(#u0#u1#u2#u3#u4#u5#u6){font-size:15px!important;margin:4px 0 6px!important}
+html body .nova-invoice-detail.nx2 .nx2-x:not(#u0#u1#u2#u3#u4#u5#u6){width:auto!important;min-width:88px!important;height:44px!important;min-height:44px!important;padding:0 14px!important;font-size:15px!important;font-weight:700!important;border:1px solid rgba(127,140,155,.5)!important;border-radius:10px!important}
+html body .nova-invoice-detail.nx2 footer [data-detail-return]:not(#u0#u1#u2#u3#u4#u5#u6){min-height:56px!important;min-width:200px!important;font-size:17px!important;font-weight:800!important}
+html body .nova-invoice-detail.nx2 footer :is([data-detail-print],.nx-dlg-done):not(#u0#u1#u2#u3#u4#u5#u6){min-height:56px!important;min-width:120px!important}
