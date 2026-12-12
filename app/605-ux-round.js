@@ -481,12 +481,12 @@
   /* owner 1920 test (12-12): after «تأكيد البيع» the card froze the counter (no receipt, no nav, no typing until reload).
      The sale then opened the browser print window by itself although no printer is set up yet; that window can hold the
      whole page. With no printer set up the sale no longer opens it: «الإيصال» on the card opens the receipt and its
-     «طباعة». A printer marked connected keeps printing right after the sale. The card gets a written «إغلاق» and
+     «طباعة». Owner 12-12 16:46: no print window opens by itself, even with a printer marked connected, until we try the real printer. The card gets a written «إغلاق» and
      leaves as soon as the cashier types or goes to another screen. */
   function doneSafe() {
     var R = window.novaReceipt;
     if (R && R.autoPrint && !R.autoPrint.__nx) {
-      var ap = R.autoPrint, g = function (s) { var k = null; try { k = localStorage.getItem('nova-rx-printer-connected-v1'); } catch (e) {} if (live() && k == null) return { ok: true, skipped: 'no-printer' }; return ap.apply(this, arguments); };
+      var ap = R.autoPrint, g = function (s) { if (live()) return { ok: true, skipped: 'manual-print' }; return ap.apply(this, arguments); };
       g.__nx = 1; R.autoPrint = g;
     }
     var o = window.novaSaleDone; if (!o || o.__nx2) return;

@@ -449,7 +449,7 @@ f.__nx = 1; window.novaSaleDone = f;
 function doneSafe() {
 var R = window.novaReceipt;
 if (R && R.autoPrint && !R.autoPrint.__nx) {
-var ap = R.autoPrint, g = function (s) { var k = null; try { k = localStorage.getItem('nova-rx-printer-connected-v1'); } catch (e) {} if (live() && k == null) return { ok: true, skipped: 'no-printer' }; return ap.apply(this, arguments); };
+var ap = R.autoPrint, g = function (s) { if (live()) return { ok: true, skipped: 'manual-print' }; return ap.apply(this, arguments); };
 g.__nx = 1; R.autoPrint = g;
 }
 var o = window.novaSaleDone; if (!o || o.__nx2) return;
