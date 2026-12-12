@@ -30,7 +30,13 @@
     ['cash', 'card', 'credit', 'wallet'].map(function (k) { return '<div class="nx-pp-row" data-k="' + k + '"><label for="nxP_' + k + '">' + NAMES[k] + '</label><input id="nxP_' + k + '" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">' + (k === 'credit' ? '<button type="button" id="nxPayCust">اختر عميل</button>' : '') + '</div>'; }).join('') +
     '</div><div id="nxPayRem"></div><div class="nx-pp-wsub" id="nxPayWsub" hidden><div class="nx-wseg" role="group" aria-label="نوع المحفظة"><button type="button" data-w="wallet">محفظة كاش</button><button type="button" data-w="instapay">إنستاباي</button></div></div><div hidden id="nxPayHid"></div>';
   var ft = d.querySelector('#nxSaleBar .invoice-footer'); if (!ft || !cb) return; ft.appendChild(box);
-  var wsub = $('nxPayWsub'), kind = $('inputWalletKind'), wref = $('inputWalletRef'); if (kind) $('nxPayHid').appendChild(kind); if (wref) $('nxPayHid').appendChild(wref); wsub.appendChild(box.querySelector('.nx-pp-row[data-k=wallet]')); // the real fields move here (the wallet type select is only read by the core; the sub-rows set it): the core keeps reading them by id
+  var wsub = $('nxPayWsub'), kind = $('inputWalletKind'), wref = $('inputWalletRef'); if (kind) $('nxPayHid').appendChild(kind); if (wref) $('nxPayHid').appendChild(wref); wsub.appendChild(box.querySelector('.nx-pp-row[data-k=wallet]'));
+  // owner 12-12: cash wallet and InstaPay are two plain rows with their own amount (no toggle). They feed the one hidden wallet field + its type, so the pay rules stay as they were: one wallet per sale.
+  ['wallet', 'instapay'].forEach(function (w) { var r = d.createElement('div'); r.className = 'nx-pp-row nx-pp-w'; r.dataset.k = 'wallet'; r.dataset.w = w; r.innerHTML = '<label for="nxW_' + w + '">' + (w === 'wallet' ? 'محفظة كاش' : 'إنستاباي') + '</label><input id="nxW_' + w + '" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">'; box.querySelector('.nx-pp-list').appendChild(r); });
+  function wsync(e) { var t = e.target, r = t.closest && t.closest('.nx-pp-w'); if (!r) return; var w = r.dataset.w, wi = $('nxP_wallet');
+    if (t.value !== '') { $('nxW_' + (w === 'wallet' ? 'instapay' : 'wallet')).value = ''; picked = true; if (sv.kind !== w) { sv.kind = w; if (kind) { kind.value = w; kind.dispatchEvent(new Event('change', { bubbles: true })); } } }
+    wi.value = t.value; fire(wi); }
+  box.addEventListener('input', wsync); box.addEventListener('change', wsync); // the real fields move here (the wallet type select is only read by the core; the sub-rows set it): the core keeps reading them by id
   var picked = false, sv = { ref: '', kind: 'wallet' }; if (kind) kind.value = sv.kind; // the payment window clears type + ref when it opens: keep our copy. No wallet is pre-picked: the amount box shows only after a tap (owner 2026-12-09; cash wallets + InstaPay, no Fawry)
   if (wref) wref.addEventListener('input', function () { sv.ref = wref.value; }); if (kind) kind.addEventListener('change', function () { sv.kind = kind.value; });
   function tot() { return parseFloat((gt.textContent || '').replace(/[^0-9.]/g, '')) || 0; }
@@ -48,11 +54,11 @@
   function render() {
     var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem');
     if (!manual) { ce.value = ''; ce.placeholder = need().toFixed(2); } // the rest is only a grey hint until something is typed (confirm on an empty form = all cash)
-    $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = false;
+    $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
     re.innerHTML = !(tot() > 0) || r === 0 ? '' : '<span>' + (r > 0 ? 'المتبقي' : 'الباقي للعميل') + '</span><b>' + Math.abs(r).toFixed(2) + ' ج.م</b>'; re.className = r > 0 ? 'nx-short' : r < 0 ? 'nx-change' : ''; // nothing is said when it is exactly paid
   }
   function reset() { manual = false; picked = false; if (window.__nxWp) window.__nxWp();
-    ['cash', 'card', 'credit', 'wallet'].forEach(function (k) { $('nxP_' + k).value = ''; }); if (wref) wref.value = ''; sv.ref = ''; render(); }
+    ['cash', 'card', 'credit', 'wallet'].forEach(function (k) { $('nxP_' + k).value = ''; }); [].forEach.call(box.querySelectorAll('.nx-pp-w input'), function (x) { x.value = ''; }); if (wref) wref.value = ''; sv.ref = ''; render(); }
   box.addEventListener('input', function (e) {
     var row = e.target.closest && e.target.closest('.nx-pp-row'); if (!row) return;
     manual = row.dataset.k === 'cash' ? e.target.value !== '' : manual; render();
@@ -81,7 +87,7 @@
       var L = window.novaCartLines && window.novaCartLines(), P = window.novaRailCustomerPicker, a = d.activeElement;
       if (!H.classList.contains('nx-sale-bar') || window.novaAttachedCustomer || (L && L.length) || !P || d.body.dataset.activePage !== 'sale') return;
       if (a && a !== d.body && a.id !== 'mainSearchInput' && a.tagName !== 'BUTTON') return; // typing somewhere else: leave it
-      P.open();
+      var si = $('mainSearchInput'); if (si) si.focus(); // owner 12-12: a new invoice opens on the medicine search, not the customer box
     }, 450);
   }
   window.addEventListener('nova:invoice-completed', newInv);
