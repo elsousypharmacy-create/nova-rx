@@ -232,6 +232,10 @@
         if (p === 'sale') { invBtn(); tidyCart(); }
         tidySearch();
         var rb = d.querySelector('.nova-return-overlay .nova-ret-box'); if (rb) retBox(rb);
+        var df = d.querySelector('#novaInvoiceDetails footer'); if (df && !df.querySelector('.nx-dlg-done')) { // every dialog: a close button at the bottom too
+          var cb = d.createElement('button'); cb.type = 'button'; cb.className = 'btn btn-secondary nova-return-btn nx-dlg-done'; cb.textContent = en() ? 'Close' : 'إغلاق';
+          cb.onclick = function () { var x = d.querySelector('#novaInvoiceDetails [data-dlg-close]'); if (x) x.click(); }; df.appendChild(cb);
+        }
         shiftCard(); dlvHash(p); if (p === 'products') unknownCounts();
       }
     } catch (e) {} finally { busy = false; }
