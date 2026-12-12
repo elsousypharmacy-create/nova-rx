@@ -792,5 +792,5 @@ html body #novaPageView .nova-inv-panel .nova-invoice-row td[data-label="الأ�
 html body #novaPageView:not(#u0#u1#u2#u3#u4#u5#u6){scrollbar-color:#c5ccd5 transparent}
 /* «⋯» menu: no keyboard hint under «مسح الفاتورة» (it pushed that tile out of line with the others) */
 html.nx-sale-bar body #btnClearInvoice>.nx-k:not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
-/* «⋯» menu: the old drawn trash icon showed as a tiny second icon under the real one */
-html.nx-sale-bar body #novaSaleMoreMenu #btnClearInvoice:not(#u0#u1#u2#u3#u4#u5#u6)::before{display:none!important}
+/* «⋯» menu: the rail's own small trash icon (with inner lines) showed squeezed under the menu's icon */
+html.nx-sale-bar body #novaSaleMoreMenu #btnClearInvoice>.nx-rail-add:not(.nx-k):not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
