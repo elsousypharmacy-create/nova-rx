@@ -790,3 +790,5 @@ html.nx-sale-bar body #nxSaleBar .ux-disc-one>.ux-disc-kind:not(#u0#u1#u2#u3#u4#
 html body #novaPageView .nova-inv-panel .nova-invoice-row td[data-label="الأصناف"]:not(#u0#u1#u2#u3#u4#u5#u6){white-space:normal!important;text-overflow:clip!important;font-size:13px;line-height:1.35;min-width:150px}
 /* page scrollbar: a light thumb, not the near-black bar down the screen edge */
 html body #novaPageView:not(#u0#u1#u2#u3#u4#u5#u6){scrollbar-color:#c5ccd5 transparent}
+/* «⋯» menu: no keyboard hint under «مسح الفاتورة» (it pushed that tile out of line with the others) */
+html.nx-sale-bar body #btnClearInvoice>.nx-k:not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}

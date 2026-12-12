@@ -21,6 +21,8 @@
   var repClose = null;
   window.novaDayReport = function (k) {
     var dd = window.__novaRepData; if (!dd) return;
+    var lc0 = (J('nova-rx-shift-closings-v1', []) || []).slice(-1)[0]; // the preview that opens right after closing lost the counted cash and difference rows
+    if (dd.counted == null && lc0 && Date.now() - lc0.at < 15000) { dd.float = lc0.float; dd.expected = lc0.expected; dd.counted = lc0.counted; }
     if (repClose) repClose();
     var old = $('novaDayReportModal'); if (old) old.remove();
     var o2 = $('novaDayReport'); if (o2) o2.remove();
