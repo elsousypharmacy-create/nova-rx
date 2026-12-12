@@ -858,3 +858,23 @@ html body #novaSaleDone.nx-near:not(#u0#u1#u2#u3#u4#u5#u6){left:var(--nx-l)!impo
 /* owner 1920 notes (12-12): a row reads as one line — name, quantity, price, total and ✕ sit together, not spread over the whole screen */
 @media (min-width:1400px){html.nx-sale-bar body .pos-root .invoice-table :is(thead tr,tbody tr[data-id]):not(#u0#u1#u2#u3#u4#u5#u6){width:fit-content!important;min-width:0!important;max-width:100%!important}html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-item:not(#u0#u1#u2#u3#u4#u5#u6){flex:0 0 280px!important;width:280px!important;max-width:280px!important;min-width:0!important}html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-qty:not(#u0#u1#u2#u3#u4#u5#u6){flex-basis:228px!important;width:228px!important;min-width:228px!important}html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-price:not(#u0#u1#u2#u3#u4#u5#u6){flex-basis:92px!important;width:92px!important;min-width:92px!important}html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-total:not(#u0#u1#u2#u3#u4#u5#u6){flex-basis:100px!important;width:100px!important;min-width:100px!important}}
 @media (min-width:1400px) and (min-height:820px){html body #receiptModal .receipt-slip:not(#u0#u1#u2#u3#u4#u5#u6){max-height:min(640px,calc(100vh - 330px))!important}}
+/* final spec 12-12 screen 4: ✕ and the line total within ~400px of the name */
+@media (min-width:1400px){html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-item:not(#u0#u1#u2#u3#u4#u5#u6){flex:0 0 240px!important;width:240px!important;max-width:240px!important}html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-qty:not(#u0#u1#u2#u3#u4#u5#u6){flex-basis:156px!important;width:156px!important;min-width:156px!important;padding-inline:0!important}html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-price:not(#u0#u1#u2#u3#u4#u5#u6){flex-basis:80px!important;width:80px!important;min-width:80px!important;padding-inline:4px!important}html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-total:not(#u0#u1#u2#u3#u4#u5#u6){flex-basis:88px!important;width:88px!important;min-width:88px!important;padding-inline:4px!important}}
+/* opening float correction */
+html body .nx-float-fix:not(#u0#u1#u2#u3#u4#u5#u6){display:block;min-height:44px;margin:-4px 0 12px;padding:0 16px;font:600 15px Cairo,sans-serif}
+.nx-fix-ov{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.nx-fix-box{width:min(720px,calc(100vw - 32px));background:#fff;color:#111827;border-radius:14px;padding:20px 24px;box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:Cairo,sans-serif}
+.nx-fix-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.nx-fix-head b{font-size:19px}
+.nx-fix-head .nova-dlg-x{position:static;width:44px;height:44px;min-width:44px}
+.nx-fix-box p{margin:0 0 14px;font-size:15px;line-height:1.8;color:#374151}
+.nx-fix-box label{display:block;font-weight:700;margin:8px 0 6px}
+.nx-fix-amt{display:flex;align-items:center;gap:8px}.nx-fix-amt span{font-weight:700;color:#4b5563}
+.nx-fix-box input{width:100%;box-sizing:border-box;min-height:56px;padding:0 14px;border:1px solid #cbd5e1;border-radius:10px;font:600 18px Cairo,sans-serif;background:#fff;color:#111827}
+#nxFixErr{min-height:22px;margin-top:8px;color:#b42318;font-weight:600}
+.nx-fix-foot{display:flex;gap:10px;margin-top:10px}.nx-fix-foot .btn{min-height:56px;padding:0 22px;font:700 16px Cairo,sans-serif}.nx-fix-foot .btn-primary{flex:1}
+/* final spec screen 7: actions moved next to the invoice number (605 adds .nx-act2) */
+@media (min-width:1000px){html body #novaPageView .nova-inv-panel .nova-data-table.nx-act2 th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:auto!important}html body #novaPageView .nova-inv-panel .nova-data-table.nx-act2 th:nth-child(2):not(#u0#u1#u2#u3#u4#u5#u6){width:168px!important}html body #novaPageView .nova-inv-panel .nova-data-table.nx-act2:has(.nova-act-done) th:nth-child(2):not(#u0#u1#u2#u3#u4#u5#u6){width:226px!important}html body #novaPageView .nova-inv-panel .nova-data-table.nx-act2 :is(td,th):nth-child(2):not(#u0#u1#u2#u3#u4#u5#u6){text-align:start}}
+/* final spec screen 3: «العميل» shows the customer state next to the search; 48px */
+html.nx-sale-bar body .pos-root #btnAddLoyalty[data-nx-cust]:not(#u0#u1#u2#u3#u4#u5#u6)::after{content:"العميل: " attr(data-nx-cust)!important;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.nx-sale-bar body .pos-root #btnAddLoyalty:not(#u0#u1#u2#u3#u4#u5#u6){min-height:48px!important}
+html.nx-sale-bar body .pos-root #btnAddLoyalty.nx-has-cust:not(#u0#u1#u2#u3#u4#u5#u6){background:#e8f3fa!important;border-color:#7fb6d4!important}

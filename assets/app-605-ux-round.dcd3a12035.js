@@ -67,13 +67,13 @@ var sig = '<div class="nova-dr-sigs" data-dr="signatures"><div><span>' + tr('ت�
 var vat = dd.sales > 0 ? dd.vat * dd.net / dd.sales : dd.vat;
 var rows = r(tr('المبيعات', 'Sales'), money(dd.sales)) + r(tr('الخصومات', 'Discounts'), money(discOf(dd))) + r(tr('المرتجعات', 'Returns'), money(dd.returns)) + r('<b>' + tr('الصافي', 'Net') + '</b>', '<b>' + money(dd.net) + '</b>') +
 r(tr('نقدي', 'Cash'), money(dd.split.cash)) + r(tr('بطاقة', 'Card'), money(dd.split.card)) + r(tr('آجل', 'Credit'), money(dd.split.credit)) +
-r(tr('رصيد الافتتاح', 'Opening float'), money(dd.float)) + (dd.cashReturns !== dd.returns ? r(tr('مرتجعات نقدية', 'Cash returns'), money(-dd.cashReturns)) : '') +
+r(tr('رصيد الافتتاح', 'Opening float'), money(dd.float)) + floatFixes().map(function (x) { return r(tr('تصحيح رصيد البداية', 'Opening float fix') + ' <small>' + esc((window.NovaFmt ? window.NovaFmt.formatDateTime(new Date(x.at)) : new Date(x.at).toLocaleString())) + ' — ' + esc(x.reason) + (x.by ? ' — ' + esc(x.by) : '') + '</small>', money(x.from) + ' ← ' + money(x.to)); }).join('') + (dd.cashReturns !== dd.returns ? r(tr('مرتجعات نقدية', 'Cash returns'), money(-dd.cashReturns)) : '') +
 r(tr('تحصيل مديونيات نقدًا', 'Cash debt collections'), money(dd.cashDebt)) + (dd.cashOut ? r(tr('مصروفات وسداد من الدرج', 'Paid out of drawer'), money(-dd.cashOut)) : '') +
 (dd.vaultOut ? r(tr('توريد للخزنة من الدرج', 'Transferred to vault'), money(-dd.vaultOut)) : '') +
 r('<b>' + tr('المتوقع في الدرج', 'Expected in drawer') + '</b>', '<b>' + money(dd.expected) + '</b>') +
 (dd.counted != null ? r(tr('النقدي المعدود', 'Counted cash'), money(dd.counted)) + r('<b>' + tr('الفرق', 'Difference') + '</b>', '<b>' + (dd.counted - dd.expected).toFixed(2) + '</b>') : '') +
 r(tr('عدد الفواتير', 'Invoices'), dd.count) + r(tr('ضريبة متضمنة', 'VAT included') + ' (' + window.novaVat.label() + '%)', money(vat));
-var html = hdr + '<h1>' + tr('تقرير نهاية اليوم', 'End-of-day report') + '</h1><p>' + esc(pn) + '</p><table>' + rows + '</table>' + sig;
+var isShift = !!(lc0 && Date.now() - lc0.at < 15000); var html = hdr + '<h1>' + (isShift ? tr('تقرير تقفيل الوردية', 'Shift closing report') : tr('تقرير اليوم', 'Day report')) + '</h1><p>' + (isShift ? tr('أرقام الوردية اللي اتقفلت دلوقتي', 'Numbers of the shift just closed') : tr('أرقام ', 'Numbers of ') + esc(pn) + tr(' (كل الورديات)', ' (all shifts)')) + '</p><table>' + rows + '</table>' + sig;
 var ov = d.createElement('div'); ov.id = 'novaDayReportModal';
 ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', tr('معاينة التقرير', 'Report preview')); ov.dir = 'rtl';
 ov.innerHTML = '<div class="nx-rep-box"><div class="nx-rep-head"><b>' + tr('معاينة التقرير', 'Report preview') + '</b><button type="button" class="nova-dlg-x" aria-label="' + tr('إغلاق', 'Close') + '" data-dlg-close>✕</button></div>' +
@@ -225,6 +225,56 @@ var lb = body.querySelector('label[for=novaShiftCount]'); if (lb && !lb.__nx) { 
 var diff = $('novaShiftDiff'), sales = body.querySelectorAll('[data-shift-sale]');
 if (diff && sales.length && sales[0].nextElementSibling !== null && !body.__nxMoved) { body.__nxMoved = 1; var ref = $('novaShiftNote'); ref = ref && ref.previousElementSibling && ref.previousElementSibling.tagName === 'LABEL' ? ref.previousElementSibling : diff.nextSibling; [].forEach.call(sales, function (r) { body.insertBefore(r, ref); }); }
 var bd = $('novaShiftDo'); if (bd && !body.contains(bd)) { bd.classList.add('nx-in-card'); body.appendChild(bd); }
+if (f && !$('nxFloatFix')) { var fb = d.createElement('button'); fb.type = 'button'; fb.id = 'nxFloatFix'; fb.className = 'btn btn-secondary nx-float-fix'; fb.textContent = T('تصحيح رصيد البداية', 'Correct opening float'); fb.addEventListener('click', floatFix); f.parentNode.insertBefore(fb, f.nextSibling); }
+}
+function custTag() {
+var b = $('btnAddLoyalty'); if (!b) return;
+var box = $('customerSelectedBox'), nm = $('custCardName'), on = !!box && box.style.display !== 'none' && !!nm && !!nm.textContent.trim();
+var v = on ? nm.textContent.trim() : T('نقدي', 'cash');
+if (b.getAttribute('data-nx-cust') !== v) { b.setAttribute('data-nx-cust', v); b.classList.toggle('nx-has-cust', on); }
+}
+function invActs() {
+var t = d.querySelector('#novaPageView .nova-inv-panel .nova-data-table'); if (!t) return;
+var hr = t.querySelector('thead tr'); if (!hr || hr.children.length < 3) return;
+t.classList.add('nx-act2');
+[].forEach.call(t.querySelectorAll('tr'), function (tr) { if (tr.__nxA || tr.children.length !== hr.children.length) return; tr.insertBefore(tr.lastElementChild, tr.children[1]); tr.__nxA = 1; });
+}
+var FIXK = 'nova-rx-float-fixes-v1';
+function floatFixes() { var st = J('nova-rx-shift-v1', {}) || {}, o = +st.openedAt || 0; return (J(FIXK, []) || []).filter(function (x) { return x && +x.at >= o; }); }
+function floatFix() {
+if ($('nxFixDlg')) return;
+var f = $('novaShiftFloat'), cur = Math.round((Number(f && f.value) || 0) * 100) / 100, prev = d.activeElement;
+var ov = d.createElement('div'); ov.id = 'nxFixDlg'; ov.className = 'nx-fix-ov'; ov.dir = 'rtl'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nxFixT');
+ov.innerHTML = '<div class="nx-fix-box"><div class="nx-fix-head"><b id="nxFixT">' + T('تصحيح رصيد البداية', 'Correct opening float') + '</b><button type="button" class="nova-dlg-x" data-fx-x aria-label="' + T('إغلاق', 'Close') + '">✕</button></div>' +
+'<p>' + T('الرصيد المسجل دلوقتي ', 'Recorded now ') + '<b>' + m2(cur) + '</b> ' + T('ج.م. التصحيح محتاج موافقة المدير ويتسجل في تقرير التقفيل.', 'EGP. A correction needs a manager and shows in the closing report.') + '</p>' +
+'<label for="nxFixAmt">' + T('المبلغ الصح', 'Right amount') + '</label><div class="nx-fix-amt"><input id="nxFixAmt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"><span>' + T('ج.م', 'EGP') + '</span></div>' +
+'<label for="nxFixWhy">' + T('السبب (إجباري)', 'Reason (required)') + '</label><input id="nxFixWhy" type="text" maxlength="120">' +
+'<div id="nxFixErr" role="alert"></div><div class="nx-fix-foot"><button type="button" class="btn btn-primary" data-fx-ok>' + T('موافقة المدير وحفظ', 'Manager approval and save') + '</button><button type="button" class="btn btn-secondary" data-fx-x>' + T('إغلاق', 'Close') + '</button></div></div>';
+d.body.appendChild(ov);
+var amt = $('nxFixAmt'), why = $('nxFixWhy'), err = $('nxFixErr');
+function close() { window.removeEventListener('keydown', key, true); ov.remove(); try { if (prev && prev.isConnected) prev.focus(); } catch (e) {} }
+function key(e) { if (e.key === 'Escape' && !dlgUp() && !$('novaSaleApproval')) { e.preventDefault(); e.stopImmediatePropagation(); close(); } }
+window.addEventListener('keydown', key, true);
+[].forEach.call(ov.querySelectorAll('[data-fx-x]'), function (b) { b.addEventListener('click', close); });
+ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
+[amt, why].forEach(function (i) { i.addEventListener('click', function () { i.select(); }); });
+ov.querySelector('[data-fx-ok]').addEventListener('click', function () {
+var v = amt.value === '' ? NaN : Math.round(Number(amt.value) * 100) / 100, r = why.value.trim();
+if (!(v >= 0)) { err.textContent = T('اكتب المبلغ الصح (صفر أو أكتر)', 'Type the right amount (0 or more)'); amt.focus(); return; }
+if (v === cur) { err.textContent = T('ده نفس المبلغ المسجل', 'That is the recorded amount'); amt.focus(); return; }
+if (!r) { err.textContent = T('اكتب سبب التصحيح', 'Type the reason'); why.focus(); return; }
+err.textContent = '';
+(window.novaSaleApproval ? Promise.resolve() : window.novaLazy.load()).then(function () {
+return window.novaSaleApproval.request({ title: T('موافقة المدير على تصحيح رصيد البداية', 'Manager approval: opening float'), message: T('من ', 'From ') + m2(cur) + T(' إلى ', ' to ') + m2(v) + ' — ' + r, reason: 'float-fix' });
+}).then(function (a) {
+if (!a) { err.textContent = T('التصحيح ما اتحفظش: محتاج موافقة المدير', 'Not saved: needs manager approval'); return; }
+var log = J(FIXK, []) || []; log.push({ at: Date.now(), from: cur, to: v, reason: r, by: a.approvedBy || '', unverified: !!a.unverified });
+try { localStorage.setItem(FIXK, JSON.stringify(log.slice(-200))); } catch (e) {}
+var fl = $('novaShiftFloat'); if (fl) { fl.value = String(v); fl.dispatchEvent(new Event('change', { bubbles: true })); }
+close(); if (typeof window.novaToast === 'function') window.novaToast(T('رصيد البداية اتصحح إلى ', 'Opening float corrected to ') + m2(v));
+}, function () { err.textContent = T('تعذر فتح موافقة المدير، حاول تاني', 'Could not open manager approval, try again'); });
+});
+amt.focus();
 }
 
 function invBtn() {
@@ -255,7 +305,7 @@ var L = live();
 shiftBan(L && p === 'sale');
 var so = shiftOpen(); if (so !== lastSO) { lastSO = so; if (window.__nxClk) window.__nxClk(); }
 if (L) {
-if (p === 'sale') { invBtn(); tidyCart(); }
+if (p === 'sale') { invBtn(); tidyCart(); custTag(); }
 tidySearch();
 var rb = d.querySelector('.nova-return-overlay .nova-ret-box'); if (rb) { retBox(rb); retGate(rb); }
 var iov = $('novaInvoiceDetails'); if (iov) invDetail(iov);
@@ -265,6 +315,7 @@ cb.onclick = function () { var x = d.querySelector('#novaInvoiceDetails [data-dl
 }
 if (p === 'reports') discKpi();
 shiftDlg();
+if (p === 'invoices') invActs();
 shiftCard(); dlvHash(p); if (p === 'products') unknownCounts();
 }
 } catch (e) {} finally { busy = false; }
