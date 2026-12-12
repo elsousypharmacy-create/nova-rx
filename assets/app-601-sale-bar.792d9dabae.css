@@ -731,3 +731,6 @@ html body #novaPageView:not(#u0#u1#u2#u3#u4#u5#u6){scrollbar-color:#c5ccd5 trans
 html.nx-sale-bar body #btnClearInvoice>.nx-k:not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
 html.nx-sale-bar body #novaSaleMoreMenu #btnClearInvoice>.nx-rail-add:not(.nx-k):not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
 @media (min-width:1000px){html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:168px!important}html body #novaPageView .nova-inv-panel .nova-data-table:has(.nova-act-done) th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:226px!important}}
+
+html body #receiptModal .modal-footer.nx-rc4:not(#u0#u1#u2#u3#u4#u5#u6){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body #receiptModal #nxReceiptClose:not(#u0#u1#u2#u3#u4#u5#u6){min-height:44px!important;min-width:44px!important}

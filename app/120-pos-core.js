@@ -3730,6 +3730,11 @@
           return n;
         }
         function reprintCount(num) { return Number(reprintsMap()[num]) || 0; }
+        // UX2 1212 (owner): «نسخة مكررة» only after the original was really printed; a first look at an invoice is the original
+        const PRK = 'nova-rx-printed-v1';
+        function printedMap() { try { const o = JSON.parse(localStorage.getItem(PRK) || 'null'); if (o && typeof o === 'object') return o; } catch (_) {} const o = { since: Date.now() }; try { localStorage.setItem(PRK, JSON.stringify(o)); } catch (_) {} return o; }
+        function markPrinted(num) { const m = printedMap(); if (!num || m[num]) return; m[num] = 1; try { localStorage.setItem(PRK, JSON.stringify(m)); } catch (_) {} }
+        function wasPrinted(s) { const m = printedMap(); return !!(m[s.number] || reprintCount(s.number) > 0 || Date.parse(s.at) < Number(m.since)); }
         function payLabel(m) { return window.NovaFmt.payLabel(m); }
         function render() {
           if (!currentSale || !elements.receiptSlipContent) return '';
@@ -3767,8 +3772,8 @@
               <div style="display:flex;justify-content:space-between"><span>المجموع الفرعي (${window.NovaFmt.pluralItems((s.lines || []).length)}):</span><span dir="rtl">${(Number(s.subtotal) || 0).toFixed(2)} ج.م</span></div>
               ${(Number(s.rounding) || 0) !== 0 ? `<div style="display:flex;justify-content:space-between"><span>تقريب:</span><span dir="rtl">${(Number(s.rounding) || 0) > 0 ? '+' : ''}${(Number(s.rounding) || 0).toFixed(2)} ج.م</span></div>` : ''}
               ${(Number(s.discount) || 0) > 0 ? `<div style="display:flex;justify-content:space-between"><span>الخصم:</span><span dir="rtl">-${(Number(s.discount) || 0).toFixed(2)} ج.م</span></div>` : ''}
-              <div style="display:flex;justify-content:space-between"><span>ضريبة القيمة المضافة (${window.novaVat.label(Number(s.vatRate) >= 0 && s.vatRate != null ? Number(s.vatRate) : undefined)}%):</span><span dir="rtl">${(Number(s.vat) || 0).toFixed(2)} ج.م</span></div>
               <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-top:2px"><span>الإجمالي المستحق:</span><span dir="rtl">${(Number(s.total) || 0).toFixed(2)} ج.م</span></div>
+              <div style="display:flex;justify-content:space-between"><span>ضريبة مشمولة في السعر (${window.novaVat.label(Number(s.vatRate) >= 0 && s.vatRate != null ? Number(s.vatRate) : undefined)}%):</span><span dir="rtl">${(Number(s.vat) || 0).toFixed(2)} ج.م</span></div>
               <div style="display:flex;justify-content:space-between"><span>طريقة الدفع:</span><span>${escH(payLabel(s.payment))}${tendersTxt && (s.tenders.length > 1 || s.tenders.some(t => t.ref)) ?' (' + escH(tendersTxt) + ')' : ''}</span></div>
               <div style="display:flex;justify-content:space-between"><span>المدفوع نقدًا:</span><span dir="rtl">${(Number(s.received) || 0).toFixed(2)} ج.م</span></div>
               <div style="display:flex;justify-content:space-between"><span>الباقي:</span><span dir="rtl">${(Number(s.change) || 0).toFixed(2)} ج.م</span></div>
@@ -3881,6 +3886,7 @@
           }
           applyPrinterState();
           pendingJob = null;
+          if (currentSale) markPrinted(currentSale.number);
           if (window.novaDevicePrint && window.novaDevicePrint.hasGateway() && currentSale) { window.novaDevicePrint.printInvoice(currentSale, currentCopy ? currentCopyNo : 0).then(function (r) { if (!r.ok) { if (opts.auto || !elements.receiptModal.classList.contains('active')) printFailed(r.message_ar); else showToast(r.message_ar, 'error'); } }); } else if (opts.auto) { setTimeout(() => { try { window.print(); } catch (_) {} }, 50); } else { try { window.print(); } catch (_) {} } // S3-01: device gateway when configured, else the browser print (defer autoPrint outside lock)
           return { ok: true, saleNumber: currentSale && currentSale.number, copy: currentCopy, copyNo: currentCopyNo, width: getWidth() };
         }
@@ -3921,7 +3927,7 @@
         function reopenSale(saleOrId, opts = {}) {
           const s = typeof saleOrId === 'object' && saleOrId ? saleOrId : window.novaSales.list().find(x => x.id === saleOrId || x.number === saleOrId);
           if (!s) return { ok: false, error: 'not-found' };
-          return { ok: true, ...open(s, { copy: opts.copy !== false, fromCheckout: false }) };
+          return { ok: true, ...open(s, { copy: opts.copy !== false && wasPrinted(s), fromCheckout: false }) };
         }
         return {
           open, reopenSale, render, getWidth, setWidth, autoPrint, previewOn, retryAuto,

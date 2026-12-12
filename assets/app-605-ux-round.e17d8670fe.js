@@ -226,7 +226,14 @@ shiftCard(); dlvHash(p); if (p === 'products') unknownCounts();
 }
 var q = 0;
 function soon() { if (q) return; q = requestAnimationFrame(function () { q = 0; tick(); }); }
+function receiptClose() {
+var pb = $('btnPrintReceiptBtn'); if (!pb || $('nxReceiptClose')) return;
+var cb = d.createElement('button'); cb.type = 'button'; cb.id = 'nxReceiptClose'; cb.className = 'btn btn-secondary'; cb.textContent = T('إغلاق', 'Close');
+cb.onclick = function () { var x = $('btnCloseReceipt'); if (x) x.click(); };
+pb.insertAdjacentElement('afterend', cb); pb.parentNode.classList.add('nx-rc4');
+}
 function start() {
+receiptClose();
 if (live() && /^#delivery/.test(location.hash) && window.novaDelivery) setTimeout(function () { window.novaDelivery.show(); }, 0);
 tick(); setInterval(tick, 1000);
 new MutationObserver(soon).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active-page', 'data-shift-state'] });

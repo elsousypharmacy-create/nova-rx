@@ -80,7 +80,7 @@ try {
     assert.equal(s.vatRate, 14);
     assert.equal(s.vat, vat14(s.total));
     const slip = await page.locator('#receiptSlipContent').innerText();
-    assert.match(slip, /ضريبة القيمة المضافة \(14%\)/);
+    assert.match(slip, /ضريبة مشمولة في السعر \(14%\)/);
     assert.doesNotMatch(slip, /\(15%\)/);
   });
 
