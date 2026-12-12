@@ -905,7 +905,7 @@ html.nx-sale-bar body #nxSaleBar .nx-pp-w>label:not(#u0#u1#u2#u3#u4#u5#u6){white
 /* owner 1920 test (12-12): pay summary next to «تأكيد البيع»; cart row: ✕ at the row's start beside the name, every row button 44px */
 html.nx-sale-bar body #nxSaleBar #nxPayAdd>#nxPayRem.nx-sum:not(#u0#u1#u2#u3#u4#u5#u6){display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:2px;padding:8px 16px!important;background:#f5f5f7!important;color:#1d1d1f!important;font:600 15px Cairo,sans-serif!important}
 html.nx-sale-bar body #nxSaleBar #nxPayRem .nx-ps:not(#u0#u1#u2#u3#u4#u5#u6){display:flex;justify-content:space-between;align-items:center;min-height:28px;gap:12px}
-html.nx-sale-bar body #nxSaleBar #nxPayRem .nx-ps>b:not(#u0#u1#u2#u3#u4#u5#u6){font:700 16px Cairo,sans-serif;font-variant-numeric:tabular-nums;direction:ltr}
+html.nx-sale-bar body #nxSaleBar #nxPayRem .nx-ps>b:not(#u0#u1#u2#u3#u4#u5#u6){font:700 16px Cairo,sans-serif;font-variant-numeric:tabular-nums}
 html.nx-sale-bar body #nxSaleBar #nxPayRem .nx-ps-d:not(#u0#u1#u2#u3#u4#u5#u6){color:#157a3d}
 html.nx-sale-bar body #nxSaleBar #nxPayRem .nx-ps-t>b:not(#u0#u1#u2#u3#u4#u5#u6){font-size:18px;font-weight:800}
 html.nx-sale-bar body #nxSaleBar #nxPayRem .nx-ps-c:not(#u0#u1#u2#u3#u4#u5#u6){color:#157a3d;min-height:36px;border-top:1px solid #d2d2d7;margin-top:2px;padding-top:2px}

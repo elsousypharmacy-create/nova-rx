@@ -448,9 +448,15 @@ var o = window.novaSaleDone; if (!o || o.__nx2) return;
 var f = function (s) {
 o(s); var c = $('novaSaleDone'); if (!c || !live()) return;
 if (!c.querySelector('[data-act=close]')) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nsd-btn nx-nsd-x'; b.setAttribute('data-act', 'close'); b.textContent = T('إغلاق', 'Close'); c.appendChild(b); }
+c.__nxP = 0;
+if (!c.__nxO) {
+c.__nxO = 1; c.addEventListener('pointerdown', function () { c.__nxP = 1; }, true);
+c.addEventListener('mouseleave', function () { clearTimeout(c.__nxT); c.__nxT = setTimeout(function () { c.__nxP = 1; c.classList.remove('show'); }, 2000); });
+new MutationObserver(function () { if (!c.classList.contains('show') && !c.__nxP && c.matches(':hover')) c.classList.add('show'); }).observe(c, { attributes: true, attributeFilter: ['class'] });
+}
 };
 f.__nx = f.__nx2 = 1; window.novaSaleDone = f;
-d.addEventListener('input', function (e) { var c = $('novaSaleDone'); if (c && c.classList.contains('show') && e.target && e.target.id === 'mainSearchInput') c.classList.remove('show'); }, true);
+d.addEventListener('input', function (e) { var c = $('novaSaleDone'); if (c && c.classList.contains('show') && e.target && e.target.id === 'mainSearchInput') { c.__nxP = 1; c.classList.remove('show'); } }, true);
 }
 function start() {
 receiptClose(); amtBoxes(); doneNear(); doneSafe();
