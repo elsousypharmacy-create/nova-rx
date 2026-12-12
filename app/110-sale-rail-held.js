@@ -478,7 +478,7 @@
     w.hidden = !(closed && act);
   }
   function init() {
-    render(); setInterval(render, 15000);
+    render(); setInterval(render, 15000); window.__nxClk = render; // UX2 1212: app/605 redraws it the moment the shift opens or closes
     var cm = document.getElementById('checkoutModal');
     if (cm && window.MutationObserver) new MutationObserver(payShift).observe(cm, { attributes: true, attributeFilter: ['class'] });
     /* PAY-CALM (owner 2026-12-08): «الباقي» shows only when the cash received is more than the total */

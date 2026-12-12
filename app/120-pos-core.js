@@ -4553,7 +4553,7 @@
               && heldPanel.hidden
               && !document.getElementById("novaLabelsPanel")?.classList.contains("open")
               && e.target.closest(".pos-root")
-              && !e.target.closest("input,select,textarea,button,a,summary,details,[tabindex]")
+              && !e.target.closest("input,select,textarea,button,a,summary,details,[tabindex],label,#nxSaleBar")
               && !window.getSelection()?.toString()) {
             elements.mainSearchInput.focus();
           }

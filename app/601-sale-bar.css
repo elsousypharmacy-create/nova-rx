@@ -827,3 +827,20 @@ html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=net]:not(#u0#u1#u2#u3#u4
 html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=inv]:not(#u0#u1#u2#u3#u4#u5#u6){order:4!important}
 html body #novaPageView #novaKpiPeriod .nx-kd>:not([data-kpi]):not(#u0#u1#u2#u3#u4#u5#u6){order:5!important}
 html body #novaPageView #novaKpiPeriod .nx-kd>.nova-kpi strong:not(#u0#u1#u2#u3#u4#u5#u6){font-size:21px!important;white-space:nowrap!important}
+/* owner 1920 notes (12-12): closed-shift banner = text and «افتح الوردية» side by side; the locked search looks locked */
+html body #nxShiftBan:not(#u0#u1#u2#u3#u4#u5#u6){justify-content:flex-start!important}
+html body #nxShiftBan button:not(#u0#u1#u2#u3#u4#u5#u6){margin-inline-start:24px!important}
+html body.nx-shift-closed .pos-root :has(>#mainSearchInput):not(#u0#u1#u2#u3#u4#u5#u6){background:#eef1f4!important;border-color:#d5dbe2!important;box-shadow:none!important;outline:0!important;opacity:.75;cursor:not-allowed}
+html body.nx-shift-closed .pos-root #mainSearchInput:not(#u0#u1#u2#u3#u4#u5#u6){background:transparent!important;color:#8a94a0!important;cursor:not-allowed!important;caret-color:transparent!important;outline:0!important;box-shadow:none!important}
+html body.nx-shift-closed .pos-root #mainSearchInput::placeholder{color:#8a94a0!important}
+/* wide counter screens (>=1400): the sale screen is one 1200px block in the middle, the pay column sits right beside the items and
+   ends with «تأكيد البيع» (64px) right under the amounts; nothing is stretched across 1920px */
+@media (min-width:1400px){
+html.nx-sale-bar body .pos-root .main-workspace:not(#u0#u1#u2#u3#u4#u5#u6){max-width:1200px!important;margin-inline:auto!important;grid-template-columns:340px minmax(0,1fr)!important}
+html.nx-sale-bar body .pos-root .main-workspace>#nxSaleBar:not(#u0#u1#u2#u3#u4#u5#u6){align-self:start!important;height:auto!important;max-height:100%!important;overflow:auto}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#u0#u1#u2#u3#u4#u5#u6),html.nx-sale-bar body #nxSaleBar .totals-breakdown:not(#u0#u1#u2#u3#u4#u5#u6){flex:0 0 auto!important}
+html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#u0#u1#u2#u3#u4#u5#u6){position:static!important;margin-top:4px!important;order:50!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#u0#u1#u2#u3#u4#u5#u6){min-height:64px!important;height:64px!important;width:100%!important}
+html.nx-sale-bar body #nxSaleBar #nxPayRem:not(#u0#u1#u2#u3#u4#u5#u6){order:49!important}
+html.nx-sale-bar body .pos-root .main-workspace>:is(.top-header,#nxCustLine,#nxDiscLine,.table-container):not(#u0#u1#u2#u3#u4#u5#u6){padding-inline:16px!important}
+}

@@ -13,7 +13,7 @@ var q = decodeURIComponent((/[?&]nxq=([^&#]*)/.exec(location.search) || [])[1] |
 if (!o) { o = d.createElement('pre'); o.id = 'nxDbg'; o.style.cssText = 'position:fixed;left:0;bottom:0;z-index:2147483647;max-width:60vw;max-height:50vh;overflow:auto;margin:0;padding:4px;font:11px monospace;background:#ffe;color:#000;direction:ltr;text-align:left;pointer-events:none;white-space:pre-wrap'; d.body.appendChild(o); }
 o.textContent = 'vw ' + innerWidth + ' page ' + page() + ' act ' + (d.activeElement && (d.activeElement.id || d.activeElement.className)) + '\n' + q.filter(Boolean).map(function (s) {
 var l = [].slice.call(d.querySelectorAll(s), 0, 4); return s + ' x' + d.querySelectorAll(s).length + (l.length ? '' : ' NONE') + l.map(function (e) { var r = e.getBoundingClientRect(), c = getComputedStyle(e);
-return '\n  .' + String(e.className && e.className.baseVal != null ? e.className.baseVal : e.className).slice(0, 60) + ' [' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + '] ' + c.display + ' ' + c.position + ' gtc:' + c.gridTemplateColumns.slice(0, 40) + ' mw:' + c.maxWidth + ' pi:' + c.paddingInlineStart; }).join('');
+return '\n  #' + e.id + ' o' + c.order + ' .' + String(e.className && e.className.baseVal != null ? e.className.baseVal : e.className).slice(0, 60) + ' [' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + '] ' + c.display + ' ' + c.position + ' gtc:' + c.gridTemplateColumns.slice(0, 40) + ' mw:' + c.maxWidth + ' pi:' + c.paddingInlineStart; }).join('');
 }).join('\n');
 }, 1500);
 
@@ -129,6 +129,7 @@ b.querySelector('button').addEventListener('click', openShiftDlg);
 main.insertBefore(b, main.firstChild);
 }
 var cp = $('uxCustPick'); if (cp && !cp.closest('[hidden]') && Date.now() - t0 < 8000 && window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false);
+if (inp && d.activeElement === inp) inp.blur();
 if (inp && !inp.hasAttribute('data-nx-lock')) { inp.setAttribute('data-nx-lock', inp.placeholder || ''); inp.readOnly = true; inp.placeholder = T('افتح الوردية الأول', 'Open the shift first'); }
 } else {
 if (b) b.remove();
@@ -236,6 +237,7 @@ var p = page(); if (p !== lastPage) { if (lastPage !== null) pageChanged(p); las
 toasts();
 var L = live();
 shiftBan(L && p === 'sale');
+var so = shiftOpen(); if (so !== lastSO) { lastSO = so; if (window.__nxClk) window.__nxClk(); }
 if (L) {
 if (p === 'sale') { invBtn(); tidyCart(); }
 tidySearch();
@@ -246,6 +248,7 @@ var cb = d.createElement('button'); cb.type = 'button'; cb.className = 'btn btn-
 cb.onclick = function () { var x = d.querySelector('#novaInvoiceDetails [data-dlg-close]'); if (x) x.click(); }; df.appendChild(cb);
 }
 if (p === 'reports') discKpi();
+shiftDlg();
 shiftCard(); dlvHash(p); if (p === 'products') unknownCounts();
 }
 } catch (e) {} finally { busy = false; }
@@ -297,8 +300,23 @@ var cb = d.createElement('button'); cb.type = 'button'; cb.id = 'nxReceiptClose'
 cb.onclick = function () { var x = $('btnCloseReceipt'); if (x) x.click(); };
 pb.insertAdjacentElement('afterend', cb); pb.parentNode.classList.add('nx-rc4');
 }
+var lastSO = null;
+function shiftDlg() {
+var a = d.querySelector('.nova-shift-modal-card .nso-amt'); if (!a || a.dataset.nx0) return; a.dataset.nx0 = '1';
+if (String(a.value).trim() === '') { a.value = '0.00'; a.dispatchEvent(new Event('input', { bubbles: true })); }
+var h = a.closest('form') && a.closest('form').querySelector('.nso-hint'); if (h) h.textContent = T('عدّ الفلوس اللي في الدرج واكتب المبلغ. لو الدرج فاضي سيبه 0.00 ودوس «افتح الوردية».', 'Count the cash in the drawer and type it. If the drawer is empty, leave 0.00 and press Open shift.');
+try { a.focus(); a.select(); } catch (e) {}
+}
+function amtBoxes() {
+d.addEventListener('pointerdown', function (e) {
+var r = e.target.closest && e.target.closest('#nxPayAdd .nx-pp-row'); if (!r || !live() || e.target.closest('input,button,select')) return;
+var i = [].filter.call(r.querySelectorAll('input'), function (x) { return !x.hidden && x.offsetParent; })[0]; if (!i) return;
+e.preventDefault(); i.focus(); try { i.select(); } catch (er) {}
+}, true);
+d.addEventListener('focusin', function (e) { var t = e.target; if (!live() || !t.matches || !t.matches('#nxPayAdd input,.nso-amt,#nxSaleBar #uxDiscOne')) return; setTimeout(function () { try { if (d.activeElement === t) t.select(); } catch (er) {} }, 0); });
+}
 function start() {
-receiptClose();
+receiptClose(); amtBoxes();
 if (live() && /^#delivery/.test(location.hash) && window.novaDelivery) setTimeout(function () { window.novaDelivery.show(); }, 0);
 tick(); setInterval(tick, 1000);
 new MutationObserver(soon).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active-page', 'data-shift-state'] });

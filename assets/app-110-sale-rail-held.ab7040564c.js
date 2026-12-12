@@ -447,7 +447,7 @@ w.querySelector('button').textContent = en() ? 'Open shift' : 'افتح الور
 w.hidden = !(closed && act);
 }
 function init() {
-render(); setInterval(render, 15000);
+render(); setInterval(render, 15000); window.__nxClk = render;
 var cm = document.getElementById('checkoutModal');
 if (cm && window.MutationObserver) new MutationObserver(payShift).observe(cm, { attributes: true, attributeFilter: ['class'] });
 var chg = document.getElementById('displayChangeDue'), box = document.getElementById('cashDetailsBox');
