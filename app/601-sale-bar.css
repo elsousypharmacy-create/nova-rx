@@ -815,3 +815,15 @@ html body .nova-invoice-detail.nx2 .nx2-h:not(#u0#u1#u2#u3#u4#u5#u6){font-size:1
 html body .nova-invoice-detail.nx2 .nx2-x:not(#u0#u1#u2#u3#u4#u5#u6){width:auto!important;min-width:88px!important;height:44px!important;min-height:44px!important;padding:0 14px!important;font-size:15px!important;font-weight:700!important;border:1px solid rgba(127,140,155,.5)!important;border-radius:10px!important}
 html body .nova-invoice-detail.nx2 footer [data-detail-return]:not(#u0#u1#u2#u3#u4#u5#u6){min-height:56px!important;min-width:200px!important;font-size:17px!important;font-weight:800!important}
 html body .nova-invoice-detail.nx2 footer :is([data-detail-print],.nx-dlg-done):not(#u0#u1#u2#u3#u4#u5#u6){min-height:56px!important;min-width:120px!important}
+/* UX2 1212 screen 6: return confirm looks disabled until a quantity and a reason are chosen */
+html body #novaRetOk.nx-not-ready:not(#u0#u1#u2#u3#u4#u5#u6){background:#c9d2dc!important;border-color:#c9d2dc!important;color:#5b6673!important;box-shadow:none!important;cursor:not-allowed!important}
+/* UX2 1212 screen 3: accounts summary — one row: sales, returns, discounts, net, invoices, then today's profit */
+html body #novaPageView #novaKpiPeriod .nova-kpis.nx-kd:not(#u0#u1#u2#u3#u4#u5#u6){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+@media (min-width:1100px){html body #novaPageView #novaKpiPeriod .nova-kpis.nx-kd:not(#u0#u1#u2#u3#u4#u5#u6){grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=sales]:not(#u0#u1#u2#u3#u4#u5#u6){order:0!important}
+html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=ret]:not(#u0#u1#u2#u3#u4#u5#u6){order:1!important}
+html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=disc]:not(#u0#u1#u2#u3#u4#u5#u6){order:2!important}
+html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=net]:not(#u0#u1#u2#u3#u4#u5#u6){order:3!important}
+html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=inv]:not(#u0#u1#u2#u3#u4#u5#u6){order:4!important}
+html body #novaPageView #novaKpiPeriod .nx-kd>:not([data-kpi]):not(#u0#u1#u2#u3#u4#u5#u6){order:5!important}
+html body #novaPageView #novaKpiPeriod .nx-kd>.nova-kpi strong:not(#u0#u1#u2#u3#u4#u5#u6){font-size:21px!important;white-space:nowrap!important}

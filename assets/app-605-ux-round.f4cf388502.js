@@ -162,6 +162,15 @@ var chips = box.querySelectorAll('[data-ret-chip]'), rs = $('novaRetReason');
 function mark() { var v = rs ? rs.value.trim() : ''; [].forEach.call(chips, function (c) { c.setAttribute('aria-pressed', String(!!v && c.textContent.trim() === v)); }); }
 [].forEach.call(chips, function (c) { c.setAttribute('aria-pressed', 'false'); c.addEventListener('click', function () { setTimeout(mark, 0); }); });
 if (rs) rs.addEventListener('input', mark);
+box.addEventListener('input', function () { retGate(box); }); box.addEventListener('click', function () { setTimeout(function () { retGate(box); }, 0); });
+retGate(box);
+}
+function retGate(box) {
+var ok = $('novaRetOk'); if (!ok || ok.disabled) return;
+var ins = box.querySelectorAll('input[data-ret-idx]'), n = 0, rs = $('novaRetReason');
+[].forEach.call(ins, function (i) { n += Math.max(0, Number(i.value) || 0); });
+var ready = (!ins.length || n > 0) && !!(rs && rs.value.trim());
+ok.classList.toggle('nx-not-ready', !ready); ok.setAttribute('aria-disabled', String(!ready));
 }
 
 var U = /(\d)\s?(ملجم|مجم|مج|مل|جم)(?=[ء-ي])(?!ي)/g;
@@ -222,7 +231,7 @@ shiftBan(L && p === 'sale');
 if (L) {
 if (p === 'sale') { invBtn(); tidyCart(); }
 tidySearch();
-var rb = d.querySelector('.nova-return-overlay .nova-ret-box'); if (rb) retBox(rb);
+var rb = d.querySelector('.nova-return-overlay .nova-ret-box'); if (rb) { retBox(rb); retGate(rb); }
 var iov = $('novaInvoiceDetails'); if (iov) invDetail(iov);
 var df = d.querySelector('#novaInvoiceDetails footer'); if (df && !df.querySelector('.nx-dlg-done')) {
 var cb = d.createElement('button'); cb.type = 'button'; cb.className = 'btn btn-secondary nova-return-btn nx-dlg-done'; cb.textContent = en() ? 'Close' : 'إغلاق';
@@ -272,7 +281,7 @@ var g = d.querySelector('#novaKpiPeriod .nova-kpis'), dd = window.__novaRepData;
 var v = (Number(discOf(dd)) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + T(' ج.م', ' EGP'), k = g.querySelector('[data-kpi="disc"]');
 if (k) { var st = k.querySelector('strong'); if (st && st.textContent !== v) st.textContent = v; return; }
 k = d.createElement('div'); k.className = 'nova-kpi nova-kpi-period'; k.dataset.kpi = 'disc'; k.innerHTML = '<small>' + T('خصومات', 'Discounts') + '</small><strong>' + v + '</strong>';
-var inv = g.querySelector('[data-kpi="inv"]'); g.insertBefore(k, inv || null);
+var inv = g.querySelector('[data-kpi="inv"]'); g.insertBefore(k, inv || null); g.classList.add('nx-kd');
 }
 function receiptClose() {
 var pb = $('btnPrintReceiptBtn'); if (!pb || $('nxReceiptClose')) return;

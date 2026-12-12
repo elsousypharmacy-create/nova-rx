@@ -356,7 +356,7 @@
       document.body.appendChild(card);
       card.addEventListener('click', function (e) {
         var b = e.target.closest('[data-act]');
-        if (b && b.getAttribute('data-act') === 'receipt' && window.novaReceipt && card.__sale) window.novaReceipt.reopenSale(card.__sale);
+        if (b && b.getAttribute('data-act') === 'receipt' && window.novaReceipt && card.__sale) window.novaReceipt.reopenSale(card.__sale, { copy: false });
         hide();
       });
     }

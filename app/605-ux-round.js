@@ -176,6 +176,15 @@
     function mark() { var v = rs ? rs.value.trim() : ''; [].forEach.call(chips, function (c) { c.setAttribute('aria-pressed', String(!!v && c.textContent.trim() === v)); }); }
     [].forEach.call(chips, function (c) { c.setAttribute('aria-pressed', 'false'); c.addEventListener('click', function () { setTimeout(mark, 0); }); });
     if (rs) rs.addEventListener('input', mark);
+    box.addEventListener('input', function () { retGate(box); }); box.addEventListener('click', function () { setTimeout(function () { retGate(box); }, 0); });
+    retGate(box);
+  }
+  function retGate(box) { // «تأكيد المرتجع» looks disabled until a quantity > 0 and a reason are there (a click still says what is missing)
+    var ok = $('novaRetOk'); if (!ok || ok.disabled) return;
+    var ins = box.querySelectorAll('input[data-ret-idx]'), n = 0, rs = $('novaRetReason');
+    [].forEach.call(ins, function (i) { n += Math.max(0, Number(i.value) || 0); });
+    var ready = (!ins.length || n > 0) && !!(rs && rs.value.trim());
+    ok.classList.toggle('nx-not-ready', !ready); ok.setAttribute('aria-disabled', String(!ready));
   }
 
   /* ---------- 5. Search results and invoice rows: names spaced, unknown stock / expiry said in words ---------- */
@@ -240,7 +249,7 @@
       if (L) {
         if (p === 'sale') { invBtn(); tidyCart(); }
         tidySearch();
-        var rb = d.querySelector('.nova-return-overlay .nova-ret-box'); if (rb) retBox(rb);
+        var rb = d.querySelector('.nova-return-overlay .nova-ret-box'); if (rb) { retBox(rb); retGate(rb); }
         var iov = $('novaInvoiceDetails'); if (iov) invDetail(iov);
         var df = d.querySelector('#novaInvoiceDetails footer'); if (df && !df.querySelector('.nx-dlg-done')) { // every dialog: a close button at the bottom too
           var cb = d.createElement('button'); cb.type = 'button'; cb.className = 'btn btn-secondary nova-return-btn nx-dlg-done'; cb.textContent = en() ? 'Close' : 'إغلاق';
@@ -291,7 +300,7 @@
     var v = (Number(discOf(dd)) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + T(' ج.م', ' EGP'), k = g.querySelector('[data-kpi="disc"]');
     if (k) { var st = k.querySelector('strong'); if (st && st.textContent !== v) st.textContent = v; return; }
     k = d.createElement('div'); k.className = 'nova-kpi nova-kpi-period'; k.dataset.kpi = 'disc'; k.innerHTML = '<small>' + T('خصومات', 'Discounts') + '</small><strong>' + v + '</strong>';
-    var inv = g.querySelector('[data-kpi="inv"]'); g.insertBefore(k, inv || null);
+    var inv = g.querySelector('[data-kpi="inv"]'); g.insertBefore(k, inv || null); g.classList.add('nx-kd');
   }
   function receiptClose() { // receipt preview: a text «إغلاق» at the bottom beside «طباعة» (owner spec 12-12, screen 4)
     var pb = $('btnPrintReceiptBtn'); if (!pb || $('nxReceiptClose')) return;
