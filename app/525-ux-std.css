@@ -135,7 +135,7 @@ html body #novaPageView .nova-kpis-period:not(#ux0#ux1#ux2){row-gap:12px!importa
 
 /* ===== Track A + Track B Consolidated Desktop & Tablet Polish (2026-11-30) ===== */
 /* 1. Shift nav tab visible so owners/cashiers can access shift close directly */
-@media (min-width:900px){html body .nova-nav .nova-tab[data-page="shift"]:not(#nx0){display:inline-flex!important}}
+@media (min-width:900px){html.nova-nav-ready body .nova-nav .nova-tab[data-page="shift"]:not([hidden]):not(#nx0){display:inline-flex!important}}
 
 /* 2. Touch / Tablet hit targets >= 44px and minimum readable font >= 12px */
 @media (max-width:1024px){
@@ -998,14 +998,13 @@ html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-tag[data-hl=barcode]
 html body #suggestionsBox.nx-code-q .suggestion-item .sugg-meta>.sugg-tag[data-hl=barcode]:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){display:inline-block!important;visibility:visible!important} /* typed digits: show the matched code */
 html body #novaSaleMoreMenu .nsn-empty-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #higMoreRefresh:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
 html body :is(#higMoreTools,#nxShiftNote):not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
-@media (max-width:1199.98px){html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}}
+html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 @media (min-width:1200px){
 /* top bar: no logo / pharmacy name (the name is on the receipt; the green dot never showed the connection), no search icon
-   (its Ctrl+K search is in «⋯»), no «الوردية» tab (it is the first entry of الحسابات); the tools start at the rail's edge */
-html body .nova-nav-row>.nova-nav-brand:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .nova-top-tools>.nova-tab-tools:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .nova-nav .nova-tab[data-page="shift"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+   (its Ctrl+K search is in «⋯»), «الوردية» is its own tab again (owner 12-12: not buried); the tools start at the rail's edge */
+html body .nova-nav-row>.nova-nav-brand:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .nova-top-tools>.nova-tab-tools:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body .nova-nav-row>.nova-nav:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-left:10px!important}
-html body[data-nova-view=shift] .nova-nav .nova-tab[data-page="reports"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f4fa!important;color:#005f8a!important;box-shadow:inset 0 0 0 1px rgba(0,113,164,.25)!important}
 /* sale rail: no «فاتورة جديدة» / «تعليق» tiles (a paid invoice starts a new one; «تعليق» is in «⋯»), no invoice number */
 html body.nova-rail .nova-rail-foot #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0!important;padding-top:0!important;background:transparent!important} /* the empty strip above «خصم» */
 html body .customer-sidebar .nova-rail-tiles:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .customer-sidebar #activeSaleNumber:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}

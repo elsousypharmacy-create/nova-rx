@@ -106,7 +106,7 @@ html[data-nova-theme=light] body .rcv-tool:not(#ux0#ux1#ux2){background:#fff!imp
 html body #novaPageView .nse-src:not(#ux0#ux1#ux2){padding:4px!important;gap:4px!important}
 html body #novaPageView .nova-kpis-period:not(#ux0#ux1#ux2){row-gap:12px!important;column-gap:12px!important}
 
-@media (min-width:900px){html body .nova-nav .nova-tab[data-page="shift"]:not(#nx0){display:inline-flex!important}}
+@media (min-width:900px){html.nova-nav-ready body .nova-nav .nova-tab[data-page="shift"]:not([hidden]):not(#nx0){display:inline-flex!important}}
 
 @media (max-width:1024px){
 html body .nova-nav-row .pharmacy-banner-right>#btnRefreshApp:not(#nx0){width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
@@ -840,12 +840,11 @@ html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-tag[data-hl=barcode]
 html body #suggestionsBox.nx-code-q .suggestion-item .sugg-meta>.sugg-tag[data-hl=barcode]:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){display:inline-block!important;visibility:visible!important}
 html body #novaSaleMoreMenu .nsn-empty-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #higMoreRefresh:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
 html body :is(#higMoreTools,#nxShiftNote):not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
-@media (max-width:1199.98px){html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}}
+html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 @media (min-width:1200px){
-html body .nova-nav-row>.nova-nav-brand:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .nova-top-tools>.nova-tab-tools:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .nova-nav .nova-tab[data-page="shift"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
+html body .nova-nav-row>.nova-nav-brand:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .nova-top-tools>.nova-tab-tools:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body .nova-nav-row>.nova-nav:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-left:10px!important}
-html body[data-nova-view=shift] .nova-nav .nova-tab[data-page="reports"]:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#e6f4fa!important;color:#005f8a!important;box-shadow:inset 0 0 0 1px rgba(0,113,164,.25)!important}
 html body.nova-rail .nova-rail-foot #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0!important;padding-top:0!important;background:transparent!important}
 html body .customer-sidebar .nova-rail-tiles:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .customer-sidebar #activeSaleNumber:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body :is(#higMoreHold,#higMoreShift,#higMoreTools):not(#hg0#hg1#hg2#hg3#hg4){display:flex!important}
