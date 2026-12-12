@@ -19,6 +19,19 @@
      button bar stay in view while the report scrolls; Esc is caught on window (before any other key handler); an
      older preview is closed properly (its key handlers and the page scroll lock go with it). */
   var repClose = null;
+  /* UX2 1212 (owner: after a real shift close the preview hung): a confirm box only blocks Esc while it is really on screen, and
+     one guard on the page closes every report preview on ✕ / «إغلاق» / Esc, even one whose own handlers were lost */
+  function dlgUp() { var g = $('novaDlg'); return !!(g && g.getClientRects().length); }
+  function repKill() {
+    [].forEach.call(d.querySelectorAll('#novaDayReportModal'), function (o) { try { if (o._novaClose) o._novaClose(); } catch (e) {} if (o.isConnected) o.remove(); });
+    d.body.classList.remove('nova-printing-report'); repClose = null;
+    if (!d.querySelector('[aria-modal="true"]')) d.body.style.overflow = '';
+  }
+  if (!window.__nxRepGuard) {
+    window.__nxRepGuard = 1;
+    d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#novaDayReportModal [data-dlg-close]')) setTimeout(repKill, 0); }, true);
+    window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('novaDayReportModal') && !dlgUp()) setTimeout(repKill, 0); }, true);
+  }
   window.novaDayReport = function (k) {
     var dd = window.__novaRepData; if (!dd) return;
     var lc0 = (J('nova-rx-shift-closings-v1', []) || []).slice(-1)[0]; // the preview that opens right after closing lost the counted cash and difference rows
@@ -72,7 +85,7 @@
       rel();
       if (!d.querySelector('[aria-modal="true"]')) d.body.style.overflow = ''; // never leave the page unable to scroll
     }
-    function key(e) { if (e.key === 'Escape' && !$('novaDlg')) { e.preventDefault(); e.stopImmediatePropagation(); close(); } }
+    function key(e) { if (e.key === 'Escape' && !dlgUp()) { e.preventDefault(); e.stopImmediatePropagation(); close(); } }
     window.addEventListener('keydown', key, true);
     repClose = close; ov._novaClose = close; // app/130 closes it this way when the page changes
     [].forEach.call(ov.querySelectorAll('[data-dlg-close]'), function (x) { x.addEventListener('click', close); });
