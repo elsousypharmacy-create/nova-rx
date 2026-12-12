@@ -726,7 +726,8 @@ html.nx-sale-bar body .pos-root #invoiceTableBody>tr>td:not(#u0#u1#u2#u3#u4#u5#u
 html.nx-sale-bar body #nxSaleBar .nx-seg>button:not(#u0#u1#u2#u3#u4#u5#u6){padding:0 8px!important}
 html.nx-sale-bar body #nxSaleBar .ux-disc-one>#uxDiscOne:not(#u0#u1#u2#u3#u4#u5#u6){padding-inline:8px 36px!important;font-variant-numeric:tabular-nums}
 html.nx-sale-bar body #nxSaleBar .ux-disc-one>.ux-disc-kind:not(#u0#u1#u2#u3#u4#u5#u6){inset-inline-end:8px!important}
-html body #novaPageView .nova-inv-panel .nova-invoice-row td[data-label="الأصناف"]:not(#u0#u1#u2#u3#u4#u5#u6){white-space:normal!important;text-overflow:clip!important;font-size:13px;line-height:1.35;min-width:230px;overflow-wrap:anywhere}
+html body #novaPageView .nova-inv-panel .nova-invoice-row td[data-label="الأصناف"]:not(#u0#u1#u2#u3#u4#u5#u6){white-space:normal!important;text-overflow:clip!important;font-size:13px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
 html body #novaPageView:not(#u0#u1#u2#u3#u4#u5#u6){scrollbar-color:#c5ccd5 transparent}
 html.nx-sale-bar body #btnClearInvoice>.nx-k:not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
 html.nx-sale-bar body #novaSaleMoreMenu #btnClearInvoice>.nx-rail-add:not(.nx-k):not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
+@media (min-width:1000px){html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:158px!important}html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(2):not(#u0#u1#u2#u3#u4#u5#u6){width:128px!important}}

@@ -787,10 +787,12 @@ html.nx-sale-bar body #nxSaleBar .nx-seg>button:not(#u0#u1#u2#u3#u4#u5#u6){paddi
 html.nx-sale-bar body #nxSaleBar .ux-disc-one>#uxDiscOne:not(#u0#u1#u2#u3#u4#u5#u6){padding-inline:8px 36px!important;font-variant-numeric:tabular-nums}
 html.nx-sale-bar body #nxSaleBar .ux-disc-one>.ux-disc-kind:not(#u0#u1#u2#u3#u4#u5#u6){inset-inline-end:8px!important}
 /* invoice list: the cut item list read «بانادول 00…» (the 5 of 500 cut off); it wraps instead, full list stays in the tooltip */
-html body #novaPageView .nova-inv-panel .nova-invoice-row td[data-label="الأصناف"]:not(#u0#u1#u2#u3#u4#u5#u6){white-space:normal!important;text-overflow:clip!important;font-size:13px;line-height:1.35;min-width:230px;overflow-wrap:anywhere}
+html body #novaPageView .nova-inv-panel .nova-invoice-row td[data-label="الأصناف"]:not(#u0#u1#u2#u3#u4#u5#u6){white-space:normal!important;text-overflow:clip!important;font-size:13px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
 /* page scrollbar: a light thumb, not the near-black bar down the screen edge */
 html body #novaPageView:not(#u0#u1#u2#u3#u4#u5#u6){scrollbar-color:#c5ccd5 transparent}
 /* «⋯» menu: no keyboard hint under «مسح الفاتورة» (it pushed that tile out of line with the others) */
 html.nx-sale-bar body #btnClearInvoice>.nx-k:not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
 /* «⋯» menu: the rail's own small trash icon (with inner lines) showed squeezed under the menu's icon */
 html.nx-sale-bar body #novaSaleMoreMenu #btnClearInvoice>.nx-rail-add:not(.nx-k):not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
+/* invoice list: the action column kept 226px for two 64px buttons, so item names got ~120px; give the names that room */
+@media (min-width:1000px){html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:158px!important}html body #novaPageView .nova-inv-panel .nova-data-table th:nth-child(2):not(#u0#u1#u2#u3#u4#u5#u6){width:128px!important}}
