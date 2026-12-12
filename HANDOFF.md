@@ -1050,3 +1050,8 @@ Owner explicitly asked to execute the remaining review/merge/deploy. Latest head
 - Artifact `worker/live/nova-rx-preview.final1211.js` = sale1211 + current repo files (routes and content only, no Worker code change), check `tests/unit/artifact-final1211.check.mjs`. Deployed by auto-deploy on merge.
 - ROLLBACK: redeploy `sale1211` (sha256 007a67a88c7fd6576bbaba8e82e1dd5ca759d8f816b513d120759d59f8f5dc4b) with "Deploy NOVA Worker"; before that, `clean01`.
 - Backend flag stays OFF on devices (no backend deploy in this step). R2 backup waits for the owner (needs a card). Not tested: real printer, scanner, a real cashier day.
+
+## 2026-12-12 — Claude: UX1212, screen fix round published as a trial (owner «انشر النسخة دي على لينك الصيدلية كتجربة»)
+- Branch `claude/ux-round-1212` (owner spec «إصلاح ونعومة بس»: sale, search, shift, report preview, invoices, return, toasts; details in CURRENT.md UX-ROUND-1212). Owner reviewed it on the separate preview `nova-rx-ux2` by mouse before saying publish.
+- Artifact `worker/live/nova-rx-preview.ux1212.js` = final1211 + current repo files (routes and content only, no Worker code change), check `tests/unit/artifact-ux1212.check.mjs`. Deployed by auto-deploy on merge.
+- ROLLBACK: redeploy `final1211` (sha256 486338b894768aa6446ee7bc8e9e6ae486438773c81a19bcddfbb6a15c490622) with "Deploy NOVA Worker"; before that, `sale1211`.
