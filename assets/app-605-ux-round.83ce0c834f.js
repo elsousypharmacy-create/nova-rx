@@ -189,6 +189,16 @@ b.addEventListener('click', function () { if (typeof window.novaSwitchPage === '
 more.parentNode.insertBefore(b, more);
 }
 
+function unknownCounts() {
+[].forEach.call(d.querySelectorAll('#novaPageView [title^="بيانات غير معروفة لـ"]'), function (e) {
+var m = /لـ\s*(\d+)\s*من\s*(\d+)/.exec(e.getAttribute('title') || '');
+if (m && m[1] === m[2] && /^\s*(—|0)\s*$/.test(e.textContent)) { e.textContent = 'غير معروف'; e.classList.add('nx-unk'); }
+});
+}
+function dlvHash(p) {
+if (p === 'delivery' && location.hash !== '#delivery') { try { history.replaceState(null, '', '#delivery'); } catch (e) {} }
+}
+
 var busy = false;
 function tick() {
 if (busy || !d.body) return; busy = true;
@@ -201,13 +211,14 @@ if (L) {
 if (p === 'sale') { invBtn(); tidyCart(); }
 tidySearch();
 var rb = d.querySelector('.nova-return-overlay .nova-ret-box'); if (rb) retBox(rb);
-shiftCard();
+shiftCard(); dlvHash(p); if (p === 'products') unknownCounts();
 }
 } catch (e) {} finally { busy = false; }
 }
 var q = 0;
 function soon() { if (q) return; q = requestAnimationFrame(function () { q = 0; tick(); }); }
 function start() {
+if (live() && /^#delivery/.test(location.hash) && window.novaDelivery) setTimeout(function () { window.novaDelivery.show(); }, 0);
 tick(); setInterval(tick, 1000);
 new MutationObserver(soon).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active-page', 'data-shift-state'] });
 window.addEventListener('storage', soon); window.addEventListener('nova:shift-changed', soon);

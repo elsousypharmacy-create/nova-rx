@@ -670,11 +670,11 @@ window.NovaFmt=(function(){
 <link rel="stylesheet" id="nova-ui-system" href="/assets/app-490-nova-ui-system.f03961b1d1.css">
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-500-receiving.a70ba26c78.js">
 <script id="UX_HIG_JS" defer="" src="/assets/app-598-ux-hig.c9e2f6c298.js"></script>
-<link rel="prefetch" as="style" id="SALE_BAR_CSS" data-nova-lazy-css="1" href="/assets/app-601-sale-bar.b180874753.css">
+<link rel="prefetch" as="style" id="SALE_BAR_CSS" data-nova-lazy-css="1" href="/assets/app-601-sale-bar.1d05d3ad8f.css">
 <script id="SALE_BAR_JS" src="/assets/app-600-sale-bar.e1b10ce104.js"></script>
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-602-sale-pay.2f4a548c97.js">
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-604-fullscreen.23f5ce37bf.js">
-<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-605-ux-round.092124dd5b.js">
+<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-605-ux-round.83ce0c834f.js">
 </body>
 <script>(function(){function c(){var n=document.querySelector('.nova-nav');if(!n)return;var a=n.querySelector('.nova-tab.active');if(!a)return;var nr=n.getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.left<nr.left+24||ar.right>nr.right-24){var t=n.scrollLeft+(ar.left-nr.left)-(nr.width-ar.width)/2;n.scrollTo({left:t,behavior:'auto'})}}
 function init(){var n=document.querySelector('.nova-nav');if(!n)return;n.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.nova-tab');if(t&&t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest',behavior:'auto'});setTimeout(c,60)});new MutationObserver(function(){requestAnimationFrame(c)}).observe(n,{attributes:true,subtree:true,attributeFilter:['class']});c();window.addEventListener('resize',c)}

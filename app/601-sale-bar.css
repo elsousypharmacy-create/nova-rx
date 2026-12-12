@@ -757,3 +757,4 @@ html body #novaShiftFloat.nx-ro:not(#u0#u1#u2#u3#u4#u5#u6){border-color:transpar
 html body #novaShiftDo.nx-in-card:not(#u0#u1#u2#u3#u4#u5#u6){display:flex!important;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;margin-top:12px;font-size:18px}
 html body #novaPageView[data-view=shift] #novaShiftDo[data-timer]:not(#u0#u1#u2#u3#u4#u5#u6)::after{content:"مدة الوردية " attr(data-timer)}
 html[lang=en] body #novaPageView[data-view=shift] #novaShiftDo[data-timer]:not(#u0#u1#u2#u3#u4#u5#u6)::after{content:"Shift time " attr(data-timer)}
+html body .nx-unk:not(#u0#u1#u2#u3#u4#u5#u6){font-size:13px;font-weight:600;color:#6b7785}
