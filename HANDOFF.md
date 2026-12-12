@@ -1055,3 +1055,8 @@ Owner explicitly asked to execute the remaining review/merge/deploy. Latest head
 - Branch `claude/ux-round-1212` (owner spec «إصلاح ونعومة بس»: sale, search, shift, report preview, invoices, return, toasts; details in CURRENT.md UX-ROUND-1212). Owner reviewed it on the separate preview `nova-rx-ux2` by mouse before saying publish.
 - Artifact `worker/live/nova-rx-preview.ux1212.js` = final1211 + current repo files (routes and content only, no Worker code change), check `tests/unit/artifact-ux1212.check.mjs`. Deployed by auto-deploy on merge.
 - ROLLBACK: redeploy `final1211` (sha256 486338b894768aa6446ee7bc8e9e6ae486438773c81a19bcddfbb6a15c490622) with "Deploy NOVA Worker"; before that, `sale1211`.
+
+## 2026-12-12 — Claude: RFIX1212, shift report hang fix published alone (owner: «يتنشر لوحده فورًا لأنه بيوقف الكاونتر»)
+- One fix on top of ux1212: after a real shift close the report preview no longer hangs (no auto print; ✕, «إغلاق» and Esc always close it). Tested on the separate preview `nova-rx-ux3` after a real close, by mouse at 1920.
+- Artifact `worker/live/nova-rx-preview.rfix1212.js` = ux1212 + current repo files (routes and content only, no Worker code change), check `tests/unit/artifact-rfix1212.check.mjs`. Deployed by auto-deploy on merge.
+- ROLLBACK: redeploy `ux1212` (sha256 fe92db48cf84607026c708cdf54c15af3e94aa286e35b2932baa7834f221cc27) with "Deploy NOVA Worker"; before that, `final1211`.
