@@ -1,6 +1,7 @@
 (function () {
 'use strict';
 if (window.__nx605) return; window.__nx605 = 1;
+try { var um = /[?&]ux1212=(on|off)/.exec(location.search); if (um) { if (um[1] === 'on') localStorage.setItem('nova-ux1212', 'on'); else localStorage.removeItem('nova-ux1212'); } } catch (e) {}
 var d = document, H = d.documentElement;
 function $(id) { return d.getElementById(id); }
 function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
