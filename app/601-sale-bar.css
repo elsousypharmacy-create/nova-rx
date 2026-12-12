@@ -782,3 +782,7 @@ html body .nova-invoice-row .nova-ret-badge:not(#u0#u1#u2#u3#u4#u5#u6){display:t
 html body .nova-invoice-row>td:not(#u0#u1#u2#u3#u4#u5#u6){height:56px}
 html body #novaPageView[data-view=shift] #novaShiftDo[data-timer]:not(#u0#u1#u2#u3#u4#u5#u6)::after{font-family:Cairo,sans-serif}
 html.nx-sale-bar body .pos-root #invoiceTableBody>tr>td:not(#u0#u1#u2#u3#u4#u5#u6){height:56px}
+/* discount field: the wider «جنيه / % نسبة» switch left it ~12px for the number, so «10» read as «0»; slimmer switch padding and suffix room */
+html.nx-sale-bar body #nxSaleBar .nx-seg>button:not(#u0#u1#u2#u3#u4#u5#u6){padding:0 8px!important}
+html.nx-sale-bar body #nxSaleBar .ux-disc-one>#uxDiscOne:not(#u0#u1#u2#u3#u4#u5#u6){padding-inline:8px 36px!important;font-variant-numeric:tabular-nums}
+html.nx-sale-bar body #nxSaleBar .ux-disc-one>.ux-disc-kind:not(#u0#u1#u2#u3#u4#u5#u6){inset-inline-end:8px!important}
