@@ -603,8 +603,8 @@ function render() {
   const lowCount = items.filter(i => !isOut(i)).length;
   const activeCount = items.filter(i => !i.issue && i.qty > 0).length;
 
-  if ($('countOutOfStock')) $('countOutOfStock').textContent = fmt(outCount);
-  if ($('countLowStock')) $('countLowStock').textContent = fmt(lowCount);
+  const unk = unknownNeeds && !rawItems.length; // owner 12-12: no stock source yet = say «غير معروف», never a red 0
+  ['countOutOfStock', 'countLowStock'].forEach((id, i) => { const e = $(id); if (!e) return; e.textContent = unk ? 'غير معروف' : fmt(i ? lowCount : outCount); e.classList.toggle('nx-unk', unk); });
   if ($('counterOutBtn')) $('counterOutBtn').setAttribute('aria-pressed', String(stockChipFilter === 'out'));
   if ($('counterLowBtn')) $('counterLowBtn').setAttribute('aria-pressed', String(stockChipFilter === 'low'));
 

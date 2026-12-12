@@ -1565,3 +1565,4 @@ html[data-nova-theme=light] #needsStateBox .pur-loading .spin{border-color:#d5db
 html[data-nova-theme=light] #needsStateBox .pur-slow{color:#4b5563}
 html[data-nova-theme=light] #needsStateBox .needs-error-card{background:#fff;border-color:#e2e6ec}
 html[data-nova-theme=light] #needsStateBox .needs-error-card .load-error{color:#9a3412}
+html body .needs-cnt b.nx-unk:not(#u0#u1#u2#u3#u4#u5#u6){color:#6e6e73!important;font-size:13px!important;font-weight:600!important}

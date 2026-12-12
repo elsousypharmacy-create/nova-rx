@@ -900,3 +900,10 @@ html.nx-sale-bar body #nxSaleBar #nxDlv:not(#u0#u1#u2#u3#u4#u5#u6){order:51!impo
 @media (min-width:1400px){html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#u0#u1#u2#u3#u4#u5#u6){min-height:64px!important;height:64px!important;width:100%!important;font-size:20px!important}}
 html.nx-sale-bar body #nxSaleBar #nxPayWsub:not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}
 html.nx-sale-bar body #nxSaleBar .nx-pp-w>label:not(#u0#u1#u2#u3#u4#u5#u6){white-space:nowrap!important}
+/* owner 12-12 accounts: sales, discounts, returns, net, invoices count, then profit */
+html body #novaKpiPeriod .nova-kpis>[data-kpi=sales]:not(#u0#u1#u2#u3#u4#u5#u6){order:1!important}
+html body #novaKpiPeriod .nova-kpis>[data-kpi=disc]:not(#u0#u1#u2#u3#u4#u5#u6){order:2!important}
+html body #novaKpiPeriod .nova-kpis>[data-kpi=ret]:not(#u0#u1#u2#u3#u4#u5#u6){order:3!important}
+html body #novaKpiPeriod .nova-kpis>[data-kpi=net]:not(#u0#u1#u2#u3#u4#u5#u6){order:4!important}
+html body #novaKpiPeriod .nova-kpis>[data-kpi=inv]:not(#u0#u1#u2#u3#u4#u5#u6){order:5!important}
+html body #novaKpiPeriod .nova-kpis>[data-kpi=profit]:not(#u0#u1#u2#u3#u4#u5#u6){order:6!important}
