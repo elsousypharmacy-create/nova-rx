@@ -826,6 +826,7 @@ html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=disc]:not(#u0#u1#u2#u3#u
 html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=net]:not(#u0#u1#u2#u3#u4#u5#u6){order:4!important}
 html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=inv]:not(#u0#u1#u2#u3#u4#u5#u6){order:5!important}
 html body #novaPageView #novaKpiPeriod .nx-kd>:not([data-kpi]):not(#u0#u1#u2#u3#u4#u5#u6){order:6!important}
+html body #novaPageView #novaKpiPeriod .nx-kd>[data-kpi=profit]:not(#u0#u1#u2#u3#u4#u5#u6){order:6!important}
 html body #novaPageView #novaKpiPeriod .nx-kd>.nova-kpi strong:not(#u0#u1#u2#u3#u4#u5#u6){font-size:21px!important;white-space:nowrap!important}
 /* owner 1920 notes (12-12): closed-shift banner = text and «افتح الوردية» side by side; the locked search looks locked */
 html body #nxShiftBan:not(#u0#u1#u2#u3#u4#u5#u6){justify-content:flex-start!important}
