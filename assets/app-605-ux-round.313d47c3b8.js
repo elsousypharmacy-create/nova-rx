@@ -105,6 +105,8 @@ finally { tm = setTimeout(done, window.__novaPrintFallbackMs || 60000); }
 go.focus({ preventScroll: true });
 };
 
+var uAt = 0; ['pointerdown', 'keydown'].forEach(function (k) { d.addEventListener(k, function () { uAt = Date.now(); }, true); });
+['focusin', 'focusout'].forEach(function (k) { d.addEventListener(k, function (e) { if (e.target && e.target.id === 'uxCustPick') setTimeout(soon, 0); }, true); });
 function live() { try { return !navigator.webdriver || localStorage.getItem('nova-ux1212') === 'on'; } catch (e) { return !navigator.webdriver; } }
 function shiftOpen() { var s = J('nova-rx-shift-v1', {}) || {}; var o = +s.openedAt || 0, c = +s.closedAt || 0; return o > 0 && !(c >= o); }
 function openShiftDlg() { (window.novaShiftOpen ? Promise.resolve() : window.novaLazy.load()).then(function () { if (window.novaShiftOpen) window.novaShiftOpen.openDialog(); }); }
@@ -232,6 +234,10 @@ var b = $('btnAddLoyalty'); if (!b) return;
 var box = $('customerSelectedBox'), nm = $('custCardName'), on = !!box && box.style.display !== 'none' && !!nm && !!nm.textContent.trim();
 var v = on ? nm.textContent.trim() : T('نقدي', 'cash');
 if (b.getAttribute('data-nx-cust') !== v) { b.setAttribute('data-nx-cust', v); b.classList.toggle('nx-has-cust', on); }
+var cp = d.querySelector('.ux-cpick'), op = !!cp && !cp.hidden;
+if (op && !cp.__nxU) { cp.__nxU = 1; if (Date.now() - uAt > 1500 && window.novaRailCustomerPicker) { window.novaRailCustomerPicker.close(true); op = false; } }
+if (cp && !op) cp.__nxU = 0;
+d.body.classList.toggle('nx-cpick', op);
 }
 function invActs() {
 var t = d.querySelector('#novaPageView .nova-inv-panel .nova-data-table'); if (!t) return;

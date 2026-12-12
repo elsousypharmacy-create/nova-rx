@@ -119,6 +119,8 @@
 
   /* Everything below changes what the cashier sees and clicks. Automated test runs (navigator.webdriver) keep the old
      screens unless they opt in with localStorage nova-ux1212=on, so the existing checks stay valid. */
+  var uAt = 0; ['pointerdown', 'keydown'].forEach(function (k) { d.addEventListener(k, function () { uAt = Date.now(); }, true); });
+  ['focusin', 'focusout'].forEach(function (k) { d.addEventListener(k, function (e) { if (e.target && e.target.id === 'uxCustPick') setTimeout(soon, 0); }, true); });
   function live() { try { return !navigator.webdriver || localStorage.getItem('nova-ux1212') === 'on'; } catch (e) { return !navigator.webdriver; } }
   function shiftOpen() { var s = J('nova-rx-shift-v1', {}) || {}; var o = +s.openedAt || 0, c = +s.closedAt || 0; return o > 0 && !(c >= o); }
   function openShiftDlg() { (window.novaShiftOpen ? Promise.resolve() : window.novaLazy.load()).then(function () { if (window.novaShiftOpen) window.novaShiftOpen.openDialog(); }); }
@@ -253,6 +255,12 @@
     var box = $('customerSelectedBox'), nm = $('custCardName'), on = !!box && box.style.display !== 'none' && !!nm && !!nm.textContent.trim();
     var v = on ? nm.textContent.trim() : T('نقدي', 'cash');
     if (b.getAttribute('data-nx-cust') !== v) { b.setAttribute('data-nx-cust', v); b.classList.toggle('nx-has-cust', on); }
+    /* spec screen 3: the sale screen always opens in medicine mode; a customer box that opened by itself (no click or key just before) closes,
+       and the mode tag reads «عميل» only while the customer box is really open */
+    var cp = d.querySelector('.ux-cpick'), op = !!cp && !cp.hidden;
+    if (op && !cp.__nxU) { cp.__nxU = 1; if (Date.now() - uAt > 1500 && window.novaRailCustomerPicker) { window.novaRailCustomerPicker.close(true); op = false; } }
+    if (cp && !op) cp.__nxU = 0;
+    d.body.classList.toggle('nx-cpick', op);
   }
   /* Invoice list: «مرتجع / نسخة» move next to the invoice number instead of the far end of the row */
   function invActs() {
