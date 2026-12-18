@@ -896,3 +896,13 @@ html body #novaPageView .nova-sort-btn:not(#u0#u1#u2#u3#u4#u5#u6#u7){min-height:
 html body #novaPageView.nx-frame .nx-list>.nx-item:not(#u0#u1#u2#u3#u4#u5#u6){min-height:44px!important}
 html body #novaPageView .rep-act-go:not(#u0#u1#u2#u3#u4#u5#u6#u7){min-height:44px!important;height:44px!important}
 html body .nova-set-nav>a:not(#u0#u1#u2#u3#u4#u5#u6#u7),html body .nova-set-nav .nova-set-all:not(#u0#u1#u2#u3#u4#u5#u6#u7){min-height:44px!important;height:44px!important;display:flex!important;align-items:center;box-sizing:border-box}
+@media (min-width:1700px) and (min-height:900px){
+html.nx-sale-bar body .pos-root:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){zoom:1.25}
+html.nx-sale-bar body .pos-root .main-workspace:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){max-width:1400px!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){flex:1 1 150px!important;min-height:150px!important;max-height:236px!important;justify-content:center!important;flex-direction:column!important;gap:6px!important}
+html.nx-sale-bar body #nxSaleBar #displayGrandTotal:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){font-size:46px!important}
+}
+html body #toastContainer .toast.success:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){background:#157a3d!important;border:0!important;color:#fff!important;min-height:48px;padding:10px 22px!important;border-radius:14px!important;box-shadow:0 10px 30px rgba(21,122,61,.38)!important;font-weight:700!important}
+html body #toastContainer .toast.success>span:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){font-size:16px!important;color:#fff!important;white-space:normal}
+html body #toastContainer .toast.success:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10)::before{content:"✓";font-size:20px;line-height:1;color:#fff;font-weight:800;flex:none}
+html body #novaSaleDone:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){width:max-content!important;max-width:calc(100vw - 24px)!important}

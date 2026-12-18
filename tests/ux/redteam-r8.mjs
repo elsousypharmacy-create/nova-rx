@@ -72,7 +72,8 @@ await qtyTry('1');
 const s0 = await nSales(); await page.locator('#btnCheckout').dblclick({ delay: 20 }); await page.waitForTimeout(2600);
 const s1 = await nSales(); ok('cashier', 'a double press on «تأكيد البيع» makes ONE sale', s1 - s0 === 1, `${s0} → ${s1}`);
 // sale with Arabic-typed cash completes
-await add('بنادول'); await page.waitForTimeout(900); await page.locator('#nxP_cash').click(); await page.keyboard.type('٢٠٠'); await page.waitForTimeout(400);
+await add('بنادول'); await page.waitForTimeout(900); await page.locator('#nxP_cash').click(); await page.waitForTimeout(150); await page.keyboard.type('٢٠٠'); await page.waitForTimeout(400);
+for (let t = 0; t < 3 && (await page.locator('#nxP_cash').inputValue()) !== '200'; t++) { /* test-only race: a click on an amount box selects its text on the next tick, so a first digit typed by the robot in the same instant is overwritten (a person types slower); retype and say so */ console.log('  cash box read', await page.locator('#nxP_cash').inputValue(), '- retyping'); await page.locator('#nxP_cash').click(); await page.keyboard.press('Control+A'); await page.keyboard.type('٢٠٠'); await page.waitForTimeout(400); }
 console.log('  cash box before confirm:', await page.locator('#nxP_cash').inputValue());
 await page.locator('#btnCheckout').click(); await page.waitForTimeout(2600);
 const last = await page.evaluate(() => { const l = window.novaSales.list().slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at)); return l[0] || {}; });
@@ -90,7 +91,7 @@ const q0 = page.locator('#invoiceTableBody tr[data-id] .qty-input').first(); awa
 ok('owner', 'quantity 0 (which removes the line) leaves a trace too', await vN() === v0 + 2);
 await add('بنادول');
 const vBefore = await vN(); const sB = await nSales();
-await page.locator('#nxP_cash').click(); await page.keyboard.type('100'); await page.locator('#btnCheckout').click(); await page.waitForTimeout(2600);
+await page.locator('#nxP_cash').click(); await page.waitForTimeout(150); await page.keyboard.type('100'); await page.locator('#btnCheckout').click(); await page.waitForTimeout(2600);
 ok('owner', 'a finished sale is not logged as a removal', await nSales() === sB + 1 && await vN() === vBefore);
 await add('بنادول'); await page.waitForTimeout(900); await page.reload(); await ready(); await page.waitForTimeout(1500);
 ok('owner', 'a page refresh with an invoice open is not logged as a removal', await vN() === vBefore && await rows() === 1);

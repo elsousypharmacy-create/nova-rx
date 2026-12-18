@@ -21,6 +21,7 @@ import { readFileSync } from 'node:fs';
 const BASE = (process.env.NOVA_URL || process.env.NOVA_UX_URL || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
 const snap = JSON.parse(readFileSync(new URL('../../data/emergency-stock.json', import.meta.url), 'utf8'));
 snap.items.push({ code: '9900001', namear: 'بانادول اكسترا 24 قرص', price: 54, units: 200 }, { code: '9900002', namear: 'فيتامين سي 1000 فوار', price: 55, units: 200 }, { code: '9900003', namear: 'صنف اختبار تسعة واربعين', price: 49, units: 200 });
+const innerWidthBig = +(process.env.FB_W || 1920) >= 1700 && +(process.env.FB_H || 1080) >= 900; // FANBOY-R10: the wide sale screen is drawn 25% larger (64px confirm = 80px)
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: +(process.env.FB_W || 1920), height: +(process.env.FB_H || 1080) }, locale: 'ar-EG', serviceWorkers: 'block' });
 await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(new URL(BASE).origin) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort(); });
@@ -70,12 +71,12 @@ ok('open-shift window fades in 180ms', (await page.evaluate(() => window.__nxIn)
 await page.waitForTimeout(500); await page.locator('#nsoWho').fill('منى'); await page.locator('.nso-amt').fill('500'); await page.keyboard.press('Enter'); await page.waitForTimeout(1200);
 // open + empty
 l = await page.evaluate(COUNT); en = l.filter(x => !x.dis); let b = await btn();
-ok('open+empty: no colored decision; confirm grey with «ضيف صنف الأول», still 64px', en.filter(x => x.colored).length === 0 && b.bg === GREY && b.text === 'ضيف صنف الأول' && b.shown && b.h === 64, JSON.stringify(b));
+ok('open+empty: no colored decision; confirm grey with «ضيف صنف الأول», still 64px', en.filter(x => x.colored).length === 0 && b.bg === GREY && b.text === 'ضيف صنف الأول' && b.shown && b.h === (innerWidthBig ? 80 : 64), JSON.stringify(b));
 ok('R2 search takes the focus the moment the shift opens', await page.evaluate(() => document.activeElement && document.activeElement.id === 'mainSearchInput' && !document.activeElement.readOnly));
 ok('R2 before the first item: no pay row and no discount box shows, only the total and the grey confirm (+ delivery)', await page.evaluate(() => ['nxP_cash', 'nxP_card', 'nxP_credit', 'nxW_wallet', 'nxW_instapay', 'uxDiscOne'].every(id => !document.getElementById(id).getClientRects().length)) && b.bg === GREY);
 const o0 = await order(); ok('R2 empty: the big total reads number then ج.م (left to right)', o0.total === true, JSON.stringify(o0));
 ok('R3 empty invoice: icon + «الفاتورة فاضية» only, no keyboard tips (Enter / F9 / hide-tips button)', await page.evaluate(() => { const e = document.getElementById('emptyInvoiceState'), h = document.getElementById('novaFirstRunHint'), t = e.innerText; return e.getClientRects().length > 0 && !!e.querySelector('svg') && t.includes('الفاتورة فاضية') && !/Enter|F9|إخفاء|امسح الباركود/.test(t) && (!h || !h.getClientRects().length); }));
-ok('R4 the walk-in chip reads «عميل نقدي» in the same place and size (594,60,132,48)', await page.evaluate(() => { const b = document.getElementById('btnAddLoyalty'), r = b.getBoundingClientRect(); return getComputedStyle(b, '::after').content === '"عميل نقدي"' && (innerWidth !== 1920 ? [r.width, r.height].map(Math.round).join(',') === '132,48' : [r.x, r.y, r.width, r.height].map(Math.round).join(',') === '594,60,132,48'); }));
+ok('R4 the walk-in chip reads «عميل نقدي» in the same place and size (594,60,132,48)', await page.evaluate(() => { const b = document.getElementById('btnAddLoyalty'), r = b.getBoundingClientRect(); return getComputedStyle(b, '::after').content === '"عميل نقدي"' && (innerWidth >= 1700 && innerHeight >= 900 ? [r.width, r.height].map(Math.round).join(',') === '165,60' : innerWidth !== 1920 ? [r.width, r.height].map(Math.round).join(',') === '132,48' : [r.x, r.y, r.width, r.height].map(Math.round).join(',') === '594,60,132,48'); }));
 GEO.push(['open + empty', await geo()]);
 let r1 = await rects(); await clickBtn(); await page.waitForTimeout(60); let p = await ping(); await page.waitForTimeout(500);
 ok('empty: pressing confirm answers at once, nothing moves', p.cls && p.n >= 1 && moved(r1, await rects()) === 0, JSON.stringify(p));
@@ -124,7 +125,7 @@ await page.getByRole('button', { name: 'إغلاق' }).first().click().catch(() 
 const n1 = await salesN(); await add('صنف اختبار تسعة');
 await od(); await di.click(); await di.fill('999'); await fold(); GEO.push(['discount 999 on 49', await geo()]);
 b = await btn();
-ok('discount 999 on 49: reason inside the grey button', b.bg === GREY && b.text === 'خصم أكبر من الإجمالي' && b.shown && b.aria === 'true' && b.h === 64, JSON.stringify(b));
+ok('discount 999 on 49: reason inside the grey button', b.bg === GREY && b.text === 'خصم أكبر من الإجمالي' && b.shown && b.aria === 'true' && b.h === (innerWidthBig ? 80 : 64), JSON.stringify(b));
 r1 = await rects(); await clickBtn(); await page.waitForTimeout(60); p = await ping(); await page.waitForTimeout(500);
 ok('discount 999: pressing confirm answers at once, no sale, nothing moves', p.cls && p.n >= 1 && (await salesN()) === n1 && moved(r1, await rects()) === 0);
 await page.locator('#mainSearchInput').click(); await page.keyboard.press('F9'); await page.keyboard.press('F9'); await page.waitForTimeout(80);
@@ -133,7 +134,7 @@ ok('discount 999: F9 twice sells nothing', (await salesN()) === n1);
 await od(); await di.click(); await di.fill(''); await fold(); await page.locator('#nxP_cash').fill('1'); await page.waitForTimeout(300); GEO.push(['paid 1 on 49', await geo()]);
 b = await btn();
 { const o2 = await order(); ok('R2 paid 1: big total, summary amounts and the reason all read number then ج.م', o2.total === true && o2.rows === true && o2.why === true, JSON.stringify(o2)); }
-ok('paid 1 on 49: «باقي 48.00 ج.م» inside the grey button + المتبقي 48.00 in the summary', b.bg === GREY && b.text === 'باقي 48.00 ج.م' && /المتبقي 48.00/.test(b.rem) && b.h === 64, JSON.stringify(b));
+ok('paid 1 on 49: «باقي 48.00 ج.م» inside the grey button + المتبقي 48.00 in the summary', b.bg === GREY && b.text === 'باقي 48.00 ج.م' && /المتبقي 48.00/.test(b.rem) && b.h === (innerWidthBig ? 80 : 64), JSON.stringify(b));
 await clickBtn(); await page.waitForTimeout(60); p = await ping();
 ok('paid 1: pressing confirm answers at once, no sale', p.cls && (await salesN()) === n1);
 await page.locator('#nxP_cash').fill('49'); await page.waitForTimeout(300); b = await btn(); ok('paid 49 on 49: green again, reason gone', b.bg === GREEN && !b.why && !b.shown);
