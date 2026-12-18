@@ -219,6 +219,7 @@ while ((n = w.nextNode())) { var t = spaced(n.nodeValue); if (t !== n.nodeValue)
 el.__nxT = el.textContent;
 }
 var SR = /\d+(?:[.,]\d+)?\s?(?:ملجم|مجم|مج|ميكروجرام|مل|جم|وحدة|%)(?:\s?\/\s?\d*(?:[.,]\d+)?\s?مل)?/;
+var PACKW = /^[0-9.]+(حبة|حبه|قرص|اقراص|كيس|اكياس|امبول|امبولات|شريط|كبسول|كبسولة|لبوس|حقنة|سي|مل|جم)$/, UNITW = { 'حبة': 1, 'حبه': 1, 'قرص': 1, 'اقراص': 1, 'كيس': 1, 'اكياس': 1, 'امبول': 1, 'امبولات': 1, 'شريط': 1, 'كبسول': 1, 'كبسولة': 1, 'لبوس': 1, 'حقنة': 1, 'مل': 1, 'جم': 1, 'جرام': 1, 'قطعة': 1, 'قطع': 1, 'وحدة': 1 };
 var CONC = /(?:ملجم|مجم|مج|ميكروجرام|وحدة|%)/;
 function strBadge(it) {
 var p = it.querySelector('.sugg-primary'); if (!p || !it.hasAttribute('data-ux-lasa')) return;
@@ -261,20 +262,25 @@ if (!ex || ex.getAttribute('data-exp-state') === 'unknown') { if (ex) ex.remove(
 });
 var nt = box.querySelector('.nx-unk-note');
 if (unk && box.querySelector('.suggestion-item')) { if (!nt) { nt = d.createElement('div'); nt.className = 'nx-unk-note'; nt.setAttribute('role', 'note'); nt.textContent = T('المخزون والصلاحية هيبانوا بعد الجرد', 'Stock and expiry will show after the stock count'); box.insertBefore(nt, box.firstChild); } } else if (nt) nt.remove();
-var g = {};
+var g = {}, any = 0;
 [].forEach.call(box.querySelectorAll('.suggestion-item'), function (it) {
-var n = it.querySelector('.sugg-primary .nx-nm'), st = it.querySelector('.sugg-primary .nx-str'); if (!n || !st) return;
-if (!CONC.test(st.textContent)) { it.classList.remove('nx-clash'); var w0 = it.querySelector('.ux-lasa'); if (w0) w0.remove(); return; }
-var k = n.textContent.replace(/\s+/g, ' ').trim(); (g[k] = g[k] || []).push({ it: it, s: st.textContent.replace(/\s+/g, '') });
+var w0 = it.querySelector('.ux-lasa'); if (w0) w0.remove();
+if (it.querySelector('.nx-nm mark')) [].forEach.call(it.querySelectorAll('mark.sugg-hl'), function (m) { m.replaceWith(d.createTextNode(m.textContent)); });
+it.classList.remove('nx-clash');
+var n = it.querySelector('.sugg-primary .nx-nm'); if (!n || !it.querySelector('.sugg-meta .sugg-price')) return;
+var st = it.querySelector('.sugg-primary .nx-str'), toks = n.textContent.replace(/[(),،]/g, ' ').split(/\s+/).map(function (x) { return x.replace(/[.]+$/, ''); }).filter(Boolean), words = [], num = [];
+toks.forEach(function (t, i) { if (PACKW.test(t) || UNITW[t]) return; if (/[0-9]/.test(t)) { if (i + 1 < toks.length && (UNITW[toks[i + 1]] || toks[i + 1] === 'سي')) return; num.push(t); } else words.push(t); });
+if (st && CONC.test(st.textContent)) num.push(st.textContent.replace(/\s+/g, ''));
+if (!num.length) return;
+var k = words.join(' '); (g[k] = g[k] || []).push({ it: it, s: num.slice().sort().join('|') });
 });
 Object.keys(g).forEach(function (k) {
-var L = g[k], clash = L.some(function (a) { return a.s !== L[0].s; });
-L.forEach(function (a) {
-a.it.classList.toggle('nx-clash', clash);
-var w = a.it.querySelector('.ux-lasa');
-if (clash && !w) { w = d.createElement('div'); w.className = 'ux-lasa'; w.textContent = T('⚠ نفس الاسم بتركيز تاني — اتأكد من التركيز', '⚠ Same name, different strength — check the strength'); var tx = a.it.querySelector('.sugg-product-text') || a.it.querySelector('.sugg-primary').parentNode; tx.appendChild(w); }
+var L = g[k], clash = L.length > 1 && L.some(function (a) { return a.s !== L[0].s; });
+if (clash) { any = 1; L.forEach(function (a) { a.it.classList.add('nx-clash'); }); }
 });
-});
+var cn = box.querySelector('.nx-clash-note');
+if (any) { if (!cn) { cn = d.createElement('div'); cn.className = 'nx-clash-note'; cn.setAttribute('role', 'note'); cn.textContent = T('⚠ نفس الاسم بتركيز مختلف (الأصناف المعلّمة بالأصفر) — اتأكد من التركيز', '⚠ Same name, different strength (marked in amber) — check the strength'); var u0 = box.querySelector('.nx-unk-note'); if (u0) u0.after(cn); else box.insertBefore(cn, box.firstChild); } }
+else if (cn) cn.remove();
 }
 function tidyCart() { [].forEach.call(d.querySelectorAll('.pos-root #invoiceTableBody .item-title, .pos-root #invoiceTableBody .item-name'), tidyText); }
 
@@ -705,10 +711,12 @@ c.classList.remove('nx-near'); c.style.bottom = ''; q = bad();
 if (q && q.top > innerHeight / 2) c.style.bottom = Math.round(innerHeight - q.top + 12) + 'px';
 }
 function cardPlace(c) {
-var t = d.querySelector('.pos-root .table-container'), r = t && live() && innerWidth >= 1000 ? t.getBoundingClientRect() : null;
+var t = d.querySelector('.pos-root .table-container'), bar = $('nxSaleBar'), cf = $('btnCheckout'), r = t && live() && innerWidth >= 1000 ? t.getBoundingClientRect() : null;
 if (!r || r.width < 300 || !c.offsetWidth) return;
-var w = c.offsetWidth, h = c.offsetHeight, cx = Math.max(r.left + w / 2 + 8, Math.min(r.left + r.width / 2, r.right - w / 2 - 8));
-c.style.setProperty('--nx-l', Math.round(cx) + 'px'); c.style.setProperty('--nx-t', Math.round(Math.min(r.bottom - h - 16, innerHeight - h - 12)) + 'px'); c.classList.add('nx-near');
+var w = c.offsetWidth, h = c.offsetHeight, br = bar && bar.getClientRects().length ? bar.getBoundingClientRect() : null, fr = cf && cf.getClientRects().length ? cf.getBoundingClientRect() : null, cx, ty;
+if (br && fr && br.left - 14 - w >= r.left - 8) { cx = br.left - 14 - w / 2; ty = Math.max(64, Math.min(fr.bottom - h, innerHeight - h - 12)); }
+else { cx = Math.max(r.left + w / 2 + 8, Math.min(r.left + r.width / 2, r.right - w / 2 - 8)); ty = Math.min(r.bottom - h - 16, innerHeight - h - 12); }
+c.style.setProperty('--nx-l', Math.round(cx) + 'px'); c.style.setProperty('--nx-t', Math.round(ty) + 'px'); c.classList.add('nx-near');
 }
 function toastSpot() {
 var c = $('toastContainer'); if (!c) return;

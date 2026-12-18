@@ -201,9 +201,10 @@
   function cplace() {
     var c = $('nxCustLine'), pk = c && c.querySelector('.ux-cpick'), inp = $('mainSearchInput'); if (!pk || pk.hidden || !inp) return;
     var bx = pk.querySelector('.ux-cpick-box'), ls = pk.querySelector('.ux-cpick-list'), a = inp.getBoundingClientRect(), o = pk.getBoundingClientRect(); if (!a.width) return;
-    var L = (a.left - o.left) + 'px', W = a.width + 'px';
-    if (bx) { bx.style.left = L; bx.style.width = W; bx.style.top = (a.top - o.top) + 'px'; bx.style.height = a.height + 'px'; }
-    if (ls) { ls.style.left = L; ls.style.width = W; ls.style.right = 'auto'; ls.style.top = (a.bottom - o.top + 6) + 'px'; }
+    var z = pk.offsetWidth ? o.width / pk.offsetWidth : 1; if (!(z > 0.5 && z < 3)) z = 1; /* the 1920 layout is drawn with CSS zoom 1.25: rects are drawn px, the offsets below are layout px */
+    var L = ((a.left - o.left) / z) + 'px', W = (a.width / z) + 'px';
+    if (bx) { bx.style.left = L; bx.style.width = W; bx.style.top = ((a.top - o.top) / z) + 'px'; bx.style.height = (a.height / z) + 'px'; }
+    if (ls) { ls.style.left = L; ls.style.width = W; ls.style.right = 'auto'; ls.style.top = ((a.bottom - o.top) / z + 6) + 'px'; }
   }
   // the attached customer: its own slim line under the search (owner 2026-12-09, after trying it inside the bar); the name's first letter goes in a round badge
   function cchip() { var n = d.querySelector('#nxCustLine .nx-rail-name[data-ncc=name]'); if (n) { var t = (n.textContent || '').replace(/^(د.|دs|dr.?)s*/i, '').trim(); n.parentNode.setAttribute('data-i', t.charAt(0)); } }

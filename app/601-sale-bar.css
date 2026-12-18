@@ -1064,5 +1064,38 @@ html body #suggestionsBox .suggestion-item .sugg-meta>:is(.sugg-stock,.sugg-exp)
 html body #novaSupplierBackdrop .modal-header h3:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){color:var(--ds-text,#1d1d1f)!important;font-size:16px!important;font-weight:700!important;line-height:1.4!important;white-space:normal!important}
 html body #novaSupplierBackdrop .sp-retry-row:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){margin-top:12px;text-align:center}
 html body #novaSupplierBackdrop .sp-retry-row .btn:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){min-height:44px;padding:0 22px}
-html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-item:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){flex:1 1 196px!important;min-width:196px!important;width:auto!important;max-width:none!important}
-@media (min-width:1000px){html.nx-sale-bar body .pos-root .invoice-table :is(thead tr,tbody tr[data-id]):not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){width:100%!important;max-width:none!important}}
+/* FANBOY-R17 (Nova 8th verdict, all remaining look-and-feel defects in one round, sale screen) */
+/* a) dead space + mouse travel: the item name column is wide enough for one line, rows hug their content next to the pay column, and on 1920 the whole work area is narrower (1140px = 1425 drawn) so the empty strip left of the rows is small and the mouse path from the rows to the pay column is shorter */
+@media (min-width:1000px){html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-item:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){flex:0 0 260px!important;width:260px!important;max-width:260px!important;min-width:0!important}}
+@media (min-width:1700px) and (min-height:900px){
+html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-item:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){flex:0 0 340px!important;width:340px!important;max-width:340px!important}
+html.nx-sale-bar body .pos-root .main-workspace:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){max-width:1140px!important}
+}
+/* b) total card: label, number and count all inside the white card, nothing touching its edge (the tail of «ج.م» and the count line were drawn on or past the edge) */
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){padding-block:5px!important;gap:0!important;overflow:visible}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total>:first-child:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){line-height:16px!important;height:16px!important;min-height:0!important;margin:0!important;padding:0!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total #displayGrandTotal:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){line-height:1.35!important;margin:0!important;padding:0!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total #nxCnt:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){line-height:16px!important;height:16px!important;min-height:0!important;margin:0!important;padding:0!important}
+/* c) search: one amber note for same-name-other-strength (rows marked by an amber edge), the per-row warning line is gone */
+html body #suggestionsBox .ux-lasa:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){display:none!important}
+html body #suggestionsBox .nx-clash-note:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){padding:7px 16px;font:700 13px/1.3 Cairo,sans-serif;color:#7a4a00;background:#fff4e5;border-bottom:1px solid #f2c27a}
+html body #suggestionsBox .suggestion-item.nx-clash:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){box-shadow:inset -4px 0 0 #e8a33a}
+/* d) suppliers window: a readable failure line and state line */
+html body #novaSupplierBackdrop .sp-err:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){color:#8a1c0f!important;background:#fdecea!important;font-size:15px!important;font-weight:700!important;padding:12px 14px!important;border-radius:10px!important}
+html body #novaSupplierBackdrop .sp-state:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){color:#3a4350!important;font-size:15px!important}
+/* e) delivery: one button, three clear states with an immediate reaction (hover / press / keyboard focus / on) */
+html.nx-sale-bar body #nxSaleBar #nxDlv:not(.nx-blocked):not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){border:1.5px solid #aeb8c4!important;background:#fff!important;transition:background-color .12s,border-color .12s,transform .08s,box-shadow .12s;cursor:pointer}
+html.nx-sale-bar body #nxSaleBar #nxDlv:not(.nx-blocked):not(.on):hover:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#eef7f1!important;border-color:#15803d!important}
+html.nx-sale-bar body #nxSaleBar #nxDlv:not(.nx-blocked):active:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){transform:scale(.985);background:#dcefe3!important}
+html.nx-sale-bar body #nxSaleBar #nxDlv:focus-visible:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){outline:3px solid #0b5f86!important;outline-offset:2px}
+html.nx-sale-bar body #nxSaleBar #nxDlv.on:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#e4f4ea!important;border:2px solid #15803d!important;color:#0f5c2e!important}
+html.nx-sale-bar body #nxSaleBar #nxDlv.on>span:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11)::after{content:" · شغّال";font-weight:800;color:#15803d}
+html.nx-sale-bar body #nxSaleBar #nxDlv.nx-blocked:active:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){transform:scale(.99);background:#e2e6ea!important}
+html.nx-sale-bar body #nxSaleBar #nxDlv.nx-blocked:hover:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){border-color:#566270!important}
+/* f) customer list: solid white, its own edge and shadow, above the sticky table header */
+html body .ux-cpick-list:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11),html.nx-sale-bar body #nxCustLine .ux-cpick-list:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#fff!important;opacity:1!important;border:1px solid #aeb8c4!important;box-shadow:0 14px 34px rgba(0,0,0,.2)!important;z-index:120!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .ux-cpick-row:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#fff}
+html body .ux-cpick-row.on:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11),html body .ux-cpick-row:hover:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#eef6fa}
+html.nx-sale-bar body #nxSaleBar #nxDlv:not(.nx-blocked):active:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#cfe7d8!important;border-color:#0f6a31!important}
+html.nx-sale-bar body #nxSaleBar #nxDlv:not(.nx-blocked):not(.on):hover:active:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#cfe7d8!important;border-color:#0f6a31!important}
+html.nx-sale-bar body #nxSaleBar #nxDlv.on:not(.nx-blocked):active:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#cfe7d8!important}

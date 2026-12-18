@@ -158,7 +158,7 @@
   }
   function openLookup(query, stock) {
     var card = openModal('sp-card', tr('الموردين'));
-    var title = esc(query || '');
+    var title = esc((function (t) { t = String(t || ''); var ar = t.replace(/\s*[A-Za-z][A-Za-z0-9 .&\/%+\-]*$/, '').trim(); return ar || t; })(query)); /* the window title shows the Arabic name only (the search keeps the full text) */
     var head = '<div class="modal-header"><div><h3>' + title + ' ' + tr('عند الموردين') + '</h3>' +
       (Number.isFinite(stock) ? '<div style="font-size:11px;color:var(--text-muted);margin-top:3px">' + tr('رصيدك الحالي') + ' ' + stock + ' ' + tr('علبة') + '</div>' : '') +
       '</div></div>';

@@ -1,3 +1,4 @@
+// SUPERSEDED in part by fanboy-r17 (Nova 8th verdict): the same-name-other-strength warning is now ONE note above the list with an amber edge on the rows (no per-row `.ux-lasa` line), and the 1920 rows are no longer full width.
 // FANBOY-R16 (Nova 7th verdict, hat = الفان بوي, sale screen, ALL remaining look-and-feel defects in one round): real mouse + keyboard at FB_W x FB_H (1366 and 1920 are the acceptance sizes).
 // Attack 1: search: the shading starts at the first letter of the typed word in every row; sizes (مل) and weights (جم) never get the «نفس الاسم بتركيز تاني» warning while a real concentration (مجم) still does; one short placeholder at every width.
 // Attack 2: the suppliers window shows its title (readable contrast) and a failed search has an «إعادة المحاولة» button that searches again.
