@@ -148,6 +148,11 @@
 
   /* ---------- 3. Closed shift: one clear banner over the invoice, item entry locked ---------- */
   var t0 = Date.now();
+  // owner 2026-12-18 (round 2): the moment the shift opens, the search takes the focus (unless a window is still open over it)
+  function focusSearch(inp) {
+    if (!H.classList.contains('nx-sale-bar') || d.body.dataset.activePage !== 'sale') return;
+    var n = 0; (function go() { var m = d.querySelector('.nova-shift-modal,[aria-modal=true],dialog[open],.nova-dlg'); if (m && m.getClientRects().length) { if (++n < 12) setTimeout(go, 150); return; } if (!inp.readOnly && d.activeElement !== inp) inp.focus(); })();
+  }
   function shiftBan(on) {
     var b = $('nxShiftBan'), inp = $('mainSearchInput'), main = d.querySelector('.pos-root main.main-workspace');
     var closed = on && !shiftOpen();
@@ -165,7 +170,7 @@
       if (inp && !inp.hasAttribute('data-nx-lock')) { inp.setAttribute('data-nx-lock', inp.placeholder || ''); inp.readOnly = true; inp.placeholder = T('افتح الوردية الأول', 'Open the shift first'); }
     } else {
       if (b) b.remove();
-      if (inp && inp.hasAttribute('data-nx-lock')) { inp.placeholder = inp.getAttribute('data-nx-lock'); inp.removeAttribute('data-nx-lock'); inp.readOnly = false; }
+      if (inp && inp.hasAttribute('data-nx-lock')) { inp.placeholder = inp.getAttribute('data-nx-lock'); inp.removeAttribute('data-nx-lock'); inp.readOnly = false; focusSearch(inp); }
     }
   }
 

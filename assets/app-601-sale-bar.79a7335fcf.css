@@ -848,3 +848,6 @@ html.nx-sale-bar .modal-backdrop{transition:opacity 180ms ease-out,visibility 18
 html.nx-sale-bar a.inv-go-receive:active{filter:brightness(.9)}
 @media (prefers-reduced-motion:reduce){html.nx-sale-bar :is(.nova-shift-modal,[aria-modal=true],dialog[open],.nova-dlg,.nova-return-overlay,.nova-invoice-detail-overlay,#novaInvoiceActionDialog,.nova-more-menu,.suggestions-dropdown,.ux-cpick-box,.ux-cpick-list){animation:none}html.nx-sale-bar .modal-backdrop{transition:none}}
 html body.nx-shift-closed main.main-workspace>:not(#nxShiftBan){opacity:.5;pointer-events:none}
+html.nx-sale-bar body #nxSaleBar :is(#displayGrandTotal,#nxPayRem .nx-ps>b):not(#ux0#ux1#ux2#ux3#ux4#ux5#u6){direction:ltr;unicode-bidi:isolate}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5#u6){height:min(792px,calc(100vh - 110px))!important;box-sizing:border-box}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5#u6)::before{content:'';order:4;flex:1 1 0;min-height:0}
