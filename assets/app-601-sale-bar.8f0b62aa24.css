@@ -955,3 +955,8 @@ html body #suggestionsBox .suggestion-item .su-btn:not(#u0#u1#u2#u3#u4#u5#u6#u7#
 html body #suggestionsBox .suggestion-item:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){padding:5px 16px!important}
 html body #suggestionsBox .suggestion-item:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){row-gap:0!important;column-gap:14px!important}
 html body #suggestionsBox .suggestion-item .sugg-meta>:is(.sugg-stock,.sugg-exp):not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){margin-top:3px!important}
+html body #novaSupplierBackdrop .modal-header h3:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){color:var(--ds-text,#1d1d1f)!important;font-size:16px!important;font-weight:700!important;line-height:1.4!important;white-space:normal!important}
+html body #novaSupplierBackdrop .sp-retry-row:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){margin-top:12px;text-align:center}
+html body #novaSupplierBackdrop .sp-retry-row .btn:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){min-height:44px;padding:0 22px}
+html.nx-sale-bar body .pos-root .invoice-table :is(th,td).col-item:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){flex:1 1 196px!important;min-width:196px!important;width:auto!important;max-width:none!important}
+@media (min-width:1000px){html.nx-sale-bar body .pos-root .invoice-table :is(thead tr,tbody tr[data-id]):not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){width:100%!important;max-width:none!important}}

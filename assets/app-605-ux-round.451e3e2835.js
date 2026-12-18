@@ -219,6 +219,7 @@ while ((n = w.nextNode())) { var t = spaced(n.nodeValue); if (t !== n.nodeValue)
 el.__nxT = el.textContent;
 }
 var SR = /\d+(?:[.,]\d+)?\s?(?:ملجم|مجم|مج|ميكروجرام|مل|جم|وحدة|%)(?:\s?\/\s?\d*(?:[.,]\d+)?\s?مل)?/;
+var CONC = /(?:ملجم|مجم|مج|ميكروجرام|وحدة|%)/;
 function strBadge(it) {
 var p = it.querySelector('.sugg-primary'); if (!p || !it.hasAttribute('data-ux-lasa')) return;
 var q = (($('mainSearchInput') || {}).value || '').trim();
@@ -239,11 +240,15 @@ function hlInto(el, t, q) {
 var N = window.novaNormAr || function (x) { return String(x).toLowerCase(); }, f = '', map = [], i, j;
 var nq = q ? N(q).trim() : '';
 for (i = 0; i < t.length; i++) { var c = N(t[i]); for (j = 0; j < c.length; j++) { f += c[j]; map.push(i); } }
-var at = nq ? f.indexOf(nq) : -1;
-if (at < 0) { el.textContent = t; return; }
-var a = map[at], b = map[at + nq.length - 1] + 1, mk = d.createElement('mark');
-mk.className = 'nova-hl'; mk.textContent = t.slice(a, b);
-el.appendChild(d.createTextNode(t.slice(0, a))); el.appendChild(mk); el.appendChild(d.createTextNode(t.slice(b)));
+var LET = /[\u0621-\u064A0-9a-z]/, rng = [];
+function at(w, from) { var k = from, first = -1; while ((k = f.indexOf(w, k)) >= 0) { if (first < 0) first = k; if (k === 0 || !LET.test(f[k - 1])) return k; k++; } return -1; }
+function put(w) { if (!w) return; var k = at(w, 0); if (k < 0) return; rng.push([map[k], map[k + w.length - 1] + 1]); }
+if (nq) { if (at(nq, 0) >= 0) put(nq); else nq.split(/\s+/).forEach(put); }
+if (!rng.length) { el.textContent = t; return; }
+rng.sort(function (x, y) { return x[0] - y[0]; });
+var m = [rng[0]]; rng.slice(1).forEach(function (r) { var l = m[m.length - 1]; if (r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else m.push(r); });
+var pos = 0; m.forEach(function (r) { if (r[0] > pos) el.appendChild(d.createTextNode(t.slice(pos, r[0]))); var mk = d.createElement('mark'); mk.className = 'nova-hl'; mk.textContent = t.slice(r[0], r[1]); el.appendChild(mk); pos = r[1]; });
+if (pos < t.length) el.appendChild(d.createTextNode(t.slice(pos)));
 }
 function tidySearch() {
 var box = $('suggestionsBox'); if (!box) return; var unk = 0;
@@ -259,6 +264,7 @@ if (unk && box.querySelector('.suggestion-item')) { if (!nt) { nt = d.createElem
 var g = {};
 [].forEach.call(box.querySelectorAll('.suggestion-item'), function (it) {
 var n = it.querySelector('.sugg-primary .nx-nm'), st = it.querySelector('.sugg-primary .nx-str'); if (!n || !st) return;
+if (!CONC.test(st.textContent)) { it.classList.remove('nx-clash'); var w0 = it.querySelector('.ux-lasa'); if (w0) w0.remove(); return; }
 var k = n.textContent.replace(/\s+/g, ' ').trim(); (g[k] = g[k] || []).push({ it: it, s: st.textContent.replace(/\s+/g, '') });
 });
 Object.keys(g).forEach(function (k) {
@@ -636,7 +642,7 @@ var cur = i.getAttribute('placeholder') || '', full = i.dataset.nxPh;
 if (full === undefined || (cur !== i.dataset.nxPhSet && cur !== full)) { full = i.dataset.nxPh = cur; }
 var cs = getComputedStyle(i), cv = phFit.cv || (phFit.cv = d.createElement('canvas').getContext('2d')); cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
 var room = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4, pick = full;
-if (full && cv.measureText(full).width > room) {
+if (full && (/باركود/.test(full) || cv.measureText(full).width > room)) {
 var bar = /باركود/.test(full), opts = bar ? [T('باركود أو اسم الدواء', 'Barcode or name'), T('بحث', 'Search')] : [T('بحث', 'Search')];
 pick = opts[opts.length - 1]; for (var k = 0; k < opts.length; k++) if (cv.measureText(opts[k]).width <= room) { pick = opts[k]; break; }
 }

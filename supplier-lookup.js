@@ -172,14 +172,21 @@
       '<div class="modal-footer"><span class="sp-foot-note">' + tr('سعر الصيدلية قبل التوصيل') + '</span><button class="btn btn-secondary" data-close>' + tr('إغلاق') + '</button></div>';
     bindClose(card);
     bindSellerScope(card, query, stock);
-    provider().search(query, { requestedQty: 1 }).then(function (res) {
-      if (!document.body.contains(card)) return;
-      renderLookup(card, res);
-    }).catch(function () {
-      if (!document.body.contains(card)) return;
-      var body = card.querySelector('.sp-body');
-      if (body) body.innerHTML = '<div class="sp-err">' + tr('تعذر الاتصال') + '</div>';
-    });
+    function run() {
+      var b0 = card.querySelector('.sp-body'); if (b0) b0.innerHTML = '<div class="sp-state">' + tr('جاري البحث عند الموردين…') + '</div>';
+      provider().search(query, { requestedQty: 1 }).then(function (res) {
+        if (!document.body.contains(card)) return;
+        renderLookup(card, res);
+      }).catch(function () {
+        if (!document.body.contains(card)) return;
+        var body = card.querySelector('.sp-body');
+        if (body) {
+          body.innerHTML = '<div class="sp-err">' + tr('تعذر الاتصال') + '</div><div class="sp-retry-row"><button type="button" class="btn btn-primary" data-sp-retry>' + tr('إعادة المحاولة') + '</button></div>';
+          var rb = body.querySelector('[data-sp-retry]'); if (rb) rb.addEventListener('click', run);
+        }
+      });
+    }
+    run();
   }
 
   function bindClose(root) {
