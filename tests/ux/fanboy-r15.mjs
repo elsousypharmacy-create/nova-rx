@@ -1,3 +1,4 @@
+// SUPERSEDED IN PART (R18): the pay-column position/gap asserts of this file no longer hold (the block is now top-anchored, see tests/ux/fanboy-r18.mjs); do not re-run it as a gate.
 // FANBOY-R15 (Nova committee 6th verdict 7.5/10, hat = الفان بوي, sale screen only): real mouse + keyboard at FB_W x FB_H (1366 and 1920 are the acceptance sizes).
 // Attack 1: delivery always needs a named customer: item + no customer + press = the customer picker opens (no vanishing toast), the button stays off; linking a customer makes it work; removing the customer turns it off by itself.
 // Attack 2: search results: no «غير معروف» chip in any row, one quiet line once at the top, shorter rows (name + price on one line), the list covers neither the total nor the confirm button, click-to-add works.

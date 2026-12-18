@@ -432,7 +432,7 @@ function tick() {
 if (busy || !d.body) return; busy = true;
 try {
 var p = page(); if (p !== lastPage) { if (lastPage !== null) pageChanged(p); lastPage = p; }
-toasts();
+toasts(); r18();
 var L = live();
 shiftBan(L && p === 'sale');
 var so = shiftOpen(); if (so !== lastSO) { lastSO = so; if (window.__nxClk) window.__nxClk(); }
@@ -801,6 +801,41 @@ d.addEventListener('keydown', function (e) { var c = $('novaSaleDone'); if (e.ke
 new MutationObserver(function () { var p = page(); if (p !== cardHide.p) { cardHide.p = p; cardHide(); } }).observe(d.body, { attributes: true, attributeFilter: ['data-active-page'] });
 cardHide.p = page();
 window.addEventListener('hashchange', cardHide);
+}
+
+
+function lbl(id, txt) {
+var b = $(id); if (!b) return; var s = b.querySelector('.nx-lbl');
+if (!s) { s = d.createElement('span'); s.className = 'nx-lbl'; b.appendChild(s); }
+if (s.textContent !== txt) s.textContent = txt;
+}
+function moreRo(id, txt, from) {
+var m = $('novaSaleMoreMenu'); if (!m || $(id)) return;
+var b = d.createElement('button'); b.type = 'button'; b.id = id; b.className = 'nova-more-item nx-more-ro'; b.textContent = txt;
+b.addEventListener('click', function () { var t = $(from); m.hidden = true; var mb = $('btnSaleMore'); if (mb) mb.setAttribute('aria-expanded', 'false'); if (t) t.click(); });
+m.insertBefore(b, m.firstChild);
+}
+function r18() {
+if (!live()) return;
+var sale = page() === 'sale';
+lbl('btnSaleMore', T('المزيد', 'More')); var tg = $('btnSaleLabels'), ts = tg && tg.querySelector('span'); if (ts && ts.textContent !== T('طباعة الاستعمال', 'Usage labels')) ts.textContent = T('طباعة الاستعمال', 'Usage labels');
+var wa = $('novaWaBtn'); if (wa) { var w = wa.querySelector('.wa-lbl'); if (w && !w.textContent.trim()) w.textContent = T('واتساب', 'WhatsApp'); }
+var empty = sale && nLines() === 0; if (H.classList.contains('nx-empty-sale') !== empty) H.classList.toggle('nx-empty-sale', empty);
+listFit();
+moreRo('nxMoreLbl', T('طباعة الاستعمال', 'Usage labels'), 'btnSaleLabels'); moreRo('nxMoreWa', T('واتساب', 'WhatsApp'), 'novaWaBtn');
+}
+function listFit() {
+var b = $('suggestionsBox'); if (!b || !b.classList.contains('open') || !b.getClientRects().length) return;
+b.style.removeProperty('width'); b.style.removeProperty('max-width');
+var r = b.getBoundingClientRect(); if (r.left >= 8) return;
+var z = b.offsetWidth ? r.width / b.offsetWidth : 1, w = Math.max(280, (r.right - 8) / z) + 'px';
+b.style.setProperty('width', w, 'important'); b.style.setProperty('max-width', w, 'important');
+}
+window.addEventListener('resize', listFit);
+d.addEventListener('focusin', reopenList, true); d.addEventListener('click', reopenList, true);
+function reopenList(e) {
+var i = e.target; if (!i || i.id !== 'mainSearchInput' || !String(i.value || '').trim()) return;
+var box = $('suggestionsBox'); if (box && !box.classList.contains('open') && !i.__nxRe) { i.__nxRe = 1; setTimeout(function () { i.__nxRe = 0; if (String(i.value || '').trim() && !box.classList.contains('open')) i.dispatchEvent(new Event('input', { bubbles: true })); }, 0); }
 }
 
 function start() {

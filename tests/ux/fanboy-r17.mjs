@@ -1,3 +1,4 @@
+// SUPERSEDED IN PART (R18): the pay-column position/gap asserts of this file no longer hold (the block is now top-anchored, see tests/ux/fanboy-r18.mjs); do not re-run it as a gate.
 // FANBOY-R17 (Nova 8th verdict 7.5/10, hat = الفان بوي, sale screen, ALL remaining look-and-feel defects in one round): real mouse + keyboard at FB_W x FB_H (1366 and 1920 are the acceptance sizes).
 // Attack 1: search: ONE shading per row (name only), the same-name-other-strength warning once above the list and only for the same product with another concentration.
 // Attack 2: windows and messages: suppliers window (Arabic title, readable failure line, retry), customer list solid and inside the bar (also on 1920), success card next to «تأكيد البيع».

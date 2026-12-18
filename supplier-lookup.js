@@ -6,6 +6,7 @@
 (function () {
   'use strict';
 
+  var STORE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-6h4v6"/></svg>';
   var SEARCH_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 
   var EN = {
@@ -100,7 +101,12 @@
   }
   function closeModal() {
     var old = document.getElementById('novaSupplierBackdrop');
-    if (old) old.remove();
+    if (old) {
+      old.remove();
+      /* Nova 9th verdict: closing the window brings the result list back as it was, the cursor is in the search field again */
+      var si = document.getElementById('mainSearchInput');
+      if (si) { try { si.focus({ preventScroll: true }); } catch (e) { si.focus(); } if (String(si.value || '').trim()) setTimeout(function () { si.dispatchEvent(new Event('input', { bubbles: true })); try { si.focus({ preventScroll: true }); } catch (e) {} }, 90); }
+    }
   }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && document.getElementById('novaSupplierBackdrop')) closeModal();
@@ -158,7 +164,7 @@
   }
   function openLookup(query, stock) {
     var card = openModal('sp-card', tr('الموردين'));
-    var title = esc((function (t) { t = String(t || ''); var ar = t.replace(/\s*[A-Za-z][A-Za-z0-9 .&\/%+\-]*$/, '').trim(); return ar || t; })(query)); /* the window title shows the Arabic name only (the search keeps the full text) */
+    var title = esc((function (t) { t = String(t || ''); var ar = t.replace(/\s*[A-Za-z][A-Za-z0-9 .&\/%+\-]*$/, '').trim(); return (ar || t).replace(/([\u0621-\u064a])(\d)/g, '$1 $2').replace(/(\d)([\u0621-\u064a])/g, '$1 $2'); })(query)); /* the window title shows the Arabic name only (the search keeps the full text) */
     var head = '<div class="modal-header"><div><h3>' + title + ' ' + tr('عند الموردين') + '</h3>' +
       (Number.isFinite(stock) ? '<div style="font-size:11px;color:var(--text-muted);margin-top:3px">' + tr('رصيدك الحالي') + ' ' + stock + ' ' + tr('علبة') + '</div>' : '') +
       '</div></div>';
@@ -455,12 +461,12 @@
     var low = known && st.tone === 'low';
     var w = document.createElement('div');
     w.className = 'su ' + (!known ? 'su-ok su-unknown' : low ? 'su-low' : 'su-ok');
-    var iconBtn = '<button type="button" class="su-btn icon" title="' + tr('الموردين') + '" aria-label="' + tr('الموردين') + '">' + SEARCH_SVG + '</button>';
+    var iconBtn = '<button type="button" class="su-btn nx-su-named" title="' + tr('الموردين') + '" aria-label="' + tr('الموردين') + '">' + STORE_SVG + '<span>' + tr('الموردين') + '</span></button>';
     w.innerHTML = (known
       ? '<span class="su-stock"><span class="su-dot"></span><small>' + tr('الرصيد') + '</small><b>' + prod.stock + '</b>' +
         (low ? '<small>· ' + tr('منخفض') + '</small>' : '') + '</span>'
       : '') +   // unknown stock: no green dot and no «غير متوفر» (it contradicted «الرصيد غير معروف» on the same row); the suppliers button stays
-      (low ? '<button type="button" class="su-btn">' + SEARCH_SVG + tr('الموردين') + '</button>' : iconBtn);
+      iconBtn;
     w.querySelector('.su-btn').addEventListener('click', function (e) {
       e.stopPropagation();
       e.preventDefault();
