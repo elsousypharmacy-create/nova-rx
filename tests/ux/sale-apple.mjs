@@ -78,6 +78,8 @@ try {
     // «نسبة» inside the discount field; breakdown right above the total
     { const b = page.locator('#nxDiscBtn'); if (await b.isVisible()) await b.click(); } // owner 2026-12-18 (round 4): the discount field sits behind the «خصم» button on the sale bar
     await page.fill('#uxDiscOne', '10%'); await page.press('#uxDiscOne', 'Enter'); await page.waitForTimeout(250);
+    { const b = page.locator('#nxDiscBtn'); if (await b.isVisible()) await b.click(); }
+    await page.fill('#nxDiscWhy', 'خصم اختبار'); // owner red-team 2026-12-18: a discount needs a written reason before the sale
     const d = await page.evaluate(() => { const k = document.querySelector('.ux-disc-kind').getBoundingClientRect(), i = document.getElementById('uxDiscOne').getBoundingClientRect(), rail = document.querySelector('.customer-sidebar .nova-rail-box').getBoundingClientRect(), sum = document.getElementById('higRailSummary').getBoundingClientRect(), foot = document.querySelector('.nova-rail-foot').getBoundingClientRect(); return { inside: k.left >= i.left && k.right <= i.right, inRail: i.left >= rail.left - 0.5, gap: Math.round(foot.top - sum.bottom) }; });
     assert.ok(d.inside && d.inRail, '«نسبة» sits inside the field, field inside the rail ' + JSON.stringify(d));
     assert.ok(d.gap >= 0 && d.gap <= 24, 'discount breakdown sits right above the total (gap ' + d.gap + ')');

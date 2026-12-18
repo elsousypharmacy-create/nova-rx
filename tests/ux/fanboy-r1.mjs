@@ -104,6 +104,10 @@ ok('R4 the discount field + switch are behind one button «خصم» (field hidde
 await od(); GEO.push(['«خصم» opened in place', await geo()]);
 ok('R4 «خصم» opens the field and the ج.م / % switch in place (the button goes)', await page.evaluate(() => { const v = e => !!e && e.getClientRects().length > 0; return v(document.getElementById('uxDiscOne')) && v(document.querySelector('#nxSaleBar .nx-seg')) && !v(document.getElementById('nxDiscBtn')); }));
 await di.click(); await di.fill('13'); await fold(); await page.locator('#nxP_cash').fill('200'); await page.waitForTimeout(300);
+// RED-TEAM hat 1 #2: a discount needs a written reason before the sale is confirmed
+b = await btn(); ok('discount 13 without a reason: confirm is grey with «اكتب سبب الخصم»', b.bg === GREY && JSON.stringify(b).includes('اكتب سبب الخصم'), JSON.stringify(b));
+{ const nn = await salesN(); await clickBtn(); await page.waitForTimeout(700); ok('pressing confirm without a reason saves nothing', (await salesN()) === nn); }
+await od(); await page.locator('#nxDiscWhy').fill('عميل دائم'); await fold(); await page.waitForTimeout(300);
 GEO.push(['scenario 163: discount 13, paid 200 (4 summary rows)', await geo()]);
 // R5 (laptop width): the whole pay column is on screen and nothing covers the change line, in the crowdest state
 ok('R5 sale-bar layout on, confirm + delivery inside the screen, the change line not covered by the confirm button', await page.evaluate(() => { const q = id => document.getElementById(id).getBoundingClientRect(), c = q('btnCheckout'), d = q('nxDlv'), s = document.querySelector('#nxPayRem .nx-ps-c') || document.getElementById('nxPayRem'), r = s.getBoundingClientRect(); return document.documentElement.classList.contains('nx-sale-bar') && c.right <= innerWidth && d.bottom <= innerHeight && c.x >= 0 && r.bottom <= c.top + 0.5 && r.height > 0; }), 'W' + (process.env.FB_W || 1920));
@@ -113,8 +117,8 @@ ok('R3 no green discount line: the element is gone and the discount shows once, 
 const o1 = await order(); ok('R2 163: big total + all 4 summary amounts read number then ج.م', o1.total === true && o1.rows === true && o1.nRows === 4, JSON.stringify(o1));
 b = await btn(); ok('163: discount 13, paid 200 -> total 150.00, change 50.00, green', b.total === '150.00 ج.م' && /الباقي للعميل 50.00/.test(b.rem) && b.bg === GREEN && !b.why, JSON.stringify(b));
 await clickBtn(); await page.waitForTimeout(1500);
-const last = await page.evaluate(() => { const s = window.novaSales.list().slice().sort((a, b) => (a.at < b.at ? 1 : -1))[0]; return [s.subtotal, s.discount, s.total, s.received, s.change].join(','); });
-ok('163: sale saved (163,13,150,200,50)', (await salesN()) === n0 + 1 && last === '163,13,150,200,50', last);
+const last = await page.evaluate(() => { const s = window.novaSales.list().slice().sort((a, b) => (a.at < b.at ? 1 : -1))[0]; return [s.subtotal, s.discount, s.total, s.received, s.change, s.discountReason, s.discountBy ? 'by' : ''].join(','); });
+ok('163: sale saved (163,13,150,200,50) with the discount reason and the cashier name', (await salesN()) === n0 + 1 && last === '163,13,150,200,50,عميل دائم,by', last);
 await page.getByRole('button', { name: 'إغلاق' }).first().click().catch(() => {}); await page.waitForTimeout(300);
 // 999 on 49
 const n1 = await salesN(); await add('صنف اختبار تسعة');

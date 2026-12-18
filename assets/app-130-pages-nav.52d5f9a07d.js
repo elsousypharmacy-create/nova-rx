@@ -121,6 +121,7 @@ const inp='width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;bac
 ov.innerHTML='<div style="max-width:94vw;box-sizing:border-box;'+_DLG+'width:min(400px,94vw)">'+_DX()+'<h2 id="novaCustAddT" style="'+(_DH)+'">إضافة عميل</h2>'
 +'<label for="novaCaName" style="display:block;margin-bottom:4px">الاسم (مطلوب)</label><input id="novaCaName" required autocomplete="name" aria-describedby="novaCaNameErr" style="'+inp+'"><div id="novaCaNameErr" role="alert" style="color:#ff8a8f;min-height:18px;font-size:13px"></div>'
 +'<label for="novaCaPhone" style="display:block;margin:8px 0 4px">رقم الهاتف (مطلوب)</label><p id="novaCaPhoneHelp" style="font-size:13px;color:#a7b3bd">من 9 إلى 15 رقمًا؛ الأرقام العربية مقبولة، ولا يمكن تكرار رقم مسجّل.</p><input id="novaCaPhone" required type="tel" inputmode="tel" dir="ltr" autocomplete="tel" aria-describedby="novaCaPhoneHelp novaCaPhoneErr" style="'+inp+';text-align:left"><div id="novaCaPhoneErr" role="alert" style="color:#ff8a8f;min-height:18px;font-size:13px"></div>'
++'<label for="novaCaLimit" style="display:block;margin:8px 0 4px">حد الائتمان بالجنيه (اختياري)</label><p id="novaCaLimitHelp" style="font-size:13px;color:#a7b3bd">أقصى مديونية آجل للعميل؛ لو الفاتورة هتعدّيه البيع بيقف لحد موافقة مدير. سيبه فاضي = بلا حد.</p><input id="novaCaLimit" type="number" min="0" step="0.01" inputmode="decimal" dir="ltr" aria-describedby="novaCaLimitHelp novaCaLimitErr" style="'+inp+';text-align:left"><div id="novaCaLimitErr" role="alert" style="color:#ff8a8f;min-height:18px;font-size:13px"></div>'
 +'<div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="btn btn-primary" id="novaCaOk" style="min-height:44px;flex:1">حفظ العميل</button><button type="button" class="btn btn-secondary nova-return-btn" id="novaCaCancel" style="min-height:44px;min-width:96px;padding:0 18px;flex:0 0 auto">إلغاء</button></div></div>';
 document.body.appendChild(ov);
 const nm=ov.querySelector('#novaCaName'),ph=ov.querySelector('#novaCaPhone'),ne=ov.querySelector('#novaCaNameErr'),pe=ov.querySelector('#novaCaPhoneErr');
@@ -136,11 +137,14 @@ else{pe.textContent='';ph.removeAttribute('aria-invalid')}
 return ok};
 nm.addEventListener('input',()=>{if(nm.value.trim())check(false)});ph.addEventListener('input',()=>check(false));
 const ok=()=>{if(!check(true)){(nm.getAttribute('aria-invalid')?nm:ph).focus();return}
+const lm=ov.querySelector('#novaCaLimit'),le=ov.querySelector('#novaCaLimitErr'),lv=lm.value.trim();
+if(lv!==''&&!(Number(lv)>=0)){le.textContent='حد الائتمان لازم يكون رقم صفر أو أكتر';lm.setAttribute('aria-invalid','true');lm.focus();return}le.textContent='';lm.removeAttribute('aria-invalid');
 const c={id:'DEMO-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name:nm.value.trim(),phone:digits(ph.value),tier:'جديد',points:0,visits:0,pastInvoices:[]};
 const list=data().customers;list.push(c);
 try{localStorage.setItem('nova-rx-demo-customers-v1',JSON.stringify(list.filter(x=>String(x.id).startsWith('DEMO-'))))}catch(e){list.pop();pe.textContent='تعذر حفظ العميل على هذا المتصفح.';return}
 close();const f=_gi('novaFilter');render('customers',f?f.value:'');
-if(typeof window.novaToast==='function')window.novaToast('تمت إضافة العميل '+c.name)};
+if(typeof window.novaToast==='function')window.novaToast('تمت إضافة العميل '+c.name);
+if(lv!=='')(window.novaCreditLimit?Promise.resolve():(window.novaLazy?window.novaLazy.load():Promise.resolve())).then(()=>window.novaCreditLimit.setLimit(c.id,lv,'إضافة العميل')).catch(()=>{if(typeof window.novaToast==='function')window.novaToast('العميل اتضاف لكن حد الائتمان ما اتحفظش (محتاج صلاحية مدير)')})};
 function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();e.stopPropagation();ok()}}
 document.addEventListener('keydown',key,true);
 ov.querySelector('#novaCaOk').addEventListener('click',ok);ov.querySelector('#novaCaCancel').addEventListener('click',close);ov.querySelector('[data-dlg-close]').addEventListener('click',close);ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
@@ -626,6 +630,7 @@ const ov=document.createElement('div');ov.id='novaInvoiceDetails';ov.className='
 const amounts=(line,i)=>tr('المُباع ','Sold ')+line.qty+' · '+tr('المرتجع ','Returned ')+(returned[i]||0)+' · '+tr('المتاح للإرجاع ','Can return ')+Math.max(0,line.qty-(returned[i]||0));
 ov.innerHTML='<section class="nova-invoice-detail" role="dialog" aria-modal="true" aria-labelledby="novaInvoiceTitle"><header><h2 id="novaInvoiceTitle">'+tr('فاتورة ','Invoice ')+'<bdi>'+esc(sale.number)+'</bdi></h2><button type="button" class="nova-dlg-x" data-dlg-close aria-label="'+tr('إغلاق','Close')+'">×</button></header>'
 +'<div class="nova-invoice-detail-body"><div class="nova-invoice-summary"><strong dir="auto">'+esc(sale.customer||tr('عميل نقدي','Walk-in Customer'))+'</strong><bdi>'+money(sale.total)+'</bdi></div><p class="nova-muted"><bdi>'+esc(window.NovaFmt.formatDateTime(sale.at))+'</bdi> · '+payLbl(sale.payment)+'</p>'
++(sale.discountReason?'<p class="nova-muted" data-inv-disc>'+tr('خصم ','Discount ')+'<bdi>'+money(saleDisc(sale))+'</bdi> · '+tr('السبب: ','Reason: ')+'<span dir="auto">'+esc(sale.discountReason)+'</span> · '+tr('الكاشير: ','Cashier: ')+'<span dir="auto">'+esc(sale.discountBy||sale.cashier||'')+'</span></p>':'')
 +'<ul>'+sale.lines.map((line,i)=>'<li><strong dir="auto">'+novaNameHtml(line.name,esc)+'</strong><small>'+amounts(line,i)+'</small></li>').join('')+'</ul>'+retHistory(id,sale.lines)+'</div>'
 +'<footer><button type="button" class="btn btn-primary nova-return-btn" data-detail-return'+(canReturn?'':' disabled')+'>'+tr('عمل مرتجع','Start return')+'</button><button type="button" class="btn btn-secondary nova-return-btn" data-detail-print>'+tr('إعادة الطباعة','Reprint')+'</button>'
 +(canReturn?'<details><summary>'+tr('المزيد','More')+'</summary><button type="button" class="btn btn-secondary nova-return-btn" data-detail-cancel>'+tr('إلغاء الفاتورة','Cancel invoice')+'</button></details>':'')+'</footer></section>';

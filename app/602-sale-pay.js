@@ -24,6 +24,7 @@
   $('inputWalletKind').addEventListener('change', function () { var r = $('inputCashReceived'); r.dispatchEvent(new Event('input', { bubbles: true })); });
   // PAY = four fixed rows living IN the right column (owner 2026-12-09): cash / card / credit / wallet, one amount each, a status line, one confirm button. No step, no window.
   // The rows are summed into the four existing fields of the (hidden) payment window when «تأكيد البيع» is pressed, so the pay rules are untouched. Cash = the rest, unless typed (more than the rest = change).
+  var PKEY = 'nova-rx-active-pay-v1', saved0 = null; try { saved0 = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) {} // owner red-team 2026-12-18: what was typed in the pay rows survives a page refresh (read before anything can clear it)
   var NAMES = { cash: 'نقدي', card: 'بطاقة', credit: 'آجل', wallet: 'محفظة' }, manual = false, want = 0, busy = 0, box = d.createElement('div'), H = d.documentElement, cb = $('btnCheckout'), gt = $('displayGrandTotal');
   box.id = 'nxPayAdd';
   box.innerHTML = '<div class="nx-pp-list">' +
@@ -57,11 +58,13 @@
     var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) return E ? 'Add an item first' : 'ضيف صنف الأول';
     var sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0;
     if (sub > 0 && !(tot() > 0)) return E ? 'Discount is more than the total' : 'خصم أكبر من الإجمالي';
+    if (window.novaDiscWhy && window.novaDiscWhy.need()) return E ? 'Write the discount reason' : 'اكتب سبب الخصم'; // owner red-team 2026-12-18
     var r = rem(); return r > 0 ? (E ? 'Remaining ' + r.toFixed(2) + ' EGP' : 'باقي ' + r.toFixed(2) + ' ج.م') : '';
   }
   // owner 2026-12-18 (round 2): an amount reads number first, then ج.م (left to right), isolated so the Arabic words around it can't flip it
   function whyText(wi, w) { var m = /^(.*?)(\d[\d.,]* (?:ج\.م|EGP))$/.exec(w); wi.textContent = ''; if (m) { wi.appendChild(d.createTextNode(m[1])); var b = d.createElement('bdi'); b.dir = 'ltr'; b.textContent = m[2]; wi.appendChild(b); } else wi.textContent = w; }
   function paintGo() { var w = why(), wi = cb.querySelector('.nx-why'); if (w) { if (!wi) { wi = d.createElement('i'); wi.className = 'nx-why'; cb.appendChild(wi); } if (wi.textContent !== w) whyText(wi, w); cb.setAttribute('data-why', w); } else cb.removeAttribute('data-why'); if (w && !cb.disabled) cb.setAttribute('aria-disabled', 'true'); else cb.removeAttribute('aria-disabled'); }
+  d.addEventListener('input', function (e) { if (e.target && e.target.id === 'nxDiscWhy') paintGo(); }, true);
   var pingT = 0; // a press that can't go through answers at once: the reason inside the button flashes (nothing moves)
   function ping() { var t = Date.now(); if (t - pingT < 250) return; pingT = t; cb.classList.remove('nx-ping'); void cb.offsetWidth; cb.classList.add('nx-ping'); setTimeout(function () { cb.classList.remove('nx-ping'); }, 400); }
   cb.addEventListener('pointerdown', function () { if (cb.disabled || cb.getAttribute('aria-disabled') === 'true') ping(); }, true); // a native-disabled button fires no click, only pointerdown
@@ -88,6 +91,23 @@
     var row = e.target.closest && e.target.closest('.nx-pp-row'); if (!row) return;
     manual = row.dataset.k === 'cash' ? e.target.value !== '' : manual; render();
   });
+  // owner red-team 2026-12-18 (hat 2 #3): the typed amounts (cash / card / credit / wallets) and the discount reason are kept with the unfinished invoice; after a refresh they come back and a notice says the invoice was restored
+  function savePay() { try { var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) { localStorage.removeItem(PKEY); return; } localStorage.setItem(PKEY, JSON.stringify({ cash: $('nxP_cash').value, card: $('nxP_card').value, credit: $('nxP_credit').value, wallet: $('nxW_wallet').value, instapay: $('nxW_instapay').value, why: ($('nxDiscWhy') || {}).value || '', total: tot().toFixed(2) })); } catch (e) {} }
+  box.addEventListener('input', savePay); d.addEventListener('input', function (e) { if (e.target && e.target.id === 'nxDiscWhy') savePay(); }, true);
+  setTimeout(function () {
+    var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) return;
+    var sv0 = saved0, same = !!sv0 && sv0.total === tot().toFixed(2), back = false;
+    if (same) {
+      ['cash', 'card', 'credit'].forEach(function (k) { if (sv0[k] !== '' && sv0[k] != null && $('nxP_' + k).value === '') { $('nxP_' + k).value = sv0[k]; fire($('nxP_' + k)); back = true; } });
+      ['wallet', 'instapay'].forEach(function (k) { if (sv0[k] && $('nxW_' + k) && $('nxW_' + k).value === '') { $('nxW_' + k).value = sv0[k]; fire($('nxW_' + k)); back = true; } });
+      if (sv0.why && window.novaDiscWhy) { window.novaDiscWhy.need(); var wi = $('nxDiscWhy'); if (wi && !wi.value) { wi.value = sv0.why; fire(wi); } }
+      if (back && (sv0.card || sv0.credit || sv0.wallet || sv0.instapay)) plist.classList.add('nx-more');
+    }
+    var E = false; try { E = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {}
+    var msg = E ? 'The unfinished invoice was restored after the refresh (' + L.length + ' item' + (L.length > 1 ? 's' : '') + ')' + (back ? ' with the amounts you typed — check them before confirming.' : ' — check the amount paid before confirming.')
+      : 'الفاتورة اتسترجعت بعد تحديث الصفحة (' + (L.length === 1 ? 'صنف' : L.length === 2 ? 'صنفين' : L.length + (L.length <= 10 ? ' أصناف' : ' صنف')) + ')' + (back ? ' بالمبالغ اللي كتبتها — راجعها قبل التأكيد.' : ' — راجع المبلغ المدفوع قبل التأكيد.');
+    var tc = $('toastContainer'); if (tc) { var tn = d.createElement('div'); tn.className = 'toast'; tn.setAttribute('role', 'status'); tn.setAttribute('aria-live', 'polite'); tn.innerHTML = '<span style="color:var(--accent-cyan-light)">●</span><span dir="auto"></span>'; tn.lastChild.textContent = msg; tc.replaceChildren(tn); }
+  }, 700);
   box.addEventListener('change', function (e) { // card / credit / wallet can't exceed what is left
     var row = e.target.closest && e.target.closest('.nx-pp-row'), k = row && row.dataset.k; if (!k || k === 'cash') return;
     var room = Math.max(0, Math.round((tot() - others() + n(k)) * 100) / 100); if (n(k) > room) { e.target.value = room > 0 ? room.toFixed(2) : ''; render(); }

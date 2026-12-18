@@ -956,3 +956,16 @@ html.nx-sale-bar body #nxSaleBar #nxPayMore:not(#u0#u1#u2#u3#u4#u5#u6#u7){height
 html.nx-sale-bar body #nxSaleBar #nxPayRem .nx-ps:not(#u0#u1#u2#u3#u4#u5#u6#u7){min-height:22px!important}
 html.nx-sale-bar body #nxSaleBar #nxPayRem.nx-sum:not(#u0#u1#u2#u3#u4#u5#u6#u7){padding-block:4px!important}
 }
+/* owner red-team 2026-12-18 (hat 1): the discount reason sits in the same opened «خصم» box, under the amount (folded away with it) */
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#u0#u1#u2#u3#u4#u5#u6#u7){flex-wrap:wrap!important;height:auto!important}
+html.nx-sale-bar body #nxSaleBar #nxDiscWhy:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9){flex:1 1 100%!important;width:100%;order:9;box-sizing:border-box;height:40px;margin-top:6px;padding:0 12px;border:1px solid #c9d2dc;border-radius:10px;background:#fff;color:#1d1d1f;font:600 15px Cairo,sans-serif}
+html.nx-sale-bar body #nxSaleBar #nxDiscWhy:not(#u0#u1#u2#u3#u4#u5#u6#u7):focus{outline:0;border-color:#0b6ea8;box-shadow:0 0 0 3px rgba(11,110,168,.15)}
+html body #discountControls #nxDiscWhy:not(#u0#u1#u2#u3#u4#u5#u6#u7){width:100%;box-sizing:border-box;min-height:40px;margin-top:6px;padding:0 10px;border:1px solid #c9d2dc;border-radius:8px;font:inherit}
+
+#nxStockKnown:not(#u0#u1#u2#u3#u4#u5#u6){font-size:13px;font-weight:600;color:#566270;margin:6px 0 2px;line-height:1.5}
+#nxAcctBar:not(#u0#u1#u2#u3#u4#u5#u6){display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border:1px solid #dde2e8;border-radius:12px;background:#fff}
+#nxAcctBar:not(#u0#u1#u2#u3#u4#u5#u6) .nx-ab-bk{flex:1 1 auto;font-size:14px;font-weight:600;color:#566270}
+#nxAcctBar[data-bk=old]:not(#u0#u1#u2#u3#u4#u5#u6) .nx-ab-bk,#nxAcctBar[data-bk=none]:not(#u0#u1#u2#u3#u4#u5#u6) .nx-ab-bk{color:#b3261e}
+#nxAcctBar:not(#u0#u1#u2#u3#u4#u5#u6) .btn{min-height:44px;padding:0 16px;font-weight:700}
+#novaExcelExport.nx-ab-hit{outline:3px solid #0a7d33;outline-offset:2px}
+html body #novaPageView.nx-rep>#nxAcctBar:not(#nx0):not(#nx1):not(#nx2){display:flex!important}

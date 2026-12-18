@@ -1311,6 +1311,8 @@
           <input id="novaQrPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="off" value="${escH(phone)}" style="${inp};text-align:left">
           <label for="novaQrName" style="font-size:13px;color:#aab1bb">${en ? "Name" : "الاسم"}</label>
           <input id="novaQrName" autocomplete="off" dir="auto" style="${inp}" value="${escH(name0)}" placeholder="${en ? "Customer name" : "اسم العميل"}">
+          <label for="novaQrLimit" style="font-size:13px;color:#aab1bb">${en ? "Credit limit, EGP (optional)" : "حد الائتمان بالجنيه (اختياري)"}</label>
+          <input id="novaQrLimit" type="number" min="0" step="0.01" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="${en ? "empty = no limit" : "فاضي = بلا حد"}" style="${inp};text-align:left">
           <div id="novaQrErr" role="alert" style="color:#ff8a8f;min-height:18px;font-size:13px"></div>
           <div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary" style="min-height:44px;flex:1">${en ? "Save and attach" : "حفظ وربط بالفاتورة"}</button><button type="button" class="btn btn-secondary" id="novaQrCancel" style="min-height:44px">${en ? "Cancel" : "إلغاء"}</button></div>
         </form>`;
@@ -1331,6 +1333,8 @@
           const p = custPhoneDigits(ph.value), name = nm.value.trim();
           if (p.length < 9 || p.length > 15) { err.textContent = en ? "Mobile number must be 9 to 15 digits." : "رقم الموبايل من 9 إلى 15 رقم."; ph.focus(); return; }
           if (!name) { err.textContent = en ? "Type the customer's name." : "اكتب اسم العميل."; nm.focus(); return; }
+          const lmv = ov.querySelector("#novaQrLimit").value.trim();
+          if (lmv !== "" && !(Number(lmv) >= 0)) { err.textContent = en ? "Credit limit must be 0 or more." : "حد الائتمان لازم يكون صفر أو أكتر."; ov.querySelector("#novaQrLimit").focus(); return; }
           let customer = DEMO_CUSTOMERS.find(c => custPhoneDigits(c.phone) === p);
           if (!customer) {
             customer = { id: "DEMO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), name, phone: p, tier: "جديد", points: 0, visits: 0, pastInvoices: [] };
@@ -1338,6 +1342,7 @@
             if (!saveDemoCustomers()) { DEMO_CUSTOMERS.pop(); err.textContent = en ? "Could not save on this browser." : "تعذر حفظ العميل على هذا المتصفح."; return; }
           }
           close();
+          if (lmv !== "") Promise.resolve(window.novaCreditLimit ? 0 : (window.novaLazy && window.novaLazy.load ? window.novaLazy.load() : 0)).then(() => window.novaCreditLimit.setLimit(customer.id, lmv, "تسجيل عميل")).catch(() => showToast(en ? "Customer saved, but the credit limit was not (needs a manager)." : "العميل اتسجل لكن حد الائتمان ما اتحفظش (محتاج صلاحية مدير).", "error"));
           attachCustomer(customer);
           setSearchMode("PRODUCT");
           showToast((en ? "Customer registered and attached: " : "تم تسجيل العميل وربطه بالفاتورة: ") + customer.name);
@@ -1974,7 +1979,7 @@
           /* SALE-APPLE: first split of a real item — the pharmacist confirms the box once (tablets, strips); saved for this item */
           pop.innerHTML = head + `<form class="nx-pk-setup" novalidate><p>${en ? "Set this item's box once, then sell by strip or tablet." : "اكتب العلبة فيها إيه مرة واحدة، وبعدها تبيع بالشريط أو القرص."}</p>`
             + `<label>${en ? "Tablets in the box" : "أقراص العلبة"}<input id="nxPkTabs" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="${hintTabs}"></label>`
-            + `<label>${en ? "Strips in the box" : "شرايط العلبة"}<input id="nxPkStrips" type="text" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="${en ? "e.g. 2" : "مثلًا 2"}"></label>`
+            + `<label>${en ? "Strips in the box" : "شرايط العلبة"}<input id="nxPkStrips" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="${(window.novaStripsGuess && window.novaStripsGuess(line.name, hintTabs)) || ""}" placeholder="${en ? "e.g. 2" : "مثلًا 2"}"></label>`
             + `<p class="nx-pk-prev" aria-live="polite"></p><p class="nx-pk-err" role="alert"></p><button type="submit" class="btn">${en ? "Save" : "احفظ"}</button></form>`;
         } else if (!divisible) {
           pop.innerHTML = head + `<div class="nova-frac-none">${en ? "This item is sold as a full box only." : "الصنف ده بيتباع علبة كاملة بس."}</div>`;
@@ -3460,6 +3465,18 @@
         return true;
       }
 
+      // owner red-team 2026-12-18: a manual discount needs a written reason (and the cashier's name is saved with it) before the sale is confirmed.
+      async function ensureDiscountReason() {
+        if (!(state.invoiceLines || []).length) return true;
+        const { manualDiscount: md } = recalculateFinancials();
+        const dsc = state.invoiceLines.reduce((s, l) => s + (Number(l.discount) || 0), 0) + (Number(md) || 0);
+        if (!(dsc > 0.004)) { state.discountReason = null; return true; }
+        if (!window.novaDiscWhy) { try { if (window.novaLazy && window.novaLazy.load) await window.novaLazy.load(); } catch (_) { /* checked below */ } }
+        const dw = window.novaDiscWhy, r = String((dw && dw.get()) || '').trim();
+        if (r.length < 3) { showToast(novaEn() ? 'Write the discount reason before confirming.' : 'اكتب سبب الخصم قبل تأكيد البيع.', 'error'); if (dw) dw.focus(); return false; }
+        state.discountReason = r; return true;
+      }
+
       // The approval dialog (app/570) is a lazy screen: load it on demand before asking.
       async function saleApprovalReady() { if (!window.novaSaleApproval) { try { if (window.novaLazy && window.novaLazy.load) await window.novaLazy.load(); } catch (_) { /* checked below */ } } return !!window.novaSaleApproval; }
 
@@ -3493,7 +3510,7 @@
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
         button.textContent = 'جاري حفظ الفاتورة…';
-        return Promise.resolve().then(() => window.novaDelivery && window.novaDelivery.beforeCheckout ? window.novaDelivery.beforeCheckout() : true).then(ok => ok ? ensureOffersReady() : false).then(ok => ok ? ensureControlledCapture() : false).then(ok => ok ? ensureCreditApproval() : false).then(ok => ok ? ensureDiscountApproval() : false).then(ok => ok ? window.novaStock.withLock(confirmPaymentCore) : undefined).catch(() => {
+        return Promise.resolve().then(() => window.novaDelivery && window.novaDelivery.beforeCheckout ? window.novaDelivery.beforeCheckout() : true).then(ok => ok ? ensureOffersReady() : false).then(ok => ok ? ensureControlledCapture() : false).then(ok => ok ? ensureDiscountReason() : false).then(ok => ok ? ensureCreditApproval() : false).then(ok => ok ? ensureDiscountApproval() : false).then(ok => ok ? window.novaStock.withLock(confirmPaymentCore) : undefined).catch(() => {
           showToast(novaEn() ? 'Unable to confirm sale. Check saved invoices before retrying.' : 'تعذر تأكيد البيع. راجع الفواتير المحفوظة قبل المحاولة مرة أخرى.', 'error');
         }).finally(() => {
           state.paymentSubmitting = false;
@@ -3556,6 +3573,7 @@
           ...(tp.credit > 0 && state.creditApproval ? { creditApproval: { approvedBy: state.creditApproval.approvedBy, approverId: state.creditApproval.approverId, unverified: state.creditApproval.unverified, at: state.creditApproval.at } } : {}),
           ...(tp.rounding ? { rounding: tp.rounding } : {}),
           ...(offerDiscount > 0 ? { offers: { discount: offerDiscount, items: offers.lines.map((o, i) => o ? { name: state.invoiceLines[i].name, offer: o.name, discount: o.discount } : null).filter(Boolean), ...(usedCoupon ? { coupon: { code: usedCoupon, discount: offers.coupon.discount } } : {}) } } : {}),
+          ...(state.discountReason ? { discountReason: state.discountReason, discountBy: String((window.novaWho && window.novaWho()) || (window.novaAuth && window.novaAuth.current && (window.novaAuth.current() || {}).name) || '') } : {}),
           ...(state.discountApproval ? { discountApproval: { approvedBy: state.discountApproval.approvedBy, approverId: state.discountApproval.approverId, unverified: state.discountApproval.unverified, at: state.discountApproval.at, pct: state.discountApproval.pct } } : {}),
           ...(tp.cardAmount > 0 ? { cardAuth: window.novaPay.cardAuth(saleKey).id } : {}),
           lines: state.invoiceLines.flatMap(l => {
@@ -3613,7 +3631,7 @@
         state.coupon = '';
         if (state.discountApproval) salePolicy.log('discount', state.discountApproval, { sale: saleKey, pct: state.discountApproval.pct });
         if (saleRecord.creditApproval) salePolicy.log('credit-limit', saleRecord.creditApproval, { sale: saleKey, credit: tp.credit });
-        state.ctrlCapture = null; state.creditApproval = null; state.discountApproval = null;
+        state.ctrlCapture = null; state.creditApproval = null; state.discountApproval = null; state.discountReason = null; try { if (window.novaDiscWhy) window.novaDiscWhy.clear(); } catch (e) {}
         window.novaPay.captureCard(saleKey); window.novaStock.release(saleKey); state.invoiceKey = null;
         try{window.dispatchEvent(new CustomEvent('nova:invoice-completed',{detail:{id:String(invNumber),customer:state.attachedCustomer?.name||'عميل نقدي',items:state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}}))}catch(e){}
         closeCheckout();

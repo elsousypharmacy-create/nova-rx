@@ -62,7 +62,7 @@ for a in $(grep -o '\(src\|href\)="/assets/[A-Za-z0-9._-]*\.\(js\|css\)"' "$WORK
   curl -sS --max-time 30 -H "User-Agent: nova-smoke" "$URL$a" >> "$WORK/all.txt" || true
 done
 MISSING=""
-for m in nxDiscBtn 'عميل نقدي' nxPayMore 'قبل الخصم'; do grep -q "$m" "$WORK/all.txt" || MISSING="$MISSING $m"; done
+for m in nxDiscBtn 'عميل نقدي' nxPayMore 'قبل الخصم' nxDiscWhy nxAcctBar nxStockKnown; do grep -q "$m" "$WORK/all.txt" || MISSING="$MISSING $m"; done
 [ -z "$MISSING" ] || die "smoke: markers missing:$MISSING"
 say "SMOKE ok: R4 markers present in shell + assets"
 say "DEPLOYED $SCRIPT_NAME at $URL (nova-rx-preview untouched)"

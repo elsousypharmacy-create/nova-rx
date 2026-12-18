@@ -84,6 +84,7 @@ try {
     await dsc(page); await page.locator('#uxDiscOne').fill('5'); await page.locator('#uxDiscOne').dispatchEvent('input'); await page.waitForTimeout(250);
     const v = await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(); return { rows: document.querySelectorAll('#invoiceTableBody tr[data-id]').length, bar: r('nxSaleBar').bottom <= innerHeight + 1 && r('nxSaleBar').left > innerWidth / 2, pay: r('btnCheckout').bottom <= innerHeight, disc: !!document.querySelector('#nxPayRem .nx-ps-d') && document.querySelector('#nxPayRem .nx-ps-d').getBoundingClientRect().bottom <= innerHeight + 1}; });
     assert.ok(v.rows >= 10 && v.bar && v.pay && v.disc, 'long invoice: customer line, the discount row of the pay summary and the bar stay in view ' + JSON.stringify(v));
+    await page.locator('#nxDiscWhy').fill('عميل دائم'); await page.waitForTimeout(150); // red-team R6: a manual discount needs a written reason before confirm
     // pay (owner 2026-12-09): no pay window — four rows live in the panel; F9 goes to the cash row, Enter there confirms (empty cash = all cash)
     await s.click(); await page.keyboard.press('F9'); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'nxP_cash', 'F9 focuses the cash row');
