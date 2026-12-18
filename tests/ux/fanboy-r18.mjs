@@ -1,3 +1,4 @@
+// SUPERSEDED IN PART (R19): the empty-invoice asserts here (empty hides discount/pay rows/WhatsApp/usage-print; item state larger than empty) are replaced by tests/ux/fanboy-r19.mjs (zero movement between states, quiet disabled rows).
 // FANBOY-R18 (Nova 9th verdict 8/10, hat = الفان بوي, sale screen, ALL remaining defects in one round): real mouse + keyboard at FB_W x FB_H (1366 and 1920 are the acceptance sizes).
 // Attack 1: the pay column is ONE compact block (gaps <= 12px, no dead space inside, discount full width, short mouse path), «ج.م» beside every amount and never clipped, a quiet empty invoice.
 // Attack 2: every icon has its Arabic name and a 44px target (settings inside the strip), credit-limit field like its neighbours, remove-customer mark 44px+, search placeholder never under the chip.

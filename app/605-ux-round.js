@@ -872,12 +872,15 @@
     if (!s) { s = d.createElement('span'); s.className = 'nx-lbl'; b.appendChild(s); }
     if (s.textContent !== txt) s.textContent = txt;
   }
-  function moreRo(id, txt, from) { // the «المزيد» menu carries what the empty invoice hides
-    var m = $('novaSaleMoreMenu'); if (!m || $(id)) return;
-    var b = d.createElement('button'); b.type = 'button'; b.id = id; b.className = 'nova-more-item nx-more-ro'; b.textContent = txt;
-    b.addEventListener('click', function () { var t = $(from); m.hidden = true; var mb = $('btnSaleMore'); if (mb) mb.setAttribute('aria-expanded', 'false'); if (t) t.click(); });
-    m.insertBefore(b, m.firstChild);
+  function quiet(empty) { // R19: nothing moves between the empty invoice and one with an item: the same controls are always drawn, disabled while the invoice is empty
+    ['btnSaleLabels', 'novaWaBtn'].forEach(function (id) {
+      var b = $(id); if (!b) return;
+      if (empty) { if (b.getAttribute('aria-disabled') !== 'true') b.setAttribute('aria-disabled', 'true'); if (b.getAttribute('tabindex') === null) { b.setAttribute('tabindex', '-1'); b.dataset.nxTi = '1'; } }
+      else { if (b.getAttribute('aria-disabled') === 'true') b.removeAttribute('aria-disabled'); if (b.dataset.nxTi) { b.removeAttribute('tabindex'); delete b.dataset.nxTi; } }
+    });
+    ['discountControls', 'nxPayAdd'].forEach(function (id) { var b = $(id); if (b && b.inert !== empty) b.inert = empty; });
   }
+  d.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('#btnSaleLabels,#novaWaBtn'); if (b && b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   function r18() {
     if (!live()) return;
     var sale = page() === 'sale';
@@ -885,14 +888,19 @@
     var wa = $('novaWaBtn'); if (wa) { var w = wa.querySelector('.wa-lbl'); if (w && !w.textContent.trim()) w.textContent = T('واتساب', 'WhatsApp'); }
     var empty = sale && nLines() === 0; if (H.classList.contains('nx-empty-sale') !== empty) H.classList.toggle('nx-empty-sale', empty);
     listFit();
-    moreRo('nxMoreLbl', T('طباعة الاستعمال', 'Usage labels'), 'btnSaleLabels'); moreRo('nxMoreWa', T('واتساب', 'WhatsApp'), 'novaWaBtn');
+    quiet(empty);
   }
-  function listFit() { // 1024 wide: the result list (720px, anchored at the search box) hung ~53px off the left edge; it now ends 8px inside the screen
+  function listFit() { // the result list never leaves the screen (1024: it hung 53px off the left) and ends on a WHOLE row (no half row at the bottom)
     var b = $('suggestionsBox'); if (!b || !b.classList.contains('open') || !b.getClientRects().length) return;
-    b.style.removeProperty('width'); b.style.removeProperty('max-width');
-    var r = b.getBoundingClientRect(); if (r.left >= 8) return;
-    var z = b.offsetWidth ? r.width / b.offsetWidth : 1, w = Math.max(280, (r.right - 8) / z) + 'px';
-    b.style.setProperty('width', w, 'important'); b.style.setProperty('max-width', w, 'important');
+    ['width', 'max-width', 'max-height'].forEach(function (k) { b.style.removeProperty(k); });
+    var r = b.getBoundingClientRect(), z = b.offsetWidth ? r.width / b.offsetWidth : 1;
+    if (r.left < 8) { var w = Math.max(280, (r.right - 8) / z) + 'px'; b.style.setProperty('width', w, 'important'); b.style.setProperty('max-width', w, 'important'); }
+    var cap = parseFloat(getComputedStyle(b).maxHeight); if (!(cap > 0)) cap = 430;
+    cap = Math.min(cap, (innerHeight - r.top - 12) / z);
+    if (b.scrollHeight <= cap + 1) return;
+    var kids = [].slice.call(b.children), best = 0, pad = b.offsetHeight - b.clientHeight;
+    kids.forEach(function (k) { var e = k.offsetTop + k.offsetHeight; if (e <= cap - pad && e > best) best = e; });
+    if (best > 0) b.style.setProperty('max-height', (best + pad) + 'px', 'important');
   }
   window.addEventListener('resize', listFit);
   d.addEventListener('focusin', reopenList, true); d.addEventListener('click', reopenList, true);
