@@ -3,6 +3,9 @@
 name: Deploy FB preview
 
 on:
+  push:
+    branches: [claude/amazing-babbage-9yfcu3]
+    paths: [".github/workflows/deploy-fb-preview.yml"]
   workflow_dispatch:
     inputs:
       artifact_path:
@@ -37,6 +40,6 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SCRIPT_NAME: nova-rx-fb1218
-          ARTIFACT_PATH: ${{ inputs.artifact_path }}
-          WANT_SHA256: ${{ inputs.sha256 }}
+          ARTIFACT_PATH: ${{ inputs.artifact_path || 'worker/live/nova-rx-preview.fb4r1218.js' }}
+          WANT_SHA256: ${{ inputs.sha256 || 'fd2269345f63281ec991b3cace3cb42818eef8e7abaea640ecb44594c1951fc7' }}
         run: bash .github/scripts/deploy_fb_preview.sh
