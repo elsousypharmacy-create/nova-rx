@@ -18,7 +18,7 @@ if (bar) return;
 cust = el('div', 'nxCustLine'); bar = el('div', 'nxSaleBar');
 seg = el('div', '', 'nx-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'نوع الخصم');
 seg.innerHTML = '<button type="button" data-k="f">جنيه</button><button type="button" data-k="p">% نسبة</button>';
-dbtn = el('button', 'nxDiscBtn'); dbtn.type = 'button'; dbtn.textContent = '+ خصم';
+dbtn = el('button', 'nxDiscBtn'); dbtn.type = 'button'; dbtn.textContent = 'خصم';
 dbtn.addEventListener('click', function () { openDisc(true); });
 seg.addEventListener('click', function (e) {
 var b = e.target.closest('button'), i = $('uxDiscOne'); if (!b || !i) return;
@@ -37,6 +37,8 @@ if (!on) return;
 var i = $('uxDiscOne'), raw = i ? i.value.trim() : '', pct = /%|٪/.test(raw), row = $('discountRow'), amt = $('displayDiscount');
 var k = pct ? 'p' : 'f';
 seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === k)); });
+var v = amt ? parseFloat(amt.textContent.replace(/[^\d.]/g, '')) || 0 : 0, has = v > 0 && !!row && row.style.display !== 'none' && !!i && i.getAttribute('aria-invalid') !== 'true', key = has ? v.toFixed(2) : '';
+if (dbtn.getAttribute('data-v') !== key) { dbtn.setAttribute('data-v', key); dbtn.textContent = 'خصم'; if (has) { dbtn.appendChild(document.createTextNode(' ')); var b2 = document.createElement('bdi'); b2.dir = 'ltr'; b2.textContent = key + ' ج.م'; dbtn.appendChild(b2); } }
 }
 function adopt() { var sn = $('nxShiftNote'); if (on && sn && sn.parentNode !== bar) move(sn, bar, bar.firstChild); }
 var rb = document.querySelector('.customer-sidebar .nova-rail-box');
@@ -62,7 +64,7 @@ if (seg && seg.parentNode) seg.parentNode.removeChild(seg); if (dbtn && dbtn.par
 var lb = $('btnSaleLabels'); if (lb) { if (on) { lb._nx = [lb.getAttribute('title'), lb.getAttribute('aria-label')]; lb.title = 'طباعة الاستعمال'; lb.setAttribute('aria-label', 'طباعة الاستعمال'); } else if (lb._nx) { lb.setAttribute('title', lb._nx[0]); lb.setAttribute('aria-label', lb._nx[1]); } }
 }
 function later() { setTimeout(paint, 0); }
-document.addEventListener('focusout', function (e) { if (on && e.target && e.target.id === 'uxDiscOne' && !e.target.value.trim()) setTimeout(function () { if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.nx-seg')) return; openDisc(false); }, 120); }, true);
+document.addEventListener('focusout', function (e) { if (on && e.target && e.target.closest && e.target.closest('#discountControls')) setTimeout(function () { var a = document.activeElement; if (a && a.closest && a.closest('#discountControls')) return; openDisc(false); }, 120); }, true);
 document.addEventListener('input', function (e) { if (on && e.target && e.target.id === 'uxDiscOne') later(); }, true);
 var rq = false;
 window.addEventListener('resize', function () {

@@ -23,7 +23,7 @@
     seg = el('div', '', 'nx-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'نوع الخصم');
     seg.innerHTML = '<button type="button" data-k="f">جنيه</button><button type="button" data-k="p">% نسبة</button>';
     // round 3 (owner «الزراير في كل حته»): the discount field + switch stay hidden behind one quiet «+ خصم» link until wanted
-    dbtn = el('button', 'nxDiscBtn'); dbtn.type = 'button'; dbtn.textContent = '+ خصم';
+    dbtn = el('button', 'nxDiscBtn'); dbtn.type = 'button'; dbtn.textContent = 'خصم';
     dbtn.addEventListener('click', function () { openDisc(true); });
     seg.addEventListener('click', function (e) {
       var b = e.target.closest('button'), i = $('uxDiscOne'); if (!b || !i) return;
@@ -42,6 +42,9 @@
     var i = $('uxDiscOne'), raw = i ? i.value.trim() : '', pct = /%|٪/.test(raw), row = $('discountRow'), amt = $('displayDiscount');
     var k = pct ? 'p' : 'f';
     seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === k)); });
+    // owner 2026-12-18 (round 4): the field + the ج.م / % switch sit behind ONE button «خصم»; with a discount applied the button shows its value (the amount taken off)
+    var v = amt ? parseFloat(amt.textContent.replace(/[^\d.]/g, '')) || 0 : 0, has = v > 0 && !!row && row.style.display !== 'none' && !!i && i.getAttribute('aria-invalid') !== 'true', key = has ? v.toFixed(2) : '';
+    if (dbtn.getAttribute('data-v') !== key) { dbtn.setAttribute('data-v', key); dbtn.textContent = 'خصم'; if (has) { dbtn.appendChild(document.createTextNode(' ')); var b2 = document.createElement('bdi'); b2.dir = 'ltr'; b2.textContent = key + ' ج.م'; dbtn.appendChild(b2); } }
   }
   // the closed-shift note is created later by the shift watcher (110): take it into the bar whenever it appears
   function adopt() { var sn = $('nxShiftNote'); if (on && sn && sn.parentNode !== bar) move(sn, bar, bar.firstChild); }
@@ -71,7 +74,7 @@
   }
   // after the field's own handler has written the totals (this listener runs first: capture)
   function later() { setTimeout(paint, 0); }
-  document.addEventListener('focusout', function (e) { if (on && e.target && e.target.id === 'uxDiscOne' && !e.target.value.trim()) setTimeout(function () { if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.nx-seg')) return; openDisc(false); }, 120); }, true);
+  document.addEventListener('focusout', function (e) { if (on && e.target && e.target.closest && e.target.closest('#discountControls')) setTimeout(function () { var a = document.activeElement; if (a && a.closest && a.closest('#discountControls')) return; openDisc(false); }, 120); }, true); // focus left the discount box: it folds back into the «خصم» button
   document.addEventListener('input', function (e) { if (on && e.target && e.target.id === 'uxDiscOne') later(); }, true);
   // review: app/110 moves the same parts into the rail when the screen turns (portrait / landscape): put them back in the bar
   var rq = false;

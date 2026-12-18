@@ -76,6 +76,7 @@ try {
     const fold = await page.evaluate(() => { const rs = document.querySelectorAll('#invoiceTableBody tr[data-id]'), r = rs[rs.length - 1].getBoundingClientRect(); return { n: rs.length, vis: r.top >= 0 && r.bottom <= innerHeight }; });
     assert.ok(fold.n >= 12, 'enough lines to pass the fold (' + fold.n + ')'); assert.ok(fold.vis, 'last added line is in view');
     // «نسبة» inside the discount field; breakdown right above the total
+    { const b = page.locator('#nxDiscBtn'); if (await b.isVisible()) await b.click(); } // owner 2026-12-18 (round 4): the discount field sits behind the «خصم» button on the sale bar
     await page.fill('#uxDiscOne', '10%'); await page.press('#uxDiscOne', 'Enter'); await page.waitForTimeout(250);
     const d = await page.evaluate(() => { const k = document.querySelector('.ux-disc-kind').getBoundingClientRect(), i = document.getElementById('uxDiscOne').getBoundingClientRect(), rail = document.querySelector('.customer-sidebar .nova-rail-box').getBoundingClientRect(), sum = document.getElementById('higRailSummary').getBoundingClientRect(), foot = document.querySelector('.nova-rail-foot').getBoundingClientRect(); return { inside: k.left >= i.left && k.right <= i.right, inRail: i.left >= rail.left - 0.5, gap: Math.round(foot.top - sum.bottom) }; });
     assert.ok(d.inside && d.inRail, '«نسبة» sits inside the field, field inside the rail ' + JSON.stringify(d));
