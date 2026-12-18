@@ -65,7 +65,7 @@ atk(0, 'the «تأكيد البيع» button and the delivery switch are fully i
 atk(0, 'the same with the pay rows opened (nothing pushed below the window)', fit.every(f => f[2]), JSON.stringify(fit.map(f => [f[0], f[2]])));
 const g = await geo(); await shot('r10-sale');
 const wide = W >= 1700 && H >= 900;
-if (wide) atk(0, 'wide screen keeps the R10 layout: 1700px+ wide, pay panel full height, big total tile', g.ws.w >= 1700 && g.ws.l <= 120 && g.bar.b >= g.ih - 60 && g.tot >= 46, JSON.stringify(g.ws) + ' bar.b ' + g.bar.b + ' tot ' + g.tot);
+if (wide) atk(0, 'wide screen keeps the R10 layout (R14: 1625px work area), pay panel full height, big total tile', g.ws.w >= 1600 && g.ws.l <= 160 && g.bar.b >= g.ih - 60 && g.tot >= 46, JSON.stringify(g.ws) + ' bar.b ' + g.bar.b + ' tot ' + g.tot);
 else atk(0, 'laptop keeps the old 1200px block and the 340px pay column (nothing zoomed)', g.ws.w <= 1200 && Math.abs(g.bar.w - 340) <= 2 && (g.zoom === '1' || g.zoom === 'normal') && g.conf.b <= g.ih, JSON.stringify(g.ws) + ' bar.w ' + g.bar.w + ' zoom ' + g.zoom);
 const s = page.locator('#mainSearchInput'); await s.click(); await s.fill(''); await s.type('بنادول', { delay: 10 }); await page.waitForSelector('#suggestionsBox .suggestion-item', { state: 'visible' }); await page.waitForTimeout(300);
 const sg = await page.evaluate(() => { const i = document.getElementById('mainSearchInput').getBoundingClientRect(), b = document.getElementById('suggestionsBox').getBoundingClientRect(); return { dy: Math.round(b.top - i.bottom), inL: b.left >= -1, inR: b.right <= innerWidth + 1, inB: b.bottom <= innerHeight + 1 }; });

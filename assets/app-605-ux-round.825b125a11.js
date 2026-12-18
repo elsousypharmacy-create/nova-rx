@@ -716,6 +716,7 @@ function dlvPaint() {
 var k = $('nxDlv'); if (!k) return; var bl = dlvBlocked();
 if (bl) k.setAttribute('aria-disabled', 'true'); else k.removeAttribute('aria-disabled');
 k.classList.toggle('nx-blocked', bl); k.title = bl ? T('ضيف صنف أو اختار عميل الأول', 'Add an item or pick a customer first') : '';
+if (bl) k.setAttribute('data-why', T('ضيف صنف أو عميل', 'Add item or customer')); else k.removeAttribute('data-why');
 var sw = $('novaDlvSwitch'); if (bl && sw && sw.classList.contains('on')) sw.click();
 }
 function money(v) { return (Math.round((Number(v) || 0) * 100) / 100).toFixed(2); }
@@ -732,7 +733,7 @@ if (s) b.setAttribute('aria-label', b.title); else b.removeAttribute('aria-label
 function rcptOpen() {
 var s = window.__nxLastSale; if (!s || !window.novaReceipt) return;
 var busy = nLines() > 0, m = $('receiptModal'), nb = $('btnReceiptNewSale');
-window.novaReceipt.reopenSale(s, { copy: false });
+window.novaReceipt.reopenSale(s);
 if (!busy || !m) return;
 window.__nxRcptOld = 1; if (nb) { if (!nb.__nxT) nb.__nxT = nb.textContent; nb.textContent = T('رجوع للبيعة الجارية', 'Back to the current sale'); }
 if (!m.__nxRO && window.MutationObserver) { m.__nxRO = 1; new MutationObserver(function () { if (!m.classList.contains('active')) { window.__nxRcptOld = 0; if (nb && nb.__nxT) nb.textContent = nb.__nxT; } }).observe(m, { attributes: true, attributeFilter: ['class'] }); }
@@ -742,6 +743,12 @@ window.addEventListener('keydown', function (e) {
 if ((e.key !== 'F2' && e.key !== 'F4') || !window.__nxRcptOld) return;
 var m = $('receiptModal'); if (!m || !m.classList.contains('active') || !nLines()) return;
 e.preventDefault(); e.stopImmediatePropagation(); var x = $('btnCloseReceipt'); if (x) x.click();
+}, true);
+d.addEventListener('click', function (e) {
+var pb = e.target && e.target.closest && e.target.closest('#btnPrintReceiptBtn'), R = window.novaReceipt, cur = R && R.current && R.current();
+if (!pb || !cur || !H.classList.contains('nx-sale-bar')) return;
+e.preventDefault(); e.stopImmediatePropagation(); var P = window.__nxPrinted = window.__nxPrinted || {}, again = cur.copy || P[cur.sale.number], r = again ? R.reprint() : R.print();
+if (r && r.ok) P[cur.sale.number] = 1;
 }, true);
 d.addEventListener('click', function (e) {
 var k = e.target && e.target.closest && e.target.closest('#nxDlv'); if (!k || !dlvBlocked()) return;

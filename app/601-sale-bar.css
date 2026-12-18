@@ -1016,10 +1016,21 @@ html.nx-sale-bar body #nxSaleBar #nxRcpt:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#
 html.nx-sale-bar body #nxSaleBar #nxRcpt:disabled:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){color:#6b7280!important;background:#f2f2f4!important;cursor:default}
 html.nx-sale-bar body #nxSaleBar #nxRcpt:not(:disabled):hover:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#eef6f0!important;border-color:#157a3d!important}
 /* FANBOY-R13 (Nova 7/10, sale screen): 1) «توصيل للعميل» is off (faded, a message when pressed) on an empty invoice with no customer; 2) «إيصال آخر بيعة» names the sale (number + amount) on a second line; 3) while a new sale is being made the old receipt is a quiet, borderless grey line next to «تأكيد البيع» (never a second white button competing with it) */
-html.nx-sale-bar body #nxSaleBar #nxDlv[aria-disabled="true"]:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){opacity:.55;cursor:not-allowed;background:#f2f2f4!important}
 html.nx-sale-bar body #nxSaleBar #nxRcpt:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){flex-direction:column;gap:3px;line-height:1.15!important;padding:0 12px}
 html.nx-sale-bar body #nxSaleBar #nxRcpt>.nx-rc-t:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){font:700 15px/1.15 Cairo,sans-serif}
 html.nx-sale-bar body #nxSaleBar #nxRcpt>.nx-rc-s:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){font:600 13px/1.15 Cairo,sans-serif;color:#566270;font-variant-numeric:tabular-nums}
 html.nx-sale-bar body #nxSaleBar #nxRcpt.nx-quiet:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:transparent!important;border:1px solid transparent!important;color:#566270!important;font-weight:600!important;box-shadow:none!important}
 html.nx-sale-bar body #nxSaleBar #nxRcpt.nx-quiet>.nx-rc-t:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){font-weight:600;font-size:14px}
 html.nx-sale-bar body #nxSaleBar #nxRcpt.nx-quiet:not(:disabled):hover:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#eef0f3!important;border-color:#d5dbe3!important}
+/* FANBOY-R14 (Nova 7.5/10, sale screen) 1) the blocked «توصيل للعميل» row is clearly another kind of control (dashed grey frame, no switch, an amber note beside the name that says what to do) instead of a faded copy of the live one; 2) the receipt window has ONE print button (the duplicate «إعادة طباعة نسخة» is hidden, «طباعة» prints the original the first time and a marked copy after that); 3) on 1920 the work area is 1625px wide (was 1750: 100px less empty panel on the left of the rows) and the pay rows, summary, delivery and confirm are one group at the bottom (the empty gap was between the pay rows and the summary: cash box to confirm is ~110-230px shorter) */
+html.nx-sale-bar body #nxSaleBar #nxDlv.nx-blocked:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#eceff3!important;border:1.5px dashed #8d98a6!important;color:#4b5563!important;cursor:not-allowed;gap:8px}
+html.nx-sale-bar body #nxSaleBar #nxDlv.nx-blocked>i:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){display:none!important}
+html.nx-sale-bar body #nxSaleBar #nxDlv.nx-blocked>span:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){flex:0 1 auto!important}
+html.nx-sale-bar body #nxSaleBar #nxDlv.nx-blocked::after{content:attr(data-why);margin-inline-start:auto;padding:5px 10px;border-radius:9px;background:#fff4e5;border:1px solid #f2c27a;color:#7a4a00;font:700 12.5px/1.2 Cairo,sans-serif;white-space:nowrap;flex:0 0 auto}
+html.nx-sale-bar body #nxSaleBar #nxDlv.nx-blocked>span:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){white-space:nowrap}
+html.nx-sale-bar body #receiptModal #btnReprintReceipt:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){display:none!important}
+html.nx-sale-bar body #receiptModal #btnPrintReceiptBtn:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#157a3d!important;border-color:#157a3d!important;color:#fff!important;font-weight:700!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11)::before{order:2!important}
+@media (min-width:1700px) and (min-height:900px){
+html.nx-sale-bar body .pos-root .main-workspace:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){max-width:1300px!important}
+}

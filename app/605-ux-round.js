@@ -775,6 +775,7 @@
     var k = $('nxDlv'); if (!k) return; var bl = dlvBlocked();
     if (bl) k.setAttribute('aria-disabled', 'true'); else k.removeAttribute('aria-disabled');
     k.classList.toggle('nx-blocked', bl); k.title = bl ? T('ضيف صنف أو اختار عميل الأول', 'Add an item or pick a customer first') : '';
+    if (bl) k.setAttribute('data-why', T('ضيف صنف أو عميل', 'Add item or customer')); else k.removeAttribute('data-why'); /* the reason sits beside the name (Nova 5th verdict) */
     var sw = $('novaDlvSwitch'); if (bl && sw && sw.classList.contains('on')) sw.click(); /* an empty invoice with no customer cannot stay on «توصيل» */
   }
   function money(v) { return (Math.round((Number(v) || 0) * 100) / 100).toFixed(2); }
@@ -791,7 +792,7 @@
   function rcptOpen() { /* an old receipt opened while a new sale is being made must not be able to wipe that sale (F2 / F4 on the receipt would start a new invoice) */
     var s = window.__nxLastSale; if (!s || !window.novaReceipt) return;
     var busy = nLines() > 0, m = $('receiptModal'), nb = $('btnReceiptNewSale');
-    window.novaReceipt.reopenSale(s, { copy: false });
+    window.novaReceipt.reopenSale(s); /* a sale that was printed before opens as a copy */
     if (!busy || !m) return;
     window.__nxRcptOld = 1; if (nb) { if (!nb.__nxT) nb.__nxT = nb.textContent; nb.textContent = T('رجوع للبيعة الجارية', 'Back to the current sale'); }
     if (!m.__nxRO && window.MutationObserver) { m.__nxRO = 1; new MutationObserver(function () { if (!m.classList.contains('active')) { window.__nxRcptOld = 0; if (nb && nb.__nxT) nb.textContent = nb.__nxT; } }).observe(m, { attributes: true, attributeFilter: ['class'] }); }
@@ -801,6 +802,12 @@
       if ((e.key !== 'F2' && e.key !== 'F4') || !window.__nxRcptOld) return;
       var m = $('receiptModal'); if (!m || !m.classList.contains('active') || !nLines()) return;
       e.preventDefault(); e.stopImmediatePropagation(); var x = $('btnCloseReceipt'); if (x) x.click(); /* the sale in progress stays as it is */
+    }, true);
+    d.addEventListener('click', function (e) { /* ONE print button in the receipt window: the first press prints the original, a press on a copy view or after a print prints a marked copy (the old second button is hidden) */
+      var pb = e.target && e.target.closest && e.target.closest('#btnPrintReceiptBtn'), R = window.novaReceipt, cur = R && R.current && R.current();
+      if (!pb || !cur || !H.classList.contains('nx-sale-bar')) return;
+      e.preventDefault(); e.stopImmediatePropagation(); var P = window.__nxPrinted = window.__nxPrinted || {}, again = cur.copy || P[cur.sale.number], r = again ? R.reprint() : R.print();
+      if (r && r.ok) P[cur.sale.number] = 1;
     }, true);
     d.addEventListener('click', function (e) {
       var k = e.target && e.target.closest && e.target.closest('#nxDlv'); if (!k || !dlvBlocked()) return;
