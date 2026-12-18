@@ -47,6 +47,18 @@
   function fire(e) { e.dispatchEvent(new Event('input', { bubbles: true })); }
   function setv(id, v) { var e = $(id); e.value = v > 0 ? v.toFixed(2) : ''; fire(e); }
   function rem() { return Math.round((tot() - others() - (manual ? n('cash') : need())) * 100) / 100; }
+  // owner 2026-12-18: ONE reason why the sale can't be confirmed (empty = valid = green). Shown inside the grey confirm button.
+  function why() {
+    var E = false; try { E = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {}
+    var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) return E ? 'Add an item first' : 'ضيف صنف الأول';
+    var sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0;
+    if (sub > 0 && !(tot() > 0)) return E ? 'Discount is more than the total' : 'خصم أكبر من الإجمالي';
+    var r = rem(); return r > 0 ? (E ? 'Remaining ' + r.toFixed(2) + ' EGP' : 'باقي ' + r.toFixed(2) + ' جنيه') : '';
+  }
+  function paintGo() { var w = why(), wi = cb.querySelector('.nx-why'); if (w) { if (!wi) { wi = d.createElement('i'); wi.className = 'nx-why'; cb.appendChild(wi); } if (wi.textContent !== w) wi.textContent = w; cb.setAttribute('data-why', w); } else cb.removeAttribute('data-why'); if (w && !cb.disabled) cb.setAttribute('aria-disabled', 'true'); else cb.removeAttribute('aria-disabled'); }
+  var pingT = 0; // a press that can't go through answers at once: the reason inside the button flashes (nothing moves)
+  function ping() { var t = Date.now(); if (t - pingT < 250) return; pingT = t; cb.classList.remove('nx-ping'); void cb.offsetWidth; cb.classList.add('nx-ping'); setTimeout(function () { cb.classList.remove('nx-ping'); }, 400); }
+  cb.addEventListener('pointerdown', function () { if (cb.disabled || cb.getAttribute('aria-disabled') === 'true') ping(); }, true); // a native-disabled button fires no click, only pointerdown
   function push() { // rows -> the four fields of the payment window
     setv('inputCardAmount', n('card')); setv('inputCreditAmount', cust() ? n('credit') : 0); setv('nxWalletAmt', n('wallet'));
     var c = $('inputCashReceived'); c.value = (manual ? n('cash') : need()).toFixed(2); fire(c);
@@ -61,6 +73,7 @@
     re.innerHTML = !(T > 0) ? '' : (ds > 0 ? L('الإجمالي قبل الخصم', sub.toFixed(2)) + L('الخصم', '− ' + ds.toFixed(2), 'nx-ps-d') : '') + L('الإجمالي', T.toFixed(2), 'nx-ps-t') + L('المدفوع', pd.toFixed(2)) +
       (r === 0 ? '' : L(r > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(r).toFixed(2), r > 0 ? 'nx-ps-s' : 'nx-ps-c'));
     re.className = (T > 0 ? 'nx-sum ' : '') + (r > 0 ? 'nx-short' : r < 0 ? 'nx-change' : '');
+    paintGo();
   }
   function reset() { manual = false; picked = false; if (window.__nxWp) window.__nxWp();
     ['cash', 'card', 'credit', 'wallet'].forEach(function (k) { $('nxP_' + k).value = ''; }); [].forEach.call(box.querySelectorAll('.nx-pp-w input'), function (x) { x.value = ''; }); if (wref) wref.value = ''; sv.ref = ''; render(); }
@@ -136,8 +149,9 @@
     }, 30);
   }
   function confirmSale() {
-    if (busy || cb.disabled || !(tot() > 0)) return;
-    if (rem() > 0) { var re = $('nxPayRem'); re.classList.add('nx-short'); re.classList.remove('nx-shake'); void re.offsetWidth; re.classList.add('nx-shake'); var e = $('nxP_cash'); e.focus(); return; }
+    if (busy) return;
+    if (why()) { ping(); if (tot() > 0 && rem() > 0) { var e = $('nxP_cash'); e.focus(); } return; } // owner 2026-12-18: the reason is in the button; no shake, nothing moves
+    if (cb.disabled) return;
     want = 1; busy = 1; H.classList.add('nx-hidepay'); window.__nxGo = 1; cb.click(); window.__nxGo = 0;
     setTimeout(function () { if (want && !m.classList.contains('active')) fin(); }, 4000); // refused (gate, expired stock, role): the core says why
   }
@@ -168,6 +182,7 @@
   function cchip() { var n = d.querySelector('#nxCustLine .nx-rail-name[data-ncc=name]'); if (n) { var t = (n.textContent || '').replace(/^(د.|دs|dr.?)s*/i, '').trim(); n.parentNode.setAttribute('data-i', t.charAt(0)); } }
   window.addEventListener('resize', cplace);
   var cl = $('nxCustLine'); if (cl) new MutationObserver(function () { render(); cplace(); requestAnimationFrame(cchip); }).observe(cl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] }); // a customer attached/removed anywhere: show or hide the credit row
+  new MutationObserver(paintGo).observe(cb, { attributes: true, attributeFilter: ['disabled'] }); var itb = $('invoiceTableBody'); if (itb) new MutationObserver(paintGo).observe(itb, { childList: true });
   render(); nxAct();
   var cbT = $('btnCheckout'); if (cbT) cbT.title = 'تأكيد البيع (F9)';
   function ensureDlv() {

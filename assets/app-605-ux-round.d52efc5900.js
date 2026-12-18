@@ -134,6 +134,7 @@ function shiftBan(on) {
 var b = $('nxShiftBan'), inp = $('mainSearchInput'), main = d.querySelector('.pos-root main.main-workspace');
 var closed = on && !shiftOpen();
 d.body.classList.toggle('nx-shift-closed', closed);
+var lock = closed && H.classList.contains('nx-sale-bar'); if (main) [].forEach.call(main.children, function (c) { if (c.id !== 'nxShiftBan' && c.inert !== lock) c.inert = lock; });
 if (closed) {
 if (!b && main) {
 b = d.createElement('div'); b.id = 'nxShiftBan'; b.setAttribute('role', 'status');

@@ -1,0 +1,100 @@
+// FANBOY-R1 (owner 2026-12-18, locked brief): desktop 1920 mouse acceptance for the three first-round defects.
+// 1 closed shift = «افتح الوردية» is the only colored decision, everything else under the top bar is faded and not pressable;
+//   open + empty invoice = confirm grey.
+// 2 a press that cannot go through answers at once with the reason inside the button (nothing moves); windows, menus and search results fade in 180ms.
+// 3 «تأكيد البيع» is green only for a valid sale (an item, paid >= total, discount < total); otherwise grey with ONE reason inside it.
+// Scenario: بانادول اكسترا 2 x 54 + فيتامين سي 55 = 163, discount 13, paid 200 (change 50), partial return 49.69, shift close with difference 0.00;
+// discount 999 on 49 and paid 1 on 49 stay grey with their reason. The price list is the repo snapshot plus 3 synthetic items (test data only).
+// Run: python3 -m http.server 8765 &  NOVA_URL=http://127.0.0.1:8765/ node tests/ux/fanboy-r1.mjs
+import { chromium } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+const BASE = (process.env.NOVA_URL || process.env.NOVA_UX_URL || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
+const snap = JSON.parse(readFileSync(new URL('../../data/emergency-stock.json', import.meta.url), 'utf8'));
+snap.items.push({ code: '9900001', namear: 'بانادول اكسترا 24 قرص', price: 54, units: 200 }, { code: '9900002', namear: 'فيتامين سي 1000 فوار', price: 55, units: 200 }, { code: '9900003', namear: 'صنف اختبار تسعة واربعين', price: 49, units: 200 });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, locale: 'ar-EG', serviceWorkers: 'block' });
+await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(new URL(BASE).origin) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort(); });
+const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
+await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
+await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
+await page.goto(BASE + 'index.html#sale');
+await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 });
+await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
+
+let fails = 0; const ok = (n, c, d = '') => { console.log((c ? 'PASS ' : 'FAIL ') + n + (d ? '  ' + d : '')); if (!c) fails++; };
+const GREEN = 'rgb(21, 122, 61)', GREY = 'rgb(209, 209, 214)';
+const COUNT = () => { const sel = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[tabindex]:not([tabindex="-1"]),[onclick]'; const out = [], vw = innerWidth, vh = innerHeight;
+  for (const el of new Set(document.querySelectorAll(sel))) { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue; const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh) continue;
+    let h = false; for (let p = el; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (s.display === 'none' || s.visibility === 'hidden' || p.hidden || p.getAttribute('aria-hidden') === 'true') { h = true; break; } } if (h) continue;
+    const t = document.elementFromPoint(Math.min(vw - 1, Math.max(0, r.left + r.width / 2)), Math.min(vh - 1, Math.max(0, r.top + r.height / 2))); if (!t || !(t === el || el.contains(t) || t.contains(el))) continue;
+    let inert = false; for (let q = el; q; q = q.parentElement) if (q.inert) inert = true;
+    const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(cs.backgroundColor); const colored = !!m && Math.max(+m[1], +m[2], +m[3]) - Math.min(+m[1], +m[2], +m[3]) > 60;
+    out.push({ name: (el.getAttribute('aria-label') || el.innerText || el.value || el.placeholder || '').trim().replace(/\s+/g, ' ').slice(0, 28), dis: !!(el.disabled || el.readOnly || inert || el.getAttribute('aria-disabled') === 'true' || cs.pointerEvents === 'none'), colored }); }
+  return out; };
+const btn = () => page.evaluate(() => { const c = document.getElementById('btnCheckout'), r = c.getBoundingClientRect(), w = c.querySelector('.nx-why'), rd = document.getElementById('nxPayRem'); return { bg: getComputedStyle(c).backgroundColor, why: c.getAttribute('data-why'), shown: !!(w && w.getClientRects().length), text: w ? w.textContent : '', aria: c.getAttribute('aria-disabled'), h: Math.round(r.height), total: document.getElementById('displayGrandTotal').textContent.trim(), rem: rd ? rd.innerText.replace(/\s+/g, ' ') : '' }; });
+const clickBtn = async () => { const b = await page.locator('#btnCheckout').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+const rects = () => page.evaluate(() => { const o = {}; let i = 0; for (const e of document.body.querySelectorAll('*')) { const r = e.getBoundingClientRect(); if (!r.width && !r.height) continue; if (e.closest('#toastContainer')) continue; o[i++ + e.tagName + e.id] = [r.x, r.y, r.width, r.height].map(Math.round).join(','); } return o; });
+const moved = (a, b) => Object.keys(a).filter(k => a[k] !== b[k]).length;
+const ping = () => page.evaluate(() => ({ cls: document.getElementById('btnCheckout').classList.contains('nx-ping'), n: document.getAnimations().filter(a => a.animationName === 'nxWhy').length }));
+const salesN = () => page.evaluate(() => window.novaSales.list().length);
+const add = async q => { const s = page.locator('#mainSearchInput'); await s.click(); await s.fill(''); await s.type(q, { delay: 10 }); await page.waitForSelector('#suggestionsBox .suggestion-item', { timeout: 5000 }); await page.keyboard.press('Enter'); await page.waitForTimeout(250); };
+const fade = () => page.evaluate(() => document.getAnimations().filter(a => a.animationName === 'nxIn').map(a => a.effect.getTiming().duration));
+
+// 1 closed shift
+let l = await page.evaluate(COUNT), en = l.filter(x => !x.dis);
+ok('closed: 9 pressable (top bar 8 + «افتح الوردية»), rest faded', en.length === 9 && en.some(x => x.name === 'افتح الوردية'), `clickable=${l.length} enabled=${en.length}`);
+ok('closed: one colored decision', en.filter(x => x.colored).length === 1);
+const faded = await page.evaluate(() => [...document.querySelectorAll('main.main-workspace>:not(#nxShiftBan)')].filter(e => e.getClientRects().length).every(e => +getComputedStyle(e).opacity < 1 && getComputedStyle(e).pointerEvents === 'none' && e.inert));
+ok('closed: everything under the top bar is faded, not pressable (mouse + keyboard)', faded);
+for (const sel of ['#nxInvBtn', '#btnSaleMore', '#btnAddLoyalty', '#nxDlv', '#btnSaleLabels']) { const b = await page.locator(sel).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
+ok('closed: presses on faded controls do nothing', await page.evaluate(() => getComputedStyle(document.getElementById('novaSaleMoreMenu')).display === 'none' && !document.getElementById('nxDlv').classList.contains('on') && location.hash === '#sale'));
+await page.evaluate(() => { window.__nxIn = []; addEventListener('animationstart', e => { if (e.animationName === 'nxIn') window.__nxIn.push(getComputedStyle(e.target).animationDuration); }, true); });
+await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(100);
+ok('open-shift window fades in 180ms', (await page.evaluate(() => window.__nxIn)).includes('0.18s'));
+await page.waitForTimeout(500); await page.keyboard.type('500'); await page.keyboard.press('Enter'); await page.waitForTimeout(1200);
+// open + empty
+l = await page.evaluate(COUNT); en = l.filter(x => !x.dis); let b = await btn();
+ok('open+empty: no colored decision; confirm grey with «ضيف صنف الأول», still 64px', en.filter(x => x.colored).length === 0 && b.bg === GREY && b.text === 'ضيف صنف الأول' && b.shown && b.h === 64, JSON.stringify(b));
+let r1 = await rects(); await clickBtn(); await page.waitForTimeout(60); let p = await ping(); await page.waitForTimeout(500);
+ok('empty: pressing confirm answers at once, nothing moves', p.cls && p.n >= 1 && moved(r1, await rects()) === 0, JSON.stringify(p));
+// scenario 163
+const n0 = await salesN(); await add('بانادول اكسترا'); await add('بانادول اكسترا'); await add('فيتامين سي 1000');
+b = await btn(); ok('163: 2x54 + 55 = 163.00, valid (all cash) = green, no reason', b.total === '163.00 ج.م' && b.bg === GREEN && !b.why, JSON.stringify(b));
+const di = page.locator('#uxDiscOne'); await di.click(); await di.fill('13'); await di.press('Tab'); await page.waitForTimeout(300); await page.locator('#nxP_cash').fill('200'); await page.waitForTimeout(300);
+b = await btn(); ok('163: discount 13, paid 200 -> total 150.00, change 50.00, green', b.total === '150.00 ج.م' && /الباقي للعميل 50.00/.test(b.rem) && b.bg === GREEN && !b.why, JSON.stringify(b));
+await clickBtn(); await page.waitForTimeout(1500);
+const last = await page.evaluate(() => { const s = window.novaSales.list().slice(-1)[0]; return [s.subtotal, s.discount, s.total, s.received, s.change].join(','); });
+ok('163: sale saved (163,13,150,200,50)', (await salesN()) === n0 + 1 && last === '163,13,150,200,50', last);
+await page.getByRole('button', { name: 'إغلاق' }).first().click().catch(() => {}); await page.waitForTimeout(300);
+// 999 on 49
+const n1 = await salesN(); await add('صنف اختبار تسعة');
+await di.click(); await di.fill('999'); await di.press('Tab'); await page.waitForTimeout(300); b = await btn();
+ok('discount 999 on 49: reason inside the grey button', b.bg === GREY && b.text === 'خصم أكبر من الإجمالي' && b.shown && b.aria === 'true' && b.h === 64, JSON.stringify(b));
+r1 = await rects(); await clickBtn(); await page.waitForTimeout(60); p = await ping(); await page.waitForTimeout(500);
+ok('discount 999: pressing confirm answers at once, no sale, nothing moves', p.cls && p.n >= 1 && (await salesN()) === n1 && moved(r1, await rects()) === 0);
+await page.locator('#mainSearchInput').click(); await page.keyboard.press('F9'); await page.keyboard.press('F9'); await page.waitForTimeout(80);
+ok('discount 999: F9 twice sells nothing', (await salesN()) === n1);
+// paid 1 on 49
+await di.click(); await di.fill(''); await di.press('Tab'); await page.waitForTimeout(250); await page.locator('#nxP_cash').fill('1'); await page.waitForTimeout(300); b = await btn();
+ok('paid 1 on 49: «باقي 48.00 جنيه» inside the grey button + المتبقي 48.00 in the summary', b.bg === GREY && b.text === 'باقي 48.00 جنيه' && /المتبقي 48.00/.test(b.rem) && b.h === 64, JSON.stringify(b));
+await clickBtn(); await page.waitForTimeout(60); p = await ping();
+ok('paid 1: pressing confirm answers at once, no sale', p.cls && (await salesN()) === n1);
+await page.locator('#nxP_cash').fill('49'); await page.waitForTimeout(300); b = await btn(); ok('paid 49 on 49: green again, reason gone', b.bg === GREEN && !b.why && !b.shown);
+await page.locator('#mainSearchInput').click(); await page.locator('#mainSearchInput').press('F4'); await page.waitForTimeout(150);
+ok('clear-invoice window fades in 180ms', (await fade()).includes(180));
+await page.locator('#novaInvoiceActionDialog button[data-action="clear"]').click(); await page.waitForTimeout(400);
+// fades: menu, results, customer list
+await page.locator('#btnSaleMore').click(); await page.waitForTimeout(40); ok('⋯ menu fades in 180ms', (await fade()).includes(180)); await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+const si = page.locator('#mainSearchInput'); await si.click(); await si.type('صنف', { delay: 15 }); await page.waitForTimeout(40); ok('search results fade in 180ms', (await fade()).includes(180)); await si.fill(''); await page.waitForTimeout(250);
+// return 49.69 + shift close
+await page.getByRole('button', { name: 'الحسابات' }).first().click(); await page.waitForTimeout(500); await page.getByRole('button', { name: 'الفواتير والمرتجعات' }).first().click(); await page.waitForTimeout(800);
+await page.getByRole('button', { name: 'مرتجع', exact: true }).first().click(); await page.waitForTimeout(40); ok('return window fades in 180ms', (await fade()).includes(180)); await page.waitForTimeout(300);
+await page.locator('.nova-return-overlay button', { hasText: '+' }).first().click(); await page.waitForTimeout(250); await page.locator('.nova-return-overlay .nova-chip', { hasText: 'رجوع العميل' }).click(); await page.waitForTimeout(400);
+ok('return of one Panadol = 49.69', /49\.69/.test(await page.evaluate(() => document.getElementById('novaRetAmount').innerText)));
+await page.locator('#novaRetOk').click(); await page.waitForTimeout(1200);
+await page.getByRole('button', { name: 'الوردية' }).first().click(); await page.waitForTimeout(800);
+ok('drawer expected 600.31 (500 + 150 - 49.69)', /المتوقع في الدرج 600\.31/.test(await page.evaluate(() => document.getElementById('novaPageView').innerText.replace(/\s+/g, ' '))));
+await page.locator('#novaShiftCount').fill('600.31'); await page.waitForTimeout(300); await page.locator('#novaShiftDo').click(); await page.waitForTimeout(1000);
+ok('shift closed with difference 0.00', /الفرق\s*0\.00/.test(await page.evaluate(() => document.getElementById('novaPageView').innerText.replace(/\s+/g, ' '))));
+ok('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+await browser.close(); console.log(fails ? 'FAILED ' + fails : 'ALL PASS'); process.exit(fails ? 1 : 0);
