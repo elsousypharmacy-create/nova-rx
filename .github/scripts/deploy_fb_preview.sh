@@ -57,12 +57,18 @@ for n in $(seq 1 12); do
 done
 say "HTTP $URL/ -> $CODE"
 [ "$CODE" = 200 ] || die "smoke: no 200"
-cp "$WORK/live.html" "$WORK/all.txt"
-for a in $(grep -o '\(src\|href\)="/assets/[A-Za-z0-9._-]*\.\(js\|css\)"' "$WORK/live.html" | sed 's/^[a-z]*="//; s/"$//' | sort -u); do
-  curl -sS --max-time 30 -H "User-Agent: nova-smoke" "$URL$a" >> "$WORK/all.txt" || true
+MISSING=" x"
+for try in 1 2 3 4 5 6; do
+  curl -sS -o "$WORK/live.html" --max-time 30 -H "User-Agent: nova-smoke" -H "Cache-Control: no-cache" "$URL/" || true
+  cp "$WORK/live.html" "$WORK/all.txt"
+  for a in $(grep -o '\(src\|href\)="/assets/[A-Za-z0-9._-]*\.\(js\|css\)"' "$WORK/live.html" | sed 's/^[a-z]*="//; s/"$//' | sort -u); do
+    curl -sS --max-time 30 -H "User-Agent: nova-smoke" -H "Cache-Control: no-cache" "$URL$a" >> "$WORK/all.txt" || true
+  done
+  MISSING=""
+  for m in nxDiscBtn 'عميل نقدي' nxPayMore 'قبل الخصم' nxDiscWhy nxAcctBar nxStockKnown; do grep -q "$m" "$WORK/all.txt" || MISSING="$MISSING $m"; done
+  [ -z "$MISSING" ] && break
+  say "smoke try $try: markers missing:$MISSING (new version still spreading); waiting"; sleep 15
 done
-MISSING=""
-for m in nxDiscBtn 'عميل نقدي' nxPayMore 'قبل الخصم' nxDiscWhy nxAcctBar nxStockKnown; do grep -q "$m" "$WORK/all.txt" || MISSING="$MISSING $m"; done
 [ -z "$MISSING" ] || die "smoke: markers missing:$MISSING"
-say "SMOKE ok: R4 markers present in shell + assets"
+say "SMOKE ok: R4 + R6 markers present in shell + assets"
 say "DEPLOYED $SCRIPT_NAME at $URL (nova-rx-preview untouched)"

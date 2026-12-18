@@ -1,5 +1,5 @@
 # Manual deploy of the FANBOY preview artifact to a SEPARATE Worker `nova-rx-fb1218` (branch preview for the owner).
-# Never touches nova-rx-preview or the pharmacy link; no bindings, no merge. Start: Actions > "Deploy FB preview" > Run workflow.
+# (Smoke check retries while a new version spreads.) Never touches nova-rx-preview or the pharmacy link; no bindings, no merge. Start: Actions > "Deploy FB preview" > Run workflow.
 name: Deploy FB preview
 
 on:
