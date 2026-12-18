@@ -1566,3 +1566,6 @@ html[data-nova-theme=light] #needsStateBox .pur-slow{color:#4b5563}
 html[data-nova-theme=light] #needsStateBox .needs-error-card{background:#fff;border-color:#e2e6ec}
 html[data-nova-theme=light] #needsStateBox .needs-error-card .load-error{color:#9a3412}
 html body .needs-cnt b.nx-unk:not(#u0#u1#u2#u3#u4#u5#u6){color:#6e6e73!important;font-size:13px!important;font-weight:600!important}
+.needs-step-val{cursor:text}
+.needs-step-in{width:56px;min-width:56px;height:44px;box-sizing:border-box;text-align:center;font:800 14px inherit;font-variant-numeric:tabular-nums;border:1.5px solid #3d8fb3;border-radius:8px;background:#fff;color:#14181d;padding:0 4px}
+.needs-step-in:focus{outline:0;box-shadow:0 0 0 3px rgba(11,110,168,.18)}

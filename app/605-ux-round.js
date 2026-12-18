@@ -83,7 +83,8 @@
       '<div>' + tr('الفرع', 'Branch') + ': ' + esc(phBranch) + '</div><div>' + tr('الكاشير', 'Cashier') + ': ' + esc(cashier) + '</div><div>' + tr('وقت الإغلاق', 'Closing time') + ': ' + esc(closeAt) + '</div></div>';
     var sig = '<div class="nova-dr-sigs" data-dr="signatures"><div><span>' + tr('توقيع الكاشير', 'Cashier signature') + '</span><i></i></div><div><span>' + tr('توقيع المراجع / المدير', 'Reviewer / manager signature') + '</span><i></i></div></div>';
     var vat = dd.sales > 0 ? dd.vat * dd.net / dd.sales : dd.vat; // the tax inside what stayed sold (returns take their share back)
-    var rows = r(tr('إجمالي قبل الخصم', 'Total before discount'), money((Number(dd.sales) || 0) + (Number(discOf(dd)) || 0))) + r(tr('خصومات', 'Discounts'), money(discOf(dd))) + r(tr('مبيعات بعد الخصم', 'Sales after discount'), money(dd.sales)) + r(tr('مرتجعات', 'Returns'), money(dd.returns)) + r('<b>' + tr('صافي', 'Net') + '</b>', '<b>' + money(dd.net) + '</b>') +
+    var voidFrom = (function () { var st = J('nova-rx-shift-v1', {}) || {}, now = new Date(); if (isShift) { if (+st.openedAt) return +st.openedAt; var op = (J('nova-rx-shift-opens-v1', []) || []).filter(function (x) { return x && lc0 && String(x.closingId) === String(lc0.id); })[0]; return (op && +op.openedAt) || 0; } return dd.per === 'week' ? Date.now() - 7 * 864e5 : dd.per === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1).getTime() : new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); })();
+    var rows = r(tr('إجمالي قبل الخصم', 'Total before discount'), money((Number(dd.sales) || 0) + (Number(discOf(dd)) || 0))) + r(tr('خصومات', 'Discounts'), money(discOf(dd))) + window.novaVoidRow(voidFrom, tr, money) + r(tr('مبيعات بعد الخصم', 'Sales after discount'), money(dd.sales)) + r(tr('مرتجعات', 'Returns'), money(dd.returns)) + r('<b>' + tr('صافي', 'Net') + '</b>', '<b>' + money(dd.net) + '</b>') +
       r(tr('نقدي', 'Cash'), money(dd.split.cash)) + r(tr('بطاقة', 'Card'), money(dd.split.card)) + r(tr('آجل', 'Credit'), money(dd.split.credit)) +
       r(tr('رصيد الافتتاح', 'Opening float'), money(dd.float)) + floatFixes().map(function (x) { return r(tr('تصحيح رصيد البداية', 'Opening float fix') + ' <small>' + esc((window.NovaFmt ? window.NovaFmt.formatDateTime(new Date(x.at)) : new Date(x.at).toLocaleString())) + ' — ' + esc(x.reason) + (x.by ? ' — ' + esc(x.by) : '') + '</small>', money(x.from) + ' ← ' + money(x.to)); }).join('') + (dd.cashReturns !== dd.returns ? r(tr('مرتجعات نقدية', 'Cash returns'), money(-dd.cashReturns)) : '') +
       r(tr('تحصيل مديونيات نقدًا', 'Cash debt collections'), money(dd.cashDebt)) + (dd.cashOut ? r(tr('مصروفات وسداد من الدرج', 'Paid out of drawer'), money(-dd.cashOut)) : '') +
@@ -602,6 +603,133 @@
     var nm = String(name || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }), m = /(?:^|[^\d])(\d{1,2})\s*(?:شريط|شرايط|شرائط|strips?)/i.exec(nm);
     return m && Number(m[1]) >= 2 && Number(m[1]) < tabs && tabs % Number(m[1]) === 0 ? String(Number(m[1])) : '';
   };
+
+  /* ---------- red-team R8 (2026-12-18) ---------- */
+  /* cashier hat: Arabic-Indic digits (٠-٩ ۰-۹ ٫) typed on an Arabic keyboard into any number box are written as normal digits instead of being dropped silently */
+  (function () {
+    var AD = '٠١٢٣٤٥٦٧٨٩', PD = '۰۱۲۳۴۵۶۷۸۹';
+    function fix(v) { return String(v).replace(/[٠-٩۰-۹]/g, function (c) { var i = AD.indexOf(c); return String(i >= 0 ? i : PD.indexOf(c)); }).replace(/[٫،]/g, '.').replace(/٬/g, ''); }
+    var RX = /[٠-٩۰-۹٫]/;
+    function num(t) { return t && t.tagName === 'INPUT' && t.type === 'number'; }
+    d.addEventListener('beforeinput', function (e) { if (!num(e.target) || !e.data || !RX.test(e.data)) return; e.preventDefault(); d.execCommand('insertText', false, fix(e.data)); }, true);
+    d.addEventListener('paste', function (e) { var t = e.target, x = e.clipboardData && e.clipboardData.getData('text'); if (!num(t) || !x || !RX.test(x)) return; e.preventDefault(); d.execCommand('insertText', false, fix(x).replace(/[^\d.\-]/g, '')); }, true);
+  })();
+  /* owner hat: an item taken off the invoice before the sale (the ×, qty 0, «مسح الفاتورة») leaves a trace: who, what, how much; counted in the shift / day report.
+     No approval is asked (owner decision CART-DEL-FREE): this only writes it down. A sale, a parked invoice or a resumed one is not a removal. */
+  var VK = 'nova-rx-voids-v1', vPrev = null, vSold = 0, vHolds = -1, vSales = -1;
+  window.addEventListener('nova:invoice-completed', function () { vSold = Date.now(); });
+  function dLines() { var x = J('nova-rx-active-invoice-v1', null); return x && Array.isArray(x.lines) ? x.lines : []; }
+  function holdsN() { var h = J('nova-rx-holds-v1', []); return Array.isArray(h) ? h.length : Object.keys(h || {}).length; }
+  function voidTick() {
+    var cur = dLines(), hn = holdsN(), sn = 0, by = {};
+    try { sn = window.novaSales ? (window.novaSales.listRO || window.novaSales.list)().length : 0; } catch (e) {}
+    cur.forEach(function (l) { by[l.lineId] = 1; });
+    if (vPrev && Date.now() - vSold > 4000 && hn === vHolds && sn === vSales) {
+      var gone = vPrev.filter(function (l) { return !by[l.lineId]; });
+      if (gone.length) {
+        var log = J(VK, []) || [], who1 = String((J('nova-rx-shift-v1', {}) || {}).cashier || ''), at = Date.now();
+        gone.forEach(function (l) { log.push({ at: at, cashier: who1, name: String(l.name || '').slice(0, 80), qty: Number(l.qty) || 0, total: Math.round((Number(l.qty) || 0) * (Number(l.price) || 0) * 100) / 100 }); });
+        try { localStorage.setItem(VK, JSON.stringify(log.slice(-300))); } catch (e) {}
+      }
+    }
+    vPrev = cur; vHolds = hn; vSales = sn;
+  }
+  function voidsFrom(from) { return (J(VK, []) || []).filter(function (x) { return x && +x.at >= from; }); }
+  window.novaVoidRow = function (from, tr, money) {
+    var v = voidsFrom(from); if (!v.length) return '';
+    var tot = v.reduce(function (a, x) { return a + (Number(x.total) || 0); }, 0);
+    return '<tr data-voids><td>' + tr('أصناف اتشالت قبل البيع', 'Items removed before the sale') + ' <small>(' + v.length + ')</small></td><td>' + money(tot) + '</td></tr>';
+  };
+  /* owner / cashier hat: closing the shift with an invoice still open says so on the close card (the items are not sold) */
+  function openInvNote() {
+    var pn = $('novaShiftClose'), n = $('nxOpenInv'); if (!pn || pn.dataset.shiftState !== 'open') { if (n) n.remove(); return; }
+    var body = $('novaShiftOpenBody'), c = dLines().length; if (!body) return;
+    if (!c) { if (n) n.remove(); return; }
+    if (!n) { n = d.createElement('p'); n.id = 'nxOpenInv'; n.className = 'nx-openinv'; n.setAttribute('role', 'status'); var w = $('nxShiftWho'); if (w && w.parentNode === body) w.insertAdjacentElement('afterend', n); else body.insertBefore(n, body.firstChild); }
+    var t = T('في فاتورة لسه مفتوحة (' + c + ' صنف) ما اتباعتش: كملها أو امسحها قبل التقفيل.', 'An invoice is still open (' + c + ' items), not sold: finish or clear it before closing.');
+    if (n.textContent !== t) n.textContent = t;
+  }
+  /* competitor hat: help without a phone number (owner decision): the app version, and one button that copies what support needs (no customer names, no amounts) */
+  var jsErr = []; window.addEventListener('error', function (e) { if (jsErr.length < 5) jsErr.push(String(e.message || e.error || '').slice(0, 120)); });
+  function supportText(build) {
+    var st = J('nova-rx-shift-v1', {}) || {}, lb = J('nova-rx-last-backup-v1', null), ts = lb && (lb.at || lb.ts || lb.time || lb.createdAt), n = 0;
+    try { n = (window.novaSales.listRO || window.novaSales.list)().length; } catch (e) {}
+    return ['NOVA Rx — بيانات المشكلة', 'build: ' + build, 'time: ' + new Date().toISOString(), 'page: ' + (location.hash || '#') + ' · ' + innerWidth + 'x' + innerHeight,
+      'online: ' + (navigator.onLine ? 'yes' : 'no'), 'shift: ' + (st.openedAt ? 'open' : 'closed'), 'sales on this device: ' + n,
+      'last backup: ' + (ts ? new Date(+ts || ts).toISOString() : 'none'), 'errors: ' + (jsErr.length ? jsErr.join(' | ') : 'none')].join('\n');
+  }
+  function suppCard() {
+    var pg = $('novaPageView'), grid = pg && pg.querySelector('.nova-settings-grid'); if (!grid || !grid.getAttribute('data-secs') || !$('novaAboutCard') || $('nxSupport')) return;
+    var c = d.createElement('div'); c.className = 'nova-setting-card nx-supp'; c.id = 'nxSupport';
+    c.innerHTML = '<h3>' + T('الدعم والمساعدة', 'Help and support') + '</h3><div class="nx-supp-m" data-nx-build></div><p class="nx-supp-m">' +
+      T('قناة الدعم المباشرة لسه ما اتحددتش. لو حصلت مشكلة: دوس «انسخ بيانات المشكلة» وابعتها لمسؤول النظام.', 'No direct support channel is set yet. If something goes wrong: press “Copy problem details” and send it to your system admin.') +
+      '</p><div class="nx-supp-a"><button type="button" class="btn btn-secondary" data-nx-copy>' + T('انسخ بيانات المشكلة', 'Copy problem details') + '</button></div><p class="nx-supp-s" role="status" data-nx-cs></p>';
+    var ab = $('novaAboutCard'); /* Settings shows one section at a time: the card lives in «عن النظام», next to the version card, and follows that section's show / hide */
+    c.setAttribute('data-sec', 'about'); if (ab && ab.parentNode === grid) { c.classList.toggle('nova-sec-hide', ab.classList.contains('nova-sec-hide')); ab.insertAdjacentElement('afterend', c); } else { c.classList.add('nova-sec-hide'); grid.appendChild(c); }
+    var build = 'dev'; try { caches.keys().then(function (k) { var m = k.filter(function (x) { return /^nova-rx-shell/.test(x); }).sort().pop(); if (m) { build = m.replace(/^nova-rx-shell-/, ''); } c.querySelector('[data-nx-build]').textContent = T('النسخة: ', 'Version: ') + build; }, function () {}); } catch (e) {}
+    c.querySelector('[data-nx-build]').textContent = T('النسخة: ', 'Version: ') + build;
+    c.querySelector('[data-nx-copy]').addEventListener('click', function () {
+      var tx = supportText(build), st = c.querySelector('[data-nx-cs]');
+      function ok() { st.textContent = T('اتنسخت ✓ (من غير أسماء عملاء ولا مبالغ). الصقها في رسالة لمسؤول النظام.', 'Copied ✓ (no customer names, no amounts). Paste it into a message to your admin.'); }
+      function fb() { var ta = d.createElement('textarea'); ta.value = tx; ta.readOnly = true; ta.className = 'nx-supp-ta'; c.appendChild(ta); ta.select(); try { d.execCommand('copy'); } catch (e) {} st.textContent = T('انسخ النص اللي ظهر تحت وابعته لمسؤول النظام.', 'Copy the text shown below and send it to your admin.'); }
+      try { navigator.clipboard.writeText(tx).then(ok, fb); } catch (e) { fb(); }
+    });
+  }
+  /* fanboy hat: the search placeholder is never cut mid-word: the full text when it fits, else a shorter one (same meaning), else «بحث» */
+  var phBusy = 0;
+  function phFit() {
+    var i = $('mainSearchInput'); if (!i || phBusy || !i.clientWidth) return;
+    var cur = i.getAttribute('placeholder') || '', full = i.dataset.nxPh;
+    if (full === undefined || (cur !== i.dataset.nxPhSet && cur !== full)) { full = i.dataset.nxPh = cur; }
+    var cs = getComputedStyle(i), cv = phFit.cv || (phFit.cv = d.createElement('canvas').getContext('2d')); cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var room = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4, pick = full;
+    if (full && cv.measureText(full).width > room) {
+      var bar = /باركود/.test(full), opts = bar ? [T('باركود أو اسم الدواء', 'Barcode or name'), T('بحث', 'Search')] : [T('بحث', 'Search')];
+      pick = opts[opts.length - 1]; for (var k = 0; k < opts.length; k++) if (cv.measureText(opts[k]).width <= room) { pick = opts[k]; break; }
+    }
+    if (pick !== cur) { phBusy = 1; i.setAttribute('placeholder', pick); i.dataset.nxPhSet = pick; phBusy = 0; }
+  }
+  window.addEventListener('resize', phFit);
+  /* ---------- red-team R9 (2026-12-18): the rest of the program ---------- */
+  function say(m, kind) { try { if (typeof window.novaToast === 'function') { window.novaToast(m); return; } } catch (e) {} var tc = $('toastContainer'); if (tc) { var n = d.createElement('div'); n.className = 'toast ' + (kind || 'info'); n.textContent = m; tc.appendChild(n); } }
+  /* settings hat (owner): a settings box that is cleared or typed out of range never leaves the box showing one number and the program using another */
+  (function () {
+    var LIM = { novaVatRate: [0, 100, 'نسبة الضريبة', 'VAT rate', 1], /* the tax rate is never «rounded» to 100: out of range keeps the old rate */ novaNearExpiryDays: [0, 3650, 'أيام قرب الانتهاء', 'Near-expiry days'] };
+    d.addEventListener('focusin', function (e) { var t = e.target; if (t && LIM[t.id]) t.dataset.nxLast = t.value; });
+    d.addEventListener('change', function (e) {
+      var t = e.target, l = t && LIM[t.id]; if (!l) return;
+      var raw = String(t.value).trim(), n = Number(raw);
+      if (raw === '' || !isFinite(n)) { e.stopImmediatePropagation(); t.value = t.dataset.nxLast || ''; say(T('اكتب رقم في «' + l[2] + '» (من ' + l[0] + ' لـ ' + l[1] + '). الرقم القديم فضل زي ما هو.', 'Type a number for “' + l[3] + '” (' + l[0] + ' to ' + l[1] + '). The old value was kept.'), 'error'); return; }
+      if (l[4] && (n < l[0] || n > l[1])) { e.stopImmediatePropagation(); t.value = t.dataset.nxLast || ''; say(T('«' + l[2] + '» لازم تكون من ' + l[0] + ' لـ ' + l[1] + '. الرقم القديم فضل زي ما هو.', '“' + l[3] + '” must be ' + l[0] + ' to ' + l[1] + '. The old value was kept.'), 'error'); return; }
+      var c = Math.min(l[1], Math.max(l[0], n));
+      if (c !== n) { t.value = String(c); say(T('«' + l[2] + '» لازم تكون من ' + l[0] + ' لـ ' + l[1] + ': اتظبطت على ' + c + '.', '“' + l[3] + '” must be ' + l[0] + ' to ' + l[1] + ': set to ' + c + '.'), 'error'); }
+    }, true);
+  })();
+  /* shift hat (cashier): a counted amount the program cannot use (negative, absurd, fractions of a piastre) says so in words instead of «أدخل المبلغ المعدود» and a silent refusal */
+  function countMsg(raw) {
+    raw = String(raw || '').trim(); if (raw === '') return '';
+    var n = Number(raw);
+    if (!isFinite(n) || n < 0) return T('المبلغ المعدود لازم يكون صفر أو أكتر.', 'The counted amount must be zero or more.');
+    if (n > 10000000) return T('المبلغ المعدود كبير بزيادة (أكتر من 10 مليون): راجع العدّ.', 'The counted amount is too large (over 10 million): check the count.');
+    if (!/^\d+(\.\d{1,2})?$/.test(raw)) return T('اكتب المبلغ بالجنيه والقروش بس (رقمين بعد الفاصلة).', 'Type pounds and piastres only (two digits after the dot).');
+    return '';
+  }
+  d.addEventListener('input', function (e) { var t = e.target; if (!t || t.id !== 'novaShiftCount') return; setTimeout(function () { var m = countMsg(t.value), df = $('novaShiftDiff'); if (m && df) { df.textContent = m; df.setAttribute('data-nx-bad', '1'); } else if (df) df.removeAttribute('data-nx-bad'); }, 0); });
+  d.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#novaShiftDo'), c = $('novaShiftCount'); if (!b || !c) return; var m = String(c.value).trim() === '' ? T('اكتب المبلغ اللي عديته في الدرج الأول.', 'Type the cash you counted in the drawer first.') : countMsg(c.value); if (m) { say(m, 'error'); try { c.focus(); c.select(); } catch (x) {} } }, true);
+  /* accounts hat (owner): a profit or cost of «0.00» while no cost was ever recorded reads «غير معروف» (the warning stays) */
+  function profitUnknown() {
+    [].forEach.call(d.querySelectorAll('#novaPageView .nova-kpi[data-kpi="profit"], #novaPageView .nova-od-tile[data-od-card="profit-today"]'), function (t) {
+      if (!/مفيش تكلفة متسجلة/.test(t.textContent || '')) return;
+      var v = t.querySelector('strong, .nova-od-val'); if (v && /^\s*0(\.0+)?\s/.test(v.textContent)) { v.textContent = T('غير معروف', 'Unknown'); v.classList.add('nx-unk'); }
+    });
+    var warn = d.querySelector('#novaPageView .nps-warn, #novaPageView [class*=nps-note]'), page2 = $('novaPageView');
+    if (page2 && /الربح والهامش محسوبين على 0 صنف من/.test(page2.textContent || '')) {
+      [].forEach.call(page2.querySelectorAll('.nps-kpi'), function (k) { var l = k.querySelector('.nps-kpi-lbl'), v = k.querySelector('.nps-kpi-val'); if (l && v && /^(التكلفة|مجمل الربح)$/.test(l.textContent.trim()) && /^\s*0(\.0+)?\s/.test(v.textContent)) { v.textContent = T('غير معروف', 'Unknown'); v.classList.add('nx-unk'); } });
+      [].forEach.call(page2.querySelectorAll('table'), function (tb) { var hd = (tb.querySelector('thead') || {}).textContent || ''; if (/التاريخ/.test(hd) && /الربح/.test(hd) && !/الصنف/.test(hd)) [].forEach.call(tb.querySelectorAll('tbody tr'), function (r) { var c = r.lastElementChild; if (c && /^\s*0(\.0+)?\s/.test(c.textContent)) c.textContent = '—'; }); }); // the per-day profit table too
+      [].forEach.call(page2.querySelectorAll('tbody tr'), function (r) { if (!r.querySelector('.nps-badge')) return; [3, 4].forEach(function (i) { var c = r.children[i]; if (c && /^\s*0(\.0+)?\s/.test(c.textContent)) c.textContent = '—'; }); });
+    }
+  }
+  setInterval(function () { voidTick(); openInvNote(); suppCard(); phFit(); profitUnknown(); }, 700);
 
   function start() {
     receiptClose(); amtBoxes(); doneNear(); doneSafe();

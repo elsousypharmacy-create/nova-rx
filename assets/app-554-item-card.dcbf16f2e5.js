@@ -794,6 +794,7 @@ try { var avNow = window.novaStock && window.novaStock.available(key); totalOnHa
 }
 
 var timeline = buildTimeline(key, lots, catalogStock);
+var stockUnk = !lots.length && !Number.isFinite(catalogStock);
 var diff = Math.abs(timeline.finalBalance - totalOnHand);
 var hasDiff = lots.length > 0 && diff > 0.01;
 
@@ -862,8 +863,8 @@ tlHtml += '<p class="nova-ic-note">يتم عرض أحدث ' + String(MAX_TIMELIN
 }
 
 var checkHtml = '<div class="nova-ic-check">'
-+ '<span>الرصيد حسب الحركة: <strong dir="ltr">' + esc(fmtQty(timeline.finalBalance)) + '</strong></span>'
-+ '<span>الرصيد الحالي: <strong dir="ltr">' + esc(fmtQty(totalOnHand)) + '</strong></span>'
++ '<span>الرصيد حسب الحركة: <strong dir="ltr">' + (stockUnk ? 'غير معروف' : esc(fmtQty(timeline.finalBalance))) + '</strong></span>'
++ '<span>الرصيد الحالي: <strong dir="ltr">' + (stockUnk ? 'غير معروف' : esc(fmtQty(totalOnHand))) + '</strong></span>'
 + (hasDiff ? '<span class="nova-ic-warn">فيه فرق — راجع الجرد</span>' : '')
 + (!lots.length ? '<span class="nova-ic-note">' + (Number.isFinite(catalogStock) ? 'الرصيد من قائمة الأصناف ناقص المبيعات (الصنف ده مالوش تشغيلات مسجلة).' : 'رصيد الصنف ده مش متسجل بالتشغيلات، فالحركة للعلم بس.') + '</span>' : '')
 + '</div>';
@@ -951,7 +952,7 @@ dlg.innerHTML = ''
 + '    <div class="nova-ic-meta">'
 + '      <span>الباركود: <strong dir="ltr">' + esc(product.barcode || product.code || '—') + '</strong></span>'
 + '      <span>السعر: <strong dir="ltr">' + esc(fmtCost(product.price || 0)) + '</strong></span>'
-+ '      <span>الرصيد الحالي: <strong dir="ltr" data-ic-onhand>' + esc(fmtQty(totalOnHand)) + '</strong></span>'
++ '      <span>الرصيد الحالي: <strong dir="ltr" data-ic-onhand>' + (stockUnk ? 'غير معروف' : esc(fmtQty(totalOnHand))) + '</strong></span>'
 + '      <span>عدد التشغيلات: <strong dir="ltr">' + String(lots.length) + '</strong></span>'
 + '    </div>'
 + '  </div>'

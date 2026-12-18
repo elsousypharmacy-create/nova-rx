@@ -844,6 +844,8 @@ function normSearch(s) {
     .trim();
 }
 
+function skel(s) { return String(s || '').replace(/[اويى]/g, ''); } // Arabic words only, the long vowels dropped: spelling variants meet
+
 function parseSnapshotCatalog() {
   try {
     const raw = localStorage.getItem('nova-stock-snapshot-v1');
@@ -956,6 +958,7 @@ function searchCatalog(query, limit = 6) {
   const q = normSearch(query);
   if (!q) return [];
   const tokens = q.split(' ').filter(Boolean);
+  const qSkel = skel(q);
   const catalog = getCombinedCatalog();
   const inListKeys = new Set(items.map(i => i.key));
   const inListNames = new Set(items.map(i => normSearch(i.name)));
@@ -966,11 +969,14 @@ function searchCatalog(query, limit = 6) {
     const nameN = normSearch(item.name);
     const enN = normSearch(item.nameEn);
     const hay = `${nameN} ${enN} ${codeN} ${gtinN}`;
+    const nameSkel = skel(nameN), enSkel = skel(enN);
 
     let score = 0;
     if ((gtinN && gtinN === q) || (codeN && codeN === q)) score = 100;
     else if (nameN.startsWith(q) || enN.startsWith(q)) score = 80;
     else if (nameN.includes(q) || enN.includes(q)) score = 65;
+    else if (qSkel.length >= 3 && (nameSkel.split(' ')[0] === qSkel || enSkel.split(' ')[0] === qSkel)) score = 70; // red-team R9: بنادول = بانادول (long vowels left out)
+    else if (qSkel.length >= 3 && (nameSkel.includes(qSkel) || enSkel.includes(qSkel))) score = 55;
     else if (tokens.length > 1 && tokens.every(t => hay.includes(t))) score = 50;
     else if ((codeN && codeN.includes(q)) || (gtinN && gtinN.includes(q))) score = 45;
 
@@ -1882,6 +1888,36 @@ if ($('rows')) {
     } else if (act === 'offers' || act === 'compare') {
       openOffers(item);
     }
+  });
+}
+
+// red-team R9 (cashier / competitor): the quantity can be TYPED (tap the number): 24 boxes were 23 taps on «+». 0 removes the line (with the undo), a bad value keeps the old one.
+if ($('rows')) {
+  $('rows').addEventListener('click', e => {
+    const em = e.target.closest('[data-qty-val]');
+    if (!em || em.tagName !== 'EM') return;
+    const row = em.closest('tr[data-key]');
+    const item = row && items.find(i => i.key === row.dataset.key);
+    if (!item) return;
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.inputMode = 'numeric'; inp.className = 'needs-step-in'; inp.value = String(item.qty);
+    inp.setAttribute('aria-label', 'اكتب الكمية المطلوبة');
+    em.replaceWith(inp); inp.focus(); inp.select();
+    let done = false;
+    const apply = ok => {
+      if (done) return; done = true;
+      const t = normSearch(inp.value), n = /^\d{1,4}$/.test(t) ? Number(t) : NaN; // digits only: «abc», «-3», «2.5», «99999» keep the old quantity
+      if (ok && Number.isInteger(n) && n >= 0) {
+        if (n === 0) { removeItemWithUndo(item.key); return; }
+        item.qty = n; item.unallocated = n; working.qtyOverrides[item.key] = n;
+        const addRef = working.addedItems.find(a => a.key === item.key);
+        if (addRef) addRef.qty = n;
+        saveWorking();
+      }
+      renderKeep();
+    };
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); apply(true); } else if (ev.key === 'Escape') { ev.preventDefault(); apply(false); } });
+    inp.addEventListener('blur', () => apply(true));
   });
 }
 
