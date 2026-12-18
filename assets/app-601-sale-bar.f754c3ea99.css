@@ -913,3 +913,10 @@ html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9
 html.nx-sale-bar body #nxSaleBar #nxRcpt:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){order:52!important;display:flex!important;align-items:center;justify-content:center;width:100%!important;box-sizing:border-box;flex:0 0 auto!important;height:var(--nx-rh,44px)!important;min-height:var(--nx-rh,44px)!important;margin:0!important;padding:0 14px;border:1px solid #c9d2dc!important;border-radius:12px!important;background:#fff!important;color:#1d1d1f!important;font:700 15px/1 Cairo,sans-serif!important;cursor:pointer;position:sticky;bottom:0;z-index:3}
 html.nx-sale-bar body #nxSaleBar #nxRcpt:disabled:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){color:#6b7280!important;background:#f2f2f4!important;cursor:default}
 html.nx-sale-bar body #nxSaleBar #nxRcpt:not(:disabled):hover:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#eef6f0!important;border-color:#157a3d!important}
+html.nx-sale-bar body #nxSaleBar #nxDlv[aria-disabled="true"]:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){opacity:.55;cursor:not-allowed;background:#f2f2f4!important}
+html.nx-sale-bar body #nxSaleBar #nxRcpt:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){flex-direction:column;gap:3px;line-height:1.15!important;padding:0 12px}
+html.nx-sale-bar body #nxSaleBar #nxRcpt>.nx-rc-t:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){font:700 15px/1.15 Cairo,sans-serif}
+html.nx-sale-bar body #nxSaleBar #nxRcpt>.nx-rc-s:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){font:600 13px/1.15 Cairo,sans-serif;color:#566270;font-variant-numeric:tabular-nums}
+html.nx-sale-bar body #nxSaleBar #nxRcpt.nx-quiet:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:transparent!important;border:1px solid transparent!important;color:#566270!important;font-weight:600!important;box-shadow:none!important}
+html.nx-sale-bar body #nxSaleBar #nxRcpt.nx-quiet>.nx-rc-t:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){font-weight:600;font-size:14px}
+html.nx-sale-bar body #nxSaleBar #nxRcpt.nx-quiet:not(:disabled):hover:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#eef0f3!important;border-color:#d5dbe3!important}

@@ -729,7 +729,7 @@
       [].forEach.call(page2.querySelectorAll('tbody tr'), function (r) { if (!r.querySelector('.nps-badge')) return; [3, 4].forEach(function (i) { var c = r.children[i]; if (c && /^\s*0(\.0+)?\s/.test(c.textContent)) c.textContent = '—'; }); });
     }
   }
-  setInterval(function () { voidTick(); openInvNote(); suppCard(); phFit(); profitUnknown(); toastHook(); rcptEnsure(); }, 700);
+  setInterval(function () { voidTick(); openInvNote(); suppCard(); phFit(); profitUnknown(); toastHook(); rcptEnsure(); dlvPaint(); rcptPaint(); }, 700);
 
   /* ---------- Nova committee 2026-12-18 (hat 4, sale screen): the «تم البيع» card closes with a visible button on every width, leaves by itself
      (at most 4.5 s, even while the mouse rests on it), leaves when the page changes or Esc is pressed, and is never left on the
@@ -767,9 +767,46 @@
   }
   function toastHook() { var c = $('toastContainer'); if (!c || c.__nxTS || !window.MutationObserver) return; c.__nxTS = 1; new MutationObserver(function () { toastSpot(); [150, 400, 900].forEach(function (ms) { setTimeout(toastSpot, ms); }); }).observe(c, { childList: true }); toastSpot(); } /* retries: the shift dialog is still closing when its message arrives */
   /* Nova 3rd verdict: «الإيصال» of the last sale stays in ONE fixed place under «تأكيد البيع» after the card has gone (the card's own button lived 4.5 s) */
+  /* Nova 4th verdict: delivery needs something to deliver (an item) or someone to deliver to (a customer); the receipt button names the sale (number + amount) and stays quiet while a new sale is being made */
+  function nLines() { try { return (window.novaCartLines && window.novaCartLines().length) || 0; } catch (e) { return 0; } }
+  function hasCust() { var box = $('customerSelectedBox'), nm = $('custCardName'); return !!box && box.style.display !== 'none' && !!nm && !!nm.textContent.trim(); }
+  function dlvBlocked() { return nLines() === 0 && !hasCust(); }
+  function dlvPaint() {
+    var k = $('nxDlv'); if (!k) return; var bl = dlvBlocked();
+    if (bl) k.setAttribute('aria-disabled', 'true'); else k.removeAttribute('aria-disabled');
+    k.classList.toggle('nx-blocked', bl); k.title = bl ? T('ضيف صنف أو اختار عميل الأول', 'Add an item or pick a customer first') : '';
+    var sw = $('novaDlvSwitch'); if (bl && sw && sw.classList.contains('on')) sw.click(); /* an empty invoice with no customer cannot stay on «توصيل» */
+  }
+  function money(v) { return (Math.round((Number(v) || 0) * 100) / 100).toFixed(2); }
   function rcptPaint() {
     var b = $('nxRcpt'), s = window.__nxLastSale; if (!b) return;
-    b.disabled = !s; b.title = s ? T('إيصال آخر بيعة (' + String(s.number || '') + ')', 'Last sale receipt (' + String(s.number || '') + ')') : T('لسه ما فيش بيع في الوردية دي', 'No sale yet');
+    var busy = nLines() > 0, k = (s ? s.number + '|' + money(s.total) : '-') + '|' + busy + '|' + en();
+    b.disabled = !s; b.classList.toggle('nx-quiet', busy && !!s);
+    if (b.__k === k) return; b.__k = k;
+    var no = s ? String(s.number || '').replace(/[<>&]/g, '') : '', amt = s ? money(s.total) + ' ' + T('ج.م', 'EGP') : '';
+    b.innerHTML = '<span class="nx-rc-t">' + T('إيصال آخر بيعة', 'Last sale receipt') + '</span>' + (s ? '<small class="nx-rc-s"><bdi dir="ltr">' + no + '</bdi> · <bdi dir="ltr">' + amt + '</bdi></small>' : '');
+    b.title = s ? T('إيصال آخر بيعة ' + no + ' بمبلغ ' + amt, 'Last sale ' + no + ', ' + amt) : T('لسه ما فيش بيع في الوردية دي', 'No sale yet');
+    if (s) b.setAttribute('aria-label', b.title); else b.removeAttribute('aria-label');
+  }
+  function rcptOpen() { /* an old receipt opened while a new sale is being made must not be able to wipe that sale (F2 / F4 on the receipt would start a new invoice) */
+    var s = window.__nxLastSale; if (!s || !window.novaReceipt) return;
+    var busy = nLines() > 0, m = $('receiptModal'), nb = $('btnReceiptNewSale');
+    window.novaReceipt.reopenSale(s, { copy: false });
+    if (!busy || !m) return;
+    window.__nxRcptOld = 1; if (nb) { if (!nb.__nxT) nb.__nxT = nb.textContent; nb.textContent = T('رجوع للبيعة الجارية', 'Back to the current sale'); }
+    if (!m.__nxRO && window.MutationObserver) { m.__nxRO = 1; new MutationObserver(function () { if (!m.classList.contains('active')) { window.__nxRcptOld = 0; if (nb && nb.__nxT) nb.textContent = nb.__nxT; } }).observe(m, { attributes: true, attributeFilter: ['class'] }); }
+  }
+  function dlvHook() {
+    window.addEventListener('keydown', function (e) {
+      if ((e.key !== 'F2' && e.key !== 'F4') || !window.__nxRcptOld) return;
+      var m = $('receiptModal'); if (!m || !m.classList.contains('active') || !nLines()) return;
+      e.preventDefault(); e.stopImmediatePropagation(); var x = $('btnCloseReceipt'); if (x) x.click(); /* the sale in progress stays as it is */
+    }, true);
+    d.addEventListener('click', function (e) {
+      var k = e.target && e.target.closest && e.target.closest('#nxDlv'); if (!k || !dlvBlocked()) return;
+      e.preventDefault(); e.stopImmediatePropagation(); if (typeof window.novaToast === 'function') window.novaToast(T('ضيف صنف أو اختار عميل الأول عشان التوصيل', 'Add an item or pick a customer first for delivery'));
+    }, true);
+    [['invoiceTableBody', { childList: true }], ['customerSelectedBox', { attributes: true, attributeFilter: ['style'] }], ['custCardName', { childList: true, characterData: true, subtree: true }]].forEach(function (x) { var e = $(x[0]); if (e && window.MutationObserver) new MutationObserver(function () { dlvPaint(); rcptPaint(); }).observe(e, x[1]); });
   }
   function rcptGeo() { /* the three bottom rows are pinned with sticky offsets that must equal their real flow distances (gap and margins change with the screen height), so the offsets are measured, not guessed */
     var ft = d.querySelector('#nxSaleBar .invoice-footer'), dl = $('nxDlv'), cb = $('btnCheckout'), rc = $('nxRcpt'); if (!ft || !dl || !cb || !rc || !cb.getClientRects().length) return;
@@ -781,7 +818,7 @@
     var cb = $('btnCheckout'), box = cb && cb.parentNode; if (!cb || !live() || !box || !$('nxSaleBar') || !$('nxSaleBar').contains(cb)) return;
     var b = $('nxRcpt'); if (b && b.parentNode === box) { rcptGeo(); return; } if (b) b.remove();
     b = d.createElement('button'); b.type = 'button'; b.id = 'nxRcpt'; b.textContent = T('إيصال آخر بيعة', 'Last sale receipt');
-    b.addEventListener('click', function () { var s = window.__nxLastSale; if (s && window.novaReceipt) window.novaReceipt.reopenSale(s, { copy: false }); });
+    b.addEventListener('click', rcptOpen);
     cb.insertAdjacentElement('afterend', b); rcptPaint(); rcptGeo();
   }
   window.addEventListener('resize', function () { setTimeout(rcptGeo, 60); });
@@ -803,7 +840,7 @@
   }
 
   function start() {
-    receiptClose(); amtBoxes(); doneNear(); doneSafe(); doneGuard();
+    receiptClose(); amtBoxes(); doneNear(); doneSafe(); doneGuard(); dlvHook();
     if (live() && /^#delivery/.test(location.hash) && window.novaDelivery) setTimeout(function () { window.novaDelivery.show(); }, 0);
     tick(); setInterval(tick, 1000);
     new MutationObserver(soon).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active-page', 'data-shift-state'] });

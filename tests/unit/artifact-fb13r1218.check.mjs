@@ -1,0 +1,138 @@
+// Preview artifact fb13r1218 = fb12r1218 + FANBOY-R13 (Nova's fourth verdict on the sale screen, hat = الفان بوي): «توصيل للعميل» does nothing on an empty invoice with no customer,
+// «إيصال آخر بيعة» shows the sale number and amount, and stays quiet (and cannot wipe the sale in progress through F2) while a new sale is made. Preview only.
+// Built by tools/build-preview-refresh.mjs from fb12r1218. Rollback: fb12r1218 (R12) or fb11r1218. No deploy, no network.
+// Run: node tests/unit/artifact-fb13r1218.check.mjs
+import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { splitTags, check as splitCheck } from '../../tools/split-index.mjs';
+import { buildWaLite } from '../../tools/build-wa-lite.mjs';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const ART = join(ROOT, 'worker/live/nova-rx-preview.fb13r1218.js');
+const BASE = join(ROOT, 'worker/live/nova-rx-preview.fb12r1218.js');
+let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
+const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
+
+execFileSync(process.execPath, ['--check', ART]); ck('node --check', true);
+const stampMatch = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(art);
+const stamp = stampMatch ? JSON.parse(stampMatch[1]) : null;
+ck('NOVA_BUILD stamp present with built_at, main_sha, task=fb13r1218', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'fb13r1218'));
+
+const dir = mkdtempSync(join(tmpdir(), 'fb13r1218-'));
+execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '--extract', ART, join(dir, 'app.html')], { stdio: 'pipe' });
+const ix = readFileSync(join(ROOT, 'index.html'), 'utf8');
+ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
+const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP|PWA)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
+ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to fb12r1218', strip(art) === strip(base));
+
+const table = (c, name) => JSON.parse(new RegExp('const ' + name + '=(\\{.*?\\});\\n', 's').exec(c)[1]);
+const A = table(art, 'NOVA_APP_ASSETS'), P = table(art, 'NOVA_PURCHASING_ASSETS'), S = table(art, 'NOVA_STATIC_ASSETS');
+const PB = table(base, 'NOVA_PURCHASING_ASSETS'), SB = table(base, 'NOVA_STATIC_ASSETS');
+const tags = splitTags(ix);
+ck('split files are in sync with app/', splitCheck(ROOT).length === 0, splitCheck(ROOT).join('; '));
+ck('NOVA_APP_ASSETS has all split files of index.html', Object.keys(A).length === tags.length && tags.every((t) => A['/' + t.file] && A['/' + t.file].body === readFileSync(join(ROOT, t.file), 'utf8')));
+ck('no route removed or renamed', Object.keys(PB).every((k) => k in P) && Object.keys(SB).every((k) => k in S));
+ck('content types unchanged for existing routes', Object.keys(PB).every((k) => P[k].type === PB[k].type) && Object.keys(SB).every((k) => S[k].type === SB[k].type));
+const lite = readFileSync(join(ROOT, 'whatsapp.html'), 'utf8');
+ck('whatsapp.html is up to date with index.html (node tools/build-wa-lite.mjs)', lite === buildWaLite(ix));
+ck('light page routes kept', ['/whatsapp.html', '/whatsapp', '/whatsapp/', '/wa', '/wa/'].every((k) => P[k] && P[k].body === lite && P[k].type === 'text/html'));
+
+const all = { ...S, ...P, ...A };
+const refs = new Set();
+for (const f of ['index.html', 'purchases.html', 'whatsapp.html']) for (const m of readFileSync(join(ROOT, f), 'utf8').matchAll(/(?:src|href)="(\/[A-Za-z0-9_.\-/]+\.(?:js|css))(?:\?[^"]*)?"/g)) refs.add(m[1]);
+const bad = [];
+for (const r of refs) { const f = join(ROOT, r.slice(1)); if (!existsSync(f)) continue; if (!all[r]) bad.push('missing ' + r); else if (all[r].body !== readFileSync(f, 'utf8')) bad.push('stale ' + r); }
+ck('every script/style the pages load is served with the current file body (' + refs.size + ' referenced)', bad.length === 0, bad.join(', '));
+ck('/sw.js is the repo sw.js', S['/sw.js'].body === readFileSync(join(ROOT, 'sw.js'), 'utf8'));
+ck('FAST-OPEN: the served sw.js opens app pages and shell files from the device cache first', S['/sw.js'].body.includes('FAST-OPEN') && S['/sw.js'].body.includes('if(fast){'));
+ck('light page loads only the WhatsApp code (no sale screen, purchases, stickers)', !/app-(1[0-9]{2}|5[0-9]{2})-/.test(lite) && !/purchases|sticker/i.test(lite));
+ck('light page registers the service worker (push notifications)', lite.includes("navigator.serviceWorker.register('/sw.js?v=7'"));
+const appAll = Object.values(A).map((v) => v.body).join('\n');
+ck('RCV-WHITE: white receiving rail CSS shipped (build strips comments: check the rule)', appAll.includes('aside.rcv-side:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;overflow-y:auto!important}'));
+ck('SHIFT-BACK: «الحسابات» row in the shift rail', appAll.includes('data-shift-back') && appAll.includes("window.novaSwitchPage('reports')"));
+ck('NEEDS-ROWS: /purchases.css is the repo file with the «طلب» rail rows', P['/purchases.css'] && P['/purchases.css'].body === readFileSync(join(ROOT, 'purchases.css'), 'utf8') && P['/purchases.css'].body.includes('#needsRailOpen>.needs-cnt2>.needs-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-direction:row!important'));
+ck('PAY-CALM: no ready amounts in the pay window', appAll.includes('html body #checkoutModal .quick-cash-row:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}'));
+ck('SALE-APPLE: shift-closed line + packaging setup form shipped', appAll.includes('nxPayShift') && appAll.includes('nxPkTabs') && appAll.includes('nx-pay-shift'));
+ck('SALE-NEW-ONLY: sale bar always on at desktop (no layout key or ?layout switch)', appAll.includes('nxSaleBar') && appAll.includes('function wanted() { return mq.matches; }') && !appAll.includes('nova-sale-layout'));
+ck('FULLSCREEN default shipped (lazy 604: requestFullscreen + Escape lock + settings switch)', appAll.includes('nxFullscreen') && appAll.includes('requestFullscreen') && appAll.includes("lock(['Escape'])") && ix.includes("app-604-fullscreen.") && ix.includes("data-nova-lazy=\"1\" href=\"/assets/app-604-fullscreen."));
+ck('CLEAN-1: inbox 401 while signed in shows the «مش فاتح» panel; WhatsApp icon retries until «التوصيل» exists', appAll.includes("hist.err=hAuthed()?HMSG.GATED:''") && appAll.includes('place.n=(place.n||0)+1'));
+ck('SALE-FIX-1211: null invoice line read as an empty line; switchPage catches a render error', appAll.includes("l => l || { name: '', qty: 0, price: 0 }") && appAll.includes('window.__novaRenderErr='));
+ck('SALE-FIX-1211: undo toast sticky; discount line + stickers focus fix in lazy 602; units plural', appAll.includes('showToast(msg, "info", true)') && appAll.includes("d.hidden = true") && appAll.includes("' وحدات'"));
+ck('PHASE7: the app\'s own question box and toast strip shipped', appAll.includes('novaDlgOk') && appAll.includes('window.novaToast'));
+ck('PHASE7: the start-up customer box never lands after the cashier moved (act counter in lazy 602)', appAll.includes("var at = start === true ? 0 : acts;"));
+ck('PHASE7: invoice number column wide enough at 1366', appAll.includes('.nova-data-table th:nth-child(1){width:112px}'));
+ck('PHASE7: purchases page loads its own question box (/nova-dialog.js served as the repo file)', P['/nova-dialog.js'] && P['/nova-dialog.js'].body === readFileSync(join(ROOT, 'nova-dialog.js'), 'utf8'));
+ck('UX1212: lazy 605 screens shipped (own flag, shift banner, report close, invoice details close)', appAll.includes('__nx605u') && ix.includes('app-605-ux-round.') && ix.includes('data-nova-lazy="1"'));
+ck('UX1212: invoice list names wrap and action column 168px; «⋯» menu stray icon hidden', appAll.includes('th:nth-child(8):not(#u0#u1#u2#u3#u4#u5#u6){width:168px!important}') && appAll.includes('#btnClearInvoice>.nx-rail-add:not(.nx-k)'));
+ck('R6 owner1: shift report sums credit (آجل) into sales and net, like the closing screen', appAll.includes('function creditIn(') && appAll.includes('function withCredit(') && appAll.includes('__cr'));
+ck('R6 owner2: a manual discount needs a written reason (grey «اكتب سبب الخصم»), saved with the cashier, shown in invoice details', appAll.includes('ensureDiscountReason') && appAll.includes('nxDiscWhy') && appAll.includes('سبب الخصم') && appAll.includes('discountBy') && appAll.includes('data-inv-disc'));
+ck('R6 owner3: credit-limit field in add-customer and quick register (existing stop dialog kept)', appAll.includes('novaCaLimit') && appAll.includes('novaQrLimit') && appAll.includes('حد الائتمان بالجنيه'));
+ck('R6 cashier1 (R7: never guessed): strips field starts only from a count written in the name', appAll.includes('novaStripsKnown') && !appAll.includes('novaStripsGuess') && appAll.includes('nxPkStrips'));
+ck('R6 cashier3: typed amounts restored after a refresh, with a notice', appAll.includes('nova-rx-active-pay-v1') && appAll.includes('الفاتورة اتسترجعت بعد تحديث الصفحة'));
+ck('R6 competitor1: inventory shows the price date and known stock / expiry out of all', appAll.includes('nxStockKnown') && appAll.includes('رصيد معروف لـ') && appAll.includes('صلاحية معروفة لـ'));
+ck('R6 competitor2: visible «تصدير» button and backup status on Accounts', appAll.includes('nxAcctBar') && appAll.includes('nxAbExport') && appAll.includes('nxAbBackup'));
+ck('R7 1: credit-limit override needs a verified manager/owner and a written reason, recorded on the invoice', appAll.includes('strict: true') && appAll.includes('novaSaWhy') && appAll.includes('data-sa-nomgr') && appAll.includes('تجاوز حد الائتمان') && appAll.includes('data-inv-cr'));
+ck('R7 2: unknown strip count switches strip sale off with a message', appAll.includes('strip-off') && appAll.includes('data-strips-off') && appAll.includes('الشرايط مش معروفة'));
+ck('R7 3: cashier name mandatory at shift open (one-press names), saved on the shift and the sale', appAll.includes('nso-who-chip') && appAll.includes('nova-rx-cashier-names-v1') && appAll.includes('اختار اسم الكاشير أو اكتبه'));
+ck('R7 4: desktop floor 1000 (no 1200 media query / matchMedia left on the desk layout)', !appAll.includes('(min-width:1200px)') && appAll.includes("matchMedia('(min-width:1000px)')") && ix.includes('innerWidth>=1000'));
+ck('R8 owner: removed items leave a trace (voids log + report row + open-invoice note on the close card)', appAll.includes('nova-rx-voids-v1') && appAll.includes('novaVoidRow') && appAll.includes('أصناف اتشالت قبل البيع') && appAll.includes('nxOpenInv'));
+ck('R8 cashier: Arabic-Indic digits typed or pasted into number boxes become normal digits', appAll.includes("d.addEventListener('beforeinput'") && appAll.includes("d.execCommand('insertText', false, fix(e.data))"));
+ck('R8 competitor: support card with no phone number (copy the problem details), in Settings › عن النظام', appAll.includes('nxSupport') && appAll.includes('انسخ بيانات المشكلة') && appAll.includes('قناة الدعم المباشرة لسه ما اتحددتش') && !/nxSupport[^]{0,3000}tel:/.test(appAll));
+ck('R8 fanboy: search placeholder fits (shorter text instead of a cut one); chip 64px between 1000 and 1180', appAll.includes('function phFit()') && appAll.includes('باركود أو اسم الدواء') && appAll.includes('@media (min-width:1000px) and (max-width:1180px){html body .pos-root .top-header #searchModeTag'));
+ck('R9 item card: a never-recorded stock reads «غير معروف», not 0', appAll.includes('var stockUnk = !lots.length && !Number.isFinite(catalogStock)') && appAll.includes("(stockUnk ? 'غير معروف'"));
+ck('R9 profit / cost read «غير معروف» when no cost was recorded; shift count messages; VAT + near-expiry guards', appAll.includes('function profitUnknown()') && appAll.includes('function countMsg(raw)') && appAll.includes('novaNearExpiryDays: [0, 3650') && appAll.includes('novaVatRate: [0, 100'));
+ck('R9 hover: a secondary button keeps readable text; 44px targets on sort / rail / settings nav / delivery links', appAll.includes('hover:not(#u0#u1#u2#u3#u4#u5#u6){color:var(--ds-text,#1d1d1f)!important}') && appAll.includes('.nova-sort-btn:not(#u0#u1#u2#u3#u4#u5#u6#u7){min-height:44px!important') && appAll.includes('.dlv-hint a:not('));
+ck('R9 Orders: purchases.js has the spelling skeleton and the typed quantity; purchases.css the input style', P['/purchases.js'] && P['/purchases.js'].body === readFileSync(join(ROOT, 'purchases.js'), 'utf8') && P['/purchases.js'].body.includes('function skel(s)') && P['/purchases.js'].body.includes('needs-step-in') && P['/purchases.css'].body.includes('.needs-step-in{width:56px'));
+ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s*['"][^'"]+['"]/.test(art));
+
+ck('R10 sale card: close button on every width, hidden on page change / Esc, kept off nav and pay column', appAll.includes('function doneGuard()') && appAll.includes('cardHide') && appAll.includes('cardAvoid') && appAll.includes("'.nova-nav-row', '#nxSaleBar', '#btnCheckout', '#nxDlv'"));
+ck('R11 card: 4.5 s cap even under a resting mouse, placed at the foot of the items panel (cardPlace)', appAll.includes('setTimeout(cardHide, 4500)') && !appAll.includes('setTimeout(cardHide, 12000)') && appAll.includes('function cardPlace(c)'));
+ck('R10 1920: the sale area is drawn 25% larger above 1700x900 (zoom 1.25, 1400px block, flexible total tile)', appAll.includes('zoom:1.25') && appAll.includes('max-width:1400px!important') && appAll.includes('flex:1 1 150px!important'));
+ck('R11 1920: the pay column height is divided by the zoom so «تأكيد البيع» is never cut', appAll.includes('height:min(792px,calc((100vh - 86px) / 1.25))!important'));
+ck('R11 success message: dark green #0b5d2a, 18px, 96px above the bottom edge; sale card as wide as its content', appAll.includes('background:#0b5d2a!important') && appAll.includes('bottom:96px!important') && appAll.includes('width:max-content!important'));
+
+ck('R12 receipt: fixed «إيصال آخر بيعة» button under confirm (rcptEnsure) fed by the last sale, enabled after a sale', appAll.includes('function rcptEnsure()') && appAll.includes('function rcptPaint()') && appAll.includes('function rcptGeo()') && appAll.includes('window.__nxLastSale = s') && appAll.includes("b.id = 'nxRcpt'"));
+ck('R12 hidden card: removed from the page once it stops showing (nothing invisible but focusable)', appAll.includes('c.__nxPG') && appAll.includes('c.remove()'));
+ck('R12 order: delivery (50) above confirm (51) above receipt (52), pinned to the bottom edge in that order', appAll.includes('#nxDlv:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){order:50!important;bottom:var(--nx-o2,124px)!important}') && appAll.includes('#btnCheckout:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){order:51!important;bottom:var(--nx-o1,52px)!important}') && appAll.includes('{order:52!important;display:flex!important'));
+
+ck('R13 delivery: blocked on an empty invoice with no customer (dlvBlocked, aria-disabled, message on press, switched off when emptied)', appAll.includes('function dlvBlocked()') && appAll.includes('function dlvPaint()') && appAll.includes("setAttribute('aria-disabled', 'true')") && appAll.includes('ضيف صنف أو اختار عميل الأول عشان التوصيل') && appAll.includes('#nxDlv[aria-disabled="true"]'));
+ck('R13 receipt: names the sale (number + amount), quiet while a new sale is made, old receipt cannot wipe the sale (F2 guard, «رجوع للبيعة الجارية»)', appAll.includes('class="nx-rc-s"') && appAll.includes('nx-quiet') && appAll.includes('function rcptOpen()') && appAll.includes('__nxRcptOld') && appAll.includes('رجوع للبيعة الجارية') && appAll.includes('#nxRcpt.nx-quiet'));
+
+// Local Worker fetch check
+{
+  const dir2 = mkdtempSync(join(tmpdir(), 'fb13r1218-run-')), file = join(dir2, 'worker.mjs');
+  writeFileSync(file, art);
+  const mod = await import(pathToFileURL(file).href);
+  const ctx = { waitUntil() {}, passThroughOnException() {} };
+  const get = async (path) => { const r = await mod.default.fetch(new Request('https://x.test' + path), {}, ctx); return { s: r.status, t: r.headers.get('content-type') || '', b: await r.text() }; };
+  for (const p of ['/whatsapp', '/whatsapp/', '/wa', '/wa/', '/whatsapp.html', '/whatsapp?app=whatsapp']) { const r = await get(p); ck('GET ' + p + ' serves the light page', r.s === 200 && /^text\/html/.test(r.t) && r.b === lite, r.s + ' ' + r.t); }
+  for (const p of ['/', '/?app=whatsapp']) { const r = await get(p); ck('GET ' + p + ' still serves the full app', r.s === 200 && r.b === ix, String(r.s)); }
+  const miss = [];
+  for (const m of lite.matchAll(/(?:src|href)="(\/[^"?#]+)/g)) { if (/^\/(fonts|icons)\/|webmanifest$/.test(m[1])) continue; const r = await get(m[1]); if (r.s !== 200) miss.push(m[1] + ' ' + r.s); }
+  ck('every script/style of the light page answers 200', miss.length === 0, miss.join(', '));
+  const pu = await get('/purchases'); ck('GET /purchases still 200 HTML', pu.s === 200 && /html/.test(pu.t), pu.s + ' ' + pu.t);
+  ck('/purchases carries the right-rail default (RAIL-RIGHT)', pu.b.includes("localStorage.getItem('nova-rail-side')!=='left'"));
+  const pc = await get('/purchases.css'); ck('GET /purchases.css is the repo file (rail strip)', pc.s === 200 && pc.b === readFileSync(join(ROOT, 'purchases.css'), 'utf8') && pc.b.includes('pur-shell-strip'), String(pc.s));
+  for (const n of ['32', '180', '192', '512']) { const r = await mod.default.fetch(new Request('https://x.test/icons/nova-rx-' + n + '.png'), {}, ctx); const buf = Buffer.from(await r.arrayBuffer()); ck('APP-ICON: /icons/nova-rx-' + n + '.png is the repo PNG', r.status === 200 && (r.headers.get('content-type') || '').startsWith('image/png') && buf.equals(readFileSync(join(ROOT, 'icons/nova-rx-' + n + '.png'))), String(r.status)); }
+  { const r = await get('/manifest.webmanifest'); ck('APP-ICON: manifest is the repo file (pharmacy S icons)', r.s === 200 && r.b === readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8') && r.b.includes('/icons/nova-rx-512.png'), String(r.s)); }
+  ck('APP-ICON: index.html tab + touch icons point at the new PNGs', ix.includes('href="/icons/nova-rx-32.png?v=4"') && ix.includes('apple-touch-icon" href="/icons/nova-rx-180.png"'));
+  const root = await get('/'); ck('/ carries the right-rail default (RAIL-RIGHT)', root.b.includes("localStorage.getItem('nova-rail-side')!=='left'"));
+  for (const [p, f] of [['/delivery-window.mjs', 'delivery-window.mjs'], ['/opening-stock-import.mjs', 'opening-stock-import.mjs']]) { const r = await get(p); ck('CLEAN-1: GET ' + p + ' is the repo module (was 404)', r.s === 200 && /javascript/.test(r.t) && r.b === readFileSync(join(ROOT, f), 'utf8'), r.s + ' ' + r.t); }
+  rmSync(dir2, { recursive: true });
+}
+
+ck('RFIX1212: no auto print after a real shift close (report preview only) kept', appAll.includes('setTimeout(openDayReportPreview,300)'));
+ck('UX2R1212: no print window opens by itself after a sale, even with a printer marked connected (kept)', appAll.includes("if (live()) return { ok: true, skipped: 'manual-print' };"));
+ck('FB1218-FB3R1218 kept: confirm reason, 180ms fades, number-then-ج.م, fixed pay panel, search focus, no discount line, «طرق تانية», no tips', appAll.includes("خصم أكبر من الإجمالي") && appAll.includes("animation:nxIn 180ms ease-out") && appAll.includes("direction:ltr;unicode-bidi:isolate") && appAll.includes("height:min(792px,calc(100vh - 110px))!important") && appAll.includes("function focusSearch(inp)") && !appAll.includes("nx-dl-v") && appAll.includes("nx-pp-moreRow") && appAll.includes("html body #novaFirstRunHint:not(#ux0#ux1#ux2#ux3#ux4#ux5#u6){display:none!important}"));
+ck('FB4R1218: no «الإجمالي» row in the pay summary (before discount, discount, paid, change)', !appAll.includes("L('الإجمالي', T.toFixed(2), 'nx-ps-t')") && appAll.includes("L('قبل الخصم', sub.toFixed(2))") && !appAll.includes("L('الإجمالي قبل الخصم'"));
+ck('FB4R1218: walk-in chip reads «عميل نقدي»', appAll.includes('#btnAddLoyalty[data-nx-cust="نقدي"]:not(#u0#u1#u2#u3#u4#u5#u6#u7)::after{content:"عميل نقدي"!important}'));
+ck('FB4R1218: the discount field + switch sit behind one «خصم» button that opens in place and shows the applied value', appAll.includes("#nxSaleBar:not(.nx-disc-open) #discountControls>:not(#nxDiscBtn):not(#u0#u1#u2#u3#u4#u5#u6){display:none!important}") && appAll.includes("dbtn.setAttribute('data-v', key)") && appAll.includes("closest('#discountControls')) setTimeout"));
+
+ck('FB5R1218 (floor now 1000, R7): pay-column rules start at the desktop floor (were 1400px) and the sale-done card follows', appAll.includes("@media (min-width:1000px){\nhtml.nx-sale-bar body .pos-root .main-workspace:not(#u0#u1#u2#u3#u4#u5#u6){max-width:1200px!important") && !appAll.includes("@media (min-width:1400px){\nhtml.nx-sale-bar body .pos-root .main-workspace") && appAll.includes("innerWidth >= 1000 && live()"));
+ck('FB5R1218: fixed pay panel scrolls inside, confirm + delivery pinned to the bottom edge, rows never shrink', appAll.includes("#nxSaleBar #btnCheckout:not(#u0#u1#u2#u3#u4#u5#u6#u7){position:sticky;bottom:56px;z-index:3}") && appAll.includes("#nxSaleBar #nxDlv:not(#u0#u1#u2#u3#u4#u5#u6#u7){position:sticky;bottom:0;z-index:3}") && appAll.includes("{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}") && appAll.includes("{flex-shrink:0!important}"));
+ck('FB5R1218: tighter rows on short screens (max-height 820px)', appAll.includes("@media (max-height:820px){") && appAll.includes("#displayGrandTotal:not(#u0#u1#u2#u3#u4#u5#u6#u7){font-size:30px!important"));
+
+if (fail) { console.log('FAILED ' + fail); process.exit(1); } console.log('ALL PASS');
