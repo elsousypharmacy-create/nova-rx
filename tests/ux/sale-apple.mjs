@@ -83,7 +83,7 @@ try {
     assert.ok(d.gap >= 0 && d.gap <= 24, 'discount breakdown sits right above the total (gap ' + d.gap + ')');
     // RAIL-RIGHT (owner 2026-12-08 «شكله غريب» → «نفّذه»): rail on the right by default, item name at most 480px, ✕ at the far edge
     const rr = await page.evaluate(() => { const r = e => e.getBoundingClientRect(), rail = r(document.querySelector('.customer-sidebar')), tr = document.querySelector('#invoiceTableBody tr[data-id]'), tbl = r(tr);
-      const bar = document.getElementById('nxSaleBar'); return { right: !!bar && r(bar).left > innerWidth / 2, item: Math.round(r(tr.querySelector('.col-item')).width), del: Math.round(r(tr.querySelector('.btn-icon-del')).left - tbl.left) }; });
+      const bar = document.getElementById('nxSaleBar'); return { right: !!bar && r(bar).left > innerWidth / 2, item: Math.round(r(tr.querySelector('.col-item')).width), del: Math.round(tbl.right - r(tr.querySelector('.btn-icon-del')).right) }; }); // R5 (owner 2026-12-18): at 1366 the rows read like at 1920, ✕ beside the name at the row's start (right edge in RTL)
     assert.ok(rr.right && rr.item <= 480 && rr.del <= 40, 'sale panel on the right, name column <=480, ✕ at the far edge ' + JSON.stringify(rr));
     // 2026-12-09: the new sale layout is the only one at 1366 — the old pay-window checks (closed-shift line, PAY-CALM) run below 1200 only;
     // pay here = F9 (cash row) then Enter (tests/ux/sale-bar-steps.mjs covers the steps that ask first)

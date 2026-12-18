@@ -478,7 +478,7 @@
     var o = window.novaSaleDone; if (!o || o.__nx) return;
     var f = function (s) {
       o(s); var c = $('novaSaleDone'), b = $('btnCheckout'); if (!c) return;
-      var r = b && innerWidth >= 1400 && live() ? b.getBoundingClientRect() : null;
+      var r = b && innerWidth >= 1200 && live() ? b.getBoundingClientRect() : null;
       if (!r || !r.width) { c.classList.remove('nx-near'); return; }
       c.style.setProperty('--nx-l', Math.max(230, Math.min(r.left + r.width / 2, innerWidth - 230)) + 'px'); c.style.setProperty('--nx-t', Math.min(r.bottom + 12, innerHeight - 90) + 'px'); c.classList.add('nx-near');
     };
