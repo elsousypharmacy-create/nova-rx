@@ -930,3 +930,28 @@ html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8
 @media (min-width:1700px) and (min-height:900px){
 html.nx-sale-bar body .pos-root .main-workspace:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){max-width:1300px!important}
 }
+html body #suggestionsBox .nx-unk-note:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){padding:7px 16px;font:600 13px/1.3 Cairo,sans-serif;color:#566270;background:#f4f6f8;border-bottom:1px solid #e6eaef}
+html body #suggestionsBox .suggestion-item:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n p s" "k k k";align-items:center;column-gap:14px;row-gap:3px;padding:7px 16px!important;min-height:0!important}
+html body #suggestionsBox .suggestion-item>.sugg-product-text:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){grid-area:n;min-width:0}
+html body #suggestionsBox .suggestion-item>.su:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){grid-area:s}
+html body #suggestionsBox .suggestion-item>.sugg-meta:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){display:contents!important}
+html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-price:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){grid-area:p;flex:none;justify-self:end;white-space:nowrap}
+html body #suggestionsBox .suggestion-item .sugg-meta>:is(.sugg-stock,.sugg-exp):not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){grid-row:2;justify-self:start;margin:0!important}
+html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-stock:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){grid-column:1}
+html body #suggestionsBox .suggestion-item .sugg-meta>.sugg-exp:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){grid-column:2/4}
+html body #suggestionsBox .suggestion-item .sugg-primary:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){display:flex!important;align-items:baseline;flex-wrap:wrap;column-gap:10px}
+html body #suggestionsBox .suggestion-item .sugg-primary .sugg-en:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){display:inline!important}
+html body #suggestionsBox:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){max-height:min(46vh,430px)!important;overflow-y:auto}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11)::before{order:0!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){flex:0 0 auto!important;min-height:0!important;max-height:96px!important;padding-block:8px!important;margin-top:0!important;border-top:0!important;justify-content:center!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){margin-top:0!important}
+html.nx-sale-bar body #nxSaleBar #discountControls:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){align-self:flex-start!important;width:fit-content!important;min-height:0!important;padding:0 10px!important}
+html.nx-sale-bar body #nxSaleBar #nxDiscBtn:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){height:44px!important;min-height:44px!important;padding:0 6px!important}
+@media (min-width:1700px) and (min-height:900px){
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){flex:0 0 auto!important;min-height:0!important;max-height:102px!important}
+html.nx-sale-bar body #nxSaleBar #displayGrandTotal:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){font-size:40px!important;line-height:1.15!important}
+}
+html body #suggestionsBox .suggestion-item .su-btn:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){height:34px!important;min-height:34px!important;width:40px!important}
+html body #suggestionsBox .suggestion-item:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){padding:5px 16px!important}
+html body #suggestionsBox .suggestion-item:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){row-gap:0!important;column-gap:14px!important}
+html body #suggestionsBox .suggestion-item .sugg-meta>:is(.sugg-stock,.sugg-exp):not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){margin-top:3px!important}

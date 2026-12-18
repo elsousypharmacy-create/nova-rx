@@ -1,3 +1,4 @@
+// SUPERSEDED in part by fanboy-r15 (Nova 6th verdict): delivery now ALWAYS needs a named customer, so attack 1 here (item without customer = live delivery) no longer matches the page; run fanboy-r15 for that rule.
 // FANBOY-R14 (Nova committee 5th verdict 7.5/10, hat = الفان بوي, sale screen only): real mouse + keyboard at FB_W x FB_H (1366 and 1920 are the acceptance sizes).
 // Attack 1: the blocked «توصيل للعميل» row looks like another kind of control (dashed grey frame, no switch, grey fill) with its reason written beside the name (nothing cut), while the live row is unchanged.
 // Attack 2: the receipt window has ONE print button: the first press prints the original, the next presses print marked copies, the second button is gone, a receipt that was printed before opens as a copy.

@@ -270,14 +270,17 @@
     el.appendChild(d.createTextNode(t.slice(0, a))); el.appendChild(mk); el.appendChild(d.createTextNode(t.slice(b)));
   }
   function tidySearch() {
-    var box = $('suggestionsBox'); if (!box) return;
+    var box = $('suggestionsBox'); if (!box) return; var unk = 0;
     [].forEach.call(box.querySelectorAll('.suggestion-item'), function (it) {
       tidyText(it.querySelector('.sugg-primary')); strBadge(it);
-      var meta = it.querySelector('.sugg-meta'); if (!meta) return;
-      var st = meta.querySelector('.sugg-stock');
-      if (st && st.getAttribute('data-stock-known') === '0' && st.textContent.indexOf(T('غير معروف', 'unknown')) < 0) st.textContent = T('المخزون غير معروف', 'Stock unknown');
-      if (!meta.querySelector('.sugg-exp')) { var e = d.createElement('span'); e.className = 'sugg-exp'; e.setAttribute('data-exp-state', 'unknown'); e.textContent = T('الصلاحية غير معروفة', 'Expiry unknown'); meta.appendChild(e); }
+      var meta = it.querySelector('.sugg-meta'); if (!meta || !meta.querySelector('.sugg-price')) return; /* product rows only (customer rows have no stock or expiry) */
+      /* Nova 6th verdict: an unknown stock / expiry shows NOTHING in the row (the grey «غير معروف» chips repeated on every row); one quiet line above the list says so once. Known values stay on the row. */
+      var st = meta.querySelector('.sugg-stock'), ex = meta.querySelector('.sugg-exp'), kn = st && st.getAttribute('data-stock-known');
+      if (st && (kn === 'false' || kn === '0')) { st.remove(); unk = 1; }
+      if (!ex || ex.getAttribute('data-exp-state') === 'unknown') { if (ex) ex.remove(); unk = 1; }
     });
+    var nt = box.querySelector('.nx-unk-note');
+    if (unk && box.querySelector('.suggestion-item')) { if (!nt) { nt = d.createElement('div'); nt.className = 'nx-unk-note'; nt.setAttribute('role', 'note'); nt.textContent = T('المخزون والصلاحية هيبانوا بعد الجرد', 'Stock and expiry will show after the stock count'); box.insertBefore(nt, box.firstChild); } } else if (nt) nt.remove();
     var g = {}; // same name, other strength: warn on every such row (spec screen 3)
     [].forEach.call(box.querySelectorAll('.suggestion-item'), function (it) {
       var n = it.querySelector('.sugg-primary .nx-nm'), st = it.querySelector('.sugg-primary .nx-str'); if (!n || !st) return;
@@ -770,13 +773,13 @@
   /* Nova 4th verdict: delivery needs something to deliver (an item) or someone to deliver to (a customer); the receipt button names the sale (number + amount) and stays quiet while a new sale is being made */
   function nLines() { try { return (window.novaCartLines && window.novaCartLines().length) || 0; } catch (e) { return 0; } }
   function hasCust() { var box = $('customerSelectedBox'), nm = $('custCardName'); return !!box && box.style.display !== 'none' && !!nm && !!nm.textContent.trim(); }
-  function dlvBlocked() { return nLines() === 0 && !hasCust(); }
+  function dlvBlocked() { return !hasCust(); } /* Nova 6th verdict: delivery always needs a NAMED customer on the invoice */
   function dlvPaint() {
     var k = $('nxDlv'); if (!k) return; var bl = dlvBlocked();
     if (bl) k.setAttribute('aria-disabled', 'true'); else k.removeAttribute('aria-disabled');
-    k.classList.toggle('nx-blocked', bl); k.title = bl ? T('ضيف صنف أو اختار عميل الأول', 'Add an item or pick a customer first') : '';
-    if (bl) k.setAttribute('data-why', T('ضيف صنف أو عميل', 'Add item or customer')); else k.removeAttribute('data-why'); /* the reason sits beside the name (Nova 5th verdict) */
-    var sw = $('novaDlvSwitch'); if (bl && sw && sw.classList.contains('on')) sw.click(); /* an empty invoice with no customer cannot stay on «توصيل» */
+    k.classList.toggle('nx-blocked', bl); k.title = bl ? T('اختار عميل الأول عشان التوصيل', 'Pick a customer first for delivery') : '';
+    if (bl) k.setAttribute('data-why', T('اختار عميل الأول', 'Pick a customer first')); else k.removeAttribute('data-why'); /* the reason sits beside the name (Nova 5th verdict) */
+    var sw = $('novaDlvSwitch'); if (bl && sw && sw.classList.contains('on')) sw.click(); /* the customer left: delivery switches itself off */
   }
   function money(v) { return (Math.round((Number(v) || 0) * 100) / 100).toFixed(2); }
   function rcptPaint() {
@@ -811,7 +814,7 @@
     }, true);
     d.addEventListener('click', function (e) {
       var k = e.target && e.target.closest && e.target.closest('#nxDlv'); if (!k || !dlvBlocked()) return;
-      e.preventDefault(); e.stopImmediatePropagation(); if (typeof window.novaToast === 'function') window.novaToast(T('ضيف صنف أو اختار عميل الأول عشان التوصيل', 'Add an item or pick a customer first for delivery'));
+      e.preventDefault(); e.stopImmediatePropagation(); var cb = $('btnAddLoyalty'); if (cb) cb.click(); /* no customer: the press opens the customer picker at once (no message that vanishes) */
     }, true);
     [['invoiceTableBody', { childList: true }], ['customerSelectedBox', { attributes: true, attributeFilter: ['style'] }], ['custCardName', { childList: true, characterData: true, subtree: true }]].forEach(function (x) { var e = $(x[0]); if (e && window.MutationObserver) new MutationObserver(function () { dlvPaint(); rcptPaint(); }).observe(e, x[1]); });
   }

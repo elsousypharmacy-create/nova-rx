@@ -1,3 +1,4 @@
+// SUPERSEDED in part by fanboy-r15 (Nova 6th verdict): delivery now ALWAYS needs a named customer, so attack 1 here (item without customer = live delivery) no longer matches the page; run fanboy-r15 for that rule.
 // FANBOY-R13 (Nova committee 4th verdict 7/10, hat = الفان بوي, sale screen only): real mouse + keyboard at FB_W x FB_H (1366 and 1920 are the acceptance sizes).
 // Attack 1: «توصيل للعميل» does nothing on an empty invoice with no customer (faded, says why, a press changes nothing) and works with an item or with a customer; it cannot stay on when the invoice goes back to empty.
 // Attack 2: «إيصال آخر بيعة» names the sale (number and amount, matching the last sale) on a 44px button, nothing cut.
