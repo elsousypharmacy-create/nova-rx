@@ -33,6 +33,10 @@
   var wsub = $('nxPayWsub'), kind = $('inputWalletKind'), wref = $('inputWalletRef'); if (kind) $('nxPayHid').appendChild(kind); if (wref) $('nxPayHid').appendChild(wref); wsub.appendChild(box.querySelector('.nx-pp-row[data-k=wallet]'));
   // owner 12-12: cash wallet and InstaPay are two plain rows with their own amount (no toggle). They feed the one hidden wallet field + its type, so the pay rules stay as they were: one wallet per sale.
   ['wallet', 'instapay'].forEach(function (w) { var r = d.createElement('div'); r.className = 'nx-pp-row nx-pp-w'; r.dataset.k = 'wallet'; r.dataset.w = w; r.innerHTML = '<label for="nxW_' + w + '">' + (w === 'wallet' ? 'محفظة كاش' : 'إنستاباي') + '</label><input id="nxW_' + w + '" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">'; box.querySelector('.nx-pp-list').appendChild(r); });
+  // owner 2026-12-18 (round 3): after the first item only cash is open; card / credit / wallet / InstaPay sit behind ONE button, opened in place (the confirm button doesn't move: the panel has a fixed height)
+  var plist = box.querySelector('.nx-pp-list'), mr = d.createElement('div'); mr.className = 'nx-pp-row nx-pp-moreRow'; mr.innerHTML = '<button type="button" id="nxPayMore">طرق تانية</button>';
+  plist.insertBefore(mr, plist.querySelector('.nx-pp-row[data-k=cash]').nextSibling);
+  $('nxPayMore').addEventListener('click', function () { plist.classList.add('nx-more'); $('nxP_card').focus(); });
   function wsync(e) { var t = e.target, r = t.closest && t.closest('.nx-pp-w'); if (!r) return; var w = r.dataset.w, wi = $('nxP_wallet');
     if (t.value !== '') { $('nxW_' + (w === 'wallet' ? 'instapay' : 'wallet')).value = ''; picked = true; if (sv.kind !== w) { sv.kind = w; if (kind) { kind.value = w; kind.dispatchEvent(new Event('change', { bubbles: true })); } } }
     wi.value = t.value; fire(wi); }
@@ -66,7 +70,7 @@
     var c = $('inputCashReceived'); c.value = (manual ? n('cash') : need()).toFixed(2); fire(c);
   }
   function render() {
-    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem');
+    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'); if (others() > 0) plist.classList.add('nx-more'); // a filled row is never hidden
     if (!manual) { ce.value = ''; ce.placeholder = need().toFixed(2); } // the rest is only a grey hint until something is typed (confirm on an empty form = all cash)
     $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
     // owner 1920 test (12-12): next to «تأكيد البيع», in this order: total before discount, discount, total, paid, change (only what applies)
@@ -77,7 +81,7 @@
     re.className = (T > 0 ? 'nx-sum ' : '') + (r > 0 ? 'nx-short' : r < 0 ? 'nx-change' : '');
     paintGo();
   }
-  function reset() { manual = false; picked = false; if (window.__nxWp) window.__nxWp();
+  function reset() { manual = false; picked = false; plist.classList.remove('nx-more'); if (window.__nxWp) window.__nxWp();
     ['cash', 'card', 'credit', 'wallet'].forEach(function (k) { $('nxP_' + k).value = ''; }); [].forEach.call(box.querySelectorAll('.nx-pp-w input'), function (x) { x.value = ''; }); if (wref) wref.value = ''; sv.ref = ''; render(); }
   box.addEventListener('input', function (e) {
     var row = e.target.closest && e.target.closest('.nx-pp-row'); if (!row) return;
@@ -233,8 +237,8 @@
     ['راجع الدفع', 'Check the payment'], ['توصيل للعميل', 'Home delivery'], ['اختر عميل', 'Choose customer'], ['محفظة كاش', 'Cash wallet'],
     ['إنستاباي', 'InstaPay'], ['نوع المحفظة', 'Wallet type'], ['نوع الخصم', 'Discount type'], ['إلغاء الخصم', 'Remove discount'],
     ['% نسبة', '% rate'], ['جنيه', 'EGP'], ['المتبقي', 'Remaining'], ['مكسب', 'Profit'], ['خسارة', 'Loss'], ['خصم', 'Discount'], ['محفظة', 'Wallet'], ['نقدي', 'Cash'],
-    ['بطاقة', 'Card'], ['آجل', 'Credit'], ['وحدتان', '2 units'], ['وحدات', 'units'], ['وحدة', 'unit(s)'], ['ج.م', 'EGP']
-  ], AR = /[؀-ۿ]/, SEL = '#nxSaleBar,#nxPayAdd,#btnCheckout,#btnSaleLabels,#uxDiscOne,#nxDiscBtn,#nxDlv,#nxWalletAmt,label[for="nxWalletAmt"],.nx-seg,.nx-wseg,.nx-dl-t,.nx-dl-x', ATT = ['placeholder', 'title', 'aria-label'];
+    ['بطاقة', 'Card'], ['آجل', 'Credit'], ['طرق تانية', 'More ways'], ['وحدتان', '2 units'], ['وحدات', 'units'], ['وحدة', 'unit(s)'], ['ج.م', 'EGP']
+  ], AR = /[؀-ۿ]/, SEL = '#nxSaleBar,#nxPayAdd,#btnCheckout,#btnSaleLabels,#uxDiscOne,#nxDiscBtn,#nxDlv,#nxWalletAmt,label[for="nxWalletAmt"],.nx-seg,.nx-wseg', ATT = ['placeholder', 'title', 'aria-label'];
   function tr(s) { // whole words only: a match touching another Arabic letter is part of a longer word, left alone
     if (!AR.test(s)) return s;
     for (var i = 0; i < W.length; i++) { var a = W[i][0], j = 0, k;
@@ -268,11 +272,6 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); }, wide = function () { return document.documentElement.classList.contains('nx-sale-bar'); };
   var tb = $('invoiceTableBody'), row = $('discountRow'), lp = $('novaLabelsPanel'), was = !!(lp && lp.classList.contains('open'));
-  function disc() { var d = $('nxDiscLine'); if (d && !d.hidden && (!(tb && tb.querySelector('tr')) || (row && row.style.display === 'none'))) d.hidden = true; }
-  var mo = new MutationObserver(disc);
-  if (tb) mo.observe(tb, { childList: true });
-  if (row) mo.observe(row, { attributes: true, attributeFilter: ['style'] });
-  disc();
   if (lp) new MutationObserver(function () {
     var open = lp.classList.contains('open'); if (open === was) return; was = open;
     if (open || !wide() || (document.body.dataset.activePage || 'sale') !== 'sale') return;

@@ -4,7 +4,7 @@ var html = document.documentElement, mq = window.matchMedia && window.matchMedia
 var $ = function (id) { return document.getElementById(id); };
 var ws = document.querySelector('.pos-root>.main-workspace'), tc = ws && ws.querySelector('.table-container');
 if (!mq || !ws || !tc) return;
-var marks = [], bar, cust, disc, seg, dbtn, qk, on = false;
+var marks = [], bar, cust, seg, dbtn, qk, on = false;
 function wanted() { return mq.matches; }
 function move(el, to, before) {
 if (!el || el.parentNode === to) return;
@@ -15,14 +15,11 @@ function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; 
 function el(tag, id, cls) { var n = document.createElement(tag); if (id) n.id = id; if (cls) n.className = cls; return n; }
 function build() {
 if (bar) return;
-cust = el('div', 'nxCustLine'); disc = el('div', 'nxDiscLine'); disc.hidden = true; bar = el('div', 'nxSaleBar');
-disc.innerHTML = '<span class="nx-dl-t"></span><span class="nx-dl-v"></span><button type="button" class="nx-dl-x" aria-label="إلغاء الخصم">×</button>';
+cust = el('div', 'nxCustLine'); bar = el('div', 'nxSaleBar');
 seg = el('div', '', 'nx-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'نوع الخصم');
 seg.innerHTML = '<button type="button" data-k="f">جنيه</button><button type="button" data-k="p">% نسبة</button>';
-disc.querySelector('.nx-dl-x').addEventListener('click', function () { setDisc(''); });
 dbtn = el('button', 'nxDiscBtn'); dbtn.type = 'button'; dbtn.textContent = '+ خصم';
 dbtn.addEventListener('click', function () { openDisc(true); });
-disc.querySelector('.nx-dl-t').addEventListener('click', function () { openDisc(true); });
 seg.addEventListener('click', function (e) {
 var b = e.target.closest('button'), i = $('uxDiscOne'); if (!b || !i) return;
 var n = i.value.replace(/[%٪\s]/g, '');
@@ -40,11 +37,6 @@ if (!on) return;
 var i = $('uxDiscOne'), raw = i ? i.value.trim() : '', pct = /%|٪/.test(raw), row = $('discountRow'), amt = $('displayDiscount');
 var k = pct ? 'p' : 'f';
 seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === k)); });
-var num = parseFloat(raw.replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 0x660; }).replace(/[^\d.]/g, '')) || 0;
-var v = amt ? parseFloat(amt.textContent.replace(/[^\d.]/g, '')) || 0 : 0;
-var has = num > 0 && v > 0 && i.getAttribute('aria-invalid') !== 'true' && !!row && row.style.display !== 'none';
-disc.hidden = !has;
-if (has) { var E = en(); disc.querySelector('.nx-dl-t').textContent = (E ? 'Discount ' : 'خصم ') + (pct ? Math.min(num, 100) + '%' : num + (E ? ' EGP' : ' ج.م')); disc.querySelector('.nx-dl-v').textContent = '− ' + v.toFixed(2); }
 }
 function adopt() { var sn = $('nxShiftNote'); if (on && sn && sn.parentNode !== bar) move(sn, bar, bar.firstChild); }
 var rb = document.querySelector('.customer-sidebar .nova-rail-box');
@@ -59,13 +51,13 @@ function apply2() {
 var w = wanted(); if (w === on) return; on = w; html.classList.toggle('nx-sale-bar', on);
 if (on) {
 build();
-ws.insertBefore(cust, tc); ws.insertBefore(disc, tc.nextSibling); ws.insertBefore(bar, disc.nextSibling);
+ws.insertBefore(cust, tc); ws.insertBefore(bar, tc.nextSibling);
 place(); paint();
 [].forEach.call(document.querySelectorAll('link[href*="app-60"][as=script]'), function (l) { var s = el('script'); s.src = l.href; document.body.appendChild(s); });
 } else {
 while (marks.length) { var m = marks.pop(); if (m[1].parentNode) m[1].parentNode.replaceChild(m[0], m[1]); }
 if (seg && seg.parentNode) seg.parentNode.removeChild(seg); if (dbtn && dbtn.parentNode) dbtn.parentNode.removeChild(dbtn); if (bar) bar.classList.remove('nx-disc-open');
-[cust, disc, bar, qk].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+[cust, bar, qk].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
 }
 var lb = $('btnSaleLabels'); if (lb) { if (on) { lb._nx = [lb.getAttribute('title'), lb.getAttribute('aria-label')]; lb.title = 'طباعة الاستعمال'; lb.setAttribute('aria-label', 'طباعة الاستعمال'); } else if (lb._nx) { lb.setAttribute('title', lb._nx[0]); lb.setAttribute('aria-label', lb._nx[1]); } }
 }

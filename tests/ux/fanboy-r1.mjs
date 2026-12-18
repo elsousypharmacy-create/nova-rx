@@ -8,6 +8,9 @@
 // ROUND 2 (owner locked brief 2026-12-18): amounts read number then ج.م (left to right) in the big total, the pay summary and the reason line;
 // «تأكيد البيع» and «توصيل للعميل» keep the same place and size in all six states; the search takes the focus when the shift opens;
 // the five pay rows (and the discount box) show only after the first item.
+// ROUND 3 (owner locked brief 2026-12-18): no green discount line under the items (the discount shows once, in the pay summary);
+// after the first item only cash is open and card / credit / wallet / InstaPay sit behind one button «طرق تانية» that opens them in place
+// (confirm does not move) and a payment made with it is recorded; an empty invoice shows the icon and «الفاتورة فاضية» only.
 // Run: python3 -m http.server 8765 &  NOVA_URL=http://127.0.0.1:8765/ node tests/ux/fanboy-r1.mjs
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -67,20 +70,34 @@ ok('open+empty: no colored decision; confirm grey with «ضيف صنف الأو�
 ok('R2 search takes the focus the moment the shift opens', await page.evaluate(() => document.activeElement && document.activeElement.id === 'mainSearchInput' && !document.activeElement.readOnly));
 ok('R2 before the first item: no pay row and no discount box shows, only the total and the grey confirm (+ delivery)', await page.evaluate(() => ['nxP_cash', 'nxP_card', 'nxP_credit', 'nxW_wallet', 'nxW_instapay', 'uxDiscOne'].every(id => !document.getElementById(id).getClientRects().length)) && b.bg === GREY);
 const o0 = await order(); ok('R2 empty: the big total reads number then ج.م (left to right)', o0.total === true, JSON.stringify(o0));
+ok('R3 empty invoice: icon + «الفاتورة فاضية» only, no keyboard tips (Enter / F9 / hide-tips button)', await page.evaluate(() => { const e = document.getElementById('emptyInvoiceState'), h = document.getElementById('novaFirstRunHint'), t = e.innerText; return e.getClientRects().length > 0 && !!e.querySelector('svg') && t.includes('الفاتورة فاضية') && !/Enter|F9|إخفاء|امسح الباركود/.test(t) && (!h || !h.getClientRects().length); }));
 GEO.push(['open + empty', await geo()]);
 let r1 = await rects(); await clickBtn(); await page.waitForTimeout(60); let p = await ping(); await page.waitForTimeout(500);
 ok('empty: pressing confirm answers at once, nothing moves', p.cls && p.n >= 1 && moved(r1, await rects()) === 0, JSON.stringify(p));
 // scenario 163
+{ const nS = await salesN(); await add('صنف اختبار تسعة'); await page.locator('#nxP_cash').fill('20'); await page.getByRole('button', { name: 'طرق تانية' }).click(); await page.waitForTimeout(200); await page.locator('#nxP_card').fill('29'); await page.waitForTimeout(300);
+  const g = await btn(); ok('R3 cash 20 + card 29 on 49 through «طرق تانية»: valid, green', g.bg === GREEN && !g.why, JSON.stringify(g));
+  await clickBtn(); await page.waitForTimeout(1500);
+  const sl = await page.evaluate(() => { const x = window.novaSales.list().slice().sort((a, b) => (a.at < b.at ? 1 : -1))[0]; return x.tenders.map(t => t.method + ':' + t.amount).join(',') + ' pay=' + x.payment + ' total=' + x.total; });
+  ok('R3 the payment made through «طرق تانية» is recorded (cash 20 + card 29)', (await salesN()) === nS + 1 && sl === 'cash:20,card:29 pay=mixed total=49', sl);
+  await page.keyboard.press('F2'); await page.waitForTimeout(500); // the receipt of a card sale stays open: «فاتورة جديدة (F2)» closes it and starts the next invoice
+  ok('R3 a new invoice starts with only cash open again', await page.evaluate(() => !document.getElementById('nxP_card').getClientRects().length));
+}
+
 const n0 = await salesN(); await add('بانادول اكسترا'); await add('بانادول اكسترا'); await add('فيتامين سي 1000');
 GEO.push(['2 items valid (green)', await geo()]);
+ok('R3 after the first item only cash is open; card / credit / wallet / InstaPay are behind «طرق تانية»', await page.evaluate(() => { const v = id => document.getElementById(id).getClientRects().length > 0; return v('nxP_cash') && v('nxPayMore') && ['nxP_card', 'nxPayCust', 'nxW_wallet', 'nxW_instapay'].every(id => !v(id)); }));
+await page.getByRole('button', { name: 'طرق تانية' }).click(); await page.waitForTimeout(250);
+ok('R3 «طرق تانية» opens the four rows in place (the button goes)', await page.evaluate(() => { const v = id => document.getElementById(id).getClientRects().length > 0; return !v('nxPayMore') && ['nxP_cash', 'nxP_card', 'nxPayCust', 'nxW_wallet', 'nxW_instapay'].every(v); }));
+GEO.push(['«طرق تانية» opened (5 rows)', await geo()]);
 b = await btn(); ok('163: 2x54 + 55 = 163.00, valid (all cash) = green, no reason', b.total === '163.00 ج.م' && b.bg === GREEN && !b.why, JSON.stringify(b));
 const di = page.locator('#uxDiscOne'); await di.click(); await di.fill('13'); await di.press('Tab'); await page.waitForTimeout(300); await page.locator('#nxP_cash').fill('200'); await page.waitForTimeout(300);
-ok('R2 after the first item the five pay rows show', await page.evaluate(() => ['nxP_cash', 'nxP_card', 'nxP_credit', 'nxW_wallet', 'nxW_instapay'].every(id => document.getElementById(id).getClientRects().length > 0 || id === 'nxP_credit')));
 GEO.push(['scenario 163: discount 13, paid 200 (5 summary rows)', await geo()]);
+ok('R3 no green discount line: the element is gone and the discount shows once, in the pay summary', await page.evaluate(() => !document.getElementById('nxDiscLine') && /الخصم/.test(document.getElementById('nxPayRem').innerText) && ![...document.querySelectorAll('body *')].some(e => e.children.length === 0 && e.getClientRects().length && /^خصم\s*13/.test(e.textContent.trim()))));
 const o1 = await order(); ok('R2 163: big total + all 5 summary amounts read number then ج.م', o1.total === true && o1.rows === true && o1.nRows === 5, JSON.stringify(o1));
 b = await btn(); ok('163: discount 13, paid 200 -> total 150.00, change 50.00, green', b.total === '150.00 ج.م' && /الباقي للعميل 50.00/.test(b.rem) && b.bg === GREEN && !b.why, JSON.stringify(b));
 await clickBtn(); await page.waitForTimeout(1500);
-const last = await page.evaluate(() => { const s = window.novaSales.list().slice(-1)[0]; return [s.subtotal, s.discount, s.total, s.received, s.change].join(','); });
+const last = await page.evaluate(() => { const s = window.novaSales.list().slice().sort((a, b) => (a.at < b.at ? 1 : -1))[0]; return [s.subtotal, s.discount, s.total, s.received, s.change].join(','); });
 ok('163: sale saved (163,13,150,200,50)', (await salesN()) === n0 + 1 && last === '163,13,150,200,50', last);
 await page.getByRole('button', { name: 'إغلاق' }).first().click().catch(() => {}); await page.waitForTimeout(300);
 // 999 on 49
@@ -113,8 +130,8 @@ await page.locator('.nova-return-overlay button', { hasText: '+' }).first().clic
 ok('return of one Panadol = 49.69', /49\.69/.test(await page.evaluate(() => document.getElementById('novaRetAmount').innerText)));
 await page.locator('#novaRetOk').click(); await page.waitForTimeout(1200);
 await page.getByRole('button', { name: 'الوردية' }).first().click(); await page.waitForTimeout(800);
-ok('drawer expected 600.31 (500 + 150 - 49.69)', /المتوقع في الدرج 600\.31/.test(await page.evaluate(() => document.getElementById('novaPageView').innerText.replace(/\s+/g, ' '))));
-await page.locator('#novaShiftCount').fill('600.31'); await page.waitForTimeout(300); await page.locator('#novaShiftDo').click(); await page.waitForTimeout(1000);
+ok('drawer expected 620.31 (500 + 20 cash of the card sale + 150 - 49.69)', /المتوقع في الدرج 620\.31/.test(await page.evaluate(() => document.getElementById('novaPageView').innerText.replace(/\s+/g, ' '))));
+await page.locator('#novaShiftCount').fill('620.31'); await page.waitForTimeout(300); await page.locator('#novaShiftDo').click(); await page.waitForTimeout(1000);
 ok('shift closed with difference 0.00', /الفرق\s*0\.00/.test(await page.evaluate(() => document.getElementById('novaPageView').innerText.replace(/\s+/g, ' '))));
 for (const [n, g] of GEO) console.log('  geometry ' + n + ': ' + g);
 ok('R2 «تأكيد البيع» and «توصيل للعميل» keep the same x,y,width,height in all ' + GEO.length + ' states', GEO.length >= 6 && GEO.every(([, g]) => g === GEO[0][1]), GEO.map(([n, g]) => n + ' ' + g).join(' ;; '));

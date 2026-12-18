@@ -15,9 +15,6 @@ html.nx-sale-bar body #nxCustLine .nova-cust-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){
 html.nx-sale-bar body #nxCustLine #novaCustCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:14px!important;min-height:48px;padding:0!important;text-align:start;background:transparent!important;border:0!important}
 html.nx-sale-bar body #nxCustLine #novaCustCard>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-hist:not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:auto!important;color:#0b6ea8!important}
-html.nx-sale-bar body #nxDiscLine:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;border-top:1px solid #cfe9d8;background:#f2fbf5;color:#15803d;font:600 15px Cairo,sans-serif}
-html.nx-sale-bar body #nxDiscLine .nx-dl-v:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:auto;font-weight:700;direction:ltr}
-html.nx-sale-bar body #nxDiscLine .nx-dl-x:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:44px;height:44px;border:0;background:transparent;color:#5b6774;font-size:20px;cursor:pointer}
 html.nx-sale-bar body #nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #dfe4ea;background:#fff;box-shadow:0 -4px 16px rgba(15,23,42,.05)}
 html.nx-sale-bar body #nxSaleBar #nxShiftNote:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux5){width:auto!important;height:40px!important;flex:0 0 auto;font-size:13px!important}
 html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1;display:flex!important;flex-direction:row!important;align-items:center!important;gap:16px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;position:static!important}
@@ -40,9 +37,6 @@ html.nx-sale-bar body #nxSaleBar #displayGrandTotal:not(#ux0#ux1#ux2#ux3#ux4#ux5
 html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:10px!important;font-size:20px!important}
 html.nx-sale-bar body #nxSaleBar #btnCheckout>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important}
 html.nx-sale-bar body #nxSaleBar :is(.invoice-footer,.checkout-action-box,.totals-breakdown):not(#ux0#ux1#ux2#ux3#ux4#ux5){height:auto!important;min-height:0!important}
-html.nx-sale-bar body #nxDiscLine .nx-dl-t:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 1 480px}
-html.nx-sale-bar body #nxDiscLine .nx-dl-v:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin:0!important;flex:0 0 130px;text-align:center}
-html.nx-sale-bar body #nxDiscLine .nx-dl-x:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:auto}
 html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-name:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 auto!important;width:auto!important;font:700 15px Cairo,sans-serif!important;color:#0b4f78!important}
 html.nx-sale-bar body #nxCustLine #novaCustCard :is(.ncc-row,.ncc-badges,.ncc-hist):not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;gap:10px;font:500 13px Cairo,sans-serif!important;color:#5b6774!important}
 html[dir=rtl].nx-sale-bar body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=rtl].nx-sale-bar.nx-rail-right body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-start!important}
@@ -57,14 +51,12 @@ html.nx-sale-bar body #nxSaleBar #nxShiftNote:not([hidden]):not(#ux0#ux1#ux2#ux3
 html.nx-sale-bar body .pos-root .table-container .invoice-table thead:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:sticky!important;top:0;z-index:3;background:#f4f6f8}
 html.nx-sale-bar body:has(.pos-root .main-workspace>#nxSaleBar) #toastContainer:not(#ux0#ux1#ux2#ux3#ux4#ux5){bottom:auto!important;top:116px!important}
 html.nx-sale-bar body #nxSaleBar #uxDiscOne:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #nxSaleBar .nx-seg:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:44px!important;box-sizing:border-box!important}
-html.nx-sale-bar body #nxDiscLine .nx-dl-x:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-end:-6px}
 html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-hist:not(:empty):not(#ux0#ux1#ux2#ux3#ux4#ux5){font:600 14px Cairo,sans-serif!important;color:#0b6ea8!important}
 /* review (QA): the rail held list is hidden here, so «الفواتير المعلقة» shows in «⋯» on wide screens too */
 html.nx-sale-bar body #novaSaleMoreMenu #higMoreHeld:not(#ux0#ux1#ux2#ux3#ux4#ux5),html.nx-sale-bar body #novaSaleMoreMenu #higMoreHold:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important}
 /* review (owner 2026-12-08 «توزيع العناصر بايظ»): one centred reading column (1000px) — search, customer, items, discount and the bottom bar line up; the bars keep their full-width background */
 html.nx-sale-bar body .pos-root .main-workspace>:is(.top-header,#nxCustLine,#nxDiscLine,#nxSaleBar,.table-container):not(#ux0#ux1#ux2#ux3#ux4#ux5){box-sizing:border-box!important;padding-inline:max(20px,calc((100% - 1000px)/2))!important}
 html.nx-sale-bar body #nxCustLine #novaCustCard:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:16px!important}
-html.nx-sale-bar body #nxDiscLine .nx-dl-t:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 auto}
 html.nx-sale-bar body #nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:20px!important}
 html.nx-sale-bar body #nxSaleBar .checkout-action-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 0 220px}
 html.nx-sale-bar body #nxSaleBar .totals-breakdown:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:center!important}
@@ -91,7 +83,6 @@ html.nx-sale-bar body #nxSaleBar.nx-disc-open #nxDiscBtn:not(#ux0#ux1#ux2#ux3#ux
 html.nx-sale-bar body #nxSaleBar #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:none!important}
 html.nx-sale-bar body #nxSaleBar #nxDiscBtn:not(#ux0#ux1#ux2#ux3#ux4#ux5){height:44px;padding:0 4px;border:0;background:transparent;color:#0b6ea8;font:600 15px Cairo,sans-serif;cursor:pointer;white-space:nowrap}
 html.nx-sale-bar body #nxSaleBar #nxDiscBtn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5){text-decoration:underline}
-html.nx-sale-bar body #nxDiscLine .nx-dl-t:not(#ux0#ux1#ux2#ux3#ux4#ux5){cursor:pointer}
 /* round 4 (owner's screenshot of «⋯»): one icon column, equal rows, the layout switch set apart */
 html.nx-sale-bar body #novaSaleMoreMenu .nova-more-item:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;min-height:48px!important;padding:0 16px!important;text-align:start!important;font:600 15px Cairo,sans-serif!important}
 html.nx-sale-bar body #novaSaleMoreMenu .nova-more-item:not(:has(svg,img)):not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:'';flex:0 0 20px;width:20px;height:20px}
@@ -147,7 +138,6 @@ html.nx-sale-bar body .pos-root .main-workspace>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){
 html.nx-sale-bar body .pos-root .main-workspace>.top-header:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-row:1!important}
 html.nx-sale-bar body .pos-root .main-workspace>#nxCustLine:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-row:2!important}
 html.nx-sale-bar body .pos-root .main-workspace>.table-container:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-row:3!important}
-html.nx-sale-bar body .pos-root .main-workspace>#nxDiscLine:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-row:4!important}
 html.nx-sale-bar body .pos-root .main-workspace>#nxSaleBar:not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1!important;grid-row:1/-1!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:14px!important;padding:12px 10px 14px!important;border:0!important;border-inline-end:1px solid #dfe4ea!important;box-shadow:none!important;background:#fff!important}
 html.nx-sale-bar body .pos-root .main-workspace>:is(.top-header,#nxCustLine,#nxDiscLine,.table-container):not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-inline:16px!important}
 html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-direction:column!important;align-items:stretch!important;gap:18px!important;flex:0 0 auto!important}
@@ -936,3 +926,9 @@ html body.nx-shift-closed main.main-workspace>:not(#nxShiftBan){opacity:.5;point
 html.nx-sale-bar body #nxSaleBar :is(#displayGrandTotal,#nxPayRem .nx-ps>b):not(#ux0#ux1#ux2#ux3#ux4#ux5#u6){direction:ltr;unicode-bidi:isolate}
 html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5#u6){height:min(792px,calc(100vh - 110px))!important;box-sizing:border-box}
 html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#ux0#ux1#ux2#ux3#ux4#ux5#u6)::before{content:'';order:4;flex:1 1 0;min-height:0}
+/* FANBOY-R3 (owner 2026-12-18, locked brief). 1) the green discount line under the items is gone (JS in app/600): the discount shows once, in the pay summary. 2) after the first item only cash is open; card / credit / wallet / InstaPay sit behind ONE button «طرق تانية», opened in place (the panel has a fixed height, so the confirm button doesn't move). 3) an empty invoice shows the icon and «الفاتورة فاضية» only: no keyboard tips. */
+html.nx-sale-bar body #nxSaleBar .nx-pp-list:not(.nx-more)>.nx-pp-row:not([data-k=cash]):not(.nx-pp-moreRow):not(#ux0#ux1#ux2#ux3#ux4#ux5#u6){display:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-list.nx-more>.nx-pp-moreRow:not(#ux0#ux1#ux2#ux3#ux4#ux5#u6){display:none!important}
+html.nx-sale-bar body #nxSaleBar .nx-pp-moreRow:not(#ux0#ux1#ux2#ux3#ux4#ux5#u6){display:flex;align-items:center}
+html.nx-sale-bar body #nxSaleBar #nxPayMore:not(#ux0#ux1#ux2#ux3#ux4#ux5#u6){width:100%;height:46px;border:0;background:transparent;text-align:start;padding:0;font:600 15px Cairo,sans-serif;color:#0b6ea8;cursor:pointer}
+html body #novaFirstRunHint:not(#ux0#ux1#ux2#ux3#ux4#ux5#u6){display:none!important}

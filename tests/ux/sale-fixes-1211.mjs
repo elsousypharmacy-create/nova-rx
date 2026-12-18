@@ -27,7 +27,8 @@ try {
   const prods = await page.evaluate(() => window.NOVA_DEMO.products.filter(p => p && p.barcode && p.price > 0).slice(0, 2).map(p => p.barcode));
   const add = async code => { await search.fill(code); await page.keyboard.press('Enter'); await page.waitForTimeout(150); };
   const rows = () => page.locator('#invoiceTableBody tr').count();
-  const discShown = () => page.evaluate(() => { const d = document.getElementById('nxDiscLine'); return !!d && !d.hidden && d.getClientRects().length > 0; });
+  // owner 2026-12-18 (round 3): the green discount line is gone; «the discount shows» = its row in the pay summary (#nxPayRem)
+  const discShown = () => page.evaluate(() => { const d = document.querySelector('#nxPayRem .nx-ps-d'); return !!d && d.getClientRects().length > 0; });
   const setDisc = async v => { await page.evaluate(v => { const i = document.getElementById('uxDiscOne'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }, v); await page.waitForTimeout(200); };
   const clearDlg = async () => { await page.locator('#novaInvoiceActionDialog button[data-action="clear"]').click(); await page.waitForTimeout(200); };
 

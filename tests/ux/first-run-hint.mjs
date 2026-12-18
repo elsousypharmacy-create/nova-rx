@@ -30,14 +30,14 @@ try {
   };
   await ready();
   const card = page.locator('#novaFirstRunHint'), chip = page.locator('#novaHelpChip');
-  assert.ok(await card.isVisible(), 'hint visible on fresh storage');
+  assert.ok(!(await card.isVisible()), 'owner 2026-12-18 (round 3): the keyboard tips no longer show on the empty invoice (the card stays in the page, hidden)');
   assert.equal(await card.locator('li').count(), 3, '3 steps');
   assert.ok(await chip.isVisible(), 'chip visible');
   await chip.click();
   assert.ok(await page.locator('#helpModal').evaluate(e => e.classList.contains('active')), 'chip opens help');
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.getElementById('helpModal').classList.contains('active'));
-  console.log('  ok fresh: 3 steps + chip opens help');
+  console.log('  ok fresh: tips hidden, chip opens help');
 
   const product = await page.evaluate(() => window.NOVA_DEMO.products.find(p => p && p.barcode && p.price > 0));
   await page.locator('#mainSearchInput').click();

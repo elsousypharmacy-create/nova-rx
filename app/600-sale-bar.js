@@ -7,7 +7,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var ws = document.querySelector('.pos-root>.main-workspace'), tc = ws && ws.querySelector('.table-container');
   if (!mq || !ws || !tc) return;
-  var marks = [], bar, cust, disc, seg, dbtn, qk, on = false;
+  var marks = [], bar, cust, seg, dbtn, qk, on = false;
   function wanted() { return mq.matches; }
   // move an element into the bar layout; a newer placeholder replaces an older one (app/110 may have moved it meanwhile)
   function move(el, to, before) {
@@ -19,15 +19,12 @@
   function el(tag, id, cls) { var n = document.createElement(tag); if (id) n.id = id; if (cls) n.className = cls; return n; }
   function build() {
     if (bar) return;
-    cust = el('div', 'nxCustLine'); disc = el('div', 'nxDiscLine'); disc.hidden = true; bar = el('div', 'nxSaleBar');
-    disc.innerHTML = '<span class="nx-dl-t"></span><span class="nx-dl-v"></span><button type="button" class="nx-dl-x" aria-label="إلغاء الخصم">×</button>';
+    cust = el('div', 'nxCustLine'); bar = el('div', 'nxSaleBar'); // owner 2026-12-18 (round 3): no green discount line under the items — the discount shows once, in the pay summary
     seg = el('div', '', 'nx-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'نوع الخصم');
     seg.innerHTML = '<button type="button" data-k="f">جنيه</button><button type="button" data-k="p">% نسبة</button>';
-    disc.querySelector('.nx-dl-x').addEventListener('click', function () { setDisc(''); });
     // round 3 (owner «الزراير في كل حته»): the discount field + switch stay hidden behind one quiet «+ خصم» link until wanted
     dbtn = el('button', 'nxDiscBtn'); dbtn.type = 'button'; dbtn.textContent = '+ خصم';
     dbtn.addEventListener('click', function () { openDisc(true); });
-    disc.querySelector('.nx-dl-t').addEventListener('click', function () { openDisc(true); });
     seg.addEventListener('click', function (e) {
       var b = e.target.closest('button'), i = $('uxDiscOne'); if (!b || !i) return;
       var n = i.value.replace(/[%٪\s]/g, '');
@@ -45,12 +42,6 @@
     var i = $('uxDiscOne'), raw = i ? i.value.trim() : '', pct = /%|٪/.test(raw), row = $('discountRow'), amt = $('displayDiscount');
     var k = pct ? 'p' : 'f';
     seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === k)); });
-    // review: only what is applied — a valid entry (the field's own check) and a non-zero discount in the totals
-    var num = parseFloat(raw.replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 0x660; }).replace(/[^\d.]/g, '')) || 0;
-    var v = amt ? parseFloat(amt.textContent.replace(/[^\d.]/g, '')) || 0 : 0;
-    var has = num > 0 && v > 0 && i.getAttribute('aria-invalid') !== 'true' && !!row && row.style.display !== 'none';
-    disc.hidden = !has;
-    if (has) { var E = en(); disc.querySelector('.nx-dl-t').textContent = (E ? 'Discount ' : 'خصم ') + (pct ? Math.min(num, 100) + '%' : num + (E ? ' EGP' : ' ج.م')); disc.querySelector('.nx-dl-v').textContent = '− ' + v.toFixed(2); }
   }
   // the closed-shift note is created later by the shift watcher (110): take it into the bar whenever it appears
   function adopt() { var sn = $('nxShiftNote'); if (on && sn && sn.parentNode !== bar) move(sn, bar, bar.firstChild); }
@@ -67,13 +58,13 @@
     var w = wanted(); if (w === on) return; on = w; html.classList.toggle('nx-sale-bar', on);
     if (on) {
       build();
-      ws.insertBefore(cust, tc); ws.insertBefore(disc, tc.nextSibling); ws.insertBefore(bar, disc.nextSibling);
+      ws.insertBefore(cust, tc); ws.insertBefore(bar, tc.nextSibling);
       place(); paint();
       [].forEach.call(document.querySelectorAll('link[href*="app-60"][as=script]'), function (l) { var s = el('script'); s.src = l.href; document.body.appendChild(s); }); // the pay/last-sale parts now, not at idle
     } else {
       while (marks.length) { var m = marks.pop(); if (m[1].parentNode) m[1].parentNode.replaceChild(m[0], m[1]); }
       if (seg && seg.parentNode) seg.parentNode.removeChild(seg); if (dbtn && dbtn.parentNode) dbtn.parentNode.removeChild(dbtn); if (bar) bar.classList.remove('nx-disc-open');
-      [cust, disc, bar, qk].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+      [cust, bar, qk].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
     }
     // the sticker button next to the search: its hover text says what it prints (owner 2026-12-08)
     var lb = $('btnSaleLabels'); if (lb) { if (on) { lb._nx = [lb.getAttribute('title'), lb.getAttribute('aria-label')]; lb.title = 'طباعة الاستعمال'; lb.setAttribute('aria-label', 'طباعة الاستعمال'); } else if (lb._nx) { lb.setAttribute('title', lb._nx[0]); lb.setAttribute('aria-label', lb._nx[1]); } }

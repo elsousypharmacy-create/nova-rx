@@ -46,29 +46,31 @@ try {
     const sum = await page.evaluate(() => [...document.querySelectorAll('#invoiceTableBody tr[data-id] td.col-total')].reduce((a, td) => a + parseFloat(td.firstChild ? td.firstChild.textContent.replace(/[^\d.]/g, '') : td.textContent), 0));
     // discount as a percent
     await dsc(page); await page.locator('#uxDiscOne').fill('10%'); await page.locator('#uxDiscOne').dispatchEvent('input'); await page.waitForTimeout(250);
-    let d = await page.evaluate(() => ({ shown: !document.getElementById('nxDiscLine').hidden, t: document.getElementById('nxDiscLine').innerText, k: document.querySelector('#nxSaleBar .nx-seg [aria-pressed=true]').dataset.k, tot: document.getElementById('displayGrandTotal').textContent }));
-    assert.ok(d.shown && /10%/.test(d.t) && d.k === 'p', 'discount line «خصم 10%» and the % switch pressed ' + JSON.stringify(d));
+    // owner 2026-12-18 (round 3): there is no green discount line under the items any more: the discount shows once, in the pay summary
+    const dRow = () => page.evaluate(() => { const r = document.querySelector('#nxPayRem .nx-ps-d b'); return r ? r.textContent : ''; });
+    let d = await page.evaluate(() => ({ gone: !document.getElementById('nxDiscLine'), v: document.getElementById('uxDiscOne').value, k: document.querySelector('#nxSaleBar .nx-seg [aria-pressed=true]').dataset.k, tot: document.getElementById('displayGrandTotal').textContent }));
+    assert.ok(d.gone && d.v === '10%' && d.k === 'p', 'no discount line; «10%» in the field and the % switch pressed ' + JSON.stringify(d));
     assert.ok(Math.abs(num(d.tot) - Math.round(sum * 0.9 * 100) / 100) < 0.02, 'total = items - 10% ' + d.tot + ' vs ' + sum);
-    const dv = await page.evaluate(() => document.querySelector('#nxDiscLine .nx-dl-v').textContent);
-    assert.ok(Math.abs(num(dv) - Math.round(sum * 10) / 100) < 0.02, 'the line shows the discount amount ' + dv);
+    const dv = await dRow();
+    assert.ok(Math.abs(num(dv) - Math.round(sum * 10) / 100) < 0.02, 'the pay summary shows the discount amount ' + dv);
     // the ج.م switch turns the same number into pounds
     await dsc(page); await page.locator('#nxSaleBar .nx-seg [data-k=f]').click(); await page.waitForTimeout(250);
-    d = await page.evaluate(() => ({ v: document.getElementById('uxDiscOne').value, t: document.getElementById('nxDiscLine').innerText, tot: document.getElementById('displayGrandTotal').textContent }));
-    assert.ok(d.v === '10' && /10 ج\.م/.test(d.t) && Math.abs(num(d.tot) - (sum - 10)) < 0.02, '«ج.م» makes it 10 pounds ' + JSON.stringify(d));
-    // ✕ on the line removes the discount
-    await page.locator('#nxDiscLine .nx-dl-x').click(); await page.waitForTimeout(250);
-    d = await page.evaluate(() => ({ hidden: document.getElementById('nxDiscLine').hidden, v: document.getElementById('uxDiscOne').value, tot: document.getElementById('displayGrandTotal').textContent }));
-    assert.ok(d.hidden && d.v === '' && Math.abs(num(d.tot) - sum) < 0.02, '✕ removes the discount ' + JSON.stringify(d));
+    d = await page.evaluate(() => ({ v: document.getElementById('uxDiscOne').value, tot: document.getElementById('displayGrandTotal').textContent }));
+    assert.ok(d.v === '10' && Math.abs(num(await dRow()) - 10) < 0.02 && Math.abs(num(d.tot) - (sum - 10)) < 0.02, '«ج.م» makes it 10 pounds ' + JSON.stringify(d));
+    // clearing the field removes the discount (the ✕ line is gone)
+    await dsc(page); await page.locator('#uxDiscOne').fill(''); await page.locator('#uxDiscOne').dispatchEvent('input'); await page.waitForTimeout(250);
+    d = await page.evaluate(() => ({ none: !document.querySelector('#nxPayRem .nx-ps-d'), v: document.getElementById('uxDiscOne').value, tot: document.getElementById('displayGrandTotal').textContent }));
+    assert.ok(d.none && d.v === '' && Math.abs(num(d.tot) - sum) < 0.02, 'clearing the field removes the discount ' + JSON.stringify(d));
     // review: an entry that is not applied shows no line; «%» on an empty field then a number = percent
     for (const bad of ['abc', '10%5', '0']) {
       await dsc(page); await page.locator('#uxDiscOne').fill(bad); await page.locator('#uxDiscOne').dispatchEvent('input'); await page.waitForTimeout(200);
-      assert.equal(await page.evaluate(() => document.getElementById('nxDiscLine').hidden), true, 'no discount line for «' + bad + '»');
+      assert.equal(await page.evaluate(() => !document.querySelector('#nxPayRem .nx-ps-d')), true, 'no discount row in the summary for «' + bad + '»');
     }
     await dsc(page); await page.locator('#uxDiscOne').fill(''); await page.locator('#uxDiscOne').dispatchEvent('input');
     await dsc(page); await page.locator('#nxSaleBar .nx-seg [data-k=p]').click(); await page.keyboard.type('7'); await page.waitForTimeout(250);
-    d = await page.evaluate(() => ({ t: document.getElementById('nxDiscLine').innerText, k: document.querySelector('#nxSaleBar .nx-seg [aria-pressed=true]').dataset.k }));
-    assert.ok(/7%/.test(d.t) && d.k === 'p', '«%» then 7 = 7% ' + JSON.stringify(d));
-    await page.locator('#nxDiscLine .nx-dl-x').click(); await page.waitForTimeout(200);
+    d = await page.evaluate(() => ({ v: document.getElementById('uxDiscOne').value, k: document.querySelector('#nxSaleBar .nx-seg [aria-pressed=true]').dataset.k }));
+    assert.ok(/%/.test(d.v) && /7/.test(d.v) && d.k === 'p', '«%» then 7 = 7% ' + JSON.stringify(d));
+    await dsc(page); await page.locator('#uxDiscOne').fill(''); await page.locator('#uxDiscOne').dispatchEvent('input'); await page.waitForTimeout(200);
     // review: held invoices stay reachable from «⋯»
     await page.locator('#btnSaleMore').click(); await page.waitForTimeout(250);
     assert.ok(await page.locator('#higMoreHeld').isVisible() && await page.locator('#higMoreHold').isVisible(), '«تعليق» and «الفواتير المعلقة» in ⋯');
@@ -80,8 +82,8 @@ try {
     // a long invoice: the discount line and the bar stay on screen
     for (const q of ['اوجمينتين', 'فولتارين', 'كونجستال', 'زيرتك', 'نيكسيوم', 'كتافلام', 'فيتامين سي', 'انتينال', 'كلاريتين', 'اوميبرازول', 'بنادول', 'ديكلوفين']) { try { await add(page, s, q); } catch {} }
     await dsc(page); await page.locator('#uxDiscOne').fill('5'); await page.locator('#uxDiscOne').dispatchEvent('input'); await page.waitForTimeout(250);
-    const v = await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(); return { rows: document.querySelectorAll('#invoiceTableBody tr[data-id]').length, bar: r('nxSaleBar').bottom <= innerHeight + 1 && r('nxSaleBar').left > innerWidth / 2, pay: r('btnCheckout').bottom <= innerHeight, disc: !document.getElementById('nxDiscLine').hidden && r('nxDiscLine').bottom <= innerHeight + 1}; });
-    assert.ok(v.rows >= 10 && v.bar && v.pay && v.disc, 'long invoice: customer line, discount line and bar stay in view ' + JSON.stringify(v));
+    const v = await page.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(); return { rows: document.querySelectorAll('#invoiceTableBody tr[data-id]').length, bar: r('nxSaleBar').bottom <= innerHeight + 1 && r('nxSaleBar').left > innerWidth / 2, pay: r('btnCheckout').bottom <= innerHeight, disc: !!document.querySelector('#nxPayRem .nx-ps-d') && document.querySelector('#nxPayRem .nx-ps-d').getBoundingClientRect().bottom <= innerHeight + 1}; });
+    assert.ok(v.rows >= 10 && v.bar && v.pay && v.disc, 'long invoice: customer line, the discount row of the pay summary and the bar stay in view ' + JSON.stringify(v));
     // pay (owner 2026-12-09): no pay window — four rows live in the panel; F9 goes to the cash row, Enter there confirms (empty cash = all cash)
     await s.click(); await page.keyboard.press('F9'); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'nxP_cash', 'F9 focuses the cash row');

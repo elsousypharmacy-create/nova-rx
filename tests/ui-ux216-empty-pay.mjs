@@ -22,10 +22,8 @@ try {
   // single empty-state block: while tips are visible, no duplicate sub-message is visible
   const vis = sel => page.locator(sel).isVisible();
   assert.equal(await page.locator('#emptyInvoiceState').count(), 1);
-  assert.equal(await vis('#novaFirstRunHint'), true);
-  assert.equal(await vis('#emptyInvoiceSub'), false, 'sub message must be hidden while tips shown');
-  await page.locator('#novaHintHide').click();
+  // owner 2026-12-18 (round 3): the keyboard tips (Enter / F9 / hide button) are gone from the empty invoice: icon + title only
   assert.equal(await vis('#novaFirstRunHint'), false);
-  assert.equal(await vis('#emptyInvoiceSub'), true, 'sub message returns after tips hidden');
+  assert.equal(await vis('#emptyInvoiceSub'), false, 'no sub message either');
   console.log('ui-ux216-empty-pay: all ok');
 } finally { await browser.close(); }
