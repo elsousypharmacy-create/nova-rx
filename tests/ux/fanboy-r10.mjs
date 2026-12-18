@@ -87,9 +87,9 @@ const hov = await page.evaluate(() => document.getElementById('novaSaleDone').ma
 atk(2, `the card is gone within 5 s of showing: mouse away ${lifeAway} ms, mouse resting on it ${lifeRest} ms (hover ${hov})`, lifeAway > 0 && lifeAway <= 5000 && hov && lifeRest > 0 && lifeRest <= 5000);
 await page.evaluate(() => window.__sdReset()); await sale(); ci = await cardInfo();
 atk(2, 'the card covers neither the pay column, «تأكيد البيع», the delivery switch nor the navigation bar, and is wholly inside the window', !!ci && ci.ov.length === 0 && covB.length === 0 && ci.inV, ci ? JSON.stringify(ci.ov) + ' ' + ci.r : '');
-await page.locator('#novaSaleDone [data-act=close]').click(); await page.waitForTimeout(700); const byBtn = !(await cardInfo()).show;
-await sale(); await page.mouse.move(W / 2, 200); await page.keyboard.press('Escape'); await page.waitForTimeout(500); const byEsc = !(await cardInfo()).show;
-await sale(); ci = await cardInfo(); await page.getByText('المخزون', { exact: true }).locator('visible=true').first().click(); await page.waitForTimeout(1500); await shot('r10-other-screen'); const byPage = !(await cardInfo()).show;
+await page.locator('#novaSaleDone [data-act=close]').click(); await page.waitForTimeout(700); const byBtn = !((await cardInfo()) || {}).show;
+await sale(); await page.mouse.move(W / 2, 200); await page.keyboard.press('Escape'); await page.waitForTimeout(500); const byEsc = !((await cardInfo()) || {}).show;
+await sale(); ci = await cardInfo(); await page.getByText('المخزون', { exact: true }).locator('visible=true').first().click(); await page.waitForTimeout(1500); await shot('r10-other-screen'); const byPage = !((await cardInfo()) || {}).show;
 atk(2, `it still closes with its button (${byBtn}, ${ci.x ? ci.x.w + 'x' + ci.x.h : 'no button'}), with Esc (${byEsc}) and when the page changes (${byPage})`, byBtn && byEsc && byPage && ci.x && ci.x.h >= 43.5);
 
 // ---------------- scores

@@ -899,12 +899,17 @@ html body .nova-set-nav>a:not(#u0#u1#u2#u3#u4#u5#u6#u7),html body .nova-set-nav 
 @media (min-width:1700px) and (min-height:900px){
 html.nx-sale-bar body .pos-root:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){zoom:1.25}
 html.nx-sale-bar body .pos-root .main-workspace:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){max-width:1400px!important}
-html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){flex:1 1 150px!important;min-height:150px!important;max-height:236px!important;justify-content:center!important;flex-direction:column!important;gap:6px!important}
+html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){flex:1 1 150px!important;min-height:96px!important;max-height:236px!important;justify-content:center!important;flex-direction:column!important;gap:6px!important}
 html.nx-sale-bar body #nxSaleBar #displayGrandTotal:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){font-size:46px!important}
-html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){height:min(792px,calc((100vh - 110px) / 1.25))!important}
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){height:min(792px,calc((100vh - 86px) / 1.25))!important}
 }
 html body #toastContainer .toast.success:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){background:#0b5d2a!important;border:2px solid #fff!important;color:#fff!important;min-height:56px;padding:12px 26px!important;border-radius:14px!important;box-shadow:0 10px 30px rgba(21,122,61,.38)!important;font-weight:700!important}
 html body #toastContainer .toast.success>span:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){font-size:18px!important;font-weight:800!important;color:#fff!important;white-space:normal}
 html body #toastContainer .toast.success:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10)::before{content:"✓";font-size:20px;line-height:1;color:#fff;font-weight:800;flex:none}
 html body #novaSaleDone:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){width:max-content!important;max-width:calc(100vw - 24px)!important}
 @media (min-width:1000px){html body:not(:has(.modal-backdrop.active)) #toastContainer:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){bottom:96px!important;top:auto!important}}
+html.nx-sale-bar body #nxSaleBar #nxDlv:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){order:50!important;bottom:var(--nx-o2,124px)!important}
+html.nx-sale-bar body #nxSaleBar #btnCheckout:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){order:51!important;bottom:var(--nx-o1,52px)!important}
+html.nx-sale-bar body #nxSaleBar #nxRcpt:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){order:52!important;display:flex!important;align-items:center;justify-content:center;width:100%!important;box-sizing:border-box;flex:0 0 auto!important;height:var(--nx-rh,44px)!important;min-height:var(--nx-rh,44px)!important;margin:0!important;padding:0 14px;border:1px solid #c9d2dc!important;border-radius:12px!important;background:#fff!important;color:#1d1d1f!important;font:700 15px/1 Cairo,sans-serif!important;cursor:pointer;position:sticky;bottom:0;z-index:3}
+html.nx-sale-bar body #nxSaleBar #nxRcpt:disabled:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){color:#6b7280!important;background:#f2f2f4!important;cursor:default}
+html.nx-sale-bar body #nxSaleBar #nxRcpt:not(:disabled):hover:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){background:#eef6f0!important;border-color:#157a3d!important}

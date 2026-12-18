@@ -729,7 +729,7 @@
       [].forEach.call(page2.querySelectorAll('tbody tr'), function (r) { if (!r.querySelector('.nps-badge')) return; [3, 4].forEach(function (i) { var c = r.children[i]; if (c && /^\s*0(\.0+)?\s/.test(c.textContent)) c.textContent = '—'; }); });
     }
   }
-  setInterval(function () { voidTick(); openInvNote(); suppCard(); phFit(); profitUnknown(); toastHook(); }, 700);
+  setInterval(function () { voidTick(); openInvNote(); suppCard(); phFit(); profitUnknown(); toastHook(); rcptEnsure(); }, 700);
 
   /* ---------- Nova committee 2026-12-18 (hat 4, sale screen): the «تم البيع» card closes with a visible button on every width, leaves by itself
      (at most 4.5 s, even while the mouse rests on it), leaves when the page changes or Esc is pressed, and is never left on the
@@ -737,7 +737,7 @@
   var cardCap = 0;
   function cardHide() { var c = $('novaSaleDone'); clearTimeout(cardCap); if (c) { c.__nxP = 1; c.classList.remove('show'); } }
   function cardAvoid(c) {
-    var sels = ['.nova-nav-row', '#nxSaleBar', '#btnCheckout', '#nxDlv', '#novaBottomNav', '.nova-bottom-nav', '#mobileCartBar'];
+    var sels = ['.nova-nav-row', '#nxSaleBar', '#btnCheckout', '#nxDlv', '#nxRcpt', '#novaBottomNav', '.nova-bottom-nav', '#mobileCartBar'];
     function bad() {
       var r = c.getBoundingClientRect(), out = null;
       sels.forEach(function (s) { var e = d.querySelector(s); if (!e || out) return; var q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top) out = q; });
@@ -766,12 +766,34 @@
     else if (c.__nxL) { c.style.removeProperty('left'); c.__nxL = 0; }
   }
   function toastHook() { var c = $('toastContainer'); if (!c || c.__nxTS || !window.MutationObserver) return; c.__nxTS = 1; new MutationObserver(function () { toastSpot(); [150, 400, 900].forEach(function (ms) { setTimeout(toastSpot, ms); }); }).observe(c, { childList: true }); toastSpot(); } /* retries: the shift dialog is still closing when its message arrives */
+  /* Nova 3rd verdict: «الإيصال» of the last sale stays in ONE fixed place under «تأكيد البيع» after the card has gone (the card's own button lived 4.5 s) */
+  function rcptPaint() {
+    var b = $('nxRcpt'), s = window.__nxLastSale; if (!b) return;
+    b.disabled = !s; b.title = s ? T('إيصال آخر بيعة (' + String(s.number || '') + ')', 'Last sale receipt (' + String(s.number || '') + ')') : T('لسه ما فيش بيع في الوردية دي', 'No sale yet');
+  }
+  function rcptGeo() { /* the three bottom rows are pinned with sticky offsets that must equal their real flow distances (gap and margins change with the screen height), so the offsets are measured, not guessed */
+    var ft = d.querySelector('#nxSaleBar .invoice-footer'), dl = $('nxDlv'), cb = $('btnCheckout'), rc = $('nxRcpt'); if (!ft || !dl || !cb || !rc || !cb.getClientRects().length) return;
+    var f = function (e, k) { return parseFloat(getComputedStyle(e)[k]) || 0; }, g = f(ft, 'rowGap');
+    var o1 = f(rc, 'height') + f(rc, 'marginTop') + g + f(cb, 'marginBottom'), o2 = o1 + f(cb, 'height') + f(cb, 'marginTop') + g + f(dl, 'marginBottom');
+    ft.style.setProperty('--nx-o1', o1.toFixed(2) + 'px'); ft.style.setProperty('--nx-o2', o2.toFixed(2) + 'px');
+  }
+  function rcptEnsure() {
+    var cb = $('btnCheckout'), box = cb && cb.parentNode; if (!cb || !live() || !box || !$('nxSaleBar') || !$('nxSaleBar').contains(cb)) return;
+    var b = $('nxRcpt'); if (b && b.parentNode === box) { rcptGeo(); return; } if (b) b.remove();
+    b = d.createElement('button'); b.type = 'button'; b.id = 'nxRcpt'; b.textContent = T('إيصال آخر بيعة', 'Last sale receipt');
+    b.addEventListener('click', function () { var s = window.__nxLastSale; if (s && window.novaReceipt) window.novaReceipt.reopenSale(s, { copy: false }); });
+    cb.insertAdjacentElement('afterend', b); rcptPaint(); rcptGeo();
+  }
+  window.addEventListener('resize', function () { setTimeout(rcptGeo, 60); });
   function doneGuard() {
     var o = window.novaSaleDone; if (!o || o.__nx3) return;
     var f = function (s) {
       o(s); var c = $('novaSaleDone'); if (!c) return;
       if (!c.querySelector('[data-act=close]')) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nsd-btn nx-nsd-x'; b.setAttribute('data-act', 'close'); b.setAttribute('aria-label', T('إغلاق', 'Close')); b.textContent = T('إغلاق', 'Close'); c.appendChild(b); }
       c.__nxP = 0; cardPlace(c); cardAvoid(c); clearTimeout(cardCap); cardCap = setTimeout(cardHide, 4500); /* Nova 2nd verdict: at most 5 s, a resting mouse no longer holds it */
+      window.__nxLastSale = s; rcptPaint();
+      if (!c.__nxPG && window.MutationObserver) { c.__nxPG = 1; /* Nova 3rd verdict: once hidden the card (and its buttons) is taken out of the page, not left invisible but focusable */
+        new MutationObserver(function () { if (!c.classList.contains('show')) setTimeout(function () { if (!c.classList.contains('show') && c.parentNode) c.remove(); }, 320); }).observe(c, { attributes: true, attributeFilter: ['class'] }); }
     };
     f.__nx = f.__nx2 = f.__nx3 = 1; window.novaSaleDone = f;
     d.addEventListener('keydown', function (e) { var c = $('novaSaleDone'); if (e.key === 'Escape' && c && c.classList.contains('show')) cardHide(); }, true);
