@@ -128,7 +128,7 @@ windowBox.innerHTML = '<label for="novaDlvWhen">' + T('ميعاد التوصيل
 windowBox.querySelector('#novaDlvWhen').addEventListener('change', function () {
 windowBox.querySelector('#novaDlvWindowFields').hidden = this.value !== 'window'; windowError('');
 });
-if (window.matchMedia && window.matchMedia('(min-width:1200px)').matches) { body.appendChild(sw); body.appendChild(windowBox); } else { body.insertBefore(windowBox, body.firstChild); body.insertBefore(sw, body.firstChild); } paintSwitch();
+if (window.matchMedia && window.matchMedia('(min-width:1000px)').matches) { body.appendChild(sw); body.appendChild(windowBox); } else { body.insertBefore(windowBox, body.firstChild); body.insertBefore(sw, body.firstChild); } paintSwitch();
 }
 mountSwitch();
 window.addEventListener('nova:invoice-completed', function (ev) {

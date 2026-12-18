@@ -500,7 +500,7 @@
     body.innerHTML = '<p class="nx2-meta"><bdi>' + E(DT(sale.at)) + '</bdi> · ' + E(PL(sale.payment)) + (sale.customer ? ' · <span dir="auto">' + E(sale.customer) + '</span>' : '') + '</p>'
       + '<table class="nx2-t"><thead><tr><th>' + T('الصنف', 'Item') + '</th><th>' + T('سعر الوحدة', 'Unit price') + '</th><th>' + T('الكمية', 'Qty') + '</th><th>' + T('الإجمالي', 'Line total') + '</th></tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="nx2-money">' + ml(T('المجموع قبل الخصم', 'Subtotal before discount'), M(gross)) + ml(T('الخصم', 'Discount'), M(disc)) + ml(T('الإجمالي', 'Total'), M(total), 'nx2-tot')
-      + ml(T('المدفوع', 'Paid'), M(paid)) + ml(T('الباقي للعميل', 'Change'), M(change)) + (sale.discountReason ? ml(T('سبب الخصم', 'Discount reason'), E(sale.discountReason), 'nx2-why') + ml(T('الكاشير', 'Cashier'), E(sale.discountBy || sale.cashier || '')) : '') + '</div>' + rlog; // owner red-team 2026-12-18: the reason + the cashier of a discounted sale
+      + ml(T('المدفوع', 'Paid'), M(paid)) + ml(T('الباقي للعميل', 'Change'), M(change)) + (sale.discountReason ? ml(T('سبب الخصم', 'Discount reason'), E(sale.discountReason), 'nx2-why') + ml(T('الكاشير', 'Cashier'), E(sale.discountBy || sale.cashier || '')) : '') + (sale.creditApproval && sale.creditApproval.reason ? ml(T('تجاوز حد الائتمان', 'Credit limit override'), E(sale.creditApproval.approvedBy || ''), 'nx2-why') + ml(T('سبب التجاوز', 'Override reason'), E(sale.creditApproval.reason), 'nx2-why') : '') + '</div>' + rlog; // owner red-team 2026-12-18: the reason + the cashier of a discounted sale
     ov.querySelector('.nova-invoice-detail').classList.add('nx2');
     var x = ov.querySelector('[data-dlg-close]'); if (x) { x.textContent = T('إغلاق', 'Close'); x.classList.add('nx2-x'); }
     var pr = ov.querySelector('[data-detail-print]'); if (pr) pr.textContent = T('طباعة نسخة', 'Print copy');
@@ -543,7 +543,7 @@
     var o = window.novaSaleDone; if (!o || o.__nx) return;
     var f = function (s) {
       o(s); var c = $('novaSaleDone'), b = $('btnCheckout'); if (!c) return;
-      var r = b && innerWidth >= 1200 && live() ? b.getBoundingClientRect() : null;
+      var r = b && innerWidth >= 1000 && live() ? b.getBoundingClientRect() : null;
       if (!r || !r.width) { c.classList.remove('nx-near'); return; }
       c.style.setProperty('--nx-l', Math.max(230, Math.min(r.left + r.width / 2, innerWidth - 230)) + 'px'); c.style.setProperty('--nx-t', Math.min(r.bottom + 12, innerHeight - 90) + 'px'); c.classList.add('nx-near');
     };
@@ -596,13 +596,11 @@
     ensure();
   })();
 
-  /* owner red-team 2026-12-18 (hat 2 #1): the first time an item is split the «strips in the box» field starts filled (it was empty): the strips written in the name («2 شريط»), else tablets ÷ the usual strip size (10, 12, 14). The pharmacist still sees the prices and can change it before saving. */
-  window.novaStripsGuess = function (name, tabs) {
+  /* owner decision R7 (2026-12-18): the strip count is NEVER guessed. The «strips in the box» field starts filled only when the item's name states it («2 شريط»); otherwise it stays empty and selling by strip is off until someone who knows writes it. */
+  window.novaStripsKnown = function (name, tabs) {
     tabs = Number(tabs) || 0; if (tabs < 4) return '';
     var nm = String(name || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }), m = /(?:^|[^\d])(\d{1,2})\s*(?:شريط|شرايط|شرائط|strips?)/i.exec(nm);
-    if (m && Number(m[1]) >= 2 && Number(m[1]) < tabs && tabs % Number(m[1]) === 0) return String(Number(m[1]));
-    for (var i = 0, per = [10, 12, 14]; i < per.length; i++) if (tabs % per[i] === 0 && tabs / per[i] >= 2) return String(tabs / per[i]);
-    return '';
+    return m && Number(m[1]) >= 2 && Number(m[1]) < tabs && tabs % Number(m[1]) === 0 ? String(Number(m[1])) : '';
   };
 
   function start() {

@@ -118,7 +118,8 @@ await step(page, 'open the shift with 500 in the drawer', async () => {
   await page.waitForTimeout(500);
   await clickText(page, /^\s*افتح الوردية\s*$/);
   await page.waitForTimeout(300);
-  const box = page.locator('[role=dialog] input, .modal.active input').filter({ visible: true }).first();
+  await page.locator('#nsoWho').fill('منى'); // red-team R7: the cashier name is mandatory
+  const box = page.locator('.nso-amt');
   await box.fill('500');
   await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح( الوردية)?\s*$/ }).filter({ visible: true }).first().click();
   await page.waitForTimeout(500);

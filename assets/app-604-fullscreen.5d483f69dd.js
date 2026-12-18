@@ -2,7 +2,7 @@
 'use strict';
 if (window.__nx604) return; window.__nx604 = 1;
 var d = document, KEY = 'nova-fullscreen', done = false;
-var desk = window.matchMedia && window.matchMedia('(min-width: 1200px) and (pointer: fine)');
+var desk = window.matchMedia && window.matchMedia('(min-width: 1000px) and (pointer: fine)');
 function on() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
 function en() { return localStorage.getItem('nova-rx-language') === 'en'; }
 function isFull() { return !!(d.fullscreenElement || d.webkitFullscreenElement); }

@@ -94,10 +94,15 @@ try {
     assert.equal(await page.locator('#nxLayoutSwitch, #nxLayoutToggle').count(), 0, 'no «الشكل» item in ⋯ (only one layout)');
     assert.deepEqual(errors, []); await ctx.close(); console.log('  ok 1366 bar layout');
   }
-  { // below 1200 nothing changes even when chosen
-    const { ctx, page, errors } = await open('new', 1024);
-    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('nx-sale-bar') || !!document.getElementById('nxSaleBar')), false, '1024 unchanged');
-    assert.deepEqual(errors, []); await ctx.close(); console.log('  ok 1024 unchanged');
+  { // red-team R7 (owner 2026-12-18): the desktop floor is 1000 — 1024 and 1093 get the bar layout, below 1000 nothing changes
+    for (const w of [1024, 1093]) {
+      const { ctx, page, errors } = await open('new', w);
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('nx-sale-bar') && !!document.getElementById('nxSaleBar')), true, w + ' = bar layout');
+      assert.deepEqual(errors, []); await ctx.close(); console.log('  ok ' + w + ' bar layout');
+    }
+    const { ctx, page, errors } = await open('new', 990);
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('nx-sale-bar') || !!document.getElementById('nxSaleBar')), false, '990 unchanged');
+    assert.deepEqual(errors, []); await ctx.close(); console.log('  ok 990 unchanged');
   }
   console.log('PASS sale-bar');
 } finally { await browser.close(); }

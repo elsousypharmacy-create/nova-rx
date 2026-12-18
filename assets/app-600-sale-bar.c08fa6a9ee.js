@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-var html = document.documentElement, mq = window.matchMedia && window.matchMedia('(min-width:1200px)');
+var html = document.documentElement, mq = window.matchMedia && window.matchMedia('(min-width:1000px)');
 var $ = function (id) { return document.getElementById(id); };
 var ws = document.querySelector('.pos-root>.main-workspace'), tc = ws && ws.querySelector('.table-container');
 if (!mq || !ws || !tc) return;

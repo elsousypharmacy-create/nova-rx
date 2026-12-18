@@ -466,7 +466,7 @@ return '<tr><td><bdi>' + E(DT(r.at)) + '</bdi></td><td dir="auto">' + (r.kind ==
 body.innerHTML = '<p class="nx2-meta"><bdi>' + E(DT(sale.at)) + '</bdi> · ' + E(PL(sale.payment)) + (sale.customer ? ' · <span dir="auto">' + E(sale.customer) + '</span>' : '') + '</p>'
 + '<table class="nx2-t"><thead><tr><th>' + T('الصنف', 'Item') + '</th><th>' + T('سعر الوحدة', 'Unit price') + '</th><th>' + T('الكمية', 'Qty') + '</th><th>' + T('الإجمالي', 'Line total') + '</th></tr></thead><tbody>' + rows + '</tbody></table>'
 + '<div class="nx2-money">' + ml(T('المجموع قبل الخصم', 'Subtotal before discount'), M(gross)) + ml(T('الخصم', 'Discount'), M(disc)) + ml(T('الإجمالي', 'Total'), M(total), 'nx2-tot')
-+ ml(T('المدفوع', 'Paid'), M(paid)) + ml(T('الباقي للعميل', 'Change'), M(change)) + (sale.discountReason ? ml(T('سبب الخصم', 'Discount reason'), E(sale.discountReason), 'nx2-why') + ml(T('الكاشير', 'Cashier'), E(sale.discountBy || sale.cashier || '')) : '') + '</div>' + rlog;
++ ml(T('المدفوع', 'Paid'), M(paid)) + ml(T('الباقي للعميل', 'Change'), M(change)) + (sale.discountReason ? ml(T('سبب الخصم', 'Discount reason'), E(sale.discountReason), 'nx2-why') + ml(T('الكاشير', 'Cashier'), E(sale.discountBy || sale.cashier || '')) : '') + (sale.creditApproval && sale.creditApproval.reason ? ml(T('تجاوز حد الائتمان', 'Credit limit override'), E(sale.creditApproval.approvedBy || ''), 'nx2-why') + ml(T('سبب التجاوز', 'Override reason'), E(sale.creditApproval.reason), 'nx2-why') : '') + '</div>' + rlog;
 ov.querySelector('.nova-invoice-detail').classList.add('nx2');
 var x = ov.querySelector('[data-dlg-close]'); if (x) { x.textContent = T('إغلاق', 'Close'); x.classList.add('nx2-x'); }
 var pr = ov.querySelector('[data-detail-print]'); if (pr) pr.textContent = T('طباعة نسخة', 'Print copy');
@@ -508,7 +508,7 @@ function doneNear() {
 var o = window.novaSaleDone; if (!o || o.__nx) return;
 var f = function (s) {
 o(s); var c = $('novaSaleDone'), b = $('btnCheckout'); if (!c) return;
-var r = b && innerWidth >= 1200 && live() ? b.getBoundingClientRect() : null;
+var r = b && innerWidth >= 1000 && live() ? b.getBoundingClientRect() : null;
 if (!r || !r.width) { c.classList.remove('nx-near'); return; }
 c.style.setProperty('--nx-l', Math.max(230, Math.min(r.left + r.width / 2, innerWidth - 230)) + 'px'); c.style.setProperty('--nx-t', Math.min(r.bottom + 12, innerHeight - 90) + 'px'); c.classList.add('nx-near');
 };
@@ -555,12 +555,10 @@ new MutationObserver(function () { if ($('discountControls') && !(inp && inp.par
 ensure();
 })();
 
-window.novaStripsGuess = function (name, tabs) {
+window.novaStripsKnown = function (name, tabs) {
 tabs = Number(tabs) || 0; if (tabs < 4) return '';
 var nm = String(name || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }), m = /(?:^|[^\d])(\d{1,2})\s*(?:شريط|شرايط|شرائط|strips?)/i.exec(nm);
-if (m && Number(m[1]) >= 2 && Number(m[1]) < tabs && tabs % Number(m[1]) === 0) return String(Number(m[1]));
-for (var i = 0, per = [10, 12, 14]; i < per.length; i++) if (tabs % per[i] === 0 && tabs / per[i] >= 2) return String(tabs / per[i]);
-return '';
+return m && Number(m[1]) >= 2 && Number(m[1]) < tabs && tabs % Number(m[1]) === 0 ? String(Number(m[1])) : '';
 };
 
 function start() {

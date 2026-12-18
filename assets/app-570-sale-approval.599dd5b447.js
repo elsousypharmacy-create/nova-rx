@@ -10,6 +10,7 @@ opts = opts || {};
 if (busy) return Promise.resolve(null);
 var A = root.novaAuth;
 var hasAcc = !!(A && typeof A.hasAccounts === 'function' && A.hasAccounts());
+var strict = !!opts.strict;
 busy = new Promise(function (resolve) {
 var prev = document.activeElement;
 var ov = document.createElement('div');
@@ -21,10 +22,12 @@ var inp = 'width:100%;min-height:40px;padding:6px 10px;background:#14181d;color:
 ov.innerHTML = '<form novalidate style="background:#1b2027;color:#e8eef3;border:1px solid #343b44;border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto">'
 + '<h3 id="novaSaT" style="margin:0 0 8px;font-size:17px">' + esc(opts.title || T('موافقة المدير', 'Manager approval')) + '</h3>'
 + '<p data-sa-msg style="margin:0 0 6px;font-size:14px;line-height:1.6;white-space:pre-line">' + esc(opts.message || '') + '</p>'
-+ (hasAcc ? '' : '<p style="font-size:12px;color:#f0d9a0;margin:0">' + T('مفيش حسابات على الجهاز: الموافقة هنا بالاسم بس (مش متحقق منها). فعّل الحسابات من الإعدادات.', 'No accounts on this device: approval is by name only (not verified). Enable accounts in Settings.') + '</p>')
++ (strict && !hasAcc ? '<p data-sa-nomgr style="font-size:14px;color:#ff9b9b;margin:0 0 6px;line-height:1.6">' + T('مفيش حساب مدير على الجهاز، فمفيش حد يقدر يوافق على تعدّي الحد. فعّل الحسابات من الإعدادات أو خلّي العميل يسدّد.', 'No manager account on this device, so nobody can approve going over the limit. Turn accounts on in Settings, or have the customer pay.') + '</p>' : '')
++ (hasAcc || strict ? '' : '<p style="font-size:12px;color:#f0d9a0;margin:0">' + T('مفيش حسابات على الجهاز: الموافقة هنا بالاسم بس (مش متحقق منها). فعّل الحسابات من الإعدادات.', 'No accounts on this device: approval is by name only (not verified). Enable accounts in Settings.') + '</p>')
 + '<label for="novaSaUser" style="' + lbl + '">' + (hasAcc ? T('اسم المدير أو المالك', 'Manager or owner name') : T('اسم المعتمد', 'Approver name')) + '</label>'
 + '<input id="novaSaUser" autocomplete="off" maxlength="60" style="' + inp + '">'
 + (hasAcc ? '<label for="novaSaPw" style="' + lbl + '">' + T('كلمة السر', 'Password') + '</label><input id="novaSaPw" type="password" autocomplete="off" style="' + inp + '">' : '')
++ (strict ? '<label for="novaSaWhy" style="' + lbl + '">' + T('سبب التجاوز (لازم يتكتب)', 'Reason for going over (required)') + '</label><input id="novaSaWhy" autocomplete="off" maxlength="120" style="' + inp + '">' : '')
 + '<div data-sa-err role="alert" style="color:#ff9b9b;font-size:13px;min-height:18px;margin:6px 0"></div>'
 + '<div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary" data-sa-ok style="flex:1;min-height:40px">' + T('موافقة', 'Approve') + '</button>'
 + '<button type="button" class="btn btn-secondary" data-sa-cancel style="min-height:40px">' + T('إلغاء', 'Cancel') + '</button></div></form>';
@@ -57,6 +60,9 @@ ev.preventDefault(); ev.stopPropagation();
 err.textContent = '';
 var name = ov.querySelector('#novaSaUser').value.trim();
 if (!name) { err.textContent = T('اكتب اسم المعتمد', 'Type the approver name'); return; }
+var why = strict ? String((ov.querySelector('#novaSaWhy') || {}).value || '').trim() : '';
+if (strict && !hasAcc) { err.textContent = T('مفيش حساب مدير: الموافقة غير ممكنة', 'No manager account: approval is not possible'); return; }
+if (strict && why.length < 3) { err.textContent = T('اكتب سبب التجاوز (3 حروف على الأقل)', 'Write the reason (at least 3 characters)'); return; }
 if (!hasAcc) { finish({ approvedBy: name, approverId: '', role: '', at: new Date().toISOString(), unverified: true }); return; }
 var pwEl = ov.querySelector('#novaSaPw'), pw = pwEl.value;
 if (!pw) { err.textContent = T('اكتب كلمة السر', 'Type the password'); return; }
@@ -67,7 +73,7 @@ pwEl.value = '';
 if (done) return;
 okBtn.disabled = false;
 if (!v || (v.role !== 'manager' && v.role !== 'owner')) { err.textContent = T('البيانات غلط أو الحساب مش مدير/مالك', 'Wrong details, or the account is not a manager/owner'); return; }
-finish({ approvedBy: v.name || name, approverId: v.id || '', role: v.role, at: new Date().toISOString(), unverified: false });
+finish({ approvedBy: v.name || name, approverId: v.id || '', role: v.role, at: new Date().toISOString(), unverified: false, note: why });
 }).catch(function () { okBtn.disabled = false; err.textContent = T('حصل خطأ أثناء التحقق', 'Verification failed'); });
 });
 setTimeout(function () { var u = ov.querySelector('#novaSaUser'); if (u) u.focus(); }, 0);

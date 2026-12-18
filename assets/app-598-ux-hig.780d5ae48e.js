@@ -83,7 +83,7 @@ card.hidden = !lines.length;
 if (!lines.length) return;
 var discRow = document.getElementById('discountRow');
 var hasDisc = !!(discRow && discRow.style.display !== 'none');
-var wide = !!(window.matchMedia && window.matchMedia('(min-width:1200px)').matches);
+var wide = !!(window.matchMedia && window.matchMedia('(min-width:1000px)').matches);
 if (wide && !hasDisc) { card.hidden = true; return; }
 var foot = wide && box.querySelector('.nova-rail-foot');
 if (foot && foot.parentNode === box && card.nextSibling !== foot) box.insertBefore(card, foot);

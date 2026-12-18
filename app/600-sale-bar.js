@@ -1,9 +1,9 @@
-/* SALE-BAR trial (owner 2026-12-08, desktop >=1200, LOCAL ONLY until «تمام»): no side rail. The rail's parts are MOVED, so keys/totals/rules stay.
+/* SALE-BAR trial (owner 2026-12-08, desktop >=1000, LOCAL ONLY until «تمام»): no side rail. The rail's parts are MOVED, so keys/totals/rules stay.
    Customer → line above the invoice (shown once chosen) + «+ عميل» icon next to the search; discount → line under the items + «+ خصم»; total + «ادفع F9» + shift note → bottom bar.
-   The only layout on desktop (owner 2026-12-09 «انا عايز الجديد بس الشكل القديم مش عايزه»): no switch back. Below 1200 nothing changes. */
+   The only layout on desktop (owner 2026-12-09 «انا عايز الجديد بس الشكل القديم مش عايزه»): no switch back. Below 1000 nothing changes. */
 (function () {
   'use strict';
-  var html = document.documentElement, mq = window.matchMedia && window.matchMedia('(min-width:1200px)');
+  var html = document.documentElement, mq = window.matchMedia && window.matchMedia('(min-width:1000px)');
   var $ = function (id) { return document.getElementById(id); };
   var ws = document.querySelector('.pos-root>.main-workspace'), tc = ws && ws.querySelector('.table-container');
   if (!mq || !ws || !tc) return;

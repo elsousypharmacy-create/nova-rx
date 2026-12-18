@@ -621,7 +621,7 @@ html body .search-container{position:relative}
 html body .ux-cust-title{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);z-index:3;display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:#0b5f86;color:#fff;pointer-events:none;font-size:13px;white-space:nowrap}
 html body .ux-cust-title strong{font-size:13px}
 html body .ux-cust-title span{font-size:12px;opacity:.9}
-@media (min-width:1200px){
+@media (min-width:1000px){
 html body.nova-rail .pos-root .top-header .header-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5){font-size:14px!important;width:auto!important;max-width:none!important;padding:0 12px!important;gap:6px!important}
 html body.nova-rail .pos-root .top-header .header-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5) span{display:inline!important}
 }
@@ -707,7 +707,7 @@ html body #novaQuickReg :is(#novaQrPhone,#novaQrName):not(#ux0#ux1#ux2#ux3#ux4#u
 html body #novaQuickReg :is(#novaQrPhone,#novaQrName):not(#ux0#ux1#ux2#ux3#ux4#ux5):focus{border-color:#0b5f86!important;outline:2px solid #0b5f86!important;outline-offset:1px}
 html body #novaQuickReg #novaQrCancel:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #c9d2dc!important;min-width:88px;min-height:44px}
 html body #novaQuickReg #novaQrErr:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318!important}
-@media (min-width:1200px){
+@media (min-width:1000px){
 html body[data-active-page=sale] .top-header .nova-sale-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:fixed!important;top:6px!important;left:98px!important;right:auto!important;height:36px!important;z-index:1002!important;display:flex!important;align-items:center!important;gap:8px!important;margin:0!important;padding:0!important;width:auto!important;background:transparent!important;border:0!important}
 html[dir=ltr] body[data-active-page=sale] .top-header .nova-sale-actions:not(#ux0#ux1#ux2#ux3#ux4#ux5){left:auto!important;right:98px!important}
 html body[data-active-page=sale] .nova-sale-actions>.nova-sale-sep:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
@@ -751,7 +751,7 @@ html[dir=ltr] body.nova-rail .nova-rail-foot #discountControls:not(#ux0#ux1#ux2#
 html body.nova-rail #higRailSummary .hig-rail-sum-t:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body.nova-rail .nova-rail-foot #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex-direction:row!important;justify-content:flex-start!important;text-align:start!important}
 html body.nova-rail .nova-rail-foot #discountControls .ux-disc-one:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 auto;width:auto}
-@media (min-width:1200px) and (max-width:1319px){
+@media (min-width:1000px) and (max-width:1319px){
 html body.nova-rail[data-active-page=sale] .pos-root .top-header .header-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5) span{display:none!important}
 html body.nova-rail[data-active-page=sale] .pos-root .top-header .header-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:36px!important;padding:0!important;justify-content:center!important}
 }
@@ -820,7 +820,7 @@ html body .nova-nav .nova-tab[data-page="shift"][data-shift]:not(#ux0#ux1#ux2#ux
 html body .nova-nav .nova-tab[data-page="shift"][data-shift="closed"]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{background:#d97706}
 html body #higMoreLabels:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
 html body .nova-sale-actions>#btnSaleWa:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
-@media (min-width:1200px){
+@media (min-width:1000px){
 html body[data-active-page=sale] .nova-sale-actions>:is(#btnSaleWa,#btnSaleLabels,#novaShiftClock):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body[data-active-page=sale] .nova-sale-actions>#btnSaleInvoices:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;order:1!important;height:48px!important;min-height:48px!important;padding:0 14px!important;border-radius:12px!important;background:#fff!important;border:1px solid #dde2e8!important;color:#111!important;font-size:14px!important;font-weight:600!important}
 html body[data-active-page=sale] .nova-sale-actions>.nova-more-wrap:not(#ux0#ux1#ux2#ux3#ux4#ux5){order:2!important}
@@ -842,7 +842,7 @@ html body #novaSaleMoreMenu .nsn-empty-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5),html bo
 html body :is(#higMoreTools,#nxShiftNote):not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
 html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body #novaPageView.nx-rep .rep-secs>.nx-item.nx-rep-shift[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
-@media (min-width:1200px){
+@media (min-width:1000px){
 html body .nova-nav-row>.nova-nav-brand:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body .nova-top-tools>.nova-tab-tools:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html body .nova-nav-row>.nova-nav:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-left:10px!important}
 html body.nova-rail .nova-rail-foot #discountControls:not(#ux0#ux1#ux2#ux3#ux4#ux5){border:0!important;padding-top:0!important;background:transparent!important}
@@ -862,9 +862,9 @@ html body.nova-rail .pos-root #invoiceTableBody .qty-control:not(#ux0#ux1#ux2#ux
 html body.nova-rail .pos-root #invoiceTableBody .qty-control>.btn-icon-del:not(#ux0#ux1#ux2#ux3#ux4#ux5){margin-inline-start:auto!important}
 html body.nova-rail .pos-root #invoiceTableBody td.col-total[data-each]:not(#ux0#ux1#ux2#ux3#ux4#ux5)::after{content:attr(data-each);display:block;margin-top:2px;font-size:12px;font-weight:400;color:#5b6774;direction:ltr}
 }
-@media (max-width:1199.98px){html body #novaPageView>.nx-rail>.nx-shift-back:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}}
+@media (max-width:999.98px){html body #novaPageView>.nx-rail>.nx-shift-back:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}}
 html body #novaPageView>.nx-rail>.nx-shift-back[hidden]:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
-@media (min-width:1200px){
+@media (min-width:1000px){
 html body .rcv-ov.rcv-inline aside.rcv-side:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;overflow-y:auto!important}
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta:not(#ux0#ux1#ux2#ux3#ux4#ux5){gap:0!important}
 html body .rcv-ov.rcv-inline .rcv-side :is(.rcv-supbox,.rcv-meta>label):not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative;display:flex!important;flex-flow:row wrap;align-items:center;justify-content:space-between!important;gap:8px;height:auto!important;min-height:52px;margin:0!important;padding:6px 0!important;border:0!important;border-bottom:1px solid #e3e8ee!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px!important;color:#525c68!important}
@@ -886,7 +886,7 @@ html body #novaPageView>.nx-rail>.nx-shift-back>.nx-item:hover:not(#ux0#ux1#ux2#
 html[dir=ltr] body .rcv-ov.rcv-inline .rcv-side .rcv-supbox select#rcvSup:not(#ux0#ux1#ux2#ux3#ux4#ux5){background-position:right 10px center!important}
 html[dir=ltr] body #novaPageView>.nx-rail>.nx-shift-back svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){transform:scaleX(-1)}
 }
-@media (min-width:1200px){
+@media (min-width:1000px){
 html body .discount-inputs>.ux-disc-one:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:relative;gap:0;min-width:0;max-width:100%}
 html body .ux-disc-one>.ux-disc-kind:not(#ux0#ux1#ux2#ux3#ux4#ux5){position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);min-width:0;pointer-events:none;line-height:1}
 html body .ux-disc-one>#uxDiscOne:not(#ux0#ux1#ux2#ux3#ux4#ux5){padding-inline-end:52px;width:100%}
@@ -907,8 +907,8 @@ html body #checkoutModal .nx-pay-shift:not([hidden]):not(#ux0#ux1#ux2#ux3#ux4#ux
 html body #checkoutModal .nx-pay-shift>button:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:none;min-height:38px;padding:0 12px;border:1px solid #d9a441;border-radius:8px;background:#fff;color:#8a4b00;font:inherit;font-weight:700;cursor:pointer}
 html body #checkoutModal .nx-pay-shift>button:focus-visible:not(#ux0#ux1#ux2#ux3#ux4#ux5){outline:2px solid #0071a4;outline-offset:2px}
 }
-@media (max-width:1199.98px){html body #checkoutModal .nx-pay-shift{display:none!important}}
-@media (min-width:1200px){
+@media (max-width:999.98px){html body #checkoutModal .nx-pay-shift{display:none!important}}
+@media (min-width:1000px){
 html[dir=rtl]:not(.nx-rail-right) body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr].nx-rail-right body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-end!important}
 html[dir=rtl].nx-rail-right body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr]:not(.nx-rail-right) body #checkoutModal.modal-backdrop:not(#ux0#ux1#ux2#ux3#ux4#ux5){justify-content:flex-start!important}
 html body #checkoutModal .modal-card:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:400px!important}
@@ -940,7 +940,7 @@ html body #checkoutModal #novaDlvSwitch i:not(#ux0#ux1#ux2#ux3#ux4#ux5){backgrou
 html body #checkoutModal #novaDlvSwitch i::after{background:#fff!important;box-shadow:0 1px 2px rgba(15,23,42,.25)}
 html body #checkoutModal #novaDlvSwitch.on i:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#15803d}
 }
-@media (min-width:1200px){
+@media (min-width:1000px){
 html body.nova-rail .pos-root .invoice-table :is(th,td).col-item:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:0 1 480px!important}
 html body.nova-rail .pos-root .invoice-table :is(th,td).col-qty:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 0 276px!important;width:auto!important}
 html body #checkoutModal .pay-methods-grid:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:flex!important;gap:2px!important}
@@ -950,6 +950,6 @@ html body #checkoutModal .pay-methods-grid>.pay-method-btn:not(#ux0#ux1#ux2#ux3#
 html[dir=rtl].nx-rail-right body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr]:not(.nx-rail-right) body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5){align-items:flex-start!important}
 html[dir=rtl]:not(.nx-rail-right) body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5),html[dir=ltr].nx-rail-right body.nova-rail .pos-root .main-workspace:not(#ux0#ux1#ux2#ux3#ux4#ux5){align-items:flex-end!important}
 }
-@media (min-width:1200px){
+@media (min-width:1000px){
 html body #checkoutModal .modal-body:has(>#splitDetailsBox[style*=block]) #cashDetailsBox.nx-no-change .change-due-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 }

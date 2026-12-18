@@ -1,7 +1,7 @@
 // REDTEAM-R6 (owner 2026-12-18, locked brief «جولة إصلاح باقي الريد تيم»): acceptance for the nine red-team defects, by mouse, at FB_W x FB_H (1366x768 and 1920x1080).
 // Owner hat: (1) the printed shift report shows credit (آجل) and its sales/net include it, matching the closing-screen credit row; (2) a manual discount needs a written reason
 //   before confirm (grey «اكتب سبب الخصم»), and the reason + cashier show in the invoice details; (3) a customer credit limit field in add-customer / quick register, and a credit sale over it stops.
-// Cashier hat: (1) strips field starts with the box's strip count; (2) a discount above the total keeps confirm grey (Fanboy R1, re-checked in fanboy-r1.mjs); (3) typed amounts survive a page refresh, with a notice.
+// Cashier hat: (1) strips field: never guessed (R7: unknown = strip sale off, see redteam-r7.mjs); (2) a discount above the total keeps confirm grey (Fanboy R1, re-checked in fanboy-r1.mjs); (3) typed amounts survive a page refresh, with a notice.
 // Competitor hat: (1) inventory shows last price-update date + how many items have known stock/expiry; (2) a visible «تصدير» button and the backup status on Accounts. (3 support: waits for the owner's contact details.)
 // Scenario 163 (2 x 54 + 55, discount 13, paid 200, change 50, partial return 49.69, shift close difference 0) is asserted in fanboy-r1.mjs.
 // Run: python3 -m http.server 8765 &  NOVA_URL=http://127.0.0.1:8765/ FB_W=1366 FB_H=768 node tests/ux/redteam-fixes.mjs
@@ -27,14 +27,14 @@ const nSales = () => page.evaluate(() => window.novaSales.list().length);
 const rep = () => page.evaluate(() => [...document.querySelectorAll('#novaDayReport tr')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
 
 // open the shift with 500
-await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600); await page.keyboard.type('500'); await page.keyboard.press('Enter'); await page.waitForTimeout(900);
+await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600); await page.locator('#nsoWho').fill('منى'); await page.locator('.nso-amt').fill('500'); await page.keyboard.press('Enter'); await page.waitForTimeout(900);
 
 // ---- Cashier 1: strips start with the box's strip count (24 tablets -> 2 strips), preview shows strip + tablet price
 await add('بانادول اكسترا');
 await page.locator('#invoiceTableBody .nova-frac-btn').first().click(); await page.waitForTimeout(500);
 const pk = await page.evaluate(() => ({ t: (document.getElementById('nxPkTabs') || {}).value, s: (document.getElementById('nxPkStrips') || {}).value, p: (document.querySelector('.nx-pk-prev') || {}).innerText || '' }));
-ok('cashier1: strips field is not empty the first time (24 tablets -> 2 strips)', pk.t === '24' && pk.s === '2', JSON.stringify(pk));
-ok('cashier1: preview shows strip and tablet price', /الشريط\s*27\.00/.test(pk.p) && /القرص\s*2\.25/.test(pk.p), pk.p.replace(/\s+/g, ' '));
+ok('cashier1 (owner decision R7: never guessed): 24 tablets with no known strip count -> the field stays empty and strip sale is announced off', pk.t === '24' && pk.s === '' && /الشرايط مش معروفة/.test(pk.p), JSON.stringify(pk));
+ok('cashier1: the preview still shows the tablet price', /القرص\s*2\.25/.test(pk.p), pk.p.replace(/\s+/g, ' '));
 await shot('r6-strips'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
 await page.evaluate(() => { const b = [...document.querySelectorAll('.nova-frac-overlay button,[role=dialog] button')].find(x => /إلغاء|إغلاق/.test(x.innerText)); if (b) b.click(); }); await page.waitForTimeout(300);
 await page.evaluate(() => { document.getElementById('btnClearInvoice') && document.getElementById('btnClearInvoice').click(); }); await page.waitForTimeout(300);

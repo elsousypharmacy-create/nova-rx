@@ -167,7 +167,8 @@ await step('open the shift and sell items 7, 8 and 9 by code', async () => {
   await page.waitForTimeout(500);
   await page.locator('button').filter({ hasText: /^\s*افتح الوردية\s*$/ }).filter({ visible: true }).first().click({ timeout: 4000 });
   await page.waitForTimeout(300);
-  await page.locator('[role=dialog] input, .modal.active input').filter({ visible: true }).first().fill('500');
+  await page.locator('#nsoWho').fill('منى'); // red-team R7: the cashier name is mandatory
+  await page.locator('.nso-amt').fill('500');
   await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح( الوردية)?\s*$/ }).filter({ visible: true }).first().click();
   await page.waitForTimeout(500);
   await nav('sale');

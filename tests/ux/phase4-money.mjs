@@ -73,7 +73,8 @@ await step('open the shift with an empty drawer', async () => {
   await page.evaluate(() => window.novaSwitchPage('reports', 'shift'));
   await page.locator('button').filter({ hasText: /^\s*افتح الوردية\s*$/ }).filter({ visible: true }).first().click({ timeout: 15000 });
   await page.waitForTimeout(300);
-  await page.locator('[role=dialog] input, .modal.active input').filter({ visible: true }).first().fill('0');
+  await page.locator('#nsoWho').fill('منى'); // red-team R7: the cashier name is mandatory
+  await page.locator('.nso-amt').fill('0');
   await page.locator('[role=dialog] button, .modal.active button').filter({ hasText: /^\s*افتح( الوردية)?\s*$/ }).filter({ visible: true }).first().click();
   await page.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('nova-rx-shift-v1') || '{}'); return !!s.openedAt; }, null, { timeout: 8000 });
 });

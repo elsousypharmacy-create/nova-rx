@@ -97,20 +97,33 @@ catch (e) { ev = document.createEvent('Event'); ev.initEvent(type, true, false);
 el.dispatchEvent(ev);
 }
 
-function openShift(amount) {
+var NAMES_KEY = 'nova-rx-cashier-names-v1';
+function cashierNames() {
+var out = [], add = function (n) { n = String(n || '').trim(); if (n.length >= 2 && out.indexOf(n) < 0) out.push(n); };
+try { var u = window.novaAuth && window.novaAuth.current && window.novaAuth.current(); if (u) add(u.name); } catch (e) {}
+try { var a = window.novaAuth && window.novaAuth.accounts && window.novaAuth.accounts(); (a || []).forEach(function (x) { add(x && x.name); }); } catch (e) {}
+var sv = readJson(NAMES_KEY, []); (Array.isArray(sv) ? sv : []).forEach(add);
+return out.slice(0, 8);
+}
+function rememberName(n) {
+var sv = readJson(NAMES_KEY, []); sv = (Array.isArray(sv) ? sv : []).filter(function (x) { return x !== n; }); sv.unshift(n); writeJson(NAMES_KEY, sv.slice(0, 8));
+}
+
+function openShift(amount, cashierName) {
 if (window.novaPerms && !window.novaPerms.require('shift.close')) {
 if (typeof window.showToast === 'function') window.showToast(isEn() ? 'Not allowed to open a shift' : 'ليس لديك صلاحية لفتح الوردية', 'error');
 return false;
 }
-var num = Number(amount);
+var num = Number(amount), nm = String(cashierName || '').trim();
 if (!isFinite(num) || num < 0) return false;
+if (nm.length < 2) return false;
 num = Math.round((num + Number.EPSILON) * 100) / 100;
 var st = getState();
 var lastCls = readJson(CLOSINGS_KEY, []);
 var lastAt = Array.isArray(lastCls) && lastCls.length ? (Number(lastCls[lastCls.length - 1].at) || 0) : 0;
 st.float = num;
 st.openedAt = Math.max(Date.now(), lastAt + 1);
-st.openedBy = currentUserName();
+st.openedBy = nm; st.cashier = nm; rememberName(nm);
 delete st.counted;
 delete st.denoms;
 delete st.closedId;
@@ -212,15 +225,26 @@ var input = el('input', {
 type: 'number', min: '0', step: '0.01', className: 'nso-amt', inputmode: 'decimal', placeholder: '0.00',
 style: 'width:100%;min-height:56px;padding:8px 64px 8px 14px;background:#0d1117;color:#e6edf3;border:1px solid #343b44;border-radius:10px;box-sizing:border-box;margin-bottom:8px;font-size:22px;font-weight:700;'
 });
+var who = '', whoWrap = el('div', { className: 'nso-who', style: 'margin:0 0 10px;' });
+whoWrap.appendChild(el('div', { className: 'nso-who-h', style: 'font-weight:700;margin:0 0 6px;' }, isEn() ? 'Who is the cashier? (required)' : 'مين الكاشير؟ (لازم)'));
+var chipRow = el('div', { className: 'nso-who-chips', style: 'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;' });
+var whoIn = el('input', { type: 'text', id: 'nsoWho', maxlength: '40', autocomplete: 'off', placeholder: isEn() ? 'New cashier name' : 'اسم كاشير جديد', style: 'width:100%;min-height:48px;padding:6px 12px;background:#0d1117;color:#e6edf3;border:1px solid #343b44;border-radius:10px;box-sizing:border-box;font-size:16px;' });
+var chips = cashierNames().map(function (n) {
+var b = el('button', { type: 'button', className: 'btn btn-secondary nso-who-chip', 'aria-pressed': 'false', style: 'min-height:48px;padding:0 16px;font-size:16px;' }, n);
+b.addEventListener('click', function () { who = n; whoIn.value = ''; chipRow.querySelectorAll('.nso-who-chip').forEach(function (x) { var on = x === b; x.setAttribute('aria-pressed', on ? 'true' : 'false'); x.classList.toggle('btn-primary', on); x.classList.toggle('btn-secondary', !on); }); sync(); });
+chipRow.appendChild(b); return b;
+});
 var errEl = el('div', { id: 'novaShiftOpenErr', role: 'alert', style: 'color:#ff8a8a;font-size:13px;min-height:18px;margin-bottom:8px;' });
 var actions = el('div', { className: 'nso-actions', style: 'display:flex;gap:8px;' });
 var btnCancel = el('button', { type: 'button', className: 'btn btn-secondary', style: 'min-height:56px;flex:1;font-size:17px;' }, t('cancel'));
 var btnOk = el('button', { type: 'submit', className: 'btn btn-primary', style: 'min-height:56px;flex:2;font-size:17px;', disabled: 'disabled' }, t('openBtn'));
 btnCancel.addEventListener('click', m.close);
+var sync = function () { btnOk.disabled = String(input.value).trim() === '' || who.length < 2; };
+whoIn.addEventListener('input', function () { who = String(whoIn.value || '').trim(); chips.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('btn-primary'); x.classList.add('btn-secondary'); }); errEl.textContent = ''; sync(); });
 input.addEventListener('input', function () {
 errEl.textContent = '';
 input.removeAttribute('aria-invalid');
-btnOk.disabled = String(input.value).trim() === '';
+sync();
 });
 form.addEventListener('submit', function (e) {
 e.preventDefault();
@@ -232,8 +256,9 @@ input.setAttribute('aria-invalid', 'true');
 input.focus();
 return;
 }
+if (who.length < 2) { errEl.textContent = isEn() ? 'Choose or type the cashier name' : 'اختار اسم الكاشير أو اكتبه'; return; }
 window.__nxOpenToSale = !navigator.webdriver || localStorage.getItem('nova-ux1212') === 'on';
-if (openShift(v)) m.close(); else window.__nxOpenToSale = 0;
+if (openShift(v, who)) m.close(); else window.__nxOpenToSale = 0;
 });
 actions.appendChild(btnCancel);
 actions.appendChild(btnOk);
@@ -241,11 +266,13 @@ form.appendChild(el('p', { className: 'nso-hint' }, isEn() ? 'How much is in the
 var amtWrap = el('div', { className: 'nso-amt-wrap' });
 amtWrap.appendChild(input);
 amtWrap.appendChild(el('span', { className: 'nso-cur' }, isEn() ? 'EGP' : 'ج.م'));
+form.insertBefore(whoWrap, form.firstChild);
+whoWrap.appendChild(chipRow); whoWrap.appendChild(whoIn);
 form.appendChild(amtWrap);
 form.appendChild(errEl);
 form.appendChild(actions);
 m.dialog.appendChild(form);
-input.focus();
+(chips[0] || whoIn).focus();
 }
 
 function showDenomDialog() {

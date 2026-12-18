@@ -1955,6 +1955,8 @@
         const quick = [{ key: "box", label: en ? "Full box" : "علبة كاملة", n: baseDen, d: baseDen, unit: "box", num: 1 }];
         if (strips) quick.push({ key: "strip", label: en ? "Strip" : "شريط", n: tabs ? tabs / strips : 1, d: tabs || strips, unit: "strip", num: 1 });
         if (tabs) quick.push({ key: "tablet", label: en ? "Tablet" : "قرص", n: 1, d: tabs, unit: "tablet", num: 1 });
+        const noStrips = !!tabs && !strips; /* red-team R7: the strip count is never guessed; unknown = selling by strip is off, with the reason */
+        if (noStrips) quick.splice(1, 0, { key: "strip-off", label: en ? "Strip" : "شريط", off: true });
         if (divisible && baseDen % 2 === 0 && strips !== 2) quick.push({ key: "half", label: en ? "Half box" : "نص علبة", n: baseDen / 2, d: baseDen });
         const qPrice = q => { if (q.key === "box") return boxPrice; const c = q.unit ? window.novaUnits.convert(prod, 1, q.unit) : window.novaUnits.convertFraction(prod, q.n, q.d); if (!c || !c.ok) return null; return q.unit ? c.unitPrice : Math.round(c.unitPrice * 100) * q.n / 100; };
         quick.forEach(q => { q.price = qPrice(q); });
@@ -1979,14 +1981,15 @@
           /* SALE-APPLE: first split of a real item — the pharmacist confirms the box once (tablets, strips); saved for this item */
           pop.innerHTML = head + `<form class="nx-pk-setup" novalidate><p>${en ? "Set this item's box once, then sell by strip or tablet." : "اكتب العلبة فيها إيه مرة واحدة، وبعدها تبيع بالشريط أو القرص."}</p>`
             + `<label>${en ? "Tablets in the box" : "أقراص العلبة"}<input id="nxPkTabs" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="${hintTabs}"></label>`
-            + `<label>${en ? "Strips in the box" : "شرايط العلبة"}<input id="nxPkStrips" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="${(window.novaStripsGuess && window.novaStripsGuess(line.name, hintTabs)) || ""}" placeholder="${en ? "e.g. 2" : "مثلًا 2"}"></label>`
+            + `<label>${en ? "Strips in the box" : "شرايط العلبة"}<input id="nxPkStrips" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="${(window.novaStripsKnown && window.novaStripsKnown(line.name, hintTabs)) || ""}" placeholder="${en ? "e.g. 2" : "مثلًا 2"}"></label>`
             + `<p class="nx-pk-prev" aria-live="polite"></p><p class="nx-pk-err" role="alert"></p><button type="submit" class="btn">${en ? "Save" : "احفظ"}</button></form>`;
         } else if (!divisible) {
           pop.innerHTML = head + `<div class="nova-frac-none">${en ? "This item is sold as a full box only." : "الصنف ده بيتباع علبة كاملة بس."}</div>`;
         } else {
           pop.innerHTML = head
             + `<div class="nova-frac-grid">`
-            + `<div class="nova-frac-quick">${quick.map(q => `<button type="button" class="nova-frac-preset" data-q="${q.key}"${q.unit ? ` data-frac-unit="${q.unit}" data-frac-num="${q.num}"` : ""}><span class="nfq-name">${q.label}</span><span class="nfq-price" dir="ltr">${q.price != null ? q.price.toFixed(2) : ""}</span></button>`).join("")}</div>`
+            + (noStrips ? `<p class="nova-frac-none" data-strips-off role="alert">${en ? "Strips per box are not known for this item: selling by strip is off. Tablets and full box still work." : "عدد الشرائط في العلبة مش معروف للصنف ده، فالبيع بالشريط متعطل. القرص والعلبة الكاملة شغالين."}</p>` : "")
+            + `<div class="nova-frac-quick">${quick.map(q => `<button type="button" class="nova-frac-preset" data-q="${q.key}"${q.unit ? ` data-frac-unit="${q.unit}" data-frac-num="${q.num}"` : ""}${q.off ? " disabled" : ""}><span class="nfq-name">${q.label}</span><span class="nfq-price" dir="ltr">${q.price != null ? q.price.toFixed(2) : (q.off ? "—" : "")}</span></button>`).join("")}</div>`
             + `<div class="nova-frac-arrows"><button type="button" class="nova-frac-arrow" data-step="1" aria-label="${en ? "One more" : "زوّد"}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="nova-frac-arrow" data-step="-1" aria-label="${en ? "One less" : "نقّص"}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>`
             + `<div class="nova-frac-stack" dir="ltr"><input id="novaFracNum" type="number" min="1" max="999" inputmode="numeric" aria-label="${en ? "Top number" : "الرقم اللي فوق"}"><span class="nova-frac-bar" aria-hidden="true"></span><input id="novaFracDen" type="number" min="2" max="999" inputmode="numeric" aria-label="${en ? "Bottom number" : "الرقم اللي تحت"}"><span id="novaFracMeaning" class="nova-frac-meaning" dir="${en ? "ltr" : "rtl"}"></span></div>`
             + `</div>`
@@ -2027,7 +2030,7 @@
         pop.querySelector(".nova-frac-x").onclick = () => closeFractionPopover(true);
         const pkForm = pop.querySelector(".nx-pk-setup");
         /* review (Torvalds #4): the price each unit will sell at shows before the box is saved */
-        const pkPrev = () => { const v = id => { const x = normDigits(String(pop.querySelector(id).value || "")).trim(); return /^\d{1,3}$/.test(x) ? Number(x) : 0; }; const t = v("#nxPkTabs"), sp = v("#nxPkStrips"), el = pop.querySelector(".nx-pk-prev"); if (!el) return; const f = n => (Math.floor((2 * Math.round(boxPrice * 100) + n) / (2 * n)) / 100).toFixed(2); const parts = []; if (sp >= 2 && t >= sp && t % sp === 0) parts.push((en ? "Strip " : "الشريط ") + f(sp) + " " + cur); if (t >= 2) parts.push((en ? "Tablet " : "القرص ") + f(t) + " " + cur); el.textContent = parts.join(" · "); };
+        const pkPrev = () => { const v = id => { const x = normDigits(String(pop.querySelector(id).value || "")).trim(); return /^\d{1,3}$/.test(x) ? Number(x) : 0; }; const t = v("#nxPkTabs"), sp = v("#nxPkStrips"), el = pop.querySelector(".nx-pk-prev"); if (!el) return; const f = n => (Math.floor((2 * Math.round(boxPrice * 100) + n) / (2 * n)) / 100).toFixed(2); const parts = []; if (sp >= 2 && t >= sp && t % sp === 0) parts.push((en ? "Strip " : "الشريط ") + f(sp) + " " + cur); if (t >= 2) parts.push((en ? "Tablet " : "القرص ") + f(t) + " " + cur); if (t >= 2 && !sp) parts.push(en ? "Strips unknown: strip sale is off" : "الشرايط مش معروفة: البيع بالشريط متعطل"); el.textContent = parts.join(" · "); };
         if (pkForm) { pkForm.addEventListener("input", pkPrev); pkPrev(); }
         if (pkForm) pkForm.addEventListener("submit", ev => {
           ev.preventDefault();
@@ -3457,11 +3460,11 @@
         const en = novaEn(), fm = n => (Math.round((Number(n) || 0) * 100) / 100).toFixed(2) + (en ? ' EGP' : ' ج.م');
         const msg = en
           ? 'This customer will exceed the credit limit.\nLimit: ' + fm(r.limit) + ' — current balance: ' + fm(r.balance) + ' — this sale on credit: ' + fm(tp.credit) + ' — balance after: ' + fm(r.after) + '.\nA manager must approve to continue.'
-          : 'العميل هيعدّي حد الائتمان.\nالحد: ' + fm(r.limit) + ' — الرصيد الحالي: ' + fm(r.balance) + ' — الآجل في الفاتورة دي: ' + fm(tp.credit) + ' — الرصيد بعدها: ' + fm(r.after) + '.\nلازم موافقة مدير عشان تكمّل.';
+          : 'العميل هيعدّي حد الائتمان.\nالحد: ' + fm(r.limit) + ' — الرصيد الحالي: ' + fm(r.balance) + ' — الآجل في الفاتورة دي: ' + fm(tp.credit) + ' — الرصيد بعدها: ' + fm(r.after) + '.\nلازم موافقة مدير (بحسابه وكلمة سره) وسبب مكتوب عشان تكمّل.';
         if (!(await saleApprovalReady())) { showToast(en ? 'Approval is not available. Reload the page and try again.' : 'الموافقة مش متاحة. أعد تحميل الصفحة وحاول تاني.', 'error'); return false; }
-        const ap = await window.novaSaleApproval.request({ title: en ? 'Credit limit exceeded' : 'تعدّي حد الائتمان', message: msg, reason: 'credit-limit' });
+        const ap = await window.novaSaleApproval.request({ title: en ? 'Credit limit exceeded' : 'تعدّي حد الائتمان', message: msg, reason: 'credit-limit', strict: true });
         if (!ap) { showToast(en ? 'Sale not completed: credit limit exceeded.' : 'البيع ما اتمّش: العميل عدّى حد الائتمان.', 'error'); return false; }
-        state.creditApproval = { sig, approvedBy: ap.approvedBy, approverId: ap.approverId, unverified: !!ap.unverified, at: ap.at };
+        state.creditApproval = { sig, approvedBy: ap.approvedBy, approverId: ap.approverId, unverified: !!ap.unverified, at: ap.at, reason: String(ap.note || '') };
         return true;
       }
 
@@ -3566,11 +3569,11 @@
           id: saleKey,
           number: String(invNumber), at: now.toISOString(),
           ...(deliveryCheck.window ? { deliveryWindow: deliveryCheck.window } : {}),
-          ...(() => { try { const me = window.novaAuth && window.novaAuth.current && window.novaAuth.current(); return me && me.id ? { cashierId: me.id, cashier: me.name } : {}; } catch (_) { return {}; } })(), // #90: who sold it (staff KPIs, payroll commission)
+          ...(() => { try { const me = window.novaAuth && window.novaAuth.current && window.novaAuth.current(); if (me && me.id) return { cashierId: me.id, cashier: me.name }; const c = JSON.parse(localStorage.getItem('nova-rx-shift-v1') || '{}').cashier; return c ? { cashier: String(c) } : {}; } catch (_) { return {}; } })(), // #90: who sold it (staff KPIs, payroll commission)
           customer: state.attachedCustomer ? state.attachedCustomer.name : '',
           phone: state.attachedCustomer ? state.attachedCustomer.phone : '',
           payment: tp.payment, status: 'final', tenders: tp.tenders, credit: tp.credit, collected: tp.collected, customerId: state.attachedCustomer ? state.attachedCustomer.id : undefined,
-          ...(tp.credit > 0 && state.creditApproval ? { creditApproval: { approvedBy: state.creditApproval.approvedBy, approverId: state.creditApproval.approverId, unverified: state.creditApproval.unverified, at: state.creditApproval.at } } : {}),
+          ...(tp.credit > 0 && state.creditApproval ? { creditApproval: { approvedBy: state.creditApproval.approvedBy, approverId: state.creditApproval.approverId, unverified: state.creditApproval.unverified, at: state.creditApproval.at, reason: state.creditApproval.reason || '' } } : {}),
           ...(tp.rounding ? { rounding: tp.rounding } : {}),
           ...(offerDiscount > 0 ? { offers: { discount: offerDiscount, items: offers.lines.map((o, i) => o ? { name: state.invoiceLines[i].name, offer: o.name, discount: o.discount } : null).filter(Boolean), ...(usedCoupon ? { coupon: { code: usedCoupon, discount: offers.coupon.discount } } : {}) } } : {}),
           ...(state.discountReason ? { discountReason: state.discountReason, discountBy: String((window.novaWho && window.novaWho()) || (window.novaAuth && window.novaAuth.current && (window.novaAuth.current() || {}).name) || '') } : {}),

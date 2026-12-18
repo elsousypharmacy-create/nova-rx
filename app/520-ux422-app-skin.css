@@ -852,7 +852,7 @@ html[data-nova-theme=light] #novaManualRecv div:has(>#novaRcvOk){background:#fff
 /* AUDIT-29N Settings: the «المظهر / Appearance» segmented control spilled past its card on narrower screens — equal segments that always fit the card */
 html body #novaPageView .nova-setting-card .nova-lang-switch:not(#nx0){display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);max-width:100%;width:100%;box-sizing:border-box}
 html body #novaPageView .nova-setting-card .nova-lang-switch:not(#nx0)>button{min-width:0!important;padding-inline:6px!important;white-space:normal!important;line-height:1.2!important;text-align:center}
-@media(min-width:1200px){html body #novaPageView .nova-setting-card .nova-lang-switch:not(#nx0){width:auto;display:inline-grid!important}}
+@media(min-width:1000px){html body #novaPageView .nova-setting-card .nova-lang-switch:not(#nx0){width:auto;display:inline-grid!important}}
 html[data-nova-theme=light] body #btnQuickTheme:not(#nx0){color:#3d4853!important}
 /* AUDIT-29N Light Mode contrast (WCAG AA): idle top tabs, settings field labels, receiving empty-state hint and muted dashes were 1.9-2.5:1 on white */
 html[data-nova-theme=light] body .nova-tab:not(.active):not(#nx0){color:#5b6774!important}

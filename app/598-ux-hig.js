@@ -101,7 +101,7 @@
     var hasDisc = !!(discRow && discRow.style.display !== 'none'); /* QA2 #4: the rail hides that row by CSS (total once), so only its own on/off state counts */
     /* SALE-CLEAN (owner 2026-12-07): on wide screens no «الأصناف · القطع» row (the table shows the lines); the card is only for a
        discount there. Tablets keep the row (review #6). */
-    var wide = !!(window.matchMedia && window.matchMedia('(min-width:1200px)').matches);
+    var wide = !!(window.matchMedia && window.matchMedia('(min-width:1000px)').matches);
     if (wide && !hasDisc) { card.hidden = true; return; }
     /* SALE-APPLE (owner 2026-12-08): on wide screens the discount breakdown sits right above the total it explains, not at the top */
     var foot = wide && box.querySelector('.nova-rail-foot');

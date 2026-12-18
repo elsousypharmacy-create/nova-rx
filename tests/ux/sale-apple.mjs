@@ -112,9 +112,9 @@ try {
   }
   {
     const { ctx, page } = await open();
-    await page.setViewportSize({ width: 1024, height: 768 }); await page.waitForTimeout(300);
+    await page.setViewportSize({ width: 990, height: 768 }); await page.waitForTimeout(300); // desktop floor is 1000 (red-team R7)
     assert.ok(await page.evaluate(() => { const w = document.getElementById('nxPayShift'); return !w || getComputedStyle(w).display === 'none'; }), 'tablet: no pay-window shift line');
-    console.log('  ok 1024 unchanged');
+    console.log('  ok 990 unchanged');
     await ctx.close();
   }
   console.log('PASS sale-apple');

@@ -65,10 +65,10 @@ for try in 1 2 3 4 5 6; do
     curl -sS --max-time 30 -H "User-Agent: nova-smoke" -H "Cache-Control: no-cache" "$URL$a" >> "$WORK/all.txt" || true
   done
   MISSING=""
-  for m in nxDiscBtn 'عميل نقدي' nxPayMore 'قبل الخصم' nxDiscWhy nxAcctBar nxStockKnown; do grep -q "$m" "$WORK/all.txt" || MISSING="$MISSING $m"; done
+  for m in nxDiscBtn 'عميل نقدي' nxPayMore 'قبل الخصم' nxDiscWhy nxAcctBar nxStockKnown strip-off; do grep -q "$m" "$WORK/all.txt" || MISSING="$MISSING $m"; done
   [ -z "$MISSING" ] && break
   say "smoke try $try: markers missing:$MISSING (new version still spreading); waiting"; sleep 15
 done
 [ -z "$MISSING" ] || die "smoke: markers missing:$MISSING"
-say "SMOKE ok: R4 + R6 markers present in shell + assets"
+say "SMOKE ok: R4 + R6 + R7 markers present in shell + assets"
 say "DEPLOYED $SCRIPT_NAME at $URL (nova-rx-preview untouched)"

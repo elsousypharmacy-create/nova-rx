@@ -470,7 +470,7 @@
       body.insertBefore(w, body.firstChild);
     }
     /* PAY-CALM review: on wide screens the methods row follows «المبلغ المستلم» in the DOM too, so Tab goes in the order you see */
-    if (body && act) { var cash = document.getElementById('cashDetailsBox'), mg = body.querySelector('.pay-methods-grid'), row = mg && mg.parentNode, wide = !!(window.matchMedia && window.matchMedia('(min-width:1200px)').matches);
+    if (body && act) { var cash = document.getElementById('cashDetailsBox'), mg = body.querySelector('.pay-methods-grid'), row = mg && mg.parentNode, wide = !!(window.matchMedia && window.matchMedia('(min-width:1000px)').matches);
       if (row && cash && row.parentNode === body) { if (wide && cash.nextElementSibling !== row) body.insertBefore(row, cash.nextSibling); else if (!wide && row.nextElementSibling && row.nextElementSibling.id !== 'walletDetailsBox' && document.getElementById('walletDetailsBox')) body.insertBefore(row, document.getElementById('walletDetailsBox')); } }
     if (!w) return;
     w.querySelector('span').textContent = en() ? 'The shift is closed' : 'الوردية مقفولة';
