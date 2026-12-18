@@ -729,15 +729,15 @@
       [].forEach.call(page2.querySelectorAll('tbody tr'), function (r) { if (!r.querySelector('.nps-badge')) return; [3, 4].forEach(function (i) { var c = r.children[i]; if (c && /^\s*0(\.0+)?\s/.test(c.textContent)) c.textContent = '—'; }); });
     }
   }
-  setInterval(function () { voidTick(); openInvNote(); suppCard(); phFit(); profitUnknown(); }, 700);
+  setInterval(function () { voidTick(); openInvNote(); suppCard(); phFit(); profitUnknown(); toastHook(); }, 700);
 
   /* ---------- Nova committee 2026-12-18 (hat 4, sale screen): the «تم البيع» card closes with a visible button on every width, leaves by itself
-     (the 5 s timer, and at most 12 s even while the mouse rests on it), leaves when the page changes or Esc is pressed, and is never left on the
+     (at most 4.5 s, even while the mouse rests on it), leaves when the page changes or Esc is pressed, and is never left on the
      navigation bar or the totals ---------- */
   var cardCap = 0;
   function cardHide() { var c = $('novaSaleDone'); clearTimeout(cardCap); if (c) { c.__nxP = 1; c.classList.remove('show'); } }
   function cardAvoid(c) {
-    var sels = ['.nova-nav-row', '#nxSaleBar .totals-breakdown>.grand-total', '#nxPayRem', '#novaBottomNav', '.nova-bottom-nav', '#mobileCartBar'];
+    var sels = ['.nova-nav-row', '#nxSaleBar', '#btnCheckout', '#nxDlv', '#novaBottomNav', '.nova-bottom-nav', '#mobileCartBar'];
     function bad() {
       var r = c.getBoundingClientRect(), out = null;
       sels.forEach(function (s) { var e = d.querySelector(s); if (!e || out) return; var q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top) out = q; });
@@ -752,12 +752,26 @@
     c.classList.remove('nx-near'); c.style.bottom = ''; q = bad(); // the plain place: bottom centre of the screen
     if (q && q.top > innerHeight / 2) c.style.bottom = Math.round(innerHeight - q.top + 12) + 'px'; // above a bottom bar
   }
+  function cardPlace(c) { // desk layout: the card sits at the foot of the items panel, never on the pay column («تأكيد البيع», totals, delivery)
+    var t = d.querySelector('.pos-root .table-container'), r = t && live() && innerWidth >= 1000 ? t.getBoundingClientRect() : null;
+    if (!r || r.width < 300 || !c.offsetWidth) return;
+    var w = c.offsetWidth, h = c.offsetHeight, cx = Math.max(r.left + w / 2 + 8, Math.min(r.left + r.width / 2, r.right - w / 2 - 8));
+    c.style.setProperty('--nx-l', Math.round(cx) + 'px'); c.style.setProperty('--nx-t', Math.round(Math.min(r.bottom - h - 16, innerHeight - h - 12)) + 'px'); c.classList.add('nx-near');
+  }
+  /* Nova 2nd verdict: the success message is centred over the items panel (the app's own rule centres it on the screen plus a rail shift, which at 1024-1180 lands on the pay column) */
+  function toastSpot() {
+    var c = $('toastContainer'); if (!c) return;
+    var b = $('nxSaleBar'), t = d.querySelector('.pos-root .table-container'), r = b && b.getClientRects().length && t && live() ? t.getBoundingClientRect() : null;
+    if (r && r.width > 300 && c.firstElementChild && !d.querySelector('.modal-backdrop.active')) { c.style.setProperty('left', Math.round(r.left + r.width / 2) + 'px', 'important'); c.__nxL = 1; }
+    else if (c.__nxL) { c.style.removeProperty('left'); c.__nxL = 0; }
+  }
+  function toastHook() { var c = $('toastContainer'); if (!c || c.__nxTS || !window.MutationObserver) return; c.__nxTS = 1; new MutationObserver(function () { toastSpot(); [150, 400, 900].forEach(function (ms) { setTimeout(toastSpot, ms); }); }).observe(c, { childList: true }); toastSpot(); } /* retries: the shift dialog is still closing when its message arrives */
   function doneGuard() {
     var o = window.novaSaleDone; if (!o || o.__nx3) return;
     var f = function (s) {
       o(s); var c = $('novaSaleDone'); if (!c) return;
       if (!c.querySelector('[data-act=close]')) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nsd-btn nx-nsd-x'; b.setAttribute('data-act', 'close'); b.setAttribute('aria-label', T('إغلاق', 'Close')); b.textContent = T('إغلاق', 'Close'); c.appendChild(b); }
-      c.__nxP = 0; cardAvoid(c); clearTimeout(cardCap); cardCap = setTimeout(cardHide, 12000);
+      c.__nxP = 0; cardPlace(c); cardAvoid(c); clearTimeout(cardCap); cardCap = setTimeout(cardHide, 4500); /* Nova 2nd verdict: at most 5 s, a resting mouse no longer holds it */
     };
     f.__nx = f.__nx2 = f.__nx3 = 1; window.novaSaleDone = f;
     d.addEventListener('keydown', function (e) { var c = $('novaSaleDone'); if (e.key === 'Escape' && c && c.classList.contains('show')) cardHide(); }, true);

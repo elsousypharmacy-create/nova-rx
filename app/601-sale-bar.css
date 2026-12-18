@@ -998,10 +998,14 @@ html.nx-sale-bar body .pos-root:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){zoom:1.2
 html.nx-sale-bar body .pos-root .main-workspace:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){max-width:1400px!important}
 html.nx-sale-bar body #nxSaleBar .totals-breakdown>.grand-total:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){flex:1 1 150px!important;min-height:150px!important;max-height:236px!important;justify-content:center!important;flex-direction:column!important;gap:6px!important}
 html.nx-sale-bar body #nxSaleBar #displayGrandTotal:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){font-size:46px!important}
+/* FANBOY-R11 (Nova 6/10): vh units are NOT enlarged by zoom, so the pay column (792px or 100vh-110px, drawn x1.25) ran past the bottom of a 1920x~950 browser window and cut «تأكيد البيع». The column height is divided by the zoom; the column scrolls inside and the confirm button stays pinned. */
+html.nx-sale-bar body #nxSaleBar .invoice-footer:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){height:min(792px,calc((100vh - 110px) / 1.25))!important}
 }
 /* FANBOY-R10: a success message (shift opened, saved...) is a solid green pill with a white tick, readable from a metre away (it was a pale white pill) */
-html body #toastContainer .toast.success:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){background:#157a3d!important;border:0!important;color:#fff!important;min-height:48px;padding:10px 22px!important;border-radius:14px!important;box-shadow:0 10px 30px rgba(21,122,61,.38)!important;font-weight:700!important}
-html body #toastContainer .toast.success>span:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){font-size:16px!important;color:#fff!important;white-space:normal}
+html body #toastContainer .toast.success:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){background:#0b5d2a!important;border:2px solid #fff!important;color:#fff!important;min-height:56px;padding:12px 26px!important;border-radius:14px!important;box-shadow:0 10px 30px rgba(21,122,61,.38)!important;font-weight:700!important}
+html body #toastContainer .toast.success>span:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){font-size:18px!important;font-weight:800!important;color:#fff!important;white-space:normal}
 html body #toastContainer .toast.success:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10)::before{content:"✓";font-size:20px;line-height:1;color:#fff;font-weight:800;flex:none}
 /* FANBOY-R10: the sale card is as wide as its content (it was squeezed to the space right of its centre point when that point is near the screen edge) */
 html body #novaSaleDone:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10){width:max-content!important;max-width:calc(100vw - 24px)!important}
+/* FANBOY-R11 (Nova 6/10): the message sits 96px above the bottom edge on the desk screens (it hugged the edge and read as cut off), centred over the items panel, never over the pay column */
+@media (min-width:1000px){html body:not(:has(.modal-backdrop.active)) #toastContainer:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11){bottom:96px!important;top:auto!important}}
