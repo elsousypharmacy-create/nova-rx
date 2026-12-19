@@ -97,7 +97,7 @@
     exactVal = nv; autoBusy = 1; c.value = nv.toFixed(2); fire(c); autoBusy = 0;
   }
   function render() {
-    exactFollow();
+    exactFollow(); var xb = dn.querySelector('[data-exact]'); if (xb && xb.classList.contains('nx-on') !== exactNow) { xb.classList.toggle('nx-on', exactNow); xb.setAttribute('aria-pressed', String(exactNow)); } /* R30 item 6: «مضبوط» shows it is on while the cash follows the total */
     var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = r; /* R27 item 1: nothing typed = the whole total is still to pay, and confirm says so too */ 
     if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = tot() > 0 ? (PE ? 'Not paid yet' : 'لسه ما اتدفعش') : ''; /* R26 item 7: on an empty invoice (total 0) there is no payment message at all */ } // R25 item 4: an empty box says it is NOT paid yet (never the total); the row below then shows the whole total as «المتبقي» (confirm on an empty form = all cash, unchanged)
     $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;

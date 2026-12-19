@@ -43,8 +43,8 @@
     var k = pct ? 'p' : 'f';
     seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === k)); });
     // owner 2026-12-18 (round 4): the field + the ج.م / % switch sit behind ONE button «خصم»; with a discount applied the button shows its value (the amount taken off)
-    var v = amt ? parseFloat(amt.textContent.replace(/[^\d.]/g, '')) || 0 : 0, has = v > 0 && !!row && row.style.display !== 'none' && !!i && i.getAttribute('aria-invalid') !== 'true', key = has ? v.toFixed(2) : '';
-    if (dbtn.getAttribute('data-v') !== key) { dbtn.setAttribute('data-v', key); dbtn.textContent = 'خصم'; if (has) { dbtn.appendChild(document.createTextNode(' ')); var b2 = document.createElement('bdi'); b2.dir = 'ltr'; b2.textContent = key + ' ج.م'; dbtn.appendChild(b2); } }
+    var v = amt ? parseFloat(amt.textContent.replace(/[^\d.]/g, '')) || 0 : 0, has = v > 0 && !!row && row.style.display !== 'none' && !!i && i.getAttribute('aria-invalid') !== 'true', pt = has && pct ? raw.replace(/[\s٪%]/g, '') + '%' : '', key = has ? pt + '|' + v.toFixed(2) : '';
+    if (dbtn.getAttribute('data-v') !== key) { dbtn.setAttribute('data-v', key); dbtn.textContent = 'خصم'; if (has) { dbtn.appendChild(document.createTextNode(' ')); var b2 = document.createElement('bdi'); b2.dir = 'ltr'; b2.textContent = (pt ? pt + ' · ' : '') + v.toFixed(2) + ' ج.م'; dbtn.appendChild(b2); } }
   }
   // the closed-shift note is created later by the shift watcher (110): take it into the bar whenever it appears
   function adopt() { var sn = $('nxShiftNote'); if (on && sn && sn.parentNode !== bar) move(sn, bar, bar.firstChild); }

@@ -37,8 +37,8 @@ if (!on) return;
 var i = $('uxDiscOne'), raw = i ? i.value.trim() : '', pct = /%|٪/.test(raw), row = $('discountRow'), amt = $('displayDiscount');
 var k = pct ? 'p' : 'f';
 seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === k)); });
-var v = amt ? parseFloat(amt.textContent.replace(/[^\d.]/g, '')) || 0 : 0, has = v > 0 && !!row && row.style.display !== 'none' && !!i && i.getAttribute('aria-invalid') !== 'true', key = has ? v.toFixed(2) : '';
-if (dbtn.getAttribute('data-v') !== key) { dbtn.setAttribute('data-v', key); dbtn.textContent = 'خصم'; if (has) { dbtn.appendChild(document.createTextNode(' ')); var b2 = document.createElement('bdi'); b2.dir = 'ltr'; b2.textContent = key + ' ج.م'; dbtn.appendChild(b2); } }
+var v = amt ? parseFloat(amt.textContent.replace(/[^\d.]/g, '')) || 0 : 0, has = v > 0 && !!row && row.style.display !== 'none' && !!i && i.getAttribute('aria-invalid') !== 'true', pt = has && pct ? raw.replace(/[\s٪%]/g, '') + '%' : '', key = has ? pt + '|' + v.toFixed(2) : '';
+if (dbtn.getAttribute('data-v') !== key) { dbtn.setAttribute('data-v', key); dbtn.textContent = 'خصم'; if (has) { dbtn.appendChild(document.createTextNode(' ')); var b2 = document.createElement('bdi'); b2.dir = 'ltr'; b2.textContent = (pt ? pt + ' · ' : '') + v.toFixed(2) + ' ج.م'; dbtn.appendChild(b2); } }
 }
 function adopt() { var sn = $('nxShiftNote'); if (on && sn && sn.parentNode !== bar) move(sn, bar, bar.firstChild); }
 var rb = document.querySelector('.customer-sidebar .nova-rail-box');

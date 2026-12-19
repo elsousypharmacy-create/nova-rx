@@ -1100,7 +1100,7 @@ if (u.onExpire) { try { u.onExpire(); } catch (_) {} }
 function runUndo() {
 if (!pendingUndo) return false;
 if (pendingUndo.sale !== activeSaleNumber || elements.checkoutModal.classList.contains("active") || elements.receiptModal.classList.contains("active")) { expireUndo(); return false; }
-const u = pendingUndo; pendingUndo = null;
+const u = pendingUndo; pendingUndo = null; window.__nxDel = null;
 clearTimeout(u.timer);
 u.toast && u.toast.remove();
 u.restore();
@@ -1108,7 +1108,7 @@ showToast("تم التراجع.");
 return true;
 }
 function showUndoToast(msg, restore, onExpire, silent) {
-expireUndo();
+expireUndo(); window.__nxDel = null;
 if (silent) { pendingUndo = { restore, onExpire, toast: null, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) }; return; }
 showToast(msg, "info", true);
 const toast = elements.toastContainer.lastElementChild;
@@ -1121,14 +1121,15 @@ btn.title = "Ctrl+Z";
 btn.style.cssText = "margin-inline-start:8px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:4px;padding:2px 10px;cursor:pointer;font:inherit;min-height:24px";
 btn.addEventListener("click", () => { runUndo(); elements.mainSearchInput.focus(); });
 toast.appendChild(btn);
-pendingUndo = { restore, onExpire, toast, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) };
+pendingUndo = { restore, onExpire, toast, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 9000) };
 }
 document.addEventListener("keydown", e => {
 const ae = document.activeElement;
-if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.value) return;
-if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && pendingUndo && pendingUndo.page === (document.body.dataset.activePage || "")) {
-e.preventDefault();
-runUndo();
+if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.value && !(ae.id === "mainSearchInput" && window.__nxKeptTxt && window.__nxKeptTxt() === ae.value)) return;
+if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z")) {
+const pg = document.body.dataset.activePage || "", f = window.__nxDel;
+if (pendingUndo && pendingUndo.page === pg) { e.preventDefault(); runUndo(); }
+else if (!pendingUndo && f && f.sale === activeSaleNumber && f.page === pg) { e.preventDefault(); window.__nxDel = null; f.run(); showToast("تم التراجع."); }
 }
 }, true);
 new MutationObserver(() => { if (pendingUndo && pendingUndo.page !== (document.body.dataset.activePage || "")) expireUndo(); }).observe(document.body, { attributes: true, attributeFilter: ["data-active-page"] });
@@ -2049,11 +2050,12 @@ showToast("تنبيه قرب انتهاء الصلاحية: " + escH(dispName(li
 function removeLineNow(lineRef) {
 const target = findCartLine(lineRef);
 if (!target) return;
-const snap = snapshotCart();
+const snap = snapshotCart(), ix = state.invoiceLines.indexOf(target), cp = JSON.parse(JSON.stringify(target));
 state.invoiceLines = state.invoiceLines.filter(l => l !== target);
 if (!state.invoiceLines.length) { state.coupon = ''; state.percentDiscount = state.fixedDiscount = 0; elements.inputPercentDiscount.value = elements.inputFixedDiscount.value = ""; }
 renderInvoice();
-showUndoToast("تم حذف الصنف", () => restoreCart(snap));
+showUndoToast((novaEn() ? "Removed " : "اتحذف ") + "<bdi>" + escH(dispName(target.name)) + "</bdi> ×" + target.qty, () => restoreCart(snap));
+window.__nxDel = { sale: activeSaleNumber, page: document.body.dataset.activePage || "", run: () => { if (state.invoiceLines.length) { state.invoiceLines.splice(Math.min(ix, state.invoiceLines.length), 0, cp); renderInvoice(); elements.mainSearchInput.focus(); } else restoreCart(snap); } };
 }
 
 const salePolicy = {

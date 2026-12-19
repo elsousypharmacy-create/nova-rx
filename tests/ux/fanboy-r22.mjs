@@ -98,8 +98,8 @@ atk(1, 'discount keys: Enter on the value applies it (10% off); no reason is ask
 // ---- other methods beside the column
 await mclick('#nxPayMore'); await page.waitForTimeout(450);
 const pp = await rectOf('#nxPayPop'), FR2 = await fixedRects(), YP = await Y(); await shot('r22-a2-more-flyout');
-const flyOk2 = !!pp && pp.r <= col.l + 1 && pp.l >= 0 && ['go', 'cash', 'tot', 'rem', 'dlv', 'rc'].every(k => noOverlap(pp, FR2[k]));
-atk(1, 'other methods open BESIDE the column too: they do not touch the total, cash, remaining, delivery, confirm or receipt, and nothing moves (<= 2px)', flyOk2 && dmax(YA, YP) <= 2, JSON.stringify({ pp: pp && [Math.round(pp.l), Math.round(pp.r)], move: dmax(YA, YP) }));
+const flyOk2 = !!pp && pp.l >= col.l - 1 && pp.r <= col.r + 1 && ['go', 'cash', 'tot'].every(k => noOverlap(pp, FR2[k])); /* R30 (Nova's decision): the window opens right under its own button inside the column and may cover the remaining / delivery / receipt blocks, never total, cash or confirm */
+atk(1, 'other methods open under their button (R30): they do not touch the total, cash or confirm, and nothing moves (<= 2px)', flyOk2 && dmax(YA, YP) <= 2, JSON.stringify({ pp: pp && [Math.round(pp.l), Math.round(pp.r)], move: dmax(YA, YP) }));
 await page.locator('#nxP_card').fill('5'); await page.keyboard.press('Enter'); await page.waitForTimeout(400); const actM = await active();
 const rest = Math.round((T2 - 5) * 100) / 100;
 await page.locator('#nxP_cash').click(); await page.waitForTimeout(300); await page.keyboard.press('Control+A'); await page.keyboard.type(String(rest), { delay: 30 }); await page.waitForTimeout(450); await page.mouse.move(5, 650);

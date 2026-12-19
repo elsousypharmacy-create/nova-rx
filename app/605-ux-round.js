@@ -761,15 +761,19 @@
     c.style.setProperty('--nx-l', Math.round(cx) + 'px'); c.style.setProperty('--nx-t', Math.round(ty) + 'px'); c.classList.add('nx-near');
   }
   /* Nova 2nd verdict: the success message is centred over the items panel (the app's own rule centres it on the screen plus a rail shift, which at 1024-1180 lands on the pay column) */
-  function undoBand(c) { /* R29 item 4: the «تم حذف الصنف · تراجع» toast sits where the success card sits: under the pay column, its right edge on the column's edge, never over the table, confirm or the last-sale receipt */
+  function undoBand(c) { /* R29 item 4 + R30 item 4: the «اتحذف … · تراجع» toast sits where the success card sits: under the pay column, its right edge on the column's edge, never over the table, confirm or the last-sale receipt; when the success card is there too the toast goes UNDER it (or, when the screen is not tall enough, BESIDE it), always with a clear gap; a toast whose undo died with the sale is removed */
     var u = c.querySelector('#btnUndoToast'), bar = $('nxSaleBar'), tb = d.querySelector('.pos-root .table-container');
+    var sl = window.__nxLastSale ? String(window.__nxLastSale.number) : ''; if (!u) c.__nxSale = null; else if (c.__nxSale == null) c.__nxSale = sl; else if (c.__nxSale !== sl) { c.replaceChildren(); c.__nxSale = null; u = null; }
     var on = !!u && live() && !!bar && bar.getClientRects().length > 0 && !!tb && innerWidth >= 1000 && !d.querySelector('.modal-backdrop.active');
     if (!on) { if (c.__nxU) { ['left', 'right', 'top', 'bottom', 'transform'].forEach(function (p) { c.style.removeProperty(p); }); c.classList.remove('nx-undo-band'); c.__nxU = 0; } return false; }
-    var br = bar.getBoundingClientRect(), tr = tb.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight;
-    var top = Math.max(br.bottom, tr.bottom) + 8; if (top + h > innerHeight - 12) top = Math.max(0, innerHeight - 12 - h);
-    var st = c.style; st.setProperty('left', Math.round(Math.max(8, br.right - w)) + 'px', 'important'); st.setProperty('right', 'auto', 'important'); st.setProperty('top', Math.round(top) + 'px', 'important'); st.setProperty('bottom', 'auto', 'important'); st.setProperty('transform', 'none', 'important');
+    var br = bar.getBoundingClientRect(), tr = tb.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight, sd = $('novaSaleDone'), sr = sd && sd.classList.contains('show') ? sd.getBoundingClientRect() : null, z = bar.offsetWidth ? br.width / bar.offsetWidth : 1;
+    var top = Math.max(br.bottom, tr.bottom) + 8, left = Math.max(8, br.right - w);
+    if (sr && sr.width) { if (sr.bottom + 10 * z + h <= innerHeight - 12 * z) { top = sr.bottom + 10 * z; } else { top = sr.top; left = Math.max(8, sr.left - 12 * z - w); } }
+    if (top + h > innerHeight - 12) top = Math.max(0, innerHeight - 12 - h);
+    var st = c.style; st.setProperty('left', Math.round(left) + 'px', 'important'); st.setProperty('right', 'auto', 'important'); st.setProperty('top', Math.round(top) + 'px', 'important'); st.setProperty('bottom', 'auto', 'important'); st.setProperty('transform', 'none', 'important');
     c.classList.add('nx-undo-band'); c.__nxU = 1; return true;
   }
+  setInterval(function () { var c = $('toastContainer'); if (c && c.querySelector('#btnUndoToast') && window.__nxToastSpot) window.__nxToastSpot(); }, 250);
   function toastSpot() {
     var c = $('toastContainer'); if (!c) return;
     if (undoBand(c)) return;
@@ -777,6 +781,7 @@
     if (r && r.width > 300 && c.firstElementChild && !d.querySelector('.modal-backdrop.active')) { c.style.setProperty('left', Math.round(r.left + r.width / 2) + 'px', 'important'); c.__nxL = 1; }
     else if (c.__nxL) { c.style.removeProperty('left'); c.__nxL = 0; }
   }
+  window.__nxToastSpot = toastSpot;
   function toastHook() { var c = $('toastContainer'); if (!c || c.__nxTS || !window.MutationObserver) return; c.__nxTS = 1; new MutationObserver(function () { toastSpot(); [150, 400, 900].forEach(function (ms) { setTimeout(toastSpot, ms); }); }).observe(c, { childList: true }); toastSpot(); } /* retries: the shift dialog is still closing when its message arrives */
   /* Nova 3rd verdict: «الإيصال» of the last sale stays in ONE fixed place under «تأكيد البيع» after the card has gone (the card's own button lived 4.5 s) */
   /* Nova 4th verdict: delivery needs something to deliver (an item) or someone to deliver to (a customer); the receipt button names the sale (number + amount) and stays quiet while a new sale is being made */
@@ -1003,6 +1008,14 @@
     if (s.__h !== h) { s.__h = h; s.innerHTML = h; }
     s.hidden = false; var st = s.style; st.position = 'fixed'; st.left = (L / z) + 'px'; st.width = W + 'px'; var sh = s.getBoundingClientRect().height; st.top = ((fly.top - 6 - sh) / z) + 'px';
   }
+  function popPlace(pp, z) { /* R30 item 1 (Nova's decision): «طرق تانية» opens right under its own button, as wide as the pay column; all its rows (card / credit / cash wallet / InstaPay / remaining) are whole, no scrolling; it may cover the remaining + delivery blocks but never the cash row, «تأكيد البيع», the lines or the headers */
+    var mb = $('nxPayMore'), cf = $('btnCheckout'); if (!mb || !pp) return;
+    var mr = mb.getBoundingClientRect(), row = mb.parentNode.getBoundingClientRect(), st = pp.style, top = mr.bottom + 3 * z;
+    ['max-height', 'overflow-y'].forEach(function (k) { st.removeProperty(k); });
+    var eh = pp.getBoundingClientRect().height, lim = cf && cf.getClientRects().length ? cf.getBoundingClientRect().top - 4 * z : innerHeight - 12 * z;
+    if (top + eh > lim) { st.setProperty('max-height', Math.max(30, (lim - top) / z) + 'px', 'important'); st.setProperty('overflow-y', 'auto', 'important'); }
+    st.setProperty('position', 'fixed', 'important'); st.setProperty('top', (top / z) + 'px', 'important'); st.setProperty('left', (row.left / z) + 'px', 'important'); st.setProperty('right', 'auto', 'important'); st.setProperty('bottom', 'auto', 'important'); st.setProperty('width', (row.width / z) + 'px', 'important');
+  }
   function flyPlace() {
     var sb = $('nxSaleBar'); if (!sb || !sb.offsetWidth) return;
     var cr = sb.getBoundingClientRect(), z = cr.width / sb.offsetWidth || 1, W = 340, fly = null, Lx = Math.max(8, cr.left - 12 - W * z);
@@ -1015,7 +1028,7 @@
     }
     var dc = $('discountControls'), pp = $('nxPayPop'), pl = pp && pp.parentNode, da = $('nxDlvAddr'), k = $('nxDlv');
     /* R27 item 5: the discount reason is INSIDE the discount card now (no fixed window) */
-    if (pl && pl.classList.contains('nx-pop')) put(pp, pl.getBoundingClientRect().top, 0, true);
+    if (pl && pl.classList.contains('nx-pop')) popPlace(pp, z);
     if (da && !da.hidden && k) { var kr = k.getBoundingClientRect(); put(da, kr.top, kr.height, true); }
     flySum(fly, Lx, W, z); placeMore();
   }
@@ -1103,7 +1116,7 @@
   /* ---------- R29 item 2 (Nova 20th verdict): the search text SURVIVES an add ---------- */
   /* After a line is added from the search the typed words stay in the box, selected (the next typing replaces them), the list closed, the focus in the box; Enter or ↓ opens the same results again (add another from the same search); Esc empties the box. */
   (function () {
-    var SQ = { q: '', sig: '', t: 0, kept: '' };
+    var SQ = { q: '', sig: '', t: 0, kept: '' }; window.__nxKeptTxt = function () { return SQ.kept; };
     function prodMode() { var tg = $('searchModeTag'); return live() && !!$('mainSearchInput') && !(tg && tg.classList.contains('customer')) && !d.body.classList.contains('nx-cpick') && !d.querySelector('.ux-cpick:not([hidden])'); }
     function cartSig() { try { return (window.novaCartLines() || []).map(function (l) { return (l.id || l.key || l.name) + ':' + l.qty; }).join('|'); } catch (e) { return ''; } }
     function keepable(v) { v = String(v || '').trim(); return v.length > 0 && !/^[\d\s٠-٩۰-۹]{6,}$/.test(v); } /* a scanned barcode is not a search to repeat */
@@ -1114,9 +1127,10 @@
     }
     d.addEventListener('input', function (e) { var i = e.target; if (i && i.id === 'mainSearchInput' && e.isTrusted) { SQ.kept = ''; if (prodMode()) SQ.q = ''; } }, true);
     d.addEventListener('click', function (e) { var i = e.target; if (i && i.id === 'mainSearchInput' && SQ.kept && i.value === SQ.kept) { [0, 60, 200].forEach(function (ms) { setTimeout(function () { if (d.activeElement === i && i.value === SQ.kept && i.selectionStart === i.selectionEnd) { try { i.select(); } catch (x) { } } }, ms); }); } }, true); /* R29: the text kept after an add is selected again on a click, so the next word replaces it (never appends to the old query) */
+    d.addEventListener('beforeinput', function (e) { var i = e.target; if (i && i.id === 'mainSearchInput' && SQ.kept && i.value === SQ.kept && i.selectionStart === i.selectionEnd && /^insert/.test(e.inputType || '')) { try { i.select(); } catch (x) { } } }, true); /* R30: typing over the kept text always replaces it, even when the click's own selection has not landed yet; moving the caret with the arrow / Home / End keys means «edit it»: then it is no longer replaced */
     d.addEventListener('keydown', function (e) {
-      var i = e.target; if (!i || i.id !== 'mainSearchInput' || e.isComposing || !prodMode()) return; var box = $('suggestionsBox'), open = !!box && box.classList.contains('open'), has = String(i.value || '').trim() !== '';
-      if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) { if (has && keepable(i.value) && !open) { e.preventDefault(); e.stopImmediatePropagation(); i.dispatchEvent(new Event('input', { bubbles: true })); return; } if (has && open) arm(i); return; }
+      var i = e.target; if (!i || i.id !== 'mainSearchInput' || e.isComposing || !prodMode()) return; if (/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) SQ.kept = ''; var box = $('suggestionsBox'), open = !!box && box.classList.contains('open'), has = String(i.value || '').trim() !== '';
+      if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) { if (has && !open && SQ.kept && i.value === SQ.kept && nLines() > 0) { e.preventDefault(); e.stopImmediatePropagation(); var pc = $('nxP_cash'); if (pc) { pc.focus(); try { pc.select(); } catch (x) { } } return; } if (has && open) arm(i); return; } /* R30 item 2 (Nova): Enter on the kept text with the list closed goes to payment (same as Enter on an empty box) and NEVER adds; only ArrowDown reopens the results, Enter with the list open adds the highlighted one */
       if (e.key === 'ArrowDown' && has && !open && keepable(i.value)) { e.preventDefault(); e.stopImmediatePropagation(); i.dispatchEvent(new Event('input', { bubbles: true })); return; }
       if (e.key === 'Escape' && has) { e.preventDefault(); e.stopImmediatePropagation(); i.value = ''; SQ.q = ''; i.dispatchEvent(new Event('input', { bubbles: true })); return; }
     }, true);
@@ -1243,7 +1257,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb29r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb30r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

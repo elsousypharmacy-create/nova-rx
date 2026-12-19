@@ -87,7 +87,7 @@ if (Math.abs(n('cash') - exactVal) > 0.004) { exactNow = false; return; } if (Ma
 exactVal = nv; autoBusy = 1; c.value = nv.toFixed(2); fire(c); autoBusy = 0;
 }
 function render() {
-exactFollow();
+exactFollow(); var xb = dn.querySelector('[data-exact]'); if (xb && xb.classList.contains('nx-on') !== exactNow) { xb.classList.toggle('nx-on', exactNow); xb.setAttribute('aria-pressed', String(exactNow)); }
 var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = r; 
 if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = tot() > 0 ? (PE ? 'Not paid yet' : 'لسه ما اتدفعش') : ''; }
 $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;

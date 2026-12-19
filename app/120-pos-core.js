@@ -1141,7 +1141,7 @@
       function runUndo() {
         if (!pendingUndo) return false;
         if (pendingUndo.sale !== activeSaleNumber || elements.checkoutModal.classList.contains("active") || elements.receiptModal.classList.contains("active")) { expireUndo(); return false; }
-        const u = pendingUndo; pendingUndo = null;
+        const u = pendingUndo; pendingUndo = null; window.__nxDel = null;
         clearTimeout(u.timer);
         u.toast && u.toast.remove();
         u.restore();
@@ -1149,7 +1149,7 @@
         return true;
       }
       function showUndoToast(msg, restore, onExpire, silent) {
-        expireUndo();
+        expireUndo(); window.__nxDel = null;
         /* SALE-CLEAN (owner 2026-12-07): adding an item shows no toast (a scanner sale flashed one per item); Ctrl+Z still undoes it */
         if (silent) { pendingUndo = { restore, onExpire, toast: null, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) }; return; }
         showToast(msg, "info", true); // stays until expireUndo
@@ -1163,14 +1163,15 @@
         btn.style.cssText = "margin-inline-start:8px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:4px;padding:2px 10px;cursor:pointer;font:inherit;min-height:24px";
         btn.addEventListener("click", () => { runUndo(); elements.mainSearchInput.focus(); });
         toast.appendChild(btn);
-        pendingUndo = { restore, onExpire, toast, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) };
+        pendingUndo = { restore, onExpire, toast, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 9000) };
       }
       document.addEventListener("keydown", e => {
         const ae = document.activeElement; /* review #3: Ctrl+Z inside a field with text undoes the typing, not the cart */
-        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.value) return;
-        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z") && pendingUndo && pendingUndo.page === (document.body.dataset.activePage || "")) {
-          e.preventDefault();
-          runUndo();
+        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.value && !(ae.id === "mainSearchInput" && window.__nxKeptTxt && window.__nxKeptTxt() === ae.value)) return;
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z")) {
+          const pg = document.body.dataset.activePage || "", f = window.__nxDel;
+          if (pendingUndo && pendingUndo.page === pg) { e.preventDefault(); runUndo(); }
+          else if (!pendingUndo && f && f.sale === activeSaleNumber && f.page === pg) { e.preventDefault(); window.__nxDel = null; f.run(); showToast("تم التراجع."); }
         }
       }, true);
       // v3: an undo belongs to the page it was made on — leaving the page settles it (no silent cart change from another screen)
@@ -2139,12 +2140,13 @@
       function removeLineNow(lineRef) {
         const target = findCartLine(lineRef);
         if (!target) return;
-        const snap = snapshotCart();
+        const snap = snapshotCart(), ix = state.invoiceLines.indexOf(target), cp = JSON.parse(JSON.stringify(target));
         state.invoiceLines = state.invoiceLines.filter(l => l !== target);
         // last item gone = empty invoice: drop the discount too (undo restores it)
         if (!state.invoiceLines.length) { state.coupon = ''; state.percentDiscount = state.fixedDiscount = 0; elements.inputPercentDiscount.value = elements.inputFixedDiscount.value = ""; }
         renderInvoice();
-        showUndoToast("تم حذف الصنف", () => restoreCart(snap));
+        showUndoToast((novaEn() ? "Removed " : "اتحذف ") + "<bdi>" + escH(dispName(target.name)) + "</bdi> ×" + target.qty, () => restoreCart(snap));
+        window.__nxDel = { sale: activeSaleNumber, page: document.body.dataset.activePage || "", run: () => { if (state.invoiceLines.length) { state.invoiceLines.splice(Math.min(ix, state.invoiceLines.length), 0, cp); renderInvoice(); elements.mainSearchInput.focus(); } else restoreCart(snap); } };
       }
 
       // #100: with accounts on the device, only a manager/owner may delete an item or give a big discount freely; anyone else needs a manager's approval.
