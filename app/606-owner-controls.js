@@ -288,7 +288,7 @@
       var inf = stockInfo(p), sig = JSON.stringify(inf) + '|' + (en() ? 'e' : 'a'), cur = meta.querySelector('.nx-stk');
       if (cur && cur.getAttribute('data-sig') === sig) return;
       if (cur) cur.remove();
-      it.classList.remove('nx-blocked'); it.removeAttribute('aria-disabled');
+      it.classList.remove('nx-blocked'); if (!it.classList.contains('nx-gone')) it.removeAttribute('aria-disabled');
       if (!inf.known) return; // unknown stock: one calm line above the list (app/605), nothing on the row
       var st = 'ok', html = '';
       var blocked = inf.avail <= 0 && (inf.expired > 0 || inf.recalled > 0);

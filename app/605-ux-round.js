@@ -287,7 +287,7 @@
       if (!ex || ex.getAttribute('data-exp-state') === 'unknown') { if (ex) ex.remove(); unk = 1; }
     });
     var nt = box.querySelector('.nx-unk-note');
-    if (unk && box.querySelector('.suggestion-item')) { if (!nt) { nt = d.createElement('div'); nt.className = 'nx-unk-note'; nt.setAttribute('role', 'note'); nt.textContent = T('مخزون غير مؤكد', 'Stock not confirmed'); box.insertBefore(nt, box.querySelector('.nx-more-hint')); } } else if (nt) nt.remove();
+    if (unk && box.querySelector('.suggestion-item')) { if (!nt) { nt = d.createElement('div'); nt.className = 'nx-unk-note'; nt.setAttribute('role', 'note'); nt.textContent = T('المخزون والصلاحية هيبانوا بعد الجرد', 'Stock and expiry will show after the stock count'); box.insertBefore(nt, box.firstChild); } } else if (nt) nt.remove();
     /* Nova 8th verdict: (1) ONE shading per row: when the Arabic name carries the typed word the English line / hidden parts are not shaded again; (2) the «same name, other strength» warning is written ONCE above the list (not on every row) and only for the SAME product name with another concentration — brand siblings (فيتامين دي / فيتامين اي) and sizes / weights never trigger it */
     var g = {}, any = 0;
     [].forEach.call(box.querySelectorAll('.suggestion-item'), function (it) {
@@ -1257,7 +1257,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb39r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb40r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);
