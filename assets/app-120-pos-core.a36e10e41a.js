@@ -1282,7 +1282,7 @@ if (!name) { err.textContent = en ? "Type the customer's name." : "اكتب اس
 const lmv = ov.querySelector("#novaQrLimit").value.trim();
 if (lmv !== "" && !(Number(lmv) >= 0)) { err.textContent = en ? "Credit limit must be 0 or more." : "حد الائتمان لازم يكون صفر أو أكتر."; ov.querySelector("#novaQrLimit").focus(); return; }
 let customer = DEMO_CUSTOMERS.find(c => custPhoneDigits(c.phone) === p);
-if (customer && custNm(customer.name) !== custNm(name)) { err.textContent = (en ? "This mobile is already saved for: " : "الموبايل ده متسجل باسم: ") + customer.name; ph.focus(); return; }
+if (customer && custNm(customer.name) !== custNm(name)) { err.textContent = (en ? "This mobile is already saved for: " : "الموبايل ده متسجل باسم: ") + customer.name; const ub = document.createElement("button"); ub.type = "button"; ub.id = "novaQrUse"; ub.className = "btn btn-secondary"; ub.textContent = en ? "Use the existing customer" : "استخدم العميل الموجود"; ub.onclick = () => { close(); attachCustomer(customer); setSearchMode("PRODUCT"); showToast((en ? "Existing customer attached: " : "اتربط العميل الموجود: ") + customer.name); }; err.appendChild(ub); ph.focus(); return; }
 if (!customer) {
 customer = { id: "DEMO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), name, phone: p, tier: "جديد", points: 0, visits: 0, pastInvoices: [] };
 DEMO_CUSTOMERS.push(customer);
@@ -2153,7 +2153,7 @@ state.fixedDiscount = 0;
 elements.inputPercentDiscount.value = "";
 elements.inputFixedDiscount.value = "";
 renderInvoice();
-if (showUndo) showUndoToast(novaEn() ? "Invoice cleared" : "تم مسح الفاتورة", () => restoreCart(snap), null, false, { a: clearAmt });
+if (showUndo) { window.__nxClr = { run: () => restoreCart(snap), a: clearAmt }; showUndoToast(novaEn() ? "Invoice cleared" : "تم مسح الفاتورة", () => restoreCart(snap), null, false, { a: clearAmt }); }
 elements.mainSearchInput.focus();
 }
 function clearInvoice(alreadySaved = false) {

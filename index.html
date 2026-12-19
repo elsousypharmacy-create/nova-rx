@@ -526,7 +526,7 @@ window.NovaFmt=(function(){
   return {formatDateTime:formatDateTime,formatDate:formatDate,pluralItems:pluralItems,payLabel:payLabel,PAY:PAY};
 })();
 </script>
-  <script src="/assets/app-120-pos-core.6ef5e157a1.js"></script>
+  <script src="/assets/app-120-pos-core.a36e10e41a.js"></script>
 <script>if ('serviceWorker' in navigator) { var _swReg = 0; function _regSW() { if (_swReg) return; _swReg = 1; navigator.serviceWorker.register('/sw.js?v=7', {updateViaCache:'none'}).catch(function(){ _swReg = 0; }); } window.addEventListener('load', _regSW); window.addEventListener('online', _regSW); }</script>
 <script>
 (function(){
@@ -674,8 +674,8 @@ window.NovaFmt=(function(){
 <script id="SALE_BAR_JS" src="/assets/app-600-sale-bar.d66261a9a3.js"></script>
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-602-sale-pay.6d0f715eb6.js">
 <link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-604-fullscreen.5d483f69dd.js">
-<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-605-ux-round.ea8d0e9ec3.js">
-<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-606-owner-controls.4ea1dc94e4.js">
+<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-605-ux-round.5109f598e9.js">
+<link rel="prefetch" as="script" data-nova-lazy="1" href="/assets/app-606-owner-controls.203aaeca0b.js">
 </body>
 <script>(function(){function c(){var n=document.querySelector('.nova-nav');if(!n)return;var a=n.querySelector('.nova-tab.active');if(!a)return;var nr=n.getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.left<nr.left+24||ar.right>nr.right-24){var t=n.scrollLeft+(ar.left-nr.left)-(nr.width-ar.width)/2;n.scrollTo({left:t,behavior:'auto'})}}
 function init(){var n=document.querySelector('.nova-nav');if(!n)return;n.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.nova-tab');if(t&&t.scrollIntoView)t.scrollIntoView({inline:'center',block:'nearest',behavior:'auto'});setTimeout(c,60)});new MutationObserver(function(){requestAnimationFrame(c)}).observe(n,{attributes:true,subtree:true,attributeFilter:['class']});c();window.addEventListener('resize',c)}
