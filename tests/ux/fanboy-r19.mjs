@@ -1,3 +1,4 @@
+// SUPERSEDED IN PART (R20): the «المدفوع» row, the pay-row/WhatsApp opacity assert and the two-line tag/menu details are replaced by tests/ux/fanboy-r20.mjs.
 // FANBOY-R19 (Nova 10th verdict 8/10, hat = الفان بوي, sale screen, ALL remaining defects in one round): real mouse + keyboard at FB_W x FB_H (1366 and 1920 are the acceptance sizes).
 // Attack 1: ZERO layout movement between the empty invoice and an invoice with one item (19 elements measured x,y,width,height, diff <= 2px), «تأكيد البيع» same y, pay rows drawn quietly disabled when empty, WhatsApp / usage-print always visible (disabled when empty), enabled choices on the empty invoice <= 12.
 // Attack 2: «الموردين» on EVERY search row without hover (>= 44px, rows keep their height), the list ends on whole rows with a thin scrollbar and stays inside the screen at 1024 / 1093 / 1366 / 1920, the small money text and grey labels are readable.

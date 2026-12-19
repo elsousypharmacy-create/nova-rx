@@ -1349,6 +1349,7 @@ return e.count;
 
 function renderProductSuggestions(matches) {
 elements.suggestionsBox.dataset.mode = "PRODUCT";
+if (window.novaRankSuggest) matches = window.novaRankSuggest(matches, state.searchQuery);
 state.suggestions = matches;
 state.selectedIndex = matches.length > 0 ? 0 : -1;
 if (matches.length === 0) {

@@ -70,9 +70,8 @@ if (!manual) { ce.value = ''; ce.placeholder = need().toFixed(2); }
 $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
 var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : need())) * 100) / 100;
 function L(a, v, c) { return '<div class="nx-ps' + (c ? ' ' + c : '') + '"><span>' + a + '</span><b>' + v + ' ج.م</b></div>'; }
-re.innerHTML = !(T > 0) ? L('المدفوع', '0.00') : (ds > 0 ? L('قبل الخصم', sub.toFixed(2)) + L('الخصم', '− ' + ds.toFixed(2), 'nx-ps-d') : '') + L('المدفوع', pd.toFixed(2)) +
-
-(r === 0 ? '' : L(r > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(r).toFixed(2), r > 0 ? 'nx-ps-s' : 'nx-ps-c'));
+re.innerHTML = (T > 0 && ds > 0 ? L('قبل الخصم', sub.toFixed(2)) + L('الخصم', '− ' + ds.toFixed(2), 'nx-ps-d') : '') +
+(!(T > 0) || r === 0 ? L('المتبقي', '0.00', 'nx-ps-q') : L(r > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(r).toFixed(2), r > 0 ? 'nx-ps-s' : 'nx-ps-c'));
 re.className = 'nx-sum ' + (r > 0 ? 'nx-short' : r < 0 ? 'nx-change' : '');
 paintGo();
 }
