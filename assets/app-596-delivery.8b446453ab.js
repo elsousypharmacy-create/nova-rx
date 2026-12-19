@@ -141,11 +141,11 @@ var toCollect = Array.isArray(sale.tenders) && sale.tenders.length
 ? sale.tenders.filter(function (x) { return x.method === 'cash'; }).reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0)
 : (sale.payment === 'cash' ? Number(sale.total) || 0 : 0);
 var job = { invoiceId: sale.id, invoiceNo: String(sale.number || ''), customerId: c && c.id != null ? String(c.id) : (sale.customerId != null ? String(sale.customerId) : ''),
-customer: (c && c.name) || sale.customer || '', phone: (c && c.phone) || sale.phone || '', address: (c && (c.address || c.area)) || '', notes: (c && c.notes) || '',
+customer: (c && c.name) || sale.customer || '', phone: (c && c.phone) || sale.phone || '', address: window.__nxDlvAddr || (c && (c.address || c.area)) || '', notes: (c && c.notes) || '',
 ...(sale.deliveryWindow ? { deliveryWindow: sale.deliveryWindow } : {}),
 total: Number(sale.total) || 0, collect: Math.round(toCollect * 100) / 100, ready: true };
 writeOut(readOut().filter(function (x) { return x.invoiceId !== job.invoiceId; }).concat([job]));
-flush();
+window.__nxDlvAddr = ''; flush();
 toast(T('الفاتورة ' + job.invoiceNo + ' اتبعتت للتوصيل.', 'Invoice ' + job.invoiceNo + ' sent to delivery.'));
 });
 

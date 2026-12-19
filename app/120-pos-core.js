@@ -3383,7 +3383,7 @@
             return (window.novaSales.listRO || window.novaSales.list)().some(x => String(x.number) === n) || cancelled().some(x => String(x.number) === n);
           },
           cancel(rec, reason) {
-            try { const all = cancelled(); all.unshift({ id: String(rec.id || rec.saleNumber || rec.number) + ':' + Date.now(), number: String(rec.saleNumber || rec.number), status: 'cancelled', at: new Date().toISOString(), reason: String(reason || '').slice(0, 200), total: Number(rec.total) || 0, lines: Array.isArray(rec.lines) ? rec.lines.length : 0 }); localStorage.setItem(CK, JSON.stringify(all.slice(0, 1000))); return true; } catch (_) { return false; }
+            try { const all = cancelled(); all.unshift({ id: String(rec.id || rec.saleNumber || rec.number) + ':' + Date.now(), number: String(rec.saleNumber || rec.tmp || rec.number), status: 'cancelled', at: new Date().toISOString(), reason: String(reason || '').slice(0, 200), total: Number(rec.total) || 0, lines: Array.isArray(rec.lines) ? rec.lines.length : 0 }); localStorage.setItem(CK, JSON.stringify(all.slice(0, 1000))); return true; } catch (_) { return false; }
           }
         };
       })();
@@ -3680,8 +3680,6 @@
       function finalizeNewSale() {
         document.getElementById("novaLabelsPanel")?.classList.remove("open");
         elements.receiptModal.classList.remove("active");
-        // AUDIT-01: take a new number only when the current one is used (saved, cancelled or held). Checkout already moved to the
-        // next number, so advancing again here skipped one number per sale (S-000001, S-000003, S-000005 …).
         if (!activeSaleNumber || window.novaPay.numberTaken(activeSaleNumber) || heldTaken(activeSaleNumber)) activeSaleNumber = nextSaleNumber();
         renderSaleNumber();
         detachCustomer();
@@ -3995,7 +3993,6 @@
       let saleSequence = Number(localStorage.getItem(SALE_SEQ_KEY)) || 0;
       function heldTaken(n) { try { return heldInvoices.some(h => h.saleNumber === n); } catch (_) { return false; } } // heldInvoices is declared below; the first call happens before that
       function nextSaleNumber() {
-        // POS-02: never reuse a number already in the ledger, held or cancelled lists (another tab may have advanced the sequence).
         let n;
         do {
           saleSequence = Math.max(saleSequence, Number(localStorage.getItem(SALE_SEQ_KEY)) || 0) + 1;
@@ -4006,8 +4003,6 @@
       }
       let activeSaleNumber = nextSaleNumber();
       function renderSaleNumber() {
-        // review fix (Torvalds High): an undo belongs to the invoice it was made on — once the number moves (sold, held, new,
-        // restored) the snapshot is void, or Ctrl+Z would put already-sold lines back in the cart
         if (pendingUndo && pendingUndo.sale !== activeSaleNumber) expireUndo();
         const el = document.getElementById('activeSaleNumber');
         if (el) el.textContent = activeSaleNumber;
@@ -4037,12 +4032,12 @@
       }
       function renderHeldInvoices() {
         heldCount.textContent = heldInvoices.length;
-        heldList.innerHTML = heldInvoices.length ? heldInvoices.map(x => `<div class="nova-held-row"><div class="nova-held-meta"><strong>${heldEscape(x.saleNumber || x.id)} · ${heldEscape(x.customerName || (novaEn() ? 'Walk-in' : 'عميل نقدي'))}</strong><small>${heldEscape(window.NovaFmt.formatDateTime(x.created))} · ${novaEn() ? x.lines.length + (x.lines.length === 1 ? ' item' : ' items') : window.NovaFmt.pluralItems(x.lines.length)}</small></div><div class="nova-held-row-actions"><button type="button" data-held-resume="${heldEscape(x.id)}">${novaEn() ? 'Resume' : 'استرجاع'}</button><button type="button" class="nova-held-delete" data-held-delete="${heldEscape(x.id)}">${novaEn() ? 'Delete' : 'حذف'}</button></div></div>`).join('') : '<div style="text-align:center;color:#a9b9c6;padding:18px 6px;font-size:12px">' + (novaEn() ? 'No held invoices' : 'لا توجد فواتير معلقة') + '</div>';
+        heldList.innerHTML = heldInvoices.length ? heldInvoices.map(x => `<div class="nova-held-row"><div class="nova-held-meta"><strong>${heldEscape(x.saleNumber || x.tmp || x.id)} · ${heldEscape(x.customerName || (novaEn() ? 'Walk-in' : 'عميل نقدي'))}</strong><small>${heldEscape(window.NovaFmt.formatDateTime(x.created))} · ${novaEn() ? x.lines.length + (x.lines.length === 1 ? ' item' : ' items') : window.NovaFmt.pluralItems(x.lines.length)}</small></div><div class="nova-held-row-actions"><button type="button" data-held-resume="${heldEscape(x.id)}">${novaEn() ? 'Resume' : 'استرجاع'}</button><button type="button" class="nova-held-delete" data-held-delete="${heldEscape(x.id)}">${novaEn() ? 'Delete' : 'حذف'}</button></div></div>`).join('') : '<div style="text-align:center;color:#a9b9c6;padding:18px 6px;font-size:12px">' + (novaEn() ? 'No held invoices' : 'لا توجد فواتير معلقة') + '</div>';
       }
       function holdCurrentInvoice() {
         if (!state.invoiceLines.length) { showToast('Add products before holding an invoice.'); return; }
         if (heldInvoices.length >= 50) { showToast('Held invoice limit reached (50).', 'error'); return; }
-        const record = {id: String(Date.now()) + '-' + Math.random().toString(36).slice(2,8), saleNumber:activeSaleNumber, created: new Date().toISOString(), customerName: state.attachedCustomer?.name || '', customerId: state.attachedCustomer?.id ?? null, lines: JSON.parse(JSON.stringify(state.invoiceLines)), percentDiscount:state.percentDiscount, fixedDiscount:state.fixedDiscount, customerGateSkipped:state.customerGateSkipped};
+        const record = {id: String(Date.now()) + '-' + Math.random().toString(36).slice(2,8), saleNumber:'', tmp:'معلّقة '+new Date().toTimeString().slice(0,5), created: new Date().toISOString(), customerName: state.attachedCustomer?.name || '', customerId: state.attachedCustomer?.id ?? null, lines: JSON.parse(JSON.stringify(state.invoiceLines)), percentDiscount:state.percentDiscount, fixedDiscount:state.fixedDiscount, customerGateSkipped:state.customerGateSkipped};
         if (!saveHeldInvoices([record, ...heldInvoices])) return;
         startNewSale(true); heldPanel.hidden = true; showToast('Invoice held on this device.');
       }
@@ -4070,7 +4065,7 @@
         }
         if (state.invoiceLines.length && !confirm(novaEn() ? 'Replace the current invoice? Unsaved items will be lost.' : 'استبدال الفاتورة المفتوحة؟ الأصناف اللي فيها هتضيع.')) return;
         // Keep held record until the active invoice is restored successfully.
-        activeSaleNumber = record.saleNumber || record.id;
+        if (record.saleNumber) activeSaleNumber = record.saleNumber; /* R21: a parked invoice has no sale number; it takes the open one */
         renderSaleNumber();
         state.invoiceLines = JSON.parse(JSON.stringify(record.lines));
         state.percentDiscount = Number(record.percentDiscount) || 0;

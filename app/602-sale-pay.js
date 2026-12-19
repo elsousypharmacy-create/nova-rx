@@ -37,7 +37,15 @@
   // owner 2026-12-18 (round 3): after the first item only cash is open; card / credit / wallet / InstaPay sit behind ONE button, opened in place (the confirm button doesn't move: the panel has a fixed height)
   var plist = box.querySelector('.nx-pp-list'), mr = d.createElement('div'); mr.className = 'nx-pp-row nx-pp-moreRow'; mr.innerHTML = '<button type="button" id="nxPayMore">طرق تانية</button>';
   plist.insertBefore(mr, plist.querySelector('.nx-pp-row[data-k=cash]').nextSibling);
-  $('nxPayMore').addEventListener('click', function () { plist.classList.add('nx-more'); $('nxP_card').focus(); });
+  /* R21 (Nova 12th verdict): card / credit / wallets live in ONE overlay under «طرق تانية» (the list keeps its height, nothing below it moves); «آجل» takes the remaining amount in one press */
+  var pop = d.createElement('div'); pop.id = 'nxPayPop'; plist.appendChild(pop);
+  ['card', 'credit'].forEach(function (k) { pop.appendChild(plist.querySelector('.nx-pp-row[data-k=' + k + ']')); }); [].forEach.call(plist.querySelectorAll('.nx-pp-w'), function (r) { pop.appendChild(r); });
+  pop.insertAdjacentHTML('beforeend', '<div id="nxPopRem" role="status"></div>');
+  function popOpen(o) { plist.classList.toggle('nx-pop', !!o); if (o) { var c = $('nxP_card'); if (c) c.focus(); } else { var s = $('mainSearchInput'); if (s) s.focus(); } }
+  $('nxPayMore').addEventListener('click', function () { popOpen(!plist.classList.contains('nx-pop')); });
+  d.addEventListener('keydown', function (e) { if (!plist.classList.contains('nx-pop') || !(e.key === 'Escape' || (e.key === 'Enter' && pop.contains(e.target)))) return; e.preventDefault(); e.stopPropagation(); popOpen(false); }, true);
+  d.addEventListener('pointerdown', function (e) { if (plist.classList.contains('nx-pop') && !(e.target.closest && e.target.closest('.nx-pp-list'))) plist.classList.remove('nx-pop'); }, true);
+  d.addEventListener('focusin', function (e) { var t = e.target; if (t && t.id === 'nxP_credit' && !t.value && cust()) { var v = Math.round((tot() - n('card') - n('wallet') - (manual ? n('cash') : 0)) * 100) / 100; if (v > 0) { t.value = v.toFixed(2); fire(t); } } }); // one press on «آجل»: the rest moves from cash to credit (cash not typed = it empties by itself)
   function wsync(e) { var t = e.target, r = t.closest && t.closest('.nx-pp-w'); if (!r) return; var w = r.dataset.w, wi = $('nxP_wallet');
     if (t.value !== '') { $('nxW_' + (w === 'wallet' ? 'instapay' : 'wallet')).value = ''; picked = true; if (sv.kind !== w) { sv.kind = w; if (kind) { kind.value = w; kind.dispatchEvent(new Event('change', { bubbles: true })); } } }
     wi.value = t.value; fire(wi); }
@@ -59,12 +67,13 @@
     var sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0;
     if (sub > 0 && !(tot() > 0)) return E ? 'Discount is more than the total' : 'خصم أكبر من الإجمالي';
     if (window.novaDiscWhy && window.novaDiscWhy.need()) return E ? 'Write the discount reason' : 'اكتب سبب الخصم'; // owner red-team 2026-12-18
+    if (window.novaDlvNeed && window.novaDlvNeed()) return E ? 'Type the delivery address' : 'اكتب عنوان التوصيل'; // R21: delivery needs an address
     var r = rem(); return r > 0 ? (E ? 'Remaining ' + r.toFixed(2) + ' EGP' : 'باقي ' + r.toFixed(2) + ' ج.م') : '';
   }
   // owner 2026-12-18 (round 2): an amount reads number first, then ج.م (left to right), isolated so the Arabic words around it can't flip it
   function whyText(wi, w) { var m = /^(.*?)(\d[\d.,]* (?:ج\.م|EGP))$/.exec(w); wi.textContent = ''; if (m) { wi.appendChild(d.createTextNode(m[1])); var b = d.createElement('bdi'); b.dir = 'ltr'; b.textContent = m[2]; wi.appendChild(b); } else wi.textContent = w; }
   function paintGo() { var w = why(), wi = cb.querySelector('.nx-why'); if (w) { if (!wi) { wi = d.createElement('i'); wi.className = 'nx-why'; cb.appendChild(wi); } if (wi.textContent !== w) whyText(wi, w); cb.setAttribute('data-why', w); } else cb.removeAttribute('data-why'); if (w && !cb.disabled) cb.setAttribute('aria-disabled', 'true'); else cb.removeAttribute('aria-disabled'); }
-  d.addEventListener('input', function (e) { if (e.target && e.target.id === 'nxDiscWhy') paintGo(); }, true);
+  window.__nxPaintGo = paintGo; d.addEventListener('input', function (e) { if (e.target && (e.target.id === 'nxDiscWhy' || e.target.id === 'nxDlvAddr')) paintGo(); }, true);
   var pingT = 0; // a press that can't go through answers at once: the reason inside the button flashes (nothing moves)
   function ping() { var t = Date.now(); if (t - pingT < 250) return; pingT = t; cb.classList.remove('nx-ping'); void cb.offsetWidth; cb.classList.add('nx-ping'); setTimeout(function () { cb.classList.remove('nx-ping'); }, 400); }
   cb.addEventListener('pointerdown', function () { if (cb.disabled || cb.getAttribute('aria-disabled') === 'true') ping(); }, true); // a native-disabled button fires no click, only pointerdown
@@ -73,19 +82,21 @@
     var c = $('inputCashReceived'); c.value = (manual ? n('cash') : need()).toFixed(2); fire(c);
   }
   function render() {
-    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'); if (others() > 0) plist.classList.add('nx-more'); // a filled row is never hidden
+    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'); 
     if (!manual) { ce.value = ''; ce.placeholder = need().toFixed(2); } // the rest is only a grey hint until something is typed (confirm on an empty form = all cash)
     $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
     // owner 1920 test (12-12): next to «تأكيد البيع», in this order: total before discount, discount, total, paid, change (only what applies)
     var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : need())) * 100) / 100;
     function L(a, v, c) { return '<div class="nx-ps' + (c ? ' ' + c : '') + '"><span>' + a + '</span><b>' + v + ' ج.م</b></div>'; }
     // R20 (Nova 11th verdict): no «المدفوع» row (the cash field IS the paid amount); ONE row is always reserved: «المتبقي» (empty / paid exactly = quiet 0.00), «المتبقي» in red, or «الباقي للعميل» — nothing below it moves between the three states
-    re.innerHTML = (T > 0 && ds > 0 ? L('قبل الخصم', sub.toFixed(2)) + L('الخصم', '− ' + ds.toFixed(2), 'nx-ps-d') : '') +
+    re.innerHTML = /* R21: the discount rows are gone from here (they pushed the confirm button down); the applied discount sits in the «خصم» button */
       (!(T > 0) || r === 0 ? L('المتبقي', '0.00', 'nx-ps-q') : L(r > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(r).toFixed(2), r > 0 ? 'nx-ps-s' : 'nx-ps-c'));
+    var mb = $('nxPayMore'), ms = [['card', 'بطاقة'], ['credit', 'آجل'], ['wallet', 'محفظة']].filter(function (x) { return n(x[0]) > 0; }).map(function (x) { return x[1] + ' ' + n(x[0]).toFixed(2); }).join(' · '), pr = $('nxPopRem');
+    if (mb && mb.textContent !== (ms || 'طرق تانية')) mb.textContent = ms || 'طرق تانية'; if (pr) pr.textContent = !(T > 0) || r === 0 ? 'المتبقي 0.00 ج.م' : r > 0 ? 'المتبقي ' + r.toFixed(2) + ' ج.م' : 'الباقي للعميل ' + Math.abs(r).toFixed(2) + ' ج.م';
     re.className = 'nx-sum ' + (r > 0 ? 'nx-short' : r < 0 ? 'nx-change' : '');
     paintGo();
   }
-  function reset() { manual = false; picked = false; plist.classList.remove('nx-more'); if (window.__nxWp) window.__nxWp();
+  function reset() { manual = false; picked = false; plist.classList.remove('nx-pop'); if (window.__nxWp) window.__nxWp();
     ['cash', 'card', 'credit', 'wallet'].forEach(function (k) { $('nxP_' + k).value = ''; }); [].forEach.call(box.querySelectorAll('.nx-pp-w input'), function (x) { x.value = ''; }); if (wref) wref.value = ''; sv.ref = ''; render(); }
   box.addEventListener('input', function (e) {
     var row = e.target.closest && e.target.closest('.nx-pp-row'); if (!row) return;
@@ -101,7 +112,7 @@
       ['cash', 'card', 'credit'].forEach(function (k) { if (sv0[k] !== '' && sv0[k] != null && $('nxP_' + k).value === '') { $('nxP_' + k).value = sv0[k]; fire($('nxP_' + k)); back = true; } });
       ['wallet', 'instapay'].forEach(function (k) { if (sv0[k] && $('nxW_' + k) && $('nxW_' + k).value === '') { $('nxW_' + k).value = sv0[k]; fire($('nxW_' + k)); back = true; } });
       if (sv0.why && window.novaDiscWhy) { window.novaDiscWhy.need(); var wi = $('nxDiscWhy'); if (wi && !wi.value) { wi.value = sv0.why; fire(wi); } }
-      if (back && (sv0.card || sv0.credit || sv0.wallet || sv0.instapay)) plist.classList.add('nx-more');
+      
     }
     var E = false; try { E = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {}
     var msg = E ? 'The unfinished invoice was restored after the refresh (' + L.length + ' item' + (L.length > 1 ? 's' : '') + ')' + (back ? ' with the amounts you typed — check them before confirming.' : ' — check the amount paid before confirming.')

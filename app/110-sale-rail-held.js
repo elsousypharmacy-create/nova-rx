@@ -100,7 +100,7 @@
     var first = list, back = isEn() ? 'Resume' : 'استرجاع', del = isEn() ? 'Delete' : 'حذف'; // UI-BATCH1: the rail is the one held list on desktop
     var html = first.map(function (x) {
       var who = x.customerName ? ' · <span class="nx-rail-name">' + esc(x.customerName) + '</span>' : '';
-      return '<div class="nova-rail-row">' + SVG.clock + '<span class="nx-meta">' + esc(x.saleNumber || x.id) + ' · ' + esc(itemsText(x.lines.length)) + heldTime(x) + who + '</span><button type="button" data-rail-resume="' + esc(x.id) + '" aria-label="' + back + ' ' + esc(x.saleNumber || x.id) + '">' + back + '</button><button type="button" class="nx-del" data-rail-delete="' + esc(x.id) + '" aria-label="' + del + ' ' + esc(x.saleNumber || x.id) + '">' + del + '</button></div>';
+      return '<div class="nova-rail-row">' + SVG.clock + '<span class="nx-meta">' + esc(x.saleNumber || x.tmp || x.id) + ' · ' + esc(itemsText(x.lines.length)) + heldTime(x) + who + '</span><button type="button" data-rail-resume="' + esc(x.id) + '" aria-label="' + back + ' ' + esc(x.saleNumber || x.tmp || x.id) + '">' + back + '</button><button type="button" class="nx-del" data-rail-delete="' + esc(x.id) + '" aria-label="' + del + ' ' + esc(x.saleNumber || x.tmp || x.id) + '">' + del + '</button></div>';
     }).join('');
     heldBox.innerHTML = html;
   }
