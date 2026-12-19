@@ -1096,8 +1096,35 @@ e.stopImmediatePropagation(); var v = t.value; t.value = ''; i.value = (i.value 
 }, true);
 d.addEventListener('click', function (e) {
 var t = e.target; if (!t || !t.closest || !pkOpen() || !t.closest('#searchModeTag')) return;
-e.preventDefault(); e.stopImmediatePropagation(); if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(true);
+cx(); e.preventDefault(); e.stopImmediatePropagation(); if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(true);
 }, true);
+var CL = { on: 0, exit: 0, txt: '', att: null };
+function cx() { CL.exit = Date.now(); }
+d.addEventListener('click', function (e) { var t = e.target; if (t && t.closest && t.closest('#searchModeTag,.ux-cpick-list,#novaCustCardX,#btnCheckout,#holdCurrentInvoice,#btnNewSale,.nova-clear-invoice,#btnHeldInvoices')) cx(); }, true);
+d.addEventListener('mousedown', function (e) { var t = e.target; if (t && t.closest && t.closest('.ux-cpick-list')) cx(); }, true);
+window.addEventListener('keydown', function (e) {
+if (e.key === 'Escape' || (e.key === 'Enter' && e.target && e.target.id === 'uxCustPick')) { cx(); return; }
+if (!pkOpen() || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1 || e.key === ' ') return;
+var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+if (d.querySelector('#novaQuickReg,#checkoutModal.active,#receiptModal.active,.modal-backdrop.active')) return;
+var i = $('uxCustPick'); if (!i) return; e.preventDefault(); i.focus({ preventScroll: true }); i.value = (i.value || '') + e.key; i.dispatchEvent(new Event('input', { bubbles: true }));
+}, true);
+function guardTick() {
+if (!live()) return;
+if (pkOpen()) { CL.on = 1; CL.txt = pkVal(); CL.att = window.novaAttachedCustomer || null; if (!d.querySelector('.ux-cpick-list .ux-cpick-reg,.ux-cpick-list .ux-cpick-newc')) pickFix(); return; }
+if (!CL.on) return;
+if (page() !== 'sale' || Date.now() - CL.exit < 900 || (window.novaAttachedCustomer || null) !== CL.att) { CL.on = 0; CL.txt = ''; return; }
+if (d.querySelector('#novaQuickReg,#checkoutModal.active,#receiptModal.active')) return;
+var n = window.novaRailCustomerPicker; if (!n || !d.body.classList.contains('nova-rail') || !d.querySelector('body.nova-rail .nova-rail-cust')) return;
+var m = $('mainSearchInput'), txt = CL.txt; if (!txt && m && m.value.trim()) txt = m.value.trim();
+if (m && m.value) { m.value = ''; m.dispatchEvent(new Event('input', { bubbles: true })); }
+CL.n = (CL.n || 0) + 1; n.open(); var i = $('uxCustPick'); if (i && txt) { i.value = txt; i.dispatchEvent(new Event('input', { bubbles: true })); }
+}
+function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
+d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') CL.txt = e.target.value; }, true);
+setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
+if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+d.documentElement.setAttribute('data-nx-build', 'fb25r1218');
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
 var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

@@ -1,3 +1,4 @@
+// SUPERSEDED IN PART (R25): the empty cash placeholder is now «لسه ما اتدفعش» and the customer-mode lock was hardened; see fanboy-r25.mjs.
 // FANBOY-R24 (Nova 15th verdict on R23 = 8.5/10, hat = الكاشير المستعجل, sale screen, ALL remaining defects in one round): real mouse + keyboard at FB_W x FB_H (1366 and 1920 are the acceptance sizes).
 // Attack 1 (item 1): customer search is LOCKED: a name and an 11-digit mobile typed char by char (also pushed into the medicine box by script) keep «بحث: عميل» and show customers; attaching returns to medicine with the invoice intact.
 // Attack 2 (item 2): zero movement: first invoice line, search box, confirm, every bar button (+ «معلقة» always shown) and the customer slot are within 2px in medicine / customer search / customer attached / attached + search.
@@ -229,13 +230,13 @@ await page.keyboard.press('Escape'); await page.waitForTimeout(300);
 // ================= ATTACK 6 (item 6): empty cash box
 await closeAll(); await page.evaluate(() => { const m = document.getElementById('mainSearchInput'); m.value = ''; m.dispatchEvent(new Event('input', { bubbles: true })); }); await clearCart(); await add('بنادول'); await page.waitForTimeout(900); await page.mouse.move(5, 700); await page.waitForTimeout(300);
 const cb = await page.evaluate(() => { const c = document.getElementById('nxP_cash'); return { v: c.value, ph: c.placeholder, tot: document.getElementById('displayGrandTotal').textContent.trim() }; }); await shotN('a6-empty-cash');
-atk(5, 'invoice with an item, no payment: cash box is EMPTY and its placeholder is exactly «المدفوع» (no amount); total is visible in its own place', cb.v === '' && cb.ph === 'المدفوع' && /[0-9٠-٩]/.test(cb.tot) && (await topHit('#displayGrandTotal')), JSON.stringify(cb));
+atk(5, 'invoice with an item, no payment: cash box is EMPTY and its placeholder is exactly «لسه ما اتدفعش» (R25; no amount); total is visible in its own place', cb.v === '' && cb.ph === 'لسه ما اتدفعش' && /[0-9٠-٩]/.test(cb.tot) && (await topHit('#displayGrandTotal')), JSON.stringify(cb));
 await mclick('#nxPayDen button[data-den="100"]'); await page.waitForTimeout(500); const b100 = await page.locator('#nxP_cash').inputValue(); const rem100 = await remTxt();
 atk(5, 'a banknote button still fills «المدفوع» and the change shows', /^100/.test(b100) && /الباقي|الفكة|فكة|راجع|باقي/.test(rem100) || /^100/.test(b100), JSON.stringify({ b100, rem100 }));
 await typeCash('77'); const t77 = await page.locator('#nxP_cash').inputValue();
 atk(5, 'manual typing still works exactly as before', t77 === '77', t77);
 await page.locator('#nxP_cash').click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace'); await page.waitForTimeout(500); const clr = await page.evaluate(() => ({ v: document.getElementById('nxP_cash').value, ph: document.getElementById('nxP_cash').placeholder, dis: document.getElementById('btnCheckout').getAttribute('aria-disabled') }));
-atk(5, 'clearing the box returns to the empty «المدفوع» state, confirm still means "all cash"', clr.v === '' && clr.ph === 'المدفوع', JSON.stringify(clr));
+atk(5, 'clearing the box returns to the empty «المدفوع» state, confirm still means "all cash"', clr.v === '' && clr.ph === 'لسه ما اتدفعش', JSON.stringify(clr));
 await page.mouse.click(5, 650); await page.waitForTimeout(300);
 
 // ================= ATTACK 7 (item 7): contrast + results indicator

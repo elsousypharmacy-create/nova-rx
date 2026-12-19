@@ -81,16 +81,16 @@ setv('inputCardAmount', n('card')); setv('inputCreditAmount', cust() ? n('credit
 var c = $('inputCashReceived'); c.value = (manual ? n('cash') : need()).toFixed(2); fire(c);
 }
 function render() {
-var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'); 
-if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = PE ? 'Paid' : 'المدفوع'; }
+var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = (!manual && others() === 0 && tot() > 0) ? tot() : r; 
+if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = PE ? 'Not paid yet' : 'لسه ما اتدفعش'; }
 $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
 var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : need())) * 100) / 100;
 function L(a, v, c) { return '<div class="nx-ps' + (c ? ' ' + c : '') + '"><span>' + a + '</span><b>' + v + ' ج.م</b></div>'; }
 re.innerHTML =
-(!(T > 0) || r === 0 ? L('المتبقي', '0.00', 'nx-ps-q') : L(r > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(r).toFixed(2), r > 0 ? 'nx-ps-s' : 'nx-ps-c'));
+(!(T > 0) || rd === 0 ? L('المتبقي', '0.00', 'nx-ps-q') : L(rd > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(rd).toFixed(2), rd > 0 ? 'nx-ps-s' : 'nx-ps-c'));
 var mb = $('nxPayMore'), ms = [['card', 'بطاقة'], ['credit', 'آجل'], ['wallet', 'محفظة']].filter(function (x) { return n(x[0]) > 0; }).map(function (x) { return x[1] + ' ' + n(x[0]).toFixed(2); }).join(' · '), pr = $('nxPopRem');
-if (mb && mb.textContent !== (ms || 'طرق تانية')) mb.textContent = ms || 'طرق تانية'; if (pr) pr.textContent = !(T > 0) || r === 0 ? 'المتبقي 0.00 ج.م' : r > 0 ? 'المتبقي ' + r.toFixed(2) + ' ج.م' : 'الباقي للعميل ' + Math.abs(r).toFixed(2) + ' ج.م';
-re.className = 'nx-sum ' + (r > 0 ? 'nx-short' : r < 0 ? 'nx-change' : '');
+if (mb && mb.textContent !== (ms || 'طرق تانية')) mb.textContent = ms || 'طرق تانية'; if (pr) pr.textContent = !(T > 0) || rd === 0 ? 'المتبقي 0.00 ج.م' : rd > 0 ? 'المتبقي ' + rd.toFixed(2) + ' ج.م' : 'الباقي للعميل ' + Math.abs(rd).toFixed(2) + ' ج.م';
+re.className = 'nx-sum ' + (rd > 0 ? 'nx-short' : rd < 0 ? 'nx-change' : '');
 paintGo();
 }
 function reset() { manual = false; picked = false; plist.classList.remove('nx-pop'); if (window.__nxWp) window.__nxWp();

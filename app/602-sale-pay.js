@@ -91,18 +91,18 @@
     var c = $('inputCashReceived'); c.value = (manual ? n('cash') : need()).toFixed(2); fire(c);
   }
   function render() {
-    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'); 
-    if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = PE ? 'Paid' : 'المدفوع'; } // R24 item 6: an empty box says only «المدفوع» (no grey amount that looks paid); the total stays in its own line (confirm on an empty form = all cash)
+    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = (!manual && others() === 0 && tot() > 0) ? tot() : r; /* R25 item 4: nothing typed yet = the whole total is still to pay (display only; confirm keeps its rule) */ 
+    if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = PE ? 'Not paid yet' : 'لسه ما اتدفعش'; } // R25 item 4: an empty box says it is NOT paid yet (never the total); the row below then shows the whole total as «المتبقي» (confirm on an empty form = all cash, unchanged)
     $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
     // owner 1920 test (12-12): next to «تأكيد البيع», in this order: total before discount, discount, total, paid, change (only what applies)
     var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : need())) * 100) / 100;
     function L(a, v, c) { return '<div class="nx-ps' + (c ? ' ' + c : '') + '"><span>' + a + '</span><b>' + v + ' ج.م</b></div>'; }
     // R20 (Nova 11th verdict): no «المدفوع» row (the cash field IS the paid amount); ONE row is always reserved: «المتبقي» (empty / paid exactly = quiet 0.00), «المتبقي» in red, or «الباقي للعميل» — nothing below it moves between the three states
     re.innerHTML = /* R21: the discount rows are gone from here (they pushed the confirm button down); the applied discount sits in the «خصم» button */
-      (!(T > 0) || r === 0 ? L('المتبقي', '0.00', 'nx-ps-q') : L(r > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(r).toFixed(2), r > 0 ? 'nx-ps-s' : 'nx-ps-c'));
+      (!(T > 0) || rd === 0 ? L('المتبقي', '0.00', 'nx-ps-q') : L(rd > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(rd).toFixed(2), rd > 0 ? 'nx-ps-s' : 'nx-ps-c'));
     var mb = $('nxPayMore'), ms = [['card', 'بطاقة'], ['credit', 'آجل'], ['wallet', 'محفظة']].filter(function (x) { return n(x[0]) > 0; }).map(function (x) { return x[1] + ' ' + n(x[0]).toFixed(2); }).join(' · '), pr = $('nxPopRem');
-    if (mb && mb.textContent !== (ms || 'طرق تانية')) mb.textContent = ms || 'طرق تانية'; if (pr) pr.textContent = !(T > 0) || r === 0 ? 'المتبقي 0.00 ج.م' : r > 0 ? 'المتبقي ' + r.toFixed(2) + ' ج.م' : 'الباقي للعميل ' + Math.abs(r).toFixed(2) + ' ج.م';
-    re.className = 'nx-sum ' + (r > 0 ? 'nx-short' : r < 0 ? 'nx-change' : '');
+    if (mb && mb.textContent !== (ms || 'طرق تانية')) mb.textContent = ms || 'طرق تانية'; if (pr) pr.textContent = !(T > 0) || rd === 0 ? 'المتبقي 0.00 ج.م' : rd > 0 ? 'المتبقي ' + rd.toFixed(2) + ' ج.م' : 'الباقي للعميل ' + Math.abs(rd).toFixed(2) + ' ج.م';
+    re.className = 'nx-sum ' + (rd > 0 ? 'nx-short' : rd < 0 ? 'nx-change' : '');
     paintGo();
   }
   function reset() { manual = false; picked = false; plist.classList.remove('nx-pop'); if (window.__nxWp) window.__nxWp();
