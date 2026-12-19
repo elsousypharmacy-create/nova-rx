@@ -714,7 +714,9 @@ function cardPlace(c) {
 var t = d.querySelector('.pos-root .table-container'), bar = $('nxSaleBar'), cf = $('btnCheckout'), r = t && live() && innerWidth >= 1000 ? t.getBoundingClientRect() : null;
 if (!r || r.width < 300 || !c.offsetWidth) return;
 var w = c.offsetWidth, h = c.offsetHeight, br = bar && bar.getClientRects().length ? bar.getBoundingClientRect() : null, fr = cf && cf.getClientRects().length ? cf.getBoundingClientRect() : null, cx, ty;
-if (br && fr && br.left - 14 - w >= r.left - 8) { cx = br.left - 14 - w / 2; ty = Math.max(64, Math.min(fr.bottom - h, innerHeight - h - 12)); }
+var bandTop = Math.max(r.bottom, br ? br.bottom : 0) + 4;
+if (bandTop + h <= innerHeight - 4) { cx = r.left + w / 2 + 4; ty = bandTop; }
+else if (br && fr && br.left - 14 - w >= r.left - 8) { cx = br.left - 14 - w / 2; ty = Math.max(64, Math.min(fr.bottom - h, innerHeight - h - 12)); }
 else { cx = Math.max(r.left + w / 2 + 8, Math.min(r.left + r.width / 2, r.right - w / 2 - 8)); ty = Math.min(r.bottom - h - 16, innerHeight - h - 12); }
 c.style.setProperty('--nx-l', Math.round(cx) + 'px'); c.style.setProperty('--nx-t', Math.round(ty) + 'px'); c.classList.add('nx-near');
 }
@@ -869,8 +871,8 @@ if (st.textContent !== t) st.textContent = t;
 var LOWP = ['position', 'top', 'left', 'right', 'inset-inline-start', 'inset-inline-end', 'width'];
 function listLow(b) {
 var rs = d.querySelectorAll('#invoiceTableBody tr[data-id]'); if (b.__nxFx) { LOWP.forEach(function (k) { b.style.removeProperty(k); }); b.__nxFx = 0; }
-if (!rs.length) return;
-var r = b.getBoundingClientRect(), z = b.offsetWidth ? r.width / b.offsetWidth : 1, re = rowsEnd() + 8, minH = 3 * 50 * z; if (re <= r.top + 1) return;
+var base = rs.length ? rowsEnd() : headEnd(); if (!base) return;
+var r = b.getBoundingClientRect(), z = b.offsetWidth ? r.width / b.offsetWidth : 1, re = base + (rs.length ? 4 : 6), minH = 3 * 50 * z; if (re <= r.top + 1) return;
 var top = re; if (innerHeight - 12 - top < minH) top = Math.max(r.top, innerHeight - 12 - minH);
 var st = b.style; st.setProperty('position', 'fixed', 'important'); st.setProperty('top', (top / z) + 'px', 'important'); st.setProperty('left', (r.left / z) + 'px', 'important'); st.setProperty('right', 'auto', 'important'); st.setProperty('inset-inline-start', 'auto', 'important'); st.setProperty('inset-inline-end', 'auto', 'important'); st.setProperty('width', (r.width / z) + 'px', 'important'); b.__nxFx = 1;
 }
@@ -884,7 +886,7 @@ listLow(b);
 var r = b.getBoundingClientRect(), z = b.offsetWidth ? r.width / b.offsetWidth : 1;
 if (r.left < 8) { var w = Math.max(280, (r.right - 8) / z) + 'px'; b.style.setProperty('width', w, 'important'); b.style.setProperty('max-width', w, 'important'); }
 var cap = parseFloat(getComputedStyle(b).maxHeight); if (!(cap > 0)) cap = 430;
-cap = Math.min(cap, (innerHeight - r.top - 12) / z);
+cap = Math.min(cap, (innerHeight - r.top - 4) / z);
 if (b.scrollHeight <= cap + 1) return;
 if (!st) { st = d.createElement('div'); st.className = 'nx-more-hint'; st.setAttribute('role', 'note'); b.appendChild(st); b.addEventListener('scroll', function () { var h = b.querySelector('.nx-more-hint'); if (h && !h.hidden) hintText(b, h); }, { passive: true }); }
 st.hidden = false; st.textContent = T('نتائج أكتر تحت ↓', 'More results below ↓'); var sh = st.offsetHeight || 30;
@@ -905,6 +907,7 @@ if (!live() || page() !== 'sale') return;
 [['f', 'مبلغ'], ['p', 'نسبة %']].forEach(function (x) { var b = d.querySelector('#nxSaleBar .nx-seg button[data-k=' + x[0] + ']'); if (b && b.textContent !== T(x[1], x[0] === 'f' ? 'Amount' : 'Percent')) b.textContent = T(x[1], x[0] === 'f' ? 'Amount' : 'Percent'); });
 dlvAddr(); holdBtns(); lastSale(); dPaint(); modeTag(); heldNow(); flyPlace(); if (pkOpen()) { pickFix(); if (window.__nxCplace) window.__nxCplace(); }
 var rw = $('discountRow'), dd = $('displayDiscount'), dv = dd ? parseFloat((dd.textContent || '').replace(/[^\d.]/g, '')) || 0 : 0, dOn = dv > 0 && !!rw && rw.style.display !== 'none', db = $('nxDiscBtn'), dw = $('nxDiscWhy');
+var sbx = $('nxSaleBar'); if (sbx) sbx.classList.toggle('nx-has-disc', dOn);
 if (db && !dOn && db.getAttribute('data-v')) { db.removeAttribute('data-v'); db.textContent = 'خصم'; }
 if (dw && !dOn && dw.value && d.activeElement !== dw) { dw.value = ''; dw.dispatchEvent(new Event('input', { bubbles: true })); }
 var w = $('nxDiscWhy'); if (w && !w.__r21) { w.__r21 = 1; w.placeholder = T('سبب الخصم (لازم)', 'Reason (required)'); w.ensure = 0; }
@@ -924,6 +927,8 @@ if (!on) { window.__nxDlvAddr = ''; inp.value = ''; inp.hidden = true; inp.__r22
 if (!window.__nxDlvAddr && c && (c.address || c.area)) window.__nxDlvAddr = String(c.address || c.area);
 inp.value = window.__nxDlvAddr || ''; dlvLabel(); dlvPlace(); if (!window.__nxDlvAddr && !inp.__r22f) { inp.__r22f = 1; inp.focus(); }
 }
+function headEnd() { var tb = $('invoiceTableBody'), t = tb && tb.closest && tb.closest('table'), q = 0; if (t) [].forEach.call(t.querySelectorAll('thead th'), function (h) { var r = h.getBoundingClientRect(); if (r.height && r.bottom > q) q = r.bottom; }); return q; }
+window.__nxHeadEnd = headEnd;
 function rowsEnd() { var rs = d.querySelectorAll('#invoiceTableBody tr[data-id]'); if (!rs.length) return 0; var b = rs[rs.length - 1].getBoundingClientRect().bottom, tb = $('invoiceTableBody'), host = tb && tb.closest && tb.closest('.table-container'); return host ? Math.min(b, host.getBoundingClientRect().bottom) : b; }
 window.__nxRowsEnd = rowsEnd;
 function rowTxt(tr) { var n = tr.querySelector('td:first-child'), q = tr.querySelector('.qty-input'), t = tr.querySelector('.col-total'); return { n: n ? n.textContent.replace(/\s+/g, ' ').trim() : '', q: q ? q.value : '', t: t ? t.textContent.replace(/[^0-9.]/g, '') : '' }; }
@@ -948,7 +953,6 @@ if (low) { var re = rowsEnd(), eh = el.getBoundingClientRect().height || 56 * z;
 st.position = 'fixed'; st.top = (t / z) + 'px'; st.left = (Lx / z) + 'px'; st.right = 'auto'; st.bottom = 'auto'; st.width = W + 'px'; if (h) st.height = (h / z) + 'px';
 }
 var dc = $('discountControls'), pp = $('nxPayPop'), pl = pp && pp.parentNode, da = $('nxDlvAddr'), k = $('nxDlv');
-if (sb.classList.contains('nx-disc-open') && dc) put($('nxDiscWhy'), dc.getBoundingClientRect().top, 0, true);
 if (pl && pl.classList.contains('nx-pop')) put(pp, pl.getBoundingClientRect().top, 0, true);
 if (da && !da.hidden && k) { var kr = k.getBoundingClientRect(); put(da, kr.top, kr.height, true); }
 flySum(fly, Lx, W, z); placeMore();
@@ -1019,6 +1023,10 @@ if (t && t.id === 'uxDiscOne' && w && window.novaDiscWhy && window.novaDiscWhy.n
 if (t && t.id === 'nxDiscWhy') { e.preventDefault(); e.stopImmediatePropagation(); if (w.value.trim().length >= 3) go(); }
 }, true);
 d.addEventListener('keydown', function (e) { if (live() && e.key === 'Escape' && e.target && e.target.id === 'nxDiscWhy') { e.preventDefault(); go(); } }, true);
+var dT = 0; d.addEventListener('input', function (e) {
+if (!live() || !e.target || e.target.id !== 'uxDiscOne') return; clearTimeout(dT);
+dT = setTimeout(function () { var w = $('nxDiscWhy'), i = $('uxDiscOne'); if (w && i && d.activeElement === i && window.novaDiscWhy && window.novaDiscWhy.need() && !w.value.trim()) w.focus(); }, 800);
+}, true);
 })();
 
 
@@ -1136,7 +1144,7 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb26r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb27r1218');
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
 var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

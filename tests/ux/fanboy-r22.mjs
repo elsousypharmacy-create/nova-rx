@@ -65,7 +65,7 @@ const hb0 = await page.evaluate(() => { const h = document.getElementById('holdC
 await add('بنادول'); await page.waitForTimeout(900); await add('بنادول'); await page.waitForTimeout(900); await page.mouse.move(5, 650); await page.waitForTimeout(300);
 await typeCash('5'); await page.mouse.move(5, 650); await page.waitForTimeout(300);
 const Y10b = await Y(), go1 = await GO(); await shot('r22-a1-disabled');
-await page.locator('#nxP_cash').fill(''); await page.waitForTimeout(500); await page.mouse.move(5, 650); await page.waitForTimeout(300);
+await page.locator('#nxP_cash').fill('500'); await page.waitForTimeout(500); await page.mouse.move(5, 650); await page.waitForTimeout(300); /* R27: an empty cash box is no longer «all cash» — «ready» = a paid amount */
 const Y11 = await Y(), go2 = await GO(); await shot('r22-a1-enabled');
 console.log('GO empty', JSON.stringify(go0)); console.log('GO disabled', JSON.stringify(go1)); console.log('GO enabled', JSON.stringify(go2)); console.log('HOLD slots at zero', JSON.stringify(hb0));
 atk(0, 'confirm button: «تأكيد البيع» is written and readable (contrast >= 4.5) in ALL THREE states (empty, short of money, ready); the reason stays under it when disabled; F9 stays a small hint chip (>= 13px)', [go0, go1, go2].every(g => g.name === 'تأكيد البيع' && g.vis && g.cr >= 4.5 && /F9/.test(g.f9) && g.f9fs >= 13) && go0.why && go1.why && !go2.why && go0.whyIn && go1.whyIn && go2.dis === false && go1.dis === true, JSON.stringify({ e: go0.name + '/' + go0.cr, d: go1.name + '/' + go1.cr + '/' + go1.why, r: go2.name + '/' + go2.cr }));
@@ -91,7 +91,7 @@ const fixedRects = async () => { const o = {}; for (const [k, s] of Object.entri
 // ---- discount reason beside the column
 await mclick('#nxDiscBtn'); await page.waitForTimeout(450); await mclick('.nx-seg button[data-k=p]'); await page.waitForTimeout(250); await page.keyboard.type('10', { delay: 40 }); await page.waitForTimeout(300); await page.keyboard.press('Enter'); await page.waitForTimeout(300); await page.keyboard.type('زبون دائم', { delay: 20 }); await page.waitForTimeout(400);
 const fw = await rectOf('#nxDiscWhy'), FR1 = await fixedRects(), YD = await Y(); await shot('r22-a2-discount-flyout');
-const flyOk1 = !!fw && fw.r <= col.l + 1 && fw.l >= 0 && ['go', 'cash', 'tot', 'rem', 'dlv', 'rc'].every(k => noOverlap(fw, FR1[k]));
+const flyOk1 = !!fw && fw.l >= col.l - 1 && fw.r <= col.r + 1 && /* R27: the reason now lives INSIDE the discount card (pay column) */ ['go', 'cash', 'tot', 'rem', 'dlv', 'rc'].every(k => noOverlap(fw, FR1[k]));
 await page.keyboard.press('Enter'); await page.waitForTimeout(500); const actD = await active(); const T2 = await totalNow(); const YD2 = await Y();
 atk(1, 'discount reason opens BESIDE the pay column (left of it, inside the screen): it does not touch the total, cash, remaining, delivery, confirm or receipt, and nothing in the column moves (<= 2px)', flyOk1 && dmax(YA, YD) <= 2 && dmax(YA, YD2) <= 2, JSON.stringify({ fw: fw && [Math.round(fw.l), Math.round(fw.r), Math.round(fw.t)], colL: Math.round(col.l), move: dmax(YA, YD) }));
 atk(1, 'discount keys: Enter on the reason applies it (10% off) and puts the cursor back in the search', actD === 'mainSearchInput' && Math.abs(T2 - Math.round(T1 * 90) / 100) < 0.011, JSON.stringify({ actD, T1, T2 }));
@@ -139,7 +139,8 @@ await page.keyboard.press('Enter'); await page.waitForTimeout(600); await page.m
 // ---- confirm while the discount reason flyout is open
 await add('بنادول'); await page.waitForTimeout(900); await page.mouse.move(5, 650);
 await mclick('#nxDiscBtn'); await page.waitForTimeout(450); await mclick('.nx-seg button[data-k=p]'); await page.waitForTimeout(250); await page.keyboard.type('10', { delay: 40 }); await page.waitForTimeout(300); await page.keyboard.press('Enter'); await page.waitForTimeout(300); await page.keyboard.type('زبون دائم', { delay: 20 }); await page.waitForTimeout(400);
-const fwOpen = await page.evaluate(() => { const w = document.getElementById('nxDiscWhy'); return !!w && w.getClientRects().length > 0 && getComputedStyle(w).position === 'fixed'; }); const n1 = await nSales();
+const fwOpen = await page.evaluate(() => { const w = document.getElementById('nxDiscWhy'); return !!w && w.getClientRects().length > 0 && !!w.closest('#discountControls'); }); const n1 = await nSales();
+await mclick('#nxPayDen button[data-exact]'); await page.waitForTimeout(300); /* R27: pay exactly, then confirm */
 await mclick('#btnCheckout'); await page.waitForFunction(n => window.novaSales.list().length > n, n1, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(700); const sold2 = (await nSales()) - n1; await shot('r22-a2-confirm-with-discount-open');
 atk(1, 'discount reason typed and its pop-up still open + pay complete: ONE press on confirm sells', fwOpen && sold2 === 1, JSON.stringify({ fwOpen, sold2 }));
 await page.keyboard.press('Enter'); await page.waitForTimeout(600); await page.mouse.click(5, 300); await page.waitForTimeout(300);

@@ -91,7 +91,7 @@ const flyCheck = async (atkIx, label, openFn, closeFn, tag) => {
   const mv = dmax(Object.fromEntries(['go', 'cash', 'tot', 'rem', 'dlv', 'rc'].map(k => [k, base[k]])), Object.fromEntries(['go', 'cash', 'tot', 'rem', 'dlv', 'rc'].map(k => [k, Y1[k]])));
   console.log('FLY', label, JSON.stringify({ fr, strip: ls.strip, rows: ls.rows.map(r => r.name + ':' + (r.direct ? 'direct' : r.viaStrip ? 'strip' : 'HIDDEN')), vis, mv, colL: col && col.l }));
   atk(atkIx, label + ': every invoice line (name, quantity, line total) stays readable' + (ls.strip ? ' (summary strip repeats the covered lines)' : ' (window sits under the lines)'), ls.rows.length > 0 && ls.rows.every(r => r.ok), JSON.stringify(ls.rows));
-  atk(atkIx, label + ': confirm, cash and total stay visible (nothing on top of them) and the window is beside the pay column, inside the screen', vis.go && vis.cash && vis.tot && fr && fr.r <= col.l + 1 && fr.l >= 0 && fr.b <= H, JSON.stringify({ vis, fr, colL: col.l }));
+  atk(atkIx, label + ': confirm, cash and total stay visible (nothing on top of them) and the window is beside the pay column, inside the screen', vis.go && vis.cash && vis.tot && fr && (fr.sel === '#nxDiscWhy' ? (fr.l >= col.l - 1 && fr.r <= col.r + 1) /* R27: the reason is inside the discount card */ : fr.r <= col.l + 1) && fr.l >= 0 && fr.b <= H, JSON.stringify({ vis, fr, colL: col.l }));
   atk(atkIx, label + ': confirm / cash / total / remaining / delivery / receipt do not move (<= 2px)', mv <= 2, 'moved ' + mv);
   await closeFn(); await page.waitForTimeout(450);
 };
@@ -190,7 +190,7 @@ const YB = await YY(); await shot('r23-a5-before');
 await mclick('.nx-pp-den [data-den="20"]'); await page.waitForTimeout(600); await page.mouse.move(5, 700); await page.waitForTimeout(300);
 const YA = await YY(), pay1 = await page.evaluate(() => ({ cash: document.getElementById('nxP_cash').value, rem: document.getElementById('nxPayRem').textContent.replace(/\s+/g, ' ').trim(), dis: document.getElementById('btnCheckout').getAttribute('aria-disabled'), why: document.getElementById('btnCheckout').getAttribute('data-why') || '', tot: document.getElementById('displayGrandTotal').textContent.trim(), act: document.activeElement.id }));
 await shot('r23-a5-after-20'); console.log('DEN', JSON.stringify({ den1, denE: !!denE, YB, YA, pay1 }));
-atk(4, 'the banknote row 20 / 50 / 100 / 200 is drawn from the EMPTY invoice (same rect empty / with item), each button >= 44px high', !!denE && hs(denE, den0) <= 2 && den1.btns.map(b => b.t).join() === '20,50,100,200' && den1.btns.every(b => b.h >= 44), JSON.stringify({ denE, den0, btns: den1.btns }));
+atk(4, 'the banknote row 20 / 50 / 100 / 200 is drawn from the EMPTY invoice (same rect empty / with item), each button >= 44px high', !!denE && hs(denE, den0) <= 2 && den1.btns.map(b => b.t).join() === '20,50,100,200,مضبوط' /* R27: five buttons */ && den1.btns.every(b => b.h >= 44), JSON.stringify({ denE, den0, btns: den1.btns }));
 atk(4, 'invoice 13.50 + ONE press on «20»: paid = 20 and the change row reads 6.50, confirm ready', pay1.cash === '20' && /6\.50/.test(pay1.rem) && /الباقي للعميل/.test(pay1.rem) && pay1.dis !== 'true' && !pay1.why, JSON.stringify(pay1));
 atk(4, 'nothing moves on the press (confirm, cash, total, remaining, delivery, receipt, banknote row <= 2px)', dmax(YB, YA) <= 2, 'moved ' + dmax(YB, YA));
 const n0 = await nSales(); await mclick('#btnCheckout'); await page.waitForFunction(n => window.novaSales.list().length > n, n0, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(800);

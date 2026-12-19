@@ -39,10 +39,10 @@
   plist.insertBefore(mr, plist.querySelector('.nx-pp-row[data-k=cash]').nextSibling);
   /* R23 item 5 (Nova 14th verdict): quick banknote buttons under the cash box; one press fills «المدفوع» with the note, the change shows in the reserved row, nothing moves (the row is always drawn) */
   var dn = d.createElement('div'); dn.className = 'nx-pp-row nx-pp-den'; dn.id = 'nxPayDen'; dn.setAttribute('role', 'group'); dn.setAttribute('aria-label', 'فئات سريعة');
-  dn.innerHTML = [20, 50, 100, 200].map(function (v) { return '<button type="button" data-den="' + v + '" aria-label="مدفوع ' + v + ' جنيه" title="مدفوع ' + v + ' جنيه">' + v + '</button>'; }).join('');
+  dn.innerHTML = [20, 50, 100, 200].map(function (v) { return '<button type="button" data-den="' + v + '" aria-label="مدفوع ' + v + ' جنيه" title="مدفوع ' + v + ' جنيه">' + v + '</button>'; }).join('') + '<button type="button" data-exact="1" aria-label="مدفوع بالظبط" title="مدفوع بالظبط (الإجمالي)">مضبوط</button>'; /* R27 item 1 */
   plist.insertBefore(dn, mr);
   dn.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('button[data-den]'); if (!b || !(tot() > 0)) return; var c = $('nxP_cash'); c.value = b.getAttribute('data-den');
+    var b = e.target.closest && e.target.closest('button[data-den],button[data-exact]'); if (!b || !(tot() > 0)) return; var c = $('nxP_cash'); c.value = b.hasAttribute('data-exact') ? need().toFixed(2) : b.getAttribute('data-den');
     c.dispatchEvent(new Event('input', { bubbles: true })); var s = $('mainSearchInput'); if (s) s.focus();
   });
   /* R21 (Nova 12th verdict): card / credit / wallets live in ONE overlay under «طرق تانية» (the list keeps its height, nothing below it moves); «آجل» takes the remaining amount in one press */
@@ -68,7 +68,7 @@
   function cust() { return !!window.novaAttachedCustomer; }
   function fire(e) { e.dispatchEvent(new Event('input', { bubbles: true })); }
   function setv(id, v) { var e = $(id); e.value = v > 0 ? v.toFixed(2) : ''; fire(e); }
-  function rem() { return Math.round((tot() - others() - (manual ? n('cash') : need())) * 100) / 100; }
+  function rem() { return Math.round((tot() - others() - (manual ? n('cash') : 0)) * 100) / 100; } /* R27 item 1: an empty cash box is NOT paid (it used to mean «all cash» and one press closed an unpaid sale); the quick «مضبوط» button fills the exact total */
   // owner 2026-12-18: ONE reason why the sale can't be confirmed (empty = valid = green). Shown inside the grey confirm button.
   function why() {
     var E = false; try { E = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {}
@@ -88,20 +88,20 @@
   cb.addEventListener('pointerdown', function () { if (cb.disabled || cb.getAttribute('aria-disabled') === 'true') ping(); }, true); // a native-disabled button fires no click, only pointerdown
   function push() { // rows -> the four fields of the payment window
     setv('inputCardAmount', n('card')); setv('inputCreditAmount', cust() ? n('credit') : 0); setv('nxWalletAmt', n('wallet'));
-    var c = $('inputCashReceived'); c.value = (manual ? n('cash') : need()).toFixed(2); fire(c);
+    var c = $('inputCashReceived'); c.value = (manual ? n('cash') : 0).toFixed(2); fire(c);
   }
   function render() {
-    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = (!manual && others() === 0 && tot() > 0) ? tot() : r; /* R25 item 4: nothing typed yet = the whole total is still to pay (display only; confirm keeps its rule) */ 
+    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = r; /* R27 item 1: nothing typed = the whole total is still to pay, and confirm says so too */ 
     if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = tot() > 0 ? (PE ? 'Not paid yet' : 'لسه ما اتدفعش') : ''; /* R26 item 7: on an empty invoice (total 0) there is no payment message at all */ } // R25 item 4: an empty box says it is NOT paid yet (never the total); the row below then shows the whole total as «المتبقي» (confirm on an empty form = all cash, unchanged)
     $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
     // owner 1920 test (12-12): next to «تأكيد البيع», in this order: total before discount, discount, total, paid, change (only what applies)
-    var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : need())) * 100) / 100;
+    var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : 0)) * 100) / 100;
     function L(a, v, c) { return '<div class="nx-ps' + (c ? ' ' + c : '') + '"><span>' + a + '</span><b>' + v + ' ج.م</b></div>'; }
     // R20 (Nova 11th verdict): no «المدفوع» row (the cash field IS the paid amount); ONE row is always reserved: «المتبقي» (empty / paid exactly = quiet 0.00), «المتبقي» in red, or «الباقي للعميل» — nothing below it moves between the three states
     re.innerHTML = /* R21: the discount rows are gone from here (they pushed the confirm button down); the applied discount sits in the «خصم» button */
-      (!(T > 0) || rd === 0 ? L('المتبقي', '0.00', 'nx-ps-q') : L(rd > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(rd).toFixed(2), rd > 0 ? 'nx-ps-s' : 'nx-ps-c'));
+      (!(T > 0) ? L('المتبقي', '0.00', 'nx-ps-q') : rd === 0 ? L('الباقي للعميل', '0.00', 'nx-ps-c') : L(rd > 0 ? 'المتبقي' : 'الباقي للعميل', Math.abs(rd).toFixed(2), rd > 0 ? 'nx-ps-s' : 'nx-ps-c'));
     var mb = $('nxPayMore'), ms = [['card', 'بطاقة'], ['credit', 'آجل'], ['wallet', 'محفظة']].filter(function (x) { return n(x[0]) > 0; }).map(function (x) { return x[1] + ' ' + n(x[0]).toFixed(2); }).join(' · '), pr = $('nxPopRem');
-    if (mb && mb.textContent !== (ms || 'طرق تانية')) mb.textContent = ms || 'طرق تانية'; if (pr) pr.textContent = !(T > 0) || rd === 0 ? 'المتبقي 0.00 ج.م' : rd > 0 ? 'المتبقي ' + rd.toFixed(2) + ' ج.م' : 'الباقي للعميل ' + Math.abs(rd).toFixed(2) + ' ج.م';
+    if (mb && mb.textContent !== (ms || 'طرق تانية')) mb.textContent = ms || 'طرق تانية'; if (pr) pr.textContent = !(T > 0) ? 'المتبقي 0.00 ج.م' : rd === 0 ? 'الباقي للعميل 0.00 ج.م' : rd > 0 ? 'المتبقي ' + rd.toFixed(2) + ' ج.م' : 'الباقي للعميل ' + Math.abs(rd).toFixed(2) + ' ج.م';
     re.className = 'nx-sum ' + (rd > 0 ? 'nx-short' : rd < 0 ? 'nx-change' : '');
     paintGo();
   }
@@ -225,7 +225,7 @@
     var L = ((a.left - o.left) / z) + 'px', W = (a.width / z) + 'px';
     if (bx) { bx.style.left = L; bx.style.width = W; bx.style.top = ((a.top - o.top) / z) + 'px'; bx.style.height = (a.height / z) + 'px'; }
     if (ls) { /* R24 item 4: the customer list is fixed to the screen, starts under the LAST invoice line (never over an item name), takes the room that is left and scrolls inside */
-      var re = window.__nxRowsEnd ? window.__nxRowsEnd() : 0, top = a.bottom + 6, minH = 110 * z; if (re && re + 6 > top) top = re + 6; if (innerHeight - 12 - top < minH) top = Math.max(a.bottom + 6, re ? re + 6 : 0, innerHeight - 12 - minH);
+      var re = (window.__nxRowsEnd ? window.__nxRowsEnd() : 0) || (window.__nxHeadEnd ? window.__nxHeadEnd() : 0) /* R27 item 3: empty invoice = under the header row */, top = a.bottom + 6, minH = 110 * z; if (re && re + 6 > top) top = re + 6; if (innerHeight - 12 - top < minH) top = Math.max(a.bottom + 6, re ? re + 6 : 0, innerHeight - 12 - minH);
       var lst = ls.style; lst.setProperty('position', 'fixed', 'important'); lst.setProperty('left', (a.left / z) + 'px', 'important'); lst.setProperty('width', W, 'important'); lst.setProperty('right', 'auto', 'important'); lst.setProperty('inset-inline', 'auto', 'important'); lst.setProperty('left', (a.left / z) + 'px', 'important'); lst.setProperty('top', (top / z) + 'px', 'important'); lst.setProperty('max-height', Math.max(60, (innerHeight - 12 - top) / z) + 'px', 'important'); lst.setProperty('overflow-y', 'auto', 'important');
     }
   }
