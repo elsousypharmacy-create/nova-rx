@@ -229,7 +229,7 @@ try { ag = l.aging(customerId); } catch (e) {}
 
 var chk = checkLimit(bal, lim, 0);
 var availColor = (chk.available !== null && chk.available < 0) ? '#ff5d5d' : '#79c9eb';
-var limLabel = lim === null ? 'بدون حد' : fmtMoney(lim);
+var limLabel = lim === null ? 'صفر (الافتراضي)' : fmtMoney(lim);
 var availLabel = chk.available === null ? '—' : fmtMoney(chk.available);
 
 var html = ''
@@ -277,11 +277,11 @@ if (formWrap.querySelector('[data-cl-form]')) {
 formWrap.innerHTML = '';
 return;
 }
-var initVal = lim === null ? '' : String(lim);
+var initVal = lim === null ? '0' : String(lim);
 formWrap.innerHTML = ''
 + '<div data-cl-form style="margin-top:10px;padding-top:10px;border-top:1px solid #343b44">'
-+   '<label for="novaClInput" style="display:block;font-size:13px;margin-bottom:4px;color:#e8eef3">حد الائتمان الجديد (سيبه فاضي = بدون حد)</label>'
-+   '<input id="novaClInput" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="' + escHtml(initVal) + '" placeholder="بدون حد" style="width:100%;min-height:40px;padding:6px 10px;background:#14181d;color:#e8eef3;border:1px solid #343b44;border-radius:8px;box-sizing:border-box;text-align:left">'
++   '<label for="novaClInput" style="display:block;font-size:13px;margin-bottom:4px;color:#e8eef3">حد الائتمان الجديد (الافتراضي صفر)</label>'
++   '<input id="novaClInput" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="' + escHtml(initVal) + '" placeholder="الافتراضي صفر" style="width:100%;min-height:40px;padding:6px 10px;background:#14181d;color:#e8eef3;border:1px solid #343b44;border-radius:8px;box-sizing:border-box;text-align:left">'
 +   '<div data-cl-err role="alert" style="color:#ff8a8f;font-size:12px;min-height:18px;margin-top:4px"></div>'
 +   '<div style="display:flex;gap:8px;margin-top:6px">'
 +     '<button type="button" class="btn btn-primary" data-cl-save style="min-height:40px;flex:1">حفظ</button>'
@@ -300,11 +300,11 @@ inp.select();
 function doSave() {
 errEl.textContent = '';
 var raw = normalizeDigits(inp.value).replace(/[٫,]/g, '.');
-var nextVal = null;
+var nextVal = 0;
 if (raw !== '') {
 var num = /^\d+(\.\d{1,2})?$/.test(raw) ? Number(raw) : NaN;
 if (!isFinite(num) || num < 0) {
-errEl.textContent = 'اكتب رقم 0 أو أكبر، أو سيبه فاضي لـ بدون حد';
+errEl.textContent = 'اكتب رقم 0 أو أكبر.';
 inp.focus();
 return;
 }

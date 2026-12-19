@@ -155,14 +155,14 @@ if (r.ok) { st.creditApproval = null; return true; }
 var sig = saleId + '|' + cust.id + '|' + tp.credit;
 if (st.creditApproval && st.creditApproval.sig === sig) return true;
 var f = function (n) { return M(n) + CUR(); }, msg;
-if (r.noLimit) msg = T('العميل ده من غير حد ائتمان مسجّل.\nالرصيد الحالي: ' + f(r.balance) + ' — الآجل في الفاتورة دي: ' + f(tp.credit) + ' — الرصيد بعدها: ' + f(r.after) + '.\nالآجل لعميل من غير حد لازم موافقة مدير (بحسابه وكلمة سره) وسبب مكتوب عشان تكمّل.',
-'This customer has no credit limit on record.\nCurrent balance: ' + f(r.balance) + ' — this sale on credit: ' + f(tp.credit) + ' — balance after: ' + f(r.after) + '.\nCredit for a customer with no limit needs a manager (account + password) and a written reason.');
+if (r.noLimit) msg = T('العميل ده حد الائتمان بتاعه صفر (الافتراضي).\nالرصيد الحالي: ' + f(r.balance) + ' — الآجل في الفاتورة دي: ' + f(tp.credit) + ' — الرصيد بعدها: ' + f(r.after) + '.\nالآجل لعميل حده صفر لازم موافقة مدير (بحسابه وكلمة سره) وسبب مكتوب عشان تكمّل.',
+'This customer has the default credit limit of 0.\nCurrent balance: ' + f(r.balance) + ' — this sale on credit: ' + f(tp.credit) + ' — balance after: ' + f(r.after) + '.\nCredit for a customer with a limit of 0 needs a manager (account + password) and a written reason.');
 else msg = T('العميل هيعدّي حد الائتمان.\nالحد: ' + f(r.limit) + ' — الرصيد الحالي: ' + f(r.balance) + ' — الآجل في الفاتورة دي: ' + f(tp.credit) + ' — الرصيد بعدها: ' + f(r.after) + '.\nلازم موافقة مدير (بحسابه وكلمة سره) وسبب مكتوب عشان تكمّل.',
 'This customer will exceed the credit limit.\nLimit: ' + f(r.limit) + ' — current balance: ' + f(r.balance) + ' — this sale on credit: ' + f(tp.credit) + ' — balance after: ' + f(r.after) + '.\nA manager must approve to continue.');
-var ap = await w.novaSaleApproval.request({ title: r.noLimit ? T('عميل من غير حد ائتمان', 'No credit limit on record') : T('تعدّي حد الائتمان', 'Credit limit exceeded'), message: msg, reason: 'credit-limit', strict: true });
-if (!ap) { cx.toast(r.noLimit ? T('البيع ما اتمّش: العميل من غير حد ائتمان.', 'Sale not completed: the customer has no credit limit.') : T('البيع ما اتمّش: العميل عدّى حد الائتمان.', 'Sale not completed: credit limit exceeded.'), 'error'); return false; }
+var ap = await w.novaSaleApproval.request({ title: r.noLimit ? T('عميل حد ائتمانه صفر', 'Credit limit is 0') : T('تعدّي حد الائتمان', 'Credit limit exceeded'), message: msg, reason: 'credit-limit', strict: true });
+if (!ap) { cx.toast(r.noLimit ? T('البيع ما اتمّش: حد ائتمان العميل صفر.', 'Sale not completed: the customer credit limit is 0.') : T('البيع ما اتمّش: العميل عدّى حد الائتمان.', 'Sale not completed: credit limit exceeded.'), 'error'); return false; }
 st.creditApproval = { sig: sig, approvedBy: ap.approvedBy, approverId: ap.approverId, unverified: !!ap.unverified, at: ap.at, reason: String(ap.note || '') };
-record(['credit', { r: (cust.name || '') + (r.noLimit ? T(' (من غير حد)', ' (no limit)') : ''), a: tp.credit, by: who(), ap: ap.approvedBy, unv: !!ap.unverified }, Date.now()]);
+record(['credit', { r: (cust.name || '') + (r.noLimit ? T(' (حد صفر)', ' (limit 0)') : ''), a: tp.credit, by: who(), ap: ap.approvedBy, unv: !!ap.unverified }, Date.now()]);
 return true;
 },
 discount: async function (cx) {
@@ -186,6 +186,7 @@ return true;
 }
 };
 w.__nxG = G;
+w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND };
 
 function ledger() { try { return w.NovaCredit && w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); } catch (e) { return null; } }
 function discOf(s) {
@@ -293,7 +294,7 @@ return { bal: bal > 0.004 ? bal : 0, lim: lim == null || !isFinite(Number(lim)) 
 function creditText(ci) {
 if (!ci) return '';
 var f = function (n) { return M(n); };
-if (ci.lim == null) return (ci.bal ? T('عليه ' + f(ci.bal) + ' · ', 'Owes ' + f(ci.bal) + ' · ') : '') + T('من غير حد ائتمان', 'no credit limit');
+if (ci.lim == null) return (ci.bal ? T('عليه ' + f(ci.bal) + ' · ', 'Owes ' + f(ci.bal) + ' · ') : '') + T('حد الائتمان صفر', 'credit limit 0');
 return ci.bal ? T('عليه ' + f(ci.bal) + ' من حد ' + f(ci.lim).replace(/\.00$/, '') + CUR(), 'Owes ' + f(ci.bal) + ' of ' + f(ci.lim).replace(/\.00$/, '') + ' limit') : T('حد الائتمان ' + f(ci.lim).replace(/\.00$/, '') + CUR(), 'Credit limit ' + f(ci.lim).replace(/\.00$/, ''));
 }
 function decCustomer() {
@@ -626,7 +627,7 @@ function limLock() {
 var f = $('novaQrLimit'); if (!f) return;
 if (!blind() || (limTok && Date.now() < limTok.until)) { if (f.dataset.nxLock) { f.removeAttribute('readonly'); f.removeAttribute('tabindex'); delete f.dataset.nxLock; } return; }
 if (f.dataset.nxLock) return;
-f.dataset.nxLock = '1'; f.readOnly = true; f.tabIndex = -1; f.value = ''; f.placeholder = T('من غير حد ائتمان — بيتحدد باعتماد صاحب', 'No credit limit — set with owner approval');
+f.dataset.nxLock = '1'; f.readOnly = true; f.tabIndex = -1; f.value = ''; f.placeholder = T('الافتراضي صفر — أي حد ائتمان باعتماد صاحب', 'Default 0 — any limit needs owner approval');
 }
 function limPrompt(e) {
 var f = e.target; if (!f || f.id !== 'novaQrLimit' || !f.dataset.nxLock) return;
@@ -645,7 +646,7 @@ if (blind() && !tk) throw new Error('approval');
 var res = sl.apply(this, arguments);
 try {
 var cs = J('nova-rx-demo-customers-v1', []) || [], c = cs.filter(function (x) { return String(x.id) === String(id); })[0];
-record(['limit', { r: (c ? c.name : String(id)) + ' → ' + (res == null ? T('من غير حد', 'no limit') : M(res) + CUR()), a: res, by: who(), ap: tk ? tk.ap : (mgrNow() ? '' : lastAp) }, Date.now()]);
+record(['limit', { r: (c ? c.name : String(id)) + ' → ' + (res == null ? T('صفر', '0') : M(res) + CUR()), a: res, by: who(), ap: tk ? tk.ap : (mgrNow() ? '' : lastAp) }, Date.now()]);
 } catch (e) {}
 if (tk) limTok = null;
 return res;

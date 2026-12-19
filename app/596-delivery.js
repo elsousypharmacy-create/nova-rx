@@ -313,5 +313,5 @@
   })();
   window.addEventListener('hashchange', function () { if (view && !view.hidden) hide(); });
   if (!mountTab()) { var k = 0, t = setInterval(function () { if (mountTab() || ++k > 40) clearInterval(t); }, 250); }
-  window.novaDelivery = { beforeCheckout: beforeCheckout, windowForSale: windowForSale, show: show, load: load, flush: flush, outbox: readOut };
+  window.novaDelivery = { beforeCheckout: beforeCheckout, windowForSale: windowForSale, show: show, load: load, flush: flush, outbox: readOut, board: function () { return data; }, settle: function (id, amt, note) { return act('settle', { driverId: id, amount: amt, note: note, key: 'tk-' + id + '-' + Date.now() }, T('اتسجّل التحصيل.', 'Collection recorded.')); }, assign: function (id, drv) { return act('job/assign', { id: id, driverId: drv }, T('اتعيّن الطيار.', 'Driver assigned.')); } };
 })();

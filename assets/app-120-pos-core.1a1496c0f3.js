@@ -1259,7 +1259,7 @@ ov.innerHTML = `<form id="novaQuickRegForm" novalidate style="width:min(400px,10
           <label for="novaQrName" style="font-size:13px;color:#aab1bb">${en ? "Name" : "الاسم"}</label>
           <input id="novaQrName" autocomplete="off" dir="auto" style="${inp}" value="${escH(name0)}" placeholder="${en ? "Customer name" : "اسم العميل"}">
           <label for="novaQrLimit" style="font-size:13px;color:#aab1bb">${en ? "Credit limit, EGP (optional)" : "حد الائتمان بالجنيه (اختياري)"}</label>
-          <input id="novaQrLimit" type="number" min="0" step="0.01" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="${en ? "empty = no limit" : "فاضي = بلا حد"}" style="${inp};text-align:left">
+          <input id="novaQrLimit" type="number" min="0" step="0.01" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="${en ? "Default 0 — any limit needs owner approval" : "الافتراضي صفر — أي حد ائتمان باعتماد صاحب"}" style="${inp};text-align:left">
           <div id="novaQrErr" role="alert" style="color:#ff8a8f;min-height:18px;font-size:13px"></div>
           <div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary" style="min-height:44px;flex:1">${en ? "Save and attach" : "حفظ وربط بالفاتورة"}</button><button type="button" class="btn btn-secondary" id="novaQrCancel" style="min-height:44px">${en ? "Cancel" : "إلغاء"}</button></div>
         </form>`;
@@ -2440,7 +2440,7 @@ const offerBase = subtotal - offerDiscount;
 const percentDiscAmount = (offerBase * Math.min(100, Math.max(0, percentVal))) / 100;
 const totalDiscountPotential = percentDiscAmount + Math.max(0, fixedVal);
 
-const manualDiscount = Math.min(offerBase, totalDiscountPotential);
+const manualDiscount = Math.min(offerBase, totalDiscountPotential + ((window.__nxPts && window.__nxPts(offerBase)) || 0));
 const actualDiscount = offerDiscount + manualDiscount;
 
 {
@@ -2454,7 +2454,7 @@ if (hint) { if (hint.textContent !== msg) hint.textContent = msg; hint.hidden = 
 elements.inputPercentDiscount.setAttribute('aria-invalid', String(badP));
 elements.inputFixedDiscount.setAttribute('aria-invalid', String(badF));
 }
-const grandTotal = Math.round(Math.max(0, subtotal - actualDiscount) * 100 + 1e-6) / 100;
+const grandTotal = Math.round((Math.max(0, subtotal - actualDiscount) + ((window.__nxFee && window.__nxFee()) || 0)) * 100 + 1e-6) / 100;
 const vatIncluded = window.novaVat.calc(grandTotal);
 
 { const n = state.invoiceLines.length; elements.totalItemsCount.textContent = novaEn() ? n + (n === 1 ? ' item' : ' items') : n ? window.NovaFmt.pluralItems(n) : '0 أصناف'; }
@@ -2642,7 +2642,7 @@ returnedAmount(saleId) { const idx = novaMemo('retAmtBySale', () => { const by =
 quoteReturn(sale, qtyByIdx) {
 const done = this.returnedQty(sale.id);
 const net = sale.lines.map(l => (l.price * l.qty) - (l.discount || 0));
-const sumNet = net.reduce((x, y) => x + y, 0) || 1, ratio = sale.total / sumNet;
+const sumNet = net.reduce((x, y) => x + y, 0) || 1, ratio = (sale.total - (sale.deliveryFee || 0)) / sumNet;
 const lines = []; let amount = 0, any = 0;
 for (const [k, v] of Object.entries(qtyByIdx || {})) {
 const i = Number(k), q = Number(v); if (!q) continue;

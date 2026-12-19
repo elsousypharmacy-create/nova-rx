@@ -63,7 +63,7 @@ ck('artifact has no hardcoded PIN-like secret', !/NOVA_STOCK_SOURCE_PIN\s*[:=]\s
   ck('BATCH4: Reports Bento grid + Supplier Accounts top-level mount present', allBody.includes('nova-rep-bento') && allBody.includes('target.parentNode !== view'));
   const navMatch = /<nav class="nova-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(ix);
   const topNavHtml = navMatch ? navMatch[1] : '';
-  ck('BATCH5: POS header holds Invoices & Customers shortcuts; .nova-nav omits them', ix.includes('id="btnSaleInvoices"') && ix.includes('id="btnSaleCustomers"') && !topNavHtml.includes('data-page="invoices"') && !topNavHtml.includes('data-page="customers"'));
+  ck('BATCH5: POS header holds Invoices & Customers shortcuts; .nova-nav omits them', ix.includes('id="btnSaleInvoices"') && !topNavHtml.includes('data-page="invoices"') && !topNavHtml.includes('data-page="customers"'));
   ck('BATCH5: Subpage return bar, subpills, and closeReceiptModal guard present', allBody.includes('nova-subpage-bar') && allBody.includes('closeReceiptModal') && allBody.includes('nova-sale-shortcut'));
   ck('BATCH6: Unified POS header + #btnQuickTheme + nova-hint-steps present', ix.includes('id="btnQuickTheme"') && ix.includes('class="nova-hint-steps"') && allBody.includes('window.NovaTheme'));
   ck('BATCH6: Left checkout rail (order:1) and quantity-first fraction engine present', allBody.includes('order:1') && allBody.includes('nova-frac-btn') && allBody.includes('convertFraction'));

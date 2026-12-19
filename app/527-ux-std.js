@@ -1,7 +1,7 @@
 /* UX-STD (owner 2026-12-02): #btnSaleLabels stays directly visible on the sale toolbar (not hidden in ⋯). */
 (function () {
   function fastTab() {
-    ['#activeSaleNumber', '#btnSaleInvoices', '#btnSaleCustomers', '#btnNewSale', '#holdCurrentInvoice', '#btnHeldInvoices', '#btnClearInvoice', '#btnSaleMore', '#novaShiftClock'].forEach(function (sel) {
+    ['#activeSaleNumber', '#btnSaleInvoices', '#btnNewSale', '#holdCurrentInvoice', '#btnHeldInvoices', '#btnClearInvoice', '#btnSaleMore', '#novaShiftClock'].forEach(function (sel) {
       var el = document.querySelector(sel);
       if (el) el.setAttribute('tabindex', '-1');
     });

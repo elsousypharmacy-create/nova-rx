@@ -1311,7 +1311,7 @@
           <label for="novaQrName" style="font-size:13px;color:#aab1bb">${en ? "Name" : "الاسم"}</label>
           <input id="novaQrName" autocomplete="off" dir="auto" style="${inp}" value="${escH(name0)}" placeholder="${en ? "Customer name" : "اسم العميل"}">
           <label for="novaQrLimit" style="font-size:13px;color:#aab1bb">${en ? "Credit limit, EGP (optional)" : "حد الائتمان بالجنيه (اختياري)"}</label>
-          <input id="novaQrLimit" type="number" min="0" step="0.01" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="${en ? "empty = no limit" : "فاضي = بلا حد"}" style="${inp};text-align:left">
+          <input id="novaQrLimit" type="number" min="0" step="0.01" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="${en ? "Default 0 — any limit needs owner approval" : "الافتراضي صفر — أي حد ائتمان باعتماد صاحب"}" style="${inp};text-align:left">
           <div id="novaQrErr" role="alert" style="color:#ff8a8f;min-height:18px;font-size:13px"></div>
           <div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary" style="min-height:44px;flex:1">${en ? "Save and attach" : "حفظ وربط بالفاتورة"}</button><button type="button" class="btn btn-secondary" id="novaQrCancel" style="min-height:44px">${en ? "Cancel" : "إلغاء"}</button></div>
         </form>`;
@@ -2549,7 +2549,7 @@
         const totalDiscountPotential = percentDiscAmount + Math.max(0, fixedVal);
 
         // Cap discount so total NEVER drops below 0.00
-        const manualDiscount = Math.min(offerBase, totalDiscountPotential);
+        const manualDiscount = Math.min(offerBase, totalDiscountPotential + ((window.__nxPts && window.__nxPts(offerBase)) || 0)); /* R36: points redemption (app/607) counts as discount */
         const actualDiscount = offerDiscount + manualDiscount;
 
         // Tell the cashier when a discount value was ignored or capped (it used to change silently).
@@ -2565,7 +2565,7 @@
           elements.inputFixedDiscount.setAttribute('aria-invalid', String(badF));
         }
         // whole piastres: a 5% discount can leave 316.825, which the pay window showed as 316.82 while the tender maths asked for 316.83 (confirm stayed disabled)
-        const grandTotal = Math.round(Math.max(0, subtotal - actualDiscount) * 100 + 1e-6) / 100;
+        const grandTotal = Math.round((Math.max(0, subtotal - actualDiscount) + ((window.__nxFee && window.__nxFee()) || 0)) * 100 + 1e-6) / 100; /* R36: delivery fee (app/607) */
         const vatIncluded = window.novaVat.calc(grandTotal); // configurable tax-included VAT (Settings), default 14%
 
         { const n = state.invoiceLines.length; elements.totalItemsCount.textContent = novaEn() ? n + (n === 1 ? ' item' : ' items') : n ? window.NovaFmt.pluralItems(n) : '0 أصناف'; } // UI-BATCH1: lines, not units (= receipt)
@@ -2760,7 +2760,7 @@
           quoteReturn(sale, qtyByIdx) {
             const done = this.returnedQty(sale.id);
             const net = sale.lines.map(l => (l.price * l.qty) - (l.discount || 0));
-            const sumNet = net.reduce((x, y) => x + y, 0) || 1, ratio = sale.total / sumNet;
+            const sumNet = net.reduce((x, y) => x + y, 0) || 1, ratio = (sale.total - (sale.deliveryFee || 0)) / sumNet; /* R36: the delivery fee is not returned with goods */
             const lines = []; let amount = 0, any = 0;
             for (const [k, v] of Object.entries(qtyByIdx || {})) {
               const i = Number(k), q = Number(v); if (!q) continue;

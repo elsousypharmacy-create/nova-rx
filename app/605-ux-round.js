@@ -287,7 +287,7 @@
       if (!ex || ex.getAttribute('data-exp-state') === 'unknown') { if (ex) ex.remove(); unk = 1; }
     });
     var nt = box.querySelector('.nx-unk-note');
-    if (unk && box.querySelector('.suggestion-item')) { if (!nt) { nt = d.createElement('div'); nt.className = 'nx-unk-note'; nt.setAttribute('role', 'note'); nt.textContent = T('مخزون غير مؤكد', 'Stock not confirmed'); box.insertBefore(nt, box.firstChild); } } else if (nt) nt.remove();
+    if (unk && box.querySelector('.suggestion-item')) { if (!nt) { nt = d.createElement('div'); nt.className = 'nx-unk-note'; nt.setAttribute('role', 'note'); nt.textContent = T('مخزون غير مؤكد', 'Stock not confirmed'); box.insertBefore(nt, box.querySelector('.nx-more-hint')); } } else if (nt) nt.remove();
     /* Nova 8th verdict: (1) ONE shading per row: when the Arabic name carries the typed word the English line / hidden parts are not shaded again; (2) the «same name, other strength» warning is written ONCE above the list (not on every row) and only for the SAME product name with another concentration — brand siblings (فيتامين دي / فيتامين اي) and sizes / weights never trigger it */
     var g = {}, any = 0;
     [].forEach.call(box.querySelectorAll('.suggestion-item'), function (it) {
@@ -1190,7 +1190,7 @@
     nm.insertAdjacentElement('afterend', ad); ad.insertAdjacentElement('beforebegin', lb);
     /* R24 item 3: name, mobile, address and credit limit are all in the form; the credit helper line is complete (not clipped) and readable */
     var ll = f.querySelector('label[for=novaQrLimit]'), li = $('novaQrLimit');
-    if (ll && li && !$('novaQrLimitHelp')) { var hp = d.createElement('p'); hp.id = 'novaQrLimitHelp'; hp.textContent = T('أقصى مديونية آجل للعميل؛ لو الفاتورة هتعدّيه البيع بيقف لحد موافقة مدير. سيبه فاضي = بلا حد.', 'The most this customer may owe on credit; a bigger invoice waits for manager approval. Empty = no limit.'); ll.insertAdjacentElement('afterend', hp); li.setAttribute('aria-describedby', 'novaQrLimitHelp'); ad.insertAdjacentElement('afterend', ll); ll.insertAdjacentElement('afterend', hp); hp.insertAdjacentElement('afterend', li); }
+    if (ll && li && !$('novaQrLimitHelp')) { var hp = d.createElement('p'); hp.id = 'novaQrLimitHelp'; hp.textContent = T('أقصى مديونية آجل للعميل؛ لو الفاتورة هتعدّيه البيع بيقف لحد موافقة مدير. الافتراضي صفر — أي حد ائتمان باعتماد صاحب.', 'The most this customer may owe on credit; a bigger invoice waits for manager approval. Default 0 — any limit needs owner approval.'); ll.insertAdjacentElement('afterend', hp); li.setAttribute('aria-describedby', 'novaQrLimitHelp'); ad.insertAdjacentElement('afterend', ll); ll.insertAdjacentElement('afterend', hp); hp.insertAdjacentElement('afterend', li); }
     f.addEventListener('submit', function () {
       var a = ad.value.trim(), n = nm.value.trim(); if (!a) return;
       setTimeout(function () { var c = window.novaAttachedCustomer; if (!c || c.name !== n || !/^DEMO-/.test(String(c.id))) return; c.address = a; var K = 'nova-rx-demo-customers-v1', L = J(K, []); if (Array.isArray(L)) { L.forEach(function (x) { if (x && x.id === c.id) x.address = a; }); try { localStorage.setItem(K, JSON.stringify(L)); } catch (e) {} } }, 0);
@@ -1257,7 +1257,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb35r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb36r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

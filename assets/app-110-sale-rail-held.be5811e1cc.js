@@ -54,6 +54,7 @@ ncc('phone').textContent = txt('custCardPhone');
 var tier = txt('custCardTier'), pts = txt('custCardPoints');
 ncc('pts').textContent = [tier, pts !== '' ? pts + (en ? ' pts' : ' نقطة') : ''].filter(Boolean).join(' · ');
 var badges = ncc('badges'), html = '', debt = debtOf(cust);
+if (+pts > 0) html += '<span class="ncc-b nx-pts-chip">' + pts + (en ? ' pts' : ' نقطة') + '</span>';
 if (debt) html += '<span class="ncc-b ncc-debt">' + (en ? 'Owes ' + money(debt) + ' EGP' : 'عليه ' + money(debt) + ' ج.م') + '</span>';
 var canRefill = shown('custRefillBox');
 var chronic = canRefill ? txt('custChronicList') : '';
