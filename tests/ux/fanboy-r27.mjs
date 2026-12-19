@@ -1,5 +1,5 @@
 // FANBOY-R27 (Nova's eighteenth verdict on fb26r1218 = 8.8/10, hat = الكاشير المستعجل, sale screen, ALL remaining defects in one round): real mouse + REAL typing at FB_W x FB_H (1366 and 1920). Run it against the PREVIOUS build to see each defect fail, then against this build.
-// A1 confirm never closes an unpaid cash sale + «مضبوط»; A2 row alignment (unit slot reserved); A3 lists start under the header row; A4 cash box is a visible 44px box; A5 discount reason inside the discount panel; A6 target sizes, full rows, highlight; A7 real buttons + contrast numbers; A8 the sale card covers nothing and moves nothing.
+// A1 confirm never closes an unpaid cash sale + «مضبوط»; A2 row alignment (unit slot reserved); A3 lists start under the header row; A4 cash box is a visible 44px box; A5 (corrected 08:52) a discount asks NO reason anywhere, pay + confirm completes the sale; A6 target sizes, full rows, highlight; A7 real buttons + contrast numbers; A8 the sale card covers nothing and moves nothing.
 // RUBRIC: own, not independent. Run: python3 -m http.server 8766 &  NOVA_URL=http://127.0.0.1:8766/ FB_W=1920 FB_H=1080 SHOTS=preview-shots/r27 node tests/ux/fanboy-r27.mjs
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -221,27 +221,41 @@ await boxChk('partial', async () => { await typeCash('5'); });
 await boxChk('over', async () => { await typeCash('20'); });
 await clrCash(); await clearAll();
 
-// ================= ATTACK 5: discount reason inside the discount panel
-const discSnap = () => page.evaluate(() => { const dc = document.getElementById('discountControls'), w = document.getElementById('nxDiscWhy'), v = document.getElementById('uxDiscOne'); const r = e => { if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, h: b.height }; }; return { dc: r(dc), why: r(w), val: r(v), wv: w ? w.value : null, vv: v ? v.value : null, act: document.activeElement.id, inDc: !!w && !!dc && dc.contains(w), vis: !!w && w.getClientRects().length > 0 && getComputedStyle(w).visibility !== 'hidden' }; });
+// ================= ATTACK 5 (CORRECTED by the owner 08:52): a discount needs NO reason: no field, no required text, no question at any step
+await page.evaluate(() => {
+  window.__ask = []; const RX = /سبب|reason/i;
+  const hit = (n, how) => { try { const t = n.nodeType === 3 ? n.textContent : (n.nodeType === 1 ? (n.textContent || '') + ' ' + (n.getAttribute('placeholder') || '') + ' ' + (n.getAttribute('aria-label') || '') + ' ' + (n.getAttribute('data-why') || '') + ' ' + (n.getAttribute('title') || '') : ''); const el = n.nodeType === 1 ? n : n.parentElement; if (RX.test(t) && el && !el.closest('#suggestionsBox,#invoiceTableBody')) window.__ask.push(how + ': ' + t.replace(/\s+/g, ' ').slice(0, 90)); } catch (e) { } };
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') hit(m.target, 'attr ' + m.attributeName); else if (m.type === 'characterData') hit(m.target, 'text'); else m.addedNodes.forEach(n => hit(n, 'added')); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'data-why', 'title'] });
+});
+const askNow = () => page.evaluate(() => { const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'; const out = []; document.querySelectorAll('#page-sale *, #nxSaleBar *, #discountControls *, #btnCheckout, #nxPayBox *, #novaToast, .toast, [role=dialog], [role=alert]').forEach(e => { if (!vis(e) || e.children.length > 3) return; const t = (e.textContent || '') + ' ' + (e.getAttribute('placeholder') || '') + ' ' + (e.getAttribute('aria-label') || ''); if (/سبب|reason/i.test(t) && !e.closest('#suggestionsBox,#invoiceTableBody')) out.push(e.id || e.className || e.tagName); }); return { out, field: !!document.getElementById('nxDiscWhy'), ids: [...document.querySelectorAll('input,textarea')].filter(i => /سبب|reason/i.test((i.placeholder || '') + (i.getAttribute('aria-label') || '') + i.id)).map(i => i.id || i.name), act: (document.activeElement && (document.activeElement.id || document.activeElement.tagName)) || '' }; });
+const discSnap = () => page.evaluate(() => { const dc = document.getElementById('discountControls'), v = document.getElementById('uxDiscOne'); const r = e => { if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, h: b.height }; }; return { dc: r(dc), val: r(v), vv: v ? v.value : '', act: (document.activeElement && (document.activeElement.id || document.activeElement.tagName)) || '' }; });
+const lastSale = () => page.evaluate(() => { try { const L = (window.novaSales.listRO || window.novaSales.list)(); const s = L.slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))[0] || {}; return { n: L.length, keys: Object.keys(s).filter(k => /disc/i.test(k)), reason: s.discountReason || '', disc: s.discount != null ? s.discount : (s.discountAmount != null ? s.discountAmount : null) }; } catch (e) { return { err: String(e) }; } });
 const discFlow = async (mode) => {
-  await clearAll(); await add('بنادول'); await page.waitForTimeout(900); await page.mouse.move(5, 700); await page.waitForTimeout(300); const qA = await Q();
+  await clearAll(); await page.evaluate(() => { window.__ask.length = 0; });
+  await add('بنادول'); await page.waitForTimeout(800); await add('كونكور'); await page.waitForTimeout(900); await page.mouse.move(5, 700); await page.waitForTimeout(300); const qA = await Q(), nA = await lines(); const ns = await nSales();
   await mclick('#nxDiscBtn'); await page.waitForTimeout(500);
   if (mode === 'pct') { await mclick('#nxSaleBar .nx-seg button[data-k=p]'); await page.waitForTimeout(250); }
-  await page.keyboard.press('Control+A'); await page.keyboard.type('10', { delay: 70 }); await page.waitForTimeout(250); const qB = await Q(), sB = await discSnap(); await shotN('a5-' + mode + '-typed');
-  at(4, mode + ' discount: the reason field is INSIDE the discount panel, right under the value (reason top ' + (sB.why && fmt(sB.why.t)) + ' >= value bottom ' + (sB.val && fmt(sB.val.b)) + ', inside panel ' + (sB.dc && fmt(sB.dc.t)) + '-' + (sB.dc && fmt(sB.dc.b)) + ')', sB.inDc && sB.why && sB.val && sB.dc && sB.why.t >= sB.val.b - 1 && sB.why.b <= sB.dc.b + 1 && sB.why.l >= sB.dc.l - 1 && sB.why.r <= sB.dc.r + 1, JSON.stringify(sB));
-  await page.waitForTimeout(1000); const sC = await discSnap();
-  at(4, mode + ' discount: after typing the value the cursor goes to the reason by itself', sC.act === 'nxDiscWhy', 'active ' + sC.act);
-  await page.keyboard.type('عرض', { delay: 30 }); await page.keyboard.type('x', { delay: 30 }); await page.waitForTimeout(300);
-  const sD = await discSnap(), gD = await goState();
-  await page.mouse.click(5, 650); await page.waitForTimeout(500); const sE = await discSnap(), qE = await Q(); await shotN('a5-' + mode + '-closed');
-  await mclick('#nxPayMore'); await page.waitForTimeout(500); const sF = await discSnap(), qF = await Q(), gF = await goState(); await shotN('a5-' + mode + '-more');
-  at(4, mode + ' discount → «طرق تانية» opened: the reason stays visible with its text, the discount value is kept, confirm shows its reason state', sF.vis && sF.wv && sF.wv.length >= 3 && sF.why && sF.why.h > 0, JSON.stringify({ wv: sF.wv, vis: sF.vis, why: gF.txt || gF.why }));
-  await mclick('#nxPayMore'); await page.waitForTimeout(400); await page.mouse.click(5, 650); await page.waitForTimeout(400); const sG = await discSnap(), qG = await Q();
-  await mclick('#nxDiscBtn').catch(() => { }); await page.waitForTimeout(450); const sH = await discSnap(), qH = await Q(); await shotN('a5-' + mode + '-reopened');
-  at(4, mode + ' discount → other methods → back to discount: the reason text is still there (' + sH.wv + ') and visible; value kept (' + sH.vv + ')', sH.vis && sH.wv === sD.wv && !!sH.vv, JSON.stringify({ wv: sH.wv, vv: sH.vv, vis: sH.vis }));
+  await page.keyboard.press('Control+A'); await page.keyboard.type('10', { delay: 70 }); await page.waitForTimeout(1300); const qB = await Q(), sB = await discSnap(), kB = await askNow(), gB = await goState(); await shotN('a5-' + mode + '-typed');
+  at(4, mode + ' discount typed on a ' + nA + '-line invoice: NO reason field, NO reason text, NO required-reason ask anywhere on the sale screen (field ' + kB.field + ', inputs [' + kB.ids + '], texts [' + kB.out + '])', nA >= 2 && !kB.field && !kB.ids.length && !kB.out.length, JSON.stringify(kB));
+  at(4, mode + ' discount: the cursor stays in the discount value (it is not pulled anywhere), confirm does not talk about a reason (' + (gB.why || gB.txt) + ')', sB.act === 'uxDiscOne' && !/سبب/.test(gB.why + gB.txt), 'active ' + sB.act);
+  at(4, mode + ' discount: the value is inside the discount card (card ' + (sB.dc && fmt(sB.dc.t)) + '-' + (sB.dc && fmt(sB.dc.b)) + ', value ' + (sB.val && fmt(sB.val.t)) + '-' + (sB.val && fmt(sB.val.b)) + '), card height ' + (sB.dc && fmt(sB.dc.h)), !!(sB.dc && sB.val && sB.val.t >= sB.dc.t - 1 && sB.val.b <= sB.dc.b + 1 && sB.val.l >= sB.dc.l - 1 && sB.val.r <= sB.dc.r + 1));
+  await page.keyboard.press('Enter'); await page.waitForTimeout(500); const kE = await askNow();
+  await page.mouse.click(5, 650); await page.waitForTimeout(500); const qE = await Q(); await shotN('a5-' + mode + '-closed');
+  await mclick('#nxPayMore'); await page.waitForTimeout(500); const qF = await Q(), kF = await askNow(), gF = await goState(); await shotN('a5-' + mode + '-more');
+  await mclick('#nxPayMore'); await page.waitForTimeout(400); await page.mouse.click(5, 650); await page.waitForTimeout(400); const qG = await Q();
+  await mclick('#nxDiscBtn').catch(() => { }); await page.waitForTimeout(450); const sH = await discSnap(), qH = await Q(), kH = await askNow(); await shotN('a5-' + mode + '-reopened'); await page.mouse.click(5, 650); await page.waitForTimeout(300);
+  at(4, mode + ' discount → Enter / close / «طرق تانية» / reopen: still no reason ask at any step; value kept (' + sH.vv + ')', !kE.out.length && !kF.out.length && !kH.out.length && !kE.field && !kF.field && !kH.field && !!sH.vv, JSON.stringify({ kE: kE.out, kF: kF.out, kH: kH.out }));
   const mv = Math.max(dQ(qA, qB), dQ(qA, qE), dQ(qA, qF), dQ(qA, qG), dQ(qA, qH));
-  at(4, mode + ' discount: confirm / cash / total / remaining / delivery / receipt y do not move (<= 2px) through closed → open → typed → reason → other methods → reopened  [go ' + [qA.go, qB.go, qE.go, qF.go, qG.go, qH.go].join('/') + ' | cash ' + [qA.cash, qB.cash, qE.cash, qF.cash, qG.cash, qH.cash].join('/') + ' | tot ' + [qA.tot, qB.tot, qE.tot, qF.tot, qG.tot, qH.tot].join('/') + ']', mv <= 2, 'max ' + mv);
-  await page.mouse.click(5, 650); await page.waitForTimeout(300);
+  at(4, mode + ' discount: confirm / cash / total / remaining / delivery / receipt y do not move (<= 2px) through closed → open → typed → other methods → reopened  [go ' + [qA.go, qB.go, qE.go, qF.go, qG.go, qH.go].join('/') + ' | cash ' + [qA.cash, qB.cash, qE.cash, qF.cash, qG.cash, qH.cash].join('/') + ' | tot ' + [qA.tot, qB.tot, qE.tot, qF.tot, qG.tot, qH.tot].join('/') + ']', mv <= 2, 'max ' + fmt(mv));
+  // now PAY and CONFIRM: no reason is asked on the way, the sale is completed
+  await page.waitForTimeout(200); const gU = await goState();
+  await mclick('#nxPayDen button[data-exact]'); await page.waitForTimeout(500); const gP = await goState(), cashV = await page.locator('#nxP_cash').inputValue(), kP = await askNow(); await shotN('a5-' + mode + '-paid');
+  await mclick('#btnCheckout'); await page.waitForTimeout(250); const kC = await askNow(); await page.waitForTimeout(1200);
+  const ns1 = await nSales(), l1 = await lines(), ls = await lastSale(), kD = await askNow(), asks = await page.evaluate(() => window.__ask.slice()); await shotN('a5-' + mode + '-sold');
+  at(4, mode + ' discount: unpaid confirm only says what is left to pay (' + (gU.why || '-') + '), «مضبوط» fills the discounted total (' + cashV + '), confirm becomes enabled', /باقي/.test(gU.why) && !/سبب/.test(gU.why) && gP.aria !== 'true' && isGreen(gP.bg) && Number(cashV) > 0, JSON.stringify({ unpaid: gU.why, cash: cashV, aria: gP.aria }));
+  at(4, mode + ' discount: confirm completes the sale (sales ' + ns + ' → ' + ns1 + ', invoice cleared) with NO reason asked on the way and none saved (' + JSON.stringify(ls) + ')', ns1 === ns + 1 && l1 === 0 && !kP.out.length && !kC.out.length && !kD.out.length && !ls.reason && Number(ls.disc) > 0, JSON.stringify({ ns, ns1, l1, ls }));
+  at(4, mode + ' discount: from the first digit to the sold card, NOT ONE reason text / field / toast appeared in the page (mutation log: ' + asks.length + ' hits)', asks.length === 0, JSON.stringify(asks.slice(0, 5)));
+  await page.waitForTimeout(500); await page.mouse.click(5, 650); await page.waitForTimeout(300);
 };
 await discFlow('amount'); await discFlow('pct'); await clearAll();
 

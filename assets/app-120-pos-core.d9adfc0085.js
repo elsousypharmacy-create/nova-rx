@@ -3315,16 +3315,7 @@ state.creditApproval = { sig, approvedBy: ap.approvedBy, approverId: ap.approver
 return true;
 }
 
-async function ensureDiscountReason() {
-if (!(state.invoiceLines || []).length) return true;
-const { manualDiscount: md } = recalculateFinancials();
-const dsc = state.invoiceLines.reduce((s, l) => s + (Number(l.discount) || 0), 0) + (Number(md) || 0);
-if (!(dsc > 0.004)) { state.discountReason = null; return true; }
-if (!window.novaDiscWhy) { try { if (window.novaLazy && window.novaLazy.load) await window.novaLazy.load(); } catch (_) { } }
-const dw = window.novaDiscWhy, r = String((dw && dw.get()) || '').trim();
-if (r.length < 3) { showToast(novaEn() ? 'Write the discount reason before confirming.' : 'اكتب سبب الخصم قبل تأكيد البيع.', 'error'); if (dw) dw.focus(); return false; }
-state.discountReason = r; return true;
-}
+async function ensureDiscountReason() { state.discountReason = null; return true; }
 
 async function saleApprovalReady() { if (!window.novaSaleApproval) { try { if (window.novaLazy && window.novaLazy.load) await window.novaLazy.load(); } catch (_) { } } return !!window.novaSaleApproval; }
 
@@ -3473,7 +3464,7 @@ try { if (usedCoupon && window.novaOffers) window.novaOffers.commit(saleKey, use
 state.coupon = '';
 if (state.discountApproval) salePolicy.log('discount', state.discountApproval, { sale: saleKey, pct: state.discountApproval.pct });
 if (saleRecord.creditApproval) salePolicy.log('credit-limit', saleRecord.creditApproval, { sale: saleKey, credit: tp.credit });
-state.ctrlCapture = null; state.creditApproval = null; state.discountApproval = null; state.discountReason = null; try { if (window.novaDiscWhy) window.novaDiscWhy.clear(); } catch (e) {}
+state.ctrlCapture = null; state.creditApproval = null; state.discountApproval = null; state.discountReason = null;
 window.novaPay.captureCard(saleKey); window.novaStock.release(saleKey); state.invoiceKey = null;
 try{window.dispatchEvent(new CustomEvent('nova:invoice-completed',{detail:{id:String(invNumber),customer:state.attachedCustomer?.name||'عميل نقدي',items:state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}}))}catch(e){}
 closeCheckout();

@@ -91,7 +91,7 @@ const flyCheck = async (atkIx, label, openFn, closeFn, tag) => {
   const mv = dmax(Object.fromEntries(['go', 'cash', 'tot', 'rem', 'dlv', 'rc'].map(k => [k, base[k]])), Object.fromEntries(['go', 'cash', 'tot', 'rem', 'dlv', 'rc'].map(k => [k, Y1[k]])));
   console.log('FLY', label, JSON.stringify({ fr, strip: ls.strip, rows: ls.rows.map(r => r.name + ':' + (r.direct ? 'direct' : r.viaStrip ? 'strip' : 'HIDDEN')), vis, mv, colL: col && col.l }));
   atk(atkIx, label + ': every invoice line (name, quantity, line total) stays readable' + (ls.strip ? ' (summary strip repeats the covered lines)' : ' (window sits under the lines)'), ls.rows.length > 0 && ls.rows.every(r => r.ok), JSON.stringify(ls.rows));
-  atk(atkIx, label + ': confirm, cash and total stay visible (nothing on top of them) and the window is beside the pay column, inside the screen', vis.go && vis.cash && vis.tot && fr && (fr.sel === '#nxDiscWhy' ? (fr.l >= col.l - 1 && fr.r <= col.r + 1) /* R27: the reason is inside the discount card */ : fr.r <= col.l + 1) && fr.l >= 0 && fr.b <= H, JSON.stringify({ vis, fr, colL: col.l }));
+  atk(atkIx, label + ': confirm, cash and total stay visible (nothing on top of them) and the window is beside the pay column, inside the screen', vis.go && vis.cash && vis.tot && (/^discount/.test(label) ? !fr /* R27 correction (owner 08:52): a discount has NO reason window */ : (fr && fr.r <= col.l + 1 && fr.l >= 0 && fr.b <= H)), JSON.stringify({ vis, fr, colL: col.l }));
   atk(atkIx, label + ': confirm / cash / total / remaining / delivery / receipt do not move (<= 2px)', mv <= 2, 'moved ' + mv);
   await closeFn(); await page.waitForTimeout(450);
 };
@@ -104,7 +104,7 @@ await add('بنادول'); await page.waitForTimeout(900); await page.mouse.move
 const y0 = await firstY(), slot0 = await rectOf('#nxCustLine'), den0 = await rectOf('#nxPayDen'), Y0 = await YY(); await shot('r23-a2-no-customer');
 
 // ================= ATTACK 1 (1 line): discount reason + other methods
-await flyCheck(0, 'discount reason window (1 line)', async () => { await mclick('#nxDiscBtn'); }, closeAll, 'discount-1line');
+await flyCheck(0, 'discount panel, no reason window (1 line)', async () => { await mclick('#nxDiscBtn'); }, closeAll, 'discount-1line');
 await flyCheck(0, 'other pay methods window (1 line)', async () => { await mclick('#nxPayMore'); }, closeAll, 'more-1line');
 
 // ================= ATTACK 4: register window
@@ -202,7 +202,7 @@ await shot('r23-a5-sold'); await page.keyboard.press('Escape'); await page.waitF
 // ================= ATTACK 1 + 6 with 6 lines (summary strip fallback at the short screen)
 for (const q of ['بنادول', 'كونكور تجريبي 5', 'كونكور تجريبي 10', 'شامبو', 'صابون', 'صنف حجم']) { await add(q); await page.waitForTimeout(700); }
 await page.mouse.move(5, 700); await page.waitForTimeout(300); console.log('LINES', await lines());
-await flyCheck(0, 'discount reason window (6 lines)', async () => { await mclick('#nxDiscBtn'); }, closeAll, 'discount-6lines');
+await flyCheck(0, 'discount panel, no reason window (6 lines)', async () => { await mclick('#nxDiscBtn'); }, closeAll, 'discount-6lines');
 await flyCheck(0, 'other pay methods window (6 lines)', async () => { await mclick('#nxPayMore'); }, closeAll, 'more-6lines');
 await page.locator('#mainSearchInput').click(); await page.locator('#mainSearchInput').fill(''); await page.locator('#mainSearchInput').type('بانادول', { delay: 10 }); await page.waitForSelector('#suggestionsBox .suggestion-item', { state: 'visible' }); await page.waitForTimeout(1000); await page.mouse.move(5, 700); await page.waitForTimeout(200);
 const sl6 = await page.evaluate(() => { const b = document.getElementById('suggestionsBox'), r = b.getBoundingClientRect(), rows = [...document.querySelectorAll('#invoiceTableBody tr[data-id]')].map(x => x.getBoundingClientRect()); const go = document.getElementById('btnCheckout').getBoundingClientRect(); const hint = b.querySelector('.nx-more-hint'); b.scrollTop = b.scrollHeight; const items = [...b.querySelectorAll('.suggestion-item')], li = items[items.length - 1].getBoundingClientRect(), af = b.getBoundingClientRect(); b.scrollTop = 0; return { top: r.top, bottom: r.bottom, lastRowBottom: rows[rows.length - 1].bottom, coversRows: rows.some(q => q.bottom > r.top + 1 && q.top < r.bottom), lastReach: li.top >= af.top - 1 && li.bottom <= af.bottom + 1, hintVisible: !!(hint && !hint.hidden && hint.getBoundingClientRect().height > 10), scrollable: b.scrollHeight > b.clientHeight + 1, inside: r.bottom <= innerHeight && r.left >= 0, vh: innerHeight, goHit: r.left < go.right && r.right > go.left && r.top < go.bottom && r.bottom > go.top, n: items.length }; });

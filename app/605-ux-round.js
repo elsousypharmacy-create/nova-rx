@@ -592,27 +592,8 @@
     f.__nx = f.__nx2 = 1; window.novaSaleDone = f;
     d.addEventListener('input', function (e) { var c = $('novaSaleDone'); if (c && c.classList.contains('show') && e.target && e.target.id === 'mainSearchInput') { c.__nxP = 1; c.classList.remove('show'); } }, true);
   }
-  /* ---------- owner red-team 2026-12-18 (hat 1): a discount needs a written reason; the cashier's name is saved with it ---------- */
+  /* R27 correction (owner Ahmed 2026-12-19 08:52): a discount needs NO reason at all — no field, no required text, no question at any step. (The cashier's name is still kept by window.novaWho.) */
   window.novaWho = who;
-  (function () {
-    var inp = null;
-    function discOn() { var a = $('displayDiscount'), row = $('discountRow'), v = a ? parseFloat((a.textContent || '').replace(/[^\d.]/g, '')) || 0 : 0, i = $('uxDiscOne'); return v > 0 && !!row && row.style.display !== 'none' && !(i && i.getAttribute('aria-invalid') === 'true'); }
-    function ensure() {
-      var dc = $('discountControls'); if (!dc) return;
-      if (!inp) { inp = $('nxDiscWhy') || d.createElement('input'); inp.id = 'nxDiscWhy'; inp.type = 'text'; inp.maxLength = 80; inp.autocomplete = 'off'; inp.setAttribute('enterkeyhint', 'done'); }
-      inp.placeholder = T('سبب الخصم (لازم مع أي خصم)', 'Discount reason (required)'); inp.setAttribute('aria-label', T('سبب الخصم', 'Discount reason'));
-      if (inp.parentNode !== dc) dc.appendChild(inp);
-    }
-    window.novaDiscWhy = {
-      get: function () { ensure(); return discOn() && inp ? inp.value : ''; },
-      focus: function () { ensure(); var b = $('nxDiscBtn'); if (b && b.getClientRects().length) b.click(); setTimeout(function () { if (inp) inp.focus(); }, 60); },
-      clear: function () { if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); } },
-      need: function () { ensure(); return discOn() && !(inp && inp.value.trim().length >= 3); }
-    };
-    d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxDiscOne') setTimeout(function () { if (!discOn() && inp && inp.value) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); } }, 0); }, true);
-    new MutationObserver(function () { if ($('discountControls') && !(inp && inp.parentNode === $('discountControls'))) ensure(); }).observe(d.body, { childList: true, subtree: true });
-    ensure();
-  })();
 
   /* owner decision R7 (2026-12-18): the strip count is NEVER guessed. The «strips in the box» field starts filled only when the item's name states it («2 شريط»); otherwise it stays empty and selling by strip is off until someone who knows writes it. */
   window.novaStripsKnown = function (name, tabs) {
@@ -973,11 +954,9 @@
     if (!live() || page() !== 'sale') return;
     [['f', 'مبلغ'], ['p', 'نسبة %']].forEach(function (x) { var b = d.querySelector('#nxSaleBar .nx-seg button[data-k=' + x[0] + ']'); if (b && b.textContent !== T(x[1], x[0] === 'f' ? 'Amount' : 'Percent')) b.textContent = T(x[1], x[0] === 'f' ? 'Amount' : 'Percent'); });
     dlvAddr(); holdBtns(); lastSale(); dPaint(); modeTag(); heldNow(); flyPlace(); if (pkOpen()) { pickFix(); if (window.__nxCplace) window.__nxCplace(); }
-    var rw = $('discountRow'), dd = $('displayDiscount'), dv = dd ? parseFloat((dd.textContent || '').replace(/[^\d.]/g, '')) || 0 : 0, dOn = dv > 0 && !!rw && rw.style.display !== 'none', db = $('nxDiscBtn'), dw = $('nxDiscWhy');
-    var sbx = $('nxSaleBar'); if (sbx) sbx.classList.toggle('nx-has-disc', dOn); /* R27 item 5: the reason row stays under the «خصم» button while a discount is applied */
+    var rw = $('discountRow'), dd = $('displayDiscount'), dv = dd ? parseFloat((dd.textContent || '').replace(/[^\d.]/g, '')) || 0 : 0, dOn = dv > 0 && !!rw && rw.style.display !== 'none', db = $('nxDiscBtn');
+    var sbx = $('nxSaleBar'); if (sbx) sbx.classList.toggle('nx-has-disc', dOn); /* R27: the card keeps its place while a discount is applied */
     if (db && !dOn && db.getAttribute('data-v')) { db.removeAttribute('data-v'); db.textContent = 'خصم'; } /* the invoice was cleared: no stale «خصم 2.00» on the button and no old reason in the box */
-    if (dw && !dOn && dw.value && d.activeElement !== dw) { dw.value = ''; dw.dispatchEvent(new Event('input', { bubbles: true })); }
-    var w = $('nxDiscWhy'); if (w && !w.__r21) { w.__r21 = 1; w.placeholder = T('سبب الخصم (لازم)', 'Reason (required)'); w.ensure = 0; }
   }
   /* R21 item 4: delivery needs a typed address (prefilled from the customer when the record has one); the field sits exactly over the delivery button, so nothing moves; confirm says why while it is empty */
   window.novaDlvNeed = function () { var sw = $('novaDlvSwitch'); return !!sw && sw.classList.contains('on') && !String(window.__nxDlvAddr || '').trim(); };
@@ -1089,26 +1068,11 @@
     if (t.value !== want) { t.value = want; try { t.setSelectionRange(dg.length, dg.length); } catch (er) {} if (dMode !== 'p') try { t.setSelectionRange(want.length, want.length); } catch (er2) {} }
     if (old !== dMode) [].forEach.call(d.querySelectorAll('#nxSaleBar .nx-seg button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === dMode)); });
   }, true);
-  (function () {
-    var go = function () { var s = $('mainSearchInput'); if (s) s.focus(); };
-    d.addEventListener('keydown', function (e) {
-      if (!live() || e.key !== 'Enter' || e.isComposing) return; var t = e.target, w = $('nxDiscWhy');
-      if (t && t.id === 'uxDiscOne' && w && window.novaDiscWhy && window.novaDiscWhy.need()) { e.preventDefault(); e.stopImmediatePropagation(); w.focus(); return; } /* a discount without its reason: Enter goes to the reason line (one line, already open) */
-      if (t && t.id === 'nxDiscWhy') { e.preventDefault(); e.stopImmediatePropagation(); if (w.value.trim().length >= 3) go(); } /* Enter on the reason applies and returns to the search */
-    }, true);
-    d.addEventListener('keydown', function (e) { if (live() && e.key === 'Escape' && e.target && e.target.id === 'nxDiscWhy') { e.preventDefault(); go(); } }, true);
-    var dT = 0; d.addEventListener('input', function (e) { /* R27 item 5: a discount value typed (then a short pause) = the cursor moves to its reason, no click needed */
-      if (!live() || !e.target || e.target.id !== 'uxDiscOne') return; clearTimeout(dT);
-      dT = setTimeout(function () { var w = $('nxDiscWhy'), i = $('uxDiscOne'); if (w && i && d.activeElement === i && window.novaDiscWhy && window.novaDiscWhy.need() && !w.value.trim()) w.focus(); }, 800);
-    }, true);
-  })();
-
-
   /* ---------- R22 (Nova 13th verdict, the urgent cashier) ---------- */
   /* item 2: a held invoice keeps its WHOLE payment state (card / manual cash / credit / wallets, discount kind + reason, delivery + address) in its own record; restoring puts every value back, nothing is typed again */
   var HPK = 'nova-rx-held-pay-v1', HK = 'nova-rx-held-invoices-v1', cur = null, seen = null;
   function val(id) { var e = $(id); return e ? e.value : ''; }
-  function paySnap() { var sw = $('novaDlvSwitch'); return { cash: val('nxP_cash'), card: val('nxP_card'), credit: val('nxP_credit'), wal: val('nxW_wallet'), ip: val('nxW_instapay'), why: val('nxDiscWhy'), dm: dMode, dlv: !!sw && sw.classList.contains('on'), da: String(window.__nxDlvAddr || '') }; }
+  function paySnap() { var sw = $('novaDlvSwitch'); return { cash: val('nxP_cash'), card: val('nxP_card'), credit: val('nxP_credit'), wal: val('nxW_wallet'), ip: val('nxW_instapay'), dm: dMode, dlv: !!sw && sw.classList.contains('on'), da: String(window.__nxDlvAddr || '') }; }
   function heldIds() { var a = J(HK, []); return Array.isArray(a) ? a.map(function (x) { return x && x.id; }) : []; }
   function keepSnap() { if (live() && page() === 'sale' && nLines() > 0) cur = paySnap(); }
   ['input', 'change', 'click', 'keyup'].forEach(function (t) { d.addEventListener(t, keepSnap, true); });
@@ -1121,9 +1085,7 @@
   }
   function setIn(id, v) { var e = $(id); if (!e) return; e.value = v == null ? '' : v; e.dispatchEvent(new Event('input', { bubbles: true })); }
   function applySnap(sn) {
-    var dw = window.novaDiscWhy; if (dw) dw.need();
     dMode = sn.dm === 'p' ? 'p' : 'f'; dPaint();
-    if (sn.why) setIn('nxDiscWhy', sn.why);
     if (sn.dlv) { window.__nxDlvAddr = sn.da || ''; var sw = $('novaDlvSwitch'); if (sw && !sw.classList.contains('on')) sw.click(); else dlvSync(); }
     setIn('nxW_wallet', sn.wal); setIn('nxW_instapay', sn.ip); setIn('nxP_card', sn.card); setIn('nxP_credit', sn.credit); if (sn.cash !== '') setIn('nxP_cash', sn.cash);
     if (window.__nxPaintGo) window.__nxPaintGo();
@@ -1226,7 +1188,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb27r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb27br1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

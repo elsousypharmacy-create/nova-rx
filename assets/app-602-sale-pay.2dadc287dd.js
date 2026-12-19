@@ -66,13 +66,12 @@ var E = false; try { E = localStorage.getItem('nova-rx-language') === 'en'; } ca
 var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) return E ? 'Add an item first' : 'ضيف صنف الأول';
 var sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0;
 if (sub > 0 && !(tot() > 0)) return E ? 'Discount is more than the total' : 'خصم أكبر من الإجمالي';
-if (window.novaDiscWhy && window.novaDiscWhy.need()) return E ? 'Write the discount reason' : 'اكتب سبب الخصم';
 if (window.novaDlvNeed && window.novaDlvNeed()) return E ? 'Type the delivery address' : 'اكتب عنوان التوصيل';
 var r = rem(); return r > 0 ? (E ? 'Remaining ' + r.toFixed(2) + ' EGP' : 'باقي ' + r.toFixed(2) + ' ج.م') : '';
 }
 function whyText(wi, w) { var m = /^(.*?)(\d[\d.,]* (?:ج\.م|EGP))$/.exec(w); wi.textContent = ''; if (m) { wi.appendChild(d.createTextNode(m[1])); var b = d.createElement('bdi'); b.dir = 'ltr'; b.textContent = m[2]; wi.appendChild(b); } else wi.textContent = w; }
 function paintGo() { var w = why(), wi = cb.querySelector('.nx-why'), nm = cb.querySelector('.nx-go'), EN = false; try { EN = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} if (!nm) { nm = d.createElement('b'); nm.className = 'nx-go'; cb.insertBefore(nm, cb.firstChild); } if (nm.textContent !== (EN ? 'Confirm sale' : 'تأكيد البيع')) nm.textContent = EN ? 'Confirm sale' : 'تأكيد البيع'; if (w) { if (!wi) { wi = d.createElement('i'); wi.className = 'nx-why'; cb.appendChild(wi); } if (wi.textContent !== w) whyText(wi, w); cb.setAttribute('data-why', w); } else cb.removeAttribute('data-why'); if (w && !cb.disabled) cb.setAttribute('aria-disabled', 'true'); else cb.removeAttribute('aria-disabled'); }
-window.__nxPaintGo = paintGo; d.addEventListener('input', function (e) { if (e.target && (e.target.id === 'nxDiscWhy' || e.target.id === 'nxDlvAddr')) paintGo(); }, true);
+window.__nxPaintGo = paintGo; d.addEventListener('input', function (e) { if (e.target && e.target.id === 'nxDlvAddr') paintGo(); }, true);
 var pingT = 0;
 function ping() { var t = Date.now(); if (t - pingT < 250) return; pingT = t; cb.classList.remove('nx-ping'); void cb.offsetWidth; cb.classList.add('nx-ping'); setTimeout(function () { cb.classList.remove('nx-ping'); }, 400); }
 cb.addEventListener('pointerdown', function () { if (cb.disabled || cb.getAttribute('aria-disabled') === 'true') ping(); }, true);
@@ -99,15 +98,14 @@ box.addEventListener('input', function (e) {
 var row = e.target.closest && e.target.closest('.nx-pp-row'); if (!row) return;
 manual = row.dataset.k === 'cash' ? e.target.value !== '' : manual; render();
 });
-function savePay() { try { var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) { localStorage.removeItem(PKEY); return; } localStorage.setItem(PKEY, JSON.stringify({ cash: $('nxP_cash').value, card: $('nxP_card').value, credit: $('nxP_credit').value, wallet: $('nxW_wallet').value, instapay: $('nxW_instapay').value, why: ($('nxDiscWhy') || {}).value || '', total: tot().toFixed(2) })); } catch (e) {} }
-box.addEventListener('input', savePay); d.addEventListener('input', function (e) { if (e.target && e.target.id === 'nxDiscWhy') savePay(); }, true);
+function savePay() { try { var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) { localStorage.removeItem(PKEY); return; } localStorage.setItem(PKEY, JSON.stringify({ cash: $('nxP_cash').value, card: $('nxP_card').value, credit: $('nxP_credit').value, wallet: $('nxW_wallet').value, instapay: $('nxW_instapay').value, total: tot().toFixed(2) })); } catch (e) {} }
+box.addEventListener('input', savePay);
 setTimeout(function () {
 var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) return;
 var sv0 = saved0, same = !!sv0 && sv0.total === tot().toFixed(2), back = false;
 if (same) {
 ['cash', 'card', 'credit'].forEach(function (k) { if (sv0[k] !== '' && sv0[k] != null && $('nxP_' + k).value === '') { $('nxP_' + k).value = sv0[k]; fire($('nxP_' + k)); back = true; } });
 ['wallet', 'instapay'].forEach(function (k) { if (sv0[k] && $('nxW_' + k) && $('nxW_' + k).value === '') { $('nxW_' + k).value = sv0[k]; fire($('nxW_' + k)); back = true; } });
-if (sv0.why && window.novaDiscWhy) { window.novaDiscWhy.need(); var wi = $('nxDiscWhy'); if (wi && !wi.value) { wi.value = sv0.why; fire(wi); } }
 
 }
 var E = false; try { E = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {}

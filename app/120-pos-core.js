@@ -3469,17 +3469,8 @@
         return true;
       }
 
-      // owner red-team 2026-12-18: a manual discount needs a written reason (and the cashier's name is saved with it) before the sale is confirmed.
-      async function ensureDiscountReason() {
-        if (!(state.invoiceLines || []).length) return true;
-        const { manualDiscount: md } = recalculateFinancials();
-        const dsc = state.invoiceLines.reduce((s, l) => s + (Number(l.discount) || 0), 0) + (Number(md) || 0);
-        if (!(dsc > 0.004)) { state.discountReason = null; return true; }
-        if (!window.novaDiscWhy) { try { if (window.novaLazy && window.novaLazy.load) await window.novaLazy.load(); } catch (_) { /* checked below */ } }
-        const dw = window.novaDiscWhy, r = String((dw && dw.get()) || '').trim();
-        if (r.length < 3) { showToast(novaEn() ? 'Write the discount reason before confirming.' : 'اكتب سبب الخصم قبل تأكيد البيع.', 'error'); if (dw) dw.focus(); return false; }
-        state.discountReason = r; return true;
-      }
+      // R27 correction (owner 2026-12-19): a discount needs NO reason and none is asked anywhere; the name of the cashier is still saved with it.
+      async function ensureDiscountReason() { state.discountReason = null; return true; }
 
       // The approval dialog (app/570) is a lazy screen: load it on demand before asking.
       async function saleApprovalReady() { if (!window.novaSaleApproval) { try { if (window.novaLazy && window.novaLazy.load) await window.novaLazy.load(); } catch (_) { /* checked below */ } } return !!window.novaSaleApproval; }
@@ -3635,7 +3626,7 @@
         state.coupon = '';
         if (state.discountApproval) salePolicy.log('discount', state.discountApproval, { sale: saleKey, pct: state.discountApproval.pct });
         if (saleRecord.creditApproval) salePolicy.log('credit-limit', saleRecord.creditApproval, { sale: saleKey, credit: tp.credit });
-        state.ctrlCapture = null; state.creditApproval = null; state.discountApproval = null; state.discountReason = null; try { if (window.novaDiscWhy) window.novaDiscWhy.clear(); } catch (e) {}
+        state.ctrlCapture = null; state.creditApproval = null; state.discountApproval = null; state.discountReason = null;
         window.novaPay.captureCard(saleKey); window.novaStock.release(saleKey); state.invoiceKey = null;
         try{window.dispatchEvent(new CustomEvent('nova:invoice-completed',{detail:{id:String(invNumber),customer:state.attachedCustomer?.name||'عميل نقدي',items:state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}}))}catch(e){}
         closeCheckout();

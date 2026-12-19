@@ -89,12 +89,12 @@ await page.mouse.move(5, 650); await page.waitForTimeout(300);
 const YA = await Y(), col = await rectOf('#nxSaleBar'), T1 = await totalNow();
 const fixedRects = async () => { const o = {}; for (const [k, s] of Object.entries({ go: '#btnCheckout', cash: '#nxP_cash', tot: '#displayGrandTotal', rem: '#nxPayRem', dlv: '#nxDlv', rc: '#nxRcpt' })) o[k] = await rectOf(s); return o; };
 // ---- discount reason beside the column
-await mclick('#nxDiscBtn'); await page.waitForTimeout(450); await mclick('.nx-seg button[data-k=p]'); await page.waitForTimeout(250); await page.keyboard.type('10', { delay: 40 }); await page.waitForTimeout(300); await page.keyboard.press('Enter'); await page.waitForTimeout(300); await page.keyboard.type('زبون دائم', { delay: 20 }); await page.waitForTimeout(400);
+await mclick('#nxDiscBtn'); await page.waitForTimeout(450); await mclick('.nx-seg button[data-k=p]'); await page.waitForTimeout(250); await page.keyboard.type('10', { delay: 40 }); await page.waitForTimeout(300); await page.keyboard.press('Enter'); await page.waitForTimeout(500); /* R27 correction (owner 08:52): a discount has NO reason, nothing more to type */
 const fw = await rectOf('#nxDiscWhy'), FR1 = await fixedRects(), YD = await Y(); await shot('r22-a2-discount-flyout');
-const flyOk1 = !!fw && fw.l >= col.l - 1 && fw.r <= col.r + 1 && /* R27: the reason now lives INSIDE the discount card (pay column) */ ['go', 'cash', 'tot', 'rem', 'dlv', 'rc'].every(k => noOverlap(fw, FR1[k]));
-await page.keyboard.press('Enter'); await page.waitForTimeout(500); const actD = await active(); const T2 = await totalNow(); const YD2 = await Y();
-atk(1, 'discount reason opens BESIDE the pay column (left of it, inside the screen): it does not touch the total, cash, remaining, delivery, confirm or receipt, and nothing in the column moves (<= 2px)', flyOk1 && dmax(YA, YD) <= 2 && dmax(YA, YD2) <= 2, JSON.stringify({ fw: fw && [Math.round(fw.l), Math.round(fw.r), Math.round(fw.t)], colL: Math.round(col.l), move: dmax(YA, YD) }));
-atk(1, 'discount keys: Enter on the reason applies it (10% off) and puts the cursor back in the search', actD === 'mainSearchInput' && Math.abs(T2 - Math.round(T1 * 90) / 100) < 0.011, JSON.stringify({ actD, T1, T2 }));
+const flyOk1 = !fw && !(await page.evaluate(() => /سبب الخصم|Discount reason/.test(document.getElementById('discountControls') ? document.getElementById('discountControls').innerText : '')));
+const actD = await active(); const T2 = await totalNow(); const YD2 = await Y();
+atk(1, 'discount (R27 correction: NO reason field at all): no reason window opens, and nothing in the column moves (<= 2px)', flyOk1 && dmax(YA, YD) <= 2 && dmax(YA, YD2) <= 2, JSON.stringify({ fw: fw && [Math.round(fw.l), Math.round(fw.r), Math.round(fw.t)], colL: Math.round(col.l), move: dmax(YA, YD) }));
+atk(1, 'discount keys: Enter on the value applies it (10% off); no reason is asked', Math.abs(T2 - Math.round(T1 * 90) / 100) < 0.011, JSON.stringify({ actD, T1, T2 }));
 // ---- other methods beside the column
 await mclick('#nxPayMore'); await page.waitForTimeout(450);
 const pp = await rectOf('#nxPayPop'), FR2 = await fixedRects(), YP = await Y(); await shot('r22-a2-more-flyout');
@@ -138,11 +138,11 @@ atk(2, 'the restored sale went through at once (no retyping): the delivery job c
 await page.keyboard.press('Enter'); await page.waitForTimeout(600); await page.mouse.click(5, 300); await page.waitForTimeout(300);
 // ---- confirm while the discount reason flyout is open
 await add('بنادول'); await page.waitForTimeout(900); await page.mouse.move(5, 650);
-await mclick('#nxDiscBtn'); await page.waitForTimeout(450); await mclick('.nx-seg button[data-k=p]'); await page.waitForTimeout(250); await page.keyboard.type('10', { delay: 40 }); await page.waitForTimeout(300); await page.keyboard.press('Enter'); await page.waitForTimeout(300); await page.keyboard.type('زبون دائم', { delay: 20 }); await page.waitForTimeout(400);
-const fwOpen = await page.evaluate(() => { const w = document.getElementById('nxDiscWhy'); return !!w && w.getClientRects().length > 0 && !!w.closest('#discountControls'); }); const n1 = await nSales();
+await mclick('#nxDiscBtn'); await page.waitForTimeout(450); await mclick('.nx-seg button[data-k=p]'); await page.waitForTimeout(250); await page.keyboard.type('10', { delay: 40 }); await page.waitForTimeout(300); await page.keyboard.press('Enter'); await page.waitForTimeout(500); /* R27 correction (owner 08:52): a discount has NO reason, nothing more to type */
+const fwOpen = await page.evaluate(() => !document.getElementById('nxDiscWhy')); const n1 = await nSales();
 await mclick('#nxPayDen button[data-exact]'); await page.waitForTimeout(300); /* R27: pay exactly, then confirm */
 await mclick('#btnCheckout'); await page.waitForFunction(n => window.novaSales.list().length > n, n1, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(700); const sold2 = (await nSales()) - n1; await shot('r22-a2-confirm-with-discount-open');
-atk(1, 'discount reason typed and its pop-up still open + pay complete: ONE press on confirm sells', fwOpen && sold2 === 1, JSON.stringify({ fwOpen, sold2 }));
+atk(1, 'discount typed (no reason exists) + pay complete: ONE press on confirm sells', fwOpen && sold2 === 1, JSON.stringify({ fwOpen, sold2 }));
 await page.keyboard.press('Enter'); await page.waitForTimeout(600); await page.mouse.click(5, 300); await page.waitForTimeout(300);
 // ---- item 7: 10 / 10% / 10ج.م in both kinds and in the pay boxes
 await add('بنادول'); await page.waitForTimeout(900); await add('بنادول'); await page.waitForTimeout(900); await page.mouse.move(5, 650);
