@@ -27,8 +27,7 @@
       ov.innerHTML = '<form novalidate style="background:#1b2027;color:#e8eef3;border:1px solid #343b44;border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto">'
         + '<h3 id="novaSaT" style="margin:0 0 8px;font-size:17px">' + esc(opts.title || T('موافقة المدير', 'Manager approval')) + '</h3>'
         + '<p data-sa-msg style="margin:0 0 6px;font-size:14px;line-height:1.6;white-space:pre-line">' + esc(opts.message || '') + '</p>'
-        + (strict && !hasAcc ? '<p data-sa-nomgr style="font-size:14px;color:#ff9b9b;margin:0 0 6px;line-height:1.6">' + T('مفيش حساب مدير على الجهاز، فمفيش حد يقدر يوافق على تعدّي الحد. فعّل الحسابات من الإعدادات أو خلّي العميل يسدّد.', 'No manager account on this device, so nobody can approve going over the limit. Turn accounts on in Settings, or have the customer pay.') + '</p>' : '')
-        + (hasAcc || strict ? '' : '<p style="font-size:12px;color:#f0d9a0;margin:0">' + T('مفيش حسابات على الجهاز: الموافقة هنا بالاسم بس (مش متحقق منها). فعّل الحسابات من الإعدادات.', 'No accounts on this device: approval is by name only (not verified). Enable accounts in Settings.') + '</p>')
+        + (hasAcc ? '' : '<p style="font-size:12px;color:#f0d9a0;margin:0">' + T('مفيش حسابات على الجهاز: الموافقة هنا بالاسم بس (مش متحقق منها). فعّل الحسابات من الإعدادات.', 'No accounts on this device: approval is by name only (not verified). Enable accounts in Settings.') + '</p>')
         + '<label for="novaSaUser" style="' + lbl + '">' + (hasAcc ? T('اسم المدير أو المالك', 'Manager or owner name') : T('اسم المعتمد', 'Approver name')) + '</label>'
         + '<input id="novaSaUser" autocomplete="off" maxlength="60" style="' + inp + '">'
         + (hasAcc ? '<label for="novaSaPw" style="' + lbl + '">' + T('كلمة السر', 'Password') + '</label><input id="novaSaPw" type="password" autocomplete="off" style="' + inp + '">' : '')
@@ -73,9 +72,8 @@
           if (ka === kc || (wa.length === 1 && wa[0] === wc[0]) || (wc.length === 1 && wc[0] === wa[0])) { err.textContent = T('المعتمد لازم يكون شخص غير الكاشير الحالي (' + cn + ')', 'The approver must be someone other than the current cashier (' + cn + ')'); return; }
         }
         var why = strict ? String((ov.querySelector('#novaSaWhy') || {}).value || '').trim() : '';
-        if (strict && !hasAcc) { err.textContent = T('مفيش حساب مدير: الموافقة غير ممكنة', 'No manager account: approval is not possible'); return; }
         if (strict && why.length < 3) { err.textContent = T('اكتب سبب التجاوز (3 حروف على الأقل)', 'Write the reason (at least 3 characters)'); return; }
-        if (!hasAcc) { finish({ approvedBy: name, approverId: '', role: '', at: new Date().toISOString(), unverified: true }); return; }
+        if (!hasAcc) { finish({ approvedBy: name, approverId: '', role: '', at: new Date().toISOString(), unverified: true, note: why }); return; }
         var pwEl = ov.querySelector('#novaSaPw'), pw = pwEl.value;
         if (!pw) { err.textContent = T('اكتب كلمة السر', 'Type the password'); return; }
         if (typeof A.verifyAccount !== 'function') { err.textContent = T('خدمة التحقق مش متاحة', 'Verification is not available'); return; }

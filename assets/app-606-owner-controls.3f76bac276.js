@@ -155,14 +155,14 @@ if (r.ok) { st.creditApproval = null; return true; }
 var sig = saleId + '|' + cust.id + '|' + tp.credit;
 if (st.creditApproval && st.creditApproval.sig === sig) return true;
 var f = function (n) { return M(n) + CUR(); }, msg;
-if (r.noLimit) msg = T('العميل ده حد الائتمان بتاعه صفر (الافتراضي).\nالرصيد الحالي: ' + f(r.balance) + ' — الآجل في الفاتورة دي: ' + f(tp.credit) + ' — الرصيد بعدها: ' + f(r.after) + '.\nالآجل لعميل حده صفر لازم موافقة مدير (بحسابه وكلمة سره) وسبب مكتوب عشان تكمّل.',
-'This customer has the default credit limit of 0.\nCurrent balance: ' + f(r.balance) + ' — this sale on credit: ' + f(tp.credit) + ' — balance after: ' + f(r.after) + '.\nCredit for a customer with a limit of 0 needs a manager (account + password) and a written reason.');
-else msg = T('العميل هيعدّي حد الائتمان.\nالحد: ' + f(r.limit) + ' — الرصيد الحالي: ' + f(r.balance) + ' — الآجل في الفاتورة دي: ' + f(tp.credit) + ' — الرصيد بعدها: ' + f(r.after) + '.\nلازم موافقة مدير (بحسابه وكلمة سره) وسبب مكتوب عشان تكمّل.',
+if (r.noLimit) msg = T('العميل ده حد الائتمان بتاعه صفر (الافتراضي).\nالرصيد الحالي: ' + f(r.balance) + ' — الآجل في الفاتورة دي: ' + f(tp.credit) + ' — الرصيد بعدها: ' + f(r.after) + '.\nالآجل لعميل حده صفر لازم موافقة معتمد غير الكاشير وسبب مكتوب عشان تكمّل.',
+'This customer has the default credit limit of 0.\nCurrent balance: ' + f(r.balance) + ' — this sale on credit: ' + f(tp.credit) + ' — balance after: ' + f(r.after) + '.\nCredit for a customer with a limit of 0 needs an approver other than the cashier and a written reason.');
+else msg = T('العميل هيعدّي حد الائتمان.\nالحد: ' + f(r.limit) + ' — الرصيد الحالي: ' + f(r.balance) + ' — الآجل في الفاتورة دي: ' + f(tp.credit) + ' — الرصيد بعدها: ' + f(r.after) + '.\nلازم موافقة معتمد غير الكاشير وسبب مكتوب عشان تكمّل.',
 'This customer will exceed the credit limit.\nLimit: ' + f(r.limit) + ' — current balance: ' + f(r.balance) + ' — this sale on credit: ' + f(tp.credit) + ' — balance after: ' + f(r.after) + '.\nA manager must approve to continue.');
 var ap = await w.novaSaleApproval.request({ title: r.noLimit ? T('عميل حد ائتمانه صفر', 'Credit limit is 0') : T('تعدّي حد الائتمان', 'Credit limit exceeded'), message: msg, reason: 'credit-limit', strict: true });
 if (!ap) { cx.toast(r.noLimit ? T('البيع ما اتمّش: حد ائتمان العميل صفر.', 'Sale not completed: the customer credit limit is 0.') : T('البيع ما اتمّش: العميل عدّى حد الائتمان.', 'Sale not completed: credit limit exceeded.'), 'error'); return false; }
 st.creditApproval = { sig: sig, approvedBy: ap.approvedBy, approverId: ap.approverId, unverified: !!ap.unverified, at: ap.at, reason: String(ap.note || '') };
-record(['credit', { r: (cust.name || '') + (r.noLimit ? T(' (حد صفر)', ' (limit 0)') : ''), a: tp.credit, by: who(), ap: ap.approvedBy, unv: !!ap.unverified }, Date.now()]);
+record(['credit', { r: (cust.name || '') + (r.noLimit ? T(' (حد صفر)', ' (limit 0)') : ''), a: tp.credit, by: who(), ap: ap.approvedBy, unv: !!ap.unverified, note: String(ap.note || '').slice(0, 120) }, Date.now()]);
 return true;
 },
 discount: async function (cx) {
@@ -172,7 +172,7 @@ var saleId = st.invoiceKey || (st.invoiceKey = w.novaStock.newKey());
 if (sameSale(cx)) return true;
 var fin = cx.fin(), seg = function (l) { return (Number(l.qty) || 0) * (Number(l.price) || 0); };
 var gross = Math.round(st.invoiceLines.reduce(function (s, l) { return s + seg(l); }, 0) * 100);
-var disc = Math.round((st.invoiceLines.reduce(function (s, l) { return s + (Number(l.discount) || 0); }, 0) + (Number(fin.manualDiscount) || 0)) * 100);
+var disc = Math.round((st.invoiceLines.reduce(function (s, l) { return s + (Number(l.discount) || 0); }, 0) + (Number(fin.manualDiscount) || 0) - (Number(w.__nxPtsUsed && w.__nxPtsUsed()) || 0)) * 100);
 var limit = cx.pol.discountLimitPct();
 if (gross <= 0 || disc <= 0 || disc * 100 <= gross * limit) { st.discountApproval = null; return true; }
 var sig = saleId + '|' + disc;
@@ -186,7 +186,7 @@ return true;
 }
 };
 w.__nxG = G;
-w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND };
+w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, sess: function () { return { open: !blind(), left: Math.max(0, unl - Date.now()), ap: lastAp || who(), mgr: !!mgrNow() }; }, lock: function () { unl = 0; sched(); } };
 
 function ledger() { try { return w.NovaCredit && w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); } catch (e) { return null; } }
 function discOf(s) {
@@ -491,14 +491,16 @@ if (!sale || busy) return; var reason = ($('nxRetReason').value || '').trim();
 if (!reason) { say(T('اكتب سبب المرتجع.', 'Type the reason.')); $('nxRetReason').focus(); return; }
 var q = qtys(), dn = S.returnedQty(sale.id), left = sale.lines.reduce(function (t, l, i) { return t + l.qty - (dn[i] || 0) - (Number(q[i]) || 0); }, 0), qt = S.quoteReturn(sale, q);
 if (!qt.ok) { say(msgOf(qt)); return; }
+var feeOut = left === 0 && (Number(sale.deliveryFee) || 0) > 0 && !!w.__nxJobOut && w.__nxJobOut(sale);
 var fin = function (ap) {
 busy = true; var r; try { r = S.addReturn(sale, q, reason, { by: who(), approvedBy: ap ? ap.approvedBy : '' }); } catch (e) { r = { ok: false }; } busy = false;
 if (!r || !r.ok) { say(msgOf(r || {})); return; }
+if (feeOut) record(['return', { r: T('رسم توصيل اتردّ بعد خروج الطلب — ', 'Delivery fee refunded after the order went out — ') + sale.number, a: Number(sale.deliveryFee) || 0, by: who(), ap: ap ? ap.approvedBy : (mgrNow() ? '' : lastAp) }, Date.now()]);
 close(); retToast(r.ret);
 };
 if (left === 0 && blind()) {
 busy = true; var sl = sale;
-askAct(T('مرتجع كل الكمية الباقية', 'Return of everything that is left'), T('مرتجع كل الكمية الباقية في الفاتورة ' + sl.number + ' (' + M(qt.amount) + CUR() + ') بيصفّرها، فمحتاج اعتماد صاحب أو مدير غير الكاشير الحالي.', 'Returning everything left on invoice ' + sl.number + ' (' + M(qt.amount) + CUR() + ') empties it, so it needs an owner / manager other than the current cashier.'), 'return-all').then(function (ap) {
+askAct(T('مرتجع كل الكمية الباقية', 'Return of everything that is left'), T('مرتجع كل الكمية الباقية في الفاتورة ' + sl.number + ' (' + M(qt.amount) + CUR() + ') بيصفّرها' + (feeOut ? ' وبيرجّع كمان رسم التوصيل ' + M(sl.deliveryFee) + CUR() + ' رغم إن الطلب خرج' : '') + '، فمحتاج اعتماد صاحب أو مدير غير الكاشير الحالي.', 'Returning everything left on invoice ' + sl.number + ' (' + M(qt.amount) + CUR() + ') empties it, so it needs an owner / manager other than the current cashier.'), 'return-all').then(function (ap) {
 busy = false; if (!ap) { say(T('مرتجع كل الكمية الباقية محتاج اعتماد صاحب / مدير.', 'Returning everything that is left needs owner / manager approval.')); return; } fin(ap);
 });
 return;

@@ -136,6 +136,7 @@
         saleId: s.id != null ? s.id : s.number,
         number: s.number,
         total: s.total,
+        x: root && root.__nxRcX ? root.__nxRcX(s) : void 0,
         lines: lines
       };
     }

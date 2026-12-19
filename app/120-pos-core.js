@@ -961,7 +961,7 @@
       applyLocalCatalogCustomizations();
       if (window.novaCatalog) window.novaCatalog.count = DEMO_PRODUCTS.length;
       window.novaPharmacyProfile.apply();
-      window.novaCartItems=()=>{try{return state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}catch(e){return[]}};window.novaCartLines=()=>state.invoiceLines;
+      window.novaCartItems=()=>{try{return state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}catch(e){return[]}};window.novaCartLines=()=>state.invoiceLines;window.__nxAddU=(p,u)=>addProductToInvoice(p,u);
       const state = {
         mode: "PRODUCT", // "CUSTOMER" or "PRODUCT"
         attachedCustomer: null,
@@ -3773,7 +3773,7 @@
             `طريقة الدفع / Payment: ${s.payment || 'cash'}`,
             ...(s.lines || []).map((l, i) => { const qTxt = l.unit === 'fraction' ? `${Number(l.qty) || 0}/${Number(l.unitFactor) || 1} علبة` : (l.unit === 'strip' ? `${Number(l.qty) || 0} شريط` : (l.unit === 'tablet' ? `${Number(l.qty) || 0} قرص` : String(Number(l.qty) || 0))); return `${i + 1}. ${l.name} x${qTxt} @ ${(Number(l.price) || 0).toFixed(2)} = ${(((Number(l.price) || 0) * (Number(l.qty) || 0)) - (Number(l.discount) || 0)).toFixed(2)} ج.م`; }),
             `المجموع الفرعي / Subtotal: ${(Number(s.subtotal) || 0).toFixed(2)} ج.م`,
-            ...((Number(s.discount) || 0) > 0 ? [`الخصم / Discount: -${(Number(s.discount) || 0).toFixed(2)} ج.م`] : []),
+            ...(window.__nxRc ? window.__nxRc(s) : (Number(s.discount) || 0) > 0 ? [`الخصم / Discount: -${(Number(s.discount) || 0).toFixed(2)} ج.م`] : []),
             `الضريبة / VAT (${window.novaVat.label(Number(s.vatRate) >= 0 && s.vatRate != null ? Number(s.vatRate) : undefined)}%): ${(Number(s.vat) || 0).toFixed(2)} ج.م`,
             `الإجمالي النهائي / NET TOTAL: ${(Number(s.total) || 0).toFixed(2)} ج.م`,
             `الباركود / Barcode: *${s.number}*`
