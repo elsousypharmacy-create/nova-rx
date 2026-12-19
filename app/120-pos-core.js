@@ -1195,6 +1195,7 @@
         elements.mainSearchInput.focus();
       }
 
+      window.__nxRestoreCart = restoreCart;
       function formatMoney(val) {
         return (Math.max(0, val) || 0).toFixed(2) + " EGP";
       }
@@ -1319,6 +1320,7 @@
         const close = () => { document.removeEventListener("keydown", onKey, true); ov.remove(); elements.mainSearchInput.focus(); };
         ov._close = close;
         function onKey(e) {
+          if (document.getElementById("novaSaleApproval")) return; /* an approval window on top has the keyboard */
           if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
           else if (e.key === "Tab") { const f = [...ov.querySelectorAll("input,button")]; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); } }
           else if (/^F\d+$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); }   // no POS shortcuts behind the dialog
@@ -2243,7 +2245,7 @@
       }
       function executeClearInvoice(showUndo = true) {
         const snap = showUndo ? snapshotCart() : null;
-        const clearAmt = recalculateFinancials().grandTotal; if (showUndo) act('clear', { n: state.invoiceLines.length, a: clearAmt });
+        const clearAmt = recalculateFinancials().grandTotal; if (showUndo) act('clear', { n: state.invoiceLines.length, a: clearAmt, snap });
         state.invoiceLines = [];
         state.coupon = '';
         state.percentDiscount = 0;
@@ -2252,7 +2254,7 @@
         elements.inputFixedDiscount.value = "";
         renderInvoice();
         // a held / already-saved invoice is not «cleared»: no undo (undo would duplicate the held invoice)
-        if (showUndo) { window.__nxClr = { run: () => restoreCart(snap), a: clearAmt }; showUndoToast(novaEn() ? "Invoice cleared" : "تم مسح الفاتورة", () => restoreCart(snap), null, false, { a: clearAmt }); }
+        if (showUndo) { showUndoToast(novaEn() ? "Invoice cleared" : "تم مسح الفاتورة", () => restoreCart(snap), null, false, { a: clearAmt }); }
         elements.mainSearchInput.focus();
       }
       function clearInvoice(alreadySaved = false) {

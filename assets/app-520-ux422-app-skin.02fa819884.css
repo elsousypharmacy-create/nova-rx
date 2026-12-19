@@ -961,7 +961,6 @@ html body.nova-rail .nova-sale-actions>#btnSaleLabels:not(#nx0){height:44px!impo
 html body.nova-rail .nova-sale-actions>#btnSaleCustomers:not(#nx0){display:none!important}
 html body.nova-rail .nova-sale-actions>.nova-more-wrap:not(#nx0),html body.nova-rail .nova-sale-actions>.nova-more-wrap>button:not(#nx0){width:44px!important;min-width:44px!important}
 }
-@media (max-width:800px){html body #novaSaleMoreMenu #novaMoreCustomers{display:none!important}}
 @media (min-width:801px){
 html body #novaPageView.nova-inv2:not(#nx0){padding:12px 14px 14px 294px!important;overflow:auto}
 html body #novaPageView.nova-inv2>:not(.inv-rail):not(#nx0){max-width:none!important;margin-left:0!important;margin-right:0!important}

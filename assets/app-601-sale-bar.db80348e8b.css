@@ -98,7 +98,6 @@ html.nx-sale-bar body #novaSaleMoreMenu .nsn-empty-cnt:not(#ux0#ux1#ux2#ux3#ux4#
 html.nx-sale-bar body #novaSaleMoreMenu :is(#higMoreTools,#nxLayoutSwitch):not(#ux0#ux1#ux2#ux3#ux4#ux5){grid-column:1/-1}
 html.nx-sale-bar body #novaSaleMoreMenu :is(#higMoreInvoices,#higMoreLabels,#higMoreRefresh,#higMoreTools,#btnHelpShortcuts):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>:is(#btnSaleInvoices,#btnSaleCustomers):not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
-html.nx-sale-bar body #novaSaleMoreMenu #novaMoreCustomers:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;align-items:center;justify-content:center;position:relative;width:48px!important;height:48px!important;min-width:0!important;padding:0!important;border:.8px solid #dde2e8!important;border-radius:12px!important;background:#fff!important;color:#3d4a57!important;box-shadow:none!important}
 html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels span:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 html.nx-sale-bar body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels svg:not(#ux0#ux1#ux2#ux3#ux4#ux5){width:20px!important;height:20px!important}

@@ -1087,7 +1087,6 @@ html.nova-embed body .rcv .sret-list-head h2:not(#nx0){font-size:15px!important;
  html body.nova-rail .nova-sale-actions>#btnSaleCustomers:not(#nx0){display:none!important}
  html body.nova-rail .nova-sale-actions>.nova-more-wrap:not(#nx0),html body.nova-rail .nova-sale-actions>.nova-more-wrap>button:not(#nx0){width:44px!important;min-width:44px!important}
 }
-@media (max-width:800px){html body #novaSaleMoreMenu #novaMoreCustomers{display:none!important}}
 /* INV-RAIL (owner 2026-11-29): «المخزون» = same frame as البيع / الطلبيات (desktop & tablet; built by app/130 after each render) */
 @media (min-width:801px){
  html body #novaPageView.nova-inv2:not(#nx0){padding:12px 14px 14px 294px!important;overflow:auto}

@@ -463,16 +463,3 @@ document.addEventListener('click', function () { setTimeout(render, 400); }, tru
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-(function () {
-function init() {
-var menu = document.getElementById('novaSaleMoreMenu'), btn = document.getElementById('btnSaleCustomers');
-if (!menu || !btn || document.getElementById('novaMoreCustomers')) return;
-var it = document.createElement('button');
-it.type = 'button'; it.id = 'novaMoreCustomers'; it.className = 'nova-more-item nova-more-customers';
-it.innerHTML = btn.querySelector('svg') ? btn.querySelector('svg').outerHTML : '';
-it.appendChild(document.createTextNode(btn.getAttribute('title') || 'العملاء والمديونيات'));
-it.addEventListener('click', function () { btn.click(); });
-menu.insertBefore(it, menu.firstChild);
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-})();

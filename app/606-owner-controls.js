@@ -27,15 +27,15 @@
   var KIND = {
     line: ['حذف سطر من الفاتورة', 'Line deleted'], clear: ['مسح الفاتورة', 'Invoice cleared'], held: ['حذف فاتورة معلّقة', 'Held invoice deleted'],
     cancel: ['إلغاء فاتورة', 'Invoice voided'], 'return': ['مرتجع', 'Return'], reprint: ['إعادة طباعة إيصال', 'Receipt re-printed'],
-    disc: ['موافقة على خصم كبير', 'Big discount approved'], undo: ['تراجع', 'Undo'], open: ['فتح الحسابات / الإجماليات باعتماد', 'Accounts / totals opened with approval'], credit: ['تجاوز حد ائتمان بموافقة', 'Credit limit override approved'], qty: ['تأكيد كمية كبيرة', 'Big quantity confirmed']
+    disc: ['موافقة على خصم كبير', 'Big discount approved'], undo: ['تراجع', 'Undo'], open: ['فتح الحسابات / الإجماليات باعتماد', 'Accounts / totals opened with approval'], credit: ['تجاوز حد ائتمان بموافقة', 'Credit limit override approved'], drv: ['عهدة الطيارين / طيار باعتماد', 'Drivers cash / driver (approved)'], limit: ['ضبط حد ائتمان باعتماد', 'Credit limit set (approved)'], qty: ['تأكيد كمية كبيرة', 'Big quantity confirmed']
   };
   function logAdd(rec) {
     try { var a = J(AK, []); if (!Array.isArray(a)) a = []; a.unshift(rec); localStorage.setItem(AK, JSON.stringify(a.slice(0, 1000))); } catch (e) { /* the log is best effort; the action itself is never blocked by it */ }
   }
   /* R33: the newest undoable action (return / held delete / line delete) stays undoable from the activity log for the rest of the shift */
-  function slotSet(o) { try { var sh = J('nova-rx-shift-v1', {}); o.sh = sh && sh.openedAt || 0; o.at = Date.now(); localStorage.setItem('nova-rx-last-undo-v1', JSON.stringify(o)); } catch (e) {} }
+  function slotSet(o) { try { var sh = J('nova-rx-shift-v1', {}); o.sh = sh && sh.openedAt || 0; o.at = Date.now(); o.by = who(); localStorage.setItem('nova-rx-last-undo-v1', JSON.stringify(o)); } catch (e) {} sched(); }
   function slotGet() { try { var o = J('nova-rx-last-undo-v1', null), sh = J('nova-rx-shift-v1', {}); return o && sh && sh.openedAt && o.sh === sh.openedAt && !(Number(sh.closedAt) >= Number(sh.openedAt)) ? o : null; } catch (e) { return null; } }
-  function slotClear() { try { localStorage.removeItem('nova-rx-last-undo-v1'); } catch (e) {} }
+  function slotClear() { try { localStorage.removeItem('nova-rx-last-undo-v1'); } catch (e) {} sched(); }
   var PAYIDS = ['nxP_cash', 'nxP_card', 'nxP_credit', 'nxP_wallet', 'nxW_wallet', 'nxW_instapay'];
   function payNow() { var o = {}; PAYIDS.forEach(function (i) { var e = $(i); if (e && e.value) o[i] = e.value; }); return o; } // R34: the typed amounts leave with the cleared invoice and come back with it
   function payBack(o) { if (!o) return; setTimeout(function () { Object.keys(o).forEach(function (i) { var e = $(i); if (e && e.value === '') { e.value = o[i]; e.dispatchEvent(new Event('input', { bubbles: true })); } }); }, 60); }
@@ -43,10 +43,11 @@
     var k = it[0], x = it[1] || {}, ref = '';
     if (k === 'held' && x.rec) { slotSet({ k: 'held', rec: x.rec, ref: String(x.r || ''), a: x.a }); delete x.rec; }
     else if (k === 'line') slotSet({ k: 'line', ref: x.n + ' ×' + x.q, a: x.a });
-    else if (k === 'clear') slotSet({ k: 'clear', ref: x.n + T(' صنف', ' items'), a: x.a, pay: payNow() });
+    else if (k === 'clear') { slotSet({ k: 'clear', ref: x.n + T(' صنف', ' items'), a: x.a, pay: payNow(), snap: x.snap }); delete x.snap; }
     else if (k === 'undo' && /مسح الفاتورة|Invoice cleared/.test(String(x.r || ''))) { var sc = slotGet(); if (sc && sc.k === 'clear') { slotClear(); payBack(sc.pay); } }
     else if (k === 'undo' && /المعلقة/.test(String(x.r || ''))) { var sg = slotGet(); if (sg && sg.k === 'held') slotClear(); }
     else if (k === 'undo' && /^اتحذف/.test(String(x.r || ''))) { var sl = slotGet(); if (sl && sl.k === 'line') slotClear(); }
+    if (k === 'held' && pendingHeldAp && !x.ap) x.ap = pendingHeldAp;
     if (k === 'line') ref = x.n + ' ×' + x.q;
     else if (k === 'clear') ref = x.n + T(' صنف', ' items');
     else if (k === 'held') ref = String(x.r || '') + (x.w ? ' · ' + T('علّقها ', 'held by ') + x.w : '');
@@ -75,7 +76,7 @@
     var sg = slotGet(), ub = '', S0 = w.novaSales;
     if (sg && sg.k === 'return' && !(S0 && S0.returns && (S0.returns() || []).some(function (x) { return x.id === sg.id; }))) sg = null;
     if (sg && sg.k === 'line' && !w.__nxDel) sg = null;
-    if (sg && sg.k === 'clear' && !w.__nxClr) sg = null;
+    if (sg && sg.k === 'clear' && !(sg.snap && w.__nxRestoreCart)) sg = null;
     if (sg) ub = '<div class="nx-al-undo"><span>' + T('آخر عملية قابلة للتراجع: ', 'Last undoable action: ') + E((KIND[sg.k === 'return' ? 'return' : sg.k] || [sg.k, sg.k])[en() ? 1 : 0]) + ' ' + E(sg.ref || '') + (sg.a != null && isFinite(Number(sg.a)) ? ' — <bdi>' + M(sg.a) + CUR() + '</bdi>' : '') + '</span><button type="button" class="btn btn-secondary" data-al-undo>' + T('تراجع', 'Undo') + '</button></div>';
     ov.innerHTML = '<div class="nx-al-card"><h3 id="nxActLogT">' + T('سجل النشاط', 'Activity log') + '</h3><p class="nx-al-sub">' + T('مين عمل إيه وإمتى: حذف سطر، مسح فاتورة، حذف معلّقة، إلغاء، مرتجع، إعادة طباعة إيصال، وموافقات المدير.', 'Who did what and when: deleted lines, cleared invoices, deleted held invoices, voids, returns, re-printed receipts and manager approvals.') + '</p>'
       + ub + '<div class="nx-al-body">' + (a.length ? '<table><thead><tr><th>' + T('الوقت', 'Time') + '</th><th>' + T('الكاشير', 'Cashier') + '</th><th>' + T('الحركة', 'Action') + '</th><th>' + T('الصنف / الفاتورة', 'Item / invoice') + '</th><th>' + T('المبلغ', 'Amount') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="nx-al-empty">' + T('مفيش حركات متسجلة لسه.', 'Nothing logged yet.') + '</p>') + '</div>'
@@ -86,17 +87,10 @@
     ov.addEventListener('click', function (e) {
       if (e.target === ov || e.target.closest('[data-al-x]')) close();
       else if (e.target.closest('[data-al-undo]') && sg) {
-        var ok = false, goSale = false;
-        try {
-          if (sg.k === 'clear' && w.__nxClr) {
-            var cl = w.__nxClr, ln = w.novaCartLines && w.novaCartLines();
-            if (ln && ln.length) { close(); if (typeof w.showToast === 'function') w.showToast(T('فيه فاتورة شغالة دلوقتي: خلّصها أو امسحها الأول وبعدين تراجع.', 'There is an invoice in progress: finish or clear it first, then undo.')); return; }
-            w.__nxClr = null; if (w.novaSwitchPage) w.novaSwitchPage('sale'); cl.run(); record(['undo', { r: T('تراجع عن مسح الفاتورة', 'Invoice clear undone'), a: cl.a, by: who() }, Date.now()]); ok = true; goSale = true;
-          } else if (sg.k === 'return') ok = !!S0.removeReturn(sg.id); // the wrapper writes the opposite line
-          else if (sg.k === 'held' && w.__nxHeldRestore) { ok = !!w.__nxHeldRestore(sg.rec); if (ok) { slotClear(); record(['undo', { r: 'تم حذف الفاتورة المعلقة', a: sg.rec && sg.rec.total, by: who() }, Date.now()]); } }
-          else if (sg.k === 'line' && w.__nxDel) { var f = w.__nxDel; w.__nxDel = null; f.run(); ok = true; slotClear(); record(['undo', { r: f.msg, a: f.a, by: who() }, Date.now()]); }
-        } catch (er) { ok = false; }
-        close(); if (ok && goSale) { if (typeof w.showToast === 'function') w.showToast(T('رجعت الفاتورة بأصنافها وطريقة الدفع.', 'The invoice is back with its items and payment.')); } else if (ok) openLog(); else if (typeof w.showToast === 'function') w.showToast(T('تعذر التراجع.', 'Could not undo.'));
+        var rs = runUndo(sg); close(); var tt = typeof w.showToast === 'function' ? w.showToast : null;
+        if (rs === 'busy') { if (tt) tt(T('فيه فاتورة شغالة دلوقتي: خلّصها أو امسحها الأول وبعدين تراجع.', 'There is an invoice in progress: finish or clear it first, then undo.')); }
+        else if (rs === 'ok' && sg.k === 'clear') { if (tt) tt(T('رجعت الفاتورة بأصنافها وطريقة الدفع.', 'The invoice is back with its items and payment.')); }
+        else if (rs === 'ok') openLog(); else if (tt) tt(T('تعذر التراجع.', 'Could not undo.'));
       }
     });
     d.addEventListener('keydown', onKey, true);
@@ -236,7 +230,7 @@
       var add = S.add; S.add = function (rec) { try { enrich(rec); } catch (e) {} return add.apply(this, arguments); };
       var ar = S.addReturn; S.addReturn = function (sale, q, reason, extra) {
         var res = ar.apply(this, arguments);
-        try { if (res && res.ok && res.ret) { record([extra && extra.kind === 'cancel' ? 'cancel' : 'return', { r: res.ret.number || sale.number, a: res.ret.amount, by: extra && extra.by, note: reason }, Date.now()]); if (!(extra && extra.kind === 'cancel')) slotSet({ k: 'return', id: res.ret.id, ref: res.ret.number || sale.number, a: res.ret.amount }); } } catch (e) {}
+        try { if (res && res.ok && res.ret) { record([extra && extra.kind === 'cancel' ? 'cancel' : 'return', { r: res.ret.number || sale.number, a: res.ret.amount, by: extra && extra.by, note: reason, ap: extra && extra.approvedBy }, Date.now()]); if (!(extra && extra.kind === 'cancel')) slotSet({ k: 'return', id: res.ret.id, ref: res.ret.number || sale.number, a: res.ret.amount }); } } catch (e) {}
         return res;
       };
       var rr = S.removeReturn; if (typeof rr === 'function') S.removeReturn = function (id) { // R32: an undo leaves its own opposite line in the log (the original stays)
@@ -248,6 +242,13 @@
     } else if (!S) done = false;
     if (R && !R.__nx31) {
       R.__nx31 = 1;
+      var ep = R.exportPdf; if (typeof ep === 'function') R.exportPdf = function (sale, opts) { // R35: a PDF of a receipt is a copy: marked «نسخة» and logged like a re-print
+        var cur = R.current && R.current(), s0 = sale || (cur && cur.sale), o = Object.assign({}, opts), res;
+        if (o.copy === undefined) { o.copy = true; if (!o.copyNo) o.copyNo = (cur && cur.copyNo) || 1; }
+        res = ep.call(this, s0, o);
+        try { if (s0) record(['reprint', { r: s0.number + ' (PDF)', a: s0.total, by: who() }, Date.now()]); } catch (e) {}
+        return res;
+      };
       var ro = R.reopenSale; R.reopenSale = function (s, o) {
         // a re-opened receipt is always a copy: the core only marks it when it was already printed, so open it as a copy ourselves
         var s0 = typeof s === 'object' && s ? s : (w.novaSales.list().filter(function (x) { return x.id === s || x.number === s; })[0]), res;
@@ -401,21 +402,22 @@
     if (!w.novaSaleApproval) return Promise.resolve(false);
     return w.novaSaleApproval.request({ title: T('اعتماد صاحب / مدير', 'Owner / manager approval'), message: T('«' + what[0] + '» للمالك أو المدير بس.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', '«' + what[1] + '» is for the owner / manager only.\nThe approver must be someone other than the current cashier.'), reason: 'owner-view' }).then(function (ap) {
       if (!ap) return false;
-      unl = Date.now() + 10 * 60 * 1000;
+      unl = Date.now() + 10 * 60 * 1000; lastAp = ap.approvedBy;
       record(['open', { r: T(what[0], what[1]), by: who(), ap: ap.approvedBy, unv: !!ap.unverified }, Date.now()]);
       sched(); return true;
     });
   }
   /* R33: every owner-only screen (accounts, staff sales, invoices list, stock, purchases / receiving, tools) sits behind the same approval.
      A click on its door is caught BEFORE the app opens it (nothing is drawn); any other way in (reload on that page, a shortcut) is sent back to the sale screen at once and asked. */
-  var LB = { reports: ['الحسابات', 'Accounts'], products: ['المخزون', 'Stock'], receiving: ['استلام الطلبيات', 'Receiving'], tools: ['الأدوات', 'Tools'], invoices: ['قائمة الفواتير', 'Invoices list'], staff: ['الحضور ومبيعات الموظفين', 'Staff sales'], purch: ['الطلبيات', 'Purchases'], settings: ['الإعدادات', 'Settings'], customers: ['العملاء والمديونيات', 'Customers & debts'], backup: ['النسخة الاحتياطية / التصدير', 'Backup / export'] };
+  var LB = { reports: ['الحسابات', 'Accounts'], products: ['المخزون', 'Stock'], receiving: ['استلام الطلبيات', 'Receiving'], tools: ['الأدوات', 'Tools'], invoices: ['قائمة الفواتير', 'Invoices list'], staff: ['الحضور ومبيعات الموظفين', 'Staff sales'], purch: ['الطلبيات', 'Purchases'], settings: ['الإعدادات', 'Settings'], customers: ['العملاء والمديونيات', 'Customers & debts'], backup: ['النسخة الاحتياطية / التصدير', 'Backup / export'], inbox: ['واتساب (الربط والإعدادات والمحادثات)', 'WhatsApp (link, settings, chats)'], drv: ['العهدة مع الطيارين وإدارة الطيارين', 'Drivers cash and management'] };
   function labelOf(pg, nv) { if (pg === 'reports') return nv === 'shift' ? null : (/Staff/i.test(nv) ? LB.staff : LB.reports); return LB[pg] && pg !== 'staff' && pg !== 'purch' ? LB[pg] : null; }
   function purchOpen() { try { return !!(w.novaPurShell && w.novaPurShell.isOpen && w.novaPurShell.isOpen()); } catch (e) { return false; } }
   var byp = 0;
   w.addEventListener('click', function (e) {
     if (byp || !blind()) return;
-    var t = e.target && e.target.closest && e.target.closest('[data-page],[data-tool-go],[data-shift-back],#nxInvBtn,#novaPurchasesNav,#nxAbBackup,#nxAbExport'); if (!t) return;
-    var lb = /^nxAb/.test(t.id) ? LB.backup : t.id === 'novaPurchasesNav' ? LB.purch : t.id === 'nxInvBtn' ? LB.invoices : t.hasAttribute('data-shift-back') ? LB.reports : t.hasAttribute('data-tool-go') ? (/Staff/i.test(t.getAttribute('data-tool-go')) ? LB.staff : LB.tools) : (t.getAttribute('data-page') === 'shift' ? null : labelOf(t.getAttribute('data-page'), ''));
+    var th = e.target && e.target.closest && e.target.closest('[data-held-delete],[data-rail-delete]'); if (th) { e.preventDefault(); e.stopImmediatePropagation(); heldAsk(th); return; }
+    var t = e.target && e.target.closest && e.target.closest('[data-page],[data-tool-go],[data-shift-back],#nxInvBtn,#novaPurchasesNav,#nxAbBackup,#nxAbExport,#novaWaBtn,#novaInboxTab,#novaWaNavTab'); if (!t || t.getAttribute('aria-disabled') === 'true') return;
+    var lb = /^(novaWaBtn|novaInboxTab|novaWaNavTab)$/.test(t.id) ? LB.inbox : /^nxAb/.test(t.id) ? LB.backup : t.id === 'novaPurchasesNav' ? LB.purch : t.id === 'nxInvBtn' ? LB.invoices : t.hasAttribute('data-shift-back') ? LB.reports : t.hasAttribute('data-tool-go') ? (/Staff/i.test(t.getAttribute('data-tool-go')) ? LB.staff : LB.tools) : (t.getAttribute('data-page') === 'shift' ? null : labelOf(t.getAttribute('data-page'), ''));
     if (!lb) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (gating) return; gating = 1;
@@ -514,9 +516,21 @@
     function doReturn() {
       if (!sale || busy) return; var reason = ($('nxRetReason').value || '').trim();
       if (!reason) { say(T('اكتب سبب المرتجع.', 'Type the reason.')); $('nxRetReason').focus(); return; }
-      busy = true; var r; try { r = S.addReturn(sale, qtys(), reason, { by: who() }); } catch (e) { r = { ok: false }; } busy = false;
-      if (!r || !r.ok) { say(msgOf(r || {})); return; }
-      close(); retToast(r.ret);
+      var q = qtys(), dn = S.returnedQty(sale.id), left = sale.lines.reduce(function (t, l, i) { return t + l.qty - (dn[i] || 0) - (Number(q[i]) || 0); }, 0), qt = S.quoteReturn(sale, q);
+      if (!qt.ok) { say(msgOf(qt)); return; }
+      var fin = function (ap) {
+        busy = true; var r; try { r = S.addReturn(sale, q, reason, { by: who(), approvedBy: ap ? ap.approvedBy : '' }); } catch (e) { r = { ok: false }; } busy = false;
+        if (!r || !r.ok) { say(msgOf(r || {})); return; }
+        close(); retToast(r.ret);
+      };
+      if (left === 0 && blind()) { // returning everything that is left empties the invoice = a void in money terms
+        busy = true; var sl = sale;
+        askAct(T('مرتجع كل الكمية الباقية', 'Return of everything that is left'), T('مرتجع كل الكمية الباقية في الفاتورة ' + sl.number + ' (' + M(qt.amount) + CUR() + ') بيصفّرها، فمحتاج اعتماد صاحب أو مدير غير الكاشير الحالي.', 'Returning everything left on invoice ' + sl.number + ' (' + M(qt.amount) + CUR() + ') empties it, so it needs an owner / manager other than the current cashier.'), 'return-all').then(function (ap) {
+          busy = false; if (!ap) { say(T('مرتجع كل الكمية الباقية محتاج اعتماد صاحب / مدير.', 'Returning everything that is left needs owner / manager approval.')); return; } fin(ap);
+        });
+        return;
+      }
+      fin(null);
     }
     function doCancel() {
       if (!sale || busy) return; var reason = ($('nxRetReason').value || '').trim();
@@ -547,6 +561,8 @@
     it.addEventListener('click', function () { m.hidden = true; var b = $('btnSaleMore'); if (b) b.setAttribute('aria-expanded', 'false'); openRet(); });
     var ref = $('higMoreInvoices'); m.insertBefore(it, ref && ref.nextSibling ? ref.nextSibling : m.firstChild);
   }
+  var CSS35 = '#nxUndoBar{position:fixed;left:24px;bottom:12px;width:520px;max-width:calc(100vw - 480px);z-index:900;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 12px;background:#14181d;color:#e7ebf0;border:1px solid #c9a54a;border-radius:12px;font-size:14px;line-height:1.5}#nxUndoBar button{min-height:44px;flex:none}'
+    + 'html.nx-blind #novaDlvView .dlv-cust{display:none!important}';
   var CSS34 = '#nxRetBox{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}'
     + '#nxRetBox .nx-rb-card{background:#1b2027;color:#e8eef3;border:1px solid #343b44;border-radius:12px;padding:18px;width:100%;max-width:560px;max-height:92vh;overflow:auto}'
     + '#nxRetBox h3{margin:0 0 8px;font-size:18px}#nxRetBox .nx-rb-sub{margin:0 0 10px;font-size:14px;line-height:1.6;color:#c6d0da}#nxRetBox label{display:block;margin:10px 0 4px;font-size:14px;color:#9eacb9}'
@@ -557,6 +573,116 @@
     + '#nxRetBox .nx-rb-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#nxRetBox .nx-rb-btns button{flex:1;min-width:150px;white-space:normal;line-height:1.35;padding:6px 12px}'
     + '#novaQrErr #novaQrUse{display:block;margin-top:8px;min-height:44px}'
     + '.nx-rt{position:fixed;bottom:20px;inset-inline:0;margin:0 auto;width:fit-content;max-width:92vw;z-index:100000;background:#14181d;color:#e7ebf0;border:1px solid #c9a54a;border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center}.nx-rt button{min-height:44px}';
+
+  /* ---------- R35: one-shot approvals, sale-screen undo bar, delivery / WhatsApp / credit-limit / held-delete / return-all gates ---------- */
+  var lastAp = '', pendingHeldAp = '';
+  function askAct(title, msg, reason) { // one approval for ONE action (does not open the owner screens for 10 minutes like askOwner)
+    if (!blind()) return Promise.resolve({ approvedBy: mgrNow() ? who() : (lastAp || who()), approverId: '', local: true });
+    if (!w.novaSaleApproval) return Promise.resolve(null);
+    return w.novaSaleApproval.request({ title: title, message: msg, reason: reason }).then(function (ap) { if (ap) lastAp = ap.approvedBy; return ap; });
+  }
+  function runUndo(sg) { // 'ok' | 'busy' | 'fail': the one place that undoes the last action (activity-log bar and sale-screen bar)
+    var S0 = w.novaSales, ok = false;
+    try {
+      if (sg.k === 'clear') {
+        var ln = w.novaCartLines && w.novaCartLines(); if (ln && ln.length) return 'busy';
+        if (!(sg.snap && w.__nxRestoreCart)) return 'fail';
+        w.__nxClr = null; if (w.novaSwitchPage && (d.body.dataset.activePage || 'sale') !== 'sale') w.novaSwitchPage('sale');
+        w.__nxRestoreCart(sg.snap); record(['undo', { r: T('تراجع عن مسح الفاتورة', 'Invoice clear undone'), a: sg.a, by: who() }, Date.now()]); ok = true;
+      } else if (sg.k === 'return') ok = !!S0.removeReturn(sg.id); // the wrapper writes the opposite line
+      else if (sg.k === 'held' && w.__nxHeldRestore) { ok = !!w.__nxHeldRestore(sg.rec); if (ok) { slotClear(); record(['undo', { r: 'تم حذف الفاتورة المعلقة', a: sg.rec && sg.rec.total, by: who() }, Date.now()]); } }
+      else if (sg.k === 'line' && w.__nxDel) { var f = w.__nxDel; w.__nxDel = null; f.run(); ok = true; slotClear(); record(['undo', { r: f.msg, a: f.a, by: who() }, Date.now()]); }
+    } catch (er) { ok = false; }
+    return ok ? 'ok' : 'fail';
+  }
+  function undoSlot() { // this cashier's own newest undoable action, only while it can still be undone (no day totals, nothing of anybody else's)
+    var sg = slotGet(); if (!sg || !/^(clear|return|held)$/.test(sg.k)) return null;
+    if (sg.by && sg.by !== who()) return null;
+    if (sg.k === 'return' && !(w.novaSales && (w.novaSales.returns() || []).some(function (x) { return x.id === sg.id; }))) return null;
+    if (sg.k === 'clear' && !(sg.snap && w.__nxRestoreCart)) return null;
+    if (sg.k === 'held' && !(sg.rec && w.__nxHeldRestore)) return null;
+    return sg;
+  }
+  function undoBar() {
+    var pg = d.body && d.body.dataset.activePage || 'sale', bar = $('nxUndoBar'), sg = pg === 'sale' && !purchOpen() ? undoSlot() : null;
+    if (!sg) { if (bar) bar.remove(); return; }
+    var key = sg.k + '|' + sg.at + '|' + (en() ? 'e' : 'a'); if (bar && bar.getAttribute('data-k') === key) return;
+    if (!bar) {
+      bar = d.createElement('div'); bar.id = 'nxUndoBar'; bar.setAttribute('role', 'status'); bar.dir = en() ? 'ltr' : 'rtl'; d.body.appendChild(bar);
+      bar.addEventListener('click', function (e) {
+        if (!e.target.closest('[data-nx-undo]')) return; var s2 = undoSlot(); if (!s2) { sched(); return; }
+        var rs = runUndo(s2), tt = typeof w.showToast === 'function' ? w.showToast : null;
+        if (tt) tt(rs === 'busy' ? T('فيه فاتورة شغالة دلوقتي: خلّصها أو امسحها الأول وبعدين تراجع.', 'There is an invoice in progress: finish or clear it first, then undo.') : rs === 'ok' ? (s2.k === 'clear' ? T('رجعت الفاتورة بأصنافها وطريقة الدفع.', 'The invoice is back with its items and payment.') : T('تم التراجع.', 'Undone.')) : T('تعذر التراجع.', 'Could not undo.'));
+        sched();
+      });
+    }
+    bar.setAttribute('data-k', key);
+    bar.innerHTML = '<span>' + T('آخر عملية قابلة للتراجع: ', 'Last undoable action: ') + '<b>' + E((KIND[sg.k] || [sg.k, sg.k])[en() ? 1 : 0]) + '</b> ' + E(sg.ref || '') + (sg.a != null && isFinite(Number(sg.a)) ? ' — <bdi>' + M(sg.a) + CUR() + '</bdi>' : '') + '</span><button type="button" class="btn btn-secondary" data-nx-undo>' + T('تراجع', 'Undo') + '</button>';
+  }
+  /* delivery: cash with the drivers and driver management are owner-only; the cashier keeps the counts and the operational states */
+  function dlvGate() {
+    var v = $('novaDlvView'); if (!v || v.hidden) return;
+    var bl = blind(), su = $('nxDlvUnlock');
+    if (!bl) { if (su) su.remove(); return; }
+    [].forEach.call(v.querySelectorAll('.dlv-cust,[data-dlv-act=settle],[data-dlv-form=settle],[data-dlv-act=add-driver],[data-dlv-form=driver],.dlv-sec-h .dlv-link'), function (e) { e.remove(); });
+    [].forEach.call(v.querySelectorAll('.dlv-drv-meta span'), function (s) { if (/معاه|Holds/.test(s.textContent)) s.remove(); });
+    if (!su) {
+      var rail = v.querySelector('.dlv-rail'), k = rail && rail.querySelector('.dlv-kpis'); if (!rail) return;
+      su = d.createElement('div'); su.id = 'nxDlvUnlock'; su.className = 'nx-su';
+      su.innerHTML = '<span>' + T('العهدة مع الطيارين وإضافة الطيارين لصاحب / مدير: بتظهر بعد الاعتماد.', 'Cash with the drivers and adding drivers are for the owner / manager: shown after approval.') + '</span><button type="button" class="btn btn-secondary">' + T('اعتماد صاحب / مدير', 'Owner / manager approval') + '</button>';
+      su.querySelector('button').addEventListener('click', function () { askOwner(LB.drv).then(function (ok) { if (ok && w.novaDelivery && w.novaDelivery.load) w.novaDelivery.load(); }); });
+      rail.insertBefore(su, k ? k.nextSibling : rail.firstChild);
+    }
+  }
+  d.addEventListener('submit', function (e) { // what the owner did with the drivers is logged under his approval
+    var f = e.target && e.target.closest && e.target.closest('#novaDlvView [data-dlv-form]'); if (!f) return;
+    var k = f.getAttribute('data-dlv-form'), nm = f.querySelector('[name=name]'), am = f.querySelector('[name=amount]');
+    if (k === 'driver') record(['drv', { r: T('إضافة طيار: ', 'Driver added: ') + (nm ? nm.value.trim() : ''), by: who(), ap: mgrNow() ? '' : lastAp }, Date.now()]);
+    else if (k === 'settle') record(['drv', { r: T('استلام نقدية من طيار', 'Cash received from a driver'), a: am ? Number(String(am.value).replace(',', '.')) : null, by: who(), ap: mgrNow() ? '' : lastAp }, Date.now()]);
+  }, true);
+  /* held-invoice delete needs the owner / manager (resume stays with the cashier) */
+  var heldBusy = 0;
+  function heldAsk(t) {
+    if (heldBusy) return; heldBusy = 1;
+    var id = t.getAttribute('data-held-delete') || t.getAttribute('data-rail-delete'), rec = null;
+    try { rec = (J('nova-rx-held-invoices-v1', []) || []).filter(function (x) { return x && x.id === id; })[0]; } catch (e) {}
+    var nm = rec ? String(rec.saleNumber || rec.tmp || rec.id) : '', tot = rec && rec.total != null ? M(rec.total) + CUR() : '—', by = rec && rec.by ? rec.by : '—';
+    askAct(T('حذف فاتورة معلّقة', 'Delete a held invoice'), T('حذف الفاتورة المعلّقة ' + nm + '\nالمبلغ: ' + tot + ' — الكاشير: ' + by + '\nمحتاج اعتماد صاحب أو مدير غير الكاشير الحالي.', 'Delete held invoice ' + nm + '\nAmount: ' + tot + ' — cashier: ' + by + '\nNeeds an owner / manager other than the current cashier.'), 'held-delete').then(function (ap) {
+      heldBusy = 0; if (!ap) return;
+      pendingHeldAp = ap.approvedBy; byp = 1; try { t.click(); } finally { byp = 0; pendingHeldAp = ''; }
+    });
+  }
+  /* credit limit: the field is locked for the cashier; setting / raising a limit needs one approval and is logged */
+  var limTok = null, limAsk = 0;
+  function limLock() {
+    var f = $('novaQrLimit'); if (!f) return;
+    if (!blind() || (limTok && Date.now() < limTok.until)) { if (f.dataset.nxLock) { f.removeAttribute('readonly'); f.removeAttribute('tabindex'); delete f.dataset.nxLock; } return; }
+    if (f.dataset.nxLock) return;
+    f.dataset.nxLock = '1'; f.readOnly = true; f.tabIndex = -1; f.value = ''; f.placeholder = T('من غير حد ائتمان — بيتحدد باعتماد صاحب', 'No credit limit — set with owner approval');
+  }
+  function limPrompt(e) {
+    var f = e.target; if (!f || f.id !== 'novaQrLimit' || !f.dataset.nxLock) return;
+    e.preventDefault(); if (e.type === 'focusin') f.blur(); if (limAsk) return; limAsk = 1;
+    askAct(T('حد الائتمان للعميل', 'Customer credit limit'), T('تحديد حد ائتمان للعميل محتاج اعتماد صاحب أو مدير غير الكاشير الحالي.', 'Setting a credit limit needs an owner / manager other than the current cashier.'), 'credit-limit').then(function (ap) {
+      limAsk = 0; if (!ap) return; limTok = { ap: ap.approvedBy, until: Date.now() + 3 * 60 * 1000 }; limLock(); f.focus();
+    });
+  }
+  d.addEventListener('mousedown', limPrompt, true); d.addEventListener('focusin', limPrompt, true);
+  function limWrap() {
+    var C = w.novaCreditLimit; if (!C || C.__nx35 || typeof C.setLimit !== 'function') return;
+    C.__nx35 = 1; var sl = C.setLimit;
+    C.setLimit = function (id, value, by) {
+      var tk = limTok && Date.now() < limTok.until ? limTok : null;
+      if (blind() && !tk) throw new Error('approval');
+      var res = sl.apply(this, arguments);
+      try {
+        var cs = J('nova-rx-demo-customers-v1', []) || [], c = cs.filter(function (x) { return String(x.id) === String(id); })[0];
+        record(['limit', { r: (c ? c.name : String(id)) + ' → ' + (res == null ? T('من غير حد', 'no limit') : M(res) + CUR()), a: res, by: who(), ap: tk ? tk.ap : (mgrNow() ? '' : lastAp) }, Date.now()]);
+      } catch (e) {}
+      if (tk) limTok = null;
+      return res;
+    };
+  }
 
   /* ---------- R32 3. preview-only test data: one product per stock state (never on the real pharmacy link) ---------- */
   function seedPreview() {
@@ -576,7 +702,7 @@
   function pass() {
     pend = 0;
     try { if (!wrapped) wrapped = wrapCore() && wrapDone(); } catch (e) {}
-    try { wrapDone(); decRows(); decCustomer(); decPicker(); decHeader(); decInvoices(); decReceipt(); logButton(); retMenu(); gatePage(); var sr = w.novaShiftReady && w.novaShiftReady(), sk = sr ? sr.ok + '|' + sr.name : ''; if (sk !== lastSR) { lastSR = sk; if (w.__nxPaintGo) w.__nxPaintGo(); } } catch (e) { /* decoration must never break the sale screen */ }
+    try { wrapDone(); decRows(); decCustomer(); decPicker(); decHeader(); decInvoices(); decReceipt(); logButton(); retMenu(); undoBar(); dlvGate(); limLock(); limWrap(); gatePage(); var sr = w.novaShiftReady && w.novaShiftReady(), sk = sr ? sr.ok + '|' + sr.name : ''; if (sk !== lastSR) { lastSR = sk; if (w.__nxPaintGo) w.__nxPaintGo(); } } catch (e) { /* decoration must never break the sale screen */ }
   }
   function sched() { if (!pend) pend = requestAnimationFrame(pass); }
   function boot() {
@@ -627,5 +753,5 @@
     + '#nxActLog table{width:100%;border-collapse:collapse;font-size:14px}#nxActLog th,#nxActLog td{padding:6px 8px;text-align:start;border-bottom:1px solid #343b44;vertical-align:top}#nxActLog th{color:#9eacb9;font-weight:600}'
     + '#nxActLog .nx-al-x{margin-top:12px;min-height:44px}'
     + '#nxActLog .nx-al-undo{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:8px 12px;border:1px solid #c9a54a;border-radius:10px;font-size:14px}#nxActLog .nx-al-undo button{min-height:44px}';
-  css += CSS34; var st = d.createElement('style'); st.id = 'nxOwnerCtlCss'; st.textContent = css; d.head.appendChild(st);
+  css += CSS34 + CSS35; var st = d.createElement('style'); st.id = 'nxOwnerCtlCss'; st.textContent = css; d.head.appendChild(st);
 })();
