@@ -1,3 +1,4 @@
+// SUPERSEDED IN PART (R22): address field is now beside the pay column (not over the delivery button); hold/held buttons are drawn disabled at zero (not hidden); qty-1 price is shown.
 // FANBOY-R21 (Nova 12th verdict, hat = الكاشير المستعجل 7/10, sale screen, ALL defects in one round): real mouse + keyboard at FB_W x FB_H (1366 and 1920 are the acceptance sizes).
 // Attack 1: ZERO movement of confirm / delivery / receipt / remaining row while the discount (percent, amount, reason) and the other pay methods open, apply and close; no clipping or overlap; a typed cash amount is never overwritten.
 // Attack 2: new customer in one form (name shows, Enter saves, focus back on the search), delivery needs an address (confirm says why), «آجل» in one press, hold in one press + restore in two, sale numbers only at confirmation in order, receipt closes with Enter and the next sale needs no mouse.

@@ -24,17 +24,17 @@ var PKEY = 'nova-rx-active-pay-v1', saved0 = null; try { saved0 = JSON.parse(loc
 var NAMES = { cash: 'نقدي', card: 'بطاقة', credit: 'آجل', wallet: 'محفظة' }, manual = false, want = 0, busy = 0, box = d.createElement('div'), H = d.documentElement, cb = $('btnCheckout'), gt = $('displayGrandTotal');
 box.id = 'nxPayAdd';
 box.innerHTML = '<div class="nx-pp-list">' +
-['cash', 'card', 'credit', 'wallet'].map(function (k) { return '<div class="nx-pp-row" data-k="' + k + '"><label for="nxP_' + k + '">' + NAMES[k] + '</label><input id="nxP_' + k + '" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">' + (k === 'credit' ? '<button type="button" id="nxPayCust">اختر عميل</button>' : '') + '</div>'; }).join('') +
+['cash', 'card', 'credit', 'wallet'].map(function (k) { return '<div class="nx-pp-row" data-k="' + k + '"><label for="nxP_' + k + '">' + NAMES[k] + '</label><input id="nxP_' + k + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">' + (k === 'credit' ? '<button type="button" id="nxPayCust">اختر عميل</button>' : '') + '</div>'; }).join('') +
 '</div><div id="nxPayRem"></div><div class="nx-pp-wsub" id="nxPayWsub" hidden><div class="nx-wseg" role="group" aria-label="نوع المحفظة"><button type="button" data-w="wallet">محفظة كاش</button><button type="button" data-w="instapay">إنستاباي</button></div></div><div hidden id="nxPayHid"></div>';
 var ft = d.querySelector('#nxSaleBar .invoice-footer'); if (!ft || !cb) return; ft.appendChild(box);
 var wsub = $('nxPayWsub'), kind = $('inputWalletKind'), wref = $('inputWalletRef'); if (kind) $('nxPayHid').appendChild(kind); if (wref) $('nxPayHid').appendChild(wref); wsub.appendChild(box.querySelector('.nx-pp-row[data-k=wallet]'));
-['wallet', 'instapay'].forEach(function (w) { var r = d.createElement('div'); r.className = 'nx-pp-row nx-pp-w'; r.dataset.k = 'wallet'; r.dataset.w = w; r.innerHTML = '<label for="nxW_' + w + '">' + (w === 'wallet' ? 'محفظة كاش' : 'إنستاباي') + '</label><input id="nxW_' + w + '" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">'; box.querySelector('.nx-pp-list').appendChild(r); });
+['wallet', 'instapay'].forEach(function (w) { var r = d.createElement('div'); r.className = 'nx-pp-row nx-pp-w'; r.dataset.k = 'wallet'; r.dataset.w = w; r.innerHTML = '<label for="nxW_' + w + '">' + (w === 'wallet' ? 'محفظة كاش' : 'إنستاباي') + '</label><input id="nxW_' + w + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">'; box.querySelector('.nx-pp-list').appendChild(r); });
 var plist = box.querySelector('.nx-pp-list'), mr = d.createElement('div'); mr.className = 'nx-pp-row nx-pp-moreRow'; mr.innerHTML = '<button type="button" id="nxPayMore">طرق تانية</button>';
 plist.insertBefore(mr, plist.querySelector('.nx-pp-row[data-k=cash]').nextSibling);
 var pop = d.createElement('div'); pop.id = 'nxPayPop'; plist.appendChild(pop);
 ['card', 'credit'].forEach(function (k) { pop.appendChild(plist.querySelector('.nx-pp-row[data-k=' + k + ']')); }); [].forEach.call(plist.querySelectorAll('.nx-pp-w'), function (r) { pop.appendChild(r); });
 pop.insertAdjacentHTML('beforeend', '<div id="nxPopRem" role="status"></div>');
-function popOpen(o) { plist.classList.toggle('nx-pop', !!o); if (o) { var c = $('nxP_card'); if (c) c.focus(); } else { var s = $('mainSearchInput'); if (s) s.focus(); } }
+function popOpen(o) { plist.classList.toggle('nx-pop', !!o); if (o && window.__nxFlyPlace) window.__nxFlyPlace(); if (o) { var c = $('nxP_card'); if (c) c.focus(); } else { var s = $('mainSearchInput'); if (s) s.focus(); } }
 $('nxPayMore').addEventListener('click', function () { popOpen(!plist.classList.contains('nx-pop')); });
 d.addEventListener('keydown', function (e) { if (!plist.classList.contains('nx-pop') || !(e.key === 'Escape' || (e.key === 'Enter' && pop.contains(e.target)))) return; e.preventDefault(); e.stopPropagation(); popOpen(false); }, true);
 d.addEventListener('pointerdown', function (e) { if (plist.classList.contains('nx-pop') && !(e.target.closest && e.target.closest('.nx-pp-list'))) plist.classList.remove('nx-pop'); }, true);
@@ -42,6 +42,7 @@ d.addEventListener('focusin', function (e) { var t = e.target; if (t && t.id ===
 function wsync(e) { var t = e.target, r = t.closest && t.closest('.nx-pp-w'); if (!r) return; var w = r.dataset.w, wi = $('nxP_wallet');
 if (t.value !== '') { $('nxW_' + (w === 'wallet' ? 'instapay' : 'wallet')).value = ''; picked = true; if (sv.kind !== w) { sv.kind = w; if (kind) { kind.value = w; kind.dispatchEvent(new Event('change', { bubbles: true })); } } }
 wi.value = t.value; fire(wi); }
+box.addEventListener('input', function (e) { var t = e.target; if (!t || t.inputMode !== 'decimal' || t.tagName !== 'INPUT') return; var v = String(t.value).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/[٫،,]/g, '.'), m = /\d+(?:\.\d*)?|\.\d+/.exec(v), x = m ? m[0] : ''; if (m && /[^\d.\s]/.test(v)) x = x.replace(/\.$/, ''); if (x !== t.value) { t.value = x; try { t.setSelectionRange(x.length, x.length); } catch (er) {} } }, true);
 box.addEventListener('input', wsync); box.addEventListener('change', wsync);
 var picked = false, sv = { ref: '', kind: 'wallet' }; if (kind) kind.value = sv.kind;
 if (wref) wref.addEventListener('input', function () { sv.ref = wref.value; }); if (kind) kind.addEventListener('change', function () { sv.kind = kind.value; });
@@ -63,7 +64,7 @@ if (window.novaDlvNeed && window.novaDlvNeed()) return E ? 'Type the delivery ad
 var r = rem(); return r > 0 ? (E ? 'Remaining ' + r.toFixed(2) + ' EGP' : 'باقي ' + r.toFixed(2) + ' ج.م') : '';
 }
 function whyText(wi, w) { var m = /^(.*?)(\d[\d.,]* (?:ج\.م|EGP))$/.exec(w); wi.textContent = ''; if (m) { wi.appendChild(d.createTextNode(m[1])); var b = d.createElement('bdi'); b.dir = 'ltr'; b.textContent = m[2]; wi.appendChild(b); } else wi.textContent = w; }
-function paintGo() { var w = why(), wi = cb.querySelector('.nx-why'); if (w) { if (!wi) { wi = d.createElement('i'); wi.className = 'nx-why'; cb.appendChild(wi); } if (wi.textContent !== w) whyText(wi, w); cb.setAttribute('data-why', w); } else cb.removeAttribute('data-why'); if (w && !cb.disabled) cb.setAttribute('aria-disabled', 'true'); else cb.removeAttribute('aria-disabled'); }
+function paintGo() { var w = why(), wi = cb.querySelector('.nx-why'), nm = cb.querySelector('.nx-go'), EN = false; try { EN = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} if (!nm) { nm = d.createElement('b'); nm.className = 'nx-go'; cb.insertBefore(nm, cb.firstChild); } if (nm.textContent !== (EN ? 'Confirm sale' : 'تأكيد البيع')) nm.textContent = EN ? 'Confirm sale' : 'تأكيد البيع'; if (w) { if (!wi) { wi = d.createElement('i'); wi.className = 'nx-why'; cb.appendChild(wi); } if (wi.textContent !== w) whyText(wi, w); cb.setAttribute('data-why', w); } else cb.removeAttribute('data-why'); if (w && !cb.disabled) cb.setAttribute('aria-disabled', 'true'); else cb.removeAttribute('aria-disabled'); }
 window.__nxPaintGo = paintGo; d.addEventListener('input', function (e) { if (e.target && (e.target.id === 'nxDiscWhy' || e.target.id === 'nxDlvAddr')) paintGo(); }, true);
 var pingT = 0;
 function ping() { var t = Date.now(); if (t - pingT < 250) return; pingT = t; cb.classList.remove('nx-ping'); void cb.offsetWidth; cb.classList.add('nx-ping'); setTimeout(function () { cb.classList.remove('nx-ping'); }, 400); }
