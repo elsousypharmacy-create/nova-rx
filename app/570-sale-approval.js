@@ -65,6 +65,13 @@
         err.textContent = '';
         var name = ov.querySelector('#novaSaUser').value.trim();
         if (!name) { err.textContent = T('اكتب اسم المعتمد', 'Type the approver name'); return; }
+        /* R32 (owner): the approver is a REAL name and another person than the cashier who is selling (a one-word name equal to the first word of the other counts as the same person) */
+        var cn = ''; try { cn = String((root.novaWho && root.novaWho()) || ''); } catch (e) {}
+        if (root.novaRealName && !root.novaRealName(name)) { err.textContent = T('اكتب اسم المعتمد الحقيقي (مش اسم عام)', 'Type the approver\'s real name (not a generic label)'); return; }
+        if (cn && root.novaNameKey) {
+          var ka = root.novaNameKey(name), kc = root.novaNameKey(cn), wa = ka.split(' '), wc = kc.split(' ');
+          if (ka === kc || (wa.length === 1 && wa[0] === wc[0]) || (wc.length === 1 && wc[0] === wa[0])) { err.textContent = T('المعتمد لازم يكون شخص غير الكاشير الحالي (' + cn + ')', 'The approver must be someone other than the current cashier (' + cn + ')'); return; }
+        }
         var why = strict ? String((ov.querySelector('#novaSaWhy') || {}).value || '').trim() : '';
         if (strict && !hasAcc) { err.textContent = T('مفيش حساب مدير: الموافقة غير ممكنة', 'No manager account: approval is not possible'); return; }
         if (strict && why.length < 3) { err.textContent = T('اكتب سبب التجاوز (3 حروف على الأقل)', 'Write the reason (at least 3 characters)'); return; }

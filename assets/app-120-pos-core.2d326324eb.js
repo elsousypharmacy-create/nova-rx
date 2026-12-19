@@ -1103,11 +1103,11 @@ if (pendingUndo.sale !== activeSaleNumber || elements.checkoutModal.classList.co
 const u = pendingUndo; pendingUndo = null; window.__nxDel = null;
 clearTimeout(u.timer);
 u.toast && u.toast.remove();
-u.restore();
+u.restore(); if (u.msg) act('undo', { r: u.msg, a: u.meta && u.meta.a });
 showToast("تم التراجع.");
 return true;
 }
-function showUndoToast(msg, restore, onExpire, silent) {
+function showUndoToast(msg, restore, onExpire, silent, meta) {
 expireUndo(); window.__nxDel = null;
 if (silent) { pendingUndo = { restore, onExpire, toast: null, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 6000) }; return; }
 showToast(msg, "info", true);
@@ -1121,7 +1121,7 @@ btn.title = "Ctrl+Z";
 btn.style.cssText = "margin-inline-start:8px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:4px;padding:2px 10px;cursor:pointer;font:inherit;min-height:24px";
 btn.addEventListener("click", () => { runUndo(); elements.mainSearchInput.focus(); });
 toast.appendChild(btn);
-pendingUndo = { restore, onExpire, toast, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 9000) };
+pendingUndo = { restore, onExpire, toast, msg: String(msg).replace(/<[^>]*>/g, ""), meta, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 9000) };
 }
 document.addEventListener("keydown", e => {
 const ae = document.activeElement;
@@ -1129,7 +1129,7 @@ if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.value && !
 if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "z" || e.key === "Z")) {
 const pg = document.body.dataset.activePage || "", f = window.__nxDel;
 if (pendingUndo && pendingUndo.page === pg) { e.preventDefault(); runUndo(); }
-else if (!pendingUndo && f && f.sale === activeSaleNumber && f.page === pg) { e.preventDefault(); window.__nxDel = null; f.run(); showToast("تم التراجع."); }
+else if (!pendingUndo && f && f.sale === activeSaleNumber && f.page === pg) { e.preventDefault(); window.__nxDel = null; f.run(); act('undo', { r: f.msg, a: f.a }); showToast("تم التراجع."); }
 }
 }, true);
 new MutationObserver(() => { if (pendingUndo && pendingUndo.page !== (document.body.dataset.activePage || "")) expireUndo(); }).observe(document.body, { attributes: true, attributeFilter: ["data-active-page"] });
@@ -1210,12 +1210,7 @@ return;
 }
 
 if (state.mode === "CUSTOMER") {
-const normalize = window.novaNormAr || (value => value.toLowerCase());
-const q = normalize(query);
-const phone = /^[+٠-٩۰-۹0-9 ()-]+$/.test(query) ? custPhoneDigits(query) : "";
-const matches = DEMO_CUSTOMERS.filter(c =>
-normalize(c.name).includes(q) || (phone && custPhoneDigits(c.phone).includes(phone))
-);
+const matches = custFind(query);
 const newPhone = !matches.length && isNewCustomerPhone(query);
 const products = matches.length || newPhone ? [] : searchProducts(query).slice(0, 40);
 if (products.length) renderProductSuggestions(products);
@@ -1228,20 +1223,20 @@ renderProductSuggestions(searchProducts(query).slice(0, 40));
 function custPhoneDigits(value) {
 return String(value ?? "").replace(/[٠-٩۰-۹]/g, d => String(d.charCodeAt(0) - (d < '۰' ? 0x660 : 0x6f0))).replace(/[^0-9]/g, "");
 }
+const custNm = s => String(s == null ? '' : s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6f0).replace(/[^a-z0-9\u0621-\u064A]+/g, ' ').trim();
+const custPh = v => { let d = custPhoneDigits(v).replace(/^00/, ''); if (d.length >= 11 && d.startsWith('20')) d = d.slice(2); return d.replace(/^0+/, ''); };
+const custFind = q0 => { const q = String(q0 || '').trim(); if (!q) return []; const qp = /^[+٠-٩۰-۹0-9 ()-]+$/.test(q) ? custPh(q) : '', tk = custNm(q).split(' ').filter(Boolean); return DEMO_CUSTOMERS.filter(c => { const n = custNm(c.name); return (tk.length && (tk.every(x => n.includes(x)) || n.replace(/ /g, '').includes(tk.join('')))) || (qp && custPh(c.phone).includes(qp)); }); };
 function isNewCustomerPhone(query) {
 const q = String(query || "").trim();
 if (!/^[+٠-٩۰-۹0-9 ()-]+$/.test(q)) return false;
 const p = custPhoneDigits(q);
 if (p.length < 9 || p.length > 15) return false;
-if (DEMO_CUSTOMERS.some(c => custPhoneDigits(c.phone) === p)) return false;
+if (DEMO_CUSTOMERS.some(c => custPh(c.phone) === custPh(q))) return false;
 return !findExactBarcodeProduct(q);
 }
 window.novaCustomerPicker = {
 search(query) {
-const q0 = String(query || "").trim(); if (!q0) return [];
-const normalize = window.novaNormAr || (value => value.toLowerCase());
-const q = normalize(q0), phone = /^[+٠-٩۰-۹0-9 ()-]+$/.test(q0) ? custPhoneDigits(q0) : "";
-return DEMO_CUSTOMERS.filter(c => normalize(c.name).includes(q) || (phone && custPhoneDigits(c.phone).includes(phone)));
+return custFind(query);
 },
 isNewPhone: q => isNewCustomerPhone(q),
 attach(c) { if (c) attachCustomer(c); },
@@ -2053,13 +2048,14 @@ const act = (k, d) => (window.__nxQ || (window.__nxQ = [])).push([k, d, Date.now
 function removeLineNow(lineRef) {
 const target = findCartLine(lineRef);
 if (!target) return;
-act('line', { n: dispName(target.name), q: target.qty, a: Math.round(((Number(target.price) || 0) * (Number(target.qty) || 0) - (Number(target.discount) || 0)) * 100) / 100 });
+const lineAmt = Math.round(((Number(target.price) || 0) * (Number(target.qty) || 0) - (Number(target.discount) || 0)) * 100) / 100;
+act('line', { n: dispName(target.name), q: target.qty, a: lineAmt });
 const snap = snapshotCart(), ix = state.invoiceLines.indexOf(target), cp = JSON.parse(JSON.stringify(target));
 state.invoiceLines = state.invoiceLines.filter(l => l !== target);
 if (!state.invoiceLines.length) { state.coupon = ''; state.percentDiscount = state.fixedDiscount = 0; elements.inputPercentDiscount.value = elements.inputFixedDiscount.value = ""; }
 renderInvoice();
-showUndoToast((novaEn() ? "Removed " : "اتحذف ") + "<bdi>" + escH(dispName(target.name)) + "</bdi> ×" + target.qty, () => restoreCart(snap));
-window.__nxDel = { sale: activeSaleNumber, page: document.body.dataset.activePage || "", run: () => { if (state.invoiceLines.length) { state.invoiceLines.splice(Math.min(ix, state.invoiceLines.length), 0, cp); renderInvoice(); elements.mainSearchInput.focus(); } else restoreCart(snap); } };
+showUndoToast((novaEn() ? "Removed " : "اتحذف ") + "<bdi>" + escH(dispName(target.name)) + "</bdi> ×" + target.qty, () => restoreCart(snap), null, false, { a: lineAmt });
+window.__nxDel = { msg: (novaEn() ? "Removed " : "اتحذف ") + dispName(target.name) + " ×" + target.qty, a: lineAmt, sale: activeSaleNumber, page: document.body.dataset.activePage || "", run: () => { if (state.invoiceLines.length) { state.invoiceLines.splice(Math.min(ix, state.invoiceLines.length), 0, cp); renderInvoice(); elements.mainSearchInput.focus(); } else restoreCart(snap); } };
 }
 
 const salePolicy = {
@@ -2147,7 +2143,7 @@ activeInvoiceDialog = { overlay, close: closeDialog };
 }
 function executeClearInvoice(showUndo = true) {
 const snap = showUndo ? snapshotCart() : null;
-if (showUndo) act('clear', { n: state.invoiceLines.length, a: recalculateFinancials().grandTotal });
+const clearAmt = recalculateFinancials().grandTotal; if (showUndo) act('clear', { n: state.invoiceLines.length, a: clearAmt });
 state.invoiceLines = [];
 state.coupon = '';
 state.percentDiscount = 0;
@@ -2155,7 +2151,7 @@ state.fixedDiscount = 0;
 elements.inputPercentDiscount.value = "";
 elements.inputFixedDiscount.value = "";
 renderInvoice();
-if (showUndo) showUndoToast(novaEn() ? "Invoice cleared" : "تم مسح الفاتورة", () => restoreCart(snap));
+if (showUndo) showUndoToast(novaEn() ? "Invoice cleared" : "تم مسح الفاتورة", () => restoreCart(snap), null, false, { a: clearAmt });
 elements.mainSearchInput.focus();
 }
 function clearInvoice(alreadySaved = false) {
@@ -3813,7 +3809,7 @@ catch (_) { showToast('Unable to save held invoices on this device.', 'error'); 
 }
 function renderHeldInvoices() {
 heldCount.textContent = heldInvoices.length;
-heldList.innerHTML = heldInvoices.length ? heldInvoices.map(x => `<div class="nova-held-row"><div class="nova-held-meta"><strong>${heldEscape(x.saleNumber || x.tmp || x.id)} · ${heldEscape(x.customerName || (novaEn() ? 'Walk-in' : 'عميل نقدي'))}</strong><small>${heldEscape(window.NovaFmt.formatDateTime(x.created))}${x.total != null ? ' · ' + Number(x.total).toFixed(2) + (novaEn() ? ' EGP' : ' ج.م') : ''}${x.by ? ' · ' + heldEscape(x.by) : ''} · ${novaEn() ? x.lines.length + (x.lines.length === 1 ? ' item' : ' items') : window.NovaFmt.pluralItems(x.lines.length)}</small></div><div class="nova-held-row-actions"><button type="button" data-held-resume="${heldEscape(x.id)}">${novaEn() ? 'Resume' : 'استرجاع'}</button><button type="button" class="nova-held-delete" data-held-delete="${heldEscape(x.id)}">${novaEn() ? 'Delete' : 'حذف'}</button></div></div>`).join('') : '<div style="text-align:center;color:#a9b9c6;padding:18px 6px;font-size:12px">' + (novaEn() ? 'No held invoices' : 'لا توجد فواتير معلقة') + '</div>';
+heldList.innerHTML = heldInvoices.length ? heldInvoices.map(x => `<div class="nova-held-row"><div class="nova-held-meta"><strong>${heldEscape(x.saleNumber || x.tmp || x.id)} · ${heldEscape(x.customerName || (novaEn() ? 'Walk-in' : 'عميل نقدي'))}</strong><small>${heldEscape(window.NovaFmt.formatDateTime(x.created))}${x.total != null ? ' · ' + Number(x.total).toFixed(2) + (novaEn() ? ' EGP' : ' ج.م') : ''}${x.by ? ' · ' + heldEscape(x.by) : ''}${x.total == null || !x.by ? ' · <b class="nx-miss">' + (novaEn() ? 'amount / cashier not recorded' : x.total == null && !x.by ? 'مبلغ/كاشير غير مسجل' : x.total == null ? 'مبلغ غير مسجل' : 'كاشير غير مسجل') + '</b>' : ''} · ${novaEn() ? x.lines.length + (x.lines.length === 1 ? ' item' : ' items') : window.NovaFmt.pluralItems(x.lines.length)}</small></div><div class="nova-held-row-actions"><button type="button" data-held-resume="${heldEscape(x.id)}">${novaEn() ? 'Resume' : 'استرجاع'}</button><button type="button" class="nova-held-delete" data-held-delete="${heldEscape(x.id)}">${novaEn() ? 'Delete' : 'حذف'}</button></div></div>`).join('') : '<div style="text-align:center;color:#a9b9c6;padding:18px 6px;font-size:12px">' + (novaEn() ? 'No held invoices' : 'لا توجد فواتير معلقة') + '</div>';
 }
 function holdCurrentInvoice() {
 if (!state.invoiceLines.length) { showToast('Add products before holding an invoice.'); return; }
@@ -3842,7 +3838,7 @@ if (!saveHeldInvoices(heldInvoices.filter(x => x.id !== id))) return;
 act('held', { r: record.saleNumber || record.tmp || record.id, a: record.total, w: record.by, n: record.lines.length });
 showUndoToast('تم حذف الفاتورة المعلقة',
 () => { const have = heldInvoices.filter(x => x.id !== id); const idx = Math.min(before.findIndex(x => x.id === id), have.length); have.splice(idx, 0, record); saveHeldInvoices(have); },
-() => { window.novaPay.cancel(record, 'parked-deleted'); });
+() => { window.novaPay.cancel(record, 'parked-deleted'); }, false, { a: record.total });
 return;
 }
 if (state.invoiceLines.length && !confirm(novaEn() ? 'Replace the current invoice? Unsaved items will be lost.' : 'استبدال الفاتورة المفتوحة؟ الأصناف اللي فيها هتضيع.')) return;

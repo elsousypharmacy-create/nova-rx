@@ -73,6 +73,7 @@
   // owner 2026-12-18: ONE reason why the sale can't be confirmed (empty = valid = green). Shown inside the grey confirm button.
   function why() {
     var E = false; try { E = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {}
+    var SR = window.novaShiftReady && window.novaShiftReady(); if (SR && !SR.ok) return E ? 'Open the shift with your first name' : 'افتح الوردية باسمك الأول'; // R32: no open shift with a real cashier name = no sale
     var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) return E ? 'Add an item first' : 'ضيف صنف الأول';
     var sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0;
     if (sub > 0 && !(tot() > 0)) return E ? 'Discount is more than the total' : 'خصم أكبر من الإجمالي';

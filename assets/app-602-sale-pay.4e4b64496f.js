@@ -64,6 +64,7 @@ function setv(id, v) { var e = $(id); e.value = v > 0 ? v.toFixed(2) : ''; fire(
 function rem() { return Math.round((tot() - others() - (manual ? n('cash') : 0)) * 100) / 100; }
 function why() {
 var E = false; try { E = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {}
+var SR = window.novaShiftReady && window.novaShiftReady(); if (SR && !SR.ok) return E ? 'Open the shift with your first name' : 'افتح الوردية باسمك الأول';
 var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) return E ? 'Add an item first' : 'ضيف صنف الأول';
 var sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0;
 if (sub > 0 && !(tot() > 0)) return E ? 'Discount is more than the total' : 'خصم أكبر من الإجمالي';

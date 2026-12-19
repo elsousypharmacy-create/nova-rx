@@ -18,6 +18,27 @@ var DENOMS = [
 ];
 var handledClosings = {};
 
+var GENERIC = ['كاشير', 'كاشيرة', 'الكاشير', 'كاشير1', 'مستخدم', 'المستخدم', 'مستخدم الجهاز ده', 'مستخدم الجهاز', 'موظف', 'الموظف', 'مدير', 'المدير', 'مالك', 'المالك', 'صاحب', 'صاحب الصيدلية', 'صيدلي', 'الصيدلي', 'ضيف', 'تجربة', 'تجريبي', 'اختبار', 'تست', 'عام', 'اسم', 'بدون اسم', 'cashier', 'casher', 'user', 'admin', 'administrator', 'owner', 'manager', 'staff', 'employee', 'guest', 'test', 'tester', 'demo', 'default', 'pharmacist', 'name', 'noname', 'unknown'];
+function nameKey(s) {
+return String(s == null ? '' : s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A')
+.replace(/[^a-z\u0621-\u064A]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+var sal = function (k) { return k.split(' ').map(function (x) { return x.replace(/^\u0627\u0644(?=.{2,})/, ''); }).join(' '); };
+var GKEYS = GENERIC.map(function (g) { return sal(nameKey(g)); });
+function realName(n) {
+var k = sal(nameKey(n)); if (k.replace(/ /g, '').length < 2) return false;
+if (GKEYS.indexOf(k) >= 0) return false;
+if (/^(.)\1+$/.test(k.replace(/ /g, ''))) return false;
+return !k.split(' ').every(function (x) { return GKEYS.indexOf(x) >= 0; });
+}
+window.novaNameKey = nameKey; window.novaRealName = realName;
+function shiftReady() {
+var st = getState(), cl = readJson(CLOSINGS_KEY, []), lastAt = Array.isArray(cl) && cl.length ? (Number(cl[cl.length - 1].at) || 0) : 0;
+var open = !!(st.openedAt && !(Math.max(Number(st.closedAt) || 0, lastAt) >= Number(st.openedAt)));
+return { open: open, name: String(st.cashier || ''), ok: open && realName(st.cashier) };
+}
+window.novaShiftReady = shiftReady;
+
 function isEn() {
 try { return localStorage.getItem(LANG_KEY) === 'en'; } catch (e) { return false; }
 }
@@ -103,7 +124,7 @@ var out = [], add = function (n) { n = String(n || '').trim(); if (n.length >= 2
 try { var u = window.novaAuth && window.novaAuth.current && window.novaAuth.current(); if (u) add(u.name); } catch (e) {}
 try { var a = window.novaAuth && window.novaAuth.accounts && window.novaAuth.accounts(); (a || []).forEach(function (x) { add(x && x.name); }); } catch (e) {}
 var sv = readJson(NAMES_KEY, []); (Array.isArray(sv) ? sv : []).forEach(add);
-return out.slice(0, 8);
+return out.filter(realName).slice(0, 8);
 }
 function rememberName(n) {
 var sv = readJson(NAMES_KEY, []); sv = (Array.isArray(sv) ? sv : []).filter(function (x) { return x !== n; }); sv.unshift(n); writeJson(NAMES_KEY, sv.slice(0, 8));
@@ -116,7 +137,7 @@ return false;
 }
 var num = Number(amount), nm = String(cashierName || '').trim();
 if (!isFinite(num) || num < 0) return false;
-if (nm.length < 2) return false;
+if (!realName(nm)) return false;
 num = Math.round((num + Number.EPSILON) * 100) / 100;
 var st = getState();
 var lastCls = readJson(CLOSINGS_KEY, []);
@@ -239,8 +260,8 @@ var actions = el('div', { className: 'nso-actions', style: 'display:flex;gap:8px
 var btnCancel = el('button', { type: 'button', className: 'btn btn-secondary', style: 'min-height:56px;flex:1;font-size:17px;' }, t('cancel'));
 var btnOk = el('button', { type: 'submit', className: 'btn btn-primary', style: 'min-height:56px;flex:2;font-size:17px;', disabled: 'disabled' }, t('openBtn'));
 btnCancel.addEventListener('click', m.close);
-var sync = function () { btnOk.disabled = String(input.value).trim() === '' || who.length < 2; };
-whoIn.addEventListener('input', function () { who = String(whoIn.value || '').trim(); chips.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('btn-primary'); x.classList.add('btn-secondary'); }); errEl.textContent = ''; sync(); });
+var sync = function () { btnOk.disabled = String(input.value).trim() === '' || !realName(who); };
+whoIn.addEventListener('input', function () { who = String(whoIn.value || '').trim(); chips.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.classList.remove('btn-primary'); x.classList.add('btn-secondary'); }); errEl.textContent = (who.length >= 2 && !realName(who)) ? (isEn() ? 'This is not a real name: type your own name' : 'ده مش اسم حقيقي: اكتب اسمك إنت') : ''; sync(); });
 input.addEventListener('input', function () {
 errEl.textContent = '';
 input.removeAttribute('aria-invalid');
@@ -256,7 +277,7 @@ input.setAttribute('aria-invalid', 'true');
 input.focus();
 return;
 }
-if (who.length < 2) { errEl.textContent = isEn() ? 'Choose or type the cashier name' : 'اختار اسم الكاشير أو اكتبه'; return; }
+if (!realName(who)) { errEl.textContent = isEn() ? 'Type your real name (not «cashier» / a generic label)' : 'اكتب اسمك الحقيقي (مش «كاشير» ولا اسم عام)'; return; }
 window.__nxOpenToSale = !navigator.webdriver || localStorage.getItem('nova-ux1212') === 'on';
 if (openShift(v, who)) m.close(); else window.__nxOpenToSale = 0;
 });
