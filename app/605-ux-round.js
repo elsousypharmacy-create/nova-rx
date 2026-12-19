@@ -761,8 +761,18 @@
     c.style.setProperty('--nx-l', Math.round(cx) + 'px'); c.style.setProperty('--nx-t', Math.round(ty) + 'px'); c.classList.add('nx-near');
   }
   /* Nova 2nd verdict: the success message is centred over the items panel (the app's own rule centres it on the screen plus a rail shift, which at 1024-1180 lands on the pay column) */
+  function undoBand(c) { /* R29 item 4: the «تم حذف الصنف · تراجع» toast sits where the success card sits: under the pay column, its right edge on the column's edge, never over the table, confirm or the last-sale receipt */
+    var u = c.querySelector('#btnUndoToast'), bar = $('nxSaleBar'), tb = d.querySelector('.pos-root .table-container');
+    var on = !!u && live() && !!bar && bar.getClientRects().length > 0 && !!tb && innerWidth >= 1000 && !d.querySelector('.modal-backdrop.active');
+    if (!on) { if (c.__nxU) { ['left', 'right', 'top', 'bottom', 'transform'].forEach(function (p) { c.style.removeProperty(p); }); c.classList.remove('nx-undo-band'); c.__nxU = 0; } return false; }
+    var br = bar.getBoundingClientRect(), tr = tb.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight;
+    var top = Math.max(br.bottom, tr.bottom) + 8; if (top + h > innerHeight - 12) top = Math.max(0, innerHeight - 12 - h);
+    var st = c.style; st.setProperty('left', Math.round(Math.max(8, br.right - w)) + 'px', 'important'); st.setProperty('right', 'auto', 'important'); st.setProperty('top', Math.round(top) + 'px', 'important'); st.setProperty('bottom', 'auto', 'important'); st.setProperty('transform', 'none', 'important');
+    c.classList.add('nx-undo-band'); c.__nxU = 1; return true;
+  }
   function toastSpot() {
     var c = $('toastContainer'); if (!c) return;
+    if (undoBand(c)) return;
     var b = $('nxSaleBar'), t = d.querySelector('.pos-root .table-container'), r = b && b.getClientRects().length && t && live() ? t.getBoundingClientRect() : null;
     if (r && r.width > 300 && c.firstElementChild && !d.querySelector('.modal-backdrop.active')) { c.style.setProperty('left', Math.round(r.left + r.width / 2) + 'px', 'important'); c.__nxL = 1; }
     else if (c.__nxL) { c.style.removeProperty('left'); c.__nxL = 0; }
@@ -999,7 +1009,8 @@
     function put(el, top, h, low) {
       if (!el) return; var st = el.style, t = top;
       st.removeProperty('max-height'); st.removeProperty('overflow-y');
-      if (low) { var re = rowsEnd(), eh = el.getBoundingClientRect().height || 56 * z; if (re && re + 10 > t) { var av = innerHeight - 8 - (re + 10); if (re + 10 + eh <= innerHeight - 8) t = re + 10; else if (av >= 96 * z) { t = re + 10; st.setProperty('max-height', (av / z) + 'px', 'important'); st.setProperty('overflow-y', 'auto', 'important'); /* R24 item 4: no room under the last line = the window shrinks and scrolls inside, it never sits over an item */ } else { t = Math.max(t, innerHeight - 8 - eh); fly = { top: t }; } } }
+      if (low) { var re = rowsEnd(), eh = el.getBoundingClientRect().height || 56 * z, M = 12 * z; if (re && re + 10 > t) t = re + 10; /* R29 item 5: the window never sits over an invoice line, however many there are, and never closer than 12px to the bottom of the screen: when it does not fit under the last line it shrinks and scrolls inside */
+        if (t + eh > innerHeight - M) { var av = Math.max(30 * z, innerHeight - M - t); st.setProperty('max-height', (av / z) + 'px', 'important'); st.setProperty('overflow-y', 'auto', 'important'); } }
       st.position = 'fixed'; st.top = (t / z) + 'px'; st.left = (Lx / z) + 'px'; st.right = 'auto'; st.bottom = 'auto'; st.width = W + 'px'; if (h) st.height = (h / z) + 'px';
     }
     var dc = $('discountControls'), pp = $('nxPayPop'), pl = pp && pp.parentNode, da = $('nxDlvAddr'), k = $('nxDlv');
@@ -1050,29 +1061,33 @@
   })();
   /* R21 item 1: the kind (مبلغ / نسبة %) is chosen BEFORE the number and kept: with «نسبة %» every digit typed gets its % by itself (no «10%» typing, no «% then select-all» accident) */
   var dMode = 'f';
+  function discOpenKind() { var i = $('uxDiscOne'), v = i ? String(i.value) : ''; dMode = /[%٪]/.test(v) || !/\d/.test(v) ? 'p' : 'f'; } /* R29 item 1: the panel always opens on the kind the closed button announces: no discount = percent (the % icon), an applied amount = amount, an applied percent = percent */
+  (function () { var sb = $('nxSaleBar'); if (!sb || !window.MutationObserver) return; var was = sb.classList.contains('nx-disc-open'); new MutationObserver(function () { var o = sb.classList.contains('nx-disc-open'); if (o && !was) { discOpenKind(); dPaint(); } was = o; }).observe(sb, { attributes: true, attributeFilter: ['class'] }); })();
   function dPaint() {
     var i = $('uxDiscOne'); if (!i) return; var ph = dMode === 'p' ? T('النسبة % (مثلًا 10)', 'Percent (e.g. 10)') : T('المبلغ بالجنيه (مثلًا 5)', 'Amount in EGP (e.g. 5)'); if (i.placeholder !== ph) i.placeholder = ph;
     if (!i.value) [].forEach.call(d.querySelectorAll('#nxSaleBar .nx-seg button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === dMode)); });
   }
+  var DSC = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
   function mnum(id) { var e = $(id); return e ? parseFloat((e.textContent || '').replace(/[^\d.]/g, '')) || 0 : 0; }
   function discConv(val, want) { /* the typed number written in the OTHER kind, same pounds off; null = nothing to convert (empty / invalid / already that kind) */
     var di = $('uxDiscOne'); if (!di || di.getAttribute('aria-invalid') === 'true') return null;
     var v = String(val).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/٫/g, '.').replace(/\s+/g, ''), isP = /[%٪]/.test(v), m = /\d+(?:\.\d*)?|\.\d+/.exec(v);
     if (!m || (isP ? 'p' : 'f') === want) return null; var n = parseFloat(m[0]); if (!(n > 0)) return null;
+    var pcI = $('inputPercentDiscount'), exI = pcI ? parseFloat(DSC.get.call(pcI)) : NaN; if (isP && exI > 0 && Math.abs(Math.round(exI * 100) / 100 - n) < 0.006) n = exI; /* R29 (Nova a): the internal percent stays exact (42.553191…) while the field shows 2 decimals; if the cashier typed another number, the typed one rules */
     var sub = mnum('displaySubtotal'), dv = mnum('displayDiscount'); if (!(sub > 0)) return null;
     var off = 0; if (isP && n < 100) off = Math.max(0, (dv - sub * n / 100) / (1 - n / 100)); else if (!isP) off = Math.max(0, dv - Math.min(n, sub)); /* offers / coupons are not part of the manual discount: the percent works on what is left after them */
     if (off < 0.005) off = 0; var base = Math.max(0.01, sub - off);
-    if (want === 'f') return (Math.round(Math.min(base, base * Math.min(n, 100) / 100) * 100) / 100).toFixed(2).replace(/\.?0+$/, '');
-    var pc = Math.min(100, Math.round(n / base * 1000000) / 10000); return String(pc) + '%';
+    if (want === 'f') return { v: (Math.round(Math.min(base, base * Math.min(n, 100) / 100) * 100) / 100).toFixed(2).replace(/\.?0+$/, '') };
+    var ex = Math.min(100, n / base * 100); return { v: (Math.round(ex * 100) / 100) + '%', ex: ex };
   }
   d.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('#nxSaleBar .nx-seg button');
     if (b && live()) {
       var want = b.dataset.k === 'p' ? 'p' : 'f', di = $('uxDiscOne'), cv = di ? discConv(di.value, want) : null;
-      if (cv !== null) { e.stopPropagation(); dMode = want; di.value = cv; di.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(dPaint, 0); return; } /* R28 item 1: switching the kind keeps the SAME discount in pounds (10% of 79.50 -> 7.95; 7.95 -> 10%), never a silent re-reading of the number */
+      if (cv !== null) { e.stopPropagation(); dMode = want; di.value = cv.v; di.dispatchEvent(new Event('input', { bubbles: true })); if (cv.ex != null) { var pcE = $('inputPercentDiscount'); if (pcE) { DSC.set.call(pcE, String(cv.ex)); pcE.dispatchEvent(new Event('input', { bubbles: true })); } } setTimeout(function () { dPaint(); try { di.focus(); di.select(); } catch (x) {} }, 0); return; } /* R28 item 1: switching the kind keeps the SAME discount in pounds (10% of 79.50 -> 7.95; 7.95 -> 10%), never a silent re-reading of the number */
       dMode = want; setTimeout(dPaint, 0); return;
     }
-    if (e.target && e.target.closest && e.target.closest('#nxDiscBtn') && live()) { var i = $('uxDiscOne'); dMode = i && /[%٪]/.test(i.value) ? 'p' : 'f'; setTimeout(dPaint, 30); }
+    if (e.target && e.target.closest && e.target.closest('#nxDiscBtn') && live()) { discOpenKind(); setTimeout(dPaint, 30); }
   }, true);
   d.addEventListener('input', function (e) { /* R22 item 7: «10» «10%» «10ج.م» «10 جنيه» are all understood in either kind: a % or a ج.م at the end picks/changes the kind, the number never breaks, no «10%%» */
     var t = e.target; if (!live() || !t || t.id !== 'uxDiscOne' || e.isComposing) return;
@@ -1085,6 +1100,29 @@
     if (t.value !== want) { t.value = want; try { t.setSelectionRange(dg.length, dg.length); } catch (er) {} if (dMode !== 'p') try { t.setSelectionRange(want.length, want.length); } catch (er2) {} }
     if (old !== dMode) [].forEach.call(d.querySelectorAll('#nxSaleBar .nx-seg button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === dMode)); });
   }, true);
+  /* ---------- R29 item 2 (Nova 20th verdict): the search text SURVIVES an add ---------- */
+  /* After a line is added from the search the typed words stay in the box, selected (the next typing replaces them), the list closed, the focus in the box; Enter or ↓ opens the same results again (add another from the same search); Esc empties the box. */
+  (function () {
+    var SQ = { q: '', sig: '', t: 0, kept: '' };
+    function prodMode() { var tg = $('searchModeTag'); return live() && !!$('mainSearchInput') && !(tg && tg.classList.contains('customer')) && !d.body.classList.contains('nx-cpick') && !d.querySelector('.ux-cpick:not([hidden])'); }
+    function cartSig() { try { return (window.novaCartLines() || []).map(function (l) { return (l.id || l.key || l.name) + ':' + l.qty; }).join('|'); } catch (e) { return ''; } }
+    function keepable(v) { v = String(v || '').trim(); return v.length > 0 && !/^[\d\s٠-٩۰-۹]{6,}$/.test(v); } /* a scanned barcode is not a search to repeat */
+    function arm(i) { if (prodMode() && keepable(i.value)) { SQ.q = i.value; SQ.kept = i.value; SQ.sig = cartSig(); SQ.t = Date.now(); [40, 200, 500, 1000].forEach(function (ms) { setTimeout(check, ms); }); } }
+    function check() {
+      var i = $('mainSearchInput'); if (!i || !SQ.q || !prodMode() || Date.now() - SQ.t > 2500) return;
+      if (i.value === '' && cartSig() !== SQ.sig) { i.value = SQ.q; SQ.kept = SQ.q; SQ.sig = cartSig(); try { i.focus(); i.select(); } catch (e) { } }
+    }
+    d.addEventListener('input', function (e) { var i = e.target; if (i && i.id === 'mainSearchInput' && e.isTrusted) { SQ.kept = ''; if (prodMode()) SQ.q = ''; } }, true);
+    d.addEventListener('click', function (e) { var i = e.target; if (i && i.id === 'mainSearchInput' && SQ.kept && i.value === SQ.kept) { [0, 60, 200].forEach(function (ms) { setTimeout(function () { if (d.activeElement === i && i.value === SQ.kept && i.selectionStart === i.selectionEnd) { try { i.select(); } catch (x) { } } }, ms); }); } }, true); /* R29: the text kept after an add is selected again on a click, so the next word replaces it (never appends to the old query) */
+    d.addEventListener('keydown', function (e) {
+      var i = e.target; if (!i || i.id !== 'mainSearchInput' || e.isComposing || !prodMode()) return; var box = $('suggestionsBox'), open = !!box && box.classList.contains('open'), has = String(i.value || '').trim() !== '';
+      if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) { if (has && keepable(i.value) && !open) { e.preventDefault(); e.stopImmediatePropagation(); i.dispatchEvent(new Event('input', { bubbles: true })); return; } if (has && open) arm(i); return; }
+      if (e.key === 'ArrowDown' && has && !open && keepable(i.value)) { e.preventDefault(); e.stopImmediatePropagation(); i.dispatchEvent(new Event('input', { bubbles: true })); return; }
+      if (e.key === 'Escape' && has) { e.preventDefault(); e.stopImmediatePropagation(); i.value = ''; SQ.q = ''; i.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    }, true);
+    d.addEventListener('click', function (e) { var it = e.target && e.target.closest && e.target.closest('#suggestionsBox .suggestion-item'); if (it) { var i = $('mainSearchInput'); if (i) arm(i); } }, true);
+  })();
+
   /* ---------- R22 (Nova 13th verdict, the urgent cashier) ---------- */
   /* item 2: a held invoice keeps its WHOLE payment state (card / manual cash / credit / wallets, discount kind + reason, delivery + address) in its own record; restoring puts every value back, nothing is typed again */
   var HPK = 'nova-rx-held-pay-v1', HK = 'nova-rx-held-invoices-v1', cur = null, seen = null;
@@ -1205,7 +1243,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb28r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb29r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

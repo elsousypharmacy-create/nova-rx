@@ -195,7 +195,7 @@ inp.setAttribute('aria-label',en()?'Invoice discount: 10% for percent, 5 for pou
 var D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
 function digits(s){var o='';for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c>=0x660&&c<=0x669)o+=String.fromCharCode(c-0x630);else if(c>=0x6F0&&c<=0x6F9)o+=String.fromCharCode(c-0x6C0);else if(c===0x66B)o+='.';else if(c===0x2C||c===0x60C)o+='';else o+=s.charAt(i)}return o}
 function show(){var p=parseFloat(D.get.call(pc))||0,f=parseFloat(D.get.call(fx))||0;
-if(document.activeElement!==inp){inp.value=p>0?p+'%':(f>0?String(f):'');inp.setAttribute('aria-invalid','false')}
+if(document.activeElement!==inp){inp.value=p>0?(Math.round(p*100)/100||p)+'%':(f>0?String(f):'');inp.setAttribute('aria-invalid','false')}
 var k=p>0?(en()?'percent':'نسبة'):f>0?(en()?'EGP':'ج.م'):'';if(kind.textContent!==k)kind.textContent=k;}
 var busy=false;
 function setBoth(p,f){busy=true;try{

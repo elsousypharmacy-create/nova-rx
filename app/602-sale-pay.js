@@ -43,7 +43,8 @@
   plist.insertBefore(dn, mr);
   dn.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button[data-den],button[data-exact]'); if (!b || !(tot() > 0)) return; var c = $('nxP_cash'); c.value = b.hasAttribute('data-exact') ? need().toFixed(2) : b.getAttribute('data-den');
-    c.dispatchEvent(new Event('input', { bubbles: true })); var s = $('mainSearchInput'); if (s) s.focus();
+    exactNow = b.hasAttribute('data-exact'); exactVal = exactNow ? need() : 0; /* R29 item 3: «مضبوط» follows the invoice until a number is typed by hand */
+    autoBusy = 1; c.dispatchEvent(new Event('input', { bubbles: true })); autoBusy = 0; var s = $('mainSearchInput'); if (s) s.focus();
   });
   /* R21 (Nova 12th verdict): card / credit / wallets live in ONE overlay under «طرق تانية» (the list keeps its height, nothing below it moves); «آجل» takes the remaining amount in one press */
   var pop = d.createElement('div'); pop.id = 'nxPayPop'; plist.appendChild(pop);
@@ -89,7 +90,14 @@
     setv('inputCardAmount', n('card')); setv('inputCreditAmount', cust() ? n('credit') : 0); setv('nxWalletAmt', n('wallet'));
     var c = $('inputCashReceived'); c.value = (manual ? n('cash') : 0).toFixed(2); fire(c);
   }
+  var exactNow = false, exactVal = 0, autoBusy = 0;
+  function exactFollow() { /* R29 item 3: the last payment was «مضبوط» and nothing was typed after it: a changed total moves the cash to the new total (remaining stays 0.00, confirm stays enabled); a typed number is never touched */
+    if (!exactNow || !manual || autoBusy) return; var c = $('nxP_cash'), nv = need(); if (!(nv > 0)) return;
+    if (Math.abs(n('cash') - exactVal) > 0.004) { exactNow = false; return; } if (Math.abs(nv - exactVal) < 0.005) return;
+    exactVal = nv; autoBusy = 1; c.value = nv.toFixed(2); fire(c); autoBusy = 0;
+  }
   function render() {
+    exactFollow();
     var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = r; /* R27 item 1: nothing typed = the whole total is still to pay, and confirm says so too */ 
     if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = tot() > 0 ? (PE ? 'Not paid yet' : 'لسه ما اتدفعش') : ''; /* R26 item 7: on an empty invoice (total 0) there is no payment message at all */ } // R25 item 4: an empty box says it is NOT paid yet (never the total); the row below then shows the whole total as «المتبقي» (confirm on an empty form = all cash, unchanged)
     $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
@@ -104,10 +112,10 @@
     re.className = 'nx-sum ' + (rd > 0 ? 'nx-short' : rd < 0 ? 'nx-change' : '');
     paintGo();
   }
-  function reset() { manual = false; picked = false; plist.classList.remove('nx-pop'); if (window.__nxWp) window.__nxWp();
+  function reset() { manual = false; exactNow = false; picked = false; plist.classList.remove('nx-pop'); if (window.__nxWp) window.__nxWp();
     ['cash', 'card', 'credit', 'wallet'].forEach(function (k) { $('nxP_' + k).value = ''; }); [].forEach.call(box.querySelectorAll('.nx-pp-w input'), function (x) { x.value = ''; }); if (wref) wref.value = ''; sv.ref = ''; render(); }
   box.addEventListener('input', function (e) {
-    var row = e.target.closest && e.target.closest('.nx-pp-row'); if (!row) return;
+    var row = e.target.closest && e.target.closest('.nx-pp-row'); if (!row) return; if (!autoBusy) exactNow = false; /* anything typed by hand ends «مضبوط» */
     manual = row.dataset.k === 'cash' ? e.target.value !== '' : manual; render();
   });
   // owner red-team 2026-12-18 (hat 2 #3): the typed amounts (cash / card / credit / wallets) and the discount reason are kept with the unfinished invoice; after a refresh they come back and a notice says the invoice was restored

@@ -36,7 +36,8 @@ dn.innerHTML = [20, 50, 100, 200].map(function (v) { return '<button type="butto
 plist.insertBefore(dn, mr);
 dn.addEventListener('click', function (e) {
 var b = e.target.closest && e.target.closest('button[data-den],button[data-exact]'); if (!b || !(tot() > 0)) return; var c = $('nxP_cash'); c.value = b.hasAttribute('data-exact') ? need().toFixed(2) : b.getAttribute('data-den');
-c.dispatchEvent(new Event('input', { bubbles: true })); var s = $('mainSearchInput'); if (s) s.focus();
+exactNow = b.hasAttribute('data-exact'); exactVal = exactNow ? need() : 0;
+autoBusy = 1; c.dispatchEvent(new Event('input', { bubbles: true })); autoBusy = 0; var s = $('mainSearchInput'); if (s) s.focus();
 });
 var pop = d.createElement('div'); pop.id = 'nxPayPop'; plist.appendChild(pop);
 ['card', 'credit'].forEach(function (k) { pop.appendChild(plist.querySelector('.nx-pp-row[data-k=' + k + ']')); }); [].forEach.call(plist.querySelectorAll('.nx-pp-w'), function (r) { pop.appendChild(r); });
@@ -79,7 +80,14 @@ function push() {
 setv('inputCardAmount', n('card')); setv('inputCreditAmount', cust() ? n('credit') : 0); setv('nxWalletAmt', n('wallet'));
 var c = $('inputCashReceived'); c.value = (manual ? n('cash') : 0).toFixed(2); fire(c);
 }
+var exactNow = false, exactVal = 0, autoBusy = 0;
+function exactFollow() {
+if (!exactNow || !manual || autoBusy) return; var c = $('nxP_cash'), nv = need(); if (!(nv > 0)) return;
+if (Math.abs(n('cash') - exactVal) > 0.004) { exactNow = false; return; } if (Math.abs(nv - exactVal) < 0.005) return;
+exactVal = nv; autoBusy = 1; c.value = nv.toFixed(2); fire(c); autoBusy = 0;
+}
 function render() {
+exactFollow();
 var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = r; 
 if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = tot() > 0 ? (PE ? 'Not paid yet' : 'لسه ما اتدفعش') : ''; }
 $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
@@ -92,10 +100,10 @@ if (mb && mb.textContent !== (ms || 'طرق تانية')) mb.textContent = ms ||
 re.className = 'nx-sum ' + (rd > 0 ? 'nx-short' : rd < 0 ? 'nx-change' : '');
 paintGo();
 }
-function reset() { manual = false; picked = false; plist.classList.remove('nx-pop'); if (window.__nxWp) window.__nxWp();
+function reset() { manual = false; exactNow = false; picked = false; plist.classList.remove('nx-pop'); if (window.__nxWp) window.__nxWp();
 ['cash', 'card', 'credit', 'wallet'].forEach(function (k) { $('nxP_' + k).value = ''; }); [].forEach.call(box.querySelectorAll('.nx-pp-w input'), function (x) { x.value = ''; }); if (wref) wref.value = ''; sv.ref = ''; render(); }
 box.addEventListener('input', function (e) {
-var row = e.target.closest && e.target.closest('.nx-pp-row'); if (!row) return;
+var row = e.target.closest && e.target.closest('.nx-pp-row'); if (!row) return; if (!autoBusy) exactNow = false;
 manual = row.dataset.k === 'cash' ? e.target.value !== '' : manual; render();
 });
 function savePay() { try { var L = window.novaCartLines && window.novaCartLines(); if (!(L && L.length)) { localStorage.removeItem(PKEY); return; } localStorage.setItem(PKEY, JSON.stringify({ cash: $('nxP_cash').value, card: $('nxP_card').value, credit: $('nxP_credit').value, wallet: $('nxW_wallet').value, instapay: $('nxW_instapay').value, total: tot().toFixed(2) })); } catch (e) {} }

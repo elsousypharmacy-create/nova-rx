@@ -65,10 +65,10 @@ const inside = (a, c, m = 1) => a && c && a.l >= c.l - m && a.r <= c.r + m;
 const noOverlap = (a, b) => a && b && (a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1);
 const pay = async () => { for (let t = 0; t < 4; t++) { const c = page.locator('#nxP_cash'); await c.click(); await page.waitForTimeout(150); await page.keyboard.press('Control+A'); await page.keyboard.type('500', { delay: 20 }); await page.waitForTimeout(350); if (await page.locator('#btnCheckout').getAttribute('aria-disabled') !== 'true') break; } const n0 = await nSales(); await page.locator('#btnCheckout').click({ timeout: 8000 }); await page.waitForFunction(n => window.novaSales.list().length > n, n0, { timeout: 8000 }); await page.waitForTimeout(300); };
 const lastNos = n => page.evaluate(n => window.novaSales.list().slice().sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || String(a.number).localeCompare(String(b.number))).slice(-n).map(x => x.number), n);
-await page.mouse.click(5, 300); await page.waitForTimeout(500);// ---------- R28 helpers ----------
+await page.mouse.click(5, 300); await page.waitForTimeout(500);// ---------- R29 helpers ----------
 const SHOTS_DIR = SHOTS || ''; const shotN = async n => { if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/r28-${n}-${W}.png` }); };
 const fmt = n => Math.round(n * 10) / 10;
-const A8 = [[], [], [], [], []]; const at = (i, n, c, d = '') => { A8[i].push(!!c); console.log((c ? 'PASS ' : 'FAIL ') + `[attack ${i + 1}] ` + n + (d ? '  ' + d : '')); };
+const A8 = [[], [], [], [], [], []]; const at = (i, n, c, d = '') => { A8[i].push(!!c); console.log((c ? 'PASS ' : 'FAIL ') + `[attack ${i + 1}] ` + n + (d ? '  ' + d : '')); };
 const cdpS = await ctx.newCDPSession(page);
 const AR = { 'م': 'KeyM', 'ح': 'KeyH', 'د': 'KeyO', 'أ': 'KeyH', 'س': 'KeyS', 'ي': 'KeyD', 'ع': 'KeyU', 'ل': 'KeyG' };
 const keyChar = async ch => { if (/[0-9]/.test(ch) || ch === ' ') { await page.keyboard.press(ch === ' ' ? 'Space' : ch); return; } await cdpS.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: ch, code: AR[ch] || 'KeyA', windowsVirtualKeyCode: 65 }); await cdpS.send('Input.dispatchKeyEvent', { type: 'char', text: ch, key: ch, code: AR[ch] || 'KeyA', windowsVirtualKeyCode: 65 }); await cdpS.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ch, code: AR[ch] || 'KeyA', windowsVirtualKeyCode: 65 }); };
@@ -118,7 +118,7 @@ at(0, 'the pressed kind button follows the switch (p -> f -> p)', /p:true/.test(
 // 1b: amount first (10), then to percent and back; plus two odd numbers
 await newInv(); const h0 = await gt(); await mclick('#nxDiscBtn'); await page.waitForTimeout(450); await switchTo('f'); await page.keyboard.press('Control+A'); await page.keyboard.type('10', { delay: 70 }); await page.waitForTimeout(500);
 const hF1 = await gt(); await switchTo('p'); const hP1 = await gt(); await shotN('a1-amount-to-pct'); await switchTo('f'); const hF2 = await gt(); await switchTo('p'); const hP2 = await gt(); await switchTo('f'); const hF3 = await gt();
-const expPct = String(Math.min(100, Math.round(10 / h0.sub * 1000000) / 10000)) + '%';
+const expPct = String(Math.min(100, Math.round(10 / h0.sub * 10000) / 100)) + '%';
 at(0, 'amount 10 of ' + h0.sub.toFixed(2) + ' switched to «نسبة»: the field becomes ' + expPct + ' and the total does not change; back to «جنيه» gives 10 again  [' + [hF1.val, hP1.val, hF2.val, hP2.val, hF3.val].join(' -> ') + ' | totals ' + [hF1.tot, hP1.tot, hF2.tot, hP2.tot, hF3.tot].join(' | ') + ']', hF1.val === '10' && hP1.val === expPct && hF2.val === '10' && hF3.val === '10' && [hP1, hF2, hP2, hF3].every(x => x.tot === hF1.tot && x.dsc === hF1.dsc), JSON.stringify({ hF1, hP1, hF2 }));
 for (const [kind, num] of [['p', '33.33'], ['f', '7.25'], ['p', '12.5']]) {
   await newInv(); await mclick('#nxDiscBtn'); await page.waitForTimeout(450); await switchTo(kind); await page.keyboard.press('Control+A'); await page.keyboard.type(num, { delay: 60 }); await page.waitForTimeout(500);
