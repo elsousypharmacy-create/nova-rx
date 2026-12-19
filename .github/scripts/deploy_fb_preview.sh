@@ -65,10 +65,12 @@ for try in 1 2 3 4 5 6; do
     curl -sS --max-time 30 -H "User-Agent: nova-smoke" -H "Cache-Control: no-cache" "$URL$a" >> "$WORK/all.txt" || true
   done
   MISSING=""
-  for m in nxDiscBtn 'عميل نقدي' nxPayMore 'قبل الخصم' nxDiscWhy nxAcctBar nxStockKnown strip-off; do grep -q "$m" "$WORK/all.txt" || MISSING="$MISSING $m"; done
+  for m in nxDiscBtn 'عميل نقدي' nxPayMore 'قبل الخصم' nxAcctBar nxStockKnown strip-off; do grep -q "$m" "$WORK/all.txt" || MISSING="$MISSING $m"; done
+  # owner decision 2026-12-19 08:52 («متطلبش سبب للخصم»): the discount-reason box is GONE, so the smoke proves its ABSENCE instead of asking for it
+  for m in nxDiscWhy novaDiscWhy; do ! grep -q "$m" "$WORK/all.txt" || MISSING="$MISSING (must-be-absent:$m)"; done
   [ -z "$MISSING" ] && break
   say "smoke try $try: markers missing:$MISSING (new version still spreading); waiting"; sleep 15
 done
 [ -z "$MISSING" ] || die "smoke: markers missing:$MISSING"
-say "SMOKE ok: R4 + R6 + R7 markers present in shell + assets"
+say "SMOKE ok: R4 + R6 + R7 markers present in shell + assets; discount-reason box absent"
 say "DEPLOYED $SCRIPT_NAME at $URL (nova-rx-preview untouched)"

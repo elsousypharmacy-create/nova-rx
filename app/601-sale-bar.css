@@ -1418,7 +1418,8 @@ html body #nxCustLine .ux-cpick-list .ux-cpick-newc:not(#u0#u1#u2#u3#u4#u5#u6#u7
 /* FANBOY-R27 (Nova's eighteenth verdict, sale screen) — items 1-8. Generated block: edit the template, not by hand. */
 /* 1) five quick buttons: 20 50 100 200 «مضبوط» — same size, shape and height */
 html.nx-sale-bar body #nxPayAdd .nx-pp-den:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){gap:6px!important;padding:6px 8px!important}
-html.nx-sale-bar body #nxPayAdd .nx-pp-den>button[data-exact]:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){font:700 14px Cairo,sans-serif!important;letter-spacing:0;white-space:nowrap}
+/* R28 item 3: «مضبوط» is as big and as heavy as the digits (17px 700) and takes the room its word needs (own width, 12px side margins); the four digit buttons share the rest equally, so nothing is squeezed or clipped */
+html.nx-sale-bar body #nxPayAdd .nx-pp-den>button[data-exact]:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){font:700 17px Cairo,sans-serif!important;letter-spacing:0;white-space:nowrap;flex:0 0 auto!important;min-width:84px!important;padding:0 14px!important;overflow:visible!important;text-overflow:clip!important}
 /* 2) the unit slot is reserved in EVERY row (silent and empty when the item has no unit): −/qty/+/× stay on one vertical line */
 html.nx-sale-bar body .pos-root #invoiceTableBody tr[data-id] .qty-control>.nova-frac-btn.nx-one-unit:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){display:inline-flex!important;visibility:hidden!important;pointer-events:none!important;width:52px!important;min-width:52px!important;max-width:52px!important;margin-inline-start:8px!important;flex:none!important}
 html.nx-sale-bar body .pos-root #invoiceTableBody tr[data-id] .qty-control>.nova-frac-btn:not(.nx-one-unit):not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){width:52px!important;min-width:52px!important;max-width:52px!important;flex:none!important}
@@ -1446,7 +1447,15 @@ html body #suggestionsBox .sugg-primary:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u
 html body #suggestionsBox .nx-unk-note:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26),html body #suggestionsBox .nx-clash-note:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){padding:0 16px!important;font-size:14px!important;line-height:1.25!important}
 html body #suggestionsBox .nx-more-hint:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){min-height:24px!important;height:24px!important;font-size:14px!important}
 /* 8) the sale-done card: slim (52px) so it fits in the free band under the table; fixed position = nothing is pushed */
-html body #novaSaleDone:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){padding:3px 14px!important;gap:12px!important;border-radius:12px!important}
+/* R28 item 5: tall enough for the 26px amount line WITH its descenders (the tail of «ج» in «ج.م» was cut by the card's bottom edge): no clipping, 8px breathing room, slightly roomier line heights */
+html body #novaSaleDone:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){padding:9px 14px!important;gap:12px!important;border-radius:12px!important;overflow:visible!important;align-items:center!important}
+html body #novaSaleDone .nsd-change b:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){line-height:1.45!important;overflow:visible!important}
+html body #novaSaleDone .nsd-change small:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){line-height:1.4!important}
+html body #novaSaleDone .nsd-text b:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){line-height:1.4!important}
+html body #novaSaleDone .nsd-text small:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){line-height:1.4!important}
 html body #novaSaleDone .nsd-check:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26){width:36px!important;height:36px!important}
 /* 7) the disabled-delivery reason pill: still clearly disabled (dashed, grey) but readable (>= 4.5:1) */
 html.nx-sale-bar body #nxSaleBar #nxDlv.nx-blocked:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26)::after{color:#44505e!important}
+
+/* R28 item 1: the closed «خصم» button shows the % icon only for a PERCENT discount; an AMOUNT discount shows the cash icon */
+html.nx-sale-bar body #nxSaleBar #nxDiscBtn[data-k=f]:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26)::before{-webkit-mask:var(--i-cash) center/contain no-repeat!important;mask:var(--i-cash) center/contain no-repeat!important}

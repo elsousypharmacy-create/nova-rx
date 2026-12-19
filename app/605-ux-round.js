@@ -754,8 +754,8 @@
     var t = d.querySelector('.pos-root .table-container'), bar = $('nxSaleBar'), cf = $('btnCheckout'), r = t && live() && innerWidth >= 1000 ? t.getBoundingClientRect() : null;
     if (!r || r.width < 300 || !c.offsetWidth) return;
     var w = c.offsetWidth, h = c.offsetHeight, br = bar && bar.getClientRects().length ? bar.getBoundingClientRect() : null, fr = cf && cf.getClientRects().length ? cf.getBoundingClientRect() : null, cx, ty;
-    var bandTop = Math.max(r.bottom, br ? br.bottom : 0) + 4; /* R27 item 8: the card sits in the free band UNDER the table and the pay column (never over the lines, the search, or total / cash / confirm) */
-    if (bandTop + h <= innerHeight - 4) { cx = r.left + w / 2 + 4; ty = bandTop; }
+    var bandTop = Math.max(r.bottom, br ? br.bottom : 0) + 8; /* R27 item 8 / R28 item 5: the card sits in the free band UNDER the table and the pay column, its right edge on the pay column's right edge (the eye is on «تأكيد البيع», the card is right below it; never over the lines, the search, or total / cash / confirm) */
+    if (bandTop + h <= innerHeight - 4) { cx = br && br.right - w >= r.left ? br.right - w / 2 : r.left + w / 2 + 4; ty = bandTop; }
     else if (br && fr && br.left - 14 - w >= r.left - 8) { cx = br.left - 14 - w / 2; ty = Math.max(64, Math.min(fr.bottom - h, innerHeight - h - 12)); }
     else { cx = Math.max(r.left + w / 2 + 8, Math.min(r.left + r.width / 2, r.right - w / 2 - 8)); ty = Math.min(r.bottom - h - 16, innerHeight - h - 12); }
     c.style.setProperty('--nx-l', Math.round(cx) + 'px'); c.style.setProperty('--nx-t', Math.round(ty) + 'px'); c.classList.add('nx-near');
@@ -956,6 +956,7 @@
     dlvAddr(); holdBtns(); lastSale(); dPaint(); modeTag(); heldNow(); flyPlace(); if (pkOpen()) { pickFix(); if (window.__nxCplace) window.__nxCplace(); }
     var rw = $('discountRow'), dd = $('displayDiscount'), dv = dd ? parseFloat((dd.textContent || '').replace(/[^\d.]/g, '')) || 0 : 0, dOn = dv > 0 && !!rw && rw.style.display !== 'none', db = $('nxDiscBtn');
     var sbx = $('nxSaleBar'); if (sbx) sbx.classList.toggle('nx-has-disc', dOn); /* R27: the card keeps its place while a discount is applied */
+    if (db) { var du = $('uxDiscOne'), kk = dOn ? (du && /[%٪]/.test(du.value) ? 'p' : 'f') : ''; if ((db.getAttribute('data-k') || '') !== kk) { if (kk) db.setAttribute('data-k', kk); else db.removeAttribute('data-k'); } } /* R28 item 1: the % icon on the closed «خصم» button belongs to a PERCENT discount only; an amount shows the cash icon */
     if (db && !dOn && db.getAttribute('data-v')) { db.removeAttribute('data-v'); db.textContent = 'خصم'; } /* the invoice was cleared: no stale «خصم 2.00» on the button and no old reason in the box */
   }
   /* R21 item 4: delivery needs a typed address (prefilled from the customer when the record has one); the field sits exactly over the delivery button, so nothing moves; confirm says why while it is empty */
@@ -1053,8 +1054,24 @@
     var i = $('uxDiscOne'); if (!i) return; var ph = dMode === 'p' ? T('النسبة % (مثلًا 10)', 'Percent (e.g. 10)') : T('المبلغ بالجنيه (مثلًا 5)', 'Amount in EGP (e.g. 5)'); if (i.placeholder !== ph) i.placeholder = ph;
     if (!i.value) [].forEach.call(d.querySelectorAll('#nxSaleBar .nx-seg button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === dMode)); });
   }
+  function mnum(id) { var e = $(id); return e ? parseFloat((e.textContent || '').replace(/[^\d.]/g, '')) || 0 : 0; }
+  function discConv(val, want) { /* the typed number written in the OTHER kind, same pounds off; null = nothing to convert (empty / invalid / already that kind) */
+    var di = $('uxDiscOne'); if (!di || di.getAttribute('aria-invalid') === 'true') return null;
+    var v = String(val).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/٫/g, '.').replace(/\s+/g, ''), isP = /[%٪]/.test(v), m = /\d+(?:\.\d*)?|\.\d+/.exec(v);
+    if (!m || (isP ? 'p' : 'f') === want) return null; var n = parseFloat(m[0]); if (!(n > 0)) return null;
+    var sub = mnum('displaySubtotal'), dv = mnum('displayDiscount'); if (!(sub > 0)) return null;
+    var off = 0; if (isP && n < 100) off = Math.max(0, (dv - sub * n / 100) / (1 - n / 100)); else if (!isP) off = Math.max(0, dv - Math.min(n, sub)); /* offers / coupons are not part of the manual discount: the percent works on what is left after them */
+    if (off < 0.005) off = 0; var base = Math.max(0.01, sub - off);
+    if (want === 'f') return (Math.round(Math.min(base, base * Math.min(n, 100) / 100) * 100) / 100).toFixed(2).replace(/\.?0+$/, '');
+    var pc = Math.min(100, Math.round(n / base * 1000000) / 10000); return String(pc) + '%';
+  }
   d.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest && e.target.closest('#nxSaleBar .nx-seg button'); if (b && live()) { dMode = b.dataset.k === 'p' ? 'p' : 'f'; setTimeout(dPaint, 0); return; }
+    var b = e.target && e.target.closest && e.target.closest('#nxSaleBar .nx-seg button');
+    if (b && live()) {
+      var want = b.dataset.k === 'p' ? 'p' : 'f', di = $('uxDiscOne'), cv = di ? discConv(di.value, want) : null;
+      if (cv !== null) { e.stopPropagation(); dMode = want; di.value = cv; di.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(dPaint, 0); return; } /* R28 item 1: switching the kind keeps the SAME discount in pounds (10% of 79.50 -> 7.95; 7.95 -> 10%), never a silent re-reading of the number */
+      dMode = want; setTimeout(dPaint, 0); return;
+    }
     if (e.target && e.target.closest && e.target.closest('#nxDiscBtn') && live()) { var i = $('uxDiscOne'); dMode = i && /[%٪]/.test(i.value) ? 'p' : 'f'; setTimeout(dPaint, 30); }
   }, true);
   d.addEventListener('input', function (e) { /* R22 item 7: «10» «10%» «10ج.م» «10 جنيه» are all understood in either kind: a % or a ج.م at the end picks/changes the kind, the number never breaks, no «10%%» */
@@ -1188,7 +1205,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb27br1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb28r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);
