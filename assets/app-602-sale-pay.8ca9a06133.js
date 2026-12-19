@@ -61,7 +61,7 @@ function need() { return Math.max(0, Math.round((tot() - others()) * 100) / 100)
 function cust() { return !!window.novaAttachedCustomer; }
 function fire(e) { e.dispatchEvent(new Event('input', { bubbles: true })); }
 function setv(id, v) { var e = $(id); e.value = v > 0 ? v.toFixed(2) : ''; fire(e); }
-function rem() { return Math.round((tot() - others() - (manual ? n('cash') : 0)) * 100) / 100; }
+function rem() { var x = Math.round((tot() - others() - (manual ? n('cash') : 0)) * 100) / 100; return window.__nxDoor ? window.__nxDoor(x) : x; }
 function why() {
 var E = false; try { E = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {}
 var SR = window.novaShiftReady && window.novaShiftReady(); if (SR && !SR.ok) return E ? 'Open the shift with your first name' : 'افتح الوردية باسمك الأول';

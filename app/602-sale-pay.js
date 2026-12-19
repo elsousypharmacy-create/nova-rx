@@ -69,7 +69,7 @@
   function cust() { return !!window.novaAttachedCustomer; }
   function fire(e) { e.dispatchEvent(new Event('input', { bubbles: true })); }
   function setv(id, v) { var e = $(id); e.value = v > 0 ? v.toFixed(2) : ''; fire(e); }
-  function rem() { return Math.round((tot() - others() - (manual ? n('cash') : 0)) * 100) / 100; } /* R27 item 1: an empty cash box is NOT paid (it used to mean «all cash» and one press closed an unpaid sale); the quick «مضبوط» button fills the exact total */
+  function rem() { var x = Math.round((tot() - others() - (manual ? n('cash') : 0)) * 100) / 100; return window.__nxDoor ? window.__nxDoor(x) : x; } /* R27 item 1: an empty cash box is NOT paid (it used to mean «all cash» and one press closed an unpaid sale); the quick «مضبوط» button fills the exact total */
   // owner 2026-12-18: ONE reason why the sale can't be confirmed (empty = valid = green). Shown inside the grey confirm button.
   function why() {
     var E = false; try { E = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {}

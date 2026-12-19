@@ -153,8 +153,8 @@
     var no = ev && ev.detail && ev.detail.id, c = window.novaAttachedCustomer || null, sale = null;
     try { var l = window.novaSales.list() || []; for (var i = l.length - 1; i >= 0; i--) if (String(l[i].number) === String(no)) { sale = l[i]; break; } } catch (e) {}
     if (!sale) return;
-    // R38: cash/card/wallet/credit taken at the counter are already settled; the driver collects only what is still unpaid (0 for a fully paid or credit sale)
-    var toCollect = Math.max(0, (Number(sale.total) || 0) - (sale.tenders && sale.tenders.length ? sale.tenders.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0) : Number(sale.total) || 0));
+    // R39: the driver collects only the door part (sale.doorDue); 0 for a fully paid or credit sale
+    var toCollect = Number(sale.doorDue) || 0;
     var job = { invoiceId: sale.id, invoiceNo: String(sale.number || ''), customerId: c && c.id != null ? String(c.id) : (sale.customerId != null ? String(sale.customerId) : ''),
       customer: (c && c.name) || sale.customer || '', phone: (c && c.phone) || sale.phone || '', address: window.__nxDlvAddr || (c && (c.address || c.area)) || '', notes: (c && c.notes) || '',
       ...(sale.deliveryWindow ? { deliveryWindow: sale.deliveryWindow } : {}),
