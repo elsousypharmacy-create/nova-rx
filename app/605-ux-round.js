@@ -132,7 +132,7 @@
   function shiftOpen() { var s = J('nova-rx-shift-v1', {}) || {}; var o = +s.openedAt || 0, c = +s.closedAt || 0; return o > 0 && !(c >= o); }
   function openShiftDlg() { (window.novaShiftOpen ? Promise.resolve() : window.novaLazy.load()).then(function () { if (window.novaShiftOpen) window.novaShiftOpen.openDialog(); }); }
 
-  /* ---------- 2. Messages: 5 seconds, gone when the page changes ---------- */
+  /* ---------- 2. Messages: 5 seconds (undo messages 20 s), gone when the page changes ---------- */
   function life(n, ms) { if (!n || n.nodeType !== 1 || n.__nx5) return; n.__nx5 = 1; setTimeout(function () { if (n.isConnected) n.remove(); }, ms); }
   function toasts() {
     var tc = $('toastContainer');
@@ -140,14 +140,14 @@
       tc.__nx5o = 1;
       [].forEach.call(tc.children, function (n) { life(n, 5000); });
       new MutationObserver(function (ms) {
-        ms.forEach(function (m) { if (m.target === tc) [].forEach.call(m.addedNodes, function (n) { life(n, n.querySelector && n.querySelector('button') ? 9000 : 5000); }); });
+        ms.forEach(function (m) { if (m.target === tc) [].forEach.call(m.addedNodes, function (n) { life(n, n.querySelector && n.querySelector('button') ? 20500 : 5000); }); });
         /* owner 1920 notes (12-12): «تم حذف الصنف · تراجع» shows right under the invoice rows, where the cashier just clicked */
         var u = tc.querySelector('#btnUndoToast'), tb = $('invoiceTableBody'), pg = d.body.dataset.activePage || 'sale';
         if (u && tb && pg === 'sale') { var r = tb.getBoundingClientRect(); tc.style.setProperty('--nx-near', Math.max(120, Math.min(r.bottom + 10, innerHeight - 90)) + 'px'); tc.classList.add('nx-near'); }
         else tc.classList.remove('nx-near');
       }).observe(tc, { childList: true, subtree: true });
     }
-    var rt = $('novaRetToast'); if (rt) life(rt, 5000);
+    var rt = $('novaRetToast'); if (rt) life(rt, 20500); /* R33: the undo window is 20 s */
   }
   var lastPage = null;
   function pageChanged(p) {
@@ -1257,7 +1257,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb32r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb33r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

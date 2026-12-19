@@ -609,7 +609,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
  let tm;const kill=()=>{clearTimeout(tm);host.remove()};
  if(canUndo){const u=document.createElement('button');u.type='button';u.className='btn btn-secondary nova-return-btn';u.setAttribute('data-ret-undo','');u.textContent=tr('تراجع','Undo');
   u.onclick=()=>{const ok=window.novaSales.removeReturn(ret.id);tx.textContent=ok?tr('تم التراجع عن المرتجع','Return undone'):tr('تعذر التراجع','Could not undo');u.remove();tm=setTimeout(kill,3000);if(ok)rerender()};host.appendChild(u)}
- document.body.appendChild(host);tm=setTimeout(kill,10000);
+ document.body.appendChild(host);tm=setTimeout(kill,20000);
  const row=document.querySelector('[data-return="'+String(sale.id).replace(/["\\]/g,'')+'"]');const tr_=row&&row.closest('tr');
  if(tr_){tr_.setAttribute('data-ret-flash','');tr_.style.outline='2px solid #c9a54a';tr_.style.outlineOffset='-2px';
   const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;

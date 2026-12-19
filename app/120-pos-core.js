@@ -1163,7 +1163,7 @@
         btn.style.cssText = "margin-inline-start:8px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:4px;padding:2px 10px;cursor:pointer;font:inherit;min-height:24px";
         btn.addEventListener("click", () => { runUndo(); elements.mainSearchInput.focus(); });
         toast.appendChild(btn);
-        pendingUndo = { restore, onExpire, toast, msg: String(msg).replace(/<[^>]*>/g, ""), meta, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 9000) };
+        pendingUndo = { restore, onExpire, toast, msg: String(msg).replace(/<[^>]*>/g, ""), meta, page: document.body.dataset.activePage || "", sale: activeSaleNumber, timer: setTimeout(expireUndo, 20000) };
       }
       document.addEventListener("keydown", e => {
         const ae = document.activeElement; /* review #3: Ctrl+Z inside a field with text undoes the typing, not the cart */
@@ -1334,6 +1334,7 @@
           const lmv = ov.querySelector("#novaQrLimit").value.trim();
           if (lmv !== "" && !(Number(lmv) >= 0)) { err.textContent = en ? "Credit limit must be 0 or more." : "حد الائتمان لازم يكون صفر أو أكتر."; ov.querySelector("#novaQrLimit").focus(); return; }
           let customer = DEMO_CUSTOMERS.find(c => custPhoneDigits(c.phone) === p);
+          if (customer && custNm(customer.name) !== custNm(name)) { err.textContent = (en ? "This mobile is already saved for: " : "الموبايل ده متسجل باسم: ") + customer.name; ph.focus(); return; } /* R33: the typed name is what is saved; a mobile that already belongs to another name is never attached silently */
           if (!customer) {
             customer = { id: "DEMO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), name, phone: p, tier: "جديد", points: 0, visits: 0, pastInvoices: [] };
             DEMO_CUSTOMERS.push(customer);
@@ -1345,6 +1346,7 @@
           setSearchMode("PRODUCT");
           showToast((en ? "Customer registered and attached: " : "تم تسجيل العميل وربطه بالفاتورة: ") + customer.name);
         });
+        let nmF = null; [nm, ph].forEach(el => { el.addEventListener("focus", () => { el.select(); nmF = el; }); el.addEventListener("mouseup", e => { if (nmF === el) { e.preventDefault(); nmF = null; } }); }); // R33: typing in a pre-filled field replaces it
         (name0 && !phone ? ph : nm).focus(); // a name was typed: it is filled, the mobile is what is missing
       }
 
@@ -3993,6 +3995,7 @@
       });
       document.getElementById('closeHeldInvoices').addEventListener('click', () => { heldPanel.hidden = true; elements.mainSearchInput.focus(); });
       document.getElementById('holdCurrentInvoice').addEventListener('click', holdCurrentInvoice);
+      window.__nxHeldRestore = rec => { if (!rec || heldInvoices.some(x => x.id === rec.id)) return false; return saveHeldInvoices(heldInvoices.concat([rec])); }; // R33: the activity log can undo the last held delete
       heldList.addEventListener('click', e => {
         const resume = e.target.closest('[data-held-resume]'); const del = e.target.closest('[data-held-delete]');
         if (!resume && !del) return;
@@ -4001,7 +4004,7 @@
         if (del) {
           const before = heldInvoices.slice();
           if (!saveHeldInvoices(heldInvoices.filter(x => x.id !== id))) return;
-          act('held', { r: record.saleNumber || record.tmp || record.id, a: record.total, w: record.by, n: record.lines.length });
+          act('held', { r: record.saleNumber || record.tmp || record.id, a: record.total, w: record.by, n: record.lines.length, rec: record });
           showUndoToast('تم حذف الفاتورة المعلقة',
             () => { const have = heldInvoices.filter(x => x.id !== id); const idx = Math.min(before.findIndex(x => x.id === id), have.length); have.splice(idx, 0, record); saveHeldInvoices(have); },
             () => { window.novaPay.cancel(record, 'parked-deleted'); }, false, { a: record.total });

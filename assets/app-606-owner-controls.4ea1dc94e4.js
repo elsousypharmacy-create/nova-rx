@@ -21,8 +21,15 @@ disc: ['موافقة على خصم كبير', 'Big discount approved'], undo: ['
 function logAdd(rec) {
 try { var a = J(AK, []); if (!Array.isArray(a)) a = []; a.unshift(rec); localStorage.setItem(AK, JSON.stringify(a.slice(0, 1000))); } catch (e) { }
 }
+function slotSet(o) { try { var sh = J('nova-rx-shift-v1', {}); o.sh = sh && sh.openedAt || 0; o.at = Date.now(); localStorage.setItem('nova-rx-last-undo-v1', JSON.stringify(o)); } catch (e) {} }
+function slotGet() { try { var o = J('nova-rx-last-undo-v1', null), sh = J('nova-rx-shift-v1', {}); return o && sh && sh.openedAt && o.sh === sh.openedAt && !(Number(sh.closedAt) >= Number(sh.openedAt)) ? o : null; } catch (e) { return null; } }
+function slotClear() { try { localStorage.removeItem('nova-rx-last-undo-v1'); } catch (e) {} }
 function record(it) {
 var k = it[0], x = it[1] || {}, ref = '';
+if (k === 'held' && x.rec) { slotSet({ k: 'held', rec: x.rec, ref: String(x.r || ''), a: x.a }); delete x.rec; }
+else if (k === 'line') slotSet({ k: 'line', ref: x.n + ' ×' + x.q, a: x.a });
+else if (k === 'undo' && /المعلقة/.test(String(x.r || ''))) { var sg = slotGet(); if (sg && sg.k === 'held') slotClear(); }
+else if (k === 'undo' && /^اتحذف/.test(String(x.r || ''))) { var sl = slotGet(); if (sl && sl.k === 'line') slotClear(); }
 if (k === 'line') ref = x.n + ' ×' + x.q;
 else if (k === 'clear') ref = x.n + T(' صنف', ' items');
 else if (k === 'held') ref = String(x.r || '') + (x.w ? ' · ' + T('علّقها ', 'held by ') + x.w : '');
@@ -33,6 +40,7 @@ logAdd({ at: new Date(it[2] || Date.now()).toISOString(), by: x.by || who(), kin
 w.novaActivity = { list: function () { return J(AK, []); }, add: function (k, x) { record([k, x, Date.now()]); } };
 
 function mgrNow() { try { var A = w.novaAuth, me = A && A.current && A.current(); return !!(me && (me.role === 'manager' || me.role === 'owner')); } catch (e) { return false; } }
+w.__nxBlind = function () { return blind(); };
 var unl = 0;
 function blind() { return !(mgrNow() || Date.now() < unl); }
 function ownerView() {
@@ -47,13 +55,28 @@ var rows = a.slice(0, 200).map(function (r) {
 var kk = KIND[r.kind] || [r.kind, r.kind];
 return '<tr><td><bdi>' + E(fmtAt(r.at)) + '</bdi></td><td>' + E(r.by || '—') + '</td><td>' + E(en() ? kk[1] : kk[0]) + '</td><td dir="auto">' + E(r.ref || '') + (r.ap ? '<small class="nx-al-ap">' + T('اعتمد: ', 'Approved by: ') + E(r.ap) + (r.unv ? T(' (غير متحقق منه)', ' (not verified)') : '') + '</small>' : '') + '</td><td>' + (r.amount == null ? '—' : '<bdi>' + M(r.amount) + CUR() + '</bdi>') + '</td></tr>';
 }).join('');
+var sg = slotGet(), ub = '', S0 = w.novaSales;
+if (sg && sg.k === 'return' && !(S0 && S0.returns && (S0.returns() || []).some(function (x) { return x.id === sg.id; }))) sg = null;
+if (sg && sg.k === 'line' && !w.__nxDel) sg = null;
+if (sg) ub = '<div class="nx-al-undo"><span>' + T('آخر عملية قابلة للتراجع: ', 'Last undoable action: ') + E((KIND[sg.k === 'return' ? 'return' : sg.k] || [sg.k, sg.k])[en() ? 1 : 0]) + ' ' + E(sg.ref || '') + (sg.a != null && isFinite(Number(sg.a)) ? ' — <bdi>' + M(sg.a) + CUR() + '</bdi>' : '') + '</span><button type="button" class="btn btn-secondary" data-al-undo>' + T('تراجع', 'Undo') + '</button></div>';
 ov.innerHTML = '<div class="nx-al-card"><h3 id="nxActLogT">' + T('سجل النشاط', 'Activity log') + '</h3><p class="nx-al-sub">' + T('مين عمل إيه وإمتى: حذف سطر، مسح فاتورة، حذف معلّقة، إلغاء، مرتجع، إعادة طباعة إيصال، وموافقات المدير.', 'Who did what and when: deleted lines, cleared invoices, deleted held invoices, voids, returns, re-printed receipts and manager approvals.') + '</p>'
-+ '<div class="nx-al-body">' + (a.length ? '<table><thead><tr><th>' + T('الوقت', 'Time') + '</th><th>' + T('الكاشير', 'Cashier') + '</th><th>' + T('الحركة', 'Action') + '</th><th>' + T('الصنف / الفاتورة', 'Item / invoice') + '</th><th>' + T('المبلغ', 'Amount') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="nx-al-empty">' + T('مفيش حركات متسجلة لسه.', 'Nothing logged yet.') + '</p>') + '</div>'
++ ub + '<div class="nx-al-body">' + (a.length ? '<table><thead><tr><th>' + T('الوقت', 'Time') + '</th><th>' + T('الكاشير', 'Cashier') + '</th><th>' + T('الحركة', 'Action') + '</th><th>' + T('الصنف / الفاتورة', 'Item / invoice') + '</th><th>' + T('المبلغ', 'Amount') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="nx-al-empty">' + T('مفيش حركات متسجلة لسه.', 'Nothing logged yet.') + '</p>') + '</div>'
 + '<button type="button" class="btn btn-secondary nx-al-x" data-al-x>' + T('إغلاق', 'Close') + '</button></div>';
 d.body.appendChild(ov);
 function close() { d.removeEventListener('keydown', onKey, true); if (ov.parentNode) ov.parentNode.removeChild(ov); try { if (prev && prev.focus) prev.focus(); } catch (e) {} }
 function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key === 'Tab') { e.preventDefault(); ov.querySelector('[data-al-x]').focus(); } }
-ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-al-x]')) close(); });
+ov.addEventListener('click', function (e) {
+if (e.target === ov || e.target.closest('[data-al-x]')) close();
+else if (e.target.closest('[data-al-undo]') && sg) {
+var ok = false;
+try {
+if (sg.k === 'return') ok = !!S0.removeReturn(sg.id);
+else if (sg.k === 'held' && w.__nxHeldRestore) { ok = !!w.__nxHeldRestore(sg.rec); if (ok) { slotClear(); record(['undo', { r: 'تم حذف الفاتورة المعلقة', a: sg.rec && sg.rec.total, by: who() }, Date.now()]); } }
+else if (sg.k === 'line' && w.__nxDel) { var f = w.__nxDel; w.__nxDel = null; f.run(); ok = true; slotClear(); record(['undo', { r: f.msg, a: f.a, by: who() }, Date.now()]); }
+} catch (er) { ok = false; }
+close(); if (ok) openLog(); else if (typeof w.showToast === 'function') w.showToast(T('تعذر التراجع.', 'Could not undo.'));
+}
+});
 d.addEventListener('keydown', onKey, true);
 ov.querySelector('[data-al-x]').focus();
 }
@@ -186,13 +209,13 @@ S.__nx31 = 1;
 var add = S.add; S.add = function (rec) { try { enrich(rec); } catch (e) {} return add.apply(this, arguments); };
 var ar = S.addReturn; S.addReturn = function (sale, q, reason, extra) {
 var res = ar.apply(this, arguments);
-try { if (res && res.ok && res.ret) record([extra && extra.kind === 'cancel' ? 'cancel' : 'return', { r: res.ret.number || sale.number, a: res.ret.amount, by: extra && extra.by, note: reason }, Date.now()]); } catch (e) {}
+try { if (res && res.ok && res.ret) { record([extra && extra.kind === 'cancel' ? 'cancel' : 'return', { r: res.ret.number || sale.number, a: res.ret.amount, by: extra && extra.by, note: reason }, Date.now()]); if (!(extra && extra.kind === 'cancel')) slotSet({ k: 'return', id: res.ret.id, ref: res.ret.number || sale.number, a: res.ret.amount }); } } catch (e) {}
 return res;
 };
 var rr = S.removeReturn; if (typeof rr === 'function') S.removeReturn = function (id) {
 var g = null; try { g = (S.returns() || []).filter(function (x) { return x.id === id; })[0]; } catch (e) {}
 var res = rr.apply(this, arguments);
-try { if (res && g) record(['undo', { r: T('تراجع عن مرتجع ', 'Return undone ') + (g.number || ''), a: g.amount, by: who() }, Date.now()]); } catch (e) {}
+try { if (res && g) { record(['undo', { r: T('تراجع عن مرتجع ', 'Return undone ') + (g.number || ''), a: g.amount, by: who() }, Date.now()]); var sr = slotGet(); if (sr && sr.k === 'return' && sr.id === id) slotClear(); } } catch (e) {}
 return res;
 };
 } else if (!S) done = false;
@@ -346,13 +369,29 @@ record(['open', { r: T(what[0], what[1]), by: who(), ap: ap.approvedBy, unv: !!a
 sched(); return true;
 });
 }
+var LB = { reports: ['الحسابات', 'Accounts'], products: ['المخزون', 'Stock'], receiving: ['استلام الطلبيات', 'Receiving'], tools: ['الأدوات', 'Tools'], invoices: ['قائمة الفواتير', 'Invoices list'], staff: ['الحضور ومبيعات الموظفين', 'Staff sales'], purch: ['الطلبيات', 'Purchases'] };
+function labelOf(pg, nv) { if (pg === 'reports') return nv === 'shift' ? null : (/Staff/i.test(nv) ? LB.staff : LB.reports); return LB[pg] && pg !== 'staff' && pg !== 'purch' ? LB[pg] : null; }
+function purchOpen() { try { return !!(w.novaPurShell && w.novaPurShell.isOpen && w.novaPurShell.isOpen()); } catch (e) { return false; } }
+var byp = 0;
+w.addEventListener('click', function (e) {
+if (byp || !blind()) return;
+var t = e.target && e.target.closest && e.target.closest('[data-page],[data-tool-go],[data-shift-back],#nxInvBtn,#novaPurchasesNav'); if (!t) return;
+var lb = t.id === 'novaPurchasesNav' ? LB.purch : t.id === 'nxInvBtn' ? LB.invoices : t.hasAttribute('data-shift-back') ? LB.reports : t.hasAttribute('data-tool-go') ? (/Staff/i.test(t.getAttribute('data-tool-go')) ? LB.staff : LB.tools) : (t.getAttribute('data-page') === 'shift' ? null : labelOf(t.getAttribute('data-page'), ''));
+if (!lb) return;
+e.preventDefault(); e.stopImmediatePropagation();
+if (gating) return; gating = 1;
+askOwner(lb).then(function (ok) { gating = 0; if (ok) { byp = 1; try { t.click(); } finally { byp = 0; } } });
+}, true);
 function gatePage() {
+if (w.novaPurShell && !w.novaPurShell.__nx33) { w.novaPurShell.__nx33 = 1; var po = w.novaPurShell.open; w.novaPurShell.open = function (h) { var me = this, a = arguments; if (!blind()) return po.apply(me, a); askOwner(LB.purch).then(function (ok) { if (ok) po.apply(me, a); }); }; }
 var b = d.body && d.body.dataset || {}, pg = b.activePage || 'sale', nv = b.novaView || '';
-if (pg === 'sale' && unl && !mgrNow()) unl = 0;
+if (pg === 'sale' && !purchOpen() && unl && !mgrNow()) unl = 0;
 var bl = blind(); d.documentElement.classList.toggle('nx-blind', bl);
-if (pg === 'reports' && nv !== 'shift' && bl && !gating) {
+var lb = purchOpen() ? LB.purch : labelOf(pg, nv);
+if (lb && bl && !gating) {
 gating = 1; d.documentElement.classList.add('nx-gating');
-askOwner([ 'الحسابات', 'Accounts' ]).then(function (ok) { gating = 0; d.documentElement.classList.remove('nx-gating'); if (!ok && w.novaSwitchPage) w.novaSwitchPage('reports', 'shift'); else sched(); });
+if (purchOpen()) { try { w.novaPurShell.close(); } catch (e) {} } else if (w.novaSwitchPage) w.novaSwitchPage('sale');
+askOwner(lb).then(function (ok) { gating = 0; d.documentElement.classList.remove('nx-gating'); if (ok) { if (lb === LB.purch) { var pn = $('novaPurchasesNav'); if (pn) { byp = 1; try { pn.click(); } finally { byp = 0; } } } else if (w.novaSwitchPage) w.novaSwitchPage(pg, nv); } else sched(); });
 }
 var body = $('novaShiftOpenBody'), su = $('nxShiftUnlock');
 if (body && bl && !su) {
@@ -400,7 +439,7 @@ if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); el
 
 var css = ''
 + 'html.nx-blind [data-shift-sale],html.nx-blind [data-shift-row],html.nx-blind #novaShiftExpected,html.nx-blind #novaShiftFormula,html.nx-blind #novaShiftDiff,html.nx-blind #novaShiftLast,html.nx-blind #novaShiftNoteReq,html.nx-blind #novaShiftNoteErr,html.nx-blind #novaShiftPrint,html.nx-blind #novaShiftPrintAfter,html.nx-blind #novaDayReportModal,html.nx-blind .nx-sum .row.sh-o + .row.sh-o,html.nx-blind .nx-blindhide{display:none!important}'
-+ 'html.nx-gating #novaPageView{visibility:hidden!important}'
++ 'html.nx-gating #novaPageView{display:none!important}'
 + '.nx-su{display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin:6px 0 10px;border:1px dashed #9aa5b1;border-radius:10px;background:#f6f8fa;color:#1f2937;font-size:14px;line-height:1.5}'
 + '.nx-su button{align-self:flex-start;min-height:44px}'
 + '.nx-sm-note{padding:6px 0;color:#374151;font-size:14px}'
@@ -435,6 +474,7 @@ var css = ''
 + '#nxQtyAsk dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-size:15px}#nxQtyAsk dt{color:#9eacb9}#nxQtyAsk dd{margin:0;font-weight:700}'
 + '#nxQtyAsk .nx-qa-btns{display:flex;gap:8px}#nxQtyAsk .nx-qa-btns button{flex:1;min-height:44px;font-size:16px}'
 + '#nxActLog table{width:100%;border-collapse:collapse;font-size:14px}#nxActLog th,#nxActLog td{padding:6px 8px;text-align:start;border-bottom:1px solid #343b44;vertical-align:top}#nxActLog th{color:#9eacb9;font-weight:600}'
-+ '#nxActLog .nx-al-x{margin-top:12px;min-height:44px}';
++ '#nxActLog .nx-al-x{margin-top:12px;min-height:44px}'
++ '#nxActLog .nx-al-undo{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:8px 12px;border:1px solid #c9a54a;border-radius:10px;font-size:14px}#nxActLog .nx-al-undo button{min-height:44px}';
 var st = d.createElement('style'); st.id = 'nxOwnerCtlCss'; st.textContent = css; d.head.appendChild(st);
 })();

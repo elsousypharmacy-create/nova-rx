@@ -357,7 +357,7 @@
     if(!wrap||!wrap.isConnected)build(host);
     var E=en();inp.placeholder=E?'Customer name or mobile…':'اسم العميل أو رقم موبايله…';inp.setAttribute('aria-label',E?'Choose customer':'اختيار عميل');
     host.classList.add('ux-cpick-on');wrap.hidden=false;inp.value='';render();inp.focus();return true}
-  function close(toSearch){if(!wrap||wrap.hidden)return;wrap.hidden=true;var host=wrap.parentNode;if(host)host.classList.remove('ux-cpick-on');list.innerHTML='';rows=[];
+  function close(toSearch){if(!wrap||wrap.hidden)return;wrap.hidden=true;inp.value='';var host=wrap.parentNode;if(host)host.classList.remove('ux-cpick-on');list.innerHTML='';rows=[];
     if(toSearch){var m=document.getElementById('mainSearchInput');if(m)m.focus()}}
   function pick(c){if(!c)return;close(true);api().attach(c)}
   function onMode(t){

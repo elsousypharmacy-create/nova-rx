@@ -263,7 +263,7 @@
       if (x) parts.push(x);
       L.forEach(function (l) { u += Number(l.qty) || 0; if (!S) { unk++; return; } var k = S.keyOf(l), q = S.boxQty(l), pk = S.hasLots(k) ? S.fefoPick(k, q, { skipBoxes: skip[k] || 0 }) : null; if (!pk || !pk.ok) { unk++; return; } skip[k] = (skip[k] || 0) + q; pk.picks.forEach(function (p) { cost += p.qty * (Number(p.cost) || 0); }); });
       if (u) parts.push(u === 2 ? 'وحدتان' : u + (u > 2 && u < 11 && u % 1 === 0 ? ' وحدات' : ' وحدة'));
-      if (cost > 0 && unk) parts.push('مكسب: تكلفة ناقصة'); else if (cost > 0) { var rev = t - mny(dv), m = Math.round((rev - cost) * 100) / 100, pc = rev > 0 ? Math.round(m / rev * 100) : 0; parts.push((m <= 0 ? 'خسارة ' + (-m).toFixed(2) : 'مكسب ' + m.toFixed(2) + ' (' + pc + '%)') ); if (m <= 0) ct.className = 'nx-loss'; }
+      if (window.__nxBlind && !window.__nxBlind()) { /* R33: profit / cost is for the owner / manager only (a cashier never sees it) */ if (cost > 0 && unk) parts.push('مكسب: تكلفة ناقصة'); else if (cost > 0) { var rev = t - mny(dv), m = Math.round((rev - cost) * 100) / 100, pc = rev > 0 ? Math.round(m / rev * 100) : 0; parts.push((m <= 0 ? 'خسارة ' + (-m).toFixed(2) : 'مكسب ' + m.toFixed(2) + ' (' + pc + '%)') ); if (m <= 0) ct.className = 'nx-loss'; } }
       ct.textContent = parts.join(' · ');
     };
     cn(); [tci, gt].forEach(function (e) { if (e) new MutationObserver(cn).observe(e, { childList: true, characterData: true, subtree: true }); });
