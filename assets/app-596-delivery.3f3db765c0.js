@@ -137,9 +137,7 @@ wantDelivery = false; windowBox.querySelector('#novaDlvWhen').value = 'asap'; wi
 var no = ev && ev.detail && ev.detail.id, c = window.novaAttachedCustomer || null, sale = null;
 try { var l = window.novaSales.list() || []; for (var i = l.length - 1; i >= 0; i--) if (String(l[i].number) === String(no)) { sale = l[i]; break; } } catch (e) {}
 if (!sale) return;
-var toCollect = Array.isArray(sale.tenders) && sale.tenders.length
-? sale.tenders.filter(function (x) { return x.method === 'cash'; }).reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0)
-: (sale.payment === 'cash' ? Number(sale.total) || 0 : 0);
+var toCollect = Math.max(0, (Number(sale.total) || 0) - (sale.tenders && sale.tenders.length ? sale.tenders.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0) : Number(sale.total) || 0));
 var job = { invoiceId: sale.id, invoiceNo: String(sale.number || ''), customerId: c && c.id != null ? String(c.id) : (sale.customerId != null ? String(sale.customerId) : ''),
 customer: (c && c.name) || sale.customer || '', phone: (c && c.phone) || sale.phone || '', address: window.__nxDlvAddr || (c && (c.address || c.area)) || '', notes: (c && c.notes) || '',
 ...(sale.deliveryWindow ? { deliveryWindow: sale.deliveryWindow } : {}),

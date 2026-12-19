@@ -2440,7 +2440,7 @@ const offerBase = subtotal - offerDiscount;
 const percentDiscAmount = (offerBase * Math.min(100, Math.max(0, percentVal))) / 100;
 const totalDiscountPotential = percentDiscAmount + Math.max(0, fixedVal);
 
-const manualDiscount = Math.min(offerBase, totalDiscountPotential + ((window.__nxPts && window.__nxPts(offerBase)) || 0));
+const manualDiscount = Math.min(offerBase, totalDiscountPotential + ((window.__nxPts && window.__nxPts(offerBase - totalDiscountPotential)) || 0));
 const actualDiscount = offerDiscount + manualDiscount;
 
 {

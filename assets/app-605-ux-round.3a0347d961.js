@@ -993,7 +993,7 @@ else if (!best && cur && cur.at && Date.parse(cur.at) < from) { window.__nxLastS
 (function () {
 window.addEventListener('keydown', function (e) {
 var m = $('receiptModal'); if (!live() || !m || !m.classList.contains('active') || e.isComposing) return;
-if (e.key !== 'Escape' && !(e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('#btnPrintReceiptBtn,#nxReceiptClose,#btnCloseReceipt')))) return;
+if (e.key !== 'Escape' && !(e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('#btnPrintReceiptBtn,#nxReceiptClose,#btnCloseReceipt,#nxWaAsk')))) return;
 e.preventDefault(); e.stopImmediatePropagation(); var x = $('btnCloseReceipt'); if (x) x.click();
 }, true);
 var wire = function () { var m = $('receiptModal'); if (!m || m.__r21 || !window.MutationObserver) return; m.__r21 = 1; new MutationObserver(function () { if (!m.classList.contains('active') && live() && page() === 'sale') setTimeout(function () { var s = $('mainSearchInput'); if (s && !d.querySelector('.modal-backdrop.active,#novaQuickReg')) s.focus(); }, 0); }).observe(m, { attributes: true, attributeFilter: ['class'] }); };
@@ -1173,7 +1173,7 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb37r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb38r1218');
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
 var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

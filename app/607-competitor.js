@@ -68,7 +68,10 @@
   function gone(p) { var s = stk(p); return isFinite(s) && s <= 0; } /* known to be out (or only expired lots): never an unknown */
   function strOf(p) { var dv = p && (p.strength || (p.strengthMg != null ? p.strengthMg + ' مجم' : '')); if (dv) return nd(String(dv)).replace(/\s+/g, ' ').trim(); /* the item's own strength data first; the name is only a fallback */ return strNm(p); }
   function strNm(p) { try { return nd(w.novaSearch && w.novaSearch.extractStrength ? w.novaSearch.extractStrength(p) : '').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } }
-  function strMg(s) { var m = /(\d+(?:\.\d+)?)\s*(مجم|مج|ملجم|mg|mcg|جم|g\b)?/i.exec(nd(s || '')); if (!m) return null; var n = Number(m[1]), u = (m[2] || '').toLowerCase(); return (u === 'جم' || u === 'g') ? n * 1000 : n; }
+  /* R38 6: a strength counts only when it is a plain MASS (number + mg / mcg / g); 15مل, 25ML, 50000 (IU) or a bare number are «other» and switch the headings off for the whole list */
+  var MASSRE = /^(\d+(?:\.\d+)?)\s*(مجم|مج|ملجم|mg|mcg|جم|g)$/i;
+  function strMg(s) { var m = MASSRE.exec(nd(s || '').trim()); if (!m) return null; var n = Number(m[1]), u = m[2].toLowerCase(); return (u === 'جم' || u === 'g') ? n * 1000 : u === 'mcg' ? n / 1000 : n; }
+  function strOther(p) { var s = strOf(p); return !!s && strMg(s) == null; }
   function strVal(s) { var m = /(\d+(?:\.\d+)?)/.exec(s || ''); return m ? Number(m[1]) : null; }
   var PACKW = /^(حبه|حبة|قرص|اقراص|أقراص|شريط|كبسوله|كبسولة|امبول|أمبول|علبه|علبة|كيس|مل|مجم|مج|جم|mg|ml|g|tab|tabs|cap|caps)$/i;
   function famOf(p) {
@@ -83,10 +86,10 @@
     LR = { arr: null, heads: heads, subFrom: -1, subFor: null, noData: null, ing: null, q: qn };
     arr.forEach(function (p) { have[p.id] = 1; });
     var ig = /^[0-9]{4,}$/.test(qn) ? null : qIng(qn);
-    if (ig) { (index().byName[ig.name] || []).forEach(function (p) { if (!have[p.id] && (rev || !isTest(p)) && arr.length < 40) { have[p.id] = 1; arr.push(p); } }); }
+    if (ig) { (index().byName[ig.name] || []).slice().sort(function (a, b) { return (a.displaySeed ? 0 : 1) - (b.displaySeed ? 0 : 1); }).forEach(function (p) { /* the labelled preview display items come first so one search shows every stock state */ if (!have[p.id] && (rev || !isTest(p)) && arr.length < 40) { have[p.id] = 1; arr.push(p); } }); }
     /* 8 (R37, Nova 2): headings per concentration come from the items' strength DATA, only when the list holds two or more known strengths; an item with no known strength stays ungrouped (no invented group) */
-    var kv = {}; arr.forEach(function (p) { var m = strMg(strOf(p)); if (m != null) kv[m] = 1; });
-    if (Object.keys(kv).length > 1) {
+    var kv = {}, oth = 0; arr.forEach(function (p) { var m = strMg(strOf(p)); if (m != null) kv[m] = 1; else if (strOther(p)) oth++; });
+    if (Object.keys(kv).length > 1 && !oth) {
       var none = [], by = {}, out = []; arr.forEach(function (p) { var m = strMg(strOf(p)); if (m == null) none.push(p); else (by[m] = by[m] || []).push(p); });
       out = none.slice(); Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) { heads[out.length] = [['conc', T('التركيز: ', 'Strength: ') + strOf(by[k][0]) + ' — ' + by[k].length + T(' صنف', ' items')]]; by[k].forEach(function (p) { out.push(p); }); });
       arr = out;
@@ -144,7 +147,7 @@
     var cust = w.novaAttachedCustomer, lb = cust ? lastBuys(cust) : null;
     rows.forEach(function (r, i) {
       var p = arr[i]; if (!p) return;
-      var hs = (LR.heads[i] || []).slice(); if (i === LR.subFrom && LR.subFor) { var f = LR.subFor; hs.push(['sub', T('بدائل بنفس المادة (' + ingLabel(f.key) + ') — «' + String(f.p.name).replace(/\s*\(.*$/, '') + '» ' + (stk(f.p) <= 0 ? 'مش متاح' : 'غير متاح'), 'Same active ingredient (' + ingLabel(f.key) + ') — «' + String(f.p.name).replace(/\s*\(.*$/, '') + '» is not available')]); }
+      var hs = (LR.heads[i] || []).slice(); if (i === LR.subFrom && LR.subFor) { var f = LR.subFor; hs.push(['sub', T('بدائل بنفس المادة (' + ingLabel(f.key) + ') — «' + String(f.p.name).replace(/\s*\(.*$/, '') + '»' + (isFinite(stk(f.p)) ? (stk(f.p) > 0 ? '' : ' مش متاح') : ' مخزونه غير مؤكد'), 'Same active ingredient (' + ingLabel(f.key) + ') — «' + String(f.p.name).replace(/\s*\(.*$/, '') + '» is not available')]); }
       hs.forEach(function (h) { var e = d.createElement('div'); e.className = 'nx-gh nx-gh-' + h[0]; e.textContent = h[1]; box.insertBefore(e, r); });
       var tx = r.querySelector('.sugg-product-text'); if (!tx) return;
       var old = tx.querySelector('.nx-sub2'); if (old) old.remove();
@@ -153,8 +156,10 @@
       if (mk) bits.push('<span class="nx-mk">' + E(mk) + '</span>');
       var k = lb && (lb[String(p.barcode)] || null); if (k) bits.push('<span class="nx-lp">' + T('آخر مرة: ', 'Last: ') + '<bdi dir="ltr">' + M(k.price) + '</bdi> · ' + E(dayOf(k.at)) + '</span>');
       var sv = stk(p); if (isFinite(sv) && sv > 0 && sv <= LOW) bits.push('<span class="nx-low">' + T('قرب يخلص (' + sv + ')', 'running low (' + sv + ')') + '</span>');
+      var sv0 = stk(p), stt = isFinite(sv0) ? (sv0 > 0 ? 'known' : 'zero') : 'unk'; r.setAttribute('data-nx-st', stt); /* R38 4: known / unconfirmed / zero each look different at first glance */
+      if (stt !== 'known') bits.push('<span class="nx-pill ' + stt + '">' + (stt === 'zero' ? T('نفد — صفر في المخزون', 'Out of stock') : T('مخزون غير مؤكد', 'Stock not confirmed')) + '</span><button type="button" class="nx-ra" data-ra="subs" data-i="' + i + '">' + T('بدائل', 'Substitutes') + '</button><button type="button" class="nx-ra" data-ra="short" data-i="' + i + '">' + T('سجّل نقص', 'Record shortage') + '</button>');
       r.classList.toggle('nx-gone', gone(p)); r.removeAttribute('aria-disabled'); if (gone(p)) r.setAttribute('aria-disabled', 'true');
-      var sc = gone(p) ? null : stripConv(p); if (sc) bits.push('<button type="button" class="nx-strip" data-i="' + i + '" aria-label="' + T('أضف شريط', 'Add one strip') + '">' + T('شريط', 'Strip') + ' <bdi dir="ltr">' + M(sc.unitPrice) + '</bdi></button>');
+      var sc = gone(p) ? null : stripConv(p); if (!sc && w.__nxCanReg && w.__nxCanReg(p)) bits.push('<button type="button" class="nx-strip" data-reg="1" data-i="' + i + '" aria-label="' + T('سجّل الشريط وبيع شريط', 'Register strips and sell a strip') + '">' + T('شريط …', 'Strip …') + '</button>'); if (sc) bits.push('<button type="button" class="nx-strip" data-i="' + i + '" aria-label="' + T('أضف شريط', 'Add one strip') + '">' + T('شريط', 'Strip') + ' <bdi dir="ltr">' + M(sc.unitPrice) + '</bdi></button>');
       if (bits.length) { var s2 = d.createElement('div'); s2.className = 'nx-sub2'; s2.innerHTML = bits.join(' · '); tx.appendChild(s2); }
     });
     if (LR.subFor && LR.subFrom < 0) { var nt = d.createElement('div'); nt.className = 'nx-nodata'; nt.setAttribute('role', 'note'); nt.textContent = T('مفيش بدائل متاحة بنفس المادة (' + ingLabel(LR.subFor.key) + ').', 'No available substitute with the same active ingredient (' + ingLabel(LR.subFor.key) + ').'); box.insertBefore(nt, rows[rows.length - 1].nextSibling); }
@@ -171,13 +176,18 @@
   function goneAct(p) { /* the row is pressed: no cart change; the search turns to this item so the same-ingredient substitutes and «سجّل نقص» show at once */
     var inp = $('mainSearchInput'); if (!inp) return; var nm = String(p.name || '').replace(/\[[^\]]*\]/g, ' ').replace(/\s*\(.*$/, '').replace(/\s+\d.*$/, '').trim() || String(p.name);
     PIN = { q: QN(nm), id: p.id }; inp.value = nm; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus();
-    if (w.showToast) w.showToast(T('«' + nm + '» مش متاح. دي بدائل بنفس المادة، أو سجّله نقص.', '«' + nm + '» is out of stock. Same-ingredient substitutes below, or record the shortage.'));
+    if (w.showToast) w.showToast(isFinite(stk(p)) ? T('«' + nm + '» مش متاح. دي بدائل بنفس المادة، أو سجّله نقص.', '«' + nm + '» is out of stock. Same-ingredient substitutes below, or record the shortage.') : T('«' + nm + '» مخزونه غير مؤكد. دي بدائل بنفس المادة، أو سجّله نقص.', '«' + nm + '» has no confirmed stock. Same-ingredient substitutes below, or record the shortage.'));
     setTimeout(function () { var h = $('suggestionsBox') && $('suggestionsBox').querySelector('.nx-gh-sub'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'nearest' }); }, 120);
   }
   d.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return; var box = $('suggestionsBox'); if (!box || !box.contains(t) || box.dataset.mode !== 'PRODUCT') return;
+    var ra = t.closest('.nx-ra');
+    if (ra) { e.preventDefault(); e.stopImmediatePropagation(); var rp = LR.arr && LR.arr[parseInt(ra.getAttribute('data-i'), 10)]; if (!rp) return;
+      if (ra.getAttribute('data-ra') === 'subs') goneAct(rp);
+      else { var rn = String(rp.name || '').replace(/\s*\(.*$/, ''); if (w.novaShortages && w.novaShortages.add(rn, 1) && w.showToast) w.showToast(T('تم تسجيل النقص: ' + rn, 'Shortage recorded: ' + rn)); }
+      return; }
     var sb = t.closest('.nx-strip');
-    if (sb) { e.preventDefault(); e.stopImmediatePropagation(); var sp = LR.arr && LR.arr[parseInt(sb.getAttribute('data-i'), 10)]; if (sp && w.__nxAddU) { w.__nxAddU(sp, 'strip'); clearSearch(); } return; }
+    if (sb && !sb.hasAttribute('data-reg')) { e.preventDefault(); e.stopImmediatePropagation(); var sp = LR.arr && LR.arr[parseInt(sb.getAttribute('data-i'), 10)]; if (sp && w.__nxAddU) { w.__nxAddU(sp, 'strip'); clearSearch(); } return; }
     if (t.closest('#novaShortageBtn') && (LR.subFor || LR.noData)) { var f = (LR.subFor && LR.subFor.p) || LR.noData, nm = String(f.name || '').replace(/\s*\(.*$/, ''); if (w.novaShortages && w.novaShortages.add(nm, 1)) { e.stopImmediatePropagation(); if (w.showToast) w.showToast(T('تم تسجيل النقص: ' + nm, 'Shortage recorded: ' + nm)); } return; }
     var gp = rowProd(t); if (gp && gone(gp)) { e.preventDefault(); e.stopImmediatePropagation(); goneAct(gp); }
   }, true);
@@ -188,6 +198,7 @@
     if (!p) { var rows = [].slice.call(box.querySelectorAll('.suggestion-item')), sel = box.querySelector('.suggestion-item.selected') || rows[0]; if (sel) p = rowProd(sel); }
     if (p && gone(p)) { e.preventDefault(); e.stopImmediatePropagation(); goneAct(p); }
   }, true);
+  CSSX += '#suggestionsBox .suggestion-item[data-nx-st=known]{border-inline-start:3px solid #2f9e6a}#suggestionsBox .suggestion-item[data-nx-st=unk]{border-inline-start:3px dashed #b3bcc6}#suggestionsBox .suggestion-item[data-nx-st=zero]{border-inline-start:3px solid #d14343}#suggestionsBox .nx-pill{display:inline-block;padding:0 8px;border-radius:10px;font:700 11px/18px Cairo,sans-serif;margin-inline-end:4px}#suggestionsBox .nx-pill.unk{border:1px dashed #8d98a5;color:#5b6672;background:#fff}#suggestionsBox .nx-pill.zero{background:#fdecec;color:#b42318;border:1px solid #f3b4b4}#suggestionsBox .nx-ra{border:0;background:none;color:#0b6ea8;font:700 12px Cairo,sans-serif;text-decoration:underline;cursor:pointer;padding:3px 6px;min-height:26px}#suggestionsBox .nx-unk-note{display:none}#suggestionsBox div:has(>#novaShortageBtn){position:sticky;bottom:24px;z-index:3;background:#fff}';
   CSSX += '#suggestionsBox .nx-strip{min-height:30px;padding:0 10px;margin-inline-start:6px;border:1px solid #0b6ea8;background:#fff;color:#0b6ea8;border-radius:8px;font:700 12px Cairo,sans-serif;cursor:pointer}#suggestionsBox .nx-strip:hover{background:#e8f1f8}#suggestionsBox .suggestion-item.nx-gone{cursor:default}';
 
   /* ---------- 2. customer memory built from the customer's real invoices ---------- */
@@ -225,6 +236,88 @@
   }
   CSSX += 'html.nx-sale-bar body #nxCustLine #novaCustCard .ncc-badges:not(#ux0#ux1#ux2#ux3#ux4#ux5)>.nx-pts-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:inline-flex!important;background:#e8f1f8!important;color:#0b6ea8!important;border:0!important;border-radius:8px!important;padding:3px 10px!important;font:700 13px Cairo,sans-serif!important}';
 
+  /* ---------- R38 3: a quantity above the KNOWN stock never passes silently; a known zero never enters the cart ---------- */
+  var OKS = {}, stkSeen = '';
+  function lineList() { return (w.novaCartLines && w.novaCartLines()) || []; }
+  function lineProd(l) { var L = P(), id = String(l.productId); for (var i = 0; i < L.length; i++) if (String(L[i].id) === id) return L[i]; return null; }
+  function boxesOf(l) { try { var b = w.novaStock.boxQty(l); return isFinite(b) ? b : Number(l.qty) || 0; } catch (e) { return Number(l.qty) || 0; } }
+  function roomFor(l) { /* boxes this line may hold = known stock (or the approved override) minus the other lines of the same item; null = stock unknown, nothing to enforce */
+    var p = lineProd(l); if (!p) return null; var sv = stk(p); if (!isFinite(sv)) return null;
+    var others = 0; lineList().forEach(function (x) { if (x !== l && String(x.productId) === String(l.productId)) others += boxesOf(x); });
+    return { room: Math.max(0, Math.max(sv, Number(OKS[String(l.productId)]) || 0) - others), stock: sv, p: p, f: Number(l.unitFactor) > 1 ? Number(l.unitFactor) : 1 };
+  }
+  function cartByRef(ref) { var s = String(ref || ''); return lineList().filter(function (l) { return l.lineId === s; })[0] || lineList().filter(function (l) { return String(l.productId) === s; })[0] || null; }
+  function stkLog(p, asked, avail, ap) { if (K() && K().record) K().record(['stk', { r: String(p.name || '') + ' ×' + asked + ' (المتاح ' + avail + ')', by: K().who(), ap: ap.approvedBy, note: ap.note || '' }]); }
+  function stkNotice(p, asked, avail, line) {
+    var old = $('nxStkAsk'); if (old) old.remove();
+    var nm = String(p.name || '').replace(/\s*\(عرض\)\s*$/, ''), zero = avail <= 0, ov = d.createElement('div'); ov.id = 'nxStkAsk'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nxStkT'); ov.dir = en() ? 'ltr' : 'rtl';
+    ov.innerHTML = '<div class="nx-stk-card"><h3 id="nxStkT">' + (zero ? T('الصنف ده خلصان', 'Out of stock') : T('الكمية أكتر من المتاح', 'More than the stock')) + '</h3>'
+      + '<p>' + E(zero ? T('«' + nm + '» صفر في المخزون، فما دخلش الفاتورة.', '«' + nm + '» has zero stock, so it was not added.') : T('«' + nm + '» المتاح في المخزون ' + avail + ' والمطلوب ' + asked + '. الكمية وقفت عند ' + avail + '.', '«' + nm + '» stock is ' + avail + ', ' + asked + ' were asked. The quantity stopped at ' + avail + '.')) + '</p>'
+      + '<div class="nx-stk-btns"><button type="button" class="btn btn-secondary" data-k="subs">' + T('بدائل', 'Substitutes') + '</button><button type="button" class="btn btn-secondary" data-k="short">' + T('سجّل نقص', 'Record shortage') + '</button>' + (zero ? '' : '<button type="button" class="btn btn-secondary" data-k="over">' + T('تجاوز باعتماد المالك', 'Override (owner approval)') + '</button>') + '<button type="button" class="btn btn-primary" data-k="ok">' + T('تمام', 'OK') + '</button></div></div>';
+    d.body.appendChild(ov);
+    function shut() { if (ov.parentNode) ov.remove(); w.removeEventListener('keydown', onKey, true); var s = $('mainSearchInput'); if (s) s.focus(); }
+    function onKey(e) { if (e.key === 'Escape' && !$('novaSaleApproval')) { e.preventDefault(); e.stopPropagation(); shut(); } }
+    w.addEventListener('keydown', onKey, true);
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov) { shut(); return; }
+      var b = e.target.closest && e.target.closest('[data-k]'); if (!b) return; var k = b.getAttribute('data-k');
+      if (k === 'ok') { shut(); }
+      else if (k === 'subs') { shut(); setTimeout(function () { goneAct(p); }, 30); } /* after this click has finished: the page's outside-click closer must not see it */
+      else if (k === 'short') { if (w.novaShortages && w.novaShortages.add(nm, Math.max(1, asked - Math.max(0, avail))) && w.showToast) w.showToast(T('تم تسجيل النقص: ' + nm, 'Shortage recorded: ' + nm)); b.disabled = true; b.textContent = T('اتسجّل', 'Recorded'); }
+      else if (k === 'over') {
+        if (!w.novaSaleApproval) return; ov.hidden = true;
+        w.novaSaleApproval.request({ title: T('تجاوز المخزون', 'Stock override'), message: T('«' + nm + '»: المتاح ' + avail + ' والمطلوب ' + asked + '.\nمحتاج اعتماد صاحب أو مدير غير الكاشير الحالي + سبب مكتوب.', '«' + nm + '»: stock ' + avail + ', ' + asked + ' asked.\nNeeds an owner / manager other than the cashier + a written reason.'), reason: 'stock-override', strict: true }).then(function (ap) {
+          if (!ap) { ov.hidden = false; return; }
+          OKS[String(p.id)] = Math.max(Number(OKS[String(p.id)]) || 0, asked / (line && Number(line.unitFactor) > 1 ? Number(line.unitFactor) : 1)); stkLog(p, asked, avail, ap);
+          var ln = line && lineList().indexOf(line) >= 0 ? line : lineList().filter(function (x) { return String(x.productId) === String(p.id); })[0], inp = ln && d.querySelector('tr[data-line-id="' + (w.CSS && CSS.escape ? CSS.escape(ln.lineId) : ln.lineId) + '"] .qty-input');
+          shut(); if (inp) { inp.value = String(asked); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+        });
+      }
+    });
+    var okb = ov.querySelector('[data-k=ok]'); if (okb) okb.focus();
+  }
+  function trim(l, info, asked) { /* the line is set back to what is available; at zero it leaves the cart */
+    var avail = Math.floor(info.room * info.f + 1e-7), tr = d.querySelector('tr[data-line-id="' + (w.CSS && CSS.escape ? CSS.escape(l.lineId) : l.lineId) + '"]'), inp = tr && tr.querySelector('.qty-input'), p = info.p, snap = l;
+    stkSeen = String(p.id) + '|' + asked;
+    if (avail > 0 && inp) { inp.value = String(avail); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+    else { var del = tr && tr.querySelector('.btn-icon-del'); if (del) del.click(); }
+    stkNotice(p, asked, avail, snap);
+  }
+  function stkGuard() { /* after the cart redraws: any line above the known stock is set back and the notice opens */
+    if (!lineList().length) { OKS = {}; stkSeen = ''; return 0; }
+    var n = 0; lineList().slice().forEach(function (l) {
+      var info = roomFor(l); if (!info) return; var need = boxesOf(l); if (need <= info.room + 1e-7) return;
+      n++; trim(l, info, Math.round(need * info.f));
+    });
+    return n;
+  }
+  /* typed / + quantity: stopped BEFORE the core sets it, so 99 never shows in the cart */
+  d.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.classList || !t.classList.contains('qty-input')) return;
+    var l = cartByRef(t.getAttribute('data-line-id')); if (!l) return; var info = roomFor(l); if (!info) return;
+    var want = Number(nd(t.value).replace(/\D/g, '')) || 0, boxes = want / info.f; if (!(want > 0) || boxes <= info.room + 1e-7) return;
+    var avail = Math.floor(info.room * info.f + 1e-7); if (avail <= 0) return;
+    t.value = String(avail); stkSeen = String(info.p.id) + '|' + want; stkNotice(info.p, want, avail, l);
+  }, true);
+  d.addEventListener('keydown', function (e) {
+    var t = e.target; if (e.key !== 'Enter' || !t || !t.classList || !t.classList.contains('qty-input')) return;
+    var l = cartByRef(t.getAttribute('data-line-id')); if (!l) return; var info = roomFor(l); if (!info) return;
+    var want = Number(nd(t.value).replace(/\D/g, '')) || 0, boxes = want / info.f; if (!(want > 0) || boxes <= info.room + 1e-7) return;
+    var avail = Math.floor(info.room * info.f + 1e-7); if (avail <= 0) return;
+    t.value = String(avail); stkSeen = String(info.p.id) + '|' + want; stkNotice(info.p, want, avail, l);
+  }, true);
+  d.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#invoiceTableBody .qty-btn[data-act=inc]') : null; if (!b) return;
+    var l = cartByRef(b.getAttribute('data-line-id')); if (!l) return; var info = roomFor(l); if (!info) return;
+    if ((boxesOf(l) + 1 / info.f) <= info.room + 1e-7) return;
+    e.preventDefault(); e.stopImmediatePropagation(); stkNotice(info.p, Number(l.qty) + 1, Math.floor(info.room * info.f + 1e-7), l);
+  }, true);
+  function wrapPre() { var G = w.__nxG; if (!G || !G.pre || G.pre.__nx38) return; var o = G.pre; G.pre = function (cx) { var n = 0; try { n = stkGuard(); } catch (e) {} if (n) { if (w.showToast) w.showToast(T('كمية أكتر من المخزون اتضبطت — راجع الفاتورة وأكّد تاني.', 'A quantity above stock was set back — check the invoice and confirm again.'), 'error'); return Promise.resolve(false); } return o.apply(this, arguments); }; G.pre.__nx38 = 1; }
+  PASSES.push(function () { wrapPre(); if (K() && K().KIND && !K().KIND.stk) K().KIND.stk = ['تجاوز المخزون باعتماد', 'Stock override approved']; });
+  (function () { var tb = $('invoiceTableBody'); if (tb) new MutationObserver(function () { try { stkGuard(); } catch (e) { /* the guard never breaks the sale screen */ } sched(); }).observe(tb, { childList: true }); })();
+  w.addEventListener('nova:invoice-completed', function () { OKS = {}; stkSeen = ''; });
+  CSSX += '#nxStkAsk{position:fixed;inset:0;z-index:100002;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}#nxStkAsk[hidden]{display:none}#nxStkAsk .nx-stk-card{background:#fff;color:#1b2430;border-radius:14px;padding:18px;max-width:440px;width:100%;box-shadow:0 12px 36px rgba(0,0,0,.28)}#nxStkAsk h3{margin:0 0 8px;font:800 17px Cairo,sans-serif}#nxStkAsk p{margin:0 0 14px;font:600 15px/1.6 Cairo,sans-serif}#nxStkAsk .nx-stk-btns{display:flex;flex-wrap:wrap;gap:8px}#nxStkAsk .nx-stk-btns .btn{flex:1 1 120px;min-height:44px}';
+
   /* ---------- preview-only test items (never on the real pharmacy link): the paracetamol family + one of each stock state ---------- */
   var FAMILY = [ /* barcode, name, price, generic, stock(null = lots), lot, expiry days, qty, maker, shelf */
     ['6229900360001', '[اختبار] بانادول 500 مجم 20 قرص', 25, 'Paracetamol', null, 'PA', 400, 40, 'مصنّع تجريبي أ', 'رف A1'],
@@ -236,14 +329,19 @@
     ['6229900360007', '[اختبار] كافيمول 20 قرص', 35, 'Paracetamol + Caffeine', null, 'PG', 300, 30, 'مصنّع تجريبي د', 'رف B2'],
     ['6229900360008', '[اختبار] شريط تجريبي 24 قرص', 48, '', null, 'PH', 300, 12, 'مصنّع تجريبي هـ', 'رف C1']
   ];
+  /* R38 3 + 4: DISPLAY data on the preview only (named «(عرض)», visible in the normal search): one item with a known stock of 22, one with a known zero — so «99 on 22» and the zero path can be tested; never real stock */
+  var DISPLAY = [
+    ['6229900380001', 'ميدول 500 مجم 20 قرص (عرض)', 28, 'Paracetamol', null, 'MD', 400, 22, 'مصنّع عرض', 'رف D1'],
+    ['6229900380002', 'سيتامول 500 مجم 20 قرص (عرض)', 18, 'Paracetamol', 0, '', 0, 0, 'مصنّع عرض', 'رف D2']
+  ];
   function seed() {
     if (!/nova-rx-fb1218/.test(location.hostname)) return true;
     var C = w.novaCatalogApi, S = w.novaStock; if (!C || !C.addItem || !S || !S.addLot || !S.keyOf || !w.NOVA_DEMO || !w.NOVA_DEMO.products) return false;
     var day = function (n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); };
-    FAMILY.forEach(function (x) {
+    FAMILY.concat(DISPLAY).forEach(function (x) {
       var p = prodByCode(x[0]);
       if (!p) { try { var inp = { name: x[1], barcode: x[0], price: x[2], pack: 'علبة', generic: x[3] }; if (x[4] === 0) inp.stock = 0; p = C.addItem(inp).item; } catch (e) { return; } }
-      if (!p) return; p.generic = x[3]; p.manufacturer = x[8]; p.shelf = x[9]; var sm = /(\d+) مجم/.exec(x[1]); if (sm) p.strength = sm[1] + ' مجم';
+      if (!p) return; p.generic = x[3]; if (/\(عرض\)/.test(x[1])) p.displaySeed = 'preview'; p.manufacturer = x[8]; p.shelf = x[9]; var sm = /(\d+) مجم/.exec(x[1]); if (sm) p.strength = sm[1] + ' مجم';
       if (x[4] === null) { var k = S.keyOf(p); if (!S.hasLots(k)) S.addLot({ key: k, name: p.name, lot: x[5], expiry: day(x[6]), qty: x[7], cost: 5 }); }
     });
     /* the real paracetamol family gets its active ingredient on the preview only (a test seed; the real catalog carries none yet) */
@@ -263,14 +361,14 @@
   function css() { if ($('nx607css')) return; var s = d.createElement('style'); s.id = 'nx607css'; s.textContent = CSS + CSSX; d.head.appendChild(s); }
 
   /* ---------- 6 + 7. what the core's totals ask us for: points redeemed, delivery fee ---------- */
-  var X = { pts: 0, applied: 0, fee: 0, drv: '', drvName: '', cid: null };
+  var X = { pts: 0, applied: 0, base: null, fee: 0, drv: '', drvName: '', cid: null };
   function cust() { return w.novaAttachedCustomer || null; }
   function dlvOn() { var sw = $('novaDlvSwitch'); return !!sw && sw.classList.contains('on'); }
   var balMemo = { k: '', v: 0 };
   function balance(c) { if (!c) return 0; var k = c.id + '|' + (w.novaSales ? w.novaSales.list().length + '|' + (w.novaSales.returns ? w.novaSales.returns().length : 0) : 0); if (balMemo.k !== k) balMemo = { k: k, v: hist(c).points }; return balMemo.v; }
-  w.__nxPts = function (base) { /* one point = one pound off, never more than 10% of the invoice, never more than the customer holds */
-    var c = cust(); if (!c || X.pts <= 0) { X.applied = 0; return 0; }
-    var v = Math.max(0, Math.min(X.pts, balance(c), Math.floor(base * 0.10 + 1e-9))); X.applied = v; return v;
+  w.__nxPts = function (base) { /* one point = one pound off, never more than 10% of the GOODS TOTAL AFTER the ready/typed discount (R38 6), never more than the customer holds */
+    X.base = Math.max(0, base); var c = cust(); if (!c || X.pts <= 0) { X.applied = 0; return 0; }
+    var v = Math.max(0, Math.min(X.pts, balance(c), Math.floor(X.base * 0.10 + 1e-9))); X.applied = v; return v;
   };
   w.__nxPtsUsed = function () { return X.applied; };
   w.__nxFee = function () { return dlvOn() ? Math.max(0, r2(X.fee)) : 0; };
@@ -278,6 +376,7 @@
   function stamp(sale) {
     var c = cust(), fee = dlvOn() ? r2(X.fee) : 0, tot = Number(sale.total) || 0;
     if (dlvOn()) { sale.deliveryFee = fee; var a = String(w.__nxDlvAddr || '').trim(); if (a) sale.deliveryAddress = a; if (X.drv) { sale.driverId = X.drv; sale.driverName = X.drvName; } }
+    if (c && c.phone && !sale.phone) sale.phone = String(c.phone);
     if (c && X.applied > 0) sale.pointsRedeemed = X.applied;
     if (c) sale.pointsEarned = Math.max(0, Math.floor(Math.max(0, tot - fee) / 10 + 1e-9));
   }
@@ -308,7 +407,7 @@
   function discPaint() {
     var sb = $('nxSaleBar'), open = !!sb && sb.classList.contains('nx-disc-open') && !!w.novaCartLines && w.novaCartLines().length > 0, win = $('nxDiscPre');
     if (!open) { if (win) win.hidden = true; return; }
-    var c = cust(), bal = c ? balance(c) : 0, base = parseFloat(String(($('displaySubtotal') || {}).textContent || '').replace(/[^0-9.]/g, '')) || 0, cap = Math.floor(base * 0.10 + 1e-9);
+    var c = cust(), bal = c ? balance(c) : 0, base = parseFloat(String(($('displaySubtotal') || {}).textContent || '').replace(/[^0-9.]/g, '')) || 0, cap = Math.floor((X.base != null ? X.base : base) * 0.10 + 1e-9);
     if (!win) {
       win = d.createElement('div'); win.id = 'nxDiscPre'; win.setAttribute('role', 'group'); win.setAttribute('aria-label', T('خصومات جاهزة', 'Ready discounts')); d.body.appendChild(win);
       win.addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); }); /* the discount field keeps the cursor */
@@ -344,12 +443,23 @@
       win = d.createElement('div'); win.id = 'nxDlvX'; d.body.appendChild(win);
       win.innerHTML = '<label>' + T('رسم التوصيل', 'Delivery fee') + '<input id="nxDlvFee" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0"></label>'
         + '<div class="nx-chips-h">' + T('عناوين العميل', 'Customer addresses') + '</div><div id="nxDlvChips" class="nx-chips"></div><button type="button" id="nxDlvSave" class="nx-savea" hidden>' + T('احفظ العنوان ده للعميل', 'Save this address for the customer') + '</button>'
-        + '<label>' + T('الطيار', 'Driver') + '<select id="nxDlvDrv"></select></label>';
+        + '<label>' + T('الطيار', 'Driver') + '<select id="nxDlvDrv"></select></label>'
+        + '<button type="button" id="nxDrvNew" class="nx-savea">' + T('+ طيار جديد', '+ New driver') + '</button>'
+        + '<div id="nxDrvForm" hidden><label>' + T('الاسم', 'Name') + '<input id="nxDrvName" type="text" autocomplete="off"></label><label>' + T('الموبايل', 'Mobile') + '<input id="nxDrvPhone" type="text" inputmode="tel" dir="ltr" autocomplete="off"></label><div class="nx-drv-acts"><button type="button" id="nxDrvOk" class="btn btn-primary">' + T('حفظ واختيار', 'Save and pick') + '</button><button type="button" id="nxDrvNo" class="btn btn-secondary">' + T('إلغاء', 'Cancel') + '</button></div></div>';
       var fi = win.querySelector('#nxDlvFee');
       fi.addEventListener('input', function () { var v = nd(fi.value).replace(/[٫,]/g, '.').replace(/[^0-9.]/g, ''); if (v !== fi.value) fi.value = v; X.fee = Number(v) > 0 ? r2(Number(v)) : 0; recalc(); });
       fi.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); var s = $('mainSearchInput'); if (s) s.focus(); } });
       win.querySelector('#nxDlvChips').addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; var inp = $('nxDlvAddr'); if (inp) { inp.value = b.getAttribute('data-a'); inp.dispatchEvent(new Event('input', { bubbles: true })); } sched(); });
       win.querySelector('#nxDlvSave').addEventListener('click', function () { var c = cust(), inp = $('nxDlvAddr'), a = inp ? inp.value.trim() : ''; if (!c || !a) return; addrSave(c, a); if (w.showToast) w.showToast(T('اتحفظ العنوان للعميل: ' + a, 'Address saved for the customer: ' + a)); sched(); });
+      var df = win.querySelector('#nxDrvForm'), dn = win.querySelector('#nxDrvName');
+      win.querySelector('#nxDrvNew').addEventListener('click', function () { df.hidden = false; this.hidden = true; dn.focus(); sched(); });
+      win.querySelector('#nxDrvNo').addEventListener('click', function () { df.hidden = true; win.querySelector('#nxDrvNew').hidden = false; sched(); });
+      win.querySelector('#nxDrvOk').addEventListener('click', function () {
+        var nm = dn.value.trim(); if (!nm) { dn.focus(); return; }
+        var dr = w.__nxMkDrv ? w.__nxMkDrv(nm, win.querySelector('#nxDrvPhone').value, '', 'sale') : null; if (!dr) return;
+        X.drv = dr.id; X.drvName = dr.name; dn.value = ''; win.querySelector('#nxDrvPhone').value = ''; df.hidden = true; win.querySelector('#nxDrvNew').hidden = false;
+        var dv0 = win.querySelector('#nxDlvDrv'); dv0.__k = null; sched();
+      });
       win.querySelector('#nxDlvDrv').addEventListener('change', function () { X.drv = this.value; X.drvName = this.value ? this.options[this.selectedIndex].textContent : ''; });
       if (w.novaDelivery && w.novaDelivery.load) { try { Promise.resolve(w.novaDelivery.load()).then(function () { sched(); }, function () {}); } catch (e) {} setTimeout(sched, 1500); }
     }
@@ -358,14 +468,14 @@
     if (ch.__k !== sk) { ch.__k = sk; ch.innerHTML = al.length ? al.map(function (a) { return '<button type="button" class="nx-chip' + (a === cur ? ' on' : '') + '" data-a="' + E(a) + '">' + E(a) + '</button>'; }).join('') : '<span class="nx-chip-none">' + T(c ? 'مفيش عناوين محفوظة للعميل ده' : 'اختار عميل علشان عناوينه تظهر', c ? 'No saved address for this customer' : 'Pick a customer to see addresses') + '</span>'; }
     var sv = win.querySelector('#nxDlvSave'); sv.hidden = !(c && cur && al.indexOf(cur) < 0);
     var dv = win.querySelector('#nxDlvDrv'), b = w.novaDelivery && w.novaDelivery.board && w.novaDelivery.board(), ds = (b && b.drivers ? b.drivers.filter(function (x) { return x.active; }) : []).concat(w.__nxLocDrivers ? w.__nxLocDrivers(b) : []), dk = ds.map(function (x) { return x.id + ':' + x.name; }).join('|');
-    if (dv.__k !== dk) { dv.__k = dk; var cur = dv.value; dv.innerHTML = '<option value="">' + (ds.length ? T('من غير طيار دلوقتي', 'No driver yet') : T('مفيش طيارين متاحين', 'No drivers available')) + '</option>' + ds.map(function (x) { return '<option value="' + E(x.id) + '">' + E(x.name) + '</option>'; }).join(''); dv.value = cur; dv.disabled = !ds.length; }
+    if (dv.__k !== dk) { dv.__k = dk; var cur = dv.value; dv.innerHTML = '<option value="">' + (ds.length ? T('من غير طيار دلوقتي', 'No driver yet') : T('مفيش طيارين لسه', 'No drivers yet')) + '</option>' + ds.map(function (x) { return '<option value="' + E(x.id) + '">' + E(x.name) + '</option>'; }).join(''); dv.value = X.drv && ds.some(function (x) { return x.id === X.drv; }) ? X.drv : cur; dv.disabled = false; }
     var cr = $('nxSaleBar').getBoundingClientRect(), z = $('nxSaleBar').offsetWidth ? cr.width / $('nxSaleBar').offsetWidth : 1, ar = da.getBoundingClientRect(), st = win.style, h = win.getBoundingClientRect().height, top = Math.min(ar.bottom + 6 * z, innerHeight - 12 - h);
     st.position = 'fixed'; st.top = (Math.max(8, top) / z) + 'px'; st.left = ((cr.left - 12 - 340 * z) / z) + 'px'; st.right = 'auto'; st.width = '340px';
   }
   PASSES.push(dlvPaint);
   CSSX += '#nxDlvX{z-index:1190;display:flex;flex-direction:column;gap:8px;padding:10px;background:#fff;border:1px solid #dfe4ea;border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,.14);box-sizing:border-box;direction:rtl}#nxDlvX[hidden]{display:none}'
     + '#nxDlvX label{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 14px Cairo,sans-serif;color:#3a4550}#nxDlvX input,#nxDlvX select{width:200px;min-height:44px;box-sizing:border-box;border:1px solid #cfd6de;border-radius:10px;padding:6px 10px;font:600 15px Cairo,sans-serif;background:#fff;color:#1b2430}';
-  CSSX += '#nxDlvX .nx-chips-h{font:600 14px Cairo,sans-serif;color:#3a4550}#nxDlvX .nx-chips{display:flex;flex-wrap:wrap;gap:6px}#nxDlvX .nx-chip{min-height:36px;max-width:100%;padding:0 12px;border:1px solid #cfd6de;border-radius:18px;background:#fff;color:#1b2430;font:600 13px Cairo,sans-serif;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nxDlvX .nx-chip.on,#nxDlvX .nx-chip:hover{border-color:#0b6ea8;background:#e8f1f8;color:#0b6ea8}#nxDlvX .nx-chip-none{font:600 13px Cairo,sans-serif;color:#7a8794}#nxDlvX .nx-savea{min-height:40px;border:1px dashed #0b6ea8;border-radius:10px;background:#fff;color:#0b6ea8;font:700 13px Cairo,sans-serif;cursor:pointer}';
+  CSSX += '#nxDlvX .nx-chips-h{font:600 14px Cairo,sans-serif;color:#3a4550}#nxDlvX .nx-chips{display:flex;flex-wrap:wrap;gap:6px}#nxDlvX .nx-chip{min-height:36px;max-width:100%;padding:0 12px;border:1px solid #cfd6de;border-radius:18px;background:#fff;color:#1b2430;font:600 13px Cairo,sans-serif;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nxDlvX .nx-chip.on,#nxDlvX .nx-chip:hover{border-color:#0b6ea8;background:#e8f1f8;color:#0b6ea8}#nxDlvX .nx-chip-none{font:600 13px Cairo,sans-serif;color:#7a8794}#nxDrvForm{display:flex;flex-direction:column;gap:8px}#nxDrvForm[hidden]{display:none}#nxDlvX .nx-drv-acts{display:flex;gap:8px}#nxDlvX .nx-drv-acts .btn{flex:1;min-height:44px}#nxDlvX .nx-savea{min-height:40px;border:1px dashed #0b6ea8;border-radius:10px;background:#fff;color:#0b6ea8;font:700 13px Cairo,sans-serif;cursor:pointer}';
 
   /* ---------- 5. strips per box: entered ONCE, with an owner / manager approval, saved for the item ---------- */
   function popProd(pop) { var id = pop && pop.dataset.id, L = P(); for (var i = 0; i < L.length; i++) if (String(L[i].id) === String(id)) return L[i]; return null; }
@@ -415,7 +525,77 @@
   PASSES.push(stripsForm);
   CSSX += '#novaFracPopover .nx-pk2{display:flex;flex-direction:column;gap:6px;margin:8px 0}#novaFracPopover .nx-pk2 label{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 14px Cairo,sans-serif}#novaFracPopover .nx-pk2 input{width:90px;min-height:40px;box-sizing:border-box;text-align:left}#novaFracPopover .nx-pk2-prev{margin:0;font:700 13px Cairo,sans-serif;color:#0b6fa4;min-height:18px}#novaFracPopover .nx-pk2-err{margin:0;color:#c0392b;font:600 13px Cairo,sans-serif;min-height:18px}';
 
+  /* ---------- R38 5: «شريط» on the invoice line too; an item whose strips are not registered opens the one-time registration (with approval), then sells a strip at once ---------- */
+  var TABRE = /(?<![\d/.\\])(\d{1,3})\s*(?:حبة|حبه|حبات|قرص|اقراص|أقراص|كبسولة|كبسوله|كبسولات|كبسول|tabs?|tablets?|caps?|capsules?|caplets?)(?![A-Za-zء-ي])/i;
+  function tabHint(p) { var m = TABRE.exec(nd(String((p && p.name) || ''))); var n = m ? Number(m[1]) : 0; return n >= 2 && n <= 200 ? n : 0; }
+  function canReg(p) { return !!p && !gone(p) && !stripConv(p) && (pkTabs(p) >= 2 || tabHint(p) >= 2) && !(w.novaUnits && w.novaUnits.getPackaging && w.novaUnits.getPackaging(p) && stripsKnownOf(p)); }
+  function stripsKnownOf(p) { try { var v = w.novaUnits.validatePackaging(w.novaUnits.getPackaging(p)); return !!(v && v.ok && v.perBox && v.perBox.strip >= 2); } catch (e) { return false; } }
+  w.__nxCanReg = canReg;
+  function sellStrip(p, lid) { if (lid) { var r = w.novaUnits && w.novaUnits.setLineUnit ? w.novaUnits.setLineUnit(lid, 'strip') : null; return r; } if (w.__nxAddU) { w.__nxAddU(p, 'strip'); clearSearch(); } }
+  function stripReg(p, lid) {
+    var old = $('nxStripReg'); if (old) old.remove();
+    var tabs = pkTabs(p) || tabHint(p), nm = String(p.name || '').replace(/\s*\(.*$/, ''), ov = d.createElement('div'); ov.id = 'nxStripReg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nxSrT'); ov.dir = en() ? 'ltr' : 'rtl';
+    ov.innerHTML = '<form class="nx-sr-card" novalidate><h3 id="nxSrT">' + T('تسجيل الشريط لأول مرة', 'Register strips for the first time') + '</h3><p class="nx-sr-nm" dir="auto">' + E(nm) + '</p>'
+      + '<p>' + T('عدد الشرايط في العلبة مش متسجّل للصنف ده. بيتسجّل مرة واحدة باعتماد صاحب أو مدير، ومبنخمّنوش.', 'The strips per box are not registered for this item. They are set once with an owner / manager approval and never guessed.') + '</p>'
+      + '<label>' + T('أقراص العلبة', 'Tablets in the box') + '<input id="nxSrTabs" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="' + (tabs || '') + '"></label>'
+      + '<label>' + T('شرايط العلبة', 'Strips in the box') + '<input id="nxSrStrips" type="text" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="' + T('مثلًا 2', 'e.g. 2') + '"></label>'
+      + '<p class="nx-sr-prev" aria-live="polite"></p><p class="nx-sr-err" role="alert"></p>'
+      + '<div class="nx-sr-btns"><button type="submit" class="btn btn-primary">' + T('احفظ باعتماد وبيع شريط', 'Save with approval and sell a strip') + '</button><button type="button" class="btn btn-secondary" data-sr-no>' + T('إلغاء', 'Cancel') + '</button></div></form>';
+    d.body.appendChild(ov);
+    var f = ov.querySelector('form'), ti = f.querySelector('#nxSrTabs'), si = f.querySelector('#nxSrStrips'), pv = f.querySelector('.nx-sr-prev'), er = f.querySelector('.nx-sr-err');
+    function num(i) { var v = nd(String(i.value || '')).trim(); return /^\d{1,3}$/.test(v) ? Number(v) : 0; }
+    function okv(t, n) { return t >= 2 && n >= 2 && n < t && t % n === 0; }
+    function shut() { w.removeEventListener('keydown', onKey, true); if (ov.parentNode) ov.remove(); var s = $('mainSearchInput'); if (s) s.focus(); }
+    function onKey(e) { if (e.key === 'Escape' && !$('novaSaleApproval')) { e.preventDefault(); e.stopPropagation(); shut(); } }
+    w.addEventListener('keydown', onKey, true);
+    function prev() { var t = num(ti), n = num(si); er.textContent = ''; pv.textContent = okv(t, n) ? T('سعر الشريط ', 'Strip price ') + (Math.floor((2 * Math.round(Number(p.price) * 100) + n) / (2 * n)) / 100).toFixed(2) + T(' ج.م', ' EGP') : ''; }
+    ti.addEventListener('input', prev); si.addEventListener('input', prev);
+    ov.querySelector('[data-sr-no]').addEventListener('click', shut);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var t = num(ti), n = num(si);
+      if (!okv(t, n)) { er.textContent = T('الأقراص 2 أو أكتر، والشرايط (2 أو أكتر) لازم تقسمها بالتساوي.', 'Tablets 2 or more; strips (2 or more) must divide the tablets evenly.'); (n ? ti : si).focus(); return; }
+      ov.hidden = true;
+      stripsAsk(p, t, n).then(function (ap) {
+        if (!ap) { ov.hidden = false; er.textContent = T('ما اتحفظش: محتاج اعتماد صاحب / مدير غير الكاشير.', 'Not saved: needs an owner / manager other than the cashier.'); return; }
+        var res = w.novaUnits.setPackaging(p, { unitsPerBox: t, stripsPerBox: n, unitsPerStrip: t / n });
+        if (!res || !res.ok) { ov.hidden = false; er.textContent = T('ما اتحفظش على الجهاز ده.', 'Could not save on this device.'); return; }
+        w.dispatchEvent(new Event('nova-catalog')); shut(); setTimeout(function () { sellStrip(p, lid); sched(); }, 60);
+      });
+    });
+    (num(ti) ? si : ti).focus();
+  }
+  d.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.nx-ls,.nx-strip[data-reg]') : null; if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var lid = b.getAttribute('data-lid'), p = null;
+    if (lid) { var l = lineList().filter(function (x) { return x.lineId === lid; })[0]; p = l && lineProd(l); } else p = LR.arr && LR.arr[parseInt(b.getAttribute('data-i'), 10)];
+    if (!p) return;
+    if (stripConv(p)) sellStrip(p, lid); else if (canReg(p)) stripReg(p, lid);
+  }, true);
+  function lineStrips() {
+    var tb = $('invoiceTableBody'); if (!tb) return;
+    [].forEach.call(tb.querySelectorAll('tr[data-line-id]'), function (tr) {
+      var lid = tr.getAttribute('data-line-id'), l = lineList().filter(function (x) { return x.lineId === lid; })[0], old = tr.querySelector('.nx-ls'); if (!l) return;
+      var p = lineProd(l), ok = p && (l.unit || 'box') === 'box' && !gone(p), sc = ok ? stripConv(p) : null, reg = ok && !sc && canReg(p), key = sc ? M(sc.unitPrice) : reg ? 'reg' : '';
+      if (!key) { if (old) old.remove(); return; }
+      if (old && old.getAttribute('data-k') === key) return; if (old) old.remove();
+      var g = tr.querySelector('.item-generic'); if (!g) return; var b = d.createElement('button'); b.type = 'button'; b.className = 'nx-ls'; b.setAttribute('data-lid', lid); b.setAttribute('data-k', key); b.setAttribute('aria-label', T('حوّل السطر لشريط', 'Sell this line by the strip'));
+      b.innerHTML = T('شريط', 'Strip') + (sc ? ' <bdi dir="ltr">' + M(sc.unitPrice) + '</bdi>' : ' …'); g.appendChild(b);
+    });
+  }
+  PASSES.push(lineStrips);
+  CSSX += '#invoiceTableBody .nx-ls{min-height:28px;padding:0 10px;margin-inline-start:8px;border:1px solid #0b6ea8;background:#fff;color:#0b6ea8;border-radius:8px;font:700 12px Cairo,sans-serif;cursor:pointer;vertical-align:middle}#invoiceTableBody .nx-ls:hover{background:#e8f1f8}'
+    + '#nxStripReg{position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}#nxStripReg[hidden]{display:none}#nxStripReg .nx-sr-card{background:#fff;color:#1b2430;border-radius:14px;padding:18px;max-width:440px;width:100%;box-shadow:0 12px 36px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:8px}#nxStripReg h3{margin:0;font:800 17px Cairo,sans-serif}#nxStripReg p{margin:0;font:600 14px/1.6 Cairo,sans-serif}#nxStripReg .nx-sr-nm{font-weight:800;color:#0b4f78}#nxStripReg label{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 14px Cairo,sans-serif}#nxStripReg input{width:110px;min-height:44px;box-sizing:border-box;text-align:left;border:1px solid #cfd6de;border-radius:10px;padding:6px 10px;font:600 15px Cairo,sans-serif}#nxStripReg .nx-sr-prev{color:#0b6fa4;min-height:20px}#nxStripReg .nx-sr-err{color:#c0392b;min-height:20px}#nxStripReg .nx-sr-btns{display:flex;gap:8px}#nxStripReg .nx-sr-btns .btn{flex:1;min-height:44px}';
+
   /* ---------- the receipt shows the delivery fee, the address and the points that were redeemed ---------- */
+  /* R38 1: a delivery sale's receipt says how it was paid and what the driver takes at the door (only the unpaid part) */
+  function dueLine(s) {
+    if (!s || !(s.deliveryFee != null || s.deliveryAddress)) return '';
+    var tn = Array.isArray(s.tenders) && s.tenders.length ? s.tenders : [{ method: s.payment || 'cash', amount: s.total }], pj = { pay: tn.map(function (x) { return { m: x.method, a: r2(x.amount) }; }), collect: 0 };
+    pj.collect = Math.max(0, r2((Number(s.total) || 0) - tn.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0)));
+    var t = w.__nxPayTxt ? w.__nxPayTxt(pj) : { paid: '', credit: 0, due: pj.collect };
+    return (t.paid ? 'مدفوع ' + t.paid : '') + (t.credit > 0 ? (t.paid ? ' + ' : '') + 'آجل ' + M(t.credit) + ' على حساب العميل' : '') + ' — يتحصّل عند الباب: ' + M(t.due) + ' ج.م';
+  }
   function rcptX() {
     var host = $('receiptSlipContent'), doc = host && host.querySelector('.nova-receipt-doc'); if (!doc || doc.getAttribute('data-nx7')) return;
     doc.setAttribute('data-nx7', '1');
@@ -430,6 +610,7 @@
       if (Number(s.pointsEarned) > 0) { var er = d.createElement('div'); er.setAttribute('style', 'display:flex;justify-content:space-between;font-size:.9em'); er.innerHTML = '<span>نقاط مكتسبة من الفاتورة:</span><span dir="rtl">' + Number(s.pointsEarned) + ' نقطة</span>'; tot.parentNode.insertBefore(er, tot.nextSibling); }
     }
     if (s.deliveryAddress) { var info = doc.querySelector('div[style*="margin-bottom:6px"]'); if (info) { var a = d.createElement('div'); a.innerHTML = '<strong>عنوان التوصيل:</strong> ' + E(s.deliveryAddress); info.appendChild(a); } }
+    var dl = dueLine(s), inf2 = doc.querySelector('div[style*="margin-bottom:6px"]'); if (dl && inf2) { var a2 = d.createElement('div'); a2.setAttribute('data-nx-due', '1'); a2.innerHTML = '<strong>التحصيل:</strong> ' + E(dl); inf2.appendChild(a2); }
   }
   PASSES.push(rcptX);
 
@@ -441,12 +622,42 @@
     if (s.deliveryFee != null) l.push('رسم التوصيل / Delivery fee: +' + M(s.deliveryFee) + ' ج.م');
     if (Number(s.pointsEarned) > 0) l.push('نقاط مكتسبة / Points earned: ' + Number(s.pointsEarned));
     if (s.deliveryAddress) l.push('عنوان التوصيل / Delivery address: ' + String(s.deliveryAddress).slice(0, 80));
+    var dl = dueLine(s); if (dl) l.push('التحصيل / Collection: ' + dl);
     return l;
   };
   w.__nxRcX = function (s) {
     var pm = Number(s.pointsRedeemed) || 0, o = {}; o.discount = r2((Number(s.discount) || 0) - pm); if (pm > 0) o.pointsRedeemed = pm; if (Number(s.pointsEarned) > 0) o.pointsEarned = Number(s.pointsEarned);
-    if (s.deliveryFee != null) o.deliveryFee = r2(s.deliveryFee); if (s.deliveryAddress) o.deliveryAddress = String(s.deliveryAddress).slice(0, 120); return o;
+    if (s.deliveryFee != null) o.deliveryFee = r2(s.deliveryFee); if (s.deliveryAddress) o.deliveryAddress = String(s.deliveryAddress).slice(0, 120); var dl = dueLine(s); if (dl) o.collection = dl; return o;
   };
+
+  /* ---------- R38 7: «واتساب» on the receipt — opens a wa.me link with a ready text; nothing is sent from here and no WhatsApp link to the system is claimed ---------- */
+  function waNum(raw) { var n = nd(String(raw || '')).replace(/\D/g, ''); if (n.indexOf('00') === 0) n = n.slice(2); if (/^01\d{9}$/.test(n)) n = '2' + n; else if (/^1\d{9}$/.test(n)) n = '20' + n; return /^\d{10,15}$/.test(n) ? n : ''; }
+  function waText(doc) { var tx = String(doc.innerText || doc.textContent || '').replace(/^\s*نسخة معاد طباعتها[^\n]*\n/, '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').replace(/\n{2,}/g, '\n').trim(); return tx.length > 1400 ? tx.slice(0, 1400).replace(/\n[^\n]*$/, '') + '\n…' : tx; }
+  function waOpen(num, text) {
+    var url = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text); w.__nxWaLast = url; w.open(url, '_blank', 'noopener');
+    if (w.showToast) w.showToast(T('اتفتح واتساب والرسالة جاهزة — لسه ما اتبعتتش، دوس «إرسال» هناك.', 'WhatsApp opened with the message ready — it is NOT sent yet, press Send there.'));
+  }
+  function waBtn() {
+    var doc = d.querySelector('#receiptSlipContent .nova-receipt-doc'), ft = d.querySelector('#receiptModal .modal-footer'), b = $('nxRcptWa');
+    if (!doc || !ft) { if (b) b.remove(); return; }
+    if (b && b.__doc === doc) return; if (b) b.remove();
+    var s = w.novaSales && w.novaSales.findSale ? w.novaSales.findSale(doc.getAttribute('data-receipt-number')) : null; if (!s) return;
+    b = d.createElement('button'); b.type = 'button'; b.id = 'nxRcptWa'; b.className = 'btn btn-secondary'; b.textContent = T('واتساب', 'WhatsApp'); b.__doc = doc;
+    var nw = $('btnReceiptNewSale'); if (nw && nw.parentNode === ft) ft.insertBefore(b, nw); else ft.appendChild(b);
+    b.addEventListener('click', function () {
+      var c = cust(), ph = s.phone || (c && String(c.id) === String(s.customerId) ? c.phone : '') || ''; ph = waNum(ph);
+      var tx = waText(doc), ask = $('nxWaAsk'); if (ask) ask.remove();
+      if (ph) { waOpen(ph, tx); return; }
+      ask = d.createElement('div'); ask.id = 'nxWaAsk'; ask.innerHTML = '<input id="nxWaNum" type="text" inputmode="tel" dir="ltr" autocomplete="off" aria-label="' + T('رقم موبايل العميل', 'Customer mobile') + '" placeholder="' + T('رقم موبايل العميل 01xxxxxxxxx', 'Customer mobile 01xxxxxxxxx') + '"><button type="button" class="btn btn-primary" data-wa-go>' + T('افتح واتساب', 'Open WhatsApp') + '</button><button type="button" class="btn btn-secondary" data-wa-no>' + T('إلغاء', 'Cancel') + '</button><p class="nx-wa-err" role="alert"></p>';
+      ft.parentNode.insertBefore(ask, ft);
+      var ni = ask.querySelector('#nxWaNum'); ni.focus();
+      ask.querySelector('[data-wa-no]').addEventListener('click', function () { ask.remove(); });
+      ask.__go = function () { var n = waNum(ni.value); if (!n) { ask.querySelector('.nx-wa-err').textContent = T('اكتب رقم موبايل صحيح (مثلًا 01012345678).', 'Type a valid mobile number (e.g. 01012345678).'); ni.focus(); return; } ask.remove(); waOpen(n, tx); }; ask.querySelector('[data-wa-go]').addEventListener('click', ask.__go);
+    });
+  }
+  w.addEventListener('keydown', function (e) { if (e.key !== 'Enter' || !e.target || e.target.id !== 'nxWaNum') return; e.preventDefault(); e.stopImmediatePropagation(); var f = $('nxWaAsk'); if (f && f.__go) f.__go(); }, true); /* the receipt window swallows Enter (so it never starts a new sale): this field still submits */
+  PASSES.push(waBtn);
+  CSSX += '#nxWaAsk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid #dfe4ea;background:#f6f8fa;direction:rtl}#nxWaAsk input{flex:1 1 150px;min-width:0;min-height:44px;box-sizing:border-box;text-align:left;border:1px solid #cfd6de;border-radius:10px;padding:6px 10px;font:600 15px Cairo,sans-serif}#nxWaAsk .btn{min-height:44px;padding:0 14px}#nxWaAsk .nx-wa-err{flex:1 1 100%;margin:0;color:#c0392b;font:600 13px Cairo,sans-serif}#nxWaAsk .nx-wa-err:empty{display:none}';
 
   /* ---------- Nova decision 3: «تسجيل تحصيل» on the delivery page — behind a one-shot approval, logged, reduces the custody, never deleted ---------- */
   var COLL = [['cash', 'نقدي', 'Cash'], ['instapay', 'إنستاباي', 'InstaPay'], ['wallet', 'محفظة كاش', 'Cash wallet'], ['bank', 'تحويل بنكي', 'Bank transfer']];
@@ -514,20 +725,32 @@
     v.ledger.push({ id: 'LL-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), driverId: id, driverName: dr ? dr.name : '', kind: 'settle', amount: r2(amt), method: method, by: K() ? K().who() : '', ap: ap || '', at: Date.now() });
     ldPut(v); sched();
   };
-  /* a driver typed on the delivery page is created here at once, then sent to the server whenever it answers */
+  /* R38 10: a preview / test-mode device NEVER talks to the real server — drivers made here stay local and are marked so */
+  function isPrev() { return /^nova-rx-fb|localhost|127\.0\.0\.1|^$/.test(location.hostname) || (w.novaTestMode ? w.novaTestMode() : false); }
+  w.__nxIsPrev = isPrev;
+  /* R38 2: one creator for the delivery page and the sale screen — no approval for a name, the creator is logged */
+  function mkDrv(nm, ph, pin, src) {
+    nm = String(nm || '').trim(); if (!nm) return null;
+    var v = ldGet(); if (v.drivers.some(function (x) { return x.name === nm; })) { tst(T('الطيار ده متسجّل قبل كده.', 'This driver already exists.'), 'error'); return null; }
+    var dr = { id: 'LD-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: nm, phone: String(ph || '').trim(), pin: String(pin || '').trim(), at: Date.now(), synced: false, by: K() ? K().who() : '', src: src || 'delivery' };
+    if (isPrev()) dr.local = true;
+    v.drivers.push(dr); ldPut(v);
+    if (K() && K().record) K().record(['drv', { r: (src === 'sale' ? 'إضافة طيار من شاشة البيع: ' : 'إضافة طيار من صفحة التوصيل: ') + nm + (dr.local ? ' (محلي — معاينة)' : ''), by: dr.by }]);
+    tst(dr.local ? T('اتحفظ الطيار «' + nm + '» على الجهاز بس (معاينة — مش هيتبعت للسيرفر الحقيقي).', 'Driver «' + nm + '» saved on this device only (preview — never sent to the real server).') : T('اتحفظ الطيار «' + nm + '» على الجهاز وهيتبعت للسيرفر لما يرد.', 'Driver «' + nm + '» saved on this device; it is sent to the server when it answers.'));
+    syncDrivers(); return dr;
+  }
+  w.__nxMkDrv = mkDrv;
   d.addEventListener('submit', function (e) {
     var f = e.target && e.target.closest && e.target.closest('#novaDlvView [data-dlv-form=driver]'); if (!f) return;
     e.preventDefault(); e.stopPropagation();
     var nm = String((f.querySelector('[name=name]') || {}).value || '').trim(), pin = String((f.querySelector('[name=pin]') || {}).value || '').trim(), ph = String((f.querySelector('[name=phone]') || {}).value || '').trim();
     if (!nm) { var fi = f.querySelector('[name=name]'); if (fi) fi.focus(); return; }
-    var v = ldGet(); if (v.drivers.some(function (x) { return x.name === nm; })) { tst(T('الطيار ده متسجّل قبل كده.', 'This driver already exists.'), 'error'); return; }
-    v.drivers.push({ id: 'LD-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: nm, phone: ph, pin: pin, at: Date.now(), synced: false });
-    ldPut(v); tst(T('اتحفظ الطيار «' + nm + '» على الجهاز وهيتبعت للسيرفر لما يرد.', 'Driver «' + nm + '» saved on this device; it is sent to the server when it answers.')); syncDrivers();
+    if (!mkDrv(nm, ph, pin, 'delivery')) return;
     var cx = $('novaDlvView') && $('novaDlvView').querySelector('[data-dlv-act=cancel-form]'); if (cx) cx.click(); else sched();
   }, true);
   var syncBusy = 0;
   function syncDrivers() {
-    if (syncBusy) return; var v = ldGet(), todo = v.drivers.filter(function (x) { return !x.synced; })[0]; if (!todo) return;
+    if (syncBusy || isPrev()) return; var v = ldGet(), todo = v.drivers.filter(function (x) { return !x.synced && !x.local; })[0]; if (!todo) return;
     var tok = ''; try { tok = sessionStorage.getItem('nova.dlv.token') || sessionStorage.getItem('novaBackend.token') || ''; } catch (e) {} if (!tok) return; /* signed out of the server: waits */
     var base = ''; try { base = localStorage.getItem('nova.delivery.api') || ''; } catch (e) {} base = (base || 'https://nova-rx-api.elsousypharmacy.workers.dev').replace(/\/+$/, '');
     syncBusy = 1;
@@ -542,20 +765,53 @@
     if (!sale || !(sale.deliveryFee != null || sale.deliveryAddress)) return;
     var v = ldGet(); if (v.jobs.some(function (x) { return x.invoiceId === sale.id; })) return;
     var ob = {}; try { ob = (w.novaDelivery.outbox() || []).filter(function (x) { return x.invoiceId === sale.id; })[0] || {}; } catch (e2) {}
-    var cash = Array.isArray(sale.tenders) && sale.tenders.length ? sale.tenders.filter(function (x) { return x.method === 'cash'; }).reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0) : (sale.payment === 'cash' ? Number(sale.total) || 0 : 0);
-    var job = { id: 'LJ-' + Date.now().toString(36), invoiceId: sale.id, invoiceNo: String(sale.number || ''), customer: ob.customer || sale.customer || sale.customerName || '', phone: ob.phone || sale.phone || '', address: sale.deliveryAddress || ob.address || '', fee: Number(sale.deliveryFee) || 0, total: Number(sale.total) || 0, collect: r2(ob.collect != null ? ob.collect : cash), driverId: '', driverName: '', status: 'waiting', at: Date.now() };
+    var tn = Array.isArray(sale.tenders) && sale.tenders.length ? sale.tenders : [{ method: sale.payment || 'cash', amount: Number(sale.total) || 0 }], paidAll = tn.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0), due = Math.max(0, (Number(sale.total) || 0) - paidAll);
+    var job = { id: 'LJ-' + Date.now().toString(36), invoiceId: sale.id, invoiceNo: String(sale.number || ''), customer: ob.customer || sale.customer || sale.customerName || '', phone: ob.phone || sale.phone || '', address: sale.deliveryAddress || ob.address || '', fee: Number(sale.deliveryFee) || 0, total: Number(sale.total) || 0, collect: r2(ob.collect != null ? ob.collect : due), pay: tn.map(function (x) { return { m: x.method, a: r2(x.amount) }; }), driverId: '', driverName: '', status: 'waiting', at: Date.now() };
     if (sale.driverId) { job.driverId = sale.driverId; job.driverName = sale.driverName || ''; job.status = 'out'; job.outAt = Date.now(); }
     v.jobs.push(job); ldPut(v); sched();
   });
+  /* R38 1: what the driver takes at the door = only what is still unpaid; the way the customer already paid is always visible */
+  function payLbl(m) { try { return w.NovaFmt.payLabel(m); } catch (e) { return m === 'cash' ? 'كاش' : m === 'card' ? 'فيزا' : m === 'credit' ? 'آجل' : String(m); } }
+  w.__nxPayTxt = function (j) { var p = (j && j.pay) || [], paid = p.filter(function (x) { return x.m !== 'credit' && x.a > 0; }), cr = p.filter(function (x) { return x.m === 'credit'; }).reduce(function (a, x) { return a + x.a; }, 0); return { paid: paid.map(function (x) { return payLbl(x.m) + ' ' + M(x.a); }).join(' + '), credit: r2(cr), due: r2(j && j.collect) }; };
+  function moneyBox(j) {
+    var t = w.__nxPayTxt(j), del = j.status === 'delivered', h;
+    if (t.due > 0) h = '<b dir="ltr">' + M(t.due) + '</b><small>' + (del ? T('اتحصّل', 'Collected') : T('يتحصّل', 'To collect')) + '</small>';
+    else h = '<b dir="ltr">' + M(0) + '</b><small>' + T('مدفوع — يتحصّل 0', 'Paid — to collect 0') + '</small>';
+    if (t.paid) h += '<small class="nx-pm">' + T('مدفوع ', 'Paid ') + E(t.paid) + '</small>';
+    if (t.credit > 0) h += '<small class="nx-pm">' + T('آجل ' + M(t.credit) + ' على حساب العميل', 'Credit ' + M(t.credit) + ' on the customer account') + '</small>';
+    return h;
+  }
   function stTxt(s) { return s === 'out' ? T('طالع', 'Out') : s === 'delivered' ? T('اتسلّم', 'Delivered') : T('منتظر', 'Waiting'); }
   function allDrivers() { var b = srvBoard(); return ((b && b.drivers) || []).filter(function (x) { return x.active; }).map(function (x) { return { id: x.id, name: x.name }; }).concat(w.__nxLocDrivers(b)); }
   var railTop = 0, lastRail = null;
   d.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('dlv-rail')) railTop = t.scrollTop; }, true); /* the page redraws itself every 10 s: the rail keeps its place */
   function ldPaint() {
     var v = $('novaDlvView'); if (!v || v.hidden) { railTop = 0; lastRail = null; return; }
+    if (!v.__nxObs) { v.__nxObs = 1; new MutationObserver(function () { sched(); }).observe(v, { childList: true }); } /* the page redraws itself: decorate again at once */
     var L = ldGet(), b = srvBoard(), onSrv = {}; ((b && b.jobs) || []).forEach(function (j) { onSrv[String(j.invoiceNo)] = 1; });
     var jobs = L.jobs.filter(function (j) { return !onSrv[String(j.invoiceNo)] || j.status === 'delivered'; }).sort(function (a, c) { return c.at - a.at; });
     var bl = K() ? K().blind() : true;
+    /* R38 9: the «server unreachable» banner tells the truth — delivery keeps working on this device, sync is only pending */
+    var bn = v.querySelector('.dlv-main > .dlv-empty:not(.dlv-login)');
+    if (bn && /مش شغال|unreachable/.test(bn.textContent) && !bn.hasAttribute('data-nx-ban')) {
+      var pend = 0; try { pend = (w.novaDelivery.outbox() || []).length; } catch (e3) {}
+      var loc = L.jobs.filter(function (j) { return j.status !== 'delivered'; }).length, bb = bn.querySelector('b'), sp = bn.querySelector('span');
+      bn.setAttribute('data-nx-ban', '1'); if (bb) bb.textContent = T('السيرفر مش متاح دلوقتي — التوصيل شغال عادي على الجهاز', 'Server not reachable — delivery keeps working on this device');
+      if (!sp) { sp = d.createElement('span'); if (bb) bb.insertAdjacentElement('afterend', sp); else bn.appendChild(sp); }
+      sp.textContent = T('الطلبات والطيارين محفوظين هنا' + (loc ? ' (طلبات على الجهاز: ' + loc + ')' : '') + ' وهتتبعت للسيرفر لما يرجع' + (pend ? ' — مستنية مزامنة: ' + pend : '') + '.', 'Orders and drivers are kept here' + (loc ? ' (on device: ' + loc + ')' : '') + ' and are sent when the server is back' + (pend ? ' — waiting to sync: ' + pend : '') + '.');
+    }
+    /* R38 1: the server-board cards also show how the customer already paid, and «paid» reads as «to collect 0» */
+    v.querySelectorAll('.dlv-list .dlv-job:not([data-nx-lj])').forEach(function (a) {
+      if (a.hasAttribute('data-nx-pm')) return; a.setAttribute('data-nx-pm', '1');
+      var no = ((a.querySelector('.dlv-job-meta [dir=ltr]') || {}).textContent || '').replace('#', '').trim(), sl = null, mb = a.querySelector('.dlv-job-money');
+      try { var ls = w.novaSales.list(); for (var i = ls.length - 1; i >= 0; i--) if (String(ls[i].number) === no) { sl = ls[i]; break; } } catch (e4) {}
+      if (!mb || !sl) return; var pj = { pay: (Array.isArray(sl.tenders) && sl.tenders.length ? sl.tenders : [{ method: sl.payment, amount: sl.total }]).map(function (x) { return { m: x.method, a: r2(x.amount) }; }), collect: 0 }, t = w.__nxPayTxt(pj), sm = mb.querySelector('small');
+      if (sm && /مدفوعة|Prepaid/.test(sm.textContent)) sm.textContent = T('مدفوع — يتحصّل 0', 'Paid — to collect 0');
+      var x = '';
+      if (t.paid) x += '<small class="nx-pm">' + T('مدفوع ', 'Paid ') + E(t.paid) + '</small>';
+      if (t.credit > 0) x += '<small class="nx-pm">' + T('آجل ' + M(t.credit) + ' على حساب العميل', 'Credit ' + M(t.credit) + ' on the customer account') + '</small>';
+      if (x) mb.insertAdjacentHTML('beforeend', x);
+    });
     /* orders */
     var main = v.querySelector('.dlv-main'), head = main && main.querySelector('.dlv-head'), box = $('nxDlvLoc');
     var ds = allDrivers(), jk = jobs.map(function (j) { return j.id + j.status + j.driverId; }).join('|') + '#' + ds.map(function (x) { return x.id; }).join(',') + (bl ? 'b' : '');
@@ -572,7 +828,7 @@
             return '<article class="dlv-job" data-st="' + (j.status === 'out' ? 'out' : j.status) + '" data-nx-lj="' + E(j.id) + '"><div class="dlv-job-main"><div class="dlv-job-top"><b>' + E(j.customer || T('عميل', 'Customer')) + '</b><span class="dlv-st nx-lst">' + stTxt(j.status) + '</span></div>'
               + '<div class="dlv-job-meta"><span dir="ltr">#' + E(j.invoiceNo) + '</span>' + (j.phone ? '<span dir="ltr">' + E(j.phone) + '</span>' : '') + '<span>' + E(j.address || T('من غير عنوان', 'No address')) + '</span></div>'
               + (j.driverName ? '<div class="dlv-job-sub">' + T('الطيار: ', 'Driver: ') + E(j.driverName) + '</div>' : '') + '</div>'
-              + '<div class="dlv-job-money"><b dir="ltr">' + M(j.status === 'delivered' ? j.collect : j.collect) + '</b><small>' + (j.collect ? (j.status === 'delivered' ? T('اتحصّل', 'Collected') : T('يتحصّل', 'To collect')) : T('مدفوعة', 'Prepaid')) + '</small></div><div class="dlv-job-acts">' + acts + '</div></article>';
+              + '<div class="dlv-job-money">' + moneyBox(j) + '</div><div class="dlv-job-acts">' + acts + '</div></article>';
           }).join('');
         }
       }
@@ -591,7 +847,7 @@
             var n = L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'out'; }).length, hold = ldCustody(x.id), done = L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'delivered'; }).length;
             var led = L.ledger.filter(function (y) { return y.driverId === x.id && y.kind === 'settle'; }).slice(-3).reverse();
             return '<div class="dlv-drv" data-nx-ld="' + E(x.id) + '"><div class="dlv-drv-top"><b>' + E(x.name) + '</b><span class="dlv-pill ' + (n ? 'busy' : 'free') + '">' + (n ? T('في رحلة', 'On a trip') + ' · ' + n : T('فاضي', 'Free')) + '</span></div>'
-              + '<div class="dlv-drv-meta">' + (bl ? '' : '<span>' + T('معاه', 'Holds') + ' <b dir="ltr">' + M(hold) + '</b></span>') + '<span>' + T('سلّم النهارده', 'Done today') + ' <b>' + done + '</b></span>' + (x.synced ? '' : '<span class="nx-unsynced">' + T('لسه ما اتبعتش للسيرفر', 'not on the server yet') + '</span>') + '</div>'
+              + '<div class="dlv-drv-meta">' + (bl ? '' : '<span>' + T('معاه', 'Holds') + ' <b dir="ltr">' + M(hold) + '</b></span>') + '<span>' + T('سلّم النهارده', 'Done today') + ' <b>' + done + '</b></span>' + (x.local ? '<span class="nx-unsynced">' + T('محلي (معاينة) — مش على السيرفر الحقيقي', 'Local (preview) — not on the real server') + '</span>' : x.synced ? '' : '<span class="nx-unsynced">' + T('لسه ما اتبعتش للسيرفر', 'not on the server yet') + '</span>') + '</div>'
               + (!bl && hold > 0 ? '<button type="button" class="dlv-btn" data-nx-coll="1" data-driver="' + E(x.id) + '">' + T('تسجيل تحصيل', 'Record collection') + '</button>' : '')
               + (!bl && led.length ? '<ul class="nx-ll">' + led.map(function (y) { return '<li><b dir="ltr">' + M(y.amount) + '</b> ' + E(collLabel(y.method)) + ' · ' + T('اعتمد: ', 'approved by ') + E(y.ap || y.by) + ' · <span dir="ltr">' + new Date(y.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</span></li>'; }).join('') + '</ul>' : '') + '</div>';
           }).join('');
@@ -625,7 +881,7 @@
     }
     ldPut(v); sched();
   }, true);
-  CSSX += '#nxDlvLoc{display:flex;flex-direction:column;gap:8px}#nxDlvLoc .nx-ld-h{font:700 14px Cairo,sans-serif;color:#8c97a6}#nxDlvLoc .dlv-job-acts{display:flex;gap:8px;align-items:center}#nxDlvLoc .dlv-sel{min-height:44px}#nxDlvLocD{display:flex;flex-direction:column;gap:8px;flex:none}#nxDlvSess{flex:none}#nxDlvLocD .nx-ll{margin:6px 0 0;padding:0;list-style:none;font:600 12px Cairo,sans-serif;color:#8c97a6;display:flex;flex-direction:column;gap:2px}#nxDlvLocD .nx-unsynced{color:#f0a640}#nxDlvSess{display:flex;gap:8px;align-items:center;justify-content:space-between;font:600 13px Cairo,sans-serif}';
+  CSSX += '.dlv-job-money .nx-pm{display:block;font:600 12px Cairo,sans-serif;color:#8c97a6}#nxDlvLoc{display:flex;flex-direction:column;gap:8px}#nxDlvLoc .nx-ld-h{font:700 14px Cairo,sans-serif;color:#8c97a6}#nxDlvLoc .dlv-job-acts{display:flex;gap:8px;align-items:center}#nxDlvLoc .dlv-sel{min-height:44px}#nxDlvLocD{display:flex;flex-direction:column;gap:8px;flex:none}#nxDlvSess{flex:none}#nxDlvLocD .nx-ll{margin:6px 0 0;padding:0;list-style:none;font:600 12px Cairo,sans-serif;color:#8c97a6;display:flex;flex-direction:column;gap:2px}#nxDlvLocD .nx-unsynced{color:#f0a640}#nxDlvSess{display:flex;gap:8px;align-items:center;justify-content:space-between;font:600 13px Cairo,sans-serif}';
 
   /* ---------- R37 9: a card / wallet / credit amount above the total is set to the total with a visible note — the sale is never stopped ---------- */
   var CAPIDS = ['nxP_card', 'nxP_credit', 'nxW_wallet', 'nxW_instapay'], capT = 0;
@@ -648,6 +904,31 @@
   d.addEventListener('pointerdown', function (e) { if (e.target && e.target.closest && e.target.closest('#btnCheckout')) capFix(); }, true);
   d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && CAPIDS.indexOf(e.target.id) >= 0) capFix(); }, true);
   CSSX += '#nxCapNote{position:fixed;z-index:100001;background:#fff7e0;color:#7a5200;border:1px solid #e3b341;border-radius:10px;padding:6px 12px;font:700 13px Cairo,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.14);direction:rtl;pointer-events:none}#nxCapNote[hidden]{display:none}';
+
+  /* ---------- R38 8: the payment split always adds up — a changed total (discount / points / fee) never leaves «change due» next to a credit amount ---------- */
+  function payV(id) { var e = $(id), v = e ? Number(nd(e.value).replace(',', '.')) : 0; return v > 0 ? v : 0; }
+  function payTot() { var g = $('displayGrandTotal'); return g ? parseFloat((g.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0; }
+  function payNote(el, msg) { if (w.showToast) w.showToast(msg); } /* a toast (never a box over the pay column); the «other methods» button keeps showing who takes what */
+  var payBusy = 0;
+  function payFix() {
+    if (payBusy) return; var T0 = payTot(); if (!(T0 > 0)) return;
+    var cash = $('nxP_cash'), cr = $('nxP_credit'); if (!cash || !cr || cash.value === '') return;
+    var credit = payV('nxP_credit'); if (!(credit > 0)) return;
+    var rd = r2(T0 - payV('nxP_card') - credit - payV('nxP_wallet') - payV('nxP_cash')); if (!(rd < -0.004)) return; /* cash + the others now pass the total while credit is still on the customer */
+    var cut = Math.min(credit, -rd), nv = r2(credit - cut); payBusy = 1;
+    cr.value = nv > 0 ? nv.toFixed(2) : ''; cr.dispatchEvent(new Event('input', { bubbles: true })); payBusy = 0;
+    payNote(cr, T('الإجمالي اتغيّر: الآجل اتخفّض من ' + M(credit) + ' إلى ' + M(nv) + ' علشان الحساب يضبط.', 'The total changed: credit was lowered from ' + M(credit) + ' to ' + M(nv) + ' so the split adds up.'));
+  }
+  function payWho() { /* the «other methods» button says who takes what, cash included */
+    var mb = $('nxPayMore'); if (!mb) return; var parts = [], cash = $('nxP_cash') && $('nxP_cash').value !== '' ? payV('nxP_cash') : 0, card = payV('nxP_card'), cr = payV('nxP_credit'), wl = payV('nxP_wallet');
+    if (!(card || cr || wl)) return; if (cash) parts.push(T('نقدي ', 'Cash ') + M(cash)); if (card) parts.push(T('بطاقة ', 'Card ') + M(card)); if (wl) parts.push(T('محفظة ', 'Wallet ') + M(wl)); if (cr) parts.push(T('آجل ', 'Credit ') + M(cr));
+    var tx = parts.join(' · '); if (mb.textContent !== tx) mb.textContent = tx; mb.title = tx + (cr ? T(' — الآجل على حساب العميل', ' — credit goes on the customer account') : '');
+  }
+  PASSES.push(function () { payFix(); payWho(); });
+  (function () {
+    var go = function (id) { var e = $(id); if (e) new MutationObserver(function () { sched(); }).observe(e, { childList: true, characterData: true, subtree: true }); };
+    go('displayGrandTotal'); go('nxPayRem'); go('nxPayMore');
+  })();
 
   /* ---------- one debounced pass over the screen ---------- */
   function pass() {

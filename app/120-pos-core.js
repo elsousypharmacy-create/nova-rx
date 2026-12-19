@@ -2549,7 +2549,7 @@
         const totalDiscountPotential = percentDiscAmount + Math.max(0, fixedVal);
 
         // Cap discount so total NEVER drops below 0.00
-        const manualDiscount = Math.min(offerBase, totalDiscountPotential + ((window.__nxPts && window.__nxPts(offerBase)) || 0)); /* R36: points redemption (app/607) counts as discount */
+        const manualDiscount = Math.min(offerBase, totalDiscountPotential + ((window.__nxPts && window.__nxPts(offerBase - totalDiscountPotential)) || 0)); /* R36: points redemption (app/607) counts as discount */
         const actualDiscount = offerDiscount + manualDiscount;
 
         // Tell the cashier when a discount value was ignored or capped (it used to change silently).
