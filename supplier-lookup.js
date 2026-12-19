@@ -495,6 +495,7 @@
   }
 
   function scanSuggestions() {
+    return; // R31 (owner): no «الموردين» button, supplier window or supplier prices on the sale screen — the cashier must not see cost data
     var box = document.getElementById('suggestionsBox');
     if (!box) return;
     box.querySelectorAll('.suggestion-item').forEach(decorateRow);

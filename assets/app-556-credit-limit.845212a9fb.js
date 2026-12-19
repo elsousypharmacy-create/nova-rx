@@ -150,7 +150,9 @@ if (l && id) {
 try { bal = l.balance(id); } catch (e) { bal = 0; }
 try { lim = l.limitOf(id); } catch (e) { lim = null; }
 }
-return checkLimit(bal, lim, extraAmount);
+var r = checkLimit(bal, lim, extraAmount);
+if (r.limit === null && extraAmount > 0) { r.ok = false; r.noLimit = true; }
+return r;
 }
 
 function apiSetLimit(customerId, value, by) {

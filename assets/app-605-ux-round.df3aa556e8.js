@@ -261,7 +261,7 @@ if (st && (kn === 'false' || kn === '0')) { st.remove(); unk = 1; }
 if (!ex || ex.getAttribute('data-exp-state') === 'unknown') { if (ex) ex.remove(); unk = 1; }
 });
 var nt = box.querySelector('.nx-unk-note');
-if (unk && box.querySelector('.suggestion-item')) { if (!nt) { nt = d.createElement('div'); nt.className = 'nx-unk-note'; nt.setAttribute('role', 'note'); nt.textContent = T('المخزون والصلاحية هيبانوا بعد الجرد', 'Stock and expiry will show after the stock count'); box.insertBefore(nt, box.firstChild); } } else if (nt) nt.remove();
+if (unk && box.querySelector('.suggestion-item')) { if (!nt) { nt = d.createElement('div'); nt.className = 'nx-unk-note'; nt.setAttribute('role', 'note'); nt.textContent = T('مخزون غير مؤكد', 'Stock not confirmed'); box.insertBefore(nt, box.firstChild); } } else if (nt) nt.remove();
 var g = {}, any = 0;
 [].forEach.call(box.querySelectorAll('.suggestion-item'), function (it) {
 var w0 = it.querySelector('.ux-lasa'); if (w0) w0.remove();
@@ -1173,7 +1173,7 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb30r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb31r1218');
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
 var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

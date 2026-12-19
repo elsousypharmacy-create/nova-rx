@@ -1237,11 +1237,12 @@
         if (m && m[1].trim()) return { qty: Math.max(1, +m[2]), query: m[1].trim() };
         return { qty: 1, query: t };
       }
+      const qg = (l, p) => { if (l.qty > 100 && window.__nxG && window.__nxG.q100) window.__nxG.q100(l, p, renderInvoice); }; // R31: > 100 of one item needs an explicit confirmation window (app/606)
       function addProductWithQty(product, qty) {
         const r = addProductToInvoice(product);
         if (qty > 1 && r && r.ok !== false) {
           const line = state.invoiceLines.find(l => l.productId === product.id && (l.unit || "box") === r.unit);
-          if (line) { const before = line.qty; line.qty += qty - 1; renderInvoice(); warnOversell(line); if ((line.unit || "box") === "box" && line.qty >= BIG_QTY && !stockKnown(line)) bigQtyWarn(line, before); }
+          if (line) { const before = line.qty; line.qty += qty - 1; renderInvoice(); warnOversell(line); qg(line, before); if ((line.unit || "box") === "box" && line.qty >= BIG_QTY && line.qty <= 100 && !stockKnown(line)) bigQtyWarn(line, before); }
         }
         return r;
       }
@@ -1791,6 +1792,7 @@
           showToast("تحويل الوحدة غير متاح لهذا الصنف", "error");
           return conv;
         }
+        { const k0 = window.novaStock && window.novaStock.keyOf(product); if (k0 && window.novaStock.hasLots(k0)) { const pk = window.novaStock.fefoPick(k0, 1); if (!pk.ok && pk.available <= 0 && (pk.reason === "expired" || pk.reason === "recalled")) { showToast((pk.reason === "recalled" ? "ممنوع: تشغيلة مسحوبة (Recall): " : "ممنوع بيع صنف منتهي الصلاحية: ") + escH(dispName(product.name)), "error"); return { ok: false, error: pk.reason }; } } }
         const undoSnap = snapshotCart(); // v2 (Shneiderman): the add itself can be undone (toast «تراجع» / Ctrl+Z, 6 s)
         const existingLine = state.invoiceLines.find(line => line.productId === product.id && (line.unit || "box") === conv.unit && (conv.unit !== "fraction" || line.unitFactor === conv.perBox));
         let addedLine = existingLine;
@@ -2121,9 +2123,8 @@
           line.qty = q;
           if (state.checkoutReserved && state.invoiceKey) { state.checkoutReserved = false; window.novaStock.release(state.invoiceKey); }
           renderInvoice();
-          warnOversell(line);
-          /* SALE-APPLE (owner 2026-12-08): a big quantity with no stock count to check against asks for a second look, with one-tap undo */
-          if ((line.unit || "box") === "box" && q >= BIG_QTY && q > prevQty && !stockKnown(line)) bigQtyWarn(line, prevQty);
+          warnOversell(line); qg(line, prevQty);
+          if ((line.unit || "box") === "box" && q >= BIG_QTY && q <= 100 && q > prevQty && !stockKnown(line)) bigQtyWarn(line, prevQty);
           const k = window.novaStock && window.novaStock.keyOf(line);
           if (k && window.novaStock.hasLots(k)) {
             const pick = window.novaStock.fefoPick(k, window.novaStock.boxQty(line), { skipBoxes: priorBoxesForLine(line) });
@@ -2137,9 +2138,11 @@
         }
       }
 
+      const act = (k, d) => (window.__nxQ || (window.__nxQ = [])).push([k, d, Date.now()]); // R31: activity log (app/606 drains it)
       function removeLineNow(lineRef) {
         const target = findCartLine(lineRef);
         if (!target) return;
+        act('line', { n: dispName(target.name), q: target.qty, a: Math.round(((Number(target.price) || 0) * (Number(target.qty) || 0) - (Number(target.discount) || 0)) * 100) / 100 });
         const snap = snapshotCart(), ix = state.invoiceLines.indexOf(target), cp = JSON.parse(JSON.stringify(target));
         state.invoiceLines = state.invoiceLines.filter(l => l !== target);
         // last item gone = empty invoice: drop the discount too (undo restores it)
@@ -2152,12 +2155,7 @@
       // #100: with accounts on the device, only a manager/owner may delete an item or give a big discount freely; anyone else needs a manager's approval.
       // No accounts (single-user device) = no gate. System-driven removals (stock clamp) call removeLineNow and are never gated.
       const salePolicy = {
-        needsManager() {
-          const A = window.novaAuth;
-          try { if (!A || typeof A.hasAccounts !== 'function' || !A.hasAccounts()) return false; } catch (_) { return false; }
-          const me = A.current && A.current();
-          return !(me && (me.role === 'manager' || me.role === 'owner'));
-        },
+        needsManager() { const A = window.novaAuth, me = A && A.current && A.current(); return !(me && (me.role === 'manager' || me.role === 'owner')); },
         discountLimitPct() { let v = NaN; try { v = parseFloat(localStorage.getItem('nova-rx-discount-limit-pct')); } catch (_) {} return Number.isFinite(v) && v >= 0 && v <= 100 ? v : 10; },
         log(type, ap, detail) {
           try { const K = 'nova-rx-sale-approvals-v1', a = JSON.parse(localStorage.getItem(K) || '[]'); const arr = Array.isArray(a) ? a : []; arr.unshift({ type, approvedBy: ap.approvedBy, approverId: ap.approverId, unverified: !!ap.unverified, at: ap.at, detail }); localStorage.setItem(K, JSON.stringify(arr.slice(0, 500))); } catch (_) { /* audit trail is best effort */ }
@@ -2246,6 +2244,7 @@
       }
       function executeClearInvoice(showUndo = true) {
         const snap = showUndo ? snapshotCart() : null;
+        if (showUndo) act('clear', { n: state.invoiceLines.length, a: recalculateFinancials().grandTotal });
         state.invoiceLines = [];
         state.coupon = '';
         state.percentDiscount = 0;
@@ -3443,59 +3442,13 @@
         return true;
       }
 
-      // #116 wiring: a credit (آجل) portion that would push the customer past the limit needs a manager. Runs outside the stock lock (async dialog);
-      // the approval is kept per invoice key + customer + amount so a retry after a failed save does not ask again.
-      async function ensureCreditApproval() {
-        const cust = state.attachedCustomer;
-        if (!cust || !cust.id || !(state.invoiceLines || []).length) return true;
-        const saleId = state.invoiceKey || (state.invoiceKey = window.novaStock.newKey());
-        if ((window.novaSales.listRO || window.novaSales.list)().some(x => x.id === saleId)) return true; // already saved: nothing new is charged
-        const { grandTotal } = recalculateFinancials();
-        const tp = currentTenderPlan(grandTotal);
-        if (!tp.ok || !(tp.credit > 0)) { state.creditApproval = null; return true; }
-        try { if (window.novaLazy && window.novaLazy.load) await window.novaLazy.load(); } catch (_) { /* checked below */ }
-        const CL = window.novaCreditLimit;
-        if (!CL || typeof CL.check !== 'function') { if (!window.NovaCredit) return true; showToast(novaEn() ? 'Could not check the credit limit. Reload the page and try again.' : 'تعذر فحص حد الائتمان. أعد تحميل الصفحة وحاول تاني.', 'error'); return false; }
-        const r = CL.check(cust.id, tp.credit);
-        if (r.ok) { state.creditApproval = null; return true; }
-        const sig = saleId + '|' + cust.id + '|' + tp.credit;
-        if (state.creditApproval && state.creditApproval.sig === sig) return true;
-        const en = novaEn(), fm = n => (Math.round((Number(n) || 0) * 100) / 100).toFixed(2) + (en ? ' EGP' : ' ج.م');
-        const msg = en
-          ? 'This customer will exceed the credit limit.\nLimit: ' + fm(r.limit) + ' — current balance: ' + fm(r.balance) + ' — this sale on credit: ' + fm(tp.credit) + ' — balance after: ' + fm(r.after) + '.\nA manager must approve to continue.'
-          : 'العميل هيعدّي حد الائتمان.\nالحد: ' + fm(r.limit) + ' — الرصيد الحالي: ' + fm(r.balance) + ' — الآجل في الفاتورة دي: ' + fm(tp.credit) + ' — الرصيد بعدها: ' + fm(r.after) + '.\nلازم موافقة مدير (بحسابه وكلمة سره) وسبب مكتوب عشان تكمّل.';
-        if (!(await saleApprovalReady())) { showToast(en ? 'Approval is not available. Reload the page and try again.' : 'الموافقة مش متاحة. أعد تحميل الصفحة وحاول تاني.', 'error'); return false; }
-        const ap = await window.novaSaleApproval.request({ title: en ? 'Credit limit exceeded' : 'تعدّي حد الائتمان', message: msg, reason: 'credit-limit', strict: true });
-        if (!ap) { showToast(en ? 'Sale not completed: credit limit exceeded.' : 'البيع ما اتمّش: العميل عدّى حد الائتمان.', 'error'); return false; }
-        state.creditApproval = { sig, approvedBy: ap.approvedBy, approverId: ap.approverId, unverified: !!ap.unverified, at: ap.at, reason: String(ap.note || '') };
-        return true;
-      }
-
-      // R27 correction (owner 2026-12-19): a discount needs NO reason and none is asked anywhere; the name of the cashier is still saved with it.
-      async function ensureDiscountReason() { state.discountReason = null; return true; }
-
-      // The approval dialog (app/570) is a lazy screen: load it on demand before asking.
+      // R31: the sale gates (credit limit #116, big discount #100, big quantity) live in app/606 (lazy). They fail CLOSED when it cannot load.
+      window.__nxCx = { st: state, fin: recalculateFinancials, tp: currentTenderPlan, pol: salePolicy, toast: showToast };
       async function saleApprovalReady() { if (!window.novaSaleApproval) { try { if (window.novaLazy && window.novaLazy.load) await window.novaLazy.load(); } catch (_) { /* checked below */ } } return !!window.novaSaleApproval; }
 
-      // #100: a total discount above the limit (default 10% of the gross, setting nova-rx-discount-limit-pct) needs a manager unless a manager/owner is signed in.
-      async function ensureDiscountApproval() {
-        if (!salePolicy.needsManager() || !(state.invoiceLines || []).length) return true;
-        const saleId = state.invoiceKey || (state.invoiceKey = window.novaStock.newKey());
-        if ((window.novaSales.listRO || window.novaSales.list)().some(x => x.id === saleId)) return true;
-        const { manualDiscount: actualDiscount } = recalculateFinancials(); // offers/coupons are not manual: only manual discounts need approval
-        const gross =Math.round(state.invoiceLines.reduce((s, l) => s + lineSegments(l).reduce((a, g) => a + (g.qty * g.price), 0), 0) * 100);
-        const disc = Math.round((state.invoiceLines.reduce((s, l) => s + (Number(l.discount) || 0), 0) + (Number(actualDiscount) || 0)) * 100);
-        const limit = salePolicy.discountLimitPct();
-        if (gross <= 0 || disc <= 0 || disc * 100 <= gross * limit) { state.discountApproval = null; return true; }
-        const sig = saleId + '|' + disc;
-        if (state.discountApproval && state.discountApproval.sig === sig) return true;
-        const en = novaEn(), pct = Math.round(disc * 1000 / gross) / 10;
-        if (!(await saleApprovalReady())) { showToast(en ? 'Approval is not available. Reload the page and try again.' : 'الموافقة مش متاحة. أعد تحميل الصفحة وحاول تاني.', 'error'); return false; }
-        const ap = await window.novaSaleApproval.request({ title: en ? 'Large discount' : 'خصم كبير', message: en ? 'The discount is ' + pct + '% (limit ' + limit + '%). A manager must approve to continue.' : 'الخصم ' + pct + '% (الحد ' + limit + '%). لازم موافقة مدير عشان تكمّل.' });
-        if (!ap) { showToast(en ? 'Sale not completed: the discount needs approval.' : 'البيع ما اتمّش: الخصم محتاج موافقة.', 'error'); return false; }
-        state.discountApproval = { sig, approvedBy: ap.approvedBy, approverId: ap.approverId, unverified: !!ap.unverified, at: ap.at, pct };
-        return true;
-      }
+      const gate = async k => { if (!(await saleApprovalReady()) || !window.__nxG) { showToast(novaEn() ? 'Approval is not available. Reload the page and try again.' : 'الموافقة مش متاحة. أعد تحميل الصفحة وحاول تاني.', 'error'); return false; } return window.__nxG[k](window.__nxCx); };
+      async function ensureDiscountReason() { state.discountReason = null; return gate('pre'); }
+      const ensureCreditApproval = () => gate('credit'), ensureDiscountApproval = () => gate('discount');
 
       function confirmPayment() {
         // SEC-01 / S1-07: no sale without a signed-in staff session whose role may sell (cashier, pharmacist, manager, owner).
@@ -4025,12 +3978,12 @@
       }
       function renderHeldInvoices() {
         heldCount.textContent = heldInvoices.length;
-        heldList.innerHTML = heldInvoices.length ? heldInvoices.map(x => `<div class="nova-held-row"><div class="nova-held-meta"><strong>${heldEscape(x.saleNumber || x.tmp || x.id)} · ${heldEscape(x.customerName || (novaEn() ? 'Walk-in' : 'عميل نقدي'))}</strong><small>${heldEscape(window.NovaFmt.formatDateTime(x.created))} · ${novaEn() ? x.lines.length + (x.lines.length === 1 ? ' item' : ' items') : window.NovaFmt.pluralItems(x.lines.length)}</small></div><div class="nova-held-row-actions"><button type="button" data-held-resume="${heldEscape(x.id)}">${novaEn() ? 'Resume' : 'استرجاع'}</button><button type="button" class="nova-held-delete" data-held-delete="${heldEscape(x.id)}">${novaEn() ? 'Delete' : 'حذف'}</button></div></div>`).join('') : '<div style="text-align:center;color:#a9b9c6;padding:18px 6px;font-size:12px">' + (novaEn() ? 'No held invoices' : 'لا توجد فواتير معلقة') + '</div>';
+        heldList.innerHTML = heldInvoices.length ? heldInvoices.map(x => `<div class="nova-held-row"><div class="nova-held-meta"><strong>${heldEscape(x.saleNumber || x.tmp || x.id)} · ${heldEscape(x.customerName || (novaEn() ? 'Walk-in' : 'عميل نقدي'))}</strong><small>${heldEscape(window.NovaFmt.formatDateTime(x.created))}${x.total != null ? ' · ' + Number(x.total).toFixed(2) + (novaEn() ? ' EGP' : ' ج.م') : ''}${x.by ? ' · ' + heldEscape(x.by) : ''} · ${novaEn() ? x.lines.length + (x.lines.length === 1 ? ' item' : ' items') : window.NovaFmt.pluralItems(x.lines.length)}</small></div><div class="nova-held-row-actions"><button type="button" data-held-resume="${heldEscape(x.id)}">${novaEn() ? 'Resume' : 'استرجاع'}</button><button type="button" class="nova-held-delete" data-held-delete="${heldEscape(x.id)}">${novaEn() ? 'Delete' : 'حذف'}</button></div></div>`).join('') : '<div style="text-align:center;color:#a9b9c6;padding:18px 6px;font-size:12px">' + (novaEn() ? 'No held invoices' : 'لا توجد فواتير معلقة') + '</div>';
       }
       function holdCurrentInvoice() {
         if (!state.invoiceLines.length) { showToast('Add products before holding an invoice.'); return; }
         if (heldInvoices.length >= 50) { showToast('Held invoice limit reached (50).', 'error'); return; }
-        const record = {id: String(Date.now()) + '-' + Math.random().toString(36).slice(2,8), saleNumber:'', tmp:'معلّقة '+new Date().toTimeString().slice(0,5), created: new Date().toISOString(), customerName: state.attachedCustomer?.name || '', customerId: state.attachedCustomer?.id ?? null, lines: JSON.parse(JSON.stringify(state.invoiceLines)), percentDiscount:state.percentDiscount, fixedDiscount:state.fixedDiscount, customerGateSkipped:state.customerGateSkipped};
+        const record = {id: String(Date.now()) + '-' + Math.random().toString(36).slice(2,8), saleNumber:'', tmp:'معلّقة '+new Date().toTimeString().slice(0,5), created: new Date().toISOString(), customerName: state.attachedCustomer?.name || '', customerId: state.attachedCustomer?.id ?? null, by: String((window.novaWho && window.novaWho()) || ''), total: recalculateFinancials().grandTotal, lines: JSON.parse(JSON.stringify(state.invoiceLines)), percentDiscount:state.percentDiscount, fixedDiscount:state.fixedDiscount, customerGateSkipped:state.customerGateSkipped};
         if (!saveHeldInvoices([record, ...heldInvoices])) return;
         startNewSale(true); heldPanel.hidden = true; showToast('Invoice held on this device.');
       }
@@ -4051,6 +4004,7 @@
         if (del) {
           const before = heldInvoices.slice();
           if (!saveHeldInvoices(heldInvoices.filter(x => x.id !== id))) return;
+          act('held', { r: record.saleNumber || record.tmp || record.id, a: record.total, w: record.by, n: record.lines.length });
           showUndoToast('تم حذف الفاتورة المعلقة',
             () => { const have = heldInvoices.filter(x => x.id !== id); const idx = Math.min(before.findIndex(x => x.id === id), have.length); have.splice(idx, 0, record); saveHeldInvoices(have); },
             () => { window.novaPay.cancel(record, 'parked-deleted'); });
