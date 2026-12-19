@@ -1,3 +1,4 @@
+// SUPERSEDED IN PART (R26): customer-search text is now kept across leaving the mode (each fault run clears the box first); see fanboy-r26.mjs.
 // FANBOY-R25 (Nova 16th verdict on fb24r1218 = 8.5/10 steady, hat = الكاشير المستعجل, sale screen, ALL remaining defects in one round): real mouse + REAL key-by-key typing (Arabic through raw key events, digits through the keyboard) at FB_W x FB_H (1366 and 1920).
 // Attack 1: customer search is locked while typing «محمد», «أحمد محمد السيد علي» and 01001234567 char by char, and survives injected faults (focus lost, silent close with the text pushed into the medicine box, viewport resize that rebuilds the rail, «المزيد» / discount panel opened while typing). Run it against the PREVIOUS build to see which faults it fails.
 // Attack 2: zero movement entering / leaving customer search; the «بدون عميل · بيع نقدي» strip stays visible in every state without a customer.
@@ -134,12 +135,12 @@ await typeCheck('أحمد محمد السيد علي', 'full name «أحمد م�
 await typeCheck('01001234567', 'mobile 01001234567', 0, false);
 await typeCheck('0501234567', 'registered mobile 0501234567', 0, true);
 const fault = async (label, doIt, expectTxt = 'محمد', elsewhere = false) => {
-  await enterCust(); for (const ch of 'محم') { await keyChar(ch); await page.waitForTimeout(90); }
+  await enterCust(); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace'); await page.waitForTimeout(150); for (const ch of 'محم') { await keyChar(ch); await page.waitForTimeout(90); }
   await doIt(); await page.waitForTimeout(1300); let s = await snapC();
   for (const ch of 'د') { await keyChar(ch); await page.waitForTimeout(150); }
   await page.waitForTimeout(300); s = await snapC(); await shotN('a1-fault-' + label.replace(/\W+/g, '-').slice(0, 24));
   atk5(0, 'FAULT «' + label + '»: customer search is still (or again) open with the typed text, tag «عميل», customers listed, no «لا توجد منتجات»', s.open && custTag(s) && s.pv === expectTxt && !s.noProd && !s.sugg && s.mv === '' && s.rows >= 1, JSON.stringify({ open: s.open, pv: s.pv, mv: s.mv, tag: s.tag, rows: s.rows, noProd: s.noProd, act: s.act }));
-  await page.keyboard.press('Escape'); await page.waitForTimeout(500); await page.mouse.click(5, 700); await page.waitForTimeout(200);
+  await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace'); await page.keyboard.press('Escape'); await page.waitForTimeout(500); await page.mouse.click(5, 700); await page.waitForTimeout(200); /* R26: the typed text is now kept across leaving the mode, so each fault starts from an emptied box */
 };
 await fault('focus moves to the medicine box and the medicine text is typed there', async () => { await page.evaluate(() => { const m = document.getElementById('mainSearchInput'); m.focus(); }); await page.keyboard.type('x'); await page.keyboard.press('Backspace'); });
 await fault('picker closed silently and the text pushed into the medicine search', async () => { await page.evaluate(() => { window.novaRailCustomerPicker.close(false); const m = document.getElementById('mainSearchInput'); m.value = 'محم'; m.dispatchEvent(new Event('input', { bubbles: true })); }); });

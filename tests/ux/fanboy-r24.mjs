@@ -148,7 +148,7 @@ const PM = await POSALL(); await shotN('a2-medicine');
 await mclick('#searchModeTag'); await page.waitForTimeout(600); await page.mouse.move(5, 700); const PC = await POSALL(); await shotN('a2-custmode');
 await typeSlow('محم', 30); await page.waitForTimeout(300); const PCT = await POSALL(); await shotN('a2-custmode-typed');
 await exitCust();
-await mclick('#btnAddLoyalty'); await page.waitForTimeout(500); await typeSlow('طارق', 30); await page.waitForTimeout(400);
+await mclick('#btnAddLoyalty'); await page.waitForTimeout(500); await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace'); /* R26: the earlier text «محم» is kept now */ await typeSlow('طارق', 30); await page.waitForTimeout(400);
 const rb2 = await page.locator('.ux-cpick-row').first().boundingBox(); await page.mouse.click(rb2.x + rb2.width / 2, rb2.y + rb2.height / 2); await page.waitForTimeout(900); await page.mouse.move(5, 700); await page.waitForTimeout(300);
 const PA = await POSALL(); await shotN('a2-attached');
 await mclick('#searchModeTag'); await page.waitForTimeout(600); await page.mouse.move(5, 700); const PAC = await POSALL(); await shotN('a2-attached-custmode');

@@ -92,7 +92,7 @@
   }
   function render() {
     var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = (!manual && others() === 0 && tot() > 0) ? tot() : r; /* R25 item 4: nothing typed yet = the whole total is still to pay (display only; confirm keeps its rule) */ 
-    if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = PE ? 'Not paid yet' : 'لسه ما اتدفعش'; } // R25 item 4: an empty box says it is NOT paid yet (never the total); the row below then shows the whole total as «المتبقي» (confirm on an empty form = all cash, unchanged)
+    if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = tot() > 0 ? (PE ? 'Not paid yet' : 'لسه ما اتدفعش') : ''; /* R26 item 7: on an empty invoice (total 0) there is no payment message at all */ } // R25 item 4: an empty box says it is NOT paid yet (never the total); the row below then shows the whole total as «المتبقي» (confirm on an empty form = all cash, unchanged)
     $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
     // owner 1920 test (12-12): next to «تأكيد البيع», in this order: total before discount, discount, total, paid, change (only what applies)
     var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : need())) * 100) / 100;

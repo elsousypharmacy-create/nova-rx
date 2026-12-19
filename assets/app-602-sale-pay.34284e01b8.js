@@ -82,7 +82,7 @@ var c = $('inputCashReceived'); c.value = (manual ? n('cash') : need()).toFixed(
 }
 function render() {
 var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = (!manual && others() === 0 && tot() > 0) ? tot() : r; 
-if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = PE ? 'Not paid yet' : 'لسه ما اتدفعش'; }
+if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = tot() > 0 ? (PE ? 'Not paid yet' : 'لسه ما اتدفعش') : ''; }
 $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
 var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : need())) * 100) / 100;
 function L(a, v, c) { return '<div class="nx-ps' + (c ? ' ' + c : '') + '"><span>' + a + '</span><b>' + v + ' ج.م</b></div>'; }

@@ -1021,7 +1021,7 @@
     if (sb.classList.contains('nx-disc-open') && dc) put($('nxDiscWhy'), dc.getBoundingClientRect().top, 0, true);
     if (pl && pl.classList.contains('nx-pop')) put(pp, pl.getBoundingClientRect().top, 0, true);
     if (da && !da.hidden && k) { var kr = k.getBoundingClientRect(); put(da, kr.top, kr.height, true); }
-    flySum(fly, Lx, W, z);
+    flySum(fly, Lx, W, z); placeMore();
   }
   window.__nxFlyPlace = flyPlace; window.addEventListener('resize', flyPlace);
   function dlvPlace() { var inp = $('nxDlvAddr'); if (!inp) return; inp.hidden = false; flyPlace(); }
@@ -1179,7 +1179,7 @@
     cx(); e.preventDefault(); e.stopImmediatePropagation(); if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(true);
   }, true);
   /* R25 item 1: whatever closes the customer search WITHOUT an explicit exit (focus lost, the page rebuilt by a resize, a stray mode change, a panel opening) is undone at once: the search opens again with the text that was typed. Explicit exits: Esc, the mode button, picking / registering a customer, Enter in the box, the remove-customer mark, confirm / hold / new invoice / clear invoice, leaving the sale page. Keys typed while the focus sits on a button or the page body (after «المزيد» or any panel) go into the customer box. */
-  var CL = { on: 0, exit: 0, txt: '', att: null };
+  var CL = { on: 0, exit: 0, txt: '', att: null, keep: '', reg: 0, ce: 0 };
   function cx() { CL.exit = Date.now(); }
   d.addEventListener('click', function (e) { var t = e.target; if (t && t.closest && t.closest('#searchModeTag,.ux-cpick-list,#novaCustCardX,#btnCheckout,#holdCurrentInvoice,#btnNewSale,.nova-clear-invoice,#btnHeldInvoices')) cx(); }, true);
   d.addEventListener('mousedown', function (e) { var t = e.target; if (t && t.closest && t.closest('.ux-cpick-list')) cx(); }, true);
@@ -1190,22 +1190,34 @@
     if (d.querySelector('#novaQuickReg,#checkoutModal.active,#receiptModal.active,.modal-backdrop.active')) return;
     var i = $('uxCustPick'); if (!i) return; e.preventDefault(); i.focus({ preventScroll: true }); i.value = (i.value || '') + e.key; i.dispatchEvent(new Event('input', { bubbles: true }));
   }, true);
+  function reopenCust(txt) {
+    var n = window.novaRailCustomerPicker; if (!n || !d.body.classList.contains('nova-rail') || !d.querySelector('body.nova-rail .nova-rail-cust')) return false;
+    var m = $('mainSearchInput'); if (m && m.value) { m.value = ''; m.dispatchEvent(new Event('input', { bubbles: true })); }
+    CL.n = (CL.n || 0) + 1; n.open(); var i = $('uxCustPick'); if (i && txt) { i.value = txt; i.dispatchEvent(new Event('input', { bubbles: true })); } return true;
+  }
   function guardTick() {
     if (!live()) return;
-    if (pkOpen()) { CL.on = 1; CL.txt = pkVal(); CL.att = window.novaAttachedCustomer || null; if (!d.querySelector('.ux-cpick-list .ux-cpick-reg,.ux-cpick-list .ux-cpick-newc')) pickFix(); return; }
+    if (moreOpen()) placeMore();
+    var ce = d.body.classList.contains('nova-cart-empty'); if (ce && !CL.ce) CL.keep = ''; CL.ce = ce ? 1 : 0; /* the invoice ended / was cleared / held: the old search text goes with it */
+    if (d.querySelector('#novaQuickReg')) { if (CL.on || CL.keep) CL.reg = 1; return; } /* R26 item 2: the register window is open: remember that the search text is waiting behind it */
+    if (pkOpen()) {
+      var att = window.novaAttachedCustomer || null; if (att !== CL.att && CL.on) CL.keep = '';
+      CL.on = 1; CL.att = att; var iv = $('uxCustPick');
+      if (iv && !iv.value && CL.keep && !CL.rs) { CL.rs = 1; iv.value = CL.keep; iv.dispatchEvent(new Event('input', { bubbles: true })); CL.rs = 0; } /* R26 item 1: coming back to the customer search finds the text where it was left */
+      CL.txt = pkVal(); if (!d.querySelector('.ux-cpick-list .ux-cpick-reg,.ux-cpick-list .ux-cpick-newc')) pickFix(); return;
+    }
+    if (CL.reg) { CL.reg = 0; CL.on = 1; if (page() === 'sale' && (window.novaAttachedCustomer || null) === CL.att && CL.keep) { reopenCust(CL.keep); return; } if ((window.novaAttachedCustomer || null) !== CL.att) { CL.keep = ''; CL.on = 0; return; } } /* R26 item 2: register window cancelled = back to the customer search with the number */
     if (!CL.on) return;
-    if (page() !== 'sale' || Date.now() - CL.exit < 900 || (window.novaAttachedCustomer || null) !== CL.att) { CL.on = 0; CL.txt = ''; return; }
-    if (d.querySelector('#novaQuickReg,#checkoutModal.active,#receiptModal.active')) return;
-    var n = window.novaRailCustomerPicker; if (!n || !d.body.classList.contains('nova-rail') || !d.querySelector('body.nova-rail .nova-rail-cust')) return;
+    if (page() !== 'sale' || Date.now() - CL.exit < 900 || (window.novaAttachedCustomer || null) !== CL.att) { CL.on = 0; CL.txt = ''; if ((window.novaAttachedCustomer || null) !== CL.att) CL.keep = ''; return; }
+    if (d.querySelector('#checkoutModal.active,#receiptModal.active')) return;
     var m = $('mainSearchInput'), txt = CL.txt; if (!txt && m && m.value.trim()) txt = m.value.trim();
-    if (m && m.value) { m.value = ''; m.dispatchEvent(new Event('input', { bubbles: true })); }
-    CL.n = (CL.n || 0) + 1; n.open(); var i = $('uxCustPick'); if (i && txt) { i.value = txt; i.dispatchEvent(new Event('input', { bubbles: true })); }
+    reopenCust(txt);
   }
   function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
-  d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') CL.txt = e.target.value; }, true);
+  d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb25r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb26r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);
@@ -1215,6 +1227,29 @@
     e.preventDefault(); e.stopImmediatePropagation(); rb.click();
   }, true);
   if (window.MutationObserver) new MutationObserver(function () { if (live() && (d.querySelector('.ux-cpick-list') || $('novaQuickRegForm') || $('novaCustAddDlg'))) { pickFix(); regFix(); custAddFix(); } }).observe(d.body, { childList: true, subtree: true });
+  /* R26 item 3: «المزيد» gives the focus back to the search box at once (menu may stay open); ONE Esc closes only the menu; with nothing open and the focus lost, Esc puts it back in the search box WITHOUT opening a list; typing closes the menu */
+  function moreOpen() { var m = $('novaSaleMoreMenu'); return !!m && !m.hidden && m.getClientRects().length > 0; }
+  function moreClose() { var m = $('novaSaleMoreMenu'), b = $('btnSaleMore'); if (m) m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); }
+  function focusSearch() { var i = pkOpen() ? $('uxCustPick') : $('mainSearchInput'); if (i && d.activeElement !== i) i.focus({ preventScroll: true }); }
+  d.addEventListener('click', function (e) { if (!live() || !e.target || !e.target.closest || !e.target.closest('#btnSaleMore')) return; setTimeout(function () { placeMore(); focusSearch(); }, 30); }, false);
+  window.addEventListener('keydown', function (e) {
+    if (!live() || e.key !== 'Escape' || page() !== 'sale') return;
+    if (d.querySelector('#novaQuickReg,#checkoutModal.active,#receiptModal.active,.modal-backdrop.active')) return;
+    if (moreOpen()) { e.preventDefault(); e.stopImmediatePropagation(); moreClose(); focusSearch(); return; }
+    var a = d.activeElement, sb = $('suggestionsBox'), sv = $('nxSaleBar'), da = $('nxDlvAddr');
+    if ((!a || a === d.body || a === d.documentElement) && !pkOpen() && !(sb && sb.classList.contains('open')) && !(sv && sv.classList.contains('nx-disc-open')) && !d.querySelector('.nx-pop') && !(da && !da.hidden)) { e.preventDefault(); e.stopImmediatePropagation(); focusSearch(); }
+  }, true);
+  d.addEventListener('input', function (e) { if (live() && moreOpen() && e.target && (e.target.id === 'mainSearchInput' || e.target.id === 'uxCustPick')) moreClose(); }, true);
+  /* R26 item 4: the «المزيد» menu opens UNDER the last invoice line (never over the price headers or an item), shrinking and scrolling inside when the room is short */
+  function placeMore() {
+    var mm = $('novaSaleMoreMenu'), mb = $('btnSaleMore'), sb = $('nxSaleBar'); if (!live() || !mm || mm.hidden || !mb || !sb || !sb.offsetWidth || !mm.getClientRects().length) return;
+    var z = sb.getBoundingClientRect().width / sb.offsetWidth || 1, st = mm.style, br = mb.getBoundingClientRect(), tb = $('invoiceTableBody'), th = tb && tb.closest('table') && tb.closest('table').querySelector('thead'), hb = th ? th.getBoundingClientRect().bottom : 0, re = rowsEnd();
+    st.removeProperty('max-height'); st.removeProperty('overflow-y'); var h = mm.getBoundingClientRect().height || 94 * z, top = Math.max(br.bottom + 6, (re || hb) + 8);
+    if (top + h > innerHeight - 8) { var av = innerHeight - 8 - top; if (av >= 96 * z) { st.setProperty('max-height', (av / z) + 'px', 'important'); st.setProperty('overflow-y', 'auto', 'important'); } else top = Math.max(br.bottom + 6, innerHeight - 8 - h); }
+    st.setProperty('position', 'fixed', 'important'); st.setProperty('top', (top / z) + 'px', 'important'); st.setProperty('left', (br.left / z) + 'px', 'important'); st.setProperty('right', 'auto', 'important'); st.setProperty('bottom', 'auto', 'important'); st.setProperty('inset-inline', 'auto', 'important'); st.setProperty('left', (br.left / z) + 'px', 'important'); st.setProperty('margin', '0', 'important');
+  }
+  window.__nxPlaceMore = placeMore;
+  (function () { var mm = $('novaSaleMoreMenu'); if (mm && window.MutationObserver) new MutationObserver(function () { placeMore(); }).observe(mm, { attributes: true, attributeFilter: ['hidden'] }); })();
   /* item 8: Esc always goes back to the medicine search; the mode tag says which search is on */
   window.addEventListener('keydown', function (e) {
     if (!live() || e.key !== 'Escape' || page() !== 'sale') return; var tg = $('searchModeTag'), cp = d.querySelector('.ux-cpick'); if (!tg || (!tg.classList.contains('customer') && (!cp || cp.hidden))) return;
