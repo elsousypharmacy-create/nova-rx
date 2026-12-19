@@ -960,7 +960,7 @@
     hintText(b, st); b.__nxSig = b.children.length + '|' + innerWidth + '|' + innerHeight + '|' + Math.round(b.getBoundingClientRect().top);
   }
   window.addEventListener('resize', listFit);
-  d.addEventListener('focusin', reopenList, true); d.addEventListener('click', reopenList, true);
+  d.addEventListener('click', reopenList, true); /* R24 item 5: only a real click in the field (or new typing) brings the list back, never a focus that Esc or a closing window hands back to it */
   function reopenList(e) { // clicking the search field with text in it brings the result list back
     var i = e.target; if (!i || i.id !== 'mainSearchInput' || !String(i.value || '').trim()) return;
     var box = $('suggestionsBox'); if (box && !box.classList.contains('open') && !i.__nxRe) { i.__nxRe = 1; setTimeout(function () { i.__nxRe = 0; if (String(i.value || '').trim() && !box.classList.contains('open')) i.dispatchEvent(new Event('input', { bubbles: true })); }, 0); }
@@ -970,7 +970,7 @@
   function r21() {
     if (!live() || page() !== 'sale') return;
     [['f', 'مبلغ'], ['p', 'نسبة %']].forEach(function (x) { var b = d.querySelector('#nxSaleBar .nx-seg button[data-k=' + x[0] + ']'); if (b && b.textContent !== T(x[1], x[0] === 'f' ? 'Amount' : 'Percent')) b.textContent = T(x[1], x[0] === 'f' ? 'Amount' : 'Percent'); });
-    dlvAddr(); holdBtns(); lastSale(); dPaint(); modeTag(); heldNow(); flyPlace();
+    dlvAddr(); holdBtns(); lastSale(); dPaint(); modeTag(); heldNow(); flyPlace(); if (pkOpen()) { pickFix(); if (window.__nxCplace) window.__nxCplace(); }
     var rw = $('discountRow'), dd = $('displayDiscount'), dv = dd ? parseFloat((dd.textContent || '').replace(/[^\d.]/g, '')) || 0 : 0, dOn = dv > 0 && !!rw && rw.style.display !== 'none', db = $('nxDiscBtn'), dw = $('nxDiscWhy');
     if (db && !dOn && db.getAttribute('data-v')) { db.removeAttribute('data-v'); db.textContent = 'خصم'; } /* the invoice was cleared: no stale «خصم 2.00» on the button and no old reason in the box */
     if (dw && !dOn && dw.value && d.activeElement !== dw) { dw.value = ''; dw.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -995,6 +995,7 @@
   /* R22 items 4 + 6: the discount reason, the other pay methods and the delivery address open BESIDE the pay column (fixed, left of it, level with their trigger), so the total, cash, remaining, delivery and confirm are never covered and nothing in the column moves */
   /* R23 item 1: a window beside the pay column never hides what is being sold. It sits level with its button, but never above the last invoice line: it drops under the lines (name, quantity and line total stay readable). When the lines leave no room (many items) a fixed summary strip under the window repeats the covered lines. */
   function rowsEnd() { var rs = d.querySelectorAll('#invoiceTableBody tr[data-id]'); if (!rs.length) return 0; var b = rs[rs.length - 1].getBoundingClientRect().bottom, tb = $('invoiceTableBody'), host = tb && tb.closest && tb.closest('.table-container'); return host ? Math.min(b, host.getBoundingClientRect().bottom) : b; }
+  window.__nxRowsEnd = rowsEnd;
   function rowTxt(tr) { var n = tr.querySelector('td:first-child'), q = tr.querySelector('.qty-input'), t = tr.querySelector('.col-total'); return { n: n ? n.textContent.replace(/\s+/g, ' ').trim() : '', q: q ? q.value : '', t: t ? t.textContent.replace(/[^0-9.]/g, '') : '' }; }
   function flySum(fly, L, W, z) { /* the lines the window (and this strip) would hide are written once more in the strip, just above the window */
     var s = $('nxFlySum'); if (!fly) { if (s && !s.hidden) s.hidden = true; return; }
@@ -1012,7 +1013,8 @@
     var cr = sb.getBoundingClientRect(), z = cr.width / sb.offsetWidth || 1, W = 340, fly = null, Lx = Math.max(8, cr.left - 12 - W * z);
     function put(el, top, h, low) {
       if (!el) return; var st = el.style, t = top;
-      if (low) { var re = rowsEnd(), eh = el.getBoundingClientRect().height || 56 * z; if (re && re + 10 > t) { if (re + 10 + eh <= innerHeight - 8) t = re + 10; else { t = Math.max(t, innerHeight - 8 - eh); fly = { top: t }; } } }
+      st.removeProperty('max-height'); st.removeProperty('overflow-y');
+      if (low) { var re = rowsEnd(), eh = el.getBoundingClientRect().height || 56 * z; if (re && re + 10 > t) { var av = innerHeight - 8 - (re + 10); if (re + 10 + eh <= innerHeight - 8) t = re + 10; else if (av >= 96 * z) { t = re + 10; st.setProperty('max-height', (av / z) + 'px', 'important'); st.setProperty('overflow-y', 'auto', 'important'); /* R24 item 4: no room under the last line = the window shrinks and scrolls inside, it never sits over an item */ } else { t = Math.max(t, innerHeight - 8 - eh); fly = { top: t }; } } }
       st.position = 'fixed'; st.top = (t / z) + 'px'; st.left = (Lx / z) + 'px'; st.right = 'auto'; st.bottom = 'auto'; st.width = W + 'px'; if (h) st.height = (h / z) + 'px';
     }
     var dc = $('discountControls'), pp = $('nxPayPop'), pl = pp && pp.parentNode, da = $('nxDlvAddr'), k = $('nxDlv');
@@ -1128,19 +1130,27 @@
     var q = i.value.trim(), nt = l.querySelector('.ux-cpick-note');
     if (nt && !l.querySelector('.ux-cpick-reg') && /[A-Za-z؀-ۿ]/.test(q) && !/^[\s\d+()\-٠-٩]+$/.test(q)) { nt.textContent = '«' + q + '» ' + T('مش مسجل', 'is not registered') + ' '; var rb = d.createElement('button'); rb.type = 'button'; rb.className = 'ux-cpick-reg'; nt.appendChild(rb); }
     [].forEach.call(l.querySelectorAll('.ux-cpick-reg'), function (b) { var tx = T('تسجيل عميل جديد (Enter)', 'Register new customer (Enter)'); if (b.textContent !== tx) b.textContent = tx; });
+    /* R24 item 3: a «تسجيل عميل جديد» button is always the last line of the customer list (results, no match, or nothing typed yet) */
+    if (!l.querySelector('.ux-cpick-reg,.ux-cpick-newc')) { var nb = d.createElement('button'); nb.type = 'button'; nb.className = 'ux-cpick-newc'; nb.textContent = T('＋ تسجيل عميل جديد', '+ Register new customer'); l.appendChild(nb); }
+  }
+  function custAddFix() { /* R24 item 3: the «إضافة عميل» window gets an address line too (saved on the customer) and a readable, complete credit helper */
+    var ov = $('novaCustAddDlg'), nm = $('novaCaName'); if (!ov || !nm || $('novaCaAddr')) return;
+    var ne = $('novaCaNameErr'), lb = d.createElement('label'), ad = d.createElement('input'); lb.htmlFor = 'novaCaAddr'; lb.id = 'novaCaAddrLb'; lb.textContent = T('العنوان (اختياري)', 'Address (optional)'); lb.style.cssText = 'display:block;margin:8px 0 4px';
+    ad.id = 'novaCaAddr'; ad.autocomplete = 'off'; ad.dir = 'auto'; ad.maxLength = 140; ad.style.cssText = nm.style.cssText; ad.placeholder = T('الشارع / المنطقة', 'Street / area');
+    (ne || nm).insertAdjacentElement('afterend', lb); lb.insertAdjacentElement('afterend', ad);
+    var ok = $('novaCaOk'); if (ok) ok.addEventListener('click', function () {
+      var a = ad.value.trim(), n = nm.value.trim(), p = String($('novaCaPhone').value || '').replace(/[^0-9٠-٩]/g, ''); if (!a) return;
+      setTimeout(function () { var L = (window.NOVA_DEMO && window.NOVA_DEMO.customers) || [], c = L.filter(function (x) { return x && x.name === n; }).pop(); if (!c) return; c.address = a; var K = 'nova-rx-demo-customers-v1', S = J(K, []); if (Array.isArray(S)) { S.forEach(function (x) { if (x && x.id === c.id) x.address = a; }); try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} } }, 0);
+    }, true);
   }
   function regFix() {
     var f = $('novaQuickRegForm'), nm = $('novaQrName'); if (!f || !nm || $('novaQrAddr')) return;
     var lb = d.createElement('label'), ad = d.createElement('input'), nl = f.querySelector('label[for=novaQrName]'); lb.htmlFor = 'novaQrAddr'; lb.textContent = T('العنوان (اختياري)', 'Address (optional)'); if (nl) lb.style.cssText = nl.style.cssText;
     ad.id = 'novaQrAddr'; ad.autocomplete = 'off'; ad.dir = 'auto'; ad.maxLength = 140; ad.style.cssText = nm.style.cssText; ad.placeholder = T('الشارع / المنطقة', 'Street / area');
     nm.insertAdjacentElement('afterend', ad); ad.insertAdjacentElement('beforebegin', lb);
-    /* R23 item 4: the credit limit is folded behind «خيارات إضافية»; name, mobile and address are what the cashier sees */
+    /* R24 item 3: name, mobile, address and credit limit are all in the form; the credit helper line is complete (not clipped) and readable */
     var ll = f.querySelector('label[for=novaQrLimit]'), li = $('novaQrLimit');
-    if (ll && li) {
-      var more = d.createElement('div'), mb = d.createElement('button'); more.id = 'novaQrMore'; more.style.cssText = 'display:none;flex-direction:column;gap:10px'; mb.type = 'button'; mb.id = 'novaQrMoreBtn'; mb.textContent = T('خيارات إضافية', 'More options'); mb.setAttribute('aria-expanded', 'false'); mb.setAttribute('aria-controls', 'novaQrMore');
-      ad.insertAdjacentElement('afterend', mb); mb.insertAdjacentElement('afterend', more); more.appendChild(ll); more.appendChild(li);
-      mb.addEventListener('click', function () { var o = more.style.display === 'none'; more.style.display = o ? 'flex' : 'none'; mb.setAttribute('aria-expanded', String(o)); if (o) li.focus(); });
-    }
+    if (ll && li && !$('novaQrLimitHelp')) { var hp = d.createElement('p'); hp.id = 'novaQrLimitHelp'; hp.textContent = T('أقصى مديونية آجل للعميل؛ لو الفاتورة هتعدّيه البيع بيقف لحد موافقة مدير. سيبه فاضي = بلا حد.', 'The most this customer may owe on credit; a bigger invoice waits for manager approval. Empty = no limit.'); ll.insertAdjacentElement('afterend', hp); li.setAttribute('aria-describedby', 'novaQrLimitHelp'); ad.insertAdjacentElement('afterend', ll); ll.insertAdjacentElement('afterend', hp); hp.insertAdjacentElement('afterend', li); }
     f.addEventListener('submit', function () {
       var a = ad.value.trim(), n = nm.value.trim(); if (!a) return;
       setTimeout(function () { var c = window.novaAttachedCustomer; if (!c || c.name !== n || !/^DEMO-/.test(String(c.id))) return; c.address = a; var K = 'nova-rx-demo-customers-v1', L = J(K, []); if (Array.isArray(L)) { L.forEach(function (x) { if (x && x.id === c.id) x.address = a; }); try { localStorage.setItem(K, JSON.stringify(L)); } catch (e) {} } }, 0);
@@ -1156,11 +1166,27 @@
     if (!live() || !e.target || !e.target.closest || !d.querySelector('.ux-cpick:not([hidden])')) return; var t = e.target, i = $('uxCustPick'); if (!i || t === i || t.closest('.ux-cpick-list') || t.closest('button,a,[role=button]')) return;
     if (t.closest('.ux-cpick') || t.closest('.search-container')) { e.stopPropagation(); e.preventDefault(); i.focus(); }
   }, true);
+  /* R24 item 1: the customer search is locked until an explicit exit (Esc, attaching a customer, the mode button itself). Losing focus no longer closes it, and anything that lands in the medicine box while it is open (a script, a scanner, a stray focus) is moved into the customer box, so a typed name or number never flips to medicine search */
+  function pkOpen() { return live() && !!d.querySelector('.ux-cpick:not([hidden])'); }
+  d.addEventListener('focusout', function (e) { if (pkOpen() && e.target && e.target.closest && e.target.closest('.ux-cpick')) e.stopPropagation(); }, true);
+  d.addEventListener('focusin', function (e) { var t = e.target; if (t && t.id === 'mainSearchInput' && pkOpen()) { var i = $('uxCustPick'); if (i) i.focus({ preventScroll: true }); } }, true);
+  d.addEventListener('input', function (e) {
+    var t = e.target; if (!t || t.id !== 'mainSearchInput' || !pkOpen()) return; var i = $('uxCustPick'); if (!i) return;
+    e.stopImmediatePropagation(); var v = t.value; t.value = ''; i.value = (i.value || '') + v; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus({ preventScroll: true });
+  }, true);
+  d.addEventListener('click', function (e) { /* the mode button while the customer search is open = leave it (back to medicine) */
+    var t = e.target; if (!t || !t.closest || !pkOpen() || !t.closest('#searchModeTag')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(true);
+  }, true);
+  d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
+    var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+    var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);
+  }, true);
   d.addEventListener('keydown', function (e) { /* Enter in the customer box with a name that is not registered = the register window (also when the core's own check did not offer it) */
     if (!live() || e.key !== 'Enter' || !e.target || e.target.id !== 'uxCustPick') return; var l = d.querySelector('.ux-cpick-list'), rb = l && l.querySelector('.ux-cpick-reg'); if (!rb || l.querySelector('.on')) return;
     e.preventDefault(); e.stopImmediatePropagation(); rb.click();
   }, true);
-  if (window.MutationObserver) new MutationObserver(function () { if (live() && (d.querySelector('.ux-cpick-list') || $('novaQuickRegForm'))) { pickFix(); regFix(); } }).observe(d.body, { childList: true, subtree: true });
+  if (window.MutationObserver) new MutationObserver(function () { if (live() && (d.querySelector('.ux-cpick-list') || $('novaQuickRegForm') || $('novaCustAddDlg'))) { pickFix(); regFix(); custAddFix(); } }).observe(d.body, { childList: true, subtree: true });
   /* item 8: Esc always goes back to the medicine search; the mode tag says which search is on */
   window.addEventListener('keydown', function (e) {
     if (!live() || e.key !== 'Escape' || page() !== 'sale') return; var tg = $('searchModeTag'), cp = d.querySelector('.ux-cpick'); if (!tg || (!tg.classList.contains('customer') && (!cp || cp.hidden))) return;

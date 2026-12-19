@@ -1,3 +1,4 @@
+// SUPERSEDED IN PART (R24): the credit limit is no longer folded behind «خيارات إضافية» — R24 item 3 shows name, mobile, address and credit limit together (see fanboy-r24.mjs).
 // FANBOY-R23 (Nova 14th verdict on R22 = 8.5/10, hat = الكاشير المستعجل, sale screen, ALL remaining defects in one round): real mouse + keyboard at FB_W x FB_H (1366 and 1920 are the acceptance sizes).
 // Attack 1 (item 1): the discount reason, the other pay methods and the delivery address windows never hide the name / quantity / line total of what is being sold (1 line, and 6 lines = strip fallback), confirm + cash + total stay visible and the confirm button does not move.
 // Attack 2 (item 2): the customer slot is reserved (quiet «بدون عميل» line, same height): the first invoice line does not move when a customer is attached or removed (<= 2px).
@@ -122,7 +123,7 @@ const reg = await page.evaluate(() => {
 });
 console.log('REG', JSON.stringify(reg));
 atk(3, 'register window: the address field is WHITE (like the others) with text contrast >= 4.5 and a placeholder contrast >= 4.5; every visible label >= 4.5', reg.addrWhite && reg.addrText >= 4.5 && reg.addrPh >= 4.5 && reg.lowLabel.length === 0, JSON.stringify({ bg: reg.addrBg, t: reg.addrText, ph: reg.addrPh, low: reg.lowLabel }));
-atk(3, 'register window: only name, mobile and address are visible; the credit limit is folded behind «خيارات إضافية» (button >= 44px)', reg.vis.name && reg.vis.phone && reg.vis.addr && !reg.vis.limit && reg.moreBtn === 'خيارات إضافية' && reg.moreH >= 44, JSON.stringify({ vis: reg.vis, btn: reg.moreBtn, h: reg.moreH }));
+atk(3, 'register window (R24: superseded fold): name, mobile, address and the credit limit are all visible', reg.vis.name && reg.vis.phone && reg.vis.addr && reg.vis.limit, JSON.stringify({ vis: reg.vis }));
 await page.keyboard.type('01098765432', { delay: 15 }); await page.locator('#novaQrAddr').fill('شارع الثورة 3'); await shot('r23-a4-register-filled'); await page.locator('#novaQrAddr').press('Enter'); await page.waitForTimeout(900);
 const CU = await page.evaluate(() => ({ att: window.novaAttachedCustomer && window.novaAttachedCustomer.name, addr: window.novaAttachedCustomer && window.novaAttachedCustomer.address, lim: window.novaAttachedCustomer && window.novaAttachedCustomer.creditLimit, act: document.activeElement.id, dlg: !!document.getElementById('novaQuickReg') }));
 console.log('SAVED', JSON.stringify(CU));

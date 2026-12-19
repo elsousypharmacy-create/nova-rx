@@ -92,7 +92,7 @@
   }
   function render() {
     var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'); 
-    if (!manual) { ce.value = ''; ce.placeholder = need().toFixed(2); } // the rest is only a grey hint until something is typed (confirm on an empty form = all cash)
+    if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = PE ? 'Paid' : 'المدفوع'; } // R24 item 6: an empty box says only «المدفوع» (no grey amount that looks paid); the total stays in its own line (confirm on an empty form = all cash)
     $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
     // owner 1920 test (12-12): next to «تأكيد البيع», in this order: total before discount, discount, total, paid, change (only what applies)
     var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : need())) * 100) / 100;
@@ -224,8 +224,12 @@
     var z = pk.offsetWidth ? o.width / pk.offsetWidth : 1; if (!(z > 0.5 && z < 3)) z = 1; /* the 1920 layout is drawn with CSS zoom 1.25: rects are drawn px, the offsets below are layout px */
     var L = ((a.left - o.left) / z) + 'px', W = (a.width / z) + 'px';
     if (bx) { bx.style.left = L; bx.style.width = W; bx.style.top = ((a.top - o.top) / z) + 'px'; bx.style.height = (a.height / z) + 'px'; }
-    if (ls) { ls.style.left = L; ls.style.width = W; ls.style.right = 'auto'; ls.style.top = ((a.bottom - o.top) / z + 6) + 'px'; }
+    if (ls) { /* R24 item 4: the customer list is fixed to the screen, starts under the LAST invoice line (never over an item name), takes the room that is left and scrolls inside */
+      var re = window.__nxRowsEnd ? window.__nxRowsEnd() : 0, top = a.bottom + 6, minH = 110 * z; if (re && re + 6 > top) top = re + 6; if (innerHeight - 12 - top < minH) top = Math.max(a.bottom + 6, re ? re + 6 : 0, innerHeight - 12 - minH);
+      var lst = ls.style; lst.setProperty('position', 'fixed', 'important'); lst.setProperty('left', (a.left / z) + 'px', 'important'); lst.setProperty('width', W, 'important'); lst.setProperty('right', 'auto', 'important'); lst.setProperty('inset-inline', 'auto', 'important'); lst.setProperty('left', (a.left / z) + 'px', 'important'); lst.setProperty('top', (top / z) + 'px', 'important'); lst.setProperty('max-height', Math.max(60, (innerHeight - 12 - top) / z) + 'px', 'important'); lst.setProperty('overflow-y', 'auto', 'important');
+    }
   }
+  window.__nxCplace = cplace;
   // the attached customer: its own slim line under the search (owner 2026-12-09, after trying it inside the bar); the name's first letter goes in a round badge
   function cchip() { var n = d.querySelector('#nxCustLine .nx-rail-name[data-ncc=name]'); if (n) { var t = (n.textContent || '').replace(/^(د.|دs|dr.?)s*/i, '').trim(); n.parentNode.setAttribute('data-i', t.charAt(0)); } }
   window.addEventListener('resize', cplace);

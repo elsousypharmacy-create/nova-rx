@@ -82,7 +82,7 @@ var c = $('inputCashReceived'); c.value = (manual ? n('cash') : need()).toFixed(
 }
 function render() {
 var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'); 
-if (!manual) { ce.value = ''; ce.placeholder = need().toFixed(2); }
+if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = PE ? 'Paid' : 'المدفوع'; }
 $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
 var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : need())) * 100) / 100;
 function L(a, v, c) { return '<div class="nx-ps' + (c ? ' ' + c : '') + '"><span>' + a + '</span><b>' + v + ' ج.م</b></div>'; }
@@ -202,8 +202,12 @@ var bx = pk.querySelector('.ux-cpick-box'), ls = pk.querySelector('.ux-cpick-lis
 var z = pk.offsetWidth ? o.width / pk.offsetWidth : 1; if (!(z > 0.5 && z < 3)) z = 1;
 var L = ((a.left - o.left) / z) + 'px', W = (a.width / z) + 'px';
 if (bx) { bx.style.left = L; bx.style.width = W; bx.style.top = ((a.top - o.top) / z) + 'px'; bx.style.height = (a.height / z) + 'px'; }
-if (ls) { ls.style.left = L; ls.style.width = W; ls.style.right = 'auto'; ls.style.top = ((a.bottom - o.top) / z + 6) + 'px'; }
+if (ls) {
+var re = window.__nxRowsEnd ? window.__nxRowsEnd() : 0, top = a.bottom + 6, minH = 110 * z; if (re && re + 6 > top) top = re + 6; if (innerHeight - 12 - top < minH) top = Math.max(a.bottom + 6, re ? re + 6 : 0, innerHeight - 12 - minH);
+var lst = ls.style; lst.setProperty('position', 'fixed', 'important'); lst.setProperty('left', (a.left / z) + 'px', 'important'); lst.setProperty('width', W, 'important'); lst.setProperty('right', 'auto', 'important'); lst.setProperty('inset-inline', 'auto', 'important'); lst.setProperty('left', (a.left / z) + 'px', 'important'); lst.setProperty('top', (top / z) + 'px', 'important'); lst.setProperty('max-height', Math.max(60, (innerHeight - 12 - top) / z) + 'px', 'important'); lst.setProperty('overflow-y', 'auto', 'important');
 }
+}
+window.__nxCplace = cplace;
 function cchip() { var n = d.querySelector('#nxCustLine .nx-rail-name[data-ncc=name]'); if (n) { var t = (n.textContent || '').replace(/^(د.|دs|dr.?)s*/i, '').trim(); n.parentNode.setAttribute('data-i', t.charAt(0)); } }
 window.addEventListener('resize', cplace);
 var cl = $('nxCustLine'); if (cl) new MutationObserver(function () { render(); cplace(); requestAnimationFrame(cchip); }).observe(cl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
