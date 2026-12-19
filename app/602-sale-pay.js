@@ -37,6 +37,14 @@
   // owner 2026-12-18 (round 3): after the first item only cash is open; card / credit / wallet / InstaPay sit behind ONE button, opened in place (the confirm button doesn't move: the panel has a fixed height)
   var plist = box.querySelector('.nx-pp-list'), mr = d.createElement('div'); mr.className = 'nx-pp-row nx-pp-moreRow'; mr.innerHTML = '<button type="button" id="nxPayMore">طرق تانية</button>';
   plist.insertBefore(mr, plist.querySelector('.nx-pp-row[data-k=cash]').nextSibling);
+  /* R23 item 5 (Nova 14th verdict): quick banknote buttons under the cash box; one press fills «المدفوع» with the note, the change shows in the reserved row, nothing moves (the row is always drawn) */
+  var dn = d.createElement('div'); dn.className = 'nx-pp-row nx-pp-den'; dn.id = 'nxPayDen'; dn.setAttribute('role', 'group'); dn.setAttribute('aria-label', 'فئات سريعة');
+  dn.innerHTML = [20, 50, 100, 200].map(function (v) { return '<button type="button" data-den="' + v + '" aria-label="مدفوع ' + v + ' جنيه" title="مدفوع ' + v + ' جنيه">' + v + '</button>'; }).join('');
+  plist.insertBefore(dn, mr);
+  dn.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-den]'); if (!b || !(tot() > 0)) return; var c = $('nxP_cash'); c.value = b.getAttribute('data-den');
+    c.dispatchEvent(new Event('input', { bubbles: true })); var s = $('mainSearchInput'); if (s) s.focus();
+  });
   /* R21 (Nova 12th verdict): card / credit / wallets live in ONE overlay under «طرق تانية» (the list keeps its height, nothing below it moves); «آجل» takes the remaining amount in one press */
   var pop = d.createElement('div'); pop.id = 'nxPayPop'; plist.appendChild(pop);
   ['card', 'credit'].forEach(function (k) { pop.appendChild(plist.querySelector('.nx-pp-row[data-k=' + k + ']')); }); [].forEach.call(plist.querySelectorAll('.nx-pp-w'), function (r) { pop.appendChild(r); });
