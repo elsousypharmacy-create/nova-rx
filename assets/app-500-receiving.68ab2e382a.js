@@ -69,6 +69,10 @@ if (!window.novaStock.addLot(line, receipt.id + '/' + index, { opening: true })?
 const finished = { ...receipt, pending: false, poState: poResult?.po.state || null,
 warnings: (poResult?.warnings || []).map(warning => warning.type) };
 saveReceipt(finished);
+try {
+const K = window.__nxK, qn = lines.reduce((a, l) => a + (Number(l.qty) || 0), 0);
+if (K && K.ev) K.ev('recv', { item: 'استلام فاتورة ' + String(receipt.invoice || '') + (receipt.supplier ? ' — ' + receipt.supplier : ''), chg: lines.length + ' بند · إجمالي الكمية ' + qn, why: receipt.poId ? 'على أمر شراء' : 'استلام مباشر', scope: 'receiving' });
+} catch (_) { }
 recordSupplierInvoice(finished);
 if (poResult) {
 try { window.novaReceiptSync?.afterReceive(poResult.po, grn); } catch (_) {}

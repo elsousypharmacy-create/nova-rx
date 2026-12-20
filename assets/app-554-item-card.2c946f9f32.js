@@ -64,10 +64,7 @@ if (window.novaUser) {
 return { id: window.novaUser.id || '', name: window.novaUser.name || '' };
 }
 } catch (e) {}
-try {
-var k = window.__nxK, ss = k && k.sess ? k.sess() : null, nm = ss && (ss.shAp || ss.ap);
-if (nm) return { id: '', name: String(nm) };
-} catch (e2) {}
+try { var cn = window.novaWho ? String(window.novaWho() || '') : ''; if (cn) return { id: '', name: cn }; } catch (e2) {}
 return null;
 }
 
@@ -77,6 +74,13 @@ var v = x.cashier || x.by || x.user || x.actor || '';
 if (v && typeof v === 'object') v = v.name || v.username || '';
 return String(v || '').slice(0, 40);
 }
+
+function KX() { return window.__nxK || null; }
+function appInfo() { try { var k = KX(), a = k && k.apOf ? k.apOf('products') : null; return a && a.n ? { n: String(a.n), u: !!a.u } : null; } catch (e) { return null; } }
+function byOf(x) { var c = whoOf(x), ap = x && x.approver ? String(x.approver) : ''; return c + (ap ? ' · معتمد: ' + ap + (x.unv ? ' (غير متحقق)' : '') : ''); }
+function costOk() { try { var k = KX(); return !!k && !k.blind('reports'); } catch (e) { return false; } }
+function costCell(n) { return costOk() ? esc(fmtCost(n)) : '<span class="nova-ic-hidden" title="التكلفة بتظهر باعتماد «الحسابات» بس (اعتماد المخزون مش كفاية)">مخفية</span>'; }
+function kindLabel(k) { try { var l = KX().KIND[k]; return l ? l[0] : k; } catch (e) { return k; } }
 
 function keyOf(item) {
 if (!item) return '';
@@ -209,6 +213,9 @@ var css = ''
 + '.nova-ic-badge-exp{background:#5c1d1d;color:#fecaca;border:1px solid #ef4444;}'
 + '.nova-ic-badge-near{background:#523b12;color:#fde68a;border:1px solid #f59e0b;}'
 + '.nova-ic-badge-rec{background:#4c1d4f;color:#f5d0fe;border:1px solid #d946ef;}'
++ '.nova-ic-hidden{display:inline-block;padding:1px 8px;border-radius:6px;background:#e5e7eb;color:#1f2937;font-size:.8rem;font-weight:700;}'
++ '.nova-ic-notsale{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:6px;background:#fde2e2;color:#8f1d1d;font-weight:700;font-size:.85rem;}'
++ '.nova-ic-cost-note{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:.88rem;color:inherit;}'
 + '.nova-ic-lot-btn{padding:3px 8px;font-size:0.78rem;line-height:1.3;}'
 + '.nova-ic-check{margin-top:10px;padding:9px 12px;background:#14181d;border:1px solid #343b44;border-radius:6px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:0.9rem;}'
 + '.nova-ic-warn{color:#fbbf24;font-weight:700;}'
@@ -464,7 +471,7 @@ ts: aTs,
 type: /^CNT-/.test(String(adj.id || '')) ? 'جرد: عجز' : (adj.reason || 'تسوية مخزون'),
 ref: /^CNT-/.test(String(adj.id || '')) ? (adj.note || 'جرد') : (adj.note || adj.id || '—'),
 qty: -aQty,
-by: whoOf(adj)
+by: byOf(adj)
 });
 }
 }
@@ -489,6 +496,13 @@ events.push({ ts: parseTimestamp(cs.closedAt || cs.lockedAt || cs.startedAt), ty
 });
 });
 
+var openEv = null;
+try { var ieList = KX() ? KX().itemEvents(key) : []; ieList.forEach(function (r) {
+if (r.kind === 'icreate') { openEv = r; return; }
+if (r.kind === 'adj' || r.kind === 'adjundo' || r.kind === 'count') return;
+events.push({ ts: Number(r.at) || 0, type: kindLabel(r.kind), ref: [r.chg, r.why ? 'السبب: ' + r.why : ''].filter(Boolean).join(' — ') || '—', qty: 0, by: byOf({ cashier: r.by, approver: r.ap, unv: r.unv }), isEv: true });
+}); } catch (eIe) {}
+
 var totalLotReceived = 0;
 for (var l = 0; l < lots.length; l++) {
 var lt = lots[l];
@@ -511,12 +525,15 @@ return a._ord - b._ord;
 
 if (openingQty > 0.001) {
 events.unshift({
-ts: 0,
+ts: openEv ? Number(openEv.at) || 0 : 0,
 type: openingLabel,
-ref: '—',
+ref: openEv ? [openEv.chg, openEv.why ? 'المصدر: ' + openEv.why : ''].filter(Boolean).join(' — ') : '—',
 qty: openingQty,
+by: openEv ? byOf({ cashier: openEv.by, approver: openEv.ap, unv: openEv.unv }) : undefined,
 isOpening: true
 });
+} else if (openEv) {
+events.unshift({ ts: Number(openEv.at) || 0, type: 'إنشاء صنف', ref: [openEv.chg, openEv.why ? 'المصدر: ' + openEv.why : ''].filter(Boolean).join(' — '), qty: 0, by: byOf({ cashier: openEv.by, approver: openEv.ap, unv: openEv.unv }), isEv: true });
 }
 
 var bal = 0;
@@ -533,11 +550,32 @@ finalBalance: bal
 }
 
 
+function setLotExpiry(key, lot, oldExp, newExp) {
+try {
+if (localStorage.getItem(TX_KEY)) return false;
+var rows = readRawLotRecords(), n = 0, out = [];
+rows.forEach(function (r) { if (r && !r.receiptRefs && r.key === key && r.lot === lot && r.expiry === oldExp) { r.expiry = newExp; n++; } });
+if (!n) return false;
+rows.forEach(function (r) {
+if (r && !r.receiptRefs) { var ex = null; for (var i = 0; i < out.length; i++) { var o = out[i]; if (!o.receiptRefs && o.key === r.key && o.lot === r.lot && o.expiry === r.expiry) { ex = o; break; } } if (ex) { ex.qty = Math.round((ex.qty + r.qty) * 10000) / 10000; return; } }
+out.push(r);
+});
+var writes = {}; writes[LOTS_KEY] = JSON.stringify(out);
+localStorage.setItem(TX_KEY, JSON.stringify({ writes: writes }));
+if (window.NovaReceiptOperations && typeof window.NovaReceiptOperations.recover === 'function') window.NovaReceiptOperations.recover(localStorage);
+else { localStorage.setItem(LOTS_KEY, writes[LOTS_KEY]); localStorage.removeItem(TX_KEY); }
+return true;
+} catch (e) { return false; }
+}
+
 function saveAdjustment(payload) {
 if (!hasAdjustPermission()) {
 return Promise.reject(new Error('محتاج صلاحية تعديل المخزون'));
 }
 
+if (!payload.noShiftCheck && KX() && KX().shiftOk && !KX().shiftOk()) {
+return Promise.reject(new Error('مفيش وردية مفتوحة باسم الكاشير: افتح الوردية الأول.'));
+}
 var adjId = payload.id || makeAttemptId();
 var reason = String(payload.reason || '').trim();
 var note = String(payload.note || '').trim().slice(0, 200);
@@ -684,6 +722,9 @@ var recOut = {
 id: adjId,
 at: new Date().toISOString(),
 by: currentUserInfo(),
+cashier: (currentUserInfo() || {}).name || '',
+approver: (appInfo() || {}).n || '',
+unv: !!(appInfo() || {}).u,
 reason: reason,
 note: note,
 undoOf: payload.undoOf || undefined,
@@ -692,6 +733,13 @@ total: Math.round(total * 100) / 100
 };
 existingList.push(recOut);
 localStorage.setItem(ADJ_KEY, JSON.stringify(existingList));
+try {
+var K63 = KX(), l0 = lines[0] || {}, sgn = 0, onNow = 0, cur63 = window.novaStock && window.novaStock.lots ? window.novaStock.lots(l0.key) : [];
+lines.forEach(function (l) { sgn += (l.dir === 'in' ? 1 : -1) * l.qty; });
+cur63.forEach(function (c) { if (!c.recalled) onNow += toNumber(c.onHand, 0); });
+var was63 = Math.round((onNow - sgn) * 10000) / 10000, now63 = Math.round(onNow * 10000) / 10000;
+if (K63 && K63.ev) K63.ev(payload.undoOf ? 'adjundo' : 'adj', { item: l0.name || '', key: l0.key, chg: 'الرصيد من «' + fmtQty(was63) + '» إلى «' + fmtQty(now63) + '» (' + fmtSignedQty(sgn) + ')', why: reason + (note ? ' — ' + note : ''), by: recOut.cashier });
+} catch (e63) {}
 return { record: recOut };
 };
 
@@ -734,7 +782,7 @@ html += '<tr>'
 + '<td>' + esc(fmtExpiry(lt.expiry)) + '</td>'
 + '<td>' + fmtQty(recVal) + '</td>'
 + '<td>' + fmtQty(lt.onHand) + '</td>'
-+ '<td>' + fmtCost(lt.cost) + '</td>'
++ '<td>' + costCell(lt.cost) + '</td>'
 + '</tr>';
 }
 html += '</tbody></table>';
@@ -748,11 +796,11 @@ var showRows = timeline.rows.slice(0, MAX_TIMELINE_ROWS);
 for (var j = 0; j < showRows.length; j++) {
 var ev = showRows[j];
 html += '<tr>'
-+ '<td>' + esc(ev.isOpening ? '—' : fmtDateTime(ev.ts)) + '</td>'
++ '<td>' + esc(ev.isOpening && !ev.ts ? '—' : fmtDateTime(ev.ts)) + '</td>'
 + '<td>' + esc(ev.type) + '</td>'
 + '<td>' + esc(ev.ref) + '</td>'
 + '<td>' + esc(ev.by || '—') + '</td>'
-+ '<td dir="ltr">' + esc(fmtSignedQty(ev.qty)) + '</td>'
++ '<td dir="ltr">' + (ev.isEv ? '—' : esc(fmtSignedQty(ev.qty))) + '</td>'
 + '<td dir="ltr">' + esc(fmtQty(ev.balance)) + '</td>'
 + '</tr>';
 }
@@ -785,8 +833,11 @@ root.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), se
 );
 }
 
+function totalOnHandOf(st) { var t = 0; (st.lots || []).forEach(function (l) { t += toNumber(l.onHand, 0); }); return (st.lots && st.lots.length) ? t : (Number(st.totalOnHand) || 0); }
+
 function closeDialog() {
 if (!activeState) return;
+if (activeState.tick) { clearInterval(activeState.tick); activeState.tick = 0; }
 document.removeEventListener('keydown', activeState.onKeyDown, true);
 if (activeState.backdrop && activeState.backdrop.parentNode) {
 activeState.backdrop.parentNode.removeChild(activeState.backdrop);
@@ -812,6 +863,12 @@ if (!lots.length && Number.isFinite(catalogStock)) {
 try { var avNow = window.novaStock && window.novaStock.available(key); totalOnHand = Number.isFinite(avNow) ? Math.round(avNow * 100) / 100 : catalogStock; } catch (e) { totalOnHand = catalogStock; }
 }
 
+var sellable = 0, expQty = 0, recQty = 0;
+lots.forEach(function (l) { var q = toNumber(l.onHand, 0); if (q <= 0) return; if (l.recalled) recQty += q; else if (l.expired) expQty += q; else sellable += q; });
+if (!lots.length) sellable = totalOnHand;
+sellable = Math.round(sellable * 10000) / 10000;
+var notSale = (expQty ? 'منتهي — مش للبيع: ' + fmtQty(expQty) : '') + (expQty && recQty ? ' · ' : '') + (recQty ? 'مسحوب — مش للبيع: ' + fmtQty(recQty) : '');
+state.costOn = costOk();
 var timeline = buildTimeline(key, lots, catalogStock);
 var stockUnk = !lots.length && !Number.isFinite(catalogStock);
 var diff = Math.abs(timeline.finalBalance - totalOnHand);
@@ -842,17 +899,23 @@ actCell = lt.recalled
 ? '<button type="button" class="btn btn-secondary nova-ic-lot-btn" data-ic-unrecall="' + esc(lt.lot) + '">إلغاء السحب</button>'
 : '<button type="button" class="btn btn-danger nova-ic-lot-btn" data-ic-recall="' + esc(lt.lot) + '">سحب تشغيلة</button>';
 }
+if (lt.lot && lt.lot !== openLotCode && !lt.unknownExpiry && lt.expiry) {
+actCell = (actCell === '—' ? '' : actCell) + '<button type="button" class="btn btn-secondary nova-ic-lot-btn" data-ic-exp="' + esc(lt.lot) + '" data-ic-exp-v="' + esc(lt.expiry) + '">تعديل الصلاحية</button>';
+}
 lotsHtml += '<tr>'
 + '<td>' + esc(fmtLotLabel(lt.lot)) + '</td>'
 + '<td dir="ltr">' + esc(fmtExpiry(lt.expiry)) + '</td>'
 + '<td class="num">' + esc(fmtQty(recVal)) + '</td>'
 + '<td class="num">' + esc(fmtQty(lt.onHand)) + '</td>'
-+ '<td class="num">' + esc(fmtCost(lt.cost)) + '</td>'
++ '<td class="num">' + costCell(lt.cost) + '</td>'
 + '<td>' + (badges || '—') + '</td>'
 + '<td>' + actCell + '</td>'
 + '</tr>';
 }
 lotsHtml += '</tbody></table></div>';
+lotsHtml += costOk()
+? '<p class="nova-ic-cost-note" data-ic-costnote>التكلفة ظاهرة باعتماد «الحسابات» (' + esc(((KX().scGet('reports') || {}).ap) || '') + ((KX().scGet('reports') || {}).unv ? ' — غير متحقق' : '') + ') · <span data-ic-costleft dir="ltr"></span> <button type="button" class="btn btn-secondary" data-ic-act="hide-cost">قفل التكلفة</button></p>'
+: '<p class="nova-ic-cost-note" data-ic-costnote>التكلفة مخفية: بتظهر باعتماد «الحسابات» بس (اعتماد المخزون مش كفاية). <button type="button" class="btn btn-secondary" data-ic-act="show-cost">اعتماد الحسابات لإظهار التكلفة</button></p>';
 }
 
 var tlHtml = '';
@@ -867,11 +930,11 @@ for (var t = 0; t < visibleRows.length; t++) {
 var ev = visibleRows[t];
 var qtyCls = ev.qty >= 0 ? 'nova-ic-qty-in' : 'nova-ic-qty-out';
 tlHtml += '<tr>'
-+ '<td dir="ltr">' + esc(ev.isOpening ? '—' : fmtDateTime(ev.ts)) + '</td>'
++ '<td dir="ltr">' + esc(ev.isOpening && !ev.ts ? '—' : fmtDateTime(ev.ts)) + '</td>'
 + '<td>' + esc(ev.type) + '</td>'
 + '<td>' + esc(ev.ref) + '</td>'
 + '<td>' + esc(ev.by || '—') + '</td>'
-+ '<td class="num ' + qtyCls + '">' + esc(fmtSignedQty(ev.qty)) + '</td>'
++ '<td class="num ' + qtyCls + '">' + (ev.isEv ? '—' : esc(fmtSignedQty(ev.qty))) + '</td>'
 + '<td class="num">' + esc(fmtQty(ev.balance)) + '</td>'
 + '</tr>';
 }
@@ -967,6 +1030,16 @@ editHtml = '<div class="nova-ic-sec" id="nova-ic-edit-sec">'
 + '</div></form></div>';
 }
 
+var expHtml = '';
+if (state.expEdit) {
+var ee = state.expEdit, mv = /^(\d{4}-\d{2})/.exec(String(ee.expiry || ''));
+expHtml = '<div class="nova-ic-sec" id="nova-ic-exp-sec"><h3>تعديل صلاحية التشغيلة ' + esc(fmtLotLabel(ee.lot)) + ' (الحالية ' + esc(fmtExpiry(ee.expiry)) + ')</h3>'
++ '<form id="nova-ic-exp-form" novalidate><div class="nova-ic-adj-form">'
++ '<div class="nova-ic-field"><label for="nova-ic-exp-new">الصلاحية الجديدة (شهر / سنة)</label><input id="nova-ic-exp-new" type="month" dir="ltr" value="' + esc(mv ? mv[1] : '') + '" required /></div>'
++ '<div class="nova-ic-field nova-ic-field-wide"><label for="nova-ic-exp-why">السبب (لازم يتكتب)</label><input id="nova-ic-exp-why" type="text" maxlength="120" autocomplete="off" placeholder="مثال: التاريخ اتقرا غلط من العلبة" /></div>'
++ '</div><div class="nova-ic-adj-btns"><button type="submit" class="btn btn-primary" id="nova-ic-exp-submit">حفظ الصلاحية</button><button type="button" class="btn btn-secondary" data-ic-act="cancel-exp">إلغاء</button></div></form></div>';
+}
+
 var dlg = state.dialog;
 dlg.innerHTML = ''
 + '<div class="nova-ic-head">'
@@ -975,7 +1048,7 @@ dlg.innerHTML = ''
 + '    <div class="nova-ic-meta">'
 + '      <span>الباركود: <strong dir="ltr">' + esc(product.barcode || product.code || '—') + '</strong></span>'
 + '      <span>السعر: <strong dir="ltr">' + esc(fmtCost(product.price || 0)) + '</strong></span>'
-+ '      <span>الرصيد الحالي: <strong dir="ltr" data-ic-onhand>' + (stockUnk ? 'غير معروف' : esc(fmtQty(totalOnHand))) + '</strong></span>'
++ '      <span>' + (lots.length ? 'القابل للبيع' : 'الرصيد الحالي') + ': <strong dir="ltr" data-ic-onhand>' + (stockUnk ? 'غير معروف' : esc(fmtQty(sellable))) + '</strong>' + (notSale ? '<span class="nova-ic-notsale" data-ic-notsale>' + esc(notSale) + '</span>' : '') + '</span>'
 + '      <span>عدد التشغيلات: <strong dir="ltr">' + String(lots.length) + '</strong></span>'
 + '    </div>'
 + '  </div>'
@@ -984,6 +1057,7 @@ dlg.innerHTML = ''
 + '<div class="nova-ic-body">'
 + bannerHtml
 + editHtml
++ expHtml
 + adjHtml
 + '  <div class="nova-ic-sec"><h3>التشغيلات</h3>' + lotsHtml + '</div>'
 + '  <div class="nova-ic-sec"><h3>حركة الصنف</h3>' + tlHtml + checkHtml + '</div>'
@@ -993,6 +1067,7 @@ dlg.innerHTML = ''
 + '    <button type="button" class="btn btn-primary" data-ic-act="open-adj">تسوية (تالف / استخدام داخلي)</button>'
 + '    <button type="button" class="btn btn-secondary" data-ic-act="open-edit">تعديل الصنف</button>'
 + '    <button type="button" class="btn btn-secondary" data-ic-act="print">طباعة الكارت</button>'
++ '    <button type="button" class="btn btn-secondary" data-ic-act="archive">أرشفة الصنف</button>'
 + '  </div>'
 + '  <button type="button" class="btn btn-secondary" data-ic-act="close">إغلاق</button>'
 + '</div>';
@@ -1074,6 +1149,55 @@ renderDialogContent(state);
 });
 }
 
+var showCostBtn = dlg.querySelector('[data-ic-act="show-cost"]');
+if (showCostBtn) showCostBtn.addEventListener('click', function () { if (KX() && KX().door) KX().door('reports').then(function (ok) { if (ok) renderDialogContent(state); }); });
+var hideCostBtn = dlg.querySelector('[data-ic-act="hide-cost"]');
+if (hideCostBtn) hideCostBtn.addEventListener('click', function () { try { KX().lock('reports'); } catch (e) {} renderDialogContent(state); });
+var expBtns = dlg.querySelectorAll('[data-ic-exp]');
+for (var eb = 0; eb < expBtns.length; eb++) {
+expBtns[eb].addEventListener('click', function () {
+if (!hasAdjustPermission()) { state.banner = { type: 'err', text: 'محتاج صلاحية تعديل المخزون' }; renderDialogContent(state); return; }
+state.showEdit = false; state.showAdjust = false; state.banner = null;
+state.expEdit = { lot: this.getAttribute('data-ic-exp') || '', expiry: this.getAttribute('data-ic-exp-v') || '' };
+renderDialogContent(state);
+var ni = dlg.querySelector('#nova-ic-exp-new'); if (ni) ni.focus();
+});
+}
+var cancelExp = dlg.querySelector('[data-ic-act="cancel-exp"]');
+if (cancelExp) cancelExp.addEventListener('click', function () { state.expEdit = null; state.banner = null; renderDialogContent(state); });
+var expForm = dlg.querySelector('#nova-ic-exp-form');
+if (expForm) expForm.addEventListener('submit', function (ev) {
+ev.preventDefault();
+var ee = state.expEdit; if (!ee) return;
+var nvm = String((dlg.querySelector('#nova-ic-exp-new') || {}).value || '').trim(), why = String((dlg.querySelector('#nova-ic-exp-why') || {}).value || '').trim();
+var bad = '';
+if (!/^\d{4}-\d{2}$/.test(nvm)) bad = 'اختار شهر وسنة الصلاحية الجديدة.';
+else if (why.length < 3) bad = 'اكتب سبب التعديل (3 حروف على الأقل).';
+else if (nvm === String(ee.expiry).slice(0, 7)) bad = 'الصلاحية الجديدة هي نفس الحالية.';
+if (bad) { state.banner = { type: 'err', text: bad }; renderDialogContent(state); var r2 = dlg.querySelector('#nova-ic-exp-new'); if (r2) { r2.value = nvm; } var w2 = dlg.querySelector('#nova-ic-exp-why'); if (w2) { w2.value = why; w2.focus(); } return; }
+if (!KX() || !KX().act) { state.banner = { type: 'err', text: 'تعديل الصلاحية محتاج اعتماد المخزون وهو مش متاح دلوقتي.' }; renderDialogContent(state); return; }
+KX().act({ noWhy: true }).then(function (r) {
+if (!r) return;
+var ne = /^\d{4}-\d{2}-\d{2}$/.test(String(ee.expiry)) ? nvm + '-' + ('0' + new Date(Number(nvm.slice(0, 4)), Number(nvm.slice(5, 7)), 0).getDate()).slice(-2) : nvm;
+if (setLotExpiry(state.key, ee.lot, ee.expiry, ne)) {
+try { KX().ev('lotexp', { item: state.product.name || '', key: state.key, field: 'صلاحية التشغيلة ' + ee.lot, from: fmtExpiry(ee.expiry), to: fmtExpiry(ne), why: why }); } catch (eE) {}
+state.expEdit = null; state.banner = { type: 'ok', text: 'اتعدلت صلاحية التشغيلة ' + ee.lot + ' وتسجلت في حركة الصنف وسجل المخزون.' };
+} else state.banner = { type: 'err', text: 'تعذر تعديل الصلاحية (فيه عملية مخزون مفتوحة أو التشغيلة اتغيرت).' };
+renderDialogContent(state);
+});
+});
+var archBtn = dlg.querySelector('[data-ic-act="archive"]');
+if (archBtn) archBtn.addEventListener('click', function () {
+if (!KX() || !KX().act) { state.banner = { type: 'err', text: 'الأرشفة محتاجة اعتماد المخزون وهو مش متاح دلوقتي.' }; renderDialogContent(state); return; }
+var nm = state.product.name || '', bal = Math.round(totalOnHandOf(state) * 100) / 100;
+KX().act({ title: 'أرشفة الصنف', msg: nm + '\nمش هيتباع ومش هيظهر في بحث البيع ولا قايمة المخزون، وحركته وسجله بيفضلوا محفوظين.\nرصيده الحالي (' + fmtQty(bal) + ') بيفضل مسجل ومش بيتحسب للبيع. يرجع من قايمة «مؤرشف» باعتماد وسبب.', label: 'سبب الأرشفة (لازم يتكتب)', presets: ['صنف تجربة', 'صنف مكرر', 'وقف التعامل مع الصنف'], ok: 'أرشفة' }).then(function (r) {
+if (!r) return;
+var k63 = KX(), p0 = state.product;
+if (k63.archive(p0, state.key, r.why)) { closeDialog(); try { k63.toast('اتأرشف الصنف: ' + nm + ' — يرجع من قايمة «مؤرشف» باعتماد.'); } catch (e) {} }
+else { state.banner = { type: 'err', text: 'تعذرت الأرشفة (الصنف متأرشف قبل كده أو التخزين ممتلئ).' }; renderDialogContent(state); }
+});
+});
+
 var recallBtns = dlg.querySelectorAll('[data-ic-recall]');
 for (var rb = 0; rb < recallBtns.length; rb++) {
 recallBtns[rb].addEventListener('click', function () {
@@ -1084,7 +1208,10 @@ return;
 }
 var lotCode = this.getAttribute('data-ic-recall') || '';
 if (!window.novaStock || typeof window.novaStock.recallLot !== 'function') return;
-var res = window.novaStock.recallLot(state.key, lotCode, 'سحب من كارت الصنف');
+if (!KX() || !KX().act) { state.banner = { type: 'err', text: 'سحب التشغيلة محتاج اعتماد المخزون والسبب وهو مش متاح دلوقتي.' }; renderDialogContent(state); return; }
+KX().act({ title: 'سبب سحب التشغيلة ' + lotCode, msg: 'السحب بيمنع بيع التشغيلة فورًا، وبيتسجل في حركة الصنف وسجل المخزون. تقدر تلغيه بعدين باعتماد وسبب.', presets: ['سحب من الشركة', 'عيب تصنيع', 'اشتباه تلف'] }).then(function (r63) {
+if (!r63) return; var why = r63.why;
+var res = window.novaStock.recallLot(state.key, lotCode, why);
 if (!res || !res.ok) {
 state.banner = { type: 'err', text: 'تعذر سحب التشغيلة ' + lotCode + '.' };
 } else if (res.customers && res.customers.length) {
@@ -1095,7 +1222,10 @@ state.banner = { type: 'ok', text: 'تم سحب التشغيلة ' + lotCode + '
 } else {
 state.banner = { type: 'ok', text: 'تم سحب التشغيلة ' + lotCode + ' — مفيش مبيعات متسجلة منها.' };
 }
+
+try { if (res && res.ok) KX().ev('recall', { item: state.product.name || '', key: state.key, chg: 'تشغيلة ' + lotCode + ': اتمنع بيعها', why: why }); } catch (eR) {}
 renderDialogContent(state);
+});
 });
 }
 
@@ -1109,11 +1239,16 @@ return;
 }
 var lotCode = this.getAttribute('data-ic-unrecall') || '';
 if (!window.novaStock || typeof window.novaStock.unrecallLot !== 'function') return;
+if (!KX() || !KX().act) { state.banner = { type: 'err', text: 'إلغاء السحب محتاج اعتماد المخزون والسبب وهو مش متاح دلوقتي.' }; renderDialogContent(state); return; }
+KX().act({ title: 'سبب إلغاء سحب التشغيلة ' + lotCode, msg: 'التشغيلة هترجع للبيع. بيتسجل مين اعتمد وليه.', presets: ['السحب كان بالغلط', 'الشركة سمحت بالبيع'] }).then(function (r63) {
+if (!r63) return;
 var res = window.novaStock.unrecallLot(state.key, lotCode);
 state.banner = res && res.ok
 ? { type: 'ok', text: 'تم إلغاء سحب التشغيلة ' + lotCode + '.' }
 : { type: 'err', text: 'تعذر إلغاء سحب التشغيلة.' };
+try { if (res && res.ok) KX().ev('unrecall', { item: state.product.name || '', key: state.key, chg: 'تشغيلة ' + lotCode + ': رجعت للبيع', why: r63.why }); } catch (eU) {}
 renderDialogContent(state);
+});
 });
 }
 
@@ -1141,13 +1276,15 @@ return;
 }
 pkgPayload = ups ? { stripsPerBox: spb, unitsPerStrip: ups } : { stripsPerBox: spb };
 }
-var res = api.updateItem(state.product.id || state.key, {
-name: getV('#nova-ic-edit-name'),
-barcode: getV('#nova-ic-edit-barcode'),
-price: getV('#nova-ic-edit-price'),
-pack: getV('#nova-ic-edit-pack'),
-category: getV('#nova-ic-edit-cat')
+var nv63 = { name: getV('#nova-ic-edit-name'), barcode: getV('#nova-ic-edit-barcode'), price: getV('#nova-ic-edit-price'), pack: getV('#nova-ic-edit-pack'), category: getV('#nova-ic-edit-cat') };
+var old63 = state.product || {}, chs = [];
+[['name', 'الاسم', 'iedit'], ['barcode', 'الباركود', 'iedit'], ['price', 'السعر', 'price'], ['pack', 'العبوة', 'iedit'], ['category', 'التصنيف', 'iedit']].forEach(function (f) {
+var a63 = f[0] === 'price' ? (Number(old63.price) || 0).toFixed(2) : String(old63[f[0]] == null ? '' : old63[f[0]]).trim();
+var b63 = f[0] === 'price' ? (Number(nv63.price) || 0).toFixed(2) : String(nv63[f[0]] == null ? '' : nv63[f[0]]).trim();
+if (a63 !== b63) chs.push({ k: f[2], l: f[1], a: a63, b: b63 });
 });
+var go = function (why) {
+var res = api.updateItem(state.product.id || state.key, nv63);
 if (!res || !res.ok) {
 state.banner = { type: 'err', text: (res && res.message) || 'تعذر حفظ التعديلات.' };
 renderDialogContent(state);
@@ -1166,9 +1303,14 @@ return;
 }
 }
 }
+try { chs.forEach(function (c) { KX().ev(c.k, { item: state.product.name || '', key: state.key, field: c.l, from: c.a, to: c.b, why: why }); }); } catch (eLg) {}
 state.showEdit = false;
-state.banner = { type: 'ok', text: 'تم حفظ تعديلات الصنف' };
+state.banner = { type: 'ok', text: 'تم حفظ تعديلات الصنف' + (chs.length ? ' وتسجل في حركة الصنف وسجل المخزون' : '') };
 renderDialogContent(state);
+};
+if (!chs.length) { go(''); return; }
+if (!KX() || !KX().act) { state.banner = { type: 'err', text: 'تعديل البيانات محتاج اعتماد المخزون والسبب وهو مش متاح دلوقتي.' }; renderDialogContent(state); return; }
+KX().act({ title: 'سبب تعديل بيانات الصنف', msg: chs.map(function (c) { return c.l + ': من «' + (c.a || '—') + '» إلى «' + (c.b || '—') + '»'; }).join('\n'), label: 'سبب التعديل (لازم يتكتب)', presets: ['تصحيح خطأ إدخال', 'تغيير سعر المورد', 'تغيير تسعيرة', 'باركود جديد على العلبة'] }).then(function (r) { if (r) go(r.why); });
 });
 }
 
@@ -1285,8 +1427,16 @@ totalOnHand: 0,
 onKeyDown: null
 };
 
+state.tick = setInterval(function () {
+if (activeState !== state) { clearInterval(state.tick); return; }
+var on = costOk(); if (on !== state.costOn) { renderDialogContent(state); return; }
+var el = state.dialog && state.dialog.querySelector('[data-ic-costleft]'), o = on && KX().scGet && KX().scGet('reports');
+if (el && o) { var t = Math.max(0, Math.ceil((o.exp - Date.now()) / 1000)); el.textContent = Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+}, 1000);
+
 state.onKeyDown = function (e) {
 if (!activeState) return;
+if (document.getElementById('nxWhy') || document.getElementById('novaSaleApproval')) return;
 if (e.key === 'Escape') {
 e.preventDefault();
 closeDialog();

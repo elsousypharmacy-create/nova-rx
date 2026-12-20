@@ -139,9 +139,14 @@ if (max !== null && (isNaN(max) || max < 0)) return false;
 if (min !== null && max !== null && max < min) return false;
 var shelf = String(o.shelf == null ? '' : o.shelf).replace(/^\s+|\s+$/g, '').slice(0, 30);
 
-var store = readStore();
+var store = readStore(), was = getEntry(key);
+if (window.__nxK && window.__nxK.shiftOk && !window.__nxK.shiftOk()) return false;
 store[key] = { min: min, max: max, shelf: shelf };
 writeStore(store);
+try {
+var K = window.__nxK, pr = findProductByKey(key), nm = pr ? String(pr.name || key) : key;
+if (K && K.ev) [['min', 'الحد الأدنى'], ['max', 'الحد الأقصى'], ['shelf', 'مكان الرف']].forEach(function (f) { var a = was[f[0]], b = store[key][f[0]]; if (String(a == null ? '' : a) !== String(b == null ? '' : b)) K.ev('ilim', { item: nm, key: key, field: f[1], from: a, to: b, why: 'ضبط من شاشة الحدود ومكان الرف' }); });
+} catch (e) { }
 refreshTables();
 return { min: min, max: max, shelf: shelf };
 }

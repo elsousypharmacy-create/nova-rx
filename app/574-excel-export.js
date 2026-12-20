@@ -308,7 +308,14 @@
       b.className = 'btn btn-secondary';
       b.setAttribute('data-export', key);
       b.textContent = label;
-      b.addEventListener('click', function () { runGuarded(handler); });
+      b.addEventListener('click', function () {
+        runGuarded(function () {
+          handler();
+          try { /* R63: every export is one line in the log: who, who approved (accounts scope), what */
+            var K = window.__nxK; if (K && K.ev) K.ev('expt', { item: label, chg: key === 'stock' ? 'ملف المخزون (فيه التكلفة: بعد اعتماد الحسابات)' : 'ملف ' + label, scope: 'reports' });
+          } catch (e) { /* the log never blocks the export */ }
+        });
+      });
       btns.appendChild(b);
     }
 

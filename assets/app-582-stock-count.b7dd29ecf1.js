@@ -505,6 +505,8 @@ var avail = Math.max(0, Math.floor((sl ? Number(sl.onHand) || 0 : 0) + 1e-7));
 return want > avail ? { wanted: want, applied: avail } : null;
 }
 
+function costOk() { try { var k = window.__nxK; return !!k && !k.blind('reports'); } catch (e) { return false; } }
+var COST_HID = 'قيمة الفروق مخفية: بتظهر باعتماد «الحسابات» بس (اعتماد المخزون مش كفاية). الكميات والأصناف ظاهرة.';
 var inFlight = {};
 function close(sessionId, reasons) {
 if (inFlight[sessionId]) return inFlight[sessionId];
@@ -521,6 +523,7 @@ var sess = findSession(list, sessionId);
 if (!sess || sess.cancelledAt) return Promise.reject(fail('errNoSession'));
 if (sess.closedAt) return Promise.resolve({ session: sess, summary: sess.summary, alreadyClosed: true });
 if (!canAdjust()) { toast(t('errNoPerm'), 'error'); return Promise.reject(fail('errNoPerm')); }
+if (window.__nxK && window.__nxK.shiftOk && !window.__nxK.shiftOk()) return Promise.reject(fail('errNoPerm'));
 try {
 if (!sess.plan) {
 sess.plan = buildPlan(sess, reasons);
@@ -580,6 +583,13 @@ fs.lines[k].reasonNote = plan.reasons[k].note;
 fs.summary = { shortageCost: r2(shortage), surplusCost: r2(surplus), netCost: r2(surplus - shortage) };
 fs.closedAt = nowIso();
 mustSave(fresh);
+try {
+var K63 = window.__nxK; if (K63 && K63.ev) {
+var qo = 0, qi = 0, rs = {}; plan.out.forEach(function (o) { qo += o.qty; }); plan.ins.forEach(function (o) { qi += o.qty; });
+for (var rk in plan.reasons) if (Object.prototype.hasOwnProperty.call(plan.reasons, rk) && plan.reasons[rk] && plan.reasons[rk].reason) rs[String(plan.reasons[rk].reason)] = 1;
+K63.ev('count', { item: 'جرد ' + String(sess.id || ''), chg: 'نقص: ' + plan.out.length + ' بند (كمية ' + qo + ') · زيادة: ' + plan.ins.length + ' بند (كمية ' + qi + ')', why: Object.keys(rs).join('، ') || 'بدون فروق', by: sess.by || undefined });
+}
+} catch (e63) { }
 refreshCard();
 toast(t('okSaved'), 'success');
 return { session: fs, summary: fs.summary };
@@ -909,7 +919,7 @@ wrap.appendChild(table);
 ov.appendChild(wrap);
 
 if (readOnly && sess.summary) {
-ov.appendChild(el('div', 'nsc-summary', t('summaryFmt', { net: r2(sess.summary.netCost), short: r2(sess.summary.shortageCost), surp: r2(sess.summary.surplusCost) })));
+ov.appendChild(el('div', 'nsc-summary', costOk() ? t('summaryFmt', { net: r2(sess.summary.netCost), short: r2(sess.summary.shortageCost), surp: r2(sess.summary.surplusCost) }) : COST_HID));
 }
 if (sess.cancelledAt) ov.appendChild(el('div', 'nsc-summary nsc-cancelled', t('cancelledInfo', { reason: sess.cancelReason || '' })));
 var footer = el('div', 'nsc-footer');
@@ -953,7 +963,7 @@ closed.forEach(function (cs) {
 var b = button('nsc-report-item', null, function () { openReviewOverlay(cs.id, true); });
 b.appendChild(el('span', null, fmtDate(cs.closedAt || cs.cancelledAt) + (cs.by ? ' · ' + cs.by : '') + (cs.cancelledAt ? ' · ' + t('cancelledBadge') : '')));
 if (cs.cancelledAt) { b.appendChild(el('span', 'nsc-lot-meta', cs.cancelReason || '')); rep.appendChild(b); return; }
-b.appendChild(el('span', null, t('itemsCount') + ': ' + countProgress(cs).items + ' · ' + t('costDiff') + ': ' + r2(cs.summary ? cs.summary.netCost : 0)));
+b.appendChild(el('span', null, t('itemsCount') + ': ' + countProgress(cs).items + ' · ' + t('costDiff') + ': ' + (costOk() ? r2(cs.summary ? cs.summary.netCost : 0) : 'مخفي')));
 rep.appendChild(b);
 });
 card.appendChild(rep);

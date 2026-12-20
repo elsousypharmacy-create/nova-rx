@@ -1,0 +1,12 @@
+  MEASURED B1 stock approval chip: معتمد: هاني قفل
+  MEASURED B1 accounts door after a STOCK approval: dialog asked?: false
+  MEASURED B1 page: reports
+  MEASURED B1 back to stock after leaving: asked again?: false
+  MEASURED B5 lot table with stock approval only: {"head":["التشغيلة","الصلاحية","المستلم","المتاح","التكلفة","الحالة","إجراء"],"cost":["5.00"]}
+  MEASURED B2 edit button present: true
+  MEASURED B2 reason dialog after a price edit: false
+  MEASURED B2 price log line: null
+  MEASURED B4 undo/adjust names: see timeline
+  MEASURED B7 expired row: [تجريبي] منتهي الصلاحية 6229900320003 40.00 ج.م علبة ✕ 0 نفد 11/2026 منتهي
+  MEASURED B10 delivery view text BEFORE any approval: النهارده 3 جاهز 1 مع الطيار 1 اتسلّم 1 متأخر 0 محتاج يرجع 0 جلسة العهدة مفتوحة باعتماد هاني — بتتقفل بعد 1 د قفل العهدة مع الطيارين 475.00 ج.م متوسط التوصيل 22 د المفتوحة 1 بيتجهز 0 جاهز 0 مع الطيار 1 محتاج يرجع 0 اتسلّم 0 الكل 1 الطيارين + طيار سيد الطيار في 
+  MEASURED B10 archive button on item card in old build: n/a

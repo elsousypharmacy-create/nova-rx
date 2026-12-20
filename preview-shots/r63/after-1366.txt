@@ -1,0 +1,109 @@
+PASS [item 1] the stock door asks for approval; the page is not opened before it
+  MEASURED stock rows readable before approval: 0
+PASS [item 1] approver «» (empty) is rejected
+PASS [item 1] approver «منى علي» (the cashier himself) is rejected
+PASS [item 1] approver «ه» (one letter) is rejected
+  MEASURED session: {"open":true,"left":596943,"ap":"هاني","mgr":false,"shAp":"هاني","unv":true,"scope":"products","scopeLabel":"المخزون"}
+PASS [item 1] stock approval opens the stock page, marked unverified, for the stock scope only
+  MEASURED approver chip: {"t":"معتمد: هاني غير متحقق · المخزون · 9:58 قفل","lock":true,"r":[260,91,250,44]}
+PASS [item 1] the chip shows approver + «غير متحقق» + the scope «المخزون» + time left (m:ss) + a «قفل» button
+  MEASURED chip rect: {"a":[260.2,91,250.3,44],"b":[325.3,44,680.8,44],"inside":true}
+PASS [item 1] the chip is whole inside the screen
+PASS [item 1] from the stock page the «الحسابات» door asks again (stock approval does not open it)
+PASS [item 1] from the stock page the «الإعدادات» door asks again (stock approval does not open it)
+PASS [item 1] after cancelling, the stock page is still approved for stock only
+  MEASURED after expiry: {"page":"sale","dlg":true,"rows":0,"gating":true}
+PASS [item 1] when the 10 minutes end, the content is locked at once (no stock rows visible, asked again)
+PASS [item 1] leaving the stock page locks its approval (coming back asks again)
+PASS [item 1] coming back to stock asks again
+  MEASURED settings chip: {"t":"معتمد: هاني (غير متحقق) الإعدادات 9:58 قفل","r":[14,700,387,54]}
+PASS [item 1] the settings door shows scope «الإعدادات» + «غير متحقق» + time + «قفل» on its own page
+  MEASURED first owner: {"formVisible":false,"note":"إنشاء أول حساب (المالك) مقفول من هنا: اعتماد بالاسم بس مش دليل إنك المالك. أول حساب بيتفعّل من المالك نفسه بعد ما نعتمد طريقة التحقق (مفيش إنشاء حسابات بالاسم).","thrown":"إنشاء أول حساب (المالك) مقفول من هنا: اعتماد بالاسم بس مش دليل إنك المالك. أول حساب بيتفعّل من المالك نفسه بعد ما نعتمد طريقة التحقق (مفيش إنشاء حسابات بالاسم).","has":false}
+PASS [item 1] the first (owner) account cannot be created from a name-approved cashier session: the form is replaced by a clear message and the API refuses
+PASS [item 1] «قفل» on the chip locks that door at once
+PASS [item 2] saving a price change asks a short reason (the data is not saved yet)
+PASS [item 2] a reason shorter than 3 characters is refused
+PASS [item 2] cancelling the reason leaves the price untouched (25.00)
+  MEASURED price log line: {"at":"2026-12-20T21:00:01.374Z","by":"منى علي","kind":"price","ref":"[اختبار] بانادول 500 مجم 20 قرص","amount":null,"note":"","ap":"هاني","unv":true,"why":"تغيير تسعيرة المورد","chg":"السعر: من «25.00» إلى «31.50»","key":"6229900360001"}
+PASS [item 2] the activity log has: time, cashier, approver (unverified), field, old → new, reason
+  MEASURED timeline: التاريخ	النوع	المرجع	بواسطة	الكمية	الرصيد
+2026-12-20 21:00	تعديل سعر صنف	السعر: من «25.00» إلى «31.50» — السبب: تغيير تسعيرة المورد	منى علي · معتمد: هاني (غير متحقق)	—	40
+2026-12-20 20:59	رصيد افتتاحي/يدوي	بدون رصيد افتتاحي · السعر 25.00	مستخدم الجهاز ده	+40	40
+PASS [item 2] the item movement shows the same line with cashier AND approver
+  MEASURED name log line: {"at":"2026-12-20T21:00:07.450Z","by":"منى علي","kind":"iedit","ref":"[اختبار] بانادول 500 مجم 20 قرص — معدل","amount":null,"note":"","ap":"هاني","unv":true,"why":"تصحيح الاسم","chg":"الاسم: من «[اختبار] بانادول 500 مجم 20 قرص» إلى «[اختبار] بانادول 500 مجم 20 قرص — معدل»","key":"6229900360001"}
+PASS [item 2] a name change is logged the same way (field, old → new, reason, cashier, approver)
+PASS [item 2] every field change became its own log line
+PASS [item 3] saving a new item with an opening balance without a reason/source is refused with a clear message
+  MEASURED create log line: {"at":"2026-12-20T21:00:19.310Z","by":"منى علي","kind":"icreate","ref":"[اختبار تدقيق] صنف جديد","amount":null,"note":"","ap":"هاني","unv":true,"why":"جرد أول مرة","chg":"رصيد افتتاحي 6 · صلاحية 2028-06 · السعر 12.00","key":"9988776655"}
+PASS [item 3] creation is logged: date, cashier, approver (unverified), opening qty + expiry, source
+  MEASURED timeline: التاريخ	النوع	المرجع	بواسطة	الكمية	الرصيد
+2026-12-20 21:00	رصيد افتتاحي/يدوي	رصيد افتتاحي 6 · صلاحية 2028-06 · السعر 12.00 — المصدر: جرد أول مرة	منى علي · معتمد: هاني (غير متحقق)	+6	6
+PASS [item 3] the opening balance line in the item movement carries the date, the cashier, the approver and the source
+PASS [item 3] archive asks a reason (with approval)
+PASS [item 3] an archived item is not in the stock list and not in the sale search
+PASS [item 3] archive is logged with reason + approver; history kept (movement events still stored)
+  MEASURED archived list: مؤرشف (1) أصناف مش بتتباع ومش بتظهر في بحث البيع ولا قايمة المخزون. السجل والحركة محفوظين. الاسترجاع باعتماد المخزون وسبب، وبيتسجل. [اختبار تدقيق] صنف جديد 998877665520/12/2026 21:00 · منى علي · معتمد: هاني (غير متحقق) · السبب: صنف تجربة استرجاع رجوع
+PASS [item 3] the «مؤرشف» list shows the item with who archived it, the approver and the reason
+PASS [item 3] restore (approval + reason) brings it back to the list and the sale search
+PASS [item 3] restore is logged
+PASS [item 3] the audit test item is archived from the UI at the end (kept archived)
+  MEASURED adj log: {"at":"2026-12-20T21:00:42.309Z","by":"منى علي","kind":"adj","ref":"[اختبار] بانادول 500 مجم 20 قرص","amount":null,"note":"","ap":"هاني","unv":true,"why":"تالف أو كسر","chg":"الرصيد من «40» إلى «39» (−1)","key":"6229900360001"}
+PASS [item 4] the adjustment line in the log: cashier, approver (unverified), old → new, reason
+PASS [item 4] the item movement shows the adjustment with the cashier AND the approver, not the approver as the actor
+PASS [item 4] the stored adjustment names the cashier in «by» and the approver separately
+PASS [item 4] undo is a NEW reverse line (the original stays) with the same attribution
+PASS [item 4] the undo is in the log too (cashier + approver, old → new)
+  MEASURED balance back: 50
+  MEASURED lots: [["PA","01/2028","40","40","مخفية","ساري","سحب تشغيلةتعديل الصلاحية"]]
+PASS [item 5] with the stock approval only the batch cost is NOT shown (hidden + the reason)
+PASS [item 5] qty, expiry and selling price still show
+PASS [item 5] asking for the cost needs the ACCOUNTS approval (its own box)
+  MEASURED cost after accounts approval: ["5.00"]
+PASS [item 5] after the accounts approval the cost shows (and the stock scope is untouched)
+PASS [item 5] when the accounts approval ends the cost is hidden again at once
+  MEASURED count page: الجرد ابدأ جرد جديد آخر جرد لسه ما حصلش أصناف اتعدّت — في آخر جرد فرق التكلفة — هيظهر بعد أول جرد ١ اضغط «ابدأ جرد جديد» وعدّ الرف بإيدك. ٢ قارن اللي عدّيته بالرصيد في البرنامج. ٣ أكّد الفروق — بتتسجل وبتتصلّح بعد التأكيد. سجلات الجرد مفيش جرد متقفل لسه
+PASS [item 5] the stocktake page shows the cost difference as «مخفي» (no money value) under the stock approval
+  MEASURED kinds so far: ["open","adjundo","adj","iarch","irest","icreate","price","iedit"]
+PASS [item 6] the log holds adjustment, undo, price, edit, create, archive, restore events
+PASS [item 6] the log knows every stock event kind: adjustment, undo, price, create, archive, restore, recall, expiry, count, import, export, print, receiving, limits
+  MEASURED stock log: {"btns":["إغلاق"],"inputs":0}
+PASS [item 6] the stock log reads: time, cashier, action, item, approver (unverified), old → new, reason
+PASS [item 6] the cashier UI has no way to edit or delete a log line (only «إغلاق», no inputs)
+PASS [item 6] the stock log has no money values
+PASS [item 7] changing a lot expiry without a reason is refused
+  MEASURED expiry log: {"at":"2026-12-20T21:01:16.344Z","by":"منى علي","kind":"lotexp","ref":"[اختبار] قرب الانتهاء","amount":null,"note":"","ap":"هاني","unv":true,"why":"اتقرا غلط من العلبة","chg":"صلاحية التشغيلة LB: من «01/27» إلى «03/29»","key":"6229900320002"}
+PASS [item 7] the expiry change is logged: old → new, reason, cashier, approver
+PASS [item 7] recalling a lot asks a reason (stock approval)
+PASS [item 7] the recall is logged with the reason and both names
+PASS [item 7] a recalled lot cannot be sold
+PASS [item 7] cancelling the recall needs approval + a reason too
+PASS [item 7] the cancel is logged
+  MEASURED expired row: {"bal":"0","badge":"منتهي — مش للبيع","bw":124,"tw":244}
+  MEASURED expired window: الرصيد: 0 منتهي — مش للبيع: 10 أقرب صلاحية: 11/2026 صنف مراقب (جدول)
+PASS [item 7] expired: list says «منتهي — مش للبيع» and balance 0
+PASS [item 7] expired: the item window says the same words and its sellable balance is 0 (not 10)
+PASS [item 7] near-expiry warning is still visible in the list
+  MEASURED import: {"okVisible":false,"note":"الاستيراد الفعلي مش متاح في نسخة المعاينة دي: محتاج ربط بالخادم وحساب مسجّل. اختيار الملف والمعاينة شغالين، لكن مفيش تأكيد استيراد هنا.","deadVisible":[]}
+PASS [item 8] import: no disabled / dead confirm button; a clear note says real import is unavailable on the preview
+  MEASURED limits api: ["get","set","suggest","below","above","reorder","shelfOf"]
+  MEASURED limits set: {"k":"6229900360001","r":{"min":5,"max":50,"shelf":"رف 3"}}
+PASS [item 8] alert limit / shelf location changes are logged old → new (with cashier + approver)
+PASS [item 8] stock export sits on the accounts page (accounts approval)
+  MEASURED export log: {"at":"2026-12-20T21:01:40.857Z","by":"منى علي","kind":"expt","ref":"المخزون","amount":null,"note":"","ap":"هاني","unv":true,"why":"","chg":"ملف المخزون (فيه التكلفة: بعد اعتماد الحسابات)","key":""}
+PASS [item 8] a stock export is logged (who, approver, what)
+  MEASURED owner-name log: {"at":"2026-12-20T21:01:47.190Z","by":"منى علي","kind":"cname","ref":"الإعدادات","amount":null,"note":"","ap":"هاني","unv":true,"why":"","chg":"اسم الصيدلي / المالك: من «—» إلى «د. أحمد السوسي»","key":""}
+PASS [item 9] changing the pharmacist/owner name in Settings is logged old → new with cashier + settings approver
+PASS [item 9] the stock line shows the FULL name of the cashier who opened the shift
+  MEASURED second context shift: undefined
+  MEASURED adjust without a shift: {"saved":false,"msg":"مفيش وردية مفتوحة باسم الكاشير: افتح الوردية الأول."}
+PASS [item 9] with no open shift a stock change is blocked with a clear message (nothing is saved)
+  MEASURED balance untouched in the second context: 40
+  MEASURED delivery before approval: {"txt":"التوصيل: مبالغ التحصيل والعهدة وأسماء الطيارين مخفيين عن الكاشير. بتظهر لصاحب / مدير بعد الاعتماد (10 دقايق لباب التوصيل بس). | اعتماد صاحب / مدير","unlock":true,"blindCls":true}
+PASS [item 10] delivery before approval: no collection amounts, no custody, no courier names, no customer names — one generic note
+PASS [item 10] after the delivery approval the amounts and courier names show
+PASS [item 10] leaving delivery and coming back locks it again
+  MEASURED duplicates: مكرر محتمل (2) للمراجعة فقط: الدمج مش متاح لأنه بيغيّر حركة المخزون وسجل المبيعات ومفيش تراجع آمن عنه على الجهاز. افتح الصنف المكرر وأرشفه باعتماد وسبب (بيرجع من «مؤرشف»). نفس الاسم والعبوة فين بيبي (5) (FINE BABY (5)) بدون باركود · 250.00 ج.م افتح الصنف فين بيبي 5 (FINE BABY 5) بدون باركود · 420.00 ج.م افتح الصنف نفس الاسم والعبوة سرنجة 3سم كبار بدون باركود
+PASS [item 10] duplicates stay review-only: the screen says why merging is unavailable and offers archive instead; no merge button
+  MEASURED last receipt button: {"t":"إيصال آخر بيعة","vis":true}
+console errors: []
+ALL PASS 70
