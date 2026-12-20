@@ -64,6 +64,10 @@ if (window.novaUser) {
 return { id: window.novaUser.id || '', name: window.novaUser.name || '' };
 }
 } catch (e) {}
+try {
+var k = window.__nxK, ss = k && k.sess ? k.sess() : null, nm = ss && (ss.shAp || ss.ap);
+if (nm) return { id: '', name: String(nm) };
+} catch (e2) {}
 return null;
 }
 

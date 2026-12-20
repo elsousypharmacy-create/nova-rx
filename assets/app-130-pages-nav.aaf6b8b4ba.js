@@ -296,7 +296,7 @@ return {counts:c,unknown,boxes,val,hasStock,hasExp,nearKpiCnt,ws,ns};
 };
 if(!invCat&&!invSup&&!fq&&window.novaMemo){
 const sig=products.length+'|'+(products[0]&&products[0].stock)+'|'+(real?1:0);
-cachedMeta=window.novaMemo('invChipsAll',()=>scanAll(listX,false),['nova-rx-lots-v1','nova-rx-sales-v1','nova-rx-returns-v1','nova-rx-lot-frac-v1','nova-rx-recalls-v1','nova-rx-sales-fold-v1','nova-rx-near-expiry-days-v1','nova-rx-custom-items-v1','nova-rx-item-overrides-v1',sig]);
+cachedMeta=window.novaMemo('invChipsAll',()=>scanAll(listX,false),['nova-rx-lots-v1','nova-rx-sales-v1','nova-rx-returns-v1','nova-rx-lot-frac-v1','nova-rx-recalls-v1','nova-rx-sales-fold-v1','nova-rx-near-expiry-days-v1','nova-rx-custom-items-v1','nova-rx-item-overrides-v1','nova-rx-controlled-items-v1',sig]);
 chipKeys.forEach(k=>{counts[k]=cachedMeta.counts[k]});
 if(fAct==='all'){filteredList=listX;withS=cachedMeta.ws;noS=cachedMeta.ns}
 else{for(let i=0;i<listX.length;i++){const p=listX[i];if(fTests[fAct](p))filteredList.push(p)}}

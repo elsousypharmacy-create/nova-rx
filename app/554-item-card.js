@@ -68,6 +68,11 @@
         return { id: window.novaUser.id || '', name: window.novaUser.name || '' };
       }
     } catch (e) {}
+    /* the owner-approval session (app/606) names who approved on the stock screen */
+    try {
+      var k = window.__nxK, ss = k && k.sess ? k.sess() : null, nm = ss && (ss.shAp || ss.ap);
+      if (nm) return { id: '', name: String(nm) };
+    } catch (e2) {}
     return null;
   }
 
