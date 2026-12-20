@@ -256,6 +256,42 @@
   CSS += R + ' #nxAp>span' + S11 + '{gap:6px}';
   CSS += DL + ' .nova-ic-body' + SB + '{padding-bottom:10px!important}' + DL + ' details.nx-led' + SB + '{margin-bottom:0!important}' + DL + ' .nova-ic-body>.nx-top' + SB + '{padding-bottom:0!important}';
   CSS += DL + ' .nx-sum>.nx-ctl' + SB + '{border:1.5px solid #8d99a6!important;border-radius:10px!important;background:#fff!important;padding:0 14px!important;min-height:48px!important;cursor:pointer}';
+  /* ================= R56 ================= */
+  var S13 = S11 + ':not(#nx11):not(#nx12)', SD = SB + ':not(#nx10):not(#nx11)';
+  /* 1: the two status lines never wrap a word alone, never pass the table edge, keep a clear gap from «قفل» and from the table header */
+  CSS += R + S13 + '{margin:3px auto 5px!important}';
+  CSS += R + ' #nxStockKnown' + S13 + ',' + R + ' #nxQRes' + S13 + '{margin-inline-start:16px!important;font:500 13.5px/1.2 Cairo,sans-serif!important;white-space:normal;min-width:134px!important;padding-bottom:5px!important;box-sizing:border-box}';
+  CSS += R + ' #nxStockKnown>.nx-k' + S13 + '{display:flex!important;flex-direction:row;flex-wrap:nowrap;align-items:center;font:500 13.5px/1.2 Cairo,sans-serif!important}';
+  CSS += R + ' .nx-ks' + S13 + ',' + R + ' #nxQRes>span' + S13 + '{display:block;white-space:nowrap!important}' + R + ' #nxStockKnown .nx-ks' + S13 + '{display:inline-block}';
+  CSS += R + ' .nx-ks b' + S13 + ',' + R + ' #nxQRes b' + S13 + '{margin-inline:5px;font-weight:800;color:#1d1d1f;font-size:14px}';
+  CSS += R + ' .nx-kd' + S13 + '{margin-inline:10px;color:#6b7785;font-style:normal}';
+  CSS += R + ' #nxStockKnown.nx-k2>.nx-k' + S13 + '{flex-direction:column;align-items:flex-start}' + R + ' #nxStockKnown.nx-k2 .nx-kd' + S13 + '{display:none}';
+  CSS += R + ' .nx-ap b' + S13 + '{display:block;flex:0 1 auto;min-width:0;max-width:7.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' + R + ' .nx-ap' + S13 + '{flex:0 1 auto!important;min-width:0!important}' + R + ' #nxAp>span' + S13 + '{min-width:0;flex:0 1 auto;white-space:nowrap}';
+  CSS += R + ' #nxAp>span' + S13 + '{min-height:44px!important;box-sizing:border-box}' + R + ' .nx-ap button' + S13 + '{min-width:60px!important;min-height:44px!important;height:44px!important}';
+  /* 3 + 4 + 5: the pack column says its value in every row; header text and cell text end on the same line; the zero badge is as wide as its number; the expiry word has a fixed slot */
+  CSS += V + ' #novaRows td.pc-pack[data-nx-p="d"]' + S13 + '{font-size:14px!important;color:#566270!important}' + V + ' .nova-prod-panel thead th:nth-child(4)' + S13 + '::after{content:none!important}';
+  CSS += V + ' #novaRows td:not(.pc-name)' + S13 + '{text-align:right!important}';
+  CSS += V + ' .nova-prod-panel thead th:not(:first-child)' + S13 + '{padding-inline-start:16px!important;padding-inline-end:8px!important}' + V + ' .nova-prod-panel .nova-sort-btn' + S13 + '{padding-inline:0!important}';
+  CSS += V + ' #novaRows td.pc-stock .nova-stock-out' + S13 + '{min-width:0!important;padding:0 6px!important;margin-inline:-6px!important;border-radius:8px!important}';
+  CSS += V + ' #novaRows td.pc-exp:is([data-exp-state=d30],[data-exp-state=d90],[data-exp-state=expired]) .nova-exp-badge' + S13 + '{display:inline-block!important;margin-inline-start:7px!important;text-align:start;white-space:nowrap}';
+  /* 5: zero filters read as plainly switched off (solid grey, no dashed border); sort arrows are the same size and strength on every sortable column */
+  CSS += V + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"]' + S13 + '{background:#e9edf1!important;border:1px solid #c3cbd4!important;color:#4b5662!important;cursor:not-allowed!important;font-weight:500!important}' + V + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"] b' + S13 + '{color:#4b5662!important;font-weight:600!important}';
+  CSS += V + ' .nova-prod-panel .nova-sort-ico' + S13 + '{width:18px!important;height:18px!important;color:#2f3a46!important;opacity:1!important}' + V + ' .nova-prod-panel thead th:not(:has(.nova-sort-btn))' + S13 + '{cursor:default}';
+  CSS += HD + ' #nxPD' + S13 + '{margin-inline:8px}';
+  /* 6: names — the last two words are tied by a no-wrap span; the English line is 14.5px and darker */
+  CSS += V + ' #novaRows .nx-tie' + S13 + '{white-space:nowrap}';
+  CSS += V + ' #novaRows .nova-product-en-name' + S13 + '{font-size:14.5px!important;color:#26313c!important}';
+  /* 7: calmer duplicates badge, menu rows with their arrow at the far end and a readable group title, one calm line under a short result list, a quiet update bar */
+  CSS += V + ' .nx-dup-badge b' + S13 + '{box-sizing:border-box;background:#fdf0d5!important;color:#7a4306!important;border:1px solid #e3b86a}';
+  CSS += R + ' .inv-mg .nx-mgc' + S13 + '{flex:none;display:block;width:14px;height:14px;margin-inline-start:auto;fill:none;stroke:#8d99a6;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}' + R + ' .inv-mg .nx-mgl' + S13 + '{flex:0 1 auto}';
+  CSS += R + ' .inv-mg .nx-mg-h' + S13 + '{font:700 14px/1.2 Cairo,sans-serif!important;color:#3a4550!important}';
+  CSS += V + '>#nxEnd' + S13 + '{order:4;display:flex;flex-direction:column;align-items:center;gap:4px;padding:32px 14px 0!important;text-align:center;color:#566270;font:500 15px/1.6 Cairo,sans-serif}' + V + '>#nxEnd>span:first-child' + S13 + '{color:#2f3a46;font-weight:600}';
+  /* 2: the item window is as tall as its content (grows downward from the same top edge); the movement book is a compact line until it is opened; barcode / price are plain text */
+  var DX = 'html body .nova-ic-dialog.nova-ic-dialog';
+  CSS += DL + ' .nx-sum' + SD + '{gap:8px 16px!important}' + DL + ' .nx-sum>.nx-ctl' + SD + '{padding:0 10px!important}';
+  CSS += DX + SD + '{height:auto!important;max-height:89vh!important}' + DL + ' .nova-ic-body' + SD + '{justify-content:flex-start!important}';
+  CSS += DL + ' details.nx-led:not([open])' + SD + '{width:fit-content!important;align-self:flex-start!important;padding-inline:14px 16px}' + DL + ' details.nx-led>summary' + SD + '{gap:10px}' + DL + ' details.nx-led>summary::after' + SD + '{margin-inline-start:0!important}';
+  CSS += DL + ' .nova-ic-meta strong' + SD + '{color:#1d1d1f!important;font-weight:700}' + DL + ' .nx-stok' + SD + '{color:#566270;font-weight:500}';
   var cssEl = null;
   function css() { if (cssEl && cssEl.isConnected) return; cssEl = d.createElement('style'); cssEl.id = 'nx608css'; cssEl.textContent = CSS; d.head.appendChild(cssEl); }
 
@@ -293,7 +329,7 @@
       var ic = MGI[key]; if (!ic) { el.setAttribute('data-nx-i', '1'); return; }
       el.setAttribute('data-nx-i', '1'); [].slice.call(el.querySelectorAll('svg')).forEach(function (n) { n.remove(); });
       var lab = el.textContent.trim(), sv = '<svg class="nx-mgi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg>';
-      el.innerHTML = sv + '<span class="nx-mgl">' + E(lab) + '</span>';
+      el.innerHTML = sv + '<span class="nx-mgl">' + E(lab) + '</span><svg class="nx-mgc" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
     });
     var dp = $('nxMgDup'); if (dp && !dp.querySelector('.nx-mgl')) { /* keeps its own warning icon */ }
   }
@@ -359,38 +395,32 @@
     var cut = info.map(function (x) { if (!x) return null; var a = x.td.querySelector('.nova-product-full-name'); return a.scrollHeight > a.clientHeight + 1 || x.e.scrollHeight > x.e.clientHeight + 1; });
     info.forEach(function (x, i) { if (!x) return; if (cut[i]) { var t = (x.td.querySelector('.nova-product-full-name').textContent + ' ' + x.e.textContent).replace(/\u00a0/g, ' '); if (x.td.title !== t) x.td.title = t; } else if (x.td.title) x.td.removeAttribute('title'); });
   }
+  /* R56 (Nova): the last two words stay together through a no-wrap span that holds a REAL space (the old no-break space showed «بصلاحيةبعيدة» / «قربالانتهاء» glued) */
   function namePass() {
     [].slice.call(d.querySelectorAll('#novaRows .nova-product-full-name:not([data-nx-n])')).forEach(function (sp) {
       sp.setAttribute('data-nx-n', '1'); enSplit(sp); var tw0 = d.createTreeWalker(sp, NodeFilter.SHOW_TEXT), n, last = null; while ((n = tw0.nextNode())) { if (n.textContent.trim()) last = n; }
-      if (!last) return; var t = last.textContent, i = t.search(/ [^ ]*\s*$/); if (i > 0 && t.slice(0, i).trim()) last.textContent = t.slice(0, i) + '\u00a0' + t.slice(i + 1);
+      if (!last) return; var tx = last.textContent.replace(/\u00a0/g, ' '), tr = tx.replace(/\s+$/, ''), j = tr.lastIndexOf(' '); if (j <= 0) return;
+      var k = tr.lastIndexOf(' ', j - 1) + 1, before = tx.slice(0, k), tie = tr.slice(k), after = tx.slice(tr.length); if (!tie) return;
+      var s = d.createElement('span'); s.className = 'nx-tie'; s.textContent = tie; last.textContent = before; last.parentNode.insertBefore(s, last.nextSibling); if (after) s.parentNode.insertBefore(d.createTextNode(after), s.nextSibling);
     });
+  }
+  /* R56: one number format on the screen — thousands separated everywhere («4,392», never «4392») */
+  function gn(s) { return String(s).replace(/(^|[^\d.,\/])(\d{4,})(?![\d\/])/g, function (m, p, n) { return p + n.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }); }
+  function numPass() {
+    [].slice.call(d.querySelectorAll('.nova-stock-more-bar')).forEach(function (bar) { [].slice.call(bar.childNodes).forEach(function (c) { if (c.nodeType === 3) { var g = gn(c.textContent); if (g !== c.textContent) c.textContent = g; } }); });
+    [].slice.call(d.querySelectorAll('#novaRows .nova-stock-n:not([data-nx-g])')).forEach(function (e) { e.setAttribute('data-nx-g', '1'); [].slice.call(e.childNodes).forEach(function (c) { if (c.nodeType === 3) { var g = gn(c.textContent); if (g !== c.textContent) c.textContent = g; } }); });
   }
   /* R54: the default pack «علبة» is said once, in the column title; only other packs / packaged labels show in the rows */
   function packPass() { [].slice.call(d.querySelectorAll('#novaRows td.pc-pack:not([data-nx-p])')).forEach(function (td) { var tx = td.textContent.trim(), df = /^(علبة|box)$/i.test(tx); td.setAttribute('data-nx-p', df ? 'd' : 'o'); if (!df && tx.indexOf('•') > 0) { td.title = tx; td.innerHTML = tx.split('•').map(function (x) { return '<span class="nx-pl">' + E(x.trim()) + '</span>'; }).join(''); } }); }
   function expPass() {
     [].slice.call(d.querySelectorAll('#novaRows .nova-exp-badge:not([data-nx-c])')).forEach(function (b) { var st = b.getAttribute('data-exp-badge'), t0 = b.textContent.trim(), m = /(\d+)/.exec(t0); b.setAttribute('data-nx-c', '1'); if (!b.title) b.title = t0; if (st === 'd30' && m) b.textContent = m[1] + ' ' + T('يوم', 'days'); else if (st === 'd90') b.textContent = T('قريب', 'Soon'); });
   }
-  /* R50: the item window is one fixed size for open / edit / save / undo: tall enough for the tallest state (the edit form) or the opened content if that is taller (≤ 89vh); the movement card stretches to fill what the shorter states leave, so no dead blank and no jump */
-  var winHold = null;
+  /* R56 (Nova): the item window is exactly as tall as its content — no fixed height, no dead gaps; opening «تعديل الصنف» / «حركة الصنف» grows it downward from the same top edge (the backdrop pins the top), cancelling goes back to the plain item view.
+     Only the banner slot is measured here. */
   function winFit() {
     var dlg = d.querySelector('.nova-ic-dialog'); if (!dlg) return;
-    var body = dlg.querySelector('.nova-ic-body'), foot = dlg.querySelector('.nova-ic-foot'); if (!body || !foot || !dlg.querySelector('.nx-sum')) return;
-    var now = Date.now(), cap = Math.floor(w.innerHeight * 0.89), code = codeOf(dlg), btp = (body.offsetTop + 12) + 'px'; if (dlg.style.getPropertyValue('--nx-bt') !== btp) dlg.style.setProperty('--nx-bt', btp);
-    if (dlg.style.getPropertyValue('--nx-h')) { winHold = { code: code, h: dlg.style.getPropertyValue('--nx-h'), at: now }; return; }
-    if (winHold && winHold.code === code && now - winHold.at < 30000) { dlg.style.setProperty('--nx-h', winHold.h); winHold.at = now; return; }
-    var plain = !dlg.querySelector('#nova-ic-adj-sec, #nova-ic-edit-sec, .nova-ic-banner'), hh = Math.min(cap, 590);
-    if (plain) { dlg.style.setProperty('height', 'auto', 'important'); var chrome = dlg.offsetHeight - body.clientHeight, cb = body.scrollHeight; dlg.style.removeProperty('height'); hh = Math.round(Math.min(cap, chrome + Math.max(formH(), cb))); }
-    dlg.style.setProperty('--nx-h', hh + 'px'); winHold = { code: code, h: hh + 'px', at: now };
-  }
-  /* R52 #4: the window is as tall as the edit forms need (summary + form + note) — not a fixed 525px floor that left ~60px of dead blank in edit;
-     the first real form opened measures its natural height once (kept in localStorage) so later windows fit it exactly */
-  var FORM0 = 422;
-  function formH() { var c = J('nx-frm55', 0); return c > 300 && c < 800 ? c : FORM0; }
-  function formCal(dlg) {
-    var body = dlg.querySelector('.nova-ic-body'); if (!body || !dlg.querySelector('#nova-ic-adj-sec, #nova-ic-edit-sec')) return;
-    var cs = getComputedStyle(body), gap = parseFloat(cs.rowGap) || 0, h = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0), n = 0;
-    [].forEach.call(body.children, function (c) { var k = getComputedStyle(c); if (k.display === 'none' || k.position === 'absolute' || !c.getClientRects().length) return; n++; h += c.offsetHeight + (parseFloat(k.marginTop) || 0) + (parseFloat(k.marginBottom) || 0); });
-    h = Math.ceil(h + gap * Math.max(0, n - 1)); if (h > 300 && h < 800 && h > J('nx-frm55', 0) + 1) { try { localStorage.setItem('nx-frm55', String(h)); } catch (e) {} }
+    var body = dlg.querySelector('.nova-ic-body'); if (!body || !dlg.querySelector('.nx-sum')) return;
+    var btp = (body.offsetTop + 12) + 'px'; if (dlg.style.getPropertyValue('--nx-bt') !== btp) dlg.style.setProperty('--nx-bt', btp);
   }
   /* R51: when the movement book is open the table inside it takes exactly the room that is left in the window, so the «الرصيد حسب الحركة / الرصيد الحالي» line under it is always whole (longer lists scroll inside their own frame) */
   /* R52 #3: no inner scroll in the movement book — its table is never clipped; when it is opened the window body (normal scrollbar) scrolls just enough to show
@@ -401,12 +431,10 @@
     var bd = dlg && dlg.querySelector('.nova-ic-body'); if (bd && bd.style.paddingBottom && !bd.querySelector('details.nx-led[open]')) bd.style.removeProperty('padding-bottom');
   }
   function ledShow() {
-    ledFit(); var dlg = d.querySelector('.nova-ic-dialog'), body = dlg && dlg.querySelector('.nova-ic-body'), det = body && body.querySelector('details.nx-led[open]'); if (!dlg || !body) return;
-    var cur = dlg.style.getPropertyValue('--nx-h'); if (!det) { if (dlg.__nxBase) { dlg.style.setProperty('--nx-h', dlg.__nxBase); if (winHold) winHold.h = dlg.__nxBase; dlg.__nxBase = ''; } return; }
-    if (!dlg.__nxBase) dlg.__nxBase = cur;
-    dlg.style.setProperty('height', 'auto', 'important'); dlg.style.setProperty('max-height', 'none', 'important'); var nat = dlg.offsetHeight; dlg.style.removeProperty('height'); dlg.style.removeProperty('max-height');
-    var cap = Math.floor(w.innerHeight * 0.94), hh = Math.min(cap, Math.max(parseFloat(cur) || 0, Math.ceil(nat))); dlg.style.setProperty('--nx-h', hh + 'px'); if (winHold) winHold.h = hh + 'px';
-    fitBusy = true; if (nat <= cap) body.scrollTop = 0; setTimeout(function () { fitBusy = false; }, 260);
+    ledFit(); var dlg = d.querySelector('.nova-ic-dialog'), body = dlg && dlg.querySelector('.nova-ic-body'), det = body && body.querySelector('details.nx-led[open]'); if (!dlg || !body || !det) return;
+    /* the window grew (or hit its 89vh cap): bring the whole movement book into view, stopping where a block starts */
+    var br = body.getBoundingClientRect(), dr = det.getBoundingClientRect(), ft = dlg.querySelector('.nova-ic-foot'), lim = ft ? Math.min(br.bottom, ft.getBoundingClientRect().top) : br.bottom;
+    fitBusy = true; if (dr.bottom > lim) body.scrollTop += Math.min(dr.bottom - lim + 6, Math.max(0, dr.top - br.top - 4)); setTimeout(function () { fitBusy = false; }, 260);
   }
   /* R50: after a scroll stops, a row cut by the sticky table header is moved to a whole-row position (no sliver) */
   var rsT = 0, rsBusy = false;
@@ -522,24 +550,35 @@
     });
     var qr = $('nxQRes'); if (!qr) { qr = d.createElement('div'); qr.id = 'nxQRes'; qr.setAttribute('role', 'status'); rail.appendChild(qr); }
     var actC = d.querySelector('#novaStockChips .nova-stock-chip.active b'), nn = actC ? actC.textContent.trim() : '', qq = qNow ? String(flt.value).trim() : '';
-    var qh = qNow ? ('<span>' + T('نتيجة البحث: ', 'Search results: ') + '<b>' + E(/^0$|^٠$/.test(nn) || !nn ? '0' : nn) + '</b> ' + T('صنف', 'items') + '</span><span>' + T('الأرقام فوق داخل البحث', 'the numbers above are inside the search') + '</span>') : '';
+    var qh = qNow ? ('<span>' + T('نتيجة البحث:', 'Search results:') + '<b>' + E(/^0$|^٠$/.test(nn) || !nn ? '0' : nn) + '</b>' + T('صنف', 'items') + '</span><span>' + T('الأرقام فوق داخل البحث', 'the numbers above are inside the search') + '</span>') : '';
     if (qr.__h !== qh) { qr.__h = qh; qr.innerHTML = qh; }
+    var en2 = $('nxEnd'), pnl2 = d.querySelector('.nova-prod-panel');
+    if (qNow && rowsN >= 1 && rowsN <= 3 && pnl2 && pnl2.parentNode) {
+      var eh = '<span>' + (rowsN === 1 ? T('ده الصنف الوحيد المطابق لبحثك.', 'This is the only item that matches your search.') : T('دي كل الأصناف المطابقة لبحثك: ' + rowsN + '.', 'These are all the items that match your search: ' + rowsN + '.')) + '</span><span>' + T('امسح البحث لعرض كل المخزون.', 'Clear the search to see all the stock.') + '</span>';
+      if (!en2) { en2 = d.createElement('div'); en2.id = 'nxEnd'; en2.setAttribute('role', 'status'); pnl2.parentNode.insertBefore(en2, pnl2.nextSibling); } else if (en2.previousElementSibling !== pnl2) pnl2.parentNode.insertBefore(en2, pnl2.nextSibling);
+      if (en2.__h !== eh) { en2.__h = eh; en2.innerHTML = eh; }
+    } else if (en2) en2.remove();
     apBadge(rail); layMenu();
   }
   /* R51: the status strip is two quiet lines — the price date, then what is known — without repeating the total in every line (the full wording stays in the tooltip) */
   function knownPass() {
-    var kn = $('nxStockKnown'); if (!kn) return; var dt = kn.getAttribute('data-t') || ''; if (!dt || kn.getAttribute('data-nx-k') === dt && kn.children.length === 1 && $('nxPD')) return;
+    var kn = $('nxStockKnown'); if (!kn) return; var dt = kn.getAttribute('data-t') || ''; if (!dt || kn.getAttribute('data-nx-k') === dt && kn.querySelector('.nx-k') && $('nxPD')) { fitK(); return; }
     var ls = dt.split('\n'); if (ls.length < 3) return;
     var re = /([\d\u0660-\u0669][\d\u0660-\u0669.,\u066c]*)\s*(?:من|of)\s/, a = re.exec(ls[1]), b = re.exec(ls[2]); if (!a || !b) return;
     kn.setAttribute('data-nx-k', dt); kn.title = dt.replace(/\n/g, ' · ');
     var tt = d.querySelector('#novaPageView > .nova-page-header > div:first-child'), pd = $('nxPD'); if (tt) { if (!pd) { pd = d.createElement('div'); pd.id = 'nxPD'; tt.appendChild(pd); } if (pd.textContent !== ls[0]) pd.textContent = ls[0]; }
-    kn.innerHTML = '<div>' + E(T('رصيد معروف: ', 'Stock known: ')) + '<b>' + E(a[1]) + '</b>' + E(T(' صنف · صلاحية: ', ' items · expiry: ')) + '<b>' + E(b[1]) + '</b>' + E(T(' صنف', ' items')) + '</div>';
+    kn.innerHTML = '<div class="nx-k"><span class="nx-ks">' + E(T('رصيد معروف:', 'Stock known:')) + '<b>' + E(gn(a[1])) + '</b>' + E(T('صنف', 'items')) + '</span><i class="nx-kd" aria-hidden="true">·</i><span class="nx-ks">' + E(T('صلاحية:', 'Expiry:')) + '<b>' + E(gn(b[1])) + '</b>' + E(T('صنف', 'items')) + '</span></div>';
+  }
+  /* R56: the two facts sit on ONE line when they fit, otherwise one fact per line (never a word wrapped alone, never past the table's left edge) */
+  function fitK() {
+    var kn = $('nxStockKnown'), k = kn && kn.querySelector('.nx-k'); if (!k || !kn.getClientRects().length) return;
+    kn.classList.remove('nx-k2'); if (k.getBoundingClientRect().width > kn.getBoundingClientRect().width + 1 || k.scrollWidth > k.clientWidth + 1) kn.classList.add('nx-k2');
   }
   function apBadge(rail) {
     var s = K() && K().sess ? K().sess() : null, ap = s && s.shAp ? s.shAp : '', el = $('nxAp');
     if (!ap) { if (el) el.remove(); return; }
     if (!el) { el = d.createElement('div'); el.id = 'nxAp'; el.className = 'nx-ap'; rail.insertBefore(el, rail.firstChild); }
-    var h = '<span>' + T('معتمد: ', 'Approved: ') + '<b>' + E(ap) + '</b></span><button type="button" id="nxApLock">' + T('قفل', 'Lock') + '</button>';
+    var h = '<span title="' + E(T('معتمد: ', 'Approved: ') + ap) + '">' + T('معتمد: ', 'Approved: ') + '<b>' + E(ap) + '</b></span><button type="button" id="nxApLock">' + T('قفل', 'Lock') + '</button>';
     if (el.__h !== h) { el.__h = h; el.innerHTML = h; }
   }
 
@@ -591,6 +630,9 @@
     var body = dlg.querySelector('.nova-ic-body'), foot = dlg.querySelector('.nova-ic-foot'); if (!body || !foot) return;
     var sig = (dlg.querySelector('.nova-ic-title') || {}).textContent + '|' + !!dlg.querySelector('#nova-ic-adj-sec') + !!dlg.querySelector('#nova-ic-edit-sec') + '|' + !!dlg.querySelector('.nova-ic-banner');
     if (dlg.querySelector('.nx-sum') && dlg.__nxS === sig) return; dlg.__nxS = sig;
+    /* R56 (Nova): the price carries its currency like the table («25.00 ج.م») */
+    var pr0 = dlg.querySelector('.nova-ic-meta span:nth-child(2) strong'); if (pr0 && !pr0.__nxC) { pr0.__nxC = 1; var pv0 = pr0.textContent.trim(); if (/^[\d.,]+$/.test(pv0)) { pr0.setAttribute('dir', d.documentElement.dir === 'ltr' ? 'ltr' : 'rtl'); pr0.textContent = gn(pv0) + ' ' + T('ج.م', 'EGP'); } }
+    var exp4 = function (s) { return String(s).replace(/\b(\d{1,2})\/(\d{2})\b(?!\/)/g, function (m, mo, y) { return (mo.length < 2 ? '0' + mo : mo) + '/20' + y; }); };
     /* R47 #6: the window keeps your place — a form opening shows from the top, closing it (save/cancel) or undoing returns to where you were; the banner is sticky so it is always in view */
     var fl = (dlg.querySelector('#nova-ic-adj-sec, #nova-ic-edit-sec') ? '1' : '0') + (dlg.querySelector('.nova-ic-banner') ? '1' : '0'), pf = dlg.__nxF; dlg.__nxF = fl;
     var kt = keepTop && keepTop.code === codeOf(dlg) && Date.now() - keepTop.at < 8000 ? keepTop : null, formNew = fl.charAt(0) === '1' && (pf === undefined || pf.charAt(0) !== '1'), want = null;
@@ -610,7 +652,19 @@
       var cands = []; [].slice.call(lotSec.querySelectorAll('tbody tr')).forEach(function (tr) { var c = tr.children[xi]; if (xi >= 0 && c) { var m = /(\d{1,2})\/(\d{2,4})/.exec(c.textContent); if (m) { var y = +m[2]; if (y < 100) y += 2000; cands.push([y * 100 + (+m[1]), c.textContent.trim()]); } } });
       cands.sort(function (a, b) { return a[0] - b[0]; }); exp = cands.length ? cands[0][1] : '';
     }
-    var lotsN = lotSec ? lotSec.querySelectorAll('tbody tr').length : 0, balTxt = onhand ? onhand.textContent.trim() : '—';
+    if (lotSec) {
+      /* the lots table: expiry as 01/2028 (like the table), a plain word instead of «—» in the status column, grouped numbers */
+      var hh0 = [].slice.call(lotSec.querySelectorAll('thead th')).map(function (th) { return th.textContent.trim(); }), si0 = hh0.indexOf('الحالة'), xi0 = hh0.indexOf('الصلاحية');
+      [].slice.call(lotSec.querySelectorAll('tbody tr')).forEach(function (tr) {
+        [].slice.call(tr.children).forEach(function (c, i) {
+          if (i === xi0 && !c.__nxE) { c.__nxE = 1; var e4 = exp4(c.textContent); if (e4 !== c.textContent) c.textContent = e4; }
+          else if (i === si0 && c.textContent.trim() === '—' && !c.querySelector('*')) { c.textContent = T('ساري', 'Valid'); c.classList.add('nx-stok'); }
+          else if (c.classList.contains('num') && !c.__nxG) { c.__nxG = 1; var g = gn(c.textContent); if (g !== c.textContent && !c.querySelector('*')) c.textContent = g; }
+        });
+      });
+      exp = exp4(exp);
+    }
+    var lotsN = lotSec ? lotSec.querySelectorAll('tbody tr').length : 0, balTxt = gn(onhand ? onhand.textContent.trim() : '—');
     var sum = d.createElement('div'); sum.className = 'nx-sum';
     sum.innerHTML = '<span>' + T('الرصيد:', 'Balance:') + '<b dir="ltr">' + E(balTxt) + '</b></span><span>' + T('أقرب صلاحية:', 'Nearest expiry:') + '<b dir="ltr">' + E(exp || T('مش معروفة', 'unknown')) + '</b></span>' + (lotsN ? '' : '<small>' + T('الرصيد ده مش متسجل بتشغيلات', 'No lots recorded') + '</small>');
     body.insertBefore(sum, body.firstChild); ctlMove(dlg);
@@ -621,7 +675,7 @@
     if (wsec) {
       var bt = wsec.querySelector('.nova-ic-adj-btns'), fm0 = wsec.querySelector('form');
       if (bt) { if (fm0 && fm0.id) [].slice.call(bt.querySelectorAll('[type=submit]')).forEach(function (b0) { b0.setAttribute('form', fm0.id); }); bt.classList.add('nx-fbar'); dlg.appendChild(bt); }
-      if (fm0 && !fm0.__nxI) fm0.__nxI = fvals(fm0); var hn = d.createElement('p'); hn.className = 'nx-hid'; hn.textContent = T('التشغيلات والحركة بيرجعوا بعد الحفظ أو الإلغاء', 'Lots and movement come back after saving or cancelling'); body.appendChild(hn);
+      var hn = d.createElement('p'); hn.className = 'nx-hid'; hn.textContent = T('التشغيلات والحركة بيرجعوا بعد الحفظ أو الإلغاء', 'Lots and movement come back after saving or cancelling'); body.appendChild(hn);
     }
     if (!working && adj && edt) {
       var acts = d.createElement('div'); acts.className = 'nx-acts';
@@ -658,12 +712,7 @@
     } else setTimeout(function () { fitRows(body, dlg); }, 80);
     if (body.querySelector('details.nx-led[open]')) setTimeout(ledShow, 120);
   }
-  /* R54: «إلغاء» on a form nobody touched closes the window at once (no extra step back to the item window) */
-  function fvals(f) { return [].map.call(f.elements, function (e) { return e.name ? e.name + '=' + (e.type === 'checkbox' ? e.checked : e.value) : ''; }).join('|'); }
-  d.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('[data-ic-act="cancel-edit"],[data-ic-act="cancel-adj"]') : null, dl = b && b.closest('.nova-ic-dialog'), f = dl && dl.querySelector('#nova-ic-edit-form,#nova-ic-adj-form'), x = dl && dl.querySelector('.nova-ic-close');
-    if (!b || !dl || !f || !x || f.__nxI == null || f.__nxI !== fvals(f)) return; e.stopImmediatePropagation(); e.preventDefault(); x.click();
-  }, true);
+  /* R56 (Nova): «إلغاء» on «تعديل الصنف» goes back to the plain item view (the window stays open) — the app's own cancel runs, nothing is intercepted here */
   /* no movement/lot row is ever left half-cut at the bottom edge of the window */
   var keepTop = null, fitBusy = false;
   function rowTxt(t) { return t.textContent.replace(/\s+/g, ' ').trim(); }
@@ -739,7 +788,7 @@
   function pass() {
     css();
     if (invOn()) { railPass(); emptyPass(); }
-    itemPass(); winFit(); ledFit(); ctlPass(); var dl52 = d.querySelector('.nova-ic-dialog'); if (dl52) formCal(dl52); cntPass(); npPass(); if (invOn()) { expPass(); packPass(); colPass(); sortHint(); namePass(); enFit(); knownPass(); navPass(true); } else { var sh0 = $('nxSortHint'); if (sh0) sh0.hidden = true; navPass(false); }
+    itemPass(); winFit(); ledFit(); ctlPass(); cntPass(); npPass(); if (invOn()) { expPass(); packPass(); numPass(); colPass(); sortHint(); namePass(); enFit(); knownPass(); navPass(true); } else { var sh0 = $('nxSortHint'); if (sh0) sh0.hidden = true; navPass(false); }
     var dlgNow = d.querySelector('.nova-ic-dialog');
     if (dlgNow) { hadDlg = true; if (ledT) { clearTimeout(ledT); ledT = 0; } }
     else {
