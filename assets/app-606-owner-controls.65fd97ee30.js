@@ -48,7 +48,11 @@ w.novaActivity = { list: function () { return J(AK, []); }, add: function (k, x)
 function mgrNow() { try { var A = w.novaAuth, me = A && A.current && A.current(); return !!(me && (me.role === 'manager' || me.role === 'owner')); } catch (e) { return false; } }
 w.__nxBlind = function () { return blind(); };
 var unl = 0;
-function blind() { return !(mgrNow() || Date.now() < unl); }
+var shAp = null;
+function shiftKey() { try { var s = J('nova-rx-shift-v1', {}) || {}, cl = J('nova-rx-shift-closings-v1', []), lc = Array.isArray(cl) && cl.length ? (Number(cl[cl.length - 1].at) || 0) : 0; return s.openedAt && !(Math.max(Number(s.closedAt) || 0, lc) >= Number(s.openedAt)) ? String(s.openedAt) : ''; } catch (e) { return ''; } }
+function shOk() { var k = shiftKey(); if (!k) return false; if (!shAp) { try { shAp = JSON.parse(sessionStorage.getItem('nx-shift-ap') || 'null'); } catch (e) { shAp = null; } } return !!(shAp && shAp.sh === k); }
+function shOwnerScreen() { var b = d.body && d.body.dataset || {}; return (b.activePage || 'sale') !== 'sale' || purchOpen(); }
+function blind() { return !(mgrNow() || Date.now() < unl || (shOk() && shOwnerScreen())); }
 function ownerView() {
 try { return !blind(); } catch (e) { return false; }
 }
@@ -186,7 +190,7 @@ return true;
 }
 };
 w.__nxG = G;
-w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, sess: function () { return { open: !blind(), left: Math.max(0, unl - Date.now()), ap: lastAp || who(), mgr: !!mgrNow() }; }, lock: function () { unl = 0; sched(); } };
+w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, sess: function () { return { open: !blind(), left: Math.max(0, unl - Date.now()), ap: lastAp || who(), mgr: !!mgrNow(), shAp: !mgrNow() && shOk() ? shAp.ap : '' }; }, lock: function () { unl = 0; shAp = null; try { sessionStorage.removeItem('nx-shift-ap'); } catch (e) {} sched(); } };
 
 function ledger() { try { return w.NovaCredit && w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); } catch (e) { return null; } }
 function discOf(s) {
@@ -374,12 +378,14 @@ var bn = doc.querySelector('.nova-receipt-copy'); if (bn) bn.textContent = T('ن
 }
 
 var gating = 0;
-function askOwner(what) {
+function askOwner(what, entry) {
 if (!blind()) return Promise.resolve(true);
+if (entry && shOk()) { record(['open', { r: T(what[0], what[1]), by: who(), ap: shAp.ap, note: T('داخل الوردية', 'same shift') }, Date.now()]); return Promise.resolve(true); }
 if (!w.novaSaleApproval) return Promise.resolve(false);
 return w.novaSaleApproval.request({ title: T('اعتماد صاحب / مدير', 'Owner / manager approval'), message: T('«' + what[0] + '» للمالك أو المدير بس.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', '«' + what[1] + '» is for the owner / manager only.\nThe approver must be someone other than the current cashier.'), reason: 'owner-view' }).then(function (ap) {
 if (!ap) return false;
 unl = Date.now() + 10 * 60 * 1000; lastAp = ap.approvedBy;
+if (shiftKey()) { shAp = { sh: shiftKey(), ap: ap.approvedBy }; try { sessionStorage.setItem('nx-shift-ap', JSON.stringify(shAp)); } catch (e) {} }
 record(['open', { r: T(what[0], what[1]), by: who(), ap: ap.approvedBy, unv: !!ap.unverified }, Date.now()]);
 sched(); return true;
 });
@@ -396,7 +402,7 @@ var lb = /^(novaWaBtn|novaInboxTab|novaWaNavTab)$/.test(t.id) ? LB.inbox : /^nxA
 if (!lb) return;
 e.preventDefault(); e.stopImmediatePropagation();
 if (gating) return; gating = 1;
-askOwner(lb).then(function (ok) { gating = 0; if (ok) { byp = 1; try { t.click(); } finally { byp = 0; } } });
+askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) { byp = 1; try { t.click(); } finally { byp = 0; } } });
 }, true);
 function gatePage() {
 if (w.novaPurShell && !w.novaPurShell.__nx33) { w.novaPurShell.__nx33 = 1; var po = w.novaPurShell.open; w.novaPurShell.open = function (h) { var me = this, a = arguments; if (!blind()) return po.apply(me, a); askOwner(LB.purch).then(function (ok) { if (ok) po.apply(me, a); }); }; }
@@ -407,7 +413,7 @@ var lb = purchOpen() ? LB.purch : labelOf(pg, nv);
 if (lb && bl && !gating) {
 gating = 1; d.documentElement.classList.add('nx-gating');
 if (purchOpen()) { try { w.novaPurShell.close(); } catch (e) {} } else if (w.novaSwitchPage) w.novaSwitchPage('sale');
-askOwner(lb).then(function (ok) { gating = 0; d.documentElement.classList.remove('nx-gating'); if (ok) { if (lb === LB.purch) { var pn = $('novaPurchasesNav'); if (pn) { byp = 1; try { pn.click(); } finally { byp = 0; } } } else if (w.novaSwitchPage) w.novaSwitchPage(pg, nv); } else sched(); });
+askOwner(lb, 1).then(function (ok) { gating = 0; d.documentElement.classList.remove('nx-gating'); if (ok) { if (lb === LB.purch) { var pn = $('novaPurchasesNav'); if (pn) { byp = 1; try { pn.click(); } finally { byp = 0; } } } else if (w.novaSwitchPage) w.novaSwitchPage(pg, nv); } else sched(); });
 }
 var body = $('novaShiftOpenBody'), su = $('nxShiftUnlock');
 if (body && bl && !su) {
