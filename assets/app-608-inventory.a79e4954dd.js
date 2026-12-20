@@ -29,13 +29,11 @@ CSS += R + ' .inv-h' + NX + '{display:none!important}';
 CSS += '@media(min-width:1280px){' + R + N6 + '{min-height:68px}}';
 CSS += R + ' #novaStockChips' + N6 + '{order:1;display:flex!important;flex-direction:row!important;flex-wrap:nowrap;gap:8px!important;flex:0 0 auto;margin:0!important}';
 CSS += R + ' #novaStockChips .nova-stock-chip' + N6 + '{height:44px!important;min-height:44px!important;width:auto!important;min-width:0;padding:0 16px!important;justify-content:center;white-space:nowrap;font-size:15px!important}';
-CSS += R + '[data-nxq="1"] .nova-stock-chip b[data-nx-tot]' + N6 + '{font-size:0!important}';
-CSS += R + '[data-nxq="1"] .nova-stock-chip b[data-nx-tot]' + N6 + '::after{content:attr(data-nx-tot);font-size:15px;font-weight:700}';
 CSS += '@media(max-width:1279px){' + R + '::after{content:"";order:5;flex:0 0 100%;height:0}}';
 CSS += R + '[data-nxq="1"] #nxStockKnown' + N6 + '{display:none!important}';
 CSS += R + ' #nxQRes' + N6 + '{order:9;flex:1 1 280px;min-width:0;display:none;align-items:center;min-height:44px;font:700 16px/1.5 Cairo,sans-serif;color:#2f3a46}';
 CSS += R + '[data-nxq="1"] #nxQRes' + N6 + '{display:flex}';
-CSS += R + ' #nxQRes b{font-weight:800;color:#1d1d1f;margin-inline:6px;font-size:18px}';
+CSS += R + ' #nxQRes b{font-weight:800;color:#1d1d1f;margin-inline:6px;font-size:18px}' + R + '[data-nxq="1"] #nxQRes' + N6 + '{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.35}' + R + ' #nxQRes small{font:500 12.5px/1.3 Cairo,sans-serif;color:#566270}';
 CSS += R + ' .nx-mg-btn' + N6 + '{order:2;width:auto!important;min-width:190px;flex:none}';
 CSS += R + ' .inv-acts' + N6 + '{order:3;position:static!important;margin:0!important;padding:0!important;background:transparent!important;flex:none;width:auto!important}';
 CSS += R + ' .inv-acts>.nova-inventory-action' + N6 + '{background:#15803d!important;border-color:#15803d!important;color:#fff!important;height:48px!important;min-height:48px!important;width:auto!important;min-width:150px;padding:0 22px!important}';
@@ -45,19 +43,19 @@ CSS += R + '[data-nxe="1"] #nxStockKnown' + N6 + '{visibility:hidden}';
 CSS += R + ' .inv-mg' + NX + '{display:none!important}';
 CSS += R + '.nx-mg-open .inv-mg' + N6 + '{display:block!important;position:absolute;z-index:60;margin:0;padding:0;border:0;background:transparent;width:max-content;max-width:100%}';
 CSS += R + ' .inv-mg>summary' + NX + '{display:none!important}';
-CSS += R + ' .inv-mg .inv-links' + N6 + '{display:grid!important;grid-template-columns:repeat(6,114px);gap:8px;width:fit-content;max-width:100%;box-sizing:border-box;padding:12px;border:1px solid #cfd6dd;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(16,24,40,.18)}';
+CSS += R + ' .inv-mg .inv-links' + N6 + '{display:grid!important;grid-template-columns:repeat(6,104px);gap:8px;width:fit-content;max-width:100%;box-sizing:border-box;padding:12px;border:1px solid #cfd6dd;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(16,24,40,.18)}';
 CSS += R + ' .nx-mg-btn' + NX + '{display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:44px;padding:0 14px;border-radius:10px;font:600 15px/1.2 Cairo,sans-serif;text-align:start;cursor:pointer;background:#fff;border:1px solid #dde2e8;color:#1d1d1f}';
 CSS += R + ' .nx-mg-btn[aria-expanded=true]' + NX + '{background:#f3f6f9;border-color:#b9c3cd}';
 CSS += R + ' .nx-mg-btn::after{content:"";flex:none;width:8px;height:8px;margin-inline-start:10px;border:solid #566270;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}';
 CSS += R + ' .nx-mg-btn[aria-expanded=true]::after{transform:rotate(-135deg) translate(-2px,-2px)}';
 CSS += '.nx-ic{flex:none;vertical-align:-3px;margin-inline-end:6px}';
-CSS += R + ' .inv-mg .inv-link,' + R + ' .inv-mg .nova-inventory-action' + NX + '{display:flex!important;align-items:center;justify-content:flex-start!important;width:100%!important;box-sizing:border-box;min-height:44px!important;height:44px!important;padding:0 14px!important;margin:0!important;border:1px solid #cfd6dd!important;border-radius:10px!important;background:#fff!important;color:#1d1d1f!important;font:600 14.5px/1.2 Cairo,sans-serif!important;text-align:start;cursor:pointer}';
+CSS += R + ' .inv-mg .inv-link,' + R + ' .inv-mg .nova-inventory-action' + NX + '{display:flex!important;align-items:center;justify-content:center!important;width:100%!important;box-sizing:border-box;min-height:44px!important;height:44px!important;padding:0 14px!important;margin:0!important;border:1px solid #cfd6dd!important;border-radius:10px!important;background:#fff!important;color:#1d1d1f!important;font:600 14.5px/1.2 Cairo,sans-serif!important;text-align:start;cursor:pointer}';
 CSS += R + ' .inv-mg .inv-link:hover,' + R + ' .inv-mg .nova-inventory-action:hover,' + R + ' .inv-mg .nx-mg-dup:hover' + NX + '{background:#f1f4f7!important}';
 CSS += R + ' .inv-mg .inv-links>*' + NX + '{grid-column:span 2}';
-CSS += R + ' .inv-mg .inv-links>[data-nx-sp="4"]' + NX + '{grid-column:span 4}' + R + ' .inv-mg .inv-links>[data-nx-sp="6"]' + NX + '{grid-column:span 6}';
+CSS += R + ' .inv-mg .inv-links>[data-nx-sp="3"]' + NX + '{grid-column:span 3}' + R + ' .inv-mg .inv-links>[data-nx-sp="6"]' + NX + '{grid-column:span 6}';
 CSS += R + ' .inv-mg .nx-mg-h' + NX + '{grid-column:1/-1;padding:8px 14px 0;font:700 12.5px/1.2 Cairo,sans-serif;color:#566270}';
 CSS += R + ' .inv-mg .nx-mg-dup' + NX + '{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px;border:1px solid #e6b24a;border-radius:10px;background:#fff7e6;color:#8a5200;font:700 14.5px/1.2 Cairo,sans-serif;cursor:pointer;text-align:start}';
-CSS += R + ' .nx-ap' + N6 + '{order:10;margin-inline-start:18px;flex:none}';
+CSS += R + ' .nx-ap' + N6 + '{order:4;margin-inline-start:0;flex:none}';
 CSS += R + ' .nx-ap' + NX + '{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 4px 0 2px;font:600 14px/1.3 Cairo,sans-serif;color:#344250}';
 CSS += R + ' .nx-ap b{font-weight:800;color:#1d1d1f}';
 CSS += R + ' .nx-ap button{min-height:44px;min-width:64px;padding:0 14px;border:1px solid #dde2e8;border-radius:10px;background:#fff;color:#1d1d1f;font:700 14px/1 Cairo,sans-serif;cursor:pointer}';
@@ -118,11 +116,12 @@ CSS += '.nova-ic-dialog [data-ic-recall]' + NY + '{min-height:44px!important;min
 CSS += '.nova-ic-dialog [data-ic-recall]:hover' + NY + '{background:#fdf1f0!important}';
 CSS += '#nxConfirm{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:rgba(16,24,40,.45);direction:rtl}#nxConfirm[hidden]{display:none}#nxConfirm .nx-cm{width:min(460px,92vw);background:#fff;color:#1d1d1f;border-radius:16px;padding:20px 22px;box-shadow:0 12px 40px rgba(16,24,40,.3)}#nxConfirm h2{margin:0 0 8px;font:800 19px/1.4 Cairo,sans-serif}#nxConfirm p{margin:0 0 16px;font:500 15px/1.7 Cairo,sans-serif;color:#344250}#nxConfirm .nx-cb{display:flex;gap:10px;justify-content:flex-start}#nxConfirm button{min-height:48px;min-width:110px;padding:0 20px;border-radius:12px;border:1px solid #dde2e8;background:#fff;color:#1d1d1f;font:700 15px Cairo,sans-serif;cursor:pointer}#nxConfirm button.nx-red{background:#b42318;border-color:#b42318;color:#fff}';
 CSS += '.nova-ic-dialog .nx-undo2{display:inline-flex;align-items:center;justify-content:center}.nova-ic-banner .nx-bn-undo{margin-inline-start:14px;min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:10px;background:#fff;color:inherit;font:700 14.5px Cairo,sans-serif;cursor:pointer;display:inline-flex;align-items:center}';
-CSS += '#novaStockCount.nx-cnt{display:flex;flex-direction:column;width:min(760px,100%);box-sizing:border-box;margin:0 auto;padding:26px 28px 28px;border:1px solid #e2e6ec;border-radius:18px;background:#fff;min-height:calc(100dvh - 210px)}';
-CSS += '#novaStockCount.nx-cnt .nsc-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px}#novaStockCount.nx-cnt .nsc-title{font-size:24px;font-weight:800;margin:0}';
-CSS += '#novaStockCount.nx-cnt .nsc-btn{min-height:48px;padding:0 24px;font-size:16px}';
+CSS += 'html body #novaPageView #novaStockCount.nx-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){max-width:min(1100px,100%)!important;margin:24px auto 0!important}#novaStockCount.nx-cnt .nsc-actions{flex:1 1 auto;display:flex}#novaStockCount.nx-cnt .nsc-btn{justify-content:center;text-align:center}#novaStockCount.nx-cnt .nx-ls>div,#novaStockCount.nx-cnt .nx-steps>*{text-align:center;align-items:center;justify-content:center}';
+CSS += '#novaStockCount.nx-cnt{display:flex;flex-direction:column;width:min(1100px,100%);box-sizing:border-box;margin:0 auto;padding:22px 24px 24px;border:1px solid #e2e6ec;border-radius:18px;background:#fff}';
+CSS += '#novaStockCount.nx-cnt .nsc-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}#novaStockCount.nx-cnt .nsc-title{font-size:24px;font-weight:800;margin:0}';
+CSS += '#novaStockCount.nx-cnt .nsc-btn{min-height:52px;padding:0 24px;font-size:17px;flex:1 1 auto}';
 CSS += '#novaStockCount.nx-cnt .nsc-intro{font-size:15px;line-height:1.7;color:#344250;margin:4px 0 16px}';
-CSS += '#novaStockCount .nx-ls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}#novaStockCount .nx-ls>div{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:132px;padding:16px 18px;border-radius:14px;background:#f3f6f9}#novaStockCount .nx-ls small{font:600 13.5px Cairo,sans-serif;color:#566270}#novaStockCount .nx-ls b{font:800 24px/1.2 Cairo,sans-serif;color:#1d1d1f;font-variant-numeric:tabular-nums}#novaStockCount .nx-ls span{font:500 13px/1.4 Cairo,sans-serif;color:#566270}';
+CSS += '#novaStockCount .nx-ls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}#novaStockCount .nx-ls>div{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:104px;padding:14px 18px;border-radius:14px;background:#f3f6f9}#novaStockCount .nx-ls small{font:600 13.5px Cairo,sans-serif;color:#566270}#novaStockCount .nx-ls b{font:800 24px/1.2 Cairo,sans-serif;color:#1d1d1f;font-variant-numeric:tabular-nums}#novaStockCount .nx-ls span{font:500 13px/1.4 Cairo,sans-serif;color:#566270}';
 CSS += '.nova-ic-dialog .nx-sum>.nx-ctl{border:0!important;background:transparent!important;box-shadow:none!important;margin:0 0 0 0!important;margin-inline-start:auto!important;padding:0!important;min-height:44px;flex:0 1 auto;flex-wrap:wrap}.nova-ic-dialog .nx-sum>.nx-ctl input[type=text]{min-height:44px;font:500 15px Cairo,sans-serif}';
 CSS += '.nova-ic-dialog .nx-sum' + NY + '{padding:8px 14px!important;gap:6px 28px!important}';
 CSS += '.nova-ic-dialog .nova-ic-body>*' + NY + '{flex-shrink:0}.nova-ic-dialog .nova-ic-body' + NY + '{gap:10px!important;padding-top:12px!important}.nova-ic-dialog .nx-acts{margin:0!important}.nova-ic-dialog .nx-sum{margin:0!important}';
@@ -133,9 +132,18 @@ CSS += '.nova-ic-dialog .nova-ic-field label' + NY + '{font-size:14px!important;
 CSS += '.nova-ic-dialog:has(.nova-ic-banner .nx-bn-undo) .nx-undo2{display:none!important}';
 CSS += '.nova-ic-dialog .nova-ic-body>.nova-ic-banner{position:sticky;top:-12px;z-index:6;box-shadow:0 4px 10px rgba(16,24,40,.12)}';
 CSS += '#novaProductModal label' + NY + '{font-size:14px!important;font-weight:600!important;color:#3f4a56!important}#novaProductModal .nx-np-h{display:block;margin:-4px 0 8px;font:500 13.5px/1.4 Cairo,sans-serif;color:#4b5662}';
+CSS += '.nova-ic-dialog .nova-ic-body>.nx-sum,.nova-ic-dialog .nova-ic-body>.nova-ic-banner,.nova-ic-dialog .nova-ic-body>.nova-ic-sec:has(>.nova-ic-table-wrap){width:fit-content;max-width:100%;align-self:flex-start;box-sizing:border-box}';
+CSS += '.nova-ic-dialog .nx-sum>.nx-ctl{margin-inline-start:0!important}';
+CSS += '.nova-ic-dialog .nx-acts' + NY + '{display:flex;gap:10px}.nova-ic-dialog .nx-acts .btn' + NY + '{flex:1 1 0!important;min-width:0;justify-content:center;min-height:48px!important;font-size:16px!important}';
+CSS += '.nova-ic-dialog .nova-ic-foot .btn' + NX + '{min-height:48px!important;min-width:132px;font-size:15px!important}';
+CSS += 'html body .nova-ic-backdrop' + NY + '{align-items:flex-start!important;padding-top:7vh!important}';
+CSS += '#novaProductModal #novaNpExp' + NY + '{direction:rtl!important;color:#1d1d1f!important;font:500 15px Cairo,sans-serif!important}#novaProductModal .nx-np-h{white-space:nowrap}#novaProductModal #novaNpExp::-webkit-datetime-edit,#novaProductModal #novaNpExp::-webkit-datetime-edit-text,#novaProductModal #novaNpExp::-webkit-datetime-edit-month-field,#novaProductModal #novaNpExp::-webkit-datetime-edit-year-field{color:#344250!important;font-weight:600}';
+CSS += V + ' .nova-prod-panel .nova-sort-btn:not([data-sort-dir="none"])' + NX + '{background:#e3eefb!important;color:#0a58ad!important;font-weight:800!important;border-radius:10px}';
+CSS += V + ' .nova-prod-panel .nova-sort-btn:not([data-sort-dir="none"]) .nova-sort-ico' + NX + '{color:#0a58ad!important;stroke-width:3}';
+CSS += V + ' .nova-tbl-scroll' + NX + '{scroll-snap-type:y proximity;scroll-padding-top:45px}' + V + ' #novaRows>tr' + NX + '{scroll-snap-align:start}';
 CSS += V + '[data-view="tool"]>.inv-rail' + N6 + '{display:none!important}';
 CSS += V + ' #novaStockCount .nx-steps b' + NY + '{color:#fff!important;-webkit-text-fill-color:#fff!important;text-indent:0!important;font-size:20px!important;line-height:1!important}';
-CSS += '#novaStockCount .nx-steps{display:flex;flex-direction:column;justify-content:center;flex:1 1 auto;gap:12px;margin:0 0 18px;padding:0;font:600 18px/1.6 Cairo,sans-serif;color:#344250}#novaStockCount .nx-steps>span{flex:1 1 0;display:flex;align-items:center;gap:16px;min-height:72px;max-height:170px;padding:14px 22px;border-radius:14px;background:#f6f8fa}#novaStockCount .nx-steps b{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#1d1d1f;color:#fff;font-size:20px;font-weight:800}';
+CSS += '#novaStockCount .nx-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px;padding:0;font:600 17px/1.6 Cairo,sans-serif;color:#344250}#novaStockCount .nx-steps>span{display:flex;align-items:center;gap:14px;min-height:96px;padding:14px 18px;border-radius:14px;background:#f6f8fa}#novaStockCount .nx-steps b{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#1d1d1f;color:#fff;font-size:20px;font-weight:800}';
 CSS += '#novaStockCount .nsc-reports{border-top:1px solid #eef0f3;padding-top:14px}#novaStockCount .nsc-reports strong{font-size:17px}#novaStockCount .nsc-report-item{min-height:48px}';
 var cssEl = null;
 function css() { if (cssEl && cssEl.isConnected) return; cssEl = d.createElement('style'); cssEl.id = 'nx608css'; cssEl.textContent = CSS; d.head.appendChild(cssEl); }
@@ -167,7 +175,7 @@ function closeDup() { var m = $('nxDupModal'); if (m) m.hidden = true; }
 function layMenu() {
 var links = d.querySelector('.inv-rail .inv-links'); if (!links) return; var groups = [[]];
 [].slice.call(links.children).forEach(function (el) { el.removeAttribute('data-nx-sp'); if (el.classList.contains('nx-mg-h')) { groups.push([]); return; } if (!el.hidden) groups[groups.length - 1].push(el); });
-groups.forEach(function (g) { var rem = g.length % 3; if (g.length && rem) g[g.length - 1].setAttribute('data-nx-sp', String(8 - 2 * rem)); });
+groups.forEach(function (g) { var n = g.length, rem = n % 3; if (n === 1) g[0].setAttribute('data-nx-sp', '6'); else if (rem === 2) g.slice(-2).forEach(function (el) { el.setAttribute('data-nx-sp', '3'); }); else if (rem === 1 && n > 3) g.slice(-4).forEach(function (el) { el.setAttribute('data-nx-sp', '3'); }); });
 }
 function placeMenu() {
 var rail = d.querySelector('.inv-rail'), mg = $('novaInvMg'), b = $('nxMgBtn'); if (!rail || !mg || !b) return; layMenu();
@@ -177,7 +185,8 @@ if (getComputedStyle(rail).direction === 'rtl') { mg.style.right = Math.round(rr
 function menuOpen(on) { var rail = d.querySelector('.inv-rail'); if (!rail) return; rail.classList.toggle('nx-mg-open', !!on); var b = $('nxMgBtn'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) placeMenu(); }
 w.addEventListener('resize', function () { if (d.querySelector('.inv-rail.nx-mg-open')) placeMenu(); });
 
-var colSig = '', colDW = [100, 78, 36, 40, 58], colTW = 0, colFrozen = false;
+var colSig = '', colDW = [100, 78, 36, 40, 58], colTW = 0, colFrozen = false, colNm = [220, 280];
+try { var cz = JSON.parse(localStorage.getItem('nx-col48') || 'null'); if (cz && cz.dw && cz.dw.length === 5 && cz.nm && cz.nm.length === 2) { colDW = cz.dw; colNm = cz.nm; colFrozen = true; } } catch (e) {}
 function colPass() {
 var th = [].slice.call(d.querySelectorAll('.nova-prod-panel thead th')), rows = [].slice.call(d.querySelectorAll('#novaRows tr')); if (th.length < 6) return;
 var tbl = th[0].closest('table'), tw = tbl ? tbl.getBoundingClientRect().width : 0; if (!tw) return;
@@ -187,15 +196,17 @@ function rw(e) { var r = d.createRange(); r.selectNodeContents(e); return r.getB
 var ln = 0; rows.slice(0, 60).forEach(function (r) { sels.forEach(function (sl) { var c = r.querySelector(sl); ln += c ? c.textContent.length : 0; }); });
 var sig = rows.length + '|' + ln + '|' + Math.round(tw); if (sig === colSig && th[0].style.width) return; colSig = sig;
 var flt0 = $('novaFilter'), plain = !(flt0 && String(flt0.value || '').trim()) && !(w.__novaSort && w.__novaSort.key);
-if (!colFrozen) { rows.slice(0, 60).forEach(function (r) { sels.forEach(function (sl, i) { var c = r.querySelector(sl); if (c && c.textContent.replace(/\s+/g, '').replace(/[—–-]/g, '')) { var b = rw(c); if (b > colDW[i] + 1) { colDW[i] = Math.ceil(b); grew = 1; } } }); }); if (plain && rows.length > 4) colFrozen = true; }
-var cs = getComputedStyle(th[1]), pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-var hw = th.slice(1).map(function (h) { var hb = h.querySelector('.nova-sort-btn'); return (hb ? hb.getBoundingClientRect().width : rw(h)) + pad; });
-var name = tw >= 1400 ? 44 : 40, cap = (tw >= 1400 ? 85 : 70) - pad - 8, restPx = tw * (100 - name) / 100, dw = colDW.map(function (x) { return x + pad; });
-var tot = function (g) { return dw.reduce(function (a, x, i) { return a + Math.max(x + g, hw[i]); }, 0); }, g = 0, k, lo = 0, hi = 600;
-if (tot(0) < restPx) { for (k = 0; k < 30; k++) { var mid = (lo + hi) / 2; if (tot(mid) > restPx) hi = mid; else lo = mid; } g = Math.min(lo, cap); }
-var out = dw.map(function (x, i) { return Math.max(x + g, hw[i]); }), sum = out.reduce(function (a, x) { return a + x; }, 0), left = restPx - sum;
-if (left > 0) out[4] += left; else if (left < 0) { var f = restPx / sum; out = out.map(function (x) { return x * f; }); }
-[name].concat(out.map(function (v) { return v / tw * 100; })).forEach(function (v, i) { th[i].style.setProperty('width', v.toFixed(2) + '%', 'important'); });
+if (!colFrozen) { var cw = [[], [], [], [], []]; rows.slice(0, 60).forEach(function (r) { sels.forEach(function (sl, i) { var c = r.querySelector(sl); if (c && c.textContent.replace(/\s+/g, '').replace(/[—–-]/g, '')) cw[i].push(rw(c)); }); }); cw.forEach(function (a, i) { if (a.length > 3) { a.sort(function (x, y) { return x - y; }); var b = a[Math.floor(a.length * 0.5)]; if (b > colDW[i] + 1) { colDW[i] = Math.ceil(b); grew = 1; } } }); var cv = d.createElement('canvas').getContext('2d'), nms = rows.slice(0, 60).map(function (r) { var m = 0; [].slice.call(r.querySelectorAll('td.pc-name .nova-product-full-name, td.pc-name .nova-product-en-name')).forEach(function (e) { var c = getComputedStyle(e); cv.font = c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily; m = Math.max(m, cv.measureText(e.textContent).width); }); return m; }).filter(Boolean).sort(function (a, b) { return a - b; });
+if (nms.length > 4) colNm = [nms[Math.floor(nms.length * 0.5)], nms[Math.min(nms.length - 1, Math.floor(nms.length * 0.9))]];
+if (plain && rows.length > 4) { colFrozen = true; try { localStorage.setItem('nx-col48', JSON.stringify({ dw: colDW, nm: colNm })); } catch (e) {} } }
+var cs = getComputedStyle(th[1]), hpad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0), c1 = rows[0] && rows[0].querySelector('td.pc-price'), cs1 = c1 ? getComputedStyle(c1) : cs, pad = (parseFloat(cs1.paddingLeft) || 0) + (parseFloat(cs1.paddingRight) || 0);
+var hw = th.slice(1).map(function (h) { var hb = h.querySelector('.nova-sort-btn'); var hc = getComputedStyle(h), tc = d.createElement('canvas').getContext('2d'); tc.font = hc.fontWeight + ' ' + hc.fontSize + ' ' + hc.fontFamily; return (hb ? hb.getBoundingClientRect().width : tc.measureText(h.textContent.trim()).width) + hpad; });
+var dw = colDW.map(function (x) { return x + pad; }), sdw = dw.reduce(function (a, x) { return a + x; }, 0), npad = 40;
+var med = colNm[0], p90 = colNm[1], gEq = (tw - sdw - med - npad) / 6, nameW = med + npad + gEq;
+nameW = Math.max(nameW, p90 + npad); nameW = Math.min(nameW, tw * 0.44); nameW = Math.max(nameW, tw * 0.2);
+var restPx = tw - nameW, g = (restPx - sdw) / 5, out = dw.map(function (x, i) { return Math.max(x + g, hw[i]); }), sum = out.reduce(function (a, x) { return a + x; }, 0);
+if (Math.abs(sum - restPx) > 0.5) { var f = restPx / sum; out = out.map(function (x) { return x * f; }); }
+[nameW].concat(out).forEach(function (v, i) { th[i].style.setProperty('width', (v / tw * 100).toFixed(2) + '%', 'important'); });
 }
 var totals = {};
 function railPass() {
@@ -208,7 +219,6 @@ mg.parentNode.insertBefore(btn, mg);
 var links = mg.querySelector('.inv-links');
 var imp = $('novaImportProductsBtn'), pur = $('novaInventoryPurchase');
 if (links && (imp || pur)) { var h = d.createElement('div'); h.className = 'nx-mg-h'; h.textContent = T('استيراد وفواتير', 'Import & invoices'); links.appendChild(h); if (imp) links.appendChild(imp); if (pur) links.appendChild(pur); }
-if (links) { var dd = d.createElement('button'); dd.type = 'button'; dd.className = 'nx-mg-dup'; dd.id = 'nxMgDup'; dd.hidden = true; links.appendChild(dd); }
 }
 var pend = !!$('novaDupSlot') && !$('novaDupes'), ck = 'nx-dupn', cc = J(ck, null), q0 = !!(flt && String(flt.value || '').trim()), allB = d.querySelector('#novaStockChips [data-chip-count=all]'), allT = allB ? allB.textContent.trim() : '', cok = !!cc && (q0 || cc.k === allT);
 var dn = dupCount(); if (!pend && !q0 && allT && allT !== '0') { if (!cc || cc.k !== allT || cc.n !== dn) { try { localStorage.setItem(ck, JSON.stringify({ k: allT, n: dn })); } catch (e) {} } } else if (pend && cok) dn = cc.n;
@@ -226,7 +236,7 @@ if (totals[k] != null && b.getAttribute('data-nx-tot') !== totals[k]) b.setAttri
 });
 var qr = $('nxQRes'); if (!qr) { qr = d.createElement('div'); qr.id = 'nxQRes'; qr.setAttribute('role', 'status'); rail.appendChild(qr); }
 var actC = d.querySelector('#novaStockChips .nova-stock-chip.active b'), nn = actC ? actC.textContent.trim() : '', qq = qNow ? String(flt.value).trim() : '';
-var qh = qNow ? (T('نتيجة البحث:', 'Search results:') + '<b>' + E(/^0$|^٠$/.test(nn) || !nn ? '0' : nn) + '</b>' + T('صنف', 'items')) : '';
+var qh = qNow ? ('<span>' + T('نتيجة البحث:', 'Search results:') + '<b>' + E(/^0$|^٠$/.test(nn) || !nn ? '0' : nn) + '</b>' + T('صنف', 'items') + '</span><small>' + T('كل الأرقام فوق داخل نتيجة البحث', 'All the numbers above are inside the search result') + '</small>') : '';
 if (qr.__h !== qh) { qr.__h = qh; qr.innerHTML = qh; }
 apBadge(rail); layMenu();
 }
@@ -331,7 +341,7 @@ if (dlg.__nxW != null) {
 var wv = dlg.__nxW; dlg.__nxW = null; dlg.scrollTop = 0; body.scrollTop = typeof wv === 'object' ? wv.top : wv;
 if (typeof wv === 'object' && wv.an) { var rows = rowsOf(body), same = rows.filter(function (t) { return rowTxt(t) === wv.an.txt; }), tr = same[Math.max(0, same.length - 1 - wv.an.nth)]; if (tr) body.scrollTop += (tr.getBoundingClientRect().top - body.getBoundingClientRect().top) - wv.an.off; }
 setTimeout(function () { fitRows(body, dlg); }, 60);
-}
+} else setTimeout(function () { fitRows(body, dlg); }, 80);
 }
 var keepTop = null, fitBusy = false;
 function rowTxt(t) { return t.textContent.replace(/\s+/g, ' ').trim(); }
@@ -371,8 +381,8 @@ row.__nx8 = 1; row.classList.add('nx-ctl'); ctlMove(dlg); if (note) { note.hidde
 }
 
 function npPass() {
-var ex = $('novaNpExp'); if (!ex || ex.__nxH) return; ex.__nxH = 1;
-var h = d.createElement('small'); h.className = 'nx-np-h'; h.textContent = T('الشهر والسنة — مثال: 03/2028 (اختار من القائمة أو اكتبهم)', 'Month and year — e.g. 03/2028 (pick or type)');
+var ex = $('novaNpExp'); if (!ex || ex.__nxH) return; ex.__nxH = 1; ex.setAttribute('dir', d.documentElement.dir === 'ltr' ? 'ltr' : 'rtl');
+var h = d.createElement('small'); h.className = 'nx-np-h'; h.textContent = T('شهر/سنة — مثال: 03/2028', 'Month/year — e.g. 03/2028');
 ex.parentNode.appendChild(h); ex.setAttribute('aria-describedby', 'nxNpH'); h.id = 'nxNpH';
 }
 
@@ -389,7 +399,7 @@ ls.innerHTML = '<div><small>' + T('آخر جرد', 'Last count') + '</small><b>'
 + '<div><small>' + T('أصناف اتعدّت', 'Items counted') + '</small><b dir="ltr">' + (last ? items : '—') + '</b><span>' + T('في آخر جرد', 'in the last count') + '</span></div>'
 + '<div><small>' + T('فرق التكلفة', 'Cost difference') + '</small><b dir="ltr">' + (last && net != null ? (net > 0 ? '+' : '') + net : '—') + '</b><span>' + (last ? T('ج.م', 'EGP') : T('هيظهر بعد أول جرد', 'shown after the first count')) + '</span></div>';
 var rep = sec.querySelector('.nsc-reports'), st = d.createElement('div'); st.className = 'nx-steps';
-st.innerHTML = T('<span><b>١.</b> اضغط «ابدأ جرد جديد» وعدّ الرف بإيدك.</span><span><b>٢.</b> قارن اللي عدّيته بالرصيد في البرنامج.</span><span><b>٣.</b> أكّد الفروق — بتتسجل وبتتصلّح بعد التأكيد.</span>', '<span><b>1.</b> Press «Start a new count» and count the shelf by hand.</span><span><b>2.</b> Compare with the stock in the program.</span><span><b>3.</b> Confirm the differences — they are recorded and fixed after you confirm.</span>');
+st.innerHTML = T('<span><b>١</b> اضغط «ابدأ جرد جديد» وعدّ الرف بإيدك.</span><span><b>٢</b> قارن اللي عدّيته بالرصيد في البرنامج.</span><span><b>٣</b> أكّد الفروق — بتتسجل وبتتصلّح بعد التأكيد.</span>', '<span><b>1</b> Press «Start a new count» and count the shelf by hand.</span><span><b>2</b> Compare with the stock in the program.</span><span><b>3</b> Confirm the differences — they are recorded and fixed after you confirm.</span>');
 var intro = sec.querySelector('.nsc-intro');
 if (rep) { sec.insertBefore(ls, rep); if (!closed.length || true) sec.insertBefore(st, rep); } else { sec.appendChild(ls); sec.appendChild(st); }
 if (intro && /ابدأ/.test(st.textContent)) intro.style.display = 'none';

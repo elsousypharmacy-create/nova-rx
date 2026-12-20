@@ -853,7 +853,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   document.querySelectorAll('[data-trf-send]').forEach(b=>b.onclick=()=>{const t=get(b.dataset.trfSend);if(t)dlg('إرسال التحويل — '+esc(t.name||t.key),(t.direction==='out'?'<p style="margin:0;color:#9eacb9;font-size:13px">يُخصم من دفعات هذا الجهاز بالأقدم صلاحية أولًا.</p>':'')+'<label>الكمية المُرسلة<input id="trfSQty" type="number" min="1" step="1" value="'+esc(t.qty)+'" '+inp+'></label>','تأكيد الإرسال',bx=>T.send(t.id,{qty:Number(bx.querySelector('#trfSQty').value)}))});
   document.querySelectorAll('[data-trf-recv]').forEach(b=>b.onclick=()=>{const t=get(b.dataset.trfRecv);if(t)dlg('استلام التحويل — '+esc(t.name||t.key),'<p style="margin:0;color:#9eacb9;font-size:13px">المُرسل: '+esc(t.sentQty)+' — أي نقص أو زيادة يُسجَّل كفرق.</p><label>الكمية المستلمة فعليًا<input id="trfRQty" type="number" min="0" step="1" value="'+esc(t.sentQty)+'" '+inp+'></label>'+(t.direction==='in'?'<label>رقم التشغيلة<input id="trfRLot" maxlength="40" '+inp+'></label><label>تاريخ الانتهاء<input id="trfRExp" type="date" '+inp+'></label>':''),'تأكيد الاستلام',bx=>{const g=s=>bx.querySelector(s);return T.receive(t.id,Number(g('#trfRQty').value),t.direction==='in'?{lot:g('#trfRLot').value,expiry:g('#trfRExp').value}:undefined)})});
  }
- document.querySelectorAll('th [data-sort]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sort,c=window.__novaSort||{};const same=c.key===k&&(c.page||'products')===page;window.__novaSort={page:page,key:k,dir:same&&c.dir==='asc'?'desc':'asc'};const f=_gi('novaFilter');render(page,f?f.value:'');const nb=document.querySelector('th [data-sort="'+k+'"]');if(nb)nb.focus()}));
+ document.querySelectorAll('th [data-sort]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sort,c=window.__novaSort||{};const same=c.key===k&&(c.page||'products')===page;window.__novaSort=same&&c.dir==='desc'?{}:{page:page,key:k,dir:same?'desc':'asc'};const f=_gi('novaFilter');render(page,f?f.value:'');const nb=document.querySelector('th [data-sort="'+k+'"]');if(nb)nb.focus()}));
  const nrows=_gi('novaRows');if(nrows&&!nrows.__kb){nrows.__kb=1;nrows.addEventListener('keydown',e=>{if((e.key==='Enter'||(e.key===' '&&e.target.hasAttribute&&e.target.hasAttribute('data-cust-row')))&&e.target.tagName==='TR'){e.preventDefault();e.target.click()}})}
  const input=_gi('novaFilter');
  const invoiceSearch=_gi('novaInvoiceSearch');
@@ -1060,7 +1060,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     if (!accountsOnDevice()) return true;   // a single-user device (no accounts) is the owner
     waiting = waiting || 1; return false;   // fail closed until the permissions load, then apply() runs again
   }
-  function hostOf(id) { return HIDE.products.indexOf(id) >= 0 ? 'products' : 'reports'; }
+  function hostOf(id) { return HIDE.products.indexOf(id) >= 0 || id === 'novaControlledRegister' ? 'products' : 'reports'; }
   function titleOf(el) { var h = el && el.querySelector('h1,h2,h3,.nova-panel-title,summary'); return h ? h.textContent.trim().replace(/\s+/g, ' ') : ''; }
   function apply() {
     queued = false;
@@ -1708,7 +1708,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
   TOOLS = window.NOVA_TOOLS = TOOLS.filter(function (t) { return !OFF[t[0]]; });
   var GROUPS = { acct: ['الحسابات', 'Accounts'], stock: ['المخزون', 'Stock'], customers: ['العملاء', 'Customers'], shift: ['الوردية', 'Shift'] };   // TOOLS-HOME
   var FIRST = { products: ['stock'], purchases: ['acct'], reports: ['acct', 'shift'], shift: ['shift', 'acct'], customers: ['customers'] };
-  var HOST_PRODUCTS = { novaStockCount: 1, novaItemLimits: 1, novaDestruction: 1, novaCustomerRequests: 1, novaShelfLabels: 1, novaFamilyAccounts: 1, novaInternalBarcodes: 1, novaOfficialPrices: 1, novaAltBarcodesCard: 1, novaGs1Card: 1 };
+  var HOST_PRODUCTS = { novaStockCount: 1, novaItemLimits: 1, novaDestruction: 1, novaCustomerRequests: 1, novaShelfLabels: 1, novaFamilyAccounts: 1, novaInternalBarcodes: 1, novaOfficialPrices: 1, novaAltBarcodesCard: 1, novaGs1Card: 1, novaControlledRegister: 1 };
   var ICO = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
   function norm(x) { return (window.novaNormAr ? window.novaNormAr(x) : String(x || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '').replace(/[آأإٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')).trim(); }   // FIND-ALL: «اعدادات» finds «الإعدادات» before any page defined novaNormAr
