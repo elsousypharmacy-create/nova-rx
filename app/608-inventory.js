@@ -170,7 +170,7 @@
   /* R48: the sort column shows clearly; the table scrolls in whole rows (no sliver under the header) */
   CSS += V + ' .nova-prod-panel .nova-sort-btn:not([data-sort-dir="none"])' + NX + '{background:#e3eefb!important;color:#0a58ad!important;font-weight:800!important;border-radius:10px}';
   CSS += V + ' .nova-prod-panel .nova-sort-btn:not([data-sort-dir="none"]) .nova-sort-ico' + NX + '{color:#0a58ad!important;stroke-width:3}';
-  CSS += V + NX + '{--nx-sh:54px;}';
+  CSS += V + NX + '{--nx-sh:44px;}';
   /* R47 #8: a sub screen starts with its own content — no stock rail/title stack above it; step numbers readable inside the discs */
   CSS += V + '[data-view="tool"]>.inv-rail' + N6 + '{display:none!important}';
   CSS += V + ' #novaStockCount .nx-steps b' + NY + '{color:#fff!important;-webkit-text-fill-color:#fff!important;text-indent:0!important;font-size:20px!important;line-height:1!important}';
@@ -209,14 +209,47 @@
   CSS += V + ' #novaStockChips .nova-stock-chip b' + S9 + '{font-size:14px!important}';
   CSS += R + ' #nxStockKnown>div' + S9 + '{font-size:14.5px!important;line-height:1.3!important;color:#1f2933!important;font-weight:500!important;opacity:1!important}' + R + ' .nx-ap' + S9 + '{font-size:14.5px!important;color:#1f2933!important}' + R + ' #nxQRes small' + S9 + '{font-size:14.5px!important;color:#1f2933!important}';
   CSS += '.nova-ic-dialog .nova-ic-sec table th' + NY + ',.nova-ic-dialog details.nx-led table th' + NY + '{font-size:14px!important;color:#3a4550!important}.nova-ic-dialog details.nx-led table th' + NY + '{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}.nova-ic-dialog [data-ic-recall]' + N6 + '{font-size:14px!important}.nova-ic-dialog .nx-sum small,.nova-ic-dialog details.nx-led .nx-ln{font-size:14px!important;color:#46515c!important}';
-  /* 7: wide screens — the navigation's outer edges line up with the stock content column (tabs share the width) */
-  CSS += 'html.nx-nav52 body .nova-nav-row>.nova-nav' + S9 + '{padding-left:var(--nx-nl,14px)!important;padding-right:var(--nx-nr,14px)!important;justify-content:space-between!important}';
-  CSS += 'html.nx-nav52 body .nova-nav>.nova-tab' + NY + ',html.nx-nav52 body .nova-nav>#novaWaBtn' + NY + '{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important}';
   /* R53 #2: zero filters white like the others, dashed border says «zero» (done above); #7: approval badge with a border, balance | expiry divider; #6: the routine pair is green (solid quantity, outlined item edit) */
   CSS += R + ' #nxAp>span' + S9 + '{display:inline-flex!important;align-items:center;min-height:34px;padding:0 12px!important;border:1px solid #b2bcc7!important;border-radius:10px!important;background:#f6f8fa!important}';
   CSS += V + ' #novaRows td.pc-stock' + S9 + '{border-left:1px solid #dfe5ec!important}' + V + ' .nova-prod-panel thead th:nth-child(5)' + S9 + '{border-left:1px solid #dfe5ec!important}';
-  CSS += V + ' #novaRows td.pc-pack' + S9 + '{overflow-wrap:normal!important;word-break:normal!important;text-align:center!important}' + V + ' #novaRows td.pc-stock .nova-stock' + S9 + '{white-space:normal!important;line-height:1.25}' + V + ' #novaRows td.pc-stock .nova-stock-n' + S9 + '{white-space:normal!important;min-width:0}';
+  CSS += V + ' #novaRows td.pc-pack' + S9 + '{overflow-wrap:normal!important;word-break:normal!important;text-align:center!important}' + V + ' #novaRows td.pc-stock .nova-stock' + S9 + '{white-space:nowrap!important}';
   CSS += 'html body .nova-ic-dialog .nx-acts .nx-e' + S9 + '{background:#fff!important;border:2px solid #15803d!important;color:#15803d!important;font-weight:700!important}html body .nova-ic-dialog .nx-acts .nx-e' + S9 + ':hover{background:#f0f9f3!important}';
+  /* ================= R54 ================= */
+  var S11 = S9 + ':not(#nx9):not(#nx10)', HD = VH + '>.nova-page-header' + S11, NV = 'html.nx-nav54 body ';
+  CSS += V + ' .nova-stock-more-bar' + S11 + ',' + V + ' .nova-stock-more-bar *' + S11 + '{font-size:13.5px!important}';
+  /* 1+6+9: one content column; row A = title (+ price date) · search · duplicates · receive; row B = filters · menu · add · approval · what is known (one line, fills the rest); table header 44px */
+  CSS += HD + '{height:44px!important;min-height:44px!important;padding:0!important;gap:12px!important;align-items:center!important}';
+  CSS += VH + '>.nova-page-header>div:first-child' + S11 + '{flex-direction:row!important;align-items:baseline!important;gap:12px!important}';
+  CSS += HD + ' h1' + S11 + '{line-height:1.2!important}';
+  CSS += HD + ' #nxPD' + S11 + '{display:block!important;font:500 13.5px/1.2 Cairo,sans-serif;color:#3d4a58;white-space:nowrap}';
+  CSS += HD + ' .nova-products-toolbar' + S11 + '{flex:1 1 0!important;min-width:0!important}';
+  CSS += HD + ' .nova-search-wrap' + S11 + '{flex:1 1 0!important;min-width:200px!important;height:44px!important}' + HD + ' #novaFilter' + S11 + '{height:44px!important;min-height:44px!important}' + HD + ' #novaFilter::placeholder{color:#5a6673!important;opacity:1!important;font-size:15px!important}' + HD + ' .inv-go-receive' + S11 + '{min-height:44px!important;height:44px!important}';
+  CSS += R + S11 + '{flex-wrap:nowrap!important;min-height:44px!important;gap:0 10px!important;margin:3px auto 3px!important}';
+  CSS += R + ' #novaStockChips' + S11 + '{gap:6px!important}' + R + ' #novaStockChips .nova-stock-chip' + S11 + '{padding:0 8px!important}';
+  CSS += R + ' .nx-mg-btn' + S11 + '{min-width:136px!important;padding:0 12px!important}' + R + ' .inv-acts>.nova-inventory-action' + S11 + '{min-width:128px!important;padding:0 14px!important}' + R + ' .nx-ap button' + S11 + '{min-width:56px!important;padding:0 10px!important}' + R + ' #nxAp>span' + S11 + '{padding:0 10px!important}';
+  CSS += R + ' #nxStockKnown,' + R + ' #nxQRes' + S11 + '{flex:1 1 0!important;min-width:0!important;min-height:44px!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 13.5px/44px Cairo,sans-serif!important;color:#2f3a46!important;flex-direction:row!important;align-items:center!important}';
+  CSS += R + ' #nxStockKnown>div,' + R + ' #nxQRes>span' + S11 + '{display:inline!important;font:500 13.5px/44px Cairo,sans-serif!important;color:#2f3a46!important}' + R + ' #nxQRes b' + S11 + '{font-size:14px;margin-inline:5px}';
+  CSS += V + ' .nova-prod-panel thead th' + S11 + '{height:44px!important}';
+  /* 8: a calm table — the default pack is in the title, «ساري» is plain text (colour only for near / expired) */
+  CSS += V + ' #novaRows td.pc-pack .nx-pl' + S11 + '{display:block;white-space:nowrap}' + V + ' #novaRows td.pc-pack[data-nx-p="d"]' + S11 + '{font-size:0!important;color:transparent!important}' + V + ' .nova-prod-panel thead th:nth-child(4)::after{content:" · علبة";font-weight:600;color:#566270}';
+  CSS += V + ' #novaRows td.pc-exp:not([data-exp-state=d30]):not([data-exp-state=d90]):not([data-exp-state=expired]) :is(.nova-exp-badge,.nova-exp-date)' + S11 + '{color:#3d4a58!important;font-weight:600!important}';
+  /* 7: a zero filter is really off (disabled), still readable */
+  CSS += V + ' #novaStockChips .nova-stock-chip[disabled]' + S11 + '{cursor:default!important;pointer-events:none}';
+  /* 2: the navigation is one pill as wide as the content column; settings inside it */
+  CSS += NV + '.nova-nav-row' + S11 + '{height:44px!important;min-height:44px!important;justify-content:center!important;overflow:visible!important}';
+  CSS += NV + '.nova-nav-row>.nova-nav' + S11 + '{flex:0 0 var(--nx-cw,1200px)!important;width:var(--nx-cw,1200px)!important;max-width:calc(100% - 28px)!important;height:44px!important;padding:0!important;gap:0!important;justify-content:stretch!important;background:#eef0f3!important;border-radius:12px!important;overflow:hidden!important}';
+  CSS += NV + '.nova-nav>:is(.nova-tab,#novaWaBtn,.nova-top-tools)' + S11 + '{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;height:44px!important;margin:0!important;background:transparent!important;border-radius:0!important}';
+  CSS += NV + '.nova-nav>.nova-tab.active' + S11 + '{background:#fff!important;border-radius:10px!important}' + NV + '.nova-nav .nova-top-tools' + S11 + '{display:flex!important}' + NV + '.nova-nav .nova-top-tools .nova-tab-gear' + S11 + '{flex:1 1 0!important;width:auto!important;min-width:0!important;height:44px!important;background:transparent!important;border-radius:0!important}';
+  /* 4: the item window — wider, balance big and shown once, ONE close (footer), print quiet, 44px checkbox, movement opens without hiding anything */
+  var DL = 'html body .nova-ic-dialog', SB = ':not(#nx0):not(#nx1):not(#nx2):not(#nx3):not(#nx4):not(#nx5):not(#nx6):not(#nx7):not(#nx8):not(#nx9)';
+  CSS += DL + SB + '{width:min(900px,94vw)!important}' + DL + ' .nova-ic-close' + SB + '{display:none!important}';
+  CSS += DL + ' .nova-ic-body>.nx-top' + SB + '{display:flex!important;gap:12px;align-items:stretch;position:sticky;top:-12px;z-index:6;margin:-12px -2px 0;padding:12px 2px 8px;background:#fff}' + DL + ' .nx-top>.nx-sum' + SB + '{flex:1 1 auto!important;margin:0!important;min-width:0;width:auto!important;max-width:none!important}' + DL + ' .nx-top>.nx-acts' + SB + '{flex:0 0 auto!important;width:360px!important;margin:0!important;align-self:stretch}';
+  CSS += DL + ' .nx-sum>span:first-child b' + SB + '{font-size:26px!important;line-height:1.1;font-weight:800}' + DL + ' .nova-ic-check.nx-eq' + SB + '{display:none!important}';
+  CSS += DL + ' .nova-ic-foot [data-ic-act="close"]' + SB + '{background:#344250!important;border-color:#344250!important;color:#fff!important;font-weight:700!important;order:1}' + DL + ' .nova-ic-foot .btn:not([data-ic-act="close"])' + SB + '{background:transparent!important;border-color:transparent!important;color:#566270!important;font-weight:500!important;box-shadow:none!important;order:2;flex:0 0 auto!important;min-width:150px}';
+  CSS += DL + ' .nx-ctl input[type=checkbox]' + SB + '{width:44px!important;height:44px!important;margin:-6px -8px!important;border:0!important;border-radius:0!important;background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 44 44\'%3E%3Crect x=\'9\' y=\'9\' width=\'26\' height=\'26\' rx=\'6\' fill=\'white\' stroke=\'%236b7785\' stroke-width=\'2.4\'/%3E%3C/svg%3E") center/44px no-repeat!important}';
+  CSS += DL + ' .nx-ctl input[type=checkbox]:checked' + SB + '{background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 44 44\'%3E%3Crect x=\'9\' y=\'9\' width=\'26\' height=\'26\' rx=\'6\' fill=\'%2315803d\' stroke=\'%2315803d\' stroke-width=\'2.4\'/%3E%3Cpath d=\'M15 22.5l5 5L29.5 17\' fill=\'none\' stroke=\'white\' stroke-width=\'3.2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") center/44px no-repeat!important}';
+  /* 5: the menu is as wide as its longest item, same right edge as its button, quiet second group */
+  CSS += R + ' .inv-mg .inv-links' + S11 + '{min-width:var(--nx-mw,136px)!important;padding:4px!important}' + R + ' .inv-mg .nx-mg-h' + S11 + '{margin:6px 4px 0!important;padding:8px 8px 2px!important;font:600 13.5px/1.2 Cairo,sans-serif!important;color:#566270!important}' + R + ' .inv-mg .nx-mg-h~*' + S11 + '{color:#4b5663!important;font-weight:500!important}';
   var cssEl = null;
   function css() { if (cssEl && cssEl.isConnected) return; cssEl = d.createElement('style'); cssEl.id = 'nx608css'; cssEl.textContent = CSS; d.head.appendChild(cssEl); }
 
@@ -326,6 +359,8 @@
       if (!last) return; var t = last.textContent, i = t.search(/ [^ ]*\s*$/); if (i > 0 && t.slice(0, i).trim()) last.textContent = t.slice(0, i) + '\u00a0' + t.slice(i + 1);
     });
   }
+  /* R54: the default pack «علبة» is said once, in the column title; only other packs / packaged labels show in the rows */
+  function packPass() { [].slice.call(d.querySelectorAll('#novaRows td.pc-pack:not([data-nx-p])')).forEach(function (td) { var tx = td.textContent.trim(), df = /^(علبة|box)$/i.test(tx); td.setAttribute('data-nx-p', df ? 'd' : 'o'); if (!df && tx.indexOf('•') > 0) { td.title = tx; td.innerHTML = tx.split('•').map(function (x) { return '<span class="nx-pl">' + E(x.trim()) + '</span>'; }).join(''); } }); }
   function expPass() {
     [].slice.call(d.querySelectorAll('#novaRows .nova-exp-badge:not([data-nx-c])')).forEach(function (b) { var st = b.getAttribute('data-exp-badge'), t0 = b.textContent.trim(), m = /(\d+)/.exec(t0); b.setAttribute('data-nx-c', '1'); if (!b.title) b.title = t0; if (st === 'd30' && m) b.textContent = m[1] + ' ' + T('يوم', 'days'); else if (st === 'd90') b.textContent = T('قريب', 'Soon'); });
   }
@@ -360,19 +395,12 @@
     var bd = dlg && dlg.querySelector('.nova-ic-body'); if (bd && bd.style.paddingBottom && !bd.querySelector('details.nx-led[open]')) bd.style.removeProperty('padding-bottom');
   }
   function ledShow() {
-    ledFit(); var dlg = d.querySelector('.nova-ic-dialog'), body = dlg && dlg.querySelector('.nova-ic-body'), det = body && body.querySelector('details.nx-led[open]'); if (!det) return;
-    var ex = body.style.paddingBottom ? (body.__nxPbx || 0) : 0;
-    var br = body.getBoundingClientRect(), st = body.scrollTop, dr = det.getBoundingClientRect(), vh = body.clientHeight, mx = body.scrollHeight - vh - ex;
-    var need = st + (dr.bottom - (br.top + vh - 6)); if (need <= st + 0.5) return;
-    var cand = [];
-    [].forEach.call(body.children, function (c) { var k = getComputedStyle(c); if (k.display === 'none' || k.position === 'absolute' || !c.getClientRects().length) return; cand.push(st + c.getBoundingClientRect().top - br.top - 6); });
-    [].forEach.call(body.querySelectorAll('.nova-ic-sec tbody tr'), function (tr) { if (tr.closest('details') || !tr.offsetParent) return; cand.push(st + tr.getBoundingClientRect().top - br.top); });
-    cand = cand.filter(function (x) { return x >= need - 0.5; }).sort(function (a, b) { return a - b; });
-    var to = cand.length ? cand[0] : Math.min(mx, st + dr.top - br.top - 6);
-    /* the whole-row stop sits a few px past the end of the scroll: lengthen the tail by exactly that much (≤ 48px) so no sliver of the batches header is left at the top edge */
-    if (to > mx + 0.5) { var def = Math.ceil(to - mx); if (def <= 48) { body.style.setProperty('padding-bottom', (parseFloat(getComputedStyle(body).paddingBottom) - ex + def) + 'px', 'important'); body.__nxPbx = def; } else to = mx; }
-    else if (ex) { body.style.removeProperty('padding-bottom'); body.__nxPbx = 0; }
-    fitBusy = true; body.scrollTop = Math.max(0, Math.round(to)); setTimeout(function () { fitBusy = false; }, 260);
+    ledFit(); var dlg = d.querySelector('.nova-ic-dialog'), body = dlg && dlg.querySelector('.nova-ic-body'), det = body && body.querySelector('details.nx-led[open]'); if (!dlg || !body) return;
+    var cur = dlg.style.getPropertyValue('--nx-h'); if (!det) { if (dlg.__nxBase) { dlg.style.setProperty('--nx-h', dlg.__nxBase); if (winHold) winHold.h = dlg.__nxBase; dlg.__nxBase = ''; } return; }
+    if (!dlg.__nxBase) dlg.__nxBase = cur;
+    dlg.style.setProperty('height', 'auto', 'important'); dlg.style.setProperty('max-height', 'none', 'important'); var nat = dlg.offsetHeight; dlg.style.removeProperty('height'); dlg.style.removeProperty('max-height');
+    var cap = Math.floor(w.innerHeight * 0.94), hh = Math.min(cap, Math.max(parseFloat(cur) || 0, Math.ceil(nat))); dlg.style.setProperty('--nx-h', hh + 'px'); if (winHold) winHold.h = hh + 'px';
+    fitBusy = true; if (nat <= cap) body.scrollTop = 0; setTimeout(function () { fitBusy = false; }, 260);
   }
   /* R50: after a scroll stops, a row cut by the sticky table header is moved to a whole-row position (no sliver) */
   var rsT = 0, rsBusy = false;
@@ -404,21 +432,29 @@
     var st = {}; try { st = JSON.parse(raw || '{}') || {}; } catch (e) { st = {}; }
     var cv = pkNeeds.cv || (pkNeeds.cv = d.createElement('canvas')), cx = cv.getContext('2d'), pack = 0, bal = 0, strip = false, seen = {};
     var pcs = getComputedStyle(pc), pad = (parseFloat(pcs.paddingLeft) || 0) + (parseFloat(pcs.paddingRight) || 0);
-    cx.font = pcs.fontStyle + ' ' + pcs.fontWeight + ' ' + pcs.fontSize + ' ' + pcs.fontFamily;
+    cx.font = pcs.fontStyle + ' ' + pcs.fontWeight + ' ' + (parseFloat(pcs.fontSize) || 14) + 'px ' + pcs.fontFamily;
     Object.keys(st).forEach(function (k) {
       var df = st[k]; if (!df || typeof df !== 'object') return; if (df.stripsPerBox > 1) strip = true;
       var t = w.novaPackagingLabel ? w.novaPackagingLabel(df) : ''; if (!t || seen[t]) return; seen[t] = 1;
-      var ws = t.split(' ').map(function (x) { return cx.measureText(x + ' ').width; }), tot = ws.reduce(function (a, b) { return a + b; }, 0), W = Math.max.apply(null, ws), ln;
-      for (; W < tot; W++) { ln = 1; var run = 0; ws.forEach(function (x) { if (run + x > W && run) { ln++; run = 0; } run += x; }); if (ln <= 3) break; }
+      var W = Math.max.apply(null, t.split('•').map(function (x) { return cx.measureText(x.trim()).width; }));
       pack = Math.max(pack, Math.ceil(W) + pad + 4);
     });
     if (strip && nn) {
       var ns = getComputedStyle(nn), chip = nn.closest('.nova-stock'), td = nn.closest('td'), tds = td ? getComputedStyle(td) : null;
       cx.font = ns.fontStyle + ' ' + ns.fontWeight + ' ' + ns.fontSize + ' ' + ns.fontFamily;
       var over = chip ? chip.getBoundingClientRect().width - nn.getBoundingClientRect().width : 44, cpad = tds ? (parseFloat(tds.paddingLeft) || 0) + (parseFloat(tds.paddingRight) || 0) : 20;
-      bal = Math.ceil(Math.max(cx.measureText('99 علبة +').width, cx.measureText('9 شريط').width) + over + cpad + 4);
+      bal = Math.ceil(cx.measureText('99 علبة + 9 شريط').width + over + cpad + 4);
     }
     pkMemo = { raw: raw, pack: pack, bal: bal }; return pkMemo;
+  }
+  var nmN = J('nx-nmn54', 0), nmSig = '';
+  function nmNeed() {
+    var flt = $('novaFilter'); if ((flt && String(flt.value || '').trim()) || (w.__novaSort && w.__novaSort.key)) return nmN || 360;
+    var rows = d.querySelectorAll('#novaRows tr'); if (rows.length < 5 || nmSig === rows.length + '') return nmN || 360; nmSig = rows.length + '';
+    var cx = (nmNeed.cv || (nmNeed.cv = d.createElement('canvas'))).getContext('2d'), ws = [], fonts = {}, td = d.querySelector('#novaRows td.pc-name'), tc = td ? getComputedStyle(td) : null;
+    [].forEach.call(rows, function (tr) { ['.nova-product-full-name', '.nova-product-en-name'].forEach(function (sel) { var el = tr.querySelector(sel); if (!el || !el.getClientRects().length) return; if (!fonts[sel]) { var cs = getComputedStyle(el); fonts[sel] = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; } cx.font = fonts[sel]; ws.push(cx.measureText(el.textContent.replace(/\s+/g, ' ').trim()).width); }); });
+    ws.sort(function (x, y) { return x - y; }); var best = ws.length ? ws[ws.length - 1] : 0;
+    var nn = Math.min(400, Math.ceil(best + (tc ? (parseFloat(tc.paddingLeft) || 0) + (parseFloat(tc.paddingRight) || 0) : 12) + 8)); if (nn > nmN) { nmN = nn; try { localStorage.setItem('nx-nmn54', String(nmN)); } catch (e) {} } return nmN || 360;
   }
   function colCal() {
     var th = [].slice.call(d.querySelectorAll('.nova-prod-panel thead th')), rows = textRows([].slice.call(d.querySelectorAll('#novaRows tr'))); if (th.length < 6 || rows.length < 5 || colFrozen) return;
@@ -440,28 +476,22 @@
     if (!colFrozen && !colCalT && rows.length > 4) { var fr = textRows(rows); if (fr.length > 4) { var T = [[], [], [], [], [], []]; fr.forEach(function (r) { [].forEach.call(r.children, function (c, i) { var x = txExt(c); if (x) T[i].push(x[1] - x[0]); }); }); colT = T.map(function (a, i) { return Math.max(medOf(a), colFlr[i]); }); var nn0 = nameNom(); if (nn0) colT[0] = nn0; colCalT = setTimeout(function () { colCalT = 0; colCal(); }, 250); } }
     /* R51: one centred content column of 1100px (the available width minus balanced margins on narrow screens); what is left over after the nominal text widths is shared EQUALLY by the six gaps, so no gap is wider than another */
     /* R52 (Nova): ≈910px centred on wide screens; below 1500px of page (1366) the table takes the whole available width (no dead side margins). The name column keeps its R51 width (names wrap exactly as in R51) */
-    var view = $('novaPageView'), vw = view ? view.clientWidth : w.innerWidth, av = view ? vw - 28 : tw, TWt = vw >= 1500 ? Math.max(700, Math.min(910, av)) : Math.max(700, av);
+    var view = $('novaPageView'), vw = view ? view.clientWidth : w.innerWidth, av = view ? vw - 28 : tw, TWt = vw >= 1500 ? Math.max(700, Math.min(1200, av)) : Math.max(700, av);
     var mn = colT.map(function (x, i) { return i === 0 ? x + 20 : Math.max(x - colO[i], hw[i - 1], i === 1 ? 124 : 0); });
     var wd = function (g) { return colR.map(function (m, i) { return Math.max(mn[i], m - colO[i] + g); }); }, sm = function (a) { return a.reduce(function (p, x) { return p + x; }, 0); };
     /* the name column R51 had (its 1100px rule) is the floor: a narrower name column wraps more English names (measured: 4 → 15 two-line names and a fragment at 246px) */
     var T51 = Math.max(700, Math.min(1100, av - 48)), l51 = 0, h51 = 600; for (var k5 = 0; k5 < 40; k5++) { var m5 = (l51 + h51) / 2; if (sm(wd(m5)) < T51) l51 = m5; else h51 = m5; }
     mn[0] = Math.max(mn[0], wd(l51)[0]) + 4; mn[5] = Math.max(mn[5], expNeed()); var pk53 = pkNeeds(); if (pk53.pack) mn[3] = Math.max(mn[3], pk53.pack); if (pk53.bal) mn[4] = Math.max(mn[4], pk53.bal);
     var out = wd(0), tot = sm(out);
-    var lo = 0; if (tot < TWt) { var hi = 600; lo = 0; for (var k = 0; k < 40; k++) { var mid = (lo + hi) / 2; if (sm(wd(mid)) < TWt) lo = mid; else hi = mid; } out = wd(lo); tot = sm(out); }
+    /* R54 (Nova): 1200px column at 1920 — the extra width goes to the name column first (up to its widest one-line name), then to the packaging / balance columns; the barcode stays at its content width */
+    if (tot < TWt) { var ex = TWt - tot, a = Math.min(ex, Math.max(0, nmNeed() - out[0])); out[0] += a; ex -= a; var bx = Math.min(ex, 120); out[3] += bx / 2; out[4] += bx / 2; ex -= bx; if (ex > 0) { out[0] += ex * 0.4; out[3] += ex * 0.2; out[4] += ex * 0.2; out[5] += ex * 0.2; } tot = sm(out); }
     if (tot > av) { var f = av / tot; out = out.map(function (x) { return x * f; }); tot = av; }
-    tot = Math.round(tot); if (view) view.style.setProperty('--nx-w', tot + 'px');
+    tot = Math.round(tot); if (view) view.style.setProperty('--nx-w', tot + 'px'); d.documentElement.style.setProperty('--nx-cw', tot + 'px');
     out.forEach(function (v, i) { th[i].style.setProperty('width', (v / tot * 100).toFixed(2) + '%', 'important'); });
   }
   CSS += '#nxSortHint{position:absolute;z-index:3;box-sizing:border-box;height:30px;padding:0 12px;border-radius:15px;background:#e3eefb;color:#0a3f7a;font:600 14px/28px Cairo,sans-serif;white-space:nowrap;pointer-events:none;border:1px solid #b9d3f1}#nxSortHint[hidden]{display:none}#nxSortHint b{font-weight:800}';
-  /* R52 #7: on wide screens (≥1700px) the top navigation spans exactly the stock content column: its two outer edges line up with the table's edges (stock page only) */
-  function navPass(on) {
-    var de = d.documentElement, nav = d.querySelector('.nova-nav'), p = d.querySelector('.nova-prod-panel');
-    if (!(on && nav && p && w.innerWidth >= 1700 && p.getClientRects().length)) { if (de.classList.contains('nx-nav52')) de.classList.remove('nx-nav52'); return; }
-    var nr = nav.getBoundingClientRect(), pr = p.getBoundingClientRect(), tb = [].slice.call(nav.querySelectorAll('.nova-tab,a,button')).filter(function (e) { var q = e.getBoundingClientRect(); return q.width > 4 && q.top < 60 && e.getClientRects().length; }), tl = tb.length ? Math.min.apply(null, tb.map(function (e) { return e.getBoundingClientRect().left; })) : nr.left, tr2 = tb.length ? Math.max.apply(null, tb.map(function (e) { return e.getBoundingClientRect().right; })) : nr.right, pl = parseFloat(nav.style.getPropertyValue('--nx-nl')) || 14, pR = parseFloat(nav.style.getPropertyValue('--nx-nr')) || 14,
-      l = Math.max(0, Math.round(pl + (pr.left - tl))) + 'px', r = Math.max(0, Math.round(pR + (tr2 - pr.right))) + 'px';
-    if (nav.style.getPropertyValue('--nx-nl') !== l) nav.style.setProperty('--nx-nl', l); if (nav.style.getPropertyValue('--nx-nr') !== r) nav.style.setProperty('--nx-nr', r);
-    if (!de.classList.contains('nx-nav52')) { de.classList.add('nx-nav52'); if (!navPass.again) { navPass.again = 1; navPass(on); navPass.again = 0; } } else if (!navPass.again && (l !== pl + 'px' || r !== pR + 'px')) { navPass.again = 1; navPass(on); navPass.again = 0; }
-  }
+  /* R54: stock page ≥1200px — the navigation is ONE pill (settings inside) exactly as wide as the content column (--nx-cw, set with the table width) */
+  function navPass(on) { var de = d.documentElement, ok = !!(on && w.innerWidth >= 1200); if (de.classList.contains('nx-nav54') !== ok) de.classList.toggle('nx-nav54', ok); }
   w.addEventListener('resize', function () { sched(); });
   var totals = {};
   function railPass() {
@@ -488,21 +518,23 @@
       var tx = b.textContent.trim();
       if (!qNow && /^[\d\u0660-\u0669.,\u066c]+$/.test(tx)) { totals[k] = tx; }
       if (totals[k] != null && b.getAttribute('data-nx-tot') !== totals[k]) b.setAttribute('data-nx-tot', totals[k]);
-      var zr = /^[0\u0660]+$/.test(tx) && !ch.classList.contains('active') ? '1' : '0'; if (ch.getAttribute('data-nx-zero') !== zr) ch.setAttribute('data-nx-zero', zr);
+      var zr = /^[0\u0660]+$/.test(tx) && !ch.classList.contains('active') ? '1' : '0'; if (ch.getAttribute('data-nx-zero') !== zr) ch.setAttribute('data-nx-zero', zr); var dz = zr === '1'; if (ch.disabled !== dz) { ch.disabled = dz; if (dz) ch.title = T('مفيش حالات — الفلتر مقفول', 'Nothing here — filter off'); else ch.removeAttribute('title'); }
+      if (!ch.__nxw) { var cs = getComputedStyle(ch), bs = getComputedStyle(b), cx = (railPass.cv || (railPass.cv = d.createElement('canvas'))).getContext('2d'); cx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; var lw = cx.measureText(ch.textContent.replace(b.textContent, '').trim()).width; cx.font = bs.fontStyle + ' ' + bs.fontWeight + ' ' + bs.fontSize + ' ' + bs.fontFamily; var wch = Math.ceil(lw + cx.measureText(k === 'all' ? '88,888' : '888').width + 6 + (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + 4); if (wch > 40) { ch.__nxw = wch; ch.style.setProperty('min-width', wch + 'px', 'important'); } }
     });
     var qr = $('nxQRes'); if (!qr) { qr = d.createElement('div'); qr.id = 'nxQRes'; qr.setAttribute('role', 'status'); rail.appendChild(qr); }
     var actC = d.querySelector('#novaStockChips .nova-stock-chip.active b'), nn = actC ? actC.textContent.trim() : '', qq = qNow ? String(flt.value).trim() : '';
-    var qh = qNow ? ('<span>' + T('نتيجة البحث:', 'Search results:') + '<b>' + E(/^0$|^٠$/.test(nn) || !nn ? '0' : nn) + '</b>' + T('صنف', 'items') + '</span><small>' + T('كل الأرقام فوق داخل نتيجة البحث', 'All the numbers above are inside the search result') + '</small>') : '';
+    var qh = qNow ? ('<span>' + T('نتيجة البحث:', 'Search results:') + '<b>' + E(/^0$|^٠$/.test(nn) || !nn ? '0' : nn) + '</b>' + T('صنف · الأرقام فوق داخل البحث', 'items · the numbers above are inside the search') + '</span>') : '';
     if (qr.__h !== qh) { qr.__h = qh; qr.innerHTML = qh; }
     apBadge(rail); layMenu();
   }
   /* R51: the status strip is two quiet lines — the price date, then what is known — without repeating the total in every line (the full wording stays in the tooltip) */
   function knownPass() {
-    var kn = $('nxStockKnown'); if (!kn) return; var dt = kn.getAttribute('data-t') || ''; if (!dt || kn.getAttribute('data-nx-k') === dt && kn.children.length === 2) return;
+    var kn = $('nxStockKnown'); if (!kn) return; var dt = kn.getAttribute('data-t') || ''; if (!dt || kn.getAttribute('data-nx-k') === dt && kn.children.length === 1 && $('nxPD')) return;
     var ls = dt.split('\n'); if (ls.length < 3) return;
     var re = /([\d\u0660-\u0669][\d\u0660-\u0669.,\u066c]*)\s*(?:من|of)\s/, a = re.exec(ls[1]), b = re.exec(ls[2]); if (!a || !b) return;
     kn.setAttribute('data-nx-k', dt); kn.title = dt.replace(/\n/g, ' · ');
-    kn.innerHTML = '<div>' + E(ls[0]) + '</div><div>' + E(T('رصيد معروف لـ ', 'Stock known for ')) + '<b>' + E(a[1]) + '</b>' + E(T(' صنف · صلاحية معروفة لـ ', ' items · expiry known for ')) + '<b>' + E(b[1]) + '</b>' + E(T(' صنف', ' items')) + '</div>';
+    var tt = d.querySelector('#novaPageView > .nova-page-header > div:first-child'), pd = $('nxPD'); if (tt) { if (!pd) { pd = d.createElement('div'); pd.id = 'nxPD'; tt.appendChild(pd); } if (pd.textContent !== ls[0]) pd.textContent = ls[0]; }
+    kn.innerHTML = '<div>' + E(T('رصيد معروف: ', 'Stock known: ')) + '<b>' + E(a[1]) + '</b>' + E(T(' صنف · صلاحية: ', ' items · expiry: ')) + '<b>' + E(b[1]) + '</b>' + E(T(' صنف', ' items')) + '</div>';
   }
   function apBadge(rail) {
     var s = K() && K().sess ? K().sess() : null, ap = s && s.shAp ? s.shAp : '', el = $('nxAp');
@@ -568,7 +600,7 @@
     if (!body.__nxSc) { body.__nxSc = 1; var stT = 0; body.addEventListener('scroll', function () { if (!fitBusy) body.style.marginBottom = ''; clearTimeout(stT); stT = setTimeout(function () { fitRows(body, dlg); }, 140); }); }
     if (!dlg.__nxO) { dlg.__nxO = 1; new MutationObserver(sched).observe(dlg, { childList: true }); }
     var ctl0 = dlg.querySelector('.nx-sum .nx-ctl'); if (ctl0) dlg.insertBefore(ctl0, body);
-    [].slice.call(dlg.querySelectorAll('.nx-sum, .nx-acts')).forEach(function (n) { n.remove(); });
+    [].slice.call(dlg.querySelectorAll('.nx-sum, .nx-acts, .nx-top')).forEach(function (n) { n.remove(); });
     var adj = foot.querySelector('[data-ic-act="open-adj"]'), edt = foot.querySelector('[data-ic-act="open-edit"]'), working = !!dlg.querySelector('#nova-ic-adj-sec, #nova-ic-edit-sec');
     /* the summary: balance + nearest expiry + lots */
     var onhand = dlg.querySelector('[data-ic-onhand]'), lotRows = [].slice.call(dlg.querySelectorAll('.nova-ic-sec table tbody tr')), exp = '';
@@ -590,7 +622,7 @@
     if (wsec) {
       var bt = wsec.querySelector('.nova-ic-adj-btns'), fm0 = wsec.querySelector('form');
       if (bt) { if (fm0 && fm0.id) [].slice.call(bt.querySelectorAll('[type=submit]')).forEach(function (b0) { b0.setAttribute('form', fm0.id); }); bt.classList.add('nx-fbar'); dlg.appendChild(bt); }
-      var hn = d.createElement('p'); hn.className = 'nx-hid'; hn.textContent = T('التشغيلات والحركة بيرجعوا بعد الحفظ أو الإلغاء', 'Lots and movement come back after saving or cancelling'); body.appendChild(hn);
+      if (fm0 && !fm0.__nxI) fm0.__nxI = fvals(fm0); var hn = d.createElement('p'); hn.className = 'nx-hid'; hn.textContent = T('التشغيلات والحركة بيرجعوا بعد الحفظ أو الإلغاء', 'Lots and movement come back after saving or cancelling'); body.appendChild(hn);
     }
     if (!working && adj && edt) {
       var acts = d.createElement('div'); acts.className = 'nx-acts';
@@ -602,6 +634,8 @@
       acts.appendChild(e2); body.insertBefore(acts, sum.nextSibling);
       adj.hidden = true; edt.hidden = true; adj.setAttribute('aria-hidden', 'true'); edt.setAttribute('aria-hidden', 'true');
     }
+    /* R54: balance + the two routine buttons are ONE block pinned at the top of the window body, so opening the movement book never scrolls them away */
+    var tp = d.createElement('div'); tp.className = 'nx-top'; body.insertBefore(tp, sum); tp.appendChild(sum); var ac0 = body.querySelector(':scope>.nx-acts'); if (ac0) tp.appendChild(ac0);
     /* the table behind the window follows a saved quantity change at once */
     var bn = dlg.querySelector('.nova-ic-banner-ok');
     if (bn && /اتسجلت/.test(bn.textContent) && !bn.querySelector('.nx-bn-undo')) { var cd = codeOf(dlg), rc = cd ? lastAdj(cd) : null; if (rc) { var bu = d.createElement('button'); bu.type = 'button'; bu.className = 'nx-bn-undo'; bu.innerHTML = ICU + E(T('تراجع', 'Undo')); bu.addEventListener('click', function () { doUndo(rc, cd, bu); }); bn.appendChild(bu); if (!bn.querySelector('.nx-bn-bal')) { var oh = dlg.querySelector('[data-ic-onhand]'), bs = d.createElement('span'); bs.className = 'nx-bn-bal'; bs.innerHTML = E(T('الرصيد الحالي: ', 'Balance now: ')) + '<b>' + E(oh ? oh.textContent.trim() : '—') + '</b>'; bn.insertBefore(bs, bu); } [].slice.call(dlg.querySelectorAll('.nx-undo2')).forEach(function (n) { n.remove(); }); } }
@@ -614,6 +648,7 @@
       var nt = d.createElement('p'); nt.className = 'nx-ln'; nt.textContent = T('لو ظهر رصيد بالسالب هنا ممكن يكون لأن رصيد البداية لسه ما اتسجلش — اعمل جرد.', 'A negative balance here can mean the opening stock was never recorded — do a stock count.');
       while (ledSec.firstChild) { var ch = ledSec.firstChild; if (ch.tagName === 'H3') { ledSec.removeChild(ch); continue; } det.appendChild(ch); }
       if (neg) det.insertBefore(nt, det.children[1] || null);
+      var ck0 = det.querySelector('.nova-ic-check'), cv0 = ck0 ? [].map.call(ck0.querySelectorAll('strong'), function (x) { return x.textContent.trim(); }) : []; if (ck0 && cv0.length === 2 && cv0[0] === cv0[1]) ck0.classList.add('nx-eq');
       var cc0 = codeOf(dlg); if (ledState && ledState.code === cc0 && ledState.open) det.open = true;
       ledSec.className = ''; ledSec.appendChild(det); ledSec.parentNode.insertBefore(det, ledSec); ledSec.remove();
     }
@@ -624,6 +659,12 @@
     } else setTimeout(function () { fitRows(body, dlg); }, 80);
     if (body.querySelector('details.nx-led[open]')) setTimeout(ledShow, 120);
   }
+  /* R54: «إلغاء» on a form nobody touched closes the window at once (no extra step back to the item window) */
+  function fvals(f) { return [].map.call(f.elements, function (e) { return e.name ? e.name + '=' + (e.type === 'checkbox' ? e.checked : e.value) : ''; }).join('|'); }
+  d.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-ic-act="cancel-edit"],[data-ic-act="cancel-adj"]') : null, dl = b && b.closest('.nova-ic-dialog'), f = dl && dl.querySelector('#nova-ic-edit-form,#nova-ic-adj-form'), x = dl && dl.querySelector('.nova-ic-close');
+    if (!b || !dl || !f || !x || f.__nxI == null || f.__nxI !== fvals(f)) return; e.stopImmediatePropagation(); e.preventDefault(); x.click();
+  }, true);
   /* no movement/lot row is ever left half-cut at the bottom edge of the window */
   var keepTop = null, fitBusy = false;
   function rowTxt(t) { return t.textContent.replace(/\s+/g, ' ').trim(); }
@@ -699,7 +740,7 @@
   function pass() {
     css();
     if (invOn()) { railPass(); emptyPass(); }
-    itemPass(); winFit(); ledFit(); ctlPass(); var dl52 = d.querySelector('.nova-ic-dialog'); if (dl52) formCal(dl52); cntPass(); npPass(); if (invOn()) { expPass(); colPass(); sortHint(); namePass(); enFit(); knownPass(); navPass(true); } else { var sh0 = $('nxSortHint'); if (sh0) sh0.hidden = true; navPass(false); }
+    itemPass(); winFit(); ledFit(); ctlPass(); var dl52 = d.querySelector('.nova-ic-dialog'); if (dl52) formCal(dl52); cntPass(); npPass(); if (invOn()) { expPass(); packPass(); colPass(); sortHint(); namePass(); enFit(); knownPass(); navPass(true); } else { var sh0 = $('nxSortHint'); if (sh0) sh0.hidden = true; navPass(false); }
     var dlgNow = d.querySelector('.nova-ic-dialog');
     if (dlgNow) { hadDlg = true; if (ledT) { clearTimeout(ledT); ledT = 0; } }
     else {

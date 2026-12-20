@@ -111,3 +111,6 @@ html body #inputFixedDiscount:not(#hg0#hg1#hg2#hg3#hg4),html body #inputPercentD
 html:not([data-nova-theme=dark]) #emptyInvoiceState>div:not([class]):not([id]):not(#hg0#hg1#hg2#hg3#hg4){color:#4f5a66}
 html:not([data-nova-theme=dark]) #emptyInvoiceState #emptyInvoiceSub:not(#hg0#hg1#hg2#hg3#hg4){opacity:1;color:#5b6672}
 #novaStockChips .nova-stock-chip.active b:not(#hg0#hg1#hg2#hg3#hg4){opacity:1}
+#novaUpdBar{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 6px 4px 16px;border:1px solid #c9d3de;border-radius:14px;background:#fff;color:#1d1d1f;box-shadow:0 6px 24px rgba(16,24,40,.18);font:600 15px/1.2 Cairo,sans-serif;direction:rtl}
+#novaUpdBar button{min-height:44px;min-width:88px;padding:0 18px;border:0;border-radius:10px;background:#15803d;color:#fff;font:700 15px Cairo,sans-serif;cursor:pointer}
+@media(max-width:900px){#novaUpdBar{bottom:76px}}

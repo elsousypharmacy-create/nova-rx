@@ -43,28 +43,18 @@ window.addEventListener('nova:lang-change', function () { setTimeout(function ()
 
 function initAutoUpdate() {
 if (!('serviceWorker' in navigator)) return;
-var sw = navigator.serviceWorker, hadController = !!sw.controller, pending = false, lastInput = Date.now();
-['pointerdown', 'keydown', 'input'].forEach(function (ev) { document.addEventListener(ev, function () { lastInput = Date.now(); }, true); });
-function visibleDialog() {
-var d = document.querySelectorAll('[role=dialog],.modal,.modal-overlay,#checkoutModal');
-for (var i = 0; i < d.length; i++) { var r = d[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0 && getComputedStyle(d[i]).visibility !== 'hidden') return true; }
-return false;
+var sw = navigator.serviceWorker, hadController = !!sw.controller;
+function bar() {
+if (document.getElementById('novaUpdBar')) return;
+var b = document.createElement('div'); b.id = 'novaUpdBar'; b.setAttribute('role', 'status');
+b.innerHTML = '<span>' + tr('فيه نسخة جديدة', 'A new version is ready') + '</span><button type="button">' + tr('حدّث', 'Update') + '</button>';
+b.querySelector('button').addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; location.reload(); });
+(document.body || document.documentElement).appendChild(b);
 }
-function safe() {
-try {
-var page = document.body.dataset.activePage || '';
-if (page && page !== 'sale' && page !== 'pos') return false;
-if (window.novaCartItems && window.novaCartItems().length) return false;
-if (visibleDialog()) return false;
-return Date.now() - lastInput > 60000 || document.visibilityState === 'hidden';
-} catch (e) { return false; }
-}
-function tryReload() { if (pending && safe()) { pending = false; location.reload(); } }
-sw.addEventListener('controllerchange', function () { if (!hadController) { hadController = true; return; } pending = true; tryReload(); });
+sw.addEventListener('controllerchange', function () { if (!hadController) { hadController = true; return; } bar(); });
 function check() { try { sw.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {}); } catch (e) { } }
 setInterval(check, 30 * 60 * 1000);
-setInterval(tryReload, 15000);
-document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); else tryReload(); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
 }
 
 function txt(id) { var e = document.getElementById(id); return e ? e.textContent.trim() : ''; }
