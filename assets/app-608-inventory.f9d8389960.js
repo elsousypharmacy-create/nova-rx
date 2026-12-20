@@ -26,19 +26,20 @@ CSS += VH + '>*' + N6 + '{max-width:' + W + '!important;margin-inline:auto!impor
 CSS += VH + '>.nova-page-header' + N6 + '{order:0}' + VH + '>.nova-prod-panel' + N6 + '{order:2}' + VH + '>.nova-stock-more-bar' + N6 + '{order:3}';
 CSS += R + N6 + '{position:relative!important;order:1;display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:10px 12px!important;height:auto!important;max-height:none!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;border:0!important;border-radius:0!important;background:transparent!important;padding:0!important;margin:0 auto 12px!important;box-shadow:none!important;overflow:visible!important;transform:none!important}';
 CSS += R + ' .inv-h' + NX + '{display:none!important}';
+CSS += '@media(min-width:1280px){' + R + N6 + '{min-height:68px}}';
 CSS += R + ' #novaStockChips' + N6 + '{order:1;display:flex!important;flex-direction:row!important;flex-wrap:nowrap;gap:8px!important;flex:0 0 auto;margin:0!important}';
 CSS += R + ' #novaStockChips .nova-stock-chip' + N6 + '{height:44px!important;min-height:44px!important;width:auto!important;min-width:0;padding:0 16px!important;justify-content:center;white-space:nowrap;font-size:15px!important}';
 CSS += R + '[data-nxq="1"] .nova-stock-chip b[data-nx-tot]' + N6 + '{font-size:0!important}';
 CSS += R + '[data-nxq="1"] .nova-stock-chip b[data-nx-tot]' + N6 + '::after{content:attr(data-nx-tot);font-size:15px;font-weight:700}';
-CSS += R + '::after{content:"";order:5;flex:0 0 100%;height:0}';
+CSS += '@media(max-width:1279px){' + R + '::after{content:"";order:5;flex:0 0 100%;height:0}}';
 CSS += R + '[data-nxq="1"] #nxStockKnown' + N6 + '{display:none!important}';
-CSS += R + ' #nxQRes' + N6 + '{order:9;flex:0 1 auto;min-width:0;display:none;align-items:center;min-height:44px;font:600 14px/1.6 Cairo,sans-serif;color:#3f4a56}';
+CSS += R + ' #nxQRes' + N6 + '{order:9;flex:1 1 280px;min-width:0;display:none;align-items:center;min-height:44px;font:700 16px/1.5 Cairo,sans-serif;color:#2f3a46}';
 CSS += R + '[data-nxq="1"] #nxQRes' + N6 + '{display:flex}';
-CSS += R + ' #nxQRes b{font-weight:800;color:#1d1d1f;margin-inline:6px}';
-CSS += R + ' .nx-mg-btn' + N6 + '{order:2;width:auto!important;min-width:210px;flex:none}';
+CSS += R + ' #nxQRes b{font-weight:800;color:#1d1d1f;margin-inline:6px;font-size:18px}';
+CSS += R + ' .nx-mg-btn' + N6 + '{order:2;width:auto!important;min-width:190px;flex:none}';
 CSS += R + ' .inv-acts' + N6 + '{order:3;position:static!important;margin:0!important;padding:0!important;background:transparent!important;flex:none;width:auto!important}';
-CSS += R + ' .inv-acts>.nova-inventory-action' + N6 + '{background:#15803d!important;border-color:#15803d!important;color:#fff!important;height:48px!important;min-height:48px!important;width:auto!important;min-width:170px;padding:0 24px!important}';
-CSS += R + ' #nxStockKnown' + N6 + '{order:9;flex:0 1 auto;min-width:0;min-height:44px;align-items:center;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;line-height:1.7;color:#3f4a56;padding:0}';
+CSS += R + ' .inv-acts>.nova-inventory-action' + N6 + '{background:#15803d!important;border-color:#15803d!important;color:#fff!important;height:48px!important;min-height:48px!important;width:auto!important;min-width:150px;padding:0 22px!important}';
+CSS += R + ' #nxStockKnown' + N6 + '{order:9;flex:1 1 280px;min-width:0;min-height:44px;align-items:center;display:flex;flex-wrap:wrap;gap:0 18px;font-size:15px;line-height:1.5;color:#2f3a46;padding:0}';
 CSS += R + ' #nxStockKnown>div' + N6 + '{display:inline;padding:0;margin:0}';
 CSS += R + '[data-nxe="1"] #nxStockKnown' + N6 + '{visibility:hidden}';
 CSS += R + ' .inv-mg' + NX + '{display:none!important}';
@@ -68,8 +69,10 @@ CSS += '#nxDupModal .nx-dm{width:min(640px,92vw);max-height:80vh;overflow:auto;b
 CSS += '#nxDupModal h2{margin:0 0 4px;font:800 20px/1.3 Cairo,sans-serif}#nxDupModal p{margin:0 0 10px;color:#566270;font:500 14px/1.5 Cairo,sans-serif}';
 CSS += '#nxDupModal .nx-dg{padding:10px 0;border-top:1px solid #eef0f3;font:500 14.5px/1.7 Cairo,sans-serif}#nxDupModal .nx-dg small{display:block;color:#566270;font-size:13px}';
 CSS += '#nxDupModal .nx-dh{color:#566270;font-size:13.5px;margin-bottom:6px}#nxDupModal .nx-di{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 12px;margin:6px 0;border:1px solid #e2e6ec;border-radius:12px;background:#f8fafb}#nxDupModal .nx-dn{min-width:0}#nxDupModal .nx-dn b{display:block;font-weight:700;color:#1d1d1f}#nxDupModal .nx-do{flex:none;min-height:44px;min-width:110px;padding:0 16px;border:1px solid #15803d;border-radius:10px;background:#15803d;color:#fff;font:700 14.5px Cairo,sans-serif;cursor:pointer}#nxDupModal .nx-dx{display:flex;min-height:48px;min-width:96px;margin-top:12px;align-items:center;justify-content:center;border:1px solid #dde2e8;border-radius:12px;background:#fff;color:#1d1d1f;font:700 15px Cairo,sans-serif;cursor:pointer}';
-CSS += V + ' #novaRows>tr:not(#a0#a1#a2#a3#a4#a5#a6#a7){height:44px!important}';
+CSS += V + ' #novaRows>tr:not(#a0#a1#a2#a3#a4#a5#a6#a7){height:56px!important}';
+CSS += V + ' #novaRows>tr>td' + NX + '{padding-top:6px!important;padding-bottom:6px!important}';
 CSS += V + ' .nova-prod-panel thead th' + NX + '{height:48px!important}';
+CSS += V + ' .nova-prod-panel thead' + NX + '{position:sticky;top:0;z-index:4;background:#eef1f5!important}' + V + ' .nova-prod-panel thead th' + NX + '{position:sticky!important;top:0!important;z-index:4!important;background-color:#eef1f5!important;background-image:none!important;opacity:1!important;box-shadow:0 1px 0 #d5dbe2}';
 CSS += V + ' .nova-prod-panel .nova-sort-btn' + NX + '{min-height:44px!important;height:44px!important;min-width:44px}';
 CSS += V + ' #novaRows mark.nova-hl,' + V + ' #novaRows .nova-hl' + NX + '{background:transparent!important;color:inherit!important;font-weight:800!important;padding:0!important;border-radius:0!important;box-shadow:inset 0 -2px 0 rgba(217,119,6,.5)}';
 CSS += V + ' td.pc-bar' + NY + ':not(#nx5):not(#nx6)' + '{width:auto!important;white-space:nowrap!important;font-size:13.5px!important;color:#4b5662!important;font-variant-numeric:tabular-nums;letter-spacing:0}';
@@ -82,6 +85,8 @@ CSS += V + ' #novaFilterClear:hover' + NY + '{background-color:#d5dbe2!important
 CSS += R + ' .nx-ap button' + NX + '{height:44px!important;min-height:44px!important}';
 [38, 15, 12, 8, 8, 8].forEach(function (pc, i) { CSS += V + ' .nova-prod-panel thead th:nth-child(' + (i + 1) + ')' + NX + '{width:' + pc + '%!important}'; });
 CSS += V + ' #novaRows td.pc-name' + NX + '{white-space:normal!important;overflow-wrap:anywhere}';
+CSS += V + ' #novaRows td:not(.pc-name),' + V + ' .nova-prod-panel thead th:not(:first-child)' + NX + '{padding-inline:10px!important}';
+CSS += V + ' #novaRows td.pc-pack' + NX + '{white-space:normal!important;overflow-wrap:anywhere}';
 CSS += V + ' #novaRows .nova-product-full-name' + NY + '{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block}';
 CSS += V + ' .nova-prod-panel table' + NX + '{table-layout:auto;width:100%}';
 CSS += V + ' .nova-muted[data-lot-count]' + NX + '{font-size:12.5px!important;color:#4b5662!important;opacity:1!important}';
@@ -118,6 +123,18 @@ CSS += '#novaStockCount.nx-cnt .nsc-head{display:flex;align-items:center;justify
 CSS += '#novaStockCount.nx-cnt .nsc-btn{min-height:48px;padding:0 24px;font-size:16px}';
 CSS += '#novaStockCount.nx-cnt .nsc-intro{font-size:15px;line-height:1.7;color:#344250;margin:4px 0 16px}';
 CSS += '#novaStockCount .nx-ls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}#novaStockCount .nx-ls>div{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:132px;padding:16px 18px;border-radius:14px;background:#f3f6f9}#novaStockCount .nx-ls small{font:600 13.5px Cairo,sans-serif;color:#566270}#novaStockCount .nx-ls b{font:800 24px/1.2 Cairo,sans-serif;color:#1d1d1f;font-variant-numeric:tabular-nums}#novaStockCount .nx-ls span{font:500 13px/1.4 Cairo,sans-serif;color:#566270}';
+CSS += '.nova-ic-dialog .nx-sum>.nx-ctl{border:0!important;background:transparent!important;box-shadow:none!important;margin:0 0 0 0!important;margin-inline-start:auto!important;padding:0!important;min-height:44px;flex:0 1 auto;flex-wrap:wrap}.nova-ic-dialog .nx-sum>.nx-ctl input[type=text]{min-height:44px;font:500 15px Cairo,sans-serif}';
+CSS += '.nova-ic-dialog .nx-sum' + NY + '{padding:8px 14px!important;gap:6px 28px!important}';
+CSS += '.nova-ic-dialog .nova-ic-body>*' + NY + '{flex-shrink:0}.nova-ic-dialog .nova-ic-body' + NY + '{gap:10px!important;padding-top:12px!important}.nova-ic-dialog .nx-acts{margin:0!important}.nova-ic-dialog .nx-sum{margin:0!important}';
+CSS += '.nova-ic-dialog .nova-ic-sec table' + NY + '{width:max-content!important;min-width:0!important;max-width:100%}.nova-ic-dialog .nova-ic-sec table th,.nova-ic-dialog .nova-ic-sec table td' + NY + '{padding:8px 10px!important;white-space:nowrap}';
+CSS += '.nova-ic-dialog,.nova-ic-dialog .nova-ic-body,.nova-ic-dialog .nova-ic-sec{scrollbar-width:thin;scrollbar-color:#c3ccd5 transparent}';
+CSS += '.nova-ic-dialog .nova-ic-adj-form .nova-ic-field:has(#nova-ic-lot),.nova-ic-dialog .nova-ic-adj-form .nova-ic-field:has(#nova-ic-dir){grid-column:1/-1}.nova-ic-dialog #nova-ic-dir{width:100%;min-width:0}.nova-ic-dialog #nova-ic-lot{width:100%;min-width:0;text-overflow:clip}';
+CSS += '.nova-ic-dialog .nova-ic-field label' + NY + '{font-size:14px!important;font-weight:600!important;color:#3f4a56!important}.nova-ic-dialog .nova-ic-field input,.nova-ic-dialog .nova-ic-field select' + NY + '{font-size:15px!important;min-height:44px}';
+CSS += '.nova-ic-dialog:has(.nova-ic-banner .nx-bn-undo) .nx-undo2{display:none!important}';
+CSS += '.nova-ic-dialog .nova-ic-body>.nova-ic-banner{position:sticky;top:-12px;z-index:6;box-shadow:0 4px 10px rgba(16,24,40,.12)}';
+CSS += '#novaProductModal label' + NY + '{font-size:14px!important;font-weight:600!important;color:#3f4a56!important}#novaProductModal .nx-np-h{display:block;margin:-4px 0 8px;font:500 13.5px/1.4 Cairo,sans-serif;color:#4b5662}';
+CSS += V + '[data-view="tool"]>.inv-rail' + N6 + '{display:none!important}';
+CSS += V + ' #novaStockCount .nx-steps b' + NY + '{color:#fff!important;-webkit-text-fill-color:#fff!important;text-indent:0!important;font-size:20px!important;line-height:1!important}';
 CSS += '#novaStockCount .nx-steps{display:flex;flex-direction:column;justify-content:center;flex:1 1 auto;gap:12px;margin:0 0 18px;padding:0;font:600 18px/1.6 Cairo,sans-serif;color:#344250}#novaStockCount .nx-steps>span{flex:1 1 0;display:flex;align-items:center;gap:16px;min-height:72px;max-height:170px;padding:14px 22px;border-radius:14px;background:#f6f8fa}#novaStockCount .nx-steps b{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#1d1d1f;color:#fff;font-size:20px;font-weight:800}';
 CSS += '#novaStockCount .nsc-reports{border-top:1px solid #eef0f3;padding-top:14px}#novaStockCount .nsc-reports strong{font-size:17px}#novaStockCount .nsc-report-item{min-height:48px}';
 var cssEl = null;
@@ -160,23 +177,25 @@ if (getComputedStyle(rail).direction === 'rtl') { mg.style.right = Math.round(rr
 function menuOpen(on) { var rail = d.querySelector('.inv-rail'); if (!rail) return; rail.classList.toggle('nx-mg-open', !!on); var b = $('nxMgBtn'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) placeMenu(); }
 w.addEventListener('resize', function () { if (d.querySelector('.inv-rail.nx-mg-open')) placeMenu(); });
 
-var colSig = '';
+var colSig = '', colDW = [100, 78, 36, 40, 58], colTW = 0, colFrozen = false;
 function colPass() {
-var th = [].slice.call(d.querySelectorAll('.nova-prod-panel thead th')), rows = [].slice.call(d.querySelectorAll('#novaRows tr')); if (th.length < 6 || !rows.length) return;
-var sels = ['td.pc-bar', 'td.pc-price', 'td.pc-pack', 'td.pc-stock', 'td.pc-exp'], sample = rows.slice(0, 40), ln = 0;
-var unk = ['td.pc-pack', 'td.pc-stock', 'td.pc-exp'].map(function (sel) { var u = rows.filter(function (r) { var c = r.querySelector(sel); var t = c ? c.textContent.replace(/\s+/g, '') : ''; return !t || /^[—–-]+$/.test(t); }).length; return u / rows.length >= 0.5; });
-sample.forEach(function (r) { sels.forEach(function (sl) { var c = r.querySelector(sl); ln += c ? c.textContent.length : 0; }); });
-var tbl = th[0].closest('table'), tw = tbl ? tbl.getBoundingClientRect().width : 0, sig = unk.join() + '|' + sample.length + '|' + ln + '|' + Math.round(tw); if (!tw || (sig === colSig && th[0].style.width)) return; colSig = sig;
+var th = [].slice.call(d.querySelectorAll('.nova-prod-panel thead th')), rows = [].slice.call(d.querySelectorAll('#novaRows tr')); if (th.length < 6) return;
+var tbl = th[0].closest('table'), tw = tbl ? tbl.getBoundingClientRect().width : 0; if (!tw) return;
+var sels = ['td.pc-bar', 'td.pc-price', 'td.pc-pack', 'td.pc-stock', 'td.pc-exp'], grew = 0;
+if (Math.abs(tw - colTW) > 2) { colTW = tw; colSig = ''; }
 function rw(e) { var r = d.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }
-var dw = sels.map(function (sl) { var mx = 0; sample.forEach(function (r) { var c = r.querySelector(sl); if (c) { var b = rw(c); if (b > mx) mx = b; } }); return mx; });
+var ln = 0; rows.slice(0, 60).forEach(function (r) { sels.forEach(function (sl) { var c = r.querySelector(sl); ln += c ? c.textContent.length : 0; }); });
+var sig = rows.length + '|' + ln + '|' + Math.round(tw); if (sig === colSig && th[0].style.width) return; colSig = sig;
+var flt0 = $('novaFilter'), plain = !(flt0 && String(flt0.value || '').trim()) && !(w.__novaSort && w.__novaSort.key);
+if (!colFrozen) { rows.slice(0, 60).forEach(function (r) { sels.forEach(function (sl, i) { var c = r.querySelector(sl); if (c && c.textContent.replace(/\s+/g, '').replace(/[—–-]/g, '')) { var b = rw(c); if (b > colDW[i] + 1) { colDW[i] = Math.ceil(b); grew = 1; } } }); }); if (plain && rows.length > 4) colFrozen = true; }
 var cs = getComputedStyle(th[1]), pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
 var hw = th.slice(1).map(function (h) { var hb = h.querySelector('.nova-sort-btn'); return (hb ? hb.getBoundingClientRect().width : rw(h)) + pad; });
-var bar = 15, price = 12, vals = unk.map(function (u) { return u ? 8 : 14; }), name = 100 - bar - price - vals[0] - vals[1] - vals[2];
-name = Math.max(38, Math.min(44, name));
-var restPx = tw * (100 - name) / 100, tot = function (g) { return dw.reduce(function (a, x, i) { return a + Math.max(x + g, hw[i]); }, 0); }, out;
-if (tot(0) < restPx) { var lo = 0, hi = 600, k; for (k = 0; k < 30; k++) { var mid = (lo + hi) / 2; if (tot(mid) > restPx) hi = mid; else lo = mid; } out = dw.map(function (x, i) { return Math.max(x + lo, hw[i]) / tw * 100; }); var sc = (100 - name) / out.reduce(function (a, b) { return a + b; }, 0); out = out.map(function (v) { return v * sc; }); }
-else { var cur = bar + price + vals[0] + vals[1] + vals[2], f = (100 - name) / cur; out = [bar * f, price * f, vals[0] * f, vals[1] * f, vals[2] * f]; }
-[name].concat(out).forEach(function (v, i) { th[i].style.setProperty('width', v.toFixed(2) + '%', 'important'); });
+var name = tw >= 1400 ? 44 : 40, cap = (tw >= 1400 ? 85 : 70) - pad - 8, restPx = tw * (100 - name) / 100, dw = colDW.map(function (x) { return x + pad; });
+var tot = function (g) { return dw.reduce(function (a, x, i) { return a + Math.max(x + g, hw[i]); }, 0); }, g = 0, k, lo = 0, hi = 600;
+if (tot(0) < restPx) { for (k = 0; k < 30; k++) { var mid = (lo + hi) / 2; if (tot(mid) > restPx) hi = mid; else lo = mid; } g = Math.min(lo, cap); }
+var out = dw.map(function (x, i) { return Math.max(x + g, hw[i]); }), sum = out.reduce(function (a, x) { return a + x; }, 0), left = restPx - sum;
+if (left > 0) out[4] += left; else if (left < 0) { var f = restPx / sum; out = out.map(function (x) { return x * f; }); }
+[name].concat(out.map(function (v) { return v / tw * 100; })).forEach(function (v, i) { th[i].style.setProperty('width', v.toFixed(2) + '%', 'important'); });
 }
 var totals = {};
 function railPass() {
@@ -253,6 +272,7 @@ var ledKeep = false, ledState = null, ledT = 0, hadDlg = false;
 function doUndo(rec, code, b) {
 if (!w.novaItemCard || !w.novaItemCard.adjust) return;
 var ln = rec.lines.filter(function (l) { return String(l.code) === code; }); if (b) b.disabled = true;
+var dl0 = d.querySelector('.nova-ic-dialog'), bd0 = dl0 && dl0.querySelector('.nova-ic-body'); if (bd0) keepTop = { code: code, top: bd0.scrollTop, an: anchorOf(bd0), at: Date.now() };
 w.novaItemCard.adjust({ reason: T('تراجع عن تعديل سابق', 'Undo of an earlier change'), note: String(rec.reason || ''), undoOf: rec.id, lines: ln.map(function (l) { return { key: l.key, code: l.code, name: l.name, lot: l.lot, expiry: l.expiry, qty: l.qty, cost: l.cost, dir: l.dir === 'in' ? 'out' : 'in' }; }) }).then(function () {
 pendingMsg = T('اتسجل التراجع', 'The undo was recorded'); w.novaItemCard.open(code);
 }, function (er) { if (b) { b.disabled = false; b.textContent = (er && er.message) || T('تعذر التراجع', 'Could not undo'); } });
@@ -264,8 +284,12 @@ var body = dlg.querySelector('.nova-ic-body'), foot = dlg.querySelector('.nova-i
 var sig = (dlg.querySelector('.nova-ic-title') || {}).textContent + '|' + !!dlg.querySelector('#nova-ic-adj-sec') + !!dlg.querySelector('#nova-ic-edit-sec') + '|' + !!dlg.querySelector('.nova-ic-banner');
 if (dlg.querySelector('.nx-sum') && dlg.__nxS === sig) return; dlg.__nxS = sig;
 var fl = (dlg.querySelector('#nova-ic-adj-sec, #nova-ic-edit-sec') ? '1' : '0') + (dlg.querySelector('.nova-ic-banner') ? '1' : '0'), pf = dlg.__nxF; dlg.__nxF = fl;
-if (pf === undefined || (fl.charAt(0) === '1' && pf.charAt(0) !== '1') || (fl.charAt(1) === '1' && pf.charAt(1) !== '1')) { body.scrollTop = 0; dlg.scrollTop = 0; }
+var kt = keepTop && keepTop.code === codeOf(dlg) && Date.now() - keepTop.at < 8000 ? keepTop : null, formNew = fl.charAt(0) === '1' && (pf === undefined || pf.charAt(0) !== '1'), want = null;
+if (formNew) want = 0; else if (kt && fl.charAt(0) === '0') { want = kt; keepTop = null; } else if (pf === undefined) want = 0;
+dlg.__nxW = want;
+if (!body.__nxSc) { body.__nxSc = 1; var stT = 0; body.addEventListener('scroll', function () { if (!fitBusy) body.style.marginBottom = ''; clearTimeout(stT); stT = setTimeout(function () { fitRows(body, dlg); }, 140); }); }
 if (!dlg.__nxO) { dlg.__nxO = 1; new MutationObserver(sched).observe(dlg, { childList: true }); }
+var ctl0 = dlg.querySelector('.nx-sum .nx-ctl'); if (ctl0) dlg.insertBefore(ctl0, body);
 [].slice.call(dlg.querySelectorAll('.nx-sum, .nx-acts')).forEach(function (n) { n.remove(); });
 var adj = foot.querySelector('[data-ic-act="open-adj"]'), edt = foot.querySelector('[data-ic-act="open-edit"]'), working = !!dlg.querySelector('#nova-ic-adj-sec, #nova-ic-edit-sec');
 var onhand = dlg.querySelector('[data-ic-onhand]'), lotRows = [].slice.call(dlg.querySelectorAll('.nova-ic-sec table tbody tr')), exp = '';
@@ -279,7 +303,7 @@ cands.sort(function (a, b) { return a[0] - b[0]; }); exp = cands.length ? cands[
 var lotsN = lotSec ? lotSec.querySelectorAll('tbody tr').length : 0, balTxt = onhand ? onhand.textContent.trim() : '—';
 var sum = d.createElement('div'); sum.className = 'nx-sum';
 sum.innerHTML = '<span>' + T('الرصيد:', 'Balance:') + '<b dir="ltr">' + E(balTxt) + '</b></span><span>' + T('أقرب صلاحية:', 'Nearest expiry:') + '<b dir="ltr">' + E(exp || T('مش معروفة', 'unknown')) + '</b></span><span>' + T('التشغيلات:', 'Lots:') + '<b>' + lotsN + '</b></span>' + (lotsN ? '' : '<small>' + T('الرصيد ده مش متسجل بتشغيلات', 'No lots recorded') + '</small>');
-body.insertBefore(sum, body.firstChild);
+body.insertBefore(sum, body.firstChild); ctlMove(dlg);
 if (!working && adj && edt) {
 var acts = d.createElement('div'); acts.className = 'nx-acts';
 var q = d.createElement('button'); q.type = 'button'; q.className = 'btn btn-primary nx-q'; q.textContent = T('عدّل الكمية', 'Adjust quantity'); q.addEventListener('click', function () { adj.click(); });
@@ -291,7 +315,7 @@ acts.appendChild(e2); body.insertBefore(acts, sum.nextSibling);
 adj.hidden = true; edt.hidden = true; adj.setAttribute('aria-hidden', 'true'); edt.setAttribute('aria-hidden', 'true');
 }
 var bn = dlg.querySelector('.nova-ic-banner-ok');
-if (bn && /اتسجلت/.test(bn.textContent) && !bn.querySelector('.nx-bn-undo')) { var cd = codeOf(dlg), rc = cd ? lastAdj(cd) : null; if (rc) { var bu = d.createElement('button'); bu.type = 'button'; bu.className = 'nx-bn-undo'; bu.innerHTML = ICU + E(T('تراجع', 'Undo')); bu.addEventListener('click', function () { doUndo(rc, cd, bu); }); bn.appendChild(bu); } }
+if (bn && /اتسجلت/.test(bn.textContent) && !bn.querySelector('.nx-bn-undo')) { var cd = codeOf(dlg), rc = cd ? lastAdj(cd) : null; if (rc) { var bu = d.createElement('button'); bu.type = 'button'; bu.className = 'nx-bn-undo'; bu.innerHTML = ICU + E(T('تراجع', 'Undo')); bu.addEventListener('click', function () { doUndo(rc, cd, bu); }); bn.appendChild(bu); [].slice.call(dlg.querySelectorAll('.nx-undo2')).forEach(function (n) { n.remove(); }); } }
 if (bn && !bn.__nxR) { bn.__nxR = 1; var ff = $('novaFilter'); if (w.__novaProdInc) { try { w.__novaProdInc(ff ? ff.value : ''); } catch (e) {} } }
 if (!bn && pendingMsg) { var pb = d.createElement('div'); pb.className = 'nova-ic-banner nova-ic-banner-ok'; pb.setAttribute('role', 'status'); pb.textContent = pendingMsg; pendingMsg = ''; body.insertBefore(pb, body.firstChild); }
 if (ledSec) {
@@ -303,13 +327,53 @@ if (neg) det.insertBefore(nt, det.children[1] || null);
 var cc0 = codeOf(dlg); if (ledState && ledState.code === cc0 && ledState.open) det.open = true;
 ledSec.className = ''; ledSec.appendChild(det); ledSec.parentNode.insertBefore(det, ledSec); ledSec.remove();
 }
+if (dlg.__nxW != null) {
+var wv = dlg.__nxW; dlg.__nxW = null; dlg.scrollTop = 0; body.scrollTop = typeof wv === 'object' ? wv.top : wv;
+if (typeof wv === 'object' && wv.an) { var rows = rowsOf(body), same = rows.filter(function (t) { return rowTxt(t) === wv.an.txt; }), tr = same[Math.max(0, same.length - 1 - wv.an.nth)]; if (tr) body.scrollTop += (tr.getBoundingClientRect().top - body.getBoundingClientRect().top) - wv.an.off; }
+setTimeout(function () { fitRows(body, dlg); }, 60);
 }
+}
+var keepTop = null, fitBusy = false;
+function rowTxt(t) { return t.textContent.replace(/\s+/g, ' ').trim(); }
+function rowsOf(body) { return [].slice.call(body.querySelectorAll('details.nx-led tbody tr')).filter(function (t) { return !t.closest('details:not([open])') && t.offsetParent; }); }
+function anchorOf(body) {
+if (body.scrollTop <= 8) return null;
+var br = body.getBoundingClientRect(), bn = body.querySelector('.nova-ic-banner'), lo = br.top + (bn ? bn.getBoundingClientRect().height : 0), rows = rowsOf(body), i, r, txt, nth;
+for (i = 0; i < rows.length; i++) { r = rows[i].getBoundingClientRect(); if (r.height && r.top >= lo - 1 && r.bottom <= br.bottom + 1) { txt = rowTxt(rows[i]); nth = rows.slice(i + 1).filter(function (t) { return rowTxt(t) === txt; }).length; return { txt: txt, nth: nth, off: r.top - br.top }; } }
+return null;
+}
+function fitRows(body, dlg) {
+if (fitBusy || !body.isConnected) return; var foot = dlg.querySelector('.nova-ic-foot'), lim = body.getBoundingClientRect().bottom;
+if (foot) lim = Math.min(lim, foot.getBoundingClientRect().top);
+var rows = [].slice.call(body.querySelectorAll('tbody tr')), i, r, tr, st = body.scrollTop;
+for (i = 0; i < rows.length; i++) {
+tr = rows[i]; if (tr.closest('details:not([open])') || !tr.offsetParent) continue; r = tr.getBoundingClientRect();
+if (!(r.height && r.top < lim - 1 && r.bottom > lim + 1)) continue;
+var dn = r.bottom - lim, up = lim - r.top, mx = body.scrollHeight - body.clientHeight, okDn = st + dn <= mx + 1, okUp = st - up >= 0;
+fitBusy = true; setTimeout(function () { fitBusy = false; }, 260);
+if (okUp && (up <= dn || !okDn)) body.scrollTop = st - up;
+else if (okDn && (st > 14 || st + dn <= 14)) body.scrollTop = st + dn;
+else body.style.marginBottom = Math.ceil(lim - r.top) + 'px';
+return;
+}
+}
+d.addEventListener('click', function (e) {
+var t = e.target && e.target.closest ? e.target.closest('.nx-q,.nx-e,[data-ic-act="open-adj"],[data-ic-act="open-edit"]') : null; if (!t) return;
+var dlg = t.closest('.nova-ic-dialog'), b = dlg && dlg.querySelector('.nova-ic-body'); if (b) keepTop = { code: codeOf(dlg), top: b.scrollTop, an: anchorOf(b), at: Date.now() };
+}, true);
+function ctlMove(dlg) { var row = dlg.querySelector(':scope>.nx-ctl'), sm = dlg.querySelector('.nx-sum'); if (row && sm) sm.appendChild(row); }
 function ctlPass() {
 var dlg = d.querySelector('.nova-ic-dialog'); if (!dlg) return;
 var cb = dlg.querySelector('input[type=checkbox]'); if (!cb) return;
 var row = cb.closest('label') ? cb.closest('label').parentNode : cb.parentNode, note = row && row.querySelector('input[type=text]');
-if (!row || row.__nx8) { if (note && cb) note.hidden = !cb.checked; return; }
-row.__nx8 = 1; row.classList.add('nx-ctl'); if (note) { note.hidden = !cb.checked; cb.addEventListener('change', function () { note.hidden = !cb.checked; if (cb.checked) { try { note.focus(); } catch (e) {} } }); }
+if (!row || row.__nx8) { if (note && cb) note.hidden = !cb.checked; ctlMove(dlg); return; }
+row.__nx8 = 1; row.classList.add('nx-ctl'); ctlMove(dlg); if (note) { note.hidden = !cb.checked; cb.addEventListener('change', function () { note.hidden = !cb.checked; if (cb.checked) { try { note.focus(); } catch (e) {} } }); }
+}
+
+function npPass() {
+var ex = $('novaNpExp'); if (!ex || ex.__nxH) return; ex.__nxH = 1;
+var h = d.createElement('small'); h.className = 'nx-np-h'; h.textContent = T('الشهر والسنة — مثال: 03/2028 (اختار من القائمة أو اكتبهم)', 'Month and year — e.g. 03/2028 (pick or type)');
+ex.parentNode.appendChild(h); ex.setAttribute('aria-describedby', 'nxNpH'); h.id = 'nxNpH';
 }
 
 function cntPass() {
@@ -337,7 +401,7 @@ function sched() { if (!pend) pend = requestAnimationFrame(function () { pend = 
 function pass() {
 css();
 if (invOn()) { railPass(); emptyPass(); }
-itemPass(); ctlPass(); cntPass(); if (invOn()) colPass();
+itemPass(); ctlPass(); cntPass(); npPass(); if (invOn()) colPass();
 var dlgNow = d.querySelector('.nova-ic-dialog');
 if (dlgNow) { hadDlg = true; if (ledT) { clearTimeout(ledT); ledT = 0; } }
 else {

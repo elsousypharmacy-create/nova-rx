@@ -313,9 +313,9 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
   const _lim=typeof novaStockLimit==='number'?novaStockLimit:300;const shown=filteredList.slice(0,_lim);
   const nameOf=p=>{const n=String(p.name||''),m=/^(.*?)\s*\(([^()\u0600-\u06FF]*[A-Za-z][^()\u0600-\u06FF]*)\)\s*$/.exec(n);return m&&/[\u0600-\u06FF]/.test(m[1])?'<span dir="rtl" class="nova-product-full-name">'+hlq(m[1],fq)+'</span><span dir="ltr" class="nova-product-en-name">('+hlq(m[2],fq)+')</span>':'<span dir="auto" class="nova-product-full-name">'+hlq(n,fq)+'</span>'};
   const cols=[['الصنف',p=>'<td class="pc-name" data-label="الصنف">'+nameOf(p)+'</td>'],['الباركود',p=>'<td dir="ltr" class="pc-bar" data-label="الباركود">'+hlq(p.barcode,fq)+'</td>'],['السعر',p=>'<td class="pc-price" data-label="السعر">'+money(p.price)+'</td>']];
-  if(shown.some(p=>packOf(p)))cols.push(['العبوة',p=>'<td data-pack class="pc-pack" data-label="العبوة">'+(packOf(p)?esc(packOf(p)):'<span class="nova-muted" title="'+tr('غير متوفر من المصدر','Not available from the source')+'">'+'—</span>')+'</td>']);
-  const showStockCol=fAct==='all'&&!invCat&&!invSup&&!fq&&cachedMeta?cachedMeta.hasStock:shown.some(p=>stockOf(p)!=null);
-  const showExpCol=shown.some(p=>expInfo(p)!=null);
+  if(real||shown.some(p=>packOf(p)))cols.push(['العبوة',p=>'<td data-pack class="pc-pack" data-label="العبوة">'+(packOf(p)?esc(packOf(p)):'<span class="nova-muted" title="'+tr('غير متوفر من المصدر','Not available from the source')+'">'+'—</span>')+'</td>']);
+  const showStockCol=real||(fAct==='all'&&!invCat&&!invSup&&!fq&&cachedMeta?cachedMeta.hasStock:shown.some(p=>stockOf(p)!=null));
+  const showExpCol=real||shown.some(p=>expInfo(p)!=null);
   if(showStockCol)cols.push(['الرصيد',p=>{const n=stockOf(p);return n==null?'<td class="pc-stock" data-stock-state="unknown" data-label="الرصيد"><span class="nova-muted" title="'+tr('ما اتعدّش لسه — اعمل جرد أو استلام','Not counted yet — do a stock count or receive it')+'">—</span></td>':window.novaStockChip(n,p)}]);
   if(showExpCol)cols.push(['أقرب صلاحية',expBadge]);
   if(!real)cols.push(['التصنيف',p=>'<td class="pc-cat" data-label="التصنيف">'+catLbl(p.category)+'</td>']);
