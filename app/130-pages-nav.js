@@ -309,7 +309,7 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
    cachedMeta=res;withS=res.ws;noS=res.ns;
   }
   const ss=(window.__novaSort&&(window.__novaSort.page||'products')==='products')?window.__novaSort:{};
-  if(real&&!ss.key&&!fq&&fAct==='all'&&withS&&withS.length)filteredList=withS.concat(noS);
+  if(real&&!ss.key&&fAct==='all'&&withS&&withS.length)filteredList=withS.concat(noS);
   const _lim=typeof novaStockLimit==='number'?novaStockLimit:300;const shown=filteredList.slice(0,_lim);
   const nameOf=p=>{const n=String(p.name||''),m=/^(.*?)\s*\(([^()\u0600-\u06FF]*[A-Za-z][^()\u0600-\u06FF]*)\)\s*$/.exec(n);return m&&/[\u0600-\u06FF]/.test(m[1])?'<span dir="rtl" class="nova-product-full-name">'+hlq(m[1],fq)+'</span><span dir="ltr" class="nova-product-en-name">('+hlq(m[2],fq)+')</span>':'<span dir="auto" class="nova-product-full-name">'+hlq(n,fq)+'</span>'};
   const cols=[['الصنف',p=>'<td class="pc-name" data-label="الصنف">'+nameOf(p)+'</td>'],['الباركود',p=>'<td dir="ltr" class="pc-bar" data-label="الباركود">'+hlq(p.barcode,fq)+'</td>'],['السعر',p=>'<td class="pc-price" data-label="السعر">'+money(p.price)+'</td>']];

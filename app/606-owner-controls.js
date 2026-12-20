@@ -60,10 +60,10 @@
   function mgrNow() { try { var A = w.novaAuth, me = A && A.current && A.current(); return !!(me && (me.role === 'manager' || me.role === 'owner')); } catch (e) { return false; } }
   w.__nxBlind = function () { return blind(); };
   var unl = 0; // R32: an owner/manager approval opens the totals + accounts for 10 minutes (memory only: a reload or the sale screen locks them again)
-  /* R42 8: one owner / manager approval is kept for the whole shift for the OWNER SCREENS only (stock, accounts, tools...): the first entry asks, the next ones open at once. The sale screen stays locked (actions there still ask), «قفل» cancels it at once, a closed shift ends it. Per tab (sessionStorage), never a secret. */
+  /* R42 8: one owner / manager approval is kept for the whole shift for the OWNER SCREENS only (stock, accounts, tools...): the first entry asks, the next ones open at once. The sale screen stays locked (actions there still ask), «قفل» cancels it at once, a closed shift ends it. R57: kept in sessionStorage AND localStorage (a new tab / reload / restart in the same open shift is not asked again); a new shift or «قفل» clears it. Never a secret (a name). */
   var shAp = null;
   function shiftKey() { try { var s = J('nova-rx-shift-v1', {}) || {}, cl = J('nova-rx-shift-closings-v1', []), lc = Array.isArray(cl) && cl.length ? (Number(cl[cl.length - 1].at) || 0) : 0; return s.openedAt && !(Math.max(Number(s.closedAt) || 0, lc) >= Number(s.openedAt)) ? String(s.openedAt) : ''; } catch (e) { return ''; } }
-  function shOk() { var k = shiftKey(); if (!k) return false; if (!shAp) { try { shAp = JSON.parse(sessionStorage.getItem('nx-shift-ap') || 'null'); } catch (e) { shAp = null; } } return !!(shAp && shAp.sh === k); }
+  function shOk() { var k = shiftKey(); if (!k) return false; if (!shAp) { try { shAp = JSON.parse(sessionStorage.getItem('nx-shift-ap') || localStorage.getItem('nx-shift-ap') || 'null'); } catch (e) { shAp = null; } } return !!(shAp && shAp.sh === k); }
   function shOwnerScreen() { var b = d.body && d.body.dataset || {}; return (b.activePage || 'sale') !== 'sale' || purchOpen(); }
   function blind() { return !(mgrNow() || Date.now() < unl || (shOk() && shOwnerScreen())); }
   function ownerView() { // the log is for the pharmacy owner / manager (signed in, or an approval in the last 10 minutes)
@@ -207,7 +207,7 @@
     }
   };
   w.__nxG = G;
-  w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, sess: function () { return { open: !blind(), left: Math.max(0, unl - Date.now()), ap: lastAp || who(), mgr: !!mgrNow(), shAp: !mgrNow() && shOk() ? shAp.ap : '' }; }, lock: function () { unl = 0; shAp = null; try { sessionStorage.removeItem('nx-shift-ap'); } catch (e) {} sched(); } }; // R36: app/607 uses the same approvals + activity log
+  w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, sess: function () { return { open: !blind(), left: Math.max(0, unl - Date.now()), ap: lastAp || who(), mgr: !!mgrNow(), shAp: !mgrNow() && shOk() ? shAp.ap : '' }; }, lock: function () { unl = 0; shAp = null; try { sessionStorage.removeItem('nx-shift-ap'); localStorage.removeItem('nx-shift-ap'); } catch (e) {} sched(); } }; // R36: app/607 uses the same approvals + activity log
 
   /* ---------- sale record: discount kind / value + the customer's new debt (stamped just before it is saved) ---------- */
   function ledger() { try { return w.NovaCredit && w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); } catch (e) { return null; } }
@@ -410,7 +410,7 @@
     return w.novaSaleApproval.request({ title: T('اعتماد صاحب / مدير', 'Owner / manager approval'), message: T('«' + what[0] + '» للمالك أو المدير بس.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', '«' + what[1] + '» is for the owner / manager only.\nThe approver must be someone other than the current cashier.'), reason: 'owner-view' }).then(function (ap) {
       if (!ap) return false;
       unl = Date.now() + 10 * 60 * 1000; lastAp = ap.approvedBy;
-      if (shiftKey()) { shAp = { sh: shiftKey(), ap: ap.approvedBy }; try { sessionStorage.setItem('nx-shift-ap', JSON.stringify(shAp)); } catch (e) {} }
+      if (shiftKey()) { shAp = { sh: shiftKey(), ap: ap.approvedBy }; try { sessionStorage.setItem('nx-shift-ap', JSON.stringify(shAp)); localStorage.setItem('nx-shift-ap', JSON.stringify(shAp)); } catch (e) {} }
       record(['open', { r: T(what[0], what[1]), by: who(), ap: ap.approvedBy, unv: !!ap.unverified }, Date.now()]);
       sched(); return true;
     });
