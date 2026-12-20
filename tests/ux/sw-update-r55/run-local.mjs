@@ -1,0 +1,24 @@
+import { createRequire } from 'node:module'; import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+const req = createRequire(import.meta.url); const { chromium } = req('playwright');
+const BASE = 'http://nova-rx-fb1218.localhost:8767/';
+const snap = JSON.parse(readFileSync('/home/user/nova-rx/data/emergency-stock.json', 'utf8'));
+const swap = t => writeFileSync('/tmp/swt/root.txt', t);
+swap('/tmp/swt/A'); rmSync('/tmp/pw-sw54', { recursive: true, force: true });
+const W = +process.env.FB_W || 1920, H = +process.env.FB_H || 959;
+const ctx = await chromium.launchPersistentContext('/tmp/pw-sw54', { viewport: { width: W, height: H }, locale: 'ar-EG', args: ['--no-sandbox'] });
+const page = ctx.pages()[0] || await ctx.newPage();
+await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
+await page.addInitScript(() => { try { localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.NOVA_STOCK_PROBE = true; });
+const meas = () => page.evaluate(() => { const p = document.querySelector('.nova-prod-panel'); const b = document.getElementById('novaUpdBar'); const bb = b && b.querySelector('button'); const r = e => e && (q => [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)])(e.getBoundingClientRect()); return { build: document.documentElement.getAttribute('data-nx-build'), sw: !!navigator.serviceWorker.controller, page: document.body.dataset.activePage, panel: r(p), nav: r(document.querySelector('.nova-nav')), bar: r(b), btn: r(bb), barText: b && b.textContent, pos: b && getComputedStyle(b).position }; });
+await page.goto(BASE + 'index.html#sale'); await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE', null, { timeout: 30000 }); await page.waitForTimeout(4000);
+await page.locator('[data-page="products"]').first().click(); await page.waitForTimeout(900); if (await page.locator('#novaSaUser').isVisible().catch(() => false)) { await page.locator('#novaSaUser').fill('هاني'); await page.getByRole('button', { name: 'موافقة' }).first().click(); } await page.waitForTimeout(2500);
+const m0 = await meas(); console.log('A loaded (stock page)       ', JSON.stringify(m0));
+swap('/tmp/swt/B'); // deploy B
+await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
+await page.waitForSelector('#novaUpdBar', { timeout: 30000 }); await page.waitForTimeout(500);
+const m1 = await meas(); console.log('after deploy, bar shown     ', JSON.stringify(m1)); await page.screenshot({ path: 'sw55-bar-stock-' + W + '.png' });
+await page.waitForTimeout(8000); const m2 = await meas(); console.log('8s later, ignored (no reload)', JSON.stringify(m2));
+await page.locator('[data-page="sale"]').first().click().catch(() => {}); await page.waitForTimeout(1200); await page.screenshot({ path: 'sw55-bar-sale-' + W + '.png' }); console.log('sale page, bar still', JSON.stringify(await meas()));
+await Promise.all([page.waitForNavigation({ waitUntil: 'load', timeout: 30000 }), page.locator('#novaUpdBar button').click()]);
+await page.waitForTimeout(3500); console.log('after ONE click (reload)    ', JSON.stringify(await meas()));
+await ctx.close();
