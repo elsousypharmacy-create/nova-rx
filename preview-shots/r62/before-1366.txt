@@ -1,0 +1,25 @@
+  MEASURED save with window open: {"b":[233,660,900,50],"txt":"اتسجل نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 39","hits":[],"undoVis":["btn btn-secondary nx-undo2"],"vh":768,"dlg":[233,53.8,900,600]}
+PASS [item 2] window open + save: message «اتسجل نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 39» at [233,660,900,50] (window [233,53.8,900,600]) covers: []
+PASS [item 2] exactly one undo visible (["btn btn-secondary nx-undo2"])
+  MEASURED quiet note after close: {"txt":"اتسجل نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 39 — Ctrl+Z للتراجع","r":[14,4,1338,36],"sw":1336,"cw":1336,"sh":34,"ch":34,"vw":1366}
+PASS [item 2] save then immediate close: a COMPLETE note «اتسجل نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 39 — Ctrl+Z للتراجع» (scroll 1336/1336 × 34/34, inside the screen)
+  MEASURED quiet note geometry: {"r":[14,4,1338,36],"cx":683,"vw":1366,"vh":768,"bottomGap":728,"pe":"none","hits":["sale","shift","products","novaPurchasesNav","reports","settings","novaDlvTab","novaWaBtn"],"navN":12,"reachable":12,"minTop":44.5}
+FAIL [item 2] bottom centre: x centre 683 of 683, bottom gap 728px, top y 4 (nav/filters end at y 44.5); covers: ["sale","shift","products","novaPurchasesNav","reports","settings","novaDlvTab","novaWaBtn"]
+PASS [item 2] with the note visible all 12 nav/search/filter/menu elements are reachable by a real pointer (12/12)
+PASS [item 2] Ctrl+Z after the close still undoes: balance 39 → 40; note «اتسجل التراجع عن نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 40»
+  MEASURED Ctrl+Z note geometry: {"r":[14,4,1338,36],"cx":683,"vw":1366,"bottomGap":728,"txt":"اتسجل التراجع عن نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 40"}
+PASS [item 2] Ctrl+Z note (window closed) is also bottom centre: x centre 683 of 683, bottom gap 728px
+PASS [item 2] real clicks under the visible note work: typed «كون» in the search, chip «نواقص» became active («low»), note still visible (true)
+PASS [item 2] the note stays about 9 s (hid after 9183 ms from the Ctrl+Z press)
+console errors: []
+FAIL 1
+  MEASURED empty-state buttons, no search + نواقص: [{"t":"اعرض الكل","r":[676,295.2,125.3,44],"fs":"15px","fw":"700","bg":"rgb(21, 128, 61)","color":"rgb(255, 255, 255)","border":"rgb(21, 128, 61)","ratio":5,"shadow":false,"cls":"nx-pri"},{"t":"ابدأ جرد","r":[564.8,295.2,101.1,44],"fs":"15px","fw":"700","bg":"rgb(255, 255, 255)","color":"rgb(29, 29, 31)","border":"rgb(221, 226, 232)","ratio":16.8,"shadow":false,"cls":""},{"em":[29,200,1308,162.2]}]
+  MEASURED per-element max Δ: {"search":0,"dup":0,"recv":0,"chipAll":0,"chipNear":0,"chipCtl":0,"ap":0,"mgBtn":0,"add":0,"rail":0,"hdr":0,"thead":0.5}
+FAIL [item 7] «اعرض الكل» is the prominent main action (15px/700, filled rgb(21, 128, 61), 125.3x44, shadow false); «ابدأ جرد» is the calm secondary (15px/700, transparent, grey rgb(29, 29, 31), 101.1x44)
+PASS [item 7] reading order: primary first / right (x 676) then secondary (x 564.8) on one row (y 295.2 / 295.2)
+PASS [item 7] nothing else moves when «نواقص» opens this state: search, «مكرر محتمل», «استلام طلبية», chips, approver, menu, rail, header, sort row (max Δ 0.5 ≤2)
+PASS [item 7] «اعرض الكل» returns the list in one click and the screen is as before (max Δ 0.0 ≤2)
+  MEASURED near buttons (search بانادول): ["اعرض الكل:nx-pri"]
+PASS [item 7] «قريب الانتهاء» (in a search, where it is empty) has «اعرض الكل» alone as the only return — and the no-search near/low state keeps the same two-button hierarchy as «نواقص» (اعرض الكل:nx-pri)
+console errors: []
+FAIL 1

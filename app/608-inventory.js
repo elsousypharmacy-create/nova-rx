@@ -318,7 +318,7 @@
   /* ===== R58 (Nova, fast cashier) ===== */
   /* 1: nothing but the window lives in the flow of the backdrop; every note is out of flow; the quiet note sits over the top bar */
   CSS += 'html body .nova-ic-backdrop>:not(.nova-ic-dialog)' + S15 + '{position:fixed!important}';
-  CSS += '.nx-qn{position:fixed;top:4px;min-height:36px;max-height:40px;z-index:9990;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 16px;border:1px solid #7fc597;border-radius:12px;background:#ecf8f0;color:#14532d;font:600 14.5px/1.2 Cairo,sans-serif;box-shadow:0 6px 18px rgba(16,24,40,.16);pointer-events:none;white-space:normal;text-align:center}.nx-qn[hidden]{display:none}';
+  CSS += '.nx-qn{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(920px,calc(100vw - 300px));min-height:36px;z-index:9990;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 16px;border:1px solid #7fc597;border-radius:12px;background:#ecf8f0;color:#14532d;font:600 14.5px/1.2 Cairo,sans-serif;box-shadow:0 6px 18px rgba(16,24,40,.16);pointer-events:none;white-space:normal;text-align:center}.nx-qn[hidden]{display:none}';
   /* 2: the management strip keeps every name whole: items take their natural width (no shrinking to icons) */
   CSS += R + ' .inv-mg .inv-link' + S15 + ',' + R + ' .inv-mg .nova-inventory-action' + S15 + ',' + R + ' .inv-mg .nx-mg-dup' + S15 + '{flex:0 0 auto!important;width:auto!important;justify-content:center!important;min-width:max-content!important;padding:0 8px!important;gap:6px!important;height:44px!important;min-height:44px!important;font-size:14.5px!important;white-space:nowrap!important}';
   CSS += R + ' .inv-mg .nx-mgl' + S15 + '{overflow:visible!important;white-space:nowrap!important;min-width:max-content!important;max-width:none!important;text-overflow:clip!important}';
@@ -342,6 +342,8 @@
   CSS += R + ' .nx-ap b' + S15 + '{max-width:none!important;overflow:visible!important;text-overflow:clip!important;flex:none!important}' + R + ' #nxAp>span' + S15 + '{flex:none!important}' + R + ' .nx-ap' + S15 + '{flex:none!important}' + R + ' #nxApLock' + S15 + '{flex:none!important}';
   CSS += '#nxBuild' + S15 + '{left:18px!important;bottom:14px!important;font:600 12.5px/1.2 Cairo,sans-serif!important;color:#3d4753!important;background:rgba(255,255,255,.92)!important;padding:2px 8px!important;border-radius:8px!important;box-shadow:0 0 0 1px rgba(16,24,40,.08)!important}';
   CSS += R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"]' + S15 + '{background:#e4e9ee!important;border:1px solid #9aa6b2!important;color:#1f2933!important;opacity:1!important}' + R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"] b' + S15 + '{color:#1f2933!important;opacity:1!important}' + R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"][data-nx-cap]' + S15 + '::after{color:#2f3a46!important;font-weight:600!important}';
+  /* R62 (Nova): in the empty state «اعرض الكل» is the prominent main action, «ابدأ جرد» the calmer secondary — same row height, nothing else moves */
+  CSS += V + ' .nx-ec button.nx-pri' + NX + S15 + '{min-width:170px;font:800 16px Cairo,sans-serif!important;box-shadow:0 2px 6px rgba(21,128,61,.28)}' + V + ' .nx-ec button.nx-sec' + NX + S15 + '{background:transparent!important;border:1px solid #dde2e8!important;color:#5d6875!important;font:600 14px Cairo,sans-serif!important;box-shadow:none!important}';
   var cssEl = null;
   function css() { if (cssEl && cssEl.isConnected) return; cssEl = d.createElement('style'); cssEl.id = 'nx608css'; cssEl.textContent = CSS; d.head.appendChild(cssEl); }
 
@@ -688,7 +690,7 @@
     else if (key === 'low' || key === 'near') {
       var nl = key === 'low';
       msg = '<span>' + (nl ? T('نواقص', 'Shortages') : T('قريب الانتهاء', 'Near expiry')) + ': <b>' + E(cnf) + '</b>' + T(' حالة مؤكدة', ' confirmed') + (unk ? ' · <b>' + unk.toLocaleString('en-US') + '</b>' + (nl ? T(' صنف رصيده غير معروف', ' items with unknown stock') : T(' صنف صلاحيته غير معروفة', ' items with unknown expiry')) : '') + '</span><span class="nx-es">' + (nl ? T('الرصيد مش محسوب لمعظم الأصناف — ابدأ جرد عشان تتأكد.', 'Stock is not counted for most items — start a count to be sure.') : T('الصلاحية مش معروفة لمعظم الأصناف — ابدأ جرد عشان تتأكد.', 'Expiry is unknown for most items — start a count to be sure.')) + '</span>';
-      btns = '<button type="button" data-nx-all class="nx-pri">' + T('اعرض الكل', 'Show all') + '</button><button type="button" data-nx-count>' + T('ابدأ جرد', 'Start a count') + '</button>'; }
+      btns = '<button type="button" data-nx-all class="nx-pri">' + T('اعرض الكل', 'Show all') + '</button><button type="button" data-nx-count class="nx-sec">' + T('ابدأ جرد', 'Start a count') + '</button>'; }
     else { msg = T('مفيش أصناف مراقبة لسه — افتح أي صنف وعلّم «صنف مراقب» وهيظهر هنا', 'No controlled items yet — open an item and tick «Controlled» and it will show here'); btns = '<button type="button" data-nx-pick class="nx-pri">' + T('اختار صنف تعلّمه', 'Pick an item to mark') + '</button>'; }
     em.classList.add('nx-ec'); em.setAttribute('data-nx-k', kind);
     em.innerHTML = (/^<span/.test(msg) ? msg : '<span>' + (q ? E(msg) : msg) + '</span>') + '<div class="nx-ea">' + btns + '</div>';
@@ -907,8 +909,8 @@
   var qnT = 0;
   function quietNote(txt) {
     var el = $('nxQuiet'); if (!el) { el = d.createElement('div'); el.id = 'nxQuiet'; el.className = 'nx-qn'; el.setAttribute('role', 'status'); d.body.appendChild(el); }
-    var v = $('novaPageView'), h = v && v.querySelector('.nova-page-header'), r = (h || v || d.body).getBoundingClientRect();
-    el.style.left = Math.round(r.left) + 'px'; el.style.width = Math.round(r.width || innerWidth) + 'px'; el.textContent = txt; el.hidden = false; clearTimeout(qnT); qnT = setTimeout(function () { el.hidden = true; }, 9000);
+    /* R62 (Nova): the note sits at the bottom centre over the content — never over the navigation row, the search or the filters, and it never takes a click */
+    el.textContent = txt; el.hidden = false; clearTimeout(qnT); qnT = setTimeout(function () { el.hidden = true; }, 9000);
   }
   var bnrLast = null;
   function bannerPass() {

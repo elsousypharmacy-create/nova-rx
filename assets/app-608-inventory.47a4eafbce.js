@@ -265,7 +265,7 @@ CSS += R + ' .inv-mg .inv-links' + S15 + '{flex-direction:row!important;align-it
 CSS += R + ' .inv-mg .inv-link,' + R + ' .inv-mg .nova-inventory-action,' + R + ' .inv-mg .nx-mg-dup' + S15 + '{flex:1 1 auto!important;width:auto!important;min-width:0!important;justify-content:center!important;padding:0 10px!important;height:44px!important;min-height:44px!important;font-size:14.5px!important}';
 CSS += R + ' .inv-mg .nx-mgc' + S15 + '{display:none!important}' + R + ' .inv-mg .nx-mg-h' + S15 + '{flex:none!important;margin:0 6px!important;padding:0 10px!important;border-top:0!important;border-inline-start:1px solid #d3dae1!important;white-space:nowrap}';
 CSS += 'html body .nova-ic-backdrop>:not(.nova-ic-dialog)' + S15 + '{position:fixed!important}';
-CSS += '.nx-qn{position:fixed;top:4px;min-height:36px;max-height:40px;z-index:9990;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 16px;border:1px solid #7fc597;border-radius:12px;background:#ecf8f0;color:#14532d;font:600 14.5px/1.2 Cairo,sans-serif;box-shadow:0 6px 18px rgba(16,24,40,.16);pointer-events:none;white-space:normal;text-align:center}.nx-qn[hidden]{display:none}';
+CSS += '.nx-qn{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(920px,calc(100vw - 300px));min-height:36px;z-index:9990;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 16px;border:1px solid #7fc597;border-radius:12px;background:#ecf8f0;color:#14532d;font:600 14.5px/1.2 Cairo,sans-serif;box-shadow:0 6px 18px rgba(16,24,40,.16);pointer-events:none;white-space:normal;text-align:center}.nx-qn[hidden]{display:none}';
 CSS += R + ' .inv-mg .inv-link' + S15 + ',' + R + ' .inv-mg .nova-inventory-action' + S15 + ',' + R + ' .inv-mg .nx-mg-dup' + S15 + '{flex:0 0 auto!important;width:auto!important;justify-content:center!important;min-width:max-content!important;padding:0 8px!important;gap:6px!important;height:44px!important;min-height:44px!important;font-size:14.5px!important;white-space:nowrap!important}';
 CSS += R + ' .inv-mg .nx-mgl' + S15 + '{overflow:visible!important;white-space:nowrap!important;min-width:max-content!important;max-width:none!important;text-overflow:clip!important}';
 CSS += R + ' .inv-mg .inv-links' + S15 + '{justify-content:space-between!important;gap:4px!important;padding:0 8px!important}' + R + ' .inv-mg .nx-mg-h' + S15 + '{flex:0 0 auto!important;margin:0 4px!important;padding:0 8px!important;font-size:13.5px!important}';
@@ -281,6 +281,7 @@ CSS += V + ' .nx-ec>span.nx-es' + NY + S15 + '{font:500 14px/1.5 Cairo,sans-seri
 CSS += R + ' .nx-ap b' + S15 + '{max-width:none!important;overflow:visible!important;text-overflow:clip!important;flex:none!important}' + R + ' #nxAp>span' + S15 + '{flex:none!important}' + R + ' .nx-ap' + S15 + '{flex:none!important}' + R + ' #nxApLock' + S15 + '{flex:none!important}';
 CSS += '#nxBuild' + S15 + '{left:18px!important;bottom:14px!important;font:600 12.5px/1.2 Cairo,sans-serif!important;color:#3d4753!important;background:rgba(255,255,255,.92)!important;padding:2px 8px!important;border-radius:8px!important;box-shadow:0 0 0 1px rgba(16,24,40,.08)!important}';
 CSS += R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"]' + S15 + '{background:#e4e9ee!important;border:1px solid #9aa6b2!important;color:#1f2933!important;opacity:1!important}' + R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"] b' + S15 + '{color:#1f2933!important;opacity:1!important}' + R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"][data-nx-cap]' + S15 + '::after{color:#2f3a46!important;font-weight:600!important}';
+CSS += V + ' .nx-ec button.nx-pri' + NX + S15 + '{min-width:170px;font:800 16px Cairo,sans-serif!important;box-shadow:0 2px 6px rgba(21,128,61,.28)}' + V + ' .nx-ec button.nx-sec' + NX + S15 + '{background:transparent!important;border:1px solid #dde2e8!important;color:#5d6875!important;font:600 14px Cairo,sans-serif!important;box-shadow:none!important}';
 var cssEl = null;
 function css() { if (cssEl && cssEl.isConnected) return; cssEl = d.createElement('style'); cssEl.id = 'nx608css'; cssEl.textContent = CSS; d.head.appendChild(cssEl); }
 
@@ -586,7 +587,7 @@ else if (q) { msg = T('لا توجد أصناف مطابقة لبحثك', 'No it
 else if (key === 'low' || key === 'near') {
 var nl = key === 'low';
 msg = '<span>' + (nl ? T('نواقص', 'Shortages') : T('قريب الانتهاء', 'Near expiry')) + ': <b>' + E(cnf) + '</b>' + T(' حالة مؤكدة', ' confirmed') + (unk ? ' · <b>' + unk.toLocaleString('en-US') + '</b>' + (nl ? T(' صنف رصيده غير معروف', ' items with unknown stock') : T(' صنف صلاحيته غير معروفة', ' items with unknown expiry')) : '') + '</span><span class="nx-es">' + (nl ? T('الرصيد مش محسوب لمعظم الأصناف — ابدأ جرد عشان تتأكد.', 'Stock is not counted for most items — start a count to be sure.') : T('الصلاحية مش معروفة لمعظم الأصناف — ابدأ جرد عشان تتأكد.', 'Expiry is unknown for most items — start a count to be sure.')) + '</span>';
-btns = '<button type="button" data-nx-all class="nx-pri">' + T('اعرض الكل', 'Show all') + '</button><button type="button" data-nx-count>' + T('ابدأ جرد', 'Start a count') + '</button>'; }
+btns = '<button type="button" data-nx-all class="nx-pri">' + T('اعرض الكل', 'Show all') + '</button><button type="button" data-nx-count class="nx-sec">' + T('ابدأ جرد', 'Start a count') + '</button>'; }
 else { msg = T('مفيش أصناف مراقبة لسه — افتح أي صنف وعلّم «صنف مراقب» وهيظهر هنا', 'No controlled items yet — open an item and tick «Controlled» and it will show here'); btns = '<button type="button" data-nx-pick class="nx-pri">' + T('اختار صنف تعلّمه', 'Pick an item to mark') + '</button>'; }
 em.classList.add('nx-ec'); em.setAttribute('data-nx-k', kind);
 em.innerHTML = (/^<span/.test(msg) ? msg : '<span>' + (q ? E(msg) : msg) + '</span>') + '<div class="nx-ea">' + btns + '</div>';
@@ -782,8 +783,7 @@ setTimeout(function () { if (el.isConnected) el.remove(); }, 9000);
 var qnT = 0;
 function quietNote(txt) {
 var el = $('nxQuiet'); if (!el) { el = d.createElement('div'); el.id = 'nxQuiet'; el.className = 'nx-qn'; el.setAttribute('role', 'status'); d.body.appendChild(el); }
-var v = $('novaPageView'), h = v && v.querySelector('.nova-page-header'), r = (h || v || d.body).getBoundingClientRect();
-el.style.left = Math.round(r.left) + 'px'; el.style.width = Math.round(r.width || innerWidth) + 'px'; el.textContent = txt; el.hidden = false; clearTimeout(qnT); qnT = setTimeout(function () { el.hidden = true; }, 9000);
+el.textContent = txt; el.hidden = false; clearTimeout(qnT); qnT = setTimeout(function () { el.hidden = true; }, 9000);
 }
 var bnrLast = null;
 function bannerPass() {
