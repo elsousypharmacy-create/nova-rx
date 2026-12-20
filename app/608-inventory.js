@@ -318,7 +318,7 @@
   /* ===== R58 (Nova, fast cashier) ===== */
   /* 1: nothing but the window lives in the flow of the backdrop; every note is out of flow; the quiet note sits over the top bar */
   CSS += 'html body .nova-ic-backdrop>:not(.nova-ic-dialog)' + S15 + '{position:fixed!important}';
-  CSS += '.nx-qn{position:fixed;top:4px;height:36px;z-index:9990;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 16px;border:1px solid #7fc597;border-radius:12px;background:#ecf8f0;color:#14532d;font:600 14.5px/1.2 Cairo,sans-serif;box-shadow:0 6px 18px rgba(16,24,40,.16);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-qn[hidden]{display:none}';
+  CSS += '.nx-qn{position:fixed;top:4px;min-height:36px;max-height:40px;z-index:9990;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 16px;border:1px solid #7fc597;border-radius:12px;background:#ecf8f0;color:#14532d;font:600 14.5px/1.2 Cairo,sans-serif;box-shadow:0 6px 18px rgba(16,24,40,.16);pointer-events:none;white-space:normal;text-align:center}.nx-qn[hidden]{display:none}';
   /* 2: the management strip keeps every name whole: items take their natural width (no shrinking to icons) */
   CSS += R + ' .inv-mg .inv-link' + S15 + ',' + R + ' .inv-mg .nova-inventory-action' + S15 + ',' + R + ' .inv-mg .nx-mg-dup' + S15 + '{flex:0 0 auto!important;width:auto!important;justify-content:center!important;min-width:max-content!important;padding:0 8px!important;gap:6px!important;height:44px!important;min-height:44px!important;font-size:14.5px!important;white-space:nowrap!important}';
   CSS += R + ' .inv-mg .nx-mgl' + S15 + '{overflow:visible!important;white-space:nowrap!important;min-width:max-content!important;max-width:none!important;text-overflow:clip!important}';
@@ -337,6 +337,11 @@
   CSS += R + ' #novaStockChips .nova-stock-chip' + S15 + '{position:relative!important;padding-bottom:14px!important}' + R + ' #novaStockChips .nova-stock-chip[data-nx-cap]' + S15 + '::after{content:attr(data-nx-cap);position:absolute;left:0;right:0;bottom:3px;text-align:center;font:500 12px/1.2 Cairo,sans-serif;color:#4b5662;white-space:nowrap;pointer-events:none}';
   CSS += R + ' #novaStockChips .nova-stock-chip b[data-nx-qm="1"]' + S15 + '{font-size:0!important}' + R + ' #novaStockChips .nova-stock-chip b[data-nx-qm="1"]' + S15 + '::before{content:"\u061f";font-size:15px;font-weight:800;color:#1d1d1f}';
   CSS += '#nxBuild{position:fixed;left:10px;bottom:6px;z-index:5;font:500 11px/1 Cairo,sans-serif;color:#8a94a0;pointer-events:none;user-select:none;direction:ltr}body:not([data-active-page="products"]) #nxBuild{display:none}';
+  /* R61 (Nova): explicit unknown state, approver name never clipped, build name readable, disabled «0» chip readable */
+  CSS += V + ' .nx-ec>span.nx-es' + NY + S15 + '{font:500 14px/1.5 Cairo,sans-serif!important;color:#4b5662!important}' + V + ' .nx-ec>span b' + S15 + '{font-weight:800}';
+  CSS += R + ' .nx-ap b' + S15 + '{max-width:none!important;overflow:visible!important;text-overflow:clip!important;flex:none!important}' + R + ' #nxAp>span' + S15 + '{flex:none!important}' + R + ' .nx-ap' + S15 + '{flex:none!important}' + R + ' #nxApLock' + S15 + '{flex:none!important}';
+  CSS += '#nxBuild' + S15 + '{left:18px!important;bottom:14px!important;font:600 12.5px/1.2 Cairo,sans-serif!important;color:#3d4753!important;background:rgba(255,255,255,.92)!important;padding:2px 8px!important;border-radius:8px!important;box-shadow:0 0 0 1px rgba(16,24,40,.08)!important}';
+  CSS += R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"]' + S15 + '{background:#e4e9ee!important;border:1px solid #9aa6b2!important;color:#1f2933!important;opacity:1!important}' + R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"] b' + S15 + '{color:#1f2933!important;opacity:1!important}' + R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"][data-nx-cap]' + S15 + '::after{color:#2f3a46!important;font-weight:600!important}';
   var cssEl = null;
   function css() { if (cssEl && cssEl.isConnected) return; cssEl = d.createElement('style'); cssEl.id = 'nx608css'; cssEl.textContent = CSS; d.head.appendChild(cssEl); }
 
@@ -615,8 +620,10 @@
       var um = (b.getAttribute('title') || '').match(/(?:لـ|for)\s*([\d,]+)\s*(?:من|of)/), unk = um ? parseInt(um[1].replace(/,/g, ''), 10) || 0 : 0, isZ = /^[0\u0660]+$/.test(tx), qm = unk > 0 && (isZ || tx === '\u2014') ? '1' : '0';
       /* R60 (Nova): a zero that only counts the KNOWN items reads «؟», and every chip says in plain text how many items are unknown (and, in a search, that the numbers are inside it) */
       if (b.getAttribute('data-nx-qm') !== qm) b.setAttribute('data-nx-qm', qm);
-      var cap = [qNow ? T('في البحث', 'in search') : '', unk ? T('غير معروف ', 'Unknown ') + unk.toLocaleString('en-US') : ''].filter(Boolean).join(' \u00b7 '); if ((ch.getAttribute('data-nx-cap') || '') !== cap) { if (cap) ch.setAttribute('data-nx-cap', cap); else ch.removeAttribute('data-nx-cap'); }
-      var zr = isZ && !unk && !ch.classList.contains('active') ? '1' : '0'; if (ch.getAttribute('data-nx-zero') !== zr) ch.setAttribute('data-nx-zero', zr); var dz = zr === '1', tt = dz ? (qNow ? T('مفيش حالات داخل نتائج البحث — الفلتر مقفول', 'Nothing inside the search results — filter off') : T('مفيش حالات — الفلتر مقفول', 'Nothing here — filter off')) : ''; if (ch.disabled !== dz) ch.disabled = dz; if (tt) { if (ch.title !== tt) ch.title = tt; } else if (/^(مفيش حالات|Nothing )/.test(ch.title)) ch.removeAttribute('title');
+      var zr = isZ && !unk && !ch.classList.contains('active') ? '1' : '0';
+      /* R61 (Nova): a disabled «0» chip says WHY in plain text inside its own caption slot (no hover needed, the chip never grows) */
+      var cap = [qNow ? T('في البحث', 'in search') : '', unk ? T('غير معروف ', 'Unknown ') + unk.toLocaleString('en-US') : '', zr === '1' ? T('مفيش حالات', 'none') : ''].filter(Boolean).join(' \u00b7 '); if ((ch.getAttribute('data-nx-cap') || '') !== cap) { if (cap) ch.setAttribute('data-nx-cap', cap); else ch.removeAttribute('data-nx-cap'); }
+      if (ch.getAttribute('data-nx-zero') !== zr) ch.setAttribute('data-nx-zero', zr); var dz = zr === '1', tt = dz ? (qNow ? T('مفيش حالات داخل نتائج البحث — الفلتر مقفول', 'Nothing inside the search results — filter off') : T('مفيش حالات — الفلتر مقفول', 'Nothing here — filter off')) : ''; if (ch.disabled !== dz) ch.disabled = dz; if (tt) { if (ch.title !== tt) ch.title = tt; } else if (/^(مفيش حالات|Nothing )/.test(ch.title)) ch.removeAttribute('title');
       if (!ch.__nxw) { var cs = getComputedStyle(ch), bs = getComputedStyle(b), cx = (railPass.cv || (railPass.cv = d.createElement('canvas'))).getContext('2d'); cx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; var lw = cx.measureText(ch.textContent.replace(b.textContent, '').trim()).width; cx.font = bs.fontStyle + ' ' + bs.fontWeight + ' ' + bs.fontSize + ' ' + bs.fontFamily; var wch = Math.ceil(lw + cx.measureText(k === 'all' ? '88,888' : '888').width + 6 + (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + 4); if (wch > 40) { ch.__nxw = wch; if (k === 'all') ch.style.setProperty('min-width', wch + 'px', 'important'); else { /* R57: the count slot is as wide as the widest word it can show in a search («غير معروف»), so the chip never changes width */ var sw = Math.ceil(cx.measureText(T('غير معروف', 'Unknown')).width) + 2; b.style.setProperty('display', 'inline-block', 'important'); b.style.setProperty('min-width', sw + 'px', 'important'); cx.font = '500 12px ' + cs.fontFamily; var cwd = Math.ceil(cx.measureText(T('في البحث · غير معروف 8,888', 'in search \u00b7 Unknown 8,888')).width) + 14; if (cwd > 40 && k !== 'controlled') ch.style.setProperty('min-width', cwd + 'px', 'important'); b.style.setProperty('text-align', 'center', 'important'); } } }
     });
     var qr = $('nxQRes'); if (!qr) { qr = d.createElement('div'); qr.id = 'nxQRes'; qr.setAttribute('role', 'status'); rail.appendChild(qr); }
@@ -660,21 +667,31 @@
     if (!em) return;
     var act = d.querySelector('#novaStockChips .nova-stock-chip.active'), key = act ? act.getAttribute('data-stock-filter') : '';
     var q = f ? String(f.value || '').trim() : '';
-    var hid = q && key && key !== 'all', kind = em.hidden ? '' : q ? 'q:' + q + (hid ? '|' + key : '') : /^(low|near|controlled)$/.test(key) ? key : '';
+    var hid = q && key && key !== 'all';
+    /* R61 (Nova): a «low / near» chip over unknown items says BOTH numbers (confirmed + unknown) and gives ONE way back, never the generic «filter may be hiding results» */
+    var ab = act && act.querySelector('b'), um = ab ? (ab.getAttribute('title') || '').match(/(?:لـ|for)\s*([\d,]+)\s*(?:من|of)/) : null, unk = um && /^(low|near)$/.test(key) ? parseInt(um[1].replace(/,/g, ''), 10) || 0 : 0, cnf = ab && /^[\d\u0660-\u0669.,\u066c]+$/.test(ab.textContent.trim()) ? ab.textContent.trim() : '0';
+    var kind = em.hidden ? '' : q ? 'q:' + q + (hid ? '|' + key + '|' + unk + '|' + cnf : '') : /^(low|near|controlled)$/.test(key) ? key + '|' + unk + '|' + cnf : '';
     if (!kind) { if (em.classList.contains('nx-ec')) { em.classList.remove('nx-ec'); em.removeAttribute('data-nx-k'); } return; }
     if (em.getAttribute('data-nx-k') === kind && em.classList.contains('nx-ec') && em.querySelector('button')) return;
     var msg, btns;
-    if (hid) {
+    if (hid && unk) {
+      var un = unk.toLocaleString('en-US'), nr = key === 'low';
+      msg = '<span>' + (nr ? T('نواقص', 'Shortages') : T('قريب الانتهاء', 'Near expiry')) + T(' داخل بحثك «', ' inside your search «') + E(q) + T('»: ', '»: ') + '<b>' + E(cnf) + '</b>' + T(' حالة مؤكدة · ', ' confirmed · ') + '<b>' + un + '</b>' + (nr ? T(' صنف رصيده غير معروف', ' items with unknown stock') : T(' صنف صلاحيته غير معروفة', ' items with unknown expiry')) + '</span><span class="nx-es">' + T('الصفر هنا يخص الحالات المعروفة بس — مش معناه إن مفيش مشكلة.', 'The zero counts known cases only — it does not mean there is no problem.') + '</span>';
+      btns = '<button type="button" data-nx-all class="nx-pri">' + T('اعرض الكل', 'Show all') + '</button>';
+    }
+    else if (hid) {
       var fl = act.cloneNode(true); [].slice.call(fl.querySelectorAll('b')).forEach(function (n) { n.remove(); });
       msg = T('مفيش نتيجة لـ «', 'No result for «') + q + T('» تحت فلتر «', '» under the filter «') + fl.textContent.trim() + T('» — الفلتر ممكن يكون مخبّي نتائج.', '» — the filter may be hiding results.');
       btns = '<button type="button" data-nx-all class="nx-pri">' + T('اعرض الكل', 'Show all') + '</button><button type="button" data-nx-clear>' + T('امسح البحث', 'Clear search') + '</button><button type="button" data-nx-add>' + T('+ أضِف صنف', '+ Add item') + '</button>';
     }
     else if (q) { msg = T('لا توجد أصناف مطابقة لبحثك', 'No items match your search'); btns = '<button type="button" data-nx-clear>' + T('امسح البحث', 'Clear search') + '</button><button type="button" data-nx-add class="nx-pri">' + T('+ أضِف صنف', '+ Add item') + '</button>'; }
-    else if (key === 'low') { msg = T('مفيش نواقص مؤكدة لسه — الرصيد مش محسوب لمعظم الأصناف', 'No confirmed shortages yet — stock is not counted for most items'); btns = '<button type="button" data-nx-count class="nx-pri">' + T('ابدأ جرد', 'Start a count') + '</button>'; }
-    else if (key === 'near') { msg = T('مفيش أصناف قريبة الانتهاء مؤكدة لسه — الصلاحية مش معروفة لمعظم الأصناف', 'No confirmed near-expiry items yet — expiry is unknown for most items'); btns = '<button type="button" data-nx-count class="nx-pri">' + T('ابدأ جرد', 'Start a count') + '</button>'; }
+    else if (key === 'low' || key === 'near') {
+      var nl = key === 'low';
+      msg = '<span>' + (nl ? T('نواقص', 'Shortages') : T('قريب الانتهاء', 'Near expiry')) + ': <b>' + E(cnf) + '</b>' + T(' حالة مؤكدة', ' confirmed') + (unk ? ' · <b>' + unk.toLocaleString('en-US') + '</b>' + (nl ? T(' صنف رصيده غير معروف', ' items with unknown stock') : T(' صنف صلاحيته غير معروفة', ' items with unknown expiry')) : '') + '</span><span class="nx-es">' + (nl ? T('الرصيد مش محسوب لمعظم الأصناف — ابدأ جرد عشان تتأكد.', 'Stock is not counted for most items — start a count to be sure.') : T('الصلاحية مش معروفة لمعظم الأصناف — ابدأ جرد عشان تتأكد.', 'Expiry is unknown for most items — start a count to be sure.')) + '</span>';
+      btns = '<button type="button" data-nx-all class="nx-pri">' + T('اعرض الكل', 'Show all') + '</button><button type="button" data-nx-count>' + T('ابدأ جرد', 'Start a count') + '</button>'; }
     else { msg = T('مفيش أصناف مراقبة لسه — افتح أي صنف وعلّم «صنف مراقب» وهيظهر هنا', 'No controlled items yet — open an item and tick «Controlled» and it will show here'); btns = '<button type="button" data-nx-pick class="nx-pri">' + T('اختار صنف تعلّمه', 'Pick an item to mark') + '</button>'; }
     em.classList.add('nx-ec'); em.setAttribute('data-nx-k', kind);
-    em.innerHTML = '<span>' + (q ? E(msg) : msg) + '</span><div class="nx-ea">' + btns + '</div>';
+    em.innerHTML = (/^<span/.test(msg) ? msg : '<span>' + (q ? E(msg) : msg) + '</span>') + '<div class="nx-ea">' + btns + '</div>';
   }
 
   /* ---------- the item window (app/554) ---------- */
@@ -879,7 +896,7 @@
   }
 
   /* ---------- R57 (Nova, fast cashier): floating banner, drafts, keyboard ---------- */
-  function bnrPlace(el, dlg) { var r = dlg.getBoundingClientRect(); el.style.left = Math.round(r.left) + 'px'; el.style.width = Math.round(r.width) + 'px'; var h = el.offsetHeight, up = Math.round(r.top - h - 6); el.style.top = (up >= 4 || r.bottom + h + 10 > innerHeight ? Math.max(4, up) : Math.round(r.bottom + 6)) + 'px'; }
+  function bnrPlace(el, dlg) { var r = dlg.getBoundingClientRect(); el.style.left = Math.round(r.left) + 'px'; el.style.width = Math.round(r.width) + 'px'; var h = el.offsetHeight, up = Math.round(r.top - h - 6); /* R61 (Nova): the message sits BELOW the window when it fits, so it never covers the top navigation / search / filters; above only when there is no room below */ el.style.top = (r.bottom + h + 10 <= innerHeight ? Math.round(r.bottom + 6) : Math.max(4, up)) + 'px'; }
   function bnrNote(txt, kind) {
     var dlg = d.querySelector('.nova-ic-dialog'), bd = dlg && dlg.parentNode; if (!bd) return;
     [].slice.call(bd.querySelectorAll(':scope>.nx-bnr-note')).forEach(function (n) { n.remove(); });
@@ -893,9 +910,13 @@
     var v = $('novaPageView'), h = v && v.querySelector('.nova-page-header'), r = (h || v || d.body).getBoundingClientRect();
     el.style.left = Math.round(r.left) + 'px'; el.style.width = Math.round(r.width || innerWidth) + 'px'; el.textContent = txt; el.hidden = false; clearTimeout(qnT); qnT = setTimeout(function () { el.hidden = true; }, 9000);
   }
+  var bnrLast = null;
   function bannerPass() {
     var dlg = d.querySelector('.nova-ic-dialog');
-    if (!dlg) { [].slice.call(d.querySelectorAll('.nx-bnr')).forEach(function (n) { n.remove(); }); return; }
+    if (!dlg) {
+      /* R61 (Nova): a save followed by an immediate close still gets its complete confirmation (the window's own copy is gone), with the undo hint — only while that undo is still the live one */
+      if (bnrLast && Date.now() - bnrLast.at < 9000 && sessLast && sessLast.rec && sessLast.rec.id === bnrLast.id) { quietNote(bnrLast.text + T(' — Ctrl+Z للتراجع', ' — Ctrl+Z to undo')); }
+      bnrLast = null; [].slice.call(d.querySelectorAll('.nx-bnr')).forEach(function (n) { n.remove(); }); return; }
     var bd = dlg.parentNode, src = dlg.querySelector('.nova-ic-body>.nova-ic-banner');
     [].slice.call(bd.querySelectorAll(':scope>.nx-bnr:not(.nx-bnr-note)')).forEach(function (n) { if (!src || src.__nxF !== n) { if (!src) n.remove(); } else bnrPlace(n, dlg); });
     [].slice.call(bd.querySelectorAll(':scope>.nx-bnr-note')).forEach(function (n) { bnrPlace(n, dlg); });
@@ -904,8 +925,8 @@
     [].slice.call(bd.querySelectorAll(':scope>.nx-bnr-note')).forEach(function (n) { n.remove(); }); /* one message at a time */
     var el = d.createElement('div'); el.className = 'nx-bnr ' + (ok ? 'nx-bnr-ok' : 'nx-bnr-err'); el.setAttribute('role', ok ? 'status' : 'alert'); src.__nxF = el;
     if (ok && /اتسجلت التسوية/.test(raw)) { rc = code ? lastAdj(code) : null; if (rc) { var ds = adjDesc(rc, code, dlg), oh = dlg.querySelector('[data-ic-onhand]'); msg = T('اتسجل ', 'Recorded ') + ds.what + (ds.inn ? T(' في ', ' in ') : T(' من ', ' of ')) + ds.name + T(' — الرصيد ', ' — balance ') + (oh ? gn(oh.textContent.trim()) : '—'); } }
-    el.innerHTML = '<span class="nx-bnr-t">' + E(msg) + '</span>';
-    if (rc) { var dd = adjDesc(rc, code, dlg), ub = d.createElement('button'); ub.type = 'button'; ub.className = 'nx-bnr-u'; ub.title = T('تراجع عن ', 'Undo ') + dd.what + ' ' + dd.name; ub.innerHTML = ICU + '<span>' + E(T('تراجع عن ', 'Undo ') + dd.what + ' ' + dd.short) + '</span>'; ub.addEventListener('click', function () { undoAdj(rc, code, ub, true); }); el.appendChild(ub); }
+    el.innerHTML = '<span class="nx-bnr-t">' + E(msg) + '</span>'; bnrLast = ok && rc ? { text: msg, at: Date.now(), id: rc.id } : null;
+    /* R61 (Nova): the window's footer already offers the undo — the message does not repeat it */
     bd.appendChild(el); bnrPlace(el, dlg);
     if (ok) setTimeout(function () { if (el.isConnected) el.remove(); }, 9000);
   }

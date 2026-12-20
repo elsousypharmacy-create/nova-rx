@@ -1,0 +1,45 @@
+  MEASURED search before click: {"val":"بانادول","act":"all","rows":13,"emShown":false,"emText":"","emBtns":[],"emRect":null,"cap":{"low":"في البحث · غير معروف 11","near":"في البحث · غير معروف 11"}}
+  MEASURED search + نواقص: {"val":"بانادول","act":"low","rows":0,"emShown":true,"emText":"مفيش نتيجة لـ «بانادول» تحت فلتر «نواقص» — الفلتر ممكن يكون مخبّي نتائج. اعرض الكل امسح البحث + أضِف صنف","emBtns":["اعرض الكل","امسح البحث","+ أضِف صنف"],"emRect":[29,200,1308,129.2],"cap":{"low":"في البحث · غير معروف 11","near":"في البحث · غير معروف 11"}}
+FAIL [item 1] search «بانادول» + «نواقص» (chip caption said unknown 11): the state says «مفيش نتيجة لـ «بانادول» تحت فلتر «نواقص» — الفلتر ممكن يكون مخبّي نتائج. اعرض الكل امسح البحث + أضِف صنف»
+FAIL [item 1] ONE clear button «اعرض الكل» (buttons: ["اعرض الكل","امسح البحث","+ أضِف صنف"]) and no «امسح البحث»/«أضِف صنف»
+  MEASURED after اعرض الكل: {"val":"بانادول","act":"all","rows":13,"emShown":false,"emText":"","emBtns":[],"emRect":null,"cap":{"low":"في البحث · غير معروف 11","near":"في البحث · غير معروف 11"}}
+PASS [item 1] one click returns: active chip «all», rows 13, search still «بانادول»
+  MEASURED search + قريب الانتهاء: {"val":"بانادول","act":"near","rows":0,"emShown":true,"emText":"مفيش نتيجة لـ «بانادول» تحت فلتر «قريب الانتهاء» — الفلتر ممكن يكون مخبّي نتائج. اعرض الكل امسح البحث + أضِف صنف","emBtns":["اعرض الكل","امسح البحث","+ أضِف صنف"],"emRect":[29,200,1308,129.2],"cap":{"low":"في البحث · غير معروف 11","near":"في البحث · غير معروف 11"}}
+FAIL [item 1] search + «قريب الانتهاء» (caption unknown 11): «مفيش نتيجة لـ «بانادول» تحت فلتر «قريب الانتهاء» — الفلتر ممكن يكون مخبّي نتائج. اعرض الكل امسح البحث + أضِف صنف»
+PASS [item 1] near: back in one click, search kept «بانادول»
+PASS [item 1] choosing chips while searching keeps the search («بانادول») and the «في البحث» captions (في البحث · غير معروف 11)
+  MEASURED no search + نواقص: {"val":"","act":"low","rows":0,"emShown":true,"emText":"مفيش نواقص مؤكدة لسه — الرصيد مش محسوب لمعظم الأصناف ابدأ جرد","emBtns":["ابدأ جرد"],"emRect":[29,200,1308,129.2],"cap":{"low":"غير معروف 4,396","near":"غير معروف 4,398"}}
+FAIL [item 1] no search + «نواقص»: rows 0; «مفيش نواقص مؤكدة لسه — الرصيد مش محسوب لمعظم الأصناف ابدأ جرد» (global unknown 4,396)
+console errors: []
+FAIL 4
+  MEASURED save with window open: {"b":[233,660,900,52],"txt":"اتسجل نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 39تراجع عن نقص 1 [اختبار] بانادول 500 مجم 20 قرص","hits":[],"undoVis":["btn btn-secondary nx-undo2","nx-bnr-u"],"vh":768,"dlg":[233,53.8,900,600]}
+PASS [item 2] window open + save: message «اتسجل نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 39تراجع عن نقص 1 [اختبار] بانادول 500 مجم 20 قرص» at [233,660,900,52] (window [233,53.8,900,600]) covers: []
+FAIL [item 2] exactly one undo visible (["btn btn-secondary nx-undo2","nx-bnr-u"])
+  MEASURED quiet note after close: null
+FAIL [item 2] save then immediate close: a COMPLETE note «null» (scroll null/null × null/null, inside the screen)
+PASS [item 2] Ctrl+Z after the close still undoes: balance 39 → 40; note «اتسجل التراجع عن نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 40»
+console errors: []
+FAIL 2
+  MEASURED approver «سارة خالد»: [{"n":"none","b":[386.4,103.6,62.6,18.8],"ap":[311.4,91,199,44],"bw":"63/63","lock":[313.4,91,56,44]},{"n":"search","b":[386.4,103.6,62.6,18.8],"ap":[311.4,91,199,44],"bw":"63/63","lock":[313.4,91,56,44]},{"n":"search+near","b":[386.4,103.6,62.6,18.8],"ap":[311.4,91,199,44],"bw":"63/63","lock":[313.4,91,56,44]},{"n":"scrolled","b":[386.4,103.6,62.6,18.8],"ap":[311.4,91,199,44],"bw":"63/63","lock":[313.4,91,56,44]},{"n":"low","b":[386.4,103.6,62.6,18.8],"ap":[311.4,91,199,44],"bw":"63/63","lock":[313.4,91,56,44]}]
+PASS [item 3] «سارة خالد» is whole in every state (none:63/63 search:63/63 search+near:63/63 scrolled:63/63 low:63/63)
+FAIL [item 3] «سارة خالد»: «قفل», the approver block and its neighbours stay put (max Δ 0.0/0.0/171.2/999.0/0.0 ≤2) [lock [313.4,91,56,44]]
+  MEASURED approver «سارة خالد محمد علي»: [{"n":"none","b":[318.5,103.6,130.5,18.8],"ap":[243.5,91,267,44],"bw":"131/131","lock":[245.5,91,56,44]},{"n":"search","b":[318.5,103.6,130.5,18.8],"ap":[243.5,91,267,44],"bw":"131/131","lock":[245.5,91,56,44]},{"n":"search+near","b":[318.5,103.6,130.5,18.8],"ap":[243.5,91,267,44],"bw":"131/131","lock":[245.5,91,56,44]},{"n":"scrolled","b":[318.5,103.6,130.5,18.8],"ap":[243.5,91,267,44],"bw":"131/131","lock":[245.5,91,56,44]},{"n":"low","b":[318.5,103.6,130.5,18.8],"ap":[243.5,91,267,44],"bw":"131/131","lock":[245.5,91,56,44]}]
+PASS [item 3] «سارة خالد محمد علي» is whole in every state (none:131/131 search:131/131 search+near:131/131 scrolled:131/131 low:131/131)
+FAIL [item 3] «سارة خالد محمد علي»: «قفل», the approver block and its neighbours stay put (max Δ 0.0/0.0/171.2/999.0/0.0 ≤2) [lock [245.5,91,56,44]]
+console errors: []
+FAIL 2
+  MEASURED build name: {"txt":"نسخة fb60r1218","r":[10,751,78.3,11],"fs":"11px","pe":"none","color":"rgb(138, 148, 160)","bg":"rgba(0, 0, 0, 0)","ratio":3.1,"vis":true,"vw":1366,"vh":768,"attr":"fb60r1218"}
+FAIL [item 4] «نسخة fb60r1218» 11px, distance from the left edge 10px and from the bottom 6px, contrast 3.1:1, pointer-events none
+  MEASURED elements under the build name at the table end: ["DIV.nova-panel nova-prod-panel","TD.pc-exp","TD.pc-exp"]
+  MEASURED click through the build name: {"clk":["TR:ارومالوك 2.5مج 30حبة"],"dlg":true}
+PASS [item 4] a real click on the build name reaches what is under it (["TR:ارومالوك 2.5مج 30حبة"]; item window true)
+PASS [item 4] absent on the sale screen (false)
+console errors: []
+FAIL 1
+  MEASURED zero chip, no search: {"zero":"1","dis":true,"cap":"","capShown":"none","capFont":"15px","capRatio":6.4,"textRatio":6.4,"bRatio":6.4,"op":"1","r":[767.6,91,137,44],"txt":"مراقب 0"}
+FAIL [item 5] no search: «مراقب 0» disabled=true; reason visible inside the chip: none; contrast label 6.4:1, number 6.4:1, reason 6.4:1, opacity 1
+  MEASURED zero chip, in search: {"zero":"1","dis":true,"cap":"في البحث","capShown":"\"في البحث\"","capFont":"12px","capRatio":6.4,"textRatio":6.4,"bRatio":6.4,"op":"1","r":[767.6,91,137,44],"txt":"مراقب 0"}
+FAIL [item 5] in a search: caption «"في البحث"», contrast 6.4:1
+PASS [item 5] chips never move or grow across none / search / near / low (max Δ 0.0/0.0/0.0/0.0 ≤2); zero chip [767.6,91,137,44]
+console errors: []
+FAIL 2
