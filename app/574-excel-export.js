@@ -327,7 +327,7 @@
       downloadCsv('nova-rx-invoices-' + todayIso() + '.csv',
         toCsv(invoiceRows(fromField.input.value, toField.input.value)));
     });
-    addBtn(en ? 'Stock' : 'المخزون', 'stock', function () {
+    addBtn(en ? 'Stock (with cost)' : 'المخزون (بالتكلفة)', 'stock', function () {
       downloadCsv('nova-rx-stock-' + todayIso() + '.csv', toCsv(stockRows()));
     });
 
@@ -353,7 +353,17 @@
     ensure();
   }
 
+  /* R64 (owner decision 7): the stock export WITHOUT cost columns belongs to the stock approval (opened from the stock menu); the file with cost (here, on the accounts page) needs the accounts approval. */
+  function stockRowsNoCost() { return stockRows().map(function (r) { return [r[0], r[1], r[2], r[3], r[4], r[7]]; }); }
+  function exportStockNoCost() {
+    runGuarded(function () {
+      downloadCsv('nova-rx-stock-no-cost-' + todayIso() + '.csv', toCsv(stockRowsNoCost()));
+      try { var K = window.__nxK; if (K && K.ev) K.ev('expt', { item: 'تصدير المخزون (بدون تكلفة)', chg: 'ملف المخزون: الصنف، الباركود، التشغيلة، الصلاحية، الكمية، سعر البيع (من غير أي تكلفة)', scope: 'products' }); } catch (e) { /* the log never blocks the export */ }
+    });
+  }
   window.novaExcelExport = {
+    stockRowsNoCost: stockRowsNoCost,
+    exportStockNoCost: exportStockNoCost,
     salesRows: salesRows,
     invoiceRows: invoiceRows,
     stockRows: stockRows,

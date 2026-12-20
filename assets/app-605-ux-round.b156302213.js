@@ -1173,7 +1173,7 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb63r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb64r1218');
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
 var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

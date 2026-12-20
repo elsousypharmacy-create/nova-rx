@@ -568,6 +568,7 @@ return true;
 } catch (e) { return false; }
 }
 
+function catalogStockNL(st) { var p = st && st.product, v = p && p.stock != null && p.stock !== '' ? Number(p.stock) : NaN; return v; }
 function saveAdjustment(payload) {
 if (!hasAdjustPermission()) {
 return Promise.reject(new Error('محتاج صلاحية تعديل المخزون'));
@@ -738,7 +739,7 @@ var K63 = KX(), l0 = lines[0] || {}, sgn = 0, onNow = 0, cur63 = window.novaStoc
 lines.forEach(function (l) { sgn += (l.dir === 'in' ? 1 : -1) * l.qty; });
 cur63.forEach(function (c) { if (!c.recalled) onNow += toNumber(c.onHand, 0); });
 var was63 = Math.round((onNow - sgn) * 10000) / 10000, now63 = Math.round(onNow * 10000) / 10000;
-if (K63 && K63.ev) K63.ev(payload.undoOf ? 'adjundo' : 'adj', { item: l0.name || '', key: l0.key, chg: 'الرصيد من «' + fmtQty(was63) + '» إلى «' + fmtQty(now63) + '» (' + fmtSignedQty(sgn) + ')', why: reason + (note ? ' — ' + note : ''), by: recOut.cashier });
+if (K63 && K63.ev) K63.ev(payload.undoOf ? 'adjundo' : 'adj', { item: l0.name || '', key: l0.key, chg: (payload.undoOf ? (function () { var o63 = null; existingList.forEach(function (r) { if (r && r.id === payload.undoOf) o63 = r; }); return o63 ? 'تراجع عن تسوية ' + fmtDateTime(o63.at) + ' (' + (o63.reason || '') + ') · ' : 'تراجع عن تسوية سابقة · '; })() : '') + 'الرصيد من «' + (payload.prevLabel != null ? payload.prevLabel : fmtQty(was63)) + '» إلى «' + fmtQty(now63) + '» (' + (payload.prevLabel != null ? 'تسجيل في تشغيلة جديدة' : fmtSignedQty(sgn)) + ')', why: reason + (note ? ' — ' + note : ''), by: recOut.cashier });
 } catch (e63) {}
 return { record: recOut };
 };
@@ -818,11 +819,7 @@ window.removeEventListener('afterprint', cleanup);
 
 document.body.classList.add('nova-ic-printing');
 window.addEventListener('afterprint', cleanup);
-try {
-window.print();
-} catch (e) {
-cleanup();
-}
+setTimeout(function () { try { window.print(); } catch (e) { cleanup(); } }, 80);
 setTimeout(cleanup, 60000);
 }
 
@@ -961,9 +958,16 @@ var adjHtml = '';
 if (state.showAdjust) {
 var availLots = lots;
 if (!availLots.length) {
-adjHtml = '<div class="nova-ic-sec"><h3>عدّل الكمية</h3>'
-+ '<p class="nova-ic-note">مفيش تشغيلات مسجلة للصنف ده.</p>'
-+ '<div class="nova-ic-adj-btns"><button type="button" class="btn btn-secondary" data-ic-act="cancel-adj">إغلاق</button></div></div>';
+var nlOpts = ''; for (var nIdx = 0; nIdx < IN_REASONS.length; nIdx++) nlOpts += '<option value="' + esc(IN_REASONS[nIdx]) + '">' + esc(IN_REASONS[nIdx]) + '</option>';
+adjHtml = '<div class="nova-ic-sec" id="nova-ic-adj-sec"><h3>تسوية رصيد صنف بدون تشغيلات</h3>'
++ '<p class="nova-ic-note">الصنف ده ماعندوش تشغيلات مسجلة (الرصيد دلوقتي: ' + (stockUnk ? 'غير معروف' : fmtQty(catalogStock)) + '). اكتب الرصيد الفعلي اللي عدّيته: بيتسجل في تشغيلة جديدة وبيحل محل الرصيد القديم، بسبب مكتوب، وبيظهر في سجل المخزون وحركة الصنف.</p>'
++ '<form id="nova-ic-nl-form"><div class="nova-ic-adj-form">'
++ '<div class="nova-ic-field"><label for="nova-ic-nl-qty">الرصيد الفعلي (بالعلبة)</label><input id="nova-ic-nl-qty" type="number" min="0.01" step="any" required /></div>'
++ '<div class="nova-ic-field"><label for="nova-ic-nl-lot">اسم التشغيلة</label><input id="nova-ic-nl-lot" type="text" maxlength="40" value="رصيد أول المدة" /></div>'
++ '<div class="nova-ic-field"><label for="nova-ic-nl-exp">الصلاحية (اختياري)</label><input id="nova-ic-nl-exp" type="month" /></div>'
++ '<div class="nova-ic-field"><label for="nova-ic-nl-reason">السبب</label><select id="nova-ic-nl-reason">' + nlOpts + '</select></div>'
++ '<div class="nova-ic-field nova-ic-field-wide"><label for="nova-ic-nl-note">ملاحظة (اختياري)</label><input id="nova-ic-nl-note" type="text" maxlength="200" /></div>'
++ '</div><div class="nova-ic-adj-btns"><button type="submit" class="btn btn-primary" id="nova-ic-nl-submit">سجّل الرصيد</button><button type="button" class="btn btn-secondary" data-ic-act="cancel-adj">إلغاء</button></div></form></div>';
 } else {
 var lotOpts = '';
 for (var al = 0; al < availLots.length; al++) {
@@ -1211,6 +1215,7 @@ if (!window.novaStock || typeof window.novaStock.recallLot !== 'function') retur
 if (!KX() || !KX().act) { state.banner = { type: 'err', text: 'سحب التشغيلة محتاج اعتماد المخزون والسبب وهو مش متاح دلوقتي.' }; renderDialogContent(state); return; }
 KX().act({ title: 'سبب سحب التشغيلة ' + lotCode, msg: 'السحب بيمنع بيع التشغيلة فورًا، وبيتسجل في حركة الصنف وسجل المخزون. تقدر تلغيه بعدين باعتماد وسبب.', presets: ['سحب من الشركة', 'عيب تصنيع', 'اشتباه تلف'] }).then(function (r63) {
 if (!r63) return; var why = r63.why;
+try { KX().allowRecall(why); } catch (eAr) {}
 var res = window.novaStock.recallLot(state.key, lotCode, why);
 if (!res || !res.ok) {
 state.banner = { type: 'err', text: 'تعذر سحب التشغيلة ' + lotCode + '.' };
@@ -1223,7 +1228,7 @@ state.banner = { type: 'ok', text: 'تم سحب التشغيلة ' + lotCode + '
 state.banner = { type: 'ok', text: 'تم سحب التشغيلة ' + lotCode + ' — مفيش مبيعات متسجلة منها.' };
 }
 
-try { if (res && res.ok) KX().ev('recall', { item: state.product.name || '', key: state.key, chg: 'تشغيلة ' + lotCode + ': اتمنع بيعها', why: why }); } catch (eR) {}
+try { if (res && res.ok) KX().ev('recall', { item: state.product.name || '', key: state.key, chg: 'تشغيلة ' + lotCode + ': من «متاحة للبيع» إلى «مسحوبة — ممنوع بيعها»', why: why }); } catch (eR) {}
 renderDialogContent(state);
 });
 });
@@ -1242,11 +1247,12 @@ if (!window.novaStock || typeof window.novaStock.unrecallLot !== 'function') ret
 if (!KX() || !KX().act) { state.banner = { type: 'err', text: 'إلغاء السحب محتاج اعتماد المخزون والسبب وهو مش متاح دلوقتي.' }; renderDialogContent(state); return; }
 KX().act({ title: 'سبب إلغاء سحب التشغيلة ' + lotCode, msg: 'التشغيلة هترجع للبيع. بيتسجل مين اعتمد وليه.', presets: ['السحب كان بالغلط', 'الشركة سمحت بالبيع'] }).then(function (r63) {
 if (!r63) return;
+try { KX().allowRecall(r63.why); } catch (eAu) {}
 var res = window.novaStock.unrecallLot(state.key, lotCode);
 state.banner = res && res.ok
 ? { type: 'ok', text: 'تم إلغاء سحب التشغيلة ' + lotCode + '.' }
 : { type: 'err', text: 'تعذر إلغاء سحب التشغيلة.' };
-try { if (res && res.ok) KX().ev('unrecall', { item: state.product.name || '', key: state.key, chg: 'تشغيلة ' + lotCode + ': رجعت للبيع', why: r63.why }); } catch (eU) {}
+try { if (res && res.ok) KX().ev('unrecall', { item: state.product.name || '', key: state.key, chg: 'تشغيلة ' + lotCode + ': من «مسحوبة — ممنوع بيعها» إلى «متاحة للبيع»', why: r63.why }); } catch (eU) {}
 renderDialogContent(state);
 });
 });
@@ -1284,6 +1290,7 @@ var b63 = f[0] === 'price' ? (Number(nv63.price) || 0).toFixed(2) : String(nv63[
 if (a63 !== b63) chs.push({ k: f[2], l: f[1], a: a63, b: b63 });
 });
 var go = function (why) {
+try { KX().allowEdit(why); } catch (eAl) {}
 var res = api.updateItem(state.product.id || state.key, nv63);
 if (!res || !res.ok) {
 state.banner = { type: 'err', text: (res && res.message) || 'تعذر حفظ التعديلات.' };
@@ -1303,7 +1310,6 @@ return;
 }
 }
 }
-try { chs.forEach(function (c) { KX().ev(c.k, { item: state.product.name || '', key: state.key, field: c.l, from: c.a, to: c.b, why: why }); }); } catch (eLg) {}
 state.showEdit = false;
 state.banner = { type: 'ok', text: 'تم حفظ تعديلات الصنف' + (chs.length ? ' وتسجل في حركة الصنف وسجل المخزون' : '') };
 renderDialogContent(state);
@@ -1323,6 +1329,28 @@ dirSel.addEventListener('change', function () {
 var rs = dlg.querySelector('#nova-ic-reason'), first = null;
 for (var o = 0; o < rs.options.length; o++) { var on = rs.options[o].getAttribute('data-dir') === dirSel.value; rs.options[o].hidden = rs.options[o].disabled = !on; if (on && !first) first = rs.options[o]; }
 if (first) rs.value = first.value;
+});
+}
+
+var nlForm = dlg.querySelector('#nova-ic-nl-form');
+if (nlForm) {
+nlForm.addEventListener('submit', function (ev) {
+ev.preventDefault();
+if (state.saving) return;
+var gv = function (sel) { var el = dlg.querySelector(sel); return el ? String(el.value || '').trim() : ''; };
+var nq = Math.round(Number(gv('#nova-ic-nl-qty')) * 10000) / 10000;
+if (!isFinite(nq) || nq <= 0) { state.banner = { type: 'err', text: 'اكتب الرصيد الفعلي: رقم أكبر من صفر.' }; renderDialogContent(state); return; }
+var em = gv('#nova-ic-nl-exp'), ex = '9999-12-31';
+if (em) { if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(em)) { state.banner = { type: 'err', text: 'الصلاحية شهر وسنة صحيحين.' }; renderDialogContent(state); return; } ex = em + '-' + ('0' + new Date(Number(em.slice(0, 4)), Number(em.slice(5, 7)), 0).getDate()).slice(-2); }
+var lotNm = gv('#nova-ic-nl-lot') || 'رصيد أول المدة';
+state.saving = true;
+saveAdjustment({ id: state.attemptId, reason: gv('#nova-ic-nl-reason') || IN_REASONS[0], note: gv('#nova-ic-nl-note'), prevLabel: (Number.isFinite(catalogStockNL(state)) ? fmtQty(catalogStockNL(state)) : 'غير معروف'), lines: [{ key: state.key, code: String(state.product.barcode || state.product.code || state.key), name: String(state.product.name || ''), lot: lotNm, expiry: ex, qty: nq, dir: 'in', cost: 0 }] }).then(function () {
+state.saving = false; state.showAdjust = false; state.attemptId = makeAttemptId();
+state.banner = { type: 'ok', text: 'اتسجل الرصيد في تشغيلة جديدة' };
+renderDialogContent(state);
+}, function (err) {
+state.saving = false; state.banner = { type: 'err', text: (err && err.message) ? err.message : 'حصلت مشكلة أثناء حفظ الرصيد.' }; renderDialogContent(state);
+});
 });
 }
 

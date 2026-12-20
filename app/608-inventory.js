@@ -1054,7 +1054,7 @@
     if (t.closest('[data-nx-clear]')) { setTimeout(allFilter, 40); var cb = $('novaFilterClear'); if (cb && !cb.hidden) cb.click(); else { var fi = $('novaFilter'); if (fi) { fi.value = ''; fi.dispatchEvent(new Event('input', { bubbles: true })); fi.focus(); } } return; }
     if (t.closest('[data-nx-add]')) { var ab = $('novaAddProductBtn'); if (ab) ab.click(); return; }
     if (t.closest('[data-nx-pick]')) { var ac = d.querySelector('#novaStockChips [data-stock-filter=all]'); if (ac) ac.click(); setTimeout(function () { var fi = $('novaFilter'); if (fi) fi.focus(); }, 80); return; }
-    if (t.closest('[data-nx-count]')) { var c = d.querySelector('[data-inv-tool="novaStockCount"]'); if (c) c.click(); else if (w.novaTools && w.novaTools.open) w.novaTools.open('novaStockCount'); return; }
+    if (t.closest('[data-nx-count]')) { var c = d.querySelector('[data-inv-tool="novaStockCount"]'); if (c) c.click(); else if (K() && K().door && K().blind('tools')) K().door('tools').then(function (ok) { if (ok && w.novaTools && w.novaTools.open) w.novaTools.open('novaStockCount'); }); else if (w.novaTools && w.novaTools.open) w.novaTools.open('novaStockCount'); return; }
     if (t.closest('#nxApLock')) { try { if (w.novaSwitchPage) w.novaSwitchPage('sale'); } catch (er) {} setTimeout(function () { if (K() && K().lock) K().lock('products'); sched(); }, 60); return; }
     if (!t.closest('#novaInvMg') && !t.closest('#nxMgBtn') && !t.closest('.nova-search-wrap') && d.querySelector('.inv-rail.nx-mg-open')) menuOpen(false); /* R60: the search keeps working while the strip is open */
   }, true);
@@ -1083,6 +1083,7 @@
     var oa = api.addItem;
     api.addItem = function (input) {
       var y = $('nxNpWhy'), wv = y ? String(y.value || '').trim() : '', qe = $('novaNpQty'), xe = $('novaNpExp'), qv = qe ? Number(qe.value) || 0 : (Number(input && input.stock) || 0), xv = xe ? String(xe.value || '') : '';
+      if ($('novaNpOk') && qv > 0 && wv.length < 3) return { ok: false, error: 'reason', message: T('رصيد افتتاحي من غير مصدر / سبب مكتوب مش بيتحفظ.', 'An opening balance without a written source / reason is not saved.') }; /* R64: closed at the data layer too */
       var res = oa.apply(this, arguments);
       try { if (res && res.ok && K() && K().ev) { var it = res.item || {}, k = w.novaStock && w.novaStock.keyOf ? w.novaStock.keyOf(it) : String(it.barcode || it.id || ''); K().ev('icreate', { item: it.name || (input && input.name) || '', key: k, why: wv, chg: (qv > 0 ? T('رصيد افتتاحي ', 'Opening stock ') + qv + (xv ? T(' · صلاحية ', ' · expiry ') + xv : '') : T('بدون رصيد افتتاحي', 'No opening stock')) + T(' · السعر ', ' · price ') + (Number(it.price) || 0).toFixed(2) }); } } catch (e) { /* the log never blocks the save */ }
       return res;
@@ -1101,6 +1102,7 @@
       var h = d.createElement('div'); h.className = 'nx-mg-h'; h.textContent = T('الأرشيف والسجل', 'Archive & log'); links.appendChild(h);
       a = d.createElement('button'); a.type = 'button'; a.id = 'nxMgArch'; a.className = 'inv-link'; a.setAttribute('data-nx-i', '1'); links.appendChild(a);
       l = d.createElement('button'); l.type = 'button'; l.id = 'nxMgLog'; l.className = 'inv-link'; l.setAttribute('data-nx-i', '1'); l.textContent = T('سجل المخزون', 'Stock log'); links.appendChild(l);
+      var xe = d.createElement('button'); xe.type = 'button'; xe.id = 'nxMgExp'; xe.className = 'inv-link'; xe.setAttribute('data-nx-i', '1'); xe.textContent = T('تصدير المخزون (بدون تكلفة)', 'Export stock (no cost)'); links.appendChild(xe);
     }
     var tx = T('مؤرشف', 'Archived') + ' (' + n + ')'; if (a.textContent !== tx) a.textContent = tx;
   }
@@ -1123,6 +1125,7 @@
     var t = e.target; if (!t || !t.closest) return;
     if (t.closest('#novaInventoryPurchase') && K() && K().ev) K().ev('recv', { item: T('قراءة فاتورة مشتريات', 'Purchase invoice reading'), chg: T('فتح شاشة قراءة الفاتورة', 'Opened the invoice reading screen') });
     if (t.closest('#nxMgArch')) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); openArch(); return; }
+    if (t.closest('#nxMgExp')) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); if (w.novaExcelExport && w.novaExcelExport.exportStockNoCost) w.novaExcelExport.exportStockNoCost(); return; }
     if (t.closest('#nxMgLog')) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); if (K() && K().openLog) K().openLog('inv'); return; }
     var rb = t.closest('[data-nx-rest]'); if (rb) {
       var id = rb.getAttribute('data-nx-rest'), rec = (K().archived() || []).filter(function (r) { return String(r.id) === String(id); })[0]; if (!rec) return;

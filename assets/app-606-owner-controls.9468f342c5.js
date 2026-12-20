@@ -48,11 +48,13 @@ w.novaActivity = { list: function () { return J(AK, []); }, add: function (k, x)
 function mgrNow() { try { var A = w.novaAuth, me = A && A.current && A.current(); return !!(me && (me.role === 'manager' || me.role === 'owner')); } catch (e) { return false; } }
 w.__nxBlind = function (sc) { return blind(sc); };
 var SC_KEY = 'nx-scope-ap', SC_TTL = 10 * 60 * 1000, SCOPES = null, lastScope;
-function scLoad() { if (!SCOPES) { try { SCOPES = JSON.parse(sessionStorage.getItem(SC_KEY) || '{}') || {}; } catch (e) { SCOPES = {}; } } return SCOPES; }
+function scLoad() { if (!SCOPES) { SCOPES = {}; try { sessionStorage.removeItem(SC_KEY); } catch (e) {} } return SCOPES; }
 function scSave() { try { sessionStorage.setItem(SC_KEY, JSON.stringify(SCOPES || {})); } catch (e) {} }
 function scGet(sc) { var o = sc ? scLoad()[sc] : null; if (o && !(Date.now() < o.exp)) { delete SCOPES[sc]; scSave(); o = null; } return o || null; }
 function scOk(sc) { return !!(sc && scGet(sc)); }
-function scSet(sc, ap, unv) { scLoad()[sc] = { ap: ap, unv: !!unv, at: Date.now(), exp: Date.now() + SC_TTL }; scSave(); }
+function scSet(sc, ap, unv, home) { scLoad()[sc] = { ap: ap, unv: !!unv, at: Date.now(), exp: Date.now() + SC_TTL, home: home || null }; scSave(); }
+function scDropAll() { SCOPES = {}; scSave(); }
+function scKeep(home) { Object.keys(scLoad()).forEach(function (k) { if (SCOPES[k].home !== home) delete SCOPES[k]; }); scSave(); }
 function scDrop(sc) { if (sc && scLoad()[sc]) { delete SCOPES[sc]; scSave(); } }
 function shiftKey() { try { var s = J('nova-rx-shift-v1', {}) || {}, cl = J('nova-rx-shift-closings-v1', []), lc = Array.isArray(cl) && cl.length ? (Number(cl[cl.length - 1].at) || 0) : 0; return s.openedAt && !(Math.max(Number(s.closedAt) || 0, lc) >= Number(s.openedAt)) ? String(s.openedAt) : ''; } catch (e) { return ''; } }
 function curScope() { var b = d.body && d.body.dataset || {}, pg = b.activePage || 'sale', nv = b.novaView || ''; if (purchOpen()) return 'purch'; if (pg === 'sale') return null; if (pg === 'delivery') return 'drv'; if (pg === 'shift' || (pg === 'reports' && nv === 'shift')) return 'shift'; var lb = labelOf(pg, nv); return lb ? scopeOfLb(lb) : null; }
@@ -195,7 +197,7 @@ return true;
 }
 };
 w.__nxG = G;
-w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, scope: curScope, scGet: scGet, scOk: scOk, scLabel: function (sc) { var l = LB[sc]; return l ? l[en() ? 1 : 0] : ''; }, sess: function () { var sc = curScope(), o = mgrNow() ? null : scGet(sc); return { open: !blind(), left: o ? Math.max(0, o.exp - Date.now()) : 0, ap: lastAp || who(), mgr: !!mgrNow(), shAp: o ? o.ap : '', unv: o ? !!o.unv : false, scope: sc || '', scopeLabel: sc && LB[sc] ? LB[sc][en() ? 1 : 0] : '' }; }, lock: function (sc) { sc = sc || curScope(); scDrop(sc); sched(); } };
+w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, scope: curScope, scGet: scGet, scOk: scOk, scLabel: function (sc) { var l = LB[sc]; return l ? l[en() ? 1 : 0] : ''; }, sess: function () { var sc = curScope(), o = mgrNow() ? null : scGet(sc); return { open: !blind(), left: o ? Math.max(0, o.exp - Date.now()) : 0, ap: lastAp || who(), mgr: !!mgrNow(), shAp: o ? o.ap : '', unv: o ? !!o.unv : false, scope: sc || '', scopeLabel: sc && LB[sc] ? LB[sc][en() ? 1 : 0] : '', extra: mgrNow() ? [] : Object.keys(scLoad()).filter(function (k) { return k !== sc && scGet(k); }).map(function (k) { var x = scGet(k); return { scope: k, label: LB[k] ? LB[k][en() ? 1 : 0] : k, left: Math.max(0, x.exp - Date.now()), ap: x.ap, unv: !!x.unv }; }) }; }, lock: function () { scDropAll(); sched(); } };
 
 function ledger() { try { return w.NovaCredit && w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); } catch (e) { return null; } }
 function discOf(s) {
@@ -389,7 +391,7 @@ if (!blind(scope)) return Promise.resolve(true);
 if (!w.novaSaleApproval) return Promise.resolve(false);
 return w.novaSaleApproval.request({ title: T('اعتماد صاحب / مدير — ', 'Owner / manager approval — ') + T(what[0], what[1]), message: T('«' + what[0] + '» للمالك أو المدير بس، واعتمادها يفتح «' + what[0] + '» لوحدها 10 دقايق (مش أي باب تاني).\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', '«' + what[1] + '» is for the owner / manager only; this approval opens «' + what[1] + '» alone for 10 minutes (no other door).\nThe approver must be someone other than the current cashier.'), reason: 'owner-view' }).then(function (ap) {
 if (!ap) return false;
-lastAp = ap.approvedBy; scSet(scope, ap.approvedBy, ap.unverified);
+lastAp = ap.approvedBy; var cs0 = curScope(); scSet(scope, ap.approvedBy, ap.unverified, entry || !cs0 ? scope : cs0);
 record(['open', { r: T(what[0], what[1]), by: who(), ap: ap.approvedBy, unv: !!ap.unverified, note: T('نطاق: ', 'scope: ') + scope }, Date.now()]);
 sched(); return true;
 });
@@ -402,8 +404,10 @@ var byp = 0;
 w.addEventListener('click', function (e) {
 if (byp) return;
 var th = e.target && e.target.closest && e.target.closest('[data-held-delete],[data-rail-delete]'); if (th) { if (!blind()) return; e.preventDefault(); e.stopImmediatePropagation(); heldAsk(th); return; }
-var t = e.target && e.target.closest && e.target.closest('[data-page],[data-tool-go],[data-shift-back],#nxInvBtn,#novaPurchasesNav,#nxAbBackup,#nxAbExport,#novaWaBtn,#novaInboxTab,#novaWaNavTab'); if (!t || t.getAttribute('aria-disabled') === 'true') return;
-var lb = /^(novaWaBtn|novaInboxTab|novaWaNavTab)$/.test(t.id) ? LB.inbox : /^nxAb/.test(t.id) ? LB.backup : t.id === 'novaPurchasesNav' ? LB.purch : t.id === 'nxInvBtn' ? LB.invoices : t.hasAttribute('data-shift-back') ? LB.reports : t.hasAttribute('data-tool-go') ? (/Staff/i.test(t.getAttribute('data-tool-go')) ? LB.staff : LB.tools) : (t.getAttribute('data-page') === 'shift' ? null : labelOf(t.getAttribute('data-page'), ''));
+var t = e.target && e.target.closest && e.target.closest('[data-page],[data-tool-go],[data-shift-back],#nxInvBtn,#novaPurchasesNav,#nxAbBackup,#nxAbExport,#novaWaBtn,#novaInboxTab,#novaWaNavTab,[data-inv-tool],.inv-go-receive,.nx-rep-link'); if (!t || t.getAttribute('aria-disabled') === 'true') return;
+var isRep = t.classList.contains('nx-rep-link'); if (isRep && !/العملاء|Customers/.test(t.textContent)) return;
+var lb = isRep ? LB.customers : t.hasAttribute('data-inv-tool') ? LB.tools : t.classList.contains('inv-go-receive') ? LB.receiving : /^(novaWaBtn|novaInboxTab|novaWaNavTab)$/.test(t.id) ? LB.inbox : /^nxAb/.test(t.id) ? LB.backup : t.id === 'novaPurchasesNav' ? LB.purch : t.id === 'nxInvBtn' ? LB.invoices : t.hasAttribute('data-shift-back') ? LB.reports : t.hasAttribute('data-tool-go') ? (/Staff/i.test(t.getAttribute('data-tool-go')) ? LB.staff : LB.tools) : (t.getAttribute('data-page') === 'shift' ? null : labelOf(t.getAttribute('data-page'), ''));
+if (isRep) { e.preventDefault(); e.stopImmediatePropagation(); var goC = function () { if (w.novaSwitchPage) w.novaSwitchPage('customers'); }; if (!blind('customers')) { goC(); return; } if (gating) return; gating = 1; askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) goC(); }); return; }
 if (!lb || !blind(scopeOfLb(lb) || 'shift')) return;
 e.preventDefault(); e.stopImmediatePropagation();
 if (gating) return; gating = 1;
@@ -412,7 +416,7 @@ askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) { byp = 1; try { t.clic
 function gatePage() {
 if (w.novaPurShell && !w.novaPurShell.__nx33) { w.novaPurShell.__nx33 = 1; var po = w.novaPurShell.open; w.novaPurShell.open = function (h) { var me = this, a = arguments; if (!blind('purch')) return po.apply(me, a); askOwner(LB.purch).then(function (ok) { if (ok) po.apply(me, a); }); }; }
 var b = d.body && d.body.dataset || {}, pg = b.activePage || 'sale', nv = b.novaView || '';
-var cs = curScope(); if (lastScope !== cs) { if (lastScope && !mgrNow()) scDrop(lastScope); lastScope = cs; }
+var cs = curScope(); if (lastScope !== cs) { if (!mgrNow()) scKeep(cs); lastScope = cs; } else if (!mgrNow() && cs && !scOk(cs)) scDropAll();
 var bl = blind(); d.documentElement.classList.toggle('nx-blind', bl);
 var lb = purchOpen() ? LB.purch : labelOf(pg, nv);
 if (lb && bl && !gating) {
@@ -609,11 +613,13 @@ var v = $('novaDlvView'); if (!v || v.hidden) return;
 var bl = blind('drv'), su = $('nxDlvUnlock');
 v.classList.toggle('nx-dlv-blind', bl);
 if (!bl) { if (su) su.remove(); return; }
+var host = v.querySelector('.dlv-rail') || v;
+if (su && su.parentNode !== host) { su.remove(); su = null; }
 if (!su) {
 su = d.createElement('div'); su.id = 'nxDlvUnlock'; su.className = 'nx-su'; su.setAttribute('role', 'note');
-su.innerHTML = '<span>' + T('التوصيل: مبالغ التحصيل والعهدة وأسماء الطيارين مخفيين عن الكاشير. بتظهر لصاحب / مدير بعد الاعتماد (10 دقايق لباب التوصيل بس).', 'Delivery: collection amounts, courier custody and courier names are hidden from the cashier. The owner / manager sees them after approval (10 minutes, delivery only).') + '</span><button type="button" class="btn btn-secondary">' + T('اعتماد صاحب / مدير', 'Owner / manager approval') + '</button>';
+su.innerHTML = '<span>' + T('الأعداد والحالات عامة. مبالغ التحصيل والعهدة وأسماء الطيارين وإضافة طيار بتظهر لصاحب / مدير بعد اعتماد التوصيل (10 دقايق لباب التوصيل بس).', 'Counts and statuses are general. Collection amounts, custody, courier names and adding a courier appear to the owner / manager after the delivery approval (10 minutes, delivery only).') + '</span><button type="button" class="btn btn-secondary">' + T('اعتماد صاحب / مدير', 'Owner / manager approval') + '</button>';
 su.querySelector('button').addEventListener('click', function () { askOwner(LB.drv).then(function (ok) { if (ok && w.novaDelivery && w.novaDelivery.load) w.novaDelivery.load(); }); });
-v.insertBefore(su, v.firstChild);
+host.insertBefore(su, host.firstChild);
 }
 }
 d.addEventListener('submit', function (e) {
@@ -791,11 +797,10 @@ var A = w.novaAuth; if (!A || A.__nx63 || typeof A.createAccount !== 'function')
 var oc = A.createAccount; try { A.createAccount = function () { if (!A.hasAccounts()) throw new Error(T(FIRSTMSG[0], FIRSTMSG[1])); return oc.apply(A, arguments); }; } catch (e) {}
 }
 function firstPass() {
-firstLock(); var A = w.novaAuth, f = $('novaNewForm'); if (!f || !A || A.hasAccounts()) return;
-var dt = f.closest('details') || f; if (dt.__nx63) return; dt.__nx63 = 1;
-var n = d.createElement('p'); n.id = 'nxFirstLock'; n.setAttribute('role', 'note'); n.textContent = T(FIRSTMSG[0], FIRSTMSG[1]); n.style.cssText = 'margin:6px 0;padding:10px 12px;border:1px solid #c9a54a;border-radius:10px;background:#fff7e6;color:#5c3b00;font:600 14px/1.6 Cairo,sans-serif';
-dt.parentNode.insertBefore(n, dt); dt.hidden = true; dt.style.display = 'none';
-var fp = null; [].forEach.call(dt.parentNode.querySelectorAll('p'), function (q) { if (/أول حساب يُنشأ يصبح المالك|first one create/i.test(q.textContent)) fp = q; }); if (fp) fp.style.display = 'none';
+firstLock(); var A = w.novaAuth; if (!A || A.hasAccounts()) return;
+var nf = $('novaNewForm'); if (nf) { var dt = nf.closest('details') || nf; dt.remove(); }
+[].forEach.call(d.querySelectorAll('p'), function (q) { if (q.id !== 'nxFirstLock' && /أول حساب يُنشأ يصبح المالك|first one created becomes the owner/i.test(q.textContent)) { q.id = 'nxFirstLock'; q.setAttribute('role', 'note'); q.textContent = T(FIRSTMSG[0], FIRSTMSG[1]); q.style.cssText = 'margin:6px 0;padding:10px 12px;border:1px solid #c9a54a;border-radius:10px;background:#fff7e6;color:#5c3b00;font:600 14px/1.6 Cairo,sans-serif;max-width:420px'; } });
+var qs = $('novaQsStep2Ok'); if (qs) { var s2 = qs.closest('[data-qs-step]') || qs.parentNode; [].forEach.call(s2.querySelectorAll('#novaQsAdminName,#novaQsAdminPw,label[for=novaQsAdminName],label[for=novaQsAdminPw],#novaQsStep2Ok'), function (n) { n.remove(); }); if (!$('nxQsLock')) { var m = d.createElement('p'); m.id = 'nxQsLock'; m.setAttribute('role', 'note'); m.textContent = T(FIRSTMSG[0], FIRSTMSG[1]); m.style.cssText = 'margin:6px 0;padding:10px 12px;border:1px solid #c9a54a;border-radius:10px;background:#fff7e6;color:#5c3b00;font:600 14px/1.6 Cairo,sans-serif'; s2.insertBefore(m, s2.firstChild); } }
 }
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('#novaProfSave,#novaProfReset'); if (!b || !w.novaPharmacyProfile || !w.novaPharmacyProfile.get) return;
@@ -803,12 +808,41 @@ var old; try { old = JSON.parse(JSON.stringify(w.novaPharmacyProfile.get())); } 
 var LBL = { name: 'اسم الصيدلية', owner: 'اسم الصيدلي / المالك', branch: 'الفرع', phone: 'التليفون', taxId: 'الرقم الضريبي', address: 'العنوان', receiptFooter: 'ذيل الإيصال' };
 setTimeout(function () { try { var nw = w.novaPharmacyProfile.get(); Object.keys(LBL).forEach(function (k) { if (String(old[k] || '') !== String(nw[k] || '')) ev(k === 'owner' ? 'cname' : 'pset', { item: T('الإعدادات', 'Settings'), field: LBL[k], from: old[k], to: nw[k], scope: 'settings' }); }); } catch (y) {} }, 120);
 }, true);
-Object.assign(w.__nxK, { door: function (sc) { return askOwner(LB[sc], 0, sc); }, ev: ev, why: whyAsk, act: act63, shiftOk: shiftOk, apOf: apNow, itemEvents: itemEvents, archive: archiveItem, restore: restoreItem, archived: archList, openLog: openLog, INVK: INVK, toast: toast63 });
+var EDITTOK = null, EDF = [['name', 'الاسم', 'iedit'], ['barcode', 'الباركود', 'iedit'], ['price', 'السعر', 'price'], ['pack', 'العبوة', 'iedit'], ['category', 'التصنيف', 'iedit']];
+function edVal(f, v) { return f === 'price' ? (Number(v) || 0).toFixed(2) : String(v == null ? '' : v).trim(); }
+function edGuard() {
+var api = w.novaCatalogApi; if (!api || typeof api.updateItem !== 'function' || api.updateItem.__nx64) return;
+var o = api.updateItem;
+var g = function (key, patch) {
+var tok = EDITTOK; EDITTOK = null;
+var qk = String(key == null ? '' : key).trim(), prods = (w.NOVA_DEMO && w.NOVA_DEMO.products) || [], pr = null, i;
+for (i = 0; i < prods.length; i++) if (prods[i] && (String(prods[i].id) === qk || String(prods[i].barcode) === qk)) { pr = prods[i]; break; }
+var pt = patch && typeof patch === 'object' ? patch : {}, chs = [];
+if (pr) EDF.forEach(function (f) { if (pt[f[0]] === undefined) return; var a = edVal(f[0], pr[f[0]]), b = edVal(f[0], pt[f[0]]); if (a !== b) chs.push({ k: f[2], l: f[1], a: a, b: b }); });
+var before = {}; if (pr) EDF.forEach(function (f) { before[f[0]] = pr[f[0]]; });
+if (chs.length && !(tok && tok.why && Date.now() - tok.at < 60000 && !blind('products'))) return { ok: false, error: 'reason', message: T('تعديل بيانات الصنف محتاج اعتماد المخزون وسبب مكتوب. ما اتغيرش حاجة.', 'Changing item data needs the stock approval and a written reason. Nothing was changed.') };
+var res = o.apply(this, arguments);
+try { if (res && res.ok && chs.length) { var it = res.item || pr || {}, nk = w.novaStock && w.novaStock.keyOf ? w.novaStock.keyOf(it) : String(it.barcode || it.id || ''); chs.forEach(function (c) { ev(c.k, { item: it.name || '', key: nk, field: c.l, from: c.a, to: c.b, why: tok.why }); }); } } catch (e) {}
+return res;
+};
+g.__nx64 = 1; api.updateItem = g;
+}
+var RCTOK = null;
+function rcGuard() {
+var st = w.novaStock; if (!st) return;
+['recallLot', 'unrecallLot'].forEach(function (fn) {
+if (typeof st[fn] !== 'function' || st[fn].__nx64) return;
+var o = st[fn], g = function () { var tok = RCTOK; RCTOK = null; if (!(tok && tok.why && Date.now() - tok.at < 60000 && !blind('products'))) return { ok: false, error: 'reason', message: T('سحب التشغيلة (وإلغاء السحب) محتاج اعتماد المخزون وسبب مكتوب.', 'A lot recall (or its cancel) needs the stock approval and a written reason.') }; return o.apply(this, arguments); };
+g.__nx64 = 1; st[fn] = g;
+});
+}
+setInterval(function () { edGuard(); rcGuard(); }, 400); edGuard(); rcGuard();
+Object.assign(w.__nxK, { allowRecall: function (why) { RCTOK = { why: String(why || '').trim(), at: Date.now() }; }, allowEdit: function (why) { EDITTOK = { why: String(why || '').trim(), at: Date.now() }; }, door: function (sc) { return askOwner(LB[sc], 0, sc); }, ev: ev, why: whyAsk, act: act63, shiftOk: shiftOk, apOf: apNow, itemEvents: itemEvents, archive: archiveItem, restore: restoreItem, archived: archList, openLog: openLog, INVK: INVK, toast: toast63 });
 
 var css = ''
 + 'html.nx-blind [data-shift-sale],html.nx-blind [data-shift-row],html.nx-blind #novaShiftExpected,html.nx-blind #novaShiftFormula,html.nx-blind #novaShiftDiff,html.nx-blind #novaShiftLast,html.nx-blind #novaShiftNoteReq,html.nx-blind #novaShiftNoteErr,html.nx-blind #novaShiftPrint,html.nx-blind #novaShiftPrintAfter,html.nx-blind #novaDayReportModal,html.nx-blind .nx-sum .row.sh-o + .row.sh-o,html.nx-blind .nx-blindhide{display:none!important}'
 + 'html.nx-gating #novaPageView{display:none!important}'
-+ '#novaDlvView.nx-dlv-blind>:not(#nxDlvUnlock){display:none!important}'
++ '#novaDlvView.nx-dlv-blind .dlv-rail>:not(.dlv-kpis):not(.dlv-filters):not(#nxDlvUnlock),#novaDlvView.nx-dlv-blind .dlv-main,#novaDlvView.nx-dlv-blind #nxDlvSess{display:none!important}'
 + '#nxScopeChip{position:fixed;left:14px;bottom:14px;z-index:9000;display:flex;align-items:center;gap:10px;padding:4px 6px 4px 12px;background:#fff;border:1px solid #b2bcc7;border-radius:12px;box-shadow:0 4px 14px rgba(16,24,40,.14);font:600 14px/1.3 Cairo,sans-serif;color:#1f2937}'
 + '#nxScopeChip b{font-weight:800}#nxScopeChip i{font-style:normal;color:#8a4b00;font-weight:700}#nxScopeChip .nx-sc-n{padding:2px 10px;border-radius:999px;background:#eef2f7;font-weight:700}'
 + '#nxScopeChip .nx-sc-t,#nx-ap-t{font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center;direction:ltr}'

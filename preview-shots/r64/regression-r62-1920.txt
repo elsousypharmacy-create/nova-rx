@@ -1,0 +1,108 @@
+  MEASURED search before click: {"val":"بانادول","act":"all","rows":13,"emShown":false,"emText":"","emBtns":[],"emRect":null,"cap":{"low":"في البحث · غير معروف 11","near":"في البحث · غير معروف 11"}}
+  MEASURED search + نواقص: {"val":"بانادول","act":"low","rows":0,"emShown":true,"emText":"نواقص داخل بحثك «بانادول»: 0 حالة مؤكدة · 11 صنف رصيده غير معروف الصفر هنا يخص الحالات المعروفة بس — مش معناه إن مفيش مشكلة. اعرض الكل","emBtns":["اعرض الكل"],"emRect":[375,200,1170,162.2],"cap":{"low":"في البحث · غير معروف 11","near":"في البحث · غير معروف 11"}}
+PASS [item 1] search «بانادول» + «نواقص» (chip caption said unknown 11): the state says «نواقص داخل بحثك «بانادول»: 0 حالة مؤكدة · 11 صنف رصيده غير معروف الصفر هنا يخص الحالات المعروفة بس — مش معناه إن مفيش مشكلة. اعرض الكل»
+PASS [item 1] ONE clear button «اعرض الكل» (buttons: ["اعرض الكل"]) and no «امسح البحث»/«أضِف صنف»
+  MEASURED after اعرض الكل: {"val":"بانادول","act":"all","rows":13,"emShown":false,"emText":"","emBtns":[],"emRect":null,"cap":{"low":"في البحث · غير معروف 11","near":"في البحث · غير معروف 11"}}
+PASS [item 1] one click returns: active chip «all», rows 13, search still «بانادول»
+  MEASURED search + قريب الانتهاء: {"val":"بانادول","act":"near","rows":0,"emShown":true,"emText":"قريب الانتهاء داخل بحثك «بانادول»: 0 حالة مؤكدة · 11 صنف صلاحيته غير معروفة الصفر هنا يخص الحالات المعروفة بس — مش معناه إن مفيش مشكلة. اعرض الكل","emBtns":["اعرض الكل"],"emRect":[375,200,1170,162.2],"cap":{"low":"في البحث · غير معروف 11","near":"في البحث · غير معروف 11"}}
+PASS [item 1] search + «قريب الانتهاء» (caption unknown 11): «قريب الانتهاء داخل بحثك «بانادول»: 0 حالة مؤكدة · 11 صنف صلاحيته غير معروفة الصفر هنا يخص الحالات المعروفة بس — مش معناه إن مفيش مشكلة. اعرض الكل»
+PASS [item 1] near: back in one click, search kept «بانادول»
+PASS [item 1] choosing chips while searching keeps the search («بانادول») and the «في البحث» captions (في البحث · غير معروف 11)
+  MEASURED no search + نواقص: {"val":"","act":"low","rows":0,"emShown":true,"emText":"نواقص: 0 حالة مؤكدة · 4,396 صنف رصيده غير معروف الرصيد مش محسوب لمعظم الأصناف — ابدأ جرد عشان تتأكد. اعرض الكل ابدأ جرد","emBtns":["اعرض الكل","ابدأ جرد"],"emRect":[375,200,1170,162.2],"cap":{"low":"غير معروف 4,396","near":"غير معروف 4,398"}}
+PASS [item 1] no search + «نواقص»: rows 0; «نواقص: 0 حالة مؤكدة · 4,396 صنف رصيده غير معروف الرصيد مش محسوب لمعظم الأصناف — ابدأ جرد عشان تتأكد. اعرض الكل ابدأ جرد» (global unknown 4,396)
+  MEASURED save with window open: {"b":[510,673,900,50],"txt":"اتسجل نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 39","hits":[],"undoVis":["btn btn-secondary nx-undo2"],"vh":959,"dlg":[510,67.1,900,600]}
+PASS [item 2] window open + save: message «اتسجل نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 39» at [510,673,900,50] (window [510,67.1,900,600]) covers: []
+PASS [item 2] exactly one undo visible (["btn btn-secondary nx-undo2"])
+  MEASURED quiet note after close: {"txt":"اتسجل نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 39 — Ctrl+Z للتراجع","r":[697.7,905,524.7,36],"sw":523,"cw":523,"sh":34,"ch":34,"vw":1920}
+PASS [item 2] save then immediate close: a COMPLETE note «اتسجل نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 39 — Ctrl+Z للتراجع» (scroll 523/523 × 34/34, inside the screen)
+  MEASURED quiet note geometry: {"r":[697.7,905,524.7,36],"cx":960,"vw":1920,"vh":959,"bottomGap":18,"pe":"none","hits":[],"navN":12,"reachable":12,"minTop":44.5}
+PASS [item 2] bottom centre: x centre 960 of 960, bottom gap 18px, top y 905 (nav/filters end at y 44.5); covers: []
+PASS [item 2] with the note visible all 12 nav/search/filter/menu elements are reachable by a real pointer (12/12)
+PASS [item 2] Ctrl+Z after the close still undoes: balance 39 → 40; note «اتسجل التراجع عن نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 40»
+  MEASURED Ctrl+Z note geometry: {"r":[717,905,486.1,36],"cx":960,"vw":1920,"bottomGap":18,"txt":"اتسجل التراجع عن نقص 1 من [اختبار] بانادول 500 مجم 20 قرص — الرصيد 40"}
+PASS [item 2] Ctrl+Z note (window closed) is also bottom centre: x centre 960 of 960, bottom gap 18px
+PASS [item 2] real clicks under the visible note work: typed «كون» in the search, chip «نواقص» became active («low»), note still visible (true)
+PASS [item 2] the note stays about 9 s (hid after 9150 ms from the Ctrl+Z press)
+  MEASURED approver «سارة خالد»: [{"n":"none","b":[592.4,96.1,62.6,18.1],"ap":[468.2,91,250.3,44],"bw":"63/63","lock":[470.2,91,56,44]},{"n":"search","b":[592.4,96.1,62.6,18.1],"ap":[468.2,91,250.3,44],"bw":"63/63","lock":[470.2,91,56,44]},{"n":"search+near","b":[592.4,96.1,62.6,18.1],"ap":[468.2,91,250.3,44],"bw":"63/63","lock":[470.2,91,56,44]},{"n":"scrolled","b":[592.4,96.1,62.6,18.1],"ap":[468.2,91,250.3,44],"bw":"63/63","lock":[470.2,91,56,44]},{"n":"low","b":[592.4,96.1,62.6,18.1],"ap":[468.2,91,250.3,44],"bw":"63/63","lock":[470.2,91,56,44]}]
+PASS [item 3] «سارة خالد» is whole in every state (none:63/63 search:63/63 search+near:63/63 scrolled:63/63 low:63/63)
+PASS [item 3] «سارة خالد»: «قفل», the approver block and its neighbours stay put (max Δ 0.0/0.0/0.0/0.0/0.0 ≤2) [lock [470.2,91,56,44]]
+  MEASURED approver «سارة خالد محمد علي»: [{"n":"none","b":[523.6,96.1,131.3,18.1],"ap":[446.6,91,271.8,44],"bw":"131/131","lock":[448.6,91,56,44]},{"n":"search","b":[523.6,96.1,131.3,18.1],"ap":[446.6,91,271.8,44],"bw":"131/131","lock":[448.6,91,56,44]},{"n":"search+near","b":[523.6,96.1,131.3,18.1],"ap":[446.6,91,271.8,44],"bw":"131/131","lock":[448.6,91,56,44]},{"n":"scrolled","b":[523.6,96.1,131.3,18.1],"ap":[446.6,91,271.8,44],"bw":"131/131","lock":[448.6,91,56,44]},{"n":"low","b":[523.6,96.1,131.3,18.1],"ap":[446.6,91,271.8,44],"bw":"131/131","lock":[448.6,91,56,44]}]
+PASS [item 3] «سارة خالد محمد علي» is whole in every state (none:131/131 search:131/131 search+near:131/131 scrolled:131/131 low:131/131)
+PASS [item 3] «سارة خالد محمد علي»: «قفل», the approver block and its neighbours stay put (max Δ 0.0/0.0/0.0/0.0/0.0 ≤2) [lock [448.6,91,56,44]]
+  MEASURED build name: {"txt":"نسخة fb64r1218","r":[18,926,105.4,19],"fs":"12.5px","pe":"none","color":"rgb(61, 71, 83)","bg":"rgba(255, 255, 255, 0.92)","ratio":9.4,"vis":true,"vw":1920,"vh":959,"attr":"fb64r1218"}
+FAIL [item 4] «نسخة fb64r1218» 12.5px, distance from the left edge 18px and from the bottom 14px, contrast 9.4:1, pointer-events none
+  MEASURED elements under the build name at the table end: ["novaPageView","novaPageView","novaPageView"]
+  MEASURED click through the build name: {"clk":["DIV:"],"dlg":false}
+PASS [item 4] a real click on the build name reaches what is under it (["DIV:"]; item window false)
+  MEASURED long list, mid scroll: build name vs table: {"build":[18,926,105.4,19],"table":[360,-3991,1200,16547],"under":"novaPageView","rowsN":300,"vw":1920}
+PASS [item 4] build name is NOT over any row at 1920px: it sits 236.6px left of the table edge (build x 18–123.4, table starts x 360; under it: novaPageView) — nothing to cover, nothing to block
+PASS [item 4] absent on the sale screen (false)
+  MEASURED zero chip, no search: {"zero":"1","dis":true,"cap":"مفيش حالات","capShown":"\"مفيش حالات\"","capFont":"12px","capRatio":9.5,"textRatio":12.1,"bRatio":12.1,"op":"1","r":[975.6,91,137,44],"txt":"مراقب 0"}
+PASS [item 5] no search: «مراقب 0» disabled=true; reason visible inside the chip: "مفيش حالات"; contrast label 12.1:1, number 12.1:1, reason 9.5:1, opacity 1
+  MEASURED zero chip, in search: {"zero":"1","dis":true,"cap":"في البحث · مفيش حالات","capShown":"\"في البحث · مفيش حالات\"","capFont":"12px","capRatio":9.5,"textRatio":12.1,"bRatio":12.1,"op":"1","r":[975.6,91,137,44],"txt":"مراقب 0"}
+PASS [item 5] in a search: caption «"في البحث · مفيش حالات"», contrast 9.5:1
+PASS [item 5] chips never move or grow across none / search / near / low (max Δ 0.0/0.0/0.0/0.0 ≤2); zero chip [975.6,91,137,44]
+PASS [item 6] window open → save: primary button, window and undo slot stay put (max Δ 0.0 ≤2)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-page="products"]').first()[22m
+[2m    - locator resolved to <button class="nova-tab" data-page="products" data-nav-need="accounts.manage purchases.manage">المخزون</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div role="dialog" aria-modal="true" id="novaSaleApproval" aria-labelledby="novaSaT">…</div> intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div role="dialog" aria-modal="true" id="novaSaleApproval" aria-labelledby="novaSaT">…</div> intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    58 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div role="dialog" aria-modal="true" id="novaSaleApproval" aria-labelledby="novaSaT">…</div> intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at goStock (/home/user/nova-rx/tests/ux/fanboy-r62.mjs:35:85)
+    at /home/user/nova-rx/tests/ux/fanboy-r62.mjs:179:73 {
+  log: [
+    `  - waiting for locator('[data-page="products"]').first()`,
+    '    - locator resolved to <button class="nova-tab" data-page="products" data-nav-need="accounts.manage purchases.manage">المخزون</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <div role="dialog" aria-modal="true" id="novaSaleApproval" aria-labelledby="novaSaT">…</div> intercepts pointer events',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <div role="dialog" aria-modal="true" id="novaSaleApproval" aria-labelledby="novaSaT">…</div> intercepts pointer events',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <div role="dialog" aria-modal="true" id="novaSaleApproval" aria-labelledby="novaSaT">…</div> intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5
