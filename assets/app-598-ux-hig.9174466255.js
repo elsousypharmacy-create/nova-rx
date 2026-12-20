@@ -51,7 +51,7 @@ b.innerHTML = '<span>' + tr('فيه نسخة جديدة', 'A new version is read
 b.querySelector('button').addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; location.reload(); });
 (document.body || document.documentElement).appendChild(b);
 }
-sw.addEventListener('controllerchange', function () { if (!hadController) { hadController = true; return; } bar(); });
+sw.addEventListener('controllerchange', function () { if (!hadController) { hadController = true; return; }var cur = document.documentElement.innerHTML; fetch('/index.html', { cache: 'no-store' }).then(r => r.text()).then(h => { if ((h.match(/\/assets\/app-[^"']+/g) || []).some(u => cur.indexOf(u) < 0)) bar(); }).catch(() => {}); });
 function check() { try { sw.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {}); } catch (e) { } }
 setInterval(check, 30 * 60 * 1000);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
