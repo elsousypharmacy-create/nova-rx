@@ -66,7 +66,7 @@ if (run(1)) {
   atk(0, `Enter opens EXACTLY the selected row (selected barcode ${sel.bc}, window barcode ${o2})`, !!o2 && o2 === sel.bc); await closeWin();
   await typeQ('بانادول'); const before = await ev('return JSON.stringify([document.querySelectorAll("#novaRows tr").length, (window.novaSales&&window.novaSales.list?window.novaSales.list().length:0), document.body.dataset.activePage])');
   await page.keyboard.press('Enter'); await sleep(900); const after = await ev('return JSON.stringify([document.querySelectorAll("#novaRows tr").length, (window.novaSales&&window.novaSales.list?window.novaSales.list().length:0), document.body.dataset.activePage])'); const dl = await dlgUp();
-  atk(0, `Enter with many results and NO selection does nothing (rows/sales/page ${before} → ${after}, window ${dl})`, before === after && !dl);
+  atk(0, `(R58: was «does nothing») Enter with many results and NO selection opens the FIRST result only, adding nothing (rows/sales/page ${before} → ${after}, window ${dl})`, before === after && dl); await closeWin();
   await typeQ('');
 }
 // ---------- 2 Esc closes one layer

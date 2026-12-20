@@ -50,7 +50,7 @@ w.__nxBlind = function () { return blind(); };
 var unl = 0;
 var shAp = null;
 function shiftKey() { try { var s = J('nova-rx-shift-v1', {}) || {}, cl = J('nova-rx-shift-closings-v1', []), lc = Array.isArray(cl) && cl.length ? (Number(cl[cl.length - 1].at) || 0) : 0; return s.openedAt && !(Math.max(Number(s.closedAt) || 0, lc) >= Number(s.openedAt)) ? String(s.openedAt) : ''; } catch (e) { return ''; } }
-function shOk() { var k = shiftKey(); if (!k) return false; if (!shAp) { try { shAp = JSON.parse(sessionStorage.getItem('nx-shift-ap') || localStorage.getItem('nx-shift-ap') || 'null'); } catch (e) { shAp = null; } } return !!(shAp && shAp.sh === k); }
+function shOk() { var k = shiftKey(), ok; if (!shAp) { try { shAp = JSON.parse(sessionStorage.getItem('nx-shift-ap') || localStorage.getItem('nx-shift-ap') || 'null'); } catch (e) { shAp = null; } } ok = !!(k && shAp && shAp.sh === k); if (shAp && !ok) { shAp = null; try { sessionStorage.removeItem('nx-shift-ap'); localStorage.removeItem('nx-shift-ap'); } catch (e) {} } return ok; }
 function shOwnerScreen() { var b = d.body && d.body.dataset || {}; return (b.activePage || 'sale') !== 'sale' || purchOpen(); }
 function blind() { return !(mgrNow() || Date.now() < unl || (shOk() && shOwnerScreen())); }
 function ownerView() {
