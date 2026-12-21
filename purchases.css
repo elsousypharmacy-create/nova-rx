@@ -1574,3 +1574,18 @@ html body .needs-cnt b.nx-unk:not(#u0#u1#u2#u3#u4#u5#u6){color:#6e6e73!important
 .po-row.po-grn{grid-template-columns:110px 100px 140px 76px 100px 40px}.po-row.po-inv{grid-template-columns:130px 130px 40px}
 .needs-draft-names{font-size:14px;line-height:1.55;margin:4px 0;color:#e6eef7}
 .needs-draft-old{color:#ffb86b;font-weight:800}
+/* R71 (Nova #4): the drafts window reads comfortably on the light page — dark primary ink, a readable secondary ink (never the pale blue-grey that was meant for the dark page) */
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-names{color:#1d2530!important;font-size:15px!important;font-weight:700!important;line-height:1.6}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-top,html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-top b{color:#1d2530!important;font-size:15px!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-top small,html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-sub{color:#3a4652!important;font-size:14px!important;font-weight:600!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-old{color:#8a3b00!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-kpis span{color:#3a4652!important;font-size:13.5px!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-kpis b{color:#1d2530!important;font-size:17px!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-lines li{color:#1d2530!important;font-size:14.5px!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-lines li b{color:#0b5a85!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-lines li small{color:#3a4652!important;font-size:13.5px!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-del{color:#9b1c1c!important;border-color:#e3b4b4!important;background:#fdf1f1!important}
+html:not([data-nova-theme=light])[data-nx-page=purchases] .needs-draft-top small,html:not([data-nova-theme=light])[data-nx-page=purchases] .needs-draft-sub{color:#c9d8e6!important;font-size:14px!important}
+#draftsDialog .notice,#localDraftDialog .notice{font-size:14.5px!important;font-weight:600!important;color:#2f3a44!important}
+html:not([data-nova-theme=light]) #draftsDialog .notice{color:#d5e0ea!important}
+#draftsDialog #closeDraftsOk.primary{background:#0071a4!important;color:#fff!important}

@@ -47,13 +47,13 @@ w.novaActivity = { list: function () { return J(AK, []); }, add: function (k, x)
 
 function mgrNow() { try { var A = w.novaAuth, me = A && A.current && A.current(); return !!(me && (me.role === 'manager' || me.role === 'owner')); } catch (e) { return false; } }
 w.__nxBlind = function (sc) { return blind(sc); };
-var SC_KEY = 'nx-scope-ap', SC_TTL = 12 * 3600 * 1000, SCOPES = null, lastScope;
-function scLoad() { if (!SCOPES) { SCOPES = {}; try { sessionStorage.removeItem(SC_KEY); } catch (e) {} } return SCOPES; }
-function scSave() { try { sessionStorage.setItem(SC_KEY, JSON.stringify(SCOPES || {})); } catch (e) {} }
+var SC_KEY = 'nx-scope-ap', SC_TTL = 12 * 3600 * 1000, SC_SHORT = 10 * 60 * 1000, SCOPES = null, lastScope;
+function scLoad() { if (!SCOPES) { SCOPES = {}; try { var raw = JSON.parse(sessionStorage.getItem(SC_KEY) || '{}'); Object.keys(raw || {}).forEach(function (k) { var o = raw[k]; if (FAM[k] && o && typeof o === 'object' && Date.now() < Number(o.exp) && (!o.sk || o.sk === shiftKey())) SCOPES[k] = o; }); } catch (e) { SCOPES = {}; } } return SCOPES; }
+function scSave() { try { var keep = {}; Object.keys(SCOPES || {}).forEach(function (k) { if (FAM[k]) keep[k] = SCOPES[k]; }); sessionStorage.setItem(SC_KEY, JSON.stringify(keep)); } catch (e) {} }
 var FAM = { products: 1, receiving: 1, purch: 1, tools: 1 };
 function scGet(sc) { var o = sc ? scLoad()[sc] : null; if (o && (!(Date.now() < o.exp) || (o.sk && shiftKey() !== o.sk))) { delete SCOPES[sc]; scSave(); o = null; } if (!o && FAM[sc]) Object.keys(FAM).forEach(function (f) { var x = f !== sc ? scLoad()[f] : null; if (x && Date.now() < x.exp && (!o || x.exp > o.exp)) o = x; }); return o || null; }
 function scOk(sc) { return !!(sc && scGet(sc)); }
-function scSet(sc, ap, unv, home) { scLoad()[sc] = { ap: ap, unv: !!unv, at: Date.now(), exp: Date.now() + SC_TTL, home: home || null, sk: shiftKey() }; scSave(); }
+function scSet(sc, ap, unv, home) { scLoad()[sc] = { ap: ap, unv: !!unv, at: Date.now(), exp: Date.now() + (FAM[sc] ? SC_TTL : SC_SHORT), home: home || null, sk: FAM[sc] ? shiftKey() : '' }; scSave(); }
 function scDropAll() { SCOPES = {}; scSave(); }
 function scKeep(home) { Object.keys(scLoad()).forEach(function (k) { if (SCOPES[k].home !== home) delete SCOPES[k]; }); scSave(); }
 function scDrop(sc) { if (sc && scLoad()[sc]) { delete SCOPES[sc]; scSave(); } }
@@ -414,7 +414,7 @@ function askOwner(what, entry, scope, force) {
 scope = scope || scopeOfLb(what) || 'shift';
 if (!force && !blind(scope)) return Promise.resolve(true);
 if (!w.novaSaleApproval) return Promise.resolve(false);
-return w.novaSaleApproval.request({ title: T('اعتماد صاحب / مدير — ', 'Owner / manager approval — ') + T(what[0], what[1]), message: FAM[scope] ? T('اعتماد المخزون بالاسم: بيفتح كل أبواب المخزون (المخزون والاستلام والطلبيات والأدوات والاستيراد) 10 دقايق، وبتقدر تجدّده من نفس المكان.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', 'The stock approval (by name) opens every stock door (stock, receiving, purchases, tools, import) for 10 minutes and can be renewed in place.\nThe approver must be someone other than the current cashier.') : T('«' + what[0] + '» للمالك أو المدير بس، واعتمادها يفتح «' + what[0] + '» لوحدها 10 دقايق (مش أي باب تاني).\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', '«' + what[1] + '» is for the owner / manager only; this approval opens «' + what[1] + '» alone for 10 minutes (no other door).\nThe approver must be someone other than the current cashier.'), reason: 'owner-view' }).then(function (ap) {
+return w.novaSaleApproval.request({ title: T('اعتماد صاحب / مدير — ', 'Owner / manager approval — ') + T(what[0], what[1]), message: FAM[scope] ? T('اعتماد المخزون بالاسم: بيفتح كل أبواب المخزون (المخزون والاستلام والطلبيات والأدوات والاستيراد) لحد 12 ساعة، مربوط بالوردية المفتوحة: بيتقفل بقفل الوردية أو بزر «قفل» أو بانتهاء المدة، وبيفضل شغال بعد تحديث الصفحة، وبتقدر تجدّده من نفس المكان.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', 'The stock approval (by name) opens every stock door (stock, receiving, purchases, tools, import) for up to 12 hours, tied to the open shift: it ends when the shift closes, on «Lock» or when the time runs out, it survives a page reload, and it can be renewed in place.\nThe approver must be someone other than the current cashier.') : T('«' + what[0] + '» للمالك أو المدير بس، واعتمادها يفتح «' + what[0] + '» لوحدها 10 دقايق (مش أي باب تاني).\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', '«' + what[1] + '» is for the owner / manager only; this approval opens «' + what[1] + '» alone for 10 minutes (no other door).\nThe approver must be someone other than the current cashier.'), reason: 'owner-view' }).then(function (ap) {
 if (!ap) return false;
 lastAp = ap.approvedBy; var cs0 = curScope(); scSet(scope, ap.approvedBy, ap.unverified, entry || !cs0 ? scope : cs0); if (FAM[scope]) { var o0 = scLoad()[scope]; Object.keys(FAM).forEach(function (f) { if (f !== scope && (force || scLoad()[f])) scLoad()[f] = Object.assign({}, o0); }); scSave(); }
 record(['open', { r: T(what[0], what[1]), by: who(), ap: ap.approvedBy, unv: !!ap.unverified, note: T('نطاق: ', 'scope: ') + scope }, Date.now()]);
@@ -706,7 +706,7 @@ if (!/nova-rx-fb1218/.test(location.hostname)) return true;
 var C = w.novaCatalogApi, S = w.novaStock; if (!C || !C.addItem || !S || !S.addLot || !S.keyOf || !w.NOVA_DEMO || !w.NOVA_DEMO.products) return false;
 var day = function (n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); };
 [['6229900320001', '[تجريبي] متوفر بصلاحية بعيدة', 20, 'LA', 400, 50], ['6229900320002', '[تجريبي] قرب الانتهاء', 30, 'LB', 30, 20], ['6229900320003', '[تجريبي] منتهي الصلاحية', 40, 'LC', -20, 10], ['6229900320004', '[تجريبي] مخزون غير مؤكد', 50, '', 0, 0]].forEach(function (x) {
-var p = prodOf(x[0]); if (!p) { try { p = C.addItem({ name: x[1], barcode: x[0], price: x[2], pack: 'علبة' }).item; } catch (e) { return; } }
+var p = prodOf(x[0]); if (!p && w.__nxArchBc(x[0], x[1])) return; if (!p) { try { p = C.addItem({ name: x[1], barcode: x[0], price: x[2], pack: 'علبة' }).item; } catch (e) { return; } }
 if (!p || !x[3]) return; var k = S.keyOf(p); if (!S.hasLots(k)) S.addLot({ key: k, name: p.name, lot: x[3], expiry: day(x[4]), qty: x[5], cost: 5 });
 });
 return true;
@@ -803,6 +803,11 @@ return whyAsk({ title: o.title, msg: o.msg, label: o.label, presets: o.presets, 
 });
 }
 function archList() { var a = J(ARK, []); return Array.isArray(a) ? a : []; }
+var KEEPK = 'nova-rx-arch-keep-v1';
+function keepList() { var a = J(KEEPK, []); return Array.isArray(a) ? a : []; }
+function isKept(p) { if (!p) return false; var L = keepList(), bc = String(p.barcode || ''), nm = String(p.name || ''); return L.some(function (r) { return r && ((bc && String(r.b) === bc) || (r.n && String(r.n) === nm)); }); }
+function archDedupe() { var L = archList(), seen = {}, out = [], ch = false; L.forEach(function (r) { var k = r && r.barcode ? 'b' + r.barcode : (r ? 'i' + r.id : ''); if (!r || (k && seen[k])) { ch = true; return; } if (k) seen[k] = 1; out.push(r); }); if (ch) { try { localStorage.setItem(ARK, JSON.stringify(out)); } catch (e) { } } return out; }
+w.__nxKept = isKept; w.__nxArchBc = function (bc, nm) { var b = String(bc || ''); return archList().some(function (r) { return r && ((b && String(r.barcode) === b) || (nm && String(r.name) === String(nm) && !b)); }); };
 function archApply() {
 var P = w.NOVA_DEMO && w.NOVA_DEMO.products, L = archList(); if (!P || !L.length) return 0;
 var ids = {}, n = 0, i; L.forEach(function (r) { ids[String(r.id)] = 1; });
@@ -811,7 +816,7 @@ return n;
 }
 function catEvent() { try { w.dispatchEvent(new CustomEvent('nova-catalog')); } catch (e) {} }
 function archiveItem(p, key, why) {
-var L = archList(); if (!p || p.id == null || L.some(function (r) { return String(r.id) === String(p.id); })) return false;
+var L = archDedupe(); if (!p || p.id == null || L.some(function (r) { return String(r.id) === String(p.id) || (p.barcode && String(r.barcode) === String(p.barcode)); })) { if (p && p.id != null) archApply(); return false; }
 var a = apNow('products'), snap; try { snap = JSON.parse(JSON.stringify(p)); } catch (e) { return false; }
 L.unshift({ id: String(p.id), key: String(key || ''), name: String(p.name || ''), barcode: String(p.barcode || ''), price: p.price, at: Date.now(), by: who(), ap: a.n, unv: a.u, why: why, p: snap });
 try { localStorage.setItem(ARK, JSON.stringify(L)); } catch (e) { return false; }
@@ -821,12 +826,12 @@ function restoreItem(id, why) {
 var L = archList(), i, rec = null, P = w.NOVA_DEMO && w.NOVA_DEMO.products;
 for (i = 0; i < L.length; i++) if (String(L[i].id) === String(id)) { rec = L[i]; L.splice(i, 1); break; }
 if (!rec || !P) return false;
-try { localStorage.setItem(ARK, JSON.stringify(L)); } catch (e) { return false; }
+try { localStorage.setItem(ARK, JSON.stringify(L)); var kp = keepList(); kp.push({ b: String(rec.barcode || ''), n: String(rec.name || ''), at: Date.now() }); localStorage.setItem(KEEPK, JSON.stringify(kp.slice(-500))); } catch (e) { return false; }
 if (!P.some(function (p) { return p && String(p.id) === String(rec.id); })) P.push(rec.p);
 ev('irest', { item: rec.name, key: rec.key, why: why, chg: T('رجع للبيع وقائمة المخزون', 'Back on sale and in the stock list') }); catEvent(); return true;
 }
 var arSig = '';
-function archPass() { var P = w.NOVA_DEMO && w.NOVA_DEMO.products; if (!P || !archList().length) return; var sg = P.length + '|' + (P[0] && P[0].id) + '|' + (P[P.length - 1] && P[P.length - 1].id); if (sg === arSig) return; archApply(); arSig = P.length + '|' + (P[0] && P[0].id) + '|' + (P[P.length - 1] && P[P.length - 1].id); }
+function archPass() { var P = w.NOVA_DEMO && w.NOVA_DEMO.products; if (!P || !archDedupe().length) return; var sg = P.length + '|' + (P[0] && P[0].id) + '|' + (P[P.length - 1] && P[P.length - 1].id); if (sg === arSig) return; archApply(); arSig = P.length + '|' + (P[0] && P[0].id) + '|' + (P[P.length - 1] && P[P.length - 1].id); }
 w.addEventListener('nova-catalog', function () { if (archApply()) arSig = ''; });
 var FIRSTMSG = ['إنشاء أول حساب (المالك) مقفول من هنا: اعتماد بالاسم بس مش دليل إنك المالك. أول حساب بيتفعّل من المالك نفسه بعد ما نعتمد طريقة التحقق (مفيش إنشاء حسابات بالاسم).', 'Creating the first (owner) account is locked here: a typed name proves nothing. The first account is enabled by the owner once the verification method is approved.'];
 function firstLock() {
@@ -888,7 +893,8 @@ var css = ''
 + '.nx-su{display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin:6px 0 10px;border:1px dashed #9aa5b1;border-radius:10px;background:#f6f8fa;color:#1f2937;font-size:14px;line-height:1.5}'
 + '.nx-su button{align-self:flex-start;min-height:44px}'
 + '.nx-sm-note{padding:6px 0;color:#374151;font-size:14px}'
-+ '.nx-al-ap{display:block;color:#7a4b00;font-size:12.5px;font-weight:600}'
++ '.nx-al-ap{display:block;color:#5c3500;font-size:14px;font-weight:600}'
++ '#nxActLog .nx-al-ap{color:#ffd79a}'
 + '.nx-rc-ap{font-size:12px;font-weight:600}'
 + '.nx-miss{color:#8f1d1d;font-weight:700;font-size:12.5px}'
 + '#nxCustLine{position:relative}'

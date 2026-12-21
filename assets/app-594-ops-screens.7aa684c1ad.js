@@ -1721,6 +1721,15 @@ shelf: getShelf(entry.key)
 };
 }
 
+function labelProblem(item) {
+if (!item) return t('ملصق فاضي', 'Empty label');
+var prod = findProductByKey(item.key), nm = String(item.name || '').replace(/^\s+|\s+$/g, '');
+if (!prod) return t('الصنف مش موجود في الكتالوج (اتأرشف أو اتحذف) — الملصق بلا اسم وبسعر 0.00', 'The item is no longer in the catalog (archived or deleted) — no name, price 0.00');
+if (!nm || nm === String(item.key) || /^[\d\s.\-]+$/.test(nm)) return t('بلا اسم (باركود بس)', 'No name (barcode only)');
+if (!(Number(item.price) > 0)) return t('السعر صفر — حدّد سعر البيع الأول', 'Price is zero — set the selling price first');
+return '';
+}
+function badLabels() { return getQueue().filter(function (x) { return !!labelProblem(x); }); }
 function getQueue() {
 var store = readStore();
 var out = [];
@@ -1834,7 +1843,7 @@ pageRule,
 ].join('');
 }
 
-function buildPrintHtml() {
+function buildPrintHtml(onlyIdx) {
 var store = readStore();
 var size = store.size;
 var items = getQueue();
@@ -1857,10 +1866,11 @@ var body = document.createElement('body');
 var sheetCls = 'nsl-sheet nsl-size-' + size + (size === 'a4' ? ' nsl-grid' : '');
 var sheet = el('div', sheetCls);
 
-var i, c, item, label, topBox, metaRow;
+var i, c, item, label, topBox, metaRow, gi = 0;
 for (i = 0; i < items.length; i++) {
 item = items[i];
 for (c = 0; c < item.copies; c++) {
+if (typeof onlyIdx === 'number' && gi++ !== onlyIdx) continue;
 label = el('div', 'nsl-label');
 topBox = el('div', 'nsl-top');
 topBox.appendChild(el('div', 'nsl-name', item.name));
@@ -1895,6 +1905,10 @@ function printLabels() {
 var items = getQueue();
 if (!items.length) {
 toast(t('قائمة الطباعة فارغة.', 'Print queue is empty.'), 'error');
+return false;
+}
+if (badLabels().length) {
+toast(t('في ملصقات ناقصة (بلا اسم أو بسعر صفر) — شيلها أو صلّح الصنف الأول.', 'Some labels are incomplete (no name or zero price) — remove them or fix the item first.'), 'error');
 return false;
 }
 var markup = buildPrintHtml();
@@ -1941,6 +1955,7 @@ if (document.getElementById(STYLE_ID)) return;
 var css = [
 '#novaShelfLabels{background:#14181d;border:1px solid #343b44;border-radius:10px;padding:16px;margin-top:16px;color:#e6edf3;box-sizing:border-box;max-width:100%;overflow:hidden;}',
 '#novaShelfLabels *{box-sizing:border-box;}',
+'html body #novaShelfLabels:not(#nx0):not(#nx1){margin-bottom:104px!important;}',
 '#novaShelfLabels h3,#novaShelfLabels h4{margin:0 0 12px 0;color:#e6edf3;}',
 '#novaShelfLabels h3{font-size:1.1rem;border-bottom:1px solid #343b44;padding-bottom:8px;}',
 '#novaShelfLabels h4{font-size:0.95rem;margin-top:14px;color:#79c9eb;}',
@@ -1964,7 +1979,10 @@ var css = [
 '.nsl-table th,.nsl-table td{padding:8px 10px;border-bottom:1px solid #343b44;text-align:inherit;white-space:nowrap;}',
 '.nsl-table th{background:#1b2129;color:#79c9eb;font-weight:600;}',
 '.nsl-table tr:last-child td{border-bottom:0;}',
-'.nsl-empty{padding:12px;color:#9fb0c2;font-size:0.9rem;}'
+'.nsl-empty{padding:12px;color:#9fb0c2;font-size:0.9rem;}',
+'.nsl-prevnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.nsl-pcount{font-size:15px;font-weight:700;color:inherit}.nsl-pv{min-height:44px;min-width:88px}',
+'.nsl-warn,.nsl-bad{margin:8px 0;padding:10px 12px;border:1.5px solid #c9822b;border-radius:10px;background:#fff4e0;color:#5c3300;font-size:15px;font-weight:700;display:flex;flex-wrap:wrap;gap:10px;align-items:center}',
+'.nsl-bad-c{color:#8a3b00;font-weight:700}.nsl-ok-c{color:#0b6b2c;font-weight:600}.nsl-bad-row td{background:#fff4e0}'
 ].join('');
 var style = document.createElement('style');
 style.id = STYLE_ID;
@@ -1972,15 +1990,26 @@ style.textContent = css;
 document.head.appendChild(style);
 }
 
+var prevIdx = 0;
+function totalLabels(items) { return items.reduce(function (n, x) { return n + x.copies; }, 0); }
+function itemAt(items, gi) { var k, n = 0; for (k = 0; k < items.length; k++) { if (gi < n + items[k].copies) return items[k]; n += items[k].copies; } return null; }
 function renderPrev(card, store) {
 var box = card.querySelector('#nslPrev'); if (!box) return;
-var items = getQueue(), sig = store.size + '|' + JSON.stringify(items.slice(0, 3)) + '|' + items.length; if (box.__s === sig) return; box.__s = sig;
+var items = getQueue(), tot = totalLabels(items); if (prevIdx >= tot) prevIdx = Math.max(0, tot - 1);
+var sig = store.size + '|' + JSON.stringify(items.slice(0, 40)) + '|' + items.length + '|' + prevIdx; if (box.__s === sig) return; box.__s = sig;
 while (box.firstChild) box.removeChild(box.firstChild);
 if (!items.length) { box.appendChild(el('div', 'nsl-status', t('ضيف صنف لقائمة الطباعة وهتشوف الملصق هنا بنفس شكله وقت الطباعة.', 'Add an item to the queue and its label appears here exactly as it prints.'))); return; }
-var f = document.createElement('iframe'); f.title = t('معاينة الملصق', 'Label preview'); f.setAttribute('sandbox', 'allow-same-origin'); f.setAttribute('scrolling', store.size === 'a4' ? 'yes' : 'no');
-f.style.cssText = 'border:1px solid #aab4be;background:#fff;display:block;max-width:100%;width:' + (store.size === 'small' ? '40mm' : store.size === 'a4' ? '210mm' : '52mm') + ';height:' + (store.size === 'small' ? '27mm' : store.size === 'a4' ? '110mm' : '32mm');
-f.srcdoc = buildPrintHtml(); box.appendChild(f);
-box.appendChild(el('div', 'nsl-status', store.size === 'a4' ? t('الورقة كاملة بالشكل اللي هتتطبع بيه.', 'The full sheet as it will print.') : t('أول ملصق من ' + items.reduce(function (n, x) { return n + x.copies; }, 0) + ' ملصق في القائمة.', 'The first of ' + items.reduce(function (n, x) { return n + x.copies; }, 0) + ' labels in the queue.')));
+var a4 = store.size === 'a4', cur = a4 ? null : itemAt(items, prevIdx), pr = cur ? labelProblem(cur) : '';
+var f = document.createElement('iframe'); f.title = t('معاينة الملصق', 'Label preview'); f.setAttribute('sandbox', 'allow-same-origin'); f.setAttribute('scrolling', a4 ? 'yes' : 'no');
+f.style.cssText = 'border:1px solid #aab4be;background:#fff;display:block;max-width:100%;width:' + (store.size === 'small' ? '40mm' : a4 ? '210mm' : '52mm') + ';height:' + (store.size === 'small' ? '27mm' : a4 ? '110mm' : '32mm');
+f.srcdoc = buildPrintHtml(a4 ? undefined : prevIdx); box.appendChild(f);
+if (a4) { box.appendChild(el('div', 'nsl-status nsl-pcount', t('الورقة كاملة بالشكل اللي هتتطبع بيه — ' + tot + ' ملصق.', 'The full sheet as it will print — ' + tot + ' labels.'))); return; }
+var nav = el('div', 'nsl-prevnav'); nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', t('التنقل بين الملصقات', 'Browse the labels'));
+var pv = el('button', 'btn btn-secondary nsl-pv', t('‹ السابق', '‹ Previous')); pv.type = 'button'; pv.id = 'nslPvPrev'; pv.disabled = prevIdx <= 0; pv.addEventListener('click', function () { prevIdx = Math.max(0, prevIdx - 1); refreshUI(); });
+var cn = el('span', 'nsl-pcount', t('ملصق ' + (prevIdx + 1) + ' من ' + tot + ' — ' + (cur ? cur.name : ''), 'Label ' + (prevIdx + 1) + ' of ' + tot + ' — ' + (cur ? cur.name : ''))); cn.id = 'nslPvCount';
+var nx = el('button', 'btn btn-secondary nsl-pv', t('التالي ›', 'Next ›')); nx.type = 'button'; nx.id = 'nslPvNext'; nx.disabled = prevIdx >= tot - 1; nx.addEventListener('click', function () { prevIdx = Math.min(tot - 1, prevIdx + 1); refreshUI(); });
+nav.appendChild(pv); nav.appendChild(cn); nav.appendChild(nx); box.appendChild(nav);
+if (pr) { var wn = el('div', 'nsl-bad', '⚠ ' + pr); wn.setAttribute('role', 'alert'); box.appendChild(wn); }
 }
 function refreshUI() {
 var card = document.getElementById(CARD_ID);
@@ -1988,8 +2017,9 @@ if (!card) return;
 var store = readStore();
 try { renderPrev(card, store); } catch (e1) { }
 try {
-var pb0 = card.querySelector('.nsl-actions .btn-primary'), em0 = !getQueue().length;
-if (pb0) { pb0.disabled = em0; pb0.title = em0 ? t('ضيف أصناف لقائمة الطباعة الأول', 'Add items to the print queue first') : ''; }
+var pb0 = card.querySelector('.nsl-actions .btn-primary'), q0 = getQueue(), em0 = !q0.length, bad0 = q0.filter(function (x) { return !!labelProblem(x); });
+if (pb0) { pb0.disabled = em0 || bad0.length > 0; pb0.title = em0 ? t('ضيف أصناف لقائمة الطباعة الأول', 'Add items to the print queue first') : bad0.length ? t('في ملصقات ناقصة — شيلها أو صلّح الصنف الأول', 'Incomplete labels in the queue — remove them or fix the item first') : ''; }
+var wb = card.querySelector('#nslWarn'); if (bad0.length) { if (!wb) { wb = el('div', 'nsl-warn'); wb.id = 'nslWarn'; wb.setAttribute('role', 'alert'); var act0 = card.querySelector('.nsl-actions'); act0.parentNode.insertBefore(wb, act0); } var wt = '⚠ ' + t(bad0.length + ' ملصق ناقص (بلا اسم أو بسعر صفر) — الطباعة مقفولة لحد ما تشيلهم أو تصلّح الصنف.', bad0.length + ' incomplete label(s) (no name or zero price) — printing is blocked until you remove them or fix the item.'); if (wb.__t !== wt) { wb.__t = wt; wb.textContent = wt; var db = el('button', 'btn btn-secondary nsl-dropbad', t('شيل الملصقات الناقصة', 'Remove incomplete labels')); db.type = 'button'; db.id = 'nslDropBad'; db.addEventListener('click', function () { badLabels().forEach(function (x) { removeItem(x.key); }); }); wb.appendChild(db); } } else if (wb) wb.remove();
 } catch (e0) { }
 var sizeBtns = card.querySelectorAll('.nsl-size-btn');
 var i, btn;
@@ -2023,6 +2053,7 @@ t('الصنف', 'Item'),
 t('السعر', 'Price'),
 t('الرف', 'Shelf'),
 t('النسخ', 'Copies'),
+t('الحالة', 'Status'),
 t('إجراء', 'Action')
 ];
 for (i = 0; i < headers.length; i++) {
@@ -2039,6 +2070,7 @@ tr.appendChild(el('td', '', item.name));
 tr.appendChild(el('td', '', formatPrice(item.price)));
 tr.appendChild(el('td', '', item.shelf || '—'));
 tr.appendChild(el('td', '', String(item.copies)));
+var pbm = labelProblem(item); tr.appendChild(el('td', pbm ? 'nsl-bad-c' : 'nsl-ok-c', pbm ? '⚠ ' + pbm : t('جاهز', 'Ready'))); if (pbm) tr.className = 'nsl-bad-row';
 var tdAct = document.createElement('td');
 var rmBtn = el('button', 'btn btn-secondary nsl-del-btn', t('حذف', 'Remove'));
 rmBtn.type = 'button';
@@ -2187,6 +2219,8 @@ if (!selectedKey) {
 statusMsg.textContent = t('اختر صنفًا أولًا.', 'Select an item first.');
 return;
 }
+var selP = findProductByKey(selectedKey), selI = selP ? enrichItem({ key: selectedKey, copies: 1 }) : null, selBad = selI ? labelProblem(selI) : t('اختار صنف من النتايج الأول', 'Pick an item from the results first');
+if (selBad) { statusMsg.textContent = t('مش هينضاف: ' + selBad, 'Not added: ' + selBad); toast(statusMsg.textContent, 'error'); return; }
 var added = addItem(selectedKey, copiesInput.value);
 if (!added) {
 statusMsg.textContent = t('عدد النسخ يجب أن يكون بين ١ و ٥٠.', 'Copies must be between 1 and 50.');

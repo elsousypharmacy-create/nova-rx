@@ -389,6 +389,7 @@
     var day = function (n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); };
     FAMILY.concat(DISPLAY).forEach(function (x) {
       var p = prodByCode(x[0]);
+      if (!p && w.__nxArchBc && w.__nxArchBc(x[0], x[1])) return; /* R71: an archived seed is never re-created */
       if (!p) { try { var inp = { name: x[1], barcode: x[0], price: x[2], pack: 'علبة', generic: x[3] }; if (x[4] === 0) inp.stock = 0; p = C.addItem(inp).item; } catch (e) { return; } }
       if (!p) return; p.generic = x[3]; if (/\(عرض\)/.test(x[1])) p.displaySeed = 'preview'; p.manufacturer = x[8]; p.shelf = x[9]; var sm = /(\d+) مجم/.exec(x[1]); if (sm) p.strength = sm[1] + ' مجم';
       if (x[4] === null) { var k = S.keyOf(p); if (!S.hasLots(k)) S.addLot({ key: k, name: p.name, lot: x[5], expiry: day(x[6]), qty: x[7], cost: 5 }); }
