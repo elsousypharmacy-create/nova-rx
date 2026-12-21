@@ -239,6 +239,7 @@ function loadDraftsList() {
       const seen = new Set(), sg = d => (d.items || []).map(l => (l.key || l.code || l.name) + ':' + l.qty).sort().join('|');
       const before = arr.length; arr = arr.filter(d => { const k = sg(d); if (!k || !seen.has(k)) { seen.add(k); return true; } return false; });
       if (arr.length !== before) { try { localStorage.setItem(DRAFTS_LIST, JSON.stringify(arr)); } catch {} }
+      { const ex = excludedCodes(); if (ex.size) arr = arr.map(d => { const keep = (d.items || []).filter(l => !isExcludedRow({ id: l.key, code: l.code, key: l.key }, ex)); return keep.length === (d.items || []).length ? d : { ...d, items: keep, testsRemoved: ((d.items || []).length - keep.length) }; }).filter(d => (d.items || []).length); }
       return arr;
     }
     const single = JSON.parse(localStorage.getItem(DRAFT) || 'null');
@@ -485,8 +486,26 @@ function enrichItem(item, rawSource) {
   };
 }
 
+/* R70 (Nova): test items and archived items never enter the shortages, the suggestion, the drafts or the export */
+function excludedCodes() {
+  const s = new Set(), add = (...v) => v.forEach(x => { if (x != null && String(x).trim()) s.add(String(x).trim()); });
+  try {
+    const par = window.parent && window.parent !== window ? window.parent : null;
+    const P = (par && par.NOVA_DEMO && par.NOVA_DEMO.products) || [];
+    P.forEach(p => { if (p && (p.isTest === true || p.test === true)) add(p.barcode, p.id, p.key); });
+  } catch {}
+  try {
+    const ids = new Set(JSON.parse(localStorage.getItem('nova-rx-test-ids') || '[]').map(String));
+    (JSON.parse(localStorage.getItem('nova-rx-custom-items-v1') || '[]') || []).forEach(c => { if (c && (ids.has(String(c.id)) || c.isTest === true)) add(c.barcode, c.id, c.key); });
+    ids.forEach(i => add(i));
+  } catch {}
+  try { (JSON.parse(localStorage.getItem('nova-rx-archived-v1') || '[]') || []).forEach(r => { if (r) add(r.id, r.barcode, r.key); }); } catch {}
+  return s;
+}
+function isExcludedRow(r, ex) { return !!r && [r.id, r.code, r.key, r.barcode].some(x => x != null && ex.has(String(x).trim())); }
 function rebuild() {
   try {
+    { const ex = excludedCodes(); if (ex.size && rawItems.some(r => isExcludedRow(r, ex))) rawItems = rawItems.filter(r => !isExcludedRow(r, ex)); }
     const rawDays = $('days') ? $('days').value : prefs.days;
     prefs.days = readDays(rawDays);
     if ($('days')) $('days').value = String(prefs.days);
@@ -1277,15 +1296,53 @@ function renderDraftsDialog() {
     const cnt = d.itemCount ?? (Array.isArray(d.items) ? d.items.length : 0);
     const qty = d.totalQty ?? (Array.isArray(d.items) ? d.items.reduce((s, x) => s + (Number(x.qty) || 0), 0) : 0);
     const est = d.version >= 2 ? numberOrNull(d.estimatedTotal) : null;
-    return `<article class="needs-draft-card" data-draft-idx="${idx}">`
+    /* R70 (Nova #7): every draft shows WHAT is in it (names, count, total), a stale one is marked, and it can be deleted or merged under approval + reason */
+    const names = (d.items || []).map(l => l && l.name).filter(Boolean), age = Number.isNaN(dt.getTime()) ? 0 : Math.floor((Date.now() - dt.getTime()) / 864e5);
+    const nm = names.slice(0, 3).map(esc).join('، ') + (names.length > 3 ? ` و${fmt(names.length - 3)} صنف آخر` : '');
+    const old = age >= 7;
+    return `<article class="needs-draft-card" data-draft-idx="${idx}"${old ? ' data-draft-old="1"' : ''}>`
       + `<div class="needs-draft-top"><b>مسودة #${fmt(list.length - idx)} · ${fmt(cnt)} صنف</b><small>${esc(when)}</small></div>`
-      + `<div class="needs-draft-sub">${fmt(qty)} علبة${est && est > 0 ? ` · ${fmtMoney(est)} ج.م` : ' · تكلفة غير معروفة'} · مسودة محلية</div>`
+      + `<div class="needs-draft-names" dir="auto">${nm || 'بدون أصناف'}</div>`
+      + `<div class="needs-draft-sub">${fmt(qty)} علبة${est && est > 0 ? ` · ${fmtMoney(est)} ج.م` : ' · تكلفة غير معروفة'}${old ? ` · <b class="needs-draft-old">قديمة (${fmt(age)} يوم)</b>` : ''} · مسودة محلية</div>`
       + `<div class="needs-draft-acts">`
       +   `<button type="button" class="secondary" data-draft-copy="${idx}">نسخ</button>`
+      +   (idx > 0 ? `<button type="button" class="secondary" data-draft-merge="${idx}">ادمج في الأحدث</button>` : '')
       +   `<button type="button" class="secondary needs-draft-del" data-draft-del="${idx}">حذف</button>`
       + `</div>`
       + `</article>`;
   }).join('');
+}
+
+/* R70: the stock approval + a written reason live in the app window (this page runs inside its frame) */
+function draftAsk(opts) {
+  let K = null; try { K = window.parent && window.parent !== window ? window.parent.__nxK : window.__nxK; } catch { K = null; }
+  if (!K || !K.act) return Promise.resolve({ why: '', K: null });
+  return K.act({ scope: 'purch', label: 'السبب (لازم يتكتب)', presets: ['مسودة قديمة', 'مكررة', 'اتعملت بالغلط'], ...opts }).then(r => r ? { ...r, K } : null);
+}
+function draftLog(K, kind, why, chg) { try { if (K && K.ev) K.ev(kind, { item: 'مسودة طلبية', why, chg, scope: 'purch' }); } catch { /* the log never blocks */ } }
+function draftNames(d, n = 4) { const a = (d.items || []).map(l => l && l.name).filter(Boolean); return a.slice(0, n).join('، ') + (a.length > n ? ` … +${a.length - n}` : ''); }
+function cancelDraftPos(d) { try { const st = window.novaPurchaseOrders && window.novaPurchaseOrders.store; (d.poIds || []).forEach(id => { try { st.cancel(id, { confirmed: true, by: 'draft-delete' }); } catch (e) { /* sent orders stay */ } }); } catch (e) { /* kept */ } }
+async function deleteDraft(idx) {
+  const list = loadDraftsList(), d = list[idx]; if (!d) return;
+  const r = await draftAsk({ title: 'حذف مسودة طلبية', msg: `${fmt((d.items || []).length)} صنف: ${draftNames(d)}\nهتتشال المسودة وأي أمر شراء مسودة مربوط بيها.`, ok: 'احذف' });
+  if (!r) return;
+  cancelDraftPos(d); list.splice(idx, 1); saveDraftsList(list);
+  try { if (list.length === 0) localStorage.removeItem(DRAFT); } catch { /* kept */ }
+  draftLog(r.K, 'pdel', r.why, `حذف مسودة (${fmt((d.items || []).length)} صنف): ${draftNames(d, 3)}`);
+  updateDraftsCountUI(); renderDraftsDialog();
+}
+async function mergeDraft(idx) {
+  const list = loadDraftsList(), d = list[idx], tgt = list[0]; if (!d || !tgt || idx === 0) return;
+  const r = await draftAsk({ title: 'دمج مسودتين', msg: `هتتدمج في الأحدث:\n${draftNames(d)}\nلو الصنف في الاتنين بياخد الكمية الأكبر (من غير ما تتضاعف).`, ok: 'ادمج' });
+  if (!r) return;
+  const by = new Map(); (tgt.items || []).forEach(l => by.set(String(l.key || l.code || l.name), { ...l }));
+  (d.items || []).forEach(l => { const k = String(l.key || l.code || l.name), e = by.get(k); if (!e) by.set(k, { ...l }); else e.qty = Math.max(Number(e.qty) || 0, Number(l.qty) || 0); });
+  const merged = [...by.values()], totalQty = merged.reduce((s, l) => s + (Number(l.qty) || 0), 0), est = merged.reduce((s, l) => s + (l.price != null ? (Number(l.price) || 0) * (Number(l.qty) || 0) : 0), 0);
+  Object.assign(tgt, { items: merged, itemCount: merged.length, totalQty, estimatedTotal: est > 0 ? est : tgt.estimatedTotal, savedAt: new Date().toISOString(), poIds: [...new Set([...(tgt.poIds || []), ...(d.poIds || [])])] });
+  cancelDraftPos(d); list.splice(idx, 1); saveDraftsList(list);
+  try { localStorage.setItem(DRAFT, JSON.stringify(list[0])); } catch { /* kept */ }
+  draftLog(r.K, 'pdel', r.why, `دمج مسودة في الأحدث → ${fmt(merged.length)} صنف: ${draftNames(d, 3)}`);
+  updateDraftsCountUI(); renderDraftsDialog();
 }
 
 /* ---- Offers Comparison Dialog (read-only per item) ---- */
@@ -1980,16 +2037,9 @@ if ($('closeDraftsOk')) $('closeDraftsOk').onclick = () => $('draftsDialog').clo
 if ($('draftsList')) {
   $('draftsList').addEventListener('click', async e => {
     const del = e.target.closest('[data-draft-del]');
-    if (del) {
-      const idx = Number(del.dataset.draftDel);
-      const list = loadDraftsList();
-      try { const st = window.novaPurchaseOrders && window.novaPurchaseOrders.store; ((list[idx] || {}).poIds || []).forEach(id => { try { st.cancel(id, { confirmed: true, by: 'draft-delete' }); } catch (e) { /* sent orders stay */ } }); } catch (e) { /* kept */ }
-      list.splice(idx, 1);
-      saveDraftsList(list);
-      updateDraftsCountUI();
-      renderDraftsDialog();
-      return;
-    }
+    if (del) { deleteDraft(Number(del.dataset.draftDel)); return; }
+    const mg = e.target.closest('[data-draft-merge]');
+    if (mg) { mergeDraft(Number(mg.dataset.draftMerge)); return; }
     const cp = e.target.closest('[data-draft-copy]');
     if (cp) {
       const idx = Number(cp.dataset.draftCopy);

@@ -1589,14 +1589,16 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     return n;
   }
 
+  var SIZE_KEY = 'nova-rx-label-size-v1';
+  function savedSize() { try { var v = localStorage.getItem(SIZE_KEY); return VALID_SIZES[v] ? v : ''; } catch (eS) { return ''; } }
   function readStore() {
-    var fallback = { size: 'medium', items: [] };
+    var fallback = { size: savedSize() || 'small', items: [] };
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return fallback;
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return fallback;
-      var size = VALID_SIZES[parsed.size] ? parsed.size : 'medium';
+      var size = savedSize() || (VALID_SIZES[parsed.size] ? parsed.size : 'small');
       var rawItems = Array.isArray(parsed.items) ? parsed.items : [];
       var items = [];
       var i, it, c;
@@ -1618,9 +1620,10 @@ window.__nova594Watch = window.__nova594Watch || (function () {
 
   function writeStore(data) {
     var safe = {
-      size: VALID_SIZES[data && data.size] ? data.size : 'medium',
+      size: VALID_SIZES[data && data.size] ? data.size : 'small',
       items: Array.isArray(data && data.items) ? data.items.slice(-MAX_ITEMS) : []
     };
+    try { localStorage.setItem(SIZE_KEY, safe.size); } catch (eK) { /* kept */ }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(safe));
       return true;
@@ -1811,10 +1814,13 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     } else if (size === 'a4') {
       pageRule = '@page{size:A4;margin:8mm;}';
     }
+    var fontUrl = '/fonts/cairo.woff';
+    try { fontUrl = location.origin + '/fonts/cairo.woff'; } catch (e0) {}
     return [
+      '@font-face{font-family:Cairo;src:url("' + fontUrl + '") format("woff");font-weight:200 1000;font-display:block;}',
       pageRule,
       '*{box-sizing:border-box;}',
-      'body{margin:0;padding:0;font-family:sans-serif;color:#000;background:#fff;direction:rtl;}',
+      'body{margin:0;padding:0;font-family:Cairo,Tahoma,Arial,sans-serif;color:#000;background:#fff;direction:rtl;}',
       '.nsl-sheet{width:100%;}',
       '.nsl-label{border:1px solid #ccc;padding:2mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:#fff;}',
       '.nsl-size-small .nsl-label{width:38mm;height:25mm;page-break-after:always;break-after:page;}',
@@ -1826,7 +1832,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
       '.nsl-name-en{font-size:7.5pt;color:#333;direction:ltr;text-align:left;line-height:1.1;word-break:break-word;}',
       '.nsl-price{font-size:12pt;font-weight:800;margin-top:1mm;}',
       '.nsl-meta{display:flex;justify-content:space-between;align-items:center;gap:2mm;font-size:7pt;color:#222;}',
-      '.nsl-barcode{font-family:monospace;direction:ltr;letter-spacing:0.5px;}',
+      '.nsl-barcode{font-family:Cairo,monospace;direction:ltr;letter-spacing:0.5px;}',
       '.nsl-shelf{font-weight:600;}',
       '@media print{body{margin:0;}.nsl-label{border:0.5pt solid #bbb;}}'
     ].join('');
@@ -2094,12 +2100,12 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     form.appendChild(addBtn);
     card.appendChild(form);
 
-    card.appendChild(el('h4', '', t('مقاس الملصق', 'Label Size')));
+    card.appendChild(el('h4', '', t('مقاس الملصق (عرض×ارتفاع) — بيتحفظ', 'Label Size (width x height) - saved')));
     var sizesRow = el('div', 'nsl-sizes');
     var sizeDefs = [
-      { id: 'small', ar: 'صغير (\u2066٣٨×\u200E٢٥\u2069 مم)', en: 'Small (38x25mm)' },
-      { id: 'medium', ar: 'متوسط (\u2066٥٠×\u200E٣٠\u2069 مم)', en: 'Medium (50x30mm)' },
-      { id: 'a4', ar: 'ورقة كاملة (\u2066٣×\u200E٨\u2069)', en: 'A4 Grid (3x8)' }
+      { id: 'small', ar: 'صغير — عرض×ارتفاع \u2066٣٨×\u200E٢٥\u2069 مم', en: 'Small (38x25mm)' },
+      { id: 'medium', ar: 'متوسط — عرض×ارتفاع \u2066٥٠×\u200E٣٠\u2069 مم', en: 'Medium (50x30mm)' },
+      { id: 'a4', ar: 'ورقة كاملة A4 — شبكة أعمدة×صفوف \u2066٣×\u200E٨\u2069', en: 'A4 Grid (3x8)' }
     ];
     var i;
     for (i = 0; i < sizeDefs.length; i++) {

@@ -22,6 +22,8 @@
     var box = $('poList'); box.textContent = '';
     try { store.dedupeDrafts && store.dedupeDrafts('auto'); } catch (e) { /* the list still shows */ }
     var all = store.list(); if (!all.length) box.appendChild(el('p', 'لا توجد أوامر شراء محلية', 'hint'));
+    var gone = all.filter(function (po) { return po.state === 'cancelled' && (po.history || []).some(function (h) { return h && h.by === 'draft-delete'; }); }); /* R70: a draft deleted from «المسودات» leaves this list too (the history stays stored) */
+    all = all.filter(function (po) { return gone.indexOf(po) < 0; });
     var dups = all.filter(function (po) { return po.dupOf; }); all = all.filter(function (po) { return !po.dupOf; });
     if (dups.length) { var dn = el('p', dups.length + ' مسودة مكررة اتلغت (نفس المورد ونفس الأصناف والكميات): ' + dups.map(function (po) { return po.id + ' = ' + po.dupOf; }).join('، '), 'hint'); dn.setAttribute('data-po-dups', String(dups.length)); box.appendChild(dn); }
     all.forEach(function (po) {

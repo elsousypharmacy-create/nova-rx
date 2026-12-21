@@ -346,7 +346,7 @@
   CSS += R + ' .nx-ap b' + S15 + '{max-width:none!important;overflow:visible!important;text-overflow:clip!important;flex:none!important}' + R + ' #nxAp>span' + S15 + '{flex:none!important}' + R + ' .nx-ap' + S15 + '{flex:none!important}' + R + ' #nxApLock' + S15 + '{flex:none!important}';
   var SX = S15 + ':not(#nx20):not(#nx21):not(#nx22):not(#nx23):not(#nx24):not(#nx25)'; /* R69: with the optional columns on, a long expiry text wraps inside its cell and the heading wraps (never clipped) */
   CSS += '@media(max-width:1500px){' + R + SX + '{flex-wrap:wrap!important;row-gap:6px!important}' + R + ' #nxStockKnown' + SX + ',' + R + ' #nxQRes' + SX + '{flex:1 1 100%!important;order:99!important;min-height:0!important;margin:0!important;padding:0!important}}'; /* R69: when the rail row does not fit (1366: filters + approval pill), the result / known line drops to its own line instead of being pushed off the screen */
-  CSS += 'html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-exp' + SX + ',html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-exp *' + SX + '{white-space:normal!important;overflow-wrap:anywhere}html.nx-xcols ' + V.replace(/^html /, '') + ' .nova-prod-panel thead th .nova-sort-btn' + SX + '{white-space:normal!important;line-height:1.15!important}';
+  CSS += 'html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-exp' + SX + ',html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-exp *' + SX + '{white-space:normal!important;overflow-wrap:anywhere}html.nx-xcols ' + V.replace(/^html /, '') + ' .nova-prod-panel thead th .nova-sort-btn' + SX + '{white-space:normal!important;line-height:1.15!important}'; CSS += 'html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-pack .nx-pl' + SX + ',html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-stock .nova-stock' + SX + ',html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-stock .nova-stock *' + SX + '{white-space:normal!important;overflow-wrap:anywhere;line-height:1.25!important}html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-name .nova-product-full-name' + SX + ',html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-name .nova-product-en-name' + SX + '{overflow-wrap:anywhere!important;word-break:break-word}html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-price' + SX + '{padding-inline:4px!important;white-space:normal!important}'; /* R70: at 1366 with every optional column on, the pack lines and «19 علبة + 1 شريط» wrap inside their cell instead of running out of it */
   CSS += '#nxBuild' + S15 + '{left:18px!important;bottom:14px!important;font:600 12.5px/1.2 Cairo,sans-serif!important;color:#3d4753!important;background:rgba(255,255,255,.92)!important;padding:2px 8px!important;border-radius:8px!important;box-shadow:0 0 0 1px rgba(16,24,40,.08)!important}';
   CSS += R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"]' + S15 + '{background:#e4e9ee!important;border:1px solid #9aa6b2!important;color:#1f2933!important;opacity:1!important}' + R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"] b' + S15 + '{color:#1f2933!important;opacity:1!important}' + R + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"][data-nx-cap]' + S15 + '::after{color:#2f3a46!important;font-weight:600!important}';
   /* R62 (Nova): in the empty state «اعرض الكل» is the prominent main action, «ابدأ جرد» the calmer secondary — same row height, nothing else moves */
@@ -689,8 +689,8 @@
     var s = K() && K().sess ? K().sess() : null, ap = s && s.shAp ? s.shAp : '', el = $('nxAp');
     if (!ap) { if (el) el.remove(); return; }
     if (!el) { el = d.createElement('div'); el.id = 'nxAp'; el.className = 'nx-ap'; rail.insertBefore(el, rail.firstChild); }
-    var ss = s, mm = function (ms) { var t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); };
-    var low = ss.left > 0 && ss.left < 120000, hk = ap + '|' + (ss.unv ? 1 : 0) + '|' + ss.scopeLabel + '|' + (low ? 1 : 0), h = '<span title="' + E(T('معتمد: ', 'Approved: ') + ap + (ss.unv ? T(' (غير متحقق)', ' (unverified)') : '') + ' · ' + ss.scopeLabel) + '"><span class="nx-l1">' + T('معتمد: ', 'Approved: ') + '<b>' + E(ap) + '</b></span><span class="nx-l2">' + (ss.unv ? '<i>' + T('غير متحقق', 'unverified') + '</i> · ' : '') + '<u>' + E(ss.scopeLabel) + '</u> · <em data-nx-left>' + mm(ss.left) + '</em></span></span>' + (low ? '<button type="button" id="nxApRenew">' + T('جدّد', 'Renew') + '</button>' : '') + '<button type="button" id="nxApLock">' + T('قفل', 'Lock') + '</button>';
+    var ss = s, mm = function (ms) { var t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? h + ':' + ('0' + m).slice(-2) + ':' + ('0' + x).slice(-2) : m + ':' + ('0' + x).slice(-2); };
+    var low = ss.left > 0 && ss.left < 15 * 60 * 1000, hk = ap + '|' + (ss.unv ? 1 : 0) + '|' + ss.scopeLabel + '|' + (low ? 1 : 0), h = '<span title="' + E(T('معتمد: ', 'Approved: ') + ap + (ss.unv ? T(' (غير متحقق)', ' (unverified)') : '') + ' · ' + ss.scopeLabel) + '"><span class="nx-l1">' + T('معتمد: ', 'Approved: ') + '<b>' + E(ap) + '</b></span><span class="nx-l2">' + (ss.unv ? '<i>' + T('غير متحقق', 'unverified') + '</i> · ' : '') + '<u>' + E(ss.scopeLabel) + '</u> · <em data-nx-left>' + mm(ss.left) + '</em></span></span>' + (low ? '<button type="button" id="nxApRenew">' + T('جدّد', 'Renew') + '</button>' : '') + '<button type="button" id="nxApLock">' + T('قفل', 'Lock') + '</button>';
     if (el.__h !== hk) { el.__h = hk; el.innerHTML = h; }
   }
 
@@ -1149,6 +1149,10 @@
       var xe = d.createElement('button'); xe.type = 'button'; xe.id = 'nxMgExp'; xe.className = 'inv-link'; xe.setAttribute('data-nx-i', '1'); xe.textContent = T('تصدير المخزون', 'Export stock'); links.appendChild(xe);
     }
     var tx = T('مؤرشف', 'Archived') + ' (' + n + ')'; if (a.textContent !== tx) a.textContent = tx;
+    if (!$('nxMgCat')) { /* R70 (Nova #5): bulk categorise / supplier, next to the import */
+      var cb = d.createElement('button'); cb.type = 'button'; cb.id = 'nxMgCat'; cb.className = 'inv-link'; cb.setAttribute('data-nx-i', '1'); cb.textContent = T('تصنيف جماعي (تصنيف / مورد)', 'Bulk categorise (category / supplier)');
+      var ib = $('novaImportProductsBtn'); if (ib && ib.parentNode === links) links.insertBefore(cb, ib.nextSibling); else links.appendChild(cb);
+    }
   }
   (function () { /* every print that starts from the stock screen (item card, barcodes, shelf labels) is one line in the stock log */
     var op = w.print; if (typeof op !== 'function' || op.__nx63) return;
@@ -1171,6 +1175,7 @@
     if (t.closest('#novaInventoryPurchase') && K() && K().ev) K().ev('recv', { item: T('قراءة فاتورة مشتريات', 'Purchase invoice reading'), chg: T('فتح شاشة قراءة الفاتورة', 'Opened the invoice reading screen') });
     if (t.closest('#nxMgArch')) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); openArch(); return; }
     if (t.closest('#novaImportProductsBtn') && w.novaStockTools && w.novaStockTools.importDlg) { e.stopImmediatePropagation(); e.preventDefault(); setTimeout(function () { menuOpen(false); }, 0); w.novaStockTools.importDlg(); return; }
+    if (t.closest('#nxMgCat') && w.novaStockTools && w.novaStockTools.catDlg) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); w.novaStockTools.catDlg(); return; }
     if (t.closest('#nxMgExp') && w.novaStockTools && w.novaStockTools.exportDlg) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); w.novaStockTools.exportDlg(); return; }
     if (t.closest('#nxMgExp')) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); if (w.novaExcelExport && w.novaExcelExport.exportStockNoCost) w.novaExcelExport.exportStockNoCost(); return; }
     if (t.closest('#nxMgLog')) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); if (K() && K().openLog) K().openLog('inv'); return; }
@@ -1181,6 +1186,39 @@
       });
     }
   }, true);
+
+  /* R70 (Nova #8): on the stock screen a toast never covers a number or a button — it is dropped into the first EMPTY slot of the page
+     (measured from the real text/button rectangles), else it stays where the other screens put it. */
+  (function toastSlot() {
+    var tc = null, busy = 0;
+    function shown(el) { var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
+    function boxes(root) {
+      var out = [], tw = d.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, rg = d.createRange();
+      while ((n = tw.nextNode())) {
+        if (!n.nodeValue || !n.nodeValue.trim()) continue; var pe = n.parentElement; if (!pe || pe.closest('#toastContainer')) continue;
+        rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var i = 0; i < rs.length; i++) if (rs[i].width > 0 && rs[i].height > 0 && rs[i].bottom > 0 && rs[i].top < innerHeight) out.push(rs[i]);
+      }
+      root.querySelectorAll('button,input,select,textarea,[role=button],.inv-sel').forEach(function (e) { if (!e.closest('#toastContainer') && shown(e)) { var r = e.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) out.push(r); } });
+      return out;
+    }
+    function place() {
+      busy = 0; tc = tc || $('toastContainer'); var v = $('novaPageView'); if (!tc || !tc.firstElementChild) return;
+      var st = tc.style, imp = function (k, val) { st.setProperty(k, val, 'important'); };
+      var stock = v && v.classList.contains('nova-inv2') && shown(v) && d.body.dataset.activePage === 'products' && ![].some.call(d.querySelectorAll('.modal-backdrop.active,[role=dialog][aria-modal=true],#nxApDlg,#novaSaleApproval'), function (x) { return !x.hidden && shown(x) && getComputedStyle(x).visibility !== 'hidden'; });
+      if (!stock) { if (tc.getAttribute('data-nx-slot')) { tc.removeAttribute('data-nx-slot'); ['top', 'bottom', 'left', 'right', 'transform', 'width', 'max-width'].forEach(function (k) { st.removeProperty(k); }); } return; }
+      var m = tc.getBoundingClientRect(), w0 = Math.ceil(m.width) || 220, h0 = Math.ceil(m.height) || 44, bs = boxes(v), pad = 6;
+      var xs = [14, Math.round((innerWidth - w0) / 2), innerWidth - w0 - 14], best = null;
+      for (var y = 56; y + h0 < innerHeight - 6 && !best; y += 4) for (var xi = 0; xi < xs.length && !best; xi++) {
+        var x = xs[xi], hit = bs.some(function (r) { return !(r.right + pad <= x || x + w0 + pad <= r.left || r.bottom + pad <= y || y + h0 + pad <= r.top); });
+        if (!hit) best = { x: x, y: y };
+      }
+      if (!best) { tc.removeAttribute('data-nx-slot'); return; }
+      tc.setAttribute('data-nx-slot', '1'); imp('left', best.x + 'px'); imp('right', 'auto'); imp('top', best.y + 'px'); imp('bottom', 'auto'); imp('transform', 'none'); imp('width', 'max-content'); imp('max-width', Math.max(160, innerWidth - 28) + 'px');
+    }
+    function sch() { if (busy) return; busy = 1; requestAnimationFrame(function () { requestAnimationFrame(place); }); }
+    function hook() { var c = $('toastContainer'); if (!c) return setTimeout(hook, 1000); tc = c; new MutationObserver(sch).observe(c, { childList: true }); }
+    hook(); w.__nxToastSlot = place;
+  })();
 
   (function boot() {
     var tries = 0, iv = setInterval(function () { try { css(); sched(); } catch (e) { /* retried */ } if (++tries > 40) clearInterval(iv); }, 1000);

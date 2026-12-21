@@ -247,7 +247,7 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
  const isCtrl=p=>{try{return !!(window.novaControlled&&typeof window.novaControlled.isControlled==='function'&&window.novaControlled.isControlled(p))}catch(_){return false}};
  const stockOf=p=>{const n=window.novaStockNow?window.novaStockNow(p):p.stock;if(n!=null&&n!==''&&Number.isFinite(Number(n)))return Number(n);try{const k=(window.novaStock&&window.novaStock.keyOf)?window.novaStock.keyOf(p):String(p.barcode||'');if(window.novaStock&&window.novaStock.hasLots(k)){const v=window.novaStock.available(k);if(Number.isFinite(v))return v}}catch(e){}return null};
  const fTests={all:()=>true,low:p=>{const n=stockOf(p);return n!=null&&(real||n>0)&&novaIsShort(p,n)},out:p=>{const n=stockOf(p);return n!=null&&n<=0},near:p=>nearSet.has(String(p.barcode)),controlled:isCtrl};
- window.__nxTI=()=>{let s;try{const P=(window.NOVA_DEMO||{}).products||[],full=localStorage.getItem('nova-rx-test-mig')!=='2',R=/\[\s*(اختبار|تجريبي)[^\]]*\]|^\s*صنف اختبار|(^|\s)تجريبي(\s|$)|فحص\s*\d+/;s=new Set(JSON.parse(localStorage.getItem('nova-rx-test-ids')||'[]'));const n=s.size;P.forEach(p=>{if(p&&(full||p.custom)&&R.test(String(p.name||'')))s.add(String(p.id))});if(s.size!==n||full){localStorage.setItem('nova-rx-test-ids',JSON.stringify([...s]));localStorage.setItem('nova-rx-test-mig','2')}P.forEach(p=>{if(p)p.isTest=s.has(String(p.id))})}catch(e){s=window.__nxTS||new Set}return window.__nxTS=s};
+ window.__nxTI=()=>{let s;try{const P=(window.NOVA_DEMO||{}).products||[],full=localStorage.getItem('nova-rx-test-mig')!=='3',R=/\[\s*(اختبار|تجريبي)[^\]]*\]|^\s*صنف اختبار|(^|\s)تجريبي(\s|$)|فحص\s*\d+/;s=new Set(JSON.parse(localStorage.getItem('nova-rx-test-ids')||'[]'));const n=s.size;P.forEach(p=>{if(p&&(full||p.custom)&&R.test(String(p.name||'')))s.add(String(p.id))});if(s.size!==n||full){localStorage.setItem('nova-rx-test-ids',JSON.stringify([...s]));localStorage.setItem('nova-rx-test-mig','3')}P.forEach(p=>{if(p)p.isTest=s.has(String(p.id))})}catch(e){s=window.__nxTS||new Set}return window.__nxTS=s};
  window.__nxIsT=p=>!!p&&(p.isTest===true||p.test===true);
  window.__nxTI();
  const chipKeys=real?['all','low','near','controlled']:['all','low','out','near','controlled'];
@@ -313,6 +313,7 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
   }
   const ss=(window.__novaSort&&(window.__novaSort.page||'products')==='products')?window.__novaSort:{};
   if(real&&!ss.key&&fAct==='all'&&!xq&&withS&&withS.length)filteredList=withS.concat(noS);
+  if(xq&&window.__nxXO)filteredList=window.__nxXO(filteredList);
   const _lim=typeof novaStockLimit==='number'?novaStockLimit:300,_of=window.__nxOff||0;const shown=filteredList.slice(_of,_of+_lim);
   const nameOf=p=>{const n=String(p.name||''),m=/^(.*?)\s*\(([^()\u0600-\u06FF]*[A-Za-z][^()\u0600-\u06FF]*)\)\s*$/.exec(n);return m&&/[\u0600-\u06FF]/.test(m[1])?'<span dir="rtl" class="nova-product-full-name">'+hlq(m[1],fq)+'</span><span dir="ltr" class="nova-product-en-name">('+hlq(m[2],fq)+')</span>':'<span dir="auto" class="nova-product-full-name">'+hlq(n,fq)+'</span>'};
   const cols=[['الصنف',p=>'<td class="pc-name" data-label="الصنف">'+nameOf(p)+'</td>'],['الباركود',p=>'<td dir="ltr" class="pc-bar" data-label="الباركود">'+hlq(p.barcode,fq)+'</td>'],['السعر',p=>'<td class="pc-price" data-label="السعر">'+money(p.price)+'</td>']];
@@ -1166,7 +1167,6 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     var lbl = window.__invCatLbl || String;
     var grp = document.createElement('div'); grp.className = 'inv-group';
     [['التصنيف', '__invCat', window.__invCats || [], lbl], ['المورد', '__invSup', window.__invSups || [], String]].forEach(function (f) {
-      if (!f[2].length && !window[f[1]] && f[1] !== '__invSup') return;
       var box = document.createElement('label'); box.className = 'inv-sel' + (window[f[1]] ? ' on' : '');
       box.innerHTML = '<span>' + f[0] + '</span><select aria-label="' + f[0] + '"><option value="">' + (EN ? 'All' : 'الكل') + '</option>' + f[2].map(function (x) { return '<option value="' + esc(x) + '"' + (window[f[1]] === x ? ' selected' : '') + '>' + esc(f[3](x)) + '</option>'; }).join('') + '</select>';
       box.querySelector('select').onchange = function (e) { window[f[1]] = e.target.value; rerender(); };

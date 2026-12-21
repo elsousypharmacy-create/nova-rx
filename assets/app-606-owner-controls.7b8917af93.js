@@ -47,13 +47,13 @@ w.novaActivity = { list: function () { return J(AK, []); }, add: function (k, x)
 
 function mgrNow() { try { var A = w.novaAuth, me = A && A.current && A.current(); return !!(me && (me.role === 'manager' || me.role === 'owner')); } catch (e) { return false; } }
 w.__nxBlind = function (sc) { return blind(sc); };
-var SC_KEY = 'nx-scope-ap', SC_TTL = 10 * 60 * 1000, SCOPES = null, lastScope;
+var SC_KEY = 'nx-scope-ap', SC_TTL = 12 * 3600 * 1000, SCOPES = null, lastScope;
 function scLoad() { if (!SCOPES) { SCOPES = {}; try { sessionStorage.removeItem(SC_KEY); } catch (e) {} } return SCOPES; }
 function scSave() { try { sessionStorage.setItem(SC_KEY, JSON.stringify(SCOPES || {})); } catch (e) {} }
 var FAM = { products: 1, receiving: 1, purch: 1, tools: 1 };
-function scGet(sc) { var o = sc ? scLoad()[sc] : null; if (o && !(Date.now() < o.exp)) { delete SCOPES[sc]; scSave(); o = null; } if (!o && FAM[sc]) Object.keys(FAM).forEach(function (f) { var x = f !== sc ? scLoad()[f] : null; if (x && Date.now() < x.exp && (!o || x.exp > o.exp)) o = x; }); return o || null; }
+function scGet(sc) { var o = sc ? scLoad()[sc] : null; if (o && (!(Date.now() < o.exp) || (o.sk && shiftKey() !== o.sk))) { delete SCOPES[sc]; scSave(); o = null; } if (!o && FAM[sc]) Object.keys(FAM).forEach(function (f) { var x = f !== sc ? scLoad()[f] : null; if (x && Date.now() < x.exp && (!o || x.exp > o.exp)) o = x; }); return o || null; }
 function scOk(sc) { return !!(sc && scGet(sc)); }
-function scSet(sc, ap, unv, home) { scLoad()[sc] = { ap: ap, unv: !!unv, at: Date.now(), exp: Date.now() + SC_TTL, home: home || null }; scSave(); }
+function scSet(sc, ap, unv, home) { scLoad()[sc] = { ap: ap, unv: !!unv, at: Date.now(), exp: Date.now() + SC_TTL, home: home || null, sk: shiftKey() }; scSave(); }
 function scDropAll() { SCOPES = {}; scSave(); }
 function scKeep(home) { Object.keys(scLoad()).forEach(function (k) { if (SCOPES[k].home !== home) delete SCOPES[k]; }); scSave(); }
 function scDrop(sc) { if (sc && scLoad()[sc]) { delete SCOPES[sc]; scSave(); } }
@@ -75,7 +75,7 @@ if (only === 'inv') a = a.filter(function (r) { return (INVK.indexOf(r.kind) >= 
 var ov = d.createElement('div'); ov.id = 'nxActLog'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nxActLogT'); ov.dir = en() ? 'ltr' : 'rtl';
 var CT = { adj: 1, recv: 1, iedit: 1, icreate: 1, count: 1, retsup: 1, destroy: 1, clear: 1, merge: 1, priceimp: 1 };
 function noAmt(k) {
-var m = { adj: ['تسوية كمية بدون سعر', 'quantity change, no price'], adjundo: ['تراجع عن كمية', 'quantity reversal'], iedit: ['تعديل بيانات بدون مبلغ', 'data change'], iarch: ['أرشفة بدون مبلغ', 'archive'], irest: ['استرجاع بدون مبلغ', 'restore'], recall: ['سحب تشغيلة بدون مبلغ', 'recall'], unrecall: ['إلغاء سحب بدون مبلغ', 'recall cancelled'], lotexp: ['تعديل صلاحية بدون مبلغ', 'expiry change'], count: ['الجرد كميات فقط', 'counts quantities only'], impt: ['الاستيراد أصناف وأسعار بدون كميات', 'items and prices, no quantities'], expt: ['تصدير بدون مبلغ', 'export'], iprint: ['طباعة بدون مبلغ', 'print'], ilim: ['حد/رف بدون مبلغ', 'limit / shelf'], pord: ['تكلفة غير معروفة للأصناف', 'unknown item costs'], merge: ['دمج بدون مبلغ', 'merge'], dupign: ['تجاهل بدون مبلغ', 'ignore'], ctrl: ['تحديد بدون مبلغ', 'flag'], cntcancel: ['إلغاء جرد بدون مبلغ', 'count cancelled'], open: ['اعتماد دخول بدون مبلغ', 'approval, no amount'] };
+var m = { adj: ['تسوية كمية بدون سعر', 'quantity change, no price'], adjundo: ['تراجع عن كمية', 'quantity reversal'], iedit: ['تعديل بيانات بدون مبلغ', 'data change'], cat: ['تصنيف / مورد بدون مبلغ', 'category / supplier, no money'], pdel: ['حذف مسودة طلبية بدون مبلغ', 'draft removal, no money'], iarch: ['أرشفة بدون مبلغ', 'archive'], irest: ['استرجاع بدون مبلغ', 'restore'], recall: ['سحب تشغيلة بدون مبلغ', 'recall'], unrecall: ['إلغاء سحب بدون مبلغ', 'recall cancelled'], lotexp: ['تعديل صلاحية بدون مبلغ', 'expiry change'], count: ['الجرد كميات فقط', 'counts quantities only'], impt: ['الاستيراد أصناف وأسعار بدون كميات', 'items and prices, no quantities'], expt: ['تصدير بدون مبلغ', 'export'], iprint: ['طباعة بدون مبلغ', 'print'], ilim: ['حد/رف بدون مبلغ', 'limit / shelf'], pord: ['تكلفة غير معروفة للأصناف', 'unknown item costs'], merge: ['دمج بدون مبلغ', 'merge'], dupign: ['تجاهل بدون مبلغ', 'ignore'], ctrl: ['تحديد بدون مبلغ', 'flag'], cntcancel: ['إلغاء جرد بدون مبلغ', 'count cancelled'], open: ['اعتماد دخول بدون مبلغ', 'approval, no amount'] };
 var x = m[k]; return T('لا مبلغ: ', 'No amount: ') + (x ? (en() ? x[1] : x[0]) : T('الحركة دي ملهاش قيمة مالية', 'this event has no money value'));
 }
 function rowH(r) {
@@ -452,8 +452,7 @@ return;
 }
 if (lb && bl && !gating) {
 gating = 1; gatingT = Date.now(); d.documentElement.classList.add('nx-gating');
-if (purchOpen()) { try { w.novaPurShell.close(); } catch (e) {} } else if (w.novaSwitchPage) w.novaSwitchPage('sale');
-askOwner(lb, 1).then(function (ok) { gating = 0; d.documentElement.classList.remove('nx-gating'); if (ok) { if (lb === LB.purch) { var pn = $('novaPurchasesNav'); if (pn) { byp = 1; try { pn.click(); } finally { byp = 0; } } } else if (w.novaSwitchPage) w.novaSwitchPage(pg, nv); } else sched(); });
+askOwner(lb, 1).then(function (ok) { gating = 0; d.documentElement.classList.remove('nx-gating'); if (!ok) { if (purchOpen()) { try { w.novaPurShell.close(); } catch (e) {} } else if (w.novaSwitchPage) w.novaSwitchPage('sale'); } sched(); });
 }
 var body = $('novaShiftOpenBody'), su = $('nxShiftUnlock');
 if (body && bl && !su) {
@@ -720,7 +719,7 @@ pend = 0;
 try { if (!wrapped) wrapped = wrapCore() && wrapDone(); } catch (e) {}
 try { wrapDone(); decRows(); decCustomer(); decPicker(); decHeader(); decInvoices(); decReceipt(); logButton(); retMenu(); undoBar(); dlvGate(); limLock(); limWrap(); gatePage(); scopeChip(); archPass(); firstPass(); var sr = w.novaShiftReady && w.novaShiftReady(), sk = sr ? sr.ok + '|' + sr.name : ''; if (sk !== lastSR) { lastSR = sk; if (w.__nxPaintGo) w.__nxPaintGo(); } } catch (e) { }
 }
-function mmss(ms) { var t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+function mmss(ms) { var t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? h + ':' + ('0' + m).slice(-2) + ':' + ('0' + x).slice(-2) : m + ':' + ('0' + x).slice(-2); }
 function scopeChip() {
 var el = $('nxScopeChip'), ss = w.__nxK.sess(), pg = d.body && d.body.dataset.activePage || 'sale', show = !!ss.scope && !ss.mgr && ss.open && pg !== 'products' && !$('novaSaleApproval') && !d.documentElement.classList.contains('nova-embed');
 if (!show) { if (el) el.remove(); return; }
@@ -732,6 +731,7 @@ setInterval(function () {
 var ss = w.__nxK && w.__nxK.sess(); if (!ss || !ss.scope || ss.mgr) return;
 [].forEach.call(d.querySelectorAll('[data-nx-left]'), function (n) { var t = mmss(ss.left); if (n.textContent !== t) n.textContent = t; });
 if (!ss.open) sched();
+if (ss.left > 0 && ss.left < 15 * 60 * 1000) { var wk = ss.shAp + '|' + Math.round((Date.now() + ss.left) / 60000 / 5); if (w.__nxWarned !== ss.shAp + '|' + ss.scope) { w.__nxWarned = ss.shAp + '|' + ss.scope; try { w.__nxK.toast(T('اعتماد المخزون هيخلص بعد أقل من ١٥ دقيقة — اضغط «جدّد» في الشريط وهتكمل في نفس المكان.', 'The stock approval ends in under 15 minutes — press «Renew» in the bar and you stay where you are.')); } catch (e) { } } } else if (ss.left >= 15 * 60 * 1000) w.__nxWarned = null;
 }, 1000);
 function sched() { if (!pend) pend = requestAnimationFrame(pass); }
 function boot() {
@@ -748,7 +748,7 @@ adj: ['تسوية مخزون', 'Stock adjustment'], adjundo: ['تراجع عن �
 icreate: ['إنشاء صنف + رصيد افتتاحي', 'Item created + opening stock'], iarch: ['أرشفة صنف', 'Item archived'], irest: ['استرجاع صنف من الأرشيف', 'Item restored from archive'],
 recall: ['سحب تشغيلة', 'Lot recalled'], unrecall: ['إلغاء سحب تشغيلة', 'Lot recall cancelled'], lotexp: ['تعديل صلاحية تشغيلة', 'Lot expiry changed'],
 count: ['اعتماد جرد', 'Stock count committed'], impt: ['استيراد مخزون', 'Stock import'], expt: ['تصدير المخزون', 'Stock export'], iprint: ['طباعة باركود / ملصقات', 'Barcode / label print'], cname: ['تغيير اسم الصيدلي / المالك (الإعدادات)', 'Pharmacist / owner name changed (Settings)'], recv: ['استلام طلبية / قراءة فاتورة شراء', 'Order received / purchase invoice read'], ilim: ['تعديل حد تنبيه / مكان رف', 'Alert limit / shelf changed'], pset: ['تعديل بيانات الصيدلية (الإعدادات)', 'Pharmacy profile changed (Settings)'], crlimit: ['تغيير حد ائتمان عميل', 'Customer credit limit changed'], cntcancel: ['إلغاء جرد مفتوح', 'Open count cancelled'],
-pord: ['تجهيز طلب شراء من النواقص', 'Purchase order prepared from shortages'], merge: ['دمج صنفين مكررين', 'Duplicate items merged'], dupign: ['تجاهل مجموعة مكررة', 'Duplicate group ignored'], retsup: ['مرتجع للمورد', 'Return to supplier'], destroy: ['إتلاف تشغيلة', 'Lot destroyed'], clear: ['تخفيض تصفية', 'Clearance discount'], ctrl: ['تحديد صنف كمراقب', 'Marked controlled'], priceimp: ['تحديث أسعار بالاستيراد', 'Prices updated by import']
+pord: ['تجهيز طلب شراء من النواقص', 'Purchase order prepared from shortages'], merge: ['دمج صنفين مكررين', 'Duplicate items merged'], dupign: ['تجاهل مجموعة مكررة', 'Duplicate group ignored'], retsup: ['مرتجع للمورد', 'Return to supplier'], destroy: ['إتلاف تشغيلة', 'Lot destroyed'], clear: ['تخفيض تصفية', 'Clearance discount'], ctrl: ['تحديد صنف كمراقب', 'Marked controlled'], priceimp: ['تحديث أسعار بالاستيراد', 'Prices updated by import'], cat: ['تصنيف / مورد جماعي', 'Bulk category / supplier'], pdel: ['حذف / دمج مسودة طلبية', 'Purchase draft deleted / merged']
 };
 var INVK = Object.keys(K63).concat(['open']);
 Object.keys(K63).forEach(function (k) { KIND[k] = K63[k]; });

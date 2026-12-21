@@ -125,7 +125,7 @@
     if (!/^\d{4,}$/.test(norm(first[0]).replace(/\s/g, '')) && isNaN(Number(norm(first[2] || '')))) start = 1;
     else if (/باركود|barcode/i.test(first[0])) start = 1;
     var rows = [];
-    for (var i = start; i < lines.length; i++) { var c = splitLine(lines[i], dl); rows.push({ line: i + 1, barcode: norm(c[0] || '').replace(/\s/g, ''), name: String(c[1] || '').trim(), price: parseFloat(norm(c[2] || '').replace(/[^\d.\-]/g, '')), cost: c[3] != null && String(c[3]).trim() !== '' ? parseFloat(norm(c[3]).replace(/[^\d.\-]/g, '')) : null, alt: norm(c[4] || '').replace(/\s/g, '') }); }
+    for (var i = start; i < lines.length; i++) { var c = splitLine(lines[i], dl); rows.push({ line: i + 1, barcode: norm(c[0] || '').replace(/\s/g, ''), name: String(c[1] || '').trim(), price: parseFloat(norm(c[2] || '').replace(/[^\d.\-]/g, '')), cost: c[3] != null && String(c[3]).trim() !== '' ? parseFloat(norm(c[3]).replace(/[^\d.\-]/g, '')) : null, alt: norm(c[4] || '').replace(/\s/g, ''), cat: String(c[5] || '').trim(), sup: String(c[6] || '').trim() }); }
     return rows;
   }
   /* R69: an extra barcode already used (as a main or extra barcode) by another item warns; returns that item's name */
@@ -143,57 +143,133 @@
       if (!r.barcode) { o.st = 'bad'; o.note = T('باركود ناقص', 'Missing barcode'); return o; }
       if (seen[r.barcode]) { o.st = 'dup'; o.note = T('مكرر في الملف (اتجاهل)', 'Repeated in the file (ignored)'); return o; }
       seen[r.barcode] = 1;
+      if ((!isFinite(r.price) || r.price <= 0) && (r.cat || r.sup) && by[r.barcode]) { /* R70: a category / supplier row of an existing item needs no price */
+        var p0 = by[r.barcode]; o.p = p0; o.st = ((r.cat && r.cat !== String(p0.category || '').trim()) || (r.sup && r.sup !== supOf(p0, keyOf(p0)))) ? 'cls' : 'same'; return o;
+      }
       if (!isFinite(r.price) || r.price <= 0) { o.st = 'bad'; o.note = T('سعر غير صحيح', 'Invalid price'); return o; }
       if (r.cost != null && (!isFinite(r.cost) || r.cost < 0)) { o.st = 'bad'; o.note = T('تكلفة غير صحيحة', 'Invalid cost'); return o; }
       var p = by[r.barcode]; o.p = p || null;
       if (r.alt) { var hit = altOwner(r.alt, p); if (hit) { o.alt = ''; o.altNote = T('الباركود الإضافي ', 'Extra barcode ') + r.alt + T(' مستخدم لصنف «', ' belongs to «') + hit + T('» — مش هيتسجّل', '» — will not be saved'); } else o.alt = r.alt; }
       if (!p) { if (!r.name) { o.st = 'bad'; o.note = T('صنف جديد من غير اسم', 'New item without a name'); return o; } o.st = 'new'; if (names[r.name]) o.note = T('نفس الاسم موجود بباركود تاني', 'Same name exists with another barcode'); return o; }
-      o.st = Math.abs(Number(p.price) - r.price) > 0.004 ? 'chg' : (o.alt ? 'alt' : 'same'); return o;
+      o.st = Math.abs(Number(p.price) - r.price) > 0.004 ? 'chg' : (o.alt ? 'alt' : 'same');
+      if (o.st === 'same' && ((r.cat && r.cat !== String(p.category || '').trim()) || (r.sup && r.sup !== supOf(p, keyOf(p))))) o.st = 'cls'; /* R70: only the category / supplier column changes */
+      return o;
     });
   }
-  var TPL = [['الباركود', 'الاسم', 'سعر البيع', 'التكلفة (اختياري)', 'باركود إضافي (اختياري)'], ['6221234567890', 'صنف تجريبي للاستيراد 10 أقراص', '25.50', '19.00', '6221234567891']];
+  var TPL = [['الباركود', 'الاسم', 'سعر البيع', 'التكلفة (اختياري)', 'باركود إضافي (اختياري)', 'التصنيف (اختياري)', 'المورد (اختياري)'], ['6221234567890', 'صنف تجريبي للاستيراد 10 أقراص', '25.50', '19.00', '6221234567891', 'مسكنات', 'مورد تجريبي']];
   function importDlg() {
     var m = modal(T('استيراد أصناف وأسعار', 'Import items and prices'));
-    m.innerHTML = '<div class="nx-dm"><h2>' + T('استيراد أصناف وأسعار', 'Import items and prices') + '</h2><p>' + T('الأعمدة بالترتيب: الباركود، الاسم، سعر البيع، التكلفة (اختياري)، باركود إضافي (اختياري). افصل بفاصلة أو Tab. السطر الأول ممكن يكون عناوين. الصنف الجديد بيتضاف، والموجود بيتحدّث سعره بس.', 'Columns in order: barcode, name, selling price, cost (optional), extra barcode (optional). Comma or Tab separated; the first row may be headings. A new item is added; an existing one only gets its price updated.') + '</p>' +
+    m.innerHTML = '<div class="nx-dm"><h2>' + T('استيراد أصناف وأسعار', 'Import items and prices') + '</h2><p>' + T('الأعمدة بالترتيب: الباركود، الاسم، سعر البيع، التكلفة (اختياري)، باركود إضافي (اختياري)، التصنيف (اختياري)، المورد (اختياري). افصل بفاصلة أو Tab. السطر الأول ممكن يكون عناوين. الصنف الجديد بيتضاف، والموجود بيتحدّث سعره بس.', 'Columns in order: barcode, name, selling price, cost (optional), extra barcode (optional). Comma or Tab separated; the first row may be headings. A new item is added; an existing one only gets its price updated.') + '</p>' +
       '<div class="nx-b" style="margin:0 0 8px"><button type="button" class="nx-s" id="nxitpl">' + T('نزّل نموذج', 'Download template') + '</button><label class="nx-s" style="display:inline-flex;align-items:center;cursor:pointer">' + T('اختار ملف', 'Choose file') + '<input type="file" id="nxifile" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none"></label></div>' +
       '<textarea id="nxitxt" aria-label="' + E(T('الصق البيانات هنا', 'Paste the data here')) + '" placeholder="' + E(T('الصق هنا: باركود، اسم، سعر، تكلفة', 'Paste here: barcode, name, price, cost')) + '"></textarea>' +
       '<div id="nxiprev"></div><div class="nx-b"><button type="button" class="nx-p" id="nxigo" disabled>' + T('نفّذ الاستيراد', 'Run import') + '</button><button type="button" class="nx-s" data-nx610-close="1">' + T('رجوع', 'Back') + '</button></div></div>';
     var tx = $('nxitxt'), pv = $('nxiprev'), go = $('nxigo'); tx.focus();
     function show() {
       var rows = parseImport(tx.value), df = diffImport(rows); IMPROWS = df;
-      var c = { new: 0, chg: 0, same: 0, dup: 0, bad: 0, alt: 0 }; df.forEach(function (o) { c[o.st]++; });
+      var c = { new: 0, chg: 0, same: 0, dup: 0, bad: 0, alt: 0, cls: 0 }; df.forEach(function (o) { c[o.st]++; });
       if (!rows.length) { pv.innerHTML = ''; go.disabled = true; return; }
-      var tag = { new: ['nx-new', T('جديد', 'New')], chg: ['nx-chg', T('سعر اتغيّر', 'Price changed')], same: ['nx-same', T('بدون تغيير', 'Unchanged')], alt: ['nx-chg', T('باركود إضافي فقط', 'Extra barcode only')], dup: ['nx-bad', T('مكرر', 'Duplicate')], bad: ['nx-bad', T('غلط', 'Invalid')] };
+      var tag = { new: ['nx-new', T('جديد', 'New')], chg: ['nx-chg', T('سعر اتغيّر', 'Price changed')], same: ['nx-same', T('بدون تغيير', 'Unchanged')], alt: ['nx-chg', T('باركود إضافي فقط', 'Extra barcode only')], cls: ['nx-chg', T('تصنيف / مورد فقط', 'Category / supplier only')], dup: ['nx-bad', T('مكرر', 'Duplicate')], bad: ['nx-bad', T('غلط', 'Invalid')] };
       pv.innerHTML = '<div class="nx-note" role="status">' + T('المعاينة (لسه ما اتنفذش حاجة): ', 'Preview (nothing applied yet): ') + '<b>' + c.new + '</b> ' + T('جديد', 'new') + ' · <b>' + c.chg + '</b> ' + T('سعر اتغيّر', 'price changed') + ' · <b>' + c.same + '</b> ' + T('بدون تغيير', 'unchanged') + ' · <b>' + c.dup + '</b> ' + T('مكرر', 'duplicate') + ' · <b>' + c.bad + '</b> ' + T('غلط', 'invalid') + '</div>' +
         '<table><thead><tr><th>' + T('الحالة', 'Status') + '</th><th>' + T('الباركود', 'Barcode') + '</th><th>' + T('الاسم', 'Name') + '</th><th>' + T('السعر القديم', 'Old price') + '</th><th>' + T('السعر الجديد', 'New price') + '</th><th>' + T('ملاحظة', 'Note') + '</th></tr></thead><tbody>' +
         df.slice(0, 200).map(function (o) { var t = tag[o.st]; return '<tr><td><span class="nx-tag ' + t[0] + '">' + t[1] + '</span></td><td dir="ltr">' + E(o.r.barcode) + '</td><td>' + E(o.p ? o.p.name : o.r.name) + '</td><td>' + (o.p ? r2(o.p.price).toFixed(2) : '—') + '</td><td>' + (isFinite(o.r.price) ? r2(o.r.price).toFixed(2) : '—') + '</td><td>' + E([o.note, o.altNote || (o.alt ? T('+ باركود إضافي ', '+ extra barcode ') + o.alt : '')].filter(Boolean).join(' · ')) + '</td></tr>'; }).join('') + '</tbody></table>' + (df.length > 200 ? '<p>' + T('معروض أول 200 سطر من ', 'Showing the first 200 of ') + gn(df.length) + '</p>' : '');
-      go.disabled = !(c.new + c.chg + c.alt);
+      go.disabled = !(c.new + c.chg + c.alt + c.cls);
     }
     tx.addEventListener('input', show);
     $('nxifile').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; if (!f) return; var fr = new FileReader(); fr.onload = function () { tx.value = String(fr.result || ''); show(); }; fr.readAsText(f, 'utf-8'); });
     $('nxitpl').addEventListener('click', function () { download('nova-rx-import-template.csv', TPL); });
     go.addEventListener('click', function () { runImport(); });
   }
+  function clsApply(p, r0, why) { /* R70: the category / supplier columns of an import row (category through the catalog door, supplier in the item meta) */
+    var n = 0; try {
+      if (r0.cat && r0.cat !== String(p.category || '').trim()) { if (K().allowEdit) K().allowEdit(why); var rs = w.novaCatalogApi.updateItem(p.id != null ? p.id : p.barcode, { category: r0.cat }); if (rs && rs.ok) n++; }
+      if (r0.sup) { var mm = metaAll(), kk = keyOf(p); if ((mm[kk] || {}).supplier !== r0.sup) { mm[kk] = Object.assign(mm[kk] || {}, { supplier: r0.sup }); localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(mm)); n++; } }
+    } catch (e) { /* kept */ } return n;
+  }
   function altAdd(it, code) { var A = w.novaAltBarcodes, r = A && A.add ? A.add(String(it.id || it.barcode), code) : null; return !!(r && r.ok); }
   function runImport() {
-    var df = IMPROWS.filter(function (o) { return o.st === 'new' || o.st === 'chg' || o.st === 'alt'; }); if (!df.length || !K() || !K().act) return;
-    var nn = df.filter(function (o) { return o.st === 'new'; }).length, na = df.filter(function (o) { return o.st === 'alt'; }).length, nc = df.length - nn - na;
+    var df = IMPROWS.filter(function (o) { return o.st === 'new' || o.st === 'chg' || o.st === 'alt' || o.st === 'cls'; }); if (!df.length || !K() || !K().act) return;
+    var nn = df.filter(function (o) { return o.st === 'new'; }).length, na = df.filter(function (o) { return o.st === 'alt'; }).length, ncl = df.filter(function (o) { return o.st === 'cls'; }).length, nc = df.length - nn - na - ncl;
     K().act({ scope: 'products', noWhy: true, fresh: true, title: T('تنفيذ استيراد الأصناف', 'Run the item import'), msg: nn + T(' صنف جديد و', ' new items and ') + nc + T(' تغيير سعر. بيتسجل مين نفّذ ومين اعتمد.', ' price changes. Who ran it and who approved it is logged.') }).then(function (r) {
-      if (!r) return; var C = w.novaCatalogApi, okN = 0, okC = 0, okA = 0, fail = [], ch = [], todo = [];
+      if (!r) return; var C = w.novaCatalogApi, okN = 0, okC = 0, okA = 0, okK = 0, fail = [], ch = [], todo = [];
       df.forEach(function (o) {
         try {
-          if (o.st === 'new') { var res = C.addItem({ barcode: o.r.barcode, name: o.r.name, price: o.r.price }); if (res && res.ok) { okN++; todo.push(keyOf(res.item)); if (o.alt && altAdd(res.item, o.alt)) okA++; if (o.r.cost != null) { var mm = metaAll(), kk = keyOf(res.item); mm[kk] = Object.assign(mm[kk] || {}, { cost: o.r.cost }); localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(mm)); } } else fail.push(o.r.barcode + ': ' + ((res && res.message) || '')); }
+          if (o.st === 'new') { var res = C.addItem({ barcode: o.r.barcode, name: o.r.name, price: o.r.price, category: o.r.cat || '' }); if (res && res.ok) { okN++; if (o.r.sup) okK += clsApply(res.item, { sup: o.r.sup }, T('استيراد ملف أصناف', 'Item file import')); todo.push(keyOf(res.item)); if (o.alt && altAdd(res.item, o.alt)) okA++; if (o.r.cost != null) { var mm = metaAll(), kk = keyOf(res.item); mm[kk] = Object.assign(mm[kk] || {}, { cost: o.r.cost }); localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(mm)); } } else fail.push(o.r.barcode + ': ' + ((res && res.message) || '')); }
+          else if (o.st === 'cls') { var nk = clsApply(o.p, o.r, T('استيراد ملف تصنيف / مورد', 'Category / supplier file import')); if (nk) okK += nk; else fail.push(o.r.barcode + ': ' + T('التصنيف / المورد ما اتسجّلش', 'category / supplier not saved')); }
           else if (o.st === 'alt') { if (altAdd(o.p, o.alt)) okA++; else fail.push(o.r.barcode + ': ' + T('الباركود الإضافي ما اتسجّلش', 'extra barcode not saved')); }
-          else { var old = o.p.price; if (K().allowEdit) K().allowEdit(T('استيراد ملف أسعار', 'Price file import')); var res2 = C.updateItem(o.p.barcode, { price: o.r.price }); if (res2 && res2.ok) { okC++; ch.push([o.p, old, o.r.price]); if (o.alt && altAdd(o.p, o.alt)) okA++; if (o.r.cost != null) { var m2 = metaAll(), k2 = keyOf(o.p); m2[k2] = Object.assign(m2[k2] || {}, { cost: o.r.cost }); localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(m2)); } } else fail.push(o.r.barcode + ': ' + ((res2 && res2.message) || '')); }
+          else { var old = o.p.price; if (K().allowEdit) K().allowEdit(T('استيراد ملف أسعار', 'Price file import')); var res2 = C.updateItem(o.p.barcode, { price: o.r.price }); if (res2 && res2.ok) { okC++; okK += clsApply(o.p, o.r, T('استيراد ملف أسعار', 'Price file import')); ch.push([o.p, old, o.r.price]); if (o.alt && altAdd(o.p, o.alt)) okA++; if (o.r.cost != null) { var m2 = metaAll(), k2 = keyOf(o.p); m2[k2] = Object.assign(m2[k2] || {}, { cost: o.r.cost }); localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(m2)); } } else fail.push(o.r.barcode + ': ' + ((res2 && res2.message) || '')); }
         } catch (e) { fail.push(o.r.barcode + ': ' + e.message); }
       });
       try { localStorage.setItem('nova-rx-price-upd-v1', new Date().toISOString()); } catch (e) { /* kept */ }
-      try { if (K().ev) { K().ev('impt', { apx: r.ap, item: T('استيراد أصناف وأسعار', 'Item / price import'), chg: okN + T(' جديد · ', ' new · ') + okC + T(' تغيير سعر', ' price changes') + (okA ? ' · ' + okA + T(' باركود إضافي', ' extra barcodes') : '') + (fail.length ? ' · ' + fail.length + T(' فشل', ' failed') : ''), scope: 'products' }); ch.forEach(function (x) { K().ev('price', { item: x[0].name, key: keyOf(x[0]), amount: x[2], from: Number(x[1]).toFixed(2), to: Number(x[2]).toFixed(2), field: T('سعر البيع', 'Selling price'), scope: 'products' }); }); } } catch (e) { /* the log never blocks the import */ }
+      try { if (K().ev) { K().ev('impt', { apx: r.ap, item: T('استيراد أصناف وأسعار', 'Item / price import'), chg: okN + T(' جديد · ', ' new · ') + okC + T(' تغيير سعر', ' price changes') + (okA ? ' · ' + okA + T(' باركود إضافي', ' extra barcodes') : '') + (okK ? ' · ' + okK + T(' تصنيف / مورد', ' category / supplier') : '') + (fail.length ? ' · ' + fail.length + T(' فشل', ' failed') : ''), scope: 'products' }); ch.forEach(function (x) { K().ev('price', { item: x[0].name, key: keyOf(x[0]), amount: x[2], from: Number(x[1]).toFixed(2), to: Number(x[2]).toFixed(2), field: T('سعر البيع', 'Selling price'), scope: 'products' }); }); } } catch (e) { /* the log never blocks the import */ }
       if (todo.length) { try { var tl = J('nova-rx-import-todo', []) || []; localStorage.setItem('nova-rx-import-todo', JSON.stringify(tl.concat(todo).slice(-5000))); } catch (e) { /* kept */ } }
       closeM(); afterWrite(); if (todo.length) setTimeout(function () { var b = d.querySelector('[data-xq="todo"]'); if (b) b.click(); }, 700);
       toast(T('تم الاستيراد: ', 'Import done: ') + okN + T(' جديد، ', ' new, ') + okC + T(' تغيير سعر', ' price changes') + (fail.length ? T(' — فشل ', ' — failed ') + fail.length : '') + (todo.length ? T(' · ' + todo.length + ' صنف جديد محتاج استكمال (رصيد / مورد): افتح «استكمال المستورد» أو استلم طلبية', ' · ' + todo.length + ' new items need completing (balance / supplier): open «Complete imported» or receive an order') : '') + T(' · تاريخ تحديث الأسعار اتحدّث', ' · price date updated'));
     });
   }
+
+
+  /* ---------- 3b. R70 (Nova #5): bulk categorise / assign a supplier — search + multi-select + one approved, reasoned, logged batch ---------- */
+  var CAT = { q: '', scope: 'nocat', sel: {} }, CATMAX = 300;
+  function catPool() { return PR().filter(function (p) { return p && !isTest(p); }); }
+  function catMatch(p, scope, q) {
+    if (scope === 'nocat' && String(p.category || '').trim()) return false;
+    if (scope === 'nosup' && supOf(p, keyOf(p))) return false;
+    if (!q) return true; var hay = nameKey(p.name) + ' ' + norm(p.barcode), toks = norm(q).toLowerCase().split(/\s+/).filter(Boolean);
+    return toks.every(function (t) { var k = nameKey(t); return (k && hay.indexOf(k) >= 0) || hay.indexOf(t) >= 0; });
+  }
+  function catDlg() {
+    var m = modal(T('تصنيف جماعي', 'Bulk categorise')), P = catPool(); CAT.sel = {};
+    var cats = {}, sups = {}; P.forEach(function (p) { var c = String(p.category || '').trim(); if (c) cats[c] = 1; var s0 = supOf(p, keyOf(p)); if (s0) sups[s0] = 1; });
+    var nNo = P.filter(function (p) { return catMatch(p, 'nocat', ''); }).length, nSup = P.filter(function (p) { return catMatch(p, 'nosup', ''); }).length;
+    m.innerHTML = '<div class="nx-dm"><h2>' + T('تصنيف جماعي (تصنيف / مورد)', 'Bulk categorise (category / supplier)') + '</h2><p>' + T('اختار النطاق أو ابحث، علّم الأصناف، اكتب التصنيف و/أو المورد، وبعدين «طبّق». بيطلب اعتماد وسبب وبيتسجل في سجل المخزون. أصناف الاختبار والمؤرشفة مش بتظهر هنا.', 'Choose a scope or search, tick the items, type the category and/or supplier, then apply. It asks for approval and a reason and is logged. Test and archived items are not listed.') + '</p>' +
+      '<div class="nx-b" style="margin:0 0 8px;align-items:center"><input type="text" id="nxcq" style="flex:1 1 220px" aria-label="' + E(T('بحث بالاسم أو الباركود', 'Search by name or barcode')) + '" placeholder="' + E(T('بحث بالاسم أو الباركود', 'Search by name or barcode')) + '"><select id="nxcs" aria-label="' + E(T('النطاق', 'Scope')) + '"><option value="nocat">' + T('غير مصنف', 'Uncategorised') + ' (' + gn(nNo) + ')</option><option value="nosup">' + T('بدون مورد', 'No supplier') + ' (' + gn(nSup) + ')</option><option value="all">' + T('كل الأصناف', 'All items') + ' (' + gn(P.length) + ')</option></select>' +
+      '<label class="nx-r"><input type="checkbox" id="nxcall"> <span id="nxcalll"></span></label></div>' +
+      '<div id="nxclist"></div>' +
+      '<datalist id="nxccl">' + Object.keys(cats).sort().map(function (c) { return '<option value="' + E(c) + '">'; }).join('') + '</datalist><datalist id="nxcsl">' + Object.keys(sups).sort().map(function (c) { return '<option value="' + E(c) + '">'; }).join('') + '</datalist>' +
+      '<div class="nx-b" style="align-items:center"><input type="text" id="nxccat" list="nxccl" style="flex:1 1 160px" aria-label="' + E(T('التصنيف الجديد', 'New category')) + '" placeholder="' + E(T('التصنيف (اختياري)', 'Category (optional)')) + '"><input type="text" id="nxcsup" list="nxcsl" style="flex:1 1 160px" aria-label="' + E(T('المورد الجديد', 'New supplier')) + '" placeholder="' + E(T('المورد (اختياري)', 'Supplier (optional)')) + '"><button type="button" class="nx-p" id="nxcgo" disabled>' + T('طبّق على المحدد (0)', 'Apply to selected (0)') + '</button><button type="button" class="nx-s" data-nx610-close="1">' + T('رجوع', 'Back') + '</button></div></div>';
+    $('nxcs').value = CAT.scope; $('nxcq').value = CAT.q; catRender(); $('nxcq').focus();
+  }
+  function catRows() { return catPool().filter(function (p) { return catMatch(p, CAT.scope, CAT.q); }); }
+  function catRender() {
+    var m = $('nx610M'), box = $('nxclist'); if (!m || !box) return; var rows = catRows(), shownN = Math.min(rows.length, 100);
+    box.innerHTML = '<div class="nx-note" role="status" id="nxcn">' + T('النتيجة: ', 'Result: ') + '<b>' + gn(rows.length) + '</b> ' + T('صنف', 'items') + (rows.length > shownN ? T(' — معروض أول ' + shownN + ' (ضيّق البحث، أو علّم «كل النتائج»)', ' — first ' + shownN + ' shown (narrow the search, or tick «all results»)') : '') + '</div>' +
+      '<div style="max-height:34vh;overflow:auto"><table><thead><tr><th></th><th>' + T('الصنف', 'Item') + '</th><th>' + T('الباركود', 'Barcode') + '</th><th>' + T('التصنيف', 'Category') + '</th><th>' + T('المورد', 'Supplier') + '</th></tr></thead><tbody>' +
+      rows.slice(0, shownN).map(function (p, i) { var k = keyOf(p); return '<tr><td><input type="checkbox" data-nx610-c="' + E(k) + '" aria-label="' + E(p.name) + '"' + (CAT.sel[k] ? ' checked' : '') + '></td><td>' + E(p.name) + '</td><td dir="ltr">' + E(p.barcode) + '</td><td>' + E(p.category || T('غير مصنف', 'Uncategorised')) + '</td><td>' + E(supOf(p, k) || T('غير معروف', 'Unknown')) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    catGate();
+  }
+  function catSelected() { var by = {}; PR().forEach(function (p) { if (p) by[keyOf(p)] = p; }); return Object.keys(CAT.sel).map(function (k) { return by[k]; }).filter(function (p) { return p && !isTest(p); }); }
+  function catGate() {
+    var go = $('nxcgo'), n = Object.keys(CAT.sel).length, cat = (($('nxccat') || {}).value || '').trim(), sup = (($('nxcsup') || {}).value || '').trim(), rows = catRows(), al = $('nxcall'), all = $('nxcalll');
+    if (all) all.textContent = T('كل النتائج (' + gn(Math.min(rows.length, CATMAX)) + (rows.length > CATMAX ? ' من ' + gn(rows.length) + ' — أقصى ' + CATMAX + ' في المرة' : '') + ')', 'All results (' + gn(Math.min(rows.length, CATMAX)) + ')');
+    if (al) al.checked = !!rows.length && rows.slice(0, CATMAX).every(function (p) { return CAT.sel[keyOf(p)]; });
+    if (!go) return; go.textContent = T('طبّق على المحدد (' + gn(n) + ')', 'Apply to selected (' + gn(n) + ')'); var ok = n > 0 && n <= CATMAX && !!(cat || sup); go.disabled = !ok;
+    go.title = ok ? '' : (!n ? T('علّم صنف واحد على الأقل', 'Tick at least one item') : n > CATMAX ? T('أقصى ' + CATMAX + ' صنف في المرة', 'At most ' + CATMAX + ' items at a time') : T('اكتب تصنيف أو مورد', 'Type a category or a supplier'));
+  }
+  d.addEventListener('input', function (e) { var t = e.target; if (!t || !$('nxclist')) return; if (t.id === 'nxcq') { CAT.q = t.value; catRender(); } else if (t.id === 'nxccat' || t.id === 'nxcsup') catGate(); }, true);
+  d.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.closest || !$('nxclist')) return;
+    if (t.id === 'nxcs') { CAT.scope = t.value; catRender(); return; }
+    if (t.id === 'nxcall') { var rows = catRows().slice(0, CATMAX); if (t.checked) rows.forEach(function (p) { CAT.sel[keyOf(p)] = 1; }); else rows.forEach(function (p) { delete CAT.sel[keyOf(p)]; }); catRender(); return; }
+    var c = t.getAttribute && t.getAttribute('data-nx610-c'); if (c != null) { if (t.checked) CAT.sel[c] = 1; else delete CAT.sel[c]; catGate(); }
+  }, true);
+  d.addEventListener('click', function (e) { var t = e.target; if (t && t.closest && t.closest('#nxcgo') && !t.closest('#nxcgo').disabled) { e.stopPropagation(); runCat(); } }, true);
+  function runCat() {
+    var items = catSelected(), cat = (($('nxccat') || {}).value || '').trim(), sup = (($('nxcsup') || {}).value || '').trim(); if (!items.length || !(cat || sup) || items.length > CATMAX || !K() || !K().act) return;
+    K().act({ scope: 'products', title: T('تصنيف جماعي', 'Bulk categorise'), msg: gn(items.length) + T(' صنف', ' items') + (cat ? '\n' + T('التصنيف: ', 'Category: ') + cat : '') + (sup ? '\n' + T('المورد: ', 'Supplier: ') + sup : '') + '\n' + items.slice(0, 5).map(function (p) { return p.name; }).join('، ') + (items.length > 5 ? ' … +' + (items.length - 5) : ''), label: T('سبب التغيير (لازم يتكتب)', 'Reason (required)'), presets: ['تصنيف أصناف مستوردة', 'تصحيح تصنيف'], ok: T('طبّق', 'Apply') }).then(function (r) {
+      if (!r) return; var C = w.novaCatalogApi, okC = 0, okS = 0, fail = 0, mm = metaAll();
+      items.forEach(function (p) {
+        try {
+          if (cat && String(p.category || '').trim() !== cat) { if (K().allowEdit) K().allowEdit(r.why); var rs = C.updateItem(p.id != null ? p.id : p.barcode, { category: cat }); if (rs && rs.ok) okC++; else fail++; }
+          if (sup) { var kk = keyOf(p); mm[kk] = Object.assign(mm[kk] || {}, { supplier: sup }); okS++; }
+        } catch (e) { fail++; }
+      });
+      if (okS) { try { localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(mm)); } catch (e) { fail += okS; okS = 0; } }
+      try { if (K().ev) K().ev('cat', { apx: r.ap, item: T('تصنيف جماعي', 'Bulk categorise'), why: r.why, chg: gn(items.length) + T(' صنف', ' items') + (cat ? ' · ' + T('التصنيف «', 'category «') + cat + '»' : '') + (sup ? ' · ' + T('المورد «', 'supplier «') + sup + '»' : '') + (fail ? ' · ' + fail + T(' فشل', ' failed') : '') + ' · ' + items.slice(0, 3).map(function (p) { return p.name; }).join('، '), scope: 'products' }); } catch (e) { /* the log never blocks */ }
+      toast(T('تم التطبيق على ', 'Applied to ') + gn(items.length) + T(' صنف', ' items') + (cat ? T(' — التصنيف: ', ' — category: ') + cat : '') + (sup ? T(' — المورد: ', ' — supplier: ') + sup : '') + (fail ? T(' — فشل ', ' — failed ') + fail : ''));
+      CAT.sel = {}; afterWrite(); try { IDXRESET(); } catch (e) { /* kept */ } var c1 = $('nxccat'), c2 = $('nxcsup'); if (c1) c1.value = ''; if (c2) c2.value = ''; catRender();
+    });
+  }
+  function IDXRESET() { if (w.novaItemMeta && w.novaItemMeta.refresh) w.novaItemMeta.refresh(); }
 
   /* ---------- 8. duplicates: broader detection, merge under approval + reason, ignore a group ---------- */
   var IGK = 'nova-rx-dup-ignored-v1';
@@ -516,5 +592,5 @@
       }, 120);
     });
   }
-  w.novaStockTools = { expiryDlg: expiryDlg, expRows: expRows, exportDlg: exportDlg, importDlg: importDlg, dupsDlg: dupsDlg, dupGroups: dupGroups, parseImport: parseImport, diffImport: diffImport, modal: modal, closeM: closeM, download: download };
+  w.novaStockTools = { catDlg: catDlg, catRows: catRows, expiryDlg: expiryDlg, expRows: expRows, exportDlg: exportDlg, importDlg: importDlg, dupsDlg: dupsDlg, dupGroups: dupGroups, parseImport: parseImport, diffImport: diffImport, modal: modal, closeM: closeM, download: download };
 })();
