@@ -20,14 +20,17 @@
   function act(label, fn) { var b = el('button', label, 'row-action'); b.type = 'button'; b.onclick = async function () { if (b.disabled || !(await ask(label + '؟', { title: label, ok: label }))) return; b.disabled = true; try { await locked(fn); say('تم'); } catch (e) { err(e); } render(); }; return b; }
   function render() {
     var box = $('poList'); box.textContent = '';
+    try { store.dedupeDrafts && store.dedupeDrafts('auto'); } catch (e) { /* the list still shows */ }
     var all = store.list(); if (!all.length) box.appendChild(el('p', 'لا توجد أوامر شراء محلية', 'hint'));
+    var dups = all.filter(function (po) { return po.dupOf; }); all = all.filter(function (po) { return !po.dupOf; });
+    if (dups.length) { var dn = el('p', dups.length + ' مسودة مكررة اتلغت (نفس المورد ونفس الأصناف والكميات): ' + dups.map(function (po) { return po.id + ' = ' + po.dupOf; }).join('، '), 'hint'); dn.setAttribute('data-po-dups', String(dups.length)); box.appendChild(dn); }
     all.forEach(function (po) {
       var d = el('div', null, 'offer'); d.setAttribute('data-po', po.id); d.setAttribute('data-state', po.state);
       d.appendChild(el('h3', po.id + ' — ' + po.supplier + ' — ' + AR[po.state]));
       var detail = el('a', 'تفاصيل الطلبية وفواتير الاستلام', 'row-action');
       detail.href = '/index.html?order=' + encodeURIComponent(po.id) + '#receiving';
       d.appendChild(detail);
-      po.lines.forEach(function (l) { d.appendChild(el('p', (l.name || l.code) + ' — مطلوب ' + l.qty + ' · مستلم ' + l.received + (l.cost > 0 ? ' · سعر الشراء ' + l.cost : ''))); });
+      po.lines.forEach(function (l) { d.appendChild(el('p', (l.name || l.code) + ' — مطلوب ' + l.qty + ' · مستلم ' + l.received + (l.cost > 0 ? ' · سعر الشراء ' + l.cost : ' · تكلفة غير معروفة'))); });
       po.grns.forEach(function (g) { g.warnings.forEach(function (w) { d.appendChild(el('p', '⚠ ' + g.ref + ': ' + (WARN[w.type] || w.type) + ' ' + w.code, 'warning')); }); });
       var C = { confirmed: true };
       if (po.state === 'draft') d.appendChild(act('إرسال', function () { store.send(po.id, C); }));

@@ -26,7 +26,7 @@ if (n && w.novaSearch && w.novaSearch.rebuild) { try { w.novaSearch.rebuild(); }
 var TESTRE = /\[(اختبار|تجريبي)\]|^\s*صنف اختبار|(^|\s)تجريبي(\s|$)/, REVEAL = /اختبار|تجريبي|منتهي/;
 function testOn() { try { if (/[?&]testmode=1\b/.test(location.search)) localStorage.setItem('nova-rx-test-mode-v1', '1'); return localStorage.getItem('nova-rx-test-mode-v1') === '1'; } catch (e) { return false; } }
 w.novaTestMode = function (on) { try { if (on !== undefined) localStorage.setItem('nova-rx-test-mode-v1', on ? '1' : '0'); } catch (e) {} return testOn(); };
-function isTest(p) { return !!p && (p.test === true || TESTRE.test(String(p.name || ''))); }
+function isTest(p) { return !!p && (p.isTest === true || p.test === true); }
 var CSSX = '', PASSES = [];
 
 var ING_AR = { 'باراسيتامول': 'paracetamol', 'بارسيتامول': 'paracetamol', 'ايبوبروفين': 'ibuprofen', 'ديكلوفيناك': 'diclofenac', 'اموكسيسيلين': 'amoxicillin', 'ميتفورمين': 'metformin', 'اوميبرازول': 'omeprazole', 'سيتيريزين': 'cetirizine', 'سيتريزين': 'cetirizine', 'اسبرين': 'aspirin', 'كافيين': 'caffeine', 'كودايين': 'codeine', 'بيسوبرولول': 'bisoprolol', 'اتورفاستاتين': 'atorvastatin' };

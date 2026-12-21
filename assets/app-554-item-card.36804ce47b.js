@@ -849,6 +849,14 @@ try { prev.focus(); } catch (e) {}
 }
 }
 
+function icShelf(pr) { try { var L = window.novaItemLimits; return L && L.shelfOf ? String(L.shelfOf(keyOf(pr)) || '') : ''; } catch (e) { return ''; } }
+function icAlts(pr) { try { var A = window.novaAltBarcodes; return A && A.list ? A.list(String(pr.id || pr.barcode)) : []; } catch (e) { return []; } }
+function icClash(code, pr) {
+var c = String(code).replace(/\D/g, ''), hit = '';
+try { (window.NOVA_DEMO.products || []).forEach(function (q) { if (!q || hit || q === pr || String(q.id) === String(pr.id)) return; var own = [q.barcode, q.gtin].concat(Array.isArray(q.barcodes) ? q.barcodes : []); if (own.some(function (x) { return x != null && String(x) === c; })) hit = q.name || c; }); } catch (e) { }
+if (!hit && c === String(pr.barcode)) hit = pr.name || c;
+return hit;
+}
 function renderDialogContent(state) {
 var product = state.product;
 var key = state.key;
@@ -1033,8 +1041,12 @@ editHtml = '<div class="nova-ic-sec" id="nova-ic-edit-sec">'
 + '<input id="nova-ic-edit-price" name="price" type="number" min="0.01" step="0.01" dir="ltr" value="' + esc(product.price != null ? product.price : '') + '" required /></div>'
 + '<div class="nova-ic-field"><label for="nova-ic-edit-pack">العبوة</label>'
 + '<input id="nova-ic-edit-pack" name="pack" type="text" maxlength="80" value="' + esc(product.pack || product.form || '') + '" placeholder="مثال: 30 قرص" /></div>'
-+ '<div class="nova-ic-field"><label for="nova-ic-edit-cat">التصنيف / الرف</label>'
-+ '<input id="nova-ic-edit-cat" name="category" type="text" maxlength="80" value="' + esc(product.category || '') + '" placeholder="مثال: مسكنات أو رف A2" /></div>'
++ '<div class="nova-ic-field"><label for="nova-ic-edit-cat">التصنيف</label>'
++ '<input id="nova-ic-edit-cat" name="category" type="text" maxlength="80" value="' + esc(product.category || '') + '" placeholder="مثال: مسكنات" /></div>'
++ '<div class="nova-ic-field"><label for="nova-ic-edit-shelf">مكان الرف</label>'
++ '<input id="nova-ic-edit-shelf" name="shelf" type="text" maxlength="30" value="' + esc(icShelf(product)) + '" placeholder="مثال: رف A2" /></div>'
++ '<div class="nova-ic-field"><label for="nova-ic-edit-alt">باركود إضافي</label>'
++ '<input id="nova-ic-edit-alt" name="alt" type="text" dir="ltr" maxlength="64" inputmode="numeric" value="" placeholder="' + esc(icAlts(product).length ? 'الحالي: ' + icAlts(product).join('، ') : 'اكتب باركود تاني لنفس الصنف') + '" /></div>'
 + '<div class="nova-ic-field"><label for="nova-ic-edit-strips">شرائط في العلبة</label>'
 + '<input id="nova-ic-edit-strips" name="stripsPerBox" type="number" min="1" step="1" dir="ltr" value="' + esc(pkg.stripsPerBox != null ? pkg.stripsPerBox : '') + '" placeholder="مثال: 3" /></div>'
 + '<div class="nova-ic-field"><label for="nova-ic-edit-tabs">وحدات في الشريط</label>'
@@ -1298,11 +1310,15 @@ pkgPayload = ups ? { stripsPerBox: spb, unitsPerStrip: ups } : { stripsPerBox: s
 }
 var nv63 = { name: getV('#nova-ic-edit-name'), barcode: getV('#nova-ic-edit-barcode'), price: getV('#nova-ic-edit-price'), pack: getV('#nova-ic-edit-pack'), category: getV('#nova-ic-edit-cat') };
 var old63 = state.product || {}, chs = [];
+var shelfNew = getV('#nova-ic-edit-shelf').trim(), shelfOld = icShelf(old63), altNew = getV('#nova-ic-edit-alt').replace(/\D/g, '');
+if (altNew) { var clash = icClash(altNew, old63) || (icAlts(old63).indexOf(altNew) >= 0 ? (old63.name || altNew) : '') || ((window.novaAltBarcodes && window.novaAltBarcodes.lookup && window.novaAltBarcodes.lookup(altNew) != null) ? 'صنف تاني' : ''); if (clash) { state.banner = { type: 'err', text: 'الباركود الإضافي ' + altNew + ' مستخدم بالفعل لصنف «' + clash + '» — اكتب باركود تاني.' }; renderDialogContent(state); return; } }
 [['name', 'الاسم', 'iedit'], ['barcode', 'الباركود', 'iedit'], ['price', 'السعر', 'price'], ['pack', 'العبوة', 'iedit'], ['category', 'التصنيف', 'iedit']].forEach(function (f) {
 var a63 = f[0] === 'price' ? (Number(old63.price) || 0).toFixed(2) : String(old63[f[0]] == null ? '' : old63[f[0]]).trim();
 var b63 = f[0] === 'price' ? (Number(nv63.price) || 0).toFixed(2) : String(nv63[f[0]] == null ? '' : nv63[f[0]]).trim();
 if (a63 !== b63) chs.push({ k: f[2], l: f[1], a: a63, b: b63 });
 });
+if (shelfNew !== shelfOld) chs.push({ k: 'iedit', l: 'مكان الرف', a: shelfOld, b: shelfNew });
+if (altNew) chs.push({ k: 'iedit', l: 'باركود إضافي', a: '', b: altNew });
 var go = function (why) {
 try { KX().allowEdit(why); } catch (eAl) {}
 var res = api.updateItem(state.product.id || state.key, nv63);
@@ -1324,6 +1340,8 @@ return;
 }
 }
 }
+try { if (shelfNew !== shelfOld && window.novaItemLimits) { var lm = window.novaItemLimits.get(state.key) || {}; window.novaItemLimits.set(state.key, { min: lm.min, max: lm.max, shelf: shelfNew }); } } catch (eSh) { }
+if (altNew && window.novaAltBarcodes) { var ar = window.novaAltBarcodes.add(String(state.product.id || state.product.barcode), altNew); if (!ar || !ar.ok) { state.banner = { type: 'err', text: 'اتحفظت البيانات لكن الباركود الإضافي اترفض (مستخدم لصنف تاني).' }; renderDialogContent(state); return; } }
 state.showEdit = false;
 state.banner = { type: 'ok', text: 'تم حفظ تعديلات الصنف' + (chs.length ? ' وتسجل في حركة الصنف وسجل المخزون' : '') };
 renderDialogContent(state);

@@ -14,8 +14,7 @@ function r2(n) { return Math.round(Number(n) * 100) / 100; }
 function PR() { return (w.NOVA_DEMO && Array.isArray(w.NOVA_DEMO.products)) ? w.NOVA_DEMO.products : []; }
 function keyOf(p) { try { return w.novaStock && w.novaStock.keyOf ? String(w.novaStock.keyOf(p) || '') : String((p && (p.barcode || p.name)) || ''); } catch (e) { return String((p && p.barcode) || ''); } }
 function stockOf(p) { var n = null; try { n = w.novaStockNow ? w.novaStockNow(p) : p.stock; } catch (e) { n = null; } return n == null || n === '' || !isFinite(Number(n)) ? null : Number(n); }
-var TESTRE = /\[(اختبار|تجريبي)\]|^\s*صنف اختبار|(^|\s)تجريبي(\s|$)/;
-function isTest(p) { return !!p && (p.test === true || TESTRE.test(String(p.name || ''))); }
+function isTest(p) { return !!p && (p.isTest === true || p.test === true); }
 function showTest() { try { return localStorage.getItem('nx-show-test') === '1'; } catch (e) { return false; } }
 function lotsOf(k) { try { return w.novaStock && w.novaStock.hasLots && w.novaStock.hasLots(k) ? (w.novaStock.lots(k) || []) : []; } catch (e) { return []; } }
 function limAll() { return J('nova-rx-item-limits-v1', {}) || {}; }
@@ -119,8 +118,14 @@ var first = splitLine(lines[0], dl), start = 0;
 if (!/^\d{4,}$/.test(norm(first[0]).replace(/\s/g, '')) && isNaN(Number(norm(first[2] || '')))) start = 1;
 else if (/باركود|barcode/i.test(first[0])) start = 1;
 var rows = [];
-for (var i = start; i < lines.length; i++) { var c = splitLine(lines[i], dl); rows.push({ line: i + 1, barcode: norm(c[0] || '').replace(/\s/g, ''), name: String(c[1] || '').trim(), price: parseFloat(norm(c[2] || '').replace(/[^\d.\-]/g, '')), cost: c[3] != null && String(c[3]).trim() !== '' ? parseFloat(norm(c[3]).replace(/[^\d.\-]/g, '')) : null }); }
+for (var i = start; i < lines.length; i++) { var c = splitLine(lines[i], dl); rows.push({ line: i + 1, barcode: norm(c[0] || '').replace(/\s/g, ''), name: String(c[1] || '').trim(), price: parseFloat(norm(c[2] || '').replace(/[^\d.\-]/g, '')), cost: c[3] != null && String(c[3]).trim() !== '' ? parseFloat(norm(c[3]).replace(/[^\d.\-]/g, '')) : null, alt: norm(c[4] || '').replace(/\s/g, '') }); }
 return rows;
+}
+function altOwner(code, self) {
+var c = String(code), A = w.novaAltBarcodes, k = A && A.lookup ? A.lookup(c) : null, hit = null;
+PR().forEach(function (q) { if (!q || q === self || hit) return; if (String(q.barcode) === c || String(q.gtin || '') === c || (Array.isArray(q.barcodes) && q.barcodes.map(String).indexOf(c) >= 0 && String(q.barcode) !== String(self && self.barcode))) hit = q.name || c; });
+if (!hit && k != null && !(self && (String(self.id) === String(k) || String(self.barcode) === String(k)))) { var o = PR().filter(function (q) { return q && (String(q.id) === String(k) || String(q.barcode) === String(k)); })[0]; hit = o ? o.name : String(k); }
+return hit;
 }
 function diffImport(rows) {
 var by = {}; PR().forEach(function (p) { if (p && p.barcode != null) by[String(p.barcode).trim()] = p; });
@@ -133,48 +138,52 @@ seen[r.barcode] = 1;
 if (!isFinite(r.price) || r.price <= 0) { o.st = 'bad'; o.note = T('سعر غير صحيح', 'Invalid price'); return o; }
 if (r.cost != null && (!isFinite(r.cost) || r.cost < 0)) { o.st = 'bad'; o.note = T('تكلفة غير صحيحة', 'Invalid cost'); return o; }
 var p = by[r.barcode]; o.p = p || null;
+if (r.alt) { var hit = altOwner(r.alt, p); if (hit) { o.alt = ''; o.altNote = T('الباركود الإضافي ', 'Extra barcode ') + r.alt + T(' مستخدم لصنف «', ' belongs to «') + hit + T('» — مش هيتسجّل', '» — will not be saved'); } else o.alt = r.alt; }
 if (!p) { if (!r.name) { o.st = 'bad'; o.note = T('صنف جديد من غير اسم', 'New item without a name'); return o; } o.st = 'new'; if (names[r.name]) o.note = T('نفس الاسم موجود بباركود تاني', 'Same name exists with another barcode'); return o; }
-o.st = Math.abs(Number(p.price) - r.price) > 0.004 ? 'chg' : 'same'; return o;
+o.st = Math.abs(Number(p.price) - r.price) > 0.004 ? 'chg' : (o.alt ? 'alt' : 'same'); return o;
 });
 }
-var TPL = [['الباركود', 'الاسم', 'سعر البيع', 'التكلفة (اختياري)'], ['6221234567890', 'صنف تجريبي للاستيراد 10 أقراص', '25.50', '19.00']];
+var TPL = [['الباركود', 'الاسم', 'سعر البيع', 'التكلفة (اختياري)', 'باركود إضافي (اختياري)'], ['6221234567890', 'صنف تجريبي للاستيراد 10 أقراص', '25.50', '19.00', '6221234567891']];
 function importDlg() {
 var m = modal(T('استيراد أصناف وأسعار', 'Import items and prices'));
-m.innerHTML = '<div class="nx-dm"><h2>' + T('استيراد أصناف وأسعار', 'Import items and prices') + '</h2><p>' + T('الأعمدة بالترتيب: الباركود، الاسم، سعر البيع، التكلفة (اختياري). افصل بفاصلة أو Tab. السطر الأول ممكن يكون عناوين. الصنف الجديد بيتضاف، والموجود بيتحدّث سعره بس.', 'Columns in order: barcode, name, selling price, cost (optional). Comma or Tab separated; the first row may be headings. A new item is added; an existing one only gets its price updated.') + '</p>' +
+m.innerHTML = '<div class="nx-dm"><h2>' + T('استيراد أصناف وأسعار', 'Import items and prices') + '</h2><p>' + T('الأعمدة بالترتيب: الباركود، الاسم، سعر البيع، التكلفة (اختياري)، باركود إضافي (اختياري). افصل بفاصلة أو Tab. السطر الأول ممكن يكون عناوين. الصنف الجديد بيتضاف، والموجود بيتحدّث سعره بس.', 'Columns in order: barcode, name, selling price, cost (optional), extra barcode (optional). Comma or Tab separated; the first row may be headings. A new item is added; an existing one only gets its price updated.') + '</p>' +
 '<div class="nx-b" style="margin:0 0 8px"><button type="button" class="nx-s" id="nxitpl">' + T('نزّل نموذج', 'Download template') + '</button><label class="nx-s" style="display:inline-flex;align-items:center;cursor:pointer">' + T('اختار ملف', 'Choose file') + '<input type="file" id="nxifile" accept=".csv,.txt,.tsv,text/csv,text/plain" style="display:none"></label></div>' +
 '<textarea id="nxitxt" aria-label="' + E(T('الصق البيانات هنا', 'Paste the data here')) + '" placeholder="' + E(T('الصق هنا: باركود، اسم، سعر، تكلفة', 'Paste here: barcode, name, price, cost')) + '"></textarea>' +
 '<div id="nxiprev"></div><div class="nx-b"><button type="button" class="nx-p" id="nxigo" disabled>' + T('نفّذ الاستيراد', 'Run import') + '</button><button type="button" class="nx-s" data-nx610-close="1">' + T('رجوع', 'Back') + '</button></div></div>';
 var tx = $('nxitxt'), pv = $('nxiprev'), go = $('nxigo'); tx.focus();
 function show() {
 var rows = parseImport(tx.value), df = diffImport(rows); IMPROWS = df;
-var c = { new: 0, chg: 0, same: 0, dup: 0, bad: 0 }; df.forEach(function (o) { c[o.st]++; });
+var c = { new: 0, chg: 0, same: 0, dup: 0, bad: 0, alt: 0 }; df.forEach(function (o) { c[o.st]++; });
 if (!rows.length) { pv.innerHTML = ''; go.disabled = true; return; }
-var tag = { new: ['nx-new', T('جديد', 'New')], chg: ['nx-chg', T('سعر اتغيّر', 'Price changed')], same: ['nx-same', T('بدون تغيير', 'Unchanged')], dup: ['nx-bad', T('مكرر', 'Duplicate')], bad: ['nx-bad', T('غلط', 'Invalid')] };
+var tag = { new: ['nx-new', T('جديد', 'New')], chg: ['nx-chg', T('سعر اتغيّر', 'Price changed')], same: ['nx-same', T('بدون تغيير', 'Unchanged')], alt: ['nx-chg', T('باركود إضافي فقط', 'Extra barcode only')], dup: ['nx-bad', T('مكرر', 'Duplicate')], bad: ['nx-bad', T('غلط', 'Invalid')] };
 pv.innerHTML = '<div class="nx-note" role="status">' + T('المعاينة (لسه ما اتنفذش حاجة): ', 'Preview (nothing applied yet): ') + '<b>' + c.new + '</b> ' + T('جديد', 'new') + ' · <b>' + c.chg + '</b> ' + T('سعر اتغيّر', 'price changed') + ' · <b>' + c.same + '</b> ' + T('بدون تغيير', 'unchanged') + ' · <b>' + c.dup + '</b> ' + T('مكرر', 'duplicate') + ' · <b>' + c.bad + '</b> ' + T('غلط', 'invalid') + '</div>' +
 '<table><thead><tr><th>' + T('الحالة', 'Status') + '</th><th>' + T('الباركود', 'Barcode') + '</th><th>' + T('الاسم', 'Name') + '</th><th>' + T('السعر القديم', 'Old price') + '</th><th>' + T('السعر الجديد', 'New price') + '</th><th>' + T('ملاحظة', 'Note') + '</th></tr></thead><tbody>' +
-df.slice(0, 200).map(function (o) { var t = tag[o.st]; return '<tr><td><span class="nx-tag ' + t[0] + '">' + t[1] + '</span></td><td dir="ltr">' + E(o.r.barcode) + '</td><td>' + E(o.p ? o.p.name : o.r.name) + '</td><td>' + (o.p ? r2(o.p.price).toFixed(2) : '—') + '</td><td>' + (isFinite(o.r.price) ? r2(o.r.price).toFixed(2) : '—') + '</td><td>' + E(o.note) + '</td></tr>'; }).join('') + '</tbody></table>' + (df.length > 200 ? '<p>' + T('معروض أول 200 سطر من ', 'Showing the first 200 of ') + gn(df.length) + '</p>' : '');
-go.disabled = !(c.new + c.chg);
+df.slice(0, 200).map(function (o) { var t = tag[o.st]; return '<tr><td><span class="nx-tag ' + t[0] + '">' + t[1] + '</span></td><td dir="ltr">' + E(o.r.barcode) + '</td><td>' + E(o.p ? o.p.name : o.r.name) + '</td><td>' + (o.p ? r2(o.p.price).toFixed(2) : '—') + '</td><td>' + (isFinite(o.r.price) ? r2(o.r.price).toFixed(2) : '—') + '</td><td>' + E([o.note, o.altNote || (o.alt ? T('+ باركود إضافي ', '+ extra barcode ') + o.alt : '')].filter(Boolean).join(' · ')) + '</td></tr>'; }).join('') + '</tbody></table>' + (df.length > 200 ? '<p>' + T('معروض أول 200 سطر من ', 'Showing the first 200 of ') + gn(df.length) + '</p>' : '');
+go.disabled = !(c.new + c.chg + c.alt);
 }
 tx.addEventListener('input', show);
 $('nxifile').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; if (!f) return; var fr = new FileReader(); fr.onload = function () { tx.value = String(fr.result || ''); show(); }; fr.readAsText(f, 'utf-8'); });
 $('nxitpl').addEventListener('click', function () { download('nova-rx-import-template.csv', TPL); });
 go.addEventListener('click', function () { runImport(); });
 }
+function altAdd(it, code) { var A = w.novaAltBarcodes, r = A && A.add ? A.add(String(it.id || it.barcode), code) : null; return !!(r && r.ok); }
 function runImport() {
-var df = IMPROWS.filter(function (o) { return o.st === 'new' || o.st === 'chg'; }); if (!df.length || !K() || !K().act) return;
-var nn = df.filter(function (o) { return o.st === 'new'; }).length, nc = df.length - nn;
+var df = IMPROWS.filter(function (o) { return o.st === 'new' || o.st === 'chg' || o.st === 'alt'; }); if (!df.length || !K() || !K().act) return;
+var nn = df.filter(function (o) { return o.st === 'new'; }).length, na = df.filter(function (o) { return o.st === 'alt'; }).length, nc = df.length - nn - na;
 K().act({ scope: 'products', noWhy: true, fresh: true, title: T('تنفيذ استيراد الأصناف', 'Run the item import'), msg: nn + T(' صنف جديد و', ' new items and ') + nc + T(' تغيير سعر. بيتسجل مين نفّذ ومين اعتمد.', ' price changes. Who ran it and who approved it is logged.') }).then(function (r) {
-if (!r) return; var C = w.novaCatalogApi, okN = 0, okC = 0, fail = [], ch = [];
+if (!r) return; var C = w.novaCatalogApi, okN = 0, okC = 0, okA = 0, fail = [], ch = [], todo = [];
 df.forEach(function (o) {
 try {
-if (o.st === 'new') { var res = C.addItem({ barcode: o.r.barcode, name: o.r.name, price: o.r.price }); if (res && res.ok) { okN++; if (o.r.cost != null) { var mm = metaAll(), kk = keyOf(res.item); mm[kk] = Object.assign(mm[kk] || {}, { cost: o.r.cost }); localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(mm)); } } else fail.push(o.r.barcode + ': ' + ((res && res.message) || '')); }
-else { var old = o.p.price; if (K().allowEdit) K().allowEdit(T('استيراد ملف أسعار', 'Price file import')); var res2 = C.updateItem(o.p.barcode, { price: o.r.price }); if (res2 && res2.ok) { okC++; ch.push([o.p, old, o.r.price]); if (o.r.cost != null) { var m2 = metaAll(), k2 = keyOf(o.p); m2[k2] = Object.assign(m2[k2] || {}, { cost: o.r.cost }); localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(m2)); } } else fail.push(o.r.barcode + ': ' + ((res2 && res2.message) || '')); }
+if (o.st === 'new') { var res = C.addItem({ barcode: o.r.barcode, name: o.r.name, price: o.r.price }); if (res && res.ok) { okN++; todo.push(keyOf(res.item)); if (o.alt && altAdd(res.item, o.alt)) okA++; if (o.r.cost != null) { var mm = metaAll(), kk = keyOf(res.item); mm[kk] = Object.assign(mm[kk] || {}, { cost: o.r.cost }); localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(mm)); } } else fail.push(o.r.barcode + ': ' + ((res && res.message) || '')); }
+else if (o.st === 'alt') { if (altAdd(o.p, o.alt)) okA++; else fail.push(o.r.barcode + ': ' + T('الباركود الإضافي ما اتسجّلش', 'extra barcode not saved')); }
+else { var old = o.p.price; if (K().allowEdit) K().allowEdit(T('استيراد ملف أسعار', 'Price file import')); var res2 = C.updateItem(o.p.barcode, { price: o.r.price }); if (res2 && res2.ok) { okC++; ch.push([o.p, old, o.r.price]); if (o.alt && altAdd(o.p, o.alt)) okA++; if (o.r.cost != null) { var m2 = metaAll(), k2 = keyOf(o.p); m2[k2] = Object.assign(m2[k2] || {}, { cost: o.r.cost }); localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(m2)); } } else fail.push(o.r.barcode + ': ' + ((res2 && res2.message) || '')); }
 } catch (e) { fail.push(o.r.barcode + ': ' + e.message); }
 });
 try { localStorage.setItem('nova-rx-price-upd-v1', new Date().toISOString()); } catch (e) { }
-try { if (K().ev) { K().ev('impt', { apx: r.ap, item: T('استيراد أصناف وأسعار', 'Item / price import'), chg: okN + T(' جديد · ', ' new · ') + okC + T(' تغيير سعر', ' price changes') + (fail.length ? ' · ' + fail.length + T(' فشل', ' failed') : ''), scope: 'products' }); ch.forEach(function (x) { K().ev('price', { item: x[0].name, key: keyOf(x[0]), amount: x[2], from: Number(x[1]).toFixed(2), to: Number(x[2]).toFixed(2), field: T('سعر البيع', 'Selling price'), scope: 'products' }); }); } } catch (e) { }
-closeM(); afterWrite();
-toast(T('تم الاستيراد: ', 'Import done: ') + okN + T(' جديد، ', ' new, ') + okC + T(' تغيير سعر', ' price changes') + (fail.length ? T(' — فشل ', ' — failed ') + fail.length : '') + T(' · تاريخ تحديث الأسعار اتحدّث', ' · price date updated'));
+try { if (K().ev) { K().ev('impt', { apx: r.ap, item: T('استيراد أصناف وأسعار', 'Item / price import'), chg: okN + T(' جديد · ', ' new · ') + okC + T(' تغيير سعر', ' price changes') + (okA ? ' · ' + okA + T(' باركود إضافي', ' extra barcodes') : '') + (fail.length ? ' · ' + fail.length + T(' فشل', ' failed') : ''), scope: 'products' }); ch.forEach(function (x) { K().ev('price', { item: x[0].name, key: keyOf(x[0]), amount: x[2], from: Number(x[1]).toFixed(2), to: Number(x[2]).toFixed(2), field: T('سعر البيع', 'Selling price'), scope: 'products' }); }); } } catch (e) { }
+if (todo.length) { try { var tl = J('nova-rx-import-todo', []) || []; localStorage.setItem('nova-rx-import-todo', JSON.stringify(tl.concat(todo).slice(-5000))); } catch (e) { } }
+closeM(); afterWrite(); if (todo.length) setTimeout(function () { var b = d.querySelector('[data-xq="todo"]'); if (b) b.click(); }, 700);
+toast(T('تم الاستيراد: ', 'Import done: ') + okN + T(' جديد، ', ' new, ') + okC + T(' تغيير سعر', ' price changes') + (fail.length ? T(' — فشل ', ' — failed ') + fail.length : '') + (todo.length ? T(' · ' + todo.length + ' صنف جديد محتاج استكمال (رصيد / مورد): افتح «استكمال المستورد» أو استلم طلبية', ' · ' + todo.length + ' new items need completing (balance / supplier): open «Complete imported» or receive an order') : '') + T(' · تاريخ تحديث الأسعار اتحدّث', ' · price date updated'));
 });
 }
 
@@ -200,17 +209,24 @@ DUPG = dupGroups(); var m = modal(T('مكرر محتمل', 'Possible duplicates'
 var why = { barcode: T('نفس الباركود', 'Same barcode'), namepack: T('نفس الاسم والعبوة', 'Same name and pack'), name: T('نفس الاسم (العبوة مختلفة أو غير مكتوبة)', 'Same name (pack differs or is missing)') };
 var gs = DUPG.slice(0, 40).map(function (g, gi) {
 var best = 0, bn = -1; g.items.forEach(function (p, i) { var n = stockOf(p) || 0; if (n > bn) { bn = n; best = i; } });
-return '<div class="nx-g" data-g="' + gi + '"><div style="color:#566270;font-size:13px">' + E(why[g.why]) + '</div>' + g.items.map(function (p, i) { var n = stockOf(p); return '<label class="nx-r"><input type="radio" name="nxdp' + gi + '" value="' + i + '"' + (i === best ? ' checked' : '') + '> <span><b>' + E(p.name) + '</b> <small dir="ltr">' + E(p.barcode || T('بدون باركود', 'no barcode')) + '</small> · ' + r2(p.price).toFixed(2) + ' · ' + T('رصيد ', 'stock ') + (n == null ? T('غير معروف', 'unknown') : gn(n)) + '</span></label>'; }).join('') +
-'<div class="nx-b"><button type="button" class="nx-p" data-nx610-merge="' + gi + '">' + T('ادمج في الصنف المختار', 'Merge into the chosen item') + '</button><button type="button" class="nx-s" data-nx610-ign="' + gi + '">' + T('تجاهل المجموعة', 'Ignore this group') + '</button></div></div>';
+var pm = {}; g.items.forEach(function (p) { var pv = r2(p.price); (pm[pv.toFixed(2)] = pm[pv.toFixed(2)] || []).push(p.name); }); var pks = Object.keys(pm).sort(function (a, b) { return a - b; }), pconf = pks.length > 1, pmax = Number(pks[pks.length - 1]), pmin = Number(pks[0]), ratio = pmin > 0 ? pmax / pmin : 999, big = pconf && (ratio >= 1.5 || pmin <= 0);
+var pw = pconf ? '<div class="nx-note" data-nx-pw="' + gi + '" style="border:1px solid #d99a00;background:#fff7e0;color:#6b4a00"><b>' + T('تنبيه: الأسعار مختلفة في نفس المجموعة', 'Warning: different prices in this group') + '</b> — ' + T('اختار السعر اللي يفضل للصنف بعد الدمج:', 'choose the price the merged item keeps:') + pks.map(function (k) { return '<label class="nx-r"><input type="radio" name="nxdpp' + gi + '" value="' + k + '"> <b>' + k + '</b> <small>(' + E(pm[k].join('، ')) + ')</small></label>'; }).join('') + (big ? '<label class="nx-r" style="color:#8a1c1c"><input type="checkbox" data-nx-big="' + gi + '"> ' + T('فرق السعر كبير (', 'The price gap is large (') + (ratio >= 999 ? T('سعر صفر', 'a zero price') : '×' + (Math.round(ratio * 10) / 10)) + T(') وأنا متأكد إنه مقصود', ') and I confirm it is intended') + '</label>' : '') + '</div>' : '';
+return '<div class="nx-g" data-g="' + gi + '" data-nx-pc="' + (pconf ? (big ? 2 : 1) : 0) + '"><div style="color:#566270;font-size:13px">' + E(why[g.why]) + '</div>' + g.items.map(function (p, i) { var n = stockOf(p); return '<label class="nx-r"><input type="radio" name="nxdp' + gi + '" value="' + i + '"' + (i === best ? ' checked' : '') + '> <span><b>' + E(p.name) + '</b> <small dir="ltr">' + E(p.barcode || T('بدون باركود', 'no barcode')) + '</small> · ' + r2(p.price).toFixed(2) + ' · ' + T('رصيد ', 'stock ') + (n == null ? T('غير معروف', 'unknown') : gn(n)) + '</span></label>'; }).join('') +
+pw + '<div class="nx-b"><button type="button" class="nx-p" data-nx610-merge="' + gi + '"' + (pconf ? ' disabled title="' + E(T('اختار السعر الباقي الأول', 'Choose the surviving price first')) + '"' : '') + '>' + T('ادمج في الصنف المختار', 'Merge into the chosen item') + '</button><button type="button" class="nx-s" data-nx610-ign="' + gi + '">' + T('تجاهل المجموعة', 'Ignore this group') + '</button></div></div>';
 }).join('');
 m.innerHTML = '<div class="nx-dm"><h2>' + T('مكرر محتمل', 'Possible duplicates') + ' (' + DUPG.length + ')</h2><p>' + T('اختار الصنف الأساسي في كل مجموعة. الدمج: الرصيد والتشغيلات والباركودات بتنتقل للأساسي، والصنف المدموج بيتأرشف (مش بيتمسح) وتقدر ترجعه من «مؤرشف». بيحتاج اعتماد وسبب وبيتسجل.', 'Choose the primary item in each group. Merge: balance, lots and barcodes move to it; the merged item is archived (not deleted) and can be restored from «Archived». Needs approval and a reason, and is logged.') + '</p>' + (gs || '<div class="nx-note">' + T('مفيش مكرر محتمل.', 'No possible duplicates.') + '</div>') + (DUPG.length > 40 ? '<p>' + T('معروض أول 40 مجموعة.', 'Showing the first 40 groups.') + '</p>' : '') + '<div class="nx-b"><button type="button" class="nx-s" data-nx610-close="1">' + T('رجوع', 'Back') + '</button></div></div>';
 var f = m.querySelector('button'); if (f) f.focus();
+function dgate() { [].slice.call(m.querySelectorAll('.nx-g[data-nx-pc]')).forEach(function (g) { var lv = Number(g.getAttribute('data-nx-pc')), b = g.querySelector('[data-nx610-merge]'); if (!b || !lv) return; var ok = !!g.querySelector('input[name^=nxdpp]:checked') && (lv < 2 || !!(g.querySelector('[data-nx-big]') || {}).checked); b.disabled = !ok; b.title = ok ? '' : T(lv > 1 ? 'اختار السعر الباقي وأكّد فرق السعر الكبير' : 'اختار السعر الباقي الأول', lv > 1 ? 'Choose the surviving price and confirm the large gap' : 'Choose the surviving price first'); }); }
+if (m.__nxdg) m.removeEventListener('change', m.__nxdg); m.__nxdg = dgate; m.addEventListener('change', dgate); dgate();
 }
 function mergeGroup(gi) {
 var g = DUPG[gi], m = $('nx610M'); if (!g || !m || !K() || !K().act) return;
 var sel = m.querySelector('input[name=nxdp' + gi + ']:checked'), pi = sel ? Number(sel.value) : 0, prim = g.items[pi], others = g.items.filter(function (p, i) { return i !== pi; });
 var tot = others.reduce(function (s, p) { return s + (stockOf(p) || 0); }, 0);
-K().act({ scope: 'products', title: T('دمج أصناف مكررة', 'Merge duplicate items'), msg: T('الأساسي: ', 'Primary: ') + prim.name + '\n' + T('هيتدمج فيه: ', 'Merged into it: ') + others.map(function (p) { return p.name; }).join('، ') + '\n' + T('الرصيد المنقول: ', 'Balance moved: ') + gn(tot), label: T('سبب الدمج (لازم يتكتب)', 'Reason for merging (required)'), presets: ['نفس الصنف اتسجّل مرتين', 'باركود تاني لنفس الصنف'], ok: T('ادمج', 'Merge') }).then(function (r) {
+var pc = m.querySelector('.nx-g[data-g="' + gi + '"] input[name=nxdpp' + gi + ']:checked'), keepP = pc ? Number(pc.value) : null, gEl = m.querySelector('.nx-g[data-g="' + gi + '"]'), lvl = gEl ? Number(gEl.getAttribute('data-nx-pc')) : 0;
+if (lvl && keepP == null) { toast(T('اختار السعر اللي يفضل بعد الدمج الأول.', 'Choose the surviving price first.')); return; }
+if (lvl > 1 && !(gEl.querySelector('[data-nx-big]') || {}).checked) { toast(T('فرق السعر كبير: أكّد إنه مقصود الأول.', 'The price gap is large: confirm it is intended first.')); return; }
+K().act({ scope: 'products', title: T('دمج أصناف مكررة', 'Merge duplicate items'), msg: T('الأساسي: ', 'Primary: ') + prim.name + '\n' + T('هيتدمج فيه: ', 'Merged into it: ') + others.map(function (p) { return p.name; }).join('، ') + '\n' + T('الرصيد المنقول: ', 'Balance moved: ') + gn(tot) + (keepP != null ? '\n' + T('السعر الباقي بعد الدمج: ', 'Price kept after the merge: ') + keepP.toFixed(2) + (Math.abs(keepP - r2(prim.price)) > 0.004 ? T(' (بدل ', ' (instead of ') + r2(prim.price).toFixed(2) + ')' : '') : ''), label: T('سبب الدمج (لازم يتكتب)', 'Reason for merging (required)'), presets: ['نفس الصنف اتسجّل مرتين', 'باركود تاني لنفس الصنف'], ok: T('ادمج', 'Merge') }).then(function (r) {
 if (!r) return; var S = w.novaStock, kP = keyOf(prim), moved = 0, bcs = [];
 others.forEach(function (o) {
 var kO = keyOf(o), q = 0;
@@ -222,7 +238,8 @@ if (K().archive && K().archive(o, kO, T('اندمج في: ', 'Merged into: ') + 
 try { K().ev('merge', { item: o.name, key: kO, why: r.why, chg: T('اندمج في «', 'Merged into «') + prim.name + T('» · رصيد منقول ', '» · balance moved ') + gn(q) }); } catch (e) { }
 });
 try { K().ev('merge', { item: prim.name, key: kP, why: r.why, chg: T('استقبل دمج ', 'Received merge of ') + others.length + T(' صنف · رصيد +', ' item(s) · balance +') + gn(moved) + (bcs.length ? T(' · باركودات إضافية: ', ' · extra barcodes: ') + bcs.join('، ') : '') }); } catch (e) { }
-toast(T('تم الدمج في: ', 'Merged into: ') + prim.name + T(' — الرصيد +', ' — balance +') + gn(moved));
+if (keepP != null && Math.abs(keepP - r2(prim.price)) > 0.004) { try { var C = w.novaCatalogApi, oldP = r2(prim.price); if (K().allowEdit) K().allowEdit(T('دمج مكرر: السعر الباقي', 'Duplicate merge: surviving price')); var up = C.updateItem(prim.id != null ? prim.id : prim.barcode, { price: keepP }); if (up && up.ok) K().ev('price', { item: prim.name, key: kP, amount: keepP, from: oldP.toFixed(2), to: keepP.toFixed(2), field: T('سعر البيع (دمج مكرر)', 'Selling price (duplicate merge)'), scope: 'products' }); } catch (e) { } }
+toast(T('تم الدمج في: ', 'Merged into: ') + prim.name + T(' — الرصيد +', ' — balance +') + gn(moved) + (keepP != null ? T(' — السعر الباقي ', ' — price kept ') + keepP.toFixed(2) : ''));
 afterWrite(); setTimeout(dupsDlg, 60);
 });
 }
@@ -248,7 +265,7 @@ return rows;
 }
 var EXR = [];
 function expiryDlg(keyOnly) {
-EXR = expRows(keyOnly, 90); var m = modal(T('إجراءات الصلاحية', 'Expiry actions'));
+EXR = expRows(keyOnly, 60); var m = modal(T('إجراءات الصلاحية', 'Expiry actions'));
 var rows = EXR.slice(0, 150).map(function (r, i) {
 var l = r.lot, stT = r.st === 'exp' ? T('منتهي — مش للبيع', 'Expired — not for sale') : (r.dl != null ? T('باقي ', '') + r.dl + T(' يوم', ' days') : T('غير معروف', 'unknown'));
 return '<tr><td><input type="checkbox" data-nx610-x="' + i + '" aria-label="' + E(r.p.name) + '"' + (r.st === 'exp' ? ' checked' : '') + '></td><td>' + E(r.p.name) + (r.fefo ? ' <span class="nx-tag nx-new">' + T('يُباع أولًا (FEFO)', 'sell first (FEFO)') + '</span>' : '') + '</td><td dir="ltr">' + E(l.lot || '—') + '</td><td dir="ltr">' + E(l.expiry || '—') + '</td><td>' + stT + '</td><td>' + gn(l.onHand) + '</td><td><input type="number" class="nx-xq" data-nx610-q="' + i + '" min="1" max="' + Math.floor(Number(l.onHand) || 0) + '" step="1" value="' + Math.floor(Number(l.onHand) || 0) + '" aria-label="' + E(T('الكمية المنفّذة', 'Quantity to process')) + '" style="width:76px"></td>' + (costOn() ? '<td>' + (Number(l.cost) > 0 ? r2(l.cost).toFixed(2) : '—') + '</td>' : '') + '</tr>';
@@ -265,6 +282,13 @@ f.innerHTML = v === 'ret' ? '<label class="nx-r">' + T('المورد', 'Supplier
 : '<label class="nx-r">' + T('نسبة التخفيض %', 'Discount %') + ' <input type="number" min="1" max="90" step="1" id="nxxpct" value="30"></label><div class="nx-note">' + T('السعر الجديد بيتطبق على الصنف كله (مش على التشغيلة لوحدها) لحد ما تغيّره يدويًا.', 'The new price applies to the whole item (not to the lot alone) until you change it by hand.') + '</div>';
 }
 sel.addEventListener('change', form); form(); $('nxxgo2').addEventListener('click', runExpiry);
+function gate() {
+var go = $('nxxgo2'); if (!go) return; var ok = false, n = 0;
+[].slice.call(m.querySelectorAll('[data-nx610-x]:checked')).forEach(function (c) { var i = c.getAttribute('data-nx610-x'), r = EXR[Number(i)], qi = m.querySelector('[data-nx610-q="' + i + '"]'), mx = r ? Math.floor(Number(r.lot.onHand) || 0) : 0, qv = qi ? Number(qi.value) : mx; n++; if (r && qv >= 1 && qv <= mx && Math.floor(qv) === qv) ok = true; });
+var v = ($('nxxa') || {}).value; if (v === 'ret' && !(($('nxxsup') || {}).value || '').trim()) ok = false; if (v === 'dst' && !(($('nxxwit') || {}).value || '').trim()) ok = false; if (v === 'clr') { var pc = Number(($('nxxpct') || {}).value); if (!(pc >= 1 && pc <= 90)) ok = false; }
+go.disabled = !ok; go.title = ok ? '' : (n ? T('كمل الكمية / بيانات الإجراء', 'Complete the quantity / action fields') : T('اختار تشغيلة وكمية صحيحة الأول', 'Pick a lot and a valid quantity first'));
+}
+if (m.__nxg) { m.removeEventListener('input', m.__nxg); m.removeEventListener('change', m.__nxg); } m.__nxg = gate; m.addEventListener('input', gate); m.addEventListener('change', gate); gate();
 }
 function runExpiry() {
 var m = $('nx610M'), act = $('nxxa').value, picked = [].slice.call(m.querySelectorAll('[data-nx610-x]:checked')).map(function (c) { var i = Number(c.getAttribute('data-nx610-x')), r = EXR[i]; if (!r) return null; var qi = m.querySelector('[data-nx610-q="' + i + '"]'), mx = Math.floor(Number(r.lot.onHand) || 0), qv = qi ? Math.floor(Number(qi.value)) : mx; return { p: r.p, key: r.key, lot: r.lot, st: r.st, dl: r.dl, fefo: r.fefo, q: qv, mx: mx }; }).filter(Boolean);
@@ -381,10 +405,10 @@ var P = PR(), cats = {}, lim = limAll(), shs = {};
 P.forEach(function (p) { if (!p || isTest(p)) return; var cg = String(p.category || '').trim(); if (cg) cats[cg] = (cats[cg] || 0) + 1; var l = lim[keyOf(p)]; if (l && l.shelf) shs[l.shelf] = (shs[l.shelf] || 0) + 1; });
 var o = '<option value="">' + E(T('اختار مجموعة…', 'Choose a group…')) + '</option><option value="p:7">' + E(T('اللي سعرها اتغيّر آخر 7 أيام', 'Price changed in the last 7 days')) + ' (' + priceChanged(7).length + ')</option>';
 var og = function (lab, pre, m) { var ks = Object.keys(m).sort(); return ks.length ? '<optgroup label="' + E(lab) + '">' + ks.map(function (k) { return '<option value="' + pre + ':' + E(k) + '">' + E(k) + ' (' + m[k] + ')</option>'; }).join('') + '</optgroup>' : ''; };
-var b = d.createElement('div'); b.id = 'nx610Bulk'; b.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0'; b.innerHTML = '<select id="nx610BulkSel" class="nsl-input" style="max-width:340px" aria-label="' + E(T('مجموعة أصناف للملصقات', 'Item group for labels')) + '">' + o + og(T('الأقسام', 'Categories'), 'c', cats) + og(T('الرفوف', 'Shelves'), 's', shs) + '</select><label style="display:flex;gap:6px;align-items:center">' + E(T('نسخ', 'Copies')) + ' <input id="nx610BulkCp" type="number" min="1" max="50" value="1" class="nsl-input" style="width:80px"></label><button type="button" class="btn btn-secondary" id="nx610BulkGo" style="min-height:44px">' + E(T('أضف المجموعة للطابور', 'Add the group to the queue')) + '</button>';
+var b = d.createElement('div'); b.id = 'nx610Bulk'; b.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0'; b.innerHTML = '<select id="nx610BulkSel" class="nsl-input" style="max-width:340px" aria-label="' + E(T('مجموعة أصناف للملصقات', 'Item group for labels')) + '">' + o + og(T('الأقسام', 'Categories'), 'c', cats) + og(T('الرفوف', 'Shelves'), 's', shs) + '</select><button type="button" class="btn btn-secondary" id="nx610BulkGo" style="min-height:44px">' + E(T('أضف المجموعة للطابور', 'Add the group to the queue')) + '</button>';
 host.parentNode.insertBefore(b, host.nextSibling);
 $('nx610BulkGo').addEventListener('click', function () {
-var v = $('nx610BulkSel').value; if (!v || !w.novaShelfLabels) return; var kind = v.charAt(0), val = v.slice(2), cp = Math.max(1, Math.min(50, parseInt($('nx610BulkCp').value, 10) || 1));
+var v = $('nx610BulkSel').value; if (!v || !w.novaShelfLabels) return; var kind = v.charAt(0), val = v.slice(2), cp = Math.max(1, Math.min(50, parseInt(($('nslCopiesInput') || {}).value, 10) || 1));
 var list = kind === 'p' ? priceChanged(Number(val)) : PR().filter(function (p) { return p && !isTest(p) && (kind === 'c' ? String(p.category || '').trim() === val : (limAll()[keyOf(p)] || {}).shelf === val); });
 var n = 0; list.slice(0, 500).forEach(function (p) { try { w.novaShelfLabels.addItem(keyOf(p), cp); n++; } catch (e) { } });
 toast(T('اتضاف للطابور: ', 'Added to the queue: ') + n + T(' صنف × ', ' items × ') + cp);

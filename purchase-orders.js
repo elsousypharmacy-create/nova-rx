@@ -63,6 +63,16 @@
         });
         po.history.push({ at: now(), state: 'draft', by: null, edited: true }); save(a); return copy(po);
       },
+      /* R69 (Nova): identical drafts (same supplier, same lines and quantities) are one order: the first stays, the copies are cancelled as duplicates (kept as history, never deleted) */
+      dedupeDrafts: function (by) {
+        var a = load(), seen = {}, n = 0;
+        a.forEach(function (po) {
+          if (po.state !== 'draft' || po.grns.length) return;
+          var sig = po.supplier + '|' + po.lines.map(function (l) { return l.code + ':' + l.qty; }).sort().join(',');
+          if (seen[sig]) { po.state = 'cancelled'; po.dupOf = seen[sig]; po.history.push({ at: now(), state: 'cancelled', by: by || 'auto', reason: 'duplicate', dupOf: seen[sig] }); n++; } else seen[sig] = po.id;
+        });
+        if (n) save(a); return n;
+      },
       send: function (id, c) { return transition(id, c, ['draft'], 'sent', 'sentAt'); },
       accept: function (id, c) { return transition(id, c, ['sent'], 'accepted', 'acceptedAt'); },
       cancel: function (id, c) {

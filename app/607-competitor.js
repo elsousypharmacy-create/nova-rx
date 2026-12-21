@@ -34,7 +34,7 @@
   /* R37: test items live only in an explicit test mode (localStorage nova-rx-test-mode-v1 = 1, or ?testmode=1 once); no word in the normal sale search shows them */
   function testOn() { try { if (/[?&]testmode=1\b/.test(location.search)) localStorage.setItem('nova-rx-test-mode-v1', '1'); return localStorage.getItem('nova-rx-test-mode-v1') === '1'; } catch (e) { return false; } }
   w.novaTestMode = function (on) { try { if (on !== undefined) localStorage.setItem('nova-rx-test-mode-v1', on ? '1' : '0'); } catch (e) {} return testOn(); };
-  function isTest(p) { return !!p && (p.test === true || TESTRE.test(String(p.name || ''))); }
+  function isTest(p) { return !!p && (p.isTest === true || p.test === true); }
   var CSSX = '', PASSES = [];
 
   /* ---------- 1. active ingredient: search by it, substitutes with the same ingredient ---------- */

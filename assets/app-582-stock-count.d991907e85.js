@@ -644,7 +644,8 @@ s.textContent =
 '.nsc-result-btn{text-align:inherit;background:#ffffff;color:#1d1d1f;border:1px solid #e2e6ec;border-radius:8px;padding:10px;min-height:44px;cursor:pointer;font:inherit}' +
 '.nsc-prod-card{border:1px solid #e2e6ec;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}' +
 '.nsc-prod-name{font-weight:700;color:#0b5f86;font-size:1rem;word-break:break-word}' +
-'.nsc-lot-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) var(--nsc-c,92px);gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e2e6ec}' +
+'.nsc-lot-row{display:grid;grid-template-columns:minmax(0,1fr) 116px var(--nsc-c,92px);gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e2e6ec}' +
+'.nsc-lot-row>.nsc-lot-meta{text-align:right}' +
 '.nsc-parts{display:flex;gap:8px;justify-content:flex-start}' +
 '.nsc-part{display:flex;flex-direction:column;gap:4px;width:104px;max-width:33%;font-size:.8rem}' +
 '.nsc-lot-meta{font-size:.9rem;word-break:break-word}' +

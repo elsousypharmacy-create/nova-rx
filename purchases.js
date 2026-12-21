@@ -233,8 +233,14 @@ loadWorking();
 
 function loadDraftsList() {
   try {
-    const arr = JSON.parse(localStorage.getItem(DRAFTS_LIST) || '[]');
-    if (Array.isArray(arr) && arr.length) return arr;
+    let arr = JSON.parse(localStorage.getItem(DRAFTS_LIST) || '[]');
+    if (Array.isArray(arr) && arr.length) {
+      /* R69 (Nova): one draft per content — identical copies (same items and quantities) collapse into the newest one */
+      const seen = new Set(), sg = d => (d.items || []).map(l => (l.key || l.code || l.name) + ':' + l.qty).sort().join('|');
+      const before = arr.length; arr = arr.filter(d => { const k = sg(d); if (!k || !seen.has(k)) { seen.add(k); return true; } return false; });
+      if (arr.length !== before) { try { localStorage.setItem(DRAFTS_LIST, JSON.stringify(arr)); } catch {} }
+      return arr;
+    }
     const single = JSON.parse(localStorage.getItem(DRAFT) || 'null');
     if (single && typeof single === 'object' && single.id) return [single];
     return [];
@@ -451,10 +457,19 @@ function itemSupplierLabel(item) {
   return '—';
 }
 
+/* R69 (Nova): the suggested quantity is always shown with its own formula (balance / minimum / weekly sales) — never a bare number */
+function formulaLine(item) {
+  const stk = numberOrNull(item.stock), q = Number(item.qty) || 0, tg = numberOrNull(item.target), mn = numberOrNull(item.minLimit ?? item.minStock);
+  const dly = numberOrNull(item.dailyRate ?? item.dailySales), wk = dly !== null ? Math.round(dly * 7 * 10) / 10 : null;
+  if (stk === null || tg === null || !item.suggested) return '';
+  const manual = Number(q) !== Math.max(0, Math.ceil(tg - stk - 1e-9));
+  const txt = `الاقتراح ${fmt(Math.max(0, Math.ceil(tg - stk - 1e-9)))} = المستهدف ${fmt(tg)} − الرصيد ${fmt(stk)} · الحد الأدنى ${mn !== null ? fmt(mn) : 'غير محدد'} · مبيعات الأسبوع ${wk !== null ? fmt(wk) : 'غير معروفة'}${wk === 0 ? ' (مفيش مبيعات: بيوصّل للحد الأدنى بس)' : ''}${manual ? ' · الكمية معدّلة يدويًا' : ''}`;
+  return `<small class="needs-formula" data-formula>${esc(txt)}</small>`;
+}
 function itemPriceNumber(item) {
   const alloc = item.allocations?.[0];
   if (alloc && numberOrNull(alloc.price) !== null) return numberOrNull(alloc.price);
-  return numberOrNull(item.purchasePrice ?? item.cost ?? item.price);
+  return numberOrNull(item.purchasePrice ?? item.cost); /* R69: the selling price is never used as a purchase cost */
 }
 
 function enrichItem(item, rawSource) {
@@ -659,7 +674,7 @@ function render() {
     const isHi = item.key === highlightKey;
     const sup = itemSupplierLabel(item);
     const pr = itemPriceNumber(item);
-    const prText = pr !== null ? fmtMoney(pr) : '—';
+    const prText = pr !== null ? fmtMoney(pr) : 'تكلفة غير معروفة';
     const wWide = weeklyRateText(item);
     const wPhone = weeklyRatePhoneText(item);
     const phoneMeta = [
@@ -686,7 +701,7 @@ function render() {
       + `</td>`
       + `<td class="col-name">`
       +   `<div class="needs-name-wrap"><span class="needs-name" dir="auto">${esc(item.name)}</span>${isNew ? '<span class="needs-newtag">جديد</span>' : ''}</div>`
-      +   `${offerDetail}${expMsg}`
+      +   `${offerDetail}${expMsg}${formulaLine(item)}`
       + `</td>`
       + `<td class="col-stk ${stkCls}">${stk !== null ? fmt(stk) : '—'}</td>`
       + `<td class="col-rate">${esc(wWide)}</td>`
@@ -1183,13 +1198,14 @@ function prepareLocalOrder() {
   if (!active.length) return;
   const groups = groupCart(active);
   const totalQty = active.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+  const unknownCost = active.filter(i => itemPriceNumber(i) === null).length;
   const estimatedTotal = Math.round(active.reduce((s, i) => {
     const p = itemPriceNumber(i);
     return s + (p !== null ? p * (Number(i.qty) || 0) : 0);
   }, 0) * 100) / 100;
 
   const draft = {
-    version: 1,
+    version: 2,
     id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : 'draft-' + Date.now(),
     savedAt: new Date().toISOString(),
     state: 'local-draft',
@@ -1199,6 +1215,7 @@ function prepareLocalOrder() {
     itemCount: active.length,
     totalQty,
     estimatedTotal,
+    unknownCost,
     items: active.map(i => ({
       key: i.key,
       code: i.code || '',
@@ -1230,7 +1247,7 @@ function prepareLocalOrder() {
 
   lastDraftText = `مسودة طلبية NOVA Rx (${fmt(active.length)} صنف · ${fmt(totalQty)} علبة)\n`
     + draft.items.map((l, idx) => `${idx + 1}. ${l.name} × ${l.qty}${l.supplier !== '—' ? ' — ' + l.supplier : ''}${l.price !== null ? ' (' + fmtMoney(l.price) + ' ج)' : ''}`).join('\n')
-    + (estimatedTotal > 0 ? `\nالإجمالي التقديري: ${fmtMoney(estimatedTotal)} ج.م` : '');
+    + (estimatedTotal > 0 ? `\nالإجمالي التقديري: ${fmtMoney(estimatedTotal)} ج.م${unknownCost ? ` (${fmt(unknownCost)} صنف تكلفته غير معروفة)` : ''}` : '\nالتكلفة التقديرية: تكلفة غير معروفة');
 
   updateDraftsCountUI();
   if ($('localDraftTitle')) $('localDraftTitle').textContent = sameDraft ? `المسودة دي متجهّزة بالفعل (${fmt(active.length)} صنف) — ما اتكررتش` : editedDraft ? `اتحدّثت نفس المسودة (${fmt(active.length)} صنف)` : `اتجهّزت مسودة الطلبية (${fmt(active.length)} صنف)`;
@@ -1238,7 +1255,7 @@ function prepareLocalOrder() {
     $('localDraftBody').innerHTML = `<div class="needs-draft-kpis">`
       + `<div><span>الأصناف</span><b>${fmt(active.length)}</b></div>`
       + `<div><span>إجمالي العلب</span><b>${fmt(totalQty)}</b></div>`
-      + `<div><span>التكلفة التقديرية</span><b>${estimatedTotal > 0 ? fmtMoney(estimatedTotal) + ' ج.م' : '—'}</b></div>`
+      + `<div><span>التكلفة التقديرية</span><b>${estimatedTotal > 0 ? fmtMoney(estimatedTotal) + ' ج.م' : 'تكلفة غير معروفة'}</b>${estimatedTotal > 0 && unknownCost ? `<small>${fmt(unknownCost)} صنف تكلفته غير معروفة (خارج الإجمالي)</small>` : ''}</div>`
       + `</div>`
       + `<ul class="needs-draft-lines">${draft.items.map(l => `<li><span dir="auto">${esc(l.name)}</span><b>× ${fmt(l.qty)}</b><small>${esc(l.supplier !== '—' ? l.supplier : '')}${l.price !== null ? ' · ' + fmtMoney(l.price) + ' ج' : ''}</small></li>`).join('')}</ul>`;
   }
@@ -1259,10 +1276,10 @@ function renderDraftsDialog() {
     const when = Number.isNaN(dt.getTime()) ? '' : dt.toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
     const cnt = d.itemCount ?? (Array.isArray(d.items) ? d.items.length : 0);
     const qty = d.totalQty ?? (Array.isArray(d.items) ? d.items.reduce((s, x) => s + (Number(x.qty) || 0), 0) : 0);
-    const est = numberOrNull(d.estimatedTotal);
+    const est = d.version >= 2 ? numberOrNull(d.estimatedTotal) : null;
     return `<article class="needs-draft-card" data-draft-idx="${idx}">`
       + `<div class="needs-draft-top"><b>مسودة #${fmt(list.length - idx)} · ${fmt(cnt)} صنف</b><small>${esc(when)}</small></div>`
-      + `<div class="needs-draft-sub">${fmt(qty)} علبة${est && est > 0 ? ` · ${fmtMoney(est)} ج.م` : ''} · مسودة محلية</div>`
+      + `<div class="needs-draft-sub">${fmt(qty)} علبة${est && est > 0 ? ` · ${fmtMoney(est)} ج.م` : ' · تكلفة غير معروفة'} · مسودة محلية</div>`
       + `<div class="needs-draft-acts">`
       +   `<button type="button" class="secondary" data-draft-copy="${idx}">نسخ</button>`
       +   `<button type="button" class="secondary needs-draft-del" data-draft-del="${idx}">حذف</button>`

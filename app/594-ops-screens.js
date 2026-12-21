@@ -1971,10 +1971,21 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     document.head.appendChild(style);
   }
 
+  function renderPrev(card, store) {
+    var box = card.querySelector('#nslPrev'); if (!box) return;
+    var items = getQueue(), sig = store.size + '|' + JSON.stringify(items.slice(0, 3)) + '|' + items.length; if (box.__s === sig) return; box.__s = sig;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    if (!items.length) { box.appendChild(el('div', 'nsl-status', t('ضيف صنف لقائمة الطباعة وهتشوف الملصق هنا بنفس شكله وقت الطباعة.', 'Add an item to the queue and its label appears here exactly as it prints.'))); return; }
+    var f = document.createElement('iframe'); f.title = t('معاينة الملصق', 'Label preview'); f.setAttribute('sandbox', 'allow-same-origin'); f.setAttribute('scrolling', store.size === 'a4' ? 'yes' : 'no');
+    f.style.cssText = 'border:1px solid #aab4be;background:#fff;display:block;max-width:100%;width:' + (store.size === 'small' ? '40mm' : store.size === 'a4' ? '210mm' : '52mm') + ';height:' + (store.size === 'small' ? '27mm' : store.size === 'a4' ? '110mm' : '32mm');
+    f.srcdoc = buildPrintHtml(); box.appendChild(f);
+    box.appendChild(el('div', 'nsl-status', store.size === 'a4' ? t('الورقة كاملة بالشكل اللي هتتطبع بيه.', 'The full sheet as it will print.') : t('أول ملصق من ' + items.reduce(function (n, x) { return n + x.copies; }, 0) + ' ملصق في القائمة.', 'The first of ' + items.reduce(function (n, x) { return n + x.copies; }, 0) + ' labels in the queue.')));
+  }
   function refreshUI() {
     var card = document.getElementById(CARD_ID);
     if (!card) return;
     var store = readStore();
+    try { renderPrev(card, store); } catch (e1) { /* the preview never blocks the card */ }
     try { /* R68: printing an empty queue is not offered: the button looks and acts disabled until something is queued */
       var pb0 = card.querySelector('.nsl-actions .btn-primary'), em0 = !getQueue().length;
       if (pb0) { pb0.disabled = em0; pb0.title = em0 ? t('ضيف أصناف لقائمة الطباعة الأول', 'Add items to the print queue first') : ''; }
@@ -2086,9 +2097,9 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     card.appendChild(el('h4', '', t('مقاس الملصق', 'Label Size')));
     var sizesRow = el('div', 'nsl-sizes');
     var sizeDefs = [
-      { id: 'small', ar: 'صغير (٣٨×٢٥ مم)', en: 'Small (38x25mm)' },
-      { id: 'medium', ar: 'متوسط (٥٠×٣٠ مم)', en: 'Medium (50x30mm)' },
-      { id: 'a4', ar: 'ورقة كاملة (٣×٨)', en: 'A4 Grid (3x8)' }
+      { id: 'small', ar: 'صغير (\u2066٣٨×\u200E٢٥\u2069 مم)', en: 'Small (38x25mm)' },
+      { id: 'medium', ar: 'متوسط (\u2066٥٠×\u200E٣٠\u2069 مم)', en: 'Medium (50x30mm)' },
+      { id: 'a4', ar: 'ورقة كاملة (\u2066٣×\u200E٨\u2069)', en: 'A4 Grid (3x8)' }
     ];
     var i;
     for (i = 0; i < sizeDefs.length; i++) {
@@ -2106,6 +2117,10 @@ window.__nova594Watch = window.__nova594Watch || (function () {
 
     var statusMsg = el('div', 'nsl-status', '');
     card.appendChild(statusMsg);
+
+    /* R69 (Nova): the REAL label (the same HTML the printer gets, at its real size) is shown before printing */
+    card.appendChild(el('h4', '', t('معاينة الملصق قبل الطباعة', 'Label preview before printing')));
+    var prevBox = el('div', 'nsl-prev'); prevBox.id = 'nslPrev'; card.appendChild(prevBox);
 
     var actions = el('div', 'nsl-actions');
     var printBtn = el('button', 'btn btn-primary', t('اطبع', 'Print'));
@@ -8334,9 +8349,9 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     var sizeWrap = el('div', 'nib-size-wrap');
     var sizeSelect = el('select', 'nib-select');
     sizeSelect.id = 'nibSizeSelect';
-    var optSmall = el('option', '', t('صغير ٣٨×٢٥', 'Small 38x25'));
+    var optSmall = el('option', '', t('صغير \u2066٣٨×\u200E٢٥\u2069', 'Small 38x25'));
     optSmall.value = 'small';
-    var optMed = el('option', '', t('متوسط ٥٠×٣٠', 'Medium 50x30'));
+    var optMed = el('option', '', t('متوسط \u2066٥٠×\u200E٣٠\u2069', 'Medium 50x30'));
     optMed.value = 'medium';
     optMed.selected = true;
     sizeSelect.appendChild(optSmall);

@@ -247,6 +247,9 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
  const isCtrl=p=>{try{return !!(window.novaControlled&&typeof window.novaControlled.isControlled==='function'&&window.novaControlled.isControlled(p))}catch(_){return false}};
  const stockOf=p=>{const n=window.novaStockNow?window.novaStockNow(p):p.stock;if(n!=null&&n!==''&&Number.isFinite(Number(n)))return Number(n);try{const k=(window.novaStock&&window.novaStock.keyOf)?window.novaStock.keyOf(p):String(p.barcode||'');if(window.novaStock&&window.novaStock.hasLots(k)){const v=window.novaStock.available(k);if(Number.isFinite(v))return v}}catch(e){}return null};
  const fTests={all:()=>true,low:p=>{const n=stockOf(p);return n!=null&&(real||n>0)&&novaIsShort(p,n)},out:p=>{const n=stockOf(p);return n!=null&&n<=0},near:p=>nearSet.has(String(p.barcode)),controlled:isCtrl};
+ window.__nxTI=()=>{let s;try{const P=(window.NOVA_DEMO||{}).products||[],full=localStorage.getItem('nova-rx-test-mig')!=='2',R=/\[\s*(اختبار|تجريبي)[^\]]*\]|^\s*صنف اختبار|(^|\s)تجريبي(\s|$)|فحص\s*\d+/;s=new Set(JSON.parse(localStorage.getItem('nova-rx-test-ids')||'[]'));const n=s.size;P.forEach(p=>{if(p&&(full||p.custom)&&R.test(String(p.name||'')))s.add(String(p.id))});if(s.size!==n||full){localStorage.setItem('nova-rx-test-ids',JSON.stringify([...s]));localStorage.setItem('nova-rx-test-mig','2')}P.forEach(p=>{if(p)p.isTest=s.has(String(p.id))})}catch(e){s=window.__nxTS||new Set}return window.__nxTS=s};
+ window.__nxIsT=p=>!!p&&(p.isTest===true||p.test===true);
+ window.__nxTI();
  const chipKeys=real?['all','low','near','controlled']:['all','low','out','near','controlled'];
  const fLbl={all:tr('الكل','All'),low:tr('نواقص','Low'),out:tr('خلصانين','Out'),near:tr('قريب الانتهاء','Near expiry'),controlled:tr('مراقب','Controlled')}; // Low / Controlled
  const fEmpty={low:tr('لا توجد نواقص مطابقة','No matching low-stock items'),out:tr('لا توجد أصناف خلصانة','No out-of-stock items'),near:tr('لا توجد أصناف قريبة الانتهاء','No near-expiry items'),controlled:tr('لا توجد أصناف مراقبة مطابقة','No matching controlled items'),all:tr('لا توجد نتائج مطابقة','No matching results')}; // No matching controlled items
@@ -272,7 +275,7 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
   else if(real){const toks=fold(flt).split(' ').filter(Boolean);list=toks.length?products.filter(p=>nAr(p.barcode).includes(fq)||toks.every(t=>fold(p.name+' '+(p.pack||'')).includes(t))):products}
   else{list=products.filter(x=>['name','barcode','generic','category'].some(k=>nAr(x[k]).includes(fq)))}
   const invCat=window.__invCat||'',invSup=window.__invSup||'';
-  const listX0=(invCat||invSup)?list.filter(p=>(!invCat||p.category===invCat)&&(!invSup||(supMap[String(p.barcode)]&&supMap[String(p.barcode)].has(invSup)))):list,xf=window.__nxXF||(localStorage.getItem('nx-show-test')==='1'?null:(p=>!(p.test===true||/\[(اختبار|تجريبي)\]|^\s*صنف اختبار|(^|\s)تجريبي(\s|$)/.test(String(p.name||''))))),xq=window.__nxXQ,listX=xf?listX0.filter(xf):listX0;
+  const listX0=(invCat||invSup)?list.filter(p=>(!invCat||(invCat==='~none'?!p.category:p.category===invCat))&&(!invSup||(invSup==='~none'?!(supMap[String(p.barcode)]&&supMap[String(p.barcode)].size):supMap[String(p.barcode)]&&supMap[String(p.barcode)].has(invSup)))):list,xf=window.__nxXF||(localStorage.getItem('nx-show-test')==='1'?null:(p=>!window.__nxIsT(p))),xq=window.__nxXQ,listX=xf?listX0.filter(xf):listX0;
   window.__nxSL=listX;window.__nxSQ=fq;const fAct=chipKeys.includes(novaStockFilter)?novaStockFilter:'all';
   const counts=Object.create(null);chipKeys.forEach(k=>{counts[k]=0});
   let cachedMeta=null,filteredList=[],withS=null,noS=null;
@@ -1163,7 +1166,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     var lbl = window.__invCatLbl || String;
     var grp = document.createElement('div'); grp.className = 'inv-group';
     [['التصنيف', '__invCat', window.__invCats || [], lbl], ['المورد', '__invSup', window.__invSups || [], String]].forEach(function (f) {
-      if (!f[2].length && !window[f[1]]) return;
+      if (!f[2].length && !window[f[1]] && f[1] !== '__invSup') return;
       var box = document.createElement('label'); box.className = 'inv-sel' + (window[f[1]] ? ' on' : '');
       box.innerHTML = '<span>' + f[0] + '</span><select aria-label="' + f[0] + '"><option value="">' + (EN ? 'All' : 'الكل') + '</option>' + f[2].map(function (x) { return '<option value="' + esc(x) + '"' + (window[f[1]] === x ? ' selected' : '') + '>' + esc(f[3](x)) + '</option>'; }).join('') + '</select>';
       box.querySelector('select').onchange = function (e) { window[f[1]] = e.target.value; rerender(); };
