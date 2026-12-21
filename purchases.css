@@ -1598,3 +1598,5 @@ html.needs-same.pur-shell[data-nx-page=purchases] .needs-tools{flex:none}
 /* R72 (Nova #5): drafts dates / times and sub-lines at the same readable size as the names */
 html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-top small:not(#nx0),html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-sub:not(#nx0){color:#232d37!important;font-size:15px!important;font-weight:600!important}
 html:not([data-nova-theme=light])[data-nx-page=purchases] .needs-draft-top small:not(#nx0),html:not([data-nova-theme=light])[data-nx-page=purchases] .needs-draft-sub:not(#nx0){color:#e6eef6!important;font-size:15px!important;font-weight:600!important}
+/* R73 (Nova #6): at wide screens the orders / receiving / history content sits in the same centered 1200px band the approved stock screen uses — the dead space on both sides is gone; nothing inside moves relative to its neighbours, and below 1600px (1366) nothing changes */
+@media (min-width:1600px){html.pur-shell[data-nx-page=purchases] :is(#panelNeeds,#panelReceive,#panelHistory):not(#nx0):not(#nx1){width:100%;max-width:1200px;margin-inline:auto;box-sizing:border-box}}

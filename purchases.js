@@ -693,13 +693,13 @@ function render() {
     const isHi = item.key === highlightKey;
     const sup = itemSupplierLabel(item);
     const pr = itemPriceNumber(item);
-    const prText = pr !== null ? fmtMoney(pr) : 'تكلفة غير معروفة';
+    const prText = pr !== null ? fmtMoney(pr) + ' ج.م' : 'تكلفة غير معروفة'; /* R73: every purchase price shows its currency */
     const wWide = weeklyRateText(item);
     const wPhone = weeklyRatePhoneText(item);
     const phoneMeta = [
       `<span class="${stkCls}">الرصيد ${stk !== null ? fmt(stk) : '—'}${out ? ' · خلص' : ''}</span>`,
       wPhone ? `<span>${esc(wPhone)}</span>` : '',
-      sup !== '—' || pr !== null ? `<span>${esc(sup !== '—' ? sup : '')}${sup !== '—' && pr !== null ? ' ' : ''}${pr !== null ? fmt(pr) + ' ج' : ''}</span>` : ''
+      sup !== '—' || pr !== null ? `<span>${esc(sup !== '—' ? sup : '')}${sup !== '—' && pr !== null ? ' ' : ''}${pr !== null ? fmt(pr) + ' ج.م' : ''}</span>` : ''
     ].filter(Boolean).join(' · ');
 
     const splitDetail = item.allocations?.length > 1
@@ -1052,7 +1052,7 @@ function renderDropdown() {
     return `<div class="needs-dd-o${on ? ' on' : ''}" role="option" aria-selected="${on ? 'true' : 'false'}" data-sugg-idx="${idx}">`
       + `<b dir="auto">${esc(c.name)}</b>`
       + `<small class="needs-dd-stk">الرصيد <span class="${stkCls}">${stk !== null ? fmt(stk) : '—'}</span></small>`
-      + `<span class="needs-dd-pr">${pr !== null ? fmtMoney(pr) + ' ج' : '—'}</span>`
+      + `<span class="needs-dd-pr">${pr !== null ? fmtMoney(pr) + ' ج.م' : '—'}</span>`
       + `${on ? '<small class="needs-dd-enter" aria-hidden="true">↵ Enter</small>' : ''}`
       + `<button type="button" class="needs-dd-add" data-sugg-add="${idx}" tabindex="-1">+ ضيف</button>`
       + `</div>`;
@@ -1265,7 +1265,7 @@ function prepareLocalOrder() {
   } catch {}
 
   lastDraftText = `مسودة طلبية NOVA Rx (${fmt(active.length)} صنف · ${fmt(totalQty)} علبة)\n`
-    + draft.items.map((l, idx) => `${idx + 1}. ${l.name} × ${l.qty}${l.supplier !== '—' ? ' — ' + l.supplier : ''}${l.price !== null ? ' (' + fmtMoney(l.price) + ' ج)' : ''}`).join('\n')
+    + draft.items.map((l, idx) => `${idx + 1}. ${l.name} × ${l.qty}${l.supplier !== '—' ? ' — ' + l.supplier : ''}${l.price !== null ? ' (' + fmtMoney(l.price) + ' ج.م)' : ''}`).join('\n')
     + (estimatedTotal > 0 ? `\nالإجمالي التقديري: ${fmtMoney(estimatedTotal)} ج.م${unknownCost ? ` (${fmt(unknownCost)} صنف تكلفته غير معروفة)` : ''}` : '\nالتكلفة التقديرية: تكلفة غير معروفة');
 
   updateDraftsCountUI();
@@ -1276,7 +1276,7 @@ function prepareLocalOrder() {
       + `<div><span>إجمالي العلب</span><b>${fmt(totalQty)}</b></div>`
       + `<div><span>التكلفة التقديرية</span><b>${estimatedTotal > 0 ? fmtMoney(estimatedTotal) + ' ج.م' : 'تكلفة غير معروفة'}</b>${estimatedTotal > 0 && unknownCost ? `<small>${fmt(unknownCost)} صنف تكلفته غير معروفة (خارج الإجمالي)</small>` : ''}</div>`
       + `</div>`
-      + `<ul class="needs-draft-lines">${draft.items.map(l => `<li><span dir="auto">${esc(l.name)}</span><b>× ${fmt(l.qty)}</b><small>${esc(l.supplier !== '—' ? l.supplier : '')}${l.price !== null ? ' · ' + fmtMoney(l.price) + ' ج' : ''}</small></li>`).join('')}</ul>`;
+      + `<ul class="needs-draft-lines">${draft.items.map(l => `<li><span dir="auto">${esc(l.name)}</span><b>× ${fmt(l.qty)}</b><small>${esc(l.supplier !== '—' ? l.supplier : '')}${l.price !== null ? ' · ' + fmtMoney(l.price) + ' ج.م' : ''}</small></li>`).join('')}</ul>`;
   }
   if ($('localDraftStatus')) $('localDraftStatus').textContent = (sameDraft ? 'مفيش تغيير عن آخر مسودة. ' : 'اتحفظت المسودة على الجهاز. ') + ((draft.poIds || []).length ? 'اتسجّلت في «أوامر الشراء» بحالة «مسودة» — مفيش حاجة اتبعتت للمورد.' : '');
   if ($('localDraftDialog') && !$('localDraftDialog').open) $('localDraftDialog').showModal();

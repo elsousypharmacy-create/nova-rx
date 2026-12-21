@@ -61,8 +61,10 @@
   w.__nxBlind = function (sc) { return blind(sc); };
   /* R63 (owner): every money / permission door is approved ON ITS OWN for its own scope only, for 10 minutes. The approval is a name (unverified until real accounts exist) kept in this tab only (sessionStorage), is never reused by another scope, and leaving the scope locks it at once; «قفل» or the end of the 10 minutes locks the content immediately. */
   var SC_KEY = 'nx-scope-ap', SC_TTL = 12 * 3600 * 1000, SC_SHORT = 10 * 60 * 1000, SCOPES = null, lastScope;
-  function scLoad() { if (!SCOPES) { SCOPES = {}; try { var raw = JSON.parse(sessionStorage.getItem(SC_KEY) || '{}'); Object.keys(raw || {}).forEach(function (k) { var o = raw[k]; if (FAM[k] && o && typeof o === 'object' && Date.now() < Number(o.exp) && (!o.sk || o.sk === shiftKey())) SCOPES[k] = o; }); } catch (e) { SCOPES = {}; } } return SCOPES; } /* R71 (Nova): the STOCK approval survives a reload (kept in this tab only) until the shift closes, «قفل» or its time ends; every other door (money / permissions) is still locked by a reload */
-  function scSave() { try { var keep = {}; Object.keys(SCOPES || {}).forEach(function (k) { if (FAM[k]) keep[k] = SCOPES[k]; }); sessionStorage.setItem(SC_KEY, JSON.stringify(keep)); } catch (e) {} }
+  function scRaw() { var r = null; try { r = localStorage.getItem(SC_KEY); } catch (e) {} if (r == null) { try { r = sessionStorage.getItem(SC_KEY); } catch (e) {} } return r; }
+  function scLoad() { if (!SCOPES) { SCOPES = {}; try { var raw = JSON.parse(scRaw() || '{}'); Object.keys(raw || {}).forEach(function (k) { var o = raw[k]; if (FAM[k] && o && typeof o === 'object' && Date.now() < Number(o.exp) && (!o.sk || o.sk === shiftKey())) SCOPES[k] = o; }); } catch (e) { SCOPES = {}; } } return SCOPES; } /* R73 (Nova 4): the STOCK approval is kept for THIS DEVICE (a new tab on the same device and shift opens without asking again) until the shift closes, «قفل» or its time ends; every other door (money / permissions) is still locked by a reload */
+  try { w.addEventListener('storage', function (e) { if (e.key !== SC_KEY && e.key !== null) return; var cur = SCOPES; SCOPES = null; if (cur) { var fresh = scLoad(); Object.keys(cur).forEach(function (k) { if (!FAM[k]) fresh[k] = cur[k]; }); } }); } catch (e) {} /* a lock / expiry in one tab reaches the others */
+  function scSave() { try { var keep = {}; Object.keys(SCOPES || {}).forEach(function (k) { if (FAM[k]) keep[k] = SCOPES[k]; }); var js = JSON.stringify(keep); try { localStorage.setItem(SC_KEY, js); } catch (e) { sessionStorage.setItem(SC_KEY, js); } try { sessionStorage.removeItem(SC_KEY); } catch (e) {} } catch (e) {} }
   var FAM = { products: 1, receiving: 1, purch: 1, tools: 1 }; /* R69 (Nova): ONE stock approval covers every stock door (stock, receiving, purchase orders, tools, import) for its whole duration */
   function scGet(sc) { var o = sc ? scLoad()[sc] : null; if (o && (!(Date.now() < o.exp) || (o.sk && shiftKey() !== o.sk))) { delete SCOPES[sc]; scSave(); o = null; } /* R70 (Nova): an approval lives for the whole shift (up to 12 h) or until an explicit lock; closing the shift ends it */ if (!o && FAM[sc]) Object.keys(FAM).forEach(function (f) { var x = f !== sc ? scLoad()[f] : null; if (x && Date.now() < x.exp && (!o || x.exp > o.exp)) o = x; }); return o || null; }
   function scOk(sc) { return !!(sc && scGet(sc)); }
@@ -860,6 +862,7 @@
   }
   /* R72 (Nova #1): the same barcode never lives twice among the ACTIVE test items — one copy is kept (the restored one first), the others are merged away and counted */
   var TESTRE = /\[\s*(اختبار|تجريبي)|صنف اختبار|(^|\s)تجريبي(\s|$)|فحص\s*\d+/;
+  w.__nxTestName = function (p) { return !!(p && TESTRE.test(String(p.name || ''))); }; /* R73: lets the stock screen count a manually restored test item for the bulk-archive button */
   function dedupeActive() {
     var P = w.NOVA_DEMO && w.NOVA_DEMO.products; if (!P) return 0; var seen = {}, drop = [], i, p, k;
     for (i = 0; i < P.length; i++) { p = P[i]; if (!p || !p.barcode || !TESTRE.test(String(p.name || ''))) continue; k = String(p.barcode); if (!seen[k]) seen[k] = p; else if (isKept(p) && !isKept(seen[k])) { drop.push(seen[k]); seen[k] = p; } else drop.push(p); }
@@ -872,6 +875,7 @@
     var a = apNow('products'), snap; try { snap = JSON.parse(JSON.stringify(p)); } catch (e) { return false; }
     L.unshift({ id: String(p.id), key: String(key || ''), name: String(p.name || ''), barcode: String(p.barcode || ''), price: p.price, at: Date.now(), by: who(), ap: a.n, unv: a.u, why: why, p: snap });
     try { localStorage.setItem(ARK, JSON.stringify(L)); } catch (e) { return false; }
+    try { var kl = keepList(), k2 = kl.filter(function (r) { return !(r && ((r.i && String(r.i) === String(p.id)) || (p.barcode && r.n && String(r.b) === String(p.barcode) && String(r.n) === String(p.name || '')))); }); if (k2.length !== kl.length) localStorage.setItem(KEEPK, JSON.stringify(k2)); } catch (e) { /* kept */ } /* R73: archiving a restored item again ends its «restored» exemption, so a later copy with the same barcode and name is auto-archived like any new test item */
     archApply(); ev('iarch', { item: p.name, key: key, why: why, chg: T('اتشال من البيع وقائمة المخزون — السجل محفوظ', 'Removed from sale and the stock list — history kept') }); catEvent(); return true;
   }
   function restoreItem(id, why) {

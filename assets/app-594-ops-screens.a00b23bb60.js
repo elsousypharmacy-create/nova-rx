@@ -1653,15 +1653,17 @@ return null;
 }
 
 function searchLabelProducts(q) {
-var out = [], seen = {}, query = normalizeDigits(q).toLowerCase(), list = getProducts(), i, p;
+var out = [], seen = {}, query = normalizeDigits(q).toLowerCase().replace(/[()«»"]/g, ' ').replace(/\s+/g, ' ').trim(), list = getProducts(), i, p, SU = window.__nxSuspicious;
 function add(x, n) { var kk = keyOf(x) || ('#' + n); if (x && !seen[kk]) { seen[kk] = 1; out.push(x); } }
-var noName = /(من غير|بدون|بلا|مفيش)\s*اسم/.test(query), noPrice = /(سعر\s*(صفر|0)|بدون\s*سعر|من غير سعر)/.test(query);
+var noName = /(من غير|بدون|بلا|مفيش)\s*اسم|ناقص(ة)?\s*بيانات|بيانات\s*ناقص(ة)?/.test(query), noPrice = /(سعر\s*(صفر|0([.,]0+)?)|بدون\s*سعر|من غير سعر)/.test(query);
+function noNameP(x) { var nm = String(x.name || '').replace(/^\s+|\s+$/g, ''); if (!nm || /^[\d\s.\-]+$/.test(nm)) return true; try { if (typeof SU === 'function' && SU(x)) return true; } catch (e) { } return false; }
+var cap = (noName || noPrice) ? 40 : 12;
 if (!noName && !noPrice) { try { var a = (window.novaSearch && window.novaSearch.search) ? (window.novaSearch.search(q, 10) || []) : []; for (i = 0; i < a.length; i++) add(a[i], 'a' + i); } catch (e) { } }
-for (i = 0; i < list.length && out.length < 12; i++) {
+for (i = 0; i < list.length && out.length < cap; i++) {
 p = list[i]; if (!p) continue;
-var nm = String(p.name || '').replace(/^\s+|\s+$/g, ''), bc = String(p.barcode || '');
-if (noName ? (!nm || /^[\d\s.\-]+$/.test(nm)) : noPrice ? !(readPrice(p) > 0) :
-((nm && nm.toLowerCase().indexOf(query) !== -1) || (p.nameEn && String(p.nameEn).toLowerCase().indexOf(query) !== -1) || (bc && bc.indexOf(query) !== -1) || (String(p.id || '') === query))) add(p, i);
+var nm = String(p.name || '').replace(/^\s+|\s+$/g, ''), bc = String(p.barcode || ''), ids = [p.id, p.code, p.gtin, p.sku, p.key].map(function (x) { return String(x == null ? '' : x).toLowerCase(); });
+if (noName ? noNameP(p) : noPrice ? !(readPrice(p) > 0) :
+((nm && nm.toLowerCase().indexOf(query) !== -1) || (p.nameEn && String(p.nameEn).toLowerCase().indexOf(query) !== -1) || (bc && bc.indexOf(query) !== -1) || ids.indexOf(query) !== -1 || (Array.isArray(p.barcodes) && p.barcodes.some(function (b) { return String(b).indexOf(query) !== -1; })))) add(p, i);
 }
 return out;
 }
@@ -1740,6 +1742,7 @@ var prod = findProductByKey(item.key), nm = String(item.name || '').replace(/^\s
 if (!prod) return t('الصنف مش موجود في الكتالوج (اتأرشف أو اتحذف) — الملصق بلا اسم وبسعر 0.00', 'The item is no longer in the catalog (archived or deleted) — no name, price 0.00');
 if (!nm || nm === String(item.key) || /^[\d\s.\-]+$/.test(nm)) return t('بلا اسم (باركود بس)', 'No name (barcode only)');
 if (!(Number(item.price) > 0)) return t('السعر صفر — حدّد سعر البيع الأول', 'Price is zero — set the selling price first');
+try { if (typeof window.__nxSuspicious === 'function' && window.__nxSuspicious(prod)) return t('الاسم مش واضح (كود أو رقم بدل الاسم) — راجعه قبل الطباعة', 'The name is unclear (a code or a number instead of a name) — check it before printing'); } catch (e) { }
 return '';
 }
 function badLabels() { return getQueue().filter(function (x) { return !!labelProblem(x); }); }
@@ -2236,7 +2239,7 @@ return;
 var j;
 for (j = 0; j < hits.length; j++) {
 (function (p) {
-var nmq = String(p.name || '').replace(/^\s+|\s+$/g, ''), rBtn = el('button', 'nsl-result-btn', (nmq || t('(من غير اسم)', '(no name)')) + (p.barcode ? ' — ' + p.barcode : '') + (readPrice(p) > 0 ? '' : ' — ' + t('سعر 0.00', 'price 0.00')));
+var nmq = String(p.name || '').replace(/^\s+|\s+$/g, ''), rBtn = el('button', 'nsl-result-btn', (nmq || t('(من غير اسم)', '(no name)')) + (p.barcode ? ' — ' + p.barcode : '') + (readPrice(p) > 0 ? '' : ' — ' + t('سعر 0.00', 'price 0.00')) + (nmq && typeof window.__nxSuspicious === 'function' && window.__nxSuspicious(p) ? ' — ⚠ ' + t('بدون اسم واضح', 'no clear name') : ''));
 rBtn.type = 'button';
 rBtn.addEventListener('click', function () {
 selectProduct(p);

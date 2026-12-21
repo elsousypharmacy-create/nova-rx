@@ -200,7 +200,7 @@ toast(T('تم الاستيراد: ', 'Import done: ') + okN + T(' جديد، ', 
 }
 
 
-var CAT = { q: '', scope: 'nocat', sel: {}, keys: null, gl: '' }, CATMAX = 300;
+var CAT = { q: '', scope: 'nocat', sel: {}, keys: null, gl: '' }, CATMAX = Infinity;
 function catPool() { return PR().filter(function (p) { return p && !isTest(p); }); }
 function catMatch(p, scope, q) {
 if (CAT.keys && !CAT.keys[keyOf(p)]) return false;
@@ -216,7 +216,7 @@ var nNo = P.filter(function (p) { return catMatch(p, 'nocat', ''); }).length, nS
 m.innerHTML = '<div class="nx-dm"><h2>' + T('تصنيف جماعي (تصنيف / مورد)', 'Bulk categorise (category / supplier)') + '</h2><p>' + T('اختار النطاق أو ابحث، علّم الأصناف، اكتب التصنيف و/أو المورد، وبعدين «طبّق». بيطلب اعتماد وسبب وبيتسجل في سجل المخزون. أصناف الاختبار والمؤرشفة مش بتظهر هنا.', 'Choose a scope or search, tick the items, type the category and/or supplier, then apply. It asks for approval and a reason and is logged. Test and archived items are not listed.') + '</p>' +
 '<div class="nx-b" style="margin:0 0 8px;align-items:center"><input type="text" id="nxcq" style="flex:1 1 220px" aria-label="' + E(T('بحث بالاسم أو الباركود', 'Search by name or barcode')) + '" placeholder="' + E(T('بحث بالاسم أو الباركود', 'Search by name or barcode')) + '"><select id="nxcs" aria-label="' + E(T('النطاق', 'Scope')) + '"><option value="nocat">' + T('غير مصنف', 'Uncategorised') + ' (' + gn(nNo) + ')</option><option value="nosup">' + T('بدون مورد', 'No supplier') + ' (' + gn(nSup) + ')</option><option value="all">' + T('كل الأصناف', 'All items') + ' (' + gn(P.length) + ')</option></select>' +
 '<label class="nx-r"><input type="checkbox" id="nxcall"> <span id="nxcalll"></span></label></div>' +
-(CAT.keys ? '<div class="nx-note" id="nxgn" role="status">' + T('المجموعة المفلترة: ', 'Filtered group: ') + '<b>' + gn(Object.keys(CAT.keys).length) + '</b> ' + T('صنف', 'items') + (CAT.gl ? ' — ' + E(CAT.gl) : '') + '. ' + T('اكتب التصنيف أو المورد وطبّق — بيطلب اعتماد وسبب وبيتسجل.', 'Type the category or supplier and apply — it asks for approval and a reason and is logged.') + '</div>' : '') + '<div id="nxclist"></div>' +
+(CAT.keys ? '<div class="nx-note" id="nxgn" role="status">' + T('المجموعة المفلترة: ', 'Filtered group: ') + '<b>' + gn(Object.keys(CAT.keys).length) + '</b> ' + T('صنف', 'items') + (CAT.gl ? ' — ' + E(CAT.gl) : '') + '. ' + T('اكتب التصنيف أو المورد وطبّق — بيطلب اعتماد وسبب وبيتسجل.', 'Type the category or supplier and apply — it asks for approval and a reason and is logged.') + '</div>' : '') + '<div id="nxclist"></div><div class="nx-note" id="nxcsum" role="status" hidden></div>' +
 '<datalist id="nxccl">' + Object.keys(cats).sort().map(function (c) { return '<option value="' + E(c) + '">'; }).join('') + '</datalist><datalist id="nxcsl">' + Object.keys(sups).sort().map(function (c) { return '<option value="' + E(c) + '">'; }).join('') + '</datalist>' +
 '<div class="nx-b" style="align-items:center"><input type="text" id="nxccat" list="nxccl" style="flex:1 1 160px" aria-label="' + E(T('التصنيف الجديد', 'New category')) + '" placeholder="' + E(T('التصنيف (اختياري)', 'Category (optional)')) + '"><input type="text" id="nxcsup" list="nxcsl" style="flex:1 1 160px" aria-label="' + E(T('المورد الجديد', 'New supplier')) + '" placeholder="' + E(T('المورد (اختياري)', 'Supplier (optional)')) + '"><button type="button" class="nx-p" id="nxcgo" disabled>' + T('طبّق على المحدد (0)', 'Apply to selected (0)') + '</button><button type="button" class="nx-s" data-nx610-close="1">' + T('رجوع', 'Back') + '</button></div></div>';
 $('nxcs').value = CAT.scope; $('nxcq').value = CAT.q; if (CAT.keys) catRows().slice(0, CATMAX).forEach(function (p) { CAT.sel[keyOf(p)] = 1; }); catRender(); $(CAT.keys ? 'nxccat' : 'nxcq').focus();
@@ -232,10 +232,10 @@ catGate();
 function catSelected() { var by = {}; PR().forEach(function (p) { if (p) by[keyOf(p)] = p; }); return Object.keys(CAT.sel).map(function (k) { return by[k]; }).filter(function (p) { return p && !isTest(p); }); }
 function catGate() {
 var go = $('nxcgo'), n = Object.keys(CAT.sel).length, cat = (($('nxccat') || {}).value || '').trim(), sup = (($('nxcsup') || {}).value || '').trim(), rows = catRows(), al = $('nxcall'), all = $('nxcalll');
-if (all) all.textContent = T('كل النتائج (' + gn(Math.min(rows.length, CATMAX)) + (rows.length > CATMAX ? ' من ' + gn(rows.length) + ' — أقصى ' + CATMAX + ' في المرة' : '') + ')', 'All results (' + gn(Math.min(rows.length, CATMAX)) + ')');
+if (all) all.textContent = T('كل النتائج (' + gn(Math.min(rows.length, CATMAX)) + '' + ')', 'All results (' + gn(Math.min(rows.length, CATMAX)) + ')');
 if (al) al.checked = !!rows.length && rows.slice(0, CATMAX).every(function (p) { return CAT.sel[keyOf(p)]; });
 if (!go) return; go.textContent = T('طبّق على المحدد (' + gn(n) + ')', 'Apply to selected (' + gn(n) + ')'); var ok = n > 0 && n <= CATMAX && !!(cat || sup); go.disabled = !ok;
-go.title = ok ? '' : (!n ? T('علّم صنف واحد على الأقل', 'Tick at least one item') : n > CATMAX ? T('أقصى ' + CATMAX + ' صنف في المرة', 'At most ' + CATMAX + ' items at a time') : T('اكتب تصنيف أو مورد', 'Type a category or a supplier'));
+go.title = ok ? '' : (!n ? T('علّم صنف واحد على الأقل', 'Tick at least one item') : T('اكتب تصنيف أو مورد', 'Type a category or a supplier'));
 }
 d.addEventListener('input', function (e) { var t = e.target; if (!t || !$('nxclist')) return; if (t.id === 'nxcq') { CAT.q = t.value; catRender(); } else if (t.id === 'nxccat' || t.id === 'nxcsup') catGate(); }, true);
 d.addEventListener('change', function (e) {
@@ -246,19 +246,31 @@ var c = t.getAttribute && t.getAttribute('data-nx610-c'); if (c != null) { if (t
 }, true);
 d.addEventListener('click', function (e) { var t = e.target; if (t && t.closest && t.closest('#nxcgo') && !t.closest('#nxcgo').disabled) { e.stopPropagation(); runCat(); } }, true);
 function runCat() {
-var items = catSelected(), cat = (($('nxccat') || {}).value || '').trim(), sup = (($('nxcsup') || {}).value || '').trim(); if (!items.length || !(cat || sup) || items.length > CATMAX || !K() || !K().act) return;
-K().act({ scope: 'products', title: T('تصنيف جماعي', 'Bulk categorise'), msg: gn(items.length) + T(' صنف', ' items') + (cat ? '\n' + T('التصنيف: ', 'Category: ') + cat : '') + (sup ? '\n' + T('المورد: ', 'Supplier: ') + sup : '') + '\n' + items.slice(0, 5).map(function (p) { return p.name; }).join('، ') + (items.length > 5 ? ' … +' + (items.length - 5) : ''), label: T('سبب التغيير (لازم يتكتب)', 'Reason (required)'), presets: ['تصنيف أصناف مستوردة', 'تصحيح تصنيف'], ok: T('طبّق', 'Apply') }).then(function (r) {
-if (!r) return; var C = w.novaCatalogApi, okC = 0, okS = 0, fail = 0, mm = metaAll();
-items.forEach(function (p) {
+var items = catSelected(), cat = (($('nxccat') || {}).value || '').trim(), sup = (($('nxcsup') || {}).value || '').trim(); if (!items.length || !(cat || sup) || !K() || !K().act) return;
+K().act({ scope: 'products', title: T('تأكيد التصنيف الجماعي', 'Confirm the bulk change'), msg: T('هيتطبق التغيير على ', 'This will change ') + gn(items.length) + T(' صنف دلوقتي', ' items now') + (cat ? '\n' + T('التصنيف الجديد: ', 'New category: ') + cat : '') + (sup ? '\n' + T('المورد الجديد: ', 'New supplier: ') + sup : '') + '\n' + items.slice(0, 5).map(function (p) { return p.name; }).join('، ') + (items.length > 5 ? ' … +' + gn(items.length - 5) : '') + '\n' + T('بعد التنفيذ هتشوف ملخص: كام صنف اتغيّر وكام فشل وليه.', 'Afterwards you get a summary: how many changed, how many failed and why.'), label: T('سبب التغيير (لازم يتكتب)', 'Reason (required)'), presets: ['تصنيف أصناف مستوردة', 'تصحيح تصنيف'], ok: T('أكّد وطبّق على ' + gn(items.length), 'Confirm and apply to ' + gn(items.length)) }).then(function (r) {
+if (!r) return; var C = w.novaCatalogApi, okC = 0, okS = 0, same = 0, fail = 0, why = {}, mm = metaAll(), at = 0, sm = $('nxcsum'), go = $('nxcgo'); if (go) go.disabled = true;
+var od = w.dispatchEvent, held = 0; try { w.dispatchEvent = function (e) { if (e && e.type === 'nova-catalog') { held++; return true; } return od.apply(w, arguments); }; } catch (e0) { od = null; }
+function release() { if (od) { try { w.dispatchEvent = od; } catch (e1) { } od = null; if (held) { try { w.dispatchEvent(new CustomEvent('nova-catalog')); } catch (e2) { } } } }
+function bad(m) { fail++; m = String(m || T('سبب غير معروف', 'Unknown reason')); why[m] = (why[m] || 0) + 1; }
+function chunk() {
+var end = Math.min(items.length, at + 150); if (sm) { sm.hidden = false; sm.textContent = T('جاري التطبيق… ', 'Applying… ') + gn(at) + ' / ' + gn(items.length); }
+for (; at < end; at++) {
+var p = items[at];
 try {
-if (cat && String(p.category || '').trim() !== cat) { if (K().allowEdit) K().allowEdit(r.why); var rs = C.updateItem(p.id != null ? p.id : p.barcode, { category: cat }); if (rs && rs.ok) okC++; else fail++; }
+if (cat) { if (String(p.category || '').trim() === cat) same++; else { if (K().allowEdit) K().allowEdit(r.why); var rs = C.updateItem(p.id != null ? p.id : p.barcode, { category: cat }); if (rs && rs.ok) okC++; else bad(rs && rs.message); } }
 if (sup) { var kk = keyOf(p); mm[kk] = Object.assign(mm[kk] || {}, { supplier: sup }); okS++; }
-} catch (e) { fail++; }
-});
-if (okS) { try { localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(mm)); } catch (e) { fail += okS; okS = 0; } }
-try { if (K().ev) K().ev('cat', { apx: r.ap, item: T('تصنيف جماعي', 'Bulk categorise'), why: r.why, chg: gn(items.length) + T(' صنف', ' items') + (cat ? ' · ' + T('التصنيف «', 'category «') + cat + '»' : '') + (sup ? ' · ' + T('المورد «', 'supplier «') + sup + '»' : '') + (fail ? ' · ' + fail + T(' فشل', ' failed') : '') + ' · ' + items.slice(0, 3).map(function (p) { return p.name; }).join('، '), scope: 'products' }); } catch (e) { }
-toast(T('تم التطبيق على ', 'Applied to ') + gn(items.length) + T(' صنف', ' items') + (cat ? T(' — التصنيف: ', ' — category: ') + cat : '') + (sup ? T(' — المورد: ', ' — supplier: ') + sup : '') + (fail ? T(' — فشل ', ' — failed ') + fail : ''));
-CAT.sel = {}; afterWrite(); try { IDXRESET(); } catch (e) { } var c1 = $('nxccat'), c2 = $('nxcsup'); if (c1) c1.value = ''; if (c2) c2.value = ''; catRender();
+} catch (e) { bad(e && e.message); }
+}
+if (at < items.length) { setTimeout(chunk, 0); return; }
+release();
+if (okS) { try { localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(mm)); } catch (e) { fail += okS; why[T('تعذّر حفظ المورد على الجهاز', 'Saving the supplier on this device failed')] = okS; okS = 0; } }
+var rsn = Object.keys(why).map(function (m) { return m + ' (' + gn(why[m]) + ')'; }).join('، ');
+var sum = T('الملخص: اتعيّن ', 'Summary: assigned ') + gn(Math.max(okC, okS)) + T(' من ', ' of ') + gn(items.length) + (same ? T(' · ' + gn(same) + ' كانوا بنفس التصنيف أصلًا', ' · ' + gn(same) + ' already had it') : '') + T(' · فشل ', ' · failed ') + gn(fail) + (rsn ? T(' — السبب: ', ' — reason: ') + rsn : '');
+try { if (K().ev) K().ev('cat', { apx: r.ap, item: T('تصنيف جماعي', 'Bulk categorise'), why: r.why, chg: gn(items.length) + T(' صنف', ' items') + (cat ? ' · ' + T('التصنيف «', 'category «') + cat + '»' : '') + (sup ? ' · ' + T('المورد «', 'supplier «') + sup + '»' : '') + ' · ' + sum, scope: 'products' }); } catch (e) { }
+toast(sum); afterWrite(); try { IDXRESET(); } catch (e) { }
+CAT.sel = {}; var c1 = $('nxccat'), c2 = $('nxcsup'); if (c1) c1.value = ''; if (c2) c2.value = ''; catRender(); sm = $('nxcsum'); if (sm) { sm.hidden = false; sm.textContent = sum; }
+}
+chunk();
 });
 }
 function IDXRESET() { if (w.novaItemMeta && w.novaItemMeta.refresh) w.novaItemMeta.refresh(); }

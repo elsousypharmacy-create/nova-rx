@@ -16,6 +16,7 @@ function PR() { return (w.NOVA_DEMO && Array.isArray(w.NOVA_DEMO.products)) ? w.
 function keyOf(p) { try { return w.novaStock && w.novaStock.keyOf ? String(w.novaStock.keyOf(p) || '') : String((p && (p.barcode || p.name)) || ''); } catch (e) { return String((p && p.barcode) || ''); } }
 function stockOf(p) { var n = null; try { n = w.novaStockNow ? w.novaStockNow(p) : p.stock; } catch (e) { n = null; } return n == null || n === '' || !isFinite(Number(n)) ? null : Number(n); }
 function isTest(p) { return !!p && (p.isTest === true || p.test === true); }
+function testish(p) { return isTest(p) || !!(p && w.__nxTestName && w.__nxTestName(p) && w.__nxKept && w.__nxKept(p)); }
 var SHOWKEY = 'nx-show-test', showTest = false; try { showTest = localStorage.getItem(SHOWKEY) === '1'; } catch (e) { showTest = false; }
 function costOn() { try { return !!K() && !K().blind('reports'); } catch (e) { return false; } }
 
@@ -123,6 +124,7 @@ if (/^[\d\s.\-]+$/.test(nm)) return true;
 if (/^\d{4,}/.test(nm) || /^[A-Za-z]?\d{6,}/.test(nm)) return true;
 var letters = (nm.match(/[\u0600-\u06FFA-Za-z]/g) || []).length; return letters < 3;
 }
+w.__nxSuspicious = suspicious;
 w.__nxXF = function (p) { return showTest || !isTest(p); };
 function setQ(k) {
 Q = k === Q ? null : k;
@@ -186,6 +188,7 @@ var CSS = ''
 + '#novaPageView>.nova-view-head>div:first-child:not(#nx0):not(#nx1){display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px 16px!important}#novaPageView>.nova-view-head #nxPD:not(#nx0){margin:0!important;white-space:nowrap}'
 + '#novaAiRun:disabled,#novaShelfLabels button:disabled,#novaPageView button:disabled:not(#nx0),#novaPageView .btn[disabled]:not(#nx0),#nx610M button:disabled{background:#e5e8ec!important;border-color:#cfd5dc!important;color:#7a8794!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important}'
 + '#novaInternalBarcodes label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:44px;position:static}#novaInternalBarcodes input[type=checkbox]{position:static;margin:0;width:20px;height:20px}'
++ '#nxWhy form{background:#fff!important;color:#1d2733!important;border:1px solid #cfd6dd!important}#nxWhy h3{color:#1d1d1f!important}#nxWhy p{color:#1d2733!important}#nxWhy label{color:#26313b!important}#nxWhy [data-nx-pre]{background:#eef2f6!important;color:#1d2733!important;border:1px solid #8e9aa6!important}#nxWhy [data-nx-err]{color:#b42318!important}#nxWhy .btn{font-size:15px!important;color:#fff!important}'
 + '#nxActLog input,#nxActLog select,#nxWhy input,#nxWhy textarea,#novaPageView .nova-ic-dialog input,.nova-ic-dialog input,.nova-ic-dialog select,.nova-ic-dialog textarea{color:#1d1d1f!important;background-color:#fff!important}';
 var cssEl = null;
 function css() { if (cssEl && cssEl.isConnected) return; cssEl = d.createElement('style'); cssEl.id = 'nx609css'; cssEl.textContent = CSS; d.head.appendChild(cssEl); }
@@ -269,7 +272,7 @@ var st = $('nxShowTest'); if (st) { st.setAttribute('aria-checked', showTest ? '
 emptyNote(s, pnl);
 var mo = $('nxMkOrder'); if (mo) mo.hidden = !I.short.length;
 var ea = $('nxExpAct'); if (ea) ea.hidden = false;
-var at = $('nxArchTest'); if (at) { var tn = PR().filter(isTest).length; at.hidden = !tn; var tx2 = T('أرشفة أصناف الاختبار (' + tn + ')', 'Archive test items (' + tn + ')'); if (at.textContent !== tx2) at.textContent = tx2; }
+var at = $('nxArchTest'); if (at) { var tn = PR().filter(testish).length; at.hidden = !tn; var tx2 = T('أرشفة أصناف الاختبار (' + tn + ')', 'Archive test items (' + tn + ')'); if (at.textContent !== tx2) at.textContent = tx2; }
 }
 function emptyNote(s, pnl) {
 var L = w.__nxFL, en0 = $('nxEmpty'), empty = Array.isArray(L) && L.length === 0;
@@ -329,7 +332,7 @@ w.__nxExpMsg = function (bc) {
 try { var p = PR().filter(function (x) { return x && String(x.barcode).trim() === String(bc); })[0]; if (!p) return null; var ls = lotsOf(keyOf(p)).filter(function (l) { return Number(l.onHand) > 0; }); if (ls.length && ls.every(function (l) { return l.expired; })) return T('منتهي مش للبيع: ', 'Expired, not for sale: ') + p.name; } catch (e) { } return null;
 };
 function archTest() {
-var L = PR().filter(isTest); if (!L.length || !K() || !K().act || !K().archive) return;
+var L = PR().filter(testish); if (!L.length || !K() || !K().act || !K().archive) return;
 K().act({ title: T('أرشفة أصناف الاختبار', 'Archive test items'), msg: L.length + T(' صنف اختبار هيتشالوا من البيع وقائمة المخزون، وحركتهم وسجلهم بيفضلوا محفوظين. بيرجعوا من «مؤرشف» باعتماد وسبب.', ' test items leave sale and the stock list; their movements and log stay. They come back from «Archived» with an approval and a reason.'), label: T('سبب الأرشفة (لازم يتكتب)', 'Reason for archiving'), presets: [T('أصناف اختبار قديمة', 'Old test items')], ok: T('أرشف', 'Archive') }).then(function (r) {
 if (!r) return; var n = 0, m = 0, f = 0; L.forEach(function (p) { var o = K().archive(p, keyOf(p), r.why); if (o === 'dup') m++; else if (o) n++; else f++; });
 try { var tx = (n ? T('اتأرشف ' + n + ' صنف اختبار', n + ' test items archived') : '') + (m ? (n ? '، ' : '') + T('واتدمج ' + m + ' نسخة مكررة (نفس الباركود مؤرشف أصلًا)', m + ' duplicate copies merged (the barcode is already archived)') : '') + (f ? (n || m ? '، ' : '') + T('و' + f + ' ما اتأرشفوش — تعذّر الحفظ على الجهاز', f + ' could not be archived — saving to this device failed') : ''); if (!n && !m) K().toast(T('ما اتأرشفش ولا صنف — تعذّر الحفظ على الجهاز. جرّب تاني أو فضّي مساحة التخزين.', 'Nothing was archived — saving to this device failed.')); else K().toast(tx); } catch (e) { } IDX = null; lastKpi = ''; rerender();

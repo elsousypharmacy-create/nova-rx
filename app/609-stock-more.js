@@ -21,6 +21,7 @@
   function keyOf(p) { try { return w.novaStock && w.novaStock.keyOf ? String(w.novaStock.keyOf(p) || '') : String((p && (p.barcode || p.name)) || ''); } catch (e) { return String((p && p.barcode) || ''); } }
   function stockOf(p) { var n = null; try { n = w.novaStockNow ? w.novaStockNow(p) : p.stock; } catch (e) { n = null; } return n == null || n === '' || !isFinite(Number(n)) ? null : Number(n); }
   function isTest(p) { return !!p && (p.isTest === true || p.test === true); }
+  function testish(p) { return isTest(p) || !!(p && w.__nxTestName && w.__nxTestName(p) && w.__nxKept && w.__nxKept(p)); } /* R73: a manually RESTORED test item stays normal in every counter, but the bulk-archive button still counts it and archives it */
   var SHOWKEY = 'nx-show-test', showTest = false; try { showTest = localStorage.getItem(SHOWKEY) === '1'; } catch (e) { showTest = false; }
   function costOn() { try { return !!K() && !K().blind('reports'); } catch (e) { return false; } }
 
@@ -137,6 +138,7 @@
     if (/^\d{4,}/.test(nm) || /^[A-Za-z]?\d{6,}/.test(nm)) return true; /* starts with a code */
     var letters = (nm.match(/[\u0600-\u06FFA-Za-z]/g) || []).length; return letters < 3;
   }
+  w.__nxSuspicious = suspicious; /* R73: the label search lists the same incomplete items the stock screen counts */
   w.__nxXF = function (p) { return showTest || !isTest(p); };
   function setQ(k) {
     Q = k === Q ? null : k;
@@ -204,6 +206,7 @@
     + '#novaPageView>.nova-view-head>div:first-child:not(#nx0):not(#nx1){display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px 16px!important}#novaPageView>.nova-view-head #nxPD:not(#nx0){margin:0!important;white-space:nowrap}'
     + '#novaAiRun:disabled,#novaShelfLabels button:disabled,#novaPageView button:disabled:not(#nx0),#novaPageView .btn[disabled]:not(#nx0),#nx610M button:disabled{background:#e5e8ec!important;border-color:#cfd5dc!important;color:#7a8794!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important}'
     + '#novaInternalBarcodes label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:44px;position:static}#novaInternalBarcodes input[type=checkbox]{position:static;margin:0;width:20px;height:20px}'
+    + '#nxWhy form{background:#fff!important;color:#1d2733!important;border:1px solid #cfd6dd!important}#nxWhy h3{color:#1d1d1f!important}#nxWhy p{color:#1d2733!important}#nxWhy label{color:#26313b!important}#nxWhy [data-nx-pre]{background:#eef2f6!important;color:#1d2733!important;border:1px solid #8e9aa6!important}#nxWhy [data-nx-err]{color:#b42318!important}#nxWhy .btn{font-size:15px!important;color:#fff!important}' /* R73 (Nova #1): the reason dialog (archive / restore / every reason) is one light card: dark text on white, dark-on-light reason chips — whatever the theme forced on the card */
     + '#nxActLog input,#nxActLog select,#nxWhy input,#nxWhy textarea,#novaPageView .nova-ic-dialog input,.nova-ic-dialog input,.nova-ic-dialog select,.nova-ic-dialog textarea{color:#1d1d1f!important;background-color:#fff!important}';
   var cssEl = null;
   function css() { if (cssEl && cssEl.isConnected) return; cssEl = d.createElement('style'); cssEl.id = 'nx609css'; cssEl.textContent = CSS; d.head.appendChild(cssEl); }
@@ -291,7 +294,7 @@
     emptyNote(s, pnl);
     var mo = $('nxMkOrder'); if (mo) mo.hidden = !I.short.length;
     var ea = $('nxExpAct'); if (ea) ea.hidden = false;
-    var at = $('nxArchTest'); if (at) { var tn = PR().filter(isTest).length; at.hidden = !tn; var tx2 = T('أرشفة أصناف الاختبار (' + tn + ')', 'Archive test items (' + tn + ')'); if (at.textContent !== tx2) at.textContent = tx2; }
+    var at = $('nxArchTest'); if (at) { var tn = PR().filter(testish).length; at.hidden = !tn; var tx2 = T('أرشفة أصناف الاختبار (' + tn + ')', 'Archive test items (' + tn + ')'); if (at.textContent !== tx2) at.textContent = tx2; }
   }
   /* R68 (Nova): an empty list always says WHICH filters are still on, with one button that clears them (a new search after a chip never looks like «no such item») */
   function emptyNote(s, pnl) {
@@ -357,7 +360,7 @@
   };
   /* R69 (Nova): the old test items leave the lists for good with the owner's approval (history kept) */
   function archTest() {
-    var L = PR().filter(isTest); if (!L.length || !K() || !K().act || !K().archive) return;
+    var L = PR().filter(testish); if (!L.length || !K() || !K().act || !K().archive) return;
     K().act({ title: T('أرشفة أصناف الاختبار', 'Archive test items'), msg: L.length + T(' صنف اختبار هيتشالوا من البيع وقائمة المخزون، وحركتهم وسجلهم بيفضلوا محفوظين. بيرجعوا من «مؤرشف» باعتماد وسبب.', ' test items leave sale and the stock list; their movements and log stay. They come back from «Archived» with an approval and a reason.'), label: T('سبب الأرشفة (لازم يتكتب)', 'Reason for archiving'), presets: [T('أصناف اختبار قديمة', 'Old test items')], ok: T('أرشف', 'Archive') }).then(function (r) {
       if (!r) return; var n = 0, m = 0, f = 0; L.forEach(function (p) { var o = K().archive(p, keyOf(p), r.why); if (o === 'dup') m++; else if (o) n++; else f++; });
       /* R72 (Nova #1): the message is the truth — what was archived, what was merged away as a duplicate, what failed and why; never a success on zero */
