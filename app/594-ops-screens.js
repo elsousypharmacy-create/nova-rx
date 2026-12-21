@@ -8130,7 +8130,10 @@ window.__nova594Watch = window.__nova594Watch || (function () {
       digitsEl.textContent = code;
       card.appendChild(digitsEl);
 
+      var lb = window.__nxLbl || {}; /* R67: copies per label and an optional expiry line */
+      if (lb.expiry) { var xe = document.createElement('div'); xe.className = 'nib-label-exp'; xe.style.fontSize = isSmall ? '7pt' : '8pt'; xe.textContent = t('صلاحية: ', 'EXP: ') + lb.expiry; card.appendChild(xe); }
       wrap.appendChild(card);
+      for (var rp = 1; rp < Math.max(1, Math.min(200, Number(lb.copies) || 1)); rp++) wrap.appendChild(card.cloneNode(true));
     }
     return wrap;
   }
@@ -8343,8 +8346,17 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     var printBtn = el('button', 'btn btn-secondary', t('اطبع', 'Print'));
     printBtn.type = 'button';
 
+    var cpIn = el('input', 'nib-select'); cpIn.type = 'number'; cpIn.min = '1'; cpIn.max = '200'; cpIn.value = '1'; cpIn.id = 'nibCopies'; cpIn.setAttribute('aria-label', t('عدد النسخ', 'Copies')); cpIn.style.width = '84px';
+    var exChk = el('input', ''); exChk.type = 'checkbox'; exChk.id = 'nibExpChk'; exChk.setAttribute('aria-label', t('اطبع الصلاحية', 'Print expiry'));
+    var exIn = el('input', 'nib-select'); exIn.type = 'month'; exIn.id = 'nibExp'; exIn.disabled = true; exIn.setAttribute('aria-label', t('الصلاحية', 'Expiry'));
+    var lbSet = function () { window.__nxLbl = { copies: Math.max(1, Math.min(200, parseInt(cpIn.value, 10) || 1)), expiry: exChk.checked && exIn.value ? exIn.value.slice(5) + '/' + exIn.value.slice(0, 4) : '' }; };
+    cpIn.addEventListener('input', lbSet); exChk.addEventListener('change', function () { exIn.disabled = !exChk.checked; lbSet(); }); exIn.addEventListener('input', lbSet); lbSet();
+    var cpLbl = el('label', '', t('النسخ', 'Copies')); cpLbl.appendChild(cpIn); var exLbl = el('label', '', t('اطبع الصلاحية', 'Print expiry')); exLbl.appendChild(exChk); exLbl.appendChild(exIn);
+    printBtn.disabled = true; /* R67: nothing selected = nothing to print */
     controls.appendChild(sizeWrap);
     controls.appendChild(genBtn);
+    controls.appendChild(cpLbl);
+    controls.appendChild(exLbl);
     controls.appendChild(printBtn);
     card.appendChild(controls);
 
@@ -8368,6 +8380,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
       currentCode = getCode(selectedKey) || '';
       renderPreview(currentCode);
       statusMsg.textContent = currentCode ? t('الباركود الداخلي جاهز.', 'Internal barcode ready.') : '';
+      printBtn.disabled = !currentCode;
     }
 
     searchInput.addEventListener('input', function () {
@@ -8415,6 +8428,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
       currentCode = code;
       renderPreview(code);
       statusMsg.textContent = t('تم توليد الباركود الداخلي.', 'Internal barcode generated.');
+      printBtn.disabled = false;
     });
 
     printBtn.addEventListener('click', function () {
@@ -8422,7 +8436,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
         statusMsg.textContent = t('ولّد باركود للصنف أولًا.', 'Generate a barcode for the item first.');
         return;
       }
-      printLabels([selectedKey], sizeSelect.value);
+      lbSet(); printLabels([selectedKey], sizeSelect.value);
     });
 
     return card;

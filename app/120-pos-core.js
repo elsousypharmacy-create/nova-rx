@@ -1558,7 +1558,7 @@
             if (/^\d{6,}$/.test(digits) && !findExactBarcodeProduct(query)) {
               state.searchQuery = query;
               renderProductSuggestions([]);
-              showToast((localStorage.getItem('nova-rx-language') === 'en' ? 'No product for barcode: ' : 'لا يوجد صنف بهذا الباركود: ') + escH(query), 'error');
+              showToast(((localStorage.getItem('nova-rx-language') === 'en' ? 'No product for barcode: ' : 'لا يوجد صنف بهذا الباركود: ') + escH(query)).replace(/^.*$/,m=>(window.__nxExpMsg&&window.__nxExpMsg(digits))||m), 'error');
               elements.mainSearchInput.focus();
               elements.mainSearchInput.select();
               return;

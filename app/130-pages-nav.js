@@ -214,7 +214,7 @@ window.novaReorderMin=(()=>{let c=null;const K=x=>String(window.novaStock&&novaS
 window.novaIsShort=(p,n)=>{if(n==null||!isFinite(n))return false;const m=novaReorderMin(p).min;return m!=null&&n<m};
 /* UI-BATCH1: one stock number for the list, its filters and the item card */
 function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod,n),st=out?'out':low?'low':'ok',en=localStorage.getItem('nova-rx-language')==='en',lb=en?(out?'Out':low?'Low':'In stock'):(out?'نفد':low?'منخفض':'متوفر'),ic=out?'\u2715':low?'\u26A0':'\u2713';return '<td class="pc-stock"'+(low||out?' data-low="1"':'')+' data-stock-state="'+st+'" data-label="'+(en?'Stock':'الرصيد')+'"><span class="nova-stock nova-stock-'+st+(low||out?' nova-low-badge':'')+'" role="img" aria-label="'+lb+': '+esc(n)+'" title="'+lb+'"><span class="nova-stock-ic" aria-hidden="true">'+ic+'</span><span class="nova-stock-n">'+esc(prod&&window.novaStockBoxes?window.novaStockBoxes(prod,n):n)+'</span><span class="nova-stock-t">'+lb+'</span></span></td>'}window.novaStockChip=novaStockChip;
- let novaStockFilter='all',novaStockLimit=300;
+ let novaStockFilter='all',novaStockLimit=300;window.__nxLim=n=>{novaStockLimit=n};
  function render(page,filter=''){window.__novaLastRender={page,filter};
  if(page==='tools'){const H=window.novaToolsHub;if(H)H.render(view);else{view.innerHTML='<p data-tools-loading style="padding:24px">'+tr('جاري تحميل الأدوات…','Loading tools…')+'</p>';if(window.novaLazy)window.novaLazy.load().then(()=>{/* 2026-12-01: activePage stays «sale» for this page, so it waited forever — draw if the placeholder is still on screen */if(view.querySelector('[data-tools-loading]')&&window.novaToolsHub)window.novaToolsHub.render(view)},()=>{view.innerHTML='<p style="padding:24px">'+tr('تعذر تحميل الأدوات','Could not load the tools')+'</p>'})}return}
  if(page==='receiving'){if(window.novaReceiving)window.novaReceiving.render(view);else{view.innerHTML='<p style="padding:24px">'+tr('جاري تحميل شاشة الاستلام…','Loading receiving…')+'</p>';if(window.novaLazy)window.novaLazy.load().then(()=>{if(document.body.dataset.activePage==='receiving'&&window.novaReceiving)window.novaReceiving.render(view)},()=>{view.innerHTML='<p style="padding:24px">'+tr('تعذر تحميل صفحة الاستلام','Could not load receiving')+'</p>'})}return}
@@ -230,7 +230,7 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
  const cat=window.novaCatalog||{},real=cat.source==='STOCK LIVE',fold=window.novaFold||(x=>String(x).toLowerCase());
  const catAr={Topical:'موضعي',ENT:'أنف وأذن وحنجرة',Chronic:'مزمن',Analgesic:'مسكنات',Antibiotic:'مضاد حيوي',Lipid:'دهون','GI Care':'جهاز هضمي',Vitamins:'فيتامينات',Antihistamine:'مضاد هيستامين'};
  const catLbl=c=>catAr[c]?tr(catAr[c],c):esc(c);window.__invCatLbl=c=>catAr[c]?tr(catAr[c],c):String(c);
- const supDat=(()=>{const fn=()=>{const m=Object.create(null),s=new Set();try{JSON.parse(localStorage.getItem('nova-rx-receipts-v1')||'[]').forEach(r=>{if(!r||!r.supplier)return;s.add(r.supplier);(r.lines||[]).forEach(l=>{const k=String(l.key||l.code||'');if(k)(m[k]=m[k]||new Set()).add(r.supplier)})})}catch(_){}return {map:m,sups:[...s].sort((x,y)=>x.localeCompare(y,'ar'))}};return window.novaMemo?window.novaMemo('invSupMap',fn,['nova-rx-receipts-v1']):fn()})();
+ const supDat=(()=>{const fn=()=>{const m=Object.create(null),s=new Set();try{JSON.parse(localStorage.getItem('nova-rx-receipts-v1')||'[]').forEach(r=>{if(!r||!r.supplier)return;s.add(r.supplier);(r.lines||[]).forEach(l=>{const k=String(l.key||l.code||'');if(k)(m[k]=m[k]||new Set()).add(r.supplier)})})}catch(_){}try{const mm=JSON.parse(localStorage.getItem('nova-rx-item-meta-v1')||'{}');for(const k in mm){const v=mm[k]&&mm[k].supplier;if(v){s.add(v);(m[k]=m[k]||new Set()).add(v)}}}catch(_){}return {map:m,sups:[...s].sort((x,y)=>x.localeCompare(y,'ar'))}};return window.novaMemo?window.novaMemo('invSupMap',fn,['nova-rx-receipts-v1','nova-rx-item-meta-v1']):fn()})();
  const supMap=supDat.map;
  if(!window.__invCatsSig||window.__invCatsSig!==products.length+'|'+(products[0]&&products[0].category)){window.__invCatsSig=products.length+'|'+(products[0]&&products[0].category);window.__invCats=[...new Set(products.map(p=>p.category).filter(Boolean))]}
  window.__invSups=supDat.sups;
@@ -238,7 +238,7 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
  const nearMeta=(()=>{const fn=()=>{const near=new Set(),known=new Set();try{
   const ks=new Set();['nova-rx-lots-v1','nova-rx-lot-frac-v1'].forEach(key=>JSON.parse(localStorage.getItem(key)||'[]').forEach(x=>x&&x.key&&ks.add(String(x.key))));
   ks.forEach(k=>{if(!window.novaStock.hasLots(k))return;const ls=window.novaStock.lots(k),live=ls.filter(l=>l.onHand>0);
-   if(live.some(l=>l.nearExpiry||l.expired))near.add(k);
+   if(live.some(l=>l.nearExpiry&&!l.expired))near.add(k);
    if(ls.length&&live.every(l=>!l.unknownExpiry&&Number.isFinite(l.daysLeft)))known.add(k);
   });
  }catch(_){near.clear();known.clear()}return {near,known}};
@@ -272,7 +272,7 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
   else if(real){const toks=fold(flt).split(' ').filter(Boolean);list=toks.length?products.filter(p=>nAr(p.barcode).includes(fq)||toks.every(t=>fold(p.name+' '+(p.pack||'')).includes(t))):products}
   else{list=products.filter(x=>['name','barcode','generic','category'].some(k=>nAr(x[k]).includes(fq)))}
   const invCat=window.__invCat||'',invSup=window.__invSup||'';
-  const listX=(invCat||invSup)?list.filter(p=>(!invCat||p.category===invCat)&&(!invSup||(supMap[String(p.barcode)]&&supMap[String(p.barcode)].has(invSup)))):list;
+  const listX0=(invCat||invSup)?list.filter(p=>(!invCat||p.category===invCat)&&(!invSup||(supMap[String(p.barcode)]&&supMap[String(p.barcode)].has(invSup)))):list,xf=window.__nxXF,xq=window.__nxXQ,listX=xf?listX0.filter(xf):listX0;
   const fAct=chipKeys.includes(novaStockFilter)?novaStockFilter:'all';
   const counts=Object.create(null);chipKeys.forEach(k=>{counts[k]=0});
   let cachedMeta=null,filteredList=[],withS=null,noS=null;
@@ -293,11 +293,11 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
     c.all++;
     if(real){if(n!=null)ws.push(p);else ns.push(p)}
     if(!real&&!keepAct&&hasLotsFn&&hasLotsFn(p)){const ei=expInfo(p);if(ei){hasExp=true;if(ei.st!=='ok')nearKpiCnt++}}
-    if(keepAct){const ok=fAct==='all'||(fAct==='low'?(n!=null&&(real||n>0)&&novaIsShort(p,n)):fAct==='out'?(n!=null&&n<=0):fAct==='near'?nearSet.has(String(p.barcode)):isCtrl(p));if(ok)filteredList.push(p)}
+    if(keepAct){const ok=fAct==='all'||(fAct==='low'?(n!=null&&(real||n>0)&&novaIsShort(p,n)):fAct==='out'?(n!=null&&n<=0):fAct==='near'?nearSet.has(String(p.barcode)):isCtrl(p));if(ok&&(!xq||xq(p)))filteredList.push(p)}
    }
    return {counts:c,unknown,boxes,val,hasStock,hasExp,nearKpiCnt,ws,ns};
   };
-  if(!invCat&&!invSup&&!fq&&window.novaMemo){
+  if(!invCat&&!invSup&&!fq&&!xf&&window.novaMemo){
    const sig=products.length+'|'+(products[0]&&products[0].stock)+'|'+(real?1:0);
    cachedMeta=window.novaMemo('invChipsAll',()=>scanAll(listX,false),['nova-rx-lots-v1','nova-rx-sales-v1','nova-rx-returns-v1','nova-rx-lot-frac-v1','nova-rx-recalls-v1','nova-rx-sales-fold-v1','nova-rx-near-expiry-days-v1','nova-rx-custom-items-v1','nova-rx-item-overrides-v1','nova-rx-controlled-items-v1',sig]);
    chipKeys.forEach(k=>{counts[k]=cachedMeta.counts[k]});
@@ -309,20 +309,20 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
    cachedMeta=res;withS=res.ws;noS=res.ns;
   }
   const ss=(window.__novaSort&&(window.__novaSort.page||'products')==='products')?window.__novaSort:{};
-  if(real&&!ss.key&&fAct==='all'&&withS&&withS.length)filteredList=withS.concat(noS);
-  const _lim=typeof novaStockLimit==='number'?novaStockLimit:300;const shown=filteredList.slice(0,_lim);
+  if(real&&!ss.key&&fAct==='all'&&!xq&&withS&&withS.length)filteredList=withS.concat(noS);
+  const _lim=typeof novaStockLimit==='number'?novaStockLimit:300,_of=window.__nxOff||0;const shown=filteredList.slice(_of,_of+_lim);
   const nameOf=p=>{const n=String(p.name||''),m=/^(.*?)\s*\(([^()\u0600-\u06FF]*[A-Za-z][^()\u0600-\u06FF]*)\)\s*$/.exec(n);return m&&/[\u0600-\u06FF]/.test(m[1])?'<span dir="rtl" class="nova-product-full-name">'+hlq(m[1],fq)+'</span><span dir="ltr" class="nova-product-en-name">('+hlq(m[2],fq)+')</span>':'<span dir="auto" class="nova-product-full-name">'+hlq(n,fq)+'</span>'};
   const cols=[['الصنف',p=>'<td class="pc-name" data-label="الصنف">'+nameOf(p)+'</td>'],['الباركود',p=>'<td dir="ltr" class="pc-bar" data-label="الباركود">'+hlq(p.barcode,fq)+'</td>'],['السعر',p=>'<td class="pc-price" data-label="السعر">'+money(p.price)+'</td>']];
   if(real||shown.some(p=>packOf(p)))cols.push(['العبوة',p=>'<td data-pack class="pc-pack" data-label="العبوة">'+(packOf(p)?esc(packOf(p)):'<span class="nova-muted" title="'+tr('غير متوفر من المصدر','Not available from the source')+'">'+'—</span>')+'</td>']);
   const showStockCol=real||(fAct==='all'&&!invCat&&!invSup&&!fq&&cachedMeta?cachedMeta.hasStock:shown.some(p=>stockOf(p)!=null));
   const showExpCol=real||shown.some(p=>expInfo(p)!=null);
   if(showStockCol)cols.push(['الرصيد',p=>{const n=stockOf(p);return n==null?'<td class="pc-stock" data-stock-state="unknown" data-label="الرصيد"><span class="nova-muted" title="'+tr('ما اتعدّش لسه — اعمل جرد أو استلام','Not counted yet — do a stock count or receive it')+'">—</span></td>':window.novaStockChip(n,p)}]);
-  if(showExpCol)cols.push(['أقرب صلاحية',expBadge]);
+  if(showExpCol)cols.push(['أقرب صلاحية',expBadge]);(window.__nxXC||[]).forEach(c=>cols.push(c));
   if(!real)cols.push(['التصنيف',p=>'<td class="pc-cat" data-label="التصنيف">'+catLbl(p.category)+'</td>']);
-  const SK={'الصنف':'name','السعر':'price','الرصيد':'stock'},sorted=ss.key?filteredList.slice().sort((a,b)=>{if(ss.key==='stock'){const sx=stockOf(a),sy=stockOf(b);if(sx==null&&sy==null)return 0;if(sx==null)return 1;if(sy==null)return -1;return ss.dir==='desc'?sy-sx:sx-sy}const x=a[ss.key],y=b[ss.key],r=ss.key==='name'?String(x).localeCompare(String(y),'ar'):(Number(x)||0)-(Number(y)||0);return ss.dir==='desc'?-r:r}):null,sh=sorted?sorted.slice(0,_lim):shown;
+  const SK={'الصنف':'name','السعر':'price','الرصيد':'stock','أقرب صلاحية':'ex'},sorted=ss.key?filteredList.slice().sort((a,b)=>{if(ss.key==='stock'){const sx=stockOf(a),sy=stockOf(b);if(sx==null&&sy==null)return 0;if(sx==null)return 1;if(sy==null)return -1;return ss.dir==='desc'?sy-sx:sx-sy}const x=a[ss.key],y=b[ss.key],r=ss.key==='name'?String(x).localeCompare(String(y),'ar'):(Number(x)||0)-(Number(y)||0);return ss.dir==='desc'?-r:r}):null,sh=sorted?sorted.slice(0,_lim):shown;
   const rowFn=p=>'<tr tabindex="0" class="nova-row-focus">'+cols.map(c=>c[1](p)).join('')+'</tr>';
   const hd=cols.map(c=>{const k=SK[c[0]];if(!k)return c[0];const on=ss.key===k,d=on?ss.dir:'none';return '<button type="button" class="nova-sort-btn" data-sort="'+k+'" data-sort-dir="'+d+'"><span>'+c[0]+'</span><svg class="nova-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(d==='asc'?'<path d="M12 19V5M5 12l7-7 7 7"/>':d==='desc'?'<path d="M12 5v14M19 12l-7 7-7-7"/>':'<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>')+'</svg></button>'});
-  return {fq,fAct,counts,unknown:cachedMeta.unknown,list,filteredList,shown,sh,hd,rowFn,cachedMeta};
+  window.__nxFL=filteredList;return {fq,fAct,counts,unknown:cachedMeta.unknown,list,filteredList,shown,sh,hd,rowFn,cachedMeta};
  };
  const pr=buildProd(filter),fAct=pr.fAct,list=pr.list,filteredList=pr.filteredList,shown=pr.shown,sh=pr.sh,hd=pr.hd,rowFn=pr.rowFn;
  if(real&&!pr.fq){try{const sig=[localStorage.getItem('nova-rx-lots-v1'),localStorage.getItem('nova-rx-sales-v1'),localStorage.getItem('nova-rx-returns-v1'),localStorage.getItem('nova-rx-lot-frac-v1'),localStorage.getItem('nova-rx-recalls-v1'),localStorage.getItem('nova-rx-sales-fold-v1'),localStorage.getItem('nova-rx-item-limits-v1')].map(v=>(v||'').length).join('|')+'|'+products.length;if(window.__novaLowSyncSig!==sig){window.__novaLowSyncSig=sig;const lowOut=[];let tracked=0;for(let i=0;i<products.length;i++){const p=products[i],n=stockOf(p);if(n!=null&&Number.isFinite(n)){tracked++;const r=novaReorderMin(p);if(r.min!=null&&n<r.min)lowOut.push({id:String(p.barcode||p.key||p.id||p.name||''),code:String(p.barcode||p.key||p.id||''),name:String(p.name||''),unit:'pack',stock:n,minStock:r.min,idealStock:r.max,dailySales:r.daily,observedDays:30,price:Number(p.price)||null})}}localStorage.setItem('nova-rx-device-low-v1',JSON.stringify({at:Date.now(),items:lowOut,tracked}))}}catch(e){}}
@@ -340,7 +340,7 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
   +'<div style="overflow:auto;margin-top:8px"><table class="nova-data-table"><thead><tr><th>الصنف</th><th>الفرع</th><th>الاتجاه</th><th>الكمية</th><th>الحالة</th><th>الفرق</th><th>إجراء</th></tr></thead><tbody id="novaTrfRows">'
   +(window.novaTransfers.list().map(t=>'<tr data-trf="'+esc(t.id)+'"><td>'+esc(t.name||t.key)+'</td><td>'+esc(t.branch)+'</td><td>'+(t.direction==='out'?'صادر':'وارد')+'</td><td>'+esc(t.sentQty!==undefined?t.sentQty:t.qty)+'</td><td data-status="'+esc(t.status)+'">'+esc(trfSt[t.status]||t.status)+'</td><td>'+(t.diff?esc(t.diff):'—')+'</td><td>'+(t.status==='requested'?'<button type="button" class="btn btn-secondary" data-trf-send="'+esc(t.id)+'" style="'+(_MH4)+'">إرسال</button>':t.status==='in-transit'?'<button type="button" class="btn btn-secondary" data-trf-recv="'+esc(t.id)+'" style="'+(_MH4)+'">استلام</button>':'')+'</td></tr>').join('')||'<tr><td colspan="7" class="nova-muted">لا توجد تحويلات</td></tr>')
   +'</tbody></table></div></section>':'';
- const when=real&&cat.exportedAt?window.NovaFmt.formatDateTime(cat.exportedAt):'';
+ const _pu=localStorage.getItem('nova-rx-price-upd-v1'),when=real&&(_pu||cat.exportedAt)?window.NovaFmt.formatDateTime(_pu||cat.exportedAt):'';
  const startRest=_rest;
  window.__novaProdInc=nextFlt=>{
   const r2=buildProd(nextFlt);window.__novaRowFillTok=(window.__novaRowFillTok||0)+1;

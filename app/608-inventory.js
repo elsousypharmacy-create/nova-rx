@@ -354,8 +354,9 @@
 
   /* ---------- the stock page ---------- */
   function invOn() { var v = $('novaPageView'); return !!(v && v.classList.contains('nova-inv2') && d.body && d.body.dataset.activePage === 'products' && v.querySelector('.inv-rail')); }
-  function dupCount() { var b = d.querySelector('#novaDupes>summary>b, #novaDupes summary b'); return b ? (parseInt(b.textContent, 10) || 0) : 0; }
+  function dupCount() { if (w.novaStockTools && w.novaStockTools.dupGroups) { try { return w.novaStockTools.dupGroups().length; } catch (e) { /* kept */ } } var b = d.querySelector('#novaDupes>summary>b, #novaDupes summary b'); return b ? (parseInt(b.textContent, 10) || 0) : 0; }
   function openDup() {
+    if (w.novaStockTools && w.novaStockTools.dupsDlg) { w.novaStockTools.dupsDlg(); return; }
     var src = $('novaDupes'), dd = null; if (!src) { /* R65 (Nova): the review never depends on the list block being drawn (search active, list rebuilding): it reads the catalog itself */ var ps = (w.NOVA_DEMO && w.NOVA_DEMO.products) || []; dd = w.novaDuplicates ? w.novaDuplicates(ps) : []; if (!dd.length) return; }
     var m = $('nxDupModal'); if (!m) { m = d.createElement('div'); m.id = 'nxDupModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', T('مكرر محتمل', 'Possible duplicates')); d.body.appendChild(m); }
     var gs = dd ? dd.slice(0, 50).map(function (g) {
@@ -616,7 +617,7 @@
       var imp = $('novaImportProductsBtn'), pur = $('novaInventoryPurchase');
       if (links && (imp || pur)) { var h = d.createElement('div'); h.className = 'nx-mg-h'; h.textContent = T('استيراد وفواتير', 'Import & invoices'); links.appendChild(h); if (imp) links.appendChild(imp); if (pur) links.appendChild(pur); }
     }
-    var pend = !!$('novaDupSlot') && !$('novaDupes'), ck = 'nx-dupn', cc = J(ck, null), q0 = !!(flt && String(flt.value || '').trim()), allB = d.querySelector('#novaStockChips [data-chip-count=all]'), allT = allB ? allB.textContent.trim() : '', cok = !!cc && (q0 || cc.k === allT);
+    var pend = !!$('novaDupSlot') && !$('novaDupes') && !(w.novaStockTools && w.novaStockTools.dupGroups), ck = 'nx-dupn', cc = J(ck, null), q0 = !!(flt && String(flt.value || '').trim()), allB = d.querySelector('#novaStockChips [data-chip-count=all]'), allT = allB ? allB.textContent.trim() : '', cok = !!cc && (q0 || cc.k === allT);
     var dn = dupCount(); if (!pend && !q0 && allT && allT !== '0') { if (!cc || cc.k !== allT || cc.n !== dn) { try { localStorage.setItem(ck, JSON.stringify({ k: allT, n: dn })); } catch (e) {} } } else if (pend && cok) dn = cc.n; else if (!dn && q0 && cc && cc.n) dn = cc.n; /* R65: a search never hides the badge */
     var unk = pend && !cok, mgd = $('nxMgDup'); if (mgd) { mgd.hidden = !dn || pend; mgd.innerHTML = ICW + E(T('مراجعة المكرر المحتمل', 'Review possible duplicates')) + ' (' + dn + ')'; }
     var bd = $('nxDupBadge');
@@ -652,7 +653,7 @@
   }
   /* R51: the status strip is two quiet lines — the price date, then what is known — without repeating the total in every line (the full wording stays in the tooltip) */
   function knownPass() {
-    var nc0 = $('novaStockCount'); if (!$('novaStockChips') || (nc0 && nc0.getClientRects().length)) { [].slice.call(d.querySelectorAll('#nxPD')).forEach(function (x) { x.remove(); }); return; } /* R66 (Nova 4): the price line belongs to the stock list only; on the count page it fed on its own header text and repeated */
+    var nc0 = $('novaStockCount'); if (!$('novaStockChips') || (nc0 && nc0.getClientRects().length)) { var t0 = d.querySelector('#novaPageView > .nova-page-header > div:first-child'), p0 = $('nxPD'), w0 = window.__nxWhen; [].slice.call(d.querySelectorAll('#nxPD')).slice(1).forEach(function (x) { x.remove(); }); if (t0 && w0) { if (!p0) { p0 = d.createElement('div'); p0.id = 'nxPD'; t0.appendChild(p0); } var tx = 'آخر تحديث للأسعار: ' + w0; if (p0.textContent !== tx) p0.textContent = tx; } return; } /* R66 (Nova 4): the price line belongs to the stock list only; on the count page it fed on its own header text and repeated */
     var kn = $('nxStockKnown'); if (!kn) return; var dt = kn.getAttribute('data-t') || ''; if (!dt || kn.getAttribute('data-nx-k') === dt && kn.querySelector('.nx-k') && $('nxPD')) { fitK(); return; }
     var ls = dt.split('\n'); if (ls.length < 3) return;
     var re = /([\d\u0660-\u0669][\d\u0660-\u0669.,\u066c]*)\s*(?:من|of)\s/, a = re.exec(ls[1]), b = re.exec(ls[2]);
@@ -910,7 +911,7 @@
     st.innerHTML = T('<span><b>١</b> اضغط «ابدأ جرد جديد» وعدّ الرف بإيدك.</span><span><b>٢</b> قارن اللي عدّيته بالرصيد في البرنامج.</span><span><b>٣</b> أكّد الفروق — بتتسجل وبتتصلّح بعد التأكيد.</span>', '<span><b>1</b> Press «Start a new count» and count the shelf by hand.</span><span><b>2</b> Compare with the stock in the program.</span><span><b>3</b> Confirm the differences — they are recorded and fixed after you confirm.</span>');
     var oc = null; list.forEach(function (x) { if (x && !x.closedAt && !x.cancelledAt && !oc) oc = x; });
     if (oc) { /* R65 (Nova): an open count exists: the label says «continue», step 1 says it, and starting a new one is a separate explicit button */
-      st.firstChild.innerHTML = T('<b>١</b> فيه جرد مفتوح — اضغط «كمّل الجرد المفتوح» وكمّل العدّ.', '<b>1</b> A count is open — press «Continue the open count» and carry on.');
+      st.firstChild.innerHTML = oc.lockedAt ? T('<b>١</b> فيه جرد اتقفل عدّه — اضغط «مراجعة الفروق» وأكّدها.', '<b>1</b> A count is locked — press «Review the differences» and confirm.') : T('<b>١</b> فيه جرد مفتوح — اضغط «كمّل الجرد المفتوح» وكمّل العدّ.', '<b>1</b> A count is open — press «Continue the open count» and carry on.');
       var ac = sec.querySelector('.nsc-actions');
       if (ac && !ac.querySelector('[data-nx-newcount]')) { var nb = d.createElement('button'); nb.type = 'button'; nb.className = 'btn nsc-btn'; nb.setAttribute('data-nx-newcount', '1'); nb.textContent = T('ابدأ جرد جديد (يلغي المفتوح)', 'Start a new count (cancels the open one)'); ac.insertBefore(nb, ac.querySelector('.nsc-cancel-btn')); }
     }
@@ -1121,7 +1122,7 @@
       var h = d.createElement('div'); h.className = 'nx-mg-h'; h.textContent = T('الأرشيف والسجل', 'Archive & log'); links.appendChild(h);
       a = d.createElement('button'); a.type = 'button'; a.id = 'nxMgArch'; a.className = 'inv-link'; a.setAttribute('data-nx-i', '1'); links.appendChild(a);
       l = d.createElement('button'); l.type = 'button'; l.id = 'nxMgLog'; l.className = 'inv-link'; l.setAttribute('data-nx-i', '1'); l.textContent = T('سجل المخزون', 'Stock log'); links.appendChild(l);
-      var xe = d.createElement('button'); xe.type = 'button'; xe.id = 'nxMgExp'; xe.className = 'inv-link'; xe.setAttribute('data-nx-i', '1'); xe.textContent = T('تصدير المخزون (بدون تكلفة)', 'Export stock (no cost)'); links.appendChild(xe);
+      var xe = d.createElement('button'); xe.type = 'button'; xe.id = 'nxMgExp'; xe.className = 'inv-link'; xe.setAttribute('data-nx-i', '1'); xe.textContent = T('تصدير المخزون', 'Export stock'); links.appendChild(xe);
     }
     var tx = T('مؤرشف', 'Archived') + ' (' + n + ')'; if (a.textContent !== tx) a.textContent = tx;
   }
@@ -1140,10 +1141,13 @@
     m.innerHTML = '<div class="nx-dm"><h2>' + T('مؤرشف', 'Archived') + ' (' + L.length + ')</h2><p>' + T('أصناف مش بتتباع ومش بتظهر في بحث البيع ولا قايمة المخزون. السجل والحركة محفوظين. الاسترجاع باعتماد المخزون وسبب، وبيتسجل.', 'Items that are not sold and not in the sale search or the stock list. History is kept. Restoring needs the stock approval and a reason, and is logged.') + '</p>' + (rows || '<p>' + T('مفيش أصناف مؤرشفة.', 'Nothing archived.') + '</p>') + '<button type="button" class="nx-dx">' + T('رجوع', 'Back') + '</button></div>';
     m.hidden = false; var x = m.querySelector('.nx-dx'); if (x) x.focus();
   }
+  d.addEventListener('input', function (e) { if (e.target && e.target.id === 'novaFilter' && d.querySelector('.inv-rail.nx-mg-open')) menuOpen(false); }, true); /* R67: typing a search closes the management menu — the result rows are never left under it */
   d.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
     if (t.closest('#novaInventoryPurchase') && K() && K().ev) K().ev('recv', { item: T('قراءة فاتورة مشتريات', 'Purchase invoice reading'), chg: T('فتح شاشة قراءة الفاتورة', 'Opened the invoice reading screen') });
     if (t.closest('#nxMgArch')) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); openArch(); return; }
+    if (t.closest('#novaImportProductsBtn') && w.novaStockTools && w.novaStockTools.importDlg) { e.stopImmediatePropagation(); e.preventDefault(); setTimeout(function () { menuOpen(false); }, 0); w.novaStockTools.importDlg(); return; }
+    if (t.closest('#nxMgExp') && w.novaStockTools && w.novaStockTools.exportDlg) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); w.novaStockTools.exportDlg(); return; }
     if (t.closest('#nxMgExp')) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); if (w.novaExcelExport && w.novaExcelExport.exportStockNoCost) w.novaExcelExport.exportStockNoCost(); return; }
     if (t.closest('#nxMgLog')) { e.stopImmediatePropagation(); setTimeout(function () { menuOpen(false); }, 0); if (K() && K().openLog) K().openLog('inv'); return; }
     var rb = t.closest('[data-nx-rest]'); if (rb) {

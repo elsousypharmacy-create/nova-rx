@@ -422,7 +422,7 @@
     while (belowBox.firstChild) belowBox.removeChild(belowBox.firstChild);
     while (aboveBox.firstChild) aboveBox.removeChild(aboveBox.firstChild);
 
-    var belowItems = computeBelow();
+    var belowItems = (window.novaItemLimits && window.novaItemLimits.below || computeBelow)();
     var belowRows = [];
     var i, item;
     for (i = 0; i < belowItems.length; i++) {
@@ -430,8 +430,8 @@
       belowRows.push([
         item.name,
         item.onHand,
-        item.min,
-        item.max === null ? '—' : item.max,
+        item.min == null ? '—' : item.min,
+        item.max == null ? '—' : item.max,
         item.need,
         item.shelf || '—'
       ]);
@@ -605,11 +605,11 @@
     });
 
     var belowHead = el('div', 'nil-head-row');
-    belowHead.appendChild(el('h4', '', t('تحت الحد الأدنى', 'Below Minimum')));
+    belowHead.appendChild(el('h4', '', t('النواقص (رصيد صفر أو تحت الحد الأدنى)', 'Shortages (zero or below minimum)')));
     var exportBtn = el('button', 'btn btn-secondary', t('تصدير القايمة', 'Export List'));
     exportBtn.type = 'button';
     exportBtn.addEventListener('click', function () {
-      var list = computeBelow();
+      var list = (window.novaItemLimits && window.novaItemLimits.below || computeBelow)();
       if (!list.length) {
         statusMsg.textContent = t('لا توجد أصناف للتصدير.', 'No items to export.');
         return;

@@ -28,8 +28,8 @@ const cases = [
   ["var s = 'a\\\n    b';\n  x()", "var s = 'a\\\n    b';\nx()"],
 ];
 for (const [src, want] of cases) { const got = stripJs(src); ck('js ' + JSON.stringify(src).slice(0, 50), got === want, JSON.stringify(got)); }
-ck('css drops indentation, keeps strings', stripCss('a{\n  color:red;\n  content:"  x"}') === 'a{\ncolor:red;\ncontent:"  x"}');
-ck('css keeps strings',stripCss('a{content:"/* no */"}/* yes */\nb{}') === 'a{content:"/* no */"}\nb{}', JSON.stringify(stripCss('a{content:"/* no */"}/* yes */\nb{}')));
+ck('css drops indentation, keeps strings', stripCss('a{\n  color:red;\n  content:"  x"}') === 'a{color:red;content:"  x"}'); // PERF-09: line breaks next to { } ; , are joined
+ck('css keeps strings',stripCss('a{content:"/* no */"}/* yes */\nb{}') === 'a{content:"/* no */"}b{}', JSON.stringify(stripCss('a{content:"/* no */"}/* yes */\nb{}')));
 
 // every app/ file: the stripped copy equals the source minus comment spans and whitespace, and JS still parses
 const dir = mkdtempSync(join(tmpdir(), 'strip-')), tmp = join(dir, 't.js');

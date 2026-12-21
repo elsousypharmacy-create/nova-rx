@@ -73,7 +73,7 @@
     saveReceipt(finished);
     try { /* R63: one stock-log line per received invoice: who received, who approved the door, which invoice / supplier, how many lines (no cost) */
       const K = window.__nxK, qn = lines.reduce((a, l) => a + (Number(l.qty) || 0), 0);
-      if (K && K.ev) K.ev('recv', { item: 'استلام فاتورة ' + String(receipt.invoice || '') + (receipt.supplier ? ' — ' + receipt.supplier : ''), chg: lines.length + ' بند · إجمالي الكمية ' + qn, why: receipt.poId ? 'على أمر شراء' : 'استلام مباشر', scope: 'receiving' });
+      if (K && K.ev) K.ev('recv', { item: 'استلام فاتورة ' + String(receipt.invoice || '') + (receipt.supplier ? ' — ' + receipt.supplier : ''), chg: lines.length + ' بند · إجمالي الكمية ' + qn, why: receipt.poId ? 'على أمر شراء' : 'استلام مباشر', scope: 'products' });
     } catch (_) { /* the log never blocks the receipt */ }
     recordSupplierInvoice(finished);
     if (poResult) {
@@ -642,6 +642,7 @@
           const pre = validateReceipt('ask');
           if (!pre) return;
           if (pre.ask && !(await ask(pre.ask, { title: 'استلام الفاتورة', ok: 'استلم' }))) return;
+          if (window.__nxK && window.__nxK.act && !(await window.__nxK.act({ scope: 'products', noWhy: true, title: 'اعتماد المخزون لحفظ الاستلام', msg: 'الاستلام بيزوّد رصيد المخزون والتشغيلات، فبيحتاج اعتماد المخزون وبيتسجل.' }))) return; /* R67: saving a receipt is a stock write: stock approval, logged */
         }
         const completed = await window.novaStock.withLock(() => {
           if (st.pending) {

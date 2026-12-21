@@ -853,8 +853,9 @@ function printItemCard(product, lots, timeline, totalOnHand) {
     document.body.classList.add('nova-ic-printing');
     window.addEventListener('afterprint', cleanup);
     /* R64: the print dialog is opened after the page has painted (a long-blocking native dialog must not freeze the tab before the card is even drawn) */
-    setTimeout(function () { try { window.print(); } catch (e) { cleanup(); } }, 80);
-    setTimeout(cleanup, 60000);
+    try { var kt = window.__nxK; if (kt && kt.toast) kt.toast('جاري تجهيز كارت الصنف للطباعة…'); } catch (e) { /* kept */ }
+    setTimeout(function () { var t0 = Date.now(); try { window.print(); } catch (e) { cleanup(); } if (Date.now() - t0 > 300) cleanup(); else setTimeout(cleanup, 4000); }, 80);
+    setTimeout(cleanup, 8000); /* R67: the card never keeps the screen hidden (lock and Esc keep working after the print) */
   }
 
   /* ---------------- Dialog Rendering & Focus Trap ---------------- */

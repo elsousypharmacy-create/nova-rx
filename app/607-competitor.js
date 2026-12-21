@@ -218,7 +218,8 @@
     /* R40 4: the toast is decided AFTER the list is drawn, from what the list really shows — it never claims substitutes that are not there */
     setTimeout(function () {
       if (!w.showToast) return; var has = !!(LR.subFor && LR.subFrom >= 0 && LR.subFor.n > 0), shown = isFinite(stk(p));
-      w.showToast(cap > 0
+      var xm = cap > 0 || !w.__nxExpMsg || !p.barcode ? null : w.__nxExpMsg(String(p.barcode));
+      w.showToast(xm ? xm + (has ? T(' — دي بدائل بنفس المادة، أو سجّله نقص.', ' — same-ingredient substitutes below, or record the shortage.') : T(' — تقدر تسجّله نقص.', ' — you can record the shortage.')) : cap > 0
         ? (has ? T('الكمية اتسقفت عند المتوفر ' + cap + '. دي بدائل بنفس المادة لو محتاج أكتر.', 'The quantity was capped at the ' + cap + ' available. Same-ingredient substitutes below if you need more.') : T('الكمية اتسقفت عند المتوفر ' + cap + '. مفيش بدائل مسجّلة للصنف ده.', 'The quantity was capped at the ' + cap + ' available. No substitutes are recorded for this item.'))
         : shown
           ? (has ? T('«' + nm + '» مش متاح. دي بدائل بنفس المادة، أو سجّله نقص.', '«' + nm + '» is out of stock. Same-ingredient substitutes below, or record the shortage.') : T('«' + nm + '» مش متاح ومفيش بدائل مسجّلة. تقدر تسجّله نقص.', '«' + nm + '» is out of stock and no substitutes are recorded. You can record the shortage.'))
@@ -1022,6 +1023,8 @@
         }
       }
     }
+    /* R67 L1: the «cash with drivers» total is never «—» while a driver's «معاه» shows an amount: the sum of every driver on this device (plus the server's, when it answers) */
+    var cb = v.querySelector('.dlv-cust b'); if (cb && !bl && (cb.textContent.trim() === '—' || cb.hasAttribute('data-nx-k'))) { var ct = lds.reduce(function (a2, x) { return a2 + ldCustody(x.id); }, 0); ((b && b.drivers) || []).forEach(function (x) { ct += (x.custody && x.custody.outstanding || 0) / 100; }); var cv = M(ct) + ' ' + T('ج.م', 'EGP'); if (cb.textContent !== cv) cb.textContent = cv; cb.setAttribute('data-nx-k', '1'); }
     /* the collection session: one approval opens it, «قفل» or the 10-minute expiry closes it */
     var ss = rail && K() && K().sess ? K().sess() : null, st = $('nxDlvSess');
     if (rail && ss && ss.open && !ss.mgr) {

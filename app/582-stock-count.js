@@ -51,7 +51,7 @@
       unknownLotBtn: 'تشغيلة مش موجودة',
       lotPh: 'رقم التشغيلة',
       expPh: 'الصلاحية شهر/سنة',
-      progress: 'اتعدّ {n} صنف / {m} تشغيلة',
+      progress: 'اتعدّ {n} صنف من {t} · {m} تشغيلة',
       saveLater: 'حفظ ومتابعة بعدين',
       finish: 'إنهاء الجرد',
       reviewTitle: 'مراجعة الفروق',
@@ -121,7 +121,7 @@
       unknownLotBtn: 'Lot not in the system',
       lotPh: 'Lot number',
       expPh: 'Expiry MM/YY',
-      progress: 'Counted {n} items / {m} lots',
+      progress: 'Counted {n} of {t} items · {m} lots',
       saveLater: 'Save and continue later',
       finish: 'Finish the count',
       reviewTitle: 'Review differences',
@@ -726,7 +726,7 @@
       var bar = el('div', 'nsc-bar');
       bar.appendChild(el('h2', 'nsc-title', t('title') + ' — ' + fmtDate(sess.startedAt)));
       var pc = countProgress(sess);
-      var prog = el('div', 'nsc-progress', t('progress', { n: pc.items, m: pc.lots }));
+      var prog = el('div', 'nsc-progress', t('progress', { n: pc.items, m: pc.lots, t: (sess.products || []).length }));
       bar.appendChild(prog);
       ov.appendChild(bar);
 
@@ -740,6 +740,21 @@
       searchRow.appendChild(search);
       searchRow.appendChild(addBtn);
       ov.appendChild(searchRow);
+      /* R67: a walk list — add a whole category or shelf at once, then count down the list */
+      var walk = el('div', 'nsc-search-row nsc-walk'), wsel = el('select', 'nsc-input nsc-walk-sel'); wsel.setAttribute('aria-label', isEn() ? 'Add a whole category or shelf' : 'ضيف قسم أو رف كامل');
+      (function () {
+        var o0 = el('option', null, isEn() ? 'Walk list: choose a category or shelf…' : 'قايمة عدّ: اختار قسم أو رف…'); o0.value = ''; wsel.appendChild(o0);
+        var cats = {}, shs = {}, P = (window.NOVA_DEMO && window.NOVA_DEMO.products) || [], lim = {}; try { lim = JSON.parse(localStorage.getItem('nova-rx-item-limits-v1') || '{}') || {}; } catch (e) { lim = {}; }
+        P.forEach(function (p) { if (!p) return; var c = String(p.category || '').trim(); if (c) cats[c] = (cats[c] || 0) + 1; var l = lim[keyOfProduct(p)]; if (l && l.shelf) shs[l.shelf] = (shs[l.shelf] || 0) + 1; });
+        [['c', cats, isEn() ? 'Categories' : 'الأقسام'], ['s', shs, isEn() ? 'Shelves' : 'الرفوف']].forEach(function (g) { var ks = Object.keys(g[1]).sort(); if (!ks.length) return; var og = el('optgroup'); og.label = g[2]; ks.forEach(function (k) { var o = el('option', null, k + ' (' + g[1][k] + ')'); o.value = g[0] + ':' + k; og.appendChild(o); }); wsel.appendChild(og); });
+      })();
+      var wbtn = button('btn btn-secondary nsc-btn', isEn() ? 'Add all' : 'أضف الكل', function () {
+        var v = wsel.value; if (!v) return; var kind = v.charAt(0), val = v.slice(2), P = (window.NOVA_DEMO && window.NOVA_DEMO.products) || [], lim = {}; try { lim = JSON.parse(localStorage.getItem('nova-rx-item-limits-v1') || '{}') || {}; } catch (e) { lim = {}; }
+        var list = P.filter(function (p) { return p && !/\[(اختبار|تجريبي)\]/.test(String(p.name || '')) && (kind === 'c' ? String(p.category || '').trim() === val : ((lim[keyOfProduct(p)] || {}).shelf === val)); }).slice(0, 400), n = 0;
+        list.forEach(function (p) { try { addProduct(keyOfProduct(p), sess.id); n++; } catch (e) { /* skipped */ } });
+        toast((isEn() ? 'Added to the count list: ' : 'اتضاف لقايمة الجرد: ') + n + (isEn() ? ' items' : ' صنف')); render();
+      });
+      walk.appendChild(wsel); walk.appendChild(wbtn); ov.appendChild(walk);
       var results = el('div', 'nsc-results');
       ov.appendChild(results);
 
@@ -817,7 +832,7 @@
                 try {
                   setCount(sess.id, line.key, line.lot, line.expiry, parts);
                   var c = countProgress(findSession(loadSessions(), sess.id));
-                  prog.textContent = t('progress', { n: c.items, m: c.lots });
+                  prog.textContent = t('progress', { n: c.items, m: c.lots, t: (findSession(loadSessions(), sess.id).products || []).length });
                 } catch (err) { toast(err.message, 'error'); f.value = ''; }
               });
               fields[kind] = f;
@@ -838,7 +853,7 @@
             try {
               setCount(sess.id, line.key, line.lot, line.expiry, inp.value === '' ? null : inp.value);
               var c = countProgress(findSession(loadSessions(), sess.id));
-              prog.textContent = t('progress', { n: c.items, m: c.lots });
+              prog.textContent = t('progress', { n: c.items, m: c.lots, t: (findSession(loadSessions(), sess.id).products || []).length });
             } catch (err) { toast(err.message, 'error'); inp.value = ''; }
           });
           row.appendChild(inp);
@@ -871,6 +886,10 @@
         } catch (err) { toast(err.message, 'error'); }
       }));
       ov.appendChild(footer);
+      /* R67: the first empty count box is focused; Enter commits it and moves to the next one */
+      var cin = [].slice.call(ov.querySelectorAll('input.nsc-count'));
+      cin.forEach(function (f, i) { f.addEventListener('keydown', function (ev) { if (ev.key !== 'Enter') return; ev.preventDefault(); f.dispatchEvent(new Event('change')); var nx = cin[i + 1]; if (nx) nx.focus(); else { var sb = ov.querySelector('.nsc-footer .btn-primary'); if (sb) sb.focus(); } }); });
+      if (!window.__nxCntNoFocus) { var first = cin.filter(function (f) { return f.value === ''; })[0]; if (first && document.activeElement !== search) { try { first.focus(); } catch (e) { /* kept */ } } }
     }
     render();
   }
@@ -919,11 +938,11 @@
     var wrap = el('div', 'nsc-table-wrap');
     var table = el('table', 'nsc-table');
     var thead = el('thead'), hr = el('tr');
-    var cols = [t('item'), t('lot'), t('expected'), t('counted'), t('diff'), t('reason')];
+    var cols = [t('item'), t('lot'), t('expected'), t('counted'), t('diff'), isEn() ? 'Sale value' : 'قيمة الفرق (بيع)'].concat(costOk() ? [isEn() ? 'Cost' : 'التكلفة'] : [], [t('reason')]);
     for (var c = 0; c < cols.length; c++) hr.appendChild(el('th', null, cols[c]));
     thead.appendChild(hr);
     table.appendChild(thead);
-    var tbody = el('tbody'), inputs = {};
+    var tbody = el('tbody'), inputs = {}, sums = { sell: 0, cost: 0, shS: 0, shC: 0, suS: 0, suC: 0 };
     for (var i = 0; i < diffs.length; i++) (function (d) {
       var tr = el('tr');
       tr.appendChild(el('td', null, d.name));
@@ -935,6 +954,10 @@
       var dTd = el('td', zero ? null : (d.delta < 0 ? 'nsc-diff-neg' : 'nsc-diff-pos'), d.delta === null ? '—' : (d.delta > 0 ? '+' : '') + fmtQty(d.key, d.delta));
       dTd.setAttribute('dir', looseUnits(d.key) ? 'auto' : 'ltr');
       tr.appendChild(dTd);
+      var pPr = 0; try { var pp = findProductByKey(d.key); pPr = Number(pp && pp.price) || 0; } catch (e) { pPr = 0; }
+      d.sellDelta = d.delta === null ? 0 : r2(d.delta * pPr); sums.sell += d.sellDelta; sums.cost += d.costDelta || 0; if (d.delta !== null && d.delta < 0) { sums.shS += d.sellDelta; sums.shC += d.costDelta || 0; } else if (d.delta > 0) { sums.suS += d.sellDelta; sums.suC += d.costDelta || 0; }
+      tr.appendChild(el('td', zero ? null : (d.delta < 0 ? 'nsc-diff-neg' : 'nsc-diff-pos'), zero ? '—' : r2(d.sellDelta).toFixed(2)));
+      if (costOk()) tr.appendChild(el('td', zero ? null : (d.delta < 0 ? 'nsc-diff-neg' : 'nsc-diff-pos'), zero ? '—' : r2(d.costDelta).toFixed(2)));
       var rTd = el('td');
       if (zero) rTd.textContent = '—';
       else if (readOnly || sess.plan) rTd.textContent = (d.reason || (sess.plan && sess.plan.reasons[d.index] && sess.plan.reasons[d.index].reason) || '') + (d.reasonNote ? ' — ' + d.reasonNote : '');
@@ -955,12 +978,18 @@
     table.appendChild(tbody);
     wrap.appendChild(table);
     ov.appendChild(wrap);
+    var tot = el('div', 'nsc-summary nsc-totals'); tot.setAttribute('role', 'status');
+    tot.textContent = (isEn() ? 'Differences — shortage ' : 'الفروق — نقص ') + r2(Math.abs(sums.shS)).toFixed(2) + (isEn() ? ' · surplus ' : ' · زيادة ') + r2(sums.suS).toFixed(2) + (isEn() ? ' · net (sale value) ' : ' · الصافي (قيمة بيع) ') + r2(sums.sell).toFixed(2) + (costOk() ? (isEn() ? ' · net cost ' : ' · صافي التكلفة ') + r2(sums.cost).toFixed(2) : '');
+    ov.appendChild(tot);
 
     if (readOnly && sess.summary) {
       ov.appendChild(el('div', 'nsc-summary', costOk() ? t('summaryFmt', { net: r2(sess.summary.netCost), short: r2(sess.summary.shortageCost), surp: r2(sess.summary.surplusCost) }) : COST_HID));
     }
     if (sess.cancelledAt) ov.appendChild(el('div', 'nsc-summary nsc-cancelled', t('cancelledInfo', { reason: sess.cancelReason || '' })));
     var footer = el('div', 'nsc-footer');
+    function diffRowsOut() { var head = [t('item'), t('lot'), t('expected'), t('counted'), t('diff'), isEn() ? 'Sale value' : 'قيمة الفرق (بيع)'].concat(costOk() ? [isEn() ? 'Cost' : 'التكلفة'] : [], [t('reason')]); return [head].concat(diffs.map(function (d) { var rs = d.reason || (sess.plan && sess.plan.reasons && sess.plan.reasons[d.index] && sess.plan.reasons[d.index].reason) || ''; var z = d.delta === null || Math.abs(d.delta) < 1e-7; return [d.name, d.lot + ' ' + shortExpiry(d.expiry), d.expected, d.counted === null ? '' : d.counted, d.delta === null ? '' : d.delta, z ? '' : r2(d.sellDelta)].concat(costOk() ? [z ? '' : r2(d.costDelta)] : [], [rs]); })); }
+    footer.appendChild(button('btn btn-secondary nsc-btn nsc-exp', isEn() ? 'Export differences CSV' : 'تصدير الفروق CSV', function () { var rows = diffRowsOut(), dl = window.__nx610dl; if (dl) dl('nova-rx-count-differences-' + new Date().toISOString().slice(0, 10) + '.csv', rows); toast((isEn() ? 'Differences exported: ' : 'تم تصدير تقرير الفروق: ') + (rows.length - 1) + (isEn() ? ' rows' : ' سطر')); }));
+    footer.appendChild(button('btn btn-secondary nsc-btn nsc-prn', isEn() ? 'Print differences' : 'طباعة الفروق', function () { var rows = diffRowsOut(), h = document.getElementById('nova-ic-print-host'); if (!h) { h = document.createElement('div'); h.id = 'nova-ic-print-host'; document.body.appendChild(h); } h.innerHTML = '<h2>' + (isEn() ? 'Count differences' : 'تقرير فروق الجرد') + ' — ' + fmtDate(sess.startedAt) + '</h2><table>' + rows.map(function (r, i) { return '<tr>' + r.map(function (c) { var x = String(c == null ? '' : c).replace(/[&<>]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]; }); return i ? '<td>' + x + '</td>' : '<th>' + x + '</th>'; }).join('') + '</tr>'; }).join('') + '</table>'; document.body.classList.add('nova-ic-printing'); setTimeout(function () { var t0 = Date.now(); try { window.print(); } catch (e) { /* kept */ } if (Date.now() - t0 > 300) document.body.classList.remove('nova-ic-printing'); else setTimeout(function () { document.body.classList.remove('nova-ic-printing'); }, 4000); }, 80); }));
     if (readOnly) footer.appendChild(button('btn btn-secondary nsc-btn', t('close'), closeOverlay));
     else {
       footer.appendChild(button('btn btn-secondary nsc-btn', t('later'), function () { closeOverlay(); refreshCard(); }));

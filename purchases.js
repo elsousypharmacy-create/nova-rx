@@ -605,6 +605,7 @@ function render() {
 
   const unk = unknownNeeds && !rawItems.length; // owner 12-12: no stock source yet = say «غير معروف», never a red 0
   ['countOutOfStock', 'countLowStock'].forEach((id, i) => { const e = $(id); if (!e) return; e.textContent = unk ? 'غير معروف' : fmt(i ? lowCount : outCount); e.classList.toggle('nx-unk', unk); });
+  if ($('shortTotal')) $('shortTotal').textContent = unk ? '' : 'النواقص = ' + fmt(outCount + lowCount) + ' صنف (خلصانين ' + fmt(outCount) + ' + تحت الحد الأدنى ' + fmt(lowCount) + ') — نفس عدد شاشة المخزون';
   if ($('counterOutBtn')) $('counterOutBtn').setAttribute('aria-pressed', String(stockChipFilter === 'out'));
   if ($('counterLowBtn')) $('counterLowBtn').setAttribute('aria-pressed', String(stockChipFilter === 'low'));
 

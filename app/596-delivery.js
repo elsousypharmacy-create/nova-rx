@@ -207,7 +207,7 @@
     var k = data ? data.kpis : {};
     var tiles = [[T('النهارده', 'Today'), k.today], [T('جاهز', 'Ready'), k.ready], [T('مع الطيار', 'Out'), k.out], [T('اتسلّم', 'Delivered'), k.delivered], [T('متأخر', 'Late'), k.late, k.late ? 'warn' : ''], [T('محتاج يرجع', 'To return'), k.failed, k.failed ? 'bad' : '']];
     var h = '<div class="dlv-kpis">' + tiles.map(function (t) { return '<div class="dlv-kpi ' + (t[2] || '') + '"><small>' + esc(t[0]) + '</small><b>' + (data ? (t[1] || 0) : '—') + '</b></div>'; }).join('') + '</div>';
-    h += '<div class="dlv-cust"><small>' + esc(T('العهدة مع الطيارين', 'Cash with drivers')) + '</small><b dir="ltr">' + (data ? money(k.custody) : '—') + '</b>' + (data && k.avgMin != null ? '<span>' + esc(T('متوسط التوصيل ', 'Avg delivery ')) + k.avgMin + T(' د', ' min') + '</span>' : '') + '</div>';
+    h += '<div class="dlv-cust"><small>' + esc(T('العهدة مع الطيارين', 'Cash with drivers')) + '</small><b dir="ltr">' + (data ? money(k.custody != null ? k.custody : data.drivers.reduce(function (s, x) { return s + ((x.custody && x.custody.outstanding) || 0); }, 0)) : '—') + '</b>' + (data && k.avgMin != null ? '<span>' + esc(T('متوسط التوصيل ', 'Avg delivery ')) + k.avgMin + T(' د', ' min') + '</span>' : '') + '</div>';
     h += '<div class="dlv-filters" role="tablist">' + FILTERS.map(function (f) {
       var lab = f[1] ? T(f[1], f[2]) : T(ST[f[0]][0], ST[f[0]][1]);
       var cnt = !data ? '' : f[0] === 'open' ? data.jobs.filter(isOpen).length : f[0] === 'all' ? data.jobs.length : data.jobs.filter(function (j) { return j.status === f[0] || (f[0] === 'out' && j.status === 'assigned'); }).length;

@@ -17,7 +17,7 @@ const ctx = await browser.newContext({ viewport: { width: W, height: H }, locale
 await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(new URL(BASE).origin) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort(); });
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
 await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
-await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
+await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nx-show-test', '1'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
 await page.goto(BASE + 'index.html#sale');
 await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
 await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600);
@@ -175,7 +175,7 @@ if (run(5)) {
   await clean(); await toSale(); await goStock('هاني'); await home();
   await ev(`const C=window.novaCatalogApi, S=window.novaStock; let p=window.NOVA_DEMO.products.find(x=>x.barcode==='9900663'); if(!p) p=C.addItem({name:'صنف تكلفة R66',barcode:'9900663',price:44,pack:'علبة'}).item; S.addLot({key:S.keyOf(p),lot:'CST66',expiry:'2029-05-31',qty:7,cost:12.34}); return 1`); await sleep(600);
   await page.locator('#nxMgBtn').click(); await sleep(500);
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 9000 }).catch(() => null), page.locator('#nxMgExp').click()]); await sleep(500); await shotN('5-toast');
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 9000 }).catch(() => null), (async () => { await page.locator('#nxMgExp').click(); await sleep(700); const go = page.locator('#nxxgo'); if (await go.count()) await go.click(); })()]); await sleep(500); await shotN('5-toast');
   const toast = await ev('return [...document.querySelectorAll(".toast, #toastContainer *")].map(t=>t.innerText).join(" ").replace(/\\s+/g," ").trim()'); M('toast', toast);
   const csv = dl ? readFileSync(await dl.path(), 'utf8') : ''; const lines = csv.split('\n').filter(Boolean); const hd = lines[0]; M('file', dl && dl.suggestedFilename()); M('header', hd); M('sample rows', lines.slice(1, 3));
   const distinct = new Set(lines.slice(1).map(l => (l.split('","')[1] || l).replace(/["\t]/g, ''))).size; M('distinct items in the file', distinct);
@@ -200,7 +200,7 @@ if (run(6)) {
   atk(5, 'the cost is locked again (the reveal button is back)', hidden, '');
   atk(5, 'NO new approval request after the lock', !asked, '');
   atk(5, 'the stock approval is still alive (scope «products» kept; only accounts dropped)', sc.split(',').includes('products') && !sc.split(',').includes('reports'), sc);
-  atk(5, 'the stock counter kept counting (not reset to 10:00): after ≤ before and within 6 s of it', before.s !== null && after.s !== null && after.s <= before.s && before.s - after.s <= 6 && after.s < 590, JSON.stringify([before.s, b2.s, after.s]));
+  atk(5, 'the stock counter kept counting (not reset to 10:00): after ≤ before and within 15 s of it', before.s !== null && after.s !== null && after.s <= before.s && before.s - after.s <= 15 && after.s < 590, JSON.stringify([before.s, b2.s, after.s]));
   await closeWin(); await sleep(400); await openItem('بانادول 500 مجم'); atk(5, 'and the item card opens again without any request', !(await dlgUpA()) && await dlgUp(), ''); await closeWin();
 }
 

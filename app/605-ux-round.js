@@ -414,8 +414,8 @@
       else if (k === 'all') n = parseInt(String(b.textContent).replace(/[^\d]/g, ''), 10) || n;
       else if (k === 'low' || k === 'near') { kn[k] = n; }
     });
-    var hd = d.querySelector('#novaPageView .nova-page-header'), dm = hd && /(?:آخر تحديث|Last updated)\s*([^)]*)/.exec(hd.textContent);
-    var when = dm ? dm[1].trim() : '';
+    var hd = d.querySelector('#novaPageView .nova-page-header'), dm = hd && /(?:آخر تحديث|Last updated)\s*(\d[^)\n]*)/.exec(hd.textContent.replace(/(?:آخر تحديث|Last updated) (?:للأسعار|Prices)[^]*$/, ''));
+    var when = dm ? dm[1].trim() : (window.__nxWhen || ''); if (dm) window.__nxWhen = when;
     var ln = $('nxStockKnown');
     if (!ln) { ln = d.createElement('div'); ln.id = 'nxStockKnown'; ln.setAttribute('role', 'status'); ch.parentNode.insertBefore(ln, ch.nextSibling); }
     var f = function (x) { return (x == null ? 0 : x).toLocaleString('en-US'); };
@@ -1257,7 +1257,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb66r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb67r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

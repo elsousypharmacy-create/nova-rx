@@ -88,5 +88,23 @@ export function stripCss(src) {
     o.push(c); i++;
     if (c === '\n') while (src[i] === ' ' || src[i] === '\t') i++; // PERF-08: drop indentation (strings are copied whole above)
   }
+  return joinCssLines(o.join(''));
+}
+
+// PERF-09: a line break that sits right after «{ } ; ,» or right before «{ }» carries no meaning in CSS (strings are copied whole, so a break inside one is never touched).
+function joinCssLines(s) {
+  const o = [], n = s.length;
+  let i = 0;
+  while (i < n) {
+    const c = s[i];
+    if (c === '"' || c === "'") { let j = i + 1; while (j < n && s[j] !== c) { if (s[j] === '\\') j++; j++; } o.push(s.slice(i, j + 1)); i = j + 1; continue; }
+    if (c === '\n' || c === '\r') {
+      let j = i; while (j < n && /\s/.test(s[j])) j++;
+      let p = o.length - 1; while (p >= 0 && /[ \t]/.test(o[p])) p--;
+      const prev = p >= 0 ? o[p] : '', next = s[j] || '';
+      if (!prev || '{};,'.includes(prev[prev.length - 1]) || next === '{' || next === '}') { o.length = p + 1; i = j; continue; }
+    }
+    o.push(c); i++;
+  }
   return o.join('');
 }

@@ -17,7 +17,7 @@ const ctx = await browser.newContext({ viewport: { width: W, height: H }, locale
 await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(new URL(BASE).origin) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort(); });
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
 await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
-await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
+await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nx-show-test', '1'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
 await page.goto(BASE + 'index.html#sale');
 await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
 await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600);
@@ -157,10 +157,10 @@ if (run(3)) {
   const r = await ev(KEYS + `const b=q('#nxMgExp'); return {r:rc(b), hit:hitSelf(b), txt:b?b.innerText:''}`); M('export button', r); await shotN('3-menu');
   atk(2, 'the stock-management menu has a clear «تصدير المخزون (بدون تكلفة)» button, whole inside the screen and clickable', !!r.r && inView(r.r) && r.hit === true && /بدون تكلفة/.test(r.txt), JSON.stringify(r));
   const t0 = new Date(Date.now() - 1000).toISOString();
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 9000 }).catch(() => null), page.locator('#nxMgExp').click()]); await sleep(900);
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 9000 }).catch(() => null), (async () => { await page.locator('#nxMgExp').click(); await sleep(700); const go = page.locator('#nxxgo'); if (await go.count()) await go.click(); })()]); await sleep(900);
   let csv = ''; if (dl) { csv = readFileSync(await dl.path(), 'utf8'); M('download', dl.suggestedFilename()); } const hd = csv.split('\n')[0];
   M('stock export header', hd); M('stock export row 1', csv.split('\n')[1] || '');
-  atk(2, 'file downloaded; header has NO cost column; rows have no cost value', !!csv && !/تكلفة|cost/i.test(hd) && hd.split(',').length <= 7, hd);
+  atk(2, 'file downloaded; header has NO cost column; rows have no cost value', !!csv && !/تكلفة|cost/i.test(hd) && hd.split(',').length <= 9, hd);
   const ex = (await logAll()).find(x => x.kind === 'expt' && x.at >= t0); atk(2, 'the export is logged (cashier + stock approver)', !!ex && ex.by === 'منى علي' && ex.ap === 'هاني', JSON.stringify(ex));
   await page.keyboard.press('Escape'); await sleep(300);
   await clickDoor('reports'); await approve('هاني'); await sleep(1200);
