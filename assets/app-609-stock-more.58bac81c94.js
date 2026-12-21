@@ -164,6 +164,7 @@ var CSS = ''
 + '#nxX .nx-xc[aria-pressed=true]{background:#e6f3fa;border-color:#0b6ea8;color:#0b4f78}'
 + '#nxX .nx-xc:focus-visible,#nxX select:focus-visible,#nxX input:focus-visible{outline:2px solid #0b6ea8;outline-offset:2px}'
 + '#nxX select{font:inherit;font-weight:700;min-height:28px;border:1px solid #c5ccd4;border-radius:6px;background:#fff;color:#111;padding:0 4px}'
++ 'html.nx-calc #novaStockChips [data-chip-count],html.nx-calc #nxX [data-xn],html.nx-calc #nxK b,html.nx-calc #nxStockKnown b{color:transparent!important;background:#e4e8ee;border-radius:6px;min-width:34px;display:inline-block}html.nx-calc #novaStockChips [data-chip-count]::after{content:"…";color:#4f5b68}'
 + '#nxX .nx-xsep{flex:1 1 12px}#nxX .nx-tnote{font-size:14px;font-weight:700;color:#7a3e00;background:#fff4e0;border-radius:8px;padding:4px 10px}'
 + '#nxX .nx-xt{font:inherit;font-size:13px;min-height:34px;padding:0 9px;border-radius:8px;border:1px solid #dde2e8;background:#f7f9fb;color:#333;cursor:pointer}'
 + '#nxX .nx-xt[aria-expanded=true]{border-color:#0b6ea8}'
@@ -172,6 +173,8 @@ var CSS = ''
 + '#nxX .nx-xrel{position:relative}'
 + '#nxK{flex:1 1 100%;color:#2b3640;font-size:15px;line-height:1.7;display:flex;flex-wrap:wrap;gap:4px 18px}'
 + '#nxK b{color:#111;font-variant-numeric:tabular-nums}'
++ '.inv-sel .nx-grp{margin-inline-start:8px;min-height:36px;padding:0 12px;border:1px solid #6f8aa0;border-radius:10px;background:#fff;color:#0b4f78;font:700 14px Cairo,sans-serif;cursor:pointer;white-space:nowrap}.inv-sel .nx-grp:hover{background:#eaf4fa}'
++ '#nxK .nx-k1{flex:1 1 100%;display:flex;flex-wrap:nowrap;gap:4px 26px;white-space:nowrap;font-size:16px;font-weight:600;color:#1d2630;overflow:hidden}#nxK .nx-k1 b{font-size:17px}'
 + '.nx-xcm .nx-xnote{display:block;max-width:230px;margin-top:6px;color:#6b7783;font-size:12px;line-height:1.5;white-space:normal}'
 + '#nxEmpty{margin:6px 0;padding:8px 12px;border-radius:10px;background:#fff7e6;color:#8a5200;font:700 14px Cairo,sans-serif}#nxEmpty .nx-xt{margin-inline-start:8px}'
 + '#nxScope{flex:1 1 100%;font-size:15px;font-weight:700;color:#0b4f78}#nxK .nx-kdef{color:#44505b;font-size:15px}#nxK .nx-crem{color:#2b3640;font-size:15px;font-weight:700}#nxK .nx-crem-late{color:#8a4b00}'
@@ -210,10 +213,10 @@ function kpiHtml() {
 var I = ix(), SC = scopeList(), sell = 0, cost = 0, hz = 0, known = 0, unknown = 0;
 SC.forEach(function (p) { if (!p || isTest(p)) return; var r = I.byKey[keyOf(p)]; if (!r) return; if (r.n == null) { unknown++; return; } known++; sell += c2(r.sell); cost += c2(r.cost); hz += c2(r.hz[HZ] || 0); });
 var c = costOn();
-var h = '<span>' + T('قيمة المخزون بسعر البيع', 'Value at selling price') + ' <b>' + m2(sell) + '</b> ' + T('ج.م', 'EGP') + '</span>';
+var h = '<div class="nx-k1"><span>' + T('قيمة المخزون بسعر البيع', 'Value at selling price') + ' <b>' + m2(sell) + '</b> ' + T('ج.م', 'EGP') + '</span>';
 h += '<span>' + T('بالتكلفة', 'at cost') + ' ' + (c ? '<b>' + m2(cost) + '</b> ' + T('ج.م', 'EGP') : '<button type="button" class="nx-kcost" id="nxKCost">' + T('باعتماد الحسابات', 'needs the accounts approval') + '</button>') + '</span>';
 h += '<span>' + T('معرّض للانتهاء خلال ', 'Exposed to expiry within ') + HZ + T(' يوم ', ' days ') + '<b>' + m2(hz) + '</b> ' + T('ج.م', 'EGP') + '</span>';
-h += '<span>' + T('محسوبة من ', 'From ') + '<b>' + gn(known) + '</b> ' + T('صنف معروف الرصيد · ', 'items with a known balance · ') + '<b>' + gn(unknown) + '</b> ' + T('غير معروف (خارج الحساب)', 'unknown (not counted)') + '</span>';
+h += '</div><span>' + T('محسوبة من ', 'From ') + '<b>' + gn(known) + '</b> ' + T('صنف معروف الرصيد · ', 'items with a known balance · ') + '<b>' + gn(unknown) + '</b> ' + T('غير معروف (خارج الحساب)', 'unknown (not counted)') + '</span>';
 h += '<span class="nx-kdef" title="' + E(T('القيمة = الرصيد القابل للبيع من التشغيلات السارية × سعر التشغيلة (أو سعر الصنف). المنتهي والمسحوب وأصناف الاختبار والرصيد غير المعروف برّه الحساب دايمًا.', 'Value = sellable lot balance × lot price (or the item price). Expired, recalled, test items and unknown balances are always outside.')) + '">' + T('التعريف: القابل للبيع بسعر التشغيلة · من غير المنتهي والاختبار', 'Definition: sellable lots at lot price · excluding expired and test items') + '</span>';
 try {
 var cs = J('nova-rx-stock-count-v1', []) || [], lc = 0; cs.forEach(function (x) { if (x && x.closedAt && !x.cancelledAt) lc = Math.max(lc, iso(x.closedAt)); });
@@ -223,7 +226,7 @@ h += '<span class="nx-crem' + (late ? ' nx-crem-late' : '') + '" id="nxCntRem" r
 } catch (e) { }
 return h;
 }
-function scopeList() { var L = w.__nxSL; return Array.isArray(L) ? L : PR().filter(function (p) { return p && (showTest || !isTest(p)); }); }
+function scopeList() { var L = w.__nxSL; return Array.isArray(L) ? L : PR().filter(function (p) { return p && !isTest(p); }); }
 function scopeText(n, SCL) {
 var tdx = '';
 if (Q === 'todo' && SCL) {
@@ -239,7 +242,7 @@ var FSIG = '';
 function filtersPass() {
 var boxes = [].slice.call(d.querySelectorAll('.inv-sel')); if (!boxes.length) return;
 var I = ix(), sg = I.sig + '|' + (w.__invCat || '') + '|' + (w.__invSup || '') + '|' + boxes.length + '|' + showTest; if (sg === FSIG && boxes.every(function (b) { return b.__nx69; })) return; FSIG = sg;
-var P = PR().filter(function (p) { return p && (showTest || !isTest(p)); }), cats = {}, noCat = 0, sups = {}, noSup = 0, m = {};
+var P = PR().filter(function (p) { return p && !isTest(p); }), cats = {}, noCat = 0, sups = {}, noSup = 0, m = {};
 try { (J('nova-rx-receipts-v1', []) || []).forEach(function (r) { if (!r || !r.supplier) return; (r.lines || []).forEach(function (l) { var k = String(l.key || l.code || ''); if (k) (m[k] = m[k] || {})[r.supplier] = 1; }); }); } catch (e) { }
 try { var mm = metaAll(); Object.keys(mm).forEach(function (k) { var v = mm[k] && mm[k].supplier; if (v) (m[k] = m[k] || {})[v] = 1; }); } catch (e) { }
 P.forEach(function (p) { var c = String(p.category || '').trim(); if (c) cats[c] = (cats[c] || 0) + 1; else noCat++; var sm = m[String(p.barcode)], ks = sm ? Object.keys(sm) : []; if (ks.length) ks.forEach(function (x) { sups[x] = (sups[x] || 0) + 1; }); else noSup++; });
@@ -248,6 +251,7 @@ boxes.forEach(function (b) {
 var sp = b.querySelector('span'), se = b.querySelector('select'); if (!se || !sp) return; var isC = /التصنيف|Categor/i.test(sp.textContent), cur = isC ? (w.__invCat || '') : (w.__invSup || ''), map = isC ? cats : sups, none = isC ? noCat : noSup, keys = Object.keys(map).sort(function (x, y) { return map[y] - map[x] || x.localeCompare(y, 'ar'); });
 var h = '<option value="">' + E(T('الكل', 'All')) + ' (' + gn(P.length) + ')</option>' + keys.map(function (x) { return '<option value="' + E(x) + '"' + (cur === x ? ' selected' : '') + '>' + E(isC ? lbl(x) : x) + ' (' + gn(map[x]) + ')</option>'; }).join('') + '<option value="~none"' + (cur === '~none' ? ' selected' : '') + '>' + E(isC ? T('غير مصنف', 'Uncategorised') : T('غير معروف', 'Unknown')) + ' (' + gn(none) + ')</option>';
 if (se.__h !== h) { se.__h = h; se.innerHTML = h; } b.__nx69 = 1;
+if (!b.querySelector('[data-nx-grp]')) { var gb = d.createElement('button'); gb.type = 'button'; gb.className = 'nx-grp'; gb.setAttribute('data-nx-grp', isC ? 'cat' : 'sup'); gb.textContent = isC ? T('صنّف المجموعة', 'Categorise the group') : T('عيّن مورد للمجموعة', 'Assign a supplier to the group'); gb.title = T('يفتح التعيين الجماعي للأصناف اللي ظاهرة دلوقتي في القايمة (باعتماد وسبب)', 'Opens bulk assignment for the items currently listed (with approval and reason)'); b.appendChild(gb); }
 });
 }
 function strip() {
@@ -260,7 +264,7 @@ var sc = $('nxScope'); if (sc) { var stx = scopeText(SC.length, SC); if (sc.text
 [].forEach.call(s.querySelectorAll('[data-xq]'), function (b) { var k = b.getAttribute('data-xq'), nn = b.querySelector('[data-xn]'); if (nn) nn.textContent = gn(cnt[k] || 0); b.setAttribute('aria-pressed', Q === k ? 'true' : 'false'); });
 var hzSel = $('nxHz'); if (hzSel && String(hzSel.value) !== String(HZ)) hzSel.value = String(HZ);
 var kp = kpiHtml(); if (kp !== lastKpi) { $('nxK').innerHTML = kp; lastKpi = kp; }
-var tn0 = $('nxTNote'); if (tn0) { var tnv = showTest && PR().some(function (p) { return p && isTest(p); }); if (tn0.hidden === tnv) tn0.hidden = !tnv; }
+var tn0 = $('nxTNote'); if (tn0) { var tcn = PR().filter(function (p) { return p && isTest(p); }).length, tt0 = T('أصناف اختبار: ' + gn(tcn) + ' — خارج كل الأرقام والعدادات (أساسها من غير الاختبار)', 'Test items: ' + gn(tcn) + ' — outside every number and counter (they are counted without tests)'); if (tn0.textContent !== tt0) tn0.textContent = tt0; if (tn0.hidden === (tcn > 0)) tn0.hidden = !(tcn > 0); }
 var st = $('nxShowTest'); if (st) { st.setAttribute('aria-checked', showTest ? 'true' : 'false'); st.textContent = showTest ? T('أصناف الاختبار: ظاهرة', 'Test items: shown') : T('أصناف الاختبار: مخفية', 'Test items: hidden'); }
 emptyNote(s, pnl);
 var mo = $('nxMkOrder'); if (mo) mo.hidden = !I.short.length;
@@ -308,6 +312,7 @@ if (t.closest('#nxColsBtn')) { var m = $('nxColsMenu'), b = $('nxColsBtn'); MENU
 if (!t.closest('#nxColsMenu') && !t.closest('#nxColsBtn')) { var mm = $('nxColsMenu'); if (mm && !mm.hidden) { MENUOPEN = false; mm.hidden = true; var bb = $('nxColsBtn'); if (bb) bb.setAttribute('aria-expanded', 'false'); } }
 var cb = t.closest('[data-xcol]'); if (cb) { var k = cb.getAttribute('data-xcol'), i = colsOn.indexOf(k); if (i >= 0) colsOn.splice(i, 1); else colsOn.push(k); try { localStorage.setItem('nx-cols', colsOn.join(',')); } catch (er) { } setCols(); fullRender(); return; }
 if (t.closest('#nxShowTest')) { showTest = !showTest; try { localStorage.setItem(SHOWKEY, showTest ? '1' : '0'); } catch (er) { } IDX = null; rerender(); return; }
+if (t.closest('[data-nx-grp]')) { e.stopPropagation(); var L2 = (Array.isArray(w.__nxFL) ? w.__nxFL : []).filter(function (p) { return p && !isTest(p); }); if (!L2.length) { try { K().toast(T('مفيش أصناف في القايمة الحالية — غيّر الفلتر الأول.', 'No items in the current list — change the filter first.')); } catch (e0) { } return; } var kk = {}; L2.forEach(function (p) { kk[keyOf(p)] = 1; }); var sc0 = $('nxScope'); if (w.novaStockTools && w.novaStockTools.catDlg) w.novaStockTools.catDlg({ keys: kk, label: sc0 ? String(sc0.textContent || '').trim() : '' }); return; }
 if (t.closest('#nxKCost')) { if (K() && K().door) K().door('reports').then(function () { lastKpi = ''; sched(); }); return; }
 var pj = t.closest('[data-nx-pgj]'); if (pj) { e.preventDefault(); var kd = pj.getAttribute('data-nx-pgj'); if (kd === 'end') { var nF = w.__nxFL ? w.__nxFL.length : 0; if (w.__nxLim) w.__nxLim(300); w.__nxOff = Math.max(0, nF - 300); } else { w.__nxOff = 0; if (w.__nxLim) w.__nxLim(kd === 'all' ? 1500 : 300); } rerender(); var tries = 0, lastN = -1, iv = setInterval(function () { var tb = $('novaRows'); tries++; if (!tb) { clearInterval(iv); return; } var rows = tb.querySelectorAll('tr'), n = rows.length, stable = n === lastN && n > 0; lastN = n; if (!stable && tries < 40) return; clearInterval(iv); if (kd === 'end') { var goLast = function () { var rr = tb.querySelectorAll('tr'), lt = rr[rr.length - 1]; if (lt) lt.scrollIntoView({ block: 'end' }); }; goLast(); var gt = 0, gi = setInterval(function () { var r2 = tb.querySelectorAll('tr'), l2 = r2[r2.length - 1], bb = l2 && l2.getBoundingClientRect(); if (!l2 || ++gt > 20) { clearInterval(gi); return; } if (bb.bottom > innerHeight + 2 || bb.top < 0) goLast(); }, 400); } else if (kd === 'start') { var sc = d.querySelector('.nova-tbl-scroll'); if (sc) sc.scrollTop = 0; w.scrollTo(0, 0); } }, 350); return; }
 if (t.closest('#nxMkOrder')) { prepareOrder(); return; }
@@ -326,32 +331,42 @@ try { var p = PR().filter(function (x) { return x && String(x.barcode).trim() ==
 function archTest() {
 var L = PR().filter(isTest); if (!L.length || !K() || !K().act || !K().archive) return;
 K().act({ title: T('أرشفة أصناف الاختبار', 'Archive test items'), msg: L.length + T(' صنف اختبار هيتشالوا من البيع وقائمة المخزون، وحركتهم وسجلهم بيفضلوا محفوظين. بيرجعوا من «مؤرشف» باعتماد وسبب.', ' test items leave sale and the stock list; their movements and log stay. They come back from «Archived» with an approval and a reason.'), label: T('سبب الأرشفة (لازم يتكتب)', 'Reason for archiving'), presets: [T('أصناف اختبار قديمة', 'Old test items')], ok: T('أرشف', 'Archive') }).then(function (r) {
-if (!r) return; var n = 0; L.forEach(function (p) { if (K().archive(p, keyOf(p), r.why)) n++; });
-try { K().toast(T('اتأرشف ' + n + ' صنف اختبار', n + ' test items archived')); } catch (e) { } IDX = null; lastKpi = ''; rerender();
+if (!r) return; var n = 0, m = 0, f = 0; L.forEach(function (p) { var o = K().archive(p, keyOf(p), r.why); if (o === 'dup') m++; else if (o) n++; else f++; });
+try { var tx = (n ? T('اتأرشف ' + n + ' صنف اختبار', n + ' test items archived') : '') + (m ? (n ? '، ' : '') + T('واتدمج ' + m + ' نسخة مكررة (نفس الباركود مؤرشف أصلًا)', m + ' duplicate copies merged (the barcode is already archived)') : '') + (f ? (n || m ? '، ' : '') + T('و' + f + ' ما اتأرشفوش — تعذّر الحفظ على الجهاز', f + ' could not be archived — saving to this device failed') : ''); if (!n && !m) K().toast(T('ما اتأرشفش ولا صنف — تعذّر الحفظ على الجهاز. جرّب تاني أو فضّي مساحة التخزين.', 'Nothing was archived — saving to this device failed.')); else K().toast(tx); } catch (e) { } IDX = null; lastKpi = ''; rerender();
 });
 }
 function prepareOrder() {
 var L = w.novaItemLimits && w.novaItemLimits.reorder ? w.novaItemLimits.reorder() : null; if (!L || !L.items.length) return;
 if (K() && K().ev) { var am = 0, kn = 0; L.items.forEach(function (i) { if (i.purchasePrice > 0) { am += i.purchasePrice * Math.max(0, Math.ceil(i.idealStock - i.stock)); kn++; } }); K().ev('pord', { item: T('طلب شراء من نواقص المخزون', 'Purchase order from stock shortages'), amount: kn ? c2(am) : null, chg: L.items.length + T(' صنف', ' items') + (kn < L.items.length ? ' · ' + (L.items.length - kn) + T(' تكلفتها غير معروفة', ' with unknown cost') : '') }); }
-try { if (w.novaPurShell && w.novaPurShell.open) w.novaPurShell.open(''); else location.href = '/purchases'; } catch (e) { location.href = '/purchases'; }
+try { if (w.novaPurShell && w.novaPurShell.open) w.novaPurShell.open('#needs'); else location.href = '/purchases'; } catch (e) { location.href = '/purchases'; }
 }
 
 var ARCHSIG = '';
 function autoArch() {
+var dn = 0;
 try {
 if (!K() || !K().archive || !PR().length) return; var P0 = PR(), sg = P0.length + '|' + (P0[P0.length - 1] && P0[P0.length - 1].id) + '|' + ((localStorage.getItem('nova-rx-custom-items-v1') || '').length) + '|' + ((localStorage.getItem('nova-rx-test-ids') || '').length); if (sg === ARCHSIG) return; ARCHSIG = sg;
-if (w.__nxTI) w.__nxTI(); var L = P0.filter(function (p) { return p && isTest(p) && !(w.__nxKept && w.__nxKept(p)); }), n = 0;
-L.forEach(function (p) { if (K().archive(p, keyOf(p), T('أرشفة تلقائية لصنف اختبار (قرار المالك) — بيرجع من «مؤرشف»', 'Test item archived automatically (owner decision) — restorable from «Archived»'))) n++; });
+if (w.__nxDedupe) { try { dn += w.__nxDedupe(); } catch (e1) { } } if (w.__nxTI) w.__nxTI(); var L = PR().filter(function (p) { return p && isTest(p) && !(w.__nxKept && w.__nxKept(p)); }), n = 0;
+L.forEach(function (p) { var o = K().archive(p, keyOf(p), T('أرشفة تلقائية لصنف اختبار (قرار المالك) — بيرجع من «مؤرشف»', 'Test item archived automatically (owner decision) — restorable from «Archived»')); if (o && o !== 'dup') n++; else if (o) dn++; });
 try { localStorage.setItem('nova-rx-test-arch-v1', '1'); } catch (e0) { }
-if (n) { IDX = null; lastKpi = ''; try { K().toast(T('اتأرشف ' + n + ' صنف اختبار تلقائيًا — بيرجعوا من «مؤرشف»', n + ' test items archived automatically — restorable from «Archived»')); } catch (e) { } if ($('novaRows')) rerender(); }
+if (n || dn) { IDX = null; lastKpi = ''; try { K().toast((n ? T('اتأرشف ' + n + ' صنف اختبار تلقائيًا — بيرجعوا من «مؤرشف»', n + ' test items archived automatically — restorable from «Archived»') : '') + (dn ? (n ? '، ' : '') + T('واتدمج ' + dn + ' نسخة مكررة', dn + ' duplicate copies merged') : '')); } catch (e) { } if ($('novaRows')) rerender(); }
 } catch (e) { ARCHSIG = ''; }
 }
 var pend = 0;
 function sched() { if (!pend) pend = requestAnimationFrame(function () { pend = 0; try { pass(); } catch (e) { w.__nx609err = String(e && e.stack || e); } }); }
 w.addEventListener('nova-catalog', function () { ARCHSIG = ''; sched(); });
+function emptyCols() {
+var tb = $('novaRows'); if (!tb) return; var tbl = tb.closest('table'); if (!tbl || !tbl.tHead || !tbl.tHead.rows[0]) return;
+var rows = [].slice.call(tb.rows).filter(function (r) { return r.cells.length > 2; }), ths = [].slice.call(tbl.tHead.rows[0].cells), hide = {};
+if (rows.length) ths.forEach(function (th, c) {
+var first = rows[0].cells[c]; if (!first || !(first.classList.contains('pc-x') || first.classList.contains('pc-pack'))) return;
+if (rows.every(function (r) { var td = r.cells[c]; return !td || !td.textContent.replace(/[\s—–\-]+/g, ''); })) hide[c] = 1;
+});
+ths.forEach(function (th, c) { var h = !!hide[c]; [th].concat(rows.map(function (r) { return r.cells[c]; })).forEach(function (x) { if (!x) return; var was = x.hasAttribute('data-nx-ec'); if (h && !was) { x.style.display = 'none'; x.setAttribute('data-nx-ec', '1'); } else if (!h && was) { x.style.display = ''; x.removeAttribute('data-nx-ec'); } }); });
+}
 function pass() {
-autoArch(); css(); try { var as0 = localStorage.getItem('nova-rx-alt-barcodes') || ''; if (as0 !== ALTSIG) { var wasS = ALTSIG; ALTSIG = as0; if (wasS !== null) reapply(); } } catch (e) { } var on = !!$('novaRows') && d.body && d.body.dataset.activePage === 'products';
-if (on) { var sgn = sig(); if (RSIG && RSIG !== sgn && $('novaRows') && $('novaRows').children.length) { RSIG = sgn; rerender(); return; } RSIG = sgn; setCols(); exPass(); strip(); filtersPass(); morePass(); tailPass(); }
+autoArch(); if (!w.__nxSettledOnce && PR().length && $('novaRows')) { w.__nxSettledOnce = 1; setTimeout(function () { d.documentElement.classList.remove('nx-calc'); }, 250); } css(); try { var as0 = localStorage.getItem('nova-rx-alt-barcodes') || ''; if (as0 !== ALTSIG) { var wasS = ALTSIG; ALTSIG = as0; if (wasS !== null) reapply(); } } catch (e) { } var on = !!$('novaRows') && d.body && d.body.dataset.activePage === 'products';
+if (on) { var sgn = sig(); if (RSIG && RSIG !== sgn && $('novaRows') && $('novaRows').children.length) { RSIG = sgn; rerender(); return; } RSIG = sgn; setCols(); exPass(); strip(); filtersPass(); emptyCols(); morePass(); tailPass(); }
 }
 var first = 1;
 function boot() {

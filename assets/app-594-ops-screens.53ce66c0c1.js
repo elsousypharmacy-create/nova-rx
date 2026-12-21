@@ -1652,6 +1652,19 @@ if (keyOf(list[i]) === key) return list[i];
 return null;
 }
 
+function searchLabelProducts(q) {
+var out = [], seen = {}, query = normalizeDigits(q).toLowerCase(), list = getProducts(), i, p;
+function add(x, n) { var kk = keyOf(x) || ('#' + n); if (x && !seen[kk]) { seen[kk] = 1; out.push(x); } }
+var noName = /(من غير|بدون|بلا|مفيش)\s*اسم/.test(query), noPrice = /(سعر\s*(صفر|0)|بدون\s*سعر|من غير سعر)/.test(query);
+if (!noName && !noPrice) { try { var a = (window.novaSearch && window.novaSearch.search) ? (window.novaSearch.search(q, 10) || []) : []; for (i = 0; i < a.length; i++) add(a[i], 'a' + i); } catch (e) { } }
+for (i = 0; i < list.length && out.length < 12; i++) {
+p = list[i]; if (!p) continue;
+var nm = String(p.name || '').replace(/^\s+|\s+$/g, ''), bc = String(p.barcode || '');
+if (noName ? (!nm || /^[\d\s.\-]+$/.test(nm)) : noPrice ? !(readPrice(p) > 0) :
+((nm && nm.toLowerCase().indexOf(query) !== -1) || (p.nameEn && String(p.nameEn).toLowerCase().indexOf(query) !== -1) || (bc && bc.indexOf(query) !== -1) || (String(p.id || '') === query))) add(p, i);
+}
+return out;
+}
 function searchProducts(q) {
 if (window.novaSearch && typeof window.novaSearch.search === 'function') {
 return window.novaSearch.search(q, 10) || [];
@@ -1901,16 +1914,30 @@ htmlEl.appendChild(body);
 return '<!DOCTYPE html>' + htmlEl.outerHTML;
 }
 
-function printLabels() {
+function confirmBad(go) {
+var bad = badLabels(), old = document.getElementById('nslConfirm'); if (old) old.remove();
+var ov = el('div', 'nsl-confirm'); ov.id = 'nslConfirm'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', t('تأكيد طباعة ملصقات ناقصة', 'Confirm printing incomplete labels'));
+var bx = el('div', 'nsl-confirm-box');
+bx.appendChild(el('h4', '', t('في ' + bad.length + ' ملصق ناقص — تطبعهم برضه؟', bad.length + ' incomplete label(s) — print anyway?')));
+var ul = el('ul', '');
+bad.slice(0, 6).forEach(function (x) { ul.appendChild(el('li', '', (x.barcode || x.key) + ' — ' + labelProblem(x))); });
+bx.appendChild(ul);
+bx.appendChild(el('p', '', t('الملصق الناقص هيطلع بدون اسم أو بسعر 0.00 على الرف. الأفضل تصلّح الصنف الأول.', 'An incomplete label prints with no name or a 0.00 price on the shelf. Better fix the item first.')));
+var row = el('div', 'nsl-confirm-row');
+var yes = el('button', 'btn btn-primary', t('اطبع برضه', 'Print anyway')); yes.type = 'button'; yes.id = 'nslConfirmGo';
+var no = el('button', 'btn btn-secondary', t('ارجع وصلّح', 'Go back and fix')); no.type = 'button'; no.id = 'nslConfirmNo';
+yes.addEventListener('click', function () { ov.remove(); go(); });
+no.addEventListener('click', function () { ov.remove(); });
+ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') ov.remove(); });
+row.appendChild(yes); row.appendChild(no); bx.appendChild(row); ov.appendChild(bx); document.body.appendChild(ov); no.focus();
+}
+function printLabels(confirmed) {
 var items = getQueue();
 if (!items.length) {
 toast(t('قائمة الطباعة فارغة.', 'Print queue is empty.'), 'error');
 return false;
 }
-if (badLabels().length) {
-toast(t('في ملصقات ناقصة (بلا اسم أو بسعر صفر) — شيلها أو صلّح الصنف الأول.', 'Some labels are incomplete (no name or zero price) — remove them or fix the item first.'), 'error');
-return false;
-}
+if (confirmed !== true && badLabels().length) { confirmBad(function () { printLabels(true); }); return 'confirm'; }
 var markup = buildPrintHtml();
 var frame = document.createElement('iframe');
 frame.setAttribute('aria-hidden', 'true');
@@ -1959,7 +1986,7 @@ var css = [
 '#novaShelfLabels h3,#novaShelfLabels h4{margin:0 0 12px 0;color:#e6edf3;}',
 '#novaShelfLabels h3{font-size:1.1rem;border-bottom:1px solid #343b44;padding-bottom:8px;}',
 '#novaShelfLabels h4{font-size:0.95rem;margin-top:14px;color:#79c9eb;}',
-'.nsl-search-wrap{position:relative;margin-bottom:12px;}',
+'.nsl-search-wrap{position:relative;margin-bottom:12px;}','.nsl-empty{padding:12px 14px;color:#e6edf3;font-size:14px;line-height:1.6;}','.nsl-confirm{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:grid;place-items:center;}','.nsl-confirm-box{background:#fff;color:#111;border-radius:14px;padding:20px 22px;max-width:480px;width:calc(100% - 32px);font-size:15px;line-height:1.7;box-shadow:0 12px 40px rgba(0,0,0,.35);}','.nsl-confirm-box h4{margin:0 0 8px;font-size:17px;color:#111;}','.nsl-confirm-box li,.nsl-confirm-box p{color:#2b3440;}','.nsl-confirm-row{display:flex;gap:10px;margin-top:14px;}',
 '.nsl-input{width:100%;min-height:44px;padding:8px 12px;background:#0d1117;border:1px solid #343b44;border-radius:8px;color:#e6edf3;font-size:0.95rem;}',
 '.nsl-input:focus{outline:none;border-color:#79c9eb;}',
 '.nsl-results{margin-top:6px;border:1px solid #343b44;border-radius:8px;background:#0d1117;max-height:220px;overflow-y:auto;}',
@@ -2018,8 +2045,8 @@ var store = readStore();
 try { renderPrev(card, store); } catch (e1) { }
 try {
 var pb0 = card.querySelector('.nsl-actions .btn-primary'), q0 = getQueue(), em0 = !q0.length, bad0 = q0.filter(function (x) { return !!labelProblem(x); });
-if (pb0) { pb0.disabled = em0 || bad0.length > 0; pb0.title = em0 ? t('ضيف أصناف لقائمة الطباعة الأول', 'Add items to the print queue first') : bad0.length ? t('في ملصقات ناقصة — شيلها أو صلّح الصنف الأول', 'Incomplete labels in the queue — remove them or fix the item first') : ''; }
-var wb = card.querySelector('#nslWarn'); if (bad0.length) { if (!wb) { wb = el('div', 'nsl-warn'); wb.id = 'nslWarn'; wb.setAttribute('role', 'alert'); var act0 = card.querySelector('.nsl-actions'); act0.parentNode.insertBefore(wb, act0); } var wt = '⚠ ' + t(bad0.length + ' ملصق ناقص (بلا اسم أو بسعر صفر) — الطباعة مقفولة لحد ما تشيلهم أو تصلّح الصنف.', bad0.length + ' incomplete label(s) (no name or zero price) — printing is blocked until you remove them or fix the item.'); if (wb.__t !== wt) { wb.__t = wt; wb.textContent = wt; var db = el('button', 'btn btn-secondary nsl-dropbad', t('شيل الملصقات الناقصة', 'Remove incomplete labels')); db.type = 'button'; db.id = 'nslDropBad'; db.addEventListener('click', function () { badLabels().forEach(function (x) { removeItem(x.key); }); }); wb.appendChild(db); } } else if (wb) wb.remove();
+if (pb0) { pb0.disabled = em0; pb0.title = em0 ? t('ضيف أصناف لقائمة الطباعة الأول', 'Add items to the print queue first') : bad0.length ? t('في ملصقات ناقصة — هيتطلب تأكيدك قبل الطباعة', 'Incomplete labels in the queue — printing asks for your confirmation') : ''; }
+var wb = card.querySelector('#nslWarn'); if (bad0.length) { if (!wb) { wb = el('div', 'nsl-warn'); wb.id = 'nslWarn'; wb.setAttribute('role', 'alert'); var act0 = card.querySelector('.nsl-actions'); act0.parentNode.insertBefore(wb, act0); } var wt = '⚠ ' + t(bad0.length + ' ملصق ناقص (بلا اسم أو بسعر صفر) — هتتسأل تأكيد واحد قبل الطباعة، أو شيلهم أو صلّح الصنف الأول.', bad0.length + ' incomplete label(s) (no name or zero price) — you will be asked to confirm once before printing, or remove them / fix the item first.'); if (wb.__t !== wt) { wb.__t = wt; wb.textContent = wt; var db = el('button', 'btn btn-secondary nsl-dropbad', t('شيل الملصقات الناقصة', 'Remove incomplete labels')); db.type = 'button'; db.id = 'nslDropBad'; db.addEventListener('click', function () { badLabels().forEach(function (x) { removeItem(x.key); }); }); wb.appendChild(db); } } else if (wb) wb.remove();
 } catch (e0) { }
 var sizeBtns = card.querySelectorAll('.nsl-size-btn');
 var i, btn;
@@ -2158,7 +2185,9 @@ var actions = el('div', 'nsl-actions');
 var printBtn = el('button', 'btn btn-primary', t('اطبع', 'Print'));
 printBtn.type = 'button';
 printBtn.addEventListener('click', function () {
-if (!printLabels()) {
+var pr0 = printLabels();
+if (pr0 === 'confirm') { statusMsg.textContent = t('محتاج تأكيدك على الملصقات الناقصة قبل الطباعة.', 'Your confirmation is needed for the incomplete labels before printing.'); }
+else if (!pr0) {
 statusMsg.textContent = t('قائمة الطباعة فارغة.', 'Print queue is empty.');
 } else {
 statusMsg.textContent = t('تم إرسال الملصقات للطباعة.', 'Sent labels to print.');
@@ -2183,7 +2212,8 @@ card.appendChild(queueWrap);
 
 function selectProduct(prod) {
 selectedKey = keyOf(prod);
-selectedTitle.textContent = prod.name + ' — ' + formatPrice(readPrice(prod));
+selectedTitle.textContent = (String(prod.name || '').replace(/^\s+|\s+$/g, '') || t('(من غير اسم)', '(no name)')) + (prod.barcode ? ' — ' + prod.barcode : '') + ' — ' + formatPrice(readPrice(prod));
+try { var sp0 = enrichItem({ key: selectedKey, copies: 1 }), sb0 = labelProblem(sp0); if (sb0) selectedTitle.textContent += '  ⚠ ' + sb0; } catch (e2) { }
 resultsBox.style.display = 'none';
 statusMsg.textContent = '';
 }
@@ -2195,15 +2225,18 @@ if (!q) {
 resultsBox.style.display = 'none';
 return;
 }
-var hits = searchProducts(q);
+var hits = searchLabelProducts(q);
 if (!hits.length) {
-resultsBox.style.display = 'none';
+var qd = normalizeDigits(q), arch = []; try { arch = JSON.parse(localStorage.getItem('nova-rx-archived-v1') || '[]'); } catch (e0) { arch = []; }
+var inArch = Array.isArray(arch) && arch.some(function (r) { return r && ((r.barcode && String(r.barcode).indexOf(qd) !== -1) || (r.name && String(r.name).indexOf(q) !== -1)); });
+resultsBox.appendChild(el('div', 'nsl-empty', inArch ? t('«' + q + '» موجود في المؤرشفين — رجّعه من المخزون › مؤرشف الأول عشان يظهر هنا.', '«' + q + '» is archived — restore it from Stock › Archived first.') : t('ما لقيناش صنف فيه «' + q + '» — لا في الاسم ولا في الباركود. اتأكد من الكتابة، أو جرّب جزء من الباركود. (الأصناف المؤرشفة والمحذوفة مش بتظهر هنا.)', 'No item with «' + q + '» in its name or barcode. Check the spelling or try part of the barcode (archived or deleted items are not listed).')));
+resultsBox.style.display = 'block';
 return;
 }
 var j;
 for (j = 0; j < hits.length; j++) {
 (function (p) {
-var rBtn = el('button', 'nsl-result-btn', p.name);
+var nmq = String(p.name || '').replace(/^\s+|\s+$/g, ''), rBtn = el('button', 'nsl-result-btn', (nmq || t('(من غير اسم)', '(no name)')) + (p.barcode ? ' — ' + p.barcode : '') + (readPrice(p) > 0 ? '' : ' — ' + t('سعر 0.00', 'price 0.00')));
 rBtn.type = 'button';
 rBtn.addEventListener('click', function () {
 selectProduct(p);
@@ -2220,15 +2253,14 @@ statusMsg.textContent = t('اختر صنفًا أولًا.', 'Select an item fir
 return;
 }
 var selP = findProductByKey(selectedKey), selI = selP ? enrichItem({ key: selectedKey, copies: 1 }) : null, selBad = selI ? labelProblem(selI) : t('اختار صنف من النتايج الأول', 'Pick an item from the results first');
-if (selBad) { statusMsg.textContent = t('مش هينضاف: ' + selBad, 'Not added: ' + selBad); toast(statusMsg.textContent, 'error'); return; }
 var added = addItem(selectedKey, copiesInput.value);
 if (!added) {
 statusMsg.textContent = t('عدد النسخ يجب أن يكون بين ١ و ٥٠.', 'Copies must be between 1 and 50.');
 toast(statusMsg.textContent, 'error');
 return;
 }
-statusMsg.textContent = t('تمت الإضافة لقائمة الطباعة.', 'Added to print queue.');
-toast(statusMsg.textContent, 'success');
+statusMsg.textContent = selBad ? t('اتضاف لقائمة الطباعة ⚠ ' + selBad + ' — هيتطلب تأكيدك قبل الطباعة.', 'Added ⚠ ' + selBad + ' — printing will ask for your confirmation.') : t('تمت الإضافة لقائمة الطباعة.', 'Added to print queue.');
+toast(statusMsg.textContent, selBad ? 'error' : 'success');
 });
 
 return card;

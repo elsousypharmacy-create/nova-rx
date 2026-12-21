@@ -1589,3 +1589,12 @@ html:not([data-nova-theme=light])[data-nx-page=purchases] .needs-draft-top small
 #draftsDialog .notice,#localDraftDialog .notice{font-size:14.5px!important;font-weight:600!important;color:#2f3a44!important}
 html:not([data-nova-theme=light]) #draftsDialog .notice{color:#d5e0ea!important}
 #draftsDialog #closeDraftsOk.primary{background:#0071a4!important;color:#fff!important}
+
+/* R72 (Nova #3): the fixed tab strip (طلب / استلام / سجل الفواتير) never covers the receiving search — the receiving frame starts under it; and the three tools beside the order search carry their full Arabic names */
+html.pur-shell[data-nx-page=purchases] .receive-frame:not(#nx0):not(#nx1){margin-top:52px;height:calc(100dvh - var(--pur-top,60px) - 64px)}
+html.needs-same.pur-shell[data-nx-page=purchases] .needs-tools .needs-tool:not(#nx0):not(#nx1):not(#nx2):not(#nx3){width:auto!important;min-width:48px!important;padding:0 14px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font:700 14px/1 Cairo,sans-serif}
+html.needs-same.pur-shell[data-nx-page=purchases] .needs-tools .needs-tool>span:not(.i){display:inline!important;font-size:14px;font-weight:700;white-space:nowrap}
+html.needs-same.pur-shell[data-nx-page=purchases] .needs-tools{flex:none}
+/* R72 (Nova #5): drafts dates / times and sub-lines at the same readable size as the names */
+html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-top small:not(#nx0),html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-sub:not(#nx0){color:#232d37!important;font-size:15px!important;font-weight:600!important}
+html:not([data-nova-theme=light])[data-nx-page=purchases] .needs-draft-top small:not(#nx0),html:not([data-nova-theme=light])[data-nx-page=purchases] .needs-draft-sub:not(#nx0){color:#e6eef6!important;font-size:15px!important;font-weight:600!important}

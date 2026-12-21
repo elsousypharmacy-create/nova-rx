@@ -342,7 +342,8 @@ html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side h3:not(#nx0){borde
 /* RCV-WS calm (owner 2026-11-29): no warning before anyone acts; the dim button says «not ready», a tap explains & focuses */
 html body .rcv-ov.rcv-inline:not(.rcv-tried) .rcv-missing:not(#nx0){display:none!important}
 html body .rcv-ov.rcv-inline #rcvOk.is-off:not(#nx0){opacity:.45;cursor:default;filter:saturate(.3)}
-html body .rcv-ov.rcv-inline #rcvLines:empty::before{content:"لسه مفيش أصناف"!important;padding:56px 16px!important;font-size:13px!important;color:#6b7785!important}
+html body .rcv-ov.rcv-inline #rcvLines:empty::before{content:"لسه مفيش أصناف — ابدأ كده:\A ١) اختار المورد واكتب رقم الفاتورة (على الجنب)\A ٢) امسح الباركود أو اكتب اسم الصنف في الخانة اللي فوق\A ٣) اكتب الكمية والتشغيلة والصلاحية لكل صنف\A ٤) اضغط «استلام الفاتورة» تحت\A الفاتورة على طلبية؟ افتح «طلبيات مستنية». معاك صورة؟ «قراءة فاتورة بالصورة»."!important;display:block;white-space:pre-line;text-align:start;padding:36px 32px!important;font-size:16px!important;line-height:2!important;font-weight:600;color:#c9d5e0!important}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline #rcvLines:empty::before{color:#2b3640!important}
 /* RCV-WS v4 (owner 2026-11-29): camera + ⋯ sit beside the scan bar, icon tiles the bar's height */
 html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0){display:flex;gap:8px;align-items:center}
 html body .rcv-ov.rcv-inline .rcv-scan input#rcvScan:not(#nx0){flex:1 1 auto;min-width:0;width:auto}
@@ -418,3 +419,7 @@ html body .rcv-ov.rcv-inline .rcv-scan .rcv-tool span:not(#nx0):not(#nx1){displa
 html body .rcv-ov.rcv-inline .rcv-scan .rcv-tool:not(#nx0):not(#nx1):not(#nx2),html.nova-embed body .rcv-ws .rcv-tool:not(#nx0):not(#nx1):not(#nx2):not(#nx3){width:auto!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:0 14px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px}
 html body .rcv-ov.rcv-inline .rcv-scan input#rcvScan:not(#nx0):not(#nx1){position:relative;z-index:3}
 html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0):not(#nx1):not(#nx2){position:relative;z-index:2}
+
+/* R72 (Nova #5): receiving field labels (المورد / رقم الفاتورة / التاريخ) readable like the rest of the screen */
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#nx0):not(#nx1),html body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label:not(#nx0):not(#nx1){font-size:14px!important;font-weight:700;color:#d3dde7!important}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#nx0):not(#nx1),html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label:not(#nx0):not(#nx1){color:#26313b!important}

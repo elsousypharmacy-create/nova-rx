@@ -760,7 +760,7 @@
   function scopeChip() {
     var el = $('nxScopeChip'), ss = w.__nxK.sess(), pg = d.body && d.body.dataset.activePage || 'sale', show = !!ss.scope && !ss.mgr && ss.open && pg !== 'products' && !$('novaSaleApproval') && !d.documentElement.classList.contains('nova-embed');
     if (!show) { if (el) el.remove(); return; }
-    var h = '<span>' + T('معتمد: ', 'Approved: ') + '<b>' + E(ss.shAp) + '</b>' + (ss.unv ? ' <i>' + T('(غير متحقق)', '(unverified)') + '</i>' : '') + '</span><span class="nx-sc-n">' + E(ss.scopeLabel) + '</span><span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span><button type="button" data-nx-sclock>' + T('قفل', 'Lock') + '</button>';
+    var h = '<span>' + T('اعتماد محلي: ', 'Local approval: ') + '<b>' + E(ss.shAp) + '</b></span><span class="nx-sc-n">' + E(ss.scopeLabel) + '</span><span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span><button type="button" data-nx-sclock>' + T('قفل', 'Lock') + '</button>';
     if (!el) { el = d.createElement('div'); el.id = 'nxScopeChip'; el.setAttribute('role', 'status'); el.dir = en() ? 'ltr' : 'rtl'; d.body.appendChild(el); el.addEventListener('click', function (e) { if (e.target.closest('[data-nx-sclock]')) { w.__nxK.lock(); } }); }
     var key = ss.shAp + '|' + ss.scope + '|' + ss.unv; if (el.__k !== key) { el.__k = key; el.innerHTML = h; }
   }
@@ -812,10 +812,10 @@
       var prev = d.activeElement, ov = d.createElement('div'); ov.id = 'nxWhy'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nxWhyT'); ov.dir = en() ? 'ltr' : 'rtl';
       ov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
       var inp = 'width:100%;min-height:44px;padding:6px 10px;background:#14181d;color:#e8eef3;border:1px solid #343b44;border-radius:8px;box-sizing:border-box;font:600 15px Cairo,sans-serif';
-      var pre = (o.presets || []).map(function (p) { return '<button type="button" data-nx-pre style="min-height:36px;padding:0 12px;border:1px solid #343b44;border-radius:999px;background:#232a33;color:#e8eef3;font:600 13px Cairo,sans-serif;cursor:pointer">' + E(p) + '</button>'; }).join('');
+      var pre = (o.presets || []).map(function (p) { return '<button type="button" data-nx-pre style="min-height:36px;padding:0 12px;border:1px solid #343b44;border-radius:999px;background:#232a33;color:#e8eef3;font:600 14px Cairo,sans-serif;cursor:pointer">' + E(p) + '</button>'; }).join('');
       ov.innerHTML = '<form novalidate style="background:#1b2027;color:#e8eef3;border:1px solid #343b44;border-radius:12px;padding:16px;width:100%;max-width:440px;max-height:90vh;overflow:auto"><h3 id="nxWhyT" style="margin:0 0 8px;font-size:17px">' + E(o.title || T('اكتب السبب', 'Write the reason')) + '</h3>'
-        + '<p style="margin:0 0 8px;font-size:14px;line-height:1.6;white-space:pre-line;color:#c6d0da">' + E(o.msg || '') + '</p>'
-        + '<label for="nxWhyIn" style="display:block;margin:6px 0 4px;font-size:13px;color:#9eacb9">' + E(o.label || T('السبب (لازم يتكتب)', 'Reason (required)')) + '</label><input id="nxWhyIn" autocomplete="off" maxlength="120" style="' + inp + '">'
+        + '<p style="margin:0 0 8px;font-size:16px;line-height:1.7;white-space:pre-line;color:#f1f5f9">' + E(o.msg || '') + '</p>'
+        + '<label for="nxWhyIn" style="display:block;margin:6px 0 4px;font-size:14px;font-weight:700;color:#dbe3ea">' + E(o.label || T('السبب (لازم يتكتب)', 'Reason (required)')) + '</label><input id="nxWhyIn" autocomplete="off" maxlength="120" style="' + inp + '">'
         + (pre ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' + pre + '</div>' : '') + '<div data-nx-err role="alert" style="color:#ff9b9b;font-size:13px;min-height:18px;margin:6px 0"></div>'
         + '<div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary" style="flex:1;min-height:44px">' + E(o.ok || T('تأكيد', 'Confirm')) + '</button><button type="button" class="btn btn-secondary" data-nx-no style="min-height:44px">' + T('إلغاء', 'Cancel') + '</button></div></form>';
       d.body.appendChild(ov);
@@ -847,18 +847,28 @@
   /* R71 (Nova #1): the archive never holds the same barcode twice (older duplicates of a re-created item collapse into the newest record), a manual restore is remembered so nothing archives it again by itself, and the preview seeds never re-create an archived item */
   var KEEPK = 'nova-rx-arch-keep-v1';
   function keepList() { var a = J(KEEPK, []); return Array.isArray(a) ? a : []; }
-  function isKept(p) { if (!p) return false; var L = keepList(), bc = String(p.barcode || ''), nm = String(p.name || ''); return L.some(function (r) { return r && ((bc && String(r.b) === bc) || (r.n && String(r.n) === nm)); }); }
+  function isKept(p) { if (!p) return false; var L = keepList(), id = String(p.id == null ? '' : p.id), bc = String(p.barcode || ''), nm = String(p.name || ''); return L.some(function (r) { return r && ((r.i && id && String(r.i) === id) || (bc && r.n && String(r.b) === bc && String(r.n) === nm)); }); } /* R72: a restore is remembered for THAT item (its id, or its barcode together with its name) — never for every copy that shares a barcode or a name */
   function archDedupe() { var L = archList(), seen = {}, out = [], ch = false; L.forEach(function (r) { var k = r && r.barcode ? 'b' + r.barcode : (r ? 'i' + r.id : ''); if (!r || (k && seen[k])) { ch = true; return; } if (k) seen[k] = 1; out.push(r); }); if (ch) { try { localStorage.setItem(ARK, JSON.stringify(out)); } catch (e) { /* kept */ } } return out; }
   w.__nxKept = isKept; w.__nxArchBc = function (bc, nm) { var b = String(bc || ''); return archList().some(function (r) { return r && ((b && String(r.barcode) === b) || (nm && String(r.name) === String(nm) && !b)); }); };
+  function dropCustom(ids) { if (!ids.length) return; try { var cu = J('nova-rx-custom-items-v1', []); if (Array.isArray(cu)) { var m = {}; ids.forEach(function (x) { m[String(x)] = 1; }); var nu = cu.filter(function (x) { return !(x && m[String(x.id)]); }); if (nu.length !== cu.length) localStorage.setItem('nova-rx-custom-items-v1', JSON.stringify(nu)); } } catch (e) { /* kept */ } }
+  var LASTSWEEP = { arch: 0, dup: 0 };
   function archApply() {
     var P = w.NOVA_DEMO && w.NOVA_DEMO.products, L = archList(); if (!P || !L.length) return 0;
-    var ids = {}, n = 0, i; L.forEach(function (r) { ids[String(r.id)] = 1; });
-    for (i = P.length - 1; i >= 0; i--) if (P[i] && P[i].id != null && ids[String(P[i].id)]) { P.splice(i, 1); n++; }
-    return n;
+    var ids = {}, bcs = {}, n = 0, i, gone = []; L.forEach(function (r) { ids[String(r.id)] = 1; if (r.barcode) bcs[String(r.barcode)] = 1; });
+    for (i = P.length - 1; i >= 0; i--) if (P[i] && ((P[i].id != null && ids[String(P[i].id)]) || (P[i].barcode && bcs[String(P[i].barcode)] && /\[\s*(اختبار|تجريبي)|صنف اختبار|(^|\s)تجريبي(\s|$)|فحص\s*\d+/.test(String(P[i].name || '')) && !isKept(P[i])))) { gone.push(P[i].id); P.splice(i, 1); n++; }
+    dropCustom(gone); return n;
   }
+  /* R72 (Nova #1): the same barcode never lives twice among the ACTIVE test items — one copy is kept (the restored one first), the others are merged away and counted */
+  var TESTRE = /\[\s*(اختبار|تجريبي)|صنف اختبار|(^|\s)تجريبي(\s|$)|فحص\s*\d+/;
+  function dedupeActive() {
+    var P = w.NOVA_DEMO && w.NOVA_DEMO.products; if (!P) return 0; var seen = {}, drop = [], i, p, k;
+    for (i = 0; i < P.length; i++) { p = P[i]; if (!p || !p.barcode || !TESTRE.test(String(p.name || ''))) continue; k = String(p.barcode); if (!seen[k]) seen[k] = p; else if (isKept(p) && !isKept(seen[k])) { drop.push(seen[k]); seen[k] = p; } else drop.push(p); }
+    if (!drop.length) return 0; var ids = [], m = new Set(drop); drop.forEach(function (x) { ids.push(x.id); }); for (i = P.length - 1; i >= 0; i--) if (m.has(P[i])) P.splice(i, 1); dropCustom(ids); LASTSWEEP.dup += drop.length; return drop.length;
+  }
+  w.__nxDedupe = function () { var a = archApply(), b = dedupeActive(); if (a || b) catEvent(); return a + b; };
   function catEvent() { try { w.dispatchEvent(new CustomEvent('nova-catalog')); } catch (e) {} }
   function archiveItem(p, key, why) {
-    var L = archDedupe(); if (!p || p.id == null || L.some(function (r) { return String(r.id) === String(p.id) || (p.barcode && String(r.barcode) === String(p.barcode)); })) { if (p && p.id != null) archApply(); return false; }
+    var L = archDedupe(); if (!p || p.id == null) return false; if (L.some(function (r) { return String(r.id) === String(p.id) || (p.barcode && String(r.barcode) === String(p.barcode)); })) { /* R72: the barcode is ALREADY archived — this active copy is a duplicate: it is merged away (the archive record stays the single one) and reported as «دمج», never as a silent zero */ var PP = w.NOVA_DEMO && w.NOVA_DEMO.products, ix = PP ? PP.indexOf(p) : -1; if (ix >= 0) { PP.splice(ix, 1); dropCustom([p.id]); LASTSWEEP.dup++; catEvent(); return 'dup'; } archApply(); return false; }
     var a = apNow('products'), snap; try { snap = JSON.parse(JSON.stringify(p)); } catch (e) { return false; }
     L.unshift({ id: String(p.id), key: String(key || ''), name: String(p.name || ''), barcode: String(p.barcode || ''), price: p.price, at: Date.now(), by: who(), ap: a.n, unv: a.u, why: why, p: snap });
     try { localStorage.setItem(ARK, JSON.stringify(L)); } catch (e) { return false; }
@@ -868,13 +878,15 @@
     var L = archList(), i, rec = null, P = w.NOVA_DEMO && w.NOVA_DEMO.products;
     for (i = 0; i < L.length; i++) if (String(L[i].id) === String(id)) { rec = L[i]; L.splice(i, 1); break; }
     if (!rec || !P) return false;
-    try { localStorage.setItem(ARK, JSON.stringify(L)); var kp = keepList(); kp.push({ b: String(rec.barcode || ''), n: String(rec.name || ''), at: Date.now() }); localStorage.setItem(KEEPK, JSON.stringify(kp.slice(-500))); } catch (e) { return false; }
+    try { localStorage.setItem(ARK, JSON.stringify(L)); var kp = keepList(); kp.push({ i: String(rec.id), b: String(rec.barcode || ''), n: String(rec.name || ''), at: Date.now() }); localStorage.setItem(KEEPK, JSON.stringify(kp.slice(-500))); } catch (e) { return false; }
     if (!P.some(function (p) { return p && String(p.id) === String(rec.id); })) P.push(rec.p);
+    /* R72: archiving drops the item's entry from the custom-items store (so it is never re-created); a restore puts it back, otherwise it would vanish at the next load */
+    try { if (rec.p && rec.p.custom) { var cu = J('nova-rx-custom-items-v1', []); if (!Array.isArray(cu)) cu = []; if (!cu.some(function (x) { return x && String(x.id) === String(rec.id); })) { cu.push(rec.p); localStorage.setItem('nova-rx-custom-items-v1', JSON.stringify(cu)); } } } catch (e) { /* kept */ }
     ev('irest', { item: rec.name, key: rec.key, why: why, chg: T('رجع للبيع وقائمة المخزون', 'Back on sale and in the stock list') }); catEvent(); return true;
   }
   var arSig = '';
-  function archPass() { var P = w.NOVA_DEMO && w.NOVA_DEMO.products; if (!P || !archDedupe().length) return; var sg = P.length + '|' + (P[0] && P[0].id) + '|' + (P[P.length - 1] && P[P.length - 1].id); if (sg === arSig) return; archApply(); arSig = P.length + '|' + (P[0] && P[0].id) + '|' + (P[P.length - 1] && P[P.length - 1].id); }
-  w.addEventListener('nova-catalog', function () { if (archApply()) arSig = ''; });
+  function archPass() { var P = w.NOVA_DEMO && w.NOVA_DEMO.products; if (!P) return; var sg = P.length + '|' + (P[0] && P[0].id) + '|' + (P[P.length - 1] && P[P.length - 1].id); if (sg === arSig) return; archDedupe(); archApply(); dedupeActive(); arSig = P.length + '|' + (P[0] && P[0].id) + '|' + (P[P.length - 1] && P[P.length - 1].id); }
+  w.addEventListener('nova-catalog', function () { if (archApply() || dedupeActive()) arSig = ''; });
   /* the FIRST owner account is never created from a cashier session: a name-only approval proves nobody */
   var FIRSTMSG = ['إنشاء أول حساب (المالك) مقفول من هنا: اعتماد بالاسم بس مش دليل إنك المالك. أول حساب بيتفعّل من المالك نفسه بعد ما نعتمد طريقة التحقق (مفيش إنشاء حسابات بالاسم).', 'Creating the first (owner) account is locked here: a typed name proves nothing. The first account is enabled by the owner once the verification method is approved.'];
   function firstLock() {

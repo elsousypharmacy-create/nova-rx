@@ -272,7 +272,7 @@ else if(window.novaSearch&&typeof window.novaSearch.search==='function')list=win
 else if(real){const toks=fold(flt).split(' ').filter(Boolean);list=toks.length?products.filter(p=>nAr(p.barcode).includes(fq)||toks.every(t=>fold(p.name+' '+(p.pack||'')).includes(t))):products}
 else{list=products.filter(x=>['name','barcode','generic','category'].some(k=>nAr(x[k]).includes(fq)))}
 const invCat=window.__invCat||'',invSup=window.__invSup||'';
-const listX0=(invCat||invSup)?list.filter(p=>(!invCat||(invCat==='~none'?!p.category:p.category===invCat))&&(!invSup||(invSup==='~none'?!(supMap[String(p.barcode)]&&supMap[String(p.barcode)].size):supMap[String(p.barcode)]&&supMap[String(p.barcode)].has(invSup)))):list,xf=window.__nxXF||(localStorage.getItem('nx-show-test')==='1'?null:(p=>!window.__nxIsT(p))),xq=window.__nxXQ,listX=xf?listX0.filter(xf):listX0;
+const listX0=(invCat||invSup)?list.filter(p=>(!invCat||(invCat==='~none'?!p.category:p.category===invCat))&&(!invSup||(invSup==='~none'?!(supMap[String(p.barcode)]&&supMap[String(p.barcode)].size):supMap[String(p.barcode)]&&supMap[String(p.barcode)].has(invSup)))):list,xq=window.__nxXQ,listX=listX0.filter(p=>!window.__nxIsT(p)),testRows=((window.__nxXF?window.__nxXF({isTest:true}):localStorage.getItem('nx-show-test')==='1')?listX0.filter(window.__nxIsT):[]); if(!window.__nxSettledOnce){document.documentElement.classList.add('nx-calc');setTimeout(()=>{document.documentElement.classList.remove('nx-calc');window.__nxSettledOnce=1},3000)}
 window.__nxSL=listX;window.__nxSQ=fq;const fAct=chipKeys.includes(novaStockFilter)?novaStockFilter:'all';
 const counts=Object.create(null);chipKeys.forEach(k=>{counts[k]=0});
 let cachedMeta=null,filteredList=[],withS=null,noS=null;
@@ -297,7 +297,7 @@ if(keepAct){const ok=fAct==='all'||(fAct==='low'?(n!=null&&(real||n>0)&&novaIsSh
 }
 return {counts:c,unknown,boxes,val,hasStock,hasExp,nearKpiCnt,ws,ns};
 };
-if(!invCat&&!invSup&&!fq&&!xf&&window.novaMemo){
+if(false&&window.novaMemo){
 const sig=products.length+'|'+(products[0]&&products[0].stock)+'|'+(real?1:0);
 cachedMeta=window.novaMemo('invChipsAll',()=>scanAll(listX,false),['nova-rx-lots-v1','nova-rx-sales-v1','nova-rx-returns-v1','nova-rx-lot-frac-v1','nova-rx-recalls-v1','nova-rx-sales-fold-v1','nova-rx-near-expiry-days-v1','nova-rx-custom-items-v1','nova-rx-item-overrides-v1','nova-rx-controlled-items-v1',sig]);
 chipKeys.forEach(k=>{counts[k]=cachedMeta.counts[k]});
@@ -311,6 +311,7 @@ cachedMeta=res;withS=res.ws;noS=res.ns;
 const ss=(window.__novaSort&&(window.__novaSort.page||'products')==='products')?window.__novaSort:{};
 if(real&&!ss.key&&fAct==='all'&&!xq&&withS&&withS.length)filteredList=withS.concat(noS);
 if(xq&&window.__nxXO)filteredList=window.__nxXO(filteredList);
+if(testRows.length&&fAct==='all'&&!xq)filteredList=filteredList.concat(testRows);
 const _lim=typeof novaStockLimit==='number'?novaStockLimit:300,_of=window.__nxOff||0;const shown=filteredList.slice(_of,_of+_lim);
 const nameOf=p=>{const n=String(p.name||''),m=/^(.*?)\s*\(([^()\u0600-\u06FF]*[A-Za-z][^()\u0600-\u06FF]*)\)\s*$/.exec(n);return m&&/[\u0600-\u06FF]/.test(m[1])?'<span dir="rtl" class="nova-product-full-name">'+hlq(m[1],fq)+'</span><span dir="ltr" class="nova-product-en-name">('+hlq(m[2],fq)+')</span>':'<span dir="auto" class="nova-product-full-name">'+hlq(n,fq)+'</span>'};
 const cols=[['الصنف',p=>'<td class="pc-name" data-label="الصنف">'+nameOf(p)+'</td>'],['الباركود',p=>'<td dir="ltr" class="pc-bar" data-label="الباركود">'+hlq(p.barcode,fq)+'</td>'],['السعر',p=>'<td class="pc-price" data-label="السعر">'+money(p.price)+'</td>']];
