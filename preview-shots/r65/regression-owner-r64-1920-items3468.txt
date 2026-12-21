@@ -1,0 +1,44 @@
+PASS [item 3] opening balance 7 with no reason is refused; the item is NOT created
+  MEASURED direct addItem with balance: {"ok":false,"error":"reason"}
+PASS [item 3] the data layer refuses an opening balance with no written source too
+  MEASURED create log line: {"at":"2026-12-21T00:51:45.175Z","by":"منى علي","kind":"icreate","ref":"[اختبار تدقيق] صنف R64","amount":null,"note":"","ap":"هاني","unv":true,"why":"جرد أول مرة R64","chg":"رصيد افتتاحي 7 · صلاحية 2028-06 · السعر 15.00","key":"9988770064"}
+PASS [item 3] creation is logged: cashier, approver, opening qty 7 + expiry + price, source
+  MEASURED a created item with no opening balance lots shown / no-lot form: {"hasLots":0,"nl":true}
+  MEASURED a created item with no opening balance adj log: {"at":"2026-12-21T00:51:50.929Z","by":"منى علي","kind":"adj","ref":"[اختبار تدقيق] صنف صفر R64","amount":null,"note":"","ap":"هاني","unv":true,"why":"تصحيح رصيد (عدّ فعلي)","chg":"الرصيد من «غير معروف» إلى «9» (تسجيل في تشغيلة جديدة)","key":"9988770066"}
+PASS [item 3] a created item with no opening balance: the no-lot adjustment saves with a reason and an attributed log line (before → after)
+PASS [item 3] a created item with no opening balance: the balance now reads 9
+  MEASURED a snapshot item with no lots lots shown / no-lot form: {"hasLots":0,"nl":true}
+  MEASURED a snapshot item with no lots adj log: {"at":"2026-12-21T00:51:56.678Z","by":"منى علي","kind":"adj","ref":"فين بيبي (4) (FINE BABY (4))","amount":null,"note":"","ap":"هاني","unv":true,"why":"تصحيح رصيد (عدّ فعلي)","chg":"الرصيد من «غير معروف» إلى «5» (تسجيل في تشغيلة جديدة)","key":"60026863"}
+PASS [item 3] a snapshot item with no lots: the no-lot adjustment saves with a reason and an attributed log line (before → after)
+PASS [item 3] a snapshot item with no lots: the balance now reads 5
+  MEASURED delivery before approval (never approved): {"txt":"الأعداد والحالات عامة. مبالغ التحصيل والعهدة وأسماء الطيارين وإضافة طيار بتظهر لصاحب / مدير بعد اعتماد التوصيل (10 دقايق لباب التوصيل بس). | اعتماد صاحب / مدير | النهارده | 3 | جاهز | 1 | مع الطيار | 1 | اتسلّم | 1 | متأخر | 0 | محتاج يرجع | 0 | المفتوحة | 1 | بيتجهز | 0 | جاهز | 0 | مع الطيار | 1 | محتاج يرجع | 0 | اتسلّم | 1 | الكل | 2","unlock":true,"addBtn":0,"kpiNums":"النهارده 3 جاهز 1 مع الطيار 1 اتسلّم 1 متأخر 0 محتاج يرجع 0"}
+PASS [item 4] delivery before any approval: counts + statuses only — no courier names, no amounts, no on-account, no custody, no add-courier
+PASS [item 4] the general counts are still shown (today / ready / out / delivered)
+PASS [item 4] after a STOCK approval delivery is still counts-only (the stock approval does not open custody)
+  MEASURED delivery after the delivery approval: النهارده | 3 | جاهز | 1 | مع الطيار | 1 | اتسلّم | 1 | متأخر | 0 | محتاج يرجع | 0 | هاني | قفل | العهدة مع الطيارين | 475.00 ج.م | متوسط التوصيل 22 د | المفتوحة | 1 | بيتجهز | 0 | جاهز | 0 | مع الطيار | 1 | محتاج يرجع | 0 | اتسلّم | 1 | الكل | 2 | الطيارين | + طيار | سيد الطيار | في رحلة · 1 | 475.0
+PASS [item 4] after the DELIVERY approval custody, courier names and add-courier appear
+PASS [item 4] leaving delivery and coming back: the delivery approval is still alive (R65 item 7 — 10 minutes across doors), so custody stays open; «قفل» locks it
+PASS [item 6] the stock menu offers «تصدير المخزون (بدون تكلفة)»
+  MEASURED download: nova-rx-stock-no-cost-2026-12-21.csv
+  MEASURED stock export header: ﻿"الصنف","الباركود","التشغيلة","الصلاحية","الكمية","سعر البيع"
+PASS [item 6] the stock export file has no cost column and no cost values
+  MEASURED export log: {"at":"2026-12-21T00:52:31.247Z","by":"منى علي","kind":"expt","ref":"تصدير المخزون (بدون تكلفة)","amount":null,"note":"","ap":"هاني","unv":true,"why":"","chg":"ملف المخزون: الصنف، الباركود، التشغيلة، الصلاحية، الكمية، سعر البيع (من غير أي تكلفة)","key":""}
+PASS [item 6] the export is logged with cashier + stock approver
+PASS [item 6] the exports-with-cost panel is behind accounts approval (stock approval does not open accounts)
+PASS [item 6] on the accounts page the stock export says it carries the cost
+  MEASURED accounts export header: ﻿"الصنف","الباركود","التشغيلة","الصلاحية","الكمية","تكلفة العلبة","قيمة التكلفة","سعر البيع"
+PASS [item 6] the accounts export includes the cost column
+PASS [item 6] stock page text: no cost / stock-value words with numbers
+PASS [item 6] search results: no cost shown
+  MEASURED item window cost cells: ["مخفية"]
+PASS [item 6] item window: cost cells hidden under the stock approval
+  MEASURED print: {"ms":446,"prints":1,"cls":true,"txt":"كارت الصنف: [اختبار] بانادول 500 مجم 20 قرصالباركود: 6229900360001 | الرصيد الحالي: 40 | عدد التشغيلات: 1التشغيلاتالتشغيلةالصلاحيةالمستلمالمتاحالتكلفةPA01/284040مخفيةحركة الصنفالتاريخالنوعالمرجعبواسطةالكميةالرصيد2026-12-21 00:51رصيد افتتاحي"}
+PASS [item 6] print opens at once (one print call, no hang) and the printed card shows the cost as hidden, no number
+PASS [item 6] the stocktake (tools door) asks its own approval
+PASS [item 6] count differences show no money value under tools approval
+  MEASURED customers tab click: {"asked":true,"txt":"اعتماد صاحب / مدير — العملاء والمديونيات «العملاء والمديونيات» للمالك أو المدير بس، واعتمادها يفتح «العملاء والمديونيات» لوحدها 10 دقايق (مش أي باب تاني). المعت","page":"reports","scopes":"reports"}
+PASS [item 8] the customers tab asks its OWN approval (the accounts approval is not enough)
+  MEASURED customers page: {"pg":"customers","txt":"رجوع للبيع الفواتير العملاء العملاءi عملاء هذا الجهاز؛ تذكير إعادة الصرف بعد 30 يومًا من آخر صرف مسجّل، وليس وصفة أو موافقة للصرف. طلبات العملاء ← لا يوجد عملاء بعد أضف عميلًا لتتبّع المديونية وسجل ال"}
+PASS [item 8] after the customers approval the customers page opens (the tab is not dead)
+console errors: []
+ALL PASS 26

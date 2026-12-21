@@ -310,14 +310,21 @@ return;
 }
 nextVal = round2(num);
 }
+var KK = window.__nxK, prevLim = null; try { prevLim = apiLimit(customerId); } catch (e0) {}
+var commit = function (why) {
 try {
 apiSetLimit(customerId, nextVal);
+try { if (KK && KK.ev) KK.ev('crlimit', { scope: 'customers', item: 'عميل ' + (function () { try { var h = document.getElementById('novaCustDetailT'); var n = h ? String(h.textContent || '').replace(/\s+/g, ' ').trim() : ''; return n ? n.slice(0, 60) : String(customerId); } catch (e2) { return String(customerId); } })(), chg: 'حد الائتمان: من «' + (prevLim === null ? 'بدون حد' : fmtMoney(prevLim)) + '» إلى «' + fmtMoney(nextVal) + '»', why: why }); } catch (e1) {}
 renderLimitSection(container, customerId);
 var eb = container.querySelector('[data-cl-edit]'); if (eb) eb.focus();
 notify(nextVal === null ? 'تم إلغاء حد الائتمان' : 'تم تحديث حد الائتمان إلى ' + fmtMoney(nextVal));
 } catch (e) {
 errEl.textContent = 'تعذر حفظ حد الائتمان';
 }
+};
+if (KK && KK.act) {
+KK.act({ scope: 'customers', title: 'سبب تغيير حد الائتمان', msg: 'تغيير حد الائتمان بيتسجل: مين غيّره ومين اعتمده والسبب.', presets: ['طلب العميل وسداد منتظم', 'تخفيض بسبب تأخر السداد', 'تصحيح حد غلط'] }).then(function (r) { if (r) commit(r.why); });
+} else { errEl.textContent = 'تغيير حد الائتمان محتاج اعتماد وسبب وهو مش متاح دلوقتي.'; }
 }
 
 saveBtn.addEventListener('click', doSave);

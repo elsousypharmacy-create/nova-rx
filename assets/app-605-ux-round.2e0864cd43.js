@@ -739,9 +739,9 @@ var b = $('nxRcpt'), s = window.__nxLastSale; if (!b) return;
 var busy = nLines() > 0, k = (s ? s.number + '|' + money(s.total) : '-') + '|' + busy + '|' + en();
 b.disabled = !s; b.classList.toggle('nx-quiet', busy && !!s);
 if (b.__k === k) return; b.__k = k;
-var no = s ? String(s.number || '').replace(/[<>&]/g, '') : '', amt = s ? money(s.total) + ' ' + T('ج.م', 'EGP') : '';
-b.innerHTML = '<span class="nx-rc-t">' + T('إيصال آخر بيعة', 'Last sale receipt') + '</span>' + (s ? '<small class="nx-rc-s"><bdi dir="ltr">' + no + '</bdi> · <bdi dir="ltr">' + amt + '</bdi></small>' : '');
-b.title = s ? T('إيصال آخر بيعة ' + no + ' بمبلغ ' + amt, 'Last sale ' + no + ', ' + amt) : T('لسه ما فيش بيع في الوردية دي', 'No sale yet');
+var no = s ? String(s.number || '').replace(/[<>&]/g, '') : '';
+b.innerHTML = '<span class="nx-rc-t">' + T('إيصال آخر بيعة', 'Last sale receipt') + '</span>' + (s ? '<small class="nx-rc-s"><bdi dir="ltr">' + no + '</bdi></small>' : '');
+b.title = s ? T('إيصال آخر بيعة ' + no, 'Last sale ' + no) : T('لسه ما فيش بيع في الوردية دي', 'No sale yet');
 if (s) b.setAttribute('aria-label', b.title); else b.removeAttribute('aria-label');
 }
 function rcptOpen() {
@@ -1173,7 +1173,7 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb64r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb65r1218');
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
 var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

@@ -76,10 +76,13 @@ const clickDoor = async pg => { await page.locator(`[data-page="${pg}"]`).first(
 
 const askedFor = async () => ev('const d=document.getElementById("novaSaleApproval"); return d?d.innerText.replace(/\\s+/g," ").slice(0,160):""');
 const scopeKeys = async () => Object.keys(await scopes()).join(',');
+/* R65 (item 7): approvals now live their full 10 minutes across doors, so each block starts from a clean slate */
+const clean = async () => { await ev('if(window.__nxK&&window.__nxK.lock) window.__nxK.lock(); return 1'); await sleep(400); await cancelA(); await closeWin(); };
 const stockAp = async () => { await toSale(); await goStock('هاني'); await sleep(500); };
 
 /* ---------- 1. every door is its own approval scope ---------- */
 if (run(1)) {
+  await clean();
   await toSale(); await goStock('هاني');
   const s0 = await sess(); M('after stock approval', s0);
   atk(0, 'the stock approval opens the stock door only (scope products, no other scope alive)', s0.scope === 'products' && (await scopeKeys()) === 'products' && s0.extra.length === 0, JSON.stringify(s0));
@@ -101,11 +104,11 @@ if (run(1)) {
   // approve accounts from stock page: the stock page's approval must not turn into accounts and vice versa
   await goStock('هاني'); await clickDoor('reports'); await approve('هاني');
   const s1 = await sess(); M('after accounts approval', s1);
-  atk(0, 'approving accounts opens ONLY accounts; stock approval is dropped when moving away', s1.scope === 'reports' && (await scopeKeys()) === 'reports', JSON.stringify(s1) + await scopeKeys());
+  atk(0, 'approving accounts opens the accounts door; the stock approval is NOT widened and (R65 item 7) stays alive for its own 10 minutes', s1.scope === 'reports' && (await scopeKeys()) === 'products,reports', JSON.stringify(s1) + await scopeKeys());
   await shotN('1-accounts');
   await clickDoor('products'); const back = await dlgUpA();
-  atk(0, 'back to stock after leaving it: asks again (no leftover stock approval)', back, await scopeKeys()); await cancelA();
-  await toSale();
+  atk(0, 'back to stock after leaving it: NO new request while the 10 minutes last (R65 item 7)', !back, await scopeKeys()); await cancelA();
+  await toSale(); await clean();
   // accounts → settings, still its own ask
   await clickDoor('reports'); await approve('هاني'); await clickDoor('settings'); const a2 = await dlgUpA();
   atk(0, 'accounts approval does not open settings', a2 && (await page$()) !== 'settings', await scopeKeys()); await cancelA();
@@ -129,6 +132,7 @@ const logSince = async t0 => (await logAll()).filter(r => r.at >= t0);
 
 /* ---------- 2. price / name / barcode edit: reason mandatory, data layer closed, log + movement attributed ---------- */
 if (run(2)) {
+  await clean();
   await home();
   // the data layer itself refuses (no token, no reason) whatever screen calls it
   const r0 = await ev('const p=window.NOVA_DEMO.products.find(x=>/فين بيبي \\(4\\)/.test(x.name)); window.__fb=[p.price,p.name,String(p.barcode)]; const res=window.novaCatalogApi.updateItem(p.id||p.barcode,{price:12.5,name:p.name+" X",barcode:"6229900360099"}); const q=window.NOVA_DEMO.products.find(x=>/فين بيبي \\(4\\)/.test(x.name)); return {res:res&&{ok:res.ok,error:res.error}, same:q.price===window.__fb[0]&&q.name===window.__fb[1]&&String(q.barcode)===window.__fb[2], was:window.__fb}'); M('direct data-layer call', r0);
@@ -153,6 +157,7 @@ if (run(2)) {
 
 /* ---------- 3. create with opening balance needs a reason; no-lot adjustment is a real path ---------- */
 if (run(3)) {
+  await clean();
   await home();
   await page.locator('#novaAddProductBtn').first().click(); await sleep(700);
   await page.locator('#novaNpName').fill('[اختبار تدقيق] صنف R64'); await page.locator('#novaNpBarcode').fill('9988770064'); await page.locator('#novaNpPrice').fill('15'); await page.locator('#novaNpQty').fill('7'); await page.locator('#novaNpExp').fill('2028-06');
@@ -187,6 +192,7 @@ if (run(3)) {
 
 /* ---------- 4. delivery before approval: counts and statuses only ---------- */
 if (run(4)) {
+  await clean();
   const now = Math.floor(Date.now() / 1000);
   const board = { ok: true, now, kpis: { today: 3, preparing: 0, ready: 1, out: 1, delivered: 1, late: 0, failed: 0, custody: 47500, avgMin: 22 }, drivers: [{ id: 'd1', name: 'سيد الطيار', active: true, active_jobs: 1, doneToday: 1, avgMin: 20, custody: { outstanding: 47500, collected: 3200 } }], requests: [], jobs: [{ id: 'j1', status: 'out', customer: 'عميل تجريبي', invoiceNo: '1001', phone: '', address: 'شارع التحرير', driverId: 'd1', collect: 3200, onAccount: true, createdAt: now - 1800, readyAt: now - 1700, pickedAt: now - 900 }, { id: 'j2', status: 'delivered', customer: 'عميل ثاني', invoiceNo: '1002', phone: '', address: 'المعادي', driverId: 'd1', collect: 1200, collected: 1200, createdAt: now - 5000, readyAt: now - 4900, pickedAt: now - 4000, doneAt: now - 3000 }] };
   await page.route('**/api/v1/dlv/board*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(board) }));
@@ -205,13 +211,15 @@ if (run(4)) {
   const d3 = await readDlv(); M('delivery after the delivery approval', d3.txt.slice(0, 300));
   atk(3, 'after the DELIVERY approval custody, courier names and add-courier appear', /سيد/.test(d3.txt) && (d3.addBtn > 0 || /طيار/.test(d3.txt)), d3.txt.slice(0, 200));
   await toSale(); await page.locator('#novaDlvTab').click(); await sleep(1800); const d4 = await readDlv();
-  atk(3, 'leaving delivery and coming back locks it again (counts only)', !/سيد|3200|32\.00/.test(d4.txt) && d4.unlock, d4.txt.slice(0, 200));
+  atk(3, 'leaving delivery and coming back: the delivery approval is still alive (R65 item 7 — 10 minutes across doors), so custody stays open; «قفل» locks it', /سيد/.test(d4.txt), d4.txt.slice(0, 200));
+  await clean();
   await page.locator('[data-page="sale"]').first().click(); await sleep(600);
   await cancelA(); await ev('document.getElementById("novaDlvView")&&0; return 1');
 }
 
 /* ---------- 5. first owner account: form not drawn ---------- */
 if (run(5)) {
+  await clean();
   await toSale(); await clickDoor('settings'); await approve('هاني'); await sleep(1200);
   const fo = await ev('const f=document.getElementById("novaNewForm"); const vis=[...document.querySelectorAll("#novaPageView input,#novaPageView select")].filter(e=>e.getClientRects().length&&/novaNew|novaAcc|AdminName|AdminPw/i.test(e.id)).map(e=>e.id); const n=document.getElementById("nxFirstLock"); const btn=[...document.querySelectorAll("button")].filter(b=>b.getClientRects().length&&/إنشاء حساب/.test(b.textContent)).length; let thrown=""; try{ window.novaAuth.createAccount({name:"مالك تجريبي",password:"Abcd1234!",role:"owner"}); }catch(e){ thrown=String(e&&e.message||e) } return {form:!!f, inputs:vis, note:n?n.innerText:"", btn, thrown, has:window.novaAuth.hasAccounts()}');
   M('first owner (settings)', fo); await shotN('5-first-owner');
@@ -225,6 +233,7 @@ if (run(5)) {
 
 /* ---------- 6. stock export without cost (stock approval) vs exports with cost (accounts only); cost hidden everywhere ---------- */
 if (run(6)) {
+  await clean();
   await home();
   await page.locator('#nxMgBtn').click(); await sleep(400);
   const hasExp = await page.locator('#nxMgExp').count(); atk(5, 'the stock menu offers «تصدير المخزون (بدون تكلفة)»', hasExp === 1);
@@ -248,8 +257,8 @@ if (run(6)) {
   const [dl2] = await Promise.all([page.waitForEvent('download', { timeout: 9000 }).catch(() => null), eb.click()]); await sleep(800);
   const csv2 = dl2 ? readFileSync(await dl2.path(), 'utf8') : ''; M('accounts export header', csv2.split('\n')[0]);
   atk(5, 'the accounts export includes the cost column', /تكلفة/.test(csv2.split('\n')[0]), csv2.split('\n')[0]);
-  await toSale();
-  // cost hidden everywhere under the stock approval only
+  await clean(); await toSale(); await goStock('هاني');
+  // cost hidden everywhere under the stock approval only (the accounts approval from above is dropped by «قفل»)
   await home();
   const scan = async nm => { const t = await ev('const v=document.getElementById("novaPageView")||document.body; const d=document.querySelector(".nova-ic-dialog"); const els=[v,d,document.getElementById("novaStockCount")].filter(Boolean); return els.map(e=>e.innerText).join("\\n")'); return t; };
   const stockTxt = await scan(); atk(5, 'stock page text: no cost / stock-value words with numbers', !/(تكلفة|التكلفة|قيمة المخزون|cost)\s*[:：]?\s*[\d٠-٩]/.test(stockTxt), (stockTxt.match(/.{0,30}(تكلفة|التكلفة|قيمة المخزون).{0,30}/) || [''])[0]);
@@ -272,6 +281,7 @@ if (run(6)) {
 
 /* ---------- 7. recall asks a written reason; undo stays linked ---------- */
 if (run(7)) {
+  await clean();
   await toSale(); await goStock('هاني'); await typeQ('قرب الانتهاء'); await openItem('قرب الانتهاء');
   const r0 = await ev('const k=window.novaStock.keyOf(window.NOVA_DEMO.products.find(p=>/قرب الانتهاء/.test(p.name))); const lot=window.novaStock.lots(k)[0].lot; const r=window.novaStock.recallLot(k,lot,"x"); return {r:r&&{ok:r.ok,error:r.error}, recalled:!!(window.novaStock.lots(k)[0].recalled)}');
   M('direct recallLot with no reason', r0);
@@ -297,6 +307,7 @@ if (run(7)) {
 
 /* ---------- 8. «العملاء والمديونيات» is alive behind its own approval ---------- */
 if (run(8)) {
+  await clean();
   await toSale(); await clickDoor('reports'); await approve('هاني'); await sleep(1200);
   const before = await ev('return {pg:document.body.dataset.activePage, txt:document.getElementById("novaPageView").innerText.replace(/\\s+/g," ").slice(0,80)}');
   await page.locator('button.nx-rep-link', { hasText: 'العملاء' }).first().click(); await sleep(900);
@@ -304,12 +315,13 @@ if (run(8)) {
   atk(7, 'the customers tab asks its OWN approval (the accounts approval is not enough)', a && /العملاء/.test(txt), txt);
   await approve('هاني'); await sleep(1400); await shotN('8-customers');
   const after = await ev('return {pg:document.body.dataset.activePage, txt:document.getElementById("novaPageView")?document.getElementById("novaPageView").innerText.replace(/\\s+/g," ").slice(0,200):""}'); M('customers page', after);
-  atk(7, 'after the customers approval the customers page opens (the tab is not dead)', after.pg === 'customers' && (await scopeKeys()) === 'customers', JSON.stringify(after) + await scopeKeys());
+  atk(7, 'after the customers approval the customers page opens (the tab is not dead)', after.pg === 'customers' && (await scopeKeys()).split(',').includes('customers'), JSON.stringify(after) + await scopeKeys());
   await toSale();
 }
 
 /* ---------- 9. search by the full name; print ---------- */
 if (run(9)) {
+  await clean();
   await home();
   await ev('const C=window.novaCatalogApi; if(!C.hasCode("9900064")) C.addItem({name:"[اختبار] أوجمنتين R64",barcode:"9900064",price:80,pack:"1 جم 14 قرص"}); return 1');
   await sleep(500);

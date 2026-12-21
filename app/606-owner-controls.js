@@ -79,7 +79,7 @@
   function openLog(only) {
     if ($('nxActLog')) return;
     var prev = d.activeElement, a = J(AK, []); if (!Array.isArray(a)) a = [];
-    if (only === 'inv') a = a.filter(function (r) { return INVK.indexOf(r.kind) >= 0; }); /* R63: from the stock screen only the stock events are shown (no money lines) */
+    if (only === 'inv') a = a.filter(function (r) { return (INVK.indexOf(r.kind) >= 0 && r.kind !== 'open' && r.kind !== 'crlimit' && r.kind !== 'cname' && r.kind !== 'pset' && (r.kind !== 'expt' || /بدون تكلفة|no cost/i.test(r.ref || ''))) || (r.kind === 'open' && /(نطاق|scope): products/.test(r.note || '')); }); /* R65 (Nova): the stock log = stock events only (+ the stock approvals); approvals of the other doors, settings and money exports stay in the full log inside Accounts; newest first */
     var ov = d.createElement('div'); ov.id = 'nxActLog'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nxActLogT'); ov.dir = en() ? 'ltr' : 'rtl';
     var rows = a.slice(0, 200).map(function (r) {
       var kk = KIND[r.kind] || [r.kind, r.kind];
@@ -106,7 +106,7 @@
       }
     });
     d.addEventListener('keydown', onKey, true);
-    ov.querySelector('[data-al-x]').focus();
+    try { ov.querySelector('[data-al-x]').focus({ preventScroll: true }); } catch (e) { ov.querySelector('[data-al-x]').focus(); } var bdy = ov.querySelector('.nx-al-body'); if (bdy) bdy.scrollTop = 0; ov.scrollTop = 0;
   }
   function logButton() { // invoices page: one button in the left rail's action group («المزيد» / «رجوع للبيع»)
     var acts = d.querySelector('#novaPageView .nx-rail .nx-acts'); if (!acts || $('nxActLogBtn')) return;
@@ -409,7 +409,7 @@
   }
 
   /* ---------- R32 2. totals, expected cash and accounts are for the owner / manager ---------- */
-  var gating = 0;
+  var gating = 0, gatingT = 0;
   function askOwner(what, entry, scope) { // what = [ar, en]; resolves true when an owner / manager (or someone typed as one on a device without accounts) approved THIS scope
     scope = scope || scopeOfLb(what) || 'shift';
     if (!blind(scope)) return Promise.resolve(true);
@@ -430,24 +430,25 @@
   var byp = 0;
   w.addEventListener('click', function (e) {
     if (byp) return;
+    if (gating && Date.now() - gatingT > 1500 && !d.getElementById('novaSaleApproval')) gating = 0; /* R65: a gate whose dialog is gone never leaves the doors dead */
     var th = e.target && e.target.closest && e.target.closest('[data-held-delete],[data-rail-delete]'); if (th) { if (!blind()) return; e.preventDefault(); e.stopImmediatePropagation(); heldAsk(th); return; }
     var t = e.target && e.target.closest && e.target.closest('[data-page],[data-tool-go],[data-shift-back],#nxInvBtn,#novaPurchasesNav,#nxAbBackup,#nxAbExport,#novaWaBtn,#novaInboxTab,#novaWaNavTab,[data-inv-tool],.inv-go-receive,.nx-rep-link'); if (!t || t.getAttribute('aria-disabled') === 'true') return;
     var isRep = t.classList.contains('nx-rep-link'); if (isRep && !/العملاء|Customers/.test(t.textContent)) return; /* R64: the «العملاء والمديونيات» entry of the accounts page was a dead button: it opens its own door now */
     var lb = isRep ? LB.customers : t.hasAttribute('data-inv-tool') ? LB.tools : t.classList.contains('inv-go-receive') ? LB.receiving : /^(novaWaBtn|novaInboxTab|novaWaNavTab)$/.test(t.id) ? LB.inbox : /^nxAb/.test(t.id) ? LB.backup : t.id === 'novaPurchasesNav' ? LB.purch : t.id === 'nxInvBtn' ? LB.invoices : t.hasAttribute('data-shift-back') ? LB.reports : t.hasAttribute('data-tool-go') ? (/Staff/i.test(t.getAttribute('data-tool-go')) ? LB.staff : LB.tools) : (t.getAttribute('data-page') === 'shift' ? null : labelOf(t.getAttribute('data-page'), ''));
-    if (isRep) { e.preventDefault(); e.stopImmediatePropagation(); var goC = function () { if (w.novaSwitchPage) w.novaSwitchPage('customers'); }; if (!blind('customers')) { goC(); return; } if (gating) return; gating = 1; askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) goC(); }); return; }
+    if (isRep) { e.preventDefault(); e.stopImmediatePropagation(); var goC = function () { if (w.novaSwitchPage) w.novaSwitchPage('customers'); }; if (!blind('customers')) { goC(); return; } if (gating) return; gating = 1; gatingT = Date.now(); askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) goC(); }); return; }
     if (!lb || !blind(scopeOfLb(lb) || 'shift')) return; /* R63: the door asks for ITS OWN scope, whichever page you stand on */
     e.preventDefault(); e.stopImmediatePropagation();
-    if (gating) return; gating = 1;
+    if (gating) return; gating = 1; gatingT = Date.now();
     askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) { byp = 1; try { t.click(); } finally { byp = 0; } } });
   }, true);
   function gatePage() {
     if (w.novaPurShell && !w.novaPurShell.__nx33) { w.novaPurShell.__nx33 = 1; var po = w.novaPurShell.open; w.novaPurShell.open = function (h) { var me = this, a = arguments; if (!blind('purch')) return po.apply(me, a); askOwner(LB.purch).then(function (ok) { if (ok) po.apply(me, a); }); }; }
     var b = d.body && d.body.dataset || {}, pg = b.activePage || 'sale', nv = b.novaView || '';
-    var cs = curScope(); if (lastScope !== cs) { if (!mgrNow()) scKeep(cs); lastScope = cs; } else if (!mgrNow() && cs && !scOk(cs)) scDropAll(); /* R64: moving to another door drops every approval that was not given on it; the end of this door's 10 minutes locks all */
+    var cs = curScope(); if (lastScope !== cs) lastScope = cs; /* R65: a door's approval lives its full 10 minutes across moves between doors (every door still needs its own approval); a manual «قفل» and a reload drop all, the end of a door's time locks that door */
     var bl = blind(); d.documentElement.classList.toggle('nx-blind', bl);
     var lb = purchOpen() ? LB.purch : labelOf(pg, nv);
     if (lb && bl && !gating) { // not opened by a click we could catch (reload on the page, shortcut): back to the sale screen now, then ask
-      gating = 1; d.documentElement.classList.add('nx-gating');
+      gating = 1; gatingT = Date.now(); d.documentElement.classList.add('nx-gating');
       if (purchOpen()) { try { w.novaPurShell.close(); } catch (e) {} } else if (w.novaSwitchPage) w.novaSwitchPage('sale');
       askOwner(lb, 1).then(function (ok) { gating = 0; d.documentElement.classList.remove('nx-gating'); if (ok) { if (lb === LB.purch) { var pn = $('novaPurchasesNav'); if (pn) { byp = 1; try { pn.click(); } finally { byp = 0; } } } else if (w.novaSwitchPage) w.novaSwitchPage(pg, nv); } else sched(); });
     }
@@ -752,7 +753,7 @@
     adj: ['تسوية مخزون', 'Stock adjustment'], adjundo: ['تراجع عن تسوية (سطر عكسي)', 'Adjustment undone (reverse line)'], price: ['تعديل سعر صنف', 'Item price changed'], iedit: ['تعديل بيانات صنف', 'Item data changed'],
     icreate: ['إنشاء صنف + رصيد افتتاحي', 'Item created + opening stock'], iarch: ['أرشفة صنف', 'Item archived'], irest: ['استرجاع صنف من الأرشيف', 'Item restored from archive'],
     recall: ['سحب تشغيلة', 'Lot recalled'], unrecall: ['إلغاء سحب تشغيلة', 'Lot recall cancelled'], lotexp: ['تعديل صلاحية تشغيلة', 'Lot expiry changed'],
-    count: ['اعتماد جرد', 'Stock count committed'], impt: ['استيراد مخزون', 'Stock import'], expt: ['تصدير المخزون', 'Stock export'], iprint: ['طباعة باركود / ملصقات', 'Barcode / label print'], cname: ['تغيير اسم الصيدلي / المالك (الإعدادات)', 'Pharmacist / owner name changed (Settings)'], recv: ['استلام طلبية / قراءة فاتورة شراء', 'Order received / purchase invoice read'], ilim: ['تعديل حد تنبيه / مكان رف', 'Alert limit / shelf changed'], pset: ['تعديل بيانات الصيدلية (الإعدادات)', 'Pharmacy profile changed (Settings)']
+    count: ['اعتماد جرد', 'Stock count committed'], impt: ['استيراد مخزون', 'Stock import'], expt: ['تصدير المخزون', 'Stock export'], iprint: ['طباعة باركود / ملصقات', 'Barcode / label print'], cname: ['تغيير اسم الصيدلي / المالك (الإعدادات)', 'Pharmacist / owner name changed (Settings)'], recv: ['استلام طلبية / قراءة فاتورة شراء', 'Order received / purchase invoice read'], ilim: ['تعديل حد تنبيه / مكان رف', 'Alert limit / shelf changed'], pset: ['تعديل بيانات الصيدلية (الإعدادات)', 'Pharmacy profile changed (Settings)'], crlimit: ['تغيير حد ائتمان عميل', 'Customer credit limit changed']
   };
   var INVK = Object.keys(K63).concat(['open']);
   Object.keys(K63).forEach(function (k) { KIND[k] = K63[k]; });

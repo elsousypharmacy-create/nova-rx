@@ -81,6 +81,8 @@
     return String(v || '').slice(0, 40);
   }
 
+  /* R65: names of the staff who sold / received / returned / counted are outside the stock door: hidden until the accounts approval */
+  function outWho(x) { var v = whoOf(x); if (!v) return v; try { if (window.__nxK && window.__nxK.blind && window.__nxK.blind('reports')) return 'مخفي'; } catch (e) {} return v; }
   /* R63: the approver of the stock door (a typed name = unverified), the cashier and the owner-only cost */
   function KX() { return window.__nxK || null; }
   function appInfo() { try { var k = KX(), a = k && k.apOf ? k.apOf('products') : null; return a && a.n ? { n: String(a.n), u: !!a.u } : null; } catch (e) { return null; } }
@@ -301,7 +303,7 @@
             type: 'استلام',
             ref: refParts.join(' — ') || (r.id || '—'),
             qty: rQty,
-            by: whoOf(r)
+            by: outWho(r)
           });
         }
 
@@ -356,7 +358,7 @@
           type: 'بيع',
           ref: String(sRef),
           qty: -boxes,
-          by: whoOf(sale)
+          by: outWho(sale)
         });
       }
     }
@@ -392,7 +394,7 @@
           type: crLabel,
           ref: String(crRef),
           qty: rBoxes,
-          by: whoOf(ret) || whoOf(ret.approval)
+          by: outWho(ret) || outWho(ret.approval)
         });
       }
     }
@@ -510,7 +512,7 @@
         var q = toNumber(pl.qty, 0);
         if (!q) return;
         countInSum += q;
-        events.push({ ts: parseTimestamp(cs.closedAt || cs.lockedAt || cs.startedAt), type: 'جرد: زيادة', ref: (cs.plan.note || 'جرد') + (pl.lot ? ' — ' + pl.lot : ''), qty: q, by: whoOf(cs) });
+        events.push({ ts: parseTimestamp(cs.closedAt || cs.lockedAt || cs.startedAt), type: 'جرد: زيادة', ref: (cs.plan.note || 'جرد') + (pl.lot ? ' — ' + pl.lot : ''), qty: q, by: outWho(cs) });
       });
     });
 
@@ -926,7 +928,7 @@ function printItemCard(product, lots, timeline, totalOnHand) {
         var actCell = '—';
         if (lt.lot && lt.lot !== openLotCode && window.novaStock && typeof window.novaStock.recallLot === 'function') {
           actCell = lt.recalled
-            ? '<button type="button" class="btn btn-secondary nova-ic-lot-btn" data-ic-unrecall="' + esc(lt.lot) + '">إلغاء السحب</button>'
+            ? '<button type="button" class="btn btn-secondary nova-ic-lot-btn" data-ic-unrecall="' + esc(lt.lot) + '">إلغاء السحب</button><button type="button" class="btn btn-secondary nova-ic-lot-btn" data-ic-rlist="' + esc(lt.lot) + '">قايمة الاستدعاء</button>'
             : '<button type="button" class="btn btn-danger nova-ic-lot-btn" data-ic-recall="' + esc(lt.lot) + '">سحب تشغيلة</button>';
         }
         if (lt.lot && lt.lot !== openLotCode && !lt.unknownExpiry && lt.expiry) {
@@ -965,7 +967,7 @@ function printItemCard(product, lots, timeline, totalOnHand) {
           + '<td>' + esc(ev.ref) + '</td>'
           + '<td>' + esc(ev.by || '—') + '</td>'
           + '<td class="num ' + qtyCls + '">' + (ev.isEv ? '—' : esc(fmtSignedQty(ev.qty))) + '</td>'
-          + '<td class="num">' + esc(fmtQty(ev.balance)) + '</td>'
+          + '<td class="num">' + esc(stockUnk ? 'غير معروف' : fmtQty(ev.balance)) + '</td>'
           + '</tr>';
       }
       tlHtml += '</tbody></table></div>';
@@ -987,6 +989,15 @@ function printItemCard(product, lots, timeline, totalOnHand) {
       bannerHtml = '<div class="' + bCls + '" role="status">' + esc(state.banner.text) + '</div>';
     }
 
+    if (state.rlist) {
+      var rlOk = true; try { rlOk = !(KX() && KX().blind && KX().blind('reports')); } catch (eRl) {}
+      if (rlOk && window.novaStock && window.novaStock.recallCustomers) {
+        var rlr = window.novaStock.recallCustomers(state.key, state.rlist), rlh = '<div class="nova-ic-banner nova-ic-banner-ok" id="nova-ic-rlist" role="status"><strong>قايمة الاستدعاء — تشغيلة ' + esc(state.rlist) + '</strong>';
+        if (rlr.customers && rlr.customers.length) rlh += '<ul>' + rlr.customers.map(function (c) { return '<li>' + esc(c.name) + ' — <span dir="ltr">' + esc(c.phone) + '</span> (فاتورة ' + esc((c.invoices || []).join('، ')) + ')</li>'; }).join('') + '</ul>'; else rlh += '<div>مفيش عملاء برقم مسجل.</div>';
+        rlh += '<div>بدون اسم: ' + ((rlr.unreachable && rlr.unreachable.walkIn) || 0) + ' · اسم بدون رقم واضح: ' + ((rlr.unreachable && rlr.unreachable.noPhone) || 0) + '</div></div>';
+        bannerHtml += rlh;
+      } else { state.rlist = null; }
+    }
     var adjHtml = '';
     if (state.showAdjust) {
       var availLots = lots;
@@ -1186,6 +1197,8 @@ function printItemCard(product, lots, timeline, totalOnHand) {
       });
     }
 
+    var rlBtns = dlg.querySelectorAll('[data-ic-rlist]');
+    for (var rl = 0; rl < rlBtns.length; rl++) rlBtns[rl].addEventListener('click', function () { var lc = this.getAttribute('data-ic-rlist'); if (KX() && KX().door) KX().door('reports').then(function (ok) { if (ok) { state.rlist = lc; renderDialogContent(state); } }); });
     var showCostBtn = dlg.querySelector('[data-ic-act="show-cost"]');
     if (showCostBtn) showCostBtn.addEventListener('click', function () { if (KX() && KX().door) KX().door('reports').then(function (ok) { if (ok) renderDialogContent(state); }); });
     var hideCostBtn = dlg.querySelector('[data-ic-act="hide-cost"]');
@@ -1252,11 +1265,11 @@ function printItemCard(product, lots, timeline, totalOnHand) {
         var res = window.novaStock.recallLot(state.key, lotCode, why);
         if (!res || !res.ok) {
           state.banner = { type: 'err', text: 'تعذر سحب التشغيلة ' + lotCode + '.' };
-        } else if (res.customers && res.customers.length) {
-          var custList = res.customers.map(function (c) { return c.name + ' (' + c.phone + ')'; }).join('، ');
-          state.banner = { type: 'ok', text: 'تم سحب التشغيلة ' + lotCode + ' — عملاء للتواصل (' + res.customers.length + '): ' + custList };
-        } else if (res.unreachable && (res.unreachable.walkIn || res.unreachable.noPhone)) {
-          state.banner = { type: 'ok', text: 'تم سحب التشغيلة ' + lotCode + ' — لا يوجد عملاء برقم مسجل (بدون اسم: ' + (res.unreachable.walkIn || 0) + '، بدون رقم: ' + (res.unreachable.noPhone || 0) + ').' };
+        } else if ((res.customers && res.customers.length) || (res.unreachable && res.unreachable.noPhone)) {
+          var nCust = (res.customers ? res.customers.length : 0) + ((res.unreachable && res.unreachable.noPhone) || 0);
+          state.banner = { type: 'ok', text: 'تم سحب التشغيلة ' + lotCode + ' — ' + nCust + ' عميل اشتروا من التشغيلة دي. الأسماء والموبايلات في «قايمة الاستدعاء» بعد اعتماد الحسابات.' };
+        } else if (res.unreachable && res.unreachable.walkIn) {
+          state.banner = { type: 'ok', text: 'تم سحب التشغيلة ' + lotCode + ' — فيه مبيعات منها بدون اسم عميل (' + res.unreachable.walkIn + ').' };
         } else {
           state.banner = { type: 'ok', text: 'تم سحب التشغيلة ' + lotCode + ' — مفيش مبيعات متسجلة منها.' };
         }

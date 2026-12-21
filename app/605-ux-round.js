@@ -801,9 +801,9 @@
     var busy = nLines() > 0, k = (s ? s.number + '|' + money(s.total) : '-') + '|' + busy + '|' + en();
     b.disabled = !s; b.classList.toggle('nx-quiet', busy && !!s);
     if (b.__k === k) return; b.__k = k;
-    var no = s ? String(s.number || '').replace(/[<>&]/g, '') : '', amt = s ? money(s.total) + ' ' + T('ج.م', 'EGP') : '';
-    b.innerHTML = '<span class="nx-rc-t">' + T('إيصال آخر بيعة', 'Last sale receipt') + '</span>' + (s ? '<small class="nx-rc-s"><bdi dir="ltr">' + no + '</bdi> · <bdi dir="ltr">' + amt + '</bdi></small>' : '');
-    b.title = s ? T('إيصال آخر بيعة ' + no + ' بمبلغ ' + amt, 'Last sale ' + no + ', ' + amt) : T('لسه ما فيش بيع في الوردية دي', 'No sale yet');
+    var no = s ? String(s.number || '').replace(/[<>&]/g, '') : '';
+    b.innerHTML = '<span class="nx-rc-t">' + T('إيصال آخر بيعة', 'Last sale receipt') + '</span>' + (s ? '<small class="nx-rc-s"><bdi dir="ltr">' + no + '</bdi></small>' : '');
+    b.title = s ? T('إيصال آخر بيعة ' + no, 'Last sale ' + no) : T('لسه ما فيش بيع في الوردية دي', 'No sale yet');
     if (s) b.setAttribute('aria-label', b.title); else b.removeAttribute('aria-label');
   }
   function rcptOpen() { /* an old receipt opened while a new sale is being made must not be able to wipe that sale (F2 / F4 on the receipt would start a new invoice) */
@@ -1257,7 +1257,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb64r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb65r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

@@ -1,0 +1,116 @@
+  MEASURED customer created: true
+  MEASURED seeded sale: {"k":"6229900320002","lot":"LB"}
+  MEASURED recall confirm text: سحب التشغيلة LB؟ هتتعلّم مسحوبة وممنوع بيعها. عدد العملاء اللي اشتروا منها بيظهر، والأسماء والموبايلات في «قايمة الاستدعاء» بعد اعتماد الحسابات. تقدر تلغي السحب بعدين. أيوه، اسحب إلغاء
+PASS [item 1] the recall confirmation does not promise names/phones under the stock approval
+  MEASURED page text around recall:  طباعة الكارت أرشفة الصنف إغلاق تم سحب التشغيلة LB — 1 عميل اشتروا من التشغيلة دي. الأسماء والموبايلات في «قايمة الاستدعاء» بعد اعتماد الحسابات.
+PASS [item 1] the recall message shows a customer COUNT («1 عميل اشتروا من التشغيلة دي»)
+PASS [item 1] NO customer name and NO phone anywhere on the screen under the stock approval (page + toast + window)
+  MEASURED movement rows: التاريخ	النوع	المرجع	بواسطة	الكمية	الرصيد
+2026-12-21 00:54	سحب تشغيلة	تشغيلة LB: من «متاحة للبيع» إلى «مسحوبة — ممنوع بيعها» — السبب: تشغيلة مسحوبة من الشركة	منى علي · معتمد: هاني (غير متحقق)	—	19
+2026-12-21 00:54	بيع	R65-0001	مخفي	−1	19
+2026-12-21 00:54	رصيد افتتاحي/يدوي	بدون رصيد افتتاحي · السعر 30.00	مستخدم الجهاز ده	+20	20
+PASS [item 1] item movement: the sale row does not show the cashier/other staff name under the stock approval (shows «مخفي»)
+PASS [item 1] item movement: the customer is not named
+PASS [item 1] the recall list button exists on the recalled lot
+  MEASURED recall list asks: اعتماد صاحب / مدير — الحسابات «الحسابات» للمالك أو المدير بس، واعتمادها يفتح «الحسابات» لوحدها 10 دقايق (مش أي باب تاني). المعتمد لازم يكون شخص غير الكاشير الحا
+PASS [item 1] the full recall list asks the ACCOUNTS approval
+  MEASURED recall list block: قايمة الاستدعاء — تشغيلة LBعميل اختبار آر65 — 01012345678 (فاتورة R65-0001)بدون اسم: 0 · اسم بدون رقم واضح: 0
+  MEASURED stored customers: [["عميل اختبار آر65","01012345678"]]
+PASS [item 1] after the accounts approval the list shows the name and the phone
+  MEASURED tab count: 1
+  MEASURED click 1: {"asked":true,"askTxt":"اعتماد صاحب / مدير — العملاء والمديونيات «العملاء والمديونيات» للمالك أو المدير بس، واعتمادها يفتح «العملاء والمديونيات» لوحدها 10 دقايق (مش أي باب تاني). المعت","page":"reports"}
+PASS [item 2] one click on the tab does something visible (asks its approval or opens the page)
+  MEASURED customers page: {"pg":"customers","txt":"الفواتير العملاء إجمالي المديونية 0.00 ج.م تصفية الكل 1 مدينون 0 متأخرون 0 طلبات العملاء ← سجل النشاط إضافة عميل استيراد عملاء رجوع للبيع العملاءi عملاء هذا الجهاز؛ تذكير إعادة الصرف بعد 30 يومًا من آخر صرف مسجّل، وليس وصفة أو موافقة للصرف. الاسم الهاتف المديونية عميل اختبار آر65 01012345678 0.00 ج.م ","rows":1}
+PASS [item 2] the customers page opens with a real customers list (names + debts column)
+  MEASURED credit-limit section: {"edit":1,"dlg":false}
+PASS [item 2] the customer window has the credit-limit edit button
+  MEASURED limit save asks: {"a1":false,"asked1":"","form":true}
+PASS [item 2] saving a credit limit asks for approval before anything is saved
+PASS [item 2] then it asks a written reason
+PASS [item 2] a one-letter reason is refused
+  MEASURED limit label/log: {"lbl1":"7,777.00 ج.م","cl":{"at":"2026-12-21T00:55:12.201Z","by":"منى علي","kind":"crlimit","ref":"عميل عميل اختبار آر65","amount":null,"note":"","ap":"هاني","unv":true,"why":"رفع الحد بطلب العميل المنتظم","chg":"حد الائتمان: من «بدون حد» إلى «7,777.00 ج.م»","key":""}}
+PASS [item 2] the credit limit changed only after approval + reason
+PASS [item 2] logged: who changed it + who approved + reason + before → after
+  MEASURED export button: {"r":[1175.7,192,182.5,44],"hit":true,"txt":"تصدير المخزون (بدون تكلفة)"}
+PASS [item 3] the stock-management menu has a clear «تصدير المخزون (بدون تكلفة)» button, whole inside the screen and clickable
+  MEASURED download: nova-rx-stock-no-cost-2026-12-21.csv
+  MEASURED stock export header: ﻿"الصنف","الباركود","التشغيلة","الصلاحية","الكمية","سعر البيع"
+  MEASURED stock export row 1: "[اختبار] بانادول 500 مجم 20 قرص","	6229900360001","PA","2028-01-25","40","25"
+PASS [item 3] file downloaded; header has NO cost column; rows have no cost value
+PASS [item 3] the export is logged (cashier + stock approver)
+  MEASURED accounts export header: ﻿"الصنف","الباركود","التشغيلة","الصلاحية","الكمية","تكلفة العلبة","قيمة التكلفة","سعر البيع"
+  MEASURED accounts export label: المخزون (بالتكلفة)
+PASS [item 3] the accounts export (with cost) still downloads and HAS the cost column
+PASS [item 3] the two files differ exactly by the cost column
+  MEASURED open-approval lines in the whole log: 10
+  MEASURED stock log: {"n":20,"scrollTop":0,"h":"سجل المخزون","first":[["21/12/2026 00:55","منى علي","اعتماد فتح باب (لنطاقه بس 10 دقايق)","المخزون اعتمد: هاني (غير متحقق منه) نطاق: products","—"],["21/12/2026 00:55","منى علي","تصدير المخزون","تصدير المخزون (بدون تكلفة) اعتمد: هاني (غير متحقق منه) ملف المخزون: الصنف، الباركود، التشغيلة، الصلاحية، الكمية، سعر البيع (من غير أي تكلفة)","—"],["21/12/2026 00:55","منى علي","اعتماد فتح باب (لنطاقه بس 10 دقايق)","المخزون اعتمد: هاني (غير متحقق منه) نطاق: products","—"]],"btns":["إغلاق"]}
+  MEASURED kinds shown: ["اعتماد فتح باب (لنطاقه بس 10 دقايق)","تصدير المخزون","سحب تشغيلة","إنشاء صنف + رصيد افتتاحي"]
+  MEASURED approval lines in the stock log: ["المخزون اعتمد: هاني (غير متحقق منه) نطاق: products","المخزون اعتمد: هاني (غير متحقق منه) نطاق: products","المخزون اعتمد: هاني (غير متحقق منه) نطاق: products"]
+PASS [item 4] after accounts + settings approvals the stock log has NO non-stock approval line (accounts/settings/customers/delivery…)
+PASS [item 4] opens at the TOP (scrollTop 0)
+  MEASURED first/last time cells: ["21/12/2026 00:55","21/12/2026 00:54"]
+PASS [item 4] newest first: the first row is the newest stock event
+PASS [item 4] read-only: no undo/restore button inside the stock log
+  MEASURED invoices tab asks: اعتماد صاحب / مدير — قائمة الفواتير «قائمة الفواتير» للمالك أو المدير بس، واعتمادها يفتح «قائمة الفواتير» لوحدها 10 دقايق (مش أي باب تاني). المعتمد لازم يكون شخ
+  MEASURED accounts rail has the full activity log button: 1
+PASS [item 4] the full activity log button lives inside Accounts
+  MEASURED scopes in the FULL log: ["invoices","products","settings","reports","customers"]
+PASS [item 4] the full log still has the approval lines of every door (nothing deleted from the record)
+  MEASURED badge rect (no search): [493.3,46,166,44]
+  MEASURED badge text: مكرر محتمل
+2
+PASS [item 5] the duplicates badge exists on the stock page
+  MEASURED modal: {"t":"مكرر محتمل (2) للمراجعة فقط: الدمج مش متاح لأنه بيغيّر حركة المخزون وسجل المبيعات ومفيش تراجع آمن عنه على الجهاز. افتح الصنف المكرر وأرشفه باعتماد وسبب (بيرجع من «مؤرشف»). نفس الاسم والعبوة فين بيبي (5) (FINE BABY (5)) بدون باركود · 250.00 ج.م افتح الصنف فين بيبي 5 (FINE BABY 5) بدون باركود · 420.00","btns":["افتح الصنف","افتح الصنف","افتح الصنف","افتح الصنف","رجوع"]}
+PASS [item 5] one click opens the duplicates review (groups listed)
+PASS [item 5] review only: no merge/delete button
+  MEASURED badge rect with search / cleared: [[493.3,46,166,44],[493.3,46,166,44]]
+PASS [item 5] the badge does not vanish when the search is typed or cleared
+PASS [item 5] it stays fixed in place (same rect before, during, after the search; max delta ≤ 1px)
+PASS [item 5] it still opens after the search was cleared (second click)
+PASS [item 5] each group has an «افتح الصنف» review action
+PASS [item 5] the open action shows the item card (review, not merge)
+  MEASURED log lines added by the review itself: 0
+  MEASURED menu: {"rect":[360,141,1200,100],"wrap":true,"vw":1920,"vh":959}
+  MEASURED items: ["الجرد [1482.3,146,68.7,44] hit=true","الحدود ومكان الرف [1322.7,146,155.6,44] hit=true","الباركود [1232.8,146,86,44] hit=true","ملصقات الرف [1105.8,146,123,44] hit=true","دفتر المراقبة [984.8,146,116.9,44] hit=true","استيراد أصناف [737.8,146,124.6,44] hit=true","قراءة فاتورة مشتريات [561.6,146,172.2,44] hit=true","مؤرشف (0) [1466.1,192,84.9,44] hit=true","سجل المخزون [1362.2,192,100,44] hit=true","تصدير المخزون (بدون تكلفة) [1175.7,192,182.5,44] hit=true"]
+PASS [item 6] the menu has its items (log, count, limits, export, archive…)
+PASS [item 6] EVERY item is fully inside the screen (left≥0, right≤width, bottom≤height)
+PASS [item 6] every item is reachable by mouse (elementFromPoint hits it)
+PASS [item 6] «سجل المخزون» is visible and inside
+PASS [item 6] «الجرد» is visible and inside
+PASS [item 6] «حدود» is visible and inside
+  MEASURED chip at approval: معتمد: هاني غير متحقق · المخزون · 9:57 قفل
+  MEASURED after delivery → sale → stock: {"asked":false,"scopes":"products","chip":"معتمد: هاني غير متحقق · المخزون · 9:53 قفل"}
+PASS [item 7] stock approval → delivery → sale → back to stock: NO new approval request
+  MEASURED counter seconds: [597,593]
+PASS [item 7] the counter is truthful: still counting down from the same approval (not reset to 10:00)
+PASS [item 7] a DIFFERENT door (accounts) still asks its own approval
+PASS [item 7] and the stock approval still alive after cancelling the other door
+PASS [item 7] at expiry the stock door locks (truthful end)
+  MEASURED button before any sale: إيصال آخر بيعة R65-0001
+  MEASURED button text: [{"t":"إيصال آخر بيعة R65-SMALL","title":"إيصال آخر بيعة R65-SMALL"},{"t":"إيصال آخر بيعة R65-BIG","title":"إيصال آخر بيعة R65-BIG"}]
+  MEASURED rects none/small/big: [[1475,759,395,55],[1475,759,395,55],[1475,759,395,55]]
+PASS [item 8] the button shows the receipt NUMBER only: no amount, no currency
+PASS [item 8] zero layout movement between a small and a huge amount (every sale-bar rect identical)
+PASS [item 8] the neighbours do not move when the first sale appears
+  MEASURED sale search «زيرتك»: «زيرتك» — 2 صنف زيرتك قريب R65 علبة قرب يخلص (5) 30.00 ج.م متوفر 5 قرب الانتهاء · 30/01/2027 (40 يوم) زيرتك منتهي R65 علبة نفد — صفر في المخزونبدائلسجّل نقص 30.00 ج.م منتهي الصلاحية مش هيتباع الصنف ده مش متاح ومفيش له بيانات مادة فعالة، فمفيش بدائل أعرضها. تقدر تسجّله نقص. سجّل نقص
+PASS [item 9] (a) the near-expiry item with stock appears in the sale search WITH the near-expiry warning
+PASS [item 9] (a) the expired item does not appear as sellable (stays hidden/blocked)
+  MEASURED no-results dropdown: {"txt":"لا توجد منتجات مطابقة \"صنفغيرموجودتماما\". مفيش دواء بالاسم ده، ومفيش بيانات مادة فعالة للصنف ده علشان نعرض له بدائل. تقدر تسجّله نقص. سجّل نقص","nodata":[556,293.6,868,43.8],"short":[934,347.3,112,55],"clipped":false,"cs":"visible"}
+PASS [item 9] (d) the sale-search dropdown text is full (not clipped, not overlapped by the shortage row)
+  MEASURED price-date strip count (home/search/back): [1,1,1]
+PASS [item 9] (c) «آخر تحديث للأسعار» appears once (home, search, return)
+PASS [item 9] (e) the add-item window opens
+  MEASURED create without expiry: {"err":"الصلاحية إجبارية مع الرصيد الافتتاحي: اكتب تاريخ الصلاحية.","made":false}
+PASS [item 9] (e) opening balance with NO expiry date is refused with a clear message and nothing is created
+PASS [item 9] (e) the same item with an expiry month is created
+  MEASURED unknown item window: فين بيبي (4) (FINE BABY (4)) الباركود: 60026863 السعر: 371.00 ج.م الرصيد: غير معروف أقرب صلاحية: مش معروفة الرصيد ده مش متسجل بتشغيلات صنف مراقب (جدول) تعديل الصنف التشغيلات مفيش تشغيلات مسجلة للصنف ده. حركة الصنف التاريخ النوع المرجع بواسطة الكمية الرصيد 2026-12-21 00:57 تعديل سعر صنف السعر: من «370.00» إلى «371.00» — السبب: تصحيح سعر لاختبار الرصيد غير المعروف منى علي · معتمد: هاني (غير متحقق) — غير معروف عدّل الكمية طباعة الكارت أرشفة الصنف إغلاق
+  MEASURED unknown-balance movement rows: ["التاريخ\tالنوع\tالمرجع\tبواسطة\tالكمية\tالرصيد","2026-12-21 00:57\tتعديل سعر صنف\tالسعر: من «370.00» إلى «371.00» — السبب: تصحيح سعر لاختبار الرصيد غير المعروف\tمنى علي · معتمد: هاني (غير متحقق)\t—\tغير معروف"]
+PASS [item 9] (f) the movement «الرصيد» column of an unknown-balance item says «غير معروف», never 0
+  MEASURED count card, no open count: ["ابدأ جرد جديد"]
+PASS [item 9] (b) with no open count the button says «ابدأ جرد جديد»
+  MEASURED count card, open count: {"lab1":["كمّل الجرد المفتوح","ابدأ جرد جديد (يلغي المفتوح)","إلغاء الجرد"],"steps":"١ فيه جرد مفتوح — اضغط «كمّل الجرد المفتوح» وكمّل العدّ. ٢ قارن اللي عدّيته بالرصيد في البرنامج. ٣ أكّد الفروق — بتتسجل وبتتصلّح بعد التأكيد."}
+PASS [item 9] (b) with an open count the main button says «كمّل الجرد المفتوح» and the label matches the action (it continues the open count)
+PASS [item 9] (b) starting a NEW count is a separate explicit button
+PASS [item 9] (b) the step text no longer says «ابدأ جرد جديد» while a count is open
+console errors: []
+ALL PASS 61

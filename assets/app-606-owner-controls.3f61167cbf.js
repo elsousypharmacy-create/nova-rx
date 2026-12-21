@@ -66,7 +66,7 @@ function fmtAt(iso) { try { return w.NovaFmt.formatDateTime(new Date(iso)); } ca
 function openLog(only) {
 if ($('nxActLog')) return;
 var prev = d.activeElement, a = J(AK, []); if (!Array.isArray(a)) a = [];
-if (only === 'inv') a = a.filter(function (r) { return INVK.indexOf(r.kind) >= 0; });
+if (only === 'inv') a = a.filter(function (r) { return (INVK.indexOf(r.kind) >= 0 && r.kind !== 'open' && r.kind !== 'crlimit' && r.kind !== 'cname' && r.kind !== 'pset' && (r.kind !== 'expt' || /بدون تكلفة|no cost/i.test(r.ref || ''))) || (r.kind === 'open' && /(نطاق|scope): products/.test(r.note || '')); });
 var ov = d.createElement('div'); ov.id = 'nxActLog'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nxActLogT'); ov.dir = en() ? 'ltr' : 'rtl';
 var rows = a.slice(0, 200).map(function (r) {
 var kk = KIND[r.kind] || [r.kind, r.kind];
@@ -93,7 +93,7 @@ else if (rs === 'ok') openLog(); else if (tt) tt(T('تعذر التراجع.', '
 }
 });
 d.addEventListener('keydown', onKey, true);
-ov.querySelector('[data-al-x]').focus();
+try { ov.querySelector('[data-al-x]').focus({ preventScroll: true }); } catch (e) { ov.querySelector('[data-al-x]').focus(); } var bdy = ov.querySelector('.nx-al-body'); if (bdy) bdy.scrollTop = 0; ov.scrollTop = 0;
 }
 function logButton() {
 var acts = d.querySelector('#novaPageView .nx-rail .nx-acts'); if (!acts || $('nxActLogBtn')) return;
@@ -384,7 +384,7 @@ if (s.credit > 0 && s.debtAfter != null && chRow) { var dd = d.createElement('di
 var bn = doc.querySelector('.nova-receipt-copy'); if (bn) bn.textContent = T('نسخة معاد طباعتها — COPY', 'Re-printed copy — COPY') + (/#\s*\d+/.test(bn.textContent) ? ' ' + /#\s*\d+/.exec(bn.textContent)[0] : '');
 }
 
-var gating = 0;
+var gating = 0, gatingT = 0;
 function askOwner(what, entry, scope) {
 scope = scope || scopeOfLb(what) || 'shift';
 if (!blind(scope)) return Promise.resolve(true);
@@ -403,24 +403,25 @@ function purchOpen() { try { return !!(w.novaPurShell && w.novaPurShell.isOpen &
 var byp = 0;
 w.addEventListener('click', function (e) {
 if (byp) return;
+if (gating && Date.now() - gatingT > 1500 && !d.getElementById('novaSaleApproval')) gating = 0;
 var th = e.target && e.target.closest && e.target.closest('[data-held-delete],[data-rail-delete]'); if (th) { if (!blind()) return; e.preventDefault(); e.stopImmediatePropagation(); heldAsk(th); return; }
 var t = e.target && e.target.closest && e.target.closest('[data-page],[data-tool-go],[data-shift-back],#nxInvBtn,#novaPurchasesNav,#nxAbBackup,#nxAbExport,#novaWaBtn,#novaInboxTab,#novaWaNavTab,[data-inv-tool],.inv-go-receive,.nx-rep-link'); if (!t || t.getAttribute('aria-disabled') === 'true') return;
 var isRep = t.classList.contains('nx-rep-link'); if (isRep && !/العملاء|Customers/.test(t.textContent)) return;
 var lb = isRep ? LB.customers : t.hasAttribute('data-inv-tool') ? LB.tools : t.classList.contains('inv-go-receive') ? LB.receiving : /^(novaWaBtn|novaInboxTab|novaWaNavTab)$/.test(t.id) ? LB.inbox : /^nxAb/.test(t.id) ? LB.backup : t.id === 'novaPurchasesNav' ? LB.purch : t.id === 'nxInvBtn' ? LB.invoices : t.hasAttribute('data-shift-back') ? LB.reports : t.hasAttribute('data-tool-go') ? (/Staff/i.test(t.getAttribute('data-tool-go')) ? LB.staff : LB.tools) : (t.getAttribute('data-page') === 'shift' ? null : labelOf(t.getAttribute('data-page'), ''));
-if (isRep) { e.preventDefault(); e.stopImmediatePropagation(); var goC = function () { if (w.novaSwitchPage) w.novaSwitchPage('customers'); }; if (!blind('customers')) { goC(); return; } if (gating) return; gating = 1; askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) goC(); }); return; }
+if (isRep) { e.preventDefault(); e.stopImmediatePropagation(); var goC = function () { if (w.novaSwitchPage) w.novaSwitchPage('customers'); }; if (!blind('customers')) { goC(); return; } if (gating) return; gating = 1; gatingT = Date.now(); askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) goC(); }); return; }
 if (!lb || !blind(scopeOfLb(lb) || 'shift')) return;
 e.preventDefault(); e.stopImmediatePropagation();
-if (gating) return; gating = 1;
+if (gating) return; gating = 1; gatingT = Date.now();
 askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) { byp = 1; try { t.click(); } finally { byp = 0; } } });
 }, true);
 function gatePage() {
 if (w.novaPurShell && !w.novaPurShell.__nx33) { w.novaPurShell.__nx33 = 1; var po = w.novaPurShell.open; w.novaPurShell.open = function (h) { var me = this, a = arguments; if (!blind('purch')) return po.apply(me, a); askOwner(LB.purch).then(function (ok) { if (ok) po.apply(me, a); }); }; }
 var b = d.body && d.body.dataset || {}, pg = b.activePage || 'sale', nv = b.novaView || '';
-var cs = curScope(); if (lastScope !== cs) { if (!mgrNow()) scKeep(cs); lastScope = cs; } else if (!mgrNow() && cs && !scOk(cs)) scDropAll();
+var cs = curScope(); if (lastScope !== cs) lastScope = cs;
 var bl = blind(); d.documentElement.classList.toggle('nx-blind', bl);
 var lb = purchOpen() ? LB.purch : labelOf(pg, nv);
 if (lb && bl && !gating) {
-gating = 1; d.documentElement.classList.add('nx-gating');
+gating = 1; gatingT = Date.now(); d.documentElement.classList.add('nx-gating');
 if (purchOpen()) { try { w.novaPurShell.close(); } catch (e) {} } else if (w.novaSwitchPage) w.novaSwitchPage('sale');
 askOwner(lb, 1).then(function (ok) { gating = 0; d.documentElement.classList.remove('nx-gating'); if (ok) { if (lb === LB.purch) { var pn = $('novaPurchasesNav'); if (pn) { byp = 1; try { pn.click(); } finally { byp = 0; } } } else if (w.novaSwitchPage) w.novaSwitchPage(pg, nv); } else sched(); });
 }
@@ -715,7 +716,7 @@ var K63 = {
 adj: ['تسوية مخزون', 'Stock adjustment'], adjundo: ['تراجع عن تسوية (سطر عكسي)', 'Adjustment undone (reverse line)'], price: ['تعديل سعر صنف', 'Item price changed'], iedit: ['تعديل بيانات صنف', 'Item data changed'],
 icreate: ['إنشاء صنف + رصيد افتتاحي', 'Item created + opening stock'], iarch: ['أرشفة صنف', 'Item archived'], irest: ['استرجاع صنف من الأرشيف', 'Item restored from archive'],
 recall: ['سحب تشغيلة', 'Lot recalled'], unrecall: ['إلغاء سحب تشغيلة', 'Lot recall cancelled'], lotexp: ['تعديل صلاحية تشغيلة', 'Lot expiry changed'],
-count: ['اعتماد جرد', 'Stock count committed'], impt: ['استيراد مخزون', 'Stock import'], expt: ['تصدير المخزون', 'Stock export'], iprint: ['طباعة باركود / ملصقات', 'Barcode / label print'], cname: ['تغيير اسم الصيدلي / المالك (الإعدادات)', 'Pharmacist / owner name changed (Settings)'], recv: ['استلام طلبية / قراءة فاتورة شراء', 'Order received / purchase invoice read'], ilim: ['تعديل حد تنبيه / مكان رف', 'Alert limit / shelf changed'], pset: ['تعديل بيانات الصيدلية (الإعدادات)', 'Pharmacy profile changed (Settings)']
+count: ['اعتماد جرد', 'Stock count committed'], impt: ['استيراد مخزون', 'Stock import'], expt: ['تصدير المخزون', 'Stock export'], iprint: ['طباعة باركود / ملصقات', 'Barcode / label print'], cname: ['تغيير اسم الصيدلي / المالك (الإعدادات)', 'Pharmacist / owner name changed (Settings)'], recv: ['استلام طلبية / قراءة فاتورة شراء', 'Order received / purchase invoice read'], ilim: ['تعديل حد تنبيه / مكان رف', 'Alert limit / shelf changed'], pset: ['تعديل بيانات الصيدلية (الإعدادات)', 'Pharmacy profile changed (Settings)'], crlimit: ['تغيير حد ائتمان عميل', 'Customer credit limit changed']
 };
 var INVK = Object.keys(K63).concat(['open']);
 Object.keys(K63).forEach(function (k) { KIND[k] = K63[k]; });
