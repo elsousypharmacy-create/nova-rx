@@ -270,7 +270,7 @@ return null;
 const EMPTY_SET = new Set();
 const createCatalogIndex = list => {
 const products = Array.isArray(list) ? list : [];
-const postings = new Map(), barcodes = new Map(), codes = new Map(), byLength = new Map(), meta = new Array(products.length), bList = [];
+const postings = new Map(), barcodes = new Map(), codes = new Map(), byLength = new Map(), meta = new Array(products.length), bList = []; const altM = {}; try { for (const a of JSON.parse(localStorage.getItem('nova-rx-alt-barcodes') || '[]')) if (a && a.code && a.itemKey) (altM[a.itemKey] = altM[a.itemKey] || []).push(a.code); } catch (e) {}
 for (let i = 0; i < products.length; i++) {
 const p = products[i];
 if (!p.name && (p.nameAr || p.nameEn)) p.name = p.nameAr && p.nameEn ? p.nameAr + " (" + p.nameEn + ")" : (p.nameAr || p.nameEn);
@@ -286,7 +286,7 @@ const packNums = pm ? new Set(pm) : EMPTY_SET;
 if (sm) for (const n of strengthNums) toks.add(n);
 if (pm) for (const n of packNums) toks.add(n);
 for (const t of toks) { let a = postings.get(t); if (!a) { a = []; postings.set(t, a); } a.push(i); }
-for (const rawB of [p.barcode, p.gtin, ...(Array.isArray(p.barcodes) ? p.barcodes : [])].filter(Boolean)) {
+for (const rawB of [p.barcode, p.gtin, ...(Array.isArray(p.barcodes) ? p.barcodes : []), ...(altM[String(p.id)] || [])].filter(Boolean)) {
 const nb = normCode(rawB);
 if (nb) { if (!barcodes.has(nb)) barcodes.set(nb, i); bList.push([nb, i]); }
 }

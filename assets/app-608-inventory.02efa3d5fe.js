@@ -332,10 +332,12 @@ function placeMenu() {
 layMenu(); var rail = d.querySelector('.inv-rail'), b = $('nxMgBtn'), mg = $('novaInvMg'); if (!rail || !b || !mg || !rail.classList.contains('nx-mg-open')) return;
 var rr = rail.getBoundingClientRect(), br = b.getBoundingClientRect();
 var hd = d.querySelector('#novaRows') && d.querySelector('#novaRows').closest('table'), th = hd && hd.tHead, hr = th ? th.getBoundingClientRect() : null;
+var sp0 = $('nxMgPush'), spH = sp0 ? sp0.offsetHeight : 0; if (hr) hr = { top: hr.top - spH, height: hr.height };
 mg.style.setProperty('--nx-mt', Math.round(hr ? hr.top - rr.top : rr.height + 4) + 'px'); mg.style.setProperty('--nx-mh', (hr ? Math.min(Math.round(hr.height), 44) : 48) + 'px'); mg.style.setProperty('--nx-mr', Math.max(0, Math.round(rr.right - br.right)) + 'px'); mg.style.setProperty('--nx-mw', Math.round(br.width) + 'px');
 var ul = mg.querySelector('.inv-links'); if (ul) { mg.classList.remove('nx-mg-wrap'); if (ul.scrollWidth > ul.clientWidth + 1) mg.classList.add('nx-mg-wrap'); }
+var tw = d.querySelector('.nova-tbl-scroll'), mh = Math.round(mg.getBoundingClientRect().height); if (tw && tw.parentNode && mh > 0) { var sp = $('nxMgPush'); if (!sp) { sp = d.createElement('div'); sp.id = 'nxMgPush'; sp.setAttribute('aria-hidden', 'true'); sp.style.cssText = 'flex:none;width:100%;pointer-events:none'; tw.parentNode.insertBefore(sp, tw); } var want = (hr ? Math.max(0, Math.round(mg.getBoundingClientRect().bottom - (hr.top))) : mh) + 6 - 0; if (Math.abs(sp.offsetHeight - want) > 1) sp.style.height = want + 'px'; }
 }
-function menuOpen(on) { var rail = d.querySelector('.inv-rail'); if (!rail) return; var was = rail.classList.contains('nx-mg-open'), ae = d.activeElement, inside = !!(ae && ae.closest && ae.closest('.inv-rail .inv-mg')); rail.classList.toggle('nx-mg-open', !!on); var b = $('nxMgBtn'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) placeMenu(); else if (was && b && (inside || (ae && ae.id === 'nxMgBtn') || ae === d.body) && b.getClientRects().length) { try { b.focus({ preventScroll: true }); } catch (e) {} } }
+function menuOpen(on) { var rail = d.querySelector('.inv-rail'); if (!rail) return; var was = rail.classList.contains('nx-mg-open'), ae = d.activeElement, inside = !!(ae && ae.closest && ae.closest('.inv-rail .inv-mg')); rail.classList.toggle('nx-mg-open', !!on); if (!on) { var sp1 = $('nxMgPush'); if (sp1) sp1.remove(); } var b = $('nxMgBtn'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) placeMenu(); else if (was && b && (inside || (ae && ae.id === 'nxMgBtn') || ae === d.body) && b.getClientRects().length) { try { b.focus({ preventScroll: true }); } catch (e) {} } }
 w.addEventListener('resize', function () { if (d.querySelector('.inv-rail.nx-mg-open')) placeMenu(); });
 d.addEventListener('input', function (e) { var r = e.target && e.target.id === 'novaFilter' && d.querySelector('.inv-rail'); if (r && r.__q60) { try { sessionStorage.setItem('nx-q', String(e.target.value || '')); } catch (x) {} } }, true);
 
@@ -470,7 +472,7 @@ function colPass() {
 var th = [].slice.call(d.querySelectorAll('.nova-prod-panel thead th')), rows = [].slice.call(d.querySelectorAll('#novaRows tr')); if (th.length < 6) return;
 var tbl = th[0].closest('table'), tw = tbl ? tbl.getBoundingClientRect().width : 0; if (!tw) return;
 if (Math.abs(tw - colTW) > 2) { colTW = tw; colSig = ''; }
-var sig = rows.length + '|' + Math.round(tw) + '|' + colFrozen; if (sig === colSig && th[0].style.width) return; colSig = sig;
+var sig = rows.length + '|' + Math.round(tw) + '|' + colFrozen + '|' + th.length + '|' + w.innerWidth; if (sig === colSig && th[0].style.width) return; colSig = sig;
 var cs = getComputedStyle(th[1]), hpad = 16;
 var hw = th.slice(1).map(function (h) { var hb = h.querySelector('.nova-sort-btn'); var hc = getComputedStyle(h), tc = d.createElement('canvas').getContext('2d'); tc.font = '800 ' + hc.fontSize + ' ' + hc.fontFamily; return tc.measureText(h.textContent.trim()).width + (hb ? 24 : 0) + hpad; });
 if (!colFrozen && !colCalT && rows.length > 4) { var fr = textRows(rows); if (fr.length > 4) { var T = [[], [], [], [], [], []]; fr.forEach(function (r) { [].forEach.call(r.children, function (c, i) { var x = txExt(c); if (x) T[i].push(x[1] - x[0]); }); }); colT = T.map(function (a, i) { return Math.max(medOf(a), colFlr[i]); }); var nn0 = nameNom(); if (nn0) colT[0] = nn0; colCalT = setTimeout(function () { colCalT = 0; colCal(); }, 250); } }
@@ -483,6 +485,10 @@ var out = wd(0), tot = sm(out);
 out[1] = Math.max(out[1], 140); tot = sm(out);
 if (tot < TWt) { out[0] += TWt - tot; tot = TWt; }
 if (tot > av) { var f = av / tot; out = out.map(function (x) { return x * f; }); tot = av; }
+var exN = th.length - 6;
+if (exN > 0) { var XW = 92, hid3 = !th[3].getClientRects().length; if (hid3) out[3] = 0; var excess = sm(out) + exN * XW - tot;
+if (excess > 0) { var fl = [220, 90, 60, hid3 ? 0 : 60, 70, 110], room = out.map(function (v, i) { return Math.max(0, v - fl[i]); }), rs = sm(room); out = rs >= excess ? out.map(function (v, i) { return v - room[i] * excess / rs; }) : out.map(function (v) { return v * (tot - exN * XW) / sm(out); }); }
+else out[0] += -excess; }
 tot = Math.round(tot); if (view) view.style.setProperty('--nx-w', tot + 'px'); d.documentElement.style.setProperty('--nx-cw', tot + 'px');
 out.forEach(function (v, i) { th[i].style.setProperty('width', (v / tot * 100).toFixed(2) + '%', 'important'); });
 }
@@ -490,10 +496,10 @@ CSS += '#nxSortHint{position:absolute;z-index:3;box-sizing:border-box;height:30p
 function navPass(on) { var de = d.documentElement, ok = !!(on && w.innerWidth >= 1200); if (de.classList.contains('nx-nav54') !== ok) de.classList.toggle('nx-nav54', ok); }
 w.addEventListener('resize', function () { sched(); });
 var totals = {};
-var stkG1 = 3, stkG2 = 6, stkKey = '';
+var stkG1 = 3, stkG2 = 6, stkKey = '', stkBad = 0, stkBt = 0;
 function stickPass() {
 var v = $('novaPageView'), rail = v && v.querySelector('.inv-rail'), hdr = v && v.querySelector(':scope>.nova-page-header'), tb = v && v.querySelector('.nova-prod-panel table'); if (!v || !rail || !hdr || !tb) return;
-var hH = hdr.offsetHeight, rH = rail.offsetHeight, key = hH + '|' + rH + '|' + innerWidth;
+var xs = $('nxX'), hH = hdr.offsetHeight, rH = rail.offsetHeight, key = hH + '|' + rH + '|' + innerWidth + '|' + (xs ? xs.offsetHeight : 0) ;
 if (key !== stkKey && v.scrollTop < 1 && rH > 0 && !rail.classList.contains('nx-mg-open')) {
 v.style.setProperty('--nx-rt', '0px'); v.style.setProperty('--nx-sh', '0px');
 var rr = rail.getBoundingClientRect(); stkG1 = Math.max(0, Math.round(rr.top - hdr.getBoundingClientRect().bottom)); stkG2 = Math.max(0, Math.round((tb.querySelector('thead') || tb).getBoundingClientRect().top - rr.bottom)); stkKey = key;
@@ -501,6 +507,7 @@ var rr = rail.getBoundingClientRect(); stkG1 = Math.max(0, Math.round(rr.top - h
 var rt = Math.round(hH + stkG1), sh = rt + Math.round(rH) + stkG2;
 if (v.style.getPropertyValue('--nx-rt') !== rt + 'px') v.style.setProperty('--nx-rt', rt + 'px');
 if (v.style.getPropertyValue('--nx-sh') !== sh + 'px') v.style.setProperty('--nx-sh', sh + 'px');
+if (v.scrollTop < 1 && rH > 0 && !rail.classList.contains('nx-mg-open')) { var th0 = tb.querySelector('thead'); if (th0 && th0.getBoundingClientRect().top - tb.getBoundingClientRect().top > 2) { if (stkBad < 20 && Date.now() - stkBt > 300) { stkBad++; stkBt = Date.now(); stkKey = ''; } } else stkBad = 0; }
 }
 function railPass() {
 var rail = d.querySelector('.inv-rail'), tb = d.querySelector('.nova-inv-tools'), flt = $('novaFilter'); if (!rail) return;
@@ -781,7 +788,7 @@ ls.innerHTML = '<div><small>' + T('آخر جرد', 'Last count') + '</small><b>'
 + '<div><small>' + T('أصناف اتعدّت', 'Items counted') + '</small><b dir="ltr">' + (last ? items : '—') + '</b><span>' + T('في آخر جرد', 'in the last count') + '</span></div>'
 + '<div><small>' + T('فرق التكلفة', 'Cost difference') + '</small><b dir="ltr">' + (last && net != null ? (costOn() ? (net > 0 ? '+' : '') + net : T('مخفي', 'Hidden')) : '—') + '</b><span>' + (last ? (costOn() ? T('ج.م', 'EGP') : T('بيظهر باعتماد الحسابات', 'shown with the accounts approval')) : T('هيظهر بعد أول جرد', 'shown after the first count')) + '</span></div>';
 var rep = sec.querySelector('.nsc-reports'), st = d.createElement('div'); st.className = 'nx-steps';
-st.innerHTML = T('<span><b>١</b> اضغط «ابدأ جرد جديد» وعدّ الرف بإيدك.</span><span><b>٢</b> قارن اللي عدّيته بالرصيد في البرنامج.</span><span><b>٣</b> أكّد الفروق — بتتسجل وبتتصلّح بعد التأكيد.</span>', '<span><b>1</b> Press «Start a new count» and count the shelf by hand.</span><span><b>2</b> Compare with the stock in the program.</span><span><b>3</b> Confirm the differences — they are recorded and fixed after you confirm.</span>');
+st.innerHTML = T('<span><b>1</b> اضغط «ابدأ جرد جديد» وعدّ الرف بإيدك.</span><span><b>2</b> قارن اللي عدّيته بالرصيد في البرنامج.</span><span><b>3</b> أكّد الفروق — بتتسجل وبتتصلّح بعد التأكيد.</span>', '<span><b>1</b> Press «Start a new count» and count the shelf by hand.</span><span><b>2</b> Compare with the stock in the program.</span><span><b>3</b> Confirm the differences — they are recorded and fixed after you confirm.</span>');
 var oc = null; list.forEach(function (x) { if (x && !x.closedAt && !x.cancelledAt && !oc) oc = x; });
 if (oc) {
 st.firstChild.innerHTML = oc.lockedAt ? T('<b>١</b> فيه جرد اتقفل عدّه — اضغط «مراجعة الفروق» وأكّدها.', '<b>1</b> A count is locked — press «Review the differences» and confirm.') : T('<b>١</b> فيه جرد مفتوح — اضغط «كمّل الجرد المفتوح» وكمّل العدّ.', '<b>1</b> A count is open — press «Continue the open count» and carry on.');
@@ -967,7 +974,7 @@ var y = $('nxNpWhy'), wv = y ? String(y.value || '').trim() : '', qe = $('novaNp
 if ($('novaNpOk') && qv > 0 && wv.length < 3) return { ok: false, error: 'reason', message: T('رصيد افتتاحي من غير مصدر / سبب مكتوب مش بيتحفظ.', 'An opening balance without a written source / reason is not saved.') };
 if ($('novaNpOk') && qv > 0 && !xv) return { ok: false, error: 'expiry', message: T('الصلاحية إجبارية مع الرصيد الافتتاحي.', 'An expiry date is required with an opening balance.') };
 var res = oa.apply(this, arguments);
-try { if (res && res.ok && K() && K().ev) { var it = res.item || {}, k = w.novaStock && w.novaStock.keyOf ? w.novaStock.keyOf(it) : String(it.barcode || it.id || ''); K().ev('icreate', { item: it.name || (input && input.name) || '', key: k, why: wv, chg: (qv > 0 ? T('رصيد افتتاحي ', 'Opening stock ') + qv + (xv ? T(' · صلاحية ', ' · expiry ') + xv : '') : T('بدون رصيد افتتاحي', 'No opening stock')) + T(' · السعر ', ' · price ') + (Number(it.price) || 0).toFixed(2) }); } } catch (e) { }
+try { if (res && res.ok && K() && K().ev) { var it = res.item || {}, k = w.novaStock && w.novaStock.keyOf ? w.novaStock.keyOf(it) : String(it.barcode || it.id || ''); K().ev('icreate', { item: it.name || (input && input.name) || '', key: k, why: wv, amount: Number(it.price) > 0 ? Number(it.price) : null, chg: (qv > 0 ? T('رصيد افتتاحي ', 'Opening stock ') + qv + (xv ? T(' · صلاحية ', ' · expiry ') + xv : '') : T('بدون رصيد افتتاحي', 'No opening stock')) + T(' · السعر ', ' · price ') + (Number(it.price) || 0).toFixed(2) }); } } catch (e) { }
 return res;
 };
 }

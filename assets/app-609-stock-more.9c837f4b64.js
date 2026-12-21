@@ -39,7 +39,7 @@ try { (J('nova-rx-lots-v1', []) || []).forEach(function (r) { if (r && r.key && 
 try { (J('nova-rx-receipts-v1', []) || []).forEach(function (r) { if (!r) return; (r.lines || []).forEach(function (l) { var k = String((l && (l.key || l.code || l.barcode)) || ''); if (!k) return; bump(k, r.at || r.receivedAt || r.date); if (r.supplier) I.sup[k] = String(r.supplier); }); }); } catch (e) { }
 var sellV = 0, costV = 0, expV = 0, known = 0, unknown = 0, hzV = {};
 P.forEach(function (p) {
-if (!p || isTest(p) && !showTest) return;
+if (!p || isTest(p)) return;
 var k = keyOf(p), n = stockOf(p), ls = lotsOf(k), r = { n: n, minDays: null, expQty: 0, lots: ls.length, hz: { 30: 0, 60: 0, 90: 0 }, sell: 0, cost: 0 };
 if (n == null) unknown++; else known++;
 ls.forEach(function (l) {
@@ -88,12 +88,17 @@ if (!go()) { var t = 0, iv = setInterval(function () { if (go() || ++t > 40) cle
 function applyMeta() {
 var m = metaAll(), P = PR(); if (!P.length) return;
 P.forEach(function (p) { if (!p) return; var e = m[keyOf(p)]; if (e && e.generic != null && String(e.generic).trim()) { if (p.generic !== e.generic) { if (!p.__g0) p.__g0 = [p.generic || '']; p.generic = e.generic; } } if (e && e.mfr) p.mfr = e.mfr; if (e && e.supplier) p.supplierMeta = e.supplier; });
+var al = J('nova-rx-alt-barcodes', []), byK = {}; (Array.isArray(al) ? al : []).forEach(function (a) { if (a && a.code && a.itemKey) (byK[a.itemKey] = byK[a.itemKey] || []).push(String(a.code)); });
+var ak = Object.keys(byK); if (ak.length) P.forEach(function (p) { if (!p) return; var c = byK[String(p.id)] || byK[keyOf(p)]; if (c) { ALTMAP[String(p.id)] = c; var cur = Array.isArray(p.barcodes) ? p.barcodes.map(String) : [], nx = cur.slice(); c.forEach(function (x) { if (nx.indexOf(x) < 0) nx.push(x); }); if (nx.length !== cur.length) { p.barcodes = nx; ALTCH = 1; } } });
 }
+var ALTCH = 0, RSIG = '', ALTMAP = {}, ALTSIG = null;
 var applying = 0;
 function reapply() { if (applying) return; applying = 1; try { applyMeta(); if (w.novaCatalogApi && w.novaCatalogApi.refresh) { w.novaCatalogApi.refresh(); applyMeta(); } if (w.novaSearch && w.novaSearch.rebuild) w.novaSearch.rebuild(); } catch (e) { } finally { applying = 0; } }
+(function wrapAlt() { var t = 0, iv = setInterval(function () { var A = w.novaAltBarcodes; if (A && !A.__nx68) { A.__nx68 = 1; ['add', 'remove'].forEach(function (f) { var o = A[f]; if (typeof o === 'function') A[f] = function () { var r = o.apply(this, arguments); setTimeout(function () { try { if (f === 'remove') PR().forEach(function (p) { if (p && Array.isArray(p.barcodes)) { var ls = J('nova-rx-alt-barcodes', []) || [], k = keyOf(p), mine = ALTMAP[String(p.id)] || []; p.barcodes = p.barcodes.filter(function (b) { return mine.indexOf(String(b)) < 0 || ls.some(function (a) { return a && a.code === String(b) && (a.itemKey === String(p.id) || a.itemKey === k); }); }); } }); reapply(); sched(); } catch (e) { } }, 0); return r; }; }); clearInterval(iv); } if (++t > 60) clearInterval(iv); }, 1000); })();
 w.addEventListener('nova-catalog', function () { if (!applying) { applying = 1; try { applyMeta(); } catch (e) { } applying = 0; } });
 w.novaItemMeta = {
 get: function (p) { return metaAll()[keyOf(p)] || {}; },
+supplierOf: function (p) { var I = ix(), k = keyOf(p), m = metaAll()[k] || {}; return String(m.supplier || I.sup[k] || I.sup[String(p && p.barcode)] || ''); },
 set: function (p, patch) { var m = metaAll(), k = keyOf(p), o = m[k] || {}; Object.keys(patch || {}).forEach(function (f) { o[f] = String(patch[f] == null ? '' : patch[f]).trim(); }); m[k] = o; try { localStorage.setItem('nova-rx-item-meta-v1', JSON.stringify(m)); } catch (e) { return false; } IDX = null; reapply(); sched(); setTimeout(function () { try { if (w.novaSearch && w.novaSearch.rebuild) w.novaSearch.rebuild(); } catch (e) { } }, 400); return true; }
 };
 
@@ -113,7 +118,7 @@ if (/^[\d\s.\-]+$/.test(nm)) return true;
 if (/^\d{4,}/.test(nm) || /^[A-Za-z]?\d{6,}/.test(nm)) return true;
 var letters = (nm.match(/[\u0600-\u06FFA-Za-z]/g) || []).length; return letters < 3;
 }
-w.__nxXF = function (p) { return showTest || !isTest(p); };
+w.__nxXF = function (p) { if (showTest || !isTest(p)) return true; var q = $('novaFilter'); return !!(q && String(q.value || '').trim()); };
 function setQ(k) {
 Q = k === Q ? null : k;
 w.__nxXQ = Q ? function (p) { try { return QDEF[Q](p, ix()); } catch (e) { return false; } } : null;
@@ -161,10 +166,19 @@ var CSS = ''
 + '#nxX .nx-xrel{position:relative}'
 + '#nxK{flex:1 1 100%;color:#44505b;font-size:13px;line-height:1.7;display:flex;flex-wrap:wrap;gap:4px 18px}'
 + '#nxK b{color:#111;font-variant-numeric:tabular-nums}'
++ '.nx-xcm .nx-xnote{display:block;max-width:230px;margin-top:6px;color:#6b7783;font-size:12px;line-height:1.5;white-space:normal}'
++ '#nxEmpty{margin:6px 0;padding:8px 12px;border-radius:10px;background:#fff7e6;color:#8a5200;font:700 14px Cairo,sans-serif}#nxEmpty .nx-xt{margin-inline-start:8px}'
++ '#nxScope{flex:1 1 100%;font-size:13px;font-weight:700;color:#0b4f78}#nxK .nx-kdef{color:#6b7783;font-size:12.5px}'
 + '#nxK .nx-kcost{font:inherit;background:none;border:0;color:#0b4f78;text-decoration:underline;cursor:pointer;padding:0}'
++ 'html.nx-xcols body #novaPageView.nova-inv2 .nova-prod-panel thead th:nth-child(n+7):not(#nx0):not(#nx1){width:92px!important}'
++ '@media (max-width:1500px){html.nx-xcols body #novaPageView.nova-inv2 .nova-prod-panel thead th:nth-child(4):not(#nx0):not(#nx1),html.nx-xcols body #novaPageView.nova-inv2 #novaRows td.pc-pack:not(#nx0):not(#nx1){display:none!important}}'
 + '#novaRows td.pc-x,#novaRows td.pc-x-last{font-size:13px;color:#33404b;white-space:nowrap}'
 + '.nx-xcols #novaRows td.pc-x{max-width:150px;overflow:hidden;text-overflow:ellipsis}'
-+ '.nova-stock-more-bar .nx-pgj{margin-inline-start:8px}';
++ '.nova-stock-more-bar .nx-pgj{margin-inline-start:8px}'
++ '#novaPageView>.nova-view-head>div:first-child:not(#nx0):not(#nx1){display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px 16px!important}#novaPageView>.nova-view-head #nxPD:not(#nx0){margin:0!important;white-space:nowrap}'
++ '#novaAiRun:disabled,#novaShelfLabels button:disabled,#novaPageView button:disabled:not(#nx0),#novaPageView .btn[disabled]:not(#nx0),#nx610M button:disabled{background:#e5e8ec!important;border-color:#cfd5dc!important;color:#7a8794!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important}'
++ '#novaInternalBarcodes label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:44px;position:static}#novaInternalBarcodes input[type=checkbox]{position:static;margin:0;width:20px;height:20px}'
++ '#nxActLog input,#nxActLog select,#nxWhy input,#nxWhy textarea,#novaPageView .nova-ic-dialog input,.nova-ic-dialog input,.nova-ic-dialog select,.nova-ic-dialog textarea{color:#1d1d1f!important;background-color:#fff!important}';
 var cssEl = null;
 function css() { if (cssEl && cssEl.isConnected) return; cssEl = d.createElement('style'); cssEl.id = 'nx609css'; cssEl.textContent = CSS; d.head.appendChild(cssEl); }
 var MENUOPEN = false;
@@ -178,44 +192,62 @@ else h += '<button type="button" class="nx-xc" data-xq="' + c[0] + '" aria-press
 h += '<span class="nx-xsep"></span>';
 h += '<span class="nx-xrel"><button type="button" class="nx-xt" id="nxColsBtn" aria-expanded="false" aria-haspopup="true">' + T('أعمدة', 'Columns') + ' ▾</button><div class="nx-xcm" id="nxColsMenu" hidden></div></span>';
 h += '<button type="button" class="nx-xt" id="nxShowTest" role="switch" aria-checked="false"></button>';
-h += '<button type="button" class="nx-xt" id="nxExpAct" hidden>' + T('إجراءات الصلاحية (مرتجع / إتلاف / تصفية)', 'Expiry actions (return / destroy / clearance)') + '</button>';
+h += '<button type="button" class="nx-xt" id="nxExpAct">' + T('إجراءات الصلاحية (مرتجع / إتلاف / تصفية)', 'Expiry actions (return / destroy / clearance)') + '</button>';
 h += '<button type="button" class="nx-xt" id="nxMkOrder" hidden>' + T('جهّز طلب من النواقص', 'Prepare an order from shortages') + '</button>';
-h += '<div id="nxK" role="status"></div></div>';
+h += '<div id="nxScope" class="nx-scope" role="status"></div><div id="nxK" role="status"></div></div>';
 return h;
 }
 function kpiHtml() {
-var I = ix(), t = I.tot, hz = 0; Object.keys(I.byKey).forEach(function (k) { hz += I.byKey[k].hz[HZ] || 0; });
+var I = ix(), SC = scopeList(), sell = 0, cost = 0, hz = 0, known = 0, unknown = 0;
+SC.forEach(function (p) { if (!p || isTest(p)) return; var r = I.byKey[keyOf(p)]; if (!r) return; if (r.n == null) { unknown++; return; } known++; sell += r.sell; cost += r.cost; hz += r.hz[HZ] || 0; });
 var c = costOn();
-var h = '<span>' + T('قيمة المخزون بسعر البيع', 'Value at selling price') + ' <b>' + m2(t.sell) + '</b> ' + T('ج.م', 'EGP') + '</span>';
-h += '<span>' + T('بالتكلفة', 'at cost') + ' ' + (c ? '<b>' + m2(t.cost) + '</b> ' + T('ج.م', 'EGP') : '<button type="button" class="nx-kcost" id="nxKCost">' + T('باعتماد الحسابات', 'needs the accounts approval') + '</button>') + '</span>';
+var h = '<span>' + T('قيمة المخزون بسعر البيع', 'Value at selling price') + ' <b>' + m2(sell) + '</b> ' + T('ج.م', 'EGP') + '</span>';
+h += '<span>' + T('بالتكلفة', 'at cost') + ' ' + (c ? '<b>' + m2(cost) + '</b> ' + T('ج.م', 'EGP') : '<button type="button" class="nx-kcost" id="nxKCost">' + T('باعتماد الحسابات', 'needs the accounts approval') + '</button>') + '</span>';
 h += '<span>' + T('معرّض للانتهاء خلال ', 'Exposed to expiry within ') + HZ + T(' يوم ', ' days ') + '<b>' + m2(hz) + '</b> ' + T('ج.م', 'EGP') + '</span>';
-h += '<span>' + T('محسوبة من ', 'From ') + '<b>' + gn(t.known) + '</b> ' + T('صنف معروف الرصيد · ', 'items with a known balance · ') + '<b>' + gn(t.unknown) + '</b> ' + T('غير معروف (خارج الحساب)', 'unknown (not counted)') + '</span>';
+h += '<span>' + T('محسوبة من ', 'From ') + '<b>' + gn(known) + '</b> ' + T('صنف معروف الرصيد · ', 'items with a known balance · ') + '<b>' + gn(unknown) + '</b> ' + T('غير معروف (خارج الحساب)', 'unknown (not counted)') + '</span>';
+h += '<span class="nx-kdef" title="' + E(T('القيمة = الرصيد القابل للبيع من التشغيلات السارية × سعر التشغيلة (أو سعر الصنف). المنتهي والمسحوب وأصناف الاختبار والرصيد غير المعروف برّه الحساب دايمًا.', 'Value = sellable lot balance × lot price (or the item price). Expired, recalled, test items and unknown balances are always outside.')) + '">' + T('التعريف: القابل للبيع بسعر التشغيلة · من غير المنتهي والاختبار', 'Definition: sellable lots at lot price · excluding expired and test items') + '</span>';
 return h;
 }
+function scopeList() { var L = w.__nxSL; return Array.isArray(L) ? L : PR().filter(function (p) { return p && (showTest || !isTest(p)); }); }
+function scopeText(n) { var q = String(w.__nxSQ || '').trim(); return q ? T('النطاق: نتائج البحث «' + q + '» — ' + gn(n) + ' صنف', 'Scope: search results «' + q + '» — ' + gn(n) + ' items') : (window.__invCat || window.__invSup) ? T('النطاق: التصنيف/المورد المختار — ' + gn(n) + ' صنف', 'Scope: the chosen category/supplier — ' + gn(n) + ' items') : T('النطاق: كل المخزون — ' + gn(n) + ' صنف', 'Scope: the whole stock — ' + gn(n) + ' items'); }
 var lastKpi = '';
 function strip() {
 var pnl = d.querySelector('#novaRows'); pnl = pnl && pnl.closest('.nova-prod-panel'); if (!pnl || !pnl.parentNode) return;
 var s = $('nxX');
 if (!s) { var tmp = d.createElement('div'); tmp.innerHTML = stripHtml(); s = tmp.firstChild; pnl.parentNode.insertBefore(s, pnl); lastKpi = ''; if (MENUOPEN) { var m0 = s.querySelector('#nxColsMenu'), b0 = s.querySelector('#nxColsBtn'); if (m0 && b0) { m0.hidden = false; b0.setAttribute('aria-expanded', 'true'); colsMenu(); placeMenu(); } } }
 else if (s.nextElementSibling !== pnl && s.parentNode === pnl.parentNode) pnl.parentNode.insertBefore(s, pnl);
-var I = ix(), cnt = {}; Object.keys(QDEF).forEach(function (k) { var n = 0; if (k === 'miss' || k === 'nopack') { PR().forEach(function (p) { if (p && (showTest || !isTest(p)) && QDEF[k](p, I)) n++; }); } else { PR().forEach(function (p) { if (p && (showTest || !isTest(p)) && QDEF[k](p, I)) n++; }); } cnt[k] = n; });
+var I = ix(), cnt = {}, SC = scopeList(); Object.keys(QDEF).forEach(function (k) { var n = 0; SC.forEach(function (p) { if (p && QDEF[k](p, I)) n++; }); cnt[k] = n; });
+var sc = $('nxScope'); if (sc) { var stx = scopeText(SC.length); if (sc.textContent !== stx) sc.textContent = stx; }
 [].forEach.call(s.querySelectorAll('[data-xq]'), function (b) { var k = b.getAttribute('data-xq'), nn = b.querySelector('[data-xn]'); if (nn) nn.textContent = gn(cnt[k] || 0); b.setAttribute('aria-pressed', Q === k ? 'true' : 'false'); });
 var hzSel = $('nxHz'); if (hzSel && String(hzSel.value) !== String(HZ)) hzSel.value = String(HZ);
 var kp = kpiHtml(); if (kp !== lastKpi) { $('nxK').innerHTML = kp; lastKpi = kp; }
 var st = $('nxShowTest'); if (st) { st.setAttribute('aria-checked', showTest ? 'true' : 'false'); st.textContent = showTest ? T('أصناف الاختبار: ظاهرة', 'Test items: shown') : T('أصناف الاختبار: مخفية', 'Test items: hidden'); }
+emptyNote(s, pnl);
 var mo = $('nxMkOrder'); if (mo) mo.hidden = !I.short.length;
-var ea = $('nxExpAct'); if (ea) ea.hidden = !(Q === 'expired' || Q === 'hz');
+var ea = $('nxExpAct'); if (ea) ea.hidden = false;
+}
+function emptyNote(s, pnl) {
+var L = w.__nxFL, en0 = $('nxEmpty'), empty = Array.isArray(L) && L.length === 0;
+var act = d.querySelector('#novaStockChips [data-stock-filter].active, #novaStockChips [data-stock-filter][aria-pressed="true"]'), actK = act ? act.getAttribute('data-stock-filter') : 'all', parts = [];
+var q = String(w.__nxSQ || '').trim(); if (q) parts.push(T('بحث «' + q + '»', 'search «' + q + '»'));
+if (actK && actK !== 'all' && act) parts.push(T('شارة «' + String(act.textContent).replace(/[\d,.\s]+$/, '').trim() + '»', 'chip «' + String(act.textContent).replace(/[\d,.\s]+$/, '').trim() + '»'));
+if (Q) { var qb = s.querySelector('[data-xq="' + Q + '"]'); parts.push(T('شارة «' + (qb ? String(qb.textContent).replace(/[\d,.\s]+$/, '').replace(/\s+/g, ' ').trim() : Q) + '»', 'chip «' + Q + '»')); }
+if (w.__invCat) parts.push(T('تصنيف «' + w.__invCat + '»', 'category «' + w.__invCat + '»')); if (w.__invSup) parts.push(T('مورد «' + w.__invSup + '»', 'supplier «' + w.__invSup + '»'));
+if (!empty) { if (en0) en0.remove(); return; }
+var clear = parts.length > (q ? 1 : 0), tx = T('مفيش نتائج — الفلاتر الشغالة: ', 'No results — filters on: ') + (parts.length ? parts.join(' + ') : T('(لا شيء)', '(none)'));
+if (!en0) { en0 = d.createElement('div'); en0.id = 'nxEmpty'; en0.setAttribute('role', 'status'); en0.innerHTML = '<span></span> <button type="button" id="nxEmptyClr" class="nx-xt">' + T('إلغاء الشارات والفلاتر', 'Clear the chips and filters') + '</button>'; pnl.parentNode.insertBefore(en0, pnl); }
+if (en0.firstChild.textContent !== tx) en0.firstChild.textContent = tx; en0.querySelector('button').hidden = !clear;
 }
 function colsMenu() {
 var m = $('nxColsMenu'); if (!m) return;
-m.innerHTML = COLS.map(function (c) { return '<label><input type="checkbox" data-xcol="' + c[0] + '"' + (colsOn.indexOf(c[0]) >= 0 ? ' checked' : '') + '> ' + T(c[1], c[2]) + '</label>'; }).join('');
+m.innerHTML = COLS.map(function (c) { return '<label><input type="checkbox" data-xcol="' + c[0] + '"' + (colsOn.indexOf(c[0]) >= 0 ? ' checked' : '') + '> ' + T(c[1], c[2]) + '</label>'; }).join('') + '<small class="nx-xnote">' + T('الأعمدة الإضافية بتتوزّع جوه عرض الجدول من غير قص. تحت 1500 بكسل بيتخفى عمود «العبوة» تلقائيًا عشان الأعمدة الإضافية تتّسع.', 'Extra columns fit inside the table width without clipping. Under 1500 px the «pack» column hides itself so the extra columns fit.') + '</small>';
 }
 function placeMenu() { var m = $('nxColsMenu'), b = $('nxColsBtn'); if (!m || !b) return; m.style.top = (b.offsetTop + b.offsetHeight + 4) + 'px'; m.style[b.offsetLeft > 300 ? 'right' : 'left'] = '0px'; }
 
 function morePass() {
 var mb = d.querySelector('.nova-stock-more-bar'); if (!mb) return; var more = $('novaStockMore'); if (!more || mb.querySelector('.nx-pgj')) return;
 var b = d.createElement('button'); b.type = 'button'; b.className = 'btn btn-secondary nova-return-btn nx-pgj'; b.textContent = T('آخر الكتالوج', 'Jump to the end'); b.setAttribute('data-nx-pgj', 'end');
-var b2 = d.createElement('button'); b2.type = 'button'; b2.className = 'btn btn-secondary nova-return-btn nx-pgj'; b2.textContent = T('اعرض الكل', 'Show all'); b2.setAttribute('data-nx-pgj', 'all');
+var b2 = d.createElement('button'); b2.type = 'button'; b2.className = 'btn btn-secondary nova-return-btn nx-pgj'; b2.textContent = T('اعرض حتى 1500 صنف', 'Show up to 1500 items'); b2.setAttribute('data-nx-pgj', 'all');
 more.parentNode.insertBefore(b, more.nextSibling); b.parentNode.insertBefore(b2, b.nextSibling);
 var b3 = d.createElement('button'); b3.type = 'button'; b3.className = 'btn btn-secondary nova-return-btn nx-pgj'; b3.textContent = T('أول الكتالوج', 'Back to the start'); b3.setAttribute('data-nx-pgj', 'start'); b3.hidden = true; b2.parentNode.insertBefore(b3, b2.nextSibling);
 }
@@ -226,7 +258,7 @@ if (off && w.__nxFL && mb.firstChild && mb.firstChild.nodeType === 3) { var tx =
 }
 
 d.addEventListener('click', function (e) { var t = e.target; if (t && t.closest && t.closest('#novaStockChips [data-stock-filter], th [data-sort], [data-xq], #nxShowTest') && w.__nxOff) { w.__nxOff = 0; if (w.__nxLim) w.__nxLim(300); } }, true);
-d.addEventListener('input', function (e) { if (e.target && e.target.id === 'novaFilter' && w.__nxOff) { w.__nxOff = 0; if (w.__nxLim) w.__nxLim(300); } }, true);
+d.addEventListener('input', function (e) { if (e.target && e.target.id === 'novaFilter') { if (w.__nxOff) { w.__nxOff = 0; if (w.__nxLim) w.__nxLim(300); } if (Q) { Q = null; w.__nxXQ = null; lastKpi = ''; } } }, true);
 d.addEventListener('change', function (e) { if (e.target && e.target.closest && e.target.closest('.inv-sel, #nxX') && w.__nxOff) { w.__nxOff = 0; if (w.__nxLim) w.__nxLim(300); } }, true);
 d.addEventListener('click', function (e) {
 var t = e.target; if (!t || !t.closest) return;
@@ -236,8 +268,9 @@ if (!t.closest('#nxColsMenu') && !t.closest('#nxColsBtn')) { var mm = $('nxColsM
 var cb = t.closest('[data-xcol]'); if (cb) { var k = cb.getAttribute('data-xcol'), i = colsOn.indexOf(k); if (i >= 0) colsOn.splice(i, 1); else colsOn.push(k); try { localStorage.setItem('nx-cols', colsOn.join(',')); } catch (er) { } setCols(); fullRender(); return; }
 if (t.closest('#nxShowTest')) { showTest = !showTest; try { localStorage.setItem(SHOWKEY, showTest ? '1' : '0'); } catch (er) { } IDX = null; rerender(); return; }
 if (t.closest('#nxKCost')) { if (K() && K().door) K().door('reports').then(function () { lastKpi = ''; sched(); }); return; }
-var pj = t.closest('[data-nx-pgj]'); if (pj) { e.preventDefault(); var kd = pj.getAttribute('data-nx-pgj'); if (kd === 'end') { var nF = w.__nxFL ? w.__nxFL.length : 0; if (w.__nxLim) w.__nxLim(300); w.__nxOff = Math.max(0, nF - 300); } else { w.__nxOff = 0; if (w.__nxLim) w.__nxLim(kd === 'all' ? 1e6 : 300); } rerender(); var tries = 0, lastN = -1, iv = setInterval(function () { var tb = $('novaRows'); tries++; if (!tb) { clearInterval(iv); return; } var rows = tb.querySelectorAll('tr'), n = rows.length, stable = n === lastN && n > 0; lastN = n; if (!stable && tries < 40) return; clearInterval(iv); if (kd === 'end') { var goLast = function () { var rr = tb.querySelectorAll('tr'), lt = rr[rr.length - 1]; if (lt) lt.scrollIntoView({ block: 'end' }); }; goLast(); var gt = 0, gi = setInterval(function () { var r2 = tb.querySelectorAll('tr'), l2 = r2[r2.length - 1], bb = l2 && l2.getBoundingClientRect(); if (!l2 || ++gt > 20) { clearInterval(gi); return; } if (bb.bottom > innerHeight + 2 || bb.top < 0) goLast(); }, 400); } else if (kd === 'start') { var sc = d.querySelector('.nova-tbl-scroll'); if (sc) sc.scrollTop = 0; w.scrollTo(0, 0); } }, 350); return; }
+var pj = t.closest('[data-nx-pgj]'); if (pj) { e.preventDefault(); var kd = pj.getAttribute('data-nx-pgj'); if (kd === 'end') { var nF = w.__nxFL ? w.__nxFL.length : 0; if (w.__nxLim) w.__nxLim(300); w.__nxOff = Math.max(0, nF - 300); } else { w.__nxOff = 0; if (w.__nxLim) w.__nxLim(kd === 'all' ? 1500 : 300); } rerender(); var tries = 0, lastN = -1, iv = setInterval(function () { var tb = $('novaRows'); tries++; if (!tb) { clearInterval(iv); return; } var rows = tb.querySelectorAll('tr'), n = rows.length, stable = n === lastN && n > 0; lastN = n; if (!stable && tries < 40) return; clearInterval(iv); if (kd === 'end') { var goLast = function () { var rr = tb.querySelectorAll('tr'), lt = rr[rr.length - 1]; if (lt) lt.scrollIntoView({ block: 'end' }); }; goLast(); var gt = 0, gi = setInterval(function () { var r2 = tb.querySelectorAll('tr'), l2 = r2[r2.length - 1], bb = l2 && l2.getBoundingClientRect(); if (!l2 || ++gt > 20) { clearInterval(gi); return; } if (bb.bottom > innerHeight + 2 || bb.top < 0) goLast(); }, 400); } else if (kd === 'start') { var sc = d.querySelector('.nova-tbl-scroll'); if (sc) sc.scrollTop = 0; w.scrollTo(0, 0); } }, 350); return; }
 if (t.closest('#nxMkOrder')) { prepareOrder(); return; }
+if (t.closest('#nxEmptyClr')) { Q = null; w.__nxXQ = null; w.__invCat = ''; w.__invSup = ''; [].forEach.call(d.querySelectorAll('.inv-sel'), function (x) { x.value = ''; }); var al = d.querySelector('#novaStockChips [data-stock-filter=all]'); if (al) al.click(); lastKpi = ''; rerender(); return; }
 if (t.closest('#nxExpAct')) { if (w.novaStockTools) w.novaStockTools.expiryDlg(); return; }
 if (t.closest('#novaStockChips [data-stock-filter]') && Q) { Q = null; w.__nxXQ = null; sched(); }
 var sb = t.closest('.nova-sort-btn[data-sort=ex]'); if (sb) { IDX = null; exPass(); }
@@ -257,12 +290,12 @@ try { if (w.novaPurShell && w.novaPurShell.open) w.novaPurShell.open(''); else l
 var pend = 0;
 function sched() { if (!pend) pend = requestAnimationFrame(function () { pend = 0; try { pass(); } catch (e) { w.__nx609err = String(e && e.stack || e); } }); }
 function pass() {
-css(); var on = !!$('novaRows') && d.body && d.body.dataset.activePage === 'products';
-if (on) { setCols(); exPass(); strip(); morePass(); tailPass(); }
+css(); try { var as0 = localStorage.getItem('nova-rx-alt-barcodes') || ''; if (as0 !== ALTSIG) { var wasS = ALTSIG; ALTSIG = as0; if (wasS !== null) reapply(); } } catch (e) { } var on = !!$('novaRows') && d.body && d.body.dataset.activePage === 'products';
+if (on) { var sgn = sig(); if (RSIG && RSIG !== sgn && $('novaRows') && $('novaRows').children.length) { RSIG = sgn; rerender(); return; } RSIG = sgn; setCols(); exPass(); strip(); morePass(); tailPass(); }
 }
 var first = 1;
 function boot() {
-applyMeta(); setCols(); exPass();
+applyMeta(); if (ALTCH) { try { if (w.novaSearch && w.novaSearch.rebuild) w.novaSearch.rebuild(); } catch (e) { } } setCols(); exPass();
 function watch() { var v = $('novaPageView'); if (v) new MutationObserver(sched).observe(v, { childList: true, subtree: true }); }
 watch(); new MutationObserver(sched).observe(d.body, { childList: true }); new MutationObserver(sched).observe(d.body, { attributes: true, attributeFilter: ['data-active-page'] });
 w.addEventListener('storage', function () { IDX = null; sched(); }); setInterval(sched, 2500);

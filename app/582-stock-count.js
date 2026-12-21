@@ -671,8 +671,8 @@
       '.nsc-result-btn{text-align:inherit;background:#ffffff;color:#1d1d1f;border:1px solid #e2e6ec;border-radius:8px;padding:10px;min-height:44px;cursor:pointer;font:inherit}' +
       '.nsc-prod-card{border:1px solid #e2e6ec;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}' +
       '.nsc-prod-name{font-weight:700;color:#0b5f86;font-size:1rem;word-break:break-word}' +
-      '.nsc-lot-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e2e6ec}' +
-      '.nsc-parts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}' +
+      '.nsc-lot-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) var(--nsc-c,92px);gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e2e6ec}' +
+      '.nsc-parts{display:flex;gap:8px;justify-content:flex-start}' +
       '.nsc-part{display:flex;flex-direction:column;gap:4px;width:104px;max-width:33%;font-size:.8rem}' +
       '.nsc-lot-meta{font-size:.9rem;word-break:break-word}' +
       '.nsc-unknown-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding-top:8px;border-top:1px dashed #e2e6ec}' +
@@ -796,6 +796,9 @@
         card.appendChild(el('div', 'nsc-prod-name', grp.name));
         if (!grp.lines.length) card.appendChild(el('div', 'nsc-lot-meta', t('errNoLots')));
         else {
+          var maxK = 1; /* R68: the third column is as wide as the widest count (boxes / strips / tablets) so the heading and every row line up */
+          for (var lk = 0; lk < grp.lines.length; lk++) { var uu = looseUnits(grp.lines[lk].key); if (uu) maxK = Math.max(maxK, 1 + (uu.strip ? 1 : 0) + (uu.tablet ? 1 : 0)); }
+          card.style.setProperty('--nsc-c', (maxK * 104 + (maxK - 1) * 8) + 'px');
           var hdr = el('div', 'nsc-lot-row');
           hdr.style.borderTop = 'none';
           hdr.appendChild(el('strong', 'nsc-lot-meta', t('lot')));
@@ -1017,6 +1020,7 @@
     else actions.appendChild(button('btn btn-primary nsc-btn', t('startNew'), function () {
       try { openCountingOverlay(start().id); } catch (err) { toast(err.message, 'error'); }
     }));
+    if (open && !open.lockedAt) actions.appendChild(button('btn btn-secondary nsc-btn nsc-finish-btn', t('finish'), function () { try { lock(open.id); openReviewOverlay(open.id, false); } catch (err) { toast(err.message, 'error'); } })); /* R68: an open count can be completed from the start screen, not only from inside the counting list */
     if (open) actions.appendChild(button('btn btn-danger nsc-btn nsc-cancel-btn', t('cancelCount'), function () { askCancel(open.id); }));
     head.appendChild(actions);
     card.appendChild(head);

@@ -240,6 +240,7 @@ const clickX = async k => { await page.locator(`#nxX [data-xq="${k}"]`).first().
 const listN = () => ev('return window.__nxFL? window.__nxFL.length : -1');
 const names = () => ev('return (window.__nxFL||[]).map(p=>p.name)');
 if (run(7)) { /* ---- 7 chips + KPIs ---- */
+  await ev('if(window.__nxK&&window.__nxK.lock) window.__nxK.lock("reports"); return 1'); await sleep(500); /* R68: test isolation — the accounts approval given for the cost export in block 2 lasts its 10 minutes by design */
   await ensureStock(); await typeQ(''); await page.evaluate(() => { const K = window.novaItemMeta; const C = window.NOVA_DEMO.products.find(p => p.barcode === '6229995000011'); K.set(window.novaStock.keyOf(C), { supplier: 'مورد R67 تجريبي' }); window.dispatchEvent(new CustomEvent('nova-catalog')); }); await sleep(900);
   await page.evaluate(() => { const S = window.novaStock, p = window.NOVA_DEMO.products.find(x => x.barcode === '6229998000011'), k = S.keyOf(p), old = new Date(Date.now() - 130 * 864e5).toISOString(); for (const sk of ['nova-rx-lots-v1', 'nova.stock.ledger', 'nova-rx-item-events-v1']) { try { const a = JSON.parse(localStorage.getItem(sk) || '[]'); if (Array.isArray(a)) { a.forEach(r => { if (r && (r.key === k || r.code === k || r.k === k)) r.at = old; }); localStorage.setItem(sk, JSON.stringify(a)); } } catch (e) {} } window.dispatchEvent(new CustomEvent('nova-catalog')); }); await sleep(1200);
   await shotN('7-chips');

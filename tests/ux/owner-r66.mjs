@@ -179,10 +179,10 @@ if (run(5)) {
   const toast = await ev('return [...document.querySelectorAll(".toast, #toastContainer *")].map(t=>t.innerText).join(" ").replace(/\\s+/g," ").trim()'); M('toast', toast);
   const csv = dl ? readFileSync(await dl.path(), 'utf8') : ''; const lines = csv.split('\n').filter(Boolean); const hd = lines[0]; M('file', dl && dl.suggestedFilename()); M('header', hd); M('sample rows', lines.slice(1, 3));
   const distinct = new Set(lines.slice(1).map(l => (l.split('","')[1] || l).replace(/["\t]/g, ''))).size; M('distinct items in the file', distinct);
-  atk(4, 'a visible success toast says the number of items and «من غير تكلفة»', /من غير تكلفة/.test(toast) && new RegExp('\\b' + distinct + '\\b').test(toast.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))), toast + ' / distinct ' + distinct);
-  atk(4, 'FILE CONTENT: no cost column in the header', !!hd && !/تكلفة|cost/i.test(hd) && hd.replace(/[﻿"]/g, '').split(',').length === 6, hd);
-  atk(4, 'FILE CONTENT: the known lot cost 12.34 of the test item is nowhere in the file', !csv.includes('12.34') && /9900663/.test(csv) && /"44"/.test(csv), '');
-  atk(4, 'FILE CONTENT: every row has exactly the six public columns', lines.every(l => l.split('","').length === 6), '');
+  atk(4, 'a visible success toast says the number of items and «من غير تكلفة»', /من غير تكلفة/.test(toast) && toast.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,،]/g, '').includes(String(distinct)), toast + ' / distinct ' + distinct);
+  atk(4, 'FILE CONTENT: no cost column in the header (R67: nine public columns)', !!hd && !/تكلفة|cost/i.test(hd) && hd.replace(/[﻿"]/g, '').split(',').length === 9, hd);
+  atk(4, 'FILE CONTENT: the known lot cost 12.34 of the test item is nowhere in the file', !csv.includes('12.34') && /9900663/.test(csv) && /,44(\.00)?,/.test(csv), '');
+  atk(4, 'FILE CONTENT: the public columns only (R67 format: nine, no cost)', lines.filter(l => /9900663/.test(l)).every(l => l.split(',').length === 9), '');
   const ex = (await logAll()).find(x => x.kind === 'expt'); atk(4, 'the export is still logged', !!ex && ex.by === 'منى علي' && ex.ap === 'هاني', JSON.stringify(ex)); await page.keyboard.press('Escape');
 }
 

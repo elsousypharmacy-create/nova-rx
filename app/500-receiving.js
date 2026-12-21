@@ -68,12 +68,24 @@
     for (const [index, line] of lines.entries()) {
       if (!window.novaStock.addLot(line, receipt.id + '/' + index, { opening: true })?.ok) throw new Error('stock-save-failed');
     }
+    /* R68: a new selling price typed on a received line also becomes the item's list (catalog) price and is written in the price history; it never stays only on the lot */
+    try {
+      const C = window.novaCatalogApi, S = window.novaStock, KK = window.__nxK, prods = (window.NOVA_DEMO && window.NOVA_DEMO.products) || [];
+      for (const line of lines) {
+        const np = Math.round(Number(line.price) * 100) / 100; if (!(np > 0) || !C || !S) continue;
+        const p = prods.find(x => x && S.keyOf(x) === line.key); if (!p) continue;
+        const old = Number(p.price) || 0; if (Math.abs(old - np) < 0.005) continue;
+        if (KK && KK.allowEdit) KK.allowEdit('سعر بيع جديد من استلام فاتورة ' + String(receipt.invoice || ''));
+        const rs = C.updateItem(p.barcode || line.key, { price: np });
+        if (rs && rs.ok && KK && KK.ev) KK.ev('price', { item: p.name, key: line.key, amount: np, from: old.toFixed(2), to: np.toFixed(2), field: 'سعر البيع', why: 'استلام فاتورة ' + String(receipt.invoice || ''), scope: 'products' });
+      }
+    } catch (_) { /* a price that could not be written never blocks the receipt */ }
     const finished = { ...receipt, pending: false, poState: poResult?.po.state || null,
       warnings: (poResult?.warnings || []).map(warning => warning.type) };
     saveReceipt(finished);
-    try { /* R63: one stock-log line per received invoice: who received, who approved the door, which invoice / supplier, how many lines (no cost) */
+    try { /* R63: one stock-log line per received invoice: who received, who approved the door, which invoice / supplier, how many lines; the amount is the invoice cost and shows only under the accounts approval */
       const K = window.__nxK, qn = lines.reduce((a, l) => a + (Number(l.qty) || 0), 0);
-      if (K && K.ev) K.ev('recv', { item: 'استلام فاتورة ' + String(receipt.invoice || '') + (receipt.supplier ? ' — ' + receipt.supplier : ''), chg: lines.length + ' بند · إجمالي الكمية ' + qn, why: receipt.poId ? 'على أمر شراء' : 'استلام مباشر', scope: 'products' });
+      if (K && K.ev) K.ev('recv', { item: 'استلام فاتورة ' + String(receipt.invoice || '') + (receipt.supplier ? ' — ' + receipt.supplier : ''), chg: lines.length + ' بند · إجمالي الكمية ' + qn, amount: Math.round(lines.reduce((t, l) => t + lineMoney(l), 0) * 100) / 100, why: receipt.poId ? 'على أمر شراء' : 'استلام مباشر', scope: 'products' });
     } catch (_) { /* the log never blocks the receipt */ }
     recordSupplierInvoice(finished);
     if (poResult) {

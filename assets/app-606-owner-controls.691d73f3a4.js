@@ -60,7 +60,9 @@ function shiftKey() { try { var s = J('nova-rx-shift-v1', {}) || {}, cl = J('nov
 function curScope() { var b = d.body && d.body.dataset || {}, pg = b.activePage || 'sale', nv = b.novaView || ''; if (purchOpen()) return 'purch'; if (pg === 'sale') return null; if (pg === 'delivery') return 'drv'; if (pg === 'shift' || (pg === 'reports' && nv === 'shift')) return 'shift'; var lb = labelOf(pg, nv); return lb ? scopeOfLb(lb) : null; }
 function embedOk(sc) { try { if (sc !== 'receiving' || w.parent === w || !d.documentElement.classList.contains('nova-embed')) return false; var P = w.parent.__nxBlind; return typeof P !== 'function' || !P('receiving') || !P('purch'); } catch (e) { return false; } }
 function recvShell() { try { var f = d.getElementById('novaPurFrame'); if (!f) return false; var lc = f.contentWindow.location; if (/\/purchases/.test(lc.pathname)) return /^#receive/.test(lc.hash); return /#receive/.test(f.getAttribute('src') || ''); } catch (e) { return false; } }
+var COSTK = { recv: 1, retsup: 1, destroy: 1 };
 function blind(sc) { if (sc === undefined) sc = curScope(); if (embedOk(sc)) return false; if (sc === 'purch' && purchOpen() && recvShell() && scOk('receiving')) return false; return !(mgrNow() || scOk(sc)); }
+function openDlg() { try { var q = d.querySelectorAll('#nx610M,.nx-dm,#nxActLog,#nxWhy,#novaItemWin,.nova-modal,dialog[open],[role=dialog],[aria-modal=true]'); for (var i = 0; i < q.length; i++) { var e = q[i]; if (e.id === 'novaSaUser' || e.closest('#novaSaUser,#novaSaleApproval')) continue; if (e.offsetParent !== null || (e.getClientRects && e.getClientRects().length)) return true; } } catch (e2) { } return false; }
 function ownerView() {
 try { return !blind(); } catch (e) { return false; }
 }
@@ -70,10 +72,10 @@ if ($('nxActLog')) return;
 var prev = d.activeElement, a = J(AK, []); if (!Array.isArray(a)) a = [];
 if (only === 'inv') a = a.filter(function (r) { return (INVK.indexOf(r.kind) >= 0 && r.kind !== 'open' && r.kind !== 'crlimit' && r.kind !== 'cname' && r.kind !== 'pset' && (r.kind !== 'expt' || /بدون تكلفة|no cost/i.test(r.ref || ''))) || (r.kind === 'open' && /(نطاق|scope): products/.test(r.note || '')); });
 var ov = d.createElement('div'); ov.id = 'nxActLog'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nxActLogT'); ov.dir = en() ? 'ltr' : 'rtl';
-var CT = { adj: 1, recv: 1, iedit: 1, icreate: 1, count: 1, retsup: 1 };
+var CT = { adj: 1, recv: 1, iedit: 1, icreate: 1, count: 1, retsup: 1, destroy: 1, clear: 1, merge: 1, priceimp: 1 };
 function rowH(r) {
 var kk = KIND[r.kind] || [r.kind, r.kind];
-return '<tr><td><bdi>' + E(fmtAt(r.at)) + '</bdi></td><td>' + E(r.by || '—') + '</td><td>' + E(en() ? kk[1] : kk[0]) + '</td><td dir="auto">' + E(r.ref || '') + (r.ap ? '<small class="nx-al-ap">' + T('اعتمد: ', 'Approved by: ') + E(r.ap) + (r.unv ? T(' (غير متحقق منه)', ' (not verified)') : '') + '</small>' : '') + (r.note && /^(return|cancel|open)$/.test(r.kind) ? '<small class="nx-al-ap">' + (r.kind === 'open' ? '' : T('السبب: ', 'Reason: ')) + E(r.note) + '</small>' : '') + (r.chg ? '<small class="nx-al-ap">' + E(r.chg) + '</small>' : '') + (r.why ? '<small class="nx-al-ap">' + T('السبب: ', 'Reason: ') + E(r.why) + '</small>' : '') + '</td><td>' + (r.amount == null ? '—' : '<bdi>' + M(r.amount) + CUR() + '</bdi>') + (only === 'inv' && r.key && CT[r.kind] && w.novaControlled ? '<button type="button" class="nx-al-ctl" data-al-ctl="' + E(r.key) + '" data-al-nm="' + E(r.ref || '') + '">' + T('حدّد كمراقب', 'Mark controlled') + '</button>' : '') + '</td></tr>';
+return '<tr><td><bdi>' + E(fmtAt(r.at)) + '</bdi></td><td>' + E(r.by || '—') + '</td><td>' + E(en() ? kk[1] : kk[0]) + '</td><td dir="auto">' + E(r.ref || '') + (r.ap ? '<small class="nx-al-ap">' + T('اعتمد: ', 'Approved by: ') + E(r.ap) + (r.unv ? T(' (غير متحقق منه)', ' (not verified)') : '') + '</small>' : '') + (r.note && /^(return|cancel|open)$/.test(r.kind) ? '<small class="nx-al-ap">' + (r.kind === 'open' ? '' : T('السبب: ', 'Reason: ')) + E(r.note) + '</small>' : '') + (r.chg ? '<small class="nx-al-ap">' + E(r.chg) + '</small>' : '') + (r.why ? '<small class="nx-al-ap">' + T('السبب: ', 'Reason: ') + E(r.why) + '</small>' : '') + '</td><td>' + (r.amount == null ? '—' : COSTK[r.kind] && blind('reports') ? '<small class="nx-al-ap">' + T('باعتماد الحسابات', 'Accounts approval') + '</small>' : '<bdi>' + M(r.amount) + CUR() + '</bdi>') + (only === 'inv' && r.key && CT[r.kind] && w.novaControlled ? '<button type="button" class="nx-al-ctl" data-al-ctl="' + E(r.key) + '" data-al-nm="' + E(r.ref || '') + '">' + T('حدّد كمراقب', 'Mark controlled') + '</button>' : '') + '</td></tr>';
 }
 var tools = only === 'inv' ? '<div class="nx-al-tools" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0"><input id="nxAlQ" type="search" placeholder="' + E(T('ابحث في السجل…', 'Search the log…')) + '" aria-label="' + E(T('بحث في السجل', 'Search the log')) + '" style="min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #343b44;background:#0e1115;color:#e6edf3"><select id="nxAlT" aria-label="' + E(T('نوع الحركة', 'Event type')) + '" style="min-height:40px;border-radius:8px;border:1px solid #343b44;background:#0e1115;color:#e6edf3"><option value="">' + E(T('كل الأنواع', 'All types')) + '</option>' + Object.keys(a.reduce(function (m, r) { m[r.kind] = 1; return m; }, {})).map(function (k) { return '<option value="' + E(k) + '">' + E((KIND[k] || [k, k])[en() ? 1 : 0]) + '</option>'; }).join('') + '</select><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="nxAlAp"> ' + E(T('أظهر الاعتمادات', 'Show approvals')) + '</label><button type="button" class="btn btn-secondary" id="nxAlX" style="min-height:40px">' + E(T('تصدير المعروض CSV', 'Export shown CSV')) + '</button><span id="nxAlN" role="status"></span></div>' : '';
 var rows = a.slice(0, 200).map(rowH).join('');
@@ -92,7 +94,7 @@ function shown() { var s0 = String(q.value || '').trim().toLowerCase(); return a
 function draw() { fl = shown(); if (tb) tb.innerHTML = fl.slice(0, 500).map(rowH).join(''); nn.textContent = T('المعروض: ', 'Shown: ') + fl.length + T(' من ', ' of ') + a.length; }
 q.addEventListener('input', draw); ty.addEventListener('change', draw); ap.addEventListener('change', draw); draw();
 ov.querySelector('#nxAlX').addEventListener('click', function () {
-var rows2 = [[T('الوقت', 'Time'), T('الكاشير', 'Cashier'), T('الحركة', 'Action'), T('الصنف / الفاتورة', 'Item / invoice'), T('التفاصيل', 'Details'), T('اعتمد', 'Approved by'), T('المبلغ', 'Amount')]].concat(fl.map(function (r) { var kk = KIND[r.kind] || [r.kind, r.kind]; return [fmtAt(r.at), r.by || '', kk[en() ? 1 : 0], r.ref || '', [r.chg, r.why].filter(Boolean).join(' — '), r.ap || '', r.amount == null ? '' : r.amount]; }));
+var rows2 = [[T('الوقت', 'Time'), T('الكاشير', 'Cashier'), T('الحركة', 'Action'), T('الصنف / الفاتورة', 'Item / invoice'), T('التفاصيل', 'Details'), T('اعتمد', 'Approved by'), T('المبلغ', 'Amount')]].concat(fl.map(function (r) { var kk = KIND[r.kind] || [r.kind, r.kind]; return [fmtAt(r.at), r.by || '', kk[en() ? 1 : 0], r.ref || '', [r.chg, r.why].filter(Boolean).join(' — '), r.ap || '', r.amount == null || (COSTK[r.kind] && blind('reports')) ? '' : r.amount]; }));
 if (w.__nx610dl) w.__nx610dl('nova-rx-stock-log-' + new Date().toISOString().slice(0, 10) + '.csv', rows2);
 try { ev('expt', { item: T('تصدير سجل المخزون', 'Stock log export'), chg: fl.length + T(' سطر · ', ' rows · ') + (ty.value ? (KIND[ty.value] || [ty.value, ty.value])[en() ? 1 : 0] : T('كل الأنواع', 'all types')) + (String(q.value || '').trim() ? ' · «' + q.value.trim() + '»' : ''), scope: 'products' }); } catch (e) { }
 nn.textContent = T('اتصدّر: ', 'Exported: ') + fl.length + T(' سطر', ' rows');
@@ -438,6 +440,11 @@ var b = d.body && d.body.dataset || {}, pg = b.activePage || 'sale', nv = b.nova
 var cs = curScope(); if (lastScope !== cs) lastScope = cs;
 var bl = blind(); d.documentElement.classList.toggle('nx-blind', bl);
 var lb = purchOpen() ? LB.purch : labelOf(pg, nv);
+if (lb && bl && !gating && openDlg()) {
+gating = 1; gatingT = Date.now();
+askOwner(lb, 1).then(function (ok) { gating = 0; if (!ok) { if (purchOpen()) { try { w.novaPurShell.close(); } catch (e) {} } else if (w.novaSwitchPage) w.novaSwitchPage('sale'); } sched(); });
+return;
+}
 if (lb && bl && !gating) {
 gating = 1; gatingT = Date.now(); d.documentElement.classList.add('nx-gating');
 if (purchOpen()) { try { w.novaPurShell.close(); } catch (e) {} } else if (w.novaSwitchPage) w.novaSwitchPage('sale');
@@ -746,7 +753,7 @@ var o = scGet(sc || 'products'); return o ? { n: o.ap, u: !!o.unv } : { n: '', u
 }
 function nz(v) { return v == null || v === '' ? '—' : String(v); }
 function ev(kind, x) {
-x = x || {}; var a = apNow(x.scope), at = Date.now(), by = x.by || who();
+x = x || {}; var a = x.apx || apNow(x.scope), at = Date.now(), by = x.by || who();
 var chg = x.chg || ((x.from != null || x.to != null) ? (x.field ? x.field + ': ' : '') + T('من «' + nz(x.from) + '» إلى «' + nz(x.to) + '»', 'from «' + nz(x.from) + '» to «' + nz(x.to) + '»') : '');
 record([kind, { r: x.item || '', by: by, ap: a.n, unv: a.u, why: x.why || '', chg: chg, key: x.key || '', note: x.note || '', a: x.amount }, at]);
 if (x.key) { try { var L = J(IEK, []); if (!Array.isArray(L)) L = []; L.push({ at: at, k: String(x.key), kind: kind, by: by, ap: a.n, unv: a.u, chg: chg, why: x.why || '', item: x.item || '' }); localStorage.setItem(IEK, JSON.stringify(L.slice(-5000))); } catch (e) {} }
@@ -782,6 +789,10 @@ var sc = o.scope || 'products';
 if (!shiftOk()) return Promise.resolve(null);
 return (blind(sc) ? askOwner(LB[sc], 0, sc) : Promise.resolve(true)).then(function (ok) {
 if (!ok) return null;
+if (o.fresh) {
+if (!w.novaSaleApproval) return null;
+return w.novaSaleApproval.request({ title: o.title, message: (o.msg || '') + '\n' + T('اعتماد منفصل لتنفيذ العملية دي، بغض النظر عن اعتماد الشاشة.', 'A separate approval to run this action, apart from the page approval.') }).then(function (ap) { if (!ap) return null; lastAp = ap.approvedBy; return { why: '', ap: { n: ap.approvedBy, u: !!ap.unverified }, fresh: 1 }; });
+}
 if (o.noWhy) return { why: '', ap: apNow(sc) };
 return whyAsk({ title: o.title, msg: o.msg, label: o.label, presets: o.presets, ok: o.ok }).then(function (why) { return why == null ? null : { why: why, ap: apNow(sc) }; });
 });

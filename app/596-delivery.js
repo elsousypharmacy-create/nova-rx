@@ -200,11 +200,13 @@
       draw(); badge();
     });
   }
-  function badge() { if (!tab || !data) return; var n = data.kpis.ready + data.kpis.preparing, b = tab.querySelector('[data-dlv-n]'); b.textContent = n ? String(n) : ''; b.hidden = !n; }
+  /* R68: the numbers at the top are counted from the same list the cards are drawn from, so a tile and its filter can never disagree */
+  function jc(st) { return data && Array.isArray(data.jobs) ? data.jobs.filter(function (j) { return j.status === st || (st === 'out' && j.status === 'assigned'); }).length : 0; }
+  function badge() { if (!tab || !data) return; var n = jc('ready') + jc('preparing'), b = tab.querySelector('[data-dlv-n]'); b.textContent = n ? String(n) : ''; b.hidden = !n; }
   var mins = function (from) { if (!from || !data) return ''; var m = Math.max(0, Math.round((data.now - from) / 60)); return m < 60 ? m + T(' د', ' min') : Math.floor(m / 60) + T(' س ', ' h ') + (m % 60) + T(' د', ' min'); };
   var drvName = function (id) { var d = data && data.drivers.find(function (x) { return x.id === id; }); return d ? d.name : ''; };
   function rail() {
-    var k = data ? data.kpis : {};
+    var k = data ? Object.assign({}, data.kpis, Array.isArray(data.jobs) ? { ready: jc('ready'), out: jc('out'), delivered: jc('delivered'), failed: jc('failed') } : {}) : {};
     var tiles = [[T('النهارده', 'Today'), k.today], [T('جاهز', 'Ready'), k.ready], [T('مع الطيار', 'Out'), k.out], [T('اتسلّم', 'Delivered'), k.delivered], [T('متأخر', 'Late'), k.late, k.late ? 'warn' : ''], [T('محتاج يرجع', 'To return'), k.failed, k.failed ? 'bad' : '']];
     var h = '<div class="dlv-kpis">' + tiles.map(function (t) { return '<div class="dlv-kpi ' + (t[2] || '') + '"><small>' + esc(t[0]) + '</small><b>' + (data ? (t[1] || 0) : '—') + '</b></div>'; }).join('') + '</div>';
     h += '<div class="dlv-cust"><small>' + esc(T('العهدة مع الطيارين', 'Cash with drivers')) + '</small><b dir="ltr">' + (data ? money(k.custody != null ? k.custody : data.drivers.reduce(function (s, x) { return s + ((x.custody && x.custody.outstanding) || 0); }, 0)) : '—') + '</b>' + (data && k.avgMin != null ? '<span>' + esc(T('متوسط التوصيل ', 'Avg delivery ')) + k.avgMin + T(' د', ' min') + '</span>' : '') + '</div>';

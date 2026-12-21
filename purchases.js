@@ -1156,6 +1156,28 @@ function undoLastRemoval() {
 }
 
 /* ---- Primary Action: جهّز طلبية N صنف (LOCAL DRAFT ONLY — NEVER calls supplier write APIs) ---- */
+/* the draft also lives in «أوامر الشراء» as a pending order (state «مسودة») per supplier; the same draft keeps the same order numbers */
+function syncLocalPurchaseOrders(draft) {
+  try {
+    const st = window.novaPurchaseOrders && window.novaPurchaseOrders.store; if (!st) return draft.poIds || [];
+    const bySup = {};
+    draft.items.forEach(l => {
+      const sup = l.supplier && l.supplier !== '—' ? l.supplier : 'بدون مورد محدد';
+      const code = String(l.code || l.key || l.name); const g = bySup[sup] || (bySup[sup] = {});
+      if (g[code]) g[code].qty += Math.max(1, Math.floor(Number(l.qty) || 1)); else g[code] = { code, name: l.name, qty: Math.max(1, Math.floor(Number(l.qty) || 1)), cost: Number(l.price) > 0 ? Number(l.price) : 0 };
+    });
+    const mine = st.list().filter(po => (draft.poIds || []).indexOf(po.id) >= 0);
+    const ids = [], used = {};
+    Object.keys(bySup).forEach(sup => {
+      const lines = Object.keys(bySup[sup]).map(k => bySup[sup][k]);
+      const old = mine.filter(po => po.supplier === sup && po.state === 'draft')[0];
+      if (old) { used[old.id] = 1; ids.push(old.id); const same = JSON.stringify(old.lines.map(x => [x.code, x.qty])) === JSON.stringify(lines.map(x => [x.code, x.qty])); if (!same) st.replaceLines(old.id, lines); }
+      else ids.push(st.create({ supplier: sup, lines }).id);
+    });
+    mine.forEach(po => { if (!used[po.id] && po.state === 'draft') { try { st.cancel(po.id, { confirmed: true, by: 'prepare' }); } catch (e) { ids.push(po.id); } } });
+    return ids;
+  } catch (e) { return draft.poIds || []; }
+}
 function prepareLocalOrder() {
   const active = items.filter(i => !i.issue && Number(i.qty) > 0);
   if (!active.length) return;
@@ -1189,10 +1211,20 @@ function prepareLocalOrder() {
     groups
   };
 
+  /* one prepare = one draft: the same list pressed again changes nothing, a changed list edits the same draft in place */
+  const sig = draft.items.map(l => (l.key || l.code || l.name) + ':' + l.qty).sort().join('|');
+  let sameDraft = false, editedDraft = false;
   try {
-    localStorage.setItem(DRAFT, JSON.stringify(draft));
     const list = loadDraftsList();
-    list.unshift(draft);
+    const cur = list[0];
+    if (cur && cur.state === 'local-draft') {
+      const curSig = (cur.items || []).map(l => (l.key || l.code || l.name) + ':' + l.qty).sort().join('|');
+      if (curSig === sig) { sameDraft = true; draft.id = cur.id; draft.savedAt = cur.savedAt; draft.poIds = cur.poIds || []; }
+      else { editedDraft = true; draft.id = cur.id; draft.poIds = cur.poIds || []; }
+    }
+    draft.poIds = syncLocalPurchaseOrders(draft);
+    if (cur && cur.state === 'local-draft') list[0] = draft; else list.unshift(draft);
+    localStorage.setItem(DRAFT, JSON.stringify(draft));
     saveDraftsList(list);
   } catch {}
 
@@ -1201,7 +1233,7 @@ function prepareLocalOrder() {
     + (estimatedTotal > 0 ? `\nالإجمالي التقديري: ${fmtMoney(estimatedTotal)} ج.م` : '');
 
   updateDraftsCountUI();
-  if ($('localDraftTitle')) $('localDraftTitle').textContent = `اتجهّزت مسودة الطلبية (${fmt(active.length)} صنف)`;
+  if ($('localDraftTitle')) $('localDraftTitle').textContent = sameDraft ? `المسودة دي متجهّزة بالفعل (${fmt(active.length)} صنف) — ما اتكررتش` : editedDraft ? `اتحدّثت نفس المسودة (${fmt(active.length)} صنف)` : `اتجهّزت مسودة الطلبية (${fmt(active.length)} صنف)`;
   if ($('localDraftBody')) {
     $('localDraftBody').innerHTML = `<div class="needs-draft-kpis">`
       + `<div><span>الأصناف</span><b>${fmt(active.length)}</b></div>`
@@ -1210,7 +1242,7 @@ function prepareLocalOrder() {
       + `</div>`
       + `<ul class="needs-draft-lines">${draft.items.map(l => `<li><span dir="auto">${esc(l.name)}</span><b>× ${fmt(l.qty)}</b><small>${esc(l.supplier !== '—' ? l.supplier : '')}${l.price !== null ? ' · ' + fmtMoney(l.price) + ' ج' : ''}</small></li>`).join('')}</ul>`;
   }
-  if ($('localDraftStatus')) $('localDraftStatus').textContent = 'اتحفظت المسودة على الجهاز بنجاح.';
+  if ($('localDraftStatus')) $('localDraftStatus').textContent = (sameDraft ? 'مفيش تغيير عن آخر مسودة. ' : 'اتحفظت المسودة على الجهاز. ') + ((draft.poIds || []).length ? 'اتسجّلت في «أوامر الشراء» بحالة «مسودة» — مفيش حاجة اتبعتت للمورد.' : '');
   if ($('localDraftDialog') && !$('localDraftDialog').open) $('localDraftDialog').showModal();
 }
 
@@ -1934,6 +1966,7 @@ if ($('draftsList')) {
     if (del) {
       const idx = Number(del.dataset.draftDel);
       const list = loadDraftsList();
+      try { const st = window.novaPurchaseOrders && window.novaPurchaseOrders.store; ((list[idx] || {}).poIds || []).forEach(id => { try { st.cancel(id, { confirmed: true, by: 'draft-delete' }); } catch (e) { /* sent orders stay */ } }); } catch (e) { /* kept */ }
       list.splice(idx, 1);
       saveDraftsList(list);
       updateDraftsCountUI();

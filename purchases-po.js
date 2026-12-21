@@ -27,7 +27,7 @@
       var detail = el('a', 'تفاصيل الطلبية وفواتير الاستلام', 'row-action');
       detail.href = '/index.html?order=' + encodeURIComponent(po.id) + '#receiving';
       d.appendChild(detail);
-      po.lines.forEach(function (l) { d.appendChild(el('p', l.code + ' ' + l.name + ' | مطلوب ' + l.qty + ' | مستلم ' + l.received + ' | تكلفة ' + l.cost)); });
+      po.lines.forEach(function (l) { d.appendChild(el('p', (l.name || l.code) + ' — مطلوب ' + l.qty + ' · مستلم ' + l.received + (l.cost > 0 ? ' · سعر الشراء ' + l.cost : ''))); });
       po.grns.forEach(function (g) { g.warnings.forEach(function (w) { d.appendChild(el('p', '⚠ ' + g.ref + ': ' + (WARN[w.type] || w.type) + ' ' + w.code, 'warning')); }); });
       var C = { confirmed: true };
       if (po.state === 'draft') d.appendChild(act('إرسال', function () { store.send(po.id, C); }));
@@ -37,11 +37,30 @@
       box.appendChild(d);
     });
   }
+  /* the order lines are typed in a small table (code, name, quantity, cost); the hidden text field below it keeps the same lines for scripts */
+  function rowEl(v) {
+    var r = el('div', null, 'po-row'), f = [['code', 'الكود', 'text', 'ltr'], ['name', 'اسم الصنف', 'text', 'auto'], ['qty', 'الكمية', 'number', 'ltr'], ['cost', 'سعر الشراء', 'number', 'ltr']];
+    f.forEach(function (x) { var i = document.createElement('input'); i.type = x[2]; i.setAttribute('data-po-f', x[0]); i.setAttribute('aria-label', x[1]); i.dir = x[3]; if (x[2] === 'number') { i.min = x[0] === 'qty' ? '1' : '0'; i.step = x[0] === 'qty' ? '1' : '0.01'; } i.value = v && v[x[0]] != null ? v[x[0]] : ''; i.oninput = syncRows; r.appendChild(i); });
+    var rm = el('button', '×', 'row-action'); rm.type = 'button'; rm.setAttribute('aria-label', 'حذف السطر'); rm.onclick = function () { r.remove(); syncRows(); }; r.appendChild(rm); return r;
+  }
+  function rowVals() { return [].slice.call(document.querySelectorAll('#poRows .po-row')).map(function (r) { var g = function (k) { return r.querySelector('[data-po-f="' + k + '"]').value.trim(); }; return { code: g('code'), name: g('name'), qty: g('qty'), cost: g('cost') }; }).filter(function (v) { return v.code || v.name || v.qty || v.cost; }); }
+  function syncRows() { var vs = rowVals(); if (vs.length) $('poLines').value = vs.map(function (v) { return [v.code, v.qty, v.cost || '0', v.name].join(','); }).join('\n'); }
+  if ($('poAddRow')) { $('poAddRow').onclick = function () { $('poRows').appendChild(rowEl()); }; $('poRows').appendChild(rowEl()); }
+  /* receiving lines and invoice quantities: the same small tables (no «code,lot,date» typed text); each keeps its hidden text field in step */
+  function grid(rowsId, addId, taId, cls, f, join) {
+    var box = $(rowsId), ta = $(taId); if (!box || !ta) return null;
+    function sync() { var vs = [].slice.call(box.querySelectorAll('.po-row')).map(function (r) { return f.map(function (x) { return r.querySelector('[data-po-f="' + x[0] + '"]').value.trim(); }); }).filter(function (a) { return a.some(Boolean); }); if (vs.length) ta.value = vs.map(join).join('\n'); }
+    function row() { var r = el('div', null, 'po-row ' + cls); f.forEach(function (x) { var i = document.createElement('input'); i.type = x[2]; i.setAttribute('data-po-f', x[0]); i.setAttribute('aria-label', x[1]); i.dir = x[3]; if (x[2] === 'number') { i.min = '0'; i.step = x[0] === 'qty' || x[0] === 'invqty' ? '1' : '0.01'; } i.oninput = sync; r.appendChild(i); }); var rm = el('button', '×', 'row-action'); rm.type = 'button'; rm.setAttribute('aria-label', 'حذف السطر'); rm.onclick = function () { r.remove(); sync(); }; r.appendChild(rm); return r; }
+    $(addId).onclick = function () { box.appendChild(row()); }; box.appendChild(row());
+    return { reset: function () { ta.value = ''; box.textContent = ''; box.appendChild(row()); } };
+  }
+  var grnG = grid('grnRows', 'grnAddRow', 'grnLines', 'po-grn', [['code', 'الكود', 'text', 'ltr'], ['lot', 'التشغيلة', 'text', 'ltr'], ['expiry', 'الصلاحية', 'date', 'ltr'], ['qty', 'الكمية', 'number', 'ltr'], ['cost', 'سعر الشراء', 'number', 'ltr']], function (a) { return a.join(','); });
+  var invG = grid('invRows', 'invAddRow', 'grnInvoice', 'po-inv', [['code', 'الكود', 'text', 'ltr'], ['invqty', 'كمية الفاتورة', 'number', 'ltr']], function (a) { return a.join(','); });
   $('poCreate').onclick = async function () {
     try {
       const draft = { supplier: $('poSupplier').value.trim(), lines: lines('poLines').map(function (a) { return { code: a[0], name: a[3] || '', qty: Number(a[1]), cost: Number(a[2]) }; }) };
       await locked(() => store.create(draft));
-      $('poLines').value = ''; say('تم إنشاء مسودة (لم يُرسل شيء للمورد)');
+      $('poLines').value = ''; if ($('poRows')) { $('poRows').textContent = ''; $('poRows').appendChild(rowEl()); } say('تم إنشاء مسودة (لم يُرسل شيء للمورد)');
     } catch (e) { err(e); } render();
   };
   $('grnSave').onclick = async function () {
@@ -52,7 +71,7 @@
       var grn = { ref: $('grnRef').value.trim(), invoice: { qty: inv }, lines: lines('grnLines').map(function (a) { return { code: a[0], lot: a[1], expiry: a[2], qty: Number(a[3]), cost: Number(a[4]) }; }) };
       var r = await locked(() => store.receive(id, grn, { confirmed: true }));
       try { if (window.novaReceiptSync) window.novaReceiptSync.afterReceive(r.po, grn); } catch (_) {} // S2-03: queue the receipt for the other devices
-      say(r.warnings.length ? 'تم الاستلام مع ' + r.warnings.length + ' تنبيه' : 'تم الاستلام'); $('grnLines').value = '';
+      say(r.warnings.length ? 'تم الاستلام مع ' + r.warnings.length + ' تنبيه' : 'تم الاستلام'); $('grnLines').value = ''; $('grnInvoice').value = ''; if (grnG) grnG.reset(); if (invG) invG.reset();
     } catch (e) { err(e); } render();
   };
   $('openPo').onclick = function () { render(); $('poDialog').showModal(); };

@@ -1975,6 +1975,10 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     var card = document.getElementById(CARD_ID);
     if (!card) return;
     var store = readStore();
+    try { /* R68: printing an empty queue is not offered: the button looks and acts disabled until something is queued */
+      var pb0 = card.querySelector('.nsl-actions .btn-primary'), em0 = !getQueue().length;
+      if (pb0) { pb0.disabled = em0; pb0.title = em0 ? t('ضيف أصناف لقائمة الطباعة الأول', 'Add items to the print queue first') : ''; }
+    } catch (e0) { /* kept */ }
     var sizeBtns = card.querySelectorAll('.nsl-size-btn');
     var i, btn;
     for (i = 0; i < sizeBtns.length; i++) {

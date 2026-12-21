@@ -52,6 +52,17 @@
         var a = load(), po = { id: 'PO-' + (a.length + 1), supplier: d.supplier, state: 'draft', createdAt: now(), lines: lines, grns: [], history: [{ at: now(), state: 'draft', by: null }] };
         a.push(po); save(a); return copy(po);
       },
+      /* editing a draft that was never sent: the same order number keeps its history and gets the new lines */
+      replaceLines: function (id, lines) {
+        if (!Array.isArray(lines) || !lines.length) fail('no-lines');
+        var a = load(), po = find(a, id); if (po.state !== 'draft') fail('bad-transition');
+        var seen = {}; po.lines = lines.map(function (l) {
+          if (!l || typeof l.code !== 'string' || !l.code) fail('bad-code'); if (seen[l.code]) fail('duplicate-line'); seen[l.code] = 1;
+          if (!isInt(l.qty) || l.qty <= 0) fail('bad-qty'); if (typeof l.cost !== 'number' || !isFinite(l.cost) || l.cost < 0) fail('bad-cost');
+          return { code: l.code, name: l.name || '', qty: l.qty, cost: l.cost, received: 0 };
+        });
+        po.history.push({ at: now(), state: 'draft', by: null, edited: true }); save(a); return copy(po);
+      },
       send: function (id, c) { return transition(id, c, ['draft'], 'sent', 'sentAt'); },
       accept: function (id, c) { return transition(id, c, ['sent'], 'accepted', 'acceptedAt'); },
       cancel: function (id, c) {

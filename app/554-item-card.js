@@ -218,6 +218,7 @@
       + '.nova-ic-table th{color:#9aa4b2;font-weight:600;background:#14181d;}'
       + '.nova-ic-table td.num,.nova-ic-table th.num{text-align:left;direction:ltr;font-variant-numeric:tabular-nums;}'
       + '.nova-ic-qty-in{color:#4ade80;font-weight:600;}'
+      + '.nova-ic-opn{display:inline-block;padding:0 8px;border-radius:999px;background:#334155;color:#e2e8f0;font:700 12px Cairo,sans-serif;margin-inline-start:4px;}'
       + '.nova-ic-qty-out{color:#f87171;font-weight:600;}'
       + '.nova-ic-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:0.75rem;font-weight:600;margin-left:4px;}'
       + '.nova-ic-badge-exp{background:#5c1d1d;color:#fecaca;border:1px solid #ef4444;}'
@@ -831,7 +832,7 @@ function printItemCard(product, lots, timeline, totalOnHand) {
       var ev = showRows[j];
       html += '<tr>'
         + '<td>' + esc(ev.isOpening && !ev.ts ? '—' : fmtDateTime(ev.ts)) + '</td>'
-        + '<td>' + esc(ev.type) + '</td>'
+        + '<td>' + esc(ev.type) + (ev.isOpening ? ' <span class="nova-ic-opn">افتتاحي</span>' : '') + '</td>'
         + '<td>' + esc(ev.ref) + '</td>'
         + '<td>' + esc(ev.by || '—') + '</td>'
         + '<td dir="ltr">' + (ev.isEv ? '—' : esc(fmtSignedQty(ev.qty))) + '</td>'
@@ -964,7 +965,7 @@ function printItemCard(product, lots, timeline, totalOnHand) {
         var qtyCls = ev.qty >= 0 ? 'nova-ic-qty-in' : 'nova-ic-qty-out';
         tlHtml += '<tr>'
           + '<td dir="ltr">' + esc(ev.isOpening && !ev.ts ? '—' : fmtDateTime(ev.ts)) + '</td>'
-          + '<td>' + esc(ev.type) + '</td>'
+          + '<td>' + esc(ev.type) + (ev.isOpening ? ' <span class="nova-ic-opn">افتتاحي</span>' : '') + '</td>'
           + '<td>' + esc(ev.ref) + '</td>'
           + '<td>' + esc(ev.by || '—') + '</td>'
           + '<td class="num ' + qtyCls + '">' + (ev.isEv ? '—' : esc(fmtSignedQty(ev.qty))) + '</td>'

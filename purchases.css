@@ -1569,3 +1569,6 @@ html body .needs-cnt b.nx-unk:not(#u0#u1#u2#u3#u4#u5#u6){color:#6e6e73!important
 .needs-step-val{cursor:text}
 .needs-step-in{width:56px;min-width:56px;height:44px;box-sizing:border-box;text-align:center;font:800 14px inherit;font-variant-numeric:tabular-nums;border:1.5px solid #3d8fb3;border-radius:8px;background:#fff;color:#14181d;padding:0 4px}
 .needs-step-in:focus{outline:0;box-shadow:0 0 0 3px rgba(11,110,168,.18)}
+/* R68: the local order lines are a small table, not typed CSV */
+.po-lines{border:1px solid var(--line);border-radius:var(--r-2);padding:10px 12px;margin:10px 0}.po-lines legend{font-weight:700;padding:0 6px}.po-row{display:grid;grid-template-columns:110px minmax(0,1fr) 80px 100px 40px;gap:6px;align-items:center;margin:4px 0}.po-row input{min-height:38px;width:100%}.po-head{color:var(--muted);font-size:12px}.po-row .row-action{min-height:38px;padding:0}.po-sync{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;padding:0;border:0;min-height:0!important}
+.po-row.po-grn{grid-template-columns:110px 100px 140px 76px 100px 40px}.po-row.po-inv{grid-template-columns:130px 130px 40px}

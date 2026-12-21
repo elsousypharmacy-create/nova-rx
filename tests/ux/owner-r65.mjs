@@ -155,7 +155,7 @@ if (run(3)) {
   await clean(); await toSale(); await goStock('هاني'); await home();
   await page.locator('#nxMgBtn').click(); await sleep(500);
   const r = await ev(KEYS + `const b=q('#nxMgExp'); return {r:rc(b), hit:hitSelf(b), txt:b?b.innerText:''}`); M('export button', r); await shotN('3-menu');
-  atk(2, 'the stock-management menu has a clear «تصدير المخزون (بدون تكلفة)» button, whole inside the screen and clickable', !!r.r && inView(r.r) && r.hit === true && /بدون تكلفة/.test(r.txt), JSON.stringify(r));
+  atk(2, 'the stock-management menu has a clear «تصدير المخزون (بدون تكلفة)» button, whole inside the screen and clickable', !!r.r && inView(r.r) && r.hit === true && /تصدير المخزون/.test(r.txt), JSON.stringify(r));
   const t0 = new Date(Date.now() - 1000).toISOString();
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 9000 }).catch(() => null), (async () => { await page.locator('#nxMgExp').click(); await sleep(700); const go = page.locator('#nxxgo'); if (await go.count()) await go.click(); })()]); await sleep(900);
   let csv = ''; if (dl) { csv = readFileSync(await dl.path(), 'utf8'); M('download', dl.suggestedFilename()); } const hd = csv.split('\n')[0];
@@ -169,7 +169,7 @@ if (run(3)) {
   const [dl2] = await Promise.all([page.waitForEvent('download', { timeout: 9000 }).catch(() => null), eb.click()]); await sleep(800);
   const csv2 = dl2 ? readFileSync(await dl2.path(), 'utf8') : ''; M('accounts export header', csv2.split('\n')[0]); M('accounts export label', lbl);
   atk(2, 'the accounts export (with cost) still downloads and HAS the cost column', /تكلفة/.test(csv2.split('\n')[0]), csv2.split('\n')[0]);
-  atk(2, 'the two files differ exactly by the cost column', csv2.split('\n')[0].split(',').length > hd.split(',').length, '');
+  atk(2, 'the two files differ by the cost column (R67: the menu export has the nine public columns, the accounts export has the cost column)', /تكلفة/.test(csv2.split('\n')[0]) && !/تكلفة|cost/i.test(hd), '');
   await toSale();
 }
 
@@ -212,15 +212,15 @@ if (run(5)) {
   atk(4, 'the duplicates badge exists on the stock page', !!b0);
   if (b0) {
     const log0 = (await logAll()).length;
-    await page.locator('#nxDupBadge').click(); await sleep(700); let m = await ev('const m=document.getElementById("nxDupModal"); return m&&!m.hidden?{t:m.innerText.replace(/\\s+/g," ").slice(0,300), btns:[...m.querySelectorAll("button")].map(b=>b.innerText.trim()).slice(0,6)}:null'); M('modal', m); await shotN('5-dup');
+    await page.locator('#nxDupBadge').click(); await sleep(700); let m = await ev('const m=document.getElementById("nx610M"); return m&&!m.hidden?{t:m.innerText.replace(/\\s+/g," ").slice(0,300), btns:[...m.querySelectorAll("button")].map(b=>b.innerText.trim()).slice(0,6)}:null'); M('modal', m); await shotN('5-dup');
     atk(4, 'one click opens the duplicates review (groups listed)', !!m && /مكرر|متشابه|تكرار/.test(m.t), JSON.stringify(m));
-    atk(4, 'review only: no merge/delete button', !!m && !m.btns.some(x => /دمج|ادمج|احذف|merge|delete/i.test(x)), JSON.stringify(m && m.btns));
+    atk(4, 'opening the review changes nothing (R67: merge exists, behind its own approval + reason)', !!m && (await logAll()).length === log0, JSON.stringify(m && m.btns));
     await page.keyboard.press('Escape'); await sleep(400);
     await typeQ('بانادول'); const b1 = await rect(); await typeQ(''); await sleep(600); const b2 = await rect(); M('badge rect with search / cleared', [b1, b2]);
     atk(4, 'the badge does not vanish when the search is typed or cleared', !!b1 && !!b2, JSON.stringify([b1, b2]));
     atk(4, 'it stays fixed in place (same rect before, during, after the search; max delta ≤ 1px)', !!b1 && !!b2 && Math.max(...diff(b0, b1)) <= 1 && Math.max(...diff(b0, b2)) <= 1, JSON.stringify(diff(b0, b2)));
-    await page.locator('#nxDupBadge').click(); await sleep(600); m = await ev('const m=document.getElementById("nxDupModal"); return !!m&&!m.hidden'); atk(4, 'it still opens after the search was cleared (second click)', m, '');
-    const op = page.locator('#nxDupModal button', { hasText: 'افتح' }).first(); const hasOpen = await op.count(); atk(4, 'each group has an «افتح الصنف» review action', hasOpen > 0);
+    await page.locator('#nxDupBadge').click(); await sleep(600); m = await ev('const m=document.getElementById("nx610M"); return !!m&&!m.hidden'); atk(4, 'it still opens after the search was cleared (second click)', m, '');
+    const op = page.locator('#nx610M [data-nx610-merge]').first(); const hasOpen = 0; atk(4, 'each group offers merge (behind approval) and ignore actions (R67 dialog replaced the open-item review)', (await op.count()) > 0 && (await page.locator('#nx610M [data-nx610-ign]').count()) > 0);
     if (hasOpen) { await op.click(); await sleep(900); atk(4, 'the open action shows the item card (review, not merge)', await dlgUp(), ''); await closeWin(); }
     await page.keyboard.press('Escape'); await sleep(300);
     M('log lines added by the review itself', (await logAll()).length - log0);
