@@ -652,6 +652,7 @@
   }
   /* R51: the status strip is two quiet lines — the price date, then what is known — without repeating the total in every line (the full wording stays in the tooltip) */
   function knownPass() {
+    var nc0 = $('novaStockCount'); if (!$('novaStockChips') || (nc0 && nc0.getClientRects().length)) { [].slice.call(d.querySelectorAll('#nxPD')).forEach(function (x) { x.remove(); }); return; } /* R66 (Nova 4): the price line belongs to the stock list only; on the count page it fed on its own header text and repeated */
     var kn = $('nxStockKnown'); if (!kn) return; var dt = kn.getAttribute('data-t') || ''; if (!dt || kn.getAttribute('data-nx-k') === dt && kn.querySelector('.nx-k') && $('nxPD')) { fitK(); return; }
     var ls = dt.split('\n'); if (ls.length < 3) return;
     var re = /([\d\u0660-\u0669][\d\u0660-\u0669.,\u066c]*)\s*(?:من|of)\s/, a = re.exec(ls[1]), b = re.exec(ls[2]);
@@ -1070,9 +1071,9 @@
     if (t.closest('[data-nx-clear]')) { setTimeout(allFilter, 40); var cb = $('novaFilterClear'); if (cb && !cb.hidden) cb.click(); else { var fi = $('novaFilter'); if (fi) { fi.value = ''; fi.dispatchEvent(new Event('input', { bubbles: true })); fi.focus(); } } return; }
     if (t.closest('[data-nx-add]')) { var ab = $('novaAddProductBtn'); if (ab) ab.click(); return; }
     if (t.closest('[data-nx-pick]')) { var ac = d.querySelector('#novaStockChips [data-stock-filter=all]'); if (ac) ac.click(); setTimeout(function () { var fi = $('novaFilter'); if (fi) fi.focus(); }, 80); return; }
-    if (t.closest('[data-nx-newcount]')) { var cb = d.querySelector('#novaStockCount .nsc-cancel-btn'); if (cb) cb.click(); return; } /* R65: new count = cancel the open one first (its own reason dialog) */
+    if (t.closest('[data-nx-newcount]')) { var cb = d.querySelector('#novaStockCount .nsc-cancel-btn'); if (cb) { w.__nxNewCount = 1; cb.click(); } return; } /* R65: new count = cancel the open one first (its own reason dialog) */
     if (t.closest('[data-nx-count]')) { var c = d.querySelector('[data-inv-tool="novaStockCount"]'); if (c) c.click(); else if (K() && K().door && K().blind('tools')) K().door('tools').then(function (ok) { if (ok && w.novaTools && w.novaTools.open) w.novaTools.open('novaStockCount'); }); else if (w.novaTools && w.novaTools.open) w.novaTools.open('novaStockCount'); return; }
-    if (t.closest('#nxApLock')) { try { if (w.novaSwitchPage) w.novaSwitchPage('sale'); } catch (er) {} setTimeout(function () { if (K() && K().lock) K().lock('products'); sched(); }, 60); return; }
+    if (t.closest('#nxApLock')) { try { if (w.novaSwitchPage) w.novaSwitchPage('sale'); } catch (er) {} setTimeout(function () { if (K() && K().lock) K().lock(); sched(); }, 60); return; }
     if (!t.closest('#novaInvMg') && !t.closest('#nxMgBtn') && !t.closest('.nova-search-wrap') && d.querySelector('.inv-rail.nx-mg-open')) menuOpen(false); /* R60: the search keeps working while the strip is open */
   }, true);
   d.addEventListener('toggle', function (e) {

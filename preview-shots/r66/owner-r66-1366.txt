@@ -1,0 +1,94 @@
+  MEASURED delivery text BEFORE approval: الأعداد والحالات عامة. مبالغ التحصيل والعهدة وأسماء الطيارين وإضافة طيار بتظهر لصاحب / مدير بعد اعتماد التوصيل (10 دقايق لباب التوصيل بس). | اعتماد صاحب / مدير | النهارده | 4 | جاهز | 0 | مع الطيار | 4 | اتسلّم | 0 | متأخر | 0 | محتاج يرجع | 0 | المفتوحة | بيتجهز | جاهز | مع الطيار | محتاج يرجع | اتسلّم | الكل
+  MEASURED banner: الأعداد والحالات عامة. مبالغ التحصيل والعهدة وأسماء الطيارين وإضافة طيار بتظهر لصاحب / مدير بعد اعتماد التوصيل (10 دقايق لباب التوصيل بس).
+اعتماد صاحب / مدير
+PASS [item 1] before any approval the panel has NO amount anywhere (no «يتحصّل», no money, no «ج.م»)
+PASS [item 1] and no courier name / customer name / address
+PASS [item 1] counts and statuses are still there («مع الطيار» 4)
+PASS [item 1] the banner is honest: counts/statuses are general, amounts and names come after the delivery approval
+  MEASURED delivery text AFTER the delivery approval: النهارده | 4 | جاهز | 0 | مع الطيار | 4 | يتحصّل 32.00 | اتسلّم | 0 | متأخر | 0 | محتاج يرجع | 0 | هاني | قفل | العهدة مع الطيارين | — | المفتوحة | بيتجهز | جاهز | مع الطيار | محتاج يرجع | اتسلّم | الكل | الطيارين | + طيار | سيد الطيار | في رحلة · 2 | 0.00 | 16.00 | 0 | لسه ما اتبعتش للسيرفر | مجدي الطيار | في رحلة · 2 | 0.00 | 16.00 | 0 | لسه ما اتبعتش للسيرفر | طلبات التوصيل | افتح تطبيق الطيار | طلبات على الجهاز (
+PASS [item 1] after the delivery approval the amounts appear (32.00 to collect)
+PASS [item 1] and the courier names appear
+  MEASURED fixture: {"name":"[اختبار] قرب الانتهاء","avail":20,"lots":[["LB","2027-01-20",20,true,30]],"price":30}
+  MEASURED search «قرب الانتهاء»: {"s":"near","txt":"متوفر 20 قرب الانتهاء · 20/01/2027 (30 يوم)","bg":"rgb(255, 241, 204)"}
+PASS [item 2] sale search «قرب الانتهاء» finds «[اختبار] قرب الانتهاء» with the near-expiry warning
+  MEASURED search «الانتهاء»: {"s":"near","txt":"متوفر 20 قرب الانتهاء · 20/01/2027 (30 يوم)","bg":"rgb(255, 241, 204)"}
+PASS [item 2] sale search «الانتهاء» finds «[اختبار] قرب الانتهاء» with the near-expiry warning
+  MEASURED search «اختبار»: {"s":"near","txt":"متوفر 20 قرب الانتهاء · 20/01/2027 (30 يوم)","bg":"rgb(255, 241, 204)"}
+PASS [item 2] sale search «اختبار» finds «[اختبار] قرب الانتهاء» with the near-expiry warning
+  MEASURED search «قرب»: {"s":"near","txt":"متوفر 20 قرب الانتهاء · 20/01/2027 (30 يوم)","bg":"rgb(255, 241, 204)"}
+PASS [item 2] sale search «قرب» finds «[اختبار] قرب الانتهاء» with the near-expiry warning
+  MEASURED cart after add: {"lines":[{"name":"[اختبار] قرب الانتهاء","qty":1}],"toasts":"● تنبيه قرب انتهاء الصلاحية: [اختبار] قرب الانتهاء — تشغيلة LB (30 يوم) ● تنبيه قرب انتهاء الصلاحية: [اختبار] قرب الانتهاء — تشغيلة LB (30 يوم)","rowTxt":"[اختبار] قرب الانتهاء علبة تشغيلة: LB (01/2027) تنبيه قرب انتهاء الصلاحية: LB (30 يوم) − + × 30.00 30.00                "}
+PASS [item 2] adding it works and the cart row / toast carries the calm near-expiry warning
+  MEASURED completed sale: {"n":"S-000001","lines":[["[اختبار] قرب الانتهاء",1,"LB"]],"total":30}
+  MEASURED stock before / after: [20,19]
+PASS [item 2] a complete test sale of the item is recorded (lot LB) and the stock drops by 1
+PASS [item 3] sale search «بانادول بدون رصيد» returns the item
+PASS [item 3] sale search «بدون رصيد بانادول» returns the item
+PASS [item 3] sale search «رصيد بانادول بدون» returns the item
+PASS [item 3] sale search «سريع بانادول» returns the item
+PASS [item 3] sale search «12 قرص بانادول سريع» returns the item
+PASS [item 3] a word that is in no name still returns nothing (every word must match)
+PASS [item 3] stock search «بانادول بدون رصيد» returns the item
+PASS [item 3] stock search «بدون رصيد بانادول» returns the item
+PASS [item 3] stock search «سريع بانادول» returns the item
+PASS [item 3] stock search «قرص 12 سريع» returns the item
+PASS [item 3] stock: a word in no name returns no rows
+  MEASURED count header (no open count): {"len":11,"n1":0,"n2":0,"n3":1,"txt":"الجرد → رجوع","pd":0}
+PASS [item 4] count screen, no open count: «آخر تحديث» ≤ 1, «للأسعار» ≤ 1, «رجوع» ≤ 1, the header text is short
+  MEASURED count header (open count, after 2.5 s): {"len":11,"n1":0,"n2":0,"n3":1,"txt":"الجرد → رجوع","pd":0}
+PASS [item 4] count screen, open count: each header text once, and the header does not grow over time
+PASS [item 4] back on the stock list the price line is there exactly once
+PASS [item 4] the stock list shows «آخر تحديث للأسعار» once
+  MEASURED toast: تم تنزيل ملف المخزون: 14 صنف — من غير تكلفة تم تنزيل ملف المخزون: 14 صنف — من غير تكلفة
+  MEASURED file: nova-rx-stock-no-cost-2026-12-21.csv
+  MEASURED header: ﻿"الصنف","الباركود","التشغيلة","الصلاحية","الكمية","سعر البيع"
+  MEASURED sample rows: ["\"[اختبار] متوفر بصلاحية بعيدة\",\"\t6229900320001\",\"LA\",\"2028-01-25\",\"50\",\"20\"\r","\"[اختبار] قرب الانتهاء\",\"\t6229900320002\",\"LB\",\"2027-01-20\",\"19\",\"30\"\r"]
+  MEASURED distinct items in the file: 14
+PASS [item 5] a visible success toast says the number of items and «من غير تكلفة»
+PASS [item 5] FILE CONTENT: no cost column in the header
+PASS [item 5] FILE CONTENT: the known lot cost 12.34 of the test item is nowhere in the file
+PASS [item 5] FILE CONTENT: every row has exactly the six public columns
+PASS [item 5] the export is still logged
+  MEASURED before the lock: {"before":{"t":"معتمد: هاني غير متحقق · المخزون · 9:51 قفل","s":591},"hasCost":true,"scopes":"products,reports"}
+PASS [item 6] cost is visible after the accounts approval (the lock button is there)
+  MEASURED counter before / just before click / after: [591,589,586]
+  MEASURED after the lock: {"asked":false,"sc":"products","hidden":true,"chip":"معتمد: هاني غير متحقق · المخزون · 9:46 قفل"}
+PASS [item 6] the cost is locked again (the reveal button is back)
+PASS [item 6] NO new approval request after the lock
+PASS [item 6] the stock approval is still alive (scope «products» kept; only accounts dropped)
+PASS [item 6] the stock counter kept counting (not reset to 10:00): after ≤ before and within 6 s of it
+PASS [item 6] and the item card opens again without any request
+  MEASURED navigations after the idle check: 1
+PASS [item 7] new version + empty invoice + nothing open: the page updates by itself, exactly ONCE
+  MEASURED bar after the single auto-update (version still stale from the network): true
+PASS [item 7] if the new build is still not what loaded, no reload loop: one reload, then the calm bar stays
+  MEASURED open sale: bar after detect / +6.5 s / removed+3.2 s / cart lines / reloads: [true,true,true,"1→1",0]
+PASS [item 7] open sale: the bar appears, stays 6 seconds, and comes back if something removes it
+PASS [item 7] open sale: NO reload happened and the open invoice is untouched
+  MEASURED fixture: {"k":"9900664","L":[["EXP66","2026-10-01",9,true]],"avail":0}
+PASS [item 8] fixture: expired lot with on-hand 9 (> 0), nothing sellable
+PASS [item 8] sale search «منتهي برصيد» does NOT list the expired item
+PASS [item 8] sale search «اختبار» does NOT list the expired item
+PASS [item 8] sale search «R66» does NOT list the expired item
+PASS [item 8] sale search «9900664» does NOT list the expired item
+  MEASURED after barcode scan + Enter: []
+PASS [item 8] a barcode scan of it adds nothing to the invoice
+  MEASURED direct add functions: {"tried":[],"lines":[]}
+PASS [item 8] direct add functions (if any) add nothing either
+  MEASURED stock layer check for one box: {"ok":false}
+PASS [item 8] the stock layer itself refuses one box of it
+  MEASURED stock row: ["[اختبار] منتهي برصيد R66 9900664 35.00 ج.م علبة ✕ 0 نفد 10/2026 منتهي "]
+PASS [item 8] the stock screen shows the item with its reason: «منتهي»
+  MEASURED item card: [اختبار] منتهي برصيد R66 الباركود: 9900664 السعر: 35.00 ج.م الرصيد: 0 منتهي — مش للبيع: 9 أقرب صلاحية: 10/2026 صنف مراقب (جدول) تعديل الصنف التشغيلات التشغيلة الصلاحية المستلم المتاح التكلفة الحالة إجراء EXP66 10/2026 9 9 مخفية منتهي سحب تشغيلةتعديل الصلاحية التكلفة مخفية: بتظهر باعتماد «الحسابات» ب
+PASS [item 8] the item card says it is expired and cannot be sold
+  MEASURED confirm: {"txt":"ابدأ جرد جديد الجرد المفتوح من 21/12/2026 — اتعدّ فيه 1 صنف — هيتلغي. مفيش أي حركة مخزون هتتعمل. اكتب سبب الإلغاء. رجوع تأكيد الإلغاء","order":["DIV.nsc-diff-neg nsc-old","TEXTAREA.nsc-input nsc-cancel"]}
+PASS [item 9] the confirmation names the old count date, its item count and «هيتلغي»
+PASS [item 9] the warning sits BEFORE the reason box
+  MEASURED cancel with NO reason: {"open":1,"msg":"اكتب سبب إلغاء الجرد."}
+PASS [item 9] cancelling with no reason is refused (old count still open, a message shows)
+  MEASURED after the reasoned cancel: {"old":[["جرد قديم ناقص",""]],"openNow":1}
+PASS [item 9] with a reason: the old count is cancelled with its reason and a fresh count starts
+  MEASURED log line: {"at":"2026-12-21T01:50:26.244Z","by":"منى علي","kind":"cntcancel","ref":"جرد مفتوح من 21/12/2026","amount":null,"note":"","ap":"هاني","unv":true,"why":"جرد قديم ناقص","chg":"إلغاء الجرد المفتوح لبدء جرد جديد (1 صنف)","key":""}
+PASS [item 9] the cancellation is logged (who, reason, which count)
+console errors: []
+ALL PASS 57

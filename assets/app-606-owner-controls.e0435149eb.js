@@ -197,7 +197,7 @@ return true;
 }
 };
 w.__nxG = G;
-w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, scope: curScope, scGet: scGet, scOk: scOk, scLabel: function (sc) { var l = LB[sc]; return l ? l[en() ? 1 : 0] : ''; }, sess: function () { var sc = curScope(), o = mgrNow() ? null : scGet(sc); return { open: !blind(), left: o ? Math.max(0, o.exp - Date.now()) : 0, ap: lastAp || who(), mgr: !!mgrNow(), shAp: o ? o.ap : '', unv: o ? !!o.unv : false, scope: sc || '', scopeLabel: sc && LB[sc] ? LB[sc][en() ? 1 : 0] : '', extra: mgrNow() ? [] : Object.keys(scLoad()).filter(function (k) { return k !== sc && scGet(k); }).map(function (k) { var x = scGet(k); return { scope: k, label: LB[k] ? LB[k][en() ? 1 : 0] : k, left: Math.max(0, x.exp - Date.now()), ap: x.ap, unv: !!x.unv }; }) }; }, lock: function () { scDropAll(); sched(); } };
+w.__nxK = { askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, scope: curScope, scGet: scGet, scOk: scOk, scLabel: function (sc) { var l = LB[sc]; return l ? l[en() ? 1 : 0] : ''; }, sess: function () { var sc = curScope(), o = mgrNow() ? null : scGet(sc); return { open: !blind(), left: o ? Math.max(0, o.exp - Date.now()) : 0, ap: lastAp || who(), mgr: !!mgrNow(), shAp: o ? o.ap : '', unv: o ? !!o.unv : false, scope: sc || '', scopeLabel: sc && LB[sc] ? LB[sc][en() ? 1 : 0] : '', extra: mgrNow() ? [] : Object.keys(scLoad()).filter(function (k) { return k !== sc && scGet(k); }).map(function (k) { var x = scGet(k); return { scope: k, label: LB[k] ? LB[k][en() ? 1 : 0] : k, left: Math.max(0, x.exp - Date.now()), ap: x.ap, unv: !!x.unv }; }) }; }, lock: function (sc) { if (sc && LB[sc]) scDrop(sc); else scDropAll(); sched(); } };
 
 function ledger() { try { return w.NovaCredit && w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); } catch (e) { return null; } }
 function discOf(s) {
@@ -613,6 +613,7 @@ function dlvGate() {
 var v = $('novaDlvView'); if (!v || v.hidden) return;
 var bl = blind('drv'), su = $('nxDlvUnlock');
 v.classList.toggle('nx-dlv-blind', bl);
+if (bl) [].slice.call(v.querySelectorAll('.nx-kc, .dlv-job-money, .nx-pm')).forEach(function (x) { if (x.classList.contains('nx-kc')) x.remove(); });
 if (!bl) { if (su) su.remove(); return; }
 var host = v.querySelector('.dlv-rail') || v;
 if (su && su.parentNode !== host) { su.remove(); su = null; }
@@ -716,7 +717,7 @@ var K63 = {
 adj: ['تسوية مخزون', 'Stock adjustment'], adjundo: ['تراجع عن تسوية (سطر عكسي)', 'Adjustment undone (reverse line)'], price: ['تعديل سعر صنف', 'Item price changed'], iedit: ['تعديل بيانات صنف', 'Item data changed'],
 icreate: ['إنشاء صنف + رصيد افتتاحي', 'Item created + opening stock'], iarch: ['أرشفة صنف', 'Item archived'], irest: ['استرجاع صنف من الأرشيف', 'Item restored from archive'],
 recall: ['سحب تشغيلة', 'Lot recalled'], unrecall: ['إلغاء سحب تشغيلة', 'Lot recall cancelled'], lotexp: ['تعديل صلاحية تشغيلة', 'Lot expiry changed'],
-count: ['اعتماد جرد', 'Stock count committed'], impt: ['استيراد مخزون', 'Stock import'], expt: ['تصدير المخزون', 'Stock export'], iprint: ['طباعة باركود / ملصقات', 'Barcode / label print'], cname: ['تغيير اسم الصيدلي / المالك (الإعدادات)', 'Pharmacist / owner name changed (Settings)'], recv: ['استلام طلبية / قراءة فاتورة شراء', 'Order received / purchase invoice read'], ilim: ['تعديل حد تنبيه / مكان رف', 'Alert limit / shelf changed'], pset: ['تعديل بيانات الصيدلية (الإعدادات)', 'Pharmacy profile changed (Settings)'], crlimit: ['تغيير حد ائتمان عميل', 'Customer credit limit changed']
+count: ['اعتماد جرد', 'Stock count committed'], impt: ['استيراد مخزون', 'Stock import'], expt: ['تصدير المخزون', 'Stock export'], iprint: ['طباعة باركود / ملصقات', 'Barcode / label print'], cname: ['تغيير اسم الصيدلي / المالك (الإعدادات)', 'Pharmacist / owner name changed (Settings)'], recv: ['استلام طلبية / قراءة فاتورة شراء', 'Order received / purchase invoice read'], ilim: ['تعديل حد تنبيه / مكان رف', 'Alert limit / shelf changed'], pset: ['تعديل بيانات الصيدلية (الإعدادات)', 'Pharmacy profile changed (Settings)'], crlimit: ['تغيير حد ائتمان عميل', 'Customer credit limit changed'], cntcancel: ['إلغاء جرد مفتوح', 'Open count cancelled']
 };
 var INVK = Object.keys(K63).concat(['open']);
 Object.keys(K63).forEach(function (k) { KIND[k] = K63[k]; });
@@ -885,4 +886,44 @@ var css = ''
 + '#nxActLog .nx-al-x{margin-top:12px;min-height:44px}'
 + '#nxActLog .nx-al-undo{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:8px 12px;border:1px solid #c9a54a;border-radius:10px;font-size:14px}#nxActLog .nx-al-undo button{min-height:44px}';
 css += CSS34 + CSS35; var st = d.createElement('style'); st.id = 'nxOwnerCtlCss'; st.textContent = css; d.head.appendChild(st);
+})();
+(function () {
+var w = window, d = document; if (w.__nxUpd) return; w.__nxUpd = { pending: false, auto: 0 };
+var T = function (a, e) { try { return (d.documentElement.lang || '').indexOf('en') === 0 ? e : a; } catch (x) { return a; } };
+function idle() {
+try {
+if ((w.novaCartItems ? w.novaCartItems() : []).length) return false;
+var s = d.getElementById('mainSearchInput'); if (s && String(s.value || '').trim()) return false;
+var q = d.querySelectorAll('[role="dialog"],[aria-modal="true"],.nova-ic-dialog,#novaStockCountOverlay,[id*="CountOverlay"]');
+for (var i = 0; i < q.length; i++) if (q[i].getClientRects().length && w.getComputedStyle(q[i]).visibility !== 'hidden') return false;
+} catch (e) { return false; }
+return true;
+}
+function apply() {
+var go = function () { try { w.location.reload(); } catch (e) {} };
+try { if (w.caches && w.caches.keys) { w.caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('nova-rx-shell-') === 0; }).map(function (k) { return w.caches.delete(k); })); }).then(go, go); return; } } catch (e) {}
+go();
+}
+function bar() {
+var b = d.getElementById('novaUpdBar');
+if (!b) { b = d.createElement('div'); b.id = 'novaUpdBar'; b.setAttribute('role', 'status'); b.innerHTML = '<span>' + T('فيه نسخة جديدة', 'A new version is ready') + '</span><button type="button">' + T('حدّث', 'Update') + '</button>'; (d.body || d.documentElement).appendChild(b); }
+var bt = b.querySelector('button'); if (bt && !bt.__nxU) { var nb = bt.cloneNode(true); nb.__nxU = 1; nb.addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; apply(); }); bt.parentNode.replaceChild(nb, bt); }
+}
+function keep() { if (w.__nxUpd.pending && !d.getElementById('novaUpdBar')) bar(); }
+function check() {
+if (!w.fetch) return;
+w.fetch('/index.html?nxv=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+var cur = d.documentElement.innerHTML, list = (h.match(/\/assets\/app-[^"']+/g) || []); if (!list.length) return;
+var newer = list.filter(function (u) { return cur.indexOf(u) < 0; }); if (!newer.length) { w.__nxUpd.pending = false; return; }
+var sig = newer.slice(0, 3).join('|'), done = ''; try { done = sessionStorage.getItem('nx-upd-auto') || ''; } catch (e) {}
+w.__nxUpd.pending = true; w.__nxUpd.sig = sig;
+if (idle() && done !== sig) { try { sessionStorage.setItem('nx-upd-auto', sig); } catch (e) {} w.__nxUpd.auto++; apply(); return; }
+bar();
+}).catch(function () {});
+}
+setInterval(keep, 1500); setInterval(check, 5 * 60 * 1000);
+d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible') check(); });
+if (w.navigator && w.navigator.serviceWorker) w.navigator.serviceWorker.addEventListener('controllerchange', function () { setTimeout(check, 400); });
+setTimeout(check, 3500);
+w.__nxUpd.check = check;
 })();

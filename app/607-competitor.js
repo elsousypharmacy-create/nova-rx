@@ -65,6 +65,9 @@
     if (!name || !index().byName[name]) return null; return { name: name, label: en() ? name : (ING_LB[name] || name) };
   }
   function stk(p) { try { var v = typeof w.novaStockNow === 'function' ? w.novaStockNow(p) : p.stock; return v === null || v === undefined || v === '' ? NaN : Number(v); } catch (e) { return NaN; } }
+  function expOnly(p) { /* R66 (Nova 8): stock on hand that is ALL expired (nothing sellable, nothing recalled) never appears in the sale search; the reason shows in the stock screen */
+    try { var S = w.novaStock, k = S && S.keyOf ? S.keyOf(p) : null; if (!k || !S.hasLots(k)) return false; var all = S.lots(k).filter(function (l) { return l.onHand > 0; }); if (!all.length) return false; return all.every(function (l) { return l.expired && !l.recalled; }); } catch (e) { return false; }
+  }
   function gone(p) { var s = stk(p); return isFinite(s) && s <= 0; } /* known to be out (or only expired lots): never an unknown */
   function strOf(p) { var dv = p && (p.strength || (p.strengthMg != null ? p.strengthMg + ' مجم' : '')); if (dv) return nd(String(dv)).replace(/\s+/g, ' ').trim(); /* the item's own strength data first; the name is only a fallback */ return strNm(p); }
   function strNm(p) { try { return nd(w.novaSearch && w.novaSearch.extractStrength ? w.novaSearch.extractStrength(p) : '').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } }
@@ -97,7 +100,7 @@
   var PIN = null;
   var LR = { arr: null, heads: {}, subFrom: -1, subFor: null, noData: null, ing: null };
   function build(ms, q) {
-    var qn = QN(q), rev = testOn(), arr = (ms || []).filter(function (p) { return rev || !isTest(p); }), heads = {}, have = {};
+    var qn = QN(q), rev = testOn(), arr = (ms || []).filter(function (p) { return !expOnly(p); }), heads = {}, have = {}; /* R66 (Nova): a test-named item with stock shows in the sale search like any other (the R37 hiding is lifted); an item whose ONLY stock is expired never shows */
     LR = { arr: null, heads: heads, subFrom: -1, subFor: null, noData: null, ing: null, q: qn };
     arr = dedupe(arr); /* R39 4: the same item (same name, pack, price) shows once */
     arr.forEach(function (p) { have[p.id] = 1; });
@@ -973,7 +976,7 @@
       [].forEach.call(kp.querySelectorAll('.dlv-kpi'), function (k) {
         var lb = String((k.querySelector('small') || {}).textContent || '').trim(), b = k.querySelector('b'); if (!b || cnt[lb] == null) return;
         if (b.textContent.trim() === '—' || b.hasAttribute('data-nx-k')) { var nv = String(cnt[lb]); if (b.textContent !== nv) b.textContent = nv; b.setAttribute('data-nx-k', '1'); if (lb === 'متأخر') k.classList.toggle('warn', cnt[lb] > 0); if (lb === 'محتاج يرجع') k.classList.toggle('bad', cnt[lb] > 0); }
-        if (lb === 'مع الطيار' && b.hasAttribute('data-nx-k')) { var kc = k.querySelector('.nx-kc'); if (dueNow > 0) { if (!kc) { kc = d.createElement('span'); kc.className = 'nx-kc'; k.appendChild(kc); } var kt = T('يتحصّل ', 'To collect ') + M(dueNow); if (kc.textContent !== kt) kc.textContent = kt; } else if (kc) kc.remove(); }
+        if (lb === 'مع الطيار' && b.hasAttribute('data-nx-k')) { var kc = k.querySelector('.nx-kc'); if (dueNow > 0 && !(K() ? K().blind('drv') : true)) { /* R66: no amount before the delivery approval */ if (!kc) { kc = d.createElement('span'); kc.className = 'nx-kc'; k.appendChild(kc); } var kt = T('يتحصّل ', 'To collect ') + M(dueNow); if (kc.textContent !== kt) kc.textContent = kt; } else if (kc) kc.remove(); }
       });
     }
     /* orders */
@@ -1055,6 +1058,7 @@
     }
     ldPut(v); sched();
   }, true);
+  CSSX += '#novaDlvView.nx-dlv-blind .nx-kc{display:none!important}';
   CSSX += '.dlv-kpi .nx-kc{display:block;font:700 12px Cairo,sans-serif;color:#0b6ea8}.dlv-job-money .nx-pm{display:block;font:600 12px Cairo,sans-serif;color:#8c97a6}#nxDlvLoc{display:flex;flex-direction:column;gap:8px}#nxDlvLoc .nx-ld-h{font:700 14px Cairo,sans-serif;color:#8c97a6}#nxDlvLoc .dlv-job-acts{display:flex;gap:8px;align-items:center}#nxDlvLoc .dlv-sel{min-height:44px}#nxDlvLocD{display:flex;flex-direction:column;gap:8px;flex:none}#nxDlvSess{flex:none}#nxDlvLocD .nx-ll{margin:6px 0 0;padding:0;list-style:none;font:600 12px Cairo,sans-serif;color:#8c97a6;display:flex;flex-direction:column;gap:2px}#nxDlvLocD .nx-unsynced{color:#f0a640}#nxDlvSess{display:flex;gap:8px;align-items:center;justify-content:space-between;font:600 13px Cairo,sans-serif}';
 
   /* ---------- R40 (b): a return on a sale that still has money to collect at the door takes it off «يتحصّل» FIRST — no cash goes back for money that was never collected; what was collected is refunded as usual; both are logged on the order ---------- */

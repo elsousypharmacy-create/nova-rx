@@ -357,7 +357,9 @@
   function stockRowsNoCost() { return stockRows().map(function (r) { return [r[0], r[1], r[2], r[3], r[4], r[7]]; }); }
   function exportStockNoCost() {
     runGuarded(function () {
-      downloadCsv('nova-rx-stock-no-cost-' + todayIso() + '.csv', toCsv(stockRowsNoCost()));
+      var nr = stockRowsNoCost(), seen = {}, ni = 0; nr.slice(1).forEach(function (r) { var k = String((r[1] && r[1].code) || r[1] || r[0]); if (!seen[k]) { seen[k] = 1; ni++; } });
+      downloadCsv('nova-rx-stock-no-cost-' + todayIso() + '.csv', toCsv(nr));
+      try { var tm = (isEn() ? 'Stock file downloaded: ' + ni + ' items — without cost' : 'تم تنزيل ملف المخزون: ' + ni + ' صنف — من غير تكلفة'); if (typeof window.showToast === 'function') window.showToast(tm, 'success'); else if (typeof window.novaToast === 'function') window.novaToast(tm); } catch (e) { /* the toast never blocks the export */ }
       try { var K = window.__nxK; if (K && K.ev) K.ev('expt', { item: 'تصدير المخزون (بدون تكلفة)', chg: 'ملف المخزون: الصنف، الباركود، التشغيلة، الصلاحية، الكمية، سعر البيع (من غير أي تكلفة)', scope: 'products' }); } catch (e) { /* the log never blocks the export */ }
     });
   }

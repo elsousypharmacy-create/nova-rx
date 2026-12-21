@@ -85,6 +85,8 @@
       cancelCount: 'إلغاء الجرد',
       cancelTitle: 'إلغاء الجرد',
       cancelHint: 'مفيش أي حركة مخزون هتتعمل. اكتب سبب الإلغاء.',
+      cancelOld: 'الجرد المفتوح من {d} — اتعدّ فيه {n} صنف — هيتلغي.',
+      newCountTitle: 'ابدأ جرد جديد',
       cancelReasonPh: 'سبب الإلغاء (مطلوب)',
       cancelConfirm: 'تأكيد الإلغاء',
       cancelBack: 'رجوع',
@@ -153,6 +155,8 @@
       cancelCount: 'Cancel count',
       cancelTitle: 'Cancel the count',
       cancelHint: 'No stock movement will be made. Type the reason for cancelling.',
+      cancelOld: 'The open count from {d} — {n} items counted — will be cancelled.',
+      newCountTitle: 'Start a new count',
       cancelReasonPh: 'Cancellation reason (required)',
       cancelConfirm: 'Confirm cancel',
       cancelBack: 'Back',
@@ -878,7 +882,10 @@
     var back = el('div'); back.id = CANCEL_DLG_ID;
     back.setAttribute('dir', isEn() ? 'ltr' : 'rtl');
     var box = el('div', 'nsc-dlg'); box.setAttribute('role', 'alertdialog');
-    box.appendChild(el('h3', 'nsc-title', t('cancelTitle')));
+    var nc = !!window.__nxNewCount; window.__nxNewCount = 0; /* R66 (Nova 9): «new count» while one is open = an explicit confirmation naming the old count BEFORE the reason box; the reason stays mandatory and is logged */
+    box.appendChild(el('h3', 'nsc-title', t(nc ? 'newCountTitle' : 'cancelTitle')));
+    var os0 = findSession(loadSessions(), sessionId);
+    if (os0) { var ow = el('div', 'nsc-diff-neg nsc-old-warn', t('cancelOld').replace('{d}', fmtDate(os0.startedAt)).replace('{n}', String(countProgress(os0).items))); ow.setAttribute('role', 'alert'); box.appendChild(ow); }
     box.appendChild(el('div', 'nsc-lot-meta', t('cancelHint')));
     var inp = el('textarea', 'nsc-input nsc-cancel-reason'); inp.rows = 3; inp.placeholder = t('cancelReasonPh'); inp.setAttribute('aria-label', t('cancelReasonPh'));
     box.appendChild(inp);
@@ -889,7 +896,9 @@
     row.appendChild(button('btn btn-secondary nsc-btn nsc-dlg-back', t('cancelBack'), shut));
     row.appendChild(button('btn btn-danger nsc-btn nsc-dlg-ok', t('cancelConfirm'), function () {
       try { cancel(sessionId, inp.value); } catch (err) { msg.textContent = err.message; toast(err.message, 'error'); return; }
+      try { var KK = window.__nxK; if (KK && KK.ev) KK.ev('cntcancel', { item: os0 ? 'جرد مفتوح من ' + fmtDate(os0.startedAt) : '', chg: (nc ? 'إلغاء الجرد المفتوح لبدء جرد جديد' : 'إلغاء الجرد المفتوح') + (os0 ? ' (' + countProgress(os0).items + ' صنف)' : ''), why: String(inp.value || '').trim(), scope: 'tools' }); } catch (e3) { /* the log never blocks the cancel */ }
       shut(); closeOverlay(); refreshCard(); toast(t('okCancelled'), 'success');
+      if (nc) { try { openCountingOverlay(start().id); } catch (err2) { toast(err2.message, 'error'); } }
     }));
     box.appendChild(row);
     back.appendChild(box);

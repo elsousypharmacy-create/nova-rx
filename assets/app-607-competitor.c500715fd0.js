@@ -56,6 +56,9 @@ if (ws.length !== 1) return null; var t = ws[0], name = ING_Q[t] || (/^[a-z]+$/.
 if (!name || !index().byName[name]) return null; return { name: name, label: en() ? name : (ING_LB[name] || name) };
 }
 function stk(p) { try { var v = typeof w.novaStockNow === 'function' ? w.novaStockNow(p) : p.stock; return v === null || v === undefined || v === '' ? NaN : Number(v); } catch (e) { return NaN; } }
+function expOnly(p) {
+try { var S = w.novaStock, k = S && S.keyOf ? S.keyOf(p) : null; if (!k || !S.hasLots(k)) return false; var all = S.lots(k).filter(function (l) { return l.onHand > 0; }); if (!all.length) return false; return all.every(function (l) { return l.expired && !l.recalled; }); } catch (e) { return false; }
+}
 function gone(p) { var s = stk(p); return isFinite(s) && s <= 0; }
 function strOf(p) { var dv = p && (p.strength || (p.strengthMg != null ? p.strengthMg + ' مجم' : '')); if (dv) return nd(String(dv)).replace(/\s+/g, ' ').trim(); return strNm(p); }
 function strNm(p) { try { return nd(w.novaSearch && w.novaSearch.extractStrength ? w.novaSearch.extractStrength(p) : '').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } }
@@ -87,7 +90,7 @@ return out;
 var PIN = null;
 var LR = { arr: null, heads: {}, subFrom: -1, subFor: null, noData: null, ing: null };
 function build(ms, q) {
-var qn = QN(q), rev = testOn(), arr = (ms || []).filter(function (p) { return rev || !isTest(p); }), heads = {}, have = {};
+var qn = QN(q), rev = testOn(), arr = (ms || []).filter(function (p) { return !expOnly(p); }), heads = {}, have = {};
 LR = { arr: null, heads: heads, subFrom: -1, subFor: null, noData: null, ing: null, q: qn };
 arr = dedupe(arr);
 arr.forEach(function (p) { have[p.id] = 1; });
@@ -929,7 +932,7 @@ var dueNow = r2(JJ.filter(function (j) { return j.status === 'out'; }).reduce(fu
 [].forEach.call(kp.querySelectorAll('.dlv-kpi'), function (k) {
 var lb = String((k.querySelector('small') || {}).textContent || '').trim(), b = k.querySelector('b'); if (!b || cnt[lb] == null) return;
 if (b.textContent.trim() === '—' || b.hasAttribute('data-nx-k')) { var nv = String(cnt[lb]); if (b.textContent !== nv) b.textContent = nv; b.setAttribute('data-nx-k', '1'); if (lb === 'متأخر') k.classList.toggle('warn', cnt[lb] > 0); if (lb === 'محتاج يرجع') k.classList.toggle('bad', cnt[lb] > 0); }
-if (lb === 'مع الطيار' && b.hasAttribute('data-nx-k')) { var kc = k.querySelector('.nx-kc'); if (dueNow > 0) { if (!kc) { kc = d.createElement('span'); kc.className = 'nx-kc'; k.appendChild(kc); } var kt = T('يتحصّل ', 'To collect ') + M(dueNow); if (kc.textContent !== kt) kc.textContent = kt; } else if (kc) kc.remove(); }
+if (lb === 'مع الطيار' && b.hasAttribute('data-nx-k')) { var kc = k.querySelector('.nx-kc'); if (dueNow > 0 && !(K() ? K().blind('drv') : true)) { if (!kc) { kc = d.createElement('span'); kc.className = 'nx-kc'; k.appendChild(kc); } var kt = T('يتحصّل ', 'To collect ') + M(dueNow); if (kc.textContent !== kt) kc.textContent = kt; } else if (kc) kc.remove(); }
 });
 }
 var main = v.querySelector('.dlv-main'), head = main && main.querySelector('.dlv-head'), box = $('nxDlvLoc');
@@ -1008,6 +1011,7 @@ tst(T('الطلب ' + j.invoiceNo + ' اتسلّم.', 'Order ' + j.invoiceNo + '
 }
 ldPut(v); sched();
 }, true);
+CSSX += '#novaDlvView.nx-dlv-blind .nx-kc{display:none!important}';
 CSSX += '.dlv-kpi .nx-kc{display:block;font:700 12px Cairo,sans-serif;color:#0b6ea8}.dlv-job-money .nx-pm{display:block;font:600 12px Cairo,sans-serif;color:#8c97a6}#nxDlvLoc{display:flex;flex-direction:column;gap:8px}#nxDlvLoc .nx-ld-h{font:700 14px Cairo,sans-serif;color:#8c97a6}#nxDlvLoc .dlv-job-acts{display:flex;gap:8px;align-items:center}#nxDlvLoc .dlv-sel{min-height:44px}#nxDlvLocD{display:flex;flex-direction:column;gap:8px;flex:none}#nxDlvSess{flex:none}#nxDlvLocD .nx-ll{margin:6px 0 0;padding:0;list-style:none;font:600 12px Cairo,sans-serif;color:#8c97a6;display:flex;flex-direction:column;gap:2px}#nxDlvLocD .nx-unsynced{color:#f0a640}#nxDlvSess{display:flex;gap:8px;align-items:center;justify-content:space-between;font:600 13px Cairo,sans-serif}';
 
 var RRK = 'nova-rx-returns-v1';
