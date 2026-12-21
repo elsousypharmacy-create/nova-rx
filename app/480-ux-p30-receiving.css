@@ -423,3 +423,14 @@ html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0):not(#nx1):not(#nx2){position:re
 /* R72 (Nova #5): receiving field labels (المورد / رقم الفاتورة / التاريخ) readable like the rest of the screen */
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#nx0):not(#nx1),html body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label:not(#nx0):not(#nx1){font-size:14px!important;font-weight:700;color:#d3dde7!important}
 html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#nx0):not(#nx1),html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label:not(#nx0):not(#nx1){color:#26313b!important}
+
+/* R74 (Nova #3): the empty receiving box is a real, centred start panel with clear actions (it replaces the plain text that used to sit in the top corner of a mostly empty box) */
+html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty:not(#nx0){display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:340px;padding:28px 24px;color:#c9d5e0}
+html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty h3:not(#nx0){margin:0;font-size:20px;font-weight:800;color:inherit}
+html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty ol:not(#nx0){margin:0;padding:0;list-style-position:inside;font-size:16px;line-height:2;font-weight:600;color:inherit;text-align:start}
+html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty p:not(#nx0){margin:6px 0 0;font-size:16px;font-weight:700;color:inherit}
+html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty .rcv-empty-act:not(#nx0){display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty .rcv-btn:not(#nx0){min-height:44px;padding:0 18px;font-size:15px;font-weight:700}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline #rcvLines>.rcv-empty:not(#nx0){color:#2b3640}
+html body .rcv-ov.rcv-inline #rcvLines:has(>.rcv-empty):not(#nx0){flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty:not(#nx0){flex:1 1 auto}

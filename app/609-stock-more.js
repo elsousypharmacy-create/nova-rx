@@ -125,7 +125,7 @@
     under: function (p, I) { var s = I.shortSet[keyOf(p)]; return !!s && s.kind === 'under'; },
     stale: function (p, I) { var r = I.byKey[keyOf(p)]; if (!r || r.n == null || r.n <= 0) return false; var l = I.last[keyOf(p)] || I.last[String(p.barcode)] || 0; return !l || (I.now - l) > STALE * DAY; },
     hz: function (p, I) { var r = I.byKey[keyOf(p)]; return !!r && r.minDays != null && r.minDays >= 0 && r.minDays <= HZ; },
-    miss: function (p) { return suspicious(p); },
+    miss: function (p) { return incomplete(p); },
     todo: function (p, I) { return todoRank(p, I) >= 0; }, /* R70 (Nova): «استكمال» = every item whose balance / expiry / supplier is really unknown (not only the imported ones) */
     nopack: function (p) { return !String(p.pack || '').trim() && !(p.packaging && p.packaging.stripsPerBox); }
   };
@@ -139,6 +139,11 @@
     var letters = (nm.match(/[\u0600-\u06FFA-Za-z]/g) || []).length; return letters < 3;
   }
   w.__nxSuspicious = suspicious; /* R73: the label search lists the same incomplete items the stock screen counts */
+  /* R74 (Nova #1): ONE definition of «incomplete» for the stock chip, the label search and the print warning — an unclear name (empty / only digits / starts with a code) OR a selling price of zero; test items never count */
+  function zeroPrice(p) { var r = p.price != null ? p.price : p.salePrice, n = Number(r); return isNaN(n) || !(n > 0); }
+  function incomplete(p) { return suspicious(p) || zeroPrice(p); }
+  w.__nxIncList = function (kind) { var f = kind === 'name' ? suspicious : kind === 'zero' ? zeroPrice : incomplete; return PR().filter(function (p) { return p && !isTest(p) && f(p); }); };
+  w.__nxZeroPrice = zeroPrice;
   w.__nxXF = function (p) { return showTest || !isTest(p); };
   function setQ(k) {
     Q = k === Q ? null : k;
@@ -216,7 +221,7 @@
     var h = '<div id="nxX" role="group" aria-label="' + T('فلاتر وتقارير إضافية', 'More filters and reports') + '">';
     chips.forEach(function (c) {
       if (c[0] === 'hz') h += '<span class="nx-xc" data-xq="hz" role="button" tabindex="0" aria-pressed="false">' + T('ينتهي خلال', 'Expires within') + ' <select id="nxHz" aria-label="' + T('أفق الانتهاء بالأيام', 'Expiry horizon in days') + '"><option value="30">30</option><option value="60">60</option><option value="90">90</option></select> ' + T('يوم', 'days') + ' <b data-xn="hz">0</b></span>';
-      else h += '<button type="button" class="nx-xc" data-xq="' + c[0] + '" aria-pressed="false" title="' + E(c[0] === 'stale' ? T('بلا حركة ' + STALE + ' يوم وفيه رصيد', 'No movement for ' + STALE + ' days, with stock') : c[0] === 'miss' ? T('أسماء أرقام أو أكواد بس', 'Names that are only numbers or codes') : c[0] === 'todo' ? T('أي صنف رصيده أو صلاحيته أو مورده لسه غير معروف — بيخرج من القائمة لما تستلمه أو تجرده', 'Any item whose balance, expiry or supplier is still unknown — it leaves the list once received or counted') : c[0] === 'under' ? T('رصيد معروف أقل من الحد الأدنى المضبوط', 'Known balance below the minimum you set') : c[0] === 'zero' ? T('رصيد معروف يساوي صفر', 'Known balance is zero') : '') + '">' + T(c[1], c[2]) + ' <b data-xn="' + c[0] + '">0</b></button>';
+      else h += '<button type="button" class="nx-xc" data-xq="' + c[0] + '" aria-pressed="false" title="' + E(c[0] === 'stale' ? T('بلا حركة ' + STALE + ' يوم وفيه رصيد', 'No movement for ' + STALE + ' days, with stock') : c[0] === 'miss' ? T('اسم رقم أو كود بس، أو سعر البيع صفر', 'A name that is only a number or a code, or a selling price of zero') : c[0] === 'todo' ? T('أي صنف رصيده أو صلاحيته أو مورده لسه غير معروف — بيخرج من القائمة لما تستلمه أو تجرده', 'Any item whose balance, expiry or supplier is still unknown — it leaves the list once received or counted') : c[0] === 'under' ? T('رصيد معروف أقل من الحد الأدنى المضبوط', 'Known balance below the minimum you set') : c[0] === 'zero' ? T('رصيد معروف يساوي صفر', 'Known balance is zero') : '') + '">' + T(c[1], c[2]) + ' <b data-xn="' + c[0] + '">0</b></button>';
     });
     h += '<span class="nx-tnote" id="nxTNote" role="note" hidden>' + T('الأرقام والعدادات دي من غير أصناف الاختبار', 'These numbers and counters exclude the test items') + '</span>';
     h += '<span class="nx-xsep"></span>';
@@ -393,7 +398,8 @@
   function emptyCols() {
     var tb = $('novaRows'); if (!tb) return; var tbl = tb.closest('table'); if (!tbl || !tbl.tHead || !tbl.tHead.rows[0]) return;
     var rows = [].slice.call(tb.rows).filter(function (r) { return r.cells.length > 2; }), ths = [].slice.call(tbl.tHead.rows[0].cells), hide = {};
-    if (rows.length) ths.forEach(function (th, c) {
+    /* R74 (Nova #8): the columns the user asked for stay put with or without a search / filter — nothing is hidden because its rows happen to be empty (an empty cell shows «—»); the only automatic hiding left is the declared one below 1500px */
+    if (false && rows.length) ths.forEach(function (th, c) {
       var first = rows[0].cells[c]; if (!first || !(first.classList.contains('pc-x') || first.classList.contains('pc-pack'))) return;
       if (rows.every(function (r) { var td = r.cells[c]; return !td || !td.textContent.replace(/[\s—–\-]+/g, ''); })) hide[c] = 1;
     });

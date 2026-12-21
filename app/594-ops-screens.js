@@ -1656,20 +1656,29 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     return null;
   }
 
-  /* R72 (Nova #4): the label search finds by barcode and by name, including items with no name or a zero price; the words «من غير اسم» / «سعر صفر» list those items */
+  /* R74 (Nova #1): the label search lists the SAME sets the stock screen counts — «بدون اسم» = an unclear name, «بسعر صفر» / «0.00» = a selling price of zero, «ناقص» / «ناقص بيانات» = either (the stock chip «بيانات ناقصة»); test items never count */
+  function labelListKind(query) {
+    var q = String(query || '').replace(/\u066b/g, '.').replace(/[\u060c\u066c]/g, ',').replace(/[()«»"]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^(بدون|من غير|بلا|مفيش)\s*سعر$/.test(q) || /^(بسعر|سعر|ب)?\s*(صفر|0+[.,]0+)(\s*(ج\.?\s*م|جنيه|egp))?$/.test(q)) return 'zero';
+    if (/(من غير|بدون|بلا|مفيش)\s*اسم/.test(q)) return 'name';
+    if (/(^|\s)ناقص(ة|ه)?(\s|$)|بيانات\s*ناقص(ة|ه)?/.test(q)) return 'any';
+    return '';
+  }
+  var LABEL_LIST_CAP = 200;
+  function labelListAll(kind) {
+    if (typeof window.__nxIncList === 'function') return window.__nxIncList(kind);
+    return getProducts().filter(function (p) { return p && !(readPrice(p) > 0) && kind !== 'name'; });
+  }
   function searchLabelProducts(q) {
-    var out = [], seen = {}, query = normalizeDigits(q).toLowerCase().replace(/[()«»"]/g, ' ').replace(/\s+/g, ' ').trim(), list = getProducts(), i, p, SU = window.__nxSuspicious;
+    var out = [], seen = {}, query = normalizeDigits(q).toLowerCase().replace(/[()«»"]/g, ' ').replace(/\s+/g, ' ').trim(), list = getProducts(), i, p;
     function add(x, n) { var kk = keyOf(x) || ('#' + n); if (x && !seen[kk]) { seen[kk] = 1; out.push(x); } }
-    /* R73 (Nova #3): «بدون اسم» / «ناقص بيانات» lists the SAME incomplete items the stock screen counts (no name, a code instead of a name, price 0.00); a name or a code typed for such an item finds it too */
-    var noName = /(من غير|بدون|بلا|مفيش)\s*اسم|ناقص(ة)?\s*بيانات|بيانات\s*ناقص(ة)?/.test(query), noPrice = /(سعر\s*(صفر|0([.,]0+)?)|بدون\s*سعر|من غير سعر)/.test(query);
-    function noNameP(x) { var nm = String(x.name || '').replace(/^\s+|\s+$/g, ''); if (!nm || /^[\d\s.\-]+$/.test(nm)) return true; try { if (typeof SU === 'function' && SU(x)) return true; } catch (e) { /* kept */ } return false; }
-    var cap = (noName || noPrice) ? 40 : 12;
-    if (!noName && !noPrice) { try { var a = (window.novaSearch && window.novaSearch.search) ? (window.novaSearch.search(q, 10) || []) : []; for (i = 0; i < a.length; i++) add(a[i], 'a' + i); } catch (e) { /* the direct scan below still runs */ } }
-    for (i = 0; i < list.length && out.length < cap; i++) {
+    var kind = labelListKind(normalizeDigits(q));
+    if (kind) { var all = labelListAll(kind); out = all.slice(0, LABEL_LIST_CAP); out.listKind = kind; out.total = all.length; return out; }
+    try { var a = (window.novaSearch && window.novaSearch.search) ? (window.novaSearch.search(q, 10) || []) : []; for (i = 0; i < a.length; i++) add(a[i], 'a' + i); } catch (e) { /* the direct scan below still runs */ }
+    for (i = 0; i < list.length && out.length < 12; i++) {
       p = list[i]; if (!p) continue;
       var nm = String(p.name || '').replace(/^\s+|\s+$/g, ''), bc = String(p.barcode || ''), ids = [p.id, p.code, p.gtin, p.sku, p.key].map(function (x) { return String(x == null ? '' : x).toLowerCase(); });
-      if (noName ? noNameP(p) : noPrice ? !(readPrice(p) > 0) :
-        ((nm && nm.toLowerCase().indexOf(query) !== -1) || (p.nameEn && String(p.nameEn).toLowerCase().indexOf(query) !== -1) || (bc && bc.indexOf(query) !== -1) || ids.indexOf(query) !== -1 || (Array.isArray(p.barcodes) && p.barcodes.some(function (b) { return String(b).indexOf(query) !== -1; })))) add(p, i);
+      if ((nm && nm.toLowerCase().indexOf(query) !== -1) || (p.nameEn && String(p.nameEn).toLowerCase().indexOf(query) !== -1) || (bc && bc.indexOf(query) !== -1) || ids.indexOf(query) !== -1 || (Array.isArray(p.barcodes) && p.barcodes.some(function (b) { return String(b).indexOf(query) !== -1; }))) add(p, i);
     }
     return out;
   }
@@ -1716,7 +1725,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
   function formatPrice(num) {
     var n = Number(num);
     if (isNaN(n)) n = 0;
-    return n.toFixed(2) + ' \u062c.\u0645';
+    return n.toFixed(2) + ' \u062c.\u0645'; /* R74 (Nova decision ج): always pounds and piastres, 10.00 ج.م — even when the piastres are zero */
   }
 
   function readEnglishName(product) {
@@ -1998,6 +2007,8 @@ window.__nova594Watch = window.__nova594Watch || (function () {
       '#novaShelfLabels h3,#novaShelfLabels h4{margin:0 0 12px 0;color:#e6edf3;}',
       '#novaShelfLabels h3{font-size:1.1rem;border-bottom:1px solid #343b44;padding-bottom:8px;}',
       '#novaShelfLabels h4{font-size:0.95rem;margin-top:14px;color:#79c9eb;}',
+      'html body #novaShelfLabels h4:not(#nx0):not(#nx1){display:block;position:relative;clear:both;margin:26px 0 12px!important;padding:0;line-height:1.7;white-space:normal;overflow-wrap:anywhere;unicode-bidi:plaintext;scroll-margin-top:96px}html body #novaShelfLabels .nsl-sizes:not(#nx0):not(#nx1){margin:12px 0 14px}',
+      '.nsl-count{padding:8px 12px;font-size:14px;font-weight:700;line-height:1.6;color:inherit;background:rgba(128,150,170,.16);border-bottom:1px solid rgba(128,150,170,.5)}',
       '.nsl-search-wrap{position:relative;margin-bottom:12px;}','.nsl-empty{padding:12px 14px;color:#e6edf3;font-size:14px;line-height:1.6;}','.nsl-confirm{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:grid;place-items:center;}','.nsl-confirm-box{background:#fff;color:#111;border-radius:14px;padding:20px 22px;max-width:480px;width:calc(100% - 32px);font-size:15px;line-height:1.7;box-shadow:0 12px 40px rgba(0,0,0,.35);}','.nsl-confirm-box h4{margin:0 0 8px;font-size:17px;color:#111;}','.nsl-confirm-box li,.nsl-confirm-box p{color:#2b3440;}','.nsl-confirm-row{display:flex;gap:10px;margin-top:14px;}',
       '.nsl-input{width:100%;min-height:44px;padding:8px 12px;background:#0d1117;border:1px solid #343b44;border-radius:8px;color:#e6edf3;font-size:0.95rem;}',
       '.nsl-input:focus{outline:none;border-color:#79c9eb;}',
@@ -2248,6 +2259,11 @@ window.__nova594Watch = window.__nova594Watch || (function () {
         return;
       }
       var j;
+      if (hits.listKind) {
+        var lk = hits.listKind, lt = lk === 'zero' ? t(hits.total + ' صنف بسعر بيع صفر', hits.total + ' item(s) with a zero selling price') : lk === 'name' ? t(hits.total + ' صنف بدون اسم واضح', hits.total + ' item(s) without a clear name') : t(hits.total + ' صنف ناقص البيانات (اسم غير واضح أو سعر صفر) — نفس رقم «بيانات ناقصة» في المخزون', hits.total + ' incomplete item(s) (unclear name or zero price) — the same number as «Missing data» in Stock');
+        var ch0 = el('div', 'nsl-count', lt); ch0.id = 'nslCount'; ch0.setAttribute('role', 'status'); resultsBox.appendChild(ch0);
+        if (hits.total > hits.length) resultsBox.appendChild(el('div', 'nsl-count', t('بيظهر أول ' + hits.length + ' بس هنا.', 'Showing the first ' + hits.length + ' here.')));
+      }
       for (j = 0; j < hits.length; j++) {
         (function (p) {
           var nmq = String(p.name || '').replace(/^\s+|\s+$/g, ''), rBtn = el('button', 'nsl-result-btn', (nmq || t('(من غير اسم)', '(no name)')) + (p.barcode ? ' — ' + p.barcode : '') + (readPrice(p) > 0 ? '' : ' — ' + t('سعر 0.00', 'price 0.00')) + (nmq && typeof window.__nxSuspicious === 'function' && window.__nxSuspicious(p) ? ' — ⚠ ' + t('بدون اسم واضح', 'no clear name') : ''));

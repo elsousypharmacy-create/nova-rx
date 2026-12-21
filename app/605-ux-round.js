@@ -232,7 +232,7 @@
   }
 
   /* ---------- 5. Search results and invoice rows: names spaced, unknown stock / expiry said in words ---------- */
-  var U = /(\d)\s?(ملجم|مجم|مج|مل|جم)(?=[ء-ي])(?!ي)/g;
+  var U = /(\d)\s?(ملجم|مجم|مج(?!م(?![ء-ي]))|مل(?!جم(?![ء-ي]))|جم)(?=[ء-ي])(?!ي)/g; /* R74 (Nova #6): «500 مجم» / «500 ملجم» are whole units — the old pattern backtracked to «مج» + «م» and cut the unit in two */
   function spaced(t) { return t.replace(/([ء-ي])(\d)/g, '$1 $2').replace(/(\d)([ء-ي])/g, '$1 $2').replace(U, '$1 $2 '); }
   function tidyText(el) {
     if (!el || el.__nxT === el.textContent) return;
@@ -1257,7 +1257,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb73r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb74r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

@@ -461,7 +461,7 @@ dialog#settings #excludedSummary{margin:0;font-size:13px;color:#8896a4}
 dialog#settings .qs-adv{border-top:1px solid #20262d;padding-top:10px;margin-top:4px}
 dialog#settings .qs-adv>summary{cursor:pointer;color:#76b8d5;font-size:13px;font-weight:600;list-style:none}
 dialog#settings .qs-adv>summary::-webkit-details-marker{display:none}
-dialog#settings .qs-adv>summary::after{content:" ▾"}
+dialog#settings .qs-adv>summary::after{content:"";display:inline-block;width:10px;height:10px;margin-inline-start:6px;vertical-align:middle;background:currentColor;-webkit-mask:var(--nx-caret) center/contain no-repeat;mask:var(--nx-caret) center/contain no-repeat}
 dialog#settings .qs-adv[open]>summary::after{content:" ▴"}
 dialog#settings .qs-adv>*:not(summary){margin-top:10px}
 dialog#settings .qs-adv p,dialog#settings .qs-adv small,dialog#settings .qs-adv .hint{font-size:13px;color:#8896a4}
@@ -1598,5 +1598,9 @@ html.needs-same.pur-shell[data-nx-page=purchases] .needs-tools{flex:none}
 /* R72 (Nova #5): drafts dates / times and sub-lines at the same readable size as the names */
 html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-top small:not(#nx0),html[data-nova-theme=light][data-nx-page=purchases] .needs-draft-sub:not(#nx0){color:#232d37!important;font-size:15px!important;font-weight:600!important}
 html:not([data-nova-theme=light])[data-nx-page=purchases] .needs-draft-top small:not(#nx0),html:not([data-nova-theme=light])[data-nx-page=purchases] .needs-draft-sub:not(#nx0){color:#e6eef6!important;font-size:15px!important;font-weight:600!important}
-/* R73 (Nova #6): at wide screens the orders / receiving / history content sits in the same centered 1200px band the approved stock screen uses — the dead space on both sides is gone; nothing inside moves relative to its neighbours, and below 1600px (1366) nothing changes */
-@media (min-width:1600px){html.pur-shell[data-nx-page=purchases] :is(#panelNeeds,#panelReceive,#panelHistory):not(#nx0):not(#nx1){width:100%;max-width:1200px;margin-inline:auto;box-sizing:border-box}}
+/* R74 (Nova #3): the orders / receiving / history content uses the whole screen width (the R73 centred 1200px band left ~360px of dead margin on each side at 1920); nothing is capped any more */
+
+/* R74 (Nova #7): the list / filter icons next to the suppliers are drawn shapes (a mask), not font glyphs — a font without «▾» / «⚙» drew an empty box «[]» */
+:root{--nx-caret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--nx-gear:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1'/%3E%3C/svg%3E")}
+.needs-caret,.needs-gear{display:inline-block;flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:var(--nx-caret) center/contain no-repeat;mask:var(--nx-caret) center/contain no-repeat}
+.needs-gear{width:16px;height:16px;-webkit-mask-image:var(--nx-gear);mask-image:var(--nx-gear)}

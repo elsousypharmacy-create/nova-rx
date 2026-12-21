@@ -760,11 +760,41 @@
   /* R63: the open approval is always visible: who (unverified), which scope, the time left and «قفل». The stock screen draws it inside its filter row (app/608); every other scoped page gets this small pill at the bottom. */
   function mmss(ms) { var t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? h + ':' + ('0' + m).slice(-2) + ':' + ('0' + x).slice(-2) : m + ':' + ('0' + x).slice(-2); }
   function scopeChip() {
-    var el = $('nxScopeChip'), ss = w.__nxK.sess(), pg = d.body && d.body.dataset.activePage || 'sale', show = !!ss.scope && !ss.mgr && ss.open && pg !== 'products' && !$('novaSaleApproval') && !d.documentElement.classList.contains('nova-embed');
+    var el = $('nxScopeChip'), ss = w.__nxK.sess(), pg = d.body && d.body.dataset.activePage || 'sale', show = !!ss.scope && !ss.mgr && ss.open && (pg !== 'products' || (function () { try { return !!(w.novaPurShell && w.novaPurShell.isOpen && w.novaPurShell.isOpen()); } catch (e2) { return false; } })()) && !$('novaSaleApproval') && !d.documentElement.classList.contains('nova-embed');
     if (!show) { if (el) el.remove(); return; }
     var h = '<span>' + T('اعتماد محلي: ', 'Local approval: ') + '<b>' + E(ss.shAp) + '</b></span><span class="nx-sc-n">' + E(ss.scopeLabel) + '</span><span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span><button type="button" data-nx-sclock>' + T('قفل', 'Lock') + '</button>';
     if (!el) { el = d.createElement('div'); el.id = 'nxScopeChip'; el.setAttribute('role', 'status'); el.dir = en() ? 'ltr' : 'rtl'; d.body.appendChild(el); el.addEventListener('click', function (e) { if (e.target.closest('[data-nx-sclock]')) { w.__nxK.lock(); } }); }
     var key = ss.shAp + '|' + ss.scope + '|' + ss.unv; if (el.__k !== key) { el.__k = key; el.innerHTML = h; }
+    /* R74 (Nova #7): over the orders / receiving shell the pill never covers a button or a text — it takes the first corner of the screen that is free of both (checked on the real page, including the frames inside it) */
+    var pur = false; try { pur = !!(w.novaPurShell && w.novaPurShell.isOpen && w.novaPurShell.isOpen()); } catch (e1) { pur = false; }
+    if (pur) chipPlace(el); else if (el.__pos) { el.__pos = ''; el.style.left = el.style.right = el.style.top = el.style.bottom = ''; }
+  }
+  function deepHit(doc, x, y, depth) {
+    var e = null; try { e = doc.elementFromPoint(x, y); } catch (e0) { return null; } if (!e) return null;
+    if (e.tagName === 'IFRAME' && depth < 3) { try { var r = e.getBoundingClientRect(), d2 = e.contentDocument; if (d2) { var h = deepHit(d2, x - r.left, y - r.top, depth + 1); return h || e; } } catch (e1) { /* cross-origin: the frame itself */ } }
+    return e;
+  }
+  function chipBusy(e) {
+    if (!e || e === d.body || e === d.documentElement) return false;
+    if (e.closest && e.closest('button,a,input,select,textarea,summary,label,[role=button],[role=tab]')) return true;
+    for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.replace(/\s+/g, '')) return true;
+    return false;
+  }
+  function chipPlace(el) {
+    var now = Date.now(); if (el.__pt && now - el.__pt < 700) return; el.__pt = now;
+    var cr = el.getBoundingClientRect(), cw = Math.ceil(cr.width), ch = Math.ceil(cr.height), vw = w.innerWidth, vh = w.innerHeight, M = 14;
+    var C = { bl: { left: M, top: vh - M - ch }, tl: { left: M, top: 54 }, bc: { left: Math.round((vw - cw) / 2), top: vh - M - ch }, br: { left: vw - M - cw, top: vh - M - ch } };
+    var order = ['bl', 'tl', 'bc', 'br']; if (el.__pos && C[el.__pos]) order = [el.__pos].concat(order.filter(function (k) { return k !== el.__pos; }));
+    var keep = el.style.pointerEvents; el.style.pointerEvents = 'none';
+    var pick = '';
+    for (var i = 0; i < order.length && !pick; i++) {
+      var c = C[order[i]], hit = false;
+      for (var x = c.left + 2; x <= c.left + cw - 2 && !hit; x += 18) for (var y = c.top + 2; y <= c.top + ch - 2 && !hit; y += 14) if (chipBusy(deepHit(d, x, y, 0))) hit = true;
+      if (!hit) pick = order[i];
+    }
+    el.style.pointerEvents = keep;
+    if (!pick) pick = el.__pos || 'bl';
+    if (el.__pos !== pick) { el.__pos = pick; var q = C[pick]; el.style.left = q.left + 'px'; el.style.top = q.top + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; }
   }
   setInterval(function () { /* the clock of every open approval: the numbers tick, and the end of the 10 minutes locks the content at once */
     var ss = w.__nxK && w.__nxK.sess(); if (!ss || !ss.scope || ss.mgr) return;

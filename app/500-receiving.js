@@ -458,7 +458,9 @@
         + '<div class="rcv-fld"><span class="rcv-lbl">الإجمالي</span><output class="rcv-lt" data-lt>—</output></div>'
         + '<button type="button" class="rcv-del" data-rcv-del aria-label="حذف السطر">' + I.x + '<span>حذف</span></button></div>';
     }
-    function draw() { box.innerHTML = st.lines.map(rowHtml).join(''); sum(); }
+    /* R74 (Nova #3): the empty receiving box says what to do AND offers the actions — scan / waiting orders / read an invoice photo (they press the same controls the bar above has) */
+    function emptyHtml() { return inline ? '<div class="rcv-empty" id="rcvEmpty"><h3>لسه مفيش أصناف — ابدأ كده:</h3><ol><li>اختار المورد واكتب رقم الفاتورة (على الجنب)</li><li>امسح الباركود أو اكتب اسم الصنف في الخانة اللي فوق</li><li>اكتب الكمية والتشغيلة والصلاحية لكل صنف</li><li>اضغط «استلام الفاتورة» تحت</li></ol><p>الفاتورة على طلبية؟ أو معاك صورة؟ ابدأ من هنا:</p><div class="rcv-empty-act"><button type="button" class="rcv-btn primary" data-rcv-e="scan">ابدأ بمسح باركود أو اسم صنف</button><button type="button" class="rcv-btn" data-rcv-e="po">طلبيات مستنية</button><button type="button" class="rcv-btn" data-rcv-e="photo">قراءة فاتورة بالصورة</button></div></div>' : ''; }
+    function draw() { box.innerHTML = st.lines.length ? st.lines.map(rowHtml).join('') : emptyHtml(); sum(); }
     function sum() {
       var n = 0, b = 0, t = 0;
       st.lines.forEach(function (l, i) {
@@ -534,6 +536,7 @@
       if (b) { e.preventDefault(); pick(lineOf(b), +b.getAttribute('data-pick')); }
     });
     box.addEventListener('click', function (e) {
+      var em = e.target.closest('[data-rcv-e]'); if (em) { var ek = em.getAttribute('data-rcv-e'), tg = ek === 'scan' ? ov.querySelector('#rcvScan') : ek === 'po' ? ov.querySelector('[data-rcv-pos]') : ov.querySelector('[data-rcv="photo"]'); if (tg) { e.stopPropagation(); if (ek === 'scan') tg.focus(); else tg.click(); } return; }
       var b = e.target.closest('[data-pick]'); if (b) { pick(lineOf(b), +b.getAttribute('data-pick')); return; }
       if (e.target.closest('[data-rcv-del]')) { var i = lineOf(e.target); st.lines.splice(i, 1); if (!st.lines.length && !inline) st.lines.push(blankLine()); draw(); }
     });

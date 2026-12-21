@@ -51,6 +51,10 @@
   }
   function ingKey(p) { return ingNames(p).join('+'); }
   function ingLabel(key) { return key.split('+').map(function (x) { return en() ? x : (ING_LB[x] || x); }).join(' + '); }
+  /* R74 (Nova #4): ONE order for the substitutes of an item, used by the sale search AND the stock item window — known stock first, then unknown, then known-zero; inside each group the same strength first, then the lower price */
+  function subRank(p) { var v = stk(p); return isFinite(v) ? (v > 0 ? 0 : 2) : 1; }
+  function subSort(focus, list) { var fs = strVal(strOf(focus)); return list.slice().sort(function (a, b) { var ka = subRank(a), kb = subRank(b), ea = fs != null && strVal(strOf(a)) === fs ? 0 : 1, eb = fs != null && strVal(strOf(b)) === fs ? 0 : 1; return ka - kb || ea - eb || (Number(a.price) || 0) - (Number(b.price) || 0); }); }
+  w.__nxSubSort = subSort; w.__nxSubRank = subRank;
   var ix = null;
   function index() {
     var L = P(), gc = 0; for (var gi = 0; gi < L.length; gi++) if (L[gi].generic || L[gi].activeIngredient) gc++; var sig = L.length + '|' + (L.length ? L[L.length - 1].id : '') + '|' + gc; /* R41 7: a seed that fills the ingredient later refreshes the index, so the panel and the row read the same data */
@@ -131,7 +135,7 @@
         if (!key) LR.noData = focus;
         else {
           var fs = strVal(strOf(focus)), subs = (index().byKey[key] || []).filter(function (p) { return p.id !== focus.id && !have[p.id] && !gone(p) && (rev || isTest(focus) || !isTest(p)); });
-          subs.sort(function (a, b) { var ka = stk(a) > 0 ? 0 : 1, kb = stk(b) > 0 ? 0 : 1, ea = fs != null && strVal(strOf(a)) === fs ? 0 : 1, eb = fs != null && strVal(strOf(b)) === fs ? 0 : 1; return ka - kb || ea - eb || (Number(a.price) || 0) - (Number(b.price) || 0); });
+          subs = subSort(focus, subs);
           subs = subs.slice(0, 6);
           LR.subFor = { p: focus, key: key, n: subs.length };
           if (subs.length) { LR.subFrom = arr.length; arr = arr.concat(subs); }
@@ -1283,23 +1287,27 @@
     return nm + cond;
   }
   function homePaint() {
-    var h = $('nxHome'), tc = d.querySelector('.pos-root .table-container'), tb = $('invoiceTableBody'), box = $('suggestionsBox');
-    var show = !!tc && !!tb && d.body.dataset.activePage === 'sale' && tc.getClientRects().length > 0 && !tb.querySelector('tr') && !(box && box.classList.contains('open')) && !d.querySelector('.modal.active,#novaSaleApproval,#nxStripReg:not([hidden])');
-    if (!show) { if (h) h.hidden = true; return; }
+    var h = $('nxHome'), tc = d.querySelector('.pos-root .table-container'), tb = $('invoiceTableBody'), box = $('suggestionsBox'), root = d.documentElement;
+    var filled = !!tb && !!tb.querySelector('tr');
+    var show = !!tc && !!tb && d.body.dataset.activePage === 'sale' && tc.getClientRects().length > 0 && (filled || !(box && box.classList.contains('open'))) && !d.querySelector('.modal.active,#novaSaleApproval,#nxStripReg:not([hidden])');
+    if (!show) { if (h) h.hidden = true; if (root.style.getPropertyValue('--nx-hm-h')) root.style.removeProperty('--nx-hm-h'); return; }
     if (!h) { h = d.createElement('div'); h.id = 'nxHome'; h.setAttribute('role', 'note'); d.body.appendChild(h); }
     var of = offersNow(), c = cust(), html = '';
+    /* R74 (Nova #2): the strip stays while an invoice is running — compact, in the free band at the BOTTOM of the invoice panel (it floats over the page, so no element moves; the table only keeps a constant free band under its last row) */
     if (of.length) { of.slice(0, 2).forEach(function (x) { html += '<span class="nx-hm on">' + T('عرض شغّال: ', 'Active offer: ') + E(offerFull(x)) + '</span>'; }); if (of.length > 2) html += '<span class="nx-hm on">' + T('+' + (of.length - 2) + ' عروض تانية', '+' + (of.length - 2) + ' more offers') + '</span>'; }
-    else html += '<span class="nx-hm">' + T('مفيش عروض شغّالة دلوقتي — بتتضاف من الإعدادات › العروض والكوبونات', 'No active offers right now — add them in Settings › Offers and coupons') + '</span>';
-    if (c) { var bal = balance(c); html += '<span class="nx-hm on">' + T('نقاط ', 'Points ') + E(c.name || T('العميل', 'customer')) + ': <b>' + bal + '</b> ' + T('نقطة = ' + bal + ' ج.م خصم (لحد 10% من الفاتورة) · كل 10 ج.م شراء = نقطة', 'pts = ' + bal + ' EGP off (up to 10% of the invoice) · every 10 EGP bought = 1 point') + '</span>'; }
-    else html += '<span class="nx-hm on">' + T('عميل نقدي: لو اتسجّل بيكسب نقطة على كل 10 ج.م شراء، والنقطة = جنيه خصم — سجّله من «عميل نقدي»', 'Cash customer: once registered they earn 1 point per 10 EGP and each point = 1 EGP off — register them from «Cash customer»') + '</span>';
-    if (h.__k !== html) { h.__k = html; h.innerHTML = html; }
-    h.hidden = false;
-    var tr = tc.getBoundingClientRect(), th = d.querySelector('.pos-root .invoice-table thead'), top = (th ? th.getBoundingClientRect().bottom : tr.top + 56) + 14, bar = $('nxSaleBar'), z = bar && bar.offsetWidth ? bar.getBoundingClientRect().width / bar.offsetWidth : 1;
-    h.style.zoom = z === 1 ? '' : String(z); h.style.top = (top / z) + 'px'; h.style.right = ((innerWidth - tr.right + 20 * z) / z) + 'px'; h.style.maxWidth = ((tr.width - 40 * z) / z) + 'px';
+    else html += '<span class="nx-hm">' + (filled ? T('مفيش عروض شغّالة دلوقتي', 'No active offers right now') : T('مفيش عروض شغّالة دلوقتي — بتتضاف من الإعدادات › العروض والكوبونات', 'No active offers right now — add them in Settings › Offers and coupons')) + '</span>';
+    if (c) { var bal = balance(c); html += '<span class="nx-hm on">' + T('نقاط ', 'Points ') + E(c.name || T('العميل', 'customer')) + ': <b>' + bal + '</b> ' + T('نقطة = ' + bal + ' ج.م خصم (لحد 10% من الفاتورة)' + (filled ? '' : ' · كل 10 ج.م شراء = نقطة'), 'pts = ' + bal + ' EGP off (up to 10% of the invoice)' + (filled ? '' : ' · every 10 EGP bought = 1 point')) + '</span>'; }
+    else html += '<span class="nx-hm on">' + (filled ? T('عميل نقدي: التسجيل بيكسبه نقطة لكل 10 ج.م (النقطة = جنيه خصم)', 'Cash customer: registering earns 1 point per 10 EGP (1 point = 1 EGP off)') : T('عميل نقدي: لو اتسجّل بيكسب نقطة على كل 10 ج.م شراء، والنقطة = جنيه خصم — سجّله من «عميل نقدي»', 'Cash customer: once registered they earn 1 point per 10 EGP and each point = 1 EGP off — register them from «Cash customer»')) + '</span>';
+    var hk = html + '|' + (filled ? 'f' : 'e'); if (h.__k !== hk) { h.__k = hk; h.innerHTML = html; }
+    h.hidden = false; h.classList.toggle('nx-hm-fill', filled);
+    var tr = tc.getBoundingClientRect(), th = d.querySelector('.pos-root .invoice-table thead'), bar = $('nxSaleBar'), z = bar && bar.offsetWidth ? bar.getBoundingClientRect().width / bar.offsetWidth : 1;
+    h.style.zoom = z === 1 ? '' : String(z); h.style.right = ((innerWidth - tr.right + 20 * z) / z) + 'px'; h.style.maxWidth = ((tr.width - 40 * z) / z) + 'px';
+    if (!filled) { var top = (th ? th.getBoundingClientRect().bottom : tr.top + 56) + 14; h.style.top = (top / z) + 'px'; if (root.style.getPropertyValue('--nx-hm-h')) root.style.removeProperty('--nx-hm-h'); }
+    else { var hh = h.getBoundingClientRect().height, band = Math.ceil(hh + 24); h.style.top = ((tr.bottom - hh - 12) / z) + 'px'; if (root.style.getPropertyValue('--nx-hm-h') !== band + 'px') root.style.setProperty('--nx-hm-h', band + 'px'); }
   }
   PASSES.push(homePaint);
   (function () { var s = $('mainSearchInput'); if (s) ['input', 'focus', 'blur'].forEach(function (ev) { s.addEventListener(ev, function () { setTimeout(sched, 0); setTimeout(sched, 300); }); }); w.addEventListener('resize', sched); })();
-  CSSX += '#nxHome{position:fixed;z-index:3;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none;direction:rtl}#nxHome[hidden]{display:none}#nxHome .nx-hm{padding:6px 14px;border-radius:14px;background:#eef1f4;color:#3d4955;font:600 15px/1.45 Cairo,sans-serif}#nxHome .nx-hm.on{background:#e3eef7;color:#0a4467}#suggestionsBox .nx-sub2 .nx-pill{font-size:13px}#suggestionsBox .nx-pill.ok{background:#e6f5ec;color:#0f6b32;border:1px solid #a9d9bc}#nxHome b{font-weight:800}';
+  CSSX += '#nxHome{position:fixed;z-index:3;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none;direction:rtl}#nxHome[hidden]{display:none}#nxHome .nx-hm{padding:6px 14px;border-radius:14px;background:#eef1f4;color:#3d4955;font:600 15px/1.45 Cairo,sans-serif}#nxHome .nx-hm.on{background:#e3eef7;color:#0a4467}#suggestionsBox .nx-sub2 .nx-pill{font-size:13px}#suggestionsBox .nx-pill.ok{background:#e6f5ec;color:#0f6b32;border:1px solid #a9d9bc}#nxHome b{font-weight:800}#nxHome.nx-hm-fill{gap:4px 8px}#nxHome.nx-hm-fill .nx-hm{padding:1px 12px;font-size:15px;line-height:1.4}html .pos-root .invoice-table:not(#nx0):not(#nx1){margin-bottom:var(--nx-hm-h,0px)}';
 
   /* ---------- one debounced pass over the screen ---------- */
   function pass() {
