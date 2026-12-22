@@ -1282,7 +1282,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb85r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb86r1218');
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
   (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } /* R82: the embedded receiving frame has no stamp (it sat on «استلام الفاتورة») */ var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
@@ -1362,11 +1362,11 @@
     + 'html body .rcv-ov.rcv-inline .rcv-side:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){padding-top:2px!important}'
     + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){gap:2px!important}'
     + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){height:44px!important;min-height:44px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;margin:0!important;align-items:center}'
-    + R + '.rcv-dlg-f #rcvMissing' + U + '{order:1;display:flex!important;align-items:flex-end;justify-content:center;flex:none;height:20px;min-height:20px;margin:0 0 4px;padding:0;overflow:hidden;white-space:nowrap;font:700 14px/1.3 Cairo,sans-serif;color:#6b3f00;text-align:center}'
+    + R + '.rcv-dlg-f #rcvMissing' + U + '{order:3;display:block!important;flex:none;height:42px;min-height:42px;margin:4px 0 0;padding:0;overflow:hidden;white-space:normal;font:700 14px/20px Cairo,sans-serif;color:#6b3f00;text-align:start}'
     + R + '.rcv-dlg-f #rcvMissing:empty{visibility:hidden}'
     + R + '.rcv-dlg-f .rcv-dlg-btns' + U + '{order:2;flex:none}'
-    + R + '.rcv-dlg-f #rcvSum' + U + '{order:3;margin-top:10px}'
-    + R + '.rcv-dlg-f #rcvMsg' + U + '{order:4;margin:0}' + R + '.rcv-dlg-f #rcvMsg:empty{display:none!important}'
+    + R + '.rcv-dlg-f #rcvSum' + U + '{order:4;margin-top:6px}'
+    + R + '.rcv-dlg-f #rcvMsg' + U + '{order:5;margin:0}' + R + '.rcv-dlg-f #rcvMsg:empty{display:none!important}'
     + R + '.rcv-side #rcvOk' + U + '{min-height:44px!important;height:44px!important;padding:0 8px!important;font:800 16px/1 Cairo,sans-serif!important;white-space:nowrap!important}'
     + 'html .rcv-inline .rcv-side #rcvOk.is-off' + U + '{background:#d3e1d8!important;color:#12301e!important;border:1px solid #8fae9c!important;opacity:1!important}'
     + 'html .rcv-inline .rcv-nores{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;font:600 14px/1.4 Cairo,sans-serif}'
@@ -1377,15 +1377,15 @@
     var on = false; try { on = w.parent.document.documentElement.classList.contains('nx-rail-right'); } catch (e) { on = w.innerWidth >= 1000; }
     if (d.documentElement.classList.contains('nx-rail-right') !== on) d.documentElement.classList.toggle('nx-rail-right', on);
     var top = 0; try { var fe = w.frameElement; if (fe) top = fe.getBoundingClientRect().top; } catch (e) { top = 0; }
-    d.documentElement.style.setProperty('--nx-conf-top', Math.round(CONF_Y - top - 24) + 'px');
+    d.documentElement.style.setProperty('--nx-conf-top', Math.round(CONF_Y - top) + 'px');
   }
-  /* one short line: «ناقص: المورد، الفاتورة (و2 كمان)» — the tooltip carries the full list */
+  /* R86 (Nova #3): the reason names EVERYTHING that is missing («ناقص: المورد، الفاتورة، صنف، الكمية، الصلاحية») on one or two lines UNDER the button — never «و2 كمان» */
   var SHORT = { 'صنف واحد على الأقل': 'صنف', 'رقم الفاتورة': 'الفاتورة' };
   function shorten(t) {
     var parts = (t || '').replace(/^ناقص:\s*/, '').split('،').map(function (x) { return x.trim(); }).filter(Boolean);
     if (!parts.length) return t || '';
     parts = parts.map(function (x) { return SHORT[x] || x; });
-    return 'ناقص: ' + parts.slice(0, 2).join('، ') + (parts.length > 2 ? ' (و' + (parts.length - 2) + ' كمان)' : '');
+    return 'ناقص: ' + parts.join('، ');
   }
   var busy = false;
   function fixMissing() {
@@ -1420,7 +1420,11 @@
     sug.addEventListener('mousedown', function (e) { if (e.target.closest('[data-sclear]')) { e.preventDefault(); scan.value = ''; sug.hidden = true; sug.innerHTML = ''; scan.focus(); } });
     d.addEventListener('pointerdown', function (e) { if (!sug.hidden && !(e.target.closest && (e.target.closest('#rcvScanSug') || e.target.closest('#rcvScan')))) sug.hidden = true; }, true);
   }
-  function tick() { side(); wireScan(); fixMissing(); label(); }
+  function hint() {
+    var li = d.querySelectorAll('#rcvEmpty li'), on = d.documentElement.classList.contains('nx-rail-right');
+    [].forEach.call(li, function (x) { var t = x.textContent || ''; if (/استلام الفاتورة/.test(t) && /تحت$/.test(t.trim())) { x.textContent = on ? 'اضغط «استلام الفاتورة» — الزر الأخضر على اليمين' : 'اضغط «استلام الفاتورة» في آخر الصفحة'; } });
+  }
+  function tick() { side(); wireScan(); fixMissing(); label(); hint(); }
   side(); w.addEventListener('resize', side); setInterval(tick, 400);
   try { new MutationObserver(function () { fixMissing(); }).observe(d.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) { /* the 400 ms tick repairs it */ }
 })();

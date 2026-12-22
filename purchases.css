@@ -1716,3 +1716,48 @@ html[data-nx-page=purchases] .needs-tw:not(#nx0):not(#nx1){border-radius:14px;bo
 .needs-end{padding:10px 14px 0;font-size:13px;line-height:1.4;color:#566370;text-align:center}
 html[data-nova-theme=dark] .needs-end{color:#9aa6b2}
 .needs-end[hidden]{display:none!important}
+/* ---- R86 (Nova's third cashier verdict) ---- */
+/* 4. the rail's text and the end-of-list line: ≥ 14 px, clear contrast, one line, no clipping */
+html[data-nx-page=purchases] #shortTotal:not(#nx0):not(#nx1){font-size:14px!important;font-weight:600;color:#26323e!important;line-height:1.4!important;white-space:nowrap;overflow:visible}
+.needs-sum:not(#nx0):not(#nx1) b{font-size:15px;color:#0a4d6e}
+.needs-sum:not(#nx0):not(#nx1) span{font-size:14px;color:#26323e;font-weight:600}
+.needs-end:not(#nx0):not(#nx1){font-size:14px;font-weight:600;color:#2f3b47}
+html[data-nova-theme=dark] .needs-end{color:#c6d0da}
+/* 5. Enter on an out-of-stock / unpriced item asks first (banner in the list + the same words inside the search box) */
+.needs-search-warn{position:absolute;inset-block:0;inset-inline-end:auto;left:72px;display:flex;align-items:center;max-width:46%;font:800 14px/1.2 Cairo,sans-serif;color:#8a4b00;white-space:nowrap;overflow:hidden;pointer-events:none}
+.needs-search-warn[hidden]{display:none}
+.needs-sfield{position:relative}
+html[data-nx-page=purchases] .needs-sfield:has(.needs-search-warn:not([hidden])){border-color:#d97706!important;box-shadow:0 0 0 3px rgba(217,119,6,.22)!important}
+.needs-dd-warn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;background:#fff4e0;border-bottom:1px solid #f0c27a;color:#5a3300;font:600 14px/1.4 Cairo,sans-serif}
+.needs-dd-warn b{font-weight:800;flex:1 1 100%}
+.needs-dd-warn button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #c9791a;background:#fff;color:#5a3300;font:800 14px Cairo,sans-serif;cursor:pointer}
+.needs-dd-warn .needs-dd-wadd{background:#d97706;color:#fff;border-color:#b45f00}
+/* 6. undo toast: one width and one height for every name; the full name wraps inside; «تراجع» stays put (≥ 44) */
+@media (min-width:1200px){
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1){box-sizing:border-box;height:52px;padding:3px 10px 5px!important;gap:8px;white-space:normal;align-items:center;overflow:hidden}
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1) .needs-toast-text{order:1;flex:1 1 0;min-width:0;max-width:none;overflow:hidden;text-overflow:clip;white-space:normal;font-size:14px;line-height:16px;max-height:42px}
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1) .needs-toast-left{order:2}
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1) .needs-toast-undo{order:3}
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1) .needs-toast-sep{display:none}
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1) .needs-toast-undo{flex:none;width:59px;min-width:59px;padding:0!important}
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1) .needs-toast-left{flex:none;width:62px;white-space:normal;font-size:12px;line-height:14px;text-align:center}
+  html[data-nx-page=purchases] .needs-toast.is-note:not(#nx0):not(#nx1) .needs-toast-text{flex:1 1 auto}
+  /* 2. the recap under the list */
+  html[data-nx-page=purchases] #needsMain:not(#nx0):not(#nx1){grid-template-rows:auto auto auto auto}
+  .needs-recap{grid-column:1/-1;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-sizing:border-box;padding:14px 16px;margin-top:2px;background:#fff;border:1px solid #d5dbe2;border-radius:14px;box-shadow:0 1px 4px rgba(15,23,32,.12);color:#1d2733;font:600 14px/1.45 Cairo,sans-serif}
+  .needs-recap[hidden]{display:none!important}
+  .needs-recap .nr-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1 1 auto;min-height:92px;max-height:190px}
+  .needs-recap .nr-tiles>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;background:#f4f6f8;border:1px solid #e1e6eb}
+  .needs-recap .nr-tiles b{font-size:clamp(38px,3.4vw,60px);line-height:1.1;font-weight:800;color:#0a4d6e}
+  .needs-recap .nr-tiles span{font-size:14px;color:#2f3b47}
+  .needs-recap h3{margin:0 0 4px;font-size:14px;font-weight:800;color:#2f3b47}
+  .needs-recap ul{list-style:none;margin:0;padding:0}
+  .needs-recap .nr-sup li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;min-height:40px;border-top:1px solid #e8ecf0}
+  .needs-recap .nr-sup b{font-weight:800}
+  .needs-recap .nr-sup em{font-style:normal;font-weight:800;color:#0a4d6e;min-width:96px;text-align:end}
+  .needs-recap .nr-chk li{padding:4px 0}
+  .needs-recap .nr-chk .ok{color:#15692f}
+  .needs-recap .nr-chk .warn{color:#8a4b00}
+  .needs-recap .nr-keys{margin:0;padding-top:8px;border-top:1px solid #e8ecf0;font-size:14px;color:#3b4754;font-weight:500}
+}
+@media (max-width:1199px){.needs-recap{display:none!important}}

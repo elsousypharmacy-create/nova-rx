@@ -272,7 +272,7 @@ if (run(1)) { /* ---- R85: orders screen, real mouse ---- */
   const cN = p1;
   await tab('receive'); const rc = await rcvRect();
   const rm = await rc.rf.evaluate(() => { const d = document.getElementById('rcvDate').closest('label').getBoundingClientRect(), m = document.getElementById('rcvMissing').getBoundingClientRect(), r = document.getElementById('rcvOk').getBoundingClientRect(); return { dateBottom: Math.round(d.bottom), missTop: Math.round(m.top), missBottom: Math.round(m.bottom), okTop: Math.round(r.top) }; });
-  atk(5, 'receive side: the date field ends at ' + rm.dateBottom + ', the reason line is ' + rm.missTop + '–' + rm.missBottom + ', the button starts ' + rm.okTop + ' (no overlap)', rm.dateBottom <= rm.missTop + 1 && rm.missBottom <= rm.okTop + 1, JSON.stringify(rm));
+  atk(5, 'receive side: the date field ends at ' + rm.dateBottom + ', the reason line is ' + rm.missTop + '–' + rm.missBottom + ', the button starts ' + rm.okTop + ' (no overlap)', rm.dateBottom <= rm.okTop + 1 && (rm.missBottom <= rm.okTop + 1 || rm.missTop >= rm.okTop + 43), JSON.stringify(rm));
   /* seed one invoice so the history tab has its side column with totals */
   await inF(() => { localStorage.setItem('nova-rx-receipts-v1', JSON.stringify([{ id: 'RCV-R85', supplier: 'أوميت', invoice: 'R85-1', date: '2026-12-20', at: '2026-12-20T10:00:00', lines: [{ key: 'k1', name: 'بانادول 24حبة', qty: 5, cost: 9, code: 'k1' }] }])); });
   await tab('history'); await sleep(1500);

@@ -639,7 +639,7 @@ function render() {
 
   const unk = unknownNeeds && !rawItems.length; // owner 12-12: no stock source yet = say «غير معروف», never a red 0
   ['countOutOfStock', 'countLowStock'].forEach((id, i) => { const e = $(id); if (!e) return; e.textContent = unk ? 'غير معروف' : fmt(i ? lowCount : outCount); e.classList.toggle('nx-unk', unk); });
-  if ($('shortTotal')) $('shortTotal').textContent = unk ? '' : 'النواقص = ' + fmt(outCount + lowCount) + ' (خلصانين ' + fmt(outCount) + ' + تحت الحد ' + fmt(lowCount) + ')'; if ($('shortTotal')) $('shortTotal').title = 'النواقص = ' + fmt(outCount + lowCount) + ' صنف (خلصانين ' + fmt(outCount) + ' + تحت الحد الأدنى ' + fmt(lowCount) + ') — نفس عدد شاشة المخزون';
+  if ($('shortTotal')) $('shortTotal').textContent = unk ? '' : 'النواقص ' + fmt(outCount + lowCount) + ' · خلصانين ' + fmt(outCount) + ' · تحت الحد ' + fmt(lowCount); if ($('shortTotal')) $('shortTotal').title = 'النواقص = ' + fmt(outCount + lowCount) + ' صنف (خلصانين ' + fmt(outCount) + ' + تحت الحد الأدنى ' + fmt(lowCount) + ') — نفس عدد شاشة المخزون';
   if ($('counterOutBtn')) $('counterOutBtn').setAttribute('aria-pressed', String(stockChipFilter === 'out'));
   if ($('counterLowBtn')) $('counterLowBtn').setAttribute('aria-pressed', String(stockChipFilter === 'low'));
 
@@ -1034,8 +1034,16 @@ function closeDropdown() {
   if (inp) inp.setAttribute('aria-expanded', 'false');
   currentSuggestions = [];
   activeSuggIdx = 0;
+  cancelWarn();
 }
 
+let warnKey = null; /* R86: the key of the item whose Enter-warning is showing */
+function riskyReason(c) {
+  const stk = numberOrNull(c && c.stock), pr = numberOrNull(c && (c.price ?? c.purchasePrice));
+  const a = stk !== null && stk <= 0, b = pr === null || pr <= 0;
+  return a && b ? 'رصيده صفر ومالوش سعر' : a ? 'رصيده صفر' : b ? 'مالوش سعر' : '';
+}
+function cancelWarn() { if (warnKey === null) return; warnKey = null; const w = $('needsSearchWarn'); if (w) w.hidden = true; }
 let pressInRows = false; /* R84: the press began on a row button (the row re-renders on click, so the target is gone when the click bubbles) */
 /* R84 (Nova #1): a popup never sits on the row buttons. The first row tells where its buttons are (the +/− on one side, «قارن»/حذف on the other); a popup opens in the band between them */
 function rowSafeBand() {
@@ -1049,7 +1057,10 @@ function placePopup(el, top, want) {
   if (!el) return;
   const b = rowSafeBand();
   /* R85 (Nova #4): the list starts UNDER the first row, so the line being corrected (name · balance · sells · price · quantity) stays in view */
-  const r1 = document.querySelector('#rows tr[data-key]'); if (r1) top = Math.max(top, r1.getBoundingClientRect().bottom + 4);
+  /* R86 (Nova #1): …and under the LAST visible row and the end-of-list line, so no cell of any row is covered (at least ~220 px of list stay on screen; a draft deeper than that scrolls) */
+  const rws = document.querySelectorAll('#rows tr[data-key]'); if (rws.length) top = Math.max(top, rws[rws.length - 1].getBoundingClientRect().bottom + 4);
+  const en = $('needsEnd'); if (en && !en.hidden) top = Math.max(top, en.getBoundingClientRect().bottom + 4);
+  top = Math.min(top, Math.max(60, innerHeight - 236));
   if (!b || b.r - b.l < 320) { ['position', 'top', 'left', 'width', 'maxHeight', 'overflowY'].forEach(k => { el.style[k] = ''; }); el.style.insetInline = ''; return; }
   const w = Math.min(want, b.r - b.l - 16);
   el.style.position = 'fixed'; el.style.top = Math.round(top) + 'px'; el.style.insetInline = 'auto'; el.style.left = Math.round(b.l + 8) + 'px'; el.style.width = Math.round(w) + 'px';
@@ -1073,7 +1084,12 @@ function renderDropdown() {
     return;
   }
   if (activeSuggIdx < 0 || activeSuggIdx >= currentSuggestions.length) activeSuggIdx = 0;
-  dd.innerHTML = currentSuggestions.map((c, idx) => {
+  const wc = warnKey !== null ? currentSuggestions.find(c => c.key === warnKey) : null;
+  if (warnKey !== null && !wc) warnKey = null;
+  const wtxt = wc ? riskyReason(wc) : '';
+  const sw = $('needsSearchWarn');
+  if (sw) { sw.hidden = !wc; sw.textContent = wc ? '⚠ ' + wtxt + ' — Enter تاني يضيفه · Esc يلغي' : ''; }
+  dd.innerHTML = (wc ? `<div class="needs-dd-warn" role="alertdialog" aria-label="تأكيد الإضافة"><b dir="auto">⚠ «${esc(wc.name)}» ${esc(wtxt)}</b><span>تضيفه للطلب برضه؟</span><button type="button" class="needs-dd-wadd" data-warn-add>أضفه برضه · Enter</button><button type="button" class="needs-dd-wno" data-warn-no>إلغاء · Esc</button></div>` : '') + currentSuggestions.map((c, idx) => {
     const on = idx === activeSuggIdx;
     const stk = numberOrNull(c.stock);
     const stkCls = stk !== null && stk <= 0 ? 'red' : stk !== null && stk <= 3 ? 'amber' : '';
@@ -1098,7 +1114,7 @@ function updateSuggestions(query) {
   if (!q) { closeDropdown(); return; }
   lazyLoadExternalCatalog();
   currentSuggestions = searchCatalog(q, 6);
-  activeSuggIdx = 0;
+  activeSuggIdx = 0; cancelWarn();
   renderDropdown();
 }
 
@@ -1206,9 +1222,20 @@ function placeUndoToast() {
   let lim = w.right; hd.querySelectorAll('th').forEach(th => { if (!th.textContent.trim()) return; const r = document.createRange(); r.selectNodeContents(th); const q = r.getBoundingClientRect(); if (q.width && q.left < lim) lim = q.left; });
   const ly = lastUndo && lastUndo.y;
   const far = ly != null && ly > h.bottom + 250;
-  t.style.position = 'fixed'; t.style.right = 'auto'; t.style.bottom = 'auto'; t.style.transform = 'none'; t.style.margin = '0'; t.style.maxWidth = Math.max(280, Math.min(480, lim - w.left - 24)) + 'px'; t.style.width = 'max-content';
-  t.style.left = Math.round(w.left + 8) + 'px';
+  /* R86 (Nova #6): ONE width for every name (the empty header part, capped at 460) and one height; the full name wraps inside it, «تراجع» never moves */
+  t.style.position = 'fixed'; t.style.right = 'auto'; t.style.bottom = 'auto'; t.style.transform = 'none'; t.style.margin = '0'; t.style.maxWidth = 'none'; t.style.width = '400px';
+  fitToastText();
+  /* «تراجع» is the left end of the toast and sits right above the «حذف» that was pressed (same x) */
+  const tx = lastUndo && lastUndo.x != null ? lastUndo.x - 40 : w.left + 8;
+  t.style.left = Math.round(Math.max(w.left + 8, Math.min(tx, w.right - 408))) + 'px';
   t.style.top = Math.round(far ? Math.max(h.bottom, ly - 26) : h.top - 9) + 'px';
+}
+/* the full name stays: 14 px on two lines, or 12.5 px on three when it is long — never an ellipsis */
+function fitToastText() {
+  const x = $('needsUndoText'); if (!x) return;
+  const nat = () => { x.style.maxHeight = 'none'; const h = x.offsetHeight; x.style.maxHeight = ''; return h; };
+  x.style.fontSize = ''; x.style.lineHeight = '';
+  for (const [fs, lh, max] of [[14, 16, 34], [12.5, 14, 30], [11.5, 13, 40], [10.5, 12, 99]]) { if (fs !== 14) { x.style.fontSize = fs + 'px'; x.style.lineHeight = lh + 'px'; } if (nat() <= max) break; }
 }
 function showUndoToast(text) {
   const u = undoUi(); if (!u) return;
@@ -1239,8 +1266,8 @@ function removeItemWithUndo(key) {
   const target = items[index];
   const wasAdded = working.addedItems.some(a => a.key === key);
   const oldQty = Number(target.qty) || 1;
-  let rowY = null; try { const rr = document.querySelector('#rows tr[data-key="' + String(key).replace(/"/g, '\\"') + '"]'); if (rr) rowY = rr.getBoundingClientRect().top + rr.getBoundingClientRect().height / 2; } catch { /* position only */ }
-  lastUndo = { item: { ...target, qty: oldQty }, index, oldQty, wasAdded, y: rowY };
+  let rowY = null, rowX = null; try { const rr = document.querySelector('#rows tr[data-key="' + String(key).replace(/"/g, '\\"') + '"]'); if (rr) { rowY = rr.getBoundingClientRect().top + rr.getBoundingClientRect().height / 2; const tb = rr.querySelector('.needs-trash'); if (tb) { const q = tb.getBoundingClientRect(); rowX = q.left + q.width / 2; } } } catch { /* position only */ }
+  lastUndo = { item: { ...target, qty: oldQty }, index, oldQty, wasAdded, y: rowY, x: rowX };
 
   items.splice(index, 1);
   if (!working.removedKeys.includes(key)) working.removedKeys.push(key);
@@ -1900,11 +1927,43 @@ function showTab(name, { push = true, focus = false } = {}) {
   let sum = null;
   if (rail) { sum = document.createElement('div'); sum.id = 'needsSum'; sum.className = 'needs-sum'; sum.hidden = true; rail.appendChild(sum); }
   /* R85 (Nova #6): the empty page under a short list is no longer a dead area — a one-line marker right under the card says the list ends here and where to go next */
+  const sf = $('needsSearchField'); if (sf && !$('needsSearchWarn')) { const w = document.createElement('span'); w.id = 'needsSearchWarn'; w.className = 'needs-search-warn'; w.setAttribute('role', 'alert'); w.hidden = true; sf.appendChild(w); }
   const mainEl = $('needsMain'); let endEl = null;
   if (mainEl) { endEl = document.createElement('div'); endEl.id = 'needsEnd'; endEl.className = 'needs-end'; endEl.setAttribute('role', 'status'); endEl.hidden = true; mainEl.appendChild(endEl); }
+  /* R86 (Nova #2): under the list, the page is a read-only recap of the order (totals · split by supplier · what is wrong) that stretches to the bottom of the screen — no grey void, nothing to choose */
+  let recapEl = null;
+  if (mainEl) { recapEl = document.createElement('section'); recapEl.id = 'needsRecap'; recapEl.className = 'needs-recap'; recapEl.setAttribute('aria-label', 'ملخص الطلب'); recapEl.hidden = true; mainEl.appendChild(recapEl); }
+  const fitRecap = () => {
+    if (!recapEl || recapEl.hidden) return;
+    recapEl.style.minHeight = '';
+    if (innerWidth < 1200) return;
+    const top = recapEl.getBoundingClientRect().top + (window.pageYOffset || 0);
+    recapEl.style.minHeight = Math.max(0, Math.round(innerHeight - top - 28)) + 'px';
+  };
+  let fitRaf = 0; const fitSoon = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitRecap); };
+  window.addEventListener('resize', fitSoon);
+  const paintRecap = active => {
+    if (!recapEl) return;
+    if (!items.length) { recapEl.hidden = true; return; }
+    const boxes = active.reduce((a, i) => a + (Number(i.qty) || 0), 0);
+    const cost = active.reduce((a, i) => { const p = itemPriceNumber(i); return a + (p !== null ? p * (Number(i.qty) || 0) : 0); }, 0);
+    const by = new Map();
+    active.forEach(i => { const k = itemSupplierLabel(i); const g = by.get(k) || { n: 0, b: 0, c: 0 }; g.n += 1; g.b += Number(i.qty) || 0; const p = itemPriceNumber(i); if (p !== null) g.c += p * (Number(i.qty) || 0); by.set(k, g); });
+    const nop = active.filter(i => itemPriceNumber(i) === null).map(i => i.name);
+    const zero = items.filter(i => !i.issue && !(Number(i.qty) > 0)).map(i => i.name);
+    const lines = [];
+    lines.push(nop.length ? `<li class="warn">⚠ ${fmt(nop.length)} بدون سعر: ${nop.map(esc).join('، ')}</li>` : '<li class="ok">✓ كل الأصناف ليها سعر</li>');
+    if (zero.length) lines.push(`<li class="warn">⚠ كمية صفر (مش هتتجهّز): ${zero.map(esc).join('، ')}</li>`);
+    recapEl.innerHTML = `<div class="nr-tiles"><div><b>${fmt(active.length)}</b><span>صنف</span></div><div><b>${fmt(boxes)}</b><span>علبة</span></div><div><b>${cost > 0 ? fmtMoney(cost) : '—'}</b><span>ج.م تكلفة تقديرية</span></div></div>`
+      + `<div class="nr-sec"><h3>الطلب هيتقسم على</h3><ul class="nr-sup">${[...by.entries()].map(([k, g]) => `<li><b dir="auto">${esc(k === '—' ? 'مورد غير محدد' : k)}</b><span>${fmt(g.n)} صنف · ${fmt(g.b)} علبة</span><em>${g.c > 0 ? fmtMoney(g.c) + ' ج.م' : '—'}</em></li>`).join('')}</ul></div>`
+      + `<div class="nr-sec"><h3>قبل ما تجهّز</h3><ul class="nr-chk">${lines.join('')}</ul></div>`
+      + `<p class="nr-keys">Enter في البحث يضيف الصنف · Ctrl+Z يرجّع آخر حذف · Esc يقفل القائمة</p>`;
+    recapEl.hidden = false; fitSoon();
+  };
   const sync = () => {
     const active = items.filter(i => !i.issue && Number(i.qty) > 0);
-    if (endEl) { if (items.length) { endEl.textContent = 'تمام — ده كل الطلب (' + fmt(items.length) + ' صنف). جهّزه من الزر اللي على اليمين.'; endEl.hidden = false; } else endEl.hidden = true; }
+    paintRecap(active);
+    if (endEl) { if (items.length) { endEl.textContent = 'تمام — ده كل الطلب (' + fmt(items.length) + ' صنف). جهّزه من الزر الأخضر على اليمين.'; endEl.hidden = false; } else endEl.hidden = true; }
     if (why) {
       const off = !!(btn && btn.disabled);
       why.textContent = off ? (busy ? 'بيتجهّز…' : (items.length ? 'مفيش صنف جاهز في الطلبية' : 'ضيف صنف الأول')) : '';
@@ -2095,13 +2154,13 @@ if ($('needsSearchInput')) {
       if (!currentSuggestions.length && inp.value.trim()) updateSuggestions(inp.value);
       if (currentSuggestions.length) {
         e.preventDefault();
-        activeSuggIdx = (activeSuggIdx + 1) % currentSuggestions.length;
+        activeSuggIdx = (activeSuggIdx + 1) % currentSuggestions.length; cancelWarn();
         renderDropdown();
       }
     } else if (e.key === 'ArrowUp') {
       if (currentSuggestions.length) {
         e.preventDefault();
-        activeSuggIdx = (activeSuggIdx - 1 + currentSuggestions.length) % currentSuggestions.length;
+        activeSuggIdx = (activeSuggIdx - 1 + currentSuggestions.length) % currentSuggestions.length; cancelWarn();
         renderDropdown();
       }
     } else if (e.key === 'Escape') {
@@ -2117,7 +2176,11 @@ if ($('needsSearchInput')) {
       if (!q) return;
       if (!currentSuggestions.length) currentSuggestions = searchCatalog(q, 6);
       const chosen = currentSuggestions[activeSuggIdx] || currentSuggestions[0];
-      if (chosen) addOrIncrementItem(chosen); else renderDropdown();
+      if (!chosen) { renderDropdown(); return; }
+      /* R86 (Nova #5): Enter never adds an out-of-stock or unpriced item silently — one warning, one more Enter adds it, Esc cancels */
+      const why = riskyReason(chosen);
+      if (why && warnKey !== chosen.key) { warnKey = chosen.key; renderDropdown(); return; }
+      warnKey = null; addOrIncrementItem(chosen);
     }
   });
 }
@@ -2136,6 +2199,8 @@ if ($('needsSearchDropdown')) {
   });
   $('needsSearchDropdown').addEventListener('click', e => {
     if (e.target.closest('[data-sugg-clear]')) { const i0 = $('needsSearchInput'); if (i0) { i0.value = ''; i0.focus(); } if ($('needsSearchClear')) $('needsSearchClear').hidden = true; closeDropdown(); return; }
+    if (e.target.closest('[data-warn-no]')) { cancelWarn(); renderDropdown(); const i1 = $('needsSearchInput'); if (i1) i1.focus(); return; }
+    if (e.target.closest('[data-warn-add]')) { const c = currentSuggestions.find(x => x.key === warnKey); warnKey = null; if (c) addOrIncrementItem(c); return; }
     const addBtn = e.target.closest('[data-sugg-add]');
     if (addBtn) {
       const idx = Number(addBtn.dataset.suggAdd);
