@@ -639,7 +639,7 @@ function render() {
 
   const unk = unknownNeeds && !rawItems.length; // owner 12-12: no stock source yet = say «غير معروف», never a red 0
   ['countOutOfStock', 'countLowStock'].forEach((id, i) => { const e = $(id); if (!e) return; e.textContent = unk ? 'غير معروف' : fmt(i ? lowCount : outCount); e.classList.toggle('nx-unk', unk); });
-  if ($('shortTotal')) $('shortTotal').textContent = unk ? '' : 'النواقص = ' + fmt(outCount + lowCount) + ' صنف (خلصانين ' + fmt(outCount) + ' + تحت الحد الأدنى ' + fmt(lowCount) + ') — نفس عدد شاشة المخزون';
+  if ($('shortTotal')) $('shortTotal').textContent = unk ? '' : 'النواقص = ' + fmt(outCount + lowCount) + ' (خلصانين ' + fmt(outCount) + ' + تحت الحد ' + fmt(lowCount) + ')'; if ($('shortTotal')) $('shortTotal').title = 'النواقص = ' + fmt(outCount + lowCount) + ' صنف (خلصانين ' + fmt(outCount) + ' + تحت الحد الأدنى ' + fmt(lowCount) + ') — نفس عدد شاشة المخزون';
   if ($('counterOutBtn')) $('counterOutBtn').setAttribute('aria-pressed', String(stockChipFilter === 'out'));
   if ($('counterLowBtn')) $('counterLowBtn').setAttribute('aria-pressed', String(stockChipFilter === 'low'));
 
@@ -732,11 +732,13 @@ function render() {
   }).join('') + moreRow;
 }
 
+function replacePopups() { try { placeSearchDropdown(); const p = $('needsOptsPanel'), bt = $('needsOptsBtn'); if (p && !p.hidden && bt) placePopup(p, bt.getBoundingClientRect().bottom + 6, 320); } catch { /* cosmetic */ } }
 function renderKeep() {
   const wrap = $('needsTableWrap');
   const top = wrap ? wrap.scrollTop : 0;
   render();
   if (wrap) wrap.scrollTop = top;
+  replacePopups(); placeUndoToast();
 }
 
 /* ---- Stock fetch & ONE PIN flow (PERF-05 preserved) ---- */
@@ -1046,6 +1048,8 @@ function rowSafeBand() {
 function placePopup(el, top, want) {
   if (!el) return;
   const b = rowSafeBand();
+  /* R85 (Nova #4): the list starts UNDER the first row, so the line being corrected (name · balance · sells · price · quantity) stays in view */
+  const r1 = document.querySelector('#rows tr[data-key]'); if (r1) top = Math.max(top, r1.getBoundingClientRect().bottom + 4);
   if (!b || b.r - b.l < 320) { ['position', 'top', 'left', 'width', 'maxHeight', 'overflowY'].forEach(k => { el.style[k] = ''; }); el.style.insetInline = ''; return; }
   const w = Math.min(want, b.r - b.l - 16);
   el.style.position = 'fixed'; el.style.top = Math.round(top) + 'px'; el.style.insetInline = 'auto'; el.style.left = Math.round(b.l + 8) + 'px'; el.style.width = Math.round(w) + 'px';
@@ -1192,6 +1196,20 @@ function hideUndoToast() {
   const toast = $('needsUndoToast');
   if (toast) { toast.hidden = true; toast.classList.remove('is-note'); }
 }
+/* R85 (Nova #3): the undo toast sits at the work area — in the empty left part of the table header, right above the first rows (≤ ~300 px from the deleted line's «حذف») — not at the bottom of the screen */
+function placeUndoToast() {
+  const t = $('needsUndoToast'); if (!t || t.hidden) return;
+  const wrap = $('needsTableWrap'); const hd = wrap && wrap.querySelector('thead');
+  const clear = () => ['position', 'top', 'left', 'right', 'bottom', 'transform', 'maxWidth', 'width', 'margin'].forEach(k => { t.style[k] = ''; });
+  if (!wrap || !hd || innerWidth < 1200) { clear(); return; }
+  const h = hd.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+  let lim = w.right; hd.querySelectorAll('th').forEach(th => { if (!th.textContent.trim()) return; const r = document.createRange(); r.selectNodeContents(th); const q = r.getBoundingClientRect(); if (q.width && q.left < lim) lim = q.left; });
+  const ly = lastUndo && lastUndo.y;
+  const far = ly != null && ly > h.bottom + 250;
+  t.style.position = 'fixed'; t.style.right = 'auto'; t.style.bottom = 'auto'; t.style.transform = 'none'; t.style.margin = '0'; t.style.maxWidth = Math.max(280, Math.min(480, lim - w.left - 24)) + 'px'; t.style.width = 'max-content';
+  t.style.left = Math.round(w.left + 8) + 'px';
+  t.style.top = Math.round(far ? Math.max(h.bottom, ly - 26) : h.top - 9) + 'px';
+}
 function showUndoToast(text) {
   const u = undoUi(); if (!u) return;
   clearInterval(undoTick); clearTimeout(undoTimer);
@@ -1200,7 +1218,7 @@ function showUndoToast(text) {
   u.toast.hidden = false;
   undoDeadline = Date.now() + UNDO_MS;
   const paint = () => { const n = Math.max(0, Math.ceil((undoDeadline - Date.now()) / 1000)); u.left.textContent = 'Ctrl+Z · باقي ' + fmt(n) + ' ث'; };
-  paint(); undoTick = setInterval(paint, 250);
+  paint(); undoTick = setInterval(paint, 250); placeUndoToast();
   if (u.bar) { u.bar.style.transition = 'none'; u.bar.style.width = '100%'; void u.bar.offsetWidth; u.bar.style.transition = 'width ' + (UNDO_MS / 1000) + 's linear'; u.bar.style.width = '0%'; }
   undoTimer = setTimeout(() => hideUndoToast(), UNDO_MS);
 }
@@ -1212,7 +1230,7 @@ function showNoteToast(text) {
   u.toast.classList.add('is-note');
   if ($('needsUndoText')) $('needsUndoText').textContent = text;
   u.toast.hidden = false;
-  undoTimer = setTimeout(() => hideUndoToast(), 6000);
+  undoTimer = setTimeout(() => hideUndoToast(), 6000); placeUndoToast();
 }
 
 function removeItemWithUndo(key) {
@@ -1221,7 +1239,8 @@ function removeItemWithUndo(key) {
   const target = items[index];
   const wasAdded = working.addedItems.some(a => a.key === key);
   const oldQty = Number(target.qty) || 1;
-  lastUndo = { item: { ...target, qty: oldQty }, index, oldQty, wasAdded };
+  let rowY = null; try { const rr = document.querySelector('#rows tr[data-key="' + String(key).replace(/"/g, '\\"') + '"]'); if (rr) rowY = rr.getBoundingClientRect().top + rr.getBoundingClientRect().height / 2; } catch { /* position only */ }
+  lastUndo = { item: { ...target, qty: oldQty }, index, oldQty, wasAdded, y: rowY };
 
   items.splice(index, 1);
   if (!working.removedKeys.includes(key)) working.removedKeys.push(key);
@@ -1245,6 +1264,14 @@ function undoKey(e) {
   e.preventDefault(); e.stopPropagation(); undoLastRemoval();
 }
 document.addEventListener('keydown', undoKey, true);
+window.addEventListener('keydown', undoKey, true);
+/* R85 (Nova #1): the browser's own «undo» inside a text box (what a real Ctrl+Z becomes when the key event is not seen) must not eat a letter while a deletion can still be undone — it restores the row instead */
+function undoBeforeInput(e) {
+  if (e.inputType !== 'historyUndo' || !lastUndo) return;
+  e.preventDefault(); e.stopPropagation(); undoLastRemoval();
+}
+document.addEventListener('beforeinput', undoBeforeInput, true);
+try { if (window.parent && window.parent !== window) window.parent.document.addEventListener('beforeinput', undoBeforeInput, true); } catch { /* cross-origin */ }
 try { if (window.parent && window.parent !== window) window.parent.document.addEventListener('keydown', undoKey, true); } catch { /* embedded cross-origin: only the page's own focus */ }
 function undoLastRemoval() {
   if (!lastUndo) return;
@@ -1872,8 +1899,12 @@ function showTab(name, { push = true, focus = false } = {}) {
   const rail = $('needsRailOpen');
   let sum = null;
   if (rail) { sum = document.createElement('div'); sum.id = 'needsSum'; sum.className = 'needs-sum'; sum.hidden = true; rail.appendChild(sum); }
+  /* R85 (Nova #6): the empty page under a short list is no longer a dead area — a one-line marker right under the card says the list ends here and where to go next */
+  const mainEl = $('needsMain'); let endEl = null;
+  if (mainEl) { endEl = document.createElement('div'); endEl.id = 'needsEnd'; endEl.className = 'needs-end'; endEl.setAttribute('role', 'status'); endEl.hidden = true; mainEl.appendChild(endEl); }
   const sync = () => {
     const active = items.filter(i => !i.issue && Number(i.qty) > 0);
+    if (endEl) { if (items.length) { endEl.textContent = 'تمام — ده كل الطلب (' + fmt(items.length) + ' صنف). جهّزه من الزر اللي على اليمين.'; endEl.hidden = false; } else endEl.hidden = true; }
     if (why) {
       const off = !!(btn && btn.disabled);
       why.textContent = off ? (busy ? 'بيتجهّز…' : (items.length ? 'مفيش صنف جاهز في الطلبية' : 'ضيف صنف الأول')) : '';
@@ -1911,7 +1942,7 @@ function showTab(name, { push = true, focus = false } = {}) {
   /* 4. «سجل الفواتير» keeps the corner: its main action sits exactly where «جهّز طلبية» / «استلام الفاتورة» sit */
   if (html.classList.contains('pur-shell')) {
     const corner = document.createElement('div'); corner.id = 'purCorner'; corner.className = 'pur-corner'; corner.hidden = true;
-    corner.innerHTML = '<div class="needs-why on" id="purCornerWhy">السجل للقراءة — الفاتورة الجديدة من هنا</div><button type="button" id="purHistNewBtn" class="pur-corner-btn">استلام فاتورة جديدة</button>';
+    corner.innerHTML = '<div class="needs-why on" id="purCornerWhy">السجل للقراءة — الاستلام بالزر</div><button type="button" id="purHistNewBtn" class="pur-corner-btn">استلام فاتورة جديدة</button>';
     document.body.appendChild(corner);
     const ph = $('panelHistory');
     const place = () => { corner.hidden = !ph || ph.hidden; };

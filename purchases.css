@@ -1693,3 +1693,26 @@ html[data-nova-theme=dark] .needs-why{color:#f5cf86}
 .needs-sum b{display:block;font-size:15px}
 .needs-sum span{display:block;font-size:13px}
 .needs-sum[hidden]{display:none!important}
+
+/* ===== R85 (Nova's fourth cashier audit of the orders screen, 8.8/10) ===== */
+@media (min-width:1200px){
+  html[data-nx-page=purchases]{--nx-conf-y:276px}
+  /* history: the read-only reason sits UNDER the button (the period boxes above it end at ~258) and the totals card starts under both, in its own fixed place — nothing overlaps */
+  html.pur-shell .pur-corner:not([hidden]){top:var(--nx-conf-y)!important;bottom:auto!important;gap:4px}
+  html.pur-shell .pur-corner .needs-why:not(#nx0){order:2;height:20px;max-width:259px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html body .pur-hist-ws .pur-hist-side:not(#nx0):not(#nx1){gap:6px!important}
+  html body .pur-hist-ws .pur-hist-side .pur-hist-period:not(#nx0):not(#nx1){gap:6px!important}
+  html body .pur-hist-ws .pur-hist-side .pur-hist-period label:not(#nx0):not(#nx1){height:40px!important}
+  html.pur-shell .pur-hist-ws .pur-hist-sum:not(#nx0):not(#nx1){position:fixed;top:calc(var(--nx-conf-y) + 84px);right:10px;left:auto;width:259px;box-sizing:border-box;margin:0}
+  /* the undo toast: compact enough to live in the table header's empty left part */
+  .needs-toast:not(#nx0):not(#nx1){padding:2px 10px 5px!important;gap:8px;z-index:45}
+  html[data-nx-page=purchases] #needsMain:not(#nx0):not(#nx1){grid-template-rows:auto auto auto}
+}
+/* targets ≥ 44×44 everywhere on the row and the search clear — the stepper / row keep their height */
+html[data-nx-page=purchases] .needs-step-val:not(#nx0):not(#nx1){min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:text}
+html[data-nx-page=purchases] .needs-sclear:not(#nx0):not(#nx1){min-width:44px!important;min-height:44px!important;width:44px!important;height:44px!important}
+/* the card reads as finished: rounded, lifted, with a one-line end marker */
+html[data-nx-page=purchases] .needs-tw:not(#nx0):not(#nx1){border-radius:14px;box-shadow:0 1px 4px rgba(15,23,32,.14)}
+.needs-end{padding:10px 14px 0;font-size:13px;line-height:1.4;color:#566370;text-align:center}
+html[data-nova-theme=dark] .needs-end{color:#9aa6b2}
+.needs-end[hidden]{display:none!important}
