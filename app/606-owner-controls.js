@@ -651,21 +651,38 @@
   d.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('#novaSaleDone [data-act=undo]'); if (!b) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    var c = $('novaSaleDone'), sl = c && c.__sale, S = w.novaSales, lc = w.__nxLastCart, say = function (m) { if (typeof w.showToast === 'function') w.showToast(m); };
+    var c = $('novaSaleDone'); w.__nxUndoSale(c && c.__sale, w.__nxLastCart, c);
+  }, true);
+  w.__nxUndoSale = function (sl, lc, c) { /* R80: ONE undo for the sale-done card and for the chip that stays on every screen */
+    var S = w.novaSales, say = function (m) { if (typeof w.showToast === 'function') w.showToast(m); };
     if (!sl || !S || !lc || lc.no !== String(sl.number) || !w.__nxRestoreCart) { say(T('مفيش تراجع متاح للبيعة دي.', 'No undo is available for this sale.')); return; }
     if ((w.novaCartLines && w.novaCartLines().length)) { say(T('في أصناف في الفاتورة الحالية — فضّيها أو كمّل بيعها الأول.', 'The current invoice has items — finish or clear it first.')); return; }
-    if (b.__busy) return; b.__busy = true;
+    if (sl.__busy) return; sl.__busy = true;
     var young = Date.now() - (Date.parse(sl.at) || 0) <= 20000 + 1500; /* R78 (Nova #4): the first 20 seconds need no approval (it is the cashier's own just-made sale); later an owner / manager approves */
     (young ? Promise.resolve({ approvedBy: T('تراجع فوري ≤20ث — بدون اعتماد', 'Immediate undo ≤20 s — no approval'), approverId: '', local: true, own: true }) : askAct(T('تراجع عن البيع', 'Undo the sale'), T('التراجع عن الفاتورة ' + sl.number + ' (' + M(sl.total) + CUR() + ') بيلغيها ويرجّع الأصناف للفاتورة — محتاج اعتماد صاحب / مدير غير الكاشير الحالي.', 'Undoing invoice ' + sl.number + ' voids it and puts the items back — needs an owner / manager other than the current cashier.'), '')).then(function (ap) {
-      b.__busy = false; if (!ap) { say(T('اتلغى التراجع: مفيش اعتماد.', 'Undo cancelled: no approval.')); return; }
+      sl.__busy = false; if (!ap) { say(T('اتلغى التراجع: مفيش اعتماد.', 'Undo cancelled: no approval.')); return; }
       var r = S.cancelSale(sl, { reason: young ? T('تراجع فوري عن البيع (خلال 20 ثانية، من غير اعتماد)', 'Immediate undo of the sale (within 20 s, no approval)') : T('تراجع عن البيع (بعد 20 ثانية، باعتماد مدير)', 'Undo of the sale (after 20 s, manager approval)'), role: 'manager', by: who(), approvedBy: ap.approvedBy, approverId: ap.approverId || '' });
       if (!r || !r.ok) { say(T('تعذر التراجع عن البيع.', 'Could not undo the sale.')); return; }
       try { w.__nxRestoreCart(lc.snap); } catch (er) { /* the sale is void; the items are on the receipt */ }
       record(['undo', { r: T('تراجع فوري عن البيع ' + sl.number, 'Immediate undo of sale ' + sl.number), a: Number(sl.total) || 0, by: who() }, Date.now()]);
       if (c) { c.classList.remove('show'); }
-      say(T('البيع ' + sl.number + ' اتلغى والأصناف رجعت للفاتورة.', 'Sale ' + sl.number + ' voided; the items are back in the invoice.'));
+      say(T('البيع ' + sl.number + ' اتلغى والأصناف رجعت للفاتورة.', 'Sale ' + sl.number + ' voided; the items are back in the invoice.')); sl.__undone = 1;
     });
-  }, true);
+  };
+  /* R80 (Nova #5): a fixed «تراجع آخر بيعة» chip stays on every screen for the 20 free seconds after a sale, then goes; after that the way back is the return by invoice number */
+  (function () {
+    var chip = null, cur = null, FREE = 20000;
+    function tick() {
+      var c = $('novaSaleDone'), s = c && c.__sale; if (s && (!cur || String(cur.number) !== String(s.number))) cur = s;
+      var lc = w.__nxLastCart, left = cur ? FREE - (Date.now() - (Date.parse(cur.at) || 0)) : -1;
+      var ok = cur && !cur.__undone && left > 0 && lc && lc.no === String(cur.number);
+      if (!ok) { if (chip) { chip.remove(); chip = null; } return; }
+      if (!chip) { chip = d.createElement('button'); chip.type = 'button'; chip.id = 'nxUndoChip'; chip.setAttribute('role', 'status'); chip.style.cssText = 'position:fixed;inset-block-end:18px;inset-inline-start:18px;z-index:99990;min-height:44px;min-width:44px;padding:0 16px;border-radius:12px;border:2px solid #0b6ea8;background:#fff;color:#0b4f78;font:700 15px Cairo,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.2);cursor:pointer';
+        chip.addEventListener('click', function () { var s2 = cur, l2 = w.__nxLastCart; if (!s2) return; if ((d.body.dataset.activePage || 'sale') !== 'sale' && w.novaSwitchPage) w.novaSwitchPage('sale'); setTimeout(function () { w.__nxUndoSale(s2, l2, $('novaSaleDone')); }, 350); }); d.body.appendChild(chip); }
+      var tx = T('تراجع آخر بيعة ' + cur.number + ' — ' + Math.ceil(left / 1000) + ' ث', 'Undo last sale ' + cur.number + ' — ' + Math.ceil(left / 1000) + ' s'); if (chip.textContent !== tx) chip.textContent = tx;
+    }
+    setInterval(tick, 400);
+  })();
   function undoSlot() { // this cashier's own newest undoable action, only while it can still be undone (no day totals, nothing of anybody else's)
     var sg = slotGet(); if (!sg || !/^(clear|return|held)$/.test(sg.k)) return null;
     if (sg.by && sg.by !== who()) return null;
@@ -848,7 +865,7 @@
       function fin(v) { if (done) return; done = true; d.removeEventListener('keydown', onK, true); if (ov.parentNode) ov.parentNode.removeChild(ov); try { if (prev && prev.focus) prev.focus(); } catch (e) {} res(v); }
       function onK(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fin(null); } else if (e.key === 'Tab') { var f = [].slice.call(ov.querySelectorAll('input,button')); var i = f.indexOf(d.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); } } }
       d.addEventListener('keydown', onK, true);
-      ov.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nx-pre]'); if (b) { inEl.value = b.textContent; inEl.focus(); er.textContent = ''; } else if (e.target.closest('[data-nx-no]')) fin(null); });
+      ov.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nx-pre]'); if (b) { var cur = inEl.value.trim(), pt = b.textContent, isP = [].some.call(ov.querySelectorAll('[data-nx-pre]'), function (x) { return x.textContent === cur; }); /* R80 (Nova #7): a chip never erases typed text — it is added after it */ if (!cur || isP) inEl.value = pt; else if (cur.indexOf(pt) < 0) inEl.value = (cur + ' — ' + pt).slice(0, 120); inEl.focus(); er.textContent = ''; } else if (e.target.closest('[data-nx-no]')) fin(null); });
       ov.firstChild.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); var v = String(inEl.value || '').trim(); if (v.length < (o.min || 3)) { er.textContent = T('اكتب السبب (3 حروف على الأقل)', 'Write the reason (at least 3 characters)'); inEl.focus(); return; } fin(v); });
       setTimeout(function () { inEl.focus(); }, 0);
     });

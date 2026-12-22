@@ -512,7 +512,7 @@ if (key !== stkKey && v.scrollTop < 1 && rH > 0 && !rail.classList.contains('nx-
 v.style.setProperty('--nx-rt', '0px'); v.style.setProperty('--nx-sh', '0px');
 var rr = rail.getBoundingClientRect(); stkG1 = Math.max(0, Math.round(rr.top - hdr.getBoundingClientRect().bottom)); stkG2 = Math.max(0, Math.round((tb.querySelector('thead') || tb).getBoundingClientRect().top - rr.bottom)); stkKey = key;
 }
-var rt = Math.round(hH + stkG1), sh = rt + Math.round(rH) + stkG2;
+var rt = Math.round(hH + stkG1), sh = rt + Math.round(rH);
 if (v.style.getPropertyValue('--nx-rt') !== rt + 'px') v.style.setProperty('--nx-rt', rt + 'px');
 if (v.style.getPropertyValue('--nx-sh') !== sh + 'px') v.style.setProperty('--nx-sh', sh + 'px');
 if (v.scrollTop < 1 && rH > 0 && !rail.classList.contains('nx-mg-open')) { var th0 = tb.querySelector('thead'); if (th0 && th0.getBoundingClientRect().top - tb.getBoundingClientRect().top > 2) { if (stkBad < 20 && Date.now() - stkBt > 300) { stkBad++; stkBt = Date.now(); stkKey = ''; } } else stkBad = 0; }
@@ -569,7 +569,7 @@ var nc0 = $('novaStockCount'); if (!$('novaStockChips') || (nc0 && nc0.getClient
 var kn = $('nxStockKnown'); if (!kn) return; var dt = kn.getAttribute('data-t') || ''; if (!dt || kn.getAttribute('data-nx-k') === dt && kn.querySelector('.nx-k') && $('nxPD')) { fitK(); return; }
 var ls = dt.split('\n'); if (ls.length < 3) return;
 var re = /([\d\u0660-\u0669][\d\u0660-\u0669.,\u066c]*)\s*(?:من|of)\s/, a = re.exec(ls[1]), b = re.exec(ls[2]);
-var tt = d.querySelector('#novaPageView > .nova-page-header > div:first-child'), pd = $('nxPD'); if (tt) { if (!pd) { pd = d.createElement('div'); pd.id = 'nxPD'; tt.appendChild(pd); } if (pd.textContent !== ls[0]) pd.textContent = ls[0]; }
+var tt = d.querySelector('#novaPageView > .nova-page-header > div:first-child'), pd = $('nxPD'); if (tt) { if (!pd) { pd = d.createElement('div'); pd.id = 'nxPD'; tt.appendChild(pd); } if (pd.textContent !== '\u24d8') pd.textContent = '\u24d8'; if (pd.title !== ls[0]) { pd.title = ls[0]; pd.setAttribute('aria-label', ls[0]); pd.setAttribute('role', 'img'); } }
 [].slice.call(d.querySelectorAll('#nxPD')).slice(1).forEach(function (x) { x.remove(); });
 if (!a || !b) { if (pd) { kn.innerHTML = '<div>' + E(ls[1]) + '</div><div>' + E(ls[2]) + '</div>'; kn.setAttribute('data-nx-k', dt); } return; }
 kn.setAttribute('data-nx-k', dt); kn.title = dt.replace(/\n/g, ' · ');

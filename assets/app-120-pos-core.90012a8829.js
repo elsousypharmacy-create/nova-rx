@@ -935,7 +935,7 @@ loadRealPrices();
 applyLocalCatalogCustomizations();
 if (window.novaCatalog) window.novaCatalog.count = DEMO_PRODUCTS.length;
 window.novaPharmacyProfile.apply();
-window.novaCartItems=()=>{try{return state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}catch(e){return[]}};window.novaCartLines=()=>state.invoiceLines;window.novaInvoiceOwner=()=>state.invoiceKey||null;window.__nxAddU=(p,u)=>addProductToInvoice(p,u);
+window.novaCartItems=()=>{try{return state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}catch(e){return[]}};window.novaCartLines=()=>state.invoiceLines;window.novaAddItem=p=>addProductToInvoice(p);window.novaInvoiceOwner=()=>state.invoiceKey||null;window.__nxAddU=(p,u)=>addProductToInvoice(p,u);
 const state = {
 mode: "PRODUCT",
 attachedCustomer: null,

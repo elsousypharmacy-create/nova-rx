@@ -442,6 +442,33 @@
     try { if (typeof w.__nxSubsFor === 'function') { var sf = w.__nxSubsFor(p); if (sf.length || !all.length) return sf; } if (typeof w.__nxSubsOf === 'function') { var sh = w.__nxSubsOf(p, false); if (sh.length || !all.length) all = sh; } else if (typeof w.__nxSubSort === 'function') all = w.__nxSubSort(p, all); } catch (e) { /* the unsorted list is still shown */ } /* R75: the SAME list as the sale screen — compounds and other strengths included, each flagged */ /* R74 (Nova #4): the same order the sale screen uses — known stock first, unknown after it */
     return all.slice(0, 12);
   }
+  /* R80 (Nova #1): «بدائل» opens the alternatives themselves — each one has «ضيف للبيع» (adds to the invoice and returns to the sale screen) and a clear «رجوع» */
+  w.__nxAltsDlg = function (p) {
+    if (!p || $('nxAltsDlg')) return; var alts = altsOf(p);
+    var ov = d.createElement('div'); ov.id = 'nxAltsDlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.dir = T('rtl', 'ltr');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(16,24,40,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;font-family:Cairo,sans-serif';
+    var bs = 'min-height:44px;min-width:96px;padding:0 16px;border-radius:10px;font:700 15px Cairo,sans-serif;cursor:pointer;border:1px solid #0b6ea8;background:#fff;color:#0b4f78';
+    var rows = alts.map(function (a, i) {
+      var n = stockOf(a), fl = ''; try { fl = (w.__nxSubFlags ? w.__nxSubFlags(p, a) : []).map(function (f) { return '<span class="nx-tag nx-chg" data-nx-flag="' + f[0] + '" style="display:inline-block;margin:2px 4px 0 0;padding:1px 8px;border:1px solid #d99a2b;background:#fef3c7;color:#6b4300;border-radius:10px;font-size:12.5px">' + E(f[1]) + '</span>'; }).join(''); } catch (e) { fl = ''; }
+      var st = n == null ? T('رصيد غير معروف', 'stock unknown') : n <= 0 ? T('نفد — صفر', 'out — zero') : T('رصيد ', 'stock ') + gn(n), zero = n != null && n <= 0;
+      return '<div class="nx-ar" style="display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid #e3e8ed"><div style="flex:1;min-width:0"><b style="font-size:15px;color:#1d2733">' + E(a.name) + '</b>' + (fl ? '<div>' + fl + '</div>' : '') + '<div style="color:#4a5865;font-size:13.5px;margin-top:2px">' + r2(a.price).toFixed(2) + ' ' + T('ج.م', 'EGP') + ' · ' + E(st) + '</div></div>'
+        + '<button type="button" data-nx-aadd="' + i + '" style="' + bs + (zero ? ';opacity:.6;cursor:not-allowed;border-style:dashed' : '') + '"' + (zero ? ' disabled aria-disabled="true" title="' + E(T('نفد — صفر في المخزون', 'Out of stock')) + '"' : '') + '>' + T('ضيف للبيع', 'Add to sale') + '</button></div>';
+    }).join('');
+    ov.innerHTML = '<div style="background:#fff;color:#1d2733;border-radius:14px;width:min(760px,96vw);padding:16px 18px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:19px;flex:1;min-width:200px">' + T('بدائل: ', 'Alternatives: ') + E(p.name) + '</h2><button type="button" id="nxAltsBack" style="' + bs + ';background:#0b6ea8;color:#fff">' + T('رجوع للمخزون', 'Back to stock') + '</button></div>'
+      + '<p id="nxAltsNote" style="margin:8px 0 4px;color:#3d4955;font-size:14px;line-height:1.6;white-space:normal">' + T('المعروف مخزونه الأول، وغير المؤكد بعده، والنافد آخر واحد، وجوّه كل مجموعة الأرخص الأول — نفس قاعدة شاشة البيع. البديل بتركيز أو تركيبة مختلفة متعلّم بوضوح.', 'Known stock first, unconfirmed after it, out-of-stock last, the cheapest first inside each group — the same rule as the sale screen. A different strength or formula is flagged.') + '</p>'
+      + (alts.length ? rows : '<p style="padding:12px 0;color:#4a5865">' + (p.generic ? T('مفيش صنف تاني بنفس الاسم العلمي.', 'No other item with the same scientific name.') : T('المادة الفعالة مش مسجّلة للصنف ده.', 'No active ingredient is recorded for this item.')) + '</p>') + '</div>';
+    d.body.appendChild(ov);
+    function close() { ov.remove(); d.removeEventListener('keydown', esc, true); }
+    function esc(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+    d.addEventListener('keydown', esc, true);
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov || e.target.closest('#nxAltsBack')) { close(); return; }
+      var b = e.target.closest('[data-nx-aadd]'); if (!b || b.disabled) return; var a = alts[parseInt(b.getAttribute('data-nx-aadd'), 10)]; if (!a) return;
+      close(); var tab = d.querySelector('[data-page="sale"]'); if (tab) tab.click();
+      setTimeout(function () { try { if (w.novaAddItem) w.novaAddItem(a); } catch (e1) { /* the sale screen shows its own message */ } }, 350);
+    });
+    setTimeout(function () { var bk = $('nxAltsBack'); if (bk) bk.focus(); }, 30);
+  };
   function itemSec(dlg) {
     if (dlg.querySelector('#nova-ic-adj-sec, #nova-ic-edit-sec')) { var o = dlg.querySelector('#nx610Sec'); if (o) o.remove(); return; }
     var body = dlg.querySelector('.nova-ic-body'); if (!body) return; var p = dlgProduct(dlg); if (!p) return;
