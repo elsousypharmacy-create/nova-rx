@@ -99,7 +99,7 @@
   }
   function render() {
     exactFollow(); var xb = dn.querySelector('[data-exact]'); if (xb && xb.classList.contains('nx-on') !== exactNow) { xb.classList.toggle('nx-on', exactNow); xb.setAttribute('aria-pressed', String(exactNow)); } /* R30 item 6: «مضبوط» shows it is on while the cash follows the total */
-    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = r; /* R27 item 1: nothing typed = the whole total is still to pay, and confirm says so too */ 
+    var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = r, bh = re && re.getAttribute('data-nx-bail') ? re.innerHTML : null; /* R27 item 1: nothing typed = the whole total is still to pay, and confirm says so too */ 
     if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = tot() > 0 ? (PE ? 'Not paid yet' : 'لسه ما اتدفعش') : ''; /* R26 item 7: on an empty invoice (total 0) there is no payment message at all */ } // R25 item 4: an empty box says it is NOT paid yet (never the total); the row below then shows the whole total as «المتبقي» (confirm on an empty form = all cash, unchanged)
     $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
     // owner 1920 test (12-12): next to «تأكيد البيع», in this order: total before discount, discount, total, paid, change (only what applies)
@@ -111,6 +111,7 @@
     var mb = $('nxPayMore'), ms = [['card', 'بطاقة'], ['credit', 'آجل'], ['wallet', 'محفظة']].filter(function (x) { return n(x[0]) > 0; }).map(function (x) { return x[1] + ' ' + n(x[0]).toFixed(2); }).join(' · '), pr = $('nxPopRem');
     if (mb && mb.textContent !== (ms || 'طرق تانية')) mb.textContent = ms || 'طرق تانية'; if (pr) pr.textContent = !(T > 0) ? 'المتبقي 0.00 ج.م' : rd === 0 ? 'الباقي للعميل 0.00 ج.م' : rd > 0 ? 'المتبقي ' + rd.toFixed(2) + ' ج.م' : 'الباقي للعميل ' + Math.abs(rd).toFixed(2) + ' ج.م';
     re.className = 'nx-sum ' + (rd > 0 ? 'nx-short' : rd < 0 ? 'nx-change' : '');
+    if (bh !== null) { re.innerHTML = bh; re.className = 'nx-short'; } /* R79: the refusal stays until the first new action (bailOff) even when the window redraws */
     paintGo();
   }
   function reset() { manual = false; exactNow = false; picked = false; plist.classList.remove('nx-pop'); if (window.__nxWp) window.__nxWp();
@@ -187,7 +188,11 @@
   // confirm = open the normal payment window (hidden), write the rows into its fields, press its confirm; any refusal closes it and says so under the rows
   function fin() { busy = 0; want = 0; H.classList.remove('nx-hidepay'); }
   function dlg() { return [].some.call(d.querySelectorAll('[aria-modal="true"],dialog[open]'), function (x) { return !m.contains(x) && x.getClientRects().length; }); } // another step's window is open
-  function bail(t) { var x = $('btnCloseCheckout'); if (x) x.click(); fin(); var re = $('nxPayRem'); re.innerHTML = '<span>' + (t || 'راجع الدفع') + '</span>'; re.className = 'nx-short'; }
+  var bailAt = 0;
+  function bail(t) { var x = $('btnCloseCheckout'); if (x) x.click(); fin(); var re = $('nxPayRem'); re.innerHTML = '<span>' + (t || 'راجع الدفع') + '</span>'; re.className = 'nx-short'; re.setAttribute('data-nx-bail', '1'); bailAt = Date.now(); }
+  window.__nxBail = bail;
+  function bailOff(e) { var re = $('nxPayRem'); if (!re || !re.getAttribute('data-nx-bail') || !e.isTrusted || Date.now() - bailAt < 300) return; re.removeAttribute('data-nx-bail'); render(); } /* R79 (Nova #2): the red refusal goes with the first new action */
+  ['input', 'click', 'keydown'].forEach(function (ev) { d.addEventListener(ev, function (e) { if (ev === 'keydown' && /^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) return; setTimeout(function () { bailOff(e); }, 0); }, true); });
   function go() { // the window is open and set up: pay
     if (rem() > 0) return bail('المتبقي ' + rem().toFixed(2));
     busy = 1; H.classList.add('nx-hidepay'); if (kind) { kind.value = sv.kind; fire(kind); kind.dispatchEvent(new Event('change', { bubbles: true })); } if (wref) { wref.value = sv.ref; fire(wref); } push();

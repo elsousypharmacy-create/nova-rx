@@ -415,7 +415,10 @@
       else if (k === 'low' || k === 'near') { kn[k] = n; }
     });
     var hd = d.querySelector('#novaPageView .nova-page-header'), dm = hd && /(?:آخر تحديث|Last updated)\s*(\d[^)\n]*)/.exec(hd.textContent.replace(/(?:آخر تحديث|Last updated) (?:للأسعار|Prices)[^]*$/, ''));
-    var when = dm ? dm[1].trim() : (window.__nxWhen || ''); if (dm) window.__nxWhen = when;
+    var when = dm ? dm[1].trim() : (window.__nxWhen0 || ''); if (dm) window.__nxWhen0 = when;
+    var am = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(when);
+    if (am) { var n0 = new Date(), ag = Math.round((new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()) - new Date(+am[3], +am[2] - 1, +am[1])) / 864e5); when += ag <= 0 ? T(' (النهارده)', ' (today)') : ag === 1 ? T(' (من يوم)', ' (1 day ago)') : T(' (من ' + ag + ' يوم)', ' (' + ag + ' days ago)'); }
+    window.__nxWhen = when;
     var ln = $('nxStockKnown');
     if (!ln) { ln = d.createElement('div'); ln.id = 'nxStockKnown'; ln.setAttribute('role', 'status'); ch.parentNode.insertBefore(ln, ch.nextSibling); }
     var f = function (x) { return (x == null ? 0 : x).toLocaleString('en-US'); };
@@ -766,14 +769,19 @@
     var sl = window.__nxLastSale ? String(window.__nxLastSale.number) : ''; if (!u) c.__nxSale = null; else if (c.__nxSale == null) c.__nxSale = sl; else if (c.__nxSale !== sl) { c.replaceChildren(); c.__nxSale = null; u = null; }
     var on = !!u && live() && !!bar && bar.getClientRects().length > 0 && !!tb && innerWidth >= 1000 && !d.querySelector('.modal-backdrop.active');
     if (!on) { if (c.__nxU) { ['left', 'right', 'top', 'bottom', 'transform'].forEach(function (p) { c.style.removeProperty(p); }); c.classList.remove('nx-undo-band'); c.__nxU = 0; } return false; }
-    var br = bar.getBoundingClientRect(), tr = tb.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight, sd = $('novaSaleDone'), sr = sd && sd.classList.contains('show') ? sd.getBoundingClientRect() : null, z = bar.offsetWidth ? br.width / bar.offsetWidth : 1;
+    var kid = c.firstElementChild, br = bar.getBoundingClientRect(), tr = tb.getBoundingClientRect(), w = Math.max(c.offsetWidth, kid ? Math.ceil(kid.getBoundingClientRect().width) : 0), h = c.offsetHeight, sd = $('novaSaleDone'), sr = sd && sd.classList.contains('show') ? sd.getBoundingClientRect() : null, z = bar.offsetWidth ? br.width / bar.offsetWidth : 1;
     var top = Math.max(br.bottom, tr.bottom) + 8, left = Math.max(8, Math.min(br.left - 12 * z, tr.right) - w); /* R76: under the TABLE, ending where the pay column begins — the strip under the pay column stays uncovered */
     if (sr && sr.width) { if (sr.bottom + 10 * z + h <= innerHeight - 12 * z) { top = sr.bottom + 10 * z; } else { top = sr.top; left = Math.max(8, sr.left - 12 * z - w); } }
     if (top + h > innerHeight - 12) top = Math.max(0, innerHeight - 12 - h);
     var st = c.style; st.setProperty('left', Math.round(left) + 'px', 'important'); st.setProperty('right', 'auto', 'important'); st.setProperty('top', Math.round(top) + 'px', 'important'); st.setProperty('bottom', 'auto', 'important'); st.setProperty('transform', 'none', 'important');
     c.classList.add('nx-undo-band'); c.__nxU = 1; return true;
   }
-  setInterval(function () { var c = $('toastContainer'); if (c && c.querySelector('#btnUndoToast') && window.__nxToastSpot) window.__nxToastSpot(); }, 250);
+  function undoCd() { /* R79 (Nova #8): the line-undo toast: a countdown, a 44px button, the full 20 s */
+    var ub = $('btnUndoToast'); if (!ub) return; if (!ub.__nxCd) { var cd = d.createElement('span'); cd.className = 'toast-undo-cd'; cd.style.cssText = 'margin-inline-start:8px;opacity:.85;white-space:nowrap;min-width:3em'; ub.parentNode.insertBefore(cd, ub); ub.__nxCd = cd; ub.__nxEnd = Date.now() + 2e4; ub.style.setProperty('min-height', '44px', 'important'); ub.style.setProperty('min-width', '72px', 'important'); ub.style.setProperty('padding', '0 18px', 'important'); ub.style.fontWeight = '700'; ub.style.borderRadius = '8px'; }
+    var v = Math.ceil(Math.max(0, ub.__nxEnd - Date.now()) / 1e3) + T(' ث', ' s'); if (ub.__nxCd.textContent !== v) ub.__nxCd.textContent = v;
+  }
+  var tcn = $('toastContainer'); if (tcn) new MutationObserver(undoCd).observe(tcn, { childList: true, subtree: true });
+  setInterval(function () { var c = $('toastContainer'); if (c && c.querySelector('#btnUndoToast')) { undoCd(); if (window.__nxToastSpot) window.__nxToastSpot(); } }, 250);
   function toastSpot() {
     var c = $('toastContainer'); if (!c) return;
     if (undoBand(c)) return;
@@ -1274,7 +1282,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb78r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb79r1218');
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
   (function () { function mk() { if (!d.body) return; var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */

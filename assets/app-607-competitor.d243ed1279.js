@@ -43,7 +43,7 @@ return out.sort();
 function ingKey(p) { return ingNames(p).join('+'); }
 function ingLabel(key) { return key.split('+').map(function (x) { return en() ? x : (ING_LB[x] || x); }).join(' + '); }
 function subRank(p) { var v = stk(p); return isFinite(v) ? (v > 0 ? 0 : 2) : 1; }
-function subSort(focus, list) { var fs = strVal(strOf(focus)); return list.slice().sort(function (a, b) { var ka = subRank(a), kb = subRank(b), ea = fs != null && strVal(strOf(a)) === fs ? 0 : 1, eb = fs != null && strVal(strOf(b)) === fs ? 0 : 1; return ka - kb || ea - eb || (Number(a.price) || 0) - (Number(b.price) || 0); }); }
+function subSort(focus, list) { var fs = strVal(strOf(focus)); return list.slice().sort(function (a, b) { var ka = subRank(a), kb = subRank(b), ea = fs != null && strVal(strOf(a)) === fs ? 0 : 1, eb = fs != null && strVal(strOf(b)) === fs ? 0 : 1; return ka - kb || (Number(a.price) || 0) - (Number(b.price) || 0) || ea - eb; }); }
 w.__nxSubSort = subSort; w.__nxSubRank = subRank;
 function subFlags(focus, p) {
 var fl = [], a = ingNames(focus), b = ingNames(p), extra = b.filter(function (n) { return a.indexOf(n) < 0; }), less = a.filter(function (n) { return b.indexOf(n) < 0; });
@@ -59,12 +59,12 @@ var a = ingNames(focus); if (!a.length) return []; var key = a.join('+'), I = in
 seen[focus.id] = 1; var add = function (p) { if (p && !seen[p.id] && (withTest || isTest(focus) || !isTest(p))) { seen[p.id] = 1; out.push(p); } };
 (I.byKey[key] || []).forEach(add); a.forEach(function (n) { (I.byName[n] || []).forEach(add); });
 var fl = {}; out.forEach(function (p) { fl[p.id] = subFlags(focus, p).length ? 1 : 0; });
-return out.sort(function (x, y) { var fs = strVal(strOf(focus)); return subRank(x) - subRank(y) || fl[x.id] - fl[y.id] || ((fs != null && strVal(strOf(x)) === fs ? 0 : 1) - (fs != null && strVal(strOf(y)) === fs ? 0 : 1)) || (Number(x.price) || 0) - (Number(y.price) || 0); });
+return out.sort(function (x, y) { var fs = strVal(strOf(focus)); return subRank(x) - subRank(y) || (Number(x.price) || 0) - (Number(y.price) || 0) || fl[x.id] - fl[y.id] || ((fs != null && strVal(strOf(x)) === fs ? 0 : 1) - (fs != null && strVal(strOf(y)) === fs ? 0 : 1)); });
 }
-w.__nxSubsOf = subsOf; w.__nxSubFlags = subFlags;
+w.__nxSubsOf = subsOf; w.__nxSubFlags = subFlags; w.__nxIngList = function () { return Object.keys(ING_AR); };
 w.__nxSubsFor = function (focus) { return subsOf(focus, testOn()).filter(function (p) { return !expOnly(p); }).slice(0, 12); };
 w.__nxSaleHides = function (list) { var out = {}; (list || []).forEach(function (p) { if (p && HIDMAP[p.id]) out[p.id] = HIDMAP[p.id]; }); return out; };
-function igSort(list, name) { return list.map(function (p, i) { var c = 0; try { c = ingNames(p).some(function (n) { return n !== name; }) ? 1 : 0; } catch (e) { c = 0; } return [p, i, c]; }).sort(function (a, b) { return subRank(a[0]) - subRank(b[0]) || a[2] - b[2] || a[1] - b[1]; }).map(function (x) { return x[0]; }); }
+function igSort(list, name) { return list.map(function (p, i) { var c = 0; try { c = ingNames(p).some(function (n) { return n !== name; }) ? 1 : 0; } catch (e) { c = 0; } return [p, i, c]; }).sort(function (a, b) { return subRank(a[0]) - subRank(b[0]) || (Number(a[0].price) || 0) - (Number(b[0].price) || 0) || a[2] - b[2] || a[1] - b[1]; }).map(function (x) { return x[0]; }); }
 function searchSet(q, limit) {
 var qs = String(q || '').trim(), base = []; try { base = (w.novaSearch.search(qs, w.__nxSetN) || []).slice(); } catch (e) { base = []; }
 var qn = QN(qs), ig = /^[0-9]{4,}$/.test(qn) ? null : qIng(qn);
@@ -95,7 +95,7 @@ var ws = qn.split(' ').filter(function (t) { return t && !/^[0-9.]+$/.test(t) &&
 if (ws.length !== 1) return null; var t = ws[0], name = ING_Q[t] || (/^[a-z]+$/.test(t) ? t : '');
 if (!name || !index().byName[name]) return null; return { name: name, label: en() ? name : (ING_LB[name] || name) };
 }
-function stk(p) { try { var v = typeof w.novaStockNow === 'function' ? w.novaStockNow(p) : p.stock; return v === null || v === undefined || v === '' ? NaN : Number(v); } catch (e) { return NaN; } }
+function stk(p) { try { var S = w.novaStock, k = S && S.keyOf ? S.keyOf(p) : null, own = typeof w.novaInvoiceOwner === 'function' ? w.novaInvoiceOwner() : null; if (k && own && S.available) { var a = S.available(k, own); if (isFinite(a)) return Math.round(a * 100) / 100; } var v = typeof w.novaStockNow === 'function' ? w.novaStockNow(p) : p.stock; return v === null || v === undefined || v === '' ? NaN : Number(v); } catch (e) { return NaN; } }
 function expOnly(p) {
 try { var S = w.novaStock, k = S && S.keyOf ? S.keyOf(p) : null; if (!k || !S.hasLots(k)) return false; var all = S.lots(k).filter(function (l) { return l.onHand > 0; }); if (!all.length) return false; return all.every(function (l) { return l.expired && !l.recalled; }); } catch (e) { return false; }
 }
@@ -162,7 +162,7 @@ arr = out2; Object.keys(fb).forEach(function (i) { heads[i] = (heads[i] || []).c
 }
 }
 if (!ig && prim >= 2 && !/^[0-9]{4,}$/.test(qn)) { heads[0] = (heads[0] || []); heads[0].unshift(['cnt', '«' + String(q || '').trim() + '» — ' + prim + T(' صنف', ' items') + (other.length ? T(' + ' + other.length + ' مادة مختلفة في آخر القايمة (الإجمالي ' + (prim + other.length) + ')', ' + ' + other.length + ' different substance at the end of the list (total ' + (prim + other.length) + ')') : '')]); }
-if (ig) { LR.ing = ig; heads[0] = (heads[0] || []); heads[0].unshift(['ing', T('المادة الفعالة: ', 'Active ingredient: ') + ig.label + ' — ' + arr.length + T(' صنف', ' items') + narrowTxt(LR.strNarrow) + T(' · الترتيب: المعروف مخزونه الأول، وغير المؤكد بعده، والنافد آخر واحد — والمركّب بعد المكافئ الصافي', ' · order: known stock, then unconfirmed, then out of stock — a compound after the pure equivalent')]); }
+if (ig) { LR.ing = ig; heads[0] = (heads[0] || []); heads[0].unshift(['ing', T('المادة الفعالة: ', 'Active ingredient: ') + ig.label + ' — ' + arr.length + T(' صنف', ' items') + narrowTxt(LR.strNarrow) + T(' · الترتيب: المعروف مخزونه الأول، وغير المؤكد بعده، والنافد آخر واحد — وجوّه كل مجموعة الأرخص الأول (المركّب أو التركيز المختلف متعلّم على صفّه)', ' · order: known stock, then unconfirmed, then out of stock — inside each group the cheapest first (a compound or another strength is flagged on its row)')]); }
 var mainN = arr.length;
 if (other.length) { LR.otherFrom = arr.length; LR.otherN = other.length; arr = arr.concat(other); }
 if (peek) { PK = { otherFrom: LR.otherFrom, otherN: LR.otherN, strNarrow: LR.strNarrow || null, ing: LR.ing }; LR = LR0; return arr; }
@@ -229,7 +229,7 @@ var sv = stk(p); if (isFinite(sv) && sv > 0 && sv <= LOW) bits.push('<span class
 var sv0 = stk(p), stt = isFinite(sv0) ? (sv0 > 0 ? 'known' : 'zero') : 'unk'; r.setAttribute('data-nx-st', stt);
 if (LR.ing && !(LR.subFrom >= 0 && i >= LR.subFrom)) { var xi = ingNames(p).filter(function (n) { return n !== LR.ing.name; }); if (xi.length) bits.push('<span class="nx-pill chg" data-nx-flag="extra">' + E(T('فيه مادة إضافية: ', 'Extra ingredient: ') + ingLabel(xi.join('+'))) + '</span>'); }
 if (r.classList.contains('nx-clash') && !(LR.subFrom >= 0 && i >= LR.subFrom)) bits.push('<span class="nx-pill chg" data-nx-flag="clash">' + E(T('تركيز مختلف عن اللي جنبه: ', 'Different strength from its neighbour: ') + (strOf(p) || T('غير مسجّل', 'not recorded'))) + '</span>');
-if (!ingNames(p).length && !(LR.subFrom >= 0 && i >= LR.subFrom)) bits.push('<span class="nx-pill chg" data-nx-flag="noing">' + T('المادة الفعالة غير مسجّلة — راجعها قبل البيع', 'Active ingredient not recorded — check before selling') + '</span>');
+if (!ingNames(p).length && !(LR.subFrom >= 0 && i >= LR.subFrom)) bits.push('<span class="nx-pill chg" data-nx-flag="noing">' + T('المادة الفعالة: غير مسجّلة', 'Active ingredient: not recorded') + '</span><button type="button" class="nx-ra" data-ra="reging" data-i="' + i + '">' + T('سجّل المادة الفعالة', 'Register the ingredient') + '</button>');
 if (LR.otherFrom >= 0 && i >= LR.otherFrom && (LR.subFrom < 0 || i < LR.subFrom)) bits.push('<span class="nx-pill chg" data-nx-flag="other">' + T('مادة مختلفة', 'Different substance') + '</span>');
 if (LR.subFrom >= 0 && i >= LR.subFrom && LR.subFor) subFlags(LR.subFor.p, p).forEach(function (f) { bits.push('<span class="nx-pill chg" data-nx-flag="' + f[0] + '">' + E(f[1]) + '</span>'); });
 if (LR.subFrom >= 0 && i >= LR.subFrom && stt !== 'zero') bits.push(stt === 'known' ? '<span class="nx-pill ok">' + T('متاح (' + sv0 + ')', 'In stock (' + sv0 + ')') + '</span>' : '<span class="nx-pill unk">' + T('مخزون غير مؤكد — البيع مش متوقف', 'Stock unconfirmed — the sale is not blocked') + '</span>');
@@ -282,7 +282,8 @@ d.addEventListener('click', function (e) {
 var t = e.target; if (!t || !t.closest) return; var box = $('suggestionsBox'); if (!box || !box.contains(t) || box.dataset.mode !== 'PRODUCT') return;
 var ra = t.closest('.nx-ra');
 if (ra) { e.preventDefault(); e.stopImmediatePropagation(); var rp = LR.arr && LR.arr[parseInt(ra.getAttribute('data-i'), 10)]; if (!rp) return;
-if (ra.getAttribute('data-ra') === 'subs') goneAct(rp);
+if (ra.getAttribute('data-ra') === 'reging') { if (w.__nxRegIng) w.__nxRegIng(rp, function () { var q = $('mainSearchInput'); if (q) q.dispatchEvent(new Event('input', { bubbles: true })); }); }
+else if (ra.getAttribute('data-ra') === 'subs') goneAct(rp);
 else { var rn = String(rp.name || '').replace(/\s*\(.*$/, ''); if (w.novaShortages && w.novaShortages.add(rn, 1) && w.showToast) w.showToast(T('تم تسجيل النقص: ' + rn, 'Shortage recorded: ' + rn)); }
 return; }
 var sb = t.closest('.nx-strip');
@@ -1312,6 +1313,7 @@ function offersNow() {
 var o = J('nova-rx-offers-v1', null), now = Date.now(), day = function (x, end) { var t = x ? new Date(x + (end ? 'T23:59:59.999' : 'T00:00:00')).getTime() : NaN; return isFinite(t) ? t : null; };
 return o && Array.isArray(o.offers) ? o.offers.filter(function (x) { var a = day(x.from, 0), b = day(x.to, 1); return x && x.active && (a == null || now >= a) && (b == null || now <= b); }) : [];
 }
+w.__nxOffNow = function () { var L = offersNow(); return { n: L.length, t: L.map(offerFull).join(' | ') }; };
 function offerTxt(x) { try { if (w.novaOffers && w.novaOffers.label) return w.novaOffers.label(x); } catch (e) { } return x.name || (x.type === 'bxgy' ? T('اشتري ' + x.buy + ' وخد ' + x.get, 'Buy ' + x.buy + ' get ' + x.get) : T('خصم ' + x.pct + '%', x.pct + '% off')); }
 function offerFull(x) {
 var cond = x.type === 'bxgy' ? T('اشتري ' + x.buy + ' وخد ' + x.get + ' على نفس الصنف', 'Buy ' + x.buy + ' get ' + x.get + ' on the same item') : T('خصم ' + x.pct + '%', x.pct + '% off');
@@ -1356,15 +1358,15 @@ setInterval(function () { try { var h0 = $('nxHome'); homeGuard(h0); toastClear(
 try { new MutationObserver(function () { sched(); }).observe(d.body, { attributes: true, attributeFilter: ['data-active-page'] }); } catch (e) { }
 d.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('#nxHome [data-nx-pts]'); if (b) { e.preventDefault(); togglePts(); } });
 function whyPaint() {
-var row = $('nxCustLine'), el = $('nxWhy'); if (!row) return;
+var row = $('nxCustLine'), el = $('nxCustWhy'); if (!row) return;
 var on = d.body.dataset.activePage === 'sale' && row.getClientRects().length > 0, G = {}, order = [];
 if (on) [['holdCurrentInvoice', 'تعليق', 'ضيف صنف الأول', 'Hold', 'Add an item first'], ['btnHeldInvoices', 'المعلّقة', 'مفيش فواتير معلّقة', 'Held', 'no held invoices'], ['btnSaleLabels', 'طباعة الاستعمال', 'ضيف صنف الأول', 'Usage print', 'Add an item first'], ['novaWaBtn', 'واتساب', 'ضيف صنف الأول', 'WhatsApp', 'Add an item first'], ['nxRcpt', 'إيصال آخر بيعة', 'لسه ما فيش بيعة', 'Last receipt', 'no sale yet']].forEach(function (x) { var b = $(x[0]); if (b && (b.disabled || b.getAttribute('aria-disabled') === 'true') && b.getClientRects().length) { var k = T(x[2], x[4]); if (!G[k]) { G[k] = []; order.push(k); } G[k].push(T(x[1], x[3])); } });
 if (!on || !order.length) { if (el) el.hidden = true; return; }
-if (!el) { el = d.createElement('div'); el.id = 'nxWhy'; el.setAttribute('role', 'note'); row.appendChild(el); }
+if (!el) { el = d.createElement('div'); el.id = 'nxCustWhy'; el.setAttribute('role', 'note'); row.appendChild(el); }
 var t = T('معطّل دلوقتي — ', 'Off for now — ') + order.map(function (k) { return k + ': ' + G[k].join('، '); }).join(' · ');
 if (el.textContent !== t) el.textContent = t; el.hidden = false;
 }
-CSSX += '#nxCustLine{position:relative}#nxWhy{position:absolute;left:12px;right:auto;top:50%;transform:translateY(-50%);max-width:380px;font:600 12px/1.4 Cairo,sans-serif;color:#5b6672;pointer-events:none}#nxWhy[hidden]{display:none}';
+CSSX += '#nxCustLine{position:relative}#nxCustWhy{position:absolute;left:12px;right:auto;top:50%;transform:translateY(-50%);max-width:380px;font:600 12px/1.4 Cairo,sans-serif;color:#5b6672;pointer-events:none}#nxWhy[hidden]{display:none}';
 PASSES.push(whyPaint);
 PASSES.push(homePaint);
 (function () { var s = $('mainSearchInput'); if (s) ['input', 'focus', 'blur'].forEach(function (ev) { s.addEventListener(ev, function () { setTimeout(sched, 0); setTimeout(sched, 300); }); }); w.addEventListener('resize', sched); })();

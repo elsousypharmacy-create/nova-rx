@@ -577,7 +577,7 @@ kn.innerHTML = '<div class="nx-k"><span class="nx-ks">' + E(T('رصيد معرو
 }
 function fitK() {
 var kn = $('nxStockKnown'), k = kn && kn.querySelector('.nx-k'); if (!k || !kn.getClientRects().length) return;
-kn.classList.remove('nx-k2'); if (k.getBoundingClientRect().width > kn.getBoundingClientRect().width + 1 || k.scrollWidth > k.clientWidth + 1) kn.classList.add('nx-k2');
+var fk = innerWidth + '|' + k.textContent; if (kn.__fk === fk) return; kn.__fk = fk; kn.classList.remove('nx-k2'); if (k.getBoundingClientRect().width > kn.getBoundingClientRect().width + 1 || k.scrollWidth > k.clientWidth + 1) kn.classList.add('nx-k2');
 }
 function apBadge(rail) {
 var s = K() && K().sess ? K().sess() : null, ap = s && s.shAp ? s.shAp : '', el = $('nxAp');

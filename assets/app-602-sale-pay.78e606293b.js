@@ -89,7 +89,7 @@ exactVal = nv; autoBusy = 1; c.value = nv.toFixed(2); fire(c); autoBusy = 0;
 }
 function render() {
 exactFollow(); var xb = dn.querySelector('[data-exact]'); if (xb && xb.classList.contains('nx-on') !== exactNow) { xb.classList.toggle('nx-on', exactNow); xb.setAttribute('aria-pressed', String(exactNow)); }
-var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = r; 
+var ce = $('nxP_cash'), has = cust(), r = rem(), re = $('nxPayRem'), rd = r, bh = re && re.getAttribute('data-nx-bail') ? re.innerHTML : null; 
 if (!manual) { ce.value = ''; var PE = false; try { PE = localStorage.getItem('nova-rx-language') === 'en'; } catch (e) {} ce.placeholder = tot() > 0 ? (PE ? 'Not paid yet' : 'لسه ما اتدفعش') : ''; }
 $('nxP_credit').hidden = !has; $('nxPayCust').hidden = has; wsub.hidden = true;
 var T = tot(), sb = $('displaySubtotal'), sub = sb ? parseFloat((sb.textContent || '').replace(/[^0-9.]/g, '')) || 0 : 0, ds = Math.max(0, Math.round((sub - T) * 100) / 100), pd = Math.round((others() + (manual ? n('cash') : 0)) * 100) / 100;
@@ -99,6 +99,7 @@ re.innerHTML =
 var mb = $('nxPayMore'), ms = [['card', 'بطاقة'], ['credit', 'آجل'], ['wallet', 'محفظة']].filter(function (x) { return n(x[0]) > 0; }).map(function (x) { return x[1] + ' ' + n(x[0]).toFixed(2); }).join(' · '), pr = $('nxPopRem');
 if (mb && mb.textContent !== (ms || 'طرق تانية')) mb.textContent = ms || 'طرق تانية'; if (pr) pr.textContent = !(T > 0) ? 'المتبقي 0.00 ج.م' : rd === 0 ? 'الباقي للعميل 0.00 ج.م' : rd > 0 ? 'المتبقي ' + rd.toFixed(2) + ' ج.م' : 'الباقي للعميل ' + Math.abs(rd).toFixed(2) + ' ج.م';
 re.className = 'nx-sum ' + (rd > 0 ? 'nx-short' : rd < 0 ? 'nx-change' : '');
+if (bh !== null) { re.innerHTML = bh; re.className = 'nx-short'; }
 paintGo();
 }
 function reset() { manual = false; exactNow = false; picked = false; plist.classList.remove('nx-pop'); if (window.__nxWp) window.__nxWp();
@@ -168,7 +169,11 @@ if (window.novaAttachedCustomer) { clearInterval(t); render(); $('nxP_credit').f
 };
 function fin() { busy = 0; want = 0; H.classList.remove('nx-hidepay'); }
 function dlg() { return [].some.call(d.querySelectorAll('[aria-modal="true"],dialog[open]'), function (x) { return !m.contains(x) && x.getClientRects().length; }); }
-function bail(t) { var x = $('btnCloseCheckout'); if (x) x.click(); fin(); var re = $('nxPayRem'); re.innerHTML = '<span>' + (t || 'راجع الدفع') + '</span>'; re.className = 'nx-short'; }
+var bailAt = 0;
+function bail(t) { var x = $('btnCloseCheckout'); if (x) x.click(); fin(); var re = $('nxPayRem'); re.innerHTML = '<span>' + (t || 'راجع الدفع') + '</span>'; re.className = 'nx-short'; re.setAttribute('data-nx-bail', '1'); bailAt = Date.now(); }
+window.__nxBail = bail;
+function bailOff(e) { var re = $('nxPayRem'); if (!re || !re.getAttribute('data-nx-bail') || !e.isTrusted || Date.now() - bailAt < 300) return; re.removeAttribute('data-nx-bail'); render(); }
+['input', 'click', 'keydown'].forEach(function (ev) { d.addEventListener(ev, function (e) { if (ev === 'keydown' && /^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) return; setTimeout(function () { bailOff(e); }, 0); }, true); });
 function go() {
 if (rem() > 0) return bail('المتبقي ' + rem().toFixed(2));
 busy = 1; H.classList.add('nx-hidepay'); if (kind) { kind.value = sv.kind; fire(kind); kind.dispatchEvent(new Event('change', { bubbles: true })); } if (wref) { wref.value = sv.ref; fire(wref); } push();
