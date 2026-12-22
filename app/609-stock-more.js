@@ -182,6 +182,7 @@
 
   /* ---------- the strip ---------- */
   var CSS = ''
+    + '#novaRows .nx-hid{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;border:1px solid #d99a2b;background:#fff4dc;color:#6b4300;font-size:12px;font-weight:700;vertical-align:middle}'
     + '#nxX{order:1;display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 4px;font-size:14px}#nxX [hidden]{display:none!important}'
     + '#nxX .nx-xc{font:inherit;font-weight:600;min-height:34px;padding:0 9px;font-size:13px;border-radius:8px;border:1px solid #dde2e8;background:#fff;color:#111;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}'
     + '#nxX .nx-xc b{font-weight:800;font-variant-numeric:tabular-nums}'
@@ -285,6 +286,20 @@
       if (!b.querySelector('[data-nx-grp]')) { var gb = d.createElement('button'); gb.type = 'button'; gb.className = 'nx-grp'; gb.setAttribute('data-nx-grp', isC ? 'cat' : 'sup'); gb.textContent = isC ? T('صنّف المجموعة', 'Categorise the group') : T('عيّن مورد للمجموعة', 'Assign a supplier to the group'); gb.title = T('يفتح التعيين الجماعي للأصناف اللي ظاهرة دلوقتي في القايمة (باعتماد وسبب)', 'Opens bulk assignment for the items currently listed (with approval and reason)'); b.appendChild(gb); }
     });
   }
+  /* R76 (Nova #1): in an ingredient search the stock list keeps the items the sale search hides (all-expired, repeated copies) and marks each one; the mark says it is not sellable stock */
+  function hideMarks() {
+    var rows = [].slice.call(d.querySelectorAll('#novaRows tr')), q = String(w.__nxSQ || '').trim(), on = !!q && !!w.__nxQIng && !!w.__nxQIng(q) && !!w.__nxSaleHides, H = {}, byBc = {};
+    if (on) { var L = w.__nxSL || []; H = w.__nxSaleHides(L); L.forEach(function (p) { if (p && p.barcode) byBc[String(p.barcode)] = p; }); }
+    rows.forEach(function (tr) {
+      var cur = tr.querySelector('.nx-hid'), p = null;
+      if (on) [].some.call(tr.cells, function (c) { var t = c.textContent.replace(/\s+/g, ''); if (/^\d{6,}$/.test(t) && byBc[t]) { p = byBc[t]; return true; } return false; });
+      var why = p && H[p.id] ? H[p.id] : '';
+      if (!why) { if (cur) cur.remove(); return; }
+      var txt = why === 'expired' ? T('منتهي الصلاحية — مخفي من البيع، مش مخزون قابل للبيع', 'Expired — hidden from sale, not sellable stock') : T('نسخة مكررة — مخفية من البيع', 'Repeated copy — hidden from sale');
+      if (cur) { if (cur.getAttribute('data-nx-hid') === why) return; cur.remove(); }
+      var sp = d.createElement('span'); sp.className = 'nx-hid'; sp.setAttribute('data-nx-hid', why); sp.textContent = txt; tr.cells[0].appendChild(sp);
+    });
+  }
   function strip() {
     var pnl = d.querySelector('#novaRows'); pnl = pnl && pnl.closest('.nova-prod-panel'); if (!pnl || !pnl.parentNode) return;
     var s = $('nxX');
@@ -297,7 +312,7 @@
     var kp = kpiHtml(); if (kp !== lastKpi) { $('nxK').innerHTML = kp; lastKpi = kp; }
     var tn0 = $('nxTNote'); if (tn0) { var tcn = PR().filter(function (p) { return p && isTest(p); }).length, tt0 = T('أصناف اختبار: ' + gn(tcn) + ' — خارج كل الأرقام والعدادات (أساسها من غير الاختبار)', 'Test items: ' + gn(tcn) + ' — outside every number and counter (they are counted without tests)'); if (tn0.textContent !== tt0) tn0.textContent = tt0; if (tn0.hidden === (tcn > 0)) tn0.hidden = !(tcn > 0); }
     var st = $('nxShowTest'); if (st) { st.setAttribute('aria-checked', showTest ? 'true' : 'false'); st.textContent = showTest ? T('أصناف الاختبار: ظاهرة', 'Test items: shown') : T('أصناف الاختبار: مخفية', 'Test items: hidden'); }
-    emptyNote(s, pnl);
+    emptyNote(s, pnl); hideMarks();
     var mo = $('nxMkOrder'); if (mo) mo.hidden = !I.short.length;
     var ea = $('nxExpAct'); if (ea) ea.hidden = false;
     var at = $('nxArchTest'); if (at) { var tn = PR().filter(testish).length; at.hidden = !tn; var tx2 = T('أرشفة أصناف الاختبار (' + tn + ')', 'Archive test items (' + tn + ')'); if (at.textContent !== tx2) at.textContent = tx2; }
@@ -406,8 +421,10 @@
     });
     ths.forEach(function (th, c) { var h = !!hide[c]; [th].concat(rows.map(function (r) { return r.cells[c]; })).forEach(function (x) { if (!x) return; var was = x.hasAttribute('data-nx-ec'); if (h && !was) { x.style.display = 'none'; x.setAttribute('data-nx-ec', '1'); } else if (!h && was) { x.style.display = ''; x.removeAttribute('data-nx-ec'); } }); });
   }
+  var LASTPG = ''; /* R76 (Nova #10): the stock screen always opens on «الكل» — a chip left on by the last visit (e.g. the 14 unnamed items) is cleared when the screen is entered again */
   function pass() {
-    autoArch(); if (!w.__nxSettledOnce && PR().length && $('novaRows')) { w.__nxSettledOnce = 1; setTimeout(function () { d.documentElement.classList.remove('nx-calc'); }, 250); } css(); try { var as0 = localStorage.getItem('nova-rx-alt-barcodes') || ''; if (as0 !== ALTSIG) { var wasS = ALTSIG; ALTSIG = as0; if (wasS !== null) reapply(); } } catch (e) { /* kept */ } var on = !!$('novaRows') && d.body && d.body.dataset.activePage === 'products';
+    autoArch();
+    var pg0 = d.body.dataset.activePage || ''; if (pg0 !== LASTPG) { var was0 = LASTPG; LASTPG = pg0; if (pg0 === 'products' && was0 && was0 !== 'products') { var ch0 = !!Q; if (w.__nxStockAll && w.__nxStockAll()) ch0 = true; if (Q) { Q = null; w.__nxXQ = null; } if (ch0) { try { fullRender(); } catch (e0) { /* kept */ } } } } if (!w.__nxSettledOnce && PR().length && $('novaRows')) { w.__nxSettledOnce = 1; setTimeout(function () { d.documentElement.classList.remove('nx-calc'); }, 250); } css(); try { var as0 = localStorage.getItem('nova-rx-alt-barcodes') || ''; if (as0 !== ALTSIG) { var wasS = ALTSIG; ALTSIG = as0; if (wasS !== null) reapply(); } } catch (e) { /* kept */ } var on = !!$('novaRows') && d.body && d.body.dataset.activePage === 'products';
     if (on) { var sgn = sig(); if (RSIG && RSIG !== sgn && $('novaRows') && $('novaRows').children.length) { RSIG = sgn; rerender(); return; } RSIG = sgn; setCols(); exPass(); strip(); filtersPass(); emptyCols(); morePass(); tailPass(); }
   }
   /* until the page has used the base filter once, it is drawn again so the first look already hides the test items */

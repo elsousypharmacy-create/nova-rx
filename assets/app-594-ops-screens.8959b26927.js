@@ -1995,6 +1995,12 @@ if (document.getElementById(STYLE_ID)) return;
 var css = [
 'html body #novaPageView.nova-inv2:has(>#novaShelfLabels)>*:not(.inv-rail):not(#hg0#hg1#hg2#hg3#hg4){max-width:none!important;width:100%!important;margin-inline:0!important}',
 '.nsl-count,.nsl-result-btn{white-space:normal}',
+'html[data-nova-theme=light] #novaShelfLabels .nsl-results:not(#hg0#hg1#hg2#hg3#hg4){background:#fff;border-color:#cfd8e1}',
+'html[data-nova-theme=light] #novaShelfLabels .nsl-count:not(#hg0#hg1#hg2#hg3#hg4){background:#e8f0f7;color:#12202e!important;border-bottom:1px solid #c3d0dc;font-size:15px}',
+'html[data-nova-theme=light] #novaShelfLabels .nsl-result-btn:not(#hg0#hg1#hg2#hg3#hg4){color:#1d1d1f;border-bottom-color:#e3e8ee;font-size:15px}',
+'html[data-nova-theme=light] #novaShelfLabels .nsl-result-btn:hover:not(#hg0#hg1#hg2#hg3#hg4){background:#f1f5f9}',
+'html[data-nova-theme=light] #novaShelfLabels .nsl-results .nsl-empty:not(#hg0#hg1#hg2#hg3#hg4){color:#1d2a36!important;background:#fff;font-size:15px}',
+'html[data-nova-theme=dark] #novaShelfLabels .nsl-count:not(#hg0#hg1#hg2#hg3#hg4){color:#e6edf3}',
 '#novaShelfLabels{background:#14181d;border:1px solid #343b44;border-radius:10px;padding:16px;margin-top:16px;color:#e6edf3;box-sizing:border-box;max-width:100%;overflow:hidden;}',
 '#novaShelfLabels *{box-sizing:border-box;}',
 'html body #novaShelfLabels:not(#nx0):not(#nx1){margin-bottom:104px!important;}',
@@ -2045,8 +2051,10 @@ while (box.firstChild) box.removeChild(box.firstChild);
 if (!items.length) { box.appendChild(el('div', 'nsl-status', t('ضيف صنف لقائمة الطباعة وهتشوف الملصق هنا بنفس شكله وقت الطباعة.', 'Add an item to the queue and its label appears here exactly as it prints.'))); return; }
 var a4 = store.size === 'a4', cur = a4 ? null : itemAt(items, prevIdx), pr = cur ? labelProblem(cur) : '';
 var f = document.createElement('iframe'); f.title = t('معاينة الملصق', 'Label preview'); f.setAttribute('sandbox', 'allow-same-origin'); f.setAttribute('scrolling', a4 ? 'yes' : 'no');
-f.style.cssText = 'border:1px solid #aab4be;background:#fff;display:block;max-width:100%;width:' + (store.size === 'small' ? '40mm' : a4 ? '210mm' : '52mm') + ';height:' + (store.size === 'small' ? '27mm' : a4 ? '110mm' : '32mm');
-f.srcdoc = buildPrintHtml(a4 ? undefined : prevIdx); box.appendChild(f);
+var pmm = store.size === 'small' ? [40, 27] : a4 ? [210, 110] : [52, 32], pk = a4 ? 1 : Math.max(1, Math.min(3, 480 / (pmm[0] * 3.7795)));
+f.style.cssText = 'border:1px solid #aab4be;background:#fff;display:block;max-width:none;width:' + pmm[0] + 'mm;height:' + pmm[1] + 'mm;' + (pk > 1 ? 'position:absolute;top:0;left:0;transform:scale(' + pk + ');transform-origin:0 0;' : '');
+var pw = null; if (pk > 1) { pw = document.createElement('div'); pw.className = 'nsl-pvwrap'; pw.style.cssText = 'position:relative;direction:ltr;margin-inline:auto;overflow:hidden;width:' + Math.ceil(pmm[0] * 3.7795 * pk + 2) + 'px;height:' + Math.ceil(pmm[1] * 3.7795 * pk + 2) + 'px'; }
+f.srcdoc = buildPrintHtml(a4 ? undefined : prevIdx); if (pw) { pw.appendChild(f); box.appendChild(pw); } else box.appendChild(f);
 if (a4) { box.appendChild(el('div', 'nsl-status nsl-pcount', t('الورقة كاملة بالشكل اللي هتتطبع بيه — ' + tot + ' ملصق.', 'The full sheet as it will print — ' + tot + ' labels.'))); return; }
 var nav = el('div', 'nsl-prevnav'); nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', t('التنقل بين الملصقات', 'Browse the labels'));
 var pv = el('button', 'btn btn-secondary nsl-pv', t('‹ السابق', '‹ Previous')); pv.type = 'button'; pv.id = 'nslPvPrev'; pv.disabled = prevIdx <= 0; pv.addEventListener('click', function () { prevIdx = Math.max(0, prevIdx - 1); refreshUI(); });
