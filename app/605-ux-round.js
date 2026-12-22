@@ -1282,9 +1282,9 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb81r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb82r1218');
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
-  (function () { function mk() { if (!d.body) return; var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
+  (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } /* R82: the embedded receiving frame has no stamp (it sat on «استلام الفاتورة») */ var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);
@@ -1349,4 +1349,24 @@
     [].forEach.call(d.querySelectorAll('[data-ret-chip]'), function (x) { x.setAttribute('aria-pressed', String(x.textContent.trim() === r.value.trim())); });
   }, true);
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
+})();
+/* R82 (Nova, cashier audit of the orders screen): the embedded receiving frame follows the app's rail side, and its confirm button is the same size/corner as «جهّز طلبية» and says what is missing */
+(function () {
+  var d = document, w = window, $ = function (i) { return d.getElementById(i); };
+  if (!d.documentElement.classList.contains('nova-embed') && !/[?&]embed=/.test(w.location.search)) return;
+  var st = d.createElement('style'); st.id = 'nxR82Css';
+  st.textContent = 'html.nx-rail-right .rcv-inline .rcv-side:not(#u1):not(#u2):not(#u3){padding:10px 10px 14px!important}html.nx-rail-right .rcv-inline .rcv-side #rcvOk:not(#u1):not(#u2):not(#u3){min-height:44px!important;height:44px!important;padding:0 8px!important;font:800 14px/1.15 Cairo,sans-serif!important;white-space:normal}html .rcv-inline .rcv-side #rcvOk.is-off:not(#u1):not(#u2):not(#u3){background:#d3e1d8!important;color:#12301e!important;border:1px solid #8fae9c!important;opacity:1!important}';
+  (d.head || d.documentElement).appendChild(st);
+  function side() { var on = false; try { on = w.parent.document.documentElement.classList.contains('nx-rail-right'); } catch (e) { on = w.innerWidth >= 1000; } if (d.documentElement.classList.contains('nx-rail-right') !== on) d.documentElement.classList.toggle('nx-rail-right', on); }
+  function label() {
+    var ok = $('rcvOk'); if (!ok || !ok.closest('.rcv-inline')) return;
+    var cur = ok.textContent || ''; if (!/^استلام الفاتورة/.test(cur)) return;
+    var mi = $('rcvMissing'), parts = mi ? (mi.textContent || '').replace(/^ناقص:\s*/, '').split('،').map(function (x) { return x.trim(); }).filter(Boolean) : [], off = ok.classList.contains('is-off') && parts.length, t = 'استلام الفاتورة';
+    if (off) {
+      var sup = parts.indexOf('المورد') >= 0, inv = parts.indexOf('رقم الفاتورة') >= 0;
+      t += ' — ' + (sup && inv ? 'اختار المورد ورقم الفاتورة' : sup ? 'اختار المورد' : inv ? 'اكتب رقم الفاتورة' : parts.indexOf('صنف واحد على الأقل') >= 0 ? 'أضف صنف' : 'ناقص: ' + parts.join('، '));
+    }
+    if (cur !== t) ok.textContent = t; if (ok.title !== t) { ok.title = t; ok.setAttribute('aria-label', t); }
+  }
+  side(); w.addEventListener('resize', side); setInterval(function () { side(); label(); }, 400);
 })();

@@ -1039,6 +1039,12 @@ function renderDropdown() {
   const inp = $('needsSearchInput');
   if (!dd || !inp) return;
   if (!currentSuggestions.length) {
+    const q0 = inp.value.trim();
+    if (q0) { /* R82 (Nova #4): an unknown search (a phone number, a typo) answers — message + a clear action, never silence */
+      dd.innerHTML = `<div class="needs-dd-empty" role="status"><b dir="auto">مفيش نتائج لـ «${esc(q0)}»</b><small>جرّب اسم الصنف أو الباركود، أو امسح البحث وابدأ من جديد.</small><button type="button" class="needs-dd-clear" data-sugg-clear>مسح البحث</button></div>`;
+      dd.hidden = false; inp.setAttribute('aria-expanded', 'true');
+      return;
+    }
     dd.hidden = true;
     inp.setAttribute('aria-expanded', 'false');
     return;
@@ -1164,14 +1170,22 @@ function removeItemWithUndo(key) {
   delete working.qtyOverrides[key];
   saveWorking();
 
-  if ($('needsUndoText')) $('needsUndoText').textContent = `اتشال صنف «${target.name}»`;
+  if ($('needsUndoText')) $('needsUndoText').textContent = `اتشال ${target.name} ×${fmt(oldQty)}`; /* R82: name + the quantity that comes back */
   if ($('needsUndoToast')) $('needsUndoToast').hidden = false;
   clearTimeout(undoTimer);
-  undoTimer = setTimeout(() => hideUndoToast(), 5000);
+  undoTimer = setTimeout(() => hideUndoToast(), 12000); /* R82: ≥ 10 s for the button and for Ctrl+Z */
 
   renderKeep();
 }
 
+/* R82 (Nova #1): Ctrl+Z is the same undo as the toast button, for as long as the toast lives (12 s); inside a field that holds text the browser's own undo keeps working */
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !(e.code === 'KeyZ' || String(e.key).toLowerCase() === 'z')) return;
+  if (!lastUndo) return;
+  const t = e.target;
+  if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && String(t.value || '').trim() && t.id !== 'needsSearchInput') return;
+  e.preventDefault(); undoLastRemoval();
+});
 function undoLastRemoval() {
   if (!lastUndo) return;
   const { item, index, oldQty, wasAdded } = lastUndo;
@@ -1269,7 +1283,7 @@ function prepareLocalOrder() {
     + (estimatedTotal > 0 ? `\nالإجمالي التقديري: ${fmtMoney(estimatedTotal)} ج.م${unknownCost ? ` (${fmt(unknownCost)} صنف تكلفته غير معروفة)` : ''}` : '\nالتكلفة التقديرية: تكلفة غير معروفة');
 
   updateDraftsCountUI();
-  if ($('localDraftTitle')) $('localDraftTitle').textContent = sameDraft ? `المسودة دي متجهّزة بالفعل (${fmt(active.length)} صنف) — ما اتكررتش` : editedDraft ? `اتحدّثت نفس المسودة (${fmt(active.length)} صنف)` : `اتجهّزت مسودة الطلبية (${fmt(active.length)} صنف)`;
+  if ($('localDraftTitle')) $('localDraftTitle').textContent = sameDraft ? `المسودة #${fmt(loadDraftsList().length)} متجهّزة بالفعل (${fmt(active.length)} صنف) — ما اتكررتش` : editedDraft ? `اتحدّثت نفس المسودة #${fmt(loadDraftsList().length)} (${fmt(active.length)} صنف)` : `اتجهّزت الطلبية — مسودة #${fmt(loadDraftsList().length)} (${fmt(active.length)} صنف)`;
   if ($('localDraftBody')) {
     $('localDraftBody').innerHTML = `<div class="needs-draft-kpis">`
       + `<div><span>الأصناف</span><b>${fmt(active.length)}</b></div>`
@@ -1754,6 +1768,34 @@ function showTab(name, { push = true, focus = false } = {}) {
   document.documentElement.classList.add('needs-same');
 })();
 
+/* R82 (Nova #7): the first screen holds the cashier's journey only — search, the two stock chips, «جهّز طلبية» and ONE «خيارات» button; supplier, coverage, add-item, filter, refresh and drafts live behind it until they are needed (desktop and tablet; the phone layout is unchanged). */
+(function needsOptions() {
+  if (!document.documentElement.classList.contains('needs-same')) return;
+  const hd = document.querySelector('#needsMain > .needs-hd'), tools = hd && hd.querySelector('.needs-tools'), rail = $('needsRailOpen'), ctrls = $('needsInlineCtrls');
+  if (!hd || !tools || !rail || !ctrls) return;
+  const wrap = document.createElement('div'); wrap.className = 'needs-opts'; wrap.id = 'needsOpts';
+  wrap.innerHTML = '<button type="button" id="needsOptsBtn" class="needs-opts-btn" aria-haspopup="true" aria-expanded="false" aria-controls="needsOptsPanel"><span>خيارات</span><small id="needsOptsSum"></small><i class="needs-caret" aria-hidden="true"></i></button><div id="needsOptsPanel" class="needs-opts-panel" role="group" aria-label="خيارات الطلب" hidden></div>';
+  hd.appendChild(wrap);
+  const panel = wrap.querySelector('#needsOptsPanel'), btn = wrap.querySelector('#needsOptsBtn'), sum = wrap.querySelector('#needsOptsSum');
+  const row = (cls, ...kids) => { const r = document.createElement('div'); r.className = cls; kids.forEach(k => k && r.appendChild(k)); panel.appendChild(r); return r; };
+  row('needs-opts-sup', ctrls);
+  row('needs-opts-add', $('tileAddItemBtn'));
+  row('needs-opts-tools', ...[...tools.children]);
+  tools.remove();
+  rail.querySelectorAll('.needs-rail-h').forEach(h => h.remove());
+  const g2 = rail.querySelector('.needs-g2'); if (g2 && !g2.children.length) g2.remove();
+  const label = () => { const sp = ($('inlineSupplierText') || {}).textContent || '', cov = $('coverageSelect'), c = cov && cov.selectedOptions && cov.selectedOptions[0] ? cov.selectedOptions[0].textContent.trim() : ''; sum.textContent = [sp.trim(), c].filter(Boolean).join(' · '); btn.title = 'خيارات الطلب: المورد، المدة، إضافة صنف، تصفية، تحديث، المسودات' + (sum.textContent ? ' — ' + sum.textContent : ''); };
+  label();
+  try { const mo = new MutationObserver(label); ['inlineSupplierText', 'tileFilterSummary'].forEach(id => { const n = $(id); if (n) mo.observe(n, { childList: true, characterData: true, subtree: true }); }); } catch { /* the label refreshes on open */ }
+  const cs = $('coverageSelect'); if (cs) cs.addEventListener('change', label);
+  const setOpen = on => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); wrap.classList.toggle('open', on); if (on) label(); };
+  window.__purOptsToggle = on => setOpen(on === undefined ? panel.hidden : !!on);
+  btn.addEventListener('click', () => setOpen(panel.hidden));
+  panel.addEventListener('click', e => { if (e.target.closest('button.needs-tile')) setTimeout(() => setOpen(false), 0); });
+  document.addEventListener('click', e => { if (!panel.hidden && !wrap.contains(e.target)) setOpen(false); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
+})();
+
 /* ---- Event Wiring ---- */
 document.querySelector('.pur-tabs')?.addEventListener('click', e => {
   const b = e.target.closest('[data-tab]');
@@ -1914,7 +1956,7 @@ if ($('needsSearchInput')) {
       if (!q) return;
       if (!currentSuggestions.length) currentSuggestions = searchCatalog(q, 6);
       const chosen = currentSuggestions[activeSuggIdx] || currentSuggestions[0];
-      if (chosen) addOrIncrementItem(chosen);
+      if (chosen) addOrIncrementItem(chosen); else renderDropdown();
     }
   });
 }
@@ -1932,6 +1974,7 @@ if ($('needsSearchDropdown')) {
     e.preventDefault();
   });
   $('needsSearchDropdown').addEventListener('click', e => {
+    if (e.target.closest('[data-sugg-clear]')) { const i0 = $('needsSearchInput'); if (i0) { i0.value = ''; i0.focus(); } if ($('needsSearchClear')) $('needsSearchClear').hidden = true; closeDropdown(); return; }
     const addBtn = e.target.closest('[data-sugg-add]');
     if (addBtn) {
       const idx = Number(addBtn.dataset.suggAdd);
