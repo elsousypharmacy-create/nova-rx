@@ -312,7 +312,7 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
    cachedMeta=res;withS=res.ws;noS=res.ns;
   }
   const ss=(window.__novaSort&&(window.__novaSort.page||'products')==='products')?window.__novaSort:{};
-  if(real&&!ss.key&&fAct==='all'&&!xq&&withS&&withS.length)filteredList=withS.concat(noS);
+  if(real&&!ss.key&&fAct==='all'&&!xq&&!(trm&&window.__nxSearchSet)&&withS&&withS.length)filteredList=withS.concat(noS);
   if(xq&&window.__nxXO)filteredList=window.__nxXO(filteredList);
   if(testRows.length&&fAct==='all'&&!xq)filteredList=filteredList.concat(testRows);
   const _lim=typeof novaStockLimit==='number'?novaStockLimit:300,_of=window.__nxOff||0;const shown=filteredList.slice(_of,_of+_lim);

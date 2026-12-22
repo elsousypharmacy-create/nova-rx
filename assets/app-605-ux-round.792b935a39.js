@@ -725,7 +725,7 @@ else if (!freeSpot(c) && c.__nxL) { c.style.removeProperty('left'); c.__nxL = 0;
 function freeSpot(c) {
 var k = c.firstElementChild; if (!k) { if (c.__nxF) { ['left', 'right', 'top', 'bottom', 'transform'].forEach(function (p) { c.style.removeProperty(p); }); c.__nxF = 0; } return false; }
 var w = c.offsetWidth, h = c.offsetHeight; if (!w || !h) return false;
-var rs = [].slice.call(d.querySelectorAll('button,a[href],input,select,textarea,tr,.suggestion-item,iframe,summary,[role=button]')).filter(function (e) { return !e.closest('#toastContainer') && e.getClientRects().length; }).map(function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight; });
+var rs = [].slice.call(d.querySelectorAll('button,a[href],input,select,textarea,tr,.suggestion-item,iframe,summary,[role=button],#nxBuild')).filter(function (e) { return !e.closest('#toastContainer') && e.getClientRects().length; }).map(function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight; });
 var W = innerWidth, H = innerHeight, cs = [[12, H - h - 12], [W - w - 12, H - h - 12], [(W - w) / 2, H - h - 12], [12, 60], [W - w - 12, 60], [(W - w) / 2, 60]], best = null, bo = 1e12;
 for (var gy = H - h - 12; gy >= 8; gy -= 36) for (var gx = 12; gx <= W - w - 8; gx += 48) cs.push([gx, gy]);
 cs.forEach(function (p) { if (bo === 0) return; var o = 0; rs.forEach(function (r) { var x = Math.min(p[0] + w + 4, r.right) - Math.max(p[0] - 4, r.left), y = Math.min(p[1] + h + 4, r.bottom) - Math.max(p[1] - 4, r.top); if (x > 0 && y > 0) o += x * y; }); if (o < bo) { bo = o; best = p; } });
@@ -797,9 +797,11 @@ window.addEventListener('resize', function () { setTimeout(rcptGeo, 60); });
 function doneGuard() {
 var o = window.novaSaleDone; if (!o || o.__nx3) return;
 var f = function (s) {
-o(s); var c = $('novaSaleDone'); if (!c) return;
+window.__nxDoneMs = 20000; o(s); var c = $('novaSaleDone'); if (!c) return;
 if (!c.querySelector('[data-act=close]')) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nsd-btn nx-nsd-x'; b.setAttribute('data-act', 'close'); b.setAttribute('aria-label', T('إغلاق', 'Close')); b.textContent = T('إغلاق', 'Close'); c.appendChild(b); }
-c.__nxP = 0; cardPlace(c); cardAvoid(c); clearTimeout(cardCap); cardCap = setTimeout(cardHide, 4500);
+window.__nxDoneMs = 20000;
+if (!c.querySelector('[data-act=undo]') && s && !(Number(s.deliveryFee) > 0) && !s.delivery && window.__nxLastCart && window.__nxLastCart.no === String(s.number)) { var ub = d.createElement('button'); ub.type = 'button'; ub.className = 'nsd-btn nx-nsd-u'; ub.setAttribute('data-act', 'undo'); ub.textContent = T('تراجع', 'Undo'); ub.title = T('يلغي البيع ده ويرجّع الأصناف للفاتورة (باعتماد لو الكاشير مش مدير)', 'Voids this sale and puts the items back (needs approval unless a manager)'); c.insertBefore(ub, c.querySelector('[data-act=close]')); }
+c.__nxP = 0; cardPlace(c); cardAvoid(c); clearTimeout(cardCap); cardCap = setTimeout(cardHide, 20000);
 window.__nxLastSale = s; rcptPaint();
 if (!c.__nxPG && window.MutationObserver) { c.__nxPG = 1;
 new MutationObserver(function () { if (!c.classList.contains('show')) setTimeout(function () { if (!c.classList.contains('show') && c.parentNode) c.remove(); }, 320); }).observe(c, { attributes: true, attributeFilter: ['class'] }); }
@@ -1183,7 +1185,8 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb76r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb77r1218');
+(function () { function mk() { if (!d.body) return; var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
 var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

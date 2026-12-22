@@ -3430,6 +3430,7 @@ if (state.discountApproval) salePolicy.log('discount', state.discountApproval, {
 if (saleRecord.creditApproval) salePolicy.log('credit-limit', saleRecord.creditApproval, { sale: saleKey, credit: tp.credit });
 state.ctrlCapture = null; state.creditApproval = null; state.discountApproval = null; state.discountReason = null;
 window.novaPay.captureCard(saleKey); window.novaStock.release(saleKey); state.invoiceKey = null;
+try{window.__nxLastCart={no:String(invNumber),snap:snapshotCart()}}catch(e){}
 try{window.dispatchEvent(new CustomEvent('nova:invoice-completed',{detail:{id:String(invNumber),customer:state.attachedCustomer?.name||'عميل نقدي',items:state.invoiceLines.map(x=>({name:x.name,qty:x.qty}))}}))}catch(e){}
 closeCheckout();
 const previewReceipt = window.novaReceipt.previewOn();

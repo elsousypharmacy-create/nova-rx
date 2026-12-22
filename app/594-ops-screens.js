@@ -1674,7 +1674,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     function add(x, n) { var kk = keyOf(x) || ('#' + n); if (x && !seen[kk]) { seen[kk] = 1; out.push(x); } }
     var kind = labelListKind(normalizeDigits(q));
     if (kind) { var all = labelListAll(kind); out = all.slice(0, LABEL_LIST_CAP); out.listKind = kind; out.total = all.length; return out; }
-    try { var a = (window.novaSearch && window.novaSearch.search) ? (window.novaSearch.search(q, 10) || []) : []; for (i = 0; i < a.length; i++) add(a[i], 'a' + i); } catch (e) { /* the direct scan below still runs */ }
+    try { var a = typeof window.__nxSearchSet === 'function' ? (window.__nxSearchSet(q, 60) || []) : (window.novaSearch && window.novaSearch.search) ? (window.novaSearch.search(q, 10) || []) : []; for (i = 0; i < a.length; i++) add(a[i], 'a' + i); } catch (e) { /* the direct scan below still runs */ } /* R77 (Nova #11): the SAME set as the stock and sale searches (active ingredient, sounds, order) */
     for (i = 0; i < list.length && out.length < 12; i++) {
       p = list[i]; if (!p) continue;
       var nm = String(p.name || '').replace(/^\s+|\s+$/g, ''), bc = String(p.barcode || ''), ids = [p.id, p.code, p.gtin, p.sku, p.key].map(function (x) { return String(x == null ? '' : x).toLowerCase(); });
@@ -2148,14 +2148,25 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     queueWrap.appendChild(wrap);
   }
 
+  /* R77 (Nova #11): the print queue opens EMPTY or with REAL items only — an entry with no name (a code), a zero price, or an item that is gone from the catalogue is dropped when the screen opens (the screen says how many and which) */
+  var PRUNE_NOTE = '';
+  function pruneJunk() {
+    PRUNE_NOTE = '';
+    try {
+      var st = readStore(), keep = [], drop = [];
+      (st.items || []).forEach(function (it) { var item = enrichItem(it); if (labelProblem(item)) drop.push(String(item.name || it.key).slice(0, 28)); else keep.push(it); });
+      if (drop.length) { st.items = keep; writeStore(st); PRUNE_NOTE = t('اتشال ' + drop.length + ' صنف من قائمة الطباعة لأنه من غير اسم واضح أو بسعر صفر أو مش في الكتالوج: ' + drop.slice(0, 3).join('، ') + (drop.length > 3 ? ' …' : ''), drop.length + ' item(s) removed from the print queue (no clear name, zero price or not in the catalogue): ' + drop.slice(0, 3).join(', ')); }
+    } catch (e) { PRUNE_NOTE = ''; }
+  }
   function buildCard() {
-    injectStyles();
+    injectStyles(); pruneJunk();
     selectedKey = '';
     var card = el('section', 'nova-card');
     card.id = CARD_ID;
     card.setAttribute('dir', isEn() ? 'ltr' : 'rtl');
 
     card.appendChild(el('h3', '', t('ملصقات أسعار الرف', 'Shelf Price Labels')));
+    if (PRUNE_NOTE) { var pn = el('div', 'nsl-warn', PRUNE_NOTE); pn.id = 'nslPruneNote'; pn.setAttribute('role', 'status'); card.appendChild(pn); } /* R77 (Nova #11) */
 
     var searchWrap = el('div', 'nsl-search-wrap');
     var searchInput = el('input', 'nsl-input');
@@ -2209,7 +2220,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     }
     card.appendChild(sizesRow);
 
-    var statusMsg = el('div', 'nsl-status', '');
+    var statusMsg = el('div', 'nsl-status', PRUNE_NOTE);
     card.appendChild(statusMsg);
 
     /* R69 (Nova): the REAL label (the same HTML the printer gets, at its real size) is shown before printing */
@@ -2282,9 +2293,10 @@ window.__nova594Watch = window.__nova594Watch || (function () {
         var ch0 = el('div', 'nsl-count', lt); ch0.id = 'nslCount'; ch0.setAttribute('role', 'status'); resultsBox.appendChild(ch0);
         if (hits.total > hits.length) resultsBox.appendChild(el('div', 'nsl-count', t('بيظهر أول ' + hits.length + ' بس هنا.', 'Showing the first ' + hits.length + ' here.')));
       }
+      if (!hits.listKind) { var nz = 0; for (j = 0; j < hits.length; j++) if (!(readPrice(hits[j]) > 0)) nz++; var ch1 = el('div', 'nsl-count', t(hits.length + ' صنف · بسعر صفر: ' + nz, hits.length + ' item(s) · zero price: ' + nz)); ch1.id = 'nslCount'; ch1.setAttribute('role', 'status'); resultsBox.appendChild(ch1); } /* R77 (Nova #11): the count of zero-price items is always explicit */
       for (j = 0; j < hits.length; j++) {
         (function (p) {
-          var nmq = String(p.name || '').replace(/^\s+|\s+$/g, ''), rBtn = el('button', 'nsl-result-btn', (nmq || t('(من غير اسم)', '(no name)')) + (p.barcode ? ' — ' + p.barcode : '') + (readPrice(p) > 0 ? '' : ' — ' + t('سعر 0.00', 'price 0.00')) + (nmq && typeof window.__nxSuspicious === 'function' && window.__nxSuspicious(p) ? ' — ⚠ ' + t('بدون اسم واضح', 'no clear name') : ''));
+          var nmq = String(p.name || '').replace(/^\s+|\s+$/g, ''), rBtn = el('button', 'nsl-result-btn', (nmq || t('(من غير اسم)', '(no name)')) + (p.barcode ? ' — ' + p.barcode : '') + ' — ' + (readPrice(p) > 0 ? readPrice(p).toFixed(2) + t(' ج.م', ' EGP') : t('سعر 0.00', 'price 0.00')) + (nmq && typeof window.__nxSuspicious === 'function' && window.__nxSuspicious(p) ? ' — ⚠ ' + t('بدون اسم واضح', 'no clear name') : ''));
           rBtn.type = 'button';
           rBtn.addEventListener('click', function () {
             selectProduct(p);

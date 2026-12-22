@@ -439,7 +439,7 @@
   function altsOf(p) {
     var g = String(p.generic || '').trim().toLowerCase(); if (!g) return [];
     var all = PR().filter(function (x) { return x && x !== p && !isTest(x) && String(x.generic || '').trim().toLowerCase() === g; });
-    try { if (typeof w.__nxSubsOf === 'function') { var sh = w.__nxSubsOf(p, false); if (sh.length || !all.length) all = sh; } else if (typeof w.__nxSubSort === 'function') all = w.__nxSubSort(p, all); } catch (e) { /* the unsorted list is still shown */ } /* R75: the SAME list as the sale screen — compounds and other strengths included, each flagged */ /* R74 (Nova #4): the same order the sale screen uses — known stock first, unknown after it */
+    try { if (typeof w.__nxSubsFor === 'function') { var sf = w.__nxSubsFor(p); if (sf.length || !all.length) return sf; } if (typeof w.__nxSubsOf === 'function') { var sh = w.__nxSubsOf(p, false); if (sh.length || !all.length) all = sh; } else if (typeof w.__nxSubSort === 'function') all = w.__nxSubSort(p, all); } catch (e) { /* the unsorted list is still shown */ } /* R75: the SAME list as the sale screen — compounds and other strengths included, each flagged */ /* R74 (Nova #4): the same order the sale screen uses — known stock first, unknown after it */
     return all.slice(0, 12);
   }
   function itemSec(dlg) {
@@ -464,6 +464,7 @@
       '<details><summary>' + T('حركة الصنف: تصدير وطباعة', 'Movement log: export and print') + '</summary><button type="button" id="nxfLx">' + T('تصدير الحركة CSV', 'Export movement CSV') + '</button><button type="button" id="nxfLp">' + T('طباعة الحركة', 'Print movement') + '</button></details>';
     var mvT = [].slice.call(body.querySelectorAll('table')).filter(function (t) { return /بواسطة/.test((t.querySelector('thead') || {}).textContent || ''); })[0], mvB = mvT; while (mvB && mvB.parentNode !== body) mvB = mvB.parentNode;
     if (mvB) body.insertBefore(sec, mvB); else body.appendChild(sec); absBlock(dlg, p, k);
+    if (w.__nxWantAlts) { w.__nxWantAlts = 0; var ad = [].slice.call(sec.querySelectorAll('details')).filter(function (x) { return /البدائل|Alternatives/.test((x.querySelector('summary') || {}).textContent || ''); })[0]; if (ad) { ad.open = true; [60, 350, 800].forEach(function (ms) { setTimeout(function () { try { var cur2 = d.querySelector('#nx610Sec details:not(:first-child)'); var tgt = [].slice.call(d.querySelectorAll('#nx610Sec details')).filter(function (x) { return /البدائل|Alternatives/.test((x.querySelector('summary') || {}).textContent || ''); })[0] || ad; tgt.open = true; tgt.scrollIntoView({ block: 'start' }); } catch (e0) { /* kept */ } }, ms); }); } } /* R77 (Nova #14): opened from the row's «بدائل» */
     $('nxfSave').addEventListener('click', function () { saveItemData(p, k); });
     var ex = $('nxfExp'); if (ex) ex.addEventListener('click', function () { expiryDlg(k); });
     $('nxfLx').addEventListener('click', function () { moveExport(dlg, p, false); }); $('nxfLp').addEventListener('click', function () { moveExport(dlg, p, true); });

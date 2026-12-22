@@ -647,6 +647,24 @@
     } catch (er) { ok = false; }
     return ok ? 'ok' : 'fail';
   }
+  /* R77 (Nova #9): «تراجع» inside the sale-done card: voids THIS sale through the normal cancel path (approval unless the cashier is a manager) and puts its items back in the invoice */
+  d.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('#novaSaleDone [data-act=undo]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    var c = $('novaSaleDone'), sl = c && c.__sale, S = w.novaSales, lc = w.__nxLastCart, say = function (m) { if (typeof w.showToast === 'function') w.showToast(m); };
+    if (!sl || !S || !lc || lc.no !== String(sl.number) || !w.__nxRestoreCart) { say(T('مفيش تراجع متاح للبيعة دي.', 'No undo is available for this sale.')); return; }
+    if ((w.novaCartLines && w.novaCartLines().length)) { say(T('في أصناف في الفاتورة الحالية — فضّيها أو كمّل بيعها الأول.', 'The current invoice has items — finish or clear it first.')); return; }
+    if (b.__busy) return; b.__busy = true;
+    askAct(T('تراجع عن البيع', 'Undo the sale'), T('التراجع عن الفاتورة ' + sl.number + ' (' + M(sl.total) + CUR() + ') بيلغيها ويرجّع الأصناف للفاتورة — محتاج اعتماد صاحب / مدير غير الكاشير الحالي.', 'Undoing invoice ' + sl.number + ' voids it and puts the items back — needs an owner / manager other than the current cashier.'), '').then(function (ap) {
+      b.__busy = false; if (!ap) { say(T('اتلغى التراجع: مفيش اعتماد.', 'Undo cancelled: no approval.')); return; }
+      var r = S.cancelSale(sl, { reason: T('تراجع فوري عن البيع (خلال 20 ثانية)', 'Immediate undo of the sale (within 20 s)'), role: 'manager', by: who(), approvedBy: ap.approvedBy, approverId: ap.approverId || '' });
+      if (!r || !r.ok) { say(T('تعذر التراجع عن البيع.', 'Could not undo the sale.')); return; }
+      try { w.__nxRestoreCart(lc.snap); } catch (er) { /* the sale is void; the items are on the receipt */ }
+      record(['undo', { r: T('تراجع فوري عن البيع ' + sl.number, 'Immediate undo of sale ' + sl.number), a: Number(sl.total) || 0, by: who() }, Date.now()]);
+      if (c) { c.classList.remove('show'); }
+      say(T('البيع ' + sl.number + ' اتلغى والأصناف رجعت للفاتورة.', 'Sale ' + sl.number + ' voided; the items are back in the invoice.'));
+    });
+  }, true);
   function undoSlot() { // this cashier's own newest undoable action, only while it can still be undone (no day totals, nothing of anybody else's)
     var sg = slotGet(); if (!sg || !/^(clear|return|held)$/.test(sg.k)) return null;
     if (sg.by && sg.by !== who()) return null;
