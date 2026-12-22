@@ -1675,10 +1675,11 @@ window.__nova594Watch = window.__nova594Watch || (function () {
     var kind = labelListKind(normalizeDigits(q));
     if (kind) { var all = labelListAll(kind); out = all.slice(0, LABEL_LIST_CAP); out.listKind = kind; out.total = all.length; return out; }
     try { var a = typeof window.__nxSearchSet === 'function' ? (window.__nxSearchSet(q, 60) || []) : (window.novaSearch && window.novaSearch.search) ? (window.novaSearch.search(q, 10) || []) : []; for (i = 0; i < a.length; i++) add(a[i], 'a' + i); } catch (e) { /* the direct scan below still runs */ } /* R77 (Nova #11): the SAME set as the stock and sale searches (active ingredient, sounds, order) */
+    var setHit = out.length > 0; /* R78 (Nova #9): when the shared search found the item the names are NOT scanned again for letters inside other words (جامبيرسيتال is not a «سيتال»); only barcodes / codes are matched directly */
     for (i = 0; i < list.length && out.length < 12; i++) {
       p = list[i]; if (!p) continue;
       var nm = String(p.name || '').replace(/^\s+|\s+$/g, ''), bc = String(p.barcode || ''), ids = [p.id, p.code, p.gtin, p.sku, p.key].map(function (x) { return String(x == null ? '' : x).toLowerCase(); });
-      if ((nm && nm.toLowerCase().indexOf(query) !== -1) || (p.nameEn && String(p.nameEn).toLowerCase().indexOf(query) !== -1) || (bc && bc.indexOf(query) !== -1) || ids.indexOf(query) !== -1 || (Array.isArray(p.barcodes) && p.barcodes.some(function (b) { return String(b).indexOf(query) !== -1; }))) add(p, i);
+      if ((!setHit && nm && nm.toLowerCase().indexOf(query) !== -1) || (!setHit && p.nameEn && String(p.nameEn).toLowerCase().indexOf(query) !== -1) || (bc && bc.indexOf(query) !== -1) || ids.indexOf(query) !== -1 || (Array.isArray(p.barcodes) && p.barcodes.some(function (b) { return String(b).indexOf(query) !== -1; }))) add(p, i);
     }
     return out;
   }
@@ -2294,9 +2295,12 @@ window.__nova594Watch = window.__nova594Watch || (function () {
         if (hits.total > hits.length) resultsBox.appendChild(el('div', 'nsl-count', t('بيظهر أول ' + hits.length + ' بس هنا.', 'Showing the first ' + hits.length + ' here.')));
       }
       if (!hits.listKind) { var nz = 0; for (j = 0; j < hits.length; j++) if (!(readPrice(hits[j]) > 0)) nz++; var ch1 = el('div', 'nsl-count', t(hits.length + ' صنف · بسعر صفر: ' + nz, hits.length + ' item(s) · zero price: ' + nz)); ch1.id = 'nslCount'; ch1.setAttribute('role', 'status'); resultsBox.appendChild(ch1); } /* R77 (Nova #11): the count of zero-price items is always explicit */
+      var HH = {}, otherDone = false; try { if (!hits.listKind && typeof window.__nxSaleHides === 'function') HH = window.__nxSaleHides(hits) || {}; } catch (eH) { HH = {}; }
+      if (!hits.listKind) { var c1 = document.getElementById('nslCount'), nh = 0, no2 = 0; Object.keys(HH).forEach(function (k) { if (HH[k] === 'expired' || HH[k] === 'dup') nh++; else if (HH[k] === 'other') no2++; }); if (c1 && (nh || no2)) c1.textContent += t((no2 ? ' · منها ' + no2 + ' مادة مختلفة' : '') + (nh ? ' · ' + nh + ' مخفي من البيع (منتهي/مكرر)' : ''), (no2 ? ' · incl. ' + no2 + ' different substance' : '') + (nh ? ' · ' + nh + ' hidden from sale (expired/repeated)' : '')); }
       for (j = 0; j < hits.length; j++) {
+        if (HH[hits[j].id] === 'other' && !otherDone) { otherDone = true; var oh = el('div', 'nsl-count', t('أسماء تانية بتبدأ بنفس الحروف — مادة مختلفة، مش بدائل — راجع المادة قبل الطباعة', 'Other names starting with the same letters — a different substance, not a substitute — check before printing')); oh.setAttribute('data-nsl-other', '1'); resultsBox.appendChild(oh); }
         (function (p) {
-          var nmq = String(p.name || '').replace(/^\s+|\s+$/g, ''), rBtn = el('button', 'nsl-result-btn', (nmq || t('(من غير اسم)', '(no name)')) + (p.barcode ? ' — ' + p.barcode : '') + ' — ' + (readPrice(p) > 0 ? readPrice(p).toFixed(2) + t(' ج.م', ' EGP') : t('سعر 0.00', 'price 0.00')) + (nmq && typeof window.__nxSuspicious === 'function' && window.__nxSuspicious(p) ? ' — ⚠ ' + t('بدون اسم واضح', 'no clear name') : ''));
+          var nmq = String(p.name || '').replace(/^\s+|\s+$/g, ''), rBtn = el('button', 'nsl-result-btn', (nmq || t('(من غير اسم)', '(no name)')) + (p.barcode ? ' — ' + p.barcode : '') + ' — ' + (readPrice(p) > 0 ? readPrice(p).toFixed(2) + t(' ج.م', ' EGP') : t('سعر 0.00', 'price 0.00')) + (nmq && typeof window.__nxSuspicious === 'function' && window.__nxSuspicious(p) ? ' — ⚠ ' + t('بدون اسم واضح', 'no clear name') : '') + (HH[p.id] === 'other' ? ' — ' + t('مادة مختلفة', 'different substance') : HH[p.id] === 'expired' ? ' — ' + t('منتهي الصلاحية', 'expired') : HH[p.id] === 'dup' ? ' — ' + t('نسخة مكررة', 'repeated copy') : ''));
           rBtn.type = 'button';
           rBtn.addEventListener('click', function () {
             selectProduct(p);

@@ -623,9 +623,10 @@ var c = $('novaSaleDone'), sl = c && c.__sale, S = w.novaSales, lc = w.__nxLastC
 if (!sl || !S || !lc || lc.no !== String(sl.number) || !w.__nxRestoreCart) { say(T('مفيش تراجع متاح للبيعة دي.', 'No undo is available for this sale.')); return; }
 if ((w.novaCartLines && w.novaCartLines().length)) { say(T('في أصناف في الفاتورة الحالية — فضّيها أو كمّل بيعها الأول.', 'The current invoice has items — finish or clear it first.')); return; }
 if (b.__busy) return; b.__busy = true;
-askAct(T('تراجع عن البيع', 'Undo the sale'), T('التراجع عن الفاتورة ' + sl.number + ' (' + M(sl.total) + CUR() + ') بيلغيها ويرجّع الأصناف للفاتورة — محتاج اعتماد صاحب / مدير غير الكاشير الحالي.', 'Undoing invoice ' + sl.number + ' voids it and puts the items back — needs an owner / manager other than the current cashier.'), '').then(function (ap) {
+var young = Date.now() - (Date.parse(sl.at) || 0) <= 20000 + 1500;
+(young ? Promise.resolve({ approvedBy: T('تراجع فوري ≤20ث — بدون اعتماد', 'Immediate undo ≤20 s — no approval'), approverId: '', local: true, own: true }) : askAct(T('تراجع عن البيع', 'Undo the sale'), T('التراجع عن الفاتورة ' + sl.number + ' (' + M(sl.total) + CUR() + ') بيلغيها ويرجّع الأصناف للفاتورة — محتاج اعتماد صاحب / مدير غير الكاشير الحالي.', 'Undoing invoice ' + sl.number + ' voids it and puts the items back — needs an owner / manager other than the current cashier.'), '')).then(function (ap) {
 b.__busy = false; if (!ap) { say(T('اتلغى التراجع: مفيش اعتماد.', 'Undo cancelled: no approval.')); return; }
-var r = S.cancelSale(sl, { reason: T('تراجع فوري عن البيع (خلال 20 ثانية)', 'Immediate undo of the sale (within 20 s)'), role: 'manager', by: who(), approvedBy: ap.approvedBy, approverId: ap.approverId || '' });
+var r = S.cancelSale(sl, { reason: young ? T('تراجع فوري عن البيع (خلال 20 ثانية، من غير اعتماد)', 'Immediate undo of the sale (within 20 s, no approval)') : T('تراجع عن البيع (بعد 20 ثانية، باعتماد مدير)', 'Undo of the sale (after 20 s, manager approval)'), role: 'manager', by: who(), approvedBy: ap.approvedBy, approverId: ap.approverId || '' });
 if (!r || !r.ok) { say(T('تعذر التراجع عن البيع.', 'Could not undo the sale.')); return; }
 try { w.__nxRestoreCart(lc.snap); } catch (er) { }
 record(['undo', { r: T('تراجع فوري عن البيع ' + sl.number, 'Immediate undo of sale ' + sl.number), a: Number(sl.total) || 0, by: who() }, Date.now()]);

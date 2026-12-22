@@ -148,7 +148,10 @@ toast(T('الفاتورة ' + job.invoiceNo + ' اتبعتت للتوصيل.', '
 });
 
 var ST = { preparing: ['بيتجهز', 'Preparing'], ready: ['جاهز', 'Ready'], assigned: ['متعيّن لطيار', 'Assigned'], out: ['مع الطيار', 'Out'], delivered: ['اتسلّم', 'Delivered'], failed: ['محتاج يرجع', 'To return'], returned: ['رجع', 'Returned'], cancelled: ['اتلغى', 'Cancelled'] };
-var FILTERS = [['open', 'المفتوحة', 'Open'], ['preparing'], ['ready'], ['out'], ['failed'], ['delivered'], ['all', 'الكل', 'All']];
+var FILTERS = [['open', 'المفتوحة', 'Open'], ['preparing'], ['ready'], ['out'], ['failed'], ['delivered'], ['late', 'متأخر', 'Late'], ['today', 'النهارده', 'Today'], ['all', 'الكل', 'All']];
+function t0s() { var t = new Date(); t.setHours(0, 0, 0, 0); return t.getTime(); }
+function lateJ(j) { var now = data && data.now ? data.now : Date.now() / 1000; return j.late !== undefined ? !!j.late : ['ready', 'assigned', 'out'].indexOf(j.status) >= 0 && now - (j.readyAt || j.createdAt || now) > 45 * 60; }
+function fOk(f, j) { return f === 'all' ? true : f === 'open' ? isOpen(j) : f === 'out' ? (j.status === 'out' || j.status === 'assigned') : f === 'today' ? (j.createdAt || 0) * 1000 >= t0s() : f === 'late' ? lateJ(j) : j.status === f; }
 var FAILS = { no_answer: ['مابيردش', 'No answer'], unavailable: ['مش موجود', 'Unavailable'], wrong_address: ['العنوان غلط', 'Wrong address'], refused: ['رفض الاستلام', 'Refused'], reschedule: ['ميعاد تاني', 'Reschedule'], cancelled: ['اتلغى وهو برا', 'Cancelled while out'], other: ['سبب تاني', 'Other'] };
 var view = null, tab = null, data = null, filter = 'open', timer = 0, err = '', busy = {};
 function mountTab() {
@@ -193,7 +196,7 @@ var h = '<div class="dlv-kpis">' + tiles.map(function (t) { return '<div class="
 h += '<div class="dlv-cust"><small>' + esc(T('العهدة مع الطيارين', 'Cash with drivers')) + '</small><b dir="ltr">' + (data ? money(k.custody != null ? k.custody : data.drivers.reduce(function (s, x) { return s + ((x.custody && x.custody.outstanding) || 0); }, 0)) : '—') + '</b>' + (data && k.avgMin != null ? '<span>' + esc(T('متوسط التوصيل ', 'Avg delivery ')) + k.avgMin + T(' د', ' min') + '</span>' : '') + '</div>';
 h += '<div class="dlv-filters" role="tablist">' + FILTERS.map(function (f) {
 var lab = f[1] ? T(f[1], f[2]) : T(ST[f[0]][0], ST[f[0]][1]);
-var cnt = !data ? '' : f[0] === 'open' ? data.jobs.filter(isOpen).length : f[0] === 'all' ? data.jobs.length : data.jobs.filter(function (j) { return j.status === f[0] || (f[0] === 'out' && j.status === 'assigned'); }).length;
+var cnt = !data ? '' : data.jobs.filter(function (j) { return fOk(f[0], j); }).length;
 return '<button type="button" role="tab" class="dlv-f' + (filter === f[0] ? ' on' : '') + '" aria-selected="' + (filter === f[0]) + '" data-dlv-filter="' + f[0] + '"><span>' + esc(lab) + '</span><em>' + cnt + '</em></button>';
 }).join('') + '</div>';
 return h;
@@ -231,7 +234,7 @@ if (err === 'login') return '<form class="dlv-empty dlv-login" data-dlv-form="lo
 '<button type="submit" class="dlv-btn pri">' + esc(T('دخول', 'Sign in')) + '</button></form>';
 if (err) return '<div class="dlv-empty"><b>' + esc(err) + '</b>' + (readOut().length ? '<span>' + esc(T('فواتير مستنية تتبعت: ', 'Invoices waiting: ')) + readOut().length + '</span>' : '') + '<button type="button" class="dlv-btn" data-dlv-act="reload">' + esc(T('حاول تاني', 'Try again')) + '</button></div>';
 if (!data) return '<div class="dlv-empty"><span>' + esc(T('بنحمّل الطلبات…', 'Loading orders…')) + '</span></div>';
-var list = data.jobs.filter(function (j) { return filter === 'all' ? true : filter === 'open' ? isOpen(j) : filter === 'out' ? (j.status === 'out' || j.status === 'assigned') : j.status === filter; });
+var list = data.jobs.filter(function (j) { return fOk(filter, j); });
 if (!list.length) return '<div class="dlv-empty"><b>' + esc(filter === 'open' ? T('مفيش طلبات توصيل مفتوحة.', 'No open delivery orders.') : T('مفيش طلبات هنا.', 'Nothing here.')) + '</b><span>' + esc(T('علّم «توصيل للعميل» في شاشة الدفع والفاتورة هتظهر هنا لوحدها.', 'Switch on «Home delivery» at checkout and the invoice appears here by itself.')) + '</span></div>';
 var active = data.drivers.filter(function (d) { return d.active; });
 return '<div class="dlv-list">' + list.map(function (j) {

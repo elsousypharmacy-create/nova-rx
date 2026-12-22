@@ -296,7 +296,8 @@
       var n = it.querySelector('.sugg-primary .nx-nm'); if (!n || !it.querySelector('.sugg-meta .sugg-price')) return;
       var st = { textContent: n.getAttribute('data-nx-str') || '' }, nt0 = n.textContent; if (st.textContent) nt0 = nt0.replace(st.textContent, ' '); var toks = nt0.replace(/[(),،]/g, ' ').split(/\s+/).map(function (x) { return x.replace(/[.]+$/, ''); }).filter(Boolean), words = [], num = [];
       toks.forEach(function (t, i) { if (PACKW.test(t) || UNITW[t]) return; if (/[0-9]/.test(t)) { if (i + 1 < toks.length && (UNITW[toks[i + 1]] || toks[i + 1] === 'سي')) return; num.push(t); } else words.push(t); });
-      if (st && CONC.test(st.textContent)) num.push(st.textContent.replace(/\s+/g, ''));
+      if (st && CONC.test(st.textContent)) num.push(st.textContent.replace(/\s+/g, '').replace(/ملجم|مج(?!م)/, 'مجم'));
+      if (!num.length) { var mm = nt0.match(/\d+(?:\.\d+)?\s*(?:مجم|مج|ملجم|mg|mcg|جم)(?![\u0600-\u06FF])/gi); if (mm) mm.forEach(function (x) { num.push(x.replace(/\s+/g, '').replace(/ملجم|مج(?!م)/, 'مجم')); }); } /* R78 (Nova #12): a row whose strength is only in its name (no strength data) joins the pair too — both rows of a clash are marked */
       if (!num.length) return;
       var k = words.join(' '); (g[k] = g[k] || []).push({ it: it, s: num.slice().sort().join('|') });
     });
@@ -734,7 +735,7 @@
   var cardCap = 0;
   function cardHide() { var c = $('novaSaleDone'); clearTimeout(cardCap); if (c) { c.__nxP = 1; c.classList.remove('show'); } }
   function cardAvoid(c) {
-    var sels = ['.nova-nav-row', '#nxSaleBar', '#btnCheckout', '#nxDlv', '#nxRcpt', '#novaBottomNav', '.nova-bottom-nav', '#mobileCartBar'];
+    var sels = ['#nxHome', '.nova-nav-row', '#nxSaleBar', '#btnCheckout', '#nxDlv', '#nxRcpt', '#novaBottomNav', '.nova-bottom-nav', '#mobileCartBar'];
     function bad() {
       var r = c.getBoundingClientRect(), out = null;
       sels.forEach(function (s) { var e = d.querySelector(s); if (!e || out) return; var q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top) out = q; });
@@ -863,7 +864,7 @@
       window.__nxDoneMs = 20000; o(s); var c = $('novaSaleDone'); if (!c) return;
       if (!c.querySelector('[data-act=close]')) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nsd-btn nx-nsd-x'; b.setAttribute('data-act', 'close'); b.setAttribute('aria-label', T('إغلاق', 'Close')); b.textContent = T('إغلاق', 'Close'); c.appendChild(b); }
       window.__nxDoneMs = 20000;
-      if (!c.querySelector('[data-act=undo]') && s && !(Number(s.deliveryFee) > 0) && !s.delivery && window.__nxLastCart && window.__nxLastCart.no === String(s.number)) { var ub = d.createElement('button'); ub.type = 'button'; ub.className = 'nsd-btn nx-nsd-u'; ub.setAttribute('data-act', 'undo'); ub.textContent = T('تراجع', 'Undo'); ub.title = T('يلغي البيع ده ويرجّع الأصناف للفاتورة (باعتماد لو الكاشير مش مدير)', 'Voids this sale and puts the items back (needs approval unless a manager)'); c.insertBefore(ub, c.querySelector('[data-act=close]')); } /* R77 (Nova #9): an undo that works inside the card, for 20 s */
+      if (!c.querySelector('[data-act=undo]') && s && !(Number(s.deliveryFee) > 0) && !s.delivery && window.__nxLastCart && window.__nxLastCart.no === String(s.number)) { var ub = d.createElement('button'); ub.type = 'button'; ub.className = 'nsd-btn nx-nsd-u'; ub.setAttribute('data-act', 'undo'); ub.textContent = T('تراجع', 'Undo'); ub.title = T('يلغي البيع ده ويرجّع الأصناف للفاتورة — فورًا في أول 20 ثانية، وبعدها باعتماد مدير', 'Voids this sale and puts the items back — at once in the first 20 seconds, then with a manager approval'); c.insertBefore(ub, c.querySelector('[data-act=close]')); } /* R77 (Nova #9): an undo that works inside the card, for 20 s */
       c.__nxP = 0; cardPlace(c); cardAvoid(c); clearTimeout(cardCap); cardCap = setTimeout(cardHide, 20000); /* R77 (Nova #9): 20 s like the line-undo toast; it never sits on the search or a button (placed in the free band under the table) */
       window.__nxLastSale = s; rcptPaint();
       if (!c.__nxPG && window.MutationObserver) { c.__nxPG = 1; /* Nova 3rd verdict: once hidden the card (and its buttons) is taken out of the page, not left invisible but focusable */
@@ -939,8 +940,11 @@
   function hintText(b, st) { // «more results below» line: how many rows are still out of sight under the list
     var vis = b.scrollTop + b.clientHeight - st.offsetHeight, n = 0;
     [].forEach.call(b.querySelectorAll('.suggestion-item'), function (r) { if (r.offsetTop + r.offsetHeight > vis + 2) n++; });
-    var t = n > 0 ? T('نتائج أكتر تحت (' + n + ') ↓', 'More results below (' + n + ') ↓') : T('آخر النتائج', 'End of results');
-    if (st.textContent !== t) st.textContent = t;
+    var subAt = -1, kids = [].slice.call(b.children); kids.forEach(function (k, ix) { if (subAt < 0 && k.classList && k.classList.contains('nx-gh-sub')) subAt = ix; });
+    var ns = 0; if (n > 0 && subAt >= 0) [].forEach.call(b.querySelectorAll('.suggestion-item'), function (r) { if (r.offsetTop + r.offsetHeight > vis + 2 && kids.indexOf(r) > subAt) ns++; });
+    /* R78 (Nova #10): the line says WHAT it counts (items of this list not yet in view, and how many of them are substitutes) and disappears when nothing is hidden */
+    var t = n > 0 ? T(n + ' صنف تاني تحت في القايمة دي ↓ مرّر' + (ns ? ' (منهم ' + ns + ' بدائل)' : ''), n + ' more items below in this list ↓ scroll' + (ns ? ' (' + ns + ' of them substitutes)' : '')) : '';
+    if (st.textContent !== t) st.textContent = t; if (n <= 0) st.style.setProperty('display', 'none', 'important'); else st.style.removeProperty('display');
   }
   /* R23 item 6: the result list starts UNDER the invoice lines (they, the total and the confirm button stay uncovered). Under the lines it is fixed to the screen (the sale area clips anything that hangs out of it), its height is what is left of the screen, rows keep their size and a clear «more results» line says when the rest waits below */
   var LOWP = ['position', 'top', 'left', 'right', 'inset-inline-start', 'inset-inline-end', 'width'];
@@ -1071,10 +1075,10 @@
   /* R21 item 8: the receipt closes with Enter / Esc and the search has focus again at once; «إيصال آخر بيعة» is read from the sales list (the open shift), not only from the «تم البيع» card, so it is right after any sale and after a reload */
   function lastSale() {
     var sh = J('nova-rx-shift-v1', {}) || {}, from = Number(sh.openedAt) || 0, S = window.novaSales, best = null, bt = -1; if (!S || !from) return;
-    try { (S.listRO || S.list)().forEach(function (x) { var t = Date.parse(x && x.at); if (t >= from && t > bt) { bt = t; best = x; } }); } catch (e) { return; }
+    try { (S.listRO || S.list)().forEach(function (x) { var t = Date.parse(x && x.at); if (x && S.isCancelled && S.isCancelled(x.id)) return; /* R78 (Nova #11): a voided sale is not «the last sale» */ if (t >= from && t > bt) { bt = t; best = x; } }); } catch (e) { return; }
     var cur = window.__nxLastSale;
     if (best && (!cur || String(cur.number) !== String(best.number))) { window.__nxLastSale = best; rcptPaint(); }
-    else if (!best && cur && cur.at && Date.parse(cur.at) < from) { window.__nxLastSale = null; rcptPaint(); }
+    else if (!best && cur && ((cur.at && Date.parse(cur.at) < from) || (S.isCancelled && S.isCancelled(cur.id)))) { window.__nxLastSale = null; rcptPaint(); }
   }
   (function () {
     window.addEventListener('keydown', function (e) { /* window capture: the receipt window's own key guard stops keys before they reach the document */
@@ -1270,7 +1274,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb77r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb78r1218');
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
   (function () { function mk() { if (!d.body) return; var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */

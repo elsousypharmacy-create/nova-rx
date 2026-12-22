@@ -1217,11 +1217,11 @@ return;
 if (state.mode === "CUSTOMER") {
 const matches = custFind(query);
 const newPhone = !matches.length && isNewCustomerPhone(query);
-const products = matches.length || newPhone ? [] : searchProducts(query).slice(0, 40);
+const products = matches.length || newPhone ? [] : searchProducts(query, window.__nxSetN || 40);
 if (products.length) renderProductSuggestions(products);
 else renderCustomerSuggestions(matches);
 } else {
-renderProductSuggestions(searchProducts(query).slice(0, 40));
+renderProductSuggestions(searchProducts(query, window.__nxSetN || 40));
 }
 }
 

@@ -24,7 +24,7 @@
   function sched() { if (!pendS) pendS = requestAnimationFrame(function () { pendS = 0; try { pass(); } catch (e) { /* decoration must never break the sale screen */ } }); }
 
   /* ---------- 8. catalog hygiene: spelling, and test items out of the normal search ---------- */
-  var SPELL = [[/ADVACE/g, 'ADVANCE'], [/ادفاس/g, 'ادفانس'], [/\[تجريبي\]/g, '[اختبار]']], fixedFor = null;
+  var SPELL = [[/ADVACE/g, 'ADVANCE'], [/ادفاس/g, 'ادفانس'], [/\[تجريبي\]/g, '[اختبار]'], [/(\d)\s*(مجم|مج|ملجم)\s*\/\s*(\d)/g, '$1 $2 / $3'], [/(\d)(مجم|مج|ملجم)(?=[\s\/().,،]|$)/g, '$1 $2'], [/(\d)(حب)(?=[\s().,،]|$)/g, '$1 $2'], [/(\d)(حبة|حبه|حبات|قرص|اقراص|أقراص|كبسولة|كبسولات|شريط|امبول|أمبول)/g, '$1 $2']], fixedFor = null; /* R78 (Nova #12): «20مج/40مج» → «20 مج / 40 مج», «14حبة» → «14 حبة» (display only, prices and codes untouched) */
   function fixNames() {
     var L = P(); if (!L.length || fixedFor === L.length) return; fixedFor = L.length; var n = 0;
     L.forEach(function (p) { ['name', 'nameAr', 'nameEn'].forEach(function (f) { var v = p[f]; if (typeof v !== 'string') return; SPELL.forEach(function (s) { if (s[0].test(v)) { s[0].lastIndex = 0; v = v.replace(s[0], s[1]); n++; } s[0].lastIndex = 0; }); p[f] = v; }); });
@@ -81,23 +81,23 @@
   function igSort(list, name) { return list.map(function (p, i) { var c = 0; try { c = ingNames(p).some(function (n) { return n !== name; }) ? 1 : 0; } catch (e) { c = 0; } return [p, i, c]; }).sort(function (a, b) { return subRank(a[0]) - subRank(b[0]) || a[2] - b[2] || a[1] - b[1]; }).map(function (x) { return x[0]; }); }
   /* R75 (Nova #1/#4): ONE search set for the stock screen and the sale screen — the core index (which now also hears sounds: cetamol = سيتامول) plus, when the typed word is an active ingredient, every item that holds it; known stock comes first, then unconfirmed, then known zero */
   function searchSet(q, limit) {
-    var qs = String(q || '').trim(), base = []; try { base = (w.novaSearch.search(qs, limit || 400) || []).slice(); } catch (e) { base = []; }
+    var qs = String(q || '').trim(), base = []; /* R78 (Nova #1): the sale search and the stock search start from the SAME first 100 matches (the sale used to cut at 40 before ranking, the stock list ranked every match, so a big catalogue ordered them differently) */ try { base = (w.novaSearch.search(qs, w.__nxSetN) || []).slice(); } catch (e) { base = []; }
     var qn = QN(qs), ig = /^[0-9]{4,}$/.test(qn) ? null : qIng(qn);
-    if (ig) { var have = {}; base.forEach(function (p) { have[p.id] = 1; }); (index().byName[ig.name] || []).forEach(function (p) { if (!have[p.id]) { have[p.id] = 1; base.push(p); } }); }
-    return orderedSet(base, qs);
+    var extra = []; if (ig) { var have = {}; base.forEach(function (p) { have[p.id] = 1; }); (index().byName[ig.name] || []).forEach(function (p) { if (!have[p.id]) { have[p.id] = 1; extra.push(p); } }); } /* R78 (Nova #1): the ingredient's other items are added by the SAME build() the sale list uses (after ranking, in index order) — here they only take part in the «hidden from sale» tail */
+    return orderedSet(base, qs, extra);
   }
   /* R77 (Nova #4): ONE order for the stock list and the sale list: the stock list is the sale pipeline's own list (same ranker, same de-duplication, same family / strength / ingredient order, the different-name section last), then what the sale hides (all-expired, repeated copies) at the very end, marked */
-  function orderedSet(base, qs) {
-    var qn = QN(qs); if (!qn || /^[0-9]{4,}$/.test(qn) || !base.length) return base;
+  function orderedSet(base, qs, extra) {
+    var qn = QN(qs); if (!qn || /^[0-9]{4,}$/.test(qn) || !(base.length || (extra && extra.length))) return base;
     var ms = base; try { if (typeof w.__nxRank0 === 'function') ms = w.__nxRank0(base, qs) || base; } catch (e) { ms = base; }
-    var vis; try { PK = null; vis = build(ms, qs, true); } catch (e) { PK = null; return base; }
+    var vis; try { PK = null; vis = build(ms, qs, true); } catch (e) { PK = null; (w.__nxOrdErr = w.__nxOrdErr || []).push(String(qs) + ': ' + (e && e.message)); return base; }
     var inV = {}, keys = {}, hm = {}; vis.forEach(function (p) { inV[p.id] = 1; keys[dupKey(p)] = 1; });
-    var tail = base.filter(function (p) { if (inV[p.id]) return false; if (expOnly(p)) { hm[p.id] = 'expired'; return true; } if (!p.displaySeed && keys[dupKey(p)]) { hm[p.id] = 'dup'; return true; } return false; });
+    var tail = base.concat(extra || []).filter(function (p) { if (inV[p.id]) return false; if (expOnly(p)) { hm[p.id] = 'expired'; return true; } if (!p.displaySeed && keys[dupKey(p)]) { hm[p.id] = 'dup'; return true; } return false; });
     if (PK && PK.otherFrom >= 0) vis.slice(PK.otherFrom, PK.otherFrom + PK.otherN).forEach(function (p) { hm[p.id] = 'other'; });
     HIDMAP = hm; w.__nxLastQ = { q: qn, ing: PK && PK.ing ? PK.ing.label : '', other: PK ? PK.otherN : 0, strNarrow: PK ? PK.strNarrow : null, main: vis.length - (PK ? PK.otherN : 0) };
     return vis.concat(tail);
   }
-  w.__nxSearchSet = searchSet; w.__nxQIng = function (q) { try { var r = qIng(QN(q)); return r ? r.label : ''; } catch (e) { return ''; } };
+  w.__nxSetN = 100; w.__nxSearchSet = searchSet; w.__nxQIng = function (q) { try { var r = qIng(QN(q)); return r ? r.label : ''; } catch (e) { return ''; } };
   var ix = null;
   function index() {
     var L = P(), gc = 0; for (var gi = 0; gi < L.length; gi++) if (L[gi].generic || L[gi].activeIngredient) gc++; var sig = L.length + '|' + (L.length ? L[L.length - 1].id : '') + '|' + gc; /* R41 7: a seed that fills the ingredient later refreshes the index, so the panel and the row read the same data */
@@ -153,13 +153,17 @@
   /* R77 (Nova #5): «باراسيتامول 500 مجم» narrows the ingredient list to the 500 items (the typed number is a strength when the query is an ingredient) */
   function qStrength(qn) { var n = qn.split(' ').filter(function (t) { return /^[0-9]+(\.[0-9]+)?$/.test(t) && t.length <= 5; }); if (!n.length) return null; return Number(n[0]); }
   var PK = null, HIDMAP = {};
+  /* R78 (Nova #2): ONE wording for the strength-narrowing counter, used by the sale heading and the stock scope line */
+  function narrowTxt(sn) { return sn ? T(' · مقيّد بالتركيز ' + sn.v + ' مجم' + (sn.hidden ? ' (' + sn.hidden + ' صنف بتركيز تاني أو غير مسجّل مخفي)' : ''), ' · narrowed to strength ' + sn.v + ' mg' + (sn.hidden ? ' (' + sn.hidden + ' items with another or unrecorded strength hidden)' : '')) : ''; }
+  w.__nxNarrowTxt = function () { var l = w.__nxLastQ; return l && l.strNarrow ? narrowTxt(l.strNarrow) : ''; };
+  w.__nxOtherN = function () { var l = w.__nxLastQ; return l && l.other ? l.other : 0; };
   function build(ms, q, peek) {
     var qn = QN(q), rev = testOn(), arr = (ms || []).filter(function (p) { return !expOnly(p); }), heads = {}, have = {}, LR0 = LR; /* R66 (Nova): a test-named item with stock shows in the sale search like any other (the R37 hiding is lifted); an item whose ONLY stock is expired never shows */
     LR = { arr: null, heads: heads, subFrom: -1, subFor: null, noData: null, ing: null, q: qn, otherFrom: -1, otherN: 0, qRaw: String(q || '') };
     arr = dedupe(arr); /* R39 4: the same item (same name, pack, price) shows once */
     arr.forEach(function (p) { have[p.id] = 1; });
     var ig = /^[0-9]{4,}$/.test(qn) ? null : qIng(qn);
-    if (ig) { (index().byName[ig.name] || []).slice().sort(function (a, b) { return (a.displaySeed ? 0 : 1) - (b.displaySeed ? 0 : 1); }).forEach(function (p) { /* the labelled preview display items come first so one search shows every stock state */ if (!have[p.id] && (rev || !isTest(p)) && arr.length < 40) { have[p.id] = 1; arr.push(p); } }); }
+    if (ig) { (index().byName[ig.name] || []).slice().sort(function (a, b) { return (a.displaySeed ? 0 : 1) - (b.displaySeed ? 0 : 1); }).forEach(function (p) { /* the labelled preview display items come first so one search shows every stock state */ if (!have[p.id] && (rev || !isTest(p)) && arr.length < 400) { have[p.id] = 1; arr.push(p); } }); }
     if (ig) arr = igSort(arr, ig.name); /* R75 (Nova #4): the ingredient search is ordered like the substitutes: known stock, then unconfirmed, then known zero */
     var sv = ig ? qStrength(qn) : null, svN = 0; if (sv != null) { var all0 = arr.length; arr = arr.filter(function (p) { var v = strVal(strOf(p)); return v != null && v === sv; }); svN = all0 - arr.length; LR.strNarrow = { v: sv, hidden: svN }; }
     var other = []; if (!ig) { var qw = qWords(qn); if (qw.length && arr.some(function (p) { return famMatch(p, qw) === 'whole'; })) { var keepM = []; arr.forEach(function (p) { (famMatch(p, qw) === 'prefix' ? other : keepM).push(p); }); if (other.length) arr = keepM; } }
@@ -178,8 +182,8 @@
         arr = out2; Object.keys(fb).forEach(function (i) { heads[i] = (heads[i] || []).concat(fb[i]); });
       }
     }
-    if (!ig && prim >= 2 && !/^[0-9]{4,}$/.test(qn)) { heads[0] = (heads[0] || []); heads[0].unshift(['cnt', '«' + String(q || '').trim() + '» — ' + prim + T(' صنف', ' items')]); }
-    if (ig) { LR.ing = ig; heads[0] = (heads[0] || []); heads[0].unshift(['ing', T('المادة الفعالة: ', 'Active ingredient: ') + ig.label + ' — ' + arr.length + T(' صنف', ' items') + (LR.strNarrow ? T(' · مقيّد بالتركيز ' + LR.strNarrow.v + ' مجم' + (LR.strNarrow.hidden ? ' (' + LR.strNarrow.hidden + ' صنف بتركيز تاني أو غير مسجّل مخفي)' : ''), ' · narrowed to strength ' + LR.strNarrow.v + ' mg') : '') + T(' · الترتيب: المعروف مخزونه الأول، وغير المؤكد بعده، والنافد آخر واحد — والمركّب بعد المكافئ الصافي', ' · order: known stock, then unconfirmed, then out of stock — a compound after the pure equivalent')]); }
+    if (!ig && prim >= 2 && !/^[0-9]{4,}$/.test(qn)) { heads[0] = (heads[0] || []); heads[0].unshift(['cnt', '«' + String(q || '').trim() + '» — ' + prim + T(' صنف', ' items') + (other.length ? T(' + ' + other.length + ' مادة مختلفة في آخر القايمة (الإجمالي ' + (prim + other.length) + ')', ' + ' + other.length + ' different substance at the end of the list (total ' + (prim + other.length) + ')') : '')]); }
+    if (ig) { LR.ing = ig; heads[0] = (heads[0] || []); heads[0].unshift(['ing', T('المادة الفعالة: ', 'Active ingredient: ') + ig.label + ' — ' + arr.length + T(' صنف', ' items') + narrowTxt(LR.strNarrow) + T(' · الترتيب: المعروف مخزونه الأول، وغير المؤكد بعده، والنافد آخر واحد — والمركّب بعد المكافئ الصافي', ' · order: known stock, then unconfirmed, then out of stock — a compound after the pure equivalent')]); }
     var mainN = arr.length;
     if (other.length) { LR.otherFrom = arr.length; LR.otherN = other.length; arr = arr.concat(other); }
     if (peek) { PK = { otherFrom: LR.otherFrom, otherN: LR.otherN, strNarrow: LR.strNarrow || null, ing: LR.ing }; LR = LR0; return arr; }
@@ -247,12 +251,14 @@
       var sv0 = stk(p), stt = isFinite(sv0) ? (sv0 > 0 ? 'known' : 'zero') : 'unk'; r.setAttribute('data-nx-st', stt); /* R38 4: known / unconfirmed / zero each look different at first glance */
       if (LR.ing && !(LR.subFrom >= 0 && i >= LR.subFrom)) { var xi = ingNames(p).filter(function (n) { return n !== LR.ing.name; }); if (xi.length) bits.push('<span class="nx-pill chg" data-nx-flag="extra">' + E(T('فيه مادة إضافية: ', 'Extra ingredient: ') + ingLabel(xi.join('+'))) + '</span>'); }
       if (r.classList.contains('nx-clash') && !(LR.subFrom >= 0 && i >= LR.subFrom)) bits.push('<span class="nx-pill chg" data-nx-flag="clash">' + E(T('تركيز مختلف عن اللي جنبه: ', 'Different strength from its neighbour: ') + (strOf(p) || T('غير مسجّل', 'not recorded'))) + '</span>'); /* R77 (Nova #6): the yellow banner's promise is kept ON the row */
-      if (!ingNames(p).length && !(LR.subFrom >= 0 && i >= LR.subFrom) && hasIngAny) bits.push('<span class="nx-pill chg" data-nx-flag="noing">' + T('المادة الفعالة غير مسجّلة — راجعها قبل البيع', 'Active ingredient not recorded — check before selling') + '</span>'); /* R77 (Nova #7): never a silent gap in a list where the other rows show their ingredient */
+      if (!ingNames(p).length && !(LR.subFrom >= 0 && i >= LR.subFrom)) bits.push('<span class="nx-pill chg" data-nx-flag="noing">' + T('المادة الفعالة غير مسجّلة — راجعها قبل البيع', 'Active ingredient not recorded — check before selling') + '</span>'); /* R77 (Nova #7): never a silent gap in a list where the other rows show their ingredient */
       if (LR.otherFrom >= 0 && i >= LR.otherFrom && (LR.subFrom < 0 || i < LR.subFrom)) bits.push('<span class="nx-pill chg" data-nx-flag="other">' + T('مادة مختلفة', 'Different substance') + '</span>');
       if (LR.subFrom >= 0 && i >= LR.subFrom && LR.subFor) subFlags(LR.subFor.p, p).forEach(function (f) { bits.push('<span class="nx-pill chg" data-nx-flag="' + f[0] + '">' + E(f[1]) + '</span>'); });
       if (LR.subFrom >= 0 && i >= LR.subFrom && stt !== 'zero') bits.push(stt === 'known' ? '<span class="nx-pill ok">' + T('متاح (' + sv0 + ')', 'In stock (' + sv0 + ')') + '</span>' : '<span class="nx-pill unk">' + T('مخزون غير مؤكد — البيع مش متوقف', 'Stock unconfirmed — the sale is not blocked') + '</span>'); /* R73 (Nova 5): in the substitutes list the known-stock ones come first and every unconfirmed one says so, without blocking the sale */
+      var OFFB = '<button type="button" class="nx-ra nx-ra-off" disabled aria-disabled="true" data-ra="subs-off" title="' + E(T('مفيش مادة فعالة مسجّلة للصنف ده، فمفيش بدائل تتحسب', 'No active ingredient is recorded for this item, so no substitutes can be worked out')) + '">' + T('بدائل — غير متاحة', 'Substitutes — unavailable') + '</button>';
+      if (!ingNames(p).length && !(LR.subFrom >= 0 && i >= LR.subFrom) && stt === 'known') bits.push(OFFB);
       if (stt === 'known' && hasEq(p)) bits.push('<button type="button" class="nx-ra" data-ra="subs" data-i="' + i + '">' + T('بدائل', 'Substitutes') + '</button>');
-      if (stt !== 'known') bits.push((stt === 'zero' ? '<span class="nx-pill zero">' + T('نفد — صفر في المخزون', 'Out of stock') + '</span>' : '') + '<button type="button" class="nx-ra" data-ra="subs" data-i="' + i + '">' + T('بدائل', 'Substitutes') + '</button><button type="button" class="nx-ra" data-ra="short" data-i="' + i + '">' + T('سجّل نقص', 'Record shortage') + '</button>');
+      if (stt !== 'known') bits.push((stt === 'zero' ? '<span class="nx-pill zero">' + T('نفد — صفر في المخزون', 'Out of stock') + '</span>' : '') + (!ingNames(p).length && !(LR.subFrom >= 0 && i >= LR.subFrom) ? OFFB : '<button type="button" class="nx-ra" data-ra="subs" data-i="' + i + '">' + T('بدائل', 'Substitutes') + '</button>') + '<button type="button" class="nx-ra" data-ra="short" data-i="' + i + '">' + T('سجّل نقص', 'Record shortage') + '</button>');
       r.classList.toggle('nx-gone', gone(p)); r.removeAttribute('aria-disabled'); if (gone(p)) r.setAttribute('aria-disabled', 'true');
       var sc = gone(p) ? null : stripConv(p); if (!sc && w.__nxCanReg && w.__nxCanReg(p)) bits.push('<button type="button" class="nx-strip" data-reg="1" data-i="' + i + '" aria-label="' + T('سجّل الشريط وبيع شريط', 'Register strips and sell a strip') + '">' + T('سجّل الشريط وبيع', 'Register strip and sell') + '</button>'); if (sc) bits.push('<button type="button" class="nx-strip" data-i="' + i + '" aria-label="' + T('أضف شريط', 'Add one strip') + '">' + T('شريط', 'Strip') + ' <bdi dir="ltr">' + M(sc.unitPrice) + '</bdi></button>');
       if (bits.length) { var s2 = d.createElement('div'); s2.className = 'nx-sub2'; s2.innerHTML = bits.join(''); tx.appendChild(s2); }
@@ -317,7 +323,7 @@
     if (p && gone(p)) { e.preventDefault(); e.stopImmediatePropagation(); goneAct(p); }
   }, true);
   CSSX += 'html body .ux-cpick-list:not(#ux0#ux1#ux2#ux3#ux4#ux5){pointer-events:none!important}html body .ux-cpick-list>*:not(#ux0#ux1#ux2#ux3#ux4#ux5){pointer-events:auto!important}'; /* R77 (Nova #13): the empty part of the results layer lets a press through to the search box — the FIRST click always focuses it */
-  CSSX += '#suggestionsBox .suggestion-item[data-nx-st=known]{border-inline-start:3px solid #2f9e6a}#suggestionsBox .suggestion-item[data-nx-st=unk]{border-inline-start:3px dashed #b3bcc6}#suggestionsBox .suggestion-item[data-nx-st=zero]{border-inline-start:3px solid #d14343}#suggestionsBox .nx-pill{display:inline-block;padding:0 8px;border-radius:10px;font:700 11px/18px Cairo,sans-serif;margin-inline-end:4px}#suggestionsBox .nx-pill.unk{border:1px dashed #8d98a5;color:#5b6672;background:#fff}#suggestionsBox .nx-pill.zero{background:#fdecec;color:#b42318;border:1px solid #f3b4b4}#suggestionsBox .nx-ra,.nx-strip,#suggestionsBox .nx-sub2 .nx-pill{white-space:nowrap!important;flex:0 0 auto}#suggestionsBox .nx-sub2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.nx-ra{border:0;background:none;color:#0b6ea8;font:700 12px Cairo,sans-serif;text-decoration:underline;cursor:pointer;padding:3px 6px;min-height:26px}#suggestionsBox div:has(>#novaShortageBtn){position:sticky;bottom:24px;z-index:3;background:#fff}';
+  CSSX += '#suggestionsBox .suggestion-item[data-nx-st=known]{border-inline-start:3px solid #2f9e6a}#suggestionsBox .suggestion-item[data-nx-st=unk]{border-inline-start:3px dashed #b3bcc6}#suggestionsBox .suggestion-item[data-nx-st=zero]{border-inline-start:3px solid #d14343}#suggestionsBox .nx-pill{display:inline-block;padding:0 8px;border-radius:10px;font:700 11px/18px Cairo,sans-serif;margin-inline-end:4px}#suggestionsBox .nx-pill.unk{border:1px dashed #8d98a5;color:#5b6672;background:#fff}#suggestionsBox .nx-pill.zero{background:#fdecec;color:#b42318;border:1px solid #f3b4b4}#suggestionsBox .nx-ra,.nx-strip,#suggestionsBox .nx-sub2 .nx-pill{white-space:nowrap!important;flex:0 0 auto}#suggestionsBox .nx-sub2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.nx-ra{border:0;background:none;color:#0b6ea8;font:700 13px Cairo,sans-serif;text-decoration:underline;cursor:pointer;padding:3px 10px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}.nx-ra.nx-ra-off,.nx-ra:disabled{color:#5a6672;text-decoration:none;cursor:not-allowed;border:1px dashed #b3bcc6;border-radius:8px;background:#f1f3f5}#suggestionsBox div:has(>#novaShortageBtn){position:sticky;bottom:24px;z-index:3;background:#fff}';
   CSSX += 'html body:has(#suggestionsBox.open) #toastContainer.toast-container:not(#n0#n1#n2){left:12px!important;right:auto!important;top:auto!important;bottom:16px!important;transform:none!important;align-items:flex-start!important;max-width:236px!important}'; /* R75 (Nova #8): while the search list is open every toast sits in the free strip at the left of it — it never covers the substitutes panel */
   CSSX += '#suggestionsBox .nx-pill.chg{border:1px solid #d99a2b;background:#fff4dc;color:#6b4300;font-size:12px;line-height:20px}';
   CSSX += '#suggestionsBox .nx-strip{min-height:30px;padding:0 10px;margin-inline-start:6px;border:1px solid #0b6ea8;background:#fff;color:#0b6ea8;border-radius:8px;font:700 12px Cairo,sans-serif;cursor:pointer}#suggestionsBox .nx-strip:hover{background:#e8f1f8}#suggestionsBox .suggestion-item.nx-gone{cursor:default}';
@@ -453,8 +459,8 @@
   ];
   /* R38 3 + 4: DISPLAY data on the preview only (named «(عرض)», visible in the normal search): one item with a known stock of 22, one with a known zero — so «99 on 22» and the zero path can be tested; never real stock */
   var DISPLAY = [
-    ['6229900380001', 'ميدول 500 مجم 20 قرص (بيانات معاينة)', 28, 'Paracetamol', null, 'MD', 400, 22, 'مصنّع عرض', 'رف D1'],
-    ['6229900380002', 'سيتامول 500 مجم 20 قرص (بيانات معاينة)', 18, 'Paracetamol', 0, '', 0, 0, 'مصنّع عرض', 'رف D2']
+    ['6229900380001', 'ميدول 500 مجم 20 قرص (بيانات معاينة)', 28, 'Paracetamol', null, 'MD', 400, 22, 'مصنّع معاينة', 'رف D1'],
+    ['6229900380002', 'سيتامول 500 مجم 20 قرص (بيانات معاينة)', 18, 'Paracetamol', 0, '', 0, 0, 'مصنّع معاينة', 'رف D2']
   ];
   function seed() {
     if (!/nova-rx-fb1218/.test(location.hostname)) return true;
@@ -1023,7 +1029,7 @@
     locals.forEach(function (j) { var st = j.status === 'waiting' ? 'ready' : j.status; out.push({ st: st, today: (j.at || 0) >= t0, doneToday: (j.doneAt || j.at || 0) >= t0, late: lateLocal(j), ret: needRet(j) }); });
     return out;
   }
-  function dlvFilterOk(f, j) { return f === 'all' || (f === 'open' ? j.status !== 'delivered' : f === 'failed' ? needRet(j) : f === 'ready' ? j.status === 'waiting' : f === 'out' ? j.status === 'out' : f === j.status); }
+  function dlvFilterOk(f, j) { var t0 = new Date(); t0.setHours(0, 0, 0, 0); return f === 'all' || (f === 'open' ? j.status !== 'delivered' : f === 'failed' ? needRet(j) : f === 'today' ? (j.at || 0) >= t0.getTime() : f === 'late' ? lateLocal(j) : f === 'ready' ? j.status === 'waiting' : f === 'out' ? j.status === 'out' : f === j.status); }
   function ldPaint() {
     var v = $('novaDlvView'); if (!v || v.hidden) { railTop = 0; lastRail = null; return; }
     if (!v.__nxObs) { v.__nxObs = 1; new MutationObserver(function () { sched(); }).observe(v, { childList: true }); } /* the page redraws itself: decorate again at once */
@@ -1037,7 +1043,7 @@
       var loc = jobs.length, bb = bn.querySelector('b'), sp = bn.querySelector('span');
       bn.setAttribute('data-nx-ban', '1'); if (bb) bb.textContent = T('السيرفر مش متاح دلوقتي — التوصيل شغال عادي على الجهاز', 'Server not reachable — delivery keeps working on this device');
       if (!sp) { sp = d.createElement('span'); if (bb) bb.insertAdjacentElement('afterend', sp); else bn.appendChild(sp); }
-      sp.textContent = isPrev() ? T('الطلبات والطيارين محفوظين على الجهاز (طلبات على الجهاز: ' + loc + ') — معاينة: مش هتتبعت للسيرفر الحقيقي' + (pend ? ' — مستنية مزامنة: ' + pend : '') + '.', 'Orders and drivers are kept on this device (on device: ' + loc + ') — preview: they are not sent to the real server' + (pend ? ' — waiting to sync: ' + pend : '') + '.') : T('الطلبات والطيارين محفوظين هنا' + (loc ? ' (طلبات على الجهاز: ' + loc + ')' : '') + ' وهتتبعت للسيرفر لما يرجع' + (pend ? ' — مستنية مزامنة: ' + pend : '') + '.', 'Orders and drivers are kept here' + (loc ? ' (on device: ' + loc + ')' : '') + ' and are sent when the server is back' + (pend ? ' — waiting to sync: ' + pend : '') + '.');
+      sp.textContent = isPrev() ? T('الطلبات والطيارين محفوظين على الجهاز (طلبات على الجهاز: ' + loc + ' — كل الأيام) — معاينة: مش هتتبعت للسيرفر الحقيقي' + (pend ? ' — مستنية مزامنة: ' + pend : '') + '.', 'Orders and drivers are kept on this device (on device: ' + loc + ') — preview: they are not sent to the real server' + (pend ? ' — waiting to sync: ' + pend : '') + '.') : T('الطلبات والطيارين محفوظين هنا' + (loc ? ' (طلبات على الجهاز: ' + loc + ' — كل الأيام)' : '') + ' وهتتبعت للسيرفر لما يرجع' + (pend ? ' — مستنية مزامنة: ' + pend : '') + '.', 'Orders and drivers are kept here' + (loc ? ' (on device: ' + loc + ')' : '') + ' and are sent when the server is back' + (pend ? ' — waiting to sync: ' + pend : '') + '.');
     }
     /* R38 1: the server-board cards also show how the customer already paid, and «paid» reads as «to collect 0» */
     v.querySelectorAll('.dlv-list .dlv-job:not([data-nx-lj])').forEach(function (a) {
@@ -1078,7 +1084,7 @@
         if (lb === 'مع الطيار') { var kc = k.querySelector('.nx-kc'); if (dueNow > 0 && !(K() ? K().blind('drv') : true)) { /* R66: no amount before the delivery approval */ if (!kc) { kc = d.createElement('span'); kc.className = 'nx-kc'; k.appendChild(kc); } var kt = T('يتحصّل ', 'To collect ') + M(dueNow); if (kc.textContent !== kt) kc.textContent = kt; } else if (kc) kc.remove(); }
       });
       var kn = v.querySelector('.nx-kn'); if (!kn) { kn = d.createElement('small'); kn.className = 'nx-kn'; kn.textContent = T('«النهارده» = اللي اتسجّل النهارده بس · باقي الأرقام (والتبويبات) بتعدّ نفس القايمة من أي يوم · «متأخر» = أكتر من 45 دقيقة', '«Today» = registered today only · the other numbers count orders from any day · «Late» = more than 45 minutes'); kp.insertAdjacentElement('afterend', kn); }
-      var chipN = { open: AL.filter(function (x) { return ['prep', 'ready', 'out', 'failed'].indexOf(x.st) >= 0; }).length, preparing: AL.filter(function (x) { return x.st === 'prep'; }).length, ready: AL.filter(function (x) { return x.st === 'ready'; }).length, out: AL.filter(function (x) { return x.st === 'out'; }).length, failed: AL.filter(function (x) { return x.ret; }).length, delivered: AL.filter(function (x) { return x.st === 'delivered'; }).length, all: AL.length };
+      var chipN = { open: AL.filter(function (x) { return ['prep', 'ready', 'out', 'failed'].indexOf(x.st) >= 0; }).length, preparing: AL.filter(function (x) { return x.st === 'prep'; }).length, ready: AL.filter(function (x) { return x.st === 'ready'; }).length, out: AL.filter(function (x) { return x.st === 'out'; }).length, failed: AL.filter(function (x) { return x.ret; }).length, delivered: AL.filter(function (x) { return x.st === 'delivered'; }).length, today: AL.filter(function (x) { return x.today; }).length, late: AL.filter(function (x) { return x.late; }).length, all: AL.length };
       [].forEach.call(v.querySelectorAll('.dlv-f[data-dlv-filter]'), function (c) { var e = c.querySelector('em'), n = chipN[c.getAttribute('data-dlv-filter')]; if (e && n != null && e.textContent !== String(n)) e.textContent = String(n); });
     }
     /* orders */
@@ -1091,11 +1097,11 @@
         if (!box) { box = d.createElement('section'); box.id = 'nxDlvLoc'; head.insertAdjacentElement('afterend', box); }
         if (box.__k !== jk) {
           box.__k = jk;
-          box.innerHTML = '<div class="nx-ld-h">' + T('طلبات على الجهاز', 'Orders on this device') + ' (' + shown.length + ')</div>' + shown.map(function (j) {
+          box.innerHTML = '<div class="nx-ld-h">' + T('طلبات على الجهاز', 'Orders on this device') + ' — ' + E(((v.querySelector('.dlv-f.on span') || {}).textContent || '')) + ': ' + shown.length + T(' من ' + jobs.length + ' على الجهاز', ' of ' + jobs.length + ' on this device') + '</div>' + shown.map(function (j) {
             var acts = '';
             if (j.status === 'waiting') acts = '<select class="dlv-sel" data-nx-lsel="' + E(j.id) + '" aria-label="' + T('تعيين طيار', 'Assign driver') + '"><option value="">' + (ds.length ? T('اختار الطيار…', 'Pick a driver…') : T('مفيش طيارين', 'No drivers')) + '</option>' + ds.map(function (x) { return '<option value="' + E(x.id) + '">' + E(x.name) + '</option>'; }).join('') + '</select><button type="button" class="dlv-btn pri" data-nx-lout="' + E(j.id) + '">' + T('طلّع الطلب', 'Send out') + '</button>';
             else if (j.status === 'out') acts = DC && DC.id === j.id ? dcForm(j) : '<button type="button" class="dlv-btn pri" data-nx-ldone="' + E(j.id) + '">' + (Number(j.collect) > 0 ? T('اتسلّم للعميل وحصّل', 'Delivered — collect') : T('اتسلّم للعميل', 'Delivered')) + '</button>';
-            return '<article class="dlv-job" data-st="' + (j.status === 'out' ? 'out' : j.status) + '" data-nx-lj="' + E(j.id) + '"><div class="dlv-job-main"><div class="dlv-job-top"><b>' + E(j.customer || T('عميل', 'Customer')) + '</b><span class="dlv-st nx-lst">' + stTxt(j.status) + '</span>' + (lateLocal(j) ? '<span class="dlv-st late">' + T('متأخر', 'Late') + '</span>' : '') + '</div>'
+            return '<article class="dlv-job" data-st="' + (j.status === 'out' ? 'out' : j.status) + '" data-nx-lj="' + E(j.id) + '"><div class="dlv-job-main"><div class="dlv-job-top"><b>' + E(j.customer || T('عميل', 'Customer')) + '</b><span class="dlv-st nx-lst">' + stTxt(j.status) + '</span>' + (lateLocal(j) ? '<span class="dlv-st late">' + T('متأخر', 'Late') + '</span>' : '') + (needRet(j) ? '<span class="dlv-st late" data-nx-ret="1">' + T('محتاج يرجع', 'Needs to return') + '</span>' : '') + '</div>'
               + '<div class="dlv-job-meta"><span dir="ltr">#' + E(j.invoiceNo) + '</span>' + (j.phone ? '<span dir="ltr">' + E(j.phone) + '</span>' : '') + '<span>' + E(j.address || T('من غير عنوان', 'No address')) + '</span></div>'
               + (j.driverName ? '<div class="dlv-job-sub">' + T('الطيار: ', 'Driver: ') + E(j.driverName) + '</div>' : '') + (itemsOf(j) ? '<div class="dlv-job-items">' + T('الأصناف: ', 'Items: ') + E(itemsOf(j)) + '</div>' : '') + '<div class="nx-why">' + T('الاسم والعنوان والأصناف والمبلغ بتظهر بعد اعتماد صاحب / مدير (فوق)', 'Name, address, items and amount show after an owner / manager approval (above)') + '</div></div>'
               + '<div class="dlv-job-money">' + moneyBox(j) + '</div><div class="dlv-job-acts">' + acts + '</div></article>';
@@ -1383,12 +1389,19 @@
     var nm = x.name && String(x.name).trim() && cond.indexOf(String(x.name).trim()) !== 0 ? String(x.name).trim() + ' — ' : '';
     return nm + cond;
   }
+  function toastClear(h) { /* R78 (Nova #8): a toast (delete / undo / saved) never sits on the strip: when they would meet, the toast box is lifted above it */
+    var tc = $('toastContainer'); if (!tc) return;
+    if (!h || h.hidden || !tc.children.length) { if (tc.__nxLift) { tc.style.removeProperty('bottom'); tc.__nxLift = 0; } return; }
+    if (tc.__nxLift) { tc.style.removeProperty('bottom'); }
+    var a = tc.getBoundingClientRect(), b = h.getBoundingClientRect();
+    if (a.width && b.width && a.left < b.right && a.right > b.left && a.bottom > b.top - 6) { var zz = tc.offsetHeight ? a.height / tc.offsetHeight : 1; tc.style.setProperty('bottom', Math.round((w.innerHeight - b.top + 10) / (zz || 1)) + 'px', 'important'); tc.__nxLift = 1; } else tc.__nxLift = 0;
+  }
   function homePaint() {
     var h = $('nxHome'), tc = d.querySelector('.pos-root .table-container'), tb = $('invoiceTableBody'), bar = $('nxSaleBar'), root = d.documentElement;
     /* R75 (Nova #5): ONE fixed place — the free strip right under the pay column (total · discount · cash · confirm · receipt) — the same in an empty invoice, a running one and after going elsewhere and back; it never covers or moves a control */
-    var pgv = $('novaPageView'), show = !!tc && !!tb && !!bar && d.body.dataset.activePage === 'sale' && bar.getClientRects().length > 0 && !(pgv && pgv.getClientRects().length) && !d.documentElement.classList.contains('nova-pur-open') && !d.querySelector('.modal.active,#novaSaleApproval,#nxStripReg:not([hidden])');
+    var pgv = $('novaPageView'), show = !!tc && !!tb && !!bar && d.body.dataset.activePage === 'sale' && bar.getClientRects().length > 0 && !(pgv && pgv.getClientRects().length) && !d.documentElement.classList.contains('nova-pur-open') && !d.querySelector('.modal.active,#novaSaleApproval,#nxStripReg:not([hidden])') && !['novaShelfLabels', 'novaRows'].some(function (id) { var e = $(id); return !!(e && e.getClientRects().length); }); /* R78 (Nova #8): never over the stock rows or the labels screen */
     if (root.style.getPropertyValue('--nx-hm-h')) root.style.removeProperty('--nx-hm-h');
-    if (!show) { if (h) h.hidden = true; return; }
+    if (!show) { if (h) h.hidden = true; toastClear(null); return; }
     if (!h) { h = d.createElement('div'); h.id = 'nxHome'; h.setAttribute('role', 'note'); d.body.appendChild(h); }
     var of = offersNow(), c = cust();
     /* R77 (Nova #2): the strip is ALWAYS fully on screen: if the full text would run under the bottom edge it is rewritten shorter (one offer line + «+N»), then tightened — the TOP stays where it is, nothing moves */
@@ -1404,9 +1417,14 @@
     var br = bar.getBoundingClientRect(), z = bar.offsetWidth ? br.width / bar.offsetWidth : 1;
     h.style.zoom = z === 1 ? '' : String(z); h.style.right = 'auto'; h.style.left = (br.left / z) + 'px'; h.style.width = (br.width / z) + 'px'; h.style.maxWidth = ''; h.style.top = ((br.bottom + 8) / z) + 'px';
     var lim = w.innerHeight - 6; h.classList.remove('nx-hm-tight'); put(html);
+    toastClear(h);
     if (h.getBoundingClientRect().bottom > lim) { lvl = 1; html = mk(1); put(html); }
     if (h.getBoundingClientRect().bottom > lim) h.classList.add('nx-hm-tight');
   }
+  /* R78 (Nova #8, root cause): the boot timer that re-painted the strip stops after 90 s and no observer watched the page switch, so after a while the strip stayed over the stock rows / labels. A cheap guard now runs every 400 ms and hides it the moment the sale screen is not the one in front. */
+  function homeGuard(h0) { if (!h0 || h0.hidden) return; var pg = $('novaPageView'), bar = $('nxSaleBar'); if (d.body.dataset.activePage !== 'sale' || (pg && pg.getClientRects().length) || !bar || !bar.getClientRects().length || ['novaShelfLabels', 'novaRows'].some(function (id) { var e = $(id); return !!(e && e.getClientRects().length); })) { h0.hidden = true; toastClear(null); } }
+  setInterval(function () { try { var h0 = $('nxHome'); homeGuard(h0); toastClear(h0 && !h0.hidden ? h0 : null); } catch (e) { /* toast not there */ } }, 400);
+  try { new MutationObserver(function () { sched(); }).observe(d.body, { attributes: true, attributeFilter: ['data-active-page'] }); } catch (e) { /* no observer */ }
   d.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('#nxHome [data-nx-pts]'); if (b) { e.preventDefault(); togglePts(); } });
   /* R76 (Nova #10): a disabled control always has its reason in WORDS beside it — one line at the left of the customer row (nothing moves: the row keeps its height) */
   function whyPaint() {

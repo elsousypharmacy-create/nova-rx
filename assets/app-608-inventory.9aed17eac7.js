@@ -296,7 +296,7 @@ var cssEl = null;
 function css() { if (cssEl && cssEl.isConnected) return; cssEl = d.createElement('style'); cssEl.id = 'nx608css'; cssEl.textContent = CSS; d.head.appendChild(cssEl); }
 
 function invOn() { var v = $('novaPageView'); return !!(v && v.classList.contains('nova-inv2') && d.body && d.body.dataset.activePage === 'products' && v.querySelector('.inv-rail')); }
-function dupCount() { if (w.novaStockTools && w.novaStockTools.dupGroups) { try { return w.novaStockTools.dupGroups().length; } catch (e) { } } var b = d.querySelector('#novaDupes>summary>b, #novaDupes summary b'); return b ? (parseInt(b.textContent, 10) || 0) : 0; }
+function dupCount() { if (w.novaStockTools && w.novaStockTools.dupGroups) { try { return w.novaStockTools.dupGroups().length; } catch (e) { } } var c = J('nx-dupn2', null); return c && c.n ? c.n : 0; }
 function openDup() {
 if (w.novaStockTools && w.novaStockTools.dupsDlg) { w.novaStockTools.dupsDlg(); return; }
 var src = $('novaDupes'), dd = null; if (!src) { var ps = (w.NOVA_DEMO && w.NOVA_DEMO.products) || []; dd = w.novaDuplicates ? w.novaDuplicates(ps) : []; if (!dd.length) return; }
@@ -532,7 +532,7 @@ var links = mg.querySelector('.inv-links');
 var imp = $('novaImportProductsBtn'), pur = $('novaInventoryPurchase');
 if (links && (imp || pur)) { var h = d.createElement('div'); h.className = 'nx-mg-h'; h.textContent = T('استيراد وفواتير', 'Import & invoices'); links.appendChild(h); if (imp) links.appendChild(imp); if (pur) links.appendChild(pur); }
 }
-var pend = !!$('novaDupSlot') && !$('novaDupes') && !(w.novaStockTools && w.novaStockTools.dupGroups), ck = 'nx-dupn', cc = J(ck, null), q0 = !!(flt && String(flt.value || '').trim()), allB = d.querySelector('#novaStockChips [data-chip-count=all]'), allT = allB ? allB.textContent.trim() : '', cok = !!cc && (q0 || cc.k === allT);
+var pend = !(w.novaStockTools && w.novaStockTools.dupGroups), ck = 'nx-dupn2', cc = J(ck, null), q0 = !!(flt && String(flt.value || '').trim()), allB = d.querySelector('#novaStockChips [data-chip-count=all]'), allT = allB ? allB.textContent.trim() : '', cok = !!cc && (q0 || cc.k === allT);
 var dn = dupCount(); if (!pend && !q0 && allT && allT !== '0') { if (!cc || cc.k !== allT || cc.n !== dn) { try { localStorage.setItem(ck, JSON.stringify({ k: allT, n: dn })); } catch (e) {} } } else if (pend && cok) dn = cc.n; else if (!dn && q0 && cc && cc.n) dn = cc.n;
 var unk = pend && !cok, mgd = $('nxMgDup'); if (mgd) { mgd.hidden = !dn || pend; mgd.innerHTML = ICW + E(T('مراجعة المكرر المحتمل', 'Review possible duplicates')) + ' (' + dn + ')'; }
 var bd = $('nxDupBadge');

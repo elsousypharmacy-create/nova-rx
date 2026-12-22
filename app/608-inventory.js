@@ -363,7 +363,7 @@
 
   /* ---------- the stock page ---------- */
   function invOn() { var v = $('novaPageView'); return !!(v && v.classList.contains('nova-inv2') && d.body && d.body.dataset.activePage === 'products' && v.querySelector('.inv-rail')); }
-  function dupCount() { if (w.novaStockTools && w.novaStockTools.dupGroups) { try { return w.novaStockTools.dupGroups().length; } catch (e) { /* kept */ } } var b = d.querySelector('#novaDupes>summary>b, #novaDupes summary b'); return b ? (parseInt(b.textContent, 10) || 0) : 0; }
+  function dupCount() { /* R78 (Nova #5): ONE source for every «possible duplicates» number (the stock tools' groups, the same list the review window shows); before it loads the last number it produced is shown, never the older panel's own count (that one said 16 where the review list had 2) */ if (w.novaStockTools && w.novaStockTools.dupGroups) { try { return w.novaStockTools.dupGroups().length; } catch (e) { /* kept */ } } var c = J('nx-dupn2', null); return c && c.n ? c.n : 0; }
   function openDup() {
     if (w.novaStockTools && w.novaStockTools.dupsDlg) { w.novaStockTools.dupsDlg(); return; }
     var src = $('novaDupes'), dd = null; if (!src) { /* R65 (Nova): the review never depends on the list block being drawn (search active, list rebuilding): it reads the catalog itself */ var ps = (w.NOVA_DEMO && w.NOVA_DEMO.products) || []; dd = w.novaDuplicates ? w.novaDuplicates(ps) : []; if (!dd.length) return; }
@@ -638,7 +638,7 @@
       var imp = $('novaImportProductsBtn'), pur = $('novaInventoryPurchase');
       if (links && (imp || pur)) { var h = d.createElement('div'); h.className = 'nx-mg-h'; h.textContent = T('استيراد وفواتير', 'Import & invoices'); links.appendChild(h); if (imp) links.appendChild(imp); if (pur) links.appendChild(pur); }
     }
-    var pend = !!$('novaDupSlot') && !$('novaDupes') && !(w.novaStockTools && w.novaStockTools.dupGroups), ck = 'nx-dupn', cc = J(ck, null), q0 = !!(flt && String(flt.value || '').trim()), allB = d.querySelector('#novaStockChips [data-chip-count=all]'), allT = allB ? allB.textContent.trim() : '', cok = !!cc && (q0 || cc.k === allT);
+    var pend = !(w.novaStockTools && w.novaStockTools.dupGroups), ck = 'nx-dupn2', cc = J(ck, null), q0 = !!(flt && String(flt.value || '').trim()), allB = d.querySelector('#novaStockChips [data-chip-count=all]'), allT = allB ? allB.textContent.trim() : '', cok = !!cc && (q0 || cc.k === allT);
     var dn = dupCount(); if (!pend && !q0 && allT && allT !== '0') { if (!cc || cc.k !== allT || cc.n !== dn) { try { localStorage.setItem(ck, JSON.stringify({ k: allT, n: dn })); } catch (e) {} } } else if (pend && cok) dn = cc.n; else if (!dn && q0 && cc && cc.n) dn = cc.n; /* R65: a search never hides the badge */
     var unk = pend && !cok, mgd = $('nxMgDup'); if (mgd) { mgd.hidden = !dn || pend; mgd.innerHTML = ICW + E(T('مراجعة المكرر المحتمل', 'Review possible duplicates')) + ' (' + dn + ')'; }
     var bd = $('nxDupBadge');
