@@ -522,7 +522,7 @@ if (b) { e.preventDefault(); pick(lineOf(b), +b.getAttribute('data-pick')); }
 box.addEventListener('click', function (e) {
 var em = e.target.closest('[data-rcv-e]'); if (em) { var ek = em.getAttribute('data-rcv-e'); if (ek === 'mk') { e.stopPropagation(); try { var pp0 = ov.querySelector('.rcv-pos-pop'); if (pp0) pp0.hidden = true; var tb0 = window.parent && window.parent !== window && window.parent.document.getElementById('tabNeeds'); if (tb0) tb0.click(); else location.hash = '#needs'; } catch (e9) { location.hash = '#needs'; } return; } if (ek === 'scan') { var pp1 = ov.querySelector('.rcv-pos-pop'); if (pp1) pp1.hidden = true; } var tg = ek === 'scan' ? ov.querySelector('#rcvScan') : ek === 'po' ? ov.querySelector('[data-rcv-pos]') : ov.querySelector('[data-rcv="photo"]'); if (tg) { e.stopPropagation(); if (ek === 'scan') tg.focus(); else tg.click(); } return; }
 var b = e.target.closest('[data-pick]'); if (b) { pick(lineOf(b), +b.getAttribute('data-pick')); return; }
-if (e.target.closest('[data-rcv-del]')) { var i = lineOf(e.target); st.lines.splice(i, 1); if (!st.lines.length && !inline) st.lines.push(blankLine()); draw(); }
+if (e.target.closest('[data-rcv-del]')) { var i = lineOf(e.target), rm = st.lines.splice(i, 1)[0]; if (!st.lines.length && !inline) st.lines.push(blankLine()); draw(); if (window.nxRcvUndo) window.nxRcvUndo(rm, i, function () { return st.lines; }, draw); }
 });
 box.addEventListener('keydown', function (e) {
 if (e.key !== 'Enter') return;

@@ -533,19 +533,18 @@ function rebuild() {
     const builtMap = new Map(built.map(i => [i.key, i]));
     const finalList = [];
 
-    // Prepend manually added items (preserved across reload)
+    // Manually added items (preserved across reload)
+    const tail = []; /* R88: manual lines come AFTER the built needs (same order as when they were added) */
     for (const added of working.addedItems) {
       if (removedSet.has(added.key)) continue;
       if (builtMap.has(added.key)) {
         const existing = builtMap.get(added.key);
         const ov = numberOrNull(working.qtyOverrides[added.key]);
         if (ov !== null && ov > 0) existing.qty = Math.floor(ov);
-        finalList.push(existing);
-        builtMap.delete(added.key);
       } else {
         const ov = numberOrNull(working.qtyOverrides[added.key]);
         const qty = ov !== null && ov > 0 ? Math.floor(ov) : Math.max(1, Number(added.qty) || 1);
-        finalList.push({
+        tail.push({
           ...added,
           qty,
           selected: true,
@@ -555,6 +554,7 @@ function rebuild() {
       }
     }
     for (const rest of builtMap.values()) finalList.push(rest);
+    finalList.push(...tail);
 
     items = finalList;
     offersByItem.clear();
@@ -1053,6 +1053,12 @@ function rowSafeBand() {
   row.querySelectorAll('button, input').forEach(b => { const q = b.getBoundingClientRect(); if (!q.width) return; if (q.left + q.width / 2 < mid) l = Math.max(l, q.right); else r = Math.min(r, q.left); });
   return { l, r };
 }
+/* R88 (Nova #6): the order summary (end line + the three tiles) stays readable while a list or the undo toast is open — they open UNDER it */
+function summaryBottom() {
+  const rc = $('needsRecap'); if (!rc || rc.hidden) return 0;
+  const t = rc.querySelector('.nr-tiles'); if (!t || !t.getClientRects().length) return 0;
+  return t.getBoundingClientRect().bottom + 6;
+}
 function placePopup(el, top, want) {
   if (!el) return;
   const b = rowSafeBand();
@@ -1060,12 +1066,15 @@ function placePopup(el, top, want) {
   /* R86 (Nova #1): …and under the LAST visible row and the end-of-list line, so no cell of any row is covered (at least ~220 px of list stay on screen; a draft deeper than that scrolls) */
   const rws = document.querySelectorAll('#rows tr[data-key]'); if (rws.length) top = Math.max(top, rws[rws.length - 1].getBoundingClientRect().bottom + 4);
   const en = $('needsEnd'); if (en && !en.hidden) top = Math.max(top, en.getBoundingClientRect().bottom + 4);
-  { const ut = $('needsUndoToast'); if (ut && !ut.hidden && ut.style.position === 'fixed' && el !== ut) top = Math.max(top, ut.getBoundingClientRect().bottom + 6); } /* R87: a list opens UNDER the live undo toast, never on it */
-  top = Math.min(top, Math.max(60, innerHeight - 236));
+  let floor = summaryBottom(); /* R88: the floor — under the rows, the end line, the summary tiles and a live toast; the viewport clamp below never goes above it */
+  if (rws.length) floor = Math.max(floor, rws[rws.length - 1].getBoundingClientRect().bottom + 4);
+  if (en && !en.hidden) floor = Math.max(floor, en.getBoundingClientRect().bottom + 4);
+  { const ut = $('needsUndoToast'); if (ut && !ut.hidden && ut.style.position === 'fixed' && el !== ut) floor = Math.max(floor, ut.getBoundingClientRect().bottom + 6); } /* R87: a list opens UNDER the live undo toast, never on it */
+  top = Math.max(floor, Math.min(top, Math.max(60, innerHeight - 190)));
   if (!b || b.r - b.l < 320) { ['position', 'top', 'left', 'width', 'maxHeight', 'overflowY'].forEach(k => { el.style[k] = ''; }); el.style.insetInline = ''; return; }
   const w = Math.min(want, b.r - b.l - 16);
   el.style.position = 'fixed'; el.style.top = Math.round(top) + 'px'; el.style.insetInline = 'auto'; el.style.left = Math.round(b.l + 8) + 'px'; el.style.width = Math.round(w) + 'px';
-  el.style.maxHeight = Math.max(200, innerHeight - top - 16) + 'px'; el.style.overflowY = 'auto';
+  el.style.maxHeight = Math.max(96, innerHeight - top - 8) + 'px'; el.style.overflowY = 'auto';
 }
 function placeSearchDropdown() { const sb = $('needsSearchBox'), dd = $('needsSearchDropdown'); if (sb && dd && !dd.hidden) placePopup(dd, sb.getBoundingClientRect().bottom + 4, 900); }
 
@@ -1165,9 +1174,9 @@ function addOrIncrementItem(candidate) {
       allocations: [],
       unallocated: memoQty || 1
     };
-    items.unshift(newItem);
+    items.push(newItem); /* R88 (Nova #5): a new line goes UNDER the existing ones, so no existing row moves */
     working.removedKeys = working.removedKeys.filter(k => k !== newItem.key);
-    working.addedItems = [newItem, ...working.addedItems.filter(a => a.key !== newItem.key)];
+    working.addedItems = [...working.addedItems.filter(a => a.key !== newItem.key), newItem];
     working.qtyOverrides[newItem.key] = newItem.qty;
     if (memoQty) { removedQtyMemo.delete(newItem.key); removedQtyMemo.delete('n:' + normName); }
     saveWorking();
@@ -1177,8 +1186,7 @@ function addOrIncrementItem(candidate) {
     newlyAddedTimer = setTimeout(() => { newlyAddedKey = ''; renderKeep(); }, 4500);
     if (stockChipFilter !== 'all') stockChipFilter = 'all';
     render();
-    const wrap = $('needsTableWrap');
-    if (wrap) wrap.scrollTop = 0;
+    { const nr = $('rows')?.querySelector(`tr[data-key="${CSS.escape(newItem.key)}"]`); if (nr && nr.scrollIntoView) nr.scrollIntoView({ block: 'nearest' }); } /* R88: only when it is out of view; nothing moves otherwise */
     if (memoQty) showNoteToast(`اتضاف ${newItem.name} ×${fmt(memoQty)} — نفس كميته قبل ما اتشال`);
   }
 
@@ -1233,6 +1241,7 @@ function toastTop() {
   const rws = document.querySelectorAll('#rows tr[data-key]'); if (rws.length) top = rws[rws.length - 1].getBoundingClientRect().bottom + 4;
   else { const hd = document.querySelector('#needsTableWrap thead'); top = hd ? hd.getBoundingClientRect().bottom + 4 : 120; }
   const en = $('needsEnd'); if (en && !en.hidden) top = Math.max(top, en.getBoundingClientRect().bottom + 4);
+  top = Math.max(top, summaryBottom());
   return Math.min(top, Math.max(60, innerHeight - 88));
 }
 /* the full name stays: 14 px on two lines, or 12.5 px on three when it is long — never an ellipsis */
@@ -1317,7 +1326,7 @@ function undoLastRemoval() {
 
   working.removedKeys = working.removedKeys.filter(k => k !== restored.key);
   working.qtyOverrides[restored.key] = oldQty;
-  if (wasAdded) working.addedItems = [restored, ...working.addedItems.filter(a => a.key !== restored.key)];
+  if (wasAdded) working.addedItems = [...working.addedItems.filter(a => a.key !== restored.key), restored];
   saveWorking();
 
   renderKeep();
@@ -1570,10 +1579,31 @@ function renderOffersDialog(item, rows) {
 }
 
 /* R87 (Nova #6): when the live offers cannot be read, «قارن» still shows what is known for THIS item (its saved purchase price and supplier) — or says plainly that nothing is known for it; never one generic error */
+/* R88 (Nova #2): the last saved purchase of this item — price + the supplier it was bought from + the date, from the saved receipts; else the price on the line, saying plainly when the supplier is not recorded */
+function lastPurchaseOf(item) {
+  try {
+    const rec = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]');
+    const nm = normSearch(item.name);
+    let best = null;
+    (Array.isArray(rec) ? rec : []).forEach(r => {
+      if (!r || r.pending || !Array.isArray(r.lines)) return;
+      const ts = Date.parse(r.at || r.date || '') || 0;
+      r.lines.forEach(l => {
+        if (!l) return;
+        const hit = (l.key != null && String(l.key) === String(item.key)) || (l.code && item.code && String(l.code) === String(item.code)) || (l.name && normSearch(l.name) === nm);
+        const c = numberOrNull(l.invoiceCost ?? l.cost);
+        if (hit && c !== null && c > 0 && (!best || ts >= best.ts)) best = { price: c, supplier: r.supplier ? String(r.supplier) : '', ts, date: r.date || (ts ? new Date(ts).toISOString().slice(0, 10) : '') };
+      });
+    });
+    return best;
+  } catch { return null; }
+}
 function renderOffersFallback(item) {
-  const p = itemPriceNumber(item), sup = itemSupplierLabel(item);
+  const lp = lastPurchaseOf(item), p = lp ? lp.price : itemPriceNumber(item);
+  let sup = lp ? lp.supplier : itemSupplierLabel(item); if (sup === '—') sup = '';
+  const date = lp && lp.date ? lp.date : '';
   const known = p !== null
-    ? `<div class="of-fallback"><b>سعر الشراء المعروف: ${fmtMoney(p)} ج.م</b><span>${sup && sup !== '—' ? 'المورد: ' + esc(sup) + ' · ' : ''}من بيانات الطلب المحفوظة، مش عرض حي من المورد.</span></div>`
+    ? `<div class="of-fallback"><b>آخر سعر شراء محفوظ: ${fmtMoney(p)} ج.م</b><span class="of-sup">${sup ? 'المورد: <strong dir="auto">' + esc(sup) + '</strong>' : 'المورد مش متسجل'}${date ? ' · بتاريخ ' + esc(date) : ''}</span><span>${lp ? 'من فاتورة استلام محفوظة' : 'من بيانات الطلب المحفوظة'} — مش عرض حي من المورد.</span></div>`
     : `<div class="of-fallback"><b>مفيش سعر معروف للصنف ده</b><span>مفيش بيانات أسعار ليه دلوقتي، لا حية ولا محفوظة. اكتب السعر بنفسك أو جرّب «قارن» تاني بعد شوية.</span></div>`;
   $('offerRows').innerHTML = '<p class="warning" role="status">عروض الموردين الحية مش بتتقرا دلوقتي؛ الكميات ما اتغيرتش.</p>' + known;
 }
@@ -1949,10 +1979,7 @@ function showTab(name, { push = true, focus = false } = {}) {
   if (mainEl) { recapEl = document.createElement('section'); recapEl.id = 'needsRecap'; recapEl.className = 'needs-recap'; recapEl.setAttribute('aria-label', 'ملخص الطلب'); recapEl.hidden = true; mainEl.appendChild(recapEl); }
   const fitRecap = () => {
     if (!recapEl || recapEl.hidden) return;
-    recapEl.style.minHeight = '';
-    if (innerWidth < 1200) return;
-    const top = recapEl.getBoundingClientRect().top + (window.pageYOffset || 0);
-    recapEl.style.minHeight = Math.max(0, Math.round(innerHeight - top - 28)) + 'px';
+    recapEl.style.minHeight = ''; /* R88 (Nova #8): the card hugs its content — no stretched empty tiles */
   };
   let fitRaf = 0; const fitSoon = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitRecap); };
   window.addEventListener('resize', fitSoon);

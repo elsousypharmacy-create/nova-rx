@@ -175,15 +175,15 @@ if (run(1)) { /* ---- R83: orders screen, real mouse ---- */
   const near = (a, b, t) => a.every((v, i) => Math.abs(v - b[i]) <= t);
 
   const dg = s => Number(String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g, '')) || 0;
-  const qFirst = () => inF(() => { const e = document.querySelector('#rows tr[data-key] [data-qty-val]'); const r = document.querySelector('#rows tr[data-key]'); return e ? { q: e.textContent.trim(), name: r.innerText.replace(/\s+/g, ' ').slice(0, 40) } : null; }).then(o => o && { q: dg(o.q), name: o.name });
+  const qFirst = () => inF(() => { const e = document.querySelector('#rows tr[data-key]:last-child [data-qty-val]'); const r = document.querySelector('#rows tr[data-key]:last-child'); return e ? { q: e.textContent.trim(), name: r.innerText.replace(/\s+/g, ' ').slice(0, 40) } : null; }).then(o => o && { q: dg(o.q), name: o.name }); /* R88: a new line is appended, so «first» means the LAST row now */
   const rowsN = () => inF(() => document.querySelectorAll('#rows tr[data-key]').length);
   const addBySearch = async (q) => { await fclick('#needsSearchInput'); await page.keyboard.type(q, { delay: 20 }); await sleep(700); await page.keyboard.press('Enter'); await sleep(900); };
   const toastState = () => inF(() => { const t = document.getElementById('needsUndoToast'); const b = document.getElementById('needsUndoBar'); const l = document.getElementById('needsUndoLeft'); const u = document.getElementById('needsUndoBtn'); const r = t.getBoundingClientRect(); const ur = u.getBoundingClientRect(); return { hid: t.hidden, txt: document.getElementById('needsUndoText').textContent, left: l ? l.textContent : '', bar: b ? Math.round(b.getBoundingClientRect().width) : null, tw: Math.round(r.width), uh: Math.round(ur.height), note: t.classList.contains('is-note') }; });
   /* ================= item 1: undo window + countdown ================= */
   await addBySearch('بانادول');
-  await fclick('#rows tr[data-key] [data-qty-val]'); await sleep(300); await page.keyboard.type('20'); await page.keyboard.press('Enter'); await sleep(600);
+  await fclick('#rows tr[data-key]:last-child [data-qty-val]'); await sleep(300); await page.keyboard.type('20'); await page.keyboard.press('Enter'); await sleep(600);
   const q20 = await qFirst(); M('first row after typing 20', q20);
-  await fclick('#rows tr[data-key] .needs-trash'); await sleep(700);
+  await fclick('#rows tr[data-key]:last-child .needs-trash'); await sleep(700);
   const t0 = await toastState(); M('toast right after delete', t0); await shotN('83-1-toast');
   atk(0, 'toast: «' + t0.txt + '» with «' + t0.left + '» and a time bar (' + t0.bar + ' px of ' + t0.tw + '), undo button ' + t0.uh + ' px high', !t0.hid && /×\s*(20|٢٠)/.test(t0.txt) && /باقي/.test(t0.left) && t0.bar > 0 && t0.uh >= 44, JSON.stringify(t0));
   await sleep(7300);
@@ -192,19 +192,19 @@ if (run(1)) { /* ---- R83: orders screen, real mouse ---- */
   const b8 = await qFirst();
   atk(0, 'delete, wait 8 s (toast: «' + t8.left + '»), Ctrl+Z brings the row back with the same quantity (' + (b8 && b8.q) + ')', !t8.hid && b8 && b8.q === 20 && /بانادول/.test(b8.name), JSON.stringify([t8, b8]));
   /* focus on the app page around the frame (e.g. the cashier clicked its bar): Ctrl+Z still works */
-  await fclick('#rows tr[data-key] .needs-trash'); await sleep(600);
+  await fclick('#rows tr[data-key]:last-child .needs-trash'); await sleep(600);
   await ev(`const a=document.activeElement; if(a&&a.blur) a.blur(); document.body.focus(); return document.activeElement.tagName`);
   await sleep(7000); await page.keyboard.press('Control+z'); await sleep(700);
   const bp = await qFirst();
   atk(0, 'focus on the app page (not inside the frame): Ctrl+Z after 8 s still restores (' + (bp && bp.q) + ')', bp && bp.q === 20 && /بانادول/.test(bp.name), JSON.stringify(bp));
   /* the button lives as long as the shortcut */
-  await fclick('#rows tr[data-key] .needs-trash'); await sleep(10600);
+  await fclick('#rows tr[data-key]:last-child .needs-trash'); await sleep(10600);
   const t10 = await toastState();
   await fclick('#needsUndoBtn'); await sleep(700);
   const b10 = await qFirst();
   atk(0, 'the «تراجع» button still works 10.6 s after the delete (toast up: ' + !t10.hid + ', «' + t10.left + '»), quantity ' + (b10 && b10.q), !t10.hid && b10 && b10.q === 20, JSON.stringify([t10, b10]));
   /* ================= item 2: add the same item again after the undo window ended ================= */
-  await fclick('#rows tr[data-key] .needs-trash'); await sleep(20700);
+  await fclick('#rows tr[data-key]:last-child .needs-trash'); await sleep(20700);
   const gone = await toastState();
   const n0 = await rowsN();
   await addBySearch('بانادول');

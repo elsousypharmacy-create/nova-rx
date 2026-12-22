@@ -1777,3 +1777,25 @@ html[data-nx-page=purchases] .needs-table thead th:not(#nx0):not(#nx1){font-size
 .of-fallback{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin-top:8px;border:1px solid #3a4654;border-radius:10px;background:#12171e;font-size:14px}
 .of-fallback b{font-size:16px}
 html[data-nova-theme=light][data-nx-page=purchases] .of-fallback{background:#f5f5f7!important;border-color:#d5dbe2!important}
+
+/* ===== R88 (Nova verdict on fb87r1218) ===== */
+/* 3. every text of the search list ≥ 14 px with a clear contrast */
+html[data-nx-page=purchases] .needs-dd-stk:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-dd-enter:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-dd-hint:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-dd-empty small:not(#nx0):not(#nx1){font-size:14px!important;line-height:1.5}
+html[data-nx-page=purchases] .needs-dd-stk:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-dd-enter:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-dd-hint:not(#nx0):not(#nx1){color:#d3e1ee!important}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-stk:not(#nx0):not(#nx1),html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-enter:not(#nx0):not(#nx1){color:#1f3a50!important;font-weight:700}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-hint:not(#nx0):not(#nx1){color:#2a3744!important;font-weight:600}
+html[data-nx-page=purchases] .needs-dd-hint:not(#nx0):not(#nx1){padding:10px 14px}
+/* 6/8. the three summary tiles are compact (not stretched); the card hugs its content */
+@media (min-width:1200px){
+  .needs-recap .nr-tiles{flex:none!important;min-height:0!important;max-height:none!important}
+  .needs-recap .nr-tiles>div{padding:8px 6px}
+  .needs-recap .nr-tiles b{font-size:clamp(28px,2.2vw,38px)!important}
+  .needs-recap{justify-content:flex-start!important}
+}
+.of-fallback .of-sup{font-weight:600}
+
+/* 3. the «أضفه برضه» button of the Enter warning reads clearly (white on a deeper amber); no text under 14 px anywhere on the screen */
+.needs-dd-warn .needs-dd-wadd{background:#a14b00!important;border-color:#7a3900!important;color:#fff!important}
+html[data-nx-page=purchases] #needsOptsSum:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-formula:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-cmp:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-cmp *:not(#nx0):not(#nx1){font-size:14px!important}
+html[data-nx-page=purchases] .pur-hist-ws p:not(#nx0):not(#nx1),html[data-nx-page=purchases] .pur-hist-empty p:not(#nx0):not(#nx1){font-size:14px!important}
+html[data-nx-page=purchases] .pur-hist-empty p:not(#nx0):not(#nx1),html[data-nx-page=purchases] [class*=pur-hist] p:not(#nx0):not(#nx1){font-size:14px!important}
