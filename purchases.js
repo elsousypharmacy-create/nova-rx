@@ -1034,6 +1034,25 @@ function closeDropdown() {
   activeSuggIdx = 0;
 }
 
+let pressInRows = false; /* R84: the press began on a row button (the row re-renders on click, so the target is gone when the click bubbles) */
+/* R84 (Nova #1): a popup never sits on the row buttons. The first row tells where its buttons are (the +/− on one side, «قارن»/حذف on the other); a popup opens in the band between them */
+function rowSafeBand() {
+  const row = document.querySelector('#rows tr[data-key]'); if (!row) return null;
+  const rr = row.getBoundingClientRect(); if (!rr.width) return null;
+  const mid = rr.left + rr.width / 2; let l = rr.left, r = rr.right;
+  row.querySelectorAll('button, input').forEach(b => { const q = b.getBoundingClientRect(); if (!q.width) return; if (q.left + q.width / 2 < mid) l = Math.max(l, q.right); else r = Math.min(r, q.left); });
+  return { l, r };
+}
+function placePopup(el, top, want) {
+  if (!el) return;
+  const b = rowSafeBand();
+  if (!b || b.r - b.l < 320) { ['position', 'top', 'left', 'width', 'maxHeight', 'overflowY'].forEach(k => { el.style[k] = ''; }); el.style.insetInline = ''; return; }
+  const w = Math.min(want, b.r - b.l - 16);
+  el.style.position = 'fixed'; el.style.top = Math.round(top) + 'px'; el.style.insetInline = 'auto'; el.style.left = Math.round(b.l + 8) + 'px'; el.style.width = Math.round(w) + 'px';
+  el.style.maxHeight = Math.max(200, innerHeight - top - 16) + 'px'; el.style.overflowY = 'auto';
+}
+function placeSearchDropdown() { const sb = $('needsSearchBox'), dd = $('needsSearchDropdown'); if (sb && dd && !dd.hidden) placePopup(dd, sb.getBoundingClientRect().bottom + 4, 900); }
+
 function renderDropdown() {
   const dd = $('needsSearchDropdown');
   const inp = $('needsSearchInput');
@@ -1042,7 +1061,7 @@ function renderDropdown() {
     const q0 = inp.value.trim();
     if (q0) { /* R82 (Nova #4): an unknown search (a phone number, a typo) answers — message + a clear action, never silence */
       dd.innerHTML = `<div class="needs-dd-empty" role="status"><b dir="auto">مفيش نتائج لـ «${esc(q0)}»</b><small>جرّب اسم الصنف أو الباركود، أو امسح البحث وابدأ من جديد.</small><button type="button" class="needs-dd-clear" data-sugg-clear>مسح البحث</button></div>`;
-      dd.hidden = false; inp.setAttribute('aria-expanded', 'true');
+      dd.hidden = false; inp.setAttribute('aria-expanded', 'true'); placeSearchDropdown();
       return;
     }
     dd.hidden = true;
@@ -1066,6 +1085,7 @@ function renderDropdown() {
     + `<div class="needs-dd-hint">↑ ↓ للاختيار · Enter يضيفه بكمية 1 · Esc يقفل</div>`;
   dd.hidden = false;
   inp.setAttribute('aria-expanded', 'true');
+  placeSearchDropdown();
 }
 
 function updateSuggestions(query) {
@@ -1829,11 +1849,11 @@ function showTab(name, { push = true, focus = false } = {}) {
   label();
   try { const mo = new MutationObserver(label); ['inlineSupplierText', 'tileFilterSummary'].forEach(id => { const n = $(id); if (n) mo.observe(n, { childList: true, characterData: true, subtree: true }); }); } catch { /* the label refreshes on open */ }
   const cs = $('coverageSelect'); if (cs) cs.addEventListener('change', label);
-  const setOpen = on => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); wrap.classList.toggle('open', on); if (on) label(); };
+  const setOpen = on => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); wrap.classList.toggle('open', on); if (on) { label(); placePopup(panel, btn.getBoundingClientRect().bottom + 6, 320); } };
   window.__purOptsToggle = on => setOpen(on === undefined ? panel.hidden : !!on);
   btn.addEventListener('click', () => setOpen(panel.hidden));
   panel.addEventListener('click', e => { if (e.target.closest('button.needs-tile')) setTimeout(() => setOpen(false), 0); });
-  document.addEventListener('click', e => { if (!panel.hidden && !wrap.contains(e.target)) setOpen(false); }, true);
+  document.addEventListener('click', e => { if (!panel.hidden && !wrap.contains(e.target) && !pressInRows && !(e.target.closest && e.target.closest('#rows button, #rows input'))) setOpen(false); }, true); /* R84: row buttons answer while «خيارات» stays open */
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
 })();
 
@@ -1848,13 +1868,10 @@ function showTab(name, { push = true, focus = false } = {}) {
     why = document.createElement('div'); why.id = 'prepareWhy'; why.className = 'needs-why'; why.setAttribute('role', 'status'); why.setAttribute('aria-live', 'polite');
     btn.parentNode.insertBefore(why, btn);
   }
-  /* 2. the summary right under the rows (count, boxes, estimated cost) so the eye does not have to travel to the rail */
-  const wrap = $('needsTableWrap');
+  /* 2. the summary lives in the rail under the confirm (fixed place: nothing moves when a line is added or deleted) */
+  const rail = $('needsRailOpen');
   let sum = null;
-  if (wrap && wrap.parentNode) {
-    sum = document.createElement('div'); sum.id = 'needsSum'; sum.className = 'needs-sum'; sum.hidden = true;
-    wrap.parentNode.insertBefore(sum, wrap.nextSibling);
-  }
+  if (rail) { sum = document.createElement('div'); sum.id = 'needsSum'; sum.className = 'needs-sum'; sum.hidden = true; rail.appendChild(sum); }
   const sync = () => {
     const active = items.filter(i => !i.issue && Number(i.qty) > 0);
     if (why) {
@@ -1868,7 +1885,7 @@ function showTab(name, { push = true, focus = false } = {}) {
       const boxes = active.reduce((a, i) => a + (Number(i.qty) || 0), 0);
       const unk = active.filter(i => itemPriceNumber(i) === null).length;
       const cost = active.reduce((a, i) => { const p = itemPriceNumber(i); return a + (p !== null ? p * (Number(i.qty) || 0) : 0); }, 0);
-      sum.innerHTML = `<b>${fmt(active.length)} صنف</b><span>${fmt(boxes)} علبة</span>` + (cost > 0 ? `<span>تكلفة تقديرية ${fmtMoney(cost)} ج.م${unk ? ' + ' + fmt(unk) + ' بدون سعر' : ''}</span>` : (unk ? `<span>${fmt(unk)} بدون سعر</span>` : ''));
+      sum.innerHTML = `<b>${fmt(active.length)} صنف · ${fmt(boxes)} علبة</b>` + (cost > 0 ? `<span>تكلفة تقديرية ${fmtMoney(cost)} ج.م${unk ? ' + ' + fmt(unk) + ' بدون سعر' : ''}</span>` : (unk ? `<span>${fmt(unk)} بدون سعر</span>` : ''));
       sum.hidden = false;
     }
   };
@@ -1880,8 +1897,9 @@ function showTab(name, { push = true, focus = false } = {}) {
   sync();
   /* 3. the search list closes on a press outside it and on Esc from anywhere, and the focus goes back to the box */
   document.addEventListener('pointerdown', e => {
+    pressInRows = !!(e.target.closest && e.target.closest('#rows button, #rows input'));
     const dd = $('needsSearchDropdown'); if (!dd || dd.hidden) return;
-    if (e.target.closest && (e.target.closest('#needsSearchDropdown') || e.target.closest('#needsSearchBox'))) return;
+    if (e.target.closest && (e.target.closest('#needsSearchDropdown') || e.target.closest('#needsSearchBox') || e.target.closest('#rows button, #rows input'))) return; /* R84: a press on a row button keeps the list open and acts */
     closeDropdown();
   }, true);
   document.addEventListener('keydown', e => {
@@ -2102,7 +2120,7 @@ if ($('needsSearchDropdown')) {
 }
 document.addEventListener('click', e => {
   const sbox = $('needsSearchBox');
-  if (sbox && !sbox.contains(e.target) && !$('needsSearchDropdown')?.hidden) {
+  if (sbox && !sbox.contains(e.target) && !$('needsSearchDropdown')?.hidden && !pressInRows && !(e.target.closest && e.target.closest('#rows button, #rows input'))) { /* R84: row buttons act with the list open */
     closeDropdown();
   }
 });

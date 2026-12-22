@@ -1282,7 +1282,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb83r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb84r1218');
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
   (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } /* R82: the embedded receiving frame has no stamp (it sat on «استلام الفاتورة») */ var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
@@ -1350,21 +1350,74 @@
   }, true);
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();
-/* R82 (Nova, cashier audit of the orders screen): the embedded receiving frame follows the app's rail side, and its confirm button is the same size/corner as «جهّز طلبية» and says what is missing */
+/* R82–R84 (Nova, cashier audits of the orders screen): the embedded receiving frame follows the app's rail side; its confirm cluster (reason line · button · totals) is the same box as «جهّز طلبية» at ONE fixed height; the reason is ONE readable line; an unknown search answers */
 (function () {
-  var d = document, w = window, $ = function (i) { return d.getElementById(i); };
+  var d = document, w = window, $ = function (i) { return d.getElementById(i); }, CONF_Y = 340;
   if (!d.documentElement.classList.contains('nova-embed') && !/[?&]embed=/.test(w.location.search)) return;
   var st = d.createElement('style'); st.id = 'nxR82Css';
-  st.textContent = 'html.nx-rail-right .rcv-inline .rcv-side:not(#u1):not(#u2):not(#u3){padding:10px 10px 14px!important}html.nx-rail-right .rcv-inline .rcv-side #rcvOk:not(#u1):not(#u2):not(#u3){min-height:44px!important;height:44px!important;padding:0 8px!important;font:800 16px/1 Cairo,sans-serif!important;white-space:nowrap!important}html.nx-rail-right .rcv-inline .rcv-side #rcvMissing:not(#u1):not(#u2):not(#u3){display:flex!important;align-items:flex-end;justify-content:center;min-height:38px;margin:0 0 -6px;padding:0 2px;font:700 13px/1.35 Cairo,sans-serif;color:#8a5a00;text-align:center}html.nx-rail-right .rcv-inline .rcv-side #rcvMissing:empty{visibility:hidden}html .rcv-inline .rcv-side #rcvOk.is-off:not(#u1):not(#u2):not(#u3){background:#d3e1d8!important;color:#12301e!important;border:1px solid #8fae9c!important;opacity:1!important}';
+  var U = ':not(#u1):not(#u2):not(#u3)', R = 'html.nx-rail-right .rcv-inline ';
+  st.textContent = R + '.rcv-side' + U + '{padding:10px 10px 14px!important}'
+    + R + '.rcv-dlg-f' + U + '{position:fixed!important;top:var(--nx-conf-top,204px)!important;right:10px!important;left:auto!important;bottom:auto!important;width:259px!important;display:flex!important;flex-direction:column!important;gap:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;z-index:20}'
+    + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-dlg-f:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){padding:0!important;border-top:0!important;margin:0!important;gap:0!important}'
+    + R + '.rcv-dlg-f #rcvMissing' + U + '{order:1;display:flex!important;align-items:flex-end;justify-content:center;flex:none;height:20px;min-height:20px;margin:0 0 4px;padding:0;overflow:hidden;white-space:nowrap;font:700 14px/1.3 Cairo,sans-serif;color:#6b3f00;text-align:center}'
+    + R + '.rcv-dlg-f #rcvMissing:empty{visibility:hidden}'
+    + R + '.rcv-dlg-f .rcv-dlg-btns' + U + '{order:2;flex:none}'
+    + R + '.rcv-dlg-f #rcvSum' + U + '{order:3;margin-top:10px}'
+    + R + '.rcv-dlg-f #rcvMsg' + U + '{order:4;margin:0}' + R + '.rcv-dlg-f #rcvMsg:empty{display:none!important}'
+    + R + '.rcv-side #rcvOk' + U + '{min-height:44px!important;height:44px!important;padding:0 8px!important;font:800 16px/1 Cairo,sans-serif!important;white-space:nowrap!important}'
+    + 'html .rcv-inline .rcv-side #rcvOk.is-off' + U + '{background:#d3e1d8!important;color:#12301e!important;border:1px solid #8fae9c!important;opacity:1!important}'
+    + 'html .rcv-inline .rcv-nores{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;font:600 14px/1.4 Cairo,sans-serif}'
+    + 'html .rcv-inline .rcv-nores small{font-weight:500;color:#4a5866}'
+    + 'html .rcv-inline .rcv-nores button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #c5ccd6;background:#f1f3f6;color:#1d2733;font:700 14px Cairo,sans-serif;cursor:pointer}';
   (d.head || d.documentElement).appendChild(st);
-  function side() { var on = false; try { on = w.parent.document.documentElement.classList.contains('nx-rail-right'); } catch (e) { on = w.innerWidth >= 1000; } if (d.documentElement.classList.contains('nx-rail-right') !== on) d.documentElement.classList.toggle('nx-rail-right', on); }
+  function side() {
+    var on = false; try { on = w.parent.document.documentElement.classList.contains('nx-rail-right'); } catch (e) { on = w.innerWidth >= 1000; }
+    if (d.documentElement.classList.contains('nx-rail-right') !== on) d.documentElement.classList.toggle('nx-rail-right', on);
+    var top = 0; try { var fe = w.frameElement; if (fe) top = fe.getBoundingClientRect().top; } catch (e) { top = 0; }
+    d.documentElement.style.setProperty('--nx-conf-top', Math.round(CONF_Y - top - 24) + 'px');
+  }
+  /* one short line: «ناقص: المورد، الفاتورة (و2 كمان)» — the tooltip carries the full list */
+  var SHORT = { 'صنف واحد على الأقل': 'صنف', 'رقم الفاتورة': 'الفاتورة' };
+  function shorten(t) {
+    var parts = (t || '').replace(/^ناقص:\s*/, '').split('،').map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!parts.length) return t || '';
+    parts = parts.map(function (x) { return SHORT[x] || x; });
+    return 'ناقص: ' + parts.slice(0, 2).join('، ') + (parts.length > 2 ? ' (و' + (parts.length - 2) + ' كمان)' : '');
+  }
+  var busy = false;
+  function fixMissing() {
+    var mi = $('rcvMissing'); if (!mi || busy) return;
+    var cur = mi.textContent || '', full = mi.getAttribute('data-full');
+    if (cur && cur !== mi.getAttribute('data-short')) { full = cur; mi.setAttribute('data-full', cur); var sh = shorten(cur); mi.setAttribute('data-short', sh); busy = true; mi.textContent = sh; busy = false; }
+    mi.title = full || '';
+  }
   function label() {
-    /* R83: the button stays ONE short line («استلام الفاتورة»); the reason is the line right above it (#rcvMissing) and the tooltip */
+    /* the button stays ONE short line («استلام الفاتورة»); the reason is the line right above it (#rcvMissing) and the tooltip */
     var ok = $('rcvOk'); if (!ok || !ok.closest('.rcv-inline')) return;
     var cur = ok.textContent || ''; if (!/^استلام الفاتورة/.test(cur)) return;
-    var mi = $('rcvMissing'), why = mi ? (mi.textContent || '').trim() : '', off = ok.classList.contains('is-off') && why, t = 'استلام الفاتورة';
+    var mi = $('rcvMissing'), why = mi ? (mi.getAttribute('data-full') || mi.textContent || '').trim() : '', off = ok.classList.contains('is-off') && why, t = 'استلام الفاتورة';
     if (cur !== t) ok.textContent = t;
     var tip = off ? t + ' — ' + why : t; if (ok.title !== tip) { ok.title = tip; ok.setAttribute('aria-label', tip); }
   }
-  side(); w.addEventListener('resize', side); setInterval(function () { side(); label(); }, 400);
+  /* R84 (Nova #3): the scan box answers an unknown name/number — «مفيش نتائج» + «مسح البحث» */
+  function scanNoRes() {
+    var scan = $('rcvScan'), sug = $('rcvScanSug'); if (!scan || !sug) return;
+    var q = scan.value.trim();
+    if (!q) { if (sug.querySelector('.rcv-nores')) { sug.hidden = true; sug.innerHTML = ''; } return; }
+    if (sug.hidden || !sug.innerHTML) {
+      sug.innerHTML = '<div class="rcv-nores" role="status"><b dir="auto"></b><small>جرّب اسم الصنف أو الباركود، أو امسح البحث وابدأ من جديد.</small><button type="button" data-sclear>مسح البحث</button></div>';
+      sug.querySelector('b').textContent = 'مفيش نتائج لـ «' + q + '»'; sug.hidden = false;
+    }
+  }
+  function wireScan() {
+    var scan = $('rcvScan'), sug = $('rcvScanSug'); if (!scan || !sug || scan.getAttribute('data-r84')) return;
+    scan.setAttribute('data-r84', '1');
+    scan.addEventListener('input', scanNoRes);
+    scan.addEventListener('keydown', function (e) { if (e.key === 'Enter') setTimeout(scanNoRes, 0); else if (e.key === 'Escape' && !sug.hidden) { sug.hidden = true; } });
+    sug.addEventListener('mousedown', function (e) { if (e.target.closest('[data-sclear]')) { e.preventDefault(); scan.value = ''; sug.hidden = true; sug.innerHTML = ''; scan.focus(); } });
+    d.addEventListener('pointerdown', function (e) { if (!sug.hidden && !(e.target.closest && (e.target.closest('#rcvScanSug') || e.target.closest('#rcvScan')))) sug.hidden = true; }, true);
+  }
+  function tick() { side(); wireScan(); fixMissing(); label(); }
+  side(); w.addEventListener('resize', side); setInterval(tick, 400);
+  try { new MutationObserver(function () { fixMissing(); }).observe(d.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) { /* the 400 ms tick repairs it */ }
 })();

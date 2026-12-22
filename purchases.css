@@ -1672,3 +1672,24 @@ html[data-nx-page=purchases] .needs-rail-open>#prepareOrderBtn:not(#nx0):not(#nx
 .needs-sum[hidden]{display:none}
 .needs-sum b{font-weight:800;color:#0a4d6e}
 .needs-sum span{color:#3b4754}
+
+/* ===== R84 (Nova's third cashier audit of the orders screen) ===== */
+/* the confirm cluster (reason line · button · summary) sits at ONE fixed height on all three tabs, close to the rows and the search; it is the same box in «طلب», «استلام» and «سجل الفواتير» */
+@media (min-width:1200px){
+  html[data-nx-page=purchases]{--nx-conf-y:340px}
+  html.needs-same #prepareOrderBtn:not(#nx0):not(#nx1){position:fixed!important;top:var(--nx-conf-y)!important;right:10px!important;left:auto!important;bottom:auto!important;width:259px!important;height:44px!important;margin:0!important;z-index:25}
+  html.needs-same .needs-rail-open>.needs-why:not(#nx0){position:fixed!important;top:calc(var(--nx-conf-y) - 24px)!important;right:10px;width:259px;height:20px;min-height:20px;margin:0!important;white-space:nowrap;overflow:hidden}
+  html.needs-same .needs-rail-open>.needs-sum:not(#nx0){position:fixed;top:calc(var(--nx-conf-y) + 54px);right:10px;width:259px;display:block;z-index:24}
+  html.pur-shell .pur-corner:not([hidden]){top:calc(var(--nx-conf-y) - 24px)!important;bottom:auto!important;gap:4px}
+  html.pur-shell .pur-corner .needs-why{height:20px;white-space:nowrap}
+  /* the work area hugs its rows (no tall empty card/page under one row) */
+  html[data-nx-page=purchases] #needsMain:not(#nx0):not(#nx1){align-self:flex-start;height:auto;min-height:0;grid-template-rows:auto auto;padding-bottom:14px!important}
+  html[data-nx-page=purchases] #needsMain>.needs-tw:not(#nx0):not(#nx1){max-height:calc(100vh - 136px)}
+  .needs-toast{position:fixed;left:0;right:280px;margin:0 auto;width:max-content;max-width:calc(100vw - 340px);transform:none;bottom:16px;z-index:40}
+}
+.needs-why{font-size:14px;color:#6b3f00}
+html[data-nova-theme=dark] .needs-why{color:#f5cf86}
+.needs-sum{display:block;padding:8px 10px;min-height:0;border-radius:12px;line-height:1.45}
+.needs-sum b{display:block;font-size:15px}
+.needs-sum span{display:block;font-size:13px}
+.needs-sum[hidden]{display:none!important}
