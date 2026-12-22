@@ -1196,7 +1196,7 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb80r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb81r1218');
 (function () { function mk() { if (!d.body) return; var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
@@ -1249,5 +1249,13 @@ tick(); setInterval(tick, 1000);
 new MutationObserver(soon).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-active-page', 'data-shift-state'] });
 window.addEventListener('storage', soon); window.addEventListener('nova:shift-changed', soon);
 }
+d.addEventListener('click', function (e) {
+var c = e.target && e.target.closest && e.target.closest('[data-ret-chip]'); if (!c) return; var r = $('novaRetReason'); if (!r) return;
+e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault();
+var cur = r.value.trim(), pt = c.textContent.trim(), isP = [].some.call(d.querySelectorAll('[data-ret-chip]'), function (x) { return x.textContent.trim() === cur; });
+if (!cur || isP) r.value = pt; else if (cur.indexOf(pt) < 0) r.value = (cur + ' — ' + pt).slice(0, r.maxLength > 0 ? r.maxLength : 200);
+var m = $('novaRetMsg'); if (m) m.textContent = ''; r.dispatchEvent(new Event('input', { bubbles: true })); r.focus();
+[].forEach.call(d.querySelectorAll('[data-ret-chip]'), function (x) { x.setAttribute('aria-pressed', String(x.textContent.trim() === r.value.trim())); });
+}, true);
 if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })();
