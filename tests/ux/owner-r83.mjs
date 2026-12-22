@@ -204,7 +204,7 @@ if (run(1)) { /* ---- R83: orders screen, real mouse ---- */
   const b10 = await qFirst();
   atk(0, 'the «تراجع» button still works 10.6 s after the delete (toast up: ' + !t10.hid + ', «' + t10.left + '»), quantity ' + (b10 && b10.q), !t10.hid && b10 && b10.q === 20, JSON.stringify([t10, b10]));
   /* ================= item 2: add the same item again after the undo window ended ================= */
-  await fclick('#rows tr[data-key] .needs-trash'); await sleep(12900);
+  await fclick('#rows tr[data-key] .needs-trash'); await sleep(20700);
   const gone = await toastState();
   const n0 = await rowsN();
   await addBySearch('بانادول');
@@ -226,7 +226,7 @@ if (run(1)) { /* ---- R83: orders screen, real mouse ---- */
   atk(4, 'search list open (' + ddOpen + '), row buttons it covers: [' + ddCov.join(', ') + '] — Esc closes it (' + ddEsc + ') and the focus is back in the box (' + ddFocus + ')', ddOpen && ddEsc && ddFocus === 'needsSearchInput', JSON.stringify([ddOpen, ddCov, ddEsc, ddFocus]));
   await page.keyboard.press('Control+a'); await page.keyboard.type('با', { delay: 25 }); await sleep(800);
   const oc = await inF(() => !document.getElementById('needsSearchDropdown').hidden);
-  await page.mouse.click(1000, 800 > (await ev('return innerHeight')) - 40 ? (await ev('return innerHeight')) - 160 : 700); await sleep(400);
+  await page.mouse.click((await ev('return innerWidth')) - 60, (await ev('return innerHeight')) - 160); await sleep(400); /* R87: a list may now sit under a live toast, so the outside press goes to the rail */
   const ddOut = await inF(() => document.getElementById('needsSearchDropdown').hidden);
   atk(4, 'search list closes on a press outside it (opened: ' + oc + ', closed: ' + ddOut + ')', oc && ddOut);
   await inF(() => { const i = document.getElementById('needsSearchInput'); i.value = ''; document.getElementById('needsSearchClear').hidden = true; });

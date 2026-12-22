@@ -738,7 +738,7 @@ function renderKeep() {
   const top = wrap ? wrap.scrollTop : 0;
   render();
   if (wrap) wrap.scrollTop = top;
-  replacePopups(); placeUndoToast();
+  placeUndoToast(); replacePopups();
 }
 
 /* ---- Stock fetch & ONE PIN flow (PERF-05 preserved) ---- */
@@ -1060,6 +1060,7 @@ function placePopup(el, top, want) {
   /* R86 (Nova #1): …and under the LAST visible row and the end-of-list line, so no cell of any row is covered (at least ~220 px of list stay on screen; a draft deeper than that scrolls) */
   const rws = document.querySelectorAll('#rows tr[data-key]'); if (rws.length) top = Math.max(top, rws[rws.length - 1].getBoundingClientRect().bottom + 4);
   const en = $('needsEnd'); if (en && !en.hidden) top = Math.max(top, en.getBoundingClientRect().bottom + 4);
+  { const ut = $('needsUndoToast'); if (ut && !ut.hidden && ut.style.position === 'fixed' && el !== ut) top = Math.max(top, ut.getBoundingClientRect().bottom + 6); } /* R87: a list opens UNDER the live undo toast, never on it */
   top = Math.min(top, Math.max(60, innerHeight - 236));
   if (!b || b.r - b.l < 320) { ['position', 'top', 'left', 'width', 'maxHeight', 'overflowY'].forEach(k => { el.style[k] = ''; }); el.style.insetInline = ''; return; }
   const w = Math.min(want, b.r - b.l - 16);
@@ -1098,11 +1099,11 @@ function renderDropdown() {
       + `<b dir="auto">${esc(c.name)}</b>`
       + `<small class="needs-dd-stk">الرصيد <span class="${stkCls}">${stk !== null ? fmt(stk) : '—'}</span></small>`
       + `<span class="needs-dd-pr">${pr !== null ? fmtMoney(pr) + ' ج.م' : '—'}</span>`
-      + `${on ? '<small class="needs-dd-enter" aria-hidden="true">↵ Enter</small>' : ''}`
+      + `${on ? `<small class="needs-dd-enter" aria-hidden="true">${riskyReason(c) ? (warnKey === c.key ? '↵ Enter يضيفه' : '↵ Enter ينبّه') : '↵ Enter يضيفه'}</small>` : ''}`
       + `<button type="button" class="needs-dd-add" data-sugg-add="${idx}" tabindex="-1">+ ضيف</button>`
       + `</div>`;
   }).join('')
-    + `<div class="needs-dd-hint">↑ ↓ للاختيار · Enter يضيفه بكمية 1 · Esc يقفل</div>`;
+    + `<div class="needs-dd-hint">${(() => { const ac = currentSuggestions[activeSuggIdx]; const why = ac ? riskyReason(ac) : ''; return !why ? '↑ ↓ للاختيار · Enter يضيفه بكمية 1 · Esc يقفل' : warnKey === ac.key ? 'Enter تاني يضيفه · Esc يلغي' : '↑ ↓ للاختيار · الصنف ده ' + why + ': Enter ينبّه الأول، وEnter التاني يضيفه · Esc يقفل'; })()}</div>`;
   dd.hidden = false;
   inp.setAttribute('aria-expanded', 'true');
   placeSearchDropdown();
@@ -1191,7 +1192,7 @@ function addOrIncrementItem(candidate) {
 }
 
 /* ---- Delete & 5s Undo Toast ---- */
-const UNDO_MS = 12000; /* R83: Ctrl+Z and «تراجع» live this long (≥ 10 s) and the toast shows the time left */
+const UNDO_MS = 20000; /* R83: Ctrl+Z and «تراجع» live this long (≥ 10 s) and the toast shows the time left */
 let undoDeadline = 0, undoTick = null;
 const removedQtyMemo = new Map(); /* R83: the quantity a deleted line had, so adding the same item again by search brings it back with that quantity */
 function undoUi() {
@@ -1218,24 +1219,28 @@ function placeUndoToast() {
   const wrap = $('needsTableWrap'); const hd = wrap && wrap.querySelector('thead');
   const clear = () => ['position', 'top', 'left', 'right', 'bottom', 'transform', 'maxWidth', 'width', 'margin'].forEach(k => { t.style[k] = ''; });
   if (!wrap || !hd || innerWidth < 1200) { clear(); return; }
-  const h = hd.getBoundingClientRect(), w = wrap.getBoundingClientRect();
-  let lim = w.right; hd.querySelectorAll('th').forEach(th => { if (!th.textContent.trim()) return; const r = document.createRange(); r.selectNodeContents(th); const q = r.getBoundingClientRect(); if (q.width && q.left < lim) lim = q.left; });
-  const ly = lastUndo && lastUndo.y;
-  const far = ly != null && ly > h.bottom + 250;
-  /* R86 (Nova #6): ONE width for every name (the empty header part, capped at 460) and one height; the full name wraps inside it, «تراجع» never moves */
-  t.style.position = 'fixed'; t.style.right = 'auto'; t.style.bottom = 'auto'; t.style.transform = 'none'; t.style.margin = '0'; t.style.maxWidth = 'none'; t.style.width = '400px';
+  const w = wrap.getBoundingClientRect();
+  /* R87 (Nova #1/#5): the toast covers NO cell and NOT the header row: it sits right UNDER the last row (and the end-of-list line), one fixed size (460 × 76), «تراجع» at its left end under the «حذف» that was pressed */
+  t.style.position = 'fixed'; t.style.right = 'auto'; t.style.bottom = 'auto'; t.style.transform = 'none'; t.style.margin = '0'; t.style.maxWidth = 'none'; t.style.width = '460px';
   fitToastText();
-  /* «تراجع» is the left end of the toast and sits right above the «حذف» that was pressed (same x) */
   const tx = lastUndo && lastUndo.x != null ? lastUndo.x - 40 : w.left + 8;
-  t.style.left = Math.round(Math.max(w.left + 8, Math.min(tx, w.right - 408))) + 'px';
-  t.style.top = Math.round(far ? Math.max(h.bottom, ly - 26) : h.top - 9) + 'px';
+  t.style.left = Math.round(Math.max(w.left + 8, Math.min(tx, w.right - 468))) + 'px';
+  t.style.top = Math.round(toastTop()) + 'px';
+}
+/* where the toast sits: under the last row and the end line, never lower than the screen allows */
+function toastTop() {
+  let top = 0;
+  const rws = document.querySelectorAll('#rows tr[data-key]'); if (rws.length) top = rws[rws.length - 1].getBoundingClientRect().bottom + 4;
+  else { const hd = document.querySelector('#needsTableWrap thead'); top = hd ? hd.getBoundingClientRect().bottom + 4 : 120; }
+  const en = $('needsEnd'); if (en && !en.hidden) top = Math.max(top, en.getBoundingClientRect().bottom + 4);
+  return Math.min(top, Math.max(60, innerHeight - 88));
 }
 /* the full name stays: 14 px on two lines, or 12.5 px on three when it is long — never an ellipsis */
 function fitToastText() {
   const x = $('needsUndoText'); if (!x) return;
   const nat = () => { x.style.maxHeight = 'none'; const h = x.offsetHeight; x.style.maxHeight = ''; return h; };
   x.style.fontSize = ''; x.style.lineHeight = '';
-  for (const [fs, lh, max] of [[14, 16, 34], [12.5, 14, 30], [11.5, 13, 40], [10.5, 12, 99]]) { if (fs !== 14) { x.style.fontSize = fs + 'px'; x.style.lineHeight = lh + 'px'; } if (nat() <= max) break; }
+  for (const [fs, lh, max] of [[14, 20, 64], [12.5, 17, 64], [11.5, 15, 64], [10.5, 13, 99]]) { x.style.fontSize = fs + 'px'; x.style.lineHeight = lh + 'px'; if (nat() <= max) break; }
 }
 function showUndoToast(text) {
   const u = undoUi(); if (!u) return;
@@ -1281,7 +1286,7 @@ function removeItemWithUndo(key) {
   renderKeep();
 }
 
-/* R82/R83 (Nova #1): Ctrl+Z is the same undo as the toast button, for as long as the toast lives (12 s). It is heard on the page in the capture phase and on the app page around the frame, so the focus can sit anywhere on the orders screen; inside a field that holds text the browser's own undo keeps working */
+/* R82/R83 (Nova #1): Ctrl+Z is the same undo as the toast button, for as long as the toast lives (20 s). It is heard on the page in the capture phase and on the app page around the frame, so the focus can sit anywhere on the orders screen; inside a field that holds text the browser's own undo keeps working */
 function undoKey(e) {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !(e.code === 'KeyZ' || String(e.key).toLowerCase() === 'z')) return;
   if (!lastUndo) return;
@@ -1564,6 +1569,15 @@ function renderOffersDialog(item, rows) {
   };
 }
 
+/* R87 (Nova #6): when the live offers cannot be read, «قارن» still shows what is known for THIS item (its saved purchase price and supplier) — or says plainly that nothing is known for it; never one generic error */
+function renderOffersFallback(item) {
+  const p = itemPriceNumber(item), sup = itemSupplierLabel(item);
+  const known = p !== null
+    ? `<div class="of-fallback"><b>سعر الشراء المعروف: ${fmtMoney(p)} ج.م</b><span>${sup && sup !== '—' ? 'المورد: ' + esc(sup) + ' · ' : ''}من بيانات الطلب المحفوظة، مش عرض حي من المورد.</span></div>`
+    : `<div class="of-fallback"><b>مفيش سعر معروف للصنف ده</b><span>مفيش بيانات أسعار ليه دلوقتي، لا حية ولا محفوظة. اكتب السعر بنفسك أو جرّب «قارن» تاني بعد شوية.</span></div>`;
+  $('offerRows').innerHTML = '<p class="warning" role="status">عروض الموردين الحية مش بتتقرا دلوقتي؛ الكميات ما اتغيرتش.</p>' + known;
+}
+
 async function openOffers(item) {
   if (busy || !item) return;
   let dirty = false;
@@ -1581,7 +1595,7 @@ async function openOffers(item) {
     }
     renderOffersDialog(item, rows);
   } catch {
-    $('offerRows').textContent = 'تعذر قراءة عروض الموردين؛ لم تتغير الكميات.';
+    renderOffersFallback(item);
     if (!item.allocations?.length) { item.offerState = 'error'; dirty = true; }
   } finally {
     setBusy(false);
@@ -1957,7 +1971,7 @@ function showTab(name, { push = true, focus = false } = {}) {
     recapEl.innerHTML = `<div class="nr-tiles"><div><b>${fmt(active.length)}</b><span>صنف</span></div><div><b>${fmt(boxes)}</b><span>علبة</span></div><div><b>${cost > 0 ? fmtMoney(cost) : '—'}</b><span>ج.م تكلفة تقديرية</span></div></div>`
       + `<div class="nr-sec"><h3>الطلب هيتقسم على</h3><ul class="nr-sup">${[...by.entries()].map(([k, g]) => `<li><b dir="auto">${esc(k === '—' ? 'مورد غير محدد' : k)}</b><span>${fmt(g.n)} صنف · ${fmt(g.b)} علبة</span><em>${g.c > 0 ? fmtMoney(g.c) + ' ج.م' : '—'}</em></li>`).join('')}</ul></div>`
       + `<div class="nr-sec"><h3>قبل ما تجهّز</h3><ul class="nr-chk">${lines.join('')}</ul></div>`
-      + `<p class="nr-keys">Enter في البحث يضيف الصنف · Ctrl+Z يرجّع آخر حذف · Esc يقفل القائمة</p>`;
+      + `<p class="nr-keys">Enter في البحث يضيف الصنف على طول · الصنف اللي رصيده صفر أو مالوش سعر: Enter ينبّه الأول والتاني يضيفه · Ctrl+Z يرجّع آخر حذف · Esc يقفل القائمة</p>`;
     recapEl.hidden = false; fitSoon();
   };
   const sync = () => {

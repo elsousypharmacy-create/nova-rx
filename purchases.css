@@ -1761,3 +1761,19 @@ html[data-nx-page=purchases] .needs-sfield:has(.needs-search-warn:not([hidden]))
   .needs-recap .nr-keys{margin:0;padding-top:8px;border-top:1px solid #e8ecf0;font-size:14px;color:#3b4754;font-weight:500}
 }
 @media (max-width:1199px){.needs-recap{display:none!important}}
+
+/* ===== R87 (Nova verdict on fb86r1218) ===== */
+/* headings of the table, the dropdown hint and the toast counter: ≥ 14 px */
+html[data-nx-page=purchases] .needs-table thead th:not(#nx0):not(#nx1){font-size:14px!important}
+.needs-dd-hint{font-size:14px;line-height:1.5}
+.needs-dd-enter{font-size:14px}
+/* the undo toast: ONE size (460 × 76) for every name, under the last row; «تراجع» ≥ 44 × 44; counter 14 px */
+@media (min-width:1200px){
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1):not(#nx2){height:76px;padding:4px 10px 7px!important;gap:10px}
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1):not(#nx2) .needs-toast-text{max-height:64px;line-height:20px;padding:2px 0;box-sizing:border-box}
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1):not(#nx2) .needs-toast-undo{width:68px;min-width:68px;min-height:48px!important;height:48px!important}
+  html[data-nx-page=purchases] .needs-toast:not(#nx0):not(#nx1):not(#nx2) .needs-toast-left{width:78px;font-size:14px;line-height:16px;font-weight:600}
+}
+.of-fallback{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin-top:8px;border:1px solid #3a4654;border-radius:10px;background:#12171e;font-size:14px}
+.of-fallback b{font-size:16px}
+html[data-nova-theme=light][data-nx-page=purchases] .of-fallback{background:#f5f5f7!important;border-color:#d5dbe2!important}

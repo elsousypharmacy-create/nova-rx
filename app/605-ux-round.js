@@ -1282,7 +1282,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb86r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb87r1218');
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
   (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } /* R82: the embedded receiving frame has no stamp (it sat on «استلام الفاتورة») */ var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
@@ -1366,7 +1366,7 @@
     + R + '.rcv-dlg-f #rcvMissing:empty{visibility:hidden}'
     + R + '.rcv-dlg-f .rcv-dlg-btns' + U + '{order:2;flex:none}'
     + R + '.rcv-dlg-f #rcvSum' + U + '{order:4;margin-top:6px}'
-    + R + '.rcv-dlg-f #rcvMsg' + U + '{order:5;margin:0}' + R + '.rcv-dlg-f #rcvMsg:empty{display:none!important}'
+    + R + '.rcv-dlg-f #rcvMsg' + U + '{order:6;margin:0}' + R + '.rcv-dlg-f #rcvMsg:empty{display:none!important}'
     + R + '.rcv-side #rcvOk' + U + '{min-height:44px!important;height:44px!important;padding:0 8px!important;font:800 16px/1 Cairo,sans-serif!important;white-space:nowrap!important}'
     + 'html .rcv-inline .rcv-side #rcvOk.is-off' + U + '{background:#d3e1d8!important;color:#12301e!important;border:1px solid #8fae9c!important;opacity:1!important}'
     + 'html .rcv-inline .rcv-nores{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;font:600 14px/1.4 Cairo,sans-serif}'
@@ -1388,17 +1388,15 @@
     return 'ناقص: ' + parts.join('، ');
   }
   var busy = false;
-  function fixMissing() {
+  function fixMissing() { /* R87: the reason is built by the R87 block below (names + jump buttons); here only the plain text 500-receiving writes is remembered */
     var mi = $('rcvMissing'); if (!mi || busy) return;
-    var cur = mi.textContent || '', full = mi.getAttribute('data-full');
-    if (cur && cur !== mi.getAttribute('data-short')) { full = cur; mi.setAttribute('data-full', cur); var sh = shorten(cur); mi.setAttribute('data-short', sh); busy = true; mi.textContent = sh; busy = false; }
-    mi.title = full || '';
+    if (!mi.querySelector('.nx-why-sec')) { var cur = mi.textContent || ''; if (cur) mi.setAttribute('data-full', cur); else { mi.removeAttribute('data-full'); mi.removeAttribute('data-nxk'); } }
   }
   function label() {
     /* the button stays ONE short line («استلام الفاتورة»); the reason is the line right above it (#rcvMissing) and the tooltip */
     var ok = $('rcvOk'); if (!ok || !ok.closest('.rcv-inline')) return;
     var cur = ok.textContent || ''; if (!/^استلام الفاتورة/.test(cur)) return;
-    var mi = $('rcvMissing'), why = mi ? (mi.getAttribute('data-full') || mi.textContent || '').trim() : '', off = ok.classList.contains('is-off') && why, t = 'استلام الفاتورة';
+    var mi = $('rcvMissing'), why = mi ? (mi.getAttribute('data-names') || mi.getAttribute('data-full') || mi.textContent || '').trim() : '', off = ok.classList.contains('is-off') && why, t = 'استلام الفاتورة';
     if (cur !== t) ok.textContent = t;
     var tip = off ? t + ' — ' + why : t; if (ok.title !== tip) { ok.title = tip; ok.setAttribute('aria-label', tip); }
   }
@@ -1427,4 +1425,94 @@
   function tick() { side(); wireScan(); fixMissing(); label(); hint(); }
   side(); w.addEventListener('resize', side); setInterval(tick, 400);
   try { new MutationObserver(function () { fixMissing(); }).observe(d.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) { /* the 400 ms tick repairs it */ }
+})();
+/* R87 (Nova verdict on fb86r1218, receive tab): the search list opens UNDER the last row (never on a cell); the rows fit the width with the whole «حذف» (≥ 44 × 44); the disable-reason names every item missing its expiry / quantity as a button that jumps to that row, and a price warning names the items with no purchase price; all text ≥ 14 px */
+(function () {
+  var d = document, w = window, $ = function (i) { return d.getElementById(i); };
+  if (!d.documentElement.classList.contains('nova-embed') && !/[?&]embed=/.test(w.location.search)) return;
+  var st = d.createElement('style'); st.id = 'nxR87Css';
+  var G = 'html body .rcv-ov.rcv-inline ', X = ':not(#a1#a2#a3#a4#a5#a6#a7#a8)';
+  st.textContent = G + '.rcv-grid .rcv-line' + X + '{grid-template-columns:minmax(0,2.4fr) 100px 62px 88px 88px 88px minmax(0,1fr) 82px 64px!important}'
+    + G + '.rcv-grid .rcv-line .rcv-del' + X + '{width:64px!important;min-width:64px!important;min-height:44px!important;height:44px!important;padding:0 6px!important;gap:4px!important;justify-self:end;box-sizing:border-box}'
+    + G + '.rcv-del span' + X + '{font-size:14px!important}'
+    + G + '.rcv-side #rcvSum span' + X + ',' + G + '.rcv-side #rcvSum .rcv-lot-warn' + X + '{font-size:14px!important;line-height:1.45!important}'
+    + G + '.rcv-side #rcvSum' + X + '{flex-wrap:wrap}'
+    + G + '.rcv-lbl' + X + ',' + G + '.rcv-err' + X + ',' + G + '.rcv-unit' + X + ',' + G + '.rcv-lt' + X + '{font-size:14px!important}'
+    + 'html.nx-rail-right .rcv-inline .rcv-dlg-f #rcvMissing' + X.replace('a1','u1') + '{height:auto!important;min-height:42px!important;max-height:none;overflow:visible!important}'
+    + '.nx-why-sec{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0 0 4px;font:700 14px/20px Cairo,sans-serif}'
+    + '.nx-why-chip{min-height:44px;max-width:100%;padding:2px 10px;border-radius:10px;border:1px solid #c9791a;background:#fff4e0;color:#5a3300;font:700 14px/18px Cairo,sans-serif;cursor:pointer;text-align:start;white-space:normal}'
+    + '.nx-why-chip:hover,.nx-why-chip:focus-visible{background:#ffe4b8}'
+    + 'html body .rcv-ov.rcv-inline .rcv-dlg-f #nxRcvPrice:not(#a1#a2#a3#a4#a5#a6#a7#a8){order:5!important;margin:6px 0 0;color:#6b3f00;font:600 14px/20px Cairo,sans-serif}#nxRcvPrice:empty{display:none!important}'
+    + 'html.nx-rail-right .rcv-inline .rcv-dlg-f:not(#u1#u2#u3#u4#u5#u6#u7#u8){max-height:calc(100vh - var(--nx-conf-top,276px) - 8px);overflow-y:auto}'
+    + '.rcv-line.nx-jump{animation:rcvFlash 1.2s ease-out}';
+  (d.head || d.documentElement).appendChild(st);
+  var NAME = '[data-f=q]', EXP = '[data-f=exp]', QTY = '[data-f=qty]', COST = '[data-f=cost]';
+  function rowsInfo() {
+    var out = [];
+    [].forEach.call(d.querySelectorAll('#rcvLines .rcv-line'), function (row, i) {
+      var q = row.querySelector(NAME); if (!q || !String(q.value || '').trim()) return;
+      var e = row.querySelector(EXP), n = row.querySelector(QTY), c = row.querySelector(COST), er = row.querySelector('[data-err]');
+      var ev = e ? String(e.value || '').trim() : '', qv = n ? Number(n.value) : NaN, cv = c ? Number(c.value) : NaN;
+      out.push({ row: row, i: i, name: String(q.value).trim(), expBad: !ev || !/^(0?[1-9]|1[0-2])\s*[\/\-.]\s*(\d{2}|\d{4})$/.test(ev) || !!(er && er.textContent.trim()), qtyBad: !(qv > 0), priceBad: !(cv > 0) });
+    });
+    return out;
+  }
+  function chip(r, field, host) {
+    var b = d.createElement('button'); b.type = 'button'; b.className = 'nx-why-chip'; b.textContent = r.name; b.setAttribute('data-nx-row', r.i); b.setAttribute('data-nx-field', field); b.title = 'روح لسطر ' + r.name; host.appendChild(b);
+  }
+  function section(label, list, field, host) {
+    var s = d.createElement('div'); s.className = 'nx-why-sec'; var t = d.createElement('span'); t.textContent = label; s.appendChild(t);
+    list.forEach(function (r) { chip(r, field, s); }); host.appendChild(s);
+  }
+  var busy = false, lastKey = '';
+  function why() {
+    var mi = $('rcvMissing'); if (!mi || !mi.closest('.rcv-inline') || busy) return;
+    var rich = !!mi.querySelector('.nx-why-sec'), full = rich ? (mi.getAttribute('data-full') || '') : (mi.textContent || '');
+    var rows = rowsInfo(), ex = rows.filter(function (r) { return r.expBad; }), qt = rows.filter(function (r) { return r.qtyBad; }), pr = rows.filter(function (r) { return r.priceBad; });
+    var parts = full.replace(/^ناقص:\s*/, '').split('،').map(function (x) { return x.trim(); }).filter(Boolean);
+    var gen = parts.filter(function (x) { return x !== 'الصلاحية' && x !== 'الكمية'; }).map(function (x) { return x === 'صنف واحد على الأقل' ? 'صنف' : x === 'رقم الفاتورة' ? 'الفاتورة' : x; });
+    var wantExp = parts.indexOf('الصلاحية') >= 0, wantQty = parts.indexOf('الكمية') >= 0;
+    var key = [full, wantExp && ex.map(function (r) { return r.i + r.name; }).join('|'), wantQty && qt.map(function (r) { return r.i + r.name; }).join('|')].join('¦');
+    var pkey = pr.map(function (r) { return r.i + r.name; }).join('|');
+    var pe = $('nxRcvPrice');
+    if (!pe && mi.parentNode) { pe = d.createElement('div'); pe.id = 'nxRcvPrice'; pe.setAttribute('role', 'status'); mi.parentNode.insertBefore(pe, mi.nextSibling); }
+    if (pe && pe.getAttribute('data-k') !== pkey) { busy = true; pe.setAttribute('data-k', pkey); pe.textContent = ''; if (pr.length) section('تنبيه: بدون سعر شراء —', pr, 'cost', pe); busy = false; }
+    if (!full) { if (mi.getAttribute('data-nxk') || rich) { busy = true; mi.removeAttribute('data-nxk'); mi.removeAttribute('data-names'); mi.textContent = ''; busy = false; } return; }
+    if (mi.getAttribute('data-nxk') === key && rich) return;
+    busy = true;
+    var plain = [];
+    mi.textContent = ''; mi.setAttribute('data-full', full); mi.setAttribute('data-nxk', key);
+    if (gen.length) { var g = d.createElement('div'); g.className = 'nx-why-sec'; g.textContent = 'ناقص: ' + gen.join('، '); mi.appendChild(g); plain.push(gen.join('، ')); }
+    if (wantExp && ex.length) { section((gen.length ? '' : 'ناقص: ') + 'الصلاحية —', ex, 'exp', mi); plain.push('الصلاحية: ' + ex.map(function (r) { return r.name; }).join('، ')); }
+    if (wantQty && qt.length) { section((gen.length || (wantExp && ex.length) ? '' : 'ناقص: ') + 'الكمية —', qt, 'qty', mi); plain.push('الكمية: ' + qt.map(function (r) { return r.name; }).join('، ')); }
+    mi.setAttribute('data-short', 'ناقص: ' + plain.join(' · ')); mi.setAttribute('data-names', full + (plain.length ? ' — ' + plain.join(' · ') : '')); mi.title = '';
+    busy = false;
+  }
+  d.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.nx-why-chip'); if (!b) return;
+    e.preventDefault();
+    var rows = d.querySelectorAll('#rcvLines .rcv-line'), row = rows[+b.getAttribute('data-nx-row')]; if (!row) return;
+    var f = { exp: EXP, qty: QTY, cost: COST }[b.getAttribute('data-nx-field')] || NAME, inp = row.querySelector(f);
+    if (row.scrollIntoView) row.scrollIntoView({ block: 'center' });
+    row.classList.remove('nx-jump'); void row.offsetWidth; row.classList.add('nx-jump');
+    if (inp) { inp.focus(); if (inp.select) inp.select(); }
+  }, true);
+  /* the search list: under the last row and the end of the rows, never over a cell; the rows stay clickable */
+  function placeSug() {
+    var sug = $('rcvScanSug'), scan = $('rcvScan'); if (!sug || !scan) return;
+    if (sug.hidden) { if (sug.style.position === 'fixed') ['position', 'top', 'left', 'width', 'maxHeight', 'overflowY', 'insetInline'].forEach(function (k) { sug.style[k] = ''; }); return; }
+    var sr = scan.getBoundingClientRect(), box = $('rcvLines'), g = (box && box.parentNode ? box.parentNode : d.body).getBoundingClientRect(), ls = d.querySelectorAll('#rcvLines .rcv-line');
+    var top = sr.bottom + 4; if (ls.length) top = Math.max(top, ls[ls.length - 1].getBoundingClientRect().bottom + 4);
+    top = Math.min(top, Math.max(sr.bottom + 4, w.innerHeight - 140));
+    var left = Math.max(8, Math.round(g.left + 14)), width = Math.max(320, Math.round(Math.min(g.width, w.innerWidth - left - 296) - 14));
+    var s = sug.style; s.position = 'fixed'; s.insetInline = 'auto'; s.left = left + 'px'; s.top = Math.round(top) + 'px'; s.width = Math.min(width, 900) + 'px'; s.maxHeight = Math.max(132, w.innerHeight - top - 10) + 'px'; s.overflowY = 'auto';
+  }
+  function wire() {
+    var sug = $('rcvScanSug'); if (!sug || sug.getAttribute('data-r87')) return; sug.setAttribute('data-r87', '1');
+    try { new MutationObserver(placeSug).observe(sug, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true }); } catch (e) { /* tick repairs */ }
+  }
+  function tick() { wire(); why(); placeSug(); }
+  w.addEventListener('resize', placeSug);
+  setInterval(tick, 300);
+  try { new MutationObserver(function () { if (!busy) why(); }).observe(d.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) { /* the tick repairs it */ }
 })();

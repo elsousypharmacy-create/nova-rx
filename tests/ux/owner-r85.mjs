@@ -244,13 +244,13 @@ if (run(1)) { /* ---- R85: orders screen, real mouse ---- */
   const a2 = { rows: await rowsN(), q: await qFirst(), s: await sVal() };
   atk(0, 'same with the browser\'s native undo command: rows ' + n0 + '→' + a2.rows + ', qty ' + a2.q + ', search text «' + a2.s + '»', a2.rows === n0 && a2.q === qk && a2.s === 'abc', JSON.stringify(a2));
   /* outside the window: normal text undo */
-  await fclick('#rows tr[data-key]:first-child .needs-trash'); await sleep(13200);
+  await fclick('#rows tr[data-key]:first-child .needs-trash'); await sleep(20700);
   const nOut = await rowsN();
   await fclick('#needsSearchInput'); await page.keyboard.type('xyz', { delay: 40 }); await sleep(300);
   const sBefore = await sVal();
   await page.keyboard.press('Control+z'); await sleep(600);
   const a3 = { rows: await rowsN(), s: await sVal(), toast: await inF(() => !document.getElementById('needsUndoToast').hidden) };
-  atk(0, 'after the 12 s window, Ctrl+Z is the normal text undo («' + sBefore + '» → «' + a3.s + '») and the deleted row stays deleted (rows ' + nOut + '→' + a3.rows + ')', a3.s !== sBefore && a3.rows === nOut && !a3.toast, JSON.stringify([sBefore, a3, nOut]));
+  atk(0, 'after the 20 s window (R87), Ctrl+Z is the normal text undo («' + sBefore + '» → «' + a3.s + '») and the deleted row stays deleted (rows ' + nOut + '→' + a3.rows + ')', a3.s !== sBefore && a3.rows === nOut && !a3.toast, JSON.stringify([sBefore, a3, nOut]));
   await inF(() => { const i = document.getElementById('needsSearchInput'); i.value = ''; document.getElementById('needsSearchClear').hidden = true; document.getElementById('needsSearchDropdown').hidden = true; });
   /* ======== item 6: confirm closer; same box on three tabs; zero motion; end of the work reads as finished ======== */
   let g = 0; while ((await rowsN()) > 1 && g++ < 8) { await fclick('#rows tr[data-key]:first-child .needs-trash'); await sleep(450); }
