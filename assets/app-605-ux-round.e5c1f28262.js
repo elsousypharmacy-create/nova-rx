@@ -1196,7 +1196,7 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb82r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb83r1218');
 (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
@@ -1263,18 +1263,15 @@ if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); e
 var d = document, w = window, $ = function (i) { return d.getElementById(i); };
 if (!d.documentElement.classList.contains('nova-embed') && !/[?&]embed=/.test(w.location.search)) return;
 var st = d.createElement('style'); st.id = 'nxR82Css';
-st.textContent = 'html.nx-rail-right .rcv-inline .rcv-side:not(#u1):not(#u2):not(#u3){padding:10px 10px 14px!important}html.nx-rail-right .rcv-inline .rcv-side #rcvOk:not(#u1):not(#u2):not(#u3){min-height:44px!important;height:44px!important;padding:0 8px!important;font:800 14px/1.15 Cairo,sans-serif!important;white-space:normal}html .rcv-inline .rcv-side #rcvOk.is-off:not(#u1):not(#u2):not(#u3){background:#d3e1d8!important;color:#12301e!important;border:1px solid #8fae9c!important;opacity:1!important}';
+st.textContent = 'html.nx-rail-right .rcv-inline .rcv-side:not(#u1):not(#u2):not(#u3){padding:10px 10px 14px!important}html.nx-rail-right .rcv-inline .rcv-side #rcvOk:not(#u1):not(#u2):not(#u3){min-height:44px!important;height:44px!important;padding:0 8px!important;font:800 16px/1 Cairo,sans-serif!important;white-space:nowrap!important}html.nx-rail-right .rcv-inline .rcv-side #rcvMissing:not(#u1):not(#u2):not(#u3){display:flex!important;align-items:flex-end;justify-content:center;min-height:38px;margin:0 0 -6px;padding:0 2px;font:700 13px/1.35 Cairo,sans-serif;color:#8a5a00;text-align:center}html.nx-rail-right .rcv-inline .rcv-side #rcvMissing:empty{visibility:hidden}html .rcv-inline .rcv-side #rcvOk.is-off:not(#u1):not(#u2):not(#u3){background:#d3e1d8!important;color:#12301e!important;border:1px solid #8fae9c!important;opacity:1!important}';
 (d.head || d.documentElement).appendChild(st);
 function side() { var on = false; try { on = w.parent.document.documentElement.classList.contains('nx-rail-right'); } catch (e) { on = w.innerWidth >= 1000; } if (d.documentElement.classList.contains('nx-rail-right') !== on) d.documentElement.classList.toggle('nx-rail-right', on); }
 function label() {
 var ok = $('rcvOk'); if (!ok || !ok.closest('.rcv-inline')) return;
 var cur = ok.textContent || ''; if (!/^استلام الفاتورة/.test(cur)) return;
-var mi = $('rcvMissing'), parts = mi ? (mi.textContent || '').replace(/^ناقص:\s*/, '').split('،').map(function (x) { return x.trim(); }).filter(Boolean) : [], off = ok.classList.contains('is-off') && parts.length, t = 'استلام الفاتورة';
-if (off) {
-var sup = parts.indexOf('المورد') >= 0, inv = parts.indexOf('رقم الفاتورة') >= 0;
-t += ' — ' + (sup && inv ? 'اختار المورد ورقم الفاتورة' : sup ? 'اختار المورد' : inv ? 'اكتب رقم الفاتورة' : parts.indexOf('صنف واحد على الأقل') >= 0 ? 'أضف صنف' : 'ناقص: ' + parts.join('، '));
-}
-if (cur !== t) ok.textContent = t; if (ok.title !== t) { ok.title = t; ok.setAttribute('aria-label', t); }
+var mi = $('rcvMissing'), why = mi ? (mi.textContent || '').trim() : '', off = ok.classList.contains('is-off') && why, t = 'استلام الفاتورة';
+if (cur !== t) ok.textContent = t;
+var tip = off ? t + ' — ' + why : t; if (ok.title !== tip) { ok.title = tip; ok.setAttribute('aria-label', tip); }
 }
 side(); w.addEventListener('resize', side); setInterval(function () { side(); label(); }, 400);
 })();

@@ -1104,6 +1104,7 @@ function addOrIncrementItem(candidate) {
     const row = $('rows')?.querySelector(`tr[data-key="${CSS.escape(existing.key)}"]`);
     if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } else {
+    const memoRaw = Number(removedQtyMemo.get(candidate.key) ?? removedQtyMemo.get('n:' + normName)) || 0, memoQty = memoRaw > 1 ? memoRaw : 0; /* R83: a line the cashier deleted comes back with the quantity it had */
     const newItem = {
       key: candidate.key || `${candidate.id || Date.now()}::pack`,
       id: candidate.id || candidate.code || String(Date.now()),
@@ -1117,16 +1118,17 @@ function addOrIncrementItem(candidate) {
       cheapestSupplier: candidate.cheapestSupplier || null,
       purchasePrice: numberOrNull(candidate.purchasePrice ?? candidate.price),
       price: numberOrNull(candidate.price ?? candidate.purchasePrice),
-      qty: 1,
+      qty: memoQty || 1,
       selected: true,
       manuallyAdded: true,
       allocations: [],
-      unallocated: 1
+      unallocated: memoQty || 1
     };
     items.unshift(newItem);
     working.removedKeys = working.removedKeys.filter(k => k !== newItem.key);
     working.addedItems = [newItem, ...working.addedItems.filter(a => a.key !== newItem.key)];
-    working.qtyOverrides[newItem.key] = 1;
+    working.qtyOverrides[newItem.key] = newItem.qty;
+    if (memoQty) { removedQtyMemo.delete(newItem.key); removedQtyMemo.delete('n:' + normName); }
     saveWorking();
 
     newlyAddedKey = newItem.key;
@@ -1136,6 +1138,7 @@ function addOrIncrementItem(candidate) {
     render();
     const wrap = $('needsTableWrap');
     if (wrap) wrap.scrollTop = 0;
+    if (memoQty) showNoteToast(`اتضاف ${newItem.name} ×${fmt(memoQty)} — نفس كميته قبل ما اتشال`);
   }
 
   const inp = $('needsSearchInput');
@@ -1148,12 +1151,48 @@ function addOrIncrementItem(candidate) {
 }
 
 /* ---- Delete & 5s Undo Toast ---- */
+const UNDO_MS = 12000; /* R83: Ctrl+Z and «تراجع» live this long (≥ 10 s) and the toast shows the time left */
+let undoDeadline = 0, undoTick = null;
+const removedQtyMemo = new Map(); /* R83: the quantity a deleted line had, so adding the same item again by search brings it back with that quantity */
+function undoUi() {
+  const toast = $('needsUndoToast'); if (!toast) return null;
+  let left = $('needsUndoLeft');
+  if (!left) {
+    left = document.createElement('span'); left.id = 'needsUndoLeft'; left.className = 'needs-toast-left'; left.setAttribute('aria-hidden', 'true');
+    const bar = document.createElement('i'); bar.id = 'needsUndoBar'; bar.className = 'needs-toast-bar'; bar.setAttribute('aria-hidden', 'true');
+    toast.appendChild(left); toast.appendChild(bar);
+  }
+  return { toast, left, bar: $('needsUndoBar') };
+}
 function hideUndoToast() {
   clearTimeout(undoTimer);
-  undoTimer = null;
+  clearInterval(undoTick);
+  undoTimer = null; undoTick = null;
   lastUndo = null;
   const toast = $('needsUndoToast');
-  if (toast) toast.hidden = true;
+  if (toast) { toast.hidden = true; toast.classList.remove('is-note'); }
+}
+function showUndoToast(text) {
+  const u = undoUi(); if (!u) return;
+  clearInterval(undoTick); clearTimeout(undoTimer);
+  u.toast.classList.remove('is-note');
+  if ($('needsUndoText')) $('needsUndoText').textContent = text;
+  u.toast.hidden = false;
+  undoDeadline = Date.now() + UNDO_MS;
+  const paint = () => { const n = Math.max(0, Math.ceil((undoDeadline - Date.now()) / 1000)); u.left.textContent = 'Ctrl+Z · باقي ' + fmt(n) + ' ث'; };
+  paint(); undoTick = setInterval(paint, 250);
+  if (u.bar) { u.bar.style.transition = 'none'; u.bar.style.width = '100%'; void u.bar.offsetWidth; u.bar.style.transition = 'width ' + (UNDO_MS / 1000) + 's linear'; u.bar.style.width = '0%'; }
+  undoTimer = setTimeout(() => hideUndoToast(), UNDO_MS);
+}
+/* a plain note (no undo behind it); it never replaces a live undo */
+function showNoteToast(text) {
+  if (lastUndo) return;
+  const u = undoUi(); if (!u) return;
+  clearInterval(undoTick); clearTimeout(undoTimer);
+  u.toast.classList.add('is-note');
+  if ($('needsUndoText')) $('needsUndoText').textContent = text;
+  u.toast.hidden = false;
+  undoTimer = setTimeout(() => hideUndoToast(), 6000);
 }
 
 function removeItemWithUndo(key) {
@@ -1170,26 +1209,28 @@ function removeItemWithUndo(key) {
   delete working.qtyOverrides[key];
   saveWorking();
 
-  if ($('needsUndoText')) $('needsUndoText').textContent = `اتشال ${target.name} ×${fmt(oldQty)}`; /* R82: name + the quantity that comes back */
-  if ($('needsUndoToast')) $('needsUndoToast').hidden = false;
-  clearTimeout(undoTimer);
-  undoTimer = setTimeout(() => hideUndoToast(), 12000); /* R82: ≥ 10 s for the button and for Ctrl+Z */
+  removedQtyMemo.set(key, oldQty); removedQtyMemo.set('n:' + normSearch(target.name), oldQty);
+  showUndoToast(`اتشال ${target.name} ×${fmt(oldQty)}`);
 
   renderKeep();
 }
 
-/* R82 (Nova #1): Ctrl+Z is the same undo as the toast button, for as long as the toast lives (12 s); inside a field that holds text the browser's own undo keeps working */
-document.addEventListener('keydown', e => {
+/* R82/R83 (Nova #1): Ctrl+Z is the same undo as the toast button, for as long as the toast lives (12 s). It is heard on the page in the capture phase and on the app page around the frame, so the focus can sit anywhere on the orders screen; inside a field that holds text the browser's own undo keeps working */
+function undoKey(e) {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !(e.code === 'KeyZ' || String(e.key).toLowerCase() === 'z')) return;
   if (!lastUndo) return;
+  try { if (window.frameElement && !window.frameElement.getClientRects().length) return; } catch { /* same-origin only */ }
   const t = e.target;
   if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && String(t.value || '').trim() && t.id !== 'needsSearchInput') return;
-  e.preventDefault(); undoLastRemoval();
-});
+  e.preventDefault(); e.stopPropagation(); undoLastRemoval();
+}
+document.addEventListener('keydown', undoKey, true);
+try { if (window.parent && window.parent !== window) window.parent.document.addEventListener('keydown', undoKey, true); } catch { /* embedded cross-origin: only the page's own focus */ }
 function undoLastRemoval() {
   if (!lastUndo) return;
   const { item, index, oldQty, wasAdded } = lastUndo;
   hideUndoToast();
+  removedQtyMemo.delete(item.key); removedQtyMemo.delete('n:' + normSearch(item.name));
 
   const restored = { ...item, qty: oldQty, unallocated: oldQty };
   const pos = Math.max(0, Math.min(index, items.length));
@@ -1794,6 +1835,77 @@ function showTab(name, { push = true, focus = false } = {}) {
   panel.addEventListener('click', e => { if (e.target.closest('button.needs-tile')) setTimeout(() => setOpen(false), 0); });
   document.addEventListener('click', e => { if (!panel.hidden && !wrap.contains(e.target)) setOpen(false); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
+})();
+
+/* ---- R83 (Nova's second cashier audit): reason beside the confirm, summary under the rows, popups that close, history corner ---- */
+(function needsR83() {
+  const html = document.documentElement;
+  const fmtMoney = n => fmt(Math.round(n * 100) / 100);
+  /* 1. the reason a disabled «جهّز طلبية» is disabled, right above it (the corner itself never moves) */
+  const btn = $('prepareOrderBtn');
+  let why = null;
+  if (btn && btn.parentNode) {
+    why = document.createElement('div'); why.id = 'prepareWhy'; why.className = 'needs-why'; why.setAttribute('role', 'status'); why.setAttribute('aria-live', 'polite');
+    btn.parentNode.insertBefore(why, btn);
+  }
+  /* 2. the summary right under the rows (count, boxes, estimated cost) so the eye does not have to travel to the rail */
+  const wrap = $('needsTableWrap');
+  let sum = null;
+  if (wrap && wrap.parentNode) {
+    sum = document.createElement('div'); sum.id = 'needsSum'; sum.className = 'needs-sum'; sum.hidden = true;
+    wrap.parentNode.insertBefore(sum, wrap.nextSibling);
+  }
+  const sync = () => {
+    const active = items.filter(i => !i.issue && Number(i.qty) > 0);
+    if (why) {
+      const off = !!(btn && btn.disabled);
+      why.textContent = off ? (busy ? 'بيتجهّز…' : (items.length ? 'مفيش صنف جاهز في الطلبية' : 'ضيف صنف الأول')) : '';
+      why.classList.toggle('on', off);
+    }
+    if (btn) btn.title = btn.disabled && why ? why.textContent : '';
+    if (sum) {
+      if (!active.length) { sum.hidden = true; return; }
+      const boxes = active.reduce((a, i) => a + (Number(i.qty) || 0), 0);
+      const unk = active.filter(i => itemPriceNumber(i) === null).length;
+      const cost = active.reduce((a, i) => { const p = itemPriceNumber(i); return a + (p !== null ? p * (Number(i.qty) || 0) : 0); }, 0);
+      sum.innerHTML = `<b>${fmt(active.length)} صنف</b><span>${fmt(boxes)} علبة</span>` + (cost > 0 ? `<span>تكلفة تقديرية ${fmtMoney(cost)} ج.م${unk ? ' + ' + fmt(unk) + ' بدون سعر' : ''}</span>` : (unk ? `<span>${fmt(unk)} بدون سعر</span>` : ''));
+      sum.hidden = false;
+    }
+  };
+  try {
+    const mo = new MutationObserver(sync);
+    if ($('rows')) mo.observe($('rows'), { childList: true, subtree: true });
+    if (btn) mo.observe(btn, { attributes: true, attributeFilter: ['disabled'] });
+  } catch { /* the line refreshes on the next render anyway */ }
+  sync();
+  /* 3. the search list closes on a press outside it and on Esc from anywhere, and the focus goes back to the box */
+  document.addEventListener('pointerdown', e => {
+    const dd = $('needsSearchDropdown'); if (!dd || dd.hidden) return;
+    if (e.target.closest && (e.target.closest('#needsSearchDropdown') || e.target.closest('#needsSearchBox'))) return;
+    closeDropdown();
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const dd = $('needsSearchDropdown'); if (!dd || dd.hidden) return;
+    e.preventDefault(); closeDropdown();
+    const i = $('needsSearchInput'); if (i && document.activeElement !== i) i.focus();
+  });
+  /* 4. «سجل الفواتير» keeps the corner: its main action sits exactly where «جهّز طلبية» / «استلام الفاتورة» sit */
+  if (html.classList.contains('pur-shell')) {
+    const corner = document.createElement('div'); corner.id = 'purCorner'; corner.className = 'pur-corner'; corner.hidden = true;
+    corner.innerHTML = '<div class="needs-why on" id="purCornerWhy">السجل للقراءة — الفاتورة الجديدة من هنا</div><button type="button" id="purHistNewBtn" class="pur-corner-btn">استلام فاتورة جديدة</button>';
+    document.body.appendChild(corner);
+    const ph = $('panelHistory');
+    const place = () => { corner.hidden = !ph || ph.hidden; };
+    if (ph) { try { new MutationObserver(place).observe(ph, { attributes: true, attributeFilter: ['hidden'] }); } catch { /* shown on the next tab switch */ } }
+    place();
+    $('purHistNewBtn').addEventListener('click', () => {
+      const tr = $('tabReceive'); if (tr) tr.click();
+      const fr = $('receiveFrame');
+      const op = () => { try { const w = fr && fr.contentWindow; if (w && w.novaReceiving && w.novaReceiving.open) w.novaReceiving.open(); } catch { /* the tab is open anyway */ } };
+      if (fr && fr.contentDocument && fr.contentDocument.readyState === 'complete') setTimeout(op, 50); else if (fr) fr.addEventListener('load', () => setTimeout(op, 50), { once: true });
+    });
+  }
 })();
 
 /* ---- Event Wiring ---- */
