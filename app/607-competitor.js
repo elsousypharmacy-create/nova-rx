@@ -55,6 +55,33 @@
   function subRank(p) { var v = stk(p); return isFinite(v) ? (v > 0 ? 0 : 2) : 1; }
   function subSort(focus, list) { var fs = strVal(strOf(focus)); return list.slice().sort(function (a, b) { var ka = subRank(a), kb = subRank(b), ea = fs != null && strVal(strOf(a)) === fs ? 0 : 1, eb = fs != null && strVal(strOf(b)) === fs ? 0 : 1; return ka - kb || ea - eb || (Number(a.price) || 0) - (Number(b.price) || 0); }); }
   w.__nxSubSort = subSort; w.__nxSubRank = subRank;
+  /* R75 (Nova #3): the substitutes of an item — same ingredient AND compounds that hold it — each carrying clear flags: another strength, an added / missing ingredient, an unrecorded strength. ONE function for the sale screen and the stock item window */
+  function subFlags(focus, p) {
+    var fl = [], a = ingNames(focus), b = ingNames(p), extra = b.filter(function (n) { return a.indexOf(n) < 0; }), less = a.filter(function (n) { return b.indexOf(n) < 0; });
+    if (extra.length) fl.push(['extra', T('فيه مادة إضافية: ', 'Extra ingredient: ') + ingLabel(extra.join('+'))]);
+    if (less.length) fl.push(['less', T('تركيبة مختلفة — ناقصه: ', 'Different formula — lacks: ') + ingLabel(less.join('+'))]);
+    var fs = strVal(strOf(focus)), ps = strVal(strOf(p));
+    if (fs != null && ps != null) { if (fs !== ps) fl.push(['conc', T('تركيز مختلف: ' + strOf(p) + ' بدل ' + strOf(focus), 'Different strength: ' + strOf(p) + ' instead of ' + strOf(focus))]); }
+    else if (fs != null || ps != null) fl.push(['conc', T('التركيز غير مسجّل لأحدهما — راجعه', 'Strength not recorded for one of them — check it')]);
+    return fl;
+  }
+  function subsOf(focus, withTest) {
+    var a = ingNames(focus); if (!a.length) return []; var key = a.join('+'), I = index(), seen = {}, out = [];
+    seen[focus.id] = 1; var add = function (p) { if (p && !seen[p.id] && (withTest || isTest(focus) || !isTest(p))) { seen[p.id] = 1; out.push(p); } };
+    (I.byKey[key] || []).forEach(add); a.forEach(function (n) { (I.byName[n] || []).forEach(add); });
+    var fl = {}; out.forEach(function (p) { fl[p.id] = subFlags(focus, p).length ? 1 : 0; });
+    return out.sort(function (x, y) { var fs = strVal(strOf(focus)); return subRank(x) - subRank(y) || fl[x.id] - fl[y.id] || ((fs != null && strVal(strOf(x)) === fs ? 0 : 1) - (fs != null && strVal(strOf(y)) === fs ? 0 : 1)) || (Number(x.price) || 0) - (Number(y.price) || 0); });
+  }
+  w.__nxSubsOf = subsOf; w.__nxSubFlags = subFlags;
+  /* R75 (Nova #1/#4): ONE search set for the stock screen and the sale screen — the core index (which now also hears sounds: cetamol = سيتامول) plus, when the typed word is an active ingredient, every item that holds it; known stock comes first, then unconfirmed, then known zero */
+  function searchSet(q, limit) {
+    var qs = String(q || '').trim(), base = []; try { base = (w.novaSearch.search(qs, limit || 400) || []).slice(); } catch (e) { base = []; }
+    var qn = QN(qs), ig = /^[0-9]{4,}$/.test(qn) ? null : qIng(qn); if (!ig) return base;
+    var have = {}; base.forEach(function (p) { have[p.id] = 1; });
+    (index().byName[ig.name] || []).forEach(function (p) { if (!have[p.id]) { have[p.id] = 1; base.push(p); } });
+    return base.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return subRank(a[0]) - subRank(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+  }
+  w.__nxSearchSet = searchSet; w.__nxQIng = function (q) { try { var r = qIng(QN(q)); return r ? r.label : ''; } catch (e) { return ''; } };
   var ix = null;
   function index() {
     var L = P(), gc = 0; for (var gi = 0; gi < L.length; gi++) if (L[gi].generic || L[gi].activeIngredient) gc++; var sig = L.length + '|' + (L.length ? L[L.length - 1].id : '') + '|' + gc; /* R41 7: a seed that fills the ingredient later refreshes the index, so the panel and the row read the same data */
@@ -110,14 +137,15 @@
     arr.forEach(function (p) { have[p.id] = 1; });
     var ig = /^[0-9]{4,}$/.test(qn) ? null : qIng(qn);
     if (ig) { (index().byName[ig.name] || []).slice().sort(function (a, b) { return (a.displaySeed ? 0 : 1) - (b.displaySeed ? 0 : 1); }).forEach(function (p) { /* the labelled preview display items come first so one search shows every stock state */ if (!have[p.id] && (rev || !isTest(p)) && arr.length < 40) { have[p.id] = 1; arr.push(p); } }); }
+    if (ig) arr = arr.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return subRank(a[0]) - subRank(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }); /* R75 (Nova #4): the ingredient search is ordered like the substitutes: known stock, then unconfirmed, then known zero */
     /* 8 (R37, Nova 2): headings per concentration come from the items' strength DATA, only when the list holds two or more known strengths; an item with no known strength stays ungrouped (no invented group) */
     var kv = {}, oth = 0; arr.forEach(function (p) { var m = strMg(strOf(p)); if (m != null) kv[m] = 1; else if (strOther(p)) oth++; });
-    if (Object.keys(kv).length > 1 && !oth) {
+    if (Object.keys(kv).length > 1 && !oth && !ig) {
       var none = [], by = {}, out = []; arr.forEach(function (p) { var m = strMg(strOf(p)); if (m == null) none.push(p); else (by[m] = by[m] || []).push(p); });
       out = none.slice(); Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) { heads[out.length] = [['conc', T('التركيز: ', 'Strength: ') + strOf(by[k][0]) + ' — ' + by[k].length + T(' صنف', ' items')]]; by[k].forEach(function (p) { out.push(p); }); });
       arr = out;
     }
-    var concOn = Object.keys(kv).length > 1 && !oth, prim = arr.length;
+    var concOn = Object.keys(kv).length > 1 && !oth && !ig, prim = arr.length;
     if (!ig && !concOn && prim >= 3) { /* R39 4: no concentration headings possible (mixed or non-mass strengths): items of one product family sit together under a heading with the count and the strengths */
       var fam = {}, ord = [], out2 = [], fb = {}; arr.forEach(function (p) { var k = famKey(p); /* R40 5: «اكسترا» and «ايكسترا» are one family */ if (!fam[k]) { fam[k] = []; ord.push(k); } fam[k].push(p); });
       if (ord.length > 1 && ord.length < prim) {
@@ -126,7 +154,7 @@
       }
     }
     if (!ig && prim >= 2 && !/^[0-9]{4,}$/.test(qn)) { heads[0] = (heads[0] || []); heads[0].unshift(['cnt', '«' + String(q || '').trim() + '» — ' + prim + T(' صنف', ' items')]); }
-    if (ig) { LR.ing = ig; heads[0] = (heads[0] || []); heads[0].unshift(['ing', T('المادة الفعالة: ', 'Active ingredient: ') + ig.label + ' — ' + arr.length + T(' صنف', ' items')]); }
+    if (ig) { LR.ing = ig; heads[0] = (heads[0] || []); heads[0].unshift(['ing', T('المادة الفعالة: ', 'Active ingredient: ') + ig.label + ' — ' + arr.length + T(' صنف', ' items') + T(' · الترتيب: المعروف مخزونه الأول، وغير المؤكد بعده، والنافد آخر واحد', ' · order: known stock, then unconfirmed, then out of stock')]); }
     else {
       var focus = null; if (PIN && PIN.q === qn) for (var j = 0; j < arr.length; j++) if (arr[j].id === PIN.id) { focus = arr[j]; break; } /* the out-of-stock row that was just pressed */
       if (!focus) for (var i = 0; i < Math.min(3, arr.length); i++) if (gone(arr[i])) { focus = arr[i]; break; }
@@ -134,9 +162,8 @@
         var key = ingKey(focus);
         if (!key) LR.noData = focus;
         else {
-          var fs = strVal(strOf(focus)), subs = (index().byKey[key] || []).filter(function (p) { return p.id !== focus.id && !have[p.id] && !gone(p) && (rev || isTest(focus) || !isTest(p)); });
-          subs = subSort(focus, subs);
-          subs = subs.slice(0, 6);
+          var subs = subsOf(focus, rev).filter(function (p) { return !have[p.id] && !expOnly(p); }); /* R75: compounds and other strengths are offered too, each flagged; known-zero ones come last */
+          subs = subs.slice(0, 8);
           LR.subFor = { p: focus, key: key, n: subs.length };
           if (subs.length) { LR.subFrom = arr.length; arr = arr.concat(subs); }
         }
@@ -179,7 +206,7 @@
     var cust = w.novaAttachedCustomer, lb = cust ? lastBuys(cust) : null;
     rows.forEach(function (r, i) {
       var p = arr[i]; if (!p) return;
-      var hs = (LR.heads[i] || []).slice(); if (i === LR.subFrom && LR.subFor) { var f = LR.subFor; hs.push(['sub', T('بدائل بنفس المادة (' + ingLabel(f.key) + ') — «' + String(f.p.name).replace(/\s*\(.*$/, '') + '»' + (isFinite(stk(f.p)) ? (stk(f.p) > 0 ? '' : ' مش متاح') : ' مخزونه غير مؤكد'), 'Same active ingredient (' + ingLabel(f.key) + ') — «' + String(f.p.name).replace(/\s*\(.*$/, '') + '» is not available')]); }
+      var hs = (LR.heads[i] || []).slice(); if (i === LR.subFrom && LR.subFor) { var f = LR.subFor; hs.push(['sub', T('بدائل بنفس المادة (' + ingLabel(f.key) + ') — المعروف مخزونه الأول، وكل بديل تركيزه أو تركيبته مختلفة متعلّم — «' + String(f.p.name).replace(/\s*\(.*$/, '') + '»' + (isFinite(stk(f.p)) ? (stk(f.p) > 0 ? '' : ' مش متاح') : ' مخزونه غير مؤكد'), 'Same active ingredient (' + ingLabel(f.key) + ') — «' + String(f.p.name).replace(/\s*\(.*$/, '') + '» is not available')]); }
       hs.forEach(function (h) { var e = d.createElement('div'); e.className = 'nx-gh nx-gh-' + h[0]; e.textContent = h[1]; if (h[2]) e.setAttribute('data-nx-k', h[2]); box.insertBefore(e, r); });
       var tx = r.querySelector('.sugg-product-text'); if (!tx) return;
       var old = tx.querySelector('.nx-sub2'); if (old) old.remove();
@@ -189,7 +216,8 @@
       var k = lb && (lb[String(p.barcode)] || null); if (k) bits.push('<span class="nx-lp">' + T('آخر مرة: ', 'Last: ') + '<bdi dir="ltr">' + M(k.price) + '</bdi> · ' + E(dayOf(k.at)) + '</span>');
       var sv = stk(p); if (isFinite(sv) && sv > 0 && sv <= LOW) bits.push('<span class="nx-low">' + T('قرب يخلص (' + sv + ')', 'running low (' + sv + ')') + '</span>');
       var sv0 = stk(p), stt = isFinite(sv0) ? (sv0 > 0 ? 'known' : 'zero') : 'unk'; r.setAttribute('data-nx-st', stt); /* R38 4: known / unconfirmed / zero each look different at first glance */
-      if (LR.subFrom >= 0 && i >= LR.subFrom) bits.push(stt === 'known' ? '<span class="nx-pill ok">' + T('متاح (' + sv0 + ')', 'In stock (' + sv0 + ')') + '</span>' : '<span class="nx-pill unk">' + T('مخزون غير مؤكد — البيع مش متوقف', 'Stock unconfirmed — the sale is not blocked') + '</span>'); /* R73 (Nova 5): in the substitutes list the known-stock ones come first and every unconfirmed one says so, without blocking the sale */
+      if (LR.subFrom >= 0 && i >= LR.subFrom && LR.subFor) subFlags(LR.subFor.p, p).forEach(function (f) { bits.push('<span class="nx-pill chg" data-nx-flag="' + f[0] + '">' + E(f[1]) + '</span>'); });
+      if (LR.subFrom >= 0 && i >= LR.subFrom && stt !== 'zero') bits.push(stt === 'known' ? '<span class="nx-pill ok">' + T('متاح (' + sv0 + ')', 'In stock (' + sv0 + ')') + '</span>' : '<span class="nx-pill unk">' + T('مخزون غير مؤكد — البيع مش متوقف', 'Stock unconfirmed — the sale is not blocked') + '</span>'); /* R73 (Nova 5): in the substitutes list the known-stock ones come first and every unconfirmed one says so, without blocking the sale */
       if (stt !== 'known') bits.push((stt === 'zero' ? '<span class="nx-pill zero">' + T('نفد — صفر في المخزون', 'Out of stock') + '</span>' : '') + '<button type="button" class="nx-ra" data-ra="subs" data-i="' + i + '">' + T('بدائل', 'Substitutes') + '</button><button type="button" class="nx-ra" data-ra="short" data-i="' + i + '">' + T('سجّل نقص', 'Record shortage') + '</button>');
       r.classList.toggle('nx-gone', gone(p)); r.removeAttribute('aria-disabled'); if (gone(p)) r.setAttribute('aria-disabled', 'true');
       var sc = gone(p) ? null : stripConv(p); if (!sc && w.__nxCanReg && w.__nxCanReg(p)) bits.push('<button type="button" class="nx-strip" data-reg="1" data-i="' + i + '" aria-label="' + T('سجّل الشريط وبيع شريط', 'Register strips and sell a strip') + '">' + T('سجّل الشريط', 'Register strip') + '</button>'); if (sc) bits.push('<button type="button" class="nx-strip" data-i="' + i + '" aria-label="' + T('أضف شريط', 'Add one strip') + '">' + T('شريط', 'Strip') + ' <bdi dir="ltr">' + M(sc.unitPrice) + '</bdi></button>');
@@ -252,6 +280,8 @@
     if (p && gone(p)) { e.preventDefault(); e.stopImmediatePropagation(); goneAct(p); }
   }, true);
   CSSX += '#suggestionsBox .suggestion-item[data-nx-st=known]{border-inline-start:3px solid #2f9e6a}#suggestionsBox .suggestion-item[data-nx-st=unk]{border-inline-start:3px dashed #b3bcc6}#suggestionsBox .suggestion-item[data-nx-st=zero]{border-inline-start:3px solid #d14343}#suggestionsBox .nx-pill{display:inline-block;padding:0 8px;border-radius:10px;font:700 11px/18px Cairo,sans-serif;margin-inline-end:4px}#suggestionsBox .nx-pill.unk{border:1px dashed #8d98a5;color:#5b6672;background:#fff}#suggestionsBox .nx-pill.zero{background:#fdecec;color:#b42318;border:1px solid #f3b4b4}#suggestionsBox .nx-ra{border:0;background:none;color:#0b6ea8;font:700 12px Cairo,sans-serif;text-decoration:underline;cursor:pointer;padding:3px 6px;min-height:26px}#suggestionsBox div:has(>#novaShortageBtn){position:sticky;bottom:24px;z-index:3;background:#fff}';
+  CSSX += 'html body:has(#suggestionsBox.open) #toastContainer.toast-container:not(#n0#n1#n2){left:12px!important;right:auto!important;top:auto!important;bottom:16px!important;transform:none!important;align-items:flex-start!important;max-width:236px!important}'; /* R75 (Nova #8): while the search list is open every toast sits in the free strip at the left of it — it never covers the substitutes panel */
+  CSSX += '#suggestionsBox .nx-pill.chg{border:1px solid #d99a2b;background:#fff4dc;color:#6b4300;font-size:12px;line-height:20px}';
   CSSX += '#suggestionsBox .nx-strip{min-height:30px;padding:0 10px;margin-inline-start:6px;border:1px solid #0b6ea8;background:#fff;color:#0b6ea8;border-radius:8px;font:700 12px Cairo,sans-serif;cursor:pointer}#suggestionsBox .nx-strip:hover{background:#e8f1f8}#suggestionsBox .suggestion-item.nx-gone{cursor:default}';
   CSSX += 'html body #suggestionsBox .nx-unk-note:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26#u27){padding:6px 16px!important;line-height:1.5!important;min-height:30px!important;box-sizing:border-box!important}';
 
@@ -1287,27 +1317,25 @@
     return nm + cond;
   }
   function homePaint() {
-    var h = $('nxHome'), tc = d.querySelector('.pos-root .table-container'), tb = $('invoiceTableBody'), box = $('suggestionsBox'), root = d.documentElement;
-    var filled = !!tb && !!tb.querySelector('tr');
-    var show = !!tc && !!tb && d.body.dataset.activePage === 'sale' && tc.getClientRects().length > 0 && (filled || !(box && box.classList.contains('open'))) && !d.querySelector('.modal.active,#novaSaleApproval,#nxStripReg:not([hidden])');
-    if (!show) { if (h) h.hidden = true; if (root.style.getPropertyValue('--nx-hm-h')) root.style.removeProperty('--nx-hm-h'); return; }
+    var h = $('nxHome'), tc = d.querySelector('.pos-root .table-container'), tb = $('invoiceTableBody'), bar = $('nxSaleBar'), root = d.documentElement;
+    /* R75 (Nova #5): ONE fixed place — the free strip right under the pay column (total · discount · cash · confirm · receipt) — the same in an empty invoice, a running one and after going elsewhere and back; it never covers or moves a control */
+    var show = !!tc && !!tb && !!bar && d.body.dataset.activePage === 'sale' && bar.getClientRects().length > 0 && !d.querySelector('.modal.active,#novaSaleApproval,#nxStripReg:not([hidden])');
+    if (root.style.getPropertyValue('--nx-hm-h')) root.style.removeProperty('--nx-hm-h');
+    if (!show) { if (h) h.hidden = true; return; }
     if (!h) { h = d.createElement('div'); h.id = 'nxHome'; h.setAttribute('role', 'note'); d.body.appendChild(h); }
     var of = offersNow(), c = cust(), html = '';
-    /* R74 (Nova #2): the strip stays while an invoice is running — compact, in the free band at the BOTTOM of the invoice panel (it floats over the page, so no element moves; the table only keeps a constant free band under its last row) */
     if (of.length) { of.slice(0, 2).forEach(function (x) { html += '<span class="nx-hm on">' + T('عرض شغّال: ', 'Active offer: ') + E(offerFull(x)) + '</span>'; }); if (of.length > 2) html += '<span class="nx-hm on">' + T('+' + (of.length - 2) + ' عروض تانية', '+' + (of.length - 2) + ' more offers') + '</span>'; }
-    else html += '<span class="nx-hm">' + (filled ? T('مفيش عروض شغّالة دلوقتي', 'No active offers right now') : T('مفيش عروض شغّالة دلوقتي — بتتضاف من الإعدادات › العروض والكوبونات', 'No active offers right now — add them in Settings › Offers and coupons')) + '</span>';
-    if (c) { var bal = balance(c); html += '<span class="nx-hm on">' + T('نقاط ', 'Points ') + E(c.name || T('العميل', 'customer')) + ': <b>' + bal + '</b> ' + T('نقطة = ' + bal + ' ج.م خصم (لحد 10% من الفاتورة)' + (filled ? '' : ' · كل 10 ج.م شراء = نقطة'), 'pts = ' + bal + ' EGP off (up to 10% of the invoice)' + (filled ? '' : ' · every 10 EGP bought = 1 point')) + '</span>'; }
-    else html += '<span class="nx-hm on">' + (filled ? T('عميل نقدي: التسجيل بيكسبه نقطة لكل 10 ج.م (النقطة = جنيه خصم)', 'Cash customer: registering earns 1 point per 10 EGP (1 point = 1 EGP off)') : T('عميل نقدي: لو اتسجّل بيكسب نقطة على كل 10 ج.م شراء، والنقطة = جنيه خصم — سجّله من «عميل نقدي»', 'Cash customer: once registered they earn 1 point per 10 EGP and each point = 1 EGP off — register them from «Cash customer»')) + '</span>';
-    var hk = html + '|' + (filled ? 'f' : 'e'); if (h.__k !== hk) { h.__k = hk; h.innerHTML = html; }
-    h.hidden = false; h.classList.toggle('nx-hm-fill', filled);
-    var tr = tc.getBoundingClientRect(), th = d.querySelector('.pos-root .invoice-table thead'), bar = $('nxSaleBar'), z = bar && bar.offsetWidth ? bar.getBoundingClientRect().width / bar.offsetWidth : 1;
-    h.style.zoom = z === 1 ? '' : String(z); h.style.right = ((innerWidth - tr.right + 20 * z) / z) + 'px'; h.style.maxWidth = ((tr.width - 40 * z) / z) + 'px';
-    if (!filled) { var top = (th ? th.getBoundingClientRect().bottom : tr.top + 56) + 14; h.style.top = (top / z) + 'px'; if (root.style.getPropertyValue('--nx-hm-h')) root.style.removeProperty('--nx-hm-h'); }
-    else { var hh = h.getBoundingClientRect().height, band = Math.ceil(hh + 24); h.style.top = ((tr.bottom - hh - 12) / z) + 'px'; if (root.style.getPropertyValue('--nx-hm-h') !== band + 'px') root.style.setProperty('--nx-hm-h', band + 'px'); }
+    else html += '<span class="nx-hm">' + T('مفيش عروض شغّالة — بتتضاف من الإعدادات › العروض والكوبونات', 'No active offers — add them in Settings › Offers and coupons') + '</span>';
+    if (c) { var bal = balance(c); html += '<span class="nx-hm on">' + T('نقاط ', 'Points ') + E(c.name || T('العميل', 'customer')) + ': <b>' + bal + '</b> ' + T('نقطة = ' + bal + ' ج.م خصم (لحد 10% من الفاتورة)', 'pts = ' + bal + ' EGP off (up to 10% of the invoice)') + '</span>'; }
+    else html += '<span class="nx-hm on">' + T('عميل نقدي: التسجيل بيكسبه نقطة لكل 10 ج.م (النقطة = جنيه خصم)', 'Cash customer: registering earns 1 point per 10 EGP (1 point = 1 EGP off)') + '</span>';
+    if (h.__k !== html) { h.__k = html; h.innerHTML = html; }
+    h.hidden = false; h.classList.add('nx-hm-fill');
+    var br = bar.getBoundingClientRect(), z = bar.offsetWidth ? br.width / bar.offsetWidth : 1;
+    h.style.zoom = z === 1 ? '' : String(z); h.style.right = 'auto'; h.style.left = (br.left / z) + 'px'; h.style.width = (br.width / z) + 'px'; h.style.maxWidth = ''; h.style.top = ((br.bottom + 8) / z) + 'px';
   }
   PASSES.push(homePaint);
   (function () { var s = $('mainSearchInput'); if (s) ['input', 'focus', 'blur'].forEach(function (ev) { s.addEventListener(ev, function () { setTimeout(sched, 0); setTimeout(sched, 300); }); }); w.addEventListener('resize', sched); })();
-  CSSX += '#nxHome{position:fixed;z-index:3;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none;direction:rtl}#nxHome[hidden]{display:none}#nxHome .nx-hm{padding:6px 14px;border-radius:14px;background:#eef1f4;color:#3d4955;font:600 15px/1.45 Cairo,sans-serif}#nxHome .nx-hm.on{background:#e3eef7;color:#0a4467}#suggestionsBox .nx-sub2 .nx-pill{font-size:13px}#suggestionsBox .nx-pill.ok{background:#e6f5ec;color:#0f6b32;border:1px solid #a9d9bc}#nxHome b{font-weight:800}#nxHome.nx-hm-fill{gap:4px 8px}#nxHome.nx-hm-fill .nx-hm{padding:1px 12px;font-size:15px;line-height:1.4}html .pos-root .invoice-table:not(#nx0):not(#nx1){margin-bottom:var(--nx-hm-h,0px)}';
+  CSSX += '#nxHome{position:fixed;z-index:3;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none;direction:rtl}#nxHome[hidden]{display:none}#nxHome .nx-hm{padding:6px 14px;border-radius:14px;background:#eef1f4;color:#3d4955;font:600 15px/1.45 Cairo,sans-serif}#nxHome .nx-hm.on{background:#e3eef7;color:#0a4467}#suggestionsBox .nx-sub2 .nx-pill{font-size:13px}#suggestionsBox .nx-pill.ok{background:#e6f5ec;color:#0f6b32;border:1px solid #a9d9bc}#nxHome b{font-weight:800}#nxHome.nx-hm-fill{gap:4px;flex-direction:column;flex-wrap:nowrap;box-sizing:border-box}#nxHome.nx-hm-fill .nx-hm{padding:2px 10px;font-size:14px;line-height:1.35;border-radius:10px}html .pos-root .invoice-table:not(#nx0):not(#nx1){margin-bottom:var(--nx-hm-h,0px)}';
 
   /* ---------- one debounced pass over the screen ---------- */
   function pass() {

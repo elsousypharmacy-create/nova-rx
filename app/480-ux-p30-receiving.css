@@ -434,3 +434,5 @@ html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty .rcv-btn:not(#nx0){min-height:
 html[data-nova-theme=light] body .rcv-ov.rcv-inline #rcvLines>.rcv-empty:not(#nx0){color:#2b3640}
 html body .rcv-ov.rcv-inline #rcvLines:has(>.rcv-empty):not(#nx0){flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
 html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty:not(#nx0){flex:1 1 auto}
+/* R75 (Nova #8): the empty «waiting orders» list is not a dead end — it carries the two next steps */
+.rcv-pos-pop .rcv-empty-act,.rcv-side-list .rcv-empty-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}

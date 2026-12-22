@@ -198,6 +198,9 @@
       const tokFolded = f => f ? f.replace(/([a-z\u00c0-\u024f\u0621-\u064a\u066e-\u06d5])(\d)/g, "$1 $2").replace(/(\d)([a-z\u00c0-\u024f\u0621-\u064a\u066e-\u06d5])/g, "$1 $2").split(" ").filter(Boolean) : [];
       const splitToks = s => tokFolded(foldKey(s));
       const NUM_RE = /^\d+(?:\.\d+)?$/;
+      /* R75: a sound skeleton shared by Arabic and Latin spellings (cetamol = سيتامول, paracetamol = باراسيتامول): vowels dropped, look-alike consonants merged */
+      const SKM = { "ب": "p", "ت": "t", "ط": "t", "ث": "s", "س": "s", "ص": "s", "ش": "s", "ج": "j", "ك": "k", "ق": "k", "خ": "k", "د": "d", "ض": "d", "ذ": "z", "ز": "z", "ظ": "z", "ر": "r", "ل": "l", "م": "m", "ن": "n", "ف": "f" };
+      const skel = s => { let o = "", c; s = foldKey(s).replace(/ph/g, "f").replace(/[sc]h/g, "s").replace(/th/g, "t").replace(/kh/g, "k").replace(/c(?=[eiy])/g, "s").replace(/[cqgxbv]/g, m => ({ c: "k", q: "k", g: "j", x: "ks", b: "p", v: "f" })[m]); for (const ch of s) { c = SKM[ch] || (/[dfjklmnprstz]/.test(ch) ? ch : ""); if (c && o[o.length - 1] !== c) o += c; } return o; };
       const normCode = s => normDigits(s).replace(/[\s-]+/g, "");
       const STRENGTH_RE = /(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|g|mcg|ug|ml|iu|%|مجم|مج|ملجم|جم|جرام|مكج|مل|وحدة|وحده))(?![A-Za-z\u00C0-\u024F\u0621-\u064A\u066E-\u06D5])/i;
       const PACK_RE = /(\d+\s*(?:tab(?:let)?s?|cap(?:let|sule)?s?|amp(?:oule)?s?|sachets?|strips?|vials?|bottles?|drops?|spra?y|tube|قرص|أقراص|اقراص|حبة|حبه|كبسولة|كبسوله|امبول|أمبول|شريط|كيس|عبوة|علبة|علبه|وحدة|وحده))(?![A-Za-z\u00C0-\u024F\u0621-\u064A\u066E-\u06D5])/i;
@@ -315,6 +318,7 @@
         }
         const sorted = [...postings.keys()].sort();
         for (const t of sorted) if (!NUM_RE.test(t)) { let a = byLength.get(t.length); if (!a) { a = []; byLength.set(t.length, a); } a.push(t); }
+        let skM = null; const skMap = () => { if (!skM) { skM = new Map(); for (const t of sorted) if (!NUM_RE.test(t)) { const k = skel(t); if (k.length >= 4) { let a = skM.get(k); if (!a) skM.set(k, a = []); a.push(t); } } } return skM; };
         const lowerBound = t => { let lo = 0, hi = sorted.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (sorted[mid] < t) lo = mid + 1; else hi = mid; } return lo; };
         const matchWord = (t, singleWord) => {
           const best = new Map(), give = (tok, sc) => { for (const i of postings.get(tok)) if (!(best.get(i) >= sc)) best.set(i, sc); };
@@ -328,6 +332,7 @@
             const sc = t.length >= 3 ? 7 : 4;
             for (let k = lowerBound(t); k < sorted.length && sorted[k].startsWith(t); k++) if (sorted[k] !== t && !NUM_RE.test(sorted[k])) give(sorted[k], sc);
           }
+          if (t.length >= 4) { const k = skel(t); if (k.length >= 4) for (const tok of skMap().get(k) || []) give(tok, 6); }
           if (best.size === 0 && t.length >= 4) {
             const maxScan = t.length >= 7 ? 2 : 1;
             for (let len = t.length - maxScan; len <= t.length + maxScan; len++) {

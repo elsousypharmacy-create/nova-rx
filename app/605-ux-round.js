@@ -253,12 +253,11 @@
     var txt = '';
     [].forEach.call(p.childNodes, function (n) { if (keep.indexOf(n) < 0) txt += n.textContent; });
     var body = txt.trim(), m = SR.exec(body), name = body, str = '';
-    if (m) { str = m[0]; name = (body.slice(0, m.index) + ' ' + body.slice(m.index + str.length)).replace(/\s+/g, ' ').trim(); }
-    var nm = d.createElement('span'); nm.className = 'nx-nm'; hlInto(nm, name, q);
+    if (m) str = m[0]; /* R75 (Nova): the strength stays INSIDE the name in its original word order — no separate badge */
+    var nm = d.createElement('span'); nm.className = 'nx-nm'; if (str) nm.setAttribute('data-nx-str', str); hlInto(nm, name, q);
     while (p.firstChild && keep.indexOf(p.firstChild) < 0) p.removeChild(p.firstChild);
     [].slice.call(p.childNodes).forEach(function (n) { if (keep.indexOf(n) < 0) p.removeChild(n); });
     p.insertBefore(nm, p.firstChild);
-    if (str) { var b = d.createElement('span'); b.className = 'nx-str'; b.textContent = str; p.insertBefore(b, nm.nextSibling); }
     p.__nxS = q + '|' + p.textContent;
   }
   function hlInto(el, t, q) {
@@ -295,7 +294,7 @@
       if (it.querySelector('.nx-nm mark')) [].forEach.call(it.querySelectorAll('mark.sugg-hl'), function (m) { m.replaceWith(d.createTextNode(m.textContent)); });
       it.classList.remove('nx-clash');
       var n = it.querySelector('.sugg-primary .nx-nm'); if (!n || !it.querySelector('.sugg-meta .sugg-price')) return;
-      var st = it.querySelector('.sugg-primary .nx-str'), toks = n.textContent.replace(/[(),،]/g, ' ').split(/\s+/).map(function (x) { return x.replace(/[.]+$/, ''); }).filter(Boolean), words = [], num = [];
+      var st = { textContent: n.getAttribute('data-nx-str') || '' }, nt0 = n.textContent; if (st.textContent) nt0 = nt0.replace(st.textContent, ' '); var toks = nt0.replace(/[(),،]/g, ' ').split(/\s+/).map(function (x) { return x.replace(/[.]+$/, ''); }).filter(Boolean), words = [], num = [];
       toks.forEach(function (t, i) { if (PACKW.test(t) || UNITW[t]) return; if (/[0-9]/.test(t)) { if (i + 1 < toks.length && (UNITW[toks[i + 1]] || toks[i + 1] === 'سي')) return; num.push(t); } else words.push(t); });
       if (st && CONC.test(st.textContent)) num.push(st.textContent.replace(/\s+/g, ''));
       if (!num.length) return;
@@ -777,6 +776,7 @@
   function toastSpot() {
     var c = $('toastContainer'); if (!c) return;
     if (undoBand(c)) return;
+    var sbx = $('suggestionsBox'); if (sbx && sbx.classList.contains('open') && sbx.getClientRects().length && !d.querySelector('.modal-backdrop.active')) { c.style.setProperty('left', '12px', 'important'); c.__nxL = 1; return; } /* R75: while the search list is open the toast sits in the free strip at its left (see 607 CSS) — never over the substitutes */
     var b = $('nxSaleBar'), t = d.querySelector('.pos-root .table-container'), r = b && b.getClientRects().length && t && live() ? t.getBoundingClientRect() : null;
     if (r && r.width > 300 && c.firstElementChild && !d.querySelector('.modal-backdrop.active')) { c.style.setProperty('left', Math.round(r.left + r.width / 2) + 'px', 'important'); c.__nxL = 1; }
     else if (c.__nxL) { c.style.removeProperty('left'); c.__nxL = 0; }
@@ -1257,7 +1257,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb74r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb75r1218');
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
     var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
     var i = $('uxCustPick'), q = i ? i.value.trim() : ''; if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(false); if (window.novaCustomerPicker && window.novaCustomerPicker.register) window.novaCustomerPicker.register(q);

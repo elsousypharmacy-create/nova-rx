@@ -1867,7 +1867,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
       '.nsl-grid .nsl-label{width:100%;height:32.5mm;break-inside:avoid;page-break-inside:avoid;}',
       '.nsl-name{font-size:10pt;font-weight:700;line-height:1.2;word-break:break-word;}',
       '.nsl-name-en{font-size:7.5pt;color:#333;direction:ltr;text-align:left;line-height:1.1;word-break:break-word;}',
-      '.nsl-price{font-size:12pt;font-weight:800;margin-top:1mm;}',
+      '.nsl-price{font-size:12pt;font-weight:800;margin-top:1mm;white-space:nowrap;}',
       '.nsl-meta{display:flex;justify-content:space-between;align-items:center;gap:2mm;font-size:7pt;color:#222;}',
       '.nsl-barcode{font-family:Cairo,monospace;direction:ltr;letter-spacing:0.5px;}',
       '.nsl-shelf{font-weight:600;}',
@@ -2001,6 +2001,8 @@ window.__nova594Watch = window.__nova594Watch || (function () {
   function injectStyles() {
     if (document.getElementById(STYLE_ID)) return;
     var css = [
+      'html body #novaPageView.nova-inv2:has(>#novaShelfLabels)>*:not(.inv-rail):not(#hg0#hg1#hg2#hg3#hg4){max-width:none!important;width:100%!important;margin-inline:0!important}',
+      '.nsl-count,.nsl-result-btn{white-space:normal}',
       '#novaShelfLabels{background:#14181d;border:1px solid #343b44;border-radius:10px;padding:16px;margin-top:16px;color:#e6edf3;box-sizing:border-box;max-width:100%;overflow:hidden;}',
       '#novaShelfLabels *{box-sizing:border-box;}',
       'html body #novaShelfLabels:not(#nx0):not(#nx1){margin-bottom:104px!important;}', /* R71: a free band under the labels list so the toast (bottom centre) never covers its last rows */
@@ -2117,7 +2119,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
       (function (item) {
         var tr = document.createElement('tr');
         tr.appendChild(el('td', '', item.name));
-        tr.appendChild(el('td', '', formatPrice(item.price)));
+        var ptd = el('td', '', formatPrice(item.price)); ptd.style.whiteSpace = 'nowrap'; tr.appendChild(ptd);
         tr.appendChild(el('td', '', item.shelf || '—'));
         tr.appendChild(el('td', '', String(item.copies)));
         var pbm = labelProblem(item); tr.appendChild(el('td', pbm ? 'nsl-bad-c' : 'nsl-ok-c', pbm ? '⚠ ' + pbm : t('جاهز', 'Ready'))); if (pbm) tr.className = 'nsl-bad-row';
@@ -2250,6 +2252,13 @@ window.__nova594Watch = window.__nova594Watch || (function () {
         return;
       }
       var hits = searchLabelProducts(q);
+      if (!hits.length && hits.listKind) { /* R75 (Nova #6): a supported list search with nothing in it says the explicit count, never the generic «not found» */
+        var z0 = hits.listKind === 'zero' ? t('0 صنف بسعر بيع صفر', '0 items with a zero selling price') : hits.listKind === 'name' ? t('0 صنف بدون اسم واضح', '0 items without a clear name') : t('0 صنف ناقص البيانات (اسم غير واضح أو سعر صفر)', '0 incomplete items (unclear name or zero price)');
+        var zc = el('div', 'nsl-count', z0); zc.id = 'nslCount'; zc.setAttribute('role', 'status'); resultsBox.appendChild(zc);
+        resultsBox.appendChild(el('div', 'nsl-empty', hits.listKind === 'zero' ? t('كل الأصناف ليها سعر بيع أكبر من صفر — مفيش حاجة تتصلّح.', 'Every item has a selling price above zero — nothing to fix.') : t('كل الأصناف ليها اسم واضح — مفيش حاجة تتصلّح.', 'Every item has a clear name — nothing to fix.')));
+        resultsBox.style.display = 'block';
+        return;
+      }
       if (!hits.length) {
         /* R72: an empty result always says why */
         var qd = normalizeDigits(q), arch = []; try { arch = JSON.parse(localStorage.getItem('nova-rx-archived-v1') || '[]'); } catch (e0) { arch = []; }
@@ -8223,7 +8232,7 @@ window.__nova594Watch = window.__nova594Watch || (function () {
       if (prod && prod.price !== undefined && prod.price !== null && prod.price !== '') {
         priceEl = document.createElement('div');
         priceEl.className = 'nib-label-price';
-        priceEl.style.fontSize = isSmall ? '7.5pt' : '8.5pt';
+        priceEl.style.fontSize = isSmall ? '7.5pt' : '8.5pt'; priceEl.style.whiteSpace = 'nowrap';
         priceStr = isEn() ? String(prod.price) : toArabicDigits(String(prod.price));
         priceEl.textContent = priceStr + ' ' + t('ج.م', 'EGP');
         card.appendChild(priceEl);

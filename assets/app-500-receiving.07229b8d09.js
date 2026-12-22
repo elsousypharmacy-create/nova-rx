@@ -520,7 +520,7 @@ var b = e.target.closest('[data-pick]');
 if (b) { e.preventDefault(); pick(lineOf(b), +b.getAttribute('data-pick')); }
 });
 box.addEventListener('click', function (e) {
-var em = e.target.closest('[data-rcv-e]'); if (em) { var ek = em.getAttribute('data-rcv-e'), tg = ek === 'scan' ? ov.querySelector('#rcvScan') : ek === 'po' ? ov.querySelector('[data-rcv-pos]') : ov.querySelector('[data-rcv="photo"]'); if (tg) { e.stopPropagation(); if (ek === 'scan') tg.focus(); else tg.click(); } return; }
+var em = e.target.closest('[data-rcv-e]'); if (em) { var ek = em.getAttribute('data-rcv-e'); if (ek === 'mk') { e.stopPropagation(); try { var pp0 = ov.querySelector('.rcv-pos-pop'); if (pp0) pp0.hidden = true; var tb0 = window.parent && window.parent !== window && window.parent.document.getElementById('tabNeeds'); if (tb0) tb0.click(); else location.hash = '#needs'; } catch (e9) { location.hash = '#needs'; } return; } if (ek === 'scan') { var pp1 = ov.querySelector('.rcv-pos-pop'); if (pp1) pp1.hidden = true; } var tg = ek === 'scan' ? ov.querySelector('#rcvScan') : ek === 'po' ? ov.querySelector('[data-rcv-pos]') : ov.querySelector('[data-rcv="photo"]'); if (tg) { e.stopPropagation(); if (ek === 'scan') tg.focus(); else tg.click(); } return; }
 var b = e.target.closest('[data-pick]'); if (b) { pick(lineOf(b), +b.getAttribute('data-pick')); return; }
 if (e.target.closest('[data-rcv-del]')) { var i = lineOf(e.target); st.lines.splice(i, 1); if (!st.lines.length && !inline) st.lines.push(blankLine()); draw(); }
 });
@@ -688,6 +688,8 @@ scan.addEventListener('input', scanFind);
 scan.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!scanRes.length) scanFind(); scanAdd(scanRes[0]); } });
 scanSug.addEventListener('mousedown', function (e) { var b = e.target.closest('[data-spick]'); if (b) { e.preventDefault(); scanAdd(scanRes[+b.getAttribute('data-spick')]); } });
 ov.addEventListener('click', function (e) {
+var pe = e.target.closest('.rcv-pos-pop [data-rcv-e]');
+if (pe) { e.stopPropagation(); var pk = pe.getAttribute('data-rcv-e'), pp = ov.querySelector('.rcv-pos-pop'); if (pp) pp.hidden = true; ov.querySelector('[data-rcv-pos]').setAttribute('aria-expanded', 'false'); if (pk === 'mk') { try { var tb1 = window.parent && window.parent !== window && window.parent.document.getElementById('tabNeeds'); if (tb1) tb1.click(); else location.hash = '#needs'; } catch (e8) { location.hash = '#needs'; } } else { var sc = ov.querySelector('#rcvScan'); if (sc) sc.focus(); } return; }
 var del = e.target.closest('[data-rcv-po-del]');
 if (del) { e.stopPropagation(); var did = del.getAttribute('data-rcv-po-del'); if (st.poId === did) { msg('الطلبية دي مفتوحة دلوقتي. افتح فاتورة جديدة الأول وبعدين احذفها.', true); return; } cancelOrder(did).then(function (dm2) { if (dm2 && form) { var mEl = form.ov.querySelector('#rcvMsg'); mEl.textContent = dm2; mEl.className = 'rcv-msg' + (/اتحذفت/.test(dm2) ? ' ok' : ''); } }); return; }
 var mb = e.target.closest('[data-rcv-more]'), menu = ov.querySelector('.rcv-menu'), pb = e.target.closest('[data-rcv-pos]'), pop = ov.querySelector('.rcv-pos-pop');
@@ -705,7 +707,7 @@ return '<button type="button" class="rcv-side-po is-held" data-rcv-resume="' + e
 }).join('') + pos.map(function (p) {
 var q = p.lines.reduce(function (s, l) { return s + (Number(l.qty) || 0); }, 0), got = p.lines.reduce(function (s, l) { return s + Math.min(Number(l.received) || 0, Number(l.qty) || 0); }, 0);
 return '<div class="rcv-po-row"><button type="button" class="rcv-side-po' + (st.poId === p.id ? ' on' : '') + '" data-rcv-po="' + esc(p.id) + '"' + (st.poId === p.id ? ' aria-current="true"' : '') + '><b>' + esc(p.supplier) + '</b><small>' + nItems(p.lines.length) + ' · ' + (got ? got + ' من ' : '') + nBox(q) + ' · ' + fmtDate(p.sentAt || p.createdAt) + '</small>' + (p.state === 'partial' ? '<span class="rcv-po-tag">وصل جزء</span>' : '') + '</button><button type="button" class="rcv-po-del" data-rcv-po-del="' + esc(p.id) + '" title="' + (p.state === 'partial' ? 'قفل الباقي وشيلها' : 'حذف الطلبية') + '" aria-label="حذف طلبية ' + esc(p.supplier) + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div>';
-}).join('') : '<p class="rcv-side-empty">مفيش طلبيات مستنية. اللي بتأكدها من «طلب» هتظهر هنا.</p>';
+}).join('') : '<p class="rcv-side-empty">مفيش طلبيات مستنية. اللي بتأكدها من «طلب» هتظهر هنا.</p><div class="rcv-empty-act"><button type="button" class="rcv-btn primary" data-rcv-e="mk">إنشاء طلبية</button><button type="button" class="rcv-btn" data-rcv-e="scan">استلام فاتورة بدون طلبية</button></div>';
 var cnt = ov.querySelector('.rcv-badge'), nWait = pos.length + held.length; cnt.textContent = nWait; cnt.hidden = !nWait;
 ov.querySelector('[data-rcv-pos]').setAttribute('aria-label', 'طلبيات مستنية' + (nWait ? ': ' + nWait : ''));
 };

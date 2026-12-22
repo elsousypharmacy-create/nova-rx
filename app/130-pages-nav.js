@@ -271,7 +271,7 @@ function novaStockChip(n,prod){const out=n<=0,low=!out&&!!prod&&novaIsShort(prod
   let list;
   if(!trm)list=products;
   else if(/^\d+$/.test(fq))list=products.filter(p=>String(p.barcode||'').includes(fq)||(Array.isArray(p.barcodes)&&p.barcodes.some(b=>String(b).includes(fq))));
-  else if(window.novaSearch&&typeof window.novaSearch.search==='function')list=window.novaSearch.search(trm,products.length);
+  else if(window.novaSearch&&typeof window.novaSearch.search==='function')list=typeof window.__nxSearchSet==='function'?window.__nxSearchSet(trm,products.length):window.novaSearch.search(trm,products.length);
   else if(real){const toks=fold(flt).split(' ').filter(Boolean);list=toks.length?products.filter(p=>nAr(p.barcode).includes(fq)||toks.every(t=>fold(p.name+' '+(p.pack||'')).includes(t))):products}
   else{list=products.filter(x=>['name','barcode','generic','category'].some(k=>nAr(x[k]).includes(fq)))}
   const invCat=window.__invCat||'',invSup=window.__invSup||'';
