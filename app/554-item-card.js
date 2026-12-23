@@ -101,6 +101,7 @@
     return String(item.key || item.barcode || item.code || item.id || '');
   }
 
+  function refH(ev) { /* R96: a corrected purchase-price line keeps its text but is struck through, with the recorded correction beside it */ if (!ev.fix) return esc(ev.ref); return '<del class="nova-ic-del">' + esc(ev.chg0) + '</del> <b class="nova-ic-fixed">مصحَّح</b> — «قبل» الصح: «' + esc(ev.fix.ok) + '» · ' + esc(ev.fix.by || '—') + (ev.why0 ? ' — السبب: ' + esc(ev.why0) : ''); }
   function esc(str) {
     if (str == null) return '';
     return String(str)
@@ -218,6 +219,7 @@
       + '.nova-ic-table th{color:#9aa4b2;font-weight:600;background:#14181d;}'
       + '.nova-ic-table td.num,.nova-ic-table th.num{text-align:left;direction:ltr;font-variant-numeric:tabular-nums;}'
       + '.nova-ic-qty-in{color:#4ade80;font-weight:600;}'
+      + '.nova-ic-del{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#ff6b5e;opacity:.8}.nova-ic-fixed{display:inline-block;padding:0 8px;border-radius:999px;background:#7a2d1f;color:#fff;font:800 12px Cairo,sans-serif;margin-inline:4px}'
       + '.nova-ic-opn{display:inline-block;padding:0 8px;border-radius:999px;background:#334155;color:#e2e8f0;font:700 12px Cairo,sans-serif;margin-inline-start:4px;}'
       + '.nova-ic-qty-out{color:#f87171;font-weight:600;}'
       + '.nova-ic-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:0.75rem;font-weight:600;margin-left:4px;}'
@@ -522,7 +524,7 @@
     try { var ieList = KX() ? KX().itemEvents(key) : []; ieList.forEach(function (r) {
       if (r.kind === 'icreate') { openEv = r; return; }
       if (r.kind === 'adj' || r.kind === 'adjundo' || r.kind === 'count') return; /* these already have their own movement row (with the same cashier / approver) */
-      events.push({ ts: Number(r.at) || 0, type: kindLabel(r.kind), ref: [r.chg, r.why ? 'السبب: ' + r.why : ''].filter(Boolean).join(' — ') || '—', qty: 0, by: byOf({ cashier: r.by, approver: r.ap, unv: r.unv }), isEv: true });
+      events.push({ ts: Number(r.at) || 0, type: kindLabel(r.kind), ref: [r.chg, r.why ? 'السبب: ' + r.why : ''].filter(Boolean).join(' — ') || '—', qty: 0, by: byOf({ cashier: r.by, approver: r.ap, unv: r.unv }), isEv: true, fix: r.fix || null, chg0: r.chg || '', why0: r.why || '' });
     }); } catch (eIe) {}
 
     // g. Opening stock
@@ -833,7 +835,7 @@ function printItemCard(product, lots, timeline, totalOnHand) {
       html += '<tr>'
         + '<td>' + esc(ev.isOpening && !ev.ts ? '—' : fmtDateTime(ev.ts)) + '</td>'
         + '<td>' + esc(ev.type) + (ev.isOpening ? ' <span class="nova-ic-opn">افتتاحي</span>' : '') + '</td>'
-        + '<td>' + esc(ev.ref) + '</td>'
+        + '<td>' + refH(ev) + '</td>'
         + '<td>' + esc(ev.by || '—') + '</td>'
         + '<td dir="ltr">' + (ev.isEv ? '—' : esc(fmtSignedQty(ev.qty))) + '</td>'
         + '<td dir="ltr">' + esc(fmtQty(ev.balance)) + '</td>'
@@ -974,7 +976,7 @@ function printItemCard(product, lots, timeline, totalOnHand) {
         tlHtml += '<tr>'
           + '<td dir="ltr">' + esc(ev.isOpening && !ev.ts ? '—' : fmtDateTime(ev.ts)) + '</td>'
           + '<td>' + esc(ev.type) + (ev.isOpening ? ' <span class="nova-ic-opn">افتتاحي</span>' : '') + '</td>'
-          + '<td>' + esc(ev.ref) + '</td>'
+          + '<td>' + refH(ev) + '</td>'
           + '<td>' + esc(ev.by || '—') + '</td>'
           + '<td class="num ' + qtyCls + '">' + (ev.isEv ? '—' : esc(fmtSignedQty(ev.qty))) + '</td>'
           + '<td class="num">' + esc(stockUnk ? 'غير معروف' : fmtQty(ev.balance)) + '</td>'

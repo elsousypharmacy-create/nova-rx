@@ -167,7 +167,7 @@
 }
 
 .pur-hist-chip .val {
-  color: #ffffff;
+  color: var(--pur-text);
 }
 
 .pur-hist-chip.warn-chip {
@@ -256,7 +256,7 @@
   grid-column: 2;
   font-size: 15px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--pur-text);
   align-self: center;
   direction: ltr;
   text-align: left;
@@ -470,7 +470,7 @@
 
 .pur-hist-summary-bar b {
   font-size: 15px;
-  color: #ffffff;
+  color: var(--pur-text);
 }
 
 .pur-hist-summary-bar .st {
@@ -509,7 +509,7 @@
 .pur-hist-line-tot {
   font-size: 14px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--pur-text);
 }
 
 .pur-hist-line-meta {

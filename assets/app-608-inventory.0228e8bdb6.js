@@ -956,7 +956,7 @@ if (t.closest('[data-nx-pick]')) { var ac = d.querySelector('#novaStockChips [da
 if (t.closest('[data-nx-newcount]')) { var cb = d.querySelector('#novaStockCount .nsc-cancel-btn'); if (cb) { w.__nxNewCount = 1; cb.click(); } return; }
 if (t.closest('[data-nx-count]')) { var c = d.querySelector('[data-inv-tool="novaStockCount"]'); if (c) c.click(); else if (K() && K().door && K().blind('tools')) K().door('tools').then(function (ok) { if (ok && w.novaTools && w.novaTools.open) w.novaTools.open('novaStockCount'); }); else if (w.novaTools && w.novaTools.open) w.novaTools.open('novaStockCount'); return; }
 if (t.closest('#nxApRenew')) { if (K() && K().renew) K().renew().then(function () { sched(); }); return; }
-if (t.closest('#nxApLock')) { try { if (w.novaSwitchPage) w.novaSwitchPage('sale'); } catch (er) {} setTimeout(function () { if (K() && K().lock) K().lock(); sched(); }, 60); return; }
+if (t.closest('#nxApLock')) { try { if (w.novaSwitchPage) w.novaSwitchPage('sale'); } catch (er) {} setTimeout(function () { if (K() && K().lock) K().lock('products'); sched(); }, 60); return; }
 if (!t.closest('#novaInvMg') && !t.closest('#nxMgBtn') && !t.closest('.nova-search-wrap') && d.querySelector('.inv-rail.nx-mg-open')) menuOpen(false);
 }, true);
 d.addEventListener('toggle', function (e) {

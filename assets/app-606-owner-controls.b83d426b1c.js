@@ -52,14 +52,16 @@ function scRaw() { var r = null; try { r = localStorage.getItem(SC_KEY); } catch
 function scLoad() { if (!SCOPES) { SCOPES = {}; try { var raw = JSON.parse(scRaw() || '{}'); Object.keys(raw || {}).forEach(function (k) { var o = raw[k]; if (FAM[k] && o && typeof o === 'object' && Date.now() < Number(o.exp) && (!o.sk || o.sk === shiftKey())) SCOPES[k] = o; }); } catch (e) { SCOPES = {}; } } return SCOPES; }
 try { w.addEventListener('storage', function (e) { if (e.key !== SC_KEY && e.key !== null) return; var cur = SCOPES; SCOPES = null; if (cur) { var fresh = scLoad(); Object.keys(cur).forEach(function (k) { if (!FAM[k]) fresh[k] = cur[k]; }); } }); } catch (e) {}
 function scSave() { try { var keep = {}; Object.keys(SCOPES || {}).forEach(function (k) { if (FAM[k]) keep[k] = SCOPES[k]; }); var js = JSON.stringify(keep); try { localStorage.setItem(SC_KEY, js); } catch (e) { sessionStorage.setItem(SC_KEY, js); } try { sessionStorage.removeItem(SC_KEY); } catch (e) {} } catch (e) {} }
-var FAM = { products: 1, receiving: 1, purch: 1, tools: 1 };
-function scGet(sc) { var o = sc ? scLoad()[sc] : null; if (o && (!(Date.now() < o.exp) || (o.sk && shiftKey() !== o.sk))) { delete SCOPES[sc]; scSave(); o = null; } if (!o && FAM[sc]) Object.keys(FAM).forEach(function (f) { var x = f !== sc ? scLoad()[f] : null; if (x && Date.now() < x.exp && (!o || x.exp > o.exp)) o = x; }); return o || null; }
+var FAM = { receiving: 1, purch: 1 }, STK = { products: 1, tools: 1 };
+function famOf(sc) { return FAM[sc] ? FAM : STK[sc] ? STK : null; }
+function scGet(sc) { var o = sc ? scLoad()[sc] : null; if (o && (!(Date.now() < o.exp) || (o.sk && shiftKey() !== o.sk))) { delete SCOPES[sc]; scSave(); o = null; } var fm = famOf(sc); if (!o && fm) Object.keys(fm).forEach(function (f) { var x = f !== sc ? scLoad()[f] : null; if (x && Date.now() < x.exp && (!o || x.exp > o.exp)) o = x; }); return o || null; }
 function durLabel(sc) { return FAM[sc] ? T('لحد 12 ساعة (وبتخلص بقفل الوردية أو زر «قفل»)', 'up to 12 hours (ends on shift close or «Lock»)') : T('10 دقايق', '10 minutes'); }
 function scOk(sc) { return !!(sc && scGet(sc)); }
-function scSet(sc, ap, unv, home) { scLoad()[sc] = { ap: ap, unv: !!unv, at: Date.now(), exp: Date.now() + (FAM[sc] ? SC_TTL : SC_SHORT), home: home || null, sk: FAM[sc] ? shiftKey() : '' }; scSave(); }
+function scSet(sc, ap, unv, home) { scLoad()[sc] = { ap: ap, unv: !!unv, at: Date.now(), exp: Date.now() + (FAM[sc] ? SC_TTL : SC_SHORT), home: home || null, sk: (FAM[sc] || STK[sc]) ? shiftKey() : '' }; scSave(); }
 function scDropAll() { SCOPES = {}; scSave(); }
 function scKeep(home) { Object.keys(scLoad()).forEach(function (k) { if (SCOPES[k].home !== home) delete SCOPES[k]; }); scSave(); }
 function scDrop(sc) { if (sc && scLoad()[sc]) { delete SCOPES[sc]; scSave(); } }
+function scDropFam(sc) { var fm = famOf(sc); if (!fm) { scDrop(sc); return; } Object.keys(fm).forEach(function (f) { if (scLoad()[f]) delete SCOPES[f]; }); scSave(); }
 function shiftKey() { try { var s = J('nova-rx-shift-v1', {}) || {}, cl = J('nova-rx-shift-closings-v1', []), lc = Array.isArray(cl) && cl.length ? (Number(cl[cl.length - 1].at) || 0) : 0; return s.openedAt && !(Math.max(Number(s.closedAt) || 0, lc) >= Number(s.openedAt)) ? String(s.openedAt) : ''; } catch (e) { return ''; } }
 function curScope() { var b = d.body && d.body.dataset || {}, pg = b.activePage || 'sale', nv = b.novaView || ''; if (purchOpen()) return 'purch'; if (pg === 'sale') return null; if (pg === 'delivery') return 'drv'; if (pg === 'shift' || (pg === 'reports' && nv === 'shift')) return 'shift'; var lb = labelOf(pg, nv); return lb ? scopeOfLb(lb) : null; }
 function embedOk(sc) { try { if (sc !== 'receiving' || w.parent === w || !d.documentElement.classList.contains('nova-embed')) return false; var P = w.parent.__nxBlind; return typeof P !== 'function' || !P('receiving') || !P('purch'); } catch (e) { return false; } }
@@ -231,7 +233,7 @@ return true;
 }
 };
 w.__nxG = G;
-w.__nxK = { renew: function () { return askOwner(LB.products, 0, 'products', true); }, askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, scope: curScope, scGet: scGet, scOk: scOk, scLabel: function (sc) { var l = LB[sc]; return l ? l[en() ? 1 : 0] : ''; }, sess: function () { var sc = curScope(), o = mgrNow() ? null : scGet(sc); return { open: !blind(), left: o ? Math.max(0, o.exp - Date.now()) : 0, ap: lastAp || who(), mgr: !!mgrNow(), shAp: o ? o.ap : '', unv: o ? !!o.unv : false, scope: sc || '', scopeLabel: sc && LB[sc] ? LB[sc][en() ? 1 : 0] : '', extra: mgrNow() ? [] : Object.keys(scLoad()).filter(function (k) { return k !== sc && scGet(k); }).map(function (k) { var x = scGet(k); return { scope: k, label: LB[k] ? LB[k][en() ? 1 : 0] : k, left: Math.max(0, x.exp - Date.now()), ap: x.ap, unv: !!x.unv }; }) }; }, lock: function (sc) { if (sc && LB[sc]) scDrop(sc); else scDropAll(); sched(); } };
+w.__nxK = { renew: function () { return askOwner(LB.products, 0, 'products', true); }, askAct: askAct, askOwner: askOwner, blind: blind, who: who, record: record, mgr: mgrNow, KIND: KIND, scope: curScope, scGet: scGet, scOk: scOk, scLabel: function (sc) { var l = LB[sc]; return l ? l[en() ? 1 : 0] : ''; }, sess: function () { var sc = curScope(), o = mgrNow() ? null : scGet(sc); return { open: !blind(), left: o ? Math.max(0, o.exp - Date.now()) : 0, ap: lastAp || who(), mgr: !!mgrNow(), shAp: o ? o.ap : '', unv: o ? !!o.unv : false, scope: sc || '', scopeLabel: sc && LB[sc] ? LB[sc][en() ? 1 : 0] : '', extra: mgrNow() ? [] : Object.keys(scLoad()).filter(function (k) { return k !== sc && scGet(k); }).map(function (k) { var x = scGet(k); return { scope: k, label: LB[k] ? LB[k][en() ? 1 : 0] : k, left: Math.max(0, x.exp - Date.now()), ap: x.ap, unv: !!x.unv }; }) }; }, lock: function (sc) { if (sc && LB[sc]) scDropFam(sc); else scDropAll(); sched(); } };
 
 function ledger() { try { return w.NovaCredit && w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); } catch (e) { return null; } }
 function discOf(s) {
@@ -424,9 +426,9 @@ scope = scope || scopeOfLb(what) || 'shift';
 if (shiftLocked(scope)) { shiftLockMsg(); return Promise.resolve(false); }
 if (!force && !blind(scope)) return Promise.resolve(true);
 if (!w.novaSaleApproval) return Promise.resolve(false);
-return w.novaSaleApproval.request({ title: T('اعتماد صاحب / مدير — ', 'Owner / manager approval — ') + T(what[0], what[1]), message: FAM[scope] ? T('اعتماد المخزون بالاسم: بيفتح كل أبواب المخزون (المخزون والاستلام والطلبيات والأدوات والاستيراد) لحد 12 ساعة، مربوط بالوردية المفتوحة: بيتقفل بقفل الوردية أو بزر «قفل» أو بانتهاء المدة، وبيفضل شغال بعد تحديث الصفحة، وبتقدر تجدّده من نفس المكان.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', 'The stock approval (by name) opens every stock door (stock, receiving, purchases, tools, import) for up to 12 hours, tied to the open shift: it ends when the shift closes, on «Lock» or when the time runs out, it survives a page reload, and it can be renewed in place.\nThe approver must be someone other than the current cashier.') : T('«' + what[0] + '» للمالك أو المدير بس، واعتمادها يفتح «' + what[0] + '» لوحدها 10 دقايق (مش أي باب تاني).\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', '«' + what[1] + '» is for the owner / manager only; this approval opens «' + what[1] + '» alone for 10 minutes (no other door).\nThe approver must be someone other than the current cashier.'), reason: 'owner-view' }).then(function (ap) {
+return w.novaSaleApproval.request({ title: T('اعتماد صاحب / مدير — ', 'Owner / manager approval — ') + T(what[0], what[1]), message: FAM[scope] ? T('اعتماد الطلبات بالاسم: بيفتح الطلبيات والاستلام بس لحد 12 ساعة، مربوط بالوردية المفتوحة: بيتقفل بقفل الوردية أو بزر «قفل» أو بانتهاء المدة، وبيفضل شغال بعد تحديث الصفحة. المخزون وسعر الشراء والهامش بيحتاجوا اعتماد منفصل.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', 'The orders approval (by name) opens purchases and receiving only, for up to 12 hours, tied to the open shift: it ends when the shift closes, on «Lock» or when the time runs out, and it survives a page reload. Stock, purchase price and margin need their own approval.\nThe approver must be someone other than the current cashier.') : STK[scope] ? T('اعتماد المخزون (وسعر الشراء والهامش والأدوات) بالاسم: اعتماد منفصل عن الطلبات، مدته 10 دقايق، بيتقفل بقفل الوردية أو بزر «قفل» أو بانتهاء المدة، وبيتطلب تاني بعد تحديث الصفحة. اعتماد الطلبات ما بيفتحهوش.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', 'The stock approval (stock, purchase price, margin, tools) is separate from orders: 10 minutes, ends on shift close, on «Lock» or when the time runs out, and is asked again after a reload. The orders approval does not open it.\nThe approver must be someone other than the current cashier.') : T('«' + what[0] + '» للمالك أو المدير بس، واعتمادها يفتح «' + what[0] + '» لوحدها 10 دقايق (مش أي باب تاني).\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', '«' + what[1] + '» is for the owner / manager only; this approval opens «' + what[1] + '» alone for 10 minutes (no other door).\nThe approver must be someone other than the current cashier.'), reason: 'owner-view' }).then(function (ap) {
 if (!ap) return false;
-lastAp = ap.approvedBy; var cs0 = curScope(); scSet(scope, ap.approvedBy, ap.unverified, entry || !cs0 ? scope : cs0); if (FAM[scope]) { var o0 = scLoad()[scope]; Object.keys(FAM).forEach(function (f) { if (f !== scope && (force || scLoad()[f])) scLoad()[f] = Object.assign({}, o0); }); scSave(); }
+lastAp = ap.approvedBy; var cs0 = curScope(); scSet(scope, ap.approvedBy, ap.unverified, entry || !cs0 ? scope : cs0); var fm0 = famOf(scope); if (fm0) { var o0 = scLoad()[scope]; Object.keys(fm0).forEach(function (f) { if (f !== scope && (force || scLoad()[f])) scLoad()[f] = Object.assign({}, o0); }); scSave(); }
 record(['open', { r: T(what[0], what[1]), by: who(), ap: ap.approvedBy, unv: !!ap.unverified, note: T('نطاق: ', 'scope: ') + scope + T(' · المدة: ', ' · duration: ') + durLabel(scope) }, Date.now()]);
 sched(); return true;
 });
@@ -443,14 +445,19 @@ var th = e.target && e.target.closest && e.target.closest('[data-held-delete],[d
 var t = e.target && e.target.closest && e.target.closest('[data-page],[data-tool-go],[data-shift-back],#nxInvBtn,#novaPurchasesNav,#nxAbBackup,#nxAbExport,#novaWaBtn,#novaInboxTab,#novaWaNavTab,[data-inv-tool],.inv-go-receive,.nx-rep-link'); if (!t || t.getAttribute('aria-disabled') === 'true') return;
 var isRep = t.classList.contains('nx-rep-link'); if (isRep && !/العملاء|Customers/.test(t.textContent)) return;
 var lb = isRep ? LB.customers : t.hasAttribute('data-inv-tool') ? LB.tools : t.classList.contains('inv-go-receive') ? LB.receiving : /^(novaWaBtn|novaInboxTab|novaWaNavTab)$/.test(t.id) ? LB.inbox : /^nxAb/.test(t.id) ? LB.backup : t.id === 'novaPurchasesNav' ? LB.purch : t.id === 'nxInvBtn' ? LB.invoices : t.hasAttribute('data-shift-back') ? LB.reports : t.hasAttribute('data-tool-go') ? (/Staff/i.test(t.getAttribute('data-tool-go')) ? LB.staff : LB.tools) : (t.getAttribute('data-page') === 'shift' ? null : labelOf(t.getAttribute('data-page'), ''));
-if (isRep) { e.preventDefault(); e.stopImmediatePropagation(); var goC = function () { if (w.novaSwitchPage) w.novaSwitchPage('customers'); }; if (!blind('customers')) { goC(); return; } if (gating) return; gating = 1; gatingT = Date.now(); askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) goC(); }); return; }
+if (isRep) { e.preventDefault(); e.stopImmediatePropagation(); var goC = function () { if (w.novaSwitchPage) w.novaSwitchPage('customers'); }; if (!blind('customers')) { goC(); return; } if (gating) return; gating = 1; gatingT = Date.now(); askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) goC(); else if (curScope() && blind()) toSale(); }); return; }
 if (!lb || !blind(scopeOfLb(lb) || 'shift')) return;
 e.preventDefault(); e.stopImmediatePropagation();
 if (gating) return; gating = 1; gatingT = Date.now();
-askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) { byp = 1; try { t.click(); } finally { byp = 0; } } });
+askOwner(lb, 1).then(function (ok) { gating = 0; if (ok) { byp = 1; try { t.click(); } finally { byp = 0; } } else if (curScope() && blind()) toSale(); });
 }, true);
+function toSale() {
+try { if (purchOpen()) w.novaPurShell.close(); } catch (e) { }
+try { d.documentElement.classList.remove('nx-gating'); } catch (e) { }
+if (w.novaSwitchPage && (d.body.dataset.activePage || 'sale') !== 'sale') w.novaSwitchPage('sale');
+}
 function gatePage() {
-if (w.novaPurShell && !w.novaPurShell.__nx33) { w.novaPurShell.__nx33 = 1; var po = w.novaPurShell.open; w.novaPurShell.open = function (h) { var me = this, a = arguments; if (!blind('purch') || (/^#receive/.test(String(a[0] || '')) && !blind('receiving'))) return po.apply(me, a); askOwner(LB.purch).then(function (ok) { if (ok) po.apply(me, a); }); }; }
+if (w.novaPurShell && !w.novaPurShell.__nx33) { w.novaPurShell.__nx33 = 1; var po = w.novaPurShell.open; w.novaPurShell.open = function (h) { var me = this, a = arguments; if (!blind('purch') || (/^#receive/.test(String(a[0] || '')) && !blind('receiving'))) return po.apply(me, a); askOwner(LB.purch).then(function (ok) { if (ok) po.apply(me, a); else if (curScope() && blind()) toSale(); }); }; }
 var b = d.body && d.body.dataset || {}, pg = b.activePage || 'sale', nv = b.novaView || '';
 var cs = curScope(); if (lastScope !== cs) lastScope = cs;
 var bl = blind(); d.documentElement.classList.toggle('nx-blind', bl);
@@ -458,12 +465,12 @@ var lb = purchOpen() ? LB.purch : labelOf(pg, nv);
 d.documentElement.classList.toggle('nx-locked', !!(lb && bl));
 if (lb && bl && !gating && openDlg()) {
 gating = 1; gatingT = Date.now();
-askOwner(lb, 1).then(function (ok) { gating = 0; if (!ok) { if (purchOpen()) { try { w.novaPurShell.close(); } catch (e) {} } else if (w.novaSwitchPage) w.novaSwitchPage('sale'); } sched(); });
+askOwner(lb, 1).then(function (ok) { gating = 0; if (!ok) { toSale(); } sched(); });
 return;
 }
 if (lb && bl && !gating) {
 gating = 1; gatingT = Date.now(); d.documentElement.classList.add('nx-gating');
-askOwner(lb, 1).then(function (ok) { gating = 0; d.documentElement.classList.remove('nx-gating'); if (!ok) { if (purchOpen()) { try { w.novaPurShell.close(); } catch (e) {} } else if (w.novaSwitchPage) w.novaSwitchPage('sale'); } sched(); });
+askOwner(lb, 1).then(function (ok) { gating = 0; d.documentElement.classList.remove('nx-gating'); if (!ok) { toSale(); } sched(); });
 }
 var body = $('novaShiftOpenBody'), su = $('nxShiftUnlock');
 if (body && bl && !su) {
@@ -770,7 +777,7 @@ function scopeChip() {
 var el = $('nxScopeChip'), ss = w.__nxK.sess(), pg = d.body && d.body.dataset.activePage || 'sale', show = !!ss.scope && !ss.mgr && ss.open && (pg !== 'products' || (function () { try { return !!(w.novaPurShell && w.novaPurShell.isOpen && w.novaPurShell.isOpen()); } catch (e2) { return false; } })()) && !$('novaSaleApproval') && !d.documentElement.classList.contains('nova-embed');
 if (!show) { if (el) el.remove(); d.documentElement.classList.remove('nx-chip-pur'); return; }
 var h = '<span>' + T('اعتماد محلي: ', 'Local approval: ') + '<b>' + E(ss.shAp) + '</b></span><span class="nx-sc-n">' + E(ss.scopeLabel) + '</span><span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span><button type="button" data-nx-sclock>' + T('قفل', 'Lock') + '</button>';
-if (!el) { el = d.createElement('div'); el.id = 'nxScopeChip'; el.setAttribute('role', 'status'); el.dir = en() ? 'ltr' : 'rtl'; d.body.appendChild(el); el.addEventListener('click', function (e) { if (e.target.closest('[data-nx-sclock]')) { w.__nxK.lock(); } }); }
+if (!el) { el = d.createElement('div'); el.id = 'nxScopeChip'; el.setAttribute('role', 'status'); el.dir = en() ? 'ltr' : 'rtl'; d.body.appendChild(el); el.addEventListener('click', function (e) { if (e.target.closest('[data-nx-sclock]')) { var sc0 = curScope(); w.__nxK.lock(STK[sc0] ? sc0 : undefined); } }); }
 var key = ss.shAp + '|' + ss.scope + '|' + ss.unv; if (el.__k !== key) { el.__k = key; el.innerHTML = h; }
 var pur = false; try { pur = !!(w.novaPurShell && w.novaPurShell.isOpen && w.novaPurShell.isOpen()); } catch (e1) { pur = false; }
 d.documentElement.classList.toggle('nx-chip-pur', pur);
@@ -816,7 +823,7 @@ if (x.key && x.from != null && x.to != null) { var sg = kind + '|' + x.key + '|'
 record([kind, { r: x.item || '', by: by, ap: a.n, unv: a.u, why: x.why || '', chg: chg, key: x.key || '', note: x.note || '', a: x.amount }, at]);
 if (x.key) { try { var L = J(IEK, []); if (!Array.isArray(L)) L = []; L.push({ at: at, k: String(x.key), kind: kind, by: by, ap: a.n, unv: a.u, chg: chg, why: x.why || '', item: x.item || '' }); localStorage.setItem(IEK, JSON.stringify(L.slice(-5000))); } catch (e) {} }
 }
-function itemEvents(key) { var L = J(IEK, []), fx = fxMap(); return (Array.isArray(L) ? L : []).filter(function (r) { return r && String(r.k) === String(key); }).map(function (r) { var f = r.kind === 'pcost' ? fx[new Date(Number(r.at) || 0).toISOString()] : null; return f ? Object.assign({}, r, { chg: String(r.chg || '') + T(' [مصحَّح: «قبل» الصح = «' + f.ok + '»]', ' [corrected: the right «before» = «' + f.ok + '»]') }) : r; }); }
+function itemEvents(key) { var L = J(IEK, []), fx = fxMap(); return (Array.isArray(L) ? L : []).filter(function (r) { return r && String(r.k) === String(key); }).map(function (r) { var f = r.kind === 'pcost' ? fx[new Date(Number(r.at) || 0).toISOString()] : null; return f ? Object.assign({}, r, { fix: { ok: f.ok, by: f.by, at: f.at } }) : r; }); }
 function toast63(m) { try { if (typeof w.showToast === 'function') w.showToast(m); else if (typeof w.novaToast === 'function') w.novaToast(m); } catch (e) {} }
 function shiftOk() { var SR = w.novaShiftReady && w.novaShiftReady(); if (SR && !SR.ok) { toast63(T('مفيش وردية مفتوحة باسم الكاشير: افتح الوردية الأول وبعدين نفّذ الحركة (طلب أو استلام أو تعديل مخزون).', 'No open shift with the cashier name: open the shift first, then run the action (order, receiving or stock change).')); return false; } return true; }
 function whyAsk(o) {
@@ -1173,6 +1180,7 @@ var css = ''
 + '.nx-sm-note{padding:6px 0;color:#374151;font-size:14px}'
 + '.nx-al-ap{display:block;color:#5c3500;font-size:14px;font-weight:600}'
 + '#nxActLog .nx-al-ap{color:#ffd79a}'
++ '#nxActLog del,.nx-al-ap del,.nx-al-del{text-decoration:line-through!important;text-decoration-thickness:2px!important;text-decoration-color:#ff6b5e!important;opacity:.8}.nx-al-fix{display:inline-block;padding:0 8px;border-radius:999px;background:#7a2d1f;color:#fff;font-weight:800;font-size:12.5px;margin-inline:4px}'
 + '.nx-rc-ap{font-size:12px;font-weight:600}'
 + '.nx-miss{color:#8f1d1d;font-weight:700;font-size:12.5px}'
 + '#nxCustLine{position:relative}'
