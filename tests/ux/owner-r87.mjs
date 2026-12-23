@@ -329,7 +329,7 @@ if (run(1)) {
   await clearSearch(); await sleep(200);
   await fclick('#needsSearchInput'); await page.keyboard.type('تيست صفر بسعر', { delay: 25 }); await sleep(700); await page.keyboard.press('Enter'); await sleep(500); await page.keyboard.press('Enter'); await sleep(700); const rn4 = await rowsN();
   atk(6, 'zero-stock item: 2nd Enter adds it (' + rn1 + ' → ' + rn4 + ')', rn4 === rn1 + 1, '');
-  const keysLine = await inF(() => { const r = document.querySelector('#needsRecap .nr-keys'); return r ? [r.textContent.trim(), parseFloat(getComputedStyle(r).fontSize)] : null; });
+  const keysLine = await inF(() => { const r = document.querySelector('#needsKeys, #needsRecap .nr-keys'); return r ? [r.textContent.trim(), parseFloat(getComputedStyle(r).fontSize)] : null; });
   atk(6, 'recap keys line: «' + (keysLine && keysLine[0]) + '»', !!keysLine && /ينبّه/.test(keysLine[0]) && keysLine[1] >= 14, '');
 }
 console.log('console errors:', JSON.stringify(errors.slice(0, 3)));

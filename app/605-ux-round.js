@@ -1282,7 +1282,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb88r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb89r1218');
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
   (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } /* R82: the embedded receiving frame has no stamp (it sat on «استلام الفاتورة») */ var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
@@ -1434,7 +1434,7 @@
   var G = 'html body .rcv-ov.rcv-inline ', X = ':not(#a1#a2#a3#a4#a5#a6#a7#a8)';
   st.textContent = G + '.rcv-grid .rcv-line' + X + '{grid-template-columns:minmax(0,2.4fr) 100px 62px 88px 128px 88px minmax(0,1fr) 82px 64px!important}'
     + G + '.rcv-lbl' + X + '{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}'
-    + G + '.rcv-grid' + X + '{flex:0 1 auto!important;height:auto!important;min-height:0!important;align-self:start!important;max-height:100%}'
+    + G + '.rcv-grid' + X + '{flex:0 1 auto!important;height:auto!important;min-height:0!important;align-self:stretch!important}' /* R89: the card fills the screen again (one surface) with a guide line under the rows */
     + G + '.rcv-grid .rcv-line .rcv-del' + X + '{width:64px!important;min-width:64px!important;min-height:44px!important;height:44px!important;padding:0 6px!important;gap:4px!important;justify-self:end;box-sizing:border-box}'
     + G + '.rcv-del span' + X + '{font-size:14px!important}'
     + G + '.rcv-side #rcvSum span' + X + ',' + G + '.rcv-side #rcvSum .rcv-lot-warn' + X + '{font-size:14px!important;line-height:1.45!important}'
@@ -1588,4 +1588,57 @@
   d.addEventListener('beforeinput', function (e) { if (e.inputType !== 'historyUndo' || !last) return; e.preventDefault(); e.stopPropagation(); undo(); }, true);
   w.addEventListener('resize', place);
   setInterval(place, 300);
+})();
+
+/* R89 (Nova verdict on fb88r1218, receive tab): the search list talks Enter like the orders list — «↵ Enter يضيفه» on the highlighted row, a guide line at the bottom, ↑ ↓ move a real highlight, Enter adds the highlighted one; clicking back into the box with text re-opens the list; every text ≥ 14 px; a quiet guide line fills the card under the rows */
+(function () {
+  var d = document, w = window, $ = function (i) { return d.getElementById(i); };
+  if (!/[?&]embed=/.test(w.location.search) && !d.documentElement.classList.contains('nova-embed')) return;
+  var G = 'html body .rcv-ov.rcv-inline ', X = ':not(#a1#a2#a3#a4#a5#a6#a7#a8)';
+  var st = d.createElement('style'); st.id = 'nxR89Css';
+  st.textContent = G + '#rcvScanSug button' + X + '{font-size:15px!important;line-height:1.5!important;min-height:44px;display:flex;align-items:center;gap:12px;text-align:start}'
+    + G + '#rcvScanSug button.nx-on' + X + '{background:#e6f4fa!important;color:#0b2f44!important;box-shadow:inset 3px 0 0 #0071a4}'
+    + G + '#rcvScanSug button:hover' + X + '{background:#eef6fa!important}'
+    + G + '#rcvScanSug button small' + X + '{font-size:14px!important;line-height:1.4!important;color:#1f3a50!important;font-weight:700;margin-inline-start:auto;white-space:nowrap}'
+    + G + '#rcvScanSug .nx-enter' + X + '{font-size:14px!important;font-weight:700;color:#0b4d70!important;white-space:nowrap}'
+    + G + '#rcvScanSug .nx-hint' + X + '{position:sticky;bottom:0;padding:10px 14px;font-size:14px;line-height:1.5;font-weight:600;color:#2a3744;background:#f5f5f7;border-top:1px solid #dfe5ea}'
+    + 'html[data-nova-theme=dark] ' + G.slice(5) + '#rcvScanSug button.nx-on' + X + '{background:#1d3443!important;color:#e8f3fa!important}'
+    + 'html[data-nova-theme=dark] ' + G.slice(5) + '#rcvScanSug button small' + X + ',html[data-nova-theme=dark] ' + G.slice(5) + '#rcvScanSug .nx-enter' + X + '{color:#d3e1ee!important}'
+    + 'html[data-nova-theme=dark] ' + G.slice(5) + '#rcvScanSug .nx-hint' + X + '{color:#d3e1ee;background:#12171e;border-color:#222b36}'
+    + G + '#rcvLines' + X + '::after{content:"امسح الباركود أو اكتب اسم الصنف فوق · Enter يضيف الصنف · Ctrl+Z يرجّع آخر حذف";display:block;padding:14px 16px;font-size:14px;line-height:1.5;font-weight:500;color:#3b4754;text-align:center}'
+    + 'html[data-nova-theme=dark] ' + G.slice(5) + '#rcvLines' + X + '::after{color:#c6d0da}';
+  (d.head || d.documentElement).appendChild(st);
+  /* the highlighted row lives on the list itself (this block can be loaded twice; both copies must agree) */
+  var mine = false;
+  function getAct() { var s = $('rcvScanSug'); return s ? (parseInt(s.getAttribute('data-nx-act'), 10) || 0) : 0; }
+  function setAct(n) { var s = $('rcvScanSug'); if (s) s.setAttribute('data-nx-act', String(n)); }
+  function sug() { return $('rcvScanSug'); }
+  function btns() { var s = sug(); return s ? [].slice.call(s.querySelectorAll('[data-spick]')) : []; }
+  function paint() {
+    var s = sug(); if (!s || s.hidden) return; var b = btns(); if (!b.length) return;
+    var act = getAct(); if (act >= b.length || act < 0) { act = 0; setAct(0); }
+    mine = true;
+    b.forEach(function (x, i) {
+      x.classList.toggle('nx-on', i === act);
+      var t = x.querySelector('.nx-enter'); if (i === act) { if (!t) { t = d.createElement('span'); t.className = 'nx-enter'; t.setAttribute('aria-hidden', 'true'); x.appendChild(t); } t.textContent = '↵ Enter يضيفه'; } else if (t) t.remove();
+    });
+    var h = s.querySelector('.nx-hint'); if (!h) { h = d.createElement('div'); h.className = 'nx-hint'; s.appendChild(h); }
+    h.textContent = '↑ ↓ للاختيار · Enter يضيفه بكمية 1 · Esc يقفل';
+    var cur = b[act]; if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+    mine = false;
+    if (w.__nxRcvPlace) w.__nxRcvPlace();
+  }
+  function wire() {
+    var s = sug(), scan = $('rcvScan'); if (!s || !scan || scan.getAttribute('data-r89')) return; scan.setAttribute('data-r89', '1');
+    try { new MutationObserver(function () { if (mine) return; /* 500 redrew the list: the first result is highlighted again */ if (!s.querySelector('.nx-on')) setAct(0); paint(); }).observe(s, { childList: true, attributes: true, attributeFilter: ['hidden'] }); } catch (e) { /* tick repairs */ }
+    scan.addEventListener('keydown', function (e) {
+      var sv = sug(); if (!sv || sv.hidden) return; var b = btns(); if (!b.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); setAct((getAct() + (e.key === 'ArrowDown' ? 1 : b.length - 1)) % b.length); paint(); return; }
+      var ac = getAct(); if (e.key === 'Enter' && ac > 0 && b[ac]) { e.preventDefault(); e.stopPropagation(); setAct(0); b[ac].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); }
+    }, true);
+    /* going back into the box with text in it opens the list again — no retyping */
+    var reopen = function () { var sv = sug(); if (scan.value.trim() && sv && sv.hidden) { setAct(0); scan.dispatchEvent(new Event('input', { bubbles: true })); } };
+    scan.addEventListener('click', function () { setTimeout(reopen, 0); }); /* 500's own click handler closes every .rcv-sug on a press outside the row pickers — re-open after it */ scan.addEventListener('focus', reopen);
+  }
+  setInterval(function () { wire(); paint(); }, 300);
 })();

@@ -1799,3 +1799,29 @@ html[data-nx-page=purchases] .needs-dd-hint:not(#nx0):not(#nx1){padding:10px 14p
 html[data-nx-page=purchases] #needsOptsSum:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-formula:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-cmp:not(#nx0):not(#nx1),html[data-nx-page=purchases] .needs-cmp *:not(#nx0):not(#nx1){font-size:14px!important}
 html[data-nx-page=purchases] .pur-hist-ws p:not(#nx0):not(#nx1),html[data-nx-page=purchases] .pur-hist-empty p:not(#nx0):not(#nx1){font-size:14px!important}
 html[data-nx-page=purchases] .pur-hist-empty p:not(#nx0):not(#nx1),html[data-nx-page=purchases] [class*=pur-hist] p:not(#nx0):not(#nx1){font-size:14px!important}
+
+/* ===== R89 (Nova verdict on fb88r1218) ===== */
+@media (min-width:1200px){
+  /* 6/2. the summary is one fixed strip ABOVE the table: nothing under it moves when a line is added; the table card fills the screen to the bottom (rows scroll inside it) */
+  html[data-nx-page=purchases] #needsMain:not(#nx0):not(#nx1):not(#nx2){grid-template-rows:auto auto minmax(0,1fr)!important}
+  html[data-nx-page=purchases] #needsMain>.needs-recap:not(#nx0):not(#nx1){grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:6px 18px;height:112px;box-sizing:border-box;padding:8px 14px;margin:0;overflow:hidden;min-height:0!important;position:sticky;top:0;z-index:2}
+  html[data-nx-page=purchases] #needsMain>.needs-recap[hidden]:not(#nx0){display:none!important}
+  html[data-nx-page=purchases] #needsMain>.needs-recap .nr-tiles:not(#nx0){display:flex!important;gap:10px;min-height:0!important;max-height:none!important}
+  html[data-nx-page=purchases] #needsMain>.needs-recap .nr-tiles>div:not(#nx0){width:116px;min-width:116px;padding:4px 6px!important;justify-content:center}
+  html[data-nx-page=purchases] #needsMain>.needs-recap .nr-tiles b:not(#nx0){font-size:28px!important;line-height:1.15}
+  html[data-nx-page=purchases] #needsMain>.needs-recap .nr-tiles span:not(#nx0){font-size:14px;line-height:1.3;text-align:center}
+  html[data-nx-page=purchases] #needsMain>.needs-recap .nr-sec:not(#nx0){min-width:0;overflow:hidden}
+  html[data-nx-page=purchases] #needsMain>.needs-recap h3:not(#nx0){margin:0 0 2px;font-size:14px;line-height:1.4}
+  html[data-nx-page=purchases] #needsMain>.needs-recap .nr-sup li:not(#nx0){min-height:0;height:24px;gap:10px;font-size:14px;line-height:24px;border-top:0}
+  html[data-nx-page=purchases] #needsMain>.needs-recap .nr-sup li.more:not(#nx0){display:block}
+  html[data-nx-page=purchases] #needsMain>.needs-recap .nr-sup em:not(#nx0){min-width:0}
+  html[data-nx-page=purchases] #needsMain>.needs-recap .nr-sup b:not(#nx0),html[data-nx-page=purchases] #needsMain>.needs-recap .nr-sup span:not(#nx0){overflow:hidden;white-space:nowrap}
+  html[data-nx-page=purchases] #needsMain>.needs-recap .nr-chk li:not(#nx0){padding:0;height:24px;line-height:24px;font-size:14px;white-space:nowrap;overflow:hidden}
+  html[data-nx-page=purchases] #needsMain>.needs-tw:not(#nx0):not(#nx1){grid-row:3;align-self:start;max-height:none}
+  html[data-nx-page=purchases] #needsTableWrap>.needs-end:not(#nx0){padding:12px 14px 0}
+  html[data-nx-page=purchases] #needsTableWrap>.nr-keys:not(#nx0){margin:0;padding:4px 14px 12px;text-align:center;font-size:14px;line-height:1.5;color:#3b4754;font-weight:500}
+  html[data-nova-theme=dark][data-nx-page=purchases] #needsTableWrap>.nr-keys:not(#nx0){color:#c6d0da}
+}
+/* 4. the list is never taller than what is left of the screen, and its guide line stays on the screen (sticky at the bottom of the list) */
+html[data-nx-page=purchases] .needs-dd-hint:not(#nx0):not(#nx1){position:sticky;bottom:0;z-index:1}
+html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-hint:not(#nx0):not(#nx1){background:#f5f5f7!important}

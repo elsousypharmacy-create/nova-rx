@@ -273,7 +273,7 @@ if (run(1)) {
   /* ===== item 8 (receive): the grid card hugs its rows ===== */
   await rClear(); await addR('بانادول');
   const dsR = await rf.evaluate(() => { const g = document.querySelector('.rcv-grid').getBoundingClientRect(), l = document.querySelector('#rcvLines .rcv-line:last-child').getBoundingClientRect(); return [Math.round(g.bottom - l.bottom), Math.round(g.height), innerHeight]; }); await shotN('88-8-recv-one-row');
-  atk(7, 'receive with one row: empty space inside the grid card under the row ' + dsR[0] + ' px (card ' + dsR[1] + ' px of a ' + dsR[2] + ' px screen)', dsR[0] <= 40, '');
+  atk(7, 'receive with one row: empty space inside the grid card under the row ' + dsR[0] + ' px (card ' + dsR[1] + ' px of a ' + dsR[2] + ' px screen)', dsR[0] <= 40 || (dsR[1] >= dsR[2] - 160 /* R89: the card stretches to the screen bottom again, with a guide line under the rows */), '');
 
   /* ===== orders tab ===== */
   await tab('needs'); await sleep(500);

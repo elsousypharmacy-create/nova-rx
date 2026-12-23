@@ -1057,7 +1057,7 @@ function rowSafeBand() {
 function summaryBottom() {
   const rc = $('needsRecap'); if (!rc || rc.hidden) return 0;
   const t = rc.querySelector('.nr-tiles'); if (!t || !t.getClientRects().length) return 0;
-  return t.getBoundingClientRect().bottom + 6;
+  return 0; /* R89: the summary strip sits ABOVE the table now, so no popup ever reaches it */
 }
 function placePopup(el, top, want) {
   if (!el) return;
@@ -1069,7 +1069,8 @@ function placePopup(el, top, want) {
   let floor = summaryBottom(); /* R88: the floor — under the rows, the end line, the summary tiles and a live toast; the viewport clamp below never goes above it */
   if (rws.length) floor = Math.max(floor, rws[rws.length - 1].getBoundingClientRect().bottom + 4);
   if (en && !en.hidden) floor = Math.max(floor, en.getBoundingClientRect().bottom + 4);
-  { const ut = $('needsUndoToast'); if (ut && !ut.hidden && ut.style.position === 'fixed' && el !== ut) floor = Math.max(floor, ut.getBoundingClientRect().bottom + 6); } /* R87: a list opens UNDER the live undo toast, never on it */
+  floor = Math.min(floor, Math.max(60, innerHeight - 150)); /* R89: a draft deeper than the screen never pushes the list off it */
+  { const ut = $('needsUndoToast'); if (ut && !ut.hidden && ut.style.position === 'fixed' && el !== ut) floor = Math.max(floor, Math.min(ut.getBoundingClientRect().bottom + 6, innerHeight - 104)); } /* R87: a list opens UNDER the live undo toast, never on it (R89: after the viewport clamp, so the toast always wins) */
   top = Math.max(floor, Math.min(top, Math.max(60, innerHeight - 190)));
   if (!b || b.r - b.l < 320) { ['position', 'top', 'left', 'width', 'maxHeight', 'overflowY'].forEach(k => { el.style[k] = ''; }); el.style.insetInline = ''; return; }
   const w = Math.min(want, b.r - b.l - 16);
@@ -1973,16 +1974,24 @@ function showTab(name, { push = true, focus = false } = {}) {
   /* R85 (Nova #6): the empty page under a short list is no longer a dead area — a one-line marker right under the card says the list ends here and where to go next */
   const sf = $('needsSearchField'); if (sf && !$('needsSearchWarn')) { const w = document.createElement('span'); w.id = 'needsSearchWarn'; w.className = 'needs-search-warn'; w.setAttribute('role', 'alert'); w.hidden = true; sf.appendChild(w); }
   const mainEl = $('needsMain'); let endEl = null;
-  if (mainEl) { endEl = document.createElement('div'); endEl.id = 'needsEnd'; endEl.className = 'needs-end'; endEl.setAttribute('role', 'status'); endEl.hidden = true; mainEl.appendChild(endEl); }
+  if (mainEl) { endEl = document.createElement('div'); endEl.id = 'needsEnd'; endEl.className = 'needs-end'; endEl.setAttribute('role', 'status'); endEl.hidden = true; (($('needsTableWrap')) || mainEl).appendChild(endEl); /* R89: the end line lives INSIDE the table card, right under the last row */ }
   /* R86 (Nova #2): under the list, the page is a read-only recap of the order (totals · split by supplier · what is wrong) that stretches to the bottom of the screen — no grey void, nothing to choose */
   let recapEl = null;
-  if (mainEl) { recapEl = document.createElement('section'); recapEl.id = 'needsRecap'; recapEl.className = 'needs-recap'; recapEl.setAttribute('aria-label', 'ملخص الطلب'); recapEl.hidden = true; mainEl.appendChild(recapEl); }
+  if (mainEl) { recapEl = document.createElement('section'); recapEl.id = 'needsRecap'; recapEl.className = 'needs-recap'; recapEl.setAttribute('aria-label', 'ملخص الطلب'); recapEl.hidden = true; const twEl = $('needsTableWrap'); if (twEl && twEl.parentNode === mainEl) mainEl.insertBefore(recapEl, twEl); else mainEl.appendChild(recapEl); /* R89 (Nova #6): the summary strip sits ABOVE the table — rows grow downward, the totals never move */ }
   const fitRecap = () => {
     if (!recapEl || recapEl.hidden) return;
-    recapEl.style.minHeight = ''; /* R88 (Nova #8): the card hugs its content — no stretched empty tiles */
+    recapEl.style.minHeight = '';
   };
+  /* R89 (Nova #2/#6): the table card fills the screen down to the bottom (same surface, one quiet guide line under the last row); rows scroll INSIDE it when they are more than fit */
+  const fitWrap = () => {
+    const w = $('needsTableWrap'); if (!w) return;
+    if (w.hidden || innerWidth < 1200) { w.style.height = ''; return; }
+    const top = w.getBoundingClientRect().top;
+    w.style.height = Math.max(240, Math.round(innerHeight - top - 12)) + 'px';
+  };
+  window.__nxFitWrap = fitWrap;
   let fitRaf = 0; const fitSoon = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitRecap); };
-  window.addEventListener('resize', fitSoon);
+  window.addEventListener('resize', fitSoon); window.addEventListener('resize', () => fitWrap());
   const paintRecap = active => {
     if (!recapEl) return;
     if (!items.length) { recapEl.hidden = true; return; }
@@ -1995,16 +2004,21 @@ function showTab(name, { push = true, focus = false } = {}) {
     const lines = [];
     lines.push(nop.length ? `<li class="warn">⚠ ${fmt(nop.length)} بدون سعر: ${nop.map(esc).join('، ')}</li>` : '<li class="ok">✓ كل الأصناف ليها سعر</li>');
     if (zero.length) lines.push(`<li class="warn">⚠ كمية صفر (مش هتتجهّز): ${zero.map(esc).join('، ')}</li>`);
+    const sups = [...by.entries()], shown = sups.slice(0, sups.length > 3 ? 2 : 3);
+    const supHtml = shown.map(([k, g]) => `<li><b dir="auto">${esc(k === '—' ? 'مورد غير محدد' : k)}</b><span>${fmt(g.n)} صنف · ${fmt(g.b)} علبة</span><em>${g.c > 0 ? fmtMoney(g.c) + ' ج.م' : '—'}</em></li>`).join('') + (sups.length > shown.length ? `<li class="more"><b>+ ${fmt(sups.length - shown.length)} مورد آخر</b></li>` : '');
+    const short = n => { const s = String(n || ''); return s.length > 16 ? s.slice(0, 15) + '…' : s; };
+    const chk = [];
+    chk.push(nop.length ? `<li class="warn" title="${esc(nop.join('، '))}">⚠ ${fmt(nop.length)} بدون سعر: ${nop.slice(0, 2).map(n => esc(short(n))).join('، ')}${nop.length > 2 ? ' +' + fmt(nop.length - 2) : ''}</li>` : '<li class="ok">✓ كل الأصناف ليها سعر</li>');
+    if (zero.length) chk.push(`<li class="warn" title="${esc(zero.join('، '))}">⚠ كمية صفر (مش هتتجهّز): ${zero.slice(0, 2).map(n => esc(short(n))).join('، ')}${zero.length > 2 ? ' +' + fmt(zero.length - 2) : ''}</li>`);
     recapEl.innerHTML = `<div class="nr-tiles"><div><b>${fmt(active.length)}</b><span>صنف</span></div><div><b>${fmt(boxes)}</b><span>علبة</span></div><div><b>${cost > 0 ? fmtMoney(cost) : '—'}</b><span>ج.م تكلفة تقديرية</span></div></div>`
-      + `<div class="nr-sec"><h3>الطلب هيتقسم على</h3><ul class="nr-sup">${[...by.entries()].map(([k, g]) => `<li><b dir="auto">${esc(k === '—' ? 'مورد غير محدد' : k)}</b><span>${fmt(g.n)} صنف · ${fmt(g.b)} علبة</span><em>${g.c > 0 ? fmtMoney(g.c) + ' ج.م' : '—'}</em></li>`).join('')}</ul></div>`
-      + `<div class="nr-sec"><h3>قبل ما تجهّز</h3><ul class="nr-chk">${lines.join('')}</ul></div>`
-      + `<p class="nr-keys">Enter في البحث يضيف الصنف على طول · الصنف اللي رصيده صفر أو مالوش سعر: Enter ينبّه الأول والتاني يضيفه · Ctrl+Z يرجّع آخر حذف · Esc يقفل القائمة</p>`;
-    recapEl.hidden = false; fitSoon();
+      + `<div class="nr-sec"><h3>الطلب هيتقسم على</h3><ul class="nr-sup">${supHtml}</ul></div>`
+      + `<div class="nr-sec"><h3>قبل ما تجهّز</h3><ul class="nr-chk">${chk.join('')}</ul></div>`;
+    recapEl.hidden = false; fitSoon(); fitWrap();
   };
   const sync = () => {
     const active = items.filter(i => !i.issue && Number(i.qty) > 0);
     paintRecap(active);
-    if (endEl) { if (items.length) { endEl.textContent = 'تمام — ده كل الطلب (' + fmt(items.length) + ' صنف). جهّزه من الزر الأخضر على اليمين.'; endEl.hidden = false; } else endEl.hidden = true; }
+    if (endEl) { if (items.length) { endEl.textContent = 'تمام — ده كل الطلب (' + fmt(items.length) + ' صنف). جهّزه من الزر الأخضر على اليمين.'; endEl.hidden = false; if (!$('needsKeys')) { const k = document.createElement('p'); k.id = 'needsKeys'; k.className = 'nr-keys'; k.textContent = 'Enter في البحث يضيف الصنف على طول · الصنف اللي رصيده صفر أو مالوش سعر: Enter ينبّه الأول والتاني يضيفه · Ctrl+Z يرجّع آخر حذف · Esc يقفل القائمة'; endEl.after(k); } const kk = $('needsKeys'); if (kk) kk.hidden = false; fitWrap(); } else { endEl.hidden = true; const kk = $('needsKeys'); if (kk) kk.hidden = true; } }
     if (why) {
       const off = !!(btn && btn.disabled);
       why.textContent = off ? (busy ? 'بيتجهّز…' : (items.length ? 'مفيش صنف جاهز في الطلبية' : 'ضيف صنف الأول')) : '';
