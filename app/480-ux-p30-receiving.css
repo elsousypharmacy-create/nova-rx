@@ -448,3 +448,17 @@ html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty:not(#nx0){flex:1 1 auto}
 .rcv-note{display:block;font-size:14px;color:#3b4754;margin-top:2px}
 .rcv-note.rcv-bad{color:#8a1c1c;font-weight:700}
 .rcv-note.rcv-dev{color:#7a4a00;font-weight:700;padding:6px 8px}
+
+/* R98: the meta fields keep their label ABOVE the input (the due-date field used to print over its label); a not-ready receive button is really off; the missing list shows once anything is on the invoice */
+html body .rcv-ov .rcv-meta .rcv-opt:not(#nx0){font-weight:400;opacity:.8}
+html body .rcv-ov #rcvOk:disabled:not(#nx0){opacity:.45;cursor:not-allowed;filter:saturate(.25);background:#3a424b!important;border-color:#3a424b!important;color:#c5ccd3!important}
+html body .rcv-ov .rcv-grid input.rcv-need:not(#nx0){border-color:#f59e0b!important;box-shadow:0 0 0 1px #f59e0b inset}
+
+/* R98: the receive search rows carry the same facts as the order search (stock, last purchase) on a second line */
+.rcv-sug{max-height:min(420px,52vh)}
+.rcv-sug button{flex-direction:column;align-items:stretch;gap:1px;padding:5px 10px}
+.rcv-sug .rcv-sug-n{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.rcv-sug .rcv-sug-m{font-size:13px;line-height:1.3}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label>span:not(#nx0){flex:none;white-space:nowrap}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#nx0){flex-wrap:nowrap!important;overflow:hidden}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label input:not(#nx0){position:static!important;flex:1 1 0!important;width:0!important;min-width:0!important}

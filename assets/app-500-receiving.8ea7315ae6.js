@@ -46,6 +46,37 @@ if (sup && r.supplier === sup && (!same || rec.at > same.at)) same = rec;
 } catch (_) { }
 return same || best;
 }
+
+var INTEL_LOADING = false;
+function intel() {
+var I = window.NovaPurchaseIntel; if (I) return I;
+if (!INTEL_LOADING && document.head) { INTEL_LOADING = true; try { var sc = document.createElement('script'); sc.src = '/purchase-intel.js'; document.head.appendChild(sc); } catch (_) { } }
+return null;
+}
+function dn(name) { var I = window.NovaPurchaseIntel; var d = disp(name); return I && I.cleanName ? I.cleanName(d) : String(d || ''); }
+function stockOfP(p) { try { var S = window.novaStock; var v = S && S.available ? S.available(S.keyOf(p)) : null; return v == null || !isFinite(Number(v)) ? null : Number(v); } catch (_) { return null; } }
+function richSearch(t, limit) {
+if (!t || !window.novaSearch) return [];
+var res = window.novaSearch.search(t, 60) || [], I = intel();
+if (!I) return res.slice(0, limit || 12);
+var ing = ''; try { ing = I.ingOfQuery(t); } catch (_) { ing = ''; }
+if (ing && window.NOVA_DEMO && Array.isArray(window.NOVA_DEMO.products)) {
+var seen = {}; res.forEach(function (p) { seen[p.name] = 1; });
+window.NOVA_DEMO.products.forEach(function (p) { if (res.length < 80 && !seen[p.name] && I.ingOfItem({ name: p.name, nameEn: p.nameEn, generic: p.generic || '' }, ing)) res.push(p); });
+}
+var rcp = []; try { rcp = I.buysIndex(receipts()); } catch (_) { rcp = []; }
+var wrapped = res.map(function (p, i) { var k = window.novaStock ? window.novaStock.keyOf(p) : (p.barcode || p.name); return { p: p, it: { key: String(k) + '#' + i, name: dn(p.name), stock: stockOfP(p), code: p.barcode || '' }, i: i, k: k }; });
+var buysOf = function (w) { return I.buysFor(rcp, { key: w.k, code: w.p.barcode || '', name: w.p.name }); };
+wrapped.forEach(function (w) { w.buys = buysOf(w); });
+var dm = {}; try { dm = I.dupMap(wrapped.map(function (w) { return w.it; }), function (it) { var w = wrapped.filter(function (x) { return x.it === it; })[0]; return !!(w && w.buys.length); }); } catch (_) { dm = {}; }
+var keep = wrapped.filter(function (w) { return !dm[w.it.key]; });
+keep.sort(function (a, b) { return (b.buys.length ? 1 : 0) - (a.buys.length ? 1 : 0) || a.i - b.i; });
+return keep.slice(0, limit || 12).map(function (w) { w.p.__lb = w.buys[0] || null; w.p.__stk = w.it.stock; return w.p; });
+}
+function sugBtn(attr, k, p) {
+var lb = p.__lb, stk = p.__stk, meta = 'الرصيد ' + (stk != null ? stk : '—') + ' · ' + (lb ? 'آخر شراء ' + money(lb.price) + (lb.supplier ? ' · ' + lb.supplier : '') + (lb.date ? ' · ' + lb.date : '') : 'مفيش شراء محفوظ');
+return '<button type="button" ' + attr + '="' + k + '"><span class="rcv-sug-n">' + esc(dn(p.name)) + (p.price ? '<small>' + money(p.price) + '</small>' : '') + '</span><small class="rcv-sug-m" data-rs-meta>' + esc(meta) + '</small></button>';
+}
 function lbText(lb) { return lb ? 'آخر شراء ' + money(lb.price) + (lb.supplier ? ' · ' + lb.supplier : '') + (lb.date ? ' · ' + lb.date : '') : 'مفيش شراء سابق للصنف ده'; }
 var DKIND = { damaged: 'تالف', expired: 'منتهي الصلاحية', 'return': 'مرتجع للمورد' };
 function saveReceipt(receipt) {
@@ -460,8 +491,8 @@ ov.innerHTML = '<div class="rcv-dlg" role="dialog" aria-modal="true" aria-labell
 + '<div class="rcv-meta"><div class="rcv-supbox"><label for="rcvSup">المورد <b class="rcv-req" aria-hidden="true">*</b></label><select id="rcvSup" aria-required="true"></select>'
 + '<div id="rcvSupNewBox" class="rcv-supnew" hidden><input id="rcvSupNew" autocomplete="off" maxlength="60" placeholder="اسم المورد الجديد" aria-label="اسم المورد الجديد"><button type="button" class="rcv-btn sm primary" id="rcvSupAdd">إضافة</button><button type="button" class="rcv-btn sm" id="rcvSupCancel" aria-label="رجوع لقائمة الموردين" title="رجوع">×</button></div></div>'
 + '<label for="rcvInv"><span>رقم الفاتورة <b class="rcv-req" aria-hidden="true">*</b></span><input id="rcvInv" dir="ltr" autocomplete="off" aria-required="true" value="' + esc(pre.invoice || '') + '" placeholder="مثلًا 10452"></label>'
-+ '<label>تاريخ الفاتورة<input id="rcvDate" type="text" inputmode="numeric" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" value="' + esc(fmtDate(pre.date || today())) + '"></label>'
-+ '<label>الاستحقاق<input id="rcvDue" type="text" inputmode="numeric" dir="ltr" aria-label="تاريخ استحقاق الفاتورة (اختياري)" placeholder="اختياري" maxlength="10" autocomplete="off" value="' + esc(pre.due ? fmtDate(new Date(pre.due).toISOString().slice(0, 10)) : '') + '"></label></div>'
++ '<label for="rcvDate"><span>تاريخ الفاتورة</span><input id="rcvDate" type="text" inputmode="numeric" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" value="' + esc(fmtDate(pre.date || today())) + '"></label>'
++ '<label for="rcvDue"><span>الاستحقاق</span><input id="rcvDue" type="text" inputmode="numeric" dir="ltr" aria-label="تاريخ استحقاق الفاتورة (اختياري)" placeholder="اختياري" maxlength="10" autocomplete="off" value="' + esc(pre.due ? fmtDate(new Date(pre.due).toISOString().slice(0, 10)) : '') + '"></label></div>'
 + '<div id="rcvLines" class="rcv-grid"></div>'
 + '<button type="button" class="rcv-add" data-rcv-add>' + I.plus + 'إضافة صنف</button>'
 + '<section id="rcvReview" class="rcv-review" aria-label="مراجعة فروق الاستلام"></section>'
@@ -538,7 +569,7 @@ return '<div class="rcv-line" data-i="' + i + '">'
 + '<div class="rcv-fld rcv-pick"><span class="rcv-lbl">الصنف <b class="rcv-req" aria-hidden="true">*</b></span><input data-f="q" autocomplete="off" placeholder="ابحث بالاسم أو امسح الباركود" value="' + esc(l.key ? disp(l.name) : (l.name || '')) + '" aria-label="الصنف" aria-required="true"' + (l.key ? ' data-ok="1"' : '') + '><div class="rcv-sug" hidden></div></div>'
 + '<div class="rcv-fld"><span class="rcv-lbl">الكمية</span><div class="rcv-unitbox"><input data-f="qty" type="number" min="1" step="1" inputmode="numeric" value="' + esc(l.qty) + '" aria-label="الكمية بالعلب" placeholder="0"><span class="rcv-unit">علبة</span></div></div>'
 + '<div class="rcv-fld rcv-bonus"><span class="rcv-lbl">بونص</span><input data-f="bonus" type="number" min="0" max="9999" step="1" inputmode="numeric" value="' + esc(l.bonus) + '" aria-label="بونص مجاني بالعلب" placeholder="0"></div>'
-+ '<div class="rcv-fld"><span class="rcv-lbl">سعر العلبة</span><input data-f="cost" type="number" min="0" step="0.01" inputmode="decimal" value="' + esc(l.cost) + '" aria-label="سعر الشراء للعلبة" placeholder="0.00"></div>'
++ '<div class="rcv-fld"><span class="rcv-lbl">سعر العلبة</span><input data-f="cost" type="number" min="0" step="0.01" inputmode="decimal" value="' + esc(l.cost) + '" aria-label="سعر الشراء للعلبة (مطلوب)" aria-required="true" placeholder="اكتب السعر" data-cost-req></div>'
 + '<div class="rcv-fld rcv-price"><span class="rcv-lbl">سعر البيع الجديد</span><input data-f="price" type="number" min="0" step="0.01" inputmode="decimal" value="' + esc(l.price == null ? '' : l.price) + '" aria-label="سعر البيع الجديد للعلبة (اختياري، لو السعر اتغير)" placeholder="اختياري"></div>'
 + '<div class="rcv-fld"><span class="rcv-lbl">الصلاحية <b class="rcv-req" aria-hidden="true">*</b></span><input data-f="exp" type="text" dir="ltr" inputmode="numeric" maxlength="7" autocomplete="off" value="' + esc(expShow(l.exp)) + '" aria-label="تاريخ الصلاحية شهر/سنة" aria-required="true" placeholder="MM/YY"><small class="rcv-err" data-err role="alert"></small></div>'
 + '<div class="rcv-fld"><span class="rcv-lbl">التشغيلة</span><input data-f="lot" dir="ltr" maxlength="40" value="' + esc(l.lot) + '" aria-label="رقم التشغيلة (اختياري)" placeholder="اختياري"></div>'
@@ -560,7 +591,7 @@ var dsc = Math.min(100, Math.max(0, Number(l.disc) || 0)), cn = c * (1 - dsc / 1
 if (row) row.querySelector('[data-lt]').textContent = q && c ? money(q * cn) : '—';
 if (l.key || l.name) { n++; b += q + (Number.isInteger(bn) && bn > 0 ? bn : 0); t += q * cn; }
 });
-var miss = [], now0 = new Date(), tt = Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()), anyItem = false, expBad = false, qtyBad = false, bonusBad = false, pickBad = false;
+var miss = [], now0 = new Date(), tt = Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()), anyItem = false, expBad = false, qtyBad = false, bonusBad = false, pickBad = false, costBad = false;
 if (!supValue()) miss.push('المورد');
 if (!ov.querySelector('#rcvInv').value.trim()) miss.push('رقم الفاتورة');
 var usedAny = false;
@@ -578,13 +609,16 @@ if (used && !l.key) pickBad = true;
 if (used && (!Number.isInteger(q) || q <= 0)) qtyBad = true;
 if (used && !bonusOk(bn, q)) bonusBad = true;
 if (used && (!pe || msgE || +pe.slice(5) < 1 || +pe.slice(5) > 12)) expBad = true;
+if (used && l.key) { var cOk = String(l.cost == null ? '' : l.cost).trim() !== '' && Number(l.cost) > 0; if (!cOk) costBad = true; if (row) { var ci = row.querySelector('[data-f=cost]'); if (ci) ci.classList.toggle('rcv-need', !cOk); } }
 });
 if (!anyItem || pickBad) miss.push('صنف واحد على الأقل');
 if (qtyBad) miss.push('الكمية');
+if (costBad) miss.push('سعر العلبة');
 if (bonusBad) miss.push('البونص');
 if (expBad || !usedAny) miss.push('الصلاحية');
+if (inline) ov.classList.toggle('rcv-tried', anyItem || usedAny || !!st.lines.length && st.lines.some(function (l) { return l.key; }));
 var mEl = ov.querySelector('#rcvMissing'); mEl.textContent = miss.length && !st.pending ? 'ناقص: ' + miss.join('، ') : '';
-var okBtn = ov.querySelector('#rcvOk'); if (okBtn && !st.pending) { var off = miss.length > 0; if (inline) { okBtn.disabled = false; okBtn.classList.toggle('is-off', off); } else okBtn.disabled = off; okBtn.setAttribute('aria-disabled', String(off)); }
+var okBtn = ov.querySelector('#rcvOk'); if (okBtn && !st.pending) { var off = miss.length > 0; okBtn.disabled = off; if (inline) okBtn.classList.toggle('is-off', off); okBtn.setAttribute('aria-disabled', String(off)); }
 var noLot = st.lines.filter(function (l) { return l.key && !String(l.lot || '').trim(); }).length;
 ov.querySelector('#rcvSum').innerHTML = '<span>' + nItems(n) + '</span><span>' + nBox(b) + '</span><b>' + money(t) + '</b>'
 + (noLot ? '<span class="rcv-lot-warn" style="color:#fbbf24">تنبيه: ' + nItems(noLot) + ' بدون تشغيلة مصنع</span>' : '');
@@ -601,10 +635,10 @@ var found = {};
 function suggest(inp, i) {
 var t = inp.value.trim(), sug = inp.parentNode.querySelector('.rcv-sug');
 st.lines[i].key = ''; st.lines[i].name = t; inp.removeAttribute('data-ok');
-var res = t && window.novaSearch ? window.novaSearch.search(t, 6) : [];
+var res = richSearch(t, 12);
 found[i] = res;
 if (!res.length) { sug.hidden = true; sug.innerHTML = ''; return; }
-sug.innerHTML = res.map(function (p, k) { return '<button type="button" data-pick="' + k + '">' + esc(disp(p.name)) + (p.price ? '<small>' + money(p.price) + '</small>' : '') + '</button>'; }).join('');
+sug.innerHTML = res.map(function (p, k) { return sugBtn('data-pick', k, p); }).join('');
 sug.hidden = false;
 }
 function pick(i, k) {
@@ -694,7 +728,7 @@ if (mo < 1 || mo > 12) return bad('exp', 'اختار تاريخ صلاحية ص�
 if (last.getTime() < t0) return bad('exp', 'الصلاحية منتهية');
 if (last.getTime() < soon) short++;
 if (out.some(function (o) { return o.key === l.key && o.lot === lot; })) return bad('lot', 'نفس الصنف ونفس التشغيلة متكررين');
-if (l.cost !== '' && (!Number.isFinite(Number(l.cost)) || Number(l.cost) < 0)) return bad('cost', 'اكتب سعر شراء صحيح');
+if (l.cost === '' || !Number.isFinite(Number(l.cost)) || Number(l.cost) <= 0) return bad('cost', 'اكتب سعر الشراء من الفاتورة (مفيش سعر شراء سابق للصنف ده)');
 var priceRaw = String(l.price == null ? '' : l.price).trim(), newPrice = priceRaw === '' ? null : Math.round(Number(priceRaw) * 100) / 100;
 if (newPrice !== null && (!Number.isFinite(newPrice) || newPrice <= 0)) return bad('price', 'اكتب سعر بيع صحيح أو سيبه فاضي');
 var listCost = l.cost === '' ? 0 : Number(l.cost) || 0, dp = l.disc === '' || l.disc == null ? 0 : Number(l.disc);
@@ -765,7 +799,7 @@ try {
 if (!st.pending) {
 const pre = validateReceipt('ask');
 if (!pre) return;
-if (pre.dev && pre.dev.length && !(await ask('الفرق أكتر من 10% — راجع قبل الحفظ:\n' + pre.dev.slice(0, 8).map(function (d) { return '• ' + disp(d.name) + ': كان ' + money(d.old) + ' ← بقى ' + money(d.nu) + ' (' + (d.pct > 0 ? '+' : '−') + Math.abs(d.pct) + '%)' + (d.sup ? ' · آخر شراء من ' + d.sup : ''); }).join('\n') + (pre.dev.length > 8 ? '\nو' + (pre.dev.length - 8) + ' صنف كمان' : '') + '\nلو السعر صح اضغط «السعر صح — كمّل»، وإلا ارجع صحّحه.', { title: 'سعر مختلف عن آخر شراء', ok: 'السعر صح — كمّل', cancel: 'راجع السعر' }))) return;
+if (pre.dev && pre.dev.length && !(await ask('الفرق أكتر من 10% — راجع قبل الحفظ:\n' + pre.dev.slice(0, 8).map(function (d) { return '• ' + disp(d.name) + ': كان ' + money(d.old) + ' ← بقى ' + money(d.nu) + ' (' + (d.pct > 0 ? '+' : '−') + Math.abs(d.pct) + '%)' + (d.sup ? ' · آخر شراء من ' + d.sup : ''); }).join('\n') + (pre.dev.length > 8 ? '\nو' + (pre.dev.length - 8) + ' صنف كمان' : '') + '\nالزر المميز «راجع السعر» هو الافتراضي — لو السعر صح فعلًا اضغط «السعر صح — كمّل» بإيدك.', { title: 'سعر مختلف عن آخر شراء', ok: 'السعر صح — كمّل', cancel: 'راجع السعر', safe: true }))) return;
 if (pre.ask && !(await ask(pre.ask, { title: 'استلام الفاتورة', ok: 'استلم' }))) return;
 const fa = window.__nxK?.act && await window.__nxK.act({ scope: 'receiving', fresh: true, title: 'اعتماد طازج لتأكيد الاستلام', msg: window.__rcvMsg?.() || 'الاستلام بيزوّد المخزون.' }); if (!fa) { var sr0 = window.novaShiftReady && window.novaShiftReady(); msg(sr0 && !sr0.ok ? 'الاستلام ما اتنفّذش: مفيش وردية مفتوحة باسم الكاشير — افتح الوردية الأول وبعدين استلم.' : 'الاستلام ما اتنفّذش: الاعتماد الطازج اتلغى أو اسم المعتمد هو اسم الكاشير.'); return; } window.__rcvAp = fa.ap;
 }
@@ -799,9 +833,9 @@ else msg('تعذر حفظ الفاتورة على الجهاز. جرّب تان�
 if (inline) {
 var scan = ov.querySelector('#rcvScan'), scanSug = ov.querySelector('#rcvScanSug'), scanRes = [];
 var scanFind = function () {
-var t = scan.value.trim(); scanRes = t && window.novaSearch ? window.novaSearch.search(t, 6) : [];
+var t = scan.value.trim(); scanRes = richSearch(t, 12);
 if (!scanRes.length) { scanSug.hidden = true; scanSug.innerHTML = ''; return; }
-scanSug.innerHTML = scanRes.map(function (p, k) { return '<button type="button" data-spick="' + k + '">' + esc(disp(p.name)) + (p.price ? '<small>' + money(p.price) + '</small>' : '') + '</button>'; }).join('');
+scanSug.innerHTML = scanRes.map(function (p, k) { return sugBtn('data-spick', k, p); }).join('');
 scanSug.hidden = false;
 };
 var scanAdd = function (p) {

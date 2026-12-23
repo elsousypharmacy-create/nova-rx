@@ -1987,3 +1987,48 @@ html[data-nx-page=purchases] .needs-econ label{gap:4px;font-size:14px;white-spac
 html[data-nx-page=purchases] .needs-econ input{width:54px}
 html[data-nx-page=purchases] .needs-econ .needs-eff{white-space:normal;flex:1 0 100%}
 html[data-nx-page=purchases] #needsTableWrap{scroll-padding-top:56px;scroll-padding-bottom:12px} /* R97: a row scrolled into view by Tab / a button is never left under the sticky column header */
+
+/* ===== R98 item 1: every button has a VISIBLE result ===== */
+#purVisSay{position:fixed;z-index:2147483000;inset-inline:16px;top:10px;margin:0 auto;max-width:720px;padding:12px 16px;border-radius:12px;background:#14532d;color:#fff;font:800 15px/1.5 Cairo,sans-serif;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+#purPrintPreview{width:min(860px,calc(100vw - 24px));max-width:860px;height:min(760px,calc(100vh - 24px));padding:0;border:1px solid #2a3440;border-radius:16px;background:#12171e;color:#e8edf2;box-shadow:0 24px 80px rgba(0,0,0,.75)}
+#purPrintPreview[open]{display:flex;flex-direction:column}
+#purPrintPreview::backdrop{background:rgba(0,0,0,.6)}
+#purPrintPreview .ppv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #2a3440}
+#purPrintPreview .ppv-head h2{margin:0;font:800 17px Cairo,sans-serif}
+#purPrintPreview .ppv-x{min-width:44px;min-height:44px;border-radius:10px;border:1px solid #3a4654;background:#1b2430;color:#fff;font:700 22px/1 Cairo,sans-serif;cursor:pointer}
+#purPrintPreview .ppv-frame{flex:1 1 auto;width:100%;min-height:0;border:0;background:#fff}
+#purPrintPreview .ppv-foot{display:flex;gap:10px;justify-content:flex-start;padding:12px 16px;border-top:1px solid #2a3440}
+#purPrintPreview .ppv-foot button{min-height:44px;padding:0 22px;border-radius:10px;border:1px solid #3a4654;background:#1b2430;color:#fff;font:800 15px Cairo,sans-serif;cursor:pointer}
+#purPrintPreview .ppv-foot .ppv-print{background:#0071a4;border-color:#0071a4}
+.pur-hist-btn.done,.needs-draft-acts button.done{background:#14532d!important;border-color:#14532d!important;color:#fff!important}
+html[data-nx-page=purchases] .needs-editing{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 8px;padding:10px 14px;border-radius:12px;background:#fff7e0;border:2px solid #d9a400;color:#5a4300;font:800 15px/1.5 Cairo,sans-serif}
+html[data-nx-page=purchases] .needs-editing[hidden]{display:none}
+html[data-nx-page=purchases] .needs-editing button{min-height:44px;padding:0 16px;border-radius:10px;font:800 14px Cairo,sans-serif}
+html[data-nx-page=purchases] #needsTableWrap.just-loaded{animation:purLoaded 2.4s ease-out 1}
+@keyframes purLoaded{0%,60%{box-shadow:0 0 0 4px #d9a400 inset}100%{box-shadow:0 0 0 0 transparent inset}}
+@media (prefers-reduced-motion:reduce){html[data-nx-page=purchases] #needsTableWrap.just-loaded{animation:none;box-shadow:0 0 0 3px #d9a400 inset}}
+.needs-draft-conf{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff7e0;border:2px solid #d9a400;color:#5a4300;font:800 14px/1.5 Cairo,sans-serif}
+.needs-draft-conf span{display:inline-flex;gap:8px}
+.needs-draft-conf button{min-height:44px;padding:0 14px;border-radius:10px;font:800 14px Cairo,sans-serif;cursor:pointer}
+html[data-nx-page=purchases] #editingBanner{margin:0 0 8px;position:relative;z-index:3}
+
+html[data-nx-page=purchases] .sm-vals .sm-why{flex:1 1 100%;font-size:13px;color:#4a5866;line-height:1.5;order:9}
+html[data-nx-page=purchases] .sm-row{min-width:0}
+html[data-nx-page=purchases] #supplierMoney,html[data-nx-page=purchases] #supplierMoney .sm-row{max-width:100%;flex:none;overflow:visible;overflow-wrap:anywhere}
+
+/* R98: a denser search list — the same facts, two tight lines per result, so 6+ results fit without covering the totals */
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-o{padding:4px 14px!important;gap:2px 12px!important;line-height:1.3}
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-o b{font-size:15px}
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-meta{font-size:13px;line-height:1.3;gap:0 18px}
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-hint{padding:5px 14px;font-size:13px;line-height:1.35}
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-grp{padding:3px 14px}
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-dups{padding:3px 14px;gap:10px;font-size:13px;line-height:1.3}
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-dups span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-dups button{min-height:32px;padding:0 12px;font-size:13px;white-space:nowrap;flex:none}
+/* R98: the suppliers window never scrolls sideways — the two supplier switches stack, long names/status wrap */
+html body dialog#settings .qs-sup:not(#nx0){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:520px){html body dialog#settings .qs-sup:not(#nx0){grid-template-columns:minmax(0,1fr)}}
+html body dialog#settings .qs-sup .check:not(#nx0){white-space:normal;min-width:0;flex-wrap:wrap;row-gap:2px;padding-block:6px;height:auto}
+html body dialog#settings .qs-sup .check span:not(#nx0){white-space:normal}
+html body dialog#settings .dialog-body.qs:not(#nx0){overflow-x:hidden}

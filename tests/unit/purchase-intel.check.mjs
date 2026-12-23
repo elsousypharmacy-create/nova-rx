@@ -69,4 +69,22 @@ const a2 = acct.aging('s1');
 ck('an explicit due date wins: the old-due invoice is late, the default one is current', a2.current === 10 && a2.d31_60 === 28.8 && acct.balance('s1') === 38.8, JSON.stringify(a2));
 acct.pay({ id: 'p1', supplierId: 's1', amount: 10, ref: 'PAY-97' });
 ck('a payment lowers the balance (oldest due first)', acct.balance('s1') === 28.8 && acct.aging('s1').d31_60 === 18.8 && acct.aging('s1').current === 10, JSON.stringify(acct.aging('s1')) + acct.balance('s1'));
+
+/* R98: display-only name cleaning + spelling-tolerant duplicate merge */
+ck('cleanName drops a bracketed machine code', I.cleanName('كونجيستال 10 حبة (JHCGHTYHRH)') === 'كونجيستال 10 حبة', I.cleanName('كونجيستال 10 حبة (JHCGHTYHRH)'));
+ck('cleanName drops a stray trailing dot', I.cleanName('ديكونجيستيل 12 تحميلة.') === 'ديكونجيستيل 12 تحميلة', I.cleanName('ديكونجيستيل 12 تحميلة.'));
+ck('cleanName keeps a normal bracket that is a real word (not a code)', I.cleanName('بانادول (ادفانس)') === 'بانادول (ادفانس)', I.cleanName('بانادول (ادفانس)'));
+ck('cleanName of nothing is empty, never "undefined"', I.cleanName('') === '' && I.cleanName(null) === '' && I.cleanName(undefined) === '');
+const c1 = I.coreOf('كونجيستال20حبة'), c2 = I.coreOf('كونجيستال 20 حبة');
+ck('coreOf: «كونجيستال20حبة» ≡ «كونجيستال 20 حبة» (spacing never splits an item)', JSON.stringify(c1) === JSON.stringify(c2), JSON.stringify([c1, c2]));
+const dmap = I.dupMap([
+  { key: 'a', code: 'a', name: 'بانادول ادفاس 24حبة', stock: 0 }, { key: 'b', code: 'b', name: 'بانادول ادفانس 24 حبة', stock: 3 },
+  { key: 'c', code: 'c', name: 'كونجيستال20حبة', stock: 0 }, { key: 'd', code: 'd', name: 'كونجيستال 20حبة', stock: 0 },
+  { key: 'e', code: 'e', name: 'بانادول ادفانس 12حبة', stock: 0 } ], function () { return false; });
+ck('dupMap folds the «ادفاس» slip into the spelling that has stock («ادفانس»)', dmap.a === 'b', JSON.stringify(dmap));
+ck('dupMap folds «كونجيستال20حبة» and «كونجيستال 20حبة» into ONE (primary stays, the other points to it)', (dmap.c === 'd') !== (dmap.d === 'c'), JSON.stringify(dmap));
+ck('dupMap never merges different pack sizes (12 ≠ 24)', dmap.e === undefined && dmap.b === undefined, JSON.stringify(dmap));
+const dmap2 = I.dupMap([{ key: 'x', code: 'x', name: 'بانادول اكسترا 24حبة', stock: 5 }, { key: 'y', code: 'y', name: 'بانادول ادفانس 24حبة', stock: 5 }], function () { return false; });
+ck('dupMap leaves two different products alone (اكسترا vs ادفانس)', Object.keys(dmap2).length === 0, JSON.stringify(dmap2));
+
 console.log(fail ? 'FAIL ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);

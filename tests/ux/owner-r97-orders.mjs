@@ -352,7 +352,7 @@ await sec(2, 'I3b', async () => {
   M('export', dname + ' · ' + csv.replace(/\r?\n/g, ' | ').slice(0, 700));
   atk(2, '3c export downloads a real CSV with names, bonus, discount and the net (' + dname + ')', !!dl && /\.csv$/.test(dname) && /بانادول ادفانس/.test(csv) && /الصافي/.test(csv) && csv.charCodeAt(0) === 0xFEFF && /119\.57/.test(csv), csv.slice(0, 300));
   await fclick('#printLocalDraft'); await sleep(600);
-  const pr = await inF(() => ({ html: window.__lastPrintHtml || '', frame: !!document.getElementById('purPrintFrame'), body: document.getElementById('purPrintFrame') ? document.getElementById('purPrintFrame').contentDocument.body.innerText.replace(/\s+/g, ' ') : '' }));
+  const pr = await inF(() => { const f = document.querySelector('#purPrintPreview iframe'); return { html: window.__lastPrintHtml || '', frame: !!f, body: f && f.contentDocument ? f.contentDocument.body.innerText.replace(/\s+/g, ' ') : '' }; }); await fclick('#purPrintPreview [data-ppv=close]'); await sleep(400); /* R98: print opens a visible preview window */
   M('print', pr.body);
   atk(2, '3c print builds a printable page of the order (items, bonus, discount, net) in a print frame', pr.frame && /بانادول ادفانس/.test(pr.body) && /الصافي/.test(pr.body) && /119\.57/.test(pr.body), pr.body);
   await fclick('#closeLocalDraftOk'); await sleep(400);
@@ -360,7 +360,7 @@ await sec(2, 'I3b', async () => {
   await fclick('#tileDraftsBtn'); await sleep(800); await frShot('s3-drafts');
   const dc = await inF(() => ({ n: document.querySelectorAll('.needs-draft-card').length, acts: [...document.querySelectorAll('.needs-draft-card:first-child .needs-draft-acts button')].map(b => b.innerText.trim()), sub: (document.querySelector('.needs-draft-sub') || {}).innerText || '' }));
   M('draft card', JSON.stringify(dc));
-  atk(2, '3d the draft card has تعديل/طباعة/تصدير/واتساب/نسخ/حذف, and shows net with before (' + dc.sub.slice(0, 60) + ')', ['تعديل', 'طباعة', 'تصدير', 'واتساب', 'نسخ', 'حذف'].every(x => dc.acts.includes(x)) && /صافي 119\.57/.test(dc.sub) && /قبل الخصم 137\.8/.test(dc.sub), JSON.stringify(dc));
+  atk(2, '3d the draft card has افتح وعدّل/اطبع/تصدير/واتساب/نسخ/حذف, and shows net with before (' + dc.sub.slice(0, 60) + ')', ['افتح وعدّل', 'اطبع', 'تصدير', 'واتساب', 'نسخ', 'حذف'].every(x => dc.acts.includes(x)) && /صافي 119\.57/.test(dc.sub) && /قبل الخصم 137\.8/.test(dc.sub), JSON.stringify(dc));
   await fclick('#closeDraftsOk'); await sleep(400);
   /* change the order, then re-open the draft for editing: lines + discounts come back */
   await rowBtn('كونجستال شراب', '[data-action=delete]'); await sleep(700);
@@ -368,8 +368,8 @@ await sec(2, 'I3b', async () => {
   const before = await inF(() => [...document.querySelectorAll('#rows tr[data-key]')].map(t => t.querySelector('.needs-name').innerText.slice(0, 14)));
   await fclick('#tileDraftsBtn'); await sleep(700);
   await fclick('[data-draft-edit="0"]'); await sleep(500);
-  const armed = await inF(() => (document.querySelector('[data-draft-edit="0"]') || {}).innerText || '');
-  await fclick('[data-draft-edit="0"]'); await sleep(1500); await frShot('s3-edited');
+  const armed = await inF(() => (document.querySelector('.needs-draft-conf') || {}).innerText || ''); /* R98: a visible confirm replaced the two-press label trick */
+  await fclick('[data-draft-edit-yes]'); await sleep(1500); await frShot('s3-edited');
   const after = await inF(() => ({ rows: [...document.querySelectorAll('#rows tr[data-key]')].map(t => ({ n: t.querySelector('.needs-name').innerText.slice(0, 14), d: t.querySelector('[data-econ-d]').value, b: t.querySelector('[data-econ-b]').value, q: t.querySelector('[data-qty-val]').innerText })), od: document.getElementById('orderDiscInput').value, toast: (document.getElementById('needsUndoText') || {}).innerText || '', open: document.getElementById('draftsDialog').open }));
   M('after edit', JSON.stringify(after)); M('armed text', armed);
   atk(2, '3e re-edit asks once before replacing the current order («' + armed + '»)', /هتتبدل|اضغط تاني/.test(armed), armed);
@@ -510,7 +510,7 @@ await sec(5, 'I6', async () => {
   atk(5, '6a the balance equals the receive invoices recorded (' + expBal + ' ج.م)', new RegExp('الرصيد ' + String(expBal).replace('.', '\\.')).test(rowTxt.replace(/٫/g, '.')) || rowTxt.includes(String(expBal)), rowTxt);
   atk(5, '6b the 40-day-old due date shows as LATE in the aging line (متأخر X ج.م)', /متأخر [\d.]+ ج\.م/.test(rowTxt), rowTxt);
   /* payment: needs a fresh owner approval, and is logged */
-  await fclick('[data-sm-pay-btn="' + SUP + '"]'); await sleep(900); await frShot('s6-pay');
+  await inF(s => { const b = document.querySelector(s); if (b) b.scrollIntoView({ block: 'center' }); }, '[data-sm-pay-btn="' + SUP + '"]'); await sleep(300); await fclick('[data-sm-pay-btn="' + SUP + '"]'); await sleep(900); await frShot('s6-pay');
   const dlgT = await inF(() => (document.getElementById('supPayDialog') || {}).innerText || '');
   atk(5, '6c the payment dialog shows the due balance and asks for amount + reference (' + dlgT.replace(/\s+/g, ' ').slice(0, 80) + ')', /الرصيد المستحق/.test(dlgT) && /المبلغ/.test(dlgT) && /المرجع/.test(dlgT), dlgT);
   await fclick('#spAmt'); await page.keyboard.press('Control+a'); await page.keyboard.type('10', { delay: 20 });
@@ -542,7 +542,7 @@ await sec(5, 'I6', async () => {
   const lines0 = await inF(() => [...document.querySelectorAll('#purHistoryDetailOverlay .pur-hist-line, #purHistoryDetailOverlay .pur-hist-lines tr')].length);
   /* print + export from the invoice */
   await fclick('[data-pur-hist-print]'); await sleep(700);
-  const pr = await inF(() => window.__lastPrintHtml || '');
+  const pr = await inF(() => window.__lastPrintHtml || ''); await fclick('#purPrintPreview [data-ppv=close]'); await sleep(400);
   atk(5, '6e print builds the invoice page (items, discount, defect line is in the history) with the total', /فاتورة R97-INV-1/.test(pr) && /كونجستال/.test(pr) && /الإجمالي/.test(pr), pr.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200));
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), fclick('[data-pur-hist-export]')]);
   const csv = dl ? fsm.readFileSync(await dl.path(), 'utf8') : '';

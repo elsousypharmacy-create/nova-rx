@@ -28,6 +28,34 @@
     });
   }
 
+  /* R98: every action has a VISIBLE result. A print opens a real preview (what will be printed, with «اطبع» / «إغلاق» / Esc), and every other action says so on screen (a green strip at the top of the page + the pressed button says «✓ …» for a few seconds). */
+  function visibleSay(doc, msg) {
+    try {
+      var old = doc.getElementById('purVisSay'); if (old) old.remove();
+      var el = doc.createElement('div'); el.id = 'purVisSay'; el.setAttribute('role', 'status'); el.textContent = msg; doc.body.appendChild(el);
+      setTimeout(function () { try { el.remove(); } catch (_) {} }, 7000);
+    } catch (_) {}
+  }
+  function flashBtn(btn, txt) {
+    try { if (!btn) return; if (!btn.__t0) btn.__t0 = btn.textContent; btn.textContent = txt; btn.classList.add('done'); clearTimeout(btn.__tm); btn.__tm = setTimeout(function () { btn.textContent = btn.__t0; btn.classList.remove('done'); btn.__t0 = null; }, 3000); } catch (_) {}
+  }
+  function printPreview(html, title, doc) {
+    doc = doc || document;
+    var old = doc.getElementById('purPrintPreview'); if (old) { try { old.close(); } catch (_) {} old.remove(); }
+    var dlg = doc.createElement('dialog'); dlg.id = 'purPrintPreview'; dlg.setAttribute('aria-label', title || 'معاينة الطباعة');
+    dlg.innerHTML = '<div class="ppv-head"><h2>' + esc(title || 'معاينة الطباعة') + '</h2><button type="button" class="ppv-x" data-ppv="close" aria-label="إغلاق المعاينة">×</button></div>' +
+      '<iframe class="ppv-frame" title="' + esc(title || 'معاينة الطباعة') + '"></iframe>' +
+      '<div class="ppv-foot"><button type="button" class="ppv-print" data-ppv="print">اطبع</button><button type="button" class="ppv-close" data-ppv="close">إغلاق</button></div>';
+    doc.body.appendChild(dlg);
+    var fr = dlg.querySelector('iframe'); fr.srcdoc = html; window.__lastPrintHtml = html;
+    var shut = function () { try { dlg.close(); } catch (_) {} dlg.remove(); };
+    dlg.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-ppv]'); if (b) { if (b.getAttribute('data-ppv') === 'close') shut(); else { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (_) {} } } else if (e.target === dlg) shut(); });
+    dlg.addEventListener('close', function () { try { dlg.remove(); } catch (_) {} });
+    dlg.showModal(); var pb = dlg.querySelector('.ppv-print'); if (pb) pb.focus();
+    return dlg;
+  }
+  root.novaPrintPreview = printPreview; root.novaVisibleSay = visibleSay; root.novaFlashBtn = flashBtn;
+
   function formatMoney(n) {
     var num = Math.round((Number(n) || 0) * 100) / 100;
     return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
@@ -429,12 +457,13 @@
       } else if (t.hasAttribute('data-pur-hist-print')) {
         var body = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة ' + esc(item.invoice) + '</title><style>body{font:15px Cairo,Tahoma,sans-serif;margin:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:6px 8px;text-align:right}th{background:#eee}</style></head><body><h1>فاتورة ' + esc(item.invoice) + ' — ' + esc(item.supplier) + '</h1><p>' + esc(item.dateFormatted) + '</p><table><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>بونص</th><th>السعر</th><th>خصم</th></tr></thead><tbody>' + getEffectiveLines(item.raw || {}).map(function (l, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + '</td><td>' + esc(l.paidQty != null ? l.paidQty : l.qty) + '</td><td>' + esc(l.bonus || '—') + '</td><td>' + esc(l.listCost != null ? l.listCost : (l.invoiceCost != null ? l.invoiceCost : l.cost)) + '</td><td>' + (l.discPct ? esc(l.discPct) + '%' : '—') + '</td></tr>'; }).join('') + '</tbody></table><h3>الإجمالي: ' + esc(item.totalFormatted) + '</h3></body></html>';
         window.__lastPrintHtml = body;
-        try { var old = doc.getElementById('purPrintFrame'); if (old) old.remove(); var f = doc.createElement('iframe'); f.id = 'purPrintFrame'; f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;inset-inline-start:-9999px;top:0;width:800px;height:600px;border:0'; doc.body.appendChild(f); var fd = f.contentDocument; fd.open(); fd.write(body); fd.close(); setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (_) {} }, 250); } catch (_) {}
-        say('اتجهّزت صفحة الطباعة.');
+        printPreview(body, 'معاينة طباعة — فاتورة ' + item.invoice, doc);
+        say('اتفتحت معاينة الطباعة — اضغط «اطبع» جواها.');
       } else {
         var csv = csvOfInvoice(item); window.__lastExport = { name: 'nova-invoice-' + String(item.invoice).replace(/[^\w-]+/g, '_') + '.csv', csv: csv };
         try { var u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), a = doc.createElement('a'); a.href = u; a.download = window.__lastExport.name; doc.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); } catch (_) {}
-        say('اتصدّرت الفاتورة ملف CSV.');
+        say('اتصدّرت الفاتورة — اتنزّل ملف ' + window.__lastExport.name);
+        visibleSay(doc, '✓ اتصدّرت الفاتورة ' + item.invoice + ' — اتنزّل ملف ' + window.__lastExport.name); flashBtn(t, 'اتصدّرت');
       }
     });
 

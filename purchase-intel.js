@@ -49,20 +49,40 @@
     }
     return edits + (la - i) + (lb - j) <= 1;
   }
-  function dupKeyOf(it) { var f = fold(it.name); return { f: f.replace(/\s+/g, ''), digits: (f.match(/\d+(?:\.\d+)?/g) || []).join('|') }; }
-  /* clusters of the SAME item written twice: ≤1 letter apart, same numbers (strength / pack), different record. The primary stays visible (known stock, then a purchase history, then the first); the rest are «dupOf». */
+  /* R98: DISPLAY-ONLY clean-up of a catalogue name (the stored name is never touched): a lone machine-looking code in brackets «(JHCGHTYHRH)» and stray trailing dots/dashes go; legitimate English names in brackets stay. */
+  function junkTok(t) { var l = String(t).replace(/[^A-Za-z]/g, ''); if (String(t).length < 7 || /\s/.test(t)) return false; var v = (l.match(/[AEIOUaeiou]/g) || []).length; return /\d/.test(t) && /[A-Za-z]/.test(t) ? true : l.length >= 8 && v <= 1; }
+  function cleanName(s) {
+    var t = String(s == null ? '' : s);
+    t = t.replace(/\(\s*([A-Za-z0-9]{7,})\s*\)/g, function (m, tok) { return junkTok(tok) ? ' ' : m; });
+    t = t.replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').replace(/[\s.،,;:\-–—]+$/, '').trim();
+    return t || String(s == null ? '' : s).trim();
+  }
+  var UNITS = {}; ('حبه حبات قرص اقراص كبسول كبسوله كبسولات شراب معلق مجم مج ملجم ملغ ملجرام جم جرام جي مل ملل تي سي كبس اكياس كيس اكياس امبول امبولات فيال فيالات تحميله تحاميل لبوس قطره نقط نقاط اقراص قلم حقنه حقن اقل زجاجه علبه عبوه عبوة وحده').split(' ').forEach(function (w) { UNITS[fold(w)] = 1; });
+  function coreOf(name) { /* the letters of the name without brackets, Latin words, pack/unit words and spacing + the numbers: «كونجيستال20حبة» ≡ «كونجيستال 20 حبة (JHCGHTYHRH)» */
+    var f = fold(cleanName(name)).replace(/\([^)]*\)/g, ' ').replace(/(\d)([^\d\s.])/g, '$1 $2').replace(/([^\d\s.])(\d)/g, '$1 $2');
+    var toks = f.split(/\s+/).filter(Boolean), letters = [], nums = [], sh = [];
+    toks.forEach(function (t) { if (/^\d+(?:\.\d+)?$/.test(t)) nums.push(t); else if (/[a-z]/.test(t)) return; else { var base = t.replace(/^[وب]?ال/, ''); if (UNITS[t] || UNITS[base]) return; letters.push(t); if (t.length <= 2) sh.push(t); } });
+    return { f: letters.join(''), digits: nums.join('|'), sh: sh.join('|') };
+  }
+  function dupKeyOf(it) { return coreOf(it.name); }
+  /* clusters of the SAME item written twice (spelling slip ≤1 letter, spacing, a dot, a code in brackets, a pack word) with the same numbers (strength / pack), different record. The primary stays visible (known stock, then a purchase history, then a code, then the cleaner name); the rest are «dupOf». */
+  function sameNums(a, b) { /* same numbers; or one name simply leaves the pack count out AND the letters carry a real slip («بانادول ادفاس 500» ≡ «بانادول ادفانس 500 مجم 24 قرص») */
+    if (a.d === b.d) return true; var x = a.d.split('|'), y = b.d.split('|'); if (x.length === y.length) return false; var sh = x.length < y.length ? x : y, lg = x.length < y.length ? y : x;
+    return sh.length > 0 && sh.every(function (v, i) { return v === lg[i]; }) && a.f !== b.f;
+  }
   function dupMap(items, hasBuy) {
     var blocks = {}, out = {};
-    items.forEach(function (it, i) { var k = dupKeyOf(it); if (k.f.length < 6) return; var b = k.digits + '#' + k.f.slice(0, 3); (blocks[b] = blocks[b] || []).push({ it: it, f: k.f, i: i }); });
+    items.forEach(function (it, i) { var k = dupKeyOf(it); if (k.f.length < 5) return; var bk = (k.digits.split('|')[0] || '') + '#' + k.sh; /* a one/two-letter word («د» / «ج» in a vitamin name) must match exactly */
+      (blocks[bk] = blocks[bk] || []).push({ it: it, f: k.f, d: k.digits, i: i }); });
     Object.keys(blocks).forEach(function (b) {
-      var L = blocks[b]; if (L.length < 2 || L.length > 60) return;
+      var L = blocks[b]; if (L.length < 2 || L.length > 700) return;
       var parent = L.map(function (_, i) { return i; });
       function root(i) { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; }
-      for (var x = 0; x < L.length; x++) for (var y = x + 1; y < L.length; y++) if (L[x].f !== L[y].f && lev1(L[x].f, L[y].f)) parent[root(y)] = root(x);
+      for (var x = 0; x < L.length; x++) for (var y = x + 1; y < L.length; y++) if (Math.abs(L[x].f.length - L[y].f.length) <= 1 && lev1(L[x].f, L[y].f) && sameNums(L[x], L[y])) parent[root(y)] = root(x);
       var groups = {}; L.forEach(function (e, i) { (groups[root(i)] = groups[root(i)] || []).push(e); });
       Object.keys(groups).forEach(function (g) {
         var G = groups[g]; if (G.length < 2) return;
-        function score(e) { var st = num(e.it.stock), s = 0; if (st !== null && st > 0) s += 4; if (hasBuy && hasBuy(e.it)) s += 2; if (e.it.code) s += 1; return s * 1e6 - e.i; }
+        function score(e) { var st = num(e.it.stock), s = 0; if (st !== null && st > 0) s += 8; if (hasBuy && hasBuy(e.it)) s += 4; if (e.it.code) s += 2; if (cleanName(e.it.name) === String(e.it.name).trim()) s += 1; return s * 1e6 - e.i; }
         G.sort(function (p, q) { return score(q) - score(p); });
         for (var k = 1; k < G.length; k++) out[G[k].it.key] = G[0].it.key;
       });
@@ -120,6 +140,6 @@
   }
   function waLink(text, phone) { var p = String(phone || '').replace(/[^\d]/g, ''); return 'https://wa.me/' + (p ? p : '') + '?text=' + encodeURIComponent(text); }
 
-  var api = { fold: fold, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
+  var api = { fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NovaPurchaseIntel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

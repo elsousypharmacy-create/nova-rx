@@ -121,7 +121,7 @@
       function onKey(e) {
         e.stopImmediatePropagation();
         if (e.key === 'Escape') { e.preventDefault(); done(false); return; }
-        if (e.key === 'Enter') { e.preventDefault(); var a = document.activeElement; if (a === no || a === x) done(false); else done(true); return; }
+        if (e.key === 'Enter') { e.preventDefault(); var a = document.activeElement; if (opts.safe) { done(a === yes); return; } /* R98: a risky question — Enter only continues when the continue button itself is focused */ if (a === no || a === x) done(false); else done(true); return; }
         if (e.key === 'Tab') {
           e.preventDefault();
           var order = [yes, no, x], i = order.indexOf(document.activeElement);
@@ -138,7 +138,8 @@
       window.addEventListener('keydown', onKey, true);
       host().appendChild(bd);
       openDlg = { el: bd, done: done };
-      (opts.danger ? no : yes).focus();
+      if (opts.safe) { no.className = 'btn btn-primary'; yes.className = 'btn btn-secondary'; no.setAttribute('data-default', '1'); } /* R98: the safe answer is the highlighted default */
+      (opts.danger || opts.safe ? no : yes).focus();
     });
   }
   window.novaDialog = { confirm: confirmBox };
