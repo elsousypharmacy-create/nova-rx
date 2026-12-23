@@ -280,8 +280,9 @@
   function whoText(r) {
     r = r || {};
     var by = r.byName || '', ap = r.ap && r.ap.n ? r.ap.n : '', at = whenShort((r.ap && r.ap.at) || r.at);
-    if (!by && !ap) return 'استلمها: غير مسجّل (قبل التسجيل)' + (at ? ' · ' + at : '');
-    return 'استلمها: ' + (by || 'غير مسجّل') + ' · اعتمدها: ' + (ap || 'غير مسجّل') + (at ? ' · ' + at : '');
+    var sn = r.supNew && (r.supNew.by || r.supNew.ap) ? ' · مورد جديد: أنشأه ' + (r.supNew.by || 'غير مسجّل') + ' واعتمده ' + (r.supNew.ap || 'غير مسجّل') : '';
+    /* R91: an old invoice with no approver says so out loud, never an empty gap */
+    return 'استلمها: ' + (by || 'غير مسجّل') + ' · اعتمدها: ' + (ap || 'غير مسجّل') + (at ? ' · ' + at : '') + sn;
   }
   function parentK() { try { var p = typeof window !== 'undefined' && window.parent && window.parent !== window ? window.parent : null; return p && p.novaR90 ? p.novaR90 : null; } catch (_) { return null; } }
   function openReadOnlyDetailSheet(item, doc, onChange) {

@@ -967,6 +967,7 @@
       if (pr) EDF.forEach(function (f) { if (pt[f[0]] === undefined) return; var a = edVal(f[0], pr[f[0]]), b = edVal(f[0], pt[f[0]]); if (a !== b) chs.push({ k: f[2], l: f[1], a: a, b: b }); });
       var before = {}; if (pr) EDF.forEach(function (f) { before[f[0]] = pr[f[0]]; });
       if (chs.length && !(tok && tok.why && Date.now() - tok.at < 60000 && !blind('products'))) return { ok: false, error: 'reason', message: T('تعديل بيانات الصنف محتاج اعتماد المخزون وسبب مكتوب. ما اتغيرش حاجة.', 'Changing item data needs the stock approval and a written reason. Nothing was changed.') };
+      if (chs.some(function (c) { return c.k === 'price'; }) && !(tok.fresh && FRESHAP && Date.now() - FRESHAP.t < 60000)) return { ok: false, error: 'fresh', message: T('تغيير سعر البيع محتاج اعتماد طازج لحظة الحفظ من شخص غير الكاشير. السعر ما اتغيرش.', 'A selling-price change needs a fresh approval at the moment of saving, from someone other than the cashier. The price was not changed.') };
       var res = o.apply(this, arguments);
       try { if (res && res.ok && chs.length) { var it = res.item || pr || {}, nk = w.novaStock && w.novaStock.keyOf ? w.novaStock.keyOf(it) : String(it.barcode || it.id || ''); chs.forEach(function (c) { ev(c.k, { item: it.name || '', key: nk, field: c.l, from: c.a, to: c.b, why: tok.why }); }); } } catch (e) {}
       return res;
@@ -983,19 +984,64 @@
     });
   }
   setInterval(function () { edGuard(); rcGuard(); }, 400); edGuard(); rcGuard();
-  Object.assign(w.__nxK, { allowRecall: function (why) { RCTOK = { why: String(why || '').trim(), at: Date.now() }; }, allowEdit: function (why) { EDITTOK = { why: String(why || '').trim(), at: Date.now() }; }, door: function (sc) { return askOwner(LB[sc], 0, sc); }, ev: ev, why: whyAsk, act: act63, shiftOk: shiftOk, apOf: apNow, itemEvents: itemEvents, archive: archiveItem, restore: restoreItem, archived: archList, openLog: openLog, INVK: INVK, toast: toast63 });
+  Object.assign(w.__nxK, { allowRecall: function (why) { RCTOK = { why: String(why || '').trim(), at: Date.now() }; }, allowEdit: function (why, fresh) { EDITTOK = { why: String(why || '').trim(), at: Date.now(), fresh: !!fresh && !!FRESHAP && Date.now() - FRESHAP.t < 60000 }; }, fresh: function (o) { o = o || {}; o.fresh = true; return act63(o); }, door: function (sc) { return askOwner(LB[sc], 0, sc); }, ev: ev, why: whyAsk, act: act63, shiftOk: shiftOk, apOf: apNow, itemEvents: itemEvents, archive: archiveItem, restore: restoreItem, archived: archList, openLog: openLog, INVK: INVK, toast: toast63 });
 
   /* ---------- R90: cancel a RECEIVED invoice (fresh approval + a written reason; stock and the selling price go back; never twice) ---------- */
+  KIND.supnew = ['إنشاء مورد جديد', 'New supplier created']; KIND.pcost = ['إدخال سعر شراء', 'Purchase price entered'];
+  var SUPNEW = 'nova-rx-supplier-new-v1', PCOST = 'nova-rx-purchase-cost-v1';
+  function newSupplier(o) { /* R91: a supplier typed in «+ مورد جديد» is created only after a FRESH approval from someone other than the cashier; who created it, who approved it and when are kept and shown on its first invoice */
+    o = o || {}; var n = String(o.name || '').trim().replace(/\s+/g, ' ');
+    if (!n) return Promise.resolve(null);
+    return act63({ scope: 'receiving', fresh: true, title: T('اعتماد طازج لإنشاء مورد جديد', 'Fresh approval to create a new supplier'), msg: T('مورد جديد: «' + n + '»\nبيتسجل مين أنشأه ومين اعتمده وإمتى، ويظهر في أول فاتورة منه.', 'New supplier: «' + n + '»') }).then(function (a) {
+      if (!a) return null;
+      var rec = { name: n, by: who(), ap: a.ap.n, unv: !!a.ap.u, at: new Date().toISOString() }, L = J(SUPNEW, []); if (!Array.isArray(L)) L = [];
+      L = L.filter(function (x) { return x && x.name !== n; }); L.push(rec);
+      try { localStorage.setItem(SUPNEW, JSON.stringify(L.slice(-300))); } catch (e) {}
+      ev('supnew', { item: n, scope: 'receiving', apx: a.ap, chg: T('مورد جديد — أنشأه ' + rec.by + ' · اعتمده ' + rec.ap, 'New supplier — by ' + rec.by + ' · approved by ' + rec.ap) });
+      return rec;
+    });
+  }
+  function costEntry(o) { /* R91: a purchase price typed from the order row (an item with none) — fresh approval, logged who / when */
+    o = o || {}; var c = Math.round((Number(o.cost) || 0) * 100) / 100, k = String(o.key || '');
+    if (!k || !(c > 0) || c > 100000) return Promise.resolve({ ok: false, code: 'bad', msg: T('اكتب سعر شراء أكبر من صفر.', 'Enter a purchase price above zero.') });
+    return act63({ scope: 'purch', fresh: true, title: T('اعتماد طازج لتسجيل سعر شراء', 'Fresh approval to enter a purchase price'), msg: '«' + (o.name || k) + '»\n' + T('سعر الشراء: ', 'Purchase price: ') + c.toFixed(2) + T(' ج.م\nبيتسجل مين كتبه ومين اعتمده وإمتى.', ' EGP') }).then(function (a) {
+      if (!a) return { ok: false, code: 'declined', msg: T('السعر ما اتسجلش: الاعتماد اتلغى أو اسم المعتمد هو اسم الكاشير.', 'Not saved: the approval was declined.') };
+      var m = J(PCOST, {}); if (!m || typeof m !== 'object' || Array.isArray(m)) m = {};
+      var rec = { cost: c, by: who(), ap: a.ap.n, unv: !!a.ap.u, at: new Date().toISOString(), name: o.name || '' }; m[k] = rec;
+      try { localStorage.setItem(PCOST, JSON.stringify(m)); } catch (e) { return { ok: false, code: 'save', msg: T('تعذر الحفظ.', 'Could not save.') }; }
+      ev('pcost', { item: o.name || k, key: k, scope: 'purch', apx: a.ap, from: '—', to: c.toFixed(2), field: T('سعر الشراء', 'Purchase price') });
+      return { ok: true, rec: rec };
+    });
+  }
   KIND.rcvcancel = ['إلغاء فاتورة استلام', 'Received invoice cancelled']; KIND.fresh = ['اعتماد طازج لحركة حساسة', 'Fresh approval for a sensitive action'];
   var RCPT = 'nova-rx-receipts-v1';
   function rcptRows() { try { var RO = w.NovaReceiptOperations, a = JSON.parse((RO && RO.readRaw ? RO.readRaw(localStorage, RCPT) : localStorage.getItem(RCPT)) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function rcptName(l) { try { return String(w.novaDispName ? w.novaDispName(l.name) : l.name) || l.code; } catch (e) { return l.name || l.code; } }
-  function cancelCheck(r) { /* the stock check that does not need an approval: a part that was already sold stops the cancel and names the item + the sold quantity */
-    var S = w.novaStock, RO = w.NovaReceiptOperations, L = RO.effectiveLines(r), bad = [];
+  function rawLotQty(k, lot, ex) { try { var RO = w.NovaReceiptOperations, a = JSON.parse((RO && RO.readRaw ? RO.readRaw(localStorage, 'nova-rx-lots-v1') : localStorage.getItem('nova-rx-lots-v1')) || '[]'); return (Array.isArray(a) ? a : []).filter(function (x) { return x && x.key === k && x.lot === lot && x.expiry === ex; }).reduce(function (t, x) { return t + (Number(x.qty) || 0); }, 0); } catch (e) { return 0; } }
+  function soldSince(key, since) { /* R91: boxes of this item sold AFTER the invoice came in (net of returns). A balance that was already negative before the invoice is NOT «sold from the invoice». */
+    var S = w.novaStock, tot = 0, sales = [];
+    try { sales = w.novaSales.list(); } catch (e) {}
+    sales.forEach(function (s) {
+      var t = Date.parse(s && s.at); if (!(t >= since) || !Array.isArray(s.lines)) return;
+      var rq = {}; try { rq = w.novaSales.returnedQty(s.id) || {}; } catch (e) {}
+      s.lines.forEach(function (l, i) {
+        if (!l || S.keyOf(l) !== key) return;
+        var net = (Number(l.qty) || 0) - (Number(rq[i]) || 0); if (!(net > 0)) return;
+        var f = Number(l.unitFactor) > 0 ? Number(l.unitFactor) : 1;
+        tot += f > 1 ? net / f : (S.boxQty(Object.assign({}, l, { qty: net })) || net);
+      });
+    });
+    return Math.round(tot * 1e6) / 1e6;
+  }
+  function cancelCheck(r) { /* the stock check that does not need an approval: a part SOLD AFTER the receipt stops the cancel and names the item + the sold quantity (R91: sold-after-receipt, not «missing from a negative balance») */
+    var S = w.novaStock, RO = w.NovaReceiptOperations, L = RO.effectiveLines(r), bad = [], since = Date.parse(r.at) || 0, rem = {};
     L.forEach(function (l) {
       if (!(l.qty > 0)) return;
-      var row = (S.lots(l.key) || []).filter(function (x) { return x.lot === l.lot && x.expiry === l.expiry; })[0], have = row ? Number(row.onHand) || 0 : 0;
-      if (have < l.qty) bad.push(T('«' + rcptName(l) + '»: اتباع منه ' + (l.qty - have) + ' علبة من الفاتورة دي (الباقي ' + have + ' من ' + l.qty + ')', '«' + rcptName(l) + '»: ' + (l.qty - have) + ' box(es) of this invoice were already sold (' + have + ' of ' + l.qty + ' left)'));
+      var row = (S.lots(l.key) || []).filter(function (x) { return x.lot === l.lot && x.expiry === l.expiry; })[0], have = row ? Number(row.onHand) || 0 : 0, gone = Math.max(0, l.qty - have), out = Math.max(0, l.qty - rawLotQty(l.key, l.lot, l.expiry)), sold = out, left = Math.max(0, gone - out);
+      if (left > 0.0001) { if (rem[l.key] === undefined) rem[l.key] = soldSince(l.key, since); var d = Math.min(left, rem[l.key]); rem[l.key] -= d; sold += d; }
+      var verb = out > 0 && sold === out ? 'اتسحب' : 'اتباع';
+      var shown = Math.round(sold * 100) / 100;
+      if (sold > 0.0001) bad.push(T('«' + rcptName(l) + '»: ' + verb + ' منه ' + shown + ' علبة بعد الاستلام (من ' + l.qty + ' علبة في الفاتورة دي)', '«' + rcptName(l) + '»: ' + shown + ' box(es) were sold after this invoice came in (of ' + l.qty + ')'));
       else if ((S.holds() || []).some(function (h) { return h.key === l.key; })) bad.push(T('«' + rcptName(l) + '»: محجوز في فاتورة بيع مفتوحة', '«' + rcptName(l) + '»: reserved in an open sale'));
     });
     return bad;
@@ -1020,7 +1066,7 @@
         var lines = RO.effectiveLines(cur), ap = a.ap, by = who();
         try {
           RO.correct(localStorage, { id: S.newKey(), receiptId: cur.id, version: (cur.corrections || []).length, quantities: lines.map(function () { return 0; }), reason: T('إلغاء الفاتورة: ', 'Invoice cancelled: ') + why },
-            { actor: { id: 'ap:' + ap.n, name: ap.n }, allowed: true, available: function (k, lot, ex) { var x = (S.lots(k) || []).filter(function (y) { return y.lot === lot && y.expiry === ex; })[0]; return x ? Number(x.onHand) || 0 : 0; }, hasHold: function (k) { return (S.holds() || []).some(function (h) { return h.key === k; }); } });
+            { actor: { id: 'ap:' + ap.n, name: ap.n }, allowed: true, available: function (k, lot, ex) { return rawLotQty(k, lot, ex); }, hasHold: function (k) { return (S.holds() || []).some(function (h) { return h.key === k; }); } });
         } catch (e) { return { ok: false, code: String(e && (e.code || e.message) || 'fail'), msg: T('تعذر الإلغاء (' + String(e && (e.code || e.message)) + '). الأرقام ما اتغيرتش.', 'Could not cancel. Nothing changed.') }; }
         var rows = rcptRows(), rr = rows.filter(function (x) { return x && x.id === o.id; })[0];
         rr.cancelled = { at: new Date().toISOString(), by: by, ap: ap.n, unv: !!ap.u, reason: why };
@@ -1036,8 +1082,8 @@
       });
     });
   }
-  function __nxEdit(why) { try { w.__nxK.allowEdit(why); } catch (e) {} }
-  w.novaR90 = { cancelReceipt: cancelReceipt, cancelCheck: cancelCheck, shiftOk: shiftOk, fresh: function (o) { o = o || {}; o.fresh = true; return act63(o); } };
+  function __nxEdit(why) { try { w.__nxK.allowEdit(why, true); } catch (e) {} }
+  w.novaR90 = { newSupplier: newSupplier, costEntry: costEntry, cancelReceipt: cancelReceipt, cancelCheck: cancelCheck, shiftOk: shiftOk, fresh: function (o) { o = o || {}; o.fresh = true; return act63(o); } };
 
   /* ---------- styles ---------- */
   var css = ''

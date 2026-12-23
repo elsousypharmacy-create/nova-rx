@@ -1850,3 +1850,20 @@ html body .pur-hist-ws .pur-hist-card.inv .st.st-cancel:not(#nx0){color:#b91c1c;
 .pur-hist-cancel-msg{flex-basis:100%;font:700 14px/1.5 Cairo,sans-serif;white-space:pre-line}
 .pur-hist-cancel-msg.bad{color:#b91c1c}.pur-hist-cancel-msg.ok{color:#166534}
 .pur-hist-dlg-foot{flex-wrap:wrap}
+
+/* R91: purchase price typed from the order row (each with its own fresh approval) */
+dialog.needs-ord-cost{max-width:680px}
+dialog.needs-ord-cost .needs-cost-hint{margin:0 0 10px;font:600 14px/1.6 Cairo,sans-serif;color:#374151}
+dialog.needs-ord-cost .needs-cost-list{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+dialog.needs-ord-cost .needs-cost-list li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:10px;border:1px solid #e5e7eb;border-radius:10px;background:#fafafa}
+dialog.needs-ord-cost .needs-cost-nm{flex:1 1 100%;font:700 15px/1.5 Cairo,sans-serif}
+dialog.needs-ord-cost input[data-cost]{flex:0 0 150px;min-height:44px;padding:0 12px;border:1px solid #9ca3af;border-radius:8px;font:600 16px Cairo,sans-serif;background:#fff;color:#111}
+dialog.needs-ord-cost button[data-save]{min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#0f766e;color:#fff;font:700 15px Cairo,sans-serif;cursor:pointer}
+dialog.needs-ord-cost .needs-cost-msg{flex:1 1 100%;font:600 14px/1.5 Cairo,sans-serif;color:#374151;min-height:0}
+dialog.needs-ord-cost .needs-cost-msg.err{color:#b91c1c}
+dialog.needs-ord-cost .needs-cost-msg.ok{color:#166534}
+dialog.needs-ord-cost [data-g]:disabled{opacity:.5;cursor:not-allowed}
+
+/* R91: the who / approved / when line of a list card is read in full and never clipped or overlapped by the next row (the cards used to shrink to their old 54px) */
+html body .pur-hist-ws .pur-hist-card.inv:not(#nx0){flex:none!important;height:auto!important;min-height:54px;overflow:visible}
+html body .pur-hist-ws .pur-hist-card.inv .pur-hist-who-row:not(#nx0){white-space:normal;overflow:visible;overflow-wrap:anywhere;padding-top:2px}

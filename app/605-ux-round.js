@@ -1282,7 +1282,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb90r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb91r1218');
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
   (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } /* R82: the embedded receiving frame has no stamp (it sat on «استلام الفاتورة») */ var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
@@ -1648,8 +1648,15 @@
   'use strict';
   var w = window, d = document;
   var last = { w: [], pc: [], out: [], sup: '', inv: '' }, newSup = '';
-  d.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('#rcvSupAdd'); if (b) { var i = d.getElementById('rcvSupNew'); if (i && i.value.trim()) newSup = i.value.trim().replace(/\s+/g, ' '); } }, true);
-  d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'rcvSupNew' && e.target.value.trim()) newSup = e.target.value.trim().replace(/\s+/g, ' '); }, true);
+  function supNewList() { try { var a = JSON.parse(localStorage.getItem('nova-rx-supplier-new-v1') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function supRecOf(n) { n = String(n || '').trim().toLowerCase(); return supNewList().filter(function (x) { return x && String(x.name || '').trim().toLowerCase() === n; })[0] || null; }
+  function prevReceipts(n) { n = String(n || '').trim().toLowerCase(); try { return JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]').filter(function (r) { return r && String(r.supplier || '').trim().toLowerCase() === n; }); } catch (e) { return []; } }
+  w.__rcvSupKnown = function (n) { /* R91: known = a supplier from the list, an earlier invoice, or one that was already created with an approval */
+    var nm = String(n || '').trim().toLowerCase(); if (!nm) return true;
+    try { var prov = w.__novaSupplierProvider, known = prov && typeof prov.suppliers === 'function' ? prov.suppliers() : []; if ((known || []).some(function (x) { return x && String(x.name || x).trim().toLowerCase() === nm; })) return true; } catch (e) { /* never blocks */ }
+    return prevReceipts(nm).length > 0 || !!supRecOf(nm);
+  };
+  w.__rcvSupCreated = function (rec) { newSup = rec && rec.name ? String(rec.name) : ''; };
   function disp(n) { try { return String(w.novaDispName ? w.novaDispName(n) : n || ''); } catch (e) { return String(n || ''); } }
   function f(n) { return (Math.round((Number(n) || 0) * 100) / 100).toFixed(2); }
   w.__rcvWarn = function (out, st, sup) {
@@ -1668,7 +1675,9 @@
     try { /* a supplier typed through «+ مورد جديد» that no earlier invoice or the supplier list knows */
       var prov = w.__novaSupplierProvider, known = prov && typeof prov.suppliers === 'function' ? prov.suppliers() : [], prev = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), nm = String(sup || '').trim().toLowerCase();
       var seen = (known || []).some(function (x) { return x && String(x.name || x).trim().toLowerCase() === nm; }) || prev.some(function (r) { return r && String(r.supplier || '').trim().toLowerCase() === nm; });
-      if (sup && newSup && String(sup).trim() === newSup && !seen) L.push('• مورد جديد: «' + sup + '» هيتسجل مع الفاتورة');
+      var sr = supRecOf(sup);
+      if (sup && !prev.some(function (r) { return r && String(r.supplier || '').trim().toLowerCase() === nm; }) && sr) L.push('• مورد جديد: «' + sup + '» — أنشأه ' + (sr.by || 'غير مسجّل') + ' · اعتمده ' + (sr.ap || 'غير مسجّل') + ' — أول فاتورة منه');
+      else if (sup && newSup && String(sup).trim() === newSup && !seen) L.push('• مورد جديد: «' + sup + '» هيتسجل مع الفاتورة');
     } catch (e) { /* never blocks */ }
     var inv = d.getElementById('rcvInv'); last = { w: L, pc: pc, out: out, sup: sup, inv: inv ? inv.value.trim() : '' };
     return L.length ? 'شذوذات لازم تتأكد منها (' + L.length + '):\n' + L.join('\n') : '';
@@ -1684,6 +1693,19 @@
   w.__rcvMeta = function () {
     var ap = w.__rcvAp, who = ''; try { who = String(w.novaWho ? w.novaWho() : ''); } catch (e) { who = ''; }
     w.__rcvAp = null;
-    return { byName: who, ap: ap ? { n: ap.n, u: !!ap.u, at: new Date().toISOString() } : null, pc: last.pc || [] };
+    var sr = last.sup && prevReceipts(last.sup).length === 0 ? supRecOf(last.sup) : null;
+    return { byName: who, ap: ap ? { n: ap.n, u: !!ap.u, at: new Date().toISOString() } : null, pc: last.pc || [], supNew: sr ? { by: sr.by, ap: sr.ap, at: sr.at } : null };
   };
+})();
+
+/* R91 (owner member): «+ مورد جديد» — the name box and its «إضافة» button sit INSIDE the supplier row (the row grows), so the invoice-number box never covers them; and a new supplier is created only after a fresh approval (500 + 606). */
+(function () {
+  'use strict';
+  var d = document, U = ':not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9)', st = d.createElement('style'); st.id = 'nxR91Css';
+  st.textContent = 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox:has(>.rcv-supnew:not([hidden]))' + U + '{height:auto!important;min-height:44px!important;padding-bottom:6px!important}'
+    + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox>.rcv-supnew:not([hidden])' + U + '{position:static!important;flex:1 0 100%!important;width:100%!important}'
+    + 'html:has(.rcv-supnew:not([hidden])) body .rcv-ov.rcv-inline .rcv-side .rcv-dlg-f' + U + '{top:calc(var(--nx-conf-top,204px) + 60px)!important}' /* the confirm button steps down ONLY while the new-supplier box is open, so it never covers the date box */
+    + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-supnew>#rcvSupNew' + U + '{min-height:44px!important;height:44px!important}'
+    + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-supnew>#rcvSupAdd' + U + '{min-height:44px!important;height:44px!important;min-width:64px}';
+  (d.head || d.documentElement).appendChild(st);
 })();

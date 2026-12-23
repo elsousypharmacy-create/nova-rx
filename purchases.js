@@ -467,10 +467,14 @@ function formulaLine(item) {
   const txt = `الاقتراح ${fmt(Math.max(0, Math.ceil(tg - stk - 1e-9)))} = المستهدف ${fmt(tg)} − الرصيد ${fmt(stk)} · الحد الأدنى ${mn !== null ? fmt(mn) : 'غير محدد'} · مبيعات الأسبوع ${wk !== null ? fmt(wk) : 'غير معروفة'}${wk === 0 ? ' (مفيش مبيعات: بيوصّل للحد الأدنى بس)' : ''}${manual ? ' · الكمية معدّلة يدويًا' : ''}`;
   return `<small class="needs-formula" data-formula>${esc(txt)}</small>`;
 }
+function manualCost(item) { /* R91: a purchase price typed from the order row (fresh approval, logged) — the only fallback for an item that has none */
+  try { const m = JSON.parse(localStorage.getItem('nova-rx-purchase-cost-v1') || '{}'); const r = m[item.key] || m[item.code]; return r && Number(r.cost) > 0 ? Number(r.cost) : null; } catch { return null; }
+}
 function itemPriceNumber(item) {
   const alloc = item.allocations?.[0];
   if (alloc && numberOrNull(alloc.price) !== null) return numberOrNull(alloc.price);
-  return numberOrNull(item.purchasePrice ?? item.cost); /* R69: the selling price is never used as a purchase cost */
+  const own = numberOrNull(item.purchasePrice ?? item.cost); /* R69: the selling price is never used as a purchase cost */
+  return own !== null ? own : manualCost(item);
 }
 
 function enrichItem(item, rawSource) {
@@ -1372,10 +1376,36 @@ function gateDialog(title, lines, okLabel) { /* okLabel null = a stop (one «ت�
     dlg.showModal(); const f = dlg.querySelector('[data-g="no"]'); if (f) f.focus();
   });
 }
+function costDialog(nop) { /* R91: the stop stays — and the way out is typing the purchase price on the spot, each one with its OWN fresh approval from someone other than the cashier (logged). → Promise<boolean> true = every price is in and the order goes on */
+  return new Promise(res => {
+    const dlg = document.createElement('dialog'); dlg.id = 'nxOrdGate'; dlg.className = 'needs-ord-gate needs-ord-cost'; dlg.setAttribute('role', 'alertdialog');
+    dlg.innerHTML = `<h3>في أصناف من غير سعر شراء — الطلب موقوف</h3><p class="needs-cost-hint">اكتب سعر الشراء لكل صنف. كل سعر بيطلب اعتماد طازج من شخص غير الكاشير وبيتسجل مين كتبه ومين اعتمده وإمتى.</p><ul class="needs-cost-list">${nop.map((i, n) => `<li data-ci="${n}"><span class="needs-cost-nm" dir="auto">«${esc(i.name)}» × ${fmt(i.qty)}</span><input type="text" inputmode="decimal" dir="ltr" data-cost="${n}" aria-label="سعر الشراء لـ ${esc(i.name)}" placeholder="سعر الشراء ج.م"><button type="button" data-save="${n}">سجّل السعر</button><span class="needs-cost-msg" data-msg="${n}" role="status"></span></li>`).join('')}</ul><div class="needs-ord-acts"><button type="button" class="secondary" data-g="no">ارجع وعدّل</button><button type="button" data-g="ok" disabled>كمّل جهّز الطلب</button></div>`;
+    document.body.appendChild(dlg);
+    const done = v => { try { dlg.close(); } catch { /* closed */ } dlg.remove(); res(v); };
+    const okBtn = dlg.querySelector('[data-g="ok"]');
+    const left = () => nop.filter(i => itemPriceNumber(i) === null).length;
+    dlg.addEventListener('click', async e => {
+      const g = e.target.closest('[data-g]'); if (g) { if (g.dataset.g === 'ok' && g.disabled) return; done(g.dataset.g === 'ok'); return; }
+      const b = e.target.closest('[data-save]'); if (!b) return;
+      const n = Number(b.dataset.save), it = nop[n], inp = dlg.querySelector(`[data-cost="${n}"]`), msg = dlg.querySelector(`[data-msg="${n}"]`);
+      const v = Number(String(inp.value || '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(',', '.'));
+      if (!(v > 0)) { msg.textContent = 'اكتب سعر شراء أكبر من صفر.'; msg.className = 'needs-cost-msg err'; inp.focus(); return; }
+      const P = parentWin(); if (!P.novaR90 || !P.novaR90.costEntry) { msg.textContent = 'تسجيل السعر مش متاح دلوقتي.'; msg.className = 'needs-cost-msg err'; return; }
+      b.disabled = true; msg.textContent = 'مستني الاعتماد…'; msg.className = 'needs-cost-msg';
+      let r = null; try { r = await P.novaR90.costEntry({ key: it.key || it.code, name: it.name, cost: v }); } catch { r = null; }
+      b.disabled = false;
+      if (r && r.ok) { it.purchasePrice = v; msg.textContent = `اتسجّل ${fmtMoney(v)} ج.م — كتبه ${r.rec.by || '—'} · اعتمده ${r.rec.ap || '—'}`; msg.className = 'needs-cost-msg ok'; inp.disabled = true; b.hidden = true; okBtn.disabled = left() > 0; if (!left()) okBtn.focus(); }
+      else { msg.textContent = (r && r.msg) || 'السعر ما اتسجّلش.'; msg.className = 'needs-cost-msg err'; }
+    });
+    dlg.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-cost]')) { e.preventDefault(); dlg.querySelector(`[data-save="${e.target.dataset.cost}"]`).click(); } });
+    dlg.addEventListener('cancel', e => { e.preventDefault(); done(false); });
+    dlg.showModal(); const f = dlg.querySelector('[data-cost]'); if (f) f.focus();
+  });
+}
 async function orderChecks(active) { /* → true = go on. A stop (no shift / an item with no price) or a warning (huge quantity / huge total) that the cashier has to answer */
   const sh = shiftStop(); if (sh) { await gateDialog('مش هينفع تجهّز الطلب دلوقتي', [sh], null); return false; }
   const nop = active.filter(i => itemPriceNumber(i) === null);
-  if (nop.length) { await gateDialog('في أصناف من غير سعر — الطلب موقوف', nop.map(i => `«${i.name}» × ${fmt(i.qty)} من غير سعر شراء. احذف الصنف أو سجّل له سعر (من استلام فاتورة) وبعدين جهّز.`), null); return false; }
+  if (nop.length) { if (!(await costDialog(nop))) return false; if (active.some(i => itemPriceNumber(i) === null)) return false; }
   const BIG_Q = 100, BIG_T = 10000, warn = [];
   active.forEach(i => { const q = Number(i.qty) || 0, p = itemPriceNumber(i) || 0; if (q > BIG_Q) warn.push(`«${i.name}»: كمية ${fmt(q)} علبة (أكتر من ${fmt(BIG_Q)}) — إجماليها ${fmtMoney(q * p)} ج.م`); });
   const tot = active.reduce((a, i) => a + (itemPriceNumber(i) || 0) * (Number(i.qty) || 0), 0);

@@ -75,7 +75,7 @@
         const np = Math.round(Number(line.price) * 100) / 100; if (!(np > 0) || !C || !S) continue;
         const p = prods.find(x => x && S.keyOf(x) === line.key); if (!p) continue;
         const old = Number(p.price) || 0; if (Math.abs(old - np) < 0.005) continue;
-        if (KK && KK.allowEdit) KK.allowEdit('سعر بيع جديد من استلام فاتورة ' + String(receipt.invoice || ''));
+        if (KK && KK.allowEdit) KK.allowEdit('سعر بيع جديد من استلام فاتورة ' + String(receipt.invoice || ''), true);
         const rs = C.updateItem(p.barcode || line.key, { price: np });
         if (rs && rs.ok && KK && KK.ev) KK.ev('price', { item: p.name, key: line.key, amount: np, from: old.toFixed(2), to: np.toFixed(2), field: 'سعر البيع', why: 'استلام فاتورة ' + String(receipt.invoice || ''), scope: 'products' });
       }
@@ -429,10 +429,19 @@
     if (st.poId || st.pending) supSel.disabled = true;
     var supBox = ov.querySelector('#rcvSupNewBox'), supNew = ov.querySelector('#rcvSupNew'), lastSup = supSel.value;
     function supValue() { return supSel.value === '__new' ? '' : supSel.value; }
-    function addSupplier() {
+    var supBusy = false;
+    async function addSupplier() {
+      if (supBusy) return;
       var n = supNew.value.trim().replace(/\s+/g, ' ');
       if (!n) { msg('اكتب اسم المورد الجديد'); supNew.focus(); return; }
       var hit = sups.filter(function (x) { return x === n; })[0] || n;
+      if (!(window.__rcvSupKnown && window.__rcvSupKnown(hit))) { /* R91: a NEW supplier needs a fresh approval from someone other than the cashier before it is created */
+        supBusy = true; var rec = null;
+        try { rec = window.novaR90 && window.novaR90.newSupplier ? await window.novaR90.newSupplier({ name: hit }) : null; } catch (e) { rec = null; }
+        supBusy = false;
+        if (!rec) { msg('المورد الجديد ما اتسجّلش: محتاج اعتماد طازج من شخص غير الكاشير (ووردية مفتوحة).'); supNew.focus(); return; }
+        if (window.__rcvSupCreated) window.__rcvSupCreated(rec);
+      }
       supOptions(hit); lastSup = hit; supBox.hidden = true; supNew.value = ''; msg(''); sum();
       ov.querySelector('#rcvInv').focus();
     }
@@ -657,7 +666,7 @@
           const pre = validateReceipt('ask');
           if (!pre) return;
           if (pre.ask && !(await ask(pre.ask, { title: 'استلام الفاتورة', ok: 'استلم' }))) return;
-          const fa = window.__nxK?.act && await window.__nxK.act({ scope: 'receiving', fresh: true, title: 'اعتماد طازج لتأكيد الاستلام', msg: window.__rcvMsg?.() || 'الاستلام بيزوّد المخزون.' }); if (!fa) return; window.__rcvAp = fa.ap; /* R90: a receipt is a stock + money move: a FRESH approval by another person, logged */
+          const fa = window.__nxK?.act && await window.__nxK.act({ scope: 'receiving', fresh: true, title: 'اعتماد طازج لتأكيد الاستلام', msg: window.__rcvMsg?.() || 'الاستلام بيزوّد المخزون.' }); if (!fa) { var sr0 = window.novaShiftReady && window.novaShiftReady(); msg(sr0 && !sr0.ok ? 'الاستلام ما اتنفّذش: مفيش وردية مفتوحة باسم الكاشير — افتح الوردية الأول وبعدين استلم.' : 'الاستلام ما اتنفّذش: الاعتماد الطازج اتلغى أو اسم المعتمد هو اسم الكاشير.'); return; } window.__rcvAp = fa.ap; /* R90: a receipt is a stock + money move: a FRESH approval by another person, logged */
         }
         const completed = await window.novaStock.withLock(() => {
           if (st.pending) {

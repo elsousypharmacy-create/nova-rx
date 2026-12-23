@@ -1353,8 +1353,8 @@ function printItemCard(product, lots, timeline, totalOnHand) {
         });
         if (shelfNew !== shelfOld) chs.push({ k: 'iedit', l: 'مكان الرف', a: shelfOld, b: shelfNew });
         if (altNew) chs.push({ k: 'iedit', l: 'باركود إضافي', a: '', b: altNew });
-        var go = function (why) {
-        try { KX().allowEdit(why); } catch (eAl) {}
+        var go = function (why, fresh63) {
+        try { KX().allowEdit(why, fresh63); } catch (eAl) {}
         var res = api.updateItem(state.product.id || state.key, nv63);
         if (!res || !res.ok) {
           state.banner = { type: 'err', text: (res && res.message) || 'تعذر حفظ التعديلات.' };
@@ -1382,7 +1382,16 @@ function printItemCard(product, lots, timeline, totalOnHand) {
         };
         if (!chs.length) { go(''); return; }
         if (!KX() || !KX().act) { state.banner = { type: 'err', text: 'تعديل البيانات محتاج اعتماد المخزون والسبب وهو مش متاح دلوقتي.' }; renderDialogContent(state); return; }
-        KX().act({ title: 'سبب تعديل بيانات الصنف', msg: chs.map(function (c) { return c.l + ': من «' + (c.a || '—') + '» إلى «' + (c.b || '—') + '»'; }).join('\n'), label: 'سبب التعديل (لازم يتكتب)', presets: ['تصحيح خطأ إدخال', 'تغيير سعر المورد', 'تغيير تسعيرة', 'باركود جديد على العلبة'] }).then(function (r) { if (r) go(r.why); });
+        KX().act({ title: 'سبب تعديل بيانات الصنف', msg: chs.map(function (c) { return c.l + ': من «' + (c.a || '—') + '» إلى «' + (c.b || '—') + '»'; }).join('\n'), label: 'سبب التعديل (لازم يتكتب)', presets: ['تصحيح خطأ إدخال', 'تغيير سعر المورد', 'تغيير تسعيرة', 'باركود جديد على العلبة'] }).then(function (r) {
+          if (!r) return;
+          var pcc = chs.filter(function (c) { return c.k === 'price'; })[0];
+          if (!pcc) { go(r.why); return; }
+          if (!KX().fresh) { state.banner = { type: 'err', text: 'تغيير سعر البيع محتاج اعتماد طازج وهو مش متاح دلوقتي. السعر ما اتغيرش.' }; renderDialogContent(state); return; }
+          KX().fresh({ scope: 'products', title: 'اعتماد طازج لتغيير سعر البيع', msg: (state.product.name || '') + '\nسعر البيع: من ' + pcc.a + ' إلى ' + pcc.b + ' ج.م\nالسبب: ' + r.why }).then(function (fa) {
+            if (!fa) { state.banner = { type: 'err', text: 'تغيير السعر ما اتمّش: الاعتماد الطازج اتلغى أو اسم المعتمد هو اسم الكاشير. مفيش حاجة اتغيّرت.' }; renderDialogContent(state); return; }
+            go(r.why, true);
+          });
+        });
       });
     }
 
