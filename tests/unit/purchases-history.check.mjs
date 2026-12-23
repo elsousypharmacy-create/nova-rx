@@ -144,4 +144,13 @@ assert.equal(poItems[0].hasDiff, true);
 assert.equal(poItems[0].statusLabel, 'فرق: 3 ناقص');
 assert.equal(poStorage.writeCount, 0, 'PO classification must never write to storage');
 
+// R100: a code-like query matches the invoice code itself or its START only (no similar results)
+const codeItems = [{ invoice: 'R90-CANCEL-1', supplier: 'أوميت', poId: null }, { invoice: 'R90-TEST-1', supplier: 'مورد النور', poId: null }, { invoice: 'R90-TEST-2', supplier: 'مورد النور', poId: null }, { invoice: '8891', supplier: 'أوميت', poId: null }];
+assert.deepEqual(History.filterHistoryItems(codeItems, 'R90-CANCEL', 'all').map(i => i.invoice), ['R90-CANCEL-1']);
+assert.deepEqual(History.filterHistoryItems(codeItems, 'R90-TEST-2', 'all').map(i => i.invoice), ['R90-TEST-2']);
+assert.deepEqual(History.filterHistoryItems(codeItems, '889', 'all').map(i => i.invoice), ['8891']);
+assert.deepEqual(History.filterHistoryItems(codeItems, '91', 'all').map(i => i.invoice), [], 'digits from the middle of a code match nothing');
+assert.equal(History.filterHistoryItems(codeItems, 'أوميت', 'all').length, 2, 'a plain name search still works');
+console.log('PASS purchases-history unit (R100): exact / prefix invoice-code search');
+
 console.log('PASS purchases-history unit: newest-first sort, Arabic dates, effective totals, statuses, search/filter, read-only');

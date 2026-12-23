@@ -92,6 +92,20 @@
     return { billed: r2(billed), defect: r2(defect), afterCredit: r2(billed - defect), boxes: boxes, sellable: sellable, rows: rows };
   }
 
+  /* R100 (Nova): ONE reconciliation of a partly received order — the same numbers in the waiting list, the receive review, the invoice details and the print.
+     ordered 4 · arrived 3 (2 sound + 1 damaged) · remaining to receive 2 (1 did not arrive + 1 damaged to be replaced or deducted) · owed 21.00 · credit draft −7.00 · after approval 14.00 */
+  function reconcile(o) {
+    o = o || {}; var n = function (v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; };
+    var ordered = n(o.ordered), sound = n(o.sound), dmg = n(o.damaged), price = n(o.price), ordPrice = n(o.ordPrice);
+    var arrived = sound + dmg, missing = Math.max(0, ordered - arrived), remaining = Math.max(0, ordered - sound);
+    var owed = o.owed != null ? r2(num(o.owed) || 0) : r2(arrived * price), credit = o.credit != null ? r2(num(o.credit) || 0) : r2(dmg * price), after = r2(owed - credit);
+    var why = [missing ? missing + ' ما وصلش' : '', dmg ? dmg + ' تالف يتعوّض أو يتخصم' : ''].filter(Boolean).join(' + ');
+    var line = 'اتطلب ' + ordered + ' · وصل ' + arrived + (dmg ? ' (' + sound + ' سليمة + ' + dmg + ' تالف)' : '') + ' · الباقي للاستلام ' + remaining + (remaining && why ? ' (' + why + ')' : '');
+    var money = owed > 0 ? 'المستحق ' + owed.toFixed(2) + ' ج.م' + (credit > 0 ? ' · إشعار دائن (مسودة) −' + credit.toFixed(2) + ' · بعد الاعتماد ' + after.toFixed(2) + ' ج.م' : '') : '';
+    var pd = ordPrice > 0 && price > 0 && Math.abs(ordPrice - price) > 0.004 ? 'اتطلب ' + ordPrice.toFixed(2) + ' واستلمت ' + price.toFixed(2) : '';
+    return { ordered: ordered, arrived: arrived, sound: sound, damaged: dmg, missing: missing, remaining: remaining, owed: owed, credit: credit, after: after, line: line, money: money, priceDiff: pd, text: line + (money ? ' · ' + money : '') };
+  }
+
   var UNITS = {}; ('حبه حبات قرص اقراص كبسول كبسوله كبسولات شراب معلق مجم مج ملجم ملغ ملجرام جم جرام جي مل ملل تي سي كبس اكياس كيس اكياس امبول امبولات فيال فيالات تحميله تحاميل لبوس قطره نقط نقاط اقراص قلم حقنه حقن اقل زجاجه علبه عبوه عبوة وحده').split(' ').forEach(function (w) { UNITS[fold(w)] = 1; });
   function coreOf(name) { /* the letters of the name without brackets, Latin words, pack/unit words and spacing + the numbers: «كونجيستال20حبة» ≡ «كونجيستال 20 حبة (JHCGHTYHRH)» */
     var f = fold(cleanName(name)).replace(/\([^)]*\)/g, ' ').replace(/(\d)([^\d\s.])/g, '$1 $2').replace(/([^\d\s.])(\d)/g, '$1 $2');
@@ -126,10 +140,12 @@
   }
 
   /* ---------- local purchase history (saved receipts) ---------- */
-  function buysIndex(receipts) {
-    var all = [];
+  function isTestSupplier(n) { return /test|تجريب/i.test(String(n == null ? '' : n)); } /* R100 (Nova): a TEST / «تجريبي» supplier never feeds «last purchase», the compare or «other suppliers» */
+  function buysIndex(receipts, opt) { /* opt.cancelledOnly → the CANCELLED invoices only (to say how many were left out) */
+    var all = [], co = !!(opt && opt.cancelledOnly);
     (Array.isArray(receipts) ? receipts : []).forEach(function (r) {
-      if (!r || r.pending || r.cancelled || !Array.isArray(r.lines)) return;
+      if (!r || r.pending || !!r.cancelled !== co || !Array.isArray(r.lines)) return;
+      if (!co && isTestSupplier(r.supplier)) return;
       var ts = Date.parse(r.at || r.date || '') || 0, date = r.date || (ts ? new Date(ts).toISOString().slice(0, 10) : '');
       r.lines.forEach(function (l) {
         if (!l) return; var c = num(l.invoiceCost != null ? l.invoiceCost : l.cost); if (c === null || !(c > 0)) return;
@@ -141,6 +157,7 @@
   }
   function buysFor(idx, item) { var nm = fold(displayName(item && item.name)); return idx.filter(function (b) { return (b.key && item.key && b.key === String(item.key)) || (b.code && item.code && b.code === String(item.code)) || (b.nm && b.nm === nm); }); }
   function bySupplier(buys) { var seen = {}, out = []; buys.forEach(function (b) { var k = b.supplier || ''; if (seen[k]) return; seen[k] = 1; out.push(b); }); return out; }
+  function byPrice(rows) { return (rows || []).slice().sort(function (a, b) { return a.price - b.price || b.ts - a.ts; }); } /* R100: the compare lists the cheapest supplier first */
   function cheapest(rows) { var best = null; rows.forEach(function (r) { if (r.supplier && (best === null || r.price < best.price)) best = r; }); return best; }
   function priceGap(linePrice, last) { /* the order line's price against the last real purchase: null when they agree (or nothing to compare) */
     var p = num(linePrice); if (!last || p === null) return null; var d = r2(p - last.price); if (Math.abs(d) < 0.005) return null;
@@ -175,6 +192,6 @@
   }
   function waLink(text, phone) { var p = String(phone || '').replace(/[^\d]/g, ''); return 'https://wa.me/' + (p ? p : '') + '?text=' + encodeURIComponent(text); }
 
-  var api = { setCanon: setCanon, displayName: displayName, spellCanonBuild: spellCanonBuild, lskel: lskel, invLabel: invLabel, payable: payable, fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
+  var api = { reconcile: reconcile, setCanon: setCanon, isTestSupplier: isTestSupplier, byPrice: byPrice, displayName: displayName, spellCanonBuild: spellCanonBuild, lskel: lskel, invLabel: invLabel, payable: payable, fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NovaPurchaseIntel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

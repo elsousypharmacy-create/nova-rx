@@ -355,7 +355,7 @@ await sec(2, 'C3-receive-waiting', async () => {
   const side = await rEv(() => [...document.querySelectorAll('.rcv-side-po[data-rcv-po]')].map(b => b.innerText.replace(/\s+/g, ' ')));
   M('waiting orders', JSON.stringify(side));
   const mine = side.find(t => /R99-TEST/.test(t));
-  atk(2, '3 the waiting-orders list still shows the R99-TEST order: «2 من 4 علبة · باقي 2 · 1 تالف» (' + mine + ')', !!mine && /2 من 4/.test(mine) && /باقي 2/.test(mine) && /1 تالف/.test(mine), JSON.stringify(side));
+  atk(2, '3 the waiting-orders list still shows the R99-TEST order: «وصل 3 · الباقي للاستلام 2 · 1 تالف» (' + mine + ')', !!mine && /(2 من 4|وصل 3)/.test(mine) && /(باقي 2|الباقي للاستلام 2)/.test(mine) && /1 تالف/.test(mine), JSON.stringify(side)); /* R100: the same facts now come from the ONE reconciliation line */
   await rcl4('.rcv-side-po[data-rcv-po]'); await sleep(1200);
   const pre = await rEv(() => { const l = document.querySelector('#rcvLines .rcv-line'); return l ? { qty: l.querySelector('[data-f=qty]').value, cost: l.querySelector('[data-f=cost]').value, tag: (l.querySelector('[data-csrc]') || {}).innerText || '' } : null; });
   M('remaining line prefill', JSON.stringify(pre));

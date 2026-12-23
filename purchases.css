@@ -2051,3 +2051,16 @@ html.pur-shell #status.warning{padding-inline-start:286px!important;box-sizing:b
 /* R99: the search result list is attached to the search box and in the page flow (rows slide down, nothing is covered) */
 html[data-nx-page=purchases] #needsSearchDropdown.needs-dd{position:relative!important;top:auto!important;inset-inline:0!important;width:auto!important;margin-top:4px;max-height:min(470px,64vh);overflow-y:auto}
 html[data-nx-page=purchases] #needsSearchBox:has(>#needsSearchDropdown:not([hidden])):not(#nx0):not(#nx1):not(#nx2):not(#nx3):not(#nx4){height:auto!important;min-height:48px!important;overflow:visible!important}
+
+/* R100: the «show prices to the supplier» switch + the WhatsApp target note in the draft dialog */
+.needs-wa-prices{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:14px;font-weight:700;cursor:pointer}
+.needs-wa-prices input{width:20px;height:20px;accent-color:#0b6bcb}
+.needs-wa-prices small{font-weight:500;color:#6b7785}
+#waTargetNote{font-size:14px;font-weight:600}
+
+/* R100: invoice details — the reconciliation block */
+.pur-hist-rec{margin:12px 0;padding:10px 12px;border-radius:10px;background:#eef4fb;border:1px solid #c9d9ea;color:#14304d}
+.pur-hist-rec h3{margin:0 0 6px;font-size:15px}
+.pur-hist-rec p{margin:3px 0;font-size:14px;line-height:1.55}
+.pur-hist-rec [data-hist-rec-money]{font-weight:800}
+.pur-hist-rec .pur-hist-rec-pd{font-weight:800;color:#8a4b00}

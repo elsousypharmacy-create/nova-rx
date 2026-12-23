@@ -477,7 +477,7 @@ await sec(4, 'I5b', async () => {
   await rTab('receive'); await sleep(500);
   if (!(await sideVis())) { await rcl4('[data-rcv-pos]'); await sleep(500); } const side2 = await rEv(() => [...document.querySelectorAll('.rcv-side-po[data-rcv-po]')].map(b => b.innerText.replace(/\s+/g, ' ')));
   M('waiting after partial', JSON.stringify(side2)); await frShot('s5-partial');
-  atk(4, '5f the waiting list shows «وصل جزء» with received and remaining («باقي ' + (ln.q - ln.r) + '»)', side2.some(t => /وصل جزء/.test(t) && new RegExp('باقي ' + (ln.q - ln.r)).test(t) && new RegExp(ln.r + ' من').test(t)), JSON.stringify(side2));
+  atk(4, '5f the waiting list shows «وصل جزء» with received and remaining («باقي ' + (ln.q - ln.r) + '»)', side2.some(t => /وصل جزء/.test(t) && new RegExp('(باقي|الباقي للاستلام) ' + (ln.q - ln.r)).test(t) && (new RegExp(ln.r + ' من').test(t) || /وصل \d+/.test(t))), JSON.stringify(side2)); /* R100: the ONE reconciliation line replaces «N من M · باقي K» */
   if (!(await sideVis())) { await rcl4('[data-rcv-pos]'); await sleep(500); }
   await rcl4('.rcv-side-po[data-rcv-po="' + CG.id + '"]'); await sleep(1400);
   const ex = await rEv(() => { const l = document.querySelector('#rcvLines .rcv-line'); return l ? { qty: l.querySelector('[data-f=qty]').value, cost: l.querySelector('[data-f=cost]').value } : null; });

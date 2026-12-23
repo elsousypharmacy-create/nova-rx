@@ -101,4 +101,25 @@ ck('shareText uses the clean display name (no code, no dot)', !/JHCGH|\.\s*×/.t
 const bi = I.buysIndex([{ id: 'r1', at: '2026-12-01', supplier: 'S', invoice: 'A', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: 'k1', qty: 1, cost: 5, invoiceCost: 5 }] }]);
 ck('buysFor finds a purchase whose stored name carried a machine code (by the clean name)', I.buysFor(bi, { key: 'zz', name: 'كونجيستال 10 حبة' }).length === 1, JSON.stringify(I.buysFor(bi, { key: 'zz', name: 'كونجيستال 10 حبة' })));
 
+/* R100: test suppliers never feed a price; sorted compare; one reconciliation of a partly received order */
+ck('isTestSupplier: «مورد R99-TEST» and «مورد تجريبي» are test suppliers; real names are not', I.isTestSupplier('مورد R99-TEST') && I.isTestSupplier('مورد تجريبي') && I.isTestSupplier('test co') && !I.isTestSupplier('أوميت') && !I.isTestSupplier('مورد النور') && !I.isTestSupplier(null));
+const rb = [
+  { id: 'a', at: '2026-12-20', supplier: 'أوميت', invoice: 'A1', lines: [{ name: 'كونجيستال 10 حبة', key: 'k1', qty: 2, cost: 5, invoiceCost: 5 }] },
+  { id: 'b', at: '2026-12-23', supplier: 'مورد R99-TEST', invoice: 'T1', lines: [{ name: 'كونجيستال 10 حبة', key: 'k1', qty: 3, cost: 7, invoiceCost: 7 }] },
+  { id: 'c', at: '2026-12-03', supplier: 'مورد النور', invoice: 'N1', lines: [{ name: 'كونجيستال 10 حبة', key: 'k1', qty: 6, cost: 6, invoiceCost: 6 }] },
+  { id: 'd', at: '2026-12-22', supplier: 'مورد الشرق', invoice: 'X1', cancelled: { at: '2026-12-22' }, lines: [{ name: 'كونجيستال 10 حبة', key: 'k1', qty: 6, cost: 4, invoiceCost: 4 }] }
+];
+const bx = I.buysIndex(rb), bf = I.buysFor(bx, { key: 'k1', name: 'كونجيستال 10 حبة' });
+ck('buysIndex drops the test supplier (7.00) and the cancelled invoice (4.00): newest real purchase = أوميت 5.00', bf.length === 2 && bf[0].supplier === 'أوميت' && bf[0].price === 5 && !bf.some(b => /TEST/.test(b.supplier) || b.price === 4), JSON.stringify(bf.map(b => [b.supplier, b.price])));
+const sorted = I.byPrice(I.bySupplier(bf));
+ck('byPrice lists the cheapest supplier first (5 then 6)', sorted.length === 2 && sorted[0].price === 5 && sorted[1].price === 6 && sorted[0].supplier === 'أوميت', JSON.stringify(sorted.map(b => [b.supplier, b.price])));
+const cxo = I.buysFor(I.buysIndex(rb, { cancelledOnly: true }), { key: 'k1', name: 'كونجيستال 10 حبة' });
+ck('buysIndex {cancelledOnly} returns only the cancelled invoice (so the screen can say how many were left out)', cxo.length === 1 && cxo[0].price === 4 && cxo[0].supplier === 'مورد الشرق', JSON.stringify(cxo));
+const rc = I.reconcile({ ordered: 4, sound: 2, damaged: 1, price: 7, ordPrice: 7.77 });
+ck('reconcile: ordered 4, arrived 3 (2 sound + 1 damaged), remaining 2 (1 not arrived + 1 damaged), owed 21.00, credit −7.00, after 14.00', rc.ordered === 4 && rc.arrived === 3 && rc.missing === 1 && rc.remaining === 2 && rc.owed === 21 && rc.credit === 7 && rc.after === 14, JSON.stringify(rc));
+ck('reconcile text is the one line used everywhere', rc.line === 'اتطلب 4 · وصل 3 (2 سليمة + 1 تالف) · الباقي للاستلام 2 (1 ما وصلش + 1 تالف يتعوّض أو يتخصم)' && rc.money === 'المستحق 21.00 ج.م · إشعار دائن (مسودة) −7.00 · بعد الاعتماد 14.00 ج.م', rc.text);
+ck('reconcile price difference line: «اتطلب 7.77 واستلمت 7.00»; no line when the prices agree', rc.priceDiff === 'اتطلب 7.77 واستلمت 7.00' && I.reconcile({ ordered: 4, sound: 4, price: 7.77, ordPrice: 7.77 }).priceDiff === '');
+ck('reconcile with nothing damaged and everything arrived: remaining 0, no credit line', (() => { const r = I.reconcile({ ordered: 4, sound: 4, damaged: 0, price: 5 }); return r.remaining === 0 && r.credit === 0 && !/إشعار/.test(r.money) && !/\(/.test(r.line.split('الباقي للاستلام')[1] || ''); })());
+ck('reconcile honours explicit owed / credit amounts (invoice totals) over price × boxes', I.reconcile({ ordered: 4, sound: 2, damaged: 1, owed: 22.5, credit: 7.5 }).after === 15);
+
 console.log(fail ? 'FAIL ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);

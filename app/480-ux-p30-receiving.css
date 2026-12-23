@@ -474,3 +474,16 @@ html body .rcv-ov.rcv-inline .rcv-side .rcv-pay{font-size:12.5px;line-height:1.5
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){grid-auto-rows:min-content!important;align-content:start!important;align-items:start!important}
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){align-self:start!important}
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvInv] input:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDate] input:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){flex:none!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+
+/* R100: the price SOURCE tag sits in the line's second row (next to the last-purchase bar), never inside the narrow column header — zero collisions with «سعر البيع الجديد» */
+.rcv-line .rcv-extra .rcv-csrc:not(#b0#b1){flex:0 0 auto;align-self:flex-end;font-size:13px;font-weight:800;color:#0f4c5c;background:#e6f2f6;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.rcv-line .rcv-extra .rcv-csrc:not(#b0#b1):empty{display:none}
+
+/* R100: the single reconciliation block (waiting-order card + «مراجعة الاستلام») */
+.rcv-rec{margin:6px 0 4px;padding:8px 10px;border-radius:8px;background:#eef4fb;border:1px solid #c9d9ea;font-size:14px;line-height:1.55;color:#14304d}
+.rcv-rec p{margin:0}
+.rcv-rec [data-rec-money]{font-weight:800;color:#0f3d2e}
+.rcv-rec .rcv-rec-pd{font-weight:800;color:#8a4b00}
+.rcv-rec-side{display:block;margin:4px 0 0;padding:6px 8px;font-size:13px;line-height:1.5;text-align:start;white-space:normal}
+.rcv-rec-side i{display:block;font-style:normal}
+.rcv-rec-side [data-rec-money]{font-weight:800}
