@@ -75,6 +75,7 @@ try { return !blind(); } catch (e) { return false; }
 function fmtAt(iso) { try { return w.NovaFmt.formatDateTime(new Date(iso)); } catch (e) { return String(iso || ''); } }
 function openLog(only) {
 if ($('nxActLog')) return;
+try { pcostScan(); } catch (e0) { }
 var prev = d.activeElement, a = J(AK, []); if (!Array.isArray(a)) a = [];
 if (only === 'inv') a = a.filter(function (r) { return (INVK.indexOf(r.kind) >= 0 && r.kind !== 'open' && r.kind !== 'crlimit' && r.kind !== 'cname' && r.kind !== 'pset' && (r.kind !== 'expt' || /بدون تكلفة|no cost/i.test(r.ref || ''))) || (r.kind === 'open' && /(نطاق|scope): products/.test(r.note || '')); });
 var ov = d.createElement('div'); ov.id = 'nxActLog'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nxActLogT'); ov.dir = en() ? 'ltr' : 'rtl';
@@ -83,11 +84,12 @@ function noAmt(k) {
 var m = { rcvcancel: ['الفاتورة ما كانتش مسجّلة في حساب مورد', 'the invoice was not on a supplier account'], adj: ['تسوية كمية بدون سعر', 'quantity change, no price'], adjundo: ['تراجع عن كمية', 'quantity reversal'], iedit: ['تعديل بيانات بدون مبلغ', 'data change'], cat: ['تصنيف / مورد بدون مبلغ', 'category / supplier, no money'], pdel: ['حذف مسودة طلبية بدون مبلغ', 'draft removal, no money'], iarch: ['أرشفة بدون مبلغ', 'archive'], irest: ['استرجاع بدون مبلغ', 'restore'], recall: ['سحب تشغيلة بدون مبلغ', 'recall'], unrecall: ['إلغاء سحب بدون مبلغ', 'recall cancelled'], lotexp: ['تعديل صلاحية بدون مبلغ', 'expiry change'], count: ['الجرد كميات فقط', 'counts quantities only'], impt: ['الاستيراد أصناف وأسعار بدون كميات', 'items and prices, no quantities'], expt: ['تصدير بدون مبلغ', 'export'], iprint: ['طباعة بدون مبلغ', 'print'], ilim: ['حد/رف بدون مبلغ', 'limit / shelf'], pord: ['تكلفة غير معروفة للأصناف', 'unknown item costs'], merge: ['دمج بدون مبلغ', 'merge'], dupign: ['تجاهل بدون مبلغ', 'ignore'], ctrl: ['تحديد بدون مبلغ', 'flag'], cntcancel: ['إلغاء جرد بدون مبلغ', 'count cancelled'], open: ['اعتماد دخول بدون مبلغ', 'approval, no amount'] };
 var x = m[k]; return T('لا مبلغ: ', 'No amount: ') + (x ? (en() ? x[1] : x[0]) : T('الحركة دي ملهاش قيمة مالية', 'this event has no money value'));
 }
+var fxm = fxMap();
 var cxInv = {}; try { rcptRows().forEach(function (q) { if (q && q.cancelled) cxInv[String(q.invoice || '').trim() + '|' + String(q.supplier || '').trim()] = q.cancelled; }); } catch (e0) { cxInv = {}; }
 function cxOf(r) { if (r.kind !== 'recv') return null; var m = /^(?:استلام فاتورة|Received invoice) (.*?)(?: — (.*))?$/.exec(String(r.ref || '')); return m ? cxInv[m[1].trim() + '|' + String(m[2] || '').trim()] || null : null; }
 function rowH(r) {
-var kk = KIND[r.kind] || [r.kind, r.kind], cx = cxOf(r);
-return '<tr><td><bdi>' + E(fmtAt(r.at)) + '</bdi></td><td>' + E(r.by || '—') + '</td><td>' + E(en() ? kk[1] : kk[0]) + '</td><td dir="auto">' + E(r.ref || '') + (cx ? '<small class="nx-al-ap"><b>' + T('ملغية', 'Cancelled') + '</b> — ' + T('اتلغت بعد الاستلام (', 'cancelled after receiving (') + E(cx.by || '—') + T(' · اعتمد ', ' · approved by ') + E(cx.ap || '—') + ')</small>' : '') + (r.ap ? '<small class="nx-al-ap">' + T('اعتمد: ', 'Approved by: ') + E(r.ap) + (r.unv ? T(' (غير متحقق منه)', ' (not verified)') : '') + '</small>' : '') + (r.note && /^(return|cancel|open)$/.test(r.kind) ? '<small class="nx-al-ap">' + (r.kind === 'open' ? '' : T('السبب: ', 'Reason: ')) + E(r.note) + '</small>' : '') + (r.chg ? '<small class="nx-al-ap">' + E(r.chg) + '</small>' : '') + (r.why ? '<small class="nx-al-ap">' + T('السبب: ', 'Reason: ') + E(r.why) + '</small>' : '') + '</td><td>' + (r.amount == null ? '—<small class="nx-al-ap">' + E(noAmt(r.kind)) + '</small>' : COSTK[r.kind] && blind('reports') ? '<small class="nx-al-ap">' + T('باعتماد الحسابات', 'Accounts approval') + '</small>' : '<bdi>' + M(r.amount) + CUR() + '</bdi>') + (only === 'inv' && r.key && CT[r.kind] && w.novaControlled ? '<button type="button" class="nx-al-ctl" data-al-ctl="' + E(r.key) + '" data-al-nm="' + E(r.ref || '') + '">' + T('حدّد كمراقب', 'Mark controlled') + '</button>' : '') + '</td></tr>';
+var kk = KIND[r.kind] || [r.kind, r.kind], cx = cxOf(r), fxr = r.kind === 'pcost' ? fxm[r.at] : null;
+return '<tr><td><bdi>' + E(fmtAt(r.at)) + '</bdi></td><td>' + E(r.by || '—') + '</td><td>' + E(en() ? kk[1] : kk[0]) + '</td><td dir="auto">' + E(r.ref || '') + (cx ? '<small class="nx-al-ap"><b>' + T('ملغية', 'Cancelled') + '</b> — ' + T('اتلغت بعد الاستلام (', 'cancelled after receiving (') + E(cx.by || '—') + T(' · اعتمد ', ' · approved by ') + E(cx.ap || '—') + ')</small>' : '') + (r.ap ? '<small class="nx-al-ap">' + T('اعتمد: ', 'Approved by: ') + E(r.ap) + (r.unv ? T(' (غير متحقق منه)', ' (not verified)') : '') + '</small>' : '') + (r.note && /^(return|cancel|open)$/.test(r.kind) ? '<small class="nx-al-ap">' + (r.kind === 'open' ? '' : T('السبب: ', 'Reason: ')) + E(r.note) + '</small>' : '') + (r.chg ? '<small class="nx-al-ap">' + (fxr ? '<del>' + E(r.chg) + '</del> <b class="nx-al-fix">' + T('مصحَّح', 'Corrected') + '</b> — ' + T('«قبل» الصح: «', 'the right «before»: «') + E(fxr.ok) + '» · ' + T('التصحيح: ', 'by ') + E(fxr.by || '—') + ' · ' + E(fmtAt(fxr.at)) : E(r.chg)) + '</small>' : '') + (r.why ? '<small class="nx-al-ap">' + T('السبب: ', 'Reason: ') + E(r.why) + '</small>' : '') + '</td><td>' + (r.amount == null ? '—<small class="nx-al-ap">' + E(noAmt(r.kind)) + '</small>' : COSTK[r.kind] && blind('reports') ? '<small class="nx-al-ap">' + T('باعتماد الحسابات', 'Accounts approval') + '</small>' : '<bdi>' + M(r.amount) + CUR() + '</bdi>') + (only === 'inv' && r.key && CT[r.kind] && w.novaControlled ? '<button type="button" class="nx-al-ctl" data-al-ctl="' + E(r.key) + '" data-al-nm="' + E(r.ref || '') + '">' + T('حدّد كمراقب', 'Mark controlled') + '</button>' : '') + '</td></tr>';
 }
 var tools = only === 'inv' ? '<div class="nx-al-tools" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0"><input id="nxAlQ" type="search" placeholder="' + E(T('ابحث في السجل…', 'Search the log…')) + '" aria-label="' + E(T('بحث في السجل', 'Search the log')) + '" style="min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #343b44;background:#0e1115;color:#e6edf3"><select id="nxAlT" aria-label="' + E(T('نوع الحركة', 'Event type')) + '" style="min-height:40px;border-radius:8px;border:1px solid #343b44;background:#0e1115;color:#e6edf3"><option value="">' + E(T('كل الأنواع', 'All types')) + '</option>' + Object.keys(a.reduce(function (m, r) { m[r.kind] = 1; return m; }, {})).map(function (k) { return '<option value="' + E(k) + '">' + E((KIND[k] || [k, k])[en() ? 1 : 0]) + '</option>'; }).join('') + '</select><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="nxAlAp"> ' + E(T('أظهر الاعتمادات', 'Show approvals')) + '</label><button type="button" class="btn btn-secondary" id="nxAlX" style="min-height:40px">' + E(T('تصدير المعروض CSV', 'Export shown CSV')) + '</button><span id="nxAlN" role="status"></span></div>' : '';
 var rows = a.slice(0, 200).map(rowH).join('');
@@ -592,7 +594,7 @@ var ref = $('higMoreInvoices'); m.insertBefore(it, ref && ref.nextSibling ? ref.
 }
 var CSS35 = '#nxUndoBar{position:fixed;left:24px;bottom:12px;width:520px;max-width:calc(100vw - 480px);z-index:900;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 12px;background:#14181d;color:#e7ebf0;border:1px solid #c9a54a;border-radius:12px;font-size:14px;line-height:1.5}#nxUndoBar button{min-height:44px;flex:none}'
 + 'html.nx-blind #novaDlvView .dlv-cust{display:none!important}';
-var CSS34 = '#nxRetBox{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}'
+var CSS34 = '#nxRetBox{position:fixed;inset:0;z-index:100000;background:#0b0e12;display:flex;align-items:center;justify-content:center;padding:16px}'
 + '#nxRetBox .nx-rb-card{background:#1b2027;color:#e8eef3;border:1px solid #343b44;border-radius:12px;padding:18px;width:100%;max-width:560px;max-height:92vh;overflow:auto}'
 + '#nxRetBox h3{margin:0 0 8px;font-size:18px}#nxRetBox .nx-rb-sub{margin:0 0 10px;font-size:14px;line-height:1.6;color:#c6d0da}#nxRetBox label{display:block;margin:10px 0 4px;font-size:14px;color:#9eacb9}'
 + '#nxRetBox .nx-rb-find{display:flex;gap:8px}#nxRetBox input[type=text]{flex:1;min-height:44px;font-size:16px;padding:0 10px;border-radius:8px;border:1px solid #4a535e;background:#12161b;color:#e8eef3;width:100%}#nxRetBox .nx-rb-find button,#nxRetBox .nx-rb-btns button{min-height:44px;font-size:15px}'
@@ -814,7 +816,7 @@ if (x.key && x.from != null && x.to != null) { var sg = kind + '|' + x.key + '|'
 record([kind, { r: x.item || '', by: by, ap: a.n, unv: a.u, why: x.why || '', chg: chg, key: x.key || '', note: x.note || '', a: x.amount }, at]);
 if (x.key) { try { var L = J(IEK, []); if (!Array.isArray(L)) L = []; L.push({ at: at, k: String(x.key), kind: kind, by: by, ap: a.n, unv: a.u, chg: chg, why: x.why || '', item: x.item || '' }); localStorage.setItem(IEK, JSON.stringify(L.slice(-5000))); } catch (e) {} }
 }
-function itemEvents(key) { var L = J(IEK, []); return (Array.isArray(L) ? L : []).filter(function (r) { return r && String(r.k) === String(key); }); }
+function itemEvents(key) { var L = J(IEK, []), fx = fxMap(); return (Array.isArray(L) ? L : []).filter(function (r) { return r && String(r.k) === String(key); }).map(function (r) { var f = r.kind === 'pcost' ? fx[new Date(Number(r.at) || 0).toISOString()] : null; return f ? Object.assign({}, r, { chg: String(r.chg || '') + T(' [مصحَّح: «قبل» الصح = «' + f.ok + '»]', ' [corrected: the right «before» = «' + f.ok + '»]') }) : r; }); }
 function toast63(m) { try { if (typeof w.showToast === 'function') w.showToast(m); else if (typeof w.novaToast === 'function') w.novaToast(m); } catch (e) {} }
 function shiftOk() { var SR = w.novaShiftReady && w.novaShiftReady(); if (SR && !SR.ok) { toast63(T('مفيش وردية مفتوحة باسم الكاشير: افتح الوردية الأول وبعدين نفّذ الحركة (طلب أو استلام أو تعديل مخزون).', 'No open shift with the cashier name: open the shift first, then run the action (order, receiving or stock change).')); return false; } return true; }
 function whyAsk(o) {
@@ -822,7 +824,7 @@ o = o || {};
 return new Promise(function (res) {
 if ($('nxWhy')) { res(null); return; }
 var prev = d.activeElement, ov = d.createElement('div'); ov.id = 'nxWhy'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nxWhyT'); ov.dir = en() ? 'ltr' : 'rtl';
-ov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+ov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:#0b0e12;display:flex;align-items:center;justify-content:center;padding:16px';
 var inp = 'width:100%;min-height:44px;padding:6px 10px;background:#14181d;color:#e8eef3;border:1px solid #343b44;border-radius:8px;box-sizing:border-box;font:600 15px Cairo,sans-serif';
 var pre = (o.presets || []).map(function (p) { return '<button type="button" data-nx-pre style="min-height:36px;padding:0 12px;border:1px solid #343b44;border-radius:999px;background:#232a33;color:#e8eef3;font:600 14px Cairo,sans-serif;cursor:pointer">' + E(p) + '</button>'; }).join('');
 ov.innerHTML = '<form novalidate style="background:#1b2027;color:#e8eef3;border:1px solid #343b44;border-radius:12px;padding:16px;width:100%;max-width:440px;max-height:90vh;overflow:auto"><h3 id="nxWhyT" style="margin:0 0 8px;font-size:17px">' + E(o.title || T('اكتب السبب', 'Write the reason')) + '</h3>'
@@ -945,7 +947,7 @@ g.__nx64 = 1; st[fn] = g;
 setInterval(function () { edGuard(); rcGuard(); }, 400); edGuard(); rcGuard();
 Object.assign(w.__nxK, { allowRecall: function (why) { RCTOK = { why: String(why || '').trim(), at: Date.now() }; }, allowEdit: function (why, fresh) { EDITTOK = { why: String(why || '').trim(), at: Date.now(), fresh: !!fresh && !!FRESHAP && Date.now() - FRESHAP.t < 60000 }; }, fresh: function (o) { o = o || {}; o.fresh = true; return act63(o); }, door: function (sc) { return askOwner(LB[sc], 0, sc); }, ev: ev, why: whyAsk, act: act63, shiftOk: shiftOk, apOf: apNow, itemEvents: itemEvents, archive: archiveItem, restore: restoreItem, archived: archList, openLog: openLog, INVK: INVK, toast: toast63 });
 
-KIND.supnew = ['إنشاء مورد جديد', 'New supplier created']; KIND.supdel = ['حذف مورد', 'Supplier removed']; KIND.supfix = ['مطابقة رصيد مورد', 'Supplier balance reconciled']; KIND.pcost = ['إدخال سعر شراء', 'Purchase price entered'];
+KIND.pcost = KIND.pcost || ['تعديل سعر شراء (الكتالوج)', 'Purchase price (catalog) changed']; KIND.pcostfix = ['تصحيح سطر سعر شراء', 'Purchase-price line corrected']; KIND.supnew = ['إنشاء مورد جديد', 'New supplier created']; KIND.supdel = ['حذف مورد', 'Supplier removed']; KIND.supfix = ['مطابقة رصيد مورد', 'Supplier balance reconciled']; KIND.pcost = ['إدخال سعر شراء', 'Purchase price entered'];
 var SUPNEW = 'nova-rx-supplier-new-v1', PCOST = 'nova-rx-purchase-cost-v1';
 function reconcileSupplier(o) {
 o = o || {}; var id = String(o.id || ''), done = function (r) { return Promise.resolve(r); };
@@ -956,7 +958,7 @@ rcptRows().forEach(function (r) { if (!r || !r.cancelled) return; var im = invMo
 var before = AC.balance(id), fix = stale.reduce(function (t, x) { return t + x.amount; }, 0), f2 = function (n) { return (Math.round(n * 100) / 100).toFixed(2); };
 if (!stale.length) return done({ ok: true, changed: false, before: before, after: before, msg: T('رصيد «' + nm + '» مطابق لفواتيره الفعلية (' + f2(before) + ' ج.م) — مفيش تغيير.', 'The balance of «' + nm + '» already matches its real invoices (' + f2(before) + ') — no change.') + (held.length ? T(' (فيه فاتورة ملغية عليها سداد: ' + held.map(function (x) { return x.inv; }).join('، ') + ' — اعكس السداد الأول.)', '') : '') });
 var list = stale.map(function (x) { return x.inv + ' (' + f2(x.amount) + ')'; }).join('، ');
-return act63({ scope: 'reports', fresh: true, title: T('اعتماد طازج لمطابقة رصيد مورد', 'Fresh approval to reconcile a supplier balance'), msg: T('مطابقة رصيد «' + nm + '» من فواتيره الفعلية.\nفواتير ملغية لسه محسوبة على المورد: ' + list + '.\nالرصيد من ' + f2(before) + ' إلى ' + f2(before - fix) + ' ج.م. مفيش سداد ولا فاتورة سليمة بتتلمس.', 'Reconcile «' + nm + '» from its real invoices: ' + list) }).then(function (a) {
+return act63({ scope: 'reports', fresh: true, title: T('اعتماد طازج لمطابقة رصيد مورد', 'Fresh approval to reconcile a supplier balance'), msg: T('مطابقة رصيد «' + nm + '» من فواتيره الفعلية: فيه ' + stale.length + (stale.length === 1 ? ' فاتورة ملغية' : ' فواتير ملغية') + ' لسه محسوبة على المورد.\nمفيش سداد ولا فاتورة سليمة بتتلمس. الأرقام بتظهر بعد الاعتماد.', 'Reconcile «' + nm + '» from its real invoices: ' + stale.length + ' cancelled invoice(s) still counted. The figures are shown after the approval.') }).then(function (a) {
 if (!a) return { ok: false, code: 'declined', msg: T('الرصيد ما اتغيرش: الاعتماد اتلغى أو اسم المعتمد هو اسم الكاشير.', 'Not changed: the approval was declined.') };
 var why = T('فواتير ملغية لسه محسوبة على المورد: ' + list, 'Cancelled invoices still counted: ' + list);
 try { stale.forEach(function (x) { AC.reverse(x.id, T('مطابقة الرصيد: الفاتورة ', 'Balance reconcile: invoice ') + x.inv + T(' ملغية', ' is cancelled')); }); } catch (e) { return { ok: false, code: 'save', msg: T('تعذرت المطابقة وما اتغيرش حاجة تامة — راجع كشف الحساب.', 'Reconcile failed — check the statement.') }; }
@@ -1023,6 +1025,41 @@ return { reversed: revOf(a, m.id), paid: paid / 100, amount: (Number(m.cents) ||
 function supMoves(id) { var a = acctRaw(); return a ? a.moves.filter(function (x) { return x && String(x.supplierId) === String(id); }).length : 0; }
 function pcostRec(k) { var m = J(PCOST, {}), r = m && typeof m === 'object' && !Array.isArray(m) ? m[String(k)] : null; return r && Number(r.cost) > 0 ? r : null; }
 function pcostOf(k) { var r = pcostRec(k); return r ? Number(r.cost) : null; }
+var PFIX = 'fix:';
+function fxMap() { var m = {}, L = J(AK, []); (Array.isArray(L) ? L : []).forEach(function (r) { if (r && r.kind === 'pcostfix' && String(r.note || '').indexOf(PFIX) === 0) { var p = String(r.note).slice(PFIX.length).split('|'); m[p[0]] = { ok: p[1] || '', by: r.by, at: r.at, why: r.why }; } }); return m; }
+function r2c(n) { return Math.round(Number(n) * 100) / 100; }
+function prodOf(k) { try { var S = w.novaStock, P = (w.NOVA_DEMO && w.NOVA_DEMO.products) || []; if (!S || !P.length) return undefined; return P.filter(function (x) { return x && S.keyOf(x) === k; })[0] || null; } catch (e) { return undefined; } }
+function rcptCostsBefore(k, t, inv) { var out = []; try { rcptRows().forEach(function (r) { if (!r || r.pending || (inv && String(r.invoice) === String(inv))) return; var rt = Date.parse(r.at) || 0; if (rt >= t) return; (r.lines || []).forEach(function (l) { if (!l || String(l.key) !== String(k)) return; var c = Number(l.invoiceCost != null ? l.invoiceCost : l.cost); if (c > 0) out.push({ t: rt, c: r2c(c), cx: !!r.cancelled }); }); }); } catch (e) { out = []; } return out; }
+function pcostScan() {
+var L = J(AK, []); if (!Array.isArray(L) || !L.length) return 0;
+var fixed = fxMap(), pcs = L.filter(function (r) { return r && r.kind === 'pcost' && r.key; }).sort(function (a, b) { return (Date.parse(a.at) || 0) - (Date.parse(b.at) || 0); }), toBy = {}, add = [], rec = J(PCOST, {}); if (!rec || typeof rec !== 'object') rec = {};
+pcs.forEach(function (r) {
+var m = /«([^»]*)»[^«»]*«([^»]*)»/.exec(String(r.chg || '')); if (!m) return;
+var from = String(m[1]).trim(), to = Number(String(m[2]).trim()), k = String(r.key), t = Date.parse(r.at) || 0, fn = Number(from), prior = toBy[k] || (toBy[k] = []);
+if (/^\d+(\.\d+)?$/.test(from) && !fixed[r.at]) {
+var inv = String(r.why || '').replace(/^(?:استلام فاتورة|received invoice)\s*/i, ''), fr = r2c(fn), rc = rcptCostsBefore(k, t, inv), ev0 = prior.map(function (x) { return x.v; }).concat(rc.map(function (x) { return x.c; }));
+var rk = rec[k]; if (rk && Number(rk.prev) > 0) ev0.push(r2c(rk.prev));
+var pr = prodOf(k), pc = pr && (Number(pr.purchasePrice) > 0 ? Number(pr.purchasePrice) : Number(pr.cost) > 0 ? Number(pr.cost) : 0); if (pc) ev0.push(r2c(pc));
+var okEv = ev0.some(function (v) { return Math.abs(v - fr) < 0.005; });
+if (!okEv) {
+var known = prior.length ? prior[prior.length - 1].v : (rc.filter(function (x) { return !x.cx; }).sort(function (a, b) { return a.t - b.t; }).slice(-1)[0] || {}).c;
+if (known == null) { known = undefined; }
+if (known != null) add.push({ r: r, ok: known.toFixed(2) });
+else if (pr === undefined) { }
+else if (pr && Math.abs(r2c(pr.price) - fr) < 0.005) add.push({ r: r, ok: T('غير مسجّل', 'Not recorded') });
+}
+}
+if (isFinite(to)) prior.push({ t: t, v: r2c(to) });
+});
+add.forEach(function (x) {
+var r = x.r, was = String((/«([^»]*)»/.exec(r.chg) || [])[1]);
+ev('pcostfix', { item: r.ref || '', key: String(r.key), by: T('النظام (تصحيح تلقائي)', 'System (automatic correction)'), apx: { n: '', u: false }, note: PFIX + r.at + '|' + x.ok,
+why: T('السطر القديم بتاريخ ' + fmtAt(r.at) + ' كتب «قبل» = ' + was + ' وده مش سعر شراء سابق فعلي. السطر القديم اتساب زي ما هو ومتعلّم.', 'The old line of ' + fmtAt(r.at) + ' showed a «before» (' + was + ') that was not an actual earlier purchase price. The old line is kept and marked.'),
+chg: T('تصحيح سطر سعر الشراء بتاريخ ' + fmtAt(r.at) + ': «قبل» الصح = «' + x.ok + '» (مش «' + was + '»)', 'Correction of the purchase-price line of ' + fmtAt(r.at) + ': the right «before» = «' + x.ok + '»') });
+});
+return add.length;
+}
+setTimeout(function () { try { pcostScan(); } catch (e) { } }, 3000);
 function lastBuy(k, exceptInv) {
 var best = null, bt = -1;
 try { rcptRows().forEach(function (r) { if (!r || r.cancelled || r.pending || (exceptInv && String(r.invoice) === String(exceptInv))) return; var t = Date.parse(r.at) || 0; (r.lines || []).forEach(function (l) { if (!l || String(l.key) !== String(k)) return; var c = Number(l.invoiceCost != null ? l.invoiceCost : l.cost); if (c > 0 && t >= bt) { bt = t; best = Math.round(c * 100) / 100; } }); }); } catch (e) { best = null; }
@@ -1158,7 +1195,7 @@ var css = ''
 + '.nx-cashier{display:block;font-size:12.5px;color:#374151;line-height:1.3;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}'
 + '#novaSaleDone .nsd-x{display:flex;flex-direction:column;gap:1px;margin-top:2px;font-size:13px;line-height:1.3}'
 + '#novaSaleDone .nsd-disc{font-weight:700;color:#8a4b00}#novaSaleDone .nsd-debt b{font-weight:800}#novaSaleDone .nsd-by{opacity:.85}'
-+ '#nxQtyAsk,#nxActLog{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}'
++ '#nxQtyAsk{position:fixed;inset:0;z-index:100000;background:#0b0e12;display:flex;align-items:center;justify-content:center;padding:16px}#nxActLog{position:fixed;inset:0;z-index:100000;background:#0b0e12;display:flex;align-items:center;justify-content:center;padding:16px}'
 + '#nxQtyAsk .nx-qa-card,#nxActLog .nx-al-card{background:#1b2027;color:#e8eef3;border:1px solid #343b44;border-radius:12px;padding:18px;width:100%;max-width:440px;max-height:90vh;overflow:auto}'
 + '#nxActLog .nx-al-card{max-width:860px}'
 + '#nxQtyAsk h3,#nxActLog h3{margin:0 0 8px;font-size:18px}'

@@ -7,6 +7,7 @@ var busy = null;
 
 function request(opts) {
 opts = opts || {};
+try { var TP = root.top; if (TP && TP !== root && TP.novaSaleApproval && TP.novaSaleApproval !== api && typeof TP.novaSaleApproval.request === 'function') return TP.novaSaleApproval.request(opts); } catch (eTop) { }
 if (busy) return Promise.resolve(null);
 var A = root.novaAuth;
 var hasAcc = !!(A && typeof A.hasAccounts === 'function' && A.hasAccounts());
@@ -16,7 +17,7 @@ var prev = document.activeElement;
 var ov = document.createElement('div');
 ov.id = 'novaSaleApproval';
 ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'novaSaT');
-ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#0b0e12;display:flex;align-items:center;justify-content:center;padding:16px';
 var lbl = 'display:block;margin:8px 0 4px;font-size:13px;color:#9eacb9';
 var inp = 'width:100%;min-height:40px;padding:6px 10px;background:#14181d;color:#e8eef3;border:1px solid #343b44;border-radius:8px;box-sizing:border-box';
 ov.innerHTML = '<form novalidate style="background:#1b2027;color:#e8eef3;border:1px solid #343b44;border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto">'
@@ -85,5 +86,6 @@ setTimeout(function () { var u = ov.querySelector('#novaSaUser'); if (u) u.focus
 return busy;
 }
 
-root.novaSaleApproval = { request: request };
+var api = { request: request };
+root.novaSaleApproval = api;
 })(typeof window !== 'undefined' ? window : this);

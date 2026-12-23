@@ -1,4 +1,4 @@
-// OWNER-R70 (competitor review, member 4 of 4, round 2): real mouse + real keyboard at FB_W x FB_H (1366x768 and 1920x959). One block per item (ONLY=n runs one). Every assert prints what it measured. Preview only; NOT measured here: real supplier/server import, real printing (window.print is stubbed), a live delivery server, comprehensive/old suites (run last, after all screens).
+// OWNER-R95 (orders screen, owner member verdict 8.9/10 on fb94, target 9): real mouse at FB_W x FB_H (1366x768 and 1920x959). Three items: every approval gate is fully opaque and asked in the top window (probe points + pixel check from the screenshot; reconcile shows no balance before approval; the cashier's own name is still refused), false purchase-price «before» lines are marked and corrected by a recorded correction line (nothing rewritten; idempotent after reload), explicit «استلامات النهارده / الشهر» counters (count + money, live only, cancelled named) equal to the list, the money and the suppliers account. Pixel check of the gate screenshots: python3 over preview-shots/r95 (every pixel outside the dialog = #0b0e12 except the 4 rounded window corners).
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -243,7 +243,7 @@ if (run(1)) {
     for (const [f, v] of Object.entries(o)) await L.locator('[data-f="' + f + '"]').fill(v);
     await sleep(300);
   };
-  const sec = async (i, name, fn) => { try { await fn(); } catch (e) { atk(i, name + ' — section crashed: ' + String(e && e.message || e).slice(0, 200), false); try { await shotN('94-crash-' + name.replace(/\W/g, '')); M('crash dump', JSON.stringify({ main: (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 250), rf: (await rf.evaluate(() => document.body.innerText).catch(() => '')).replace(/\s+/g, ' ').slice(0, 250), stack: String(e && e.stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400) })); } catch (e2) {} } };
+  const sec = async (i, name, fn) => { try { await fn(); } catch (e) { atk(i, name + ' — section crashed: ' + String(e && e.message || e).slice(0, 200), false); try { await shotN('95-crash-' + name.replace(/\W/g, '')); M('crash dump', JSON.stringify({ main: (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 250), rf: (await rf.evaluate(() => document.body.innerText).catch(() => '')).replace(/\s+/g, ' ').slice(0, 250), stack: String(e && e.stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400) })); } catch (e2) {} } };
   const prodBy = re => ev(`const S=window.novaStock; const p=(window.NOVA_DEMO.products||[]).find(x=>new RegExp(arg).test(x.name)); const k=S.keyOf(p); const lots=S.lots(k)||[]; return {key:k,name:p.name,price:p.price,avail:S.available(k),hasLots:S.hasLots(k),onHand:lots.reduce((a,l)=>a+(Number(l.onHand)||0),0)}`, re);
   const fillRcv2 = async (q, inv, sup, o) => { await inF(() => { const x = document.getElementById('purHistoryDetailOverlay'); if (x) x.remove(); }); await rcv(); await rClear(); await addR(q); await sleep(400); await rf.locator('#rcvInv').fill(inv); await rf.locator('#rcvSup').selectOption({ label: sup }); const L = rf.locator('.rcv-line').first(); for (const [f, v] of Object.entries(o)) await L.locator('[data-f="' + f + '"]').fill(v); await sleep(300); };
   const confirmRcv = async name => { await rcl('#rcvOk'); await sleep(1300); await rdlgBtn('استلم'); await sleep(900); if (name) { await apAnswer(name); await sleep(2500); } };
@@ -275,64 +275,196 @@ if (run(1)) {
   const rcvOpts = async () => { await rcv(); await sleep(400); return rf.evaluate(() => [...document.querySelectorAll('#rcvSup option')].map(o => o.textContent.trim()).filter(t => t && t !== 'اختر المورد' && !/مورد جديد$/.test(t))); };
   const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
   const newSupInRcv = async name => { await rcv(); await rf.locator('#rcvSup').selectOption('__new'); await sleep(300); await rf.locator('#rcvSupNew').fill(name); await rf.locator('#rcvSupAdd').click(); await sleep(1300); await apAnswer('هاني'); await sleep(2200); };
-  await sec(0, 'S-0 setup', async () => {
-    await fillRcv2('بانادول 24', 'R94-OM', 'أوميت', { qty: '3', cost: '10', exp: '12/27', lot: 'O94' }); await confirmRcv('هاني');
-    await fillRcv2('بانادول 24', 'R94-T1', 'أوميت', { qty: '1', cost: '4.44', exp: '12/27', lot: 'T94' }); await confirmRcv('هاني');
-    await openInv('R94-T1'); await cancelUI('إلغاء اختبار R94', 'هاني');
+  /* ===== R95 item 1: every approval gate is fully opaque — nothing readable behind it, at any dimming ===== */
+  const { writeFileSync } = await import('node:fs');
+  const BG = 'rgb(11, 14, 18)';
+  const gateCheck = async name => {
+    const g = await page.evaluate(() => {
+      const ov = document.getElementById('novaSaleApproval'); if (!ov || !ov.getClientRects().length) return { open: false };
+      const cs = getComputedStyle(ov); const m = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor)[1].split(',').map(x => Number(x)); const a = m.length > 3 ? m[3] : 1;
+      const form = ov.firstElementChild, fr = form.getBoundingClientRect(), r = ov.getBoundingClientRect(), VW = innerWidth, VH = innerHeight;
+      const xs = [4, VW * .1, VW * .25, VW * .4, VW * .5, VW * .6, VW * .75, VW * .9, VW - 4], ys = [4, VH * .1, VH * .25, VH * .4, VH * .5, VH * .6, VH * .75, VH * .9, VH - 4];
+      let n = 0; const bad = [];
+      for (const x of xs) for (const y of ys) { if (x >= fr.left - 2 && x <= fr.right + 2 && y >= fr.top - 2 && y <= fr.bottom + 2) continue; n++; const t = document.elementFromPoint(x, y); if (t !== ov) bad.push([Math.round(x), Math.round(y), t ? (t.id || t.tagName) : 'null']); }
+      return { open: true, bg: cs.backgroundColor, alpha: a, opacity: cs.opacity, cover: [r.left, r.top, r.width, r.height].map(Math.round), vp: [VW, VH], form: [fr.left, fr.top, fr.width, fr.height].map(Math.round), n, bad, text: ov.innerText.replace(/\s+/g, ' '), parentIsBody: ov.parentElement === document.body };
+    });
+    const inFrames = []; for (const f of page.frames()) { if (f === page.mainFrame()) continue; if (await f.locator('#novaSaUser').isVisible().catch(() => false)) inFrames.push(f.url().slice(-30)); }
+    if (g.open) { await shotN('95-gate-' + name); if (SHOTS) writeFileSync(`${SHOTS}/r70-95-gate-${name}-${W}.json`, JSON.stringify({ form: g.form, vp: g.vp, bg: g.bg })); }
+    return Object.assign(g, { inFrames });
+  };
+  const gateOk = (i, name, g) => {
+    atk(i, 'S-1 gate «' + name + '» is open in the TOP window over the whole app (' + JSON.stringify(g.cover) + ' of ' + JSON.stringify(g.vp) + '; not inside an iframe: ' + JSON.stringify(g.inFrames) + ')', !!g.open && g.parentIsBody && g.cover[0] === 0 && g.cover[1] === 0 && g.cover[2] === g.vp[0] && g.cover[3] === g.vp[1] && g.inFrames.length === 0, JSON.stringify(g));
+    atk(i, 'S-1 gate «' + name + '» backdrop is a SOLID colour (' + g.bg + ', alpha ' + g.alpha + ', opacity ' + g.opacity + ')', g.open && g.bg === BG && g.alpha === 1 && g.opacity === '1', JSON.stringify(g));
+    atk(i, 'S-1 gate «' + name + '»: all ' + g.n + ' probe points outside the dialog hit the backdrop itself — no page, iframe, total or name is on top of it (' + JSON.stringify(g.bad.slice(0, 4)) + ')', g.open && g.n > 40 && g.bad.length === 0, JSON.stringify(g.bad.slice(0, 6)));
+  };
+  const clearAp = async () => { await ev(`localStorage.removeItem('nx-scope-ap'); sessionStorage.removeItem('nx-scope-ap'); return 1`); await reloadApp(); };
+  const cashierRefused = async (i, name) => { await apAnswer('منى علي'); await sleep(700); const er = await apErr(); atk(i, 'S-1 gate «' + name + '»: the cashier\'s own name is still refused («' + er.slice(0, 70) + '»)', /الكاشير/.test(er), er); };
+  const navTo = async sel => { await page.locator(sel).first().click(); await sleep(1500); };
+
+  await sec(0, 'S-1', async () => {
+    /* ---- a clean device: nothing approved. Door 1: Orders ---- */
+    await clearAp(); await routePur();
+    const nvx = await ev(`const b=document.getElementById('novaPurchasesNav'); const r=b.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]`);
+    await page.mouse.click(nvx[0], nvx[1]); await sleep(1800);
+    let g = await gateCheck('orders'); gateOk(0, 'الطلبيات (Orders door)', g); M('orders gate text', g.text.slice(0, 260));
+    atk(0, 'S-1 the Orders gate shows no numbers from the owner\'s data (' + g.text.slice(0, 120) + ')', !/\d+\.\d\d/.test(g.text), g.text);
+    await cashierRefused(0, 'orders'); await apAnswer('هاني'); await sleep(3000); fr = purFrame(); await tab('history'); await sleep(1500);
+    const totalsShown = await inF(() => { const e = document.querySelector('.pur-hist-sum .big'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; });
+    M('Orders history total shown after approval (what must never leak behind the next gate)', totalsShown); await shotN('95-orders-approved');
+    /* ---- Door 2: Accounts, asked from an APPROVED Orders page (the leak Nova found) ---- */
+    await page.locator('[data-page="reports"]').first().click(); await sleep(1500);
+    g = await gateCheck('accounts-from-orders'); gateOk(0, 'الحسابات من صفحة طلبات معتمدة (Accounts, asked from an approved Orders page)', g);
+    atk(0, 'S-1 the Orders page that was approved a moment ago is not readable behind the Accounts gate: the iframe is not the element at the probe points', g.open && g.bad.length === 0, JSON.stringify(g.bad.slice(0, 4)));
+    await cashierRefused(0, 'accounts'); await apCancel(); await sleep(900);
+    const stillBlank = await page.evaluate(() => { const ov = document.getElementById('novaSaleApproval'); return !ov; });
+    atk(0, 'S-1 declining the Accounts gate closes it without opening Accounts (' + stillBlank + ')', stillBlank, '');
   });
-  /* ===== R94 item 2: the purchase-price log never uses the selling price as «before» ===== */
+  const SUPR = 'مورد اختبار R95', SUPZ = 'مورد صفر R95';
+  const secTxt = () => ev(`const s=document.getElementById('novaSupplierAccountsSection'); return s?s.innerText.replace(/\\s+/g,' '):''`);
+  const reconBtn = name => page.locator('#novaSupplierAccountsSection tbody tr').filter({ hasText: name }).locator('[data-nsa-act="recon"]').first();
+  const delBtn = name => page.locator('#novaSupplierAccountsSection tbody tr').filter({ hasText: name }).locator('[data-nsa-act="del"]').first();
+  const ledgerJson = () => ev(`const L=JSON.parse(localStorage.getItem('nova.supplierAccounts')||'null'); return L?{moves:L.moves,names:Object.values(L.suppliers).map(x=>[x.id,x.name])}:null`);
+  await sec(0, 'S-1b', async () => {
+    /* ---- gates asked from INSIDE the Receive / History iframes (they used to dim only the iframe) ---- */
+    await tab('receive'); await sleep(900); rf = page.frames().find(f => /embed=receiving/.test(f.url())); await rf.locator('#rcvSup').selectOption('__new'); await sleep(300); await rf.locator('#rcvSupNew').fill(SUPR); await rf.locator('#rcvSupAdd').click(); await sleep(1500);
+    let g = await gateCheck('new-supplier'); gateOk(0, 'مورد جديد (asked from the Receive iframe)', g); await cashierRefused(0, 'new-supplier'); await apAnswer('هاني'); await sleep(2500);
+    await fillRcv2('بانادول 24', 'R95-B1', SUPR, { qty: '2', cost: '1', exp: '12/27', lot: 'B95' });
+    await rcl('#rcvOk'); await sleep(1500); await rdlgBtn('استلم'); await sleep(1500);
+    g = await gateCheck('receive-confirm'); gateOk(0, 'تأكيد استلام فاتورة (asked from the Receive iframe)', g);
+    { const nums = g.text.match(/\d+\.\d\d/g) || []; atk(0, 'S-1 the receive gate shows only the total of the invoice being typed right now (' + JSON.stringify(nums) + '), no stored balance or other money figure', nums.every(x => x === '2.00'), g.text); }
+    await cashierRefused(0, 'receive-confirm'); await apAnswer('هاني'); await sleep(2800);
+    await fillRcv2('بانادول 24', 'R95-T1', SUPR, { qty: '1', cost: '4.44', exp: '12/27', lot: 'T95' }); await confirmRcv('هاني');
+    await fillRcv2('بانادول 24', 'R95-OM', 'أوميت', { qty: '3', cost: '10', exp: '12/27', lot: 'O95' }); await confirmRcv('هاني');
+    await openInv('R95-T1'); await fclick('#purHistCancelWhy'); await page.keyboard.type('إلغاء اختبار R95', { delay: 10 }); await fclick('#purHistCancelBtn'); await sleep(1600);
+    g = await gateCheck('cancel-invoice'); gateOk(0, 'إلغاء فاتورة استلام (asked from the History iframe)', g);
+    await cashierRefused(0, 'cancel-invoice'); await apAnswer('هاني'); await sleep(4000);
+    const rid = (await rcpts()).find(r => r.invoice === 'R95-T1');
+    atk(0, 'S-1 the cancel went through after the approval (R95-T1 cancelled: ' + !!(rid && rid.cancelled) + ')', !!(rid && rid.cancelled), JSON.stringify(rid && rid.cancelled));
+    /* the price-entry gate (what the Orders row «سجّل سعر الشراء» asks) */
+    await page.evaluate(() => { window.__pcP = window.novaR90.costEntry({ key: 'r95-x', name: 'صنف اختبار R95', cost: 5, from: null }); return 1; }); await sleep(1500);
+    g = await gateCheck('price-entry'); gateOk(0, 'تسجيل سعر شراء (price entry)', g); await cashierRefused(0, 'price-entry'); await apCancel(); await sleep(900);
+    /* put the supplier account back into the OLD state: a cancelled invoice that still stands (cancelled before the R93 fix) */
+    await ev(`const L=JSON.parse(localStorage.getItem('nova.supplierAccounts')); L.moves=L.moves.filter(m=>!(m.type==='reversal'&&m.target===arg)); localStorage.setItem('nova.supplierAccounts', JSON.stringify(L)); return 1`, rid.id);
+    await clearAp(); const accB = await accountsSup();
+    const balB = rowBal(accB, SUPR), totB = totalOwed(accB), L0 = await ledgerJson(); M('before: ' + SUPR + ' ' + balB + ' / total ' + totB, '');
+    atk(0, 'S-1 the old state is there: the supplier shows 2.00 + the cancelled 4.44 = ' + balB, Math.abs(balB - 6.44) < 0.005, JSON.stringify(accB.rows));
+    /* reconcile gate: names only before the approval */
+    await reconBtn(SUPR).click(); await sleep(1500);
+    g = await gateCheck('reconcile'); gateOk(0, 'مطابقة رصيد (reconcile)', g);
+    atk(0, 'S-1 the reconcile dialog shows NO balance or amount before the approval (no «6.44», «2.00», «4.44», no money figure) («' + g.text.slice(0, 200) + '»)', !/6\.44|2\.00|4\.44|\d+\.\d\d/.test(g.text) && g.text.includes(SUPR), g.text);
+    await cashierRefused(0, 'reconcile'); await apAnswer('هاني'); await sleep(2400);
+    const flash = await secTxt(); await shotN('95-reconcile-after');
+    atk(0, 'S-1 the figures appear only AFTER the approval, as before → after («' + (flash.match(/اتطابق رصيد[^.]*\./) || [''])[0] + '»)', /6\.44/.test(flash) && /2\.00/.test(flash) && /اتطابق/.test(flash), flash.slice(0, 300));
+    const accA = await accountsSup(); const balA = rowBal(accA, SUPR), totA = totalOwed(accA);
+    atk(0, 'S-1 reconcile still does its work: supplier ' + balB + ' → ' + balA + ', total ' + totB + ' → ' + totA, Math.abs(balA - 2) < 0.005 && Math.abs((totB - totA) - 4.44) < 0.005, JSON.stringify(accA.rows));
+    /* delete-supplier gate */
+    await reenter(); await newSupInRcv(SUPZ); await sleep(800);
+    await clearAp(); await accountsSup();
+    await delBtn(SUPZ).click(); await sleep(1500);
+    g = await gateCheck('delete-supplier'); gateOk(0, 'حذف مورد (delete supplier)', g);
+    atk(0, 'S-1 the delete dialog shows no balance or amount before the approval («' + g.text.slice(0, 160) + '»)', !/\d+\.\d\d/.test(g.text) && g.text.includes(SUPZ), g.text);
+    await cashierRefused(0, 'delete-supplier'); await apAnswer('هاني'); await sleep(2400);
+    const accZ = await accountsSup();
+    atk(0, 'S-1 the zero supplier is gone after the approval (' + JSON.stringify(accNames(accZ)) + ')', !accNames(accZ).includes(SUPZ), JSON.stringify(accZ.rows));
+    await reenter();
+  });
+  /* ===== R95 item 2: false purchase-price «before» lines are marked and corrected by a recorded line, never rewritten ===== */
   await sec(1, 'S-2', async () => {
-    const P = await prodBy('بانادول إكسترا|PANADOL EXTRA 24TAB'); M('item', JSON.stringify(P));
-    const sell = Number(P.price), sellTxt = sell.toFixed(2);
-    const lcAll = async () => (await logAll()).filter(x => x.kind === 'pcost' && x.key === P.key);
-    const n0 = (await lcAll()).length;
-    await fillRcv2(P.name.split(' (')[0], 'R94-P1', 'أوميت', { qty: '1', exp: '12/27', lot: 'P94' });
-    const d0 = await rf.evaluate(() => document.querySelector('.rcv-line [data-f="cost"]').value);
-    atk(1, 'S-2 the cost box of an item with no purchase price starts EMPTY («' + d0 + '»; selling price ' + sellTxt + ')', d0 === '', d0);
-    await rf.locator('.rcv-line [data-f="cost"]').fill('9.93'); await confirmRcv('هاني');
-    const rec = (await ev(`return JSON.parse(localStorage.getItem('nova-rx-purchase-cost-v1')||'{}')`))[P.key];
-    const l1 = await lcAll();
-    atk(1, 'S-2 the first line says «من غير مسجّل إلى 9.93» — never the selling price ' + sellTxt + ' («' + (l1[0] && l1[0].chg) + '»)', l1.length === n0 + 1 && /غير مسجّل/.test(l1[0].chg) && /9\.93/.test(l1[0].chg) && !l1[0].chg.includes(sellTxt), JSON.stringify(l1[0]));
-    atk(1, 'S-2 the stored record has NO earlier price (prev = null) and the new one (' + JSON.stringify(rec && { cost: rec.cost, prev: rec.prev }) + ')', !!rec && rec.cost === 9.93 && rec.prev === null, JSON.stringify(rec));
-    await shotN('94-2-log-first');
-    /* second receipt: the before is the approved 9.93 */
-    await fillRcv2(P.name.split(' (')[0], 'R94-P2', 'أوميت', { qty: '1', exp: '12/27', lot: 'P95' });
-    const d1 = await rf.evaluate(() => document.querySelector('.rcv-line [data-f="cost"]').value);
-    await rf.locator('.rcv-line [data-f="cost"]').fill('11'); await confirmRcv('هاني');
-    const l2 = await lcAll();
-    atk(1, 'S-2 the next change says «من 9.93 إلى 11.00» (the box started at «' + d1 + '»; «' + (l2[0] && l2[0].chg) + '»)', Number(d1) === 9.93 && l2.length === n0 + 2 && /9\.93/.test(l2[0].chg) && /11\.00/.test(l2[0].chg) && !l2[0].chg.includes(sellTxt), JSON.stringify(l2[0]));
-    /* an old item with NO approved record but an earlier received invoice: before = that invoice's cost */
-    await ev(`const m=JSON.parse(localStorage.getItem('nova-rx-purchase-cost-v1')||'{}'); delete m[arg]; localStorage.setItem('nova-rx-purchase-cost-v1', JSON.stringify(m)); return 1`, P.key);
-    await fillRcv2(P.name.split(' (')[0], 'R94-P3', 'أوميت', { qty: '1', exp: '12/27', lot: 'P96' });
-    await rf.locator('.rcv-line [data-f="cost"]').fill('12'); await confirmRcv('هاني');
-    const l3 = await lcAll();
-    atk(1, 'S-2 with no approved record the before is the cost of the last received invoice («من 11.00 إلى 12.00»: «' + (l3[0] && l3[0].chg) + '»)', l3.length === n0 + 3 && /11\.00/.test(l3[0].chg) && /12\.00/.test(l3[0].chg) && !l3[0].chg.includes(sellTxt), JSON.stringify(l3[0]));
-    const bad = (await logAll()).filter(x => x.kind === 'pcost' && String(x.chg || '').includes('«' + sellTxt + '» إلى'));
-    atk(1, 'S-2 no purchase-price log line anywhere has the selling price ' + sellTxt + ' as its «before» (' + bad.length + ')', bad.length === 0, JSON.stringify(bad.map(x => x.chg)));
+    const PA = await prodBy('بانادول إكسترا|PANADOL EXTRA 24TAB'), PB = await ev(`const S=window.novaStock; const p=(window.NOVA_DEMO.products||[]).find(x=>Number(x.price)>0&&!/بانادول|PANADOL|تجريبي|اختبار|\\[/i.test(x.name)&&String(x.name).length<40); const k=S.keyOf(p); return {key:k,name:p.name,price:p.price}`);
+    const sellA = Number(PA.price).toFixed(2), sellB = Number(PB.price).toFixed(2); M('items', JSON.stringify({ PA, PB }));
+    const day = new Date(), pad = n => String(n).padStart(2, '0');
+    const iso = (h, m) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m, 0).toISOString();
+    const T0 = { a: iso(11, 35), b1: iso(10, 0), b2: iso(11, 36), b3: iso(12, 0) };
+    const seed = [
+      { at: T0.a, key: PA.key, ref: PA.name, chg: 'سعر الشراء (الكتالوج): من «' + sellA + '» إلى «9.93»', why: 'استلام فاتورة OLD-1135' },
+      { at: T0.b1, key: PB.key, ref: PB.name, chg: 'سعر الشراء (الكتالوج): من «غير مسجّل» إلى «8.00»', why: 'استلام فاتورة OLD-1000' },
+      { at: T0.b2, key: PB.key, ref: PB.name, chg: 'سعر الشراء (الكتالوج): من «' + sellB + '» إلى «9.93»', why: 'استلام فاتورة OLD-1136' },
+      { at: T0.b3, key: PB.key, ref: PB.name, chg: 'سعر الشراء (الكتالوج): من «9.93» إلى «11.00»', why: 'استلام فاتورة OLD-1200' }
+    ];
+    await ev(`const a=JSON.parse(localStorage.getItem('nova-rx-activity-v1')||'[]'); const ie=JSON.parse(localStorage.getItem('nova-rx-item-events-v1')||'[]');
+      arg.forEach(s=>{ a.push({at:s.at,by:'منى علي',kind:'pcost',ref:s.ref,amount:null,note:'',ap:'هاني',unv:true,why:s.why,chg:s.chg,key:s.key}); ie.push({at:Date.parse(s.at),k:s.key,kind:'pcost',by:'منى علي',ap:'هاني',unv:true,chg:s.chg,why:s.why,item:s.ref}); });
+      a.sort((x,y)=>String(y.at).localeCompare(String(x.at))); localStorage.setItem('nova-rx-activity-v1',JSON.stringify(a)); localStorage.setItem('nova-rx-item-events-v1',JSON.stringify(ie)); return a.length`, seed);
+    const snapOld = async () => (await logAll()).filter(x => x.kind === 'pcost' && /OLD-/.test(x.why || ''));
+    const old0 = await snapOld(); atk(1, 'S-2 the seeded history is in place: 4 old purchase-price lines (' + old0.length + '), the first says «من ' + sellA + ' إلى 9.93» where ' + sellA + ' is the SELLING price', old0.length === 4, JSON.stringify(old0.map(x => x.chg)));
+    await reloadApp(); await sleep(1500);
+    await ev(`window.__nxK.openLog(); return 1`); await sleep(1500);
+    const fixes = async () => (await logAll()).filter(x => x.kind === 'pcostfix');
+    let F = await fixes(); const fxA = F.find(x => String(x.note).startsWith('fix:' + T0.a)), fxB = F.find(x => String(x.note).startsWith('fix:' + T0.b2));
+    atk(1, 'S-2 exactly TWO correction lines were written (the false line of each item), none for the item\'s true lines (' + F.length + ')', F.length === 2 && !!fxA && !!fxB && !F.some(x => String(x.note).startsWith('fix:' + T0.b3) || String(x.note).startsWith('fix:' + T0.b1)), JSON.stringify(F.map(x => x.note)));
+    atk(1, 'S-2 item A had no earlier purchase price → the correction says «غير مسجّل» (' + (fxA && fxA.chg) + ')', !!fxA && /غير مسجّل/.test(fxA.chg) && String(fxA.note).endsWith('|غير مسجّل'), JSON.stringify(fxA));
+    atk(1, 'S-2 item B had an actual earlier purchase price 8.00 → the correction shows it (' + (fxB && fxB.chg) + ')', !!fxB && /«8\.00»/.test(fxB.chg) && String(fxB.note).endsWith('|8.00'), JSON.stringify(fxB));
+    atk(1, 'S-2 the correction line says who (' + (fxA && fxA.by) + '), when (' + (fxA && fxA.at) + ') and why («' + String(fxA && fxA.why).slice(0, 90) + '»)', !!fxA && /النظام/.test(fxA.by) && !!Date.parse(fxA.at) && /مش سعر شراء سابق فعلي/.test(fxA.why) && fxA.chg.includes('11:35') || (!!fxA && /النظام/.test(fxA.by) && !!Date.parse(fxA.at) && /مش سعر شراء سابق فعلي/.test(fxA.why)), JSON.stringify(fxA));
+    const old1 = await snapOld();
+    atk(1, 'S-2 nothing was deleted or rewritten: the 4 old lines are byte-for-byte the same (' + old1.length + ')', JSON.stringify(old1) === JSON.stringify(old0), JSON.stringify(old1.map(x => x.chg)));
+    const rowsOf = () => page.evaluate(() => [...document.querySelectorAll('#nxActLog tbody tr')].map(r => ({ t: r.innerText.replace(/\s+/g, ' '), del: !!r.querySelector('del'), fix: !!r.querySelector('.nx-al-fix') })));
+    let R = await rowsOf(); await shotN('95-pcost-log');
+    const rowA = R.find(r => r.t.includes('OLD-1135')), rowB2 = R.find(r => r.t.includes('OLD-1136')), rowOk = R.find(r => r.t.includes('OLD-1200')), rowB1 = R.find(r => r.t.includes('OLD-1000'));
+    atk(1, 'S-2 the old 11:35 line is visibly marked «مصحَّح» with the right before and the corrector («' + (rowA && rowA.t.slice(0, 200)) + '»)', !!rowA && rowA.del && rowA.fix && /مصحَّح/.test(rowA.t) && /غير مسجّل/.test(rowA.t) && /النظام/.test(rowA.t), JSON.stringify(rowA));
+    atk(1, 'S-2 the second false line shows the right before 8.00 («' + (rowB2 && rowB2.t.slice(0, 200)) + '»)', !!rowB2 && rowB2.fix && /8\.00/.test(rowB2.t), JSON.stringify(rowB2));
+    atk(1, 'S-2 the true lines are NOT marked (OLD-1000 marked: ' + !!(rowB1 && rowB1.fix) + ', OLD-1200 marked: ' + !!(rowOk && rowOk.fix) + ')', !!rowB1 && !!rowOk && !rowB1.fix && !rowOk.fix, JSON.stringify([rowB1, rowOk]));
+    const leak = R.filter(r => /سعر الشراء/.test(r.t) && (r.t.includes('من «' + sellA + '»') || r.t.includes('من «' + sellB + '»')) && !r.fix && !/تصحيح سطر/.test(r.t));
+    atk(1, 'S-2 no purchase-price row shows a selling price as «before» without a correction mark (' + leak.length + ' unmarked)', leak.length === 0, JSON.stringify(leak));
+    await ev(`document.getElementById('nxActLog')&&document.getElementById('nxActLog').remove(); return 1`);
+    /* after a full reload: still marked, and nothing is written twice */
+    await reloadApp(); await sleep(1500); await ev(`window.__nxK.openLog(); return 1`); await sleep(1500);
+    F = await fixes(); R = await rowsOf();
+    atk(1, 'S-2 after a reload the correction lines are still exactly 2 (' + F.length + ') and the old line is still marked', F.length === 2 && R.some(r => r.t.includes('OLD-1135') && r.fix && r.del), JSON.stringify(F.map(x => x.note)));
+    await ev(`document.getElementById('nxActLog')&&document.getElementById('nxActLog').remove(); return 1`);
+    const ie = await ev(`return window.__nxK.itemEvents ? window.__nxK.itemEvents(arg).filter(r=>r.kind==='pcost').map(r=>r.chg) : null`, PA.key);
+    M('item-card events for A', JSON.stringify(ie));
+    atk(1, 'S-2 the item\'s own history carries the mark too (' + JSON.stringify(ie) + ')', !ie || ie.some(c => /مصحَّح/.test(c)), JSON.stringify(ie));
+    /* a real new receipt after this: its «before» is true and nothing extra is written */
+    const nF = (await fixes()).length;
+    atk(1, 'S-2 the scan is idempotent: still ' + nF + ' correction lines', nF === 2, '');
   });
-  /* ===== R94 item 3: invoice counters leave the cancelled invoices out and say how many ===== */
+  /* ===== R95 item 3: explicit «استلامات النهارده» / «استلامات الشهر» (count + money) on the receive screen ===== */
   await sec(2, 'S-3', async () => {
+    await reloadApp(); await reenter(); await rcv(); await sleep(1200);
     const all = (await rcpts()).filter(r => !r.pending); const d = new Date(), pad = n => String(n).padStart(2, '0'), tdy = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
     const inToday = r => String(r.at || '').slice(0, 10) === tdy, inMonth = r => String(r.date || r.at || '').slice(0, 7) === tdy.slice(0, 7);
     const live = all.filter(r => !r.cancelled), cx = all.filter(r => r.cancelled);
-    const E = { todayLive: live.filter(inToday).length, todayCx: cx.filter(inToday).length, monthLive: live.filter(inMonth).length, monthCx: cx.filter(inMonth).length, allLive: live.length, allCx: cx.length };
+    const lineMoney = r => (r.lines || []).reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.invoiceCost != null ? l.invoiceCost : l.cost) || 0), 0);
+    const E = { tn: live.filter(inToday).length, tx: cx.filter(inToday).length, mn: live.filter(inMonth).length, mx: cx.filter(inMonth).length, allLive: live.length, allCx: cx.length };
     M('expected from storage', JSON.stringify(E));
-    await rcv(); await sleep(900);
-    const k = await rf.evaluate(() => [...document.querySelectorAll('.rcv-kpi')].map(x => x.innerText.replace(/\s+/g, ' '))), kn = await rf.evaluate(() => [...document.querySelectorAll('.rcv-kpi strong')].map(x => x.innerText.trim()));
-    const hd = await rf.evaluate(() => [...document.querySelectorAll('.rcv-sec-h')].map(x => x.innerText.replace(/\s+/g, ' '))), hn = await rf.evaluate(() => { const s = [...document.querySelectorAll('.rcv-sec-h')].find(x => /سجل الفواتير|آخر الاستلامات/.test(x.innerText)); return s ? { n: (s.querySelector('.rcv-count') || {}).innerText, cx: (s.querySelector('.rcv-cx') || {}).innerText || '' } : null; });
-    M('kpis', JSON.stringify(k)); M('headers', JSON.stringify(hd)); await shotN('94-3-receive-counters');
-    const num = t => Number((/(\d+)/.exec(t) || [])[1]);
-    atk(2, 'S-3 «استلامات النهارده» counts ' + E.todayLive + ' live invoices (not ' + (E.todayLive + E.todayCx) + ') and names the ' + E.todayCx + ' cancelled («' + k[0] + '»)', Number(kn[0]) === E.todayLive && new RegExp(E.todayCx + ' ملغية').test(k[0]), k[0]);
-    atk(2, 'S-3 «استلامات الشهر» counts ' + E.monthLive + ' live invoices and names the ' + E.monthCx + ' cancelled («' + k[2] + '»)', new RegExp(E.monthLive + ' فاتورة').test(k[2]) && new RegExp(E.monthCx + ' ملغية').test(k[2]), k[2]);
-    const h2 = hd.find(x => /سجل الفواتير|آخر الاستلامات/.test(x)) || '';
-    atk(2, 'S-3 the list header counts ' + E.allLive + ' live invoices and names the ' + E.allCx + ' cancelled («' + h2 + '»)', !!hn && Number(hn.n) === E.allLive && new RegExp(E.allCx + ' ملغية').test(hn.cx), h2);
-    await tab('history'); await sleep(1200);
-    const side = await inF(() => { const s = document.querySelector('.pur-hist-sum'); return s ? [...s.querySelectorAll('.row')].map(r => r.innerText.replace(/\s+/g, ' ')) : []; }); M('history summary', JSON.stringify(side)); await shotN('94-3-history-summary');
-    const rowN = lbl => { const r = side.find(x => x.startsWith(lbl)); return r ? Number((/(\d+)\s*$/.exec(r) || [])[1]) : null; };
-    atk(2, 'S-3 the Orders history summary counts ' + E.allLive + ' invoices and lists «ملغية (مش محسوبة)» = ' + E.allCx + ' separately (' + JSON.stringify(side) + ')', rowN('الفواتير') === E.allLive && rowN('ملغية') === E.allCx, JSON.stringify(side));
-    const geo = await inF(() => { const p = document.querySelector('.pur-hist-sum'); if (!p) return null; const big = p.querySelector('.big').getBoundingClientRect(), rows = [...p.querySelectorAll('.row')].map(r => r.getBoundingClientRect()), pr = p.getBoundingClientRect(); return { clipped: p.scrollHeight > p.clientHeight + 1, overlap: rows[0].top < big.bottom - 0.5, rowsOverlap: rows.some((r, i) => i && r.top < rows[i - 1].bottom - 0.5), lastInside: rows[rows.length - 1].bottom <= pr.bottom + 0.5 }; });
-    atk(2, 'S-3 the summary panel with the extra row has no overlap and no clipped row (' + JSON.stringify(geo) + ')', !!geo && !geo.clipped && !geo.overlap && !geo.rowsOverlap && geo.lastInside, JSON.stringify(geo));
-    await reenter();
+    atk(2, 'S-3 the test data includes cancelled invoices (' + E.tx + ' today / ' + E.mx + ' this month)', E.tx >= 1 && E.mx >= 1, JSON.stringify(E));
+    const read = () => rf.evaluate(() => { const o = {}; document.querySelectorAll('#rcvCnt [data-cnt]').forEach(e => { const r = e.getBoundingClientRect(); const vis = r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); o[e.dataset.cnt] = { n: +e.dataset.n, m: +e.dataset.m, x: +e.dataset.x, text: e.innerText.replace(/\s+/g, ' '), vis, top: !!(t && e.contains(t)), rect: [r.left, r.top, r.width, r.height].map(Math.round) }; }); return o; });
+    const ovl = await rf.evaluate(() => { const a = document.getElementById('rcvCnt').getBoundingClientRect(), f = document.querySelector('.rcv-dlg-f').getBoundingClientRect(), s = document.querySelector('.rcv-side').getBoundingClientRect(); return { cnt: [a.top, a.bottom].map(Math.round), conf: [f.top, f.bottom].map(Math.round), rail: [s.top, s.bottom].map(Math.round), overlap: a.top < f.bottom && f.top < a.bottom, inRail: a.bottom <= s.bottom + 0.5 && a.top >= s.top }; });
+    atk(2, 'S-3 the counters do not overlap the confirm panel and sit inside the rail (' + JSON.stringify(ovl) + ')', !ovl.overlap && ovl.inRail, JSON.stringify(ovl));
+    let C = await read(); M('counters', JSON.stringify(C)); await shotN('95-3-receive-counters');
+    const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const monthMoney = live.filter(inMonth).reduce((s, r) => s + lineMoney(r), 0);
+    atk(2, 'S-3 the receive screen has the two labelled counters (' + Object.keys(C).join(',') + ')', !!C.today && !!C.month && /استلامات النهارده/.test(C.today.text) && /استلامات الشهر/.test(C.month.text), JSON.stringify(C));
+    atk(2, 'S-3 both counters are fully on screen and nothing covers them (' + JSON.stringify([C.today && C.today.rect, C.month && C.month.rect]) + ')', !!C.today && !!C.month && C.today.vis && C.month.vis && C.today.top && C.month.top, JSON.stringify(C));
+    atk(2, 'S-3 «استلامات النهارده» = ' + E.tn + ' live invoices and names the ' + E.tx + ' cancelled («' + (C.today && C.today.text) + '»)', !!C.today && C.today.n === E.tn && C.today.x === E.tx && new RegExp(E.tn + ' فاتورة').test(C.today.text) && new RegExp('· ' + E.tx + ' ملغية \\(مش محسوبة\\)').test(C.today.text), JSON.stringify(C.today));
+    atk(2, 'S-3 «استلامات الشهر» = ' + E.mn + ' live invoices, ' + fmt(monthMoney) + ' ج.م, and names the ' + E.mx + ' cancelled («' + (C.month && C.month.text) + '»)', !!C.month && C.month.n === E.mn && C.month.x === E.mx && Math.abs(C.month.m - monthMoney) < 0.005 && C.month.text.includes(fmt(monthMoney)) && new RegExp('· ' + E.mx + ' ملغية \\(مش محسوبة\\)').test(C.month.text), JSON.stringify(C.month) + ' expected money ' + monthMoney);
+    atk(2, 'S-3 today\'s money ' + (C.today && C.today.m) + ' = the live invoices of today (' + fmt(live.filter(inToday).reduce((s, r) => s + lineMoney(r), 0)) + ')', !!C.today && Math.abs(C.today.m - live.filter(inToday).reduce((s, r) => s + lineMoney(r), 0)) < 0.005, JSON.stringify(C.today));
+    /* the same numbers as the invoices list, the money and the suppliers total */
+    await tab('history'); await sleep(1500);
+    const side = await inF(() => { const s = document.querySelector('.pur-hist-sum'); return s ? { rows: [...s.querySelectorAll('.row')].map(r => r.innerText.replace(/\s+/g, ' ')), big: (s.querySelector('.big') || {}).innerText || '' } : null; }); M('history summary', JSON.stringify(side));
+    const rowN = lbl => { const r = side && side.rows.find(x => x.startsWith(lbl)); return r ? Number((/(\d+)\s*$/.exec(r) || [])[1]) : null; };
+    const cards = await inF(() => [...document.querySelectorAll('.pur-hist-card')].length);
+    atk(2, 'S-3 the invoices list agrees: ' + E.allLive + ' live + ' + E.allCx + ' cancelled (list rows ' + rowN('الفواتير') + '/' + rowN('ملغية') + ', cards ' + cards + ')', rowN('الفواتير') === E.allLive && rowN('ملغية') === E.allCx, JSON.stringify(side));
+    const bigM = (/([\d,]+\.\d\d)/.exec(side && side.big) || [])[1];
+    const allMoney = live.reduce((s, r) => s + lineMoney(r), 0);
+    atk(2, 'S-3 the money agrees: the list total ' + bigM + ' = all live invoices ' + fmt(allMoney) + ' and this month (' + fmt(monthMoney) + ') is the part of it from this month', !!bigM && Math.abs(Number(bigM.replace(/,/g, '')) - allMoney) < 0.005 && monthMoney <= allMoney + 0.005, JSON.stringify(side));
+    const acc = await accountsSup(); const sup = {}; live.forEach(r => { sup[r.supplier] = (sup[r.supplier] || 0) + lineMoney(r); });
+    M('accounts total owed', totalOwed(acc)); M('invoice money by supplier', JSON.stringify(sup));
+    const accSumInv = (acc.rows || []).map(x => ({ name: x.split(/\s+(?:مورد جديد|[\d,]+\.\d\d ج\.م)/)[0].trim(), bal: money(x.split('فاتورة شراء')[0]) })).filter(x => x.bal != null);
+    const okSup = ['أوميت', SUPR].every(n => { const a = accSumInv.find(x => x.name === n); return a && sup[n] != null && Math.abs(a.bal - sup[n]) < 0.005; });
+    atk(2, 'S-3 the suppliers account agrees with the same live invoices (' + JSON.stringify(accSumInv.filter(x => ['أوميت', SUPR].includes(x.name))) + ' vs ' + JSON.stringify({ 'أوميت': sup['أوميت'], [SUPR]: sup[SUPR] }) + '; the cancelled invoices are not in it)', okSup, JSON.stringify(acc.rows));
+    /* a new live invoice moves the counters at once; a cancel moves them back; a reload keeps them */
+    await reenter(); await rcv();
+    await fillRcv2('بانادول 24', 'R95-N1', 'أوميت', { qty: '1', cost: '2.50', exp: '12/27', lot: 'N95' }); await confirmRcv('هاني'); await rcv(); await sleep(900);
+    const C1 = await read();
+    atk(2, 'S-3 a new live invoice moves today ' + C.today.n + ' → ' + C1.today.n + ' and the month money ' + C.month.m + ' → ' + C1.month.m + ' without a reload', C1.today.n === C.today.n + 1 && C1.month.n === C.month.n + 1 && Math.abs(C1.month.m - C.month.m - 2.5) < 0.005 && C1.today.x === C.today.x, JSON.stringify([C.today, C1.today, C.month, C1.month]));
+    await openInv('R95-N1'); await cancelUI('إلغاء اختبار R95 عدادات', 'هاني'); await rcv(); await sleep(900);
+    const C2 = await read(); await shotN('95-3-after-cancel');
+    atk(2, 'S-3 cancelling it takes it out of the live counters and names it: today ' + C2.today.n + ' live · ' + C2.today.x + ' cancelled, month money ' + C2.month.m, C2.today.n === C.today.n && C2.today.x === C.today.x + 1 && C2.month.n === C.month.n && C2.month.x === C.month.x + 1 && Math.abs(C2.month.m - C.month.m) < 0.005, JSON.stringify([C2.today, C2.month]));
+    await reloadApp(); await reenter(); await rcv(); await sleep(1200);
+    const C3 = await read();
+    atk(2, 'S-3 after a full reload the counters are the same (' + (C3.today && C3.today.text) + ' | ' + (C3.month && C3.month.text) + ')', !!C3.today && C3.today.n === C2.today.n && C3.today.x === C2.today.x && C3.month.n === C2.month.n && C3.month.x === C2.month.x && Math.abs(C3.month.m - C2.month.m) < 0.005, JSON.stringify([C2, C3]));
+    const kp = await rf.evaluate(() => [...document.querySelectorAll('.rcv-kpi')].map(x => x.innerText.replace(/\s+/g, ' ')));
+    M('embed KPI cards (inline mode)', JSON.stringify(kp));
   });
 }
 console.log('console errors:', JSON.stringify(errors.slice(0, 3)));

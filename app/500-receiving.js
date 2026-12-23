@@ -39,7 +39,27 @@
     if (index < 0) rows.push(receipt);
     else rows[index] = receipt;
     localStorage.setItem(RK, JSON.stringify(rows));
+    try { refreshCnt(); } catch (_) { /* the counters catch up at the next event */ }
   }
+  /* R95 (Nova): explicit «استلامات النهارده» / «استلامات الشهر» (count and money) on the receiving screen — live invoices only, the cancelled ones named and not counted; same definitions as the invoice list */
+  function rcvCounters() {
+    const d = new Date(), pad = n => String(n).padStart(2, '0'), td = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), mo = td.slice(0, 7);
+    const all = receipts().filter(r => !r.pending), c = { today: { n: 0, m: 0, x: 0 }, month: { n: 0, m: 0, x: 0 } };
+    all.forEach(function (r) {
+      const inT = String(r.at || '').slice(0, 10) === td, inM = String(r.date || r.at || '').slice(0, 7) === mo;
+      [[inT, c.today], [inM, c.month]].forEach(function (p) { if (!p[0]) return; if (r.cancelled) p[1].x++; else { p[1].n++; p[1].m += total(r); } });
+    });
+    return c;
+  }
+  function rcvCntHtml() {
+    const c = rcvCounters(), en = localStorage.getItem('nova-rx-language') === 'en';
+    const row = (k, lbl, o) => '<div data-cnt="' + k + '" data-n="' + o.n + '" data-m="' + (Math.round(o.m * 100) / 100) + '" data-x="' + o.x + '" style="padding:6px 0;border-top:1px solid rgba(128,140,155,.35)"><b style="display:block;font-size:14px">' + lbl + '</b><span style="font-size:13px;line-height:1.5">' + o.n + (en ? ' invoices' : ' فاتورة') + ' · ' + money(o.m) + (o.x ? ' · ' + o.x + (en ? ' cancelled (not counted)' : ' ملغية (مش محسوبة)') : '') + '</span></div>';
+    return row('today', en ? 'Received today' : 'استلامات النهارده', c.today) + row('month', en ? 'Received this month' : 'استلامات الشهر', c.month);
+  }
+  function refreshCnt() { const el = document.getElementById('rcvCnt'); if (el) el.innerHTML = rcvCntHtml(); }
+  window.addEventListener('storage', function (e) { if (!e || !e.key || e.key === RK) { try { refreshCnt(); } catch (_) { /* the counters catch up at the next event */ } } });
+  window.addEventListener('focus', function () { try { refreshCnt(); } catch (_) { /* kept */ } });
+  document.addEventListener('visibilitychange', function () { try { refreshCnt(); } catch (_) { /* kept */ } });
   function appliedCount(receipt) {
     try {
       return receipt.lines.filter((line, index) => window.novaStock.hasReceiptLine(receipt.id + '/' + index)).length;
@@ -452,6 +472,7 @@
       side.insertBefore(ov.querySelector('.rcv-meta'), side.firstChild); // PUR-UNIFY: invoice details live in the left rail, like «طلب»
       ov.querySelector('.rcv-scan').appendChild(side.querySelector('.rcv-tools')); // camera + ⋯ beside the scan bar (ways to add items)
       side.appendChild(ov.querySelector('.rcv-dlg-f')); dlg.appendChild(side);
+      var cntEl = document.createElement('section'); cntEl.id = 'rcvCnt'; cntEl.setAttribute('aria-label', 'عدادات الاستلام'); cntEl.style.cssText = 'flex:none;margin:auto 0 0;padding:0'; /* the confirm panel stays where it is (fixed); the counters sit at the foot of the rail */ cntEl.innerHTML = rcvCntHtml(); side.appendChild(cntEl);
       wsRoot.appendChild(ov);
     } else { inline = false; document.body.appendChild(ov); }
     form = { ov: ov, st: st, inline: inline };
