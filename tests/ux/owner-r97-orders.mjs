@@ -225,14 +225,14 @@ await sec(0, 'I1', async () => {
   atk(0, '1d one quiet line says a duplicate is hidden and where it still is (' + dupTxt.slice(0, 80) + ')', /مكرر/.test(dupTxt) && /المخزون/.test(dupTxt), dupTxt);
   await frShot('s1-dup-hidden');
   await fclick('#needsSearchDropdown [data-dd-dups]'); await sleep(700); rows = await ddRows();
-  atk(0, '1d «اعرضهم» brings the copy back (so nothing is lost)', rows.some(r => /ادفاس/.test(r.name)), JSON.stringify(rows.map(r => r.name)));
+  atk(0, '1d «اعرضهم» brings the copy back (so nothing is lost)', rows.filter(r => /ادفانس 24/.test(r.name)).length >= 2, JSON.stringify(rows.map(r => r.name))); /* R99: the copy shows with the one canonical spelling, so «two rows for the same item» is the proof it is back */
   await fclick('#needsSearchDropdown [data-dd-dups]'); await sleep(500); await clearSearch();
 });
 /* ===== item 2: local supplier compare, price gap, baskets, honest supplier status ===== */
-const rowInfo = nm => inF(n => { const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n)); if (!tr) return null; const q = s => tr.querySelector(s); return { sup: (q('.needs-sup-btn') || {}).innerText || '', price: (q('.col-price') || {}).innerText || '', note: (q('[data-pnote]') || {}).innerText || '', kind: (q('[data-pnote]') || {}).dataset ? q('[data-pnote]').dataset.pnote : '' }; }, nm);
+const rowInfo = nm => inF(n => { const n2 = n.replace(/كونجستال/g, 'كونجيستال'); /* R99: rows show one canonical spelling */ const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n) || t.innerText.includes(n2)); if (!tr) return null; const q = s => tr.querySelector(s); return { sup: (q('.needs-sup-btn') || {}).innerText || '', price: (q('.col-price') || {}).innerText || '', note: (q('[data-pnote]') || {}).innerText || '', kind: (q('[data-pnote]') || {}).dataset ? q('[data-pnote]').dataset.pnote : '' }; }, nm);
 const recapTxt = () => inF(() => { const r = document.getElementById('needsRecap'); return r ? r.innerText.replace(/\s+/g, ' ') : ''; });
 const addByName = async (q, nth = 0) => { await typeSearch(q); for (let k = 0; k < nth; k++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await sleep(900); await clearSearch(); };
-const rowBtn = async (nm, sel) => { const ok = await inF(([n, s]) => { const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n)); const b = tr && tr.querySelector(s); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [nm, sel]); if (!ok) return false; const o = await frOff(); await page.mouse.click(o[0] + ok[0], o[1] + ok[1]); return true; };
+const rowBtn = async (nm, sel) => { const ok = await inF(([n, s]) => { const n2 = n.replace(/كونجستال/g, 'كونجيستال'); /* R99: rows show one canonical spelling */ const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n) || t.innerText.includes(n2)); const b = tr && tr.querySelector(s); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [nm, sel]); if (!ok) return false; const o = await frOff(); await page.mouse.click(o[0] + ok[0], o[1] + ok[1]); return true; };
 const dlgOpen = id => inF(i => { const d = document.getElementById(i); return !!d && d.open; }, id);
 await sec(1, 'I2', async () => {
   await addByName('كونجستال شراب'); await addByName('بانادول ادفانس 24'); await addByName('صنف بلا شراء');
@@ -293,7 +293,7 @@ await sec(1, 'I2', async () => {
 });
 /* ===== items 3 + 4: economics, net totals, reasons, draft edit/print/export/WhatsApp, visible tools ===== */
 const fsm = await import('node:fs');
-const econType = async (nm, sel, val) => { const c = await inF(([n, s]) => { const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n)); const b = tr && tr.querySelector(s); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.height]; }, [nm, sel]); if (!c) return null; const o = await frOff(); await page.mouse.click(o[0] + c[0], o[1] + c[1]); await page.keyboard.press('Control+A'); await page.keyboard.type(String(val)); await page.keyboard.press('Tab'); await sleep(500); return c[2]; };
+const econType = async (nm, sel, val) => { const c = await inF(([n, s]) => { const n2 = n.replace(/كونجستال/g, 'كونجيستال'); /* R99: rows show one canonical spelling */ const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n) || t.innerText.includes(n2)); const b = tr && tr.querySelector(s); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.height]; }, [nm, sel]); if (!c) return null; const o = await frOff(); await page.mouse.click(o[0] + c[0], o[1] + c[1]); await page.keyboard.press('Control+A'); await page.keyboard.type(String(val)); await page.keyboard.press('Tab'); await sleep(500); return c[2]; };
 const tileTxt = () => inF(() => { const t = document.querySelector('#needsRecap .nr-tiles div:nth-child(3)'); return t ? t.innerText.replace(/\s+/g, ' ') : ''; });
 const toolsVis = () => inF(() => ['inlineSupplierBtn', 'coverageSelect', 'tileAddItemBtn', 'tileFilterBtn', 'tileDraftsBtn', 'load'].map(id => { const e = document.getElementById(id); if (!e) return id + ':missing'; const r = e.getBoundingClientRect(); return (r.width > 20 && r.height > 20 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility !== 'hidden') ? null : id + ':hidden'; }).filter(Boolean));
 await sec(2, 'I3', async () => {
@@ -373,7 +373,7 @@ await sec(2, 'I3b', async () => {
   const after = await inF(() => ({ rows: [...document.querySelectorAll('#rows tr[data-key]')].map(t => ({ n: t.querySelector('.needs-name').innerText.slice(0, 14), d: t.querySelector('[data-econ-d]').value, b: t.querySelector('[data-econ-b]').value, q: t.querySelector('[data-qty-val]').innerText })), od: document.getElementById('orderDiscInput').value, toast: (document.getElementById('needsUndoText') || {}).innerText || '', open: document.getElementById('draftsDialog').open }));
   M('after edit', JSON.stringify(after)); M('armed text', armed);
   atk(2, '3e re-edit asks once before replacing the current order («' + armed + '»)', /هتتبدل|اضغط تاني/.test(armed), armed);
-  const pn2 = after.rows.find(r => /بانادول/.test(r.n)), cg = after.rows.find(r => /كونجستال/.test(r.n));
+  const pn2 = after.rows.find(r => /بانادول/.test(r.n)), cg = after.rows.find(r => /كونج(ي)?ستال/.test(r.n));
   atk(2, '3e the saved draft re-opens: deleted line is back, 10% + 1 bonus restored, order discount 5%, dialog closed, toast says which draft', !!cg && !!pn2 && pn2.d === '10' && pn2.b === '1' && after.od === '5' && !after.open && /بتعدّل مسودة/.test(after.toast), JSON.stringify(after));
   await rowBtn('بانادول ادفانس 24', '[data-action=qty-inc]'); await sleep(500);
   await fclick('#prepareOrderBtn'); await sleep(1500);
@@ -391,7 +391,7 @@ await sec(2, 'I3b', async () => {
   M('basket wa buttons', JSON.stringify(lab));
   await fclick('[data-lb-wa="الشرق"]'); await sleep(400);
   const w2 = await inF(() => window.__lastWa || null);
-  atk(2, '3f a supplier basket WhatsApp uses that supplier\'s saved phone (01012345678 → 201012345678) and only its lines', !!w2 && /^https:\/\/wa\.me\/201012345678\?text=/.test(w2.url) && /بانادول/.test(w2.text) && !/كونجستال/.test(w2.text), w2 && w2.url.slice(0, 50));
+  atk(2, '3f a supplier basket WhatsApp uses that supplier\'s saved phone (01012345678 → 201012345678) and only its lines', !!w2 && /^https:\/\/wa\.me\/201012345678\?text=/.test(w2.url) && /بانادول/.test(w2.text) && !/كونج(ي)?ستال/.test(w2.text), w2 && w2.url.slice(0, 50));
   await fclick('#closeSupplierCarts'); await sleep(400);
 });
 /* ===== items 5 + 6: sent order → partial receive, last-price autofill, >10% guard, discount, defects, supplier money, due/aging, invoice actions ===== */
@@ -435,9 +435,9 @@ await sec(4, 'I5b', async () => {
   let side = await sideN(); if (!(await sideVis())) { await rcl4('[data-rcv-pos]'); await sleep(500); }
   M('waiting orders', JSON.stringify(side.map(s => s.t)) + ' visible=' + (await sideVis()));
   atk(4, '5b the sent order shows under «طلبيات مستنية الاستلام» on the receive screen (' + side.length + ' waiting)', side.length >= 2 && side.some(s => /علب/.test(s.t)), JSON.stringify(side));
-  CG = await poOf(/كونجستال/); SUP = CG.sup;
-  { const cgRs = (await rcpts()).filter(r => r.lines.some(l => /كونجستال/.test(l.name))).sort((a, b) => String(b.at).localeCompare(String(a.at))); const pick = cgRs.find(r => r.supplier === SUP) || cgRs[0]; lastP = pick.lines[0].invoiceCost; typed = (Math.round(lastP * 1.5 * 100) / 100).toFixed(2); listB = 0; M('last purchase (' + SUP + ')', lastP + ' → typed ' + typed + ' → list B ' + listB); }
-  const ord = CG.lines.find(l => /كونجستال/.test(l.n)).q; M('Congestal PO', JSON.stringify(CG));
+  CG = await poOf(/كونج(ي)?ستال/); SUP = CG.sup;
+  { const cgRs = (await rcpts()).filter(r => r.lines.some(l => /كونج(ي)?ستال/.test(l.name))).sort((a, b) => String(b.at).localeCompare(String(a.at))); const pick = cgRs.find(r => r.supplier === SUP) || cgRs[0]; lastP = pick.lines[0].invoiceCost; typed = (Math.round(lastP * 1.5 * 100) / 100).toFixed(2); listB = 0; M('last purchase (' + SUP + ')', lastP + ' → typed ' + typed + ' → list B ' + listB); }
+  const ord = CG.lines.find(l => /كونج(ي)?ستال/.test(l.n)).q; M('Congestal PO', JSON.stringify(CG));
   await rcl4('.rcv-side-po[data-rcv-po="' + CG.id + '"]'); await sleep(1400);
   const row = await rEv(() => { const l = document.querySelector('#rcvLines .rcv-line'); return l ? { cost: l.querySelector('[data-f=cost]').value, qty: l.querySelector('[data-f=qty]').value, lb: (l.querySelector('[data-lb]') || {}).innerText || '', extra: !!l.querySelector('[data-f=disc]') && !!l.querySelector('[data-f=dstat]') } : null; });
   M('PO line in form', JSON.stringify(row));
@@ -472,7 +472,7 @@ await sec(4, 'I5b', async () => {
   atk(4, '5d the damaged box is recorded on the line with kind, quantity and reason', !!rc && rc.lines[0].defect && rc.lines[0].defect.kind === 'damaged' && rc.lines[0].defect.qty === 1 && /مكسورة/.test(rc.lines[0].defect.why), JSON.stringify(rc && rc.lines[0].defect));
   const g1 = await stockOf('كونجستال'); M('Congestal stock', g0 + ' → ' + g1);
   atk(4, '5d only the SELLABLE boxes enter stock (' + (ord - 1) + ' received − 1 damaged = ' + (ord - 2) + ')', g1 - g0 === ord - 2, g0 + '→' + g1);
-  const po1 = await poOf(/كونجستال/); const ln = po1.lines.find(l => /كونجستال/.test(l.n)); M('PO after A', JSON.stringify(po1));
+  const po1 = await poOf(/كونج(ي)?ستال/); const ln = po1.lines.find(l => /كونج(ي)?ستال/.test(l.n)); M('PO after A', JSON.stringify(po1));
   atk(4, '5f the order is now PARTIAL: received ' + ln.r + ' of ' + ln.q + ', remaining ' + (ln.q - ln.r), po1.st === 'partial' && ln.r === ord - 2, JSON.stringify(po1));
   await rTab('receive'); await sleep(500);
   if (!(await sideVis())) { await rcl4('[data-rcv-pos]'); await sleep(500); } const side2 = await rEv(() => [...document.querySelectorAll('.rcv-side-po[data-rcv-po]')].map(b => b.innerText.replace(/\s+/g, ' ')));
@@ -495,7 +495,7 @@ await sec(4, 'I5b', async () => {
   await rDlgBtn('استلم'); await sleep(900); await approve('هاني'); await sleep(2800);
   const rb = (await rcpts()).find(r => r.invoice === 'R97-INV-2'); M('receipt B', JSON.stringify(rb && rb.lines.map(l => ({ q: l.qty, ic: l.invoiceCost, c: l.cost, dp: l.discPct, lc: l.listCost }))));
   atk(4, '5g the saved line stores the discount, the list price and the net cost (10% · list → net)', !!rb && rb.lines[0].discPct === 10 && rb.lines[0].listCost === listB && Math.abs((rb.lines[0].invoiceCost != null ? rb.lines[0].invoiceCost : rb.lines[0].cost) - netB) < 1e-9 && !rb.priceDev, JSON.stringify(rb && rb.lines[0]));
-  const po2 = await poOf(/كونجستال/);
+  const po2 = await poOf(/كونج(ي)?ستال/);
   atk(4, '5f the second receipt completes the order: «' + (po2 ? po2.st : '?') + '»', !!po2 && po2.st === 'received', JSON.stringify(po2));
 });
 await sec(5, 'I6', async () => {
@@ -543,11 +543,11 @@ await sec(5, 'I6', async () => {
   /* print + export from the invoice */
   await fclick('[data-pur-hist-print]'); await sleep(700);
   const pr = await inF(() => window.__lastPrintHtml || ''); await fclick('#purPrintPreview [data-ppv=close]'); await sleep(400);
-  atk(5, '6e print builds the invoice page (items, discount, defect line is in the history) with the total', /فاتورة R97-INV-1/.test(pr) && /كونجستال/.test(pr) && /الإجمالي/.test(pr), pr.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200));
+  atk(5, '6e print builds the invoice page (items, discount, defect line is in the history) with the total', /فاتورة R97-INV-1/.test(pr) && /كونج(ي)?ستال/.test(pr) && /الإجمالي/.test(pr), pr.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200));
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), fclick('[data-pur-hist-export]')]);
   const csv = dl ? fsm.readFileSync(await dl.path(), 'utf8') : '';
   M('invoice export', (dl ? dl.suggestedFilename() : 'none') + ' · ' + csv.replace(/\r?\n/g, ' | ').slice(0, 260));
-  atk(5, '6e export downloads a CSV of the invoice lines with the total', !!dl && /\.csv$/.test(dl.suggestedFilename()) && /كونجستال/.test(csv) && /إجمالي الفاتورة/.test(csv), csv.slice(0, 200));
+  atk(5, '6e export downloads a CSV of the invoice lines with the total', !!dl && /\.csv$/.test(dl.suggestedFilename()) && /كونج(ي)?ستال/.test(csv) && /إجمالي الفاتورة/.test(csv), csv.slice(0, 200));
   /* return to supplier opens the returns screen (in the shell) */
   await fclick('[data-pur-hist-return]'); await sleep(1000);
   const ret = await ev(`const d=document.querySelector('.nova-ret-dialog, [data-sret-dialog], #novaSupRet, .sret-dialog, dialog[open]'); return d? d.innerText.replace(/\\s+/g,' ').slice(0,140): ''`);
@@ -559,7 +559,7 @@ await sec(5, 'I6', async () => {
   await fclick('[data-pur-hist-reorder]'); await sleep(1500);
   const ro = await inF(() => ({ gone: !document.getElementById('purHistoryDetailOverlay'), rows: [...document.querySelectorAll('#rows tr[data-key]')].map(t => ({ n: t.querySelector('.needs-name').innerText.slice(0, 16), q: (t.querySelector('[data-qty-val]') || {}).innerText || '' })), toast: (document.getElementById('needsUndoText') || {}).innerText || '' }));
   M('reorder', JSON.stringify(ro));
-  atk(5, '6e «أعد طلب نفس الأصناف» puts the invoice items in the order with the same boxes and says so (' + ro.toast.slice(0, 60) + ')', ro.gone && ro.rows.some(r => /كونجستال/.test(r.n) && Number(r.q) === 3) && /اتضاف/.test(ro.toast), JSON.stringify(ro));
+  atk(5, '6e «أعد طلب نفس الأصناف» puts the invoice items in the order with the same boxes and says so (' + ro.toast.slice(0, 60) + ')', ro.gone && ro.rows.some(r => /كونج(ي)?ستال/.test(r.n) && Number(r.q) === 3) && /اتضاف/.test(ro.toast), JSON.stringify(ro));
 });
 console.log('console errors:', JSON.stringify(errors.slice(0, 3)));
 const bad = A.flat().filter(x => !x).length; console.log(bad ? `FAIL ${bad}` : 'ALL PASS ' + A.flat().length); await browser.close(); process.exit(bad ? 1 : 0);

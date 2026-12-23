@@ -28,6 +28,10 @@
     });
   }
 
+  /* R99: a test record named «…-CANCEL-…» and catalogue junk never show on this screen (display only; the stored receipt is untouched) */
+  function invL(n) { var I = root.NovaPurchaseIntel; return I && I.invLabel ? I.invLabel(n) : String(n == null ? '' : n); }
+  function dnh(n) { var I = root.NovaPurchaseIntel; return I && I.displayName ? I.displayName(n) : String(n == null ? '' : n); }
+
   /* R98: every action has a VISIBLE result. A print opens a real preview (what will be printed, with «اطبع» / «إغلاق» / Esc), and every other action says so on screen (a green strip at the top of the page + the pressed button says «✓ …» for a few seconds). */
   function visibleSay(doc, msg) {
     try {
@@ -39,8 +43,13 @@
   function flashBtn(btn, txt) {
     try { if (!btn) return; if (!btn.__t0) btn.__t0 = btn.textContent; btn.textContent = txt; btn.classList.add('done'); clearTimeout(btn.__tm); btn.__tm = setTimeout(function () { btn.textContent = btn.__t0; btn.classList.remove('done'); btn.__t0 = null; }, 3000); } catch (_) {}
   }
+  /* R99: the print page carries its OWN Arabic font (the app's Cairo), so the preview and the paper show real letters even where the system has no Arabic font — never boxes */
+  function withFont(html) {
+    var css = '<style data-nova-print-font>@font-face{font-family:"NovaPrintAr";src:url("' + (root.location && root.location.origin ? root.location.origin : '') + '/fonts/cairo.woff") format("woff");font-weight:200 1000;font-display:block}html,body,table,th,td,h1,h2,h3,p,small,b,span,div{font-family:"NovaPrintAr",Cairo,Tahoma,sans-serif!important}</style>';
+    var s = String(html || ''); return /<\/head>/i.test(s) ? s.replace(/<\/head>/i, css + '</head>') : css + s;
+  }
   function printPreview(html, title, doc) {
-    doc = doc || document;
+    doc = doc || document; html = withFont(html);
     var old = doc.getElementById('purPrintPreview'); if (old) { try { old.close(); } catch (_) {} old.remove(); }
     var dlg = doc.createElement('dialog'); dlg.id = 'purPrintPreview'; dlg.setAttribute('aria-label', title || 'معاينة الطباعة');
     dlg.innerHTML = '<div class="ppv-head"><h2>' + esc(title || 'معاينة الطباعة') + '</h2><button type="button" class="ppv-x" data-ppv="close" aria-label="إغلاق المعاينة">×</button></div>' +
@@ -49,12 +58,12 @@
     doc.body.appendChild(dlg);
     var fr = dlg.querySelector('iframe'); fr.srcdoc = html; window.__lastPrintHtml = html;
     var shut = function () { try { dlg.close(); } catch (_) {} dlg.remove(); };
-    dlg.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-ppv]'); if (b) { if (b.getAttribute('data-ppv') === 'close') shut(); else { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (_) {} } } else if (e.target === dlg) shut(); });
+    dlg.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-ppv]'); if (b) { if (b.getAttribute('data-ppv') === 'close') shut(); else { try { var w9 = fr.contentWindow, go = function () { w9.focus(); w9.print(); }; if (w9.document.fonts && w9.document.fonts.ready) w9.document.fonts.ready.then(go, go); else go(); } catch (_) {} } } else if (e.target === dlg) shut(); });
     dlg.addEventListener('close', function () { try { dlg.remove(); } catch (_) {} });
     dlg.showModal(); var pb = dlg.querySelector('.ppv-print'); if (pb) pb.focus();
     return dlg;
   }
-  root.novaPrintPreview = printPreview; root.novaVisibleSay = visibleSay; root.novaFlashBtn = flashBtn;
+  root.novaPrintHtml = withFont; root.novaPrintPreview = printPreview; root.novaVisibleSay = visibleSay; root.novaFlashBtn = flashBtn;
 
   function formatMoney(n) {
     var num = Math.round((Number(n) || 0) * 100) / 100;
@@ -331,11 +340,11 @@
     } catch (_) { return null; }
   }
   function receiptLines(item) {
-    return getEffectiveLines(item.raw || {}).map(function (l) { var q = l.paidQty != null ? l.paidQty : l.qty; return { key: l.key || l.code, code: l.code || l.key, name: l.name, qty: q, price: l.listCost != null ? l.listCost : (l.invoiceCost != null ? l.invoiceCost : l.cost) }; }).filter(function (l) { return l.name && Number(l.qty) > 0; });
+    return getEffectiveLines(item.raw || {}).map(function (l) { var q = l.paidQty != null ? l.paidQty : l.qty; return { key: l.key || l.code, code: l.code || l.key, name: dnh(l.name), qty: q, price: l.listCost != null ? l.listCost : (l.invoiceCost != null ? l.invoiceCost : l.cost) }; }).filter(function (l) { return l.name && Number(l.qty) > 0; });
   }
   function csvOfInvoice(item) {
     var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }, r = item.raw || {};
-    var rows = [['#', 'الصنف', 'الكمية', 'بونص', 'سعر العلبة', 'خصم %', 'التشغيلة', 'الصلاحية']].concat(getEffectiveLines(r).map(function (l, i) { return [i + 1, l.name, l.paidQty != null ? l.paidQty : l.qty, l.bonus || 0, l.listCost != null ? l.listCost : (l.invoiceCost != null ? l.invoiceCost : l.cost), l.discPct || 0, l.autoLot ? '' : l.lot, String(l.expiry || '').slice(0, 7)]; }));
+    var rows = [['#', 'الصنف', 'الكمية', 'بونص', 'سعر العلبة', 'خصم %', 'التشغيلة', 'الصلاحية']].concat(getEffectiveLines(r).map(function (l, i) { return [i + 1, dnh(l.name), l.paidQty != null ? l.paidQty : l.qty, l.bonus || 0, l.listCost != null ? l.listCost : (l.invoiceCost != null ? l.invoiceCost : l.cost), l.discPct || 0, l.autoLot ? '' : l.lot, String(l.expiry || '').slice(0, 7)]; }));
     rows.push([], ['', 'إجمالي الفاتورة', '', '', item.totalFormatted]);
     return '\ufeff' + rows.map(function (x) { return x.map(q).join(','); }).join('\r\n');
   }
@@ -361,7 +370,7 @@
           var lot = l.autoLot ? '—' : (l.lot || '—');
           var exp = String(l.expiry || '—').slice(0, 10);
           return '<div class="pur-hist-line-card" role="listitem">' +
-            '<div class="pur-hist-line-top"><b dir="auto">' + esc(l.name || l.code || '—') + '</b><span class="pur-hist-line-tot" dir="rtl">' + esc(formatMoney(qty * cost)) + '</span></div>' +
+            '<div class="pur-hist-line-top"><b dir="auto">' + esc(dnh(l.name) || l.code || '—') + '</b><span class="pur-hist-line-tot" dir="rtl">' + esc(formatMoney(qty * cost)) + '</span></div>' +
             '<div class="pur-hist-line-meta">' +
               '<span>الكمية: <b>' + esc(qty) + ' علبة</b></span>' +
               '<span>سعر العلبة: <b dir="rtl">' + esc(formatMoney(cost)) + '</b></span>' +
@@ -372,6 +381,22 @@
         }).join('') +
         '</div>'
       : '<p class="pur-hist-note">لا توجد أصناف مسجلة في هذه الفاتورة.</p>';
+
+    /* R99: the payable, line by line — what the supplier invoiced for the boxes that ARRIVED, the damaged part (a draft credit note, never auto-posted), and what is owed now */
+    var payHtml = '';
+    try {
+      var I9 = root.NovaPurchaseIntel, eff = getEffectiveLines(item.raw || {}), py = I9 && I9.payable ? I9.payable(eff) : null, cds = [];
+      try { cds = (JSON.parse(root.localStorage.getItem('novaSupplierCreditDraftsV1') || '[]') || []).filter(function (x) { return x && x.receiptId === (item.raw || {}).id; }); } catch (e0) { cds = []; }
+      if (py && py.boxes > 0) {
+        var money = function (n) { return formatMoney(n); }, cd = cds[0], approved = cd && cd.status === 'approved', rejected = cd && cd.status === 'rejected';
+        var owed = approved ? py.afterCredit : py.billed;
+        payHtml = '<div class="pur-hist-pay" data-hist-pay><h3>المستحق للمورد — سطر بسطر</h3>' +
+          py.rows.map(function (r) { return '<p data-hist-pay-row>' + esc(dnh(r.name)) + ': استلمت ' + esc(r.qty) + ' × ' + esc(money(r.cost)) + ' = <b>' + esc(money(r.billed)) + '</b>' + (r.defectQty ? ' · منها ' + esc(r.defectQty) + ' تالف/مرتجع (' + esc(money(r.defectAmt)) + ') ما دخلوش المخزون — سليم ' + esc(r.sellable) + ' علبة' : '') + '</p>'; }).join('') +
+          '<p data-hist-pay-total>إجمالي الفاتورة (كل اللي المورد فوتره): <b>' + esc(money(py.billed)) + '</b></p>' +
+          (py.defect > 0 ? '<p data-hist-pay-cn>إشعار دائن للتالف: <b>−' + esc(money(py.defect)) + '</b> — ' + (approved ? 'معتمد (اتخصم من الرصيد)' : rejected ? 'مرفوض (ما اتخصمش)' : 'مسودة مستنية اعتماد المالك — لسه ما اتخصمش من الرصيد') + '</p>' : '') +
+          '<p data-hist-pay-owed class="pur-hist-pay-owed">المستحق دلوقتي: <b>' + esc(money(owed)) + '</b>' + (py.defect > 0 && !approved && !rejected ? ' · بعد اعتماد الإشعار: <b>' + esc(money(py.afterCredit)) + '</b>' : '') + '</p></div>';
+      }
+    } catch (e1) { payHtml = ''; }
 
     var correctionsHtml = '';
     if (item.corrections && item.corrections.length) {
@@ -396,7 +421,7 @@
       '<div class="pur-hist-dlg" role="dialog" aria-modal="true" aria-labelledby="purHistDetailTitle">' +
         '<div class="pur-hist-dlg-head">' +
           '<div>' +
-            '<h2 id="purHistDetailTitle">فاتورة ' + esc(item.invoice) + ' — ' + esc(item.supplier) + '</h2>' +
+            '<h2 id="purHistDetailTitle">فاتورة ' + esc(invL(item.invoice)) + ' — ' + esc(item.supplier) + '</h2>' +
             '<p class="pur-hist-dlg-sub">' + esc(item.dateFormatted) + (item.poId ? ' · أمر شراء ' + esc(item.poId) : '') + '</p>' +
           '</div>' +
           '<button type="button" class="pur-hist-close" data-pur-hist-close aria-label="إغلاق تفاصيل الفاتورة">×</button>' +
@@ -412,7 +437,7 @@
           (function () { var di = dueInfo(item); return di ? '<p class="pur-hist-due ' + di.kind + '" data-pur-hist-due>' + esc(di.text) + '</p>' : ''; })() +
           (item.cancelled ? '<div class="pur-hist-cancelled" role="status"><b>الفاتورة دي ملغية</b><span>السبب: ' + esc(item.cancelled.reason || '—') + '</span><span>ألغاها: ' + esc(item.cancelled.by || '—') + ' · اعتمد الإلغاء: ' + esc(item.cancelled.ap || '—') + ' · ' + esc(whenShort(item.cancelled.at)) + '</span></div>' : '') +
           '<h3>الأصناف المستلمة' + (item.cancelled ? ' (قبل الإلغاء)' : '') + '</h3>' +
-          linesHtml +
+          linesHtml + payHtml +
           correctionsHtml +
         '</div>' +
         '<div class="pur-hist-dlg-foot">' +
@@ -455,15 +480,15 @@
       } else if (t.hasAttribute('data-pur-hist-return')) {
         try { var p = window.parent; if (p && p.novaSupplierReturns && p.novaSupplierReturns.open) { p.novaSupplierReturns.open(); say('اتفتحت شاشة مرتجع المورد — اختار المورد «' + item.supplier + '» والأصناف من فاتورة ' + item.invoice + '.'); } else say('شاشة المرتجعات مش جاهزة دلوقتي — افتحها من «الحسابات» ← مرتجع للمورد.'); } catch (_) { say('شاشة المرتجعات مش جاهزة دلوقتي — افتحها من «الحسابات».'); }
       } else if (t.hasAttribute('data-pur-hist-print')) {
-        var body = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة ' + esc(item.invoice) + '</title><style>body{font:15px Cairo,Tahoma,sans-serif;margin:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:6px 8px;text-align:right}th{background:#eee}</style></head><body><h1>فاتورة ' + esc(item.invoice) + ' — ' + esc(item.supplier) + '</h1><p>' + esc(item.dateFormatted) + '</p><table><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>بونص</th><th>السعر</th><th>خصم</th></tr></thead><tbody>' + getEffectiveLines(item.raw || {}).map(function (l, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + '</td><td>' + esc(l.paidQty != null ? l.paidQty : l.qty) + '</td><td>' + esc(l.bonus || '—') + '</td><td>' + esc(l.listCost != null ? l.listCost : (l.invoiceCost != null ? l.invoiceCost : l.cost)) + '</td><td>' + (l.discPct ? esc(l.discPct) + '%' : '—') + '</td></tr>'; }).join('') + '</tbody></table><h3>الإجمالي: ' + esc(item.totalFormatted) + '</h3></body></html>';
+        var body = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة ' + esc(invL(item.invoice)) + '</title><style>body{font:15px Cairo,Tahoma,sans-serif;margin:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:6px 8px;text-align:right}th{background:#eee}</style></head><body><h1>فاتورة ' + esc(invL(item.invoice)) + ' — ' + esc(item.supplier) + '</h1><p>' + esc(item.dateFormatted) + '</p><table><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>بونص</th><th>السعر</th><th>خصم</th></tr></thead><tbody>' + getEffectiveLines(item.raw || {}).map(function (l, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(dnh(l.name)) + '</td><td>' + esc(l.paidQty != null ? l.paidQty : l.qty) + '</td><td>' + esc(l.bonus || '—') + '</td><td>' + esc(l.listCost != null ? l.listCost : (l.invoiceCost != null ? l.invoiceCost : l.cost)) + '</td><td>' + (l.discPct ? esc(l.discPct) + '%' : '—') + '</td></tr>'; }).join('') + '</tbody></table><h3>الإجمالي: ' + esc(item.totalFormatted) + '</h3></body></html>';
         window.__lastPrintHtml = body;
-        printPreview(body, 'معاينة طباعة — فاتورة ' + item.invoice, doc);
+        printPreview(body, 'معاينة طباعة — فاتورة ' + invL(item.invoice), doc);
         say('اتفتحت معاينة الطباعة — اضغط «اطبع» جواها.');
       } else {
-        var csv = csvOfInvoice(item); window.__lastExport = { name: 'nova-invoice-' + String(item.invoice).replace(/[^\w-]+/g, '_') + '.csv', csv: csv };
+        var csv = csvOfInvoice(item); window.__lastExport = { name: 'nova-invoice-' + String(invL(item.invoice)).replace(/[^\w-]+/g, '_') + '.csv', csv: csv };
         try { var u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), a = doc.createElement('a'); a.href = u; a.download = window.__lastExport.name; doc.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); } catch (_) {}
         say('اتصدّرت الفاتورة — اتنزّل ملف ' + window.__lastExport.name);
-        visibleSay(doc, '✓ اتصدّرت الفاتورة ' + item.invoice + ' — اتنزّل ملف ' + window.__lastExport.name); flashBtn(t, 'اتصدّرت');
+        visibleSay(doc, '✓ اتصدّرت الفاتورة ' + invL(item.invoice) + ' — اتنزّل ملف ' + window.__lastExport.name); flashBtn(t, 'اتصدّرت');
       }
     });
 
@@ -600,10 +625,10 @@
             filtered.map(function (item) {
               var stClass = item.statusKind === 'ok' ? 'st-ok' : (item.statusKind === 'diff' ? 'st-diff' : (item.statusKind === 'cancel' ? 'st-cancel' : 'st-draft'));
               return (
-                '<article class="inv pur-hist-card" role="listitem" tabindex="0" data-pur-hist-id="' + esc(item.id) + '" aria-label="فاتورة ' + esc(item.invoice) + ' من ' + esc(item.supplier) + '">' +
+                '<article class="inv pur-hist-card" role="listitem" tabindex="0" data-pur-hist-id="' + esc(item.id) + '" aria-label="فاتورة ' + esc(invL(item.invoice)) + ' من ' + esc(item.supplier) + '">' +
                   '<h3>' + esc(item.supplier) + '</h3>' +
                   '<div class="amt">' + esc(item.totalFormatted) + '</div>' +
-                  '<div class="no">فاتورة ' + esc(item.invoice) + '</div>' +
+                  '<div class="no">فاتورة ' + esc(invL(item.invoice)) + '</div>' +
                   '<div class="date">' + esc(item.dateFormatted) + '</div>' +
                   '<span class="st ' + stClass + '">' + esc(item.statusLabel) + '</span>' +
                   '<div class="pur-hist-who-row">' + esc(whoText(item.raw)) + (item.cancelled ? ' · سبب الإلغاء: ' + esc(item.cancelled.reason || '') : '') + '</div>' +

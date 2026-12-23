@@ -87,4 +87,18 @@ ck('dupMap never merges different pack sizes (12 ≠ 24)', dmap.e === undefined 
 const dmap2 = I.dupMap([{ key: 'x', code: 'x', name: 'بانادول اكسترا 24حبة', stock: 5 }, { key: 'y', code: 'y', name: 'بانادول ادفانس 24حبة', stock: 5 }], function () { return false; });
 ck('dupMap leaves two different products alone (اكسترا vs ادفانس)', Object.keys(dmap2).length === 0, JSON.stringify(dmap2));
 
+/* R99: one spelling per family (display only), Latin skeleton, test-record names, payable math */
+I.setCanon(['بانادول ادفانس 24حبة', 'بانادول ادفانس 12حبة', 'كارنيفيتا ادفانس فور', 'سيرفيتولكا ادفانس', 'ميلجا ادفانس 30', 'بانادول ادفاس 48حبة (JHCGHTYHRH)', 'جافيسكون ادفانس']);
+ck('displayName: «ادفاس» (rare slip) shows as «ادفانس» and the machine code is gone', I.displayName('بانادول ادفاس 48حبة (JHCGHTYHRH)') === 'بانادول ادفانس 48حبة', I.displayName('بانادول ادفاس 48حبة (JHCGHTYHRH)'));
+ck('displayName never rewrites a frequent spelling and keeps unrelated names', I.displayName('بانادول ادفانس 24حبة') === 'بانادول ادفانس 24حبة' && I.displayName('سيتامول 500 مجم') === 'سيتامول 500 مجم', I.displayName('سيتامول 500 مجم'));
+ck('displayName of nothing is empty', I.displayName('') === '' && I.displayName(null) === '');
+ck('lskel: «Vitamont» ≡ «VITAMOUNT»', I.lskel('Vitamont') === I.lskel('VITAMOUNT') && I.lskel('Vitamont').length >= 4, I.lskel('Vitamont') + '/' + I.lskel('VITAMOUNT'));
+ck('lskel keeps different words apart (Panadol ≠ Congestal)', I.lskel('Panadol') !== I.lskel('Congestal'));
+ck('invLabel: a test invoice named «…-CANCEL-…» is shown as «…-TEST-…»; real numbers are untouched', I.invLabel('R90-CANCEL-1') === 'R90-TEST-1' && I.invLabel('INV-77') === 'INV-77' && I.invLabel(null) === '', I.invLabel('R90-CANCEL-1'));
+const py = I.payable([{ name: 'x', qty: 3, cost: 7, defect: { kind: 'damaged', qty: 1 } }, { name: 'y', qty: 2, paidQty: 2, cost: 5 }]);
+ck('payable: billed 3×7 + 2×5 = 31.00, damaged 7.00, after credit 24.00, 5 boxes of which 4 sellable', py.billed === 31 && py.defect === 7 && py.afterCredit === 24 && py.boxes === 5 && py.sellable === 4, JSON.stringify(py));
+ck('shareText uses the clean display name (no code, no dot)', !/JHCGH|\.\s*×/.test(I.shareText({ items: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', qty: 1, price: 5 }, { name: 'ديكونجيستيل 12 تحميلة.', qty: 1, price: 18 }] })), I.shareText({ items: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', qty: 1, price: 5 }] }));
+const bi = I.buysIndex([{ id: 'r1', at: '2026-12-01', supplier: 'S', invoice: 'A', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: 'k1', qty: 1, cost: 5, invoiceCost: 5 }] }]);
+ck('buysFor finds a purchase whose stored name carried a machine code (by the clean name)', I.buysFor(bi, { key: 'zz', name: 'كونجيستال 10 حبة' }).length === 1, JSON.stringify(I.buysFor(bi, { key: 'zz', name: 'كونجيستال 10 حبة' })));
+
 console.log(fail ? 'FAIL ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);

@@ -180,11 +180,11 @@ const rcpts = () => ev(`return JSON.parse(localStorage.getItem('nova-rx-receipts
 /* ===== shared helpers for the R98 sections ===== */
 const fsm = await import('node:fs');
 const sec = async (i, name, fn) => { try { await fn(); } catch (e) { atk(i, name + ' — section crashed: ' + String(e && e.message || e).slice(0, 300), false); } };
-const rowBtn = async (nm, sel) => { const c = await inF(([n, s]) => { const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n)); const b = tr && tr.querySelector(s); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [nm, sel]); if (!c) return false; const o = await frOff(); await page.mouse.click(o[0] + c[0], o[1] + c[1]); return true; };
+const rowBtn = async (nm, sel) => { const c = await inF(([n, s]) => { const n2 = n.replace(/كونجستال/g, 'كونجيستال'); /* R99: the row shows one canonical spelling */ const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n) || t.innerText.includes(n2)); const b = tr && tr.querySelector(s); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [nm, sel]); if (!c) return false; const o = await frOff(); await page.mouse.click(o[0] + c[0], o[1] + c[1]); return true; };
 const seedReceipts = rs => ev(`localStorage.setItem('nova-rx-receipts-v1', JSON.stringify(arg)); return 1`, rs);
 const DAY = d => new Date(Date.now() - d * 864e5).toISOString();
 const addFirst = async q => { await typeSearch(q); await page.keyboard.press('Enter'); await sleep(900); await clearSearch(); };
-const keepOnly = async re => { for (let g = 0; g < 10; g++) { const nm = await inF(r => { const t = [...document.querySelectorAll('#rows tr[data-key]')].find(t => !new RegExp(r).test(t.innerText)); return t ? t.querySelector('.needs-name').innerText.slice(0, 12) : null; }, re); if (!nm) break; await rowBtn(nm, '[data-action=delete]'); await sleep(450); } };
+const keepOnly = async re0 => { const re = String(re0).replace(/كونجستال/g, 'كونج(ي)?ستال'); /* R99 */ for (let g = 0; g < 10; g++) { const nm = await inF(r => { const t = [...document.querySelectorAll('#rows tr[data-key]')].find(t => !new RegExp(r).test(t.innerText)); return t ? t.querySelector('.needs-name').innerText.slice(0, 12) : null; }, re); if (!nm) break; await rowBtn(nm, '[data-action=delete]'); await sleep(450); } };
 const rTab = async t => { await fclick('[data-shell-tab="' + t + '"]'); await sleep(2500); };
 
 const rFrame = () => page.frames().find(f => /embed=receiving/.test(f.url()));
@@ -272,7 +272,7 @@ await sec(0, 'I1b', async () => {
   await fclick('[data-pur-hist-print]'); await sleep(900); await frShot('r98-1e-print');
   const pv = await inF(() => { const d = document.getElementById('purPrintPreview'); if (!d) return null; const r = d.getBoundingClientRect(); let body = ''; try { body = d.querySelector('iframe').contentDocument.body.innerText.replace(/\s+/g, ' '); } catch (e) {} return { open: d.open, vis: r.top >= 0 && r.bottom <= innerHeight, body: body.slice(0, 120) }; });
   M('invoice print preview', JSON.stringify(pv));
-  atk(0, '1e invoice «طباعة» opens a visible preview with the invoice lines', !!pv && pv.open && pv.vis && /R98-INV-1/.test(pv.body) && /كونجستال/.test(pv.body), JSON.stringify(pv));
+  atk(0, '1e invoice «طباعة» opens a visible preview with the invoice lines', !!pv && pv.open && pv.vis && /R98-INV-1/.test(pv.body) && /كونج(ي)?ستال/.test(pv.body), JSON.stringify(pv));
   await fclick('#purPrintPreview [data-ppv=close]'); await sleep(400);
   const pc = await inF(() => !!document.getElementById('purPrintPreview'));
   atk(0, '1e the preview closes with «إغلاق»', !pc, String(pc));
@@ -432,9 +432,9 @@ await sec(5, 'I5b', async () => {
   let side = await sideN(); if (!(await sideVis())) { await rcl4('[data-rcv-pos]'); await sleep(500); }
   M('waiting orders', JSON.stringify(side.map(s => s.t)) + ' visible=' + (await sideVis()));
   atk(5, '5b the sent order shows under «طلبيات مستنية الاستلام» on the receive screen (' + side.length + ' waiting)', side.length >= 1 && side.some(s => /علب/.test(s.t)), JSON.stringify(side));
-  CG = await poOf(/كونجستال/); SUP = CG.sup;
-  { const cgRs = (await rcpts()).filter(r => r.lines.some(l => /كونجستال/.test(l.name))).sort((a, b) => String(b.at).localeCompare(String(a.at))); const pick = cgRs.find(r => r.supplier === SUP) || cgRs[0]; lastP = pick.lines[0].invoiceCost; typed = (Math.round(lastP * 1.5 * 100) / 100).toFixed(2); listB = 0; M('last purchase (' + SUP + ')', lastP + ' → typed ' + typed + ' → list B ' + listB); }
-  const ord = CG.lines.find(l => /كونجستال/.test(l.n)).q; M('Congestal PO', JSON.stringify(CG));
+  CG = await poOf(/كونج(ي)?ستال/); SUP = CG.sup;
+  { const cgRs = (await rcpts()).filter(r => r.lines.some(l => /كونج(ي)?ستال/.test(l.name))).sort((a, b) => String(b.at).localeCompare(String(a.at))); const pick = cgRs.find(r => r.supplier === SUP) || cgRs[0]; lastP = pick.lines[0].invoiceCost; typed = (Math.round(lastP * 1.5 * 100) / 100).toFixed(2); listB = 0; M('last purchase (' + SUP + ')', lastP + ' → typed ' + typed + ' → list B ' + listB); }
+  const ord = CG.lines.find(l => /كونج(ي)?ستال/.test(l.n)).q; M('Congestal PO', JSON.stringify(CG));
   await rcl4('.rcv-side-po[data-rcv-po="' + CG.id + '"]'); await sleep(1400);
   const row = await rEv(() => { const l = document.querySelector('#rcvLines .rcv-line'); return l ? { cost: l.querySelector('[data-f=cost]').value, qty: l.querySelector('[data-f=qty]').value, lb: (l.querySelector('[data-lb]') || {}).innerText || '', extra: !!l.querySelector('[data-f=disc]') && !!l.querySelector('[data-f=dstat]') } : null; });
   M('PO line in form', JSON.stringify(row));
@@ -479,7 +479,7 @@ await sec(5, 'I5b', async () => {
   atk(5, '5d the damaged box is recorded on the line with kind, quantity and reason', !!rc && rc.lines[0].defect && rc.lines[0].defect.kind === 'damaged' && rc.lines[0].defect.qty === 1 && /مكسورة/.test(rc.lines[0].defect.why), JSON.stringify(rc && rc.lines[0].defect));
   const g1 = await stockOf('كونجستال'); M('Congestal stock', g0 + ' → ' + g1);
   atk(5, '5d only the SELLABLE boxes enter stock (' + (ord - 1) + ' received − 1 damaged = ' + (ord - 2) + ')', g1 - g0 === ord - 2, g0 + '→' + g1);
-  const po1 = await poOf(/كونجستال/); const ln = po1.lines.find(l => /كونجستال/.test(l.n)); M('PO after A', JSON.stringify(po1));
+  const po1 = await poOf(/كونج(ي)?ستال/); const ln = po1.lines.find(l => /كونج(ي)?ستال/.test(l.n)); M('PO after A', JSON.stringify(po1));
   atk(5, '5f the order is now PARTIAL: received ' + ln.r + ' of ' + ln.q + ', remaining ' + (ln.q - ln.r), po1.st === 'partial' && ln.r === ord - 2, JSON.stringify(po1));
   await rTab('receive'); await sleep(500);
   if (!(await sideVis())) { await rcl4('[data-rcv-pos]'); await sleep(500); } const side2 = await rEv(() => [...document.querySelectorAll('.rcv-side-po[data-rcv-po]')].map(b => b.innerText.replace(/\s+/g, ' ')));
@@ -502,7 +502,7 @@ await sec(5, 'I5b', async () => {
   await rDlgBtn('استلم'); await sleep(900); await approve('هاني'); await sleep(2800);
   const rb = (await rcpts()).find(r => r.invoice === 'R98-TEST-INV-2'); M('receipt B', JSON.stringify(rb && rb.lines.map(l => ({ q: l.qty, ic: l.invoiceCost, c: l.cost, dp: l.discPct, lc: l.listCost }))));
   atk(5, '5g the saved line stores the discount, the list price and the net cost (10% · list → net)', !!rb && rb.lines[0].discPct === 10 && rb.lines[0].listCost === listB && Math.abs((rb.lines[0].invoiceCost != null ? rb.lines[0].invoiceCost : rb.lines[0].cost) - netB) < 1e-9 && !rb.priceDev, JSON.stringify(rb && rb.lines[0]));
-  const po2 = await poOf(/كونجستال/);
+  const po2 = await poOf(/كونج(ي)?ستال/);
   atk(5, '5f the second receipt completes the order: «' + (po2 ? po2.st : '?') + '»', !!po2 && po2.st === 'received', JSON.stringify(po2));
 });
 /* ===== item 5: a cancelled invoice is never «last purchase»; the suppliers table fits; the balance explains itself ===== */

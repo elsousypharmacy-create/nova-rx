@@ -2032,3 +2032,22 @@ html body dialog#settings .qs-sup:not(#nx0){grid-template-columns:repeat(2,minma
 html body dialog#settings .qs-sup .check:not(#nx0){white-space:normal;min-width:0;flex-wrap:wrap;row-gap:2px;padding-block:6px;height:auto}
 html body dialog#settings .qs-sup .check span:not(#nx0){white-space:normal}
 html body dialog#settings .dialog-body.qs:not(#nx0){overflow-x:hidden}
+
+/* R99: credit-note drafts, stale-invoice warning, twin note, catalogue price label */
+html[data-nx-page=purchases] .sm-vals .sm-cn,html[data-nx-page=purchases] .sm-vals .sm-stale,html[data-nx-page=purchases] .sm-cn-msg{flex:1 1 100%;font-size:13px;line-height:1.55;order:10;color:#2b3a47;background:#fff7e0;border:1px solid #e6c765;border-radius:8px;padding:6px 10px}
+html[data-nx-page=purchases] .sm-vals .sm-stale{background:#fdecec;border-color:#e3a3a3;color:#7a1f1f}
+html[data-nx-page=purchases] .sm-cn-msg{background:#e9f7ee;border-color:#8cc7a0;color:#14532d;display:block}
+html[data-nx-page=purchases] .sm-cn button{min-height:34px;margin-inline-start:6px}
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-twin{color:#8a5a00;font-size:12.5px}
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-pr small{display:block;font-size:11px;font-weight:400;color:#5b6b78;line-height:1.1}
+.pur-hist-pay{margin:12px 0;padding:10px 12px;border:1px solid #cdd7e0;border-radius:10px;background:#f6f9fc;color:#1d2b36}
+.pur-hist-pay h3{margin:0 0 6px;font-size:15px}
+.pur-hist-pay p{margin:3px 0;font-size:14px;line-height:1.55}
+.pur-hist-pay .pur-hist-pay-owed{font-size:15px;border-top:1px dashed #9fb0bf;padding-top:6px;margin-top:6px}
+
+/* R99: the warning banner never sits under the طلب / استلام / سجل الفواتير tabs — its text starts beyond them and shows in full */
+html.pur-shell #status.warning{padding-inline-start:286px!important;box-sizing:border-box;white-space:normal;overflow:visible;min-height:44px;line-height:1.4}
+
+/* R99: the search result list is attached to the search box and in the page flow (rows slide down, nothing is covered) */
+html[data-nx-page=purchases] #needsSearchDropdown.needs-dd{position:relative!important;top:auto!important;inset-inline:0!important;width:auto!important;margin-top:4px;max-height:min(470px,64vh);overflow-y:auto}
+html[data-nx-page=purchases] #needsSearchBox:has(>#needsSearchDropdown:not([hidden])):not(#nx0):not(#nx1):not(#nx2):not(#nx3):not(#nx4){height:auto!important;min-height:48px!important;overflow:visible!important}

@@ -462,3 +462,15 @@ html body .rcv-ov .rcv-grid input.rcv-need:not(#nx0){border-color:#f59e0b!import
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label>span:not(#nx0){flex:none;white-space:nowrap}
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#nx0){flex-wrap:nowrap!important;overflow:hidden}
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label input:not(#nx0){position:static!important;flex:1 1 0!important;width:0!important;min-width:0!important}
+
+/* R99: the invoice fields (supplier / number + date side by side / due date) end ABOVE the fixed confirm cluster — the due-date field is never cut by the receive button at 1366 or 1920 */
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:4px 6px!important;flex:none!important;overflow:visible!important;min-height:0!important;height:auto!important}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){grid-column:1/-1!important}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDue]:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){grid-column:1/-1!important}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvInv]:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDate]:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){flex-direction:column!important;align-items:stretch!important;gap:1px!important;height:auto!important;min-height:0!important}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvInv] span:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDate] span:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){font-size:12px!important;line-height:16px!important}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvInv] input:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDate] input:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){height:36px!important;min-height:36px!important;padding-inline:8px!important;font-size:14px!important}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-pay{font-size:12.5px;line-height:1.5;color:#8a5a00;background:#fff7e0;border:1px solid #e6c765;border-radius:8px;padding:6px 8px;display:block}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){grid-auto-rows:min-content!important;align-content:start!important;align-items:start!important}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){align-self:start!important}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvInv] input:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDate] input:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){flex:none!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}

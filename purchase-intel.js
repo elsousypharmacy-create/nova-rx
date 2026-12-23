@@ -57,6 +57,41 @@
     t = t.replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').replace(/[\s.،,;:\-–—]+$/, '').trim();
     return t || String(s == null ? '' : s).trim();
   }
+  /* ---------- R99: ONE spelling per product family (display only) + Latin search skeleton + test-record names ---------- */
+  var CANON = {};
+  function wordKey(t) { return fold(t).replace(/[^\u0621-\u064A]/g, ''); }
+  function spellCanonBuild(names) { /* a rare word one letter away from a frequent one is a slip («ادفاس» → «ادفانس»): map it to the frequent spelling */
+    var freq = {}, repr = {}, list = [];
+    (names || []).forEach(function (n) { String(cleanName(n)).split(/\s+/).forEach(function (t) { var k = wordKey(t); if (k.length < 5) return; if (!freq[k]) { freq[k] = 0; repr[k] = t.replace(/[.،,;:]+$/, ''); list.push(k); } freq[k]++; }); });
+    var b = {}; list.forEach(function (k) { [k.slice(0, 2), k.slice(-2)].forEach(function (x, i) { var kk = i + x; (b[kk] = b[kk] || []).push(k); }); });
+    var map = {};
+    list.forEach(function (w) {
+      if (freq[w] > 2) return; var best = null, cand = (b['0' + w.slice(0, 2)] || []).concat(b['1' + w.slice(-2)] || []);
+      cand.forEach(function (c) { if (c === w || freq[c] < Math.max(3, 3 * freq[w]) || Math.abs(c.length - w.length) > 1) return; if (lev1(w, c) && (!best || freq[c] > freq[best])) best = c; });
+      if (best) map[w] = repr[best];
+    });
+    return map;
+  }
+  function setCanon(names) { try { CANON = spellCanonBuild(names); } catch (e) { CANON = {}; } return CANON; }
+  function displayName(s) { /* the clean, one-spelling name every screen shows; the stored name is never touched */
+    var t = cleanName(s); if (!t) return t;
+    return t.split(' ').map(function (w) { var k = wordKey(w); return k.length >= 5 && CANON[k] ? CANON[k] : w; }).join(' ');
+  }
+  function lskel(s) { /* Latin skeleton: «Vitamont» ≡ «VITAMOUNT» (vowels and doubled letters drop out) */
+    return String(s == null ? '' : s).toLowerCase().replace(/[^a-z]/g, '').replace(/ph/g, 'f').replace(/[aeiouy]/g, '').replace(/(.)\1+/g, '$1');
+  }
+  function invLabel(no) { /* a test record named «…-CANCEL-…» never shows that word on a supplier-facing screen */
+    return String(no == null ? '' : no).replace(/^(R\d+)-CANCEL-/i, '$1-TEST-');
+  }
+  function payable(lines) { /* what the supplier invoiced for the boxes that ARRIVED, the damaged part separately (a credit note draft, never auto-posted) */
+    var billed = 0, defect = 0, sellable = 0, boxes = 0, rows = [];
+    (lines || []).forEach(function (l) {
+      var q = Math.max(0, num(l.paidQty != null ? l.paidQty : l.qty) || 0), c = num(l.invoiceCost != null ? l.invoiceCost : l.cost) || 0, dq = l.defect ? Math.min(q, Math.max(0, num(l.defect.qty) || 0)) : 0;
+      var amt = r2(q * c), dam = r2(dq * c); billed += amt; defect += dam; sellable += q - dq; boxes += q; rows.push({ name: l.name, qty: q, cost: c, billed: amt, defectQty: dq, defectAmt: dam, sellable: q - dq });
+    });
+    return { billed: r2(billed), defect: r2(defect), afterCredit: r2(billed - defect), boxes: boxes, sellable: sellable, rows: rows };
+  }
+
   var UNITS = {}; ('حبه حبات قرص اقراص كبسول كبسوله كبسولات شراب معلق مجم مج ملجم ملغ ملجرام جم جرام جي مل ملل تي سي كبس اكياس كيس اكياس امبول امبولات فيال فيالات تحميله تحاميل لبوس قطره نقط نقاط اقراص قلم حقنه حقن اقل زجاجه علبه عبوه عبوة وحده').split(' ').forEach(function (w) { UNITS[fold(w)] = 1; });
   function coreOf(name) { /* the letters of the name without brackets, Latin words, pack/unit words and spacing + the numbers: «كونجيستال20حبة» ≡ «كونجيستال 20 حبة (JHCGHTYHRH)» */
     var f = fold(cleanName(name)).replace(/\([^)]*\)/g, ' ').replace(/(\d)([^\d\s.])/g, '$1 $2').replace(/([^\d\s.])(\d)/g, '$1 $2');
@@ -98,13 +133,13 @@
       var ts = Date.parse(r.at || r.date || '') || 0, date = r.date || (ts ? new Date(ts).toISOString().slice(0, 10) : '');
       r.lines.forEach(function (l) {
         if (!l) return; var c = num(l.invoiceCost != null ? l.invoiceCost : l.cost); if (c === null || !(c > 0)) return;
-        all.push({ key: l.key != null ? String(l.key) : '', code: l.code ? String(l.code) : '', nm: fold(l.name), price: c, supplier: r.supplier ? String(r.supplier) : '', ts: ts, date: date, invoice: r.invoice || r.id || '', rid: r.id });
+        all.push({ key: l.key != null ? String(l.key) : '', code: l.code ? String(l.code) : '', nm: fold(displayName(l.name)), price: c, supplier: r.supplier ? String(r.supplier) : '', ts: ts, date: date, invoice: r.invoice || r.id || '', rid: r.id });
       });
     });
     all.sort(function (a, b) { return b.ts - a.ts; });
     return all;
   }
-  function buysFor(idx, item) { var nm = fold(item && item.name); return idx.filter(function (b) { return (b.key && item.key && b.key === String(item.key)) || (b.code && item.code && b.code === String(item.code)) || (b.nm && b.nm === nm); }); }
+  function buysFor(idx, item) { var nm = fold(displayName(item && item.name)); return idx.filter(function (b) { return (b.key && item.key && b.key === String(item.key)) || (b.code && item.code && b.code === String(item.code)) || (b.nm && b.nm === nm); }); }
   function bySupplier(buys) { var seen = {}, out = []; buys.forEach(function (b) { var k = b.supplier || ''; if (seen[k]) return; seen[k] = 1; out.push(b); }); return out; }
   function cheapest(rows) { var best = null; rows.forEach(function (r) { if (r.supplier && (best === null || r.price < best.price)) best = r; }); return best; }
   function priceGap(linePrice, last) { /* the order line's price against the last real purchase: null when they agree (or nothing to compare) */
@@ -134,12 +169,12 @@
 
   /* ---------- share text ---------- */
   function shareText(draft) {
-    var L = (draft.items || []).map(function (l, i) { var n = lineNet(l); return (i + 1) + '. ' + l.name + ' × ' + l.qty + (l.bonus ? ' + ' + l.bonus + ' بونص' : '') + (l.discPct ? ' (خصم ' + l.discPct + '%)' : '') + (n.known ? ' — ' + r2(l.price).toFixed(2) + ' ج.م' : ''); });
+    var L = (draft.items || []).map(function (l, i) { var n = lineNet(l); return (i + 1) + '. ' + displayName(l.name) + ' × ' + l.qty + (l.bonus ? ' + ' + l.bonus + ' بونص' : '') + (l.discPct ? ' (خصم ' + l.discPct + '%)' : '') + (n.known ? ' — ' + r2(l.price).toFixed(2) + ' ج.م' : ''); });
     var tot = orderNet(draft.items || [], draft.orderDiscPct);
     return 'طلبية' + (draft.supplier ? ' ' + draft.supplier : '') + ' — صيدلية السوسي\n' + L.join('\n') + (tot.net > 0 ? '\nالصافي التقديري: ' + tot.net.toFixed(2) + ' ج.م' + (tot.orderDisc > 0 ? ' (بعد خصم الطلبية ' + tot.orderDisc.toFixed(2) + ')' : '') : '');
   }
   function waLink(text, phone) { var p = String(phone || '').replace(/[^\d]/g, ''); return 'https://wa.me/' + (p ? p : '') + '?text=' + encodeURIComponent(text); }
 
-  var api = { fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
+  var api = { setCanon: setCanon, displayName: displayName, spellCanonBuild: spellCanonBuild, lskel: lskel, invLabel: invLabel, payable: payable, fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NovaPurchaseIntel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1139,7 +1139,7 @@
     ev('pcost', { item: o.name || k, key: k, scope: 'receiving', apx: ap, by: by, from: cur == null ? T('غير مسجّل', 'Not recorded') : cur.toFixed(2), to: c.toFixed(2), field: T('سعر الشراء (الكتالوج)', 'Purchase price (catalog)'), why: inv ? T('استلام فاتورة ' + inv, 'received invoice ' + inv) : '' });
     return true;
   }
-  KIND.rcvcancel = ['إلغاء فاتورة استلام', 'Received invoice cancelled']; KIND.fresh = ['اعتماد طازج لحركة حساسة', 'Fresh approval for a sensitive action'];
+  KIND.crnote = ['إشعار دائن مورد (تالف/مرتجع)', 'Supplier credit note']; KIND.rcvcancel = ['إلغاء فاتورة استلام', 'Received invoice cancelled']; KIND.fresh = ['اعتماد طازج لحركة حساسة', 'Fresh approval for a sensitive action'];
   var RCPT = 'nova-rx-receipts-v1';
   function rcptRows() { try { var RO = w.NovaReceiptOperations, a = JSON.parse((RO && RO.readRaw ? RO.readRaw(localStorage, RCPT) : localStorage.getItem(RCPT)) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function rcptName(l) { try { return String(w.novaDispName ? w.novaDispName(l.name) : l.name) || l.code; } catch (e) { return l.name || l.code; } }
@@ -1216,7 +1216,27 @@
   }
   function __nxEdit(why) { try { w.__nxK.allowEdit(why, true); } catch (e) {} }
   Object.assign(w.__nxK, { pcostOf: pcostOf, pcostSet: pcostSet });
-  w.novaR90 = { removeSupplier: removeSupplier, reconcileSupplier: reconcileSupplier, newSupplier: newSupplier, costEntry: costEntry, cancelReceipt: cancelReceipt, cancelCheck: cancelCheck, shiftOk: shiftOk, fresh: function (o) { o = o || {}; o.fresh = true; return act63(o); } };
+  /* R99 (Nova c): a draft credit note (damaged / expired / returned boxes at receipt) posts to the supplier balance ONLY after the owner's fresh approval here — never automatically */
+  var CDK = 'novaSupplierCreditDraftsV1';
+  function creditDrafts() { var x = J(CDK, []); return Array.isArray(x) ? x : []; }
+  function creditDecide(o) { // o = {id, decision:'approve'|'reject'}
+    o = o || {}; var all = creditDrafts(), d = all.filter(function (x) { return x && x.id === o.id; })[0], ok2 = o.decision === 'approve';
+    var fail = function (code, msg) { return Promise.resolve({ ok: false, code: code, msg: msg }); };
+    if (!d) return fail('missing', T('مسودة الإشعار الدائن مش موجودة.', 'The draft credit note is missing.'));
+    if (d.status !== 'draft') return fail('done', T('المسودة دي اتقرّرت قبل كده (' + d.status + ').', 'Already decided.'));
+    var im = invMoveOf(d.receiptId); if (ok2 && (!im || im.reversed)) return fail('noinv', T('فاتورة المورد على الحساب مش موجودة أو اتعكست — مفيش حاجة تتخصم منها.', 'The supplier invoice is not on the account.'));
+    return act63({ scope: 'purch', fresh: true, title: ok2 ? T('اعتماد إشعار دائن للمورد', 'Approve supplier credit note') : T('رفض إشعار دائن للمورد', 'Reject supplier credit note'), msg: '«' + d.supplier + '» · ' + d.invoice + '\n' + d.items.map(function (x) { return x.name + ' × ' + x.qty; }).join('، ') + '\n' + (ok2 ? T('هيتخصم من رصيد المورد: ', 'Will reduce the balance by: ') : T('مش هيتخصم: ', 'Will not be deducted: ')) + Number(d.amount).toFixed(2) + T(' ج.م', ' EGP'), label: ok2 ? T('اعتمد الإشعار', 'Approve') : T('ارفض الإشعار', 'Reject'), noWhy: true }).then(function (a) {
+      if (!a) return { ok: false, code: 'declined', msg: T('ما اتقرّرش: الاعتماد اتلغى.', 'Not decided: approval declined.') };
+      var rows = creditDrafts(), cur = rows.filter(function (x) { return x && x.id === o.id; })[0]; if (!cur || cur.status !== 'draft') return { ok: false, code: 'done', msg: T('المسودة دي اتقرّرت قبل كده.', 'Already decided.') };
+      var bal0 = null, bal1 = null;
+      if (ok2) { try { var AC = w.NovaSupplierAccounts.createSupplierAccounts(localStorage, ACCT); bal0 = AC.balance(im.supplierId); AC.credit({ id: 'cn-' + cur.id, supplierId: im.supplierId, amount: cur.amount, ref: cur.invoice, reason: T('إشعار دائن معتمد — بضاعة تالفة/مرتجعة من فاتورة ', 'Approved credit note — damaged/returned goods on invoice ') + cur.invoice }); bal1 = AC.balance(im.supplierId); } catch (e) { return { ok: false, code: 'post', msg: T('تعذر تسجيل الإشعار على الحساب. المسودة زي ما هي.', 'Could not post. The draft is unchanged.') }; } }
+      cur.status = ok2 ? 'approved' : 'rejected'; cur.decidedAt = new Date().toISOString(); cur.by = who(); cur.ap = a.ap.n; if (ok2) { cur.balBefore = bal0; cur.balAfter = bal1; }
+      try { localStorage.setItem(CDK, JSON.stringify(rows)); } catch (e) { return { ok: false, code: 'save', msg: T('تعذر حفظ القرار.', 'Could not save.') }; }
+      ev('crnote', { item: (ok2 ? T('اعتماد إشعار دائن ', 'Approved credit note ') : T('رفض إشعار دائن ', 'Rejected credit note ')) + cur.invoice + ' — ' + cur.supplier, apx: a.ap, to: Number(cur.amount).toFixed(2), field: T('إشعار دائن مورد', 'Supplier credit note') });
+      return { ok: true, status: cur.status, amount: cur.amount, balBefore: bal0, balAfter: bal1, msg: ok2 ? T('اتعتمد الإشعار الدائن ' + Number(cur.amount).toFixed(2) + ' ج.م — رصيد المورد بقى ' + Number(bal1).toFixed(2), 'Credit note approved') : T('اترفضت المسودة — الرصيد زي ما هو.', 'Draft rejected.') };
+    });
+  }
+  w.novaR90 = { removeSupplier: removeSupplier, reconcileSupplier: reconcileSupplier, newSupplier: newSupplier, costEntry: costEntry, creditDecide: creditDecide, cancelReceipt: cancelReceipt, cancelCheck: cancelCheck, shiftOk: shiftOk, fresh: function (o) { o = o || {}; o.fresh = true; return act63(o); } };
 
   /* ---------- styles ---------- */
   var css = ''
