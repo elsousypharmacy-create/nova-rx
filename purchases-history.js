@@ -596,8 +596,12 @@
 
     function render() {
       var allItems = loadHistoryItems(storage);
-      var draftCount = allItems.filter(function (i) { return i.isDraft && !i.cancelled; }).length;
-      var diffCount = allItems.filter(function (i) { return i.hasDiff && !i.cancelled; }).length;
+      /* R101 (Nova): the chips and the side-rail counters come from ONE set — what the search and the dates leave (never the whole log next to a filtered list) */
+      var range0 = periodRange();
+      var scope = filterHistoryItems(allItems, state.query, 'all');
+      if (range0) scope = scope.filter(function (it) { return it.dateKey && it.dateKey >= range0[0] && it.dateKey <= range0[1]; });
+      var draftCount = scope.filter(function (i) { return i.isDraft && !i.cancelled; }).length;
+      var diffCount = scope.filter(function (i) { return i.hasDiff && !i.cancelled; }).length;
 
       // Reset filter if the active filter chip is no longer backed by data
       if (state.filter === 'draft' && draftCount === 0) state.filter = 'all';
@@ -657,6 +661,7 @@
                   '<h3>' + esc(item.supplier) + '</h3>' +
                   '<div class="amt">' + esc(item.totalFormatted) + '</div>' +
                   '<div class="no">فاتورة ' + esc(invL(item.invoice)) + '</div>' +
+                  (String(item.invoice || '') && invL(item.invoice) !== String(item.invoice) ? '<small class="pur-hist-raw" data-hist-raw>مسجّلة باسم ' + esc(String(item.invoice)) + '</small>' : '') +
                   '<div class="date">' + esc(item.dateFormatted) + '</div>' +
                   '<span class="st ' + stClass + '">' + esc(item.statusLabel) + '</span>' +
                   '<div class="pur-hist-who-row">' + esc(whoText(item.raw)) + (item.cancelled ? ' · سبب الإلغاء: ' + esc(item.cancelled.reason || '') : '') + '</div>' +
@@ -665,7 +670,7 @@
             }).join('') +
           '</div>'
         : '<div class="pur-history-no-match" role="status">' +
-            '<p>لا توجد فواتير مطابقة للبحث الحالي.</p>' +
+            '<p>' + (isCodeQuery(String(state.query || '').trim().toLocaleLowerCase()) ? 'مفيش فاتورة كودها «' + esc(String(state.query).trim()) + '» أو بيبدأ بالكود ده.' : 'لا توجد فواتير مطابقة للبحث الحالي.') + '</p>' +
           '</div>';
 
       // PUR-UNIFY (owner 2026-11-29): same frame as «استلام» — invoices on the right, search/filters/totals in the left rail
@@ -694,7 +699,7 @@
             '<div class="row"><span>الفواتير</span><b>' + filtered.filter(function (it) { return !it.cancelled; }).length + '</b></div>' +
             (filtered.some(function (it) { return it.cancelled; }) ? '<div class="row pur-hist-cxrow"><span>ملغية (مش محسوبة)</span><b>' + filtered.filter(function (it) { return it.cancelled; }).length + '</b></div>' : '') +
             '<div class="row"><span>الموردين</span><b>' + Object.keys(supCount).length + '</b></div>' +
-            '<div class="row"><span>فيها فرق</span><b>' + filtered.filter(function (it) { return it.hasDiff && !it.cancelled; }).length + '</b></div>' +
+            '<div class="row" data-hist-diff-row><span>فيها فرق</span><b>' + diffCount + '</b></div>' +
           '</div>' +
           '</aside>' +
         '</section>';

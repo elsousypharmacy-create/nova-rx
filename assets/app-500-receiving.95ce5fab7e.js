@@ -34,7 +34,7 @@ function lastBuy(l, sup) {
 var best = null, same = null;
 try {
 receipts().forEach(function (r) {
-if (r.cancelled || r.pending || /test|تجريب/i.test(String(r.supplier || ''))) return;
+if (r.cancelled || r.pending || /test|تجريب|[اإأآ]ختبار/i.test(String(r.supplier || ''))) return;
 (r.lines || []).forEach(function (x) {
 var hit = (l.key && x.key === l.key) || (l.code && x.code && x.code === l.code) || (l.name && normN(x.name) === normN(l.name)); if (!hit) return;
 var c = Number(x.invoiceCost != null ? x.invoiceCost : x.cost); if (!(c > 0)) return;

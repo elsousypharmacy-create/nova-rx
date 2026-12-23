@@ -140,12 +140,12 @@
   }
 
   /* ---------- local purchase history (saved receipts) ---------- */
-  function isTestSupplier(n) { return /test|تجريب/i.test(String(n == null ? '' : n)); } /* R100 (Nova): a TEST / «تجريبي» supplier never feeds «last purchase», the compare or «other suppliers» */
-  function buysIndex(receipts, opt) { /* opt.cancelledOnly → the CANCELLED invoices only (to say how many were left out) */
-    var all = [], co = !!(opt && opt.cancelledOnly);
+  function isTestSupplier(n) { return /test|تجريب|[اإأآ]ختبار/i.test(String(n == null ? '' : n)); } /* R101 (Nova): a name holding test / تجريب / اختبار (any case, any alef) is a test supplier; R100 (Nova): a TEST / «تجريبي» supplier never feeds «last purchase», the compare or «other suppliers» */
+  function buysIndex(receipts, opt) { /* opt.cancelledOnly → the CANCELLED invoices only (to say how many were left out); opt.testOnly → the TEST suppliers' live invoices only (same reason) */
+    var all = [], co = !!(opt && opt.cancelledOnly), to = !!(opt && opt.testOnly);
     (Array.isArray(receipts) ? receipts : []).forEach(function (r) {
       if (!r || r.pending || !!r.cancelled !== co || !Array.isArray(r.lines)) return;
-      if (!co && isTestSupplier(r.supplier)) return;
+      if (!co && isTestSupplier(r.supplier) !== to) return;
       var ts = Date.parse(r.at || r.date || '') || 0, date = r.date || (ts ? new Date(ts).toISOString().slice(0, 10) : '');
       r.lines.forEach(function (l) {
         if (!l) return; var c = num(l.invoiceCost != null ? l.invoiceCost : l.cost); if (c === null || !(c > 0)) return;
@@ -171,6 +171,14 @@
     var gross = r2(p * q), paid = r2(gross * (1 - d / 100)), got = q + b;
     return { gross: gross, paid: paid, boxes: got, eff: got > 0 && p > 0 ? r2(paid / got) : null, known: p > 0 };
   }
+  function econText(l, opt) { /* R101: ONE wording of a line's net economics for the card, the draft, WhatsApp, print and the compare rows. opt.prices === false keeps the boxes + bonus and drops every price/discount/money figure */
+    var q = Math.max(0, num(l.qty) || 0), b = Math.max(0, Math.floor(num(l.bonus) || 0)), d = Math.min(100, Math.max(0, num(l.discPct) || 0)), n = lineNet(l), boxes = q + b;
+    var out = boxes + ' علبة' + (b > 0 ? ' (' + q + ' + ' + b + ' بونص)' : '');
+    if (opt && opt.prices === false) return out;
+    if (d > 0) out += ' · خصم ' + d + '%';
+    if (n.known) out += ' · صافي ' + n.paid.toFixed(2) + ' ج.م' + (n.eff !== null && (d > 0 || b > 0) ? ' · فعلي ' + n.eff.toFixed(2) + ' ج.م للعلبة' : '');
+    return out;
+  }
   function orderNet(lines, orderDiscPct) {
     var gross = 0, afterLine = 0, unknown = 0;
     lines.forEach(function (l) { var n = lineNet(l); if (!n.known) { unknown++; return; } gross += n.gross; afterLine += n.paid; });
@@ -192,6 +200,6 @@
   }
   function waLink(text, phone) { var p = String(phone || '').replace(/[^\d]/g, ''); return 'https://wa.me/' + (p ? p : '') + '?text=' + encodeURIComponent(text); }
 
-  var api = { reconcile: reconcile, setCanon: setCanon, isTestSupplier: isTestSupplier, byPrice: byPrice, displayName: displayName, spellCanonBuild: spellCanonBuild, lskel: lskel, invLabel: invLabel, payable: payable, fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
+  var api = { reconcile: reconcile, setCanon: setCanon, isTestSupplier: isTestSupplier, byPrice: byPrice, displayName: displayName, spellCanonBuild: spellCanonBuild, lskel: lskel, invLabel: invLabel, payable: payable, fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, econText: econText, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NovaPurchaseIntel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

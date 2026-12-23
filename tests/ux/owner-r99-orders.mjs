@@ -244,7 +244,7 @@ await sec(0, 'C1-order-text', async () => {
   atk(0, '2 the order rows show clean names even when the stored name carries a code / dot (' + nm.join(' / ') + ')', nm.length >= 2 && !nm.some(x => /JHCGH|\.$/.test(x.trim())), JSON.stringify(nm));
   await keepOnly('كونجيستال 10|ديكونجيستيل'); await fclick('#prepareOrderBtn'); await sleep(1500); await frShot('r99-prep'); M('prep state', await inF(() => JSON.stringify({ dlg: [...document.querySelectorAll('dialog[open]')].map(d => d.id), btn: (document.getElementById('prepareOrderBtn') || {}).disabled, txt: (document.querySelector('dialog[open]') || { innerText: '' }).innerText.replace(/\s+/g, ' ').slice(0, 300) })));
   await inF(() => { window.open = u => { window.__opened = u; return null; }; });
-  await fclick('#waLocalDraft'); await sleep(500);
+  await fclick('#waGenericDraft'); await sleep(500);
   const wa = await inF(() => window.__lastWa || null); M('whatsapp', JSON.stringify(wa && wa.text));
   atk(0, '2 the WhatsApp order text has no machine code, no trailing dot, no CANCEL', !!wa && !/JHCGH|CANCEL/i.test(wa.text) && !/[ء-ي]\.\s*(×|\n|$)/.test(wa.text) && /ديكونجيستيل 12 تحميلة(?!\.)/.test(wa.text), JSON.stringify(wa && wa.text));
   await fclick('#printLocalDraft'); await sleep(1300);

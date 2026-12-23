@@ -1282,7 +1282,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb100r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb101r1218');
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
   (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } /* R82: the embedded receiving frame has no stamp (it sat on «استلام الفاتورة») */ var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
@@ -1500,15 +1500,8 @@
     if (inp) { inp.focus(); if (inp.select) inp.select(); }
   }, true);
   /* the search list: under the last row and the end of the rows, never over a cell; the rows stay clickable */
-  function placeSug() {
-    var sug = $('rcvScanSug'), scan = $('rcvScan'); if (!sug || !scan) return;
-    if (sug.hidden) { if (sug.style.position === 'fixed') ['position', 'top', 'left', 'width', 'maxHeight', 'overflowY', 'insetInline'].forEach(function (k) { sug.style[k] = ''; }); return; }
-    var sr = scan.getBoundingClientRect(), box = $('rcvLines'), g = (box && box.parentNode ? box.parentNode : d.body).getBoundingClientRect(), ls = d.querySelectorAll('#rcvLines .rcv-line');
-    var top = sr.bottom + 4; if (ls.length) top = Math.max(top, ls[ls.length - 1].getBoundingClientRect().bottom + 4);
-    { var ut = $('nxRcvUndo'); if (ut && !ut.hidden) top = Math.max(top, ut.getBoundingClientRect().bottom + 6); } /* R88: a list opens UNDER the live undo toast */
-    top = Math.min(top, Math.max(sr.bottom + 4, w.innerHeight - 140));
-    var left = Math.max(8, Math.round(g.left + 14)), width = Math.max(320, Math.round(Math.min(g.width, w.innerWidth - left - 296) - 14));
-    var s = sug.style; s.position = 'fixed'; s.insetInline = 'auto'; s.left = left + 'px'; s.top = Math.round(top) + 'px'; s.width = Math.min(width, 900) + 'px'; s.maxHeight = Math.max(132, w.innerHeight - top - 10) + 'px'; s.overflowY = 'auto';
+  function placeSug() { /* R101 (Nova): the list is DOCKED to the search box, in the page flow (CSS) — never fixed, so it covers no table, total, button or review text */
+    var sug = $('rcvScanSug'); if (sug && sug.style.position) ['position', 'top', 'left', 'width', 'maxHeight', 'overflowY', 'insetInline'].forEach(function (k) { sug.style[k] = ''; });
   }
   function wire() {
     var sug = $('rcvScanSug'); if (!sug || sug.getAttribute('data-r87')) return; sug.setAttribute('data-r87', '1');
@@ -1620,7 +1613,7 @@
     mine = true;
     b.forEach(function (x, i) {
       x.classList.toggle('nx-on', i === act);
-      var t = x.querySelector('.nx-enter'); if (i === act) { if (!t) { t = d.createElement('span'); t.className = 'nx-enter'; t.setAttribute('aria-hidden', 'true'); x.appendChild(t); } t.textContent = '↵ Enter يضيفه'; } else if (t) t.remove();
+      var t = x.querySelector('.nx-enter'); if (t) t.remove(); /* R101: ONE Enter hint — the guide line under the rows */
     });
     var h = s.querySelector('.nx-hint'); if (!h) { h = d.createElement('div'); h.className = 'nx-hint'; s.appendChild(h); }
     h.textContent = '↑ ↓ للاختيار · Enter يضيفه بكمية 1 · Esc يقفل';

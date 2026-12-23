@@ -122,4 +122,17 @@ ck('reconcile price difference line: «اتطلب 7.77 واستلمت 7.00»; no
 ck('reconcile with nothing damaged and everything arrived: remaining 0, no credit line', (() => { const r = I.reconcile({ ordered: 4, sound: 4, damaged: 0, price: 5 }); return r.remaining === 0 && r.credit === 0 && !/إشعار/.test(r.money) && !/\(/.test(r.line.split('الباقي للاستلام')[1] || ''); })());
 ck('reconcile honours explicit owed / credit amounts (invoice totals) over price × boxes', I.reconcile({ ordered: 4, sound: 2, damaged: 1, owed: 22.5, credit: 7.5 }).after === 15);
 
+/* R101: wider test-supplier rule, test-only index, one net-economics sentence for every face */
+ck('isTestSupplier: «مورد اختبار R90», «مورد تجريب الفرع», «TEST Pharma», «أختبار» are test suppliers; real names are not', I.isTestSupplier('مورد اختبار R90') && I.isTestSupplier('مورد اختبار R92 صفر') && I.isTestSupplier('مورد تجريب الفرع') && I.isTestSupplier('TEST Pharma') && !I.isTestSupplier('أوميت') && !I.isTestSupplier('مورد النور') && !I.isTestSupplier('فارما أوفرسيز'));
+const tr = [
+  { id: 'a', at: '2026-12-20', supplier: 'أوميت', invoice: 'A1', lines: [{ name: 'كونجيستال 10 حبة', key: 'k1', qty: 2, cost: 5, invoiceCost: 5 }] },
+  { id: 'b', at: '2026-12-23', supplier: 'مورد اختبار R90', invoice: 'T1', lines: [{ name: 'كونجيستال 10 حبة', key: 'k1', qty: 3, cost: 1.5, invoiceCost: 1.5 }] },
+  { id: 'c', at: '2026-12-22', supplier: 'مورد اختبار R92 صفر', invoice: 'T2', lines: [{ name: 'كونجيستال 10 حبة', key: 'k1', qty: 3, cost: 0.5, invoiceCost: 0.5 }] }
+];
+const tb = I.buysFor(I.buysIndex(tr), { key: 'k1', name: 'كونجيستال 10 حبة' }), tt = I.buysFor(I.buysIndex(tr, { testOnly: true }), { key: 'k1', name: 'كونجيستال 10 حبة' });
+ck('buysIndex excludes «اختبار» suppliers (only أوميت 5.00 stays); {testOnly} lists exactly the two excluded suppliers', tb.length === 1 && tb[0].supplier === 'أوميت' && tb[0].price === 5 && tt.length === 2 && tt.every(x => /اختبار/.test(x.supplier)), JSON.stringify([tb, tt]));
+ck('econText: 4 boxes + 1 bonus, 10% discount → «5 علبة (4 + 1 بونص) · خصم 10% · صافي 25.20 ج.م · فعلي 5.04 ج.م للعلبة»', I.econText({ price: 7, qty: 4, discPct: 10, bonus: 1 }) === '5 علبة (4 + 1 بونص) · خصم 10% · صافي 25.20 ج.م · فعلي 5.04 ج.م للعلبة', I.econText({ price: 7, qty: 4, discPct: 10, bonus: 1 }));
+ck('econText {prices:false}: quantity and bonus only — no price, discount, net or effective figure', I.econText({ price: 7, qty: 4, discPct: 10, bonus: 1 }, { prices: false }) === '5 علبة (4 + 1 بونص)', I.econText({ price: 7, qty: 4, discPct: 10, bonus: 1 }, { prices: false }));
+ck('econText for a plain line: boxes and the plain total only (3 × 7 = 21.00) — no invented discount or bonus', I.econText({ price: 7, qty: 3 }) === '3 علبة · صافي 21.00 ج.م', I.econText({ price: 7, qty: 3 }));
+
 console.log(fail ? 'FAIL ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);

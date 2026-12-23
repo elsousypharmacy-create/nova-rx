@@ -176,6 +176,7 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
             <span class="spin" aria-hidden="true"></span>
             <span>جارٍ تحميل النواقص من مخزون الصيدلية…</span>
           </div>
+          <div class="pur-skel" aria-hidden="true" data-pur-skel><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
 
         <!-- Needs table (WIDE) / compact cards (PHONE) -->
@@ -304,12 +305,17 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
     <label class="needs-wa-prices"><input type="checkbox" id="waShowPrices" checked> إظهار الأسعار للمورد <small>(لو قفلتها، الواتساب بيروح من غير أسعار ولا إجمالي)</small></label>
     <p id="localDraftStatus" role="status" class="hint"></p>
     <p id="waTargetNote" class="hint" data-wa-note></p>
+    <div id="waAddPhone" class="needs-wa-addphone" hidden data-wa-addphone>
+      <label for="waPhoneInput">رقم واتساب <b id="waPhoneSup"></b></label>
+      <input id="waPhoneInput" type="tel" inputmode="tel" dir="ltr" autocomplete="off" placeholder="01XXXXXXXXX">
+      <button type="button" id="waPhoneSave" class="secondary">احفظ الرقم في بيانات المورد</button>
+    </div>
   </div>
   <div class="dialog-actions">
     <button type="button" id="printLocalDraft" class="secondary">طباعة</button>
     <button type="button" id="exportLocalDraft" class="secondary">تصدير</button>
     <button type="button" id="waLocalDraft" class="secondary">واتساب</button>
-    <button type="button" id="waGenericDraft" class="secondary" title="مشاركة عامة من غير رقم محدد">مشاركة عامة</button>
+    <button type="button" id="waGenericDraft" class="secondary" title="مشاركة عامة من غير رقم محدد — مش إرسال للمورد">مشاركة عامة</button>
     <button type="button" id="copyLocalDraft" class="secondary">نسخ القائمة</button>
     <button type="button" id="viewAllDrafts" class="secondary">عرض المسودات</button>
     <button type="button" id="closeLocalDraftOk" class="primary">تم</button>

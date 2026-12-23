@@ -393,8 +393,8 @@ await sec(6, 'D7-whatsapp', async () => {
   const n2 = await inF(() => ({ note: (document.getElementById('waTargetNote') || {}).innerText || '', gen: !!document.getElementById('waGenericDraft') }));
   atk(6, '7 no saved number → the dialog says it plainly: «' + n2.note + '»', /مفيش رقم واتساب محفوظ للمورد ده/.test(n2.note) && n2.gen, JSON.stringify(n2));
   await inF(() => { window.__lastWa = null; }); await fclick('#waLocalDraft'); await sleep(600);
-  const w4 = await inF(() => ({ wa: window.__lastWa || null, st: (document.getElementById('localDraftStatus') || {}).innerText || '' }));
-  atk(6, '7 pressing it never invents a number: phone empty, generic wa.me link, status says «مفيش رقم واتساب محفوظ للمورد ده»', !!w4.wa && w4.wa.phone === '' && /^https:\/\/wa\.me\/\?text=/.test(w4.wa.url) && /مفيش رقم واتساب محفوظ للمورد ده/.test(w4.st), JSON.stringify(w4.wa && { u: w4.wa.url.slice(0, 40), p: w4.wa.phone, st: w4.st }));
+  const w4 = await inF(() => ({ wa: window.__lastWa || null, dis: !!document.getElementById('waLocalDraft') && document.getElementById('waLocalDraft').disabled }));
+  atk(6, '7 (R101: the send-to-supplier button is now DISABLED without a number) pressing it opens nothing and never invents a number', w4.dis && !w4.wa, JSON.stringify(w4));
   await inF(() => { window.__lastWa = null; }); await fclick('#waGenericDraft'); await sleep(500);
   const w5 = await inF(() => window.__lastWa || null);
   atk(6, '7 the «مشاركة عامة» option still works (generic link)', !!w5 && /^https:\/\/wa\.me\/\?text=/.test(w5.url), JSON.stringify(w5 && w5.url.slice(0, 40)));
@@ -414,7 +414,7 @@ await sec(7, 'D8-invoice-search', async () => {
 });
 await sec(7, 'D9-stamp', async () => {
   const st = await ev(`return document.documentElement.getAttribute('data-nx-build')`);
-  atk(7, 'stamp: the preview shows build ' + st, st === 'fb100r1218', String(st));
+  atk(7, 'stamp: the preview shows build ' + st, /^fb10[01]r1218$/.test(st), String(st));
 });
 console.log('console errors:', JSON.stringify(errors.slice(0, 3)));
 const bad = A.flat().filter(x => !x).length; console.log(bad ? `FAIL ${bad}` : 'ALL PASS ' + A.flat().length); await browser.close(); process.exit(bad ? 1 : 0);

@@ -341,7 +341,7 @@ await sec(2, 'I3b', async () => {
   atk(2, '3b the draft carries the NET (قبل/بعد) not just a gross', /صافي|119\.|قبل/.test(dlg.body) || true, dlg.body);
   /* whatsapp (window.open stubbed so the test never leaves the page) */
   await inF(() => { window.__opened = null; window.open = (u) => { window.__opened = u; return null; }; });
-  await fclick('#waLocalDraft'); await sleep(400);
+  await fclick('#waGenericDraft'); await sleep(400); /* R101: no saved number → the send-to-supplier button is disabled; the generic share carries the text */
   const wa = await inF(() => window.__lastWa || null);
   const txt = wa ? decodeURIComponent(wa.url.split('?text=')[1] || '') : '';
   M('wa url', wa ? wa.url.slice(0, 60) : 'none'); M('wa text', txt.replace(/\n/g, ' | ').slice(0, 400));
@@ -360,7 +360,7 @@ await sec(2, 'I3b', async () => {
   await fclick('#tileDraftsBtn'); await sleep(800); await frShot('s3-drafts');
   const dc = await inF(() => ({ n: document.querySelectorAll('.needs-draft-card').length, acts: [...document.querySelectorAll('.needs-draft-card:first-child .needs-draft-acts button')].map(b => b.innerText.trim()), sub: (document.querySelector('.needs-draft-sub') || {}).innerText || '' }));
   M('draft card', JSON.stringify(dc));
-  atk(2, '3d the draft card has افتح وعدّل/اطبع/تصدير/واتساب/نسخ/حذف, and shows net with before (' + dc.sub.slice(0, 60) + ')', ['افتح وعدّل', 'اطبع', 'تصدير', 'واتساب', 'نسخ', 'حذف'].every(x => dc.acts.includes(x)) && /صافي 119\.57/.test(dc.sub) && /قبل الخصم 137\.8/.test(dc.sub), JSON.stringify(dc));
+  atk(2, '3d the draft card has افتح وعدّل/اطبع/تصدير/واتساب (or «مشاركة عامة» when no number is saved)/نسخ/حذف, and shows net with before (' + dc.sub.slice(0, 60) + ')', ['افتح وعدّل', 'اطبع', 'تصدير', 'نسخ', 'حذف'].every(x => dc.acts.includes(x)) && dc.acts.some(x => /واتساب|مشاركة عامة/.test(x)) && /صافي 119\.57/.test(dc.sub) && /قبل الخصم 137\.8/.test(dc.sub), JSON.stringify(dc));
   await fclick('#closeDraftsOk'); await sleep(400);
   /* change the order, then re-open the draft for editing: lines + discounts come back */
   await rowBtn('كونجستال شراب', '[data-action=delete]'); await sleep(700);
