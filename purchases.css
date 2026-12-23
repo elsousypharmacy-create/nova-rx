@@ -1825,3 +1825,28 @@ html[data-nx-page=purchases] .pur-hist-empty p:not(#nx0):not(#nx1),html[data-nx-
 /* 4. the list is never taller than what is left of the screen, and its guide line stays on the screen (sticky at the bottom of the list) */
 html[data-nx-page=purchases] .needs-dd-hint:not(#nx0):not(#nx1){position:sticky;bottom:0;z-index:1}
 html[data-nova-theme=light][data-nx-page=purchases] .needs-dd-hint:not(#nx0):not(#nx1){background:#f5f5f7!important}
+
+/* R90 (owner member): stop / warn dialog before an order is prepared, the typed-quantity rejection line, who prepared a draft */
+dialog.needs-ord-gate{border:2px solid #d97706;border-radius:14px;padding:18px 20px;max-width:560px;width:calc(100% - 40px);font:600 15px/1.6 Cairo,sans-serif;color:#1f2937;background:#fff;direction:rtl}
+dialog.needs-ord-gate::backdrop{background:rgba(15,23,42,.55)}
+dialog.needs-ord-gate h3{margin:0 0 8px;font:800 18px/1.4 Cairo,sans-serif;color:#8a4b00}
+dialog.needs-ord-gate ul{margin:0 0 14px;padding-inline-start:20px}
+dialog.needs-ord-gate li{margin:4px 0}
+.needs-ord-acts{display:flex;gap:10px;justify-content:flex-start}
+.needs-ord-acts button{min-height:44px;min-width:110px;padding:0 16px;border-radius:10px;border:1px solid #0f766e;background:#0f766e;color:#fff;font:800 15px Cairo,sans-serif;cursor:pointer}
+.needs-ord-acts button.secondary{background:#fff;color:#0f766e}
+.needs-qty-msg{margin:8px 14px;padding:10px 14px;border:1px solid #d97706;border-radius:10px;background:#fff7ed;color:#7c3a00;font:700 14px/1.5 Cairo,sans-serif}
+.needs-qty-msg[hidden]{display:none}
+.needs-draft-who{font:600 14px/1.5 Cairo,sans-serif;color:#374151}
+/* R90: who received / approved / when under each invoice, the cancelled status, and the cancel box in the details */
+html[data-nx-page=purchases] .pur-hist-ws .pur-hist-card.inv:not(#nx0){grid-template-areas:"sup date st amt" "no date st amt" "who who who who"}
+html body .pur-hist-ws .pur-hist-card.inv .pur-hist-who-row{grid-area:who;font:600 14px/1.4 Cairo,sans-serif;color:#4b5563}
+html body .pur-hist-ws .pur-hist-card.inv .st.st-cancel:not(#nx0){color:#b91c1c;font-weight:800}
+.pur-hist-who{margin:0 0 8px;font:700 14px/1.5 Cairo,sans-serif;color:#374151}
+.pur-hist-cancelled{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:10px 12px;border:1px solid #b91c1c;border-radius:10px;background:#fef2f2;color:#7f1d1d;font:700 14px/1.5 Cairo,sans-serif}
+.pur-hist-cancel-box{display:inline-flex;gap:8px;align-items:center;flex:1 1 auto}
+.pur-hist-cancel-why{flex:1 1 220px;min-height:44px;padding:0 10px;border:1px solid #9ca3af;border-radius:10px;font:600 14px Cairo,sans-serif}
+.pur-hist-cancel-btn{border-color:#b91c1c!important;color:#b91c1c!important}
+.pur-hist-cancel-msg{flex-basis:100%;font:700 14px/1.5 Cairo,sans-serif;white-space:pre-line}
+.pur-hist-cancel-msg.bad{color:#b91c1c}.pur-hist-cancel-msg.ok{color:#166534}
+.pur-hist-dlg-foot{flex-wrap:wrap}

@@ -1356,9 +1356,37 @@ function syncLocalPurchaseOrders(draft) {
     return ids;
   } catch (e) { return draft.poIds || []; }
 }
-function prepareLocalOrder() {
+/* R90 (owner member): who prepared the draft and who approved the page, a stop for no open shift, and a stop/warn dialog before an order is prepared */
+function parentWin() { try { return window.parent && window.parent !== window ? window.parent : window; } catch { return window; } }
+function whoNow() { try { const p = parentWin(); return String(p.novaWho ? p.novaWho() : ''); } catch { return ''; } }
+function approverNow() { try { const K = parentWin().__nxK; const a = K && K.apOf ? K.apOf('purch') : null; return a && a.n ? String(a.n) : ''; } catch { return ''; } }
+function shiftStop() { try { const p = parentWin(), r = p.novaShiftReady ? p.novaShiftReady() : null; return r && !r.ok ? 'مفيش وردية مفتوحة باسم الكاشير: افتح الوردية الأول وبعدين نفّذ الحركة (طلب أو استلام أو تعديل مخزون).' : ''; } catch { return ''; } }
+function gateDialog(title, lines, okLabel) { /* okLabel null = a stop (one «تمام» button); otherwise «ارجع» + okLabel → Promise<boolean> */
+  return new Promise(res => {
+    const dlg = document.createElement('dialog'); dlg.id = 'nxOrdGate'; dlg.className = 'needs-ord-gate'; dlg.setAttribute('role', 'alertdialog');
+    dlg.innerHTML = `<h3>${esc(title)}</h3><ul>${lines.map(l => `<li dir="auto">${esc(l)}</li>`).join('')}</ul><div class="needs-ord-acts">${okLabel ? `<button type="button" class="secondary" data-g="no">ارجع وعدّل</button><button type="button" data-g="ok">${esc(okLabel)}</button>` : '<button type="button" data-g="no">تمام، فهمت</button>'}</div>`;
+    document.body.appendChild(dlg);
+    const done = v => { try { dlg.close(); } catch { /* closed */ } dlg.remove(); res(v); };
+    dlg.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) done(b.dataset.g === 'ok'); });
+    dlg.addEventListener('cancel', e => { e.preventDefault(); done(false); });
+    dlg.showModal(); const f = dlg.querySelector('[data-g="no"]'); if (f) f.focus();
+  });
+}
+async function orderChecks(active) { /* → true = go on. A stop (no shift / an item with no price) or a warning (huge quantity / huge total) that the cashier has to answer */
+  const sh = shiftStop(); if (sh) { await gateDialog('مش هينفع تجهّز الطلب دلوقتي', [sh], null); return false; }
+  const nop = active.filter(i => itemPriceNumber(i) === null);
+  if (nop.length) { await gateDialog('في أصناف من غير سعر — الطلب موقوف', nop.map(i => `«${i.name}» × ${fmt(i.qty)} من غير سعر شراء. احذف الصنف أو سجّل له سعر (من استلام فاتورة) وبعدين جهّز.`), null); return false; }
+  const BIG_Q = 100, BIG_T = 10000, warn = [];
+  active.forEach(i => { const q = Number(i.qty) || 0, p = itemPriceNumber(i) || 0; if (q > BIG_Q) warn.push(`«${i.name}»: كمية ${fmt(q)} علبة (أكتر من ${fmt(BIG_Q)}) — إجماليها ${fmtMoney(q * p)} ج.م`); });
+  const tot = active.reduce((a, i) => a + (itemPriceNumber(i) || 0) * (Number(i.qty) || 0), 0);
+  if (tot > BIG_T) warn.push(`إجمالي الطلب ${fmtMoney(tot)} ج.م (أكتر من ${fmt(BIG_T)} ج.م)`);
+  if (warn.length) return gateDialog('الطلب كبير على غير العادة — اتأكد قبل ما تجهّزه', warn, 'أيوه، جهّز الطلب');
+  return true;
+}
+async function prepareLocalOrder() {
   const active = items.filter(i => !i.issue && Number(i.qty) > 0);
   if (!active.length) return;
+  if (!(await orderChecks(active))) return;
   const groups = groupCart(active);
   const totalQty = active.reduce((s, i) => s + (Number(i.qty) || 0), 0);
   const unknownCost = active.filter(i => itemPriceNumber(i) === null).length;
@@ -1371,6 +1399,7 @@ function prepareLocalOrder() {
     version: 2,
     id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : 'draft-' + Date.now(),
     savedAt: new Date().toISOString(),
+    by: whoNow(), ap: approverNow(), /* R90: who prepared it, who approved the page, and when (savedAt) */
     state: 'local-draft',
     days: prefs.days,
     level: prefs.level,
@@ -1399,7 +1428,7 @@ function prepareLocalOrder() {
     const cur = list[0];
     if (cur && cur.state === 'local-draft') {
       const curSig = (cur.items || []).map(l => (l.key || l.code || l.name) + ':' + l.qty).sort().join('|');
-      if (curSig === sig) { sameDraft = true; draft.id = cur.id; draft.savedAt = cur.savedAt; draft.poIds = cur.poIds || []; }
+      if (curSig === sig) { sameDraft = true; draft.id = cur.id; draft.savedAt = cur.savedAt; draft.by = cur.by || draft.by; draft.ap = cur.ap || draft.ap; draft.poIds = cur.poIds || []; }
       else { editedDraft = true; draft.id = cur.id; draft.poIds = cur.poIds || []; }
     }
     draft.poIds = syncLocalPurchaseOrders(draft);
@@ -1422,7 +1451,7 @@ function prepareLocalOrder() {
       + `</div>`
       + `<ul class="needs-draft-lines">${draft.items.map(l => `<li><span dir="auto">${esc(l.name)}</span><b>× ${fmt(l.qty)}</b><small>${esc(l.supplier !== '—' ? l.supplier : '')}${l.price !== null ? ' · ' + fmtMoney(l.price) + ' ج.م' : ''}</small></li>`).join('')}</ul>`;
   }
-  if ($('localDraftStatus')) $('localDraftStatus').textContent = (sameDraft ? 'مفيش تغيير عن آخر مسودة. ' : 'اتحفظت المسودة على الجهاز. ') + ((draft.poIds || []).length ? 'اتسجّلت في «أوامر الشراء» بحالة «مسودة» — مفيش حاجة اتبعتت للمورد.' : '');
+  if ($('localDraftStatus')) $('localDraftStatus').textContent = (sameDraft ? 'مفيش تغيير عن آخر مسودة. ' : 'اتحفظت المسودة على الجهاز. ') + ((draft.poIds || []).length ? 'اتسجّلت في «أوامر الشراء» بحالة «مسودة» — مفيش حاجة اتبعتت للمورد.' : '') + ' ' + ['جهّزها: ' + (draft.by || 'غير مسجّل'), draft.ap ? 'اعتمد الشاشة: ' + draft.ap : '', new Date(draft.savedAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })].filter(Boolean).join(' · ');
   if ($('localDraftDialog') && !$('localDraftDialog').open) $('localDraftDialog').showModal();
 }
 
@@ -1446,6 +1475,7 @@ function renderDraftsDialog() {
     const old = age >= 7;
     return `<article class="needs-draft-card" data-draft-idx="${idx}"${old ? ' data-draft-old="1"' : ''}>`
       + `<div class="needs-draft-top"><b>مسودة #${fmt(list.length - idx)} · ${fmt(cnt)} صنف</b><small>${esc(when)}</small></div>`
+      + `<div class="needs-draft-who">${d.by ? 'جهّزها: ' + esc(d.by) : 'جهّزها: غير مسجّل'}${d.ap ? ' · اعتمد الشاشة: ' + esc(d.ap) : ''}${when ? ' · ' + esc(when) : ''}</div>`
       + `<div class="needs-draft-names" dir="auto">${nm || 'بدون أصناف'}</div>`
       + `<div class="needs-draft-sub">${fmt(qty)} علبة${est && est > 0 ? ` · ${fmtMoney(est)} ج.م` : ' · تكلفة غير معروفة'}${old ? ` · <b class="needs-draft-old">قديمة (${fmt(age)} يوم)</b>` : ''} · مسودة محلية</div>`
       + `<div class="needs-draft-acts">`
@@ -1994,7 +2024,12 @@ function showTab(name, { push = true, focus = false } = {}) {
   window.addEventListener('resize', fitSoon); window.addEventListener('resize', () => fitWrap());
   const paintRecap = active => {
     if (!recapEl) return;
-    if (!items.length) { recapEl.hidden = true; return; }
+    if (!items.length) { /* R90: an empty order shows zeros in the same moment (never the numbers of the last order) */
+      recapEl.innerHTML = '<div class="nr-tiles"><div><b>0</b><span>صنف</span></div><div><b>0</b><span>علبة</span></div><div><b>—</b><span>ج.م تكلفة تقديرية</span></div></div>'
+        + '<div class="nr-sec"><h3>الطلب هيتقسم على</h3><ul class="nr-sup"><li class="more"><b>—</b></li></ul></div>'
+        + '<div class="nr-sec"><h3>قبل ما تجهّز</h3><ul class="nr-chk"><li class="warn">ضيف صنف الأول</li></ul></div>';
+      recapEl.hidden = false; fitSoon(); fitWrap(); return;
+    }
     const boxes = active.reduce((a, i) => a + (Number(i.qty) || 0), 0);
     const cost = active.reduce((a, i) => { const p = itemPriceNumber(i); return a + (p !== null ? p * (Number(i.qty) || 0) : 0); }, 0);
     const by = new Map();
@@ -2017,6 +2052,7 @@ function showTab(name, { push = true, focus = false } = {}) {
   };
   const sync = () => {
     const active = items.filter(i => !i.issue && Number(i.qty) > 0);
+    try { placeUndoToast(); } catch { /* R90: a row added while the undo toast is up pushes the toast below it — it never sits over the new row's buttons */ }
     paintRecap(active);
     if (endEl) { if (items.length) { endEl.textContent = 'تمام — ده كل الطلب (' + fmt(items.length) + ' صنف). جهّزه من الزر الأخضر على اليمين.'; endEl.hidden = false; if (!$('needsKeys')) { const k = document.createElement('p'); k.id = 'needsKeys'; k.className = 'nr-keys'; k.textContent = 'Enter في البحث يضيف الصنف على طول · الصنف اللي رصيده صفر أو مالوش سعر: Enter ينبّه الأول والتاني يضيفه · Ctrl+Z يرجّع آخر حذف · Esc يقفل القائمة'; endEl.after(k); } const kk = $('needsKeys'); if (kk) kk.hidden = false; fitWrap(); } else { endEl.hidden = true; const kk = $('needsKeys'); if (kk) kk.hidden = true; } }
     if (why) {
@@ -2322,6 +2358,12 @@ if ($('rows')) {
   });
 }
 
+function qtyReject(item, raw) {
+  const t = normSearch(String(raw || '')).trim(), neg = /^-/.test(t) || /^[−–]/.test(String(raw || '').trim());
+  const msg = !t ? 'الكمية فاضية — اتحفظت الكمية القديمة (' + fmt(item.qty) + ').' : neg ? 'الكمية ما تبقاش سالب: «' + String(raw).trim() + '» مرفوضة — فضلت ' + fmt(item.qty) + ' علبة لـ «' + item.name + '».' : t === '0' ? 'الكمية صفر مرفوضة — فضلت ' + fmt(item.qty) + ' علبة لـ «' + item.name + '». لو عايز تشيل الصنف اضغط الحذف.' : 'قيمة الكمية «' + String(raw).trim() + '» مش مقبولة (أرقام صحيحة من 1 لـ 9999) — فضلت ' + fmt(item.qty) + ' علبة لـ «' + item.name + '».';
+  let lr = $('needsQtyMsg'); if (!lr) { lr = document.createElement('div'); lr.id = 'needsQtyMsg'; lr.className = 'needs-qty-msg'; lr.setAttribute('role', 'alert'); const host = $('needsTableWrap') || document.body; host.insertBefore(lr, host.firstChild); }
+  lr.textContent = msg; lr.hidden = false; clearTimeout(lr._t); lr._t = setTimeout(() => { lr.hidden = true; }, 6000);
+}
 // red-team R9 (cashier / competitor): the quantity can be TYPED (tap the number): 24 boxes were 23 taps on «+». 0 removes the line (with the undo), a bad value keeps the old one.
 if ($('rows')) {
   $('rows').addEventListener('click', e => {
@@ -2338,6 +2380,7 @@ if ($('rows')) {
     const apply = ok => {
       if (done) return; done = true;
       const t = normSearch(inp.value), n = /^\d{1,4}$/.test(t) ? Number(t) : NaN; // digits only: «abc», «-3», «2.5», «99999» keep the old quantity
+      if (ok && !(Number.isInteger(n) && n >= 1)) { qtyReject(item, inp.value); renderKeep(); return; } /* R90: a negative / zero / bad value is rejected WITH a message (it was silent) */
       if (ok && Number.isInteger(n) && n >= 0) {
         if (n === 0) { removeItemWithUndo(item.key); return; }
         item.qty = n; item.unallocated = n; working.qtyOverrides[item.key] = n;

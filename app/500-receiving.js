@@ -613,7 +613,7 @@
       var bTxt = bb ? (b - bb) + ' + ' + bb + ' بونص = ' + nBox(b) : nBox(b);
       if (st.poId && read(POK).find(row => row.id === st.poId)?.supplier !== sup) { msg('مورد الفاتورة يختلف عن الطلبية'); return; }
       // RCV-FLOW: an order received exactly as ordered (no short expiry) needs no extra «تأكيد» step; any difference still asks
-      var asOrdered = st.poId && !short && ov.querySelector('.rcv-rev-state[data-diff="0"]');
+      var wn = window.__rcvWarn && window.__rcvWarn(out, st, sup), asOrdered = st.poId && !short && !wn && ov.querySelector('.rcv-rev-state[data-diff="0"]');
       var diffTxt = '';
       if (st.poId && !asOrdered) {
         try {
@@ -629,12 +629,12 @@
         } catch (_) {}
       }
       // PHASE7: the question is asked by the save button before the stock lock is taken (a person can take their time).
-      if (mode === 'ask') return { ask: asOrdered ? '' : 'تأكيد استلام ' + nItems(out.length) + ' (' + bTxt + ') من ' + sup + ' وإضافتهم للمخزون؟' + diffTxt + (short ? '\nتنبيه: ' + short + ' صنف صلاحيته أقل من 3 شهور.' : '') };
+      if (mode === 'ask') return { ask: asOrdered ? '' : 'تأكيد استلام ' + nItems(out.length) + ' (' + bTxt + ') من ' + sup + ' وإضافتهم للمخزون؟' + diffTxt + (short ? '\nتنبيه: ' + short + ' صنف صلاحيته أقل من 3 شهور.' : '') + (wn ? '\n' + wn : '') };
       if (st.poId) {
         const po = pendingPOs().find(entry => entry.id === st.poId);
         if (!po || po.grns?.some(entry => entry.ref === inv)) { msg('الفاتورة دي اتسجلت قبل كده للطلبية أو الطلبية اكتملت'); return; }
       }
-      return { id, at: new Date().toISOString(), date, supplier: sup, invoice: inv, poId: st.poId || null, lines: out, pending: true, by: window.novaAuth?.current()?.id || null };
+      return { id, at: new Date().toISOString(), date, supplier: sup, invoice: inv, poId: st.poId || null, lines: out, pending: true, by: window.novaAuth?.current()?.id || null, ...window.__rcvMeta?.() };
     }
     const submit = ov.querySelector('#rcvOk');
     function showPending() {
@@ -657,7 +657,7 @@
           const pre = validateReceipt('ask');
           if (!pre) return;
           if (pre.ask && !(await ask(pre.ask, { title: 'استلام الفاتورة', ok: 'استلم' }))) return;
-          if (window.__nxK && window.__nxK.act && !(await window.__nxK.act({ scope: 'products', noWhy: true, title: 'اعتماد المخزون لحفظ الاستلام', msg: 'الاستلام بيزوّد رصيد المخزون والتشغيلات، فبيحتاج اعتماد المخزون وبيتسجل.' }))) return; /* R67: saving a receipt is a stock write: stock approval, logged */
+          const fa = window.__nxK?.act && await window.__nxK.act({ scope: 'receiving', fresh: true, title: 'اعتماد طازج لتأكيد الاستلام', msg: window.__rcvMsg?.() || 'الاستلام بيزوّد المخزون.' }); if (!fa) return; window.__rcvAp = fa.ap; /* R90: a receipt is a stock + money move: a FRESH approval by another person, logged */
         }
         const completed = await window.novaStock.withLock(() => {
           if (st.pending) {
@@ -677,7 +677,7 @@
           close(true);
           var autoLots = (completed.lines || []).filter(function (o) { return o && o.autoLot; }).length;
           var autoLotWarn = autoLots ? ' — تنبيه: ' + nItems(autoLots) + ' بدون رقم تشغيلة مصنع' : '';
-          var doneTxt = 'اتسجلت ✓ ' + nItems(completed.lines.length) + ' (' + nBox(boxes(completed)) + ') من ' + completed.supplier + ' ودخلت المخزون' + autoLotWarn;
+          var doneTxt = 'اتسجلت ✓ ' + nItems(completed.lines.length) + ' (' + nBox(boxes(completed)) + ') من ' + completed.supplier + ' ودخلت المخزون' + autoLotWarn + (window.__rcvDone ? window.__rcvDone(completed) : '');
           if (inline) lastDone = doneTxt; else toast('تم استلام ' + nItems(completed.lines.length) + ' (' + nBox(boxes(completed)) + ') من ' + completed.supplier + autoLotWarn);
           render();
         }

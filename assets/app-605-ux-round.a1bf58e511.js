@@ -1196,7 +1196,7 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb89r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb90r1218');
 (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
@@ -1540,4 +1540,48 @@ var reopen = function () { var sv = sug(); if (scan.value.trim() && sv && sv.hid
 scan.addEventListener('click', function () { setTimeout(reopen, 0); }); scan.addEventListener('focus', reopen);
 }
 setInterval(function () { wire(); paint(); }, 300);
+})();
+
+(function () {
+'use strict';
+var w = window, d = document;
+var last = { w: [], pc: [], out: [], sup: '', inv: '' }, newSup = '';
+d.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('#rcvSupAdd'); if (b) { var i = d.getElementById('rcvSupNew'); if (i && i.value.trim()) newSup = i.value.trim().replace(/\s+/g, ' '); } }, true);
+d.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'rcvSupNew' && e.target.value.trim()) newSup = e.target.value.trim().replace(/\s+/g, ' '); }, true);
+function disp(n) { try { return String(w.novaDispName ? w.novaDispName(n) : n || ''); } catch (e) { return String(n || ''); } }
+function f(n) { return (Math.round((Number(n) || 0) * 100) / 100).toFixed(2); }
+w.__rcvWarn = function (out, st, sup) {
+var P = (w.NOVA_DEMO && w.NOVA_DEMO.products) || [], S = w.novaStock, L = [], pc = [], now = Date.now();
+out.forEach(function (o) {
+var nm = disp(o.name), paid = o.paidQty != null ? o.paidQty : o.qty, bonus = o.bonus || 0, c = o.invoiceCost != null ? o.invoiceCost : o.cost;
+var p = null; try { p = S ? P.filter(function (x) { return x && S.keyOf(x) === o.key; })[0] : null; } catch (e) { p = null; }
+if (paid > 100) L.push('• ' + nm + ': كمية ضخمة (' + paid + ' علبة)');
+if (bonus > 100 || (bonus > paid && bonus > 20)) L.push('• ' + nm + ': بونص ضخم (' + bonus + ' علبة)');
+if (o.qty > 100 && paid <= 100 && bonus <= 100) L.push('• ' + nm + ': إجمالي الكمية ضخم (' + o.qty + ' علبة مع البونص)');
+if (!(Number(c) > 0)) L.push('• ' + nm + ': سعر الشراء صفر أو غايب (المخزون هيدخل بتكلفة 0.00 ج.م)');
+if (o.price != null) { var old = p ? Number(p.price) || 0 : 0; if (Math.abs(old - Number(o.price)) >= 0.005) { pc.push({ key: o.key, name: nm, from: old, to: Number(o.price) }); L.push('• ' + nm + ': سعر البيع هيتغيّر من ' + f(old) + ' لـ ' + f(o.price) + ' ج.م' + (Number(c) > 0 && Number(o.price) < Number(c) ? ' — أقل من سعر الشراء' : '')); } }
+if (o.autoLot) L.push('• ' + nm + ': من غير رقم تشغيلة');
+var ex = Date.parse(o.expiry); if (isFinite(ex) && ex - now < 90 * 864e5) L.push('• ' + nm + ': صلاحيته قريبة (' + String(o.expiry).slice(5, 7) + '/' + String(o.expiry).slice(2, 4) + ')');
+});
+try {
+var prov = w.__novaSupplierProvider, known = prov && typeof prov.suppliers === 'function' ? prov.suppliers() : [], prev = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), nm = String(sup || '').trim().toLowerCase();
+var seen = (known || []).some(function (x) { return x && String(x.name || x).trim().toLowerCase() === nm; }) || prev.some(function (r) { return r && String(r.supplier || '').trim().toLowerCase() === nm; });
+if (sup && newSup && String(sup).trim() === newSup && !seen) L.push('• مورد جديد: «' + sup + '» هيتسجل مع الفاتورة');
+} catch (e) { }
+var inv = d.getElementById('rcvInv'); last = { w: L, pc: pc, out: out, sup: sup, inv: inv ? inv.value.trim() : '' };
+return L.length ? 'شذوذات لازم تتأكد منها (' + L.length + '):\n' + L.join('\n') : '';
+};
+w.__rcvMsg = function () {
+var o = last.out || [], b = o.reduce(function (s, x) { return s + (Number(x.qty) || 0); }, 0), t = o.reduce(function (s, x) { var q = x.paidQty != null ? x.paidQty : x.qty, c = x.invoiceCost != null ? x.invoiceCost : x.cost; return s + (Number(q) || 0) * (Number(c) || 0); }, 0);
+return 'تأكيد استلام فاتورة ' + last.inv + ' من ' + last.sup + ' — ' + o.length + ' صنف · ' + b + ' علبة · ' + f(t) + ' ج.م.\n' + (last.w.length ? last.w.join('\n') + '\n' : '') + 'اعتماد طازج لحظة التأكيد من شخص غير الكاشير، واسمه بيتسجل على الفاتورة.';
+};
+w.__rcvDone = function (c) {
+var t = ''; try { t = new Date((c.ap && c.ap.at) || Date.now()).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { t = ''; }
+return ' — استلمها: ' + (c.byName || 'غير مسجّل') + ' · اعتمدها: ' + (c.ap && c.ap.n ? c.ap.n : 'غير مسجّل') + (t ? ' · ' + t : '');
+};
+w.__rcvMeta = function () {
+var ap = w.__rcvAp, who = ''; try { who = String(w.novaWho ? w.novaWho() : ''); } catch (e) { who = ''; }
+w.__rcvAp = null;
+return { byName: who, ap: ap ? { n: ap.n, u: !!ap.u, at: new Date().toISOString() } : null, pc: last.pc || [] };
+};
 })();

@@ -160,9 +160,12 @@
     if (po && Array.isArray(po.lines)) hasDiscrepancyWarning = warnings.some(function (w) { var t = typeof w === 'string' ? w : (w && w.type ? w.type : ''); return t === 'unordered' || t === 'invoice-vs-grn' || t === 'invoice-vs-po'; });
     var hasDiff = Boolean(!isDraft && (hasCorrectionChange || hasDiscrepancyWarning || hasPoDiff || ExplicitDiff || receipt.poState === 'partial'));
 
-    var statusKind = isDraft ? 'draft' : (hasDiff ? 'diff' : 'ok');
+    var cancelled = !!(receipt && receipt.cancelled);
+    var statusKind = cancelled ? 'cancel' : (isDraft ? 'draft' : (hasDiff ? 'diff' : 'ok'));
     var statusLabel = 'تم الاستلام';
-    if (isDraft) {
+    if (cancelled) {
+      statusLabel = 'ملغية'; // R90: a cancelled invoice says so, with the reason and who cancelled it in the details
+    } else if (isDraft) {
       statusLabel = 'مسودة';
     } else if (hasDiff) {
       if (ExplicitDiff) {
@@ -182,7 +185,7 @@
       }
     }
 
-    if (!isDraft && poBonus > 0) statusLabel += ' · بونص ' + poBonus;
+    if (!isDraft && !cancelled && poBonus > 0) statusLabel += ' · بونص ' + poBonus;
 
     return {
       isDraft: isDraft,
@@ -237,7 +240,8 @@
         isDraft: info.isDraft,
         hasDiff: info.hasDiff,
         statusKind: info.statusKind,
-        statusLabel: info.statusLabel
+        statusLabel: info.statusLabel,
+        cancelled: r.cancelled || null
       };
     });
 
@@ -271,7 +275,16 @@
     return n + ' فاتورة';
   }
 
-  function openReadOnlyDetailSheet(item, doc) {
+  function whenShort(v) { var d = new Date(v); if (isNaN(d.getTime())) return ''; try { return d.toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }); } catch (_) { return d.toISOString().slice(0, 16).replace('T', ' '); } }
+  // R90: who received it, who approved it (the fresh approval) and when — in the list, the details and the success message
+  function whoText(r) {
+    r = r || {};
+    var by = r.byName || '', ap = r.ap && r.ap.n ? r.ap.n : '', at = whenShort((r.ap && r.ap.at) || r.at);
+    if (!by && !ap) return 'استلمها: غير مسجّل (قبل التسجيل)' + (at ? ' · ' + at : '');
+    return 'استلمها: ' + (by || 'غير مسجّل') + ' · اعتمدها: ' + (ap || 'غير مسجّل') + (at ? ' · ' + at : '');
+  }
+  function parentK() { try { var p = typeof window !== 'undefined' && window.parent && window.parent !== window ? window.parent : null; return p && p.novaR90 ? p.novaR90 : null; } catch (_) { return null; } }
+  function openReadOnlyDetailSheet(item, doc, onChange) {
     doc = doc || (typeof document !== 'undefined' ? document : null);
     if (!doc) return null;
     var existing = doc.getElementById('purHistoryDetailOverlay');
@@ -283,7 +296,7 @@
     overlay.className = 'pur-hist-ov';
     overlay.dir = 'rtl';
 
-    var stClass = item.statusKind === 'ok' ? 'st-ok' : (item.statusKind === 'diff' ? 'st-diff' : 'st-draft');
+    var stClass = item.statusKind === 'ok' ? 'st-ok' : (item.statusKind === 'diff' ? 'st-diff' : (item.statusKind === 'cancel' ? 'st-cancel' : 'st-draft'));
 
     var linesHtml = item.lines.length
       ? '<div class="pur-hist-lines-list" role="list">' +
@@ -340,12 +353,14 @@
             '<div><small>إجمالي العلب</small><b>' + esc(item.boxes) + ' علبة</b></div>' +
             '<div><small>إجمالي الفاتورة</small><b dir="rtl">' + esc(item.totalFormatted) + '</b></div>' +
           '</div>' +
-          '<h3>الأصناف المستلمة</h3>' +
+          '<p class="pur-hist-who" id="purHistWho">' + esc(whoText(item.raw)) + '</p>' +
+          (item.cancelled ? '<div class="pur-hist-cancelled" role="status"><b>الفاتورة دي ملغية</b><span>السبب: ' + esc(item.cancelled.reason || '—') + '</span><span>ألغاها: ' + esc(item.cancelled.by || '—') + ' · اعتمد الإلغاء: ' + esc(item.cancelled.ap || '—') + ' · ' + esc(whenShort(item.cancelled.at)) + '</span></div>' : '') +
+          '<h3>الأصناف المستلمة' + (item.cancelled ? ' (قبل الإلغاء)' : '') + '</h3>' +
           linesHtml +
           correctionsHtml +
         '</div>' +
         '<div class="pur-hist-dlg-foot">' +
-          '<span class="pur-hist-ro-badge">عرض للقراءة فقط</span>' +
+          (!item.cancelled && !(item.raw && item.raw.pending) && parentK() ? '<span class="pur-hist-cancel-box"><input type="text" id="purHistCancelWhy" class="pur-hist-cancel-why" placeholder="سبب الإلغاء (لازم يتكتب)" aria-label="سبب إلغاء الفاتورة" maxlength="160"><button type="button" class="pur-hist-btn pur-hist-cancel-btn" id="purHistCancelBtn">إلغاء الفاتورة</button></span><span class="pur-hist-cancel-msg" id="purHistCancelMsg" role="alert" hidden></span>' : '<span class="pur-hist-ro-badge">' + (item.cancelled ? 'ملغية — للقراءة فقط' : 'عرض للقراءة فقط') + '</span>') +
           '<button type="button" class="pur-hist-btn" data-pur-hist-close>إغلاق</button>' +
         '</div>' +
       '</div>';
@@ -377,6 +392,19 @@
 
     var closeBtn = overlay.querySelector('[data-pur-hist-close]');
     if (closeBtn) closeBtn.focus();
+    var cBtn = overlay.querySelector('#purHistCancelBtn');
+    if (cBtn) cBtn.onclick = function () {
+      var K = parentK(), msg = overlay.querySelector('#purHistCancelMsg'), why = overlay.querySelector('#purHistCancelWhy');
+      function say(t, bad) { msg.textContent = t; msg.hidden = false; msg.className = 'pur-hist-cancel-msg' + (bad ? ' bad' : ' ok'); }
+      if (!K) { say('خدمة الإلغاء مش متاحة هنا.', true); return; }
+      if (!String(why.value || '').trim() || String(why.value).trim().length < 3) { say('اكتب سبب الإلغاء الأول (3 حروف على الأقل).', true); why.focus(); return; }
+      cBtn.disabled = true; msg.hidden = true;
+      Promise.resolve(K.cancelReceipt({ id: item.id, reason: why.value })).then(function (r) {
+        cBtn.disabled = false;
+        if (r && r.ok) { say(r.msg || 'اتلغت الفاتورة.', false); if (typeof onChange === 'function') onChange(); setTimeout(close, 1600); }
+        else say((r && r.msg) || 'الإلغاء ما اتمّش.', true);
+      }).catch(function () { cBtn.disabled = false; say('حصل خطأ، الأرقام ما اتغيرتش.', true); });
+    };
     return { overlay: overlay, close: close };
   }
 
@@ -477,7 +505,7 @@
         ? '<div class="pur-hist-list" role="list">' +
             '<div class="pur-hist-thead" aria-hidden="true"><span>المورد والفاتورة</span><span>التاريخ</span><span>الحالة</span><span>الإجمالي</span></div>' +
             filtered.map(function (item) {
-              var stClass = item.statusKind === 'ok' ? 'st-ok' : (item.statusKind === 'diff' ? 'st-diff' : 'st-draft');
+              var stClass = item.statusKind === 'ok' ? 'st-ok' : (item.statusKind === 'diff' ? 'st-diff' : (item.statusKind === 'cancel' ? 'st-cancel' : 'st-draft'));
               return (
                 '<article class="inv pur-hist-card" role="listitem" tabindex="0" data-pur-hist-id="' + esc(item.id) + '" aria-label="فاتورة ' + esc(item.invoice) + ' من ' + esc(item.supplier) + '">' +
                   '<h3>' + esc(item.supplier) + '</h3>' +
@@ -485,6 +513,7 @@
                   '<div class="no">فاتورة ' + esc(item.invoice) + '</div>' +
                   '<div class="date">' + esc(item.dateFormatted) + '</div>' +
                   '<span class="st ' + stClass + '">' + esc(item.statusLabel) + '</span>' +
+                  '<div class="pur-hist-who-row">' + esc(whoText(item.raw)) + (item.cancelled ? ' · سبب الإلغاء: ' + esc(item.cancelled.reason || '') : '') + '</div>' +
                 '</article>'
               );
             }).join('') +
@@ -581,7 +610,7 @@
             if (sum) sum.focus();
             return;
           }
-          openReadOnlyDetailSheet(item, doc);
+          openReadOnlyDetailSheet(item, doc, function () { render(); });
         }
         card.onclick = activate;
         card.onkeydown = function (e) {
