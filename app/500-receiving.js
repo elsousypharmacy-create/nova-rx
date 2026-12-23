@@ -395,7 +395,7 @@
     ov.innerHTML = '<div class="rcv-dlg" role="dialog" aria-modal="true" aria-labelledby="rcvTitle">'
       + '<div class="rcv-dlg-h"><h2 id="rcvTitle">استلام فاتورة' + (st.poId ? ' <small>' + esc(st.poId) + '</small>' : '') + '</h2><button type="button" class="rcv-x" data-rcv-close aria-label="إغلاق">' + I.x + '</button></div>'
       + '<div class="rcv-meta"><div class="rcv-supbox"><label for="rcvSup">المورد <b class="rcv-req" aria-hidden="true">*</b></label><select id="rcvSup" aria-required="true"></select>'
-      + '<div id="rcvSupNewBox" class="rcv-supnew" hidden><input id="rcvSupNew" autocomplete="off" maxlength="60" placeholder="اسم المورد الجديد" aria-label="اسم المورد الجديد"><button type="button" class="rcv-btn sm primary" id="rcvSupAdd">إضافة</button></div></div>'
+      + '<div id="rcvSupNewBox" class="rcv-supnew" hidden><input id="rcvSupNew" autocomplete="off" maxlength="60" placeholder="اسم المورد الجديد" aria-label="اسم المورد الجديد"><button type="button" class="rcv-btn sm primary" id="rcvSupAdd">إضافة</button><button type="button" class="rcv-btn sm" id="rcvSupCancel" aria-label="رجوع لقائمة الموردين" title="رجوع">×</button></div></div>'
       + '<label for="rcvInv"><span>رقم الفاتورة <b class="rcv-req" aria-hidden="true">*</b></span><input id="rcvInv" dir="ltr" autocomplete="off" aria-required="true" value="' + esc(pre.invoice || '') + '" placeholder="مثلًا 10452"></label>'
       + '<label>تاريخ الفاتورة<input id="rcvDate" type="text" inputmode="numeric" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" value="' + esc(fmtDate(pre.date || today())) + '"></label></div>'
       + '<div id="rcvLines" class="rcv-grid"></div>'
@@ -451,6 +451,7 @@
       if (supSel.value) ov.querySelector('#rcvInv').focus(); // typing never edits the supplier
     });
     ov.querySelector('#rcvSupAdd').addEventListener('click', addSupplier);
+    ov.querySelector('#rcvSupCancel').addEventListener('click', function () { supBox.hidden = true; supNew.value = ''; supOptions(lastSup); msg(''); sum(); supSel.focus(); });
     supNew.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); addSupplier(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); supBox.hidden = true; supOptions(lastSup); sum(); } });
     ov.querySelector('#rcvInv').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); var f = box.querySelector(st.poId ? '[data-f=exp]' : '[data-f=q]') || ov.querySelector('#rcvScan'); if (f) f.focus(); } });
     ov.querySelector('#rcvInv').addEventListener('input', function () { msg(''); sum(); });

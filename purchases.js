@@ -467,14 +467,15 @@ function formulaLine(item) {
   const txt = `الاقتراح ${fmt(Math.max(0, Math.ceil(tg - stk - 1e-9)))} = المستهدف ${fmt(tg)} − الرصيد ${fmt(stk)} · الحد الأدنى ${mn !== null ? fmt(mn) : 'غير محدد'} · مبيعات الأسبوع ${wk !== null ? fmt(wk) : 'غير معروفة'}${wk === 0 ? ' (مفيش مبيعات: بيوصّل للحد الأدنى بس)' : ''}${manual ? ' · الكمية معدّلة يدويًا' : ''}`;
   return `<small class="needs-formula" data-formula>${esc(txt)}</small>`;
 }
-function manualCost(item) { /* R91: a purchase price typed from the order row (fresh approval, logged) — the only fallback for an item that has none */
-  try { const m = JSON.parse(localStorage.getItem('nova-rx-purchase-cost-v1') || '{}'); const r = m[item.key] || m[item.code]; return r && Number(r.cost) > 0 ? Number(r.cost) : null; } catch { return null; }
+function manualCostRec(item) { /* R92: the catalog purchase price entered from the order row (fresh approval, logged before/after) — it IS the item's purchase price from then on, in the rows, the search and the drafts */
+  try { const m = JSON.parse(localStorage.getItem('nova-rx-purchase-cost-v1') || '{}'); const r = m[item.key] || m[item.code] || m[item.id]; return r && Number(r.cost) > 0 ? r : null; } catch { return null; }
 }
+function manualCost(item) { const r = manualCostRec(item); return r ? Number(r.cost) : null; }
 function itemPriceNumber(item) {
   const alloc = item.allocations?.[0];
   if (alloc && numberOrNull(alloc.price) !== null) return numberOrNull(alloc.price);
-  const own = numberOrNull(item.purchasePrice ?? item.cost); /* R69: the selling price is never used as a purchase cost */
-  return own !== null ? own : manualCost(item);
+  const mc = manualCost(item); if (mc !== null) return mc; /* R92: an approved typed price wins over the old catalog value */
+  return numberOrNull(item.purchasePrice ?? item.cost); /* R69: the selling price is never used as a purchase cost */
 }
 
 function enrichItem(item, rawSource) {
@@ -992,7 +993,7 @@ function getCombinedCatalog() {
   }
   for (const r of parseSnapshotCatalog()) addEntry(r);
   for (const r of catalogExtra) addEntry(r);
-  return [...byId.values()];
+  return [...byId.values()].map(e => { const m = manualCostRec(e); if (m) { e.purchasePrice = Number(m.cost); e.price = Number(m.cost); e.costSource = 'approved'; } return e; }); /* R92: the catalog purchase price follows the approved entry */
 }
 
 function searchCatalog(query, limit = 6) {
@@ -1379,7 +1380,7 @@ function gateDialog(title, lines, okLabel) { /* okLabel null = a stop (one «ت�
 function costDialog(nop) { /* R91: the stop stays — and the way out is typing the purchase price on the spot, each one with its OWN fresh approval from someone other than the cashier (logged). → Promise<boolean> true = every price is in and the order goes on */
   return new Promise(res => {
     const dlg = document.createElement('dialog'); dlg.id = 'nxOrdGate'; dlg.className = 'needs-ord-gate needs-ord-cost'; dlg.setAttribute('role', 'alertdialog');
-    dlg.innerHTML = `<h3>في أصناف من غير سعر شراء — الطلب موقوف</h3><p class="needs-cost-hint">اكتب سعر الشراء لكل صنف. كل سعر بيطلب اعتماد طازج من شخص غير الكاشير وبيتسجل مين كتبه ومين اعتمده وإمتى.</p><ul class="needs-cost-list">${nop.map((i, n) => `<li data-ci="${n}"><span class="needs-cost-nm" dir="auto">«${esc(i.name)}» × ${fmt(i.qty)}</span><input type="text" inputmode="decimal" dir="ltr" data-cost="${n}" aria-label="سعر الشراء لـ ${esc(i.name)}" placeholder="سعر الشراء ج.م"><button type="button" data-save="${n}">سجّل السعر</button><span class="needs-cost-msg" data-msg="${n}" role="status"></span></li>`).join('')}</ul><div class="needs-ord-acts"><button type="button" class="secondary" data-g="no">ارجع وعدّل</button><button type="button" data-g="ok" disabled>كمّل جهّز الطلب</button></div>`;
+    dlg.innerHTML = `<h3>في أصناف من غير سعر شراء — الطلب موقوف</h3><p class="needs-cost-hint">اكتب سعر الشراء لكل صنف. كل سعر بيطلب اعتماد طازج من شخص غير الكاشير وبيتسجل مين كتبه ومين اعتمده وإمتى.</p><ul class="needs-cost-list">${nop.map((i, n) => `<li data-ci="${n}"><span class="needs-cost-nm" dir="auto">«${esc(i.name)}» × ${fmt(i.qty)}</span><input type="text" inputmode="decimal" dir="ltr" data-cost="${n}" aria-label="سعر الشراء لـ ${esc(i.name)}" placeholder="سعر الشراء ج.م"><button type="button" data-save="${n}">سجّل السعر</button><span class="needs-cost-msg" data-msg="${n}" role="status"></span></li>`).join('')}</ul><div class="needs-ord-acts"><button type="button" class="secondary" data-g="no">ارجع وعدّل</button><button type="button" data-g="ok" disabled aria-disabled="true">كمّل تجهيز الطلبية</button></div>`;
     document.body.appendChild(dlg);
     const done = v => { try { dlg.close(); } catch { /* closed */ } dlg.remove(); res(v); };
     const okBtn = dlg.querySelector('[data-g="ok"]');
@@ -1392,9 +1393,9 @@ function costDialog(nop) { /* R91: the stop stays — and the way out is typing 
       if (!(v > 0)) { msg.textContent = 'اكتب سعر شراء أكبر من صفر.'; msg.className = 'needs-cost-msg err'; inp.focus(); return; }
       const P = parentWin(); if (!P.novaR90 || !P.novaR90.costEntry) { msg.textContent = 'تسجيل السعر مش متاح دلوقتي.'; msg.className = 'needs-cost-msg err'; return; }
       b.disabled = true; msg.textContent = 'مستني الاعتماد…'; msg.className = 'needs-cost-msg';
-      let r = null; try { r = await P.novaR90.costEntry({ key: it.key || it.code, name: it.name, cost: v }); } catch { r = null; }
+      let r = null; try { r = await P.novaR90.costEntry({ key: it.key || it.code, name: it.name, cost: v, from: numberOrNull(it.purchasePrice ?? it.cost) }); } catch { r = null; }
       b.disabled = false;
-      if (r && r.ok) { it.purchasePrice = v; msg.textContent = `اتسجّل ${fmtMoney(v)} ج.م — كتبه ${r.rec.by || '—'} · اعتمده ${r.rec.ap || '—'}`; msg.className = 'needs-cost-msg ok'; inp.disabled = true; b.hidden = true; okBtn.disabled = left() > 0; if (!left()) okBtn.focus(); }
+      if (r && r.ok) { items.forEach(x => { if ((x.key || x.code) === (it.key || it.code)) x.purchasePrice = v; }); it.purchasePrice = v; try { render(); } catch { /* the row shows the new price at once */ } msg.textContent = `اتسجّل ${fmtMoney(v)} ج.م (كان: ${r.rec.prev != null ? fmtMoney(r.rec.prev) + ' ج.م' : 'من غير سعر'}) — كتبه ${r.rec.by || '—'} · اعتمده ${r.rec.ap || '—'} · اتحدّث سعر شراء الصنف في الكتالوج`; msg.className = 'needs-cost-msg ok'; inp.disabled = true; b.hidden = true; okBtn.disabled = left() > 0; okBtn.setAttribute('aria-disabled', okBtn.disabled ? 'true' : 'false'); if (!left()) { okBtn.focus(); const h = dlg.querySelector('.needs-cost-hint'); if (h) h.textContent = 'كل الأسعار اتسجلت — اضغط «كمّل تجهيز الطلبية».'; } }
       else { msg.textContent = (r && r.msg) || 'السعر ما اتسجّلش.'; msg.className = 'needs-cost-msg err'; }
     });
     dlg.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-cost]')) { e.preventDefault(); dlg.querySelector(`[data-save="${e.target.dataset.cost}"]`).click(); } });
@@ -1451,15 +1452,22 @@ async function prepareLocalOrder() {
   };
 
   /* one prepare = one draft: the same list pressed again changes nothing, a changed list edits the same draft in place */
-  const sig = draft.items.map(l => (l.key || l.code || l.name) + ':' + l.qty).sort().join('|');
+  const sig = draft.items.map(l => (l.key || l.code || l.name) + ':' + l.qty + ':' + (l.price ?? '')).sort().join('|');
+  let changeText = '';
   let sameDraft = false, editedDraft = false;
   try {
     const list = loadDraftsList();
     const cur = list[0];
     if (cur && cur.state === 'local-draft') {
-      const curSig = (cur.items || []).map(l => (l.key || l.code || l.name) + ':' + l.qty).sort().join('|');
+      const curSig = (cur.items || []).map(l => (l.key || l.code || l.name) + ':' + l.qty + ':' + (l.price ?? '')).sort().join('|');
       if (curSig === sig) { sameDraft = true; draft.id = cur.id; draft.savedAt = cur.savedAt; draft.by = cur.by || draft.by; draft.ap = cur.ap || draft.ap; draft.poIds = cur.poIds || []; }
-      else { editedDraft = true; draft.id = cur.id; draft.poIds = cur.poIds || []; }
+      else {
+        editedDraft = true; draft.id = cur.id; draft.poIds = cur.poIds || [];
+        const ck = l => l.key || l.code || l.name, was = new Map((cur.items || []).map(l => [ck(l), l])), now = new Set(draft.items.map(ck)), ch = [];
+        draft.items.forEach(l => { const o = was.get(ck(l)); if (!o) ch.push(`«${l.name}» اتضاف`); else { if ((o.price ?? null) !== (l.price ?? null)) ch.push(`سعر «${l.name}» ${o.price != null ? fmtMoney(o.price) : 'غير معروف'} ← ${l.price != null ? fmtMoney(l.price) : 'غير معروف'} ج.م`); if (Number(o.qty) !== Number(l.qty)) ch.push(`كمية «${l.name}» ${fmt(o.qty)} ← ${fmt(l.qty)}`); } });
+        (cur.items || []).forEach(l => { if (!now.has(ck(l))) ch.push(`«${l.name}» اتشال`); });
+        changeText = ch.slice(0, 6).join(' · ');
+      }
     }
     draft.poIds = syncLocalPurchaseOrders(draft);
     if (cur && cur.state === 'local-draft') list[0] = draft; else list.unshift(draft);
@@ -1472,7 +1480,7 @@ async function prepareLocalOrder() {
     + (estimatedTotal > 0 ? `\nالإجمالي التقديري: ${fmtMoney(estimatedTotal)} ج.م${unknownCost ? ` (${fmt(unknownCost)} صنف تكلفته غير معروفة)` : ''}` : '\nالتكلفة التقديرية: تكلفة غير معروفة');
 
   updateDraftsCountUI();
-  if ($('localDraftTitle')) $('localDraftTitle').textContent = sameDraft ? `المسودة #${fmt(loadDraftsList().length)} متجهّزة بالفعل (${fmt(active.length)} صنف) — ما اتكررتش` : editedDraft ? `اتحدّثت نفس المسودة #${fmt(loadDraftsList().length)} (${fmt(active.length)} صنف)` : `اتجهّزت الطلبية — مسودة #${fmt(loadDraftsList().length)} (${fmt(active.length)} صنف)`;
+  if ($('localDraftTitle')) $('localDraftTitle').textContent = sameDraft ? `المسودة #${fmt(loadDraftsList().length)} متجهّزة بالفعل (${fmt(active.length)} صنف) — ما اتكررتش` : editedDraft ? `اتحدّثت نفس المسودة #${fmt(loadDraftsList().length)} (${fmt(active.length)} صنف) — ما اتعملتش مسودة جديدة` : `اتجهّزت الطلبية — مسودة #${fmt(loadDraftsList().length)} (${fmt(active.length)} صنف)`;
   if ($('localDraftBody')) {
     $('localDraftBody').innerHTML = `<div class="needs-draft-kpis">`
       + `<div><span>الأصناف</span><b>${fmt(active.length)}</b></div>`
@@ -1481,7 +1489,7 @@ async function prepareLocalOrder() {
       + `</div>`
       + `<ul class="needs-draft-lines">${draft.items.map(l => `<li><span dir="auto">${esc(l.name)}</span><b>× ${fmt(l.qty)}</b><small>${esc(l.supplier !== '—' ? l.supplier : '')}${l.price !== null ? ' · ' + fmtMoney(l.price) + ' ج.م' : ''}</small></li>`).join('')}</ul>`;
   }
-  if ($('localDraftStatus')) $('localDraftStatus').textContent = (sameDraft ? 'مفيش تغيير عن آخر مسودة. ' : 'اتحفظت المسودة على الجهاز. ') + ((draft.poIds || []).length ? 'اتسجّلت في «أوامر الشراء» بحالة «مسودة» — مفيش حاجة اتبعتت للمورد.' : '') + ' ' + ['جهّزها: ' + (draft.by || 'غير مسجّل'), draft.ap ? 'اعتمد الشاشة: ' + draft.ap : '', new Date(draft.savedAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })].filter(Boolean).join(' · ');
+  if ($('localDraftStatus')) $('localDraftStatus').textContent = (sameDraft ? 'مفيش تغيير عن آخر مسودة. ' : editedDraft && changeText ? 'اللي اتغيّر: ' + changeText + '. ' : 'اتحفظت المسودة على الجهاز. ') + ((draft.poIds || []).length ? 'اتسجّلت في «أوامر الشراء» بحالة «مسودة» — مفيش حاجة اتبعتت للمورد.' : '') + ' ' + ['جهّزها: ' + (draft.by || 'غير مسجّل'), draft.ap ? 'اعتمد الشاشة: ' + draft.ap : '', new Date(draft.savedAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })].filter(Boolean).join(' · ');
   if ($('localDraftDialog') && !$('localDraftDialog').open) $('localDraftDialog').showModal();
 }
 

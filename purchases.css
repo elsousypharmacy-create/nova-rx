@@ -1867,3 +1867,7 @@ dialog.needs-ord-cost [data-g]:disabled{opacity:.5;cursor:not-allowed}
 /* R91: the who / approved / when line of a list card is read in full and never clipped or overlapped by the next row (the cards used to shrink to their old 54px) */
 html body .pur-hist-ws .pur-hist-card.inv:not(#nx0){flex:none!important;height:auto!important;min-height:54px;overflow:visible}
 html body .pur-hist-ws .pur-hist-card.inv .pur-hist-who-row:not(#nx0){white-space:normal;overflow:visible;overflow-wrap:anywhere;padding-top:2px}
+/* R92: «كمّل تجهيز الطلبية» reads as ENABLED when it is (solid green, white text) and clearly OFF while a price is missing */
+dialog.needs-ord-cost [data-g="ok"]{min-height:44px;padding:0 18px;border-radius:8px;border:2px solid #166534;background:#166534;color:#fff;font:800 15px Cairo,sans-serif;cursor:pointer;opacity:1}
+dialog.needs-ord-cost [data-g="ok"]:disabled{background:#e5e7eb;border:2px dashed #9ca3af;color:#6b7280;opacity:1;cursor:not-allowed}
+dialog.needs-ord-cost [data-g="no"]{min-height:44px;padding:0 16px}

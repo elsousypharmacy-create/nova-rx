@@ -586,7 +586,7 @@ function apBadge(rail) {
 var s = K() && K().sess ? K().sess() : null, ap = s && s.shAp ? s.shAp : '', el = $('nxAp');
 if (!ap) { if (el) el.remove(); return; }
 if (!el) { el = d.createElement('div'); el.id = 'nxAp'; el.className = 'nx-ap'; rail.insertBefore(el, rail.firstChild); }
-var ss = s, mm = function (ms) { var t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? h + ':' + ('0' + m).slice(-2) + ':' + ('0' + x).slice(-2) : m + ':' + ('0' + x).slice(-2); };
+var ss = s, mm = w.__nxFmtLeft || function (ms) { var t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? h + ':' + ('0' + m).slice(-2) + ':' + ('0' + x).slice(-2) : m + ':' + ('0' + x).slice(-2); };
 var low = ss.left > 0 && ss.left < 15 * 60 * 1000, hk = ap + '|' + (ss.unv ? 1 : 0) + '|' + ss.scopeLabel + '|' + (low ? 1 : 0), h = '<span title="' + E(T('اعتماد محلي: ', 'Local approval: ') + ap + ' · ' + ss.scopeLabel) + '"><span class="nx-l1">' + T('اعتماد محلي: ', 'Local approval: ') + '<b>' + E(ap) + '</b></span><span class="nx-l2"><u>' + E(ss.scopeLabel) + '</u> · <em data-nx-left>' + mm(ss.left) + '</em></span></span>' + (low ? '<button type="button" id="nxApRenew">' + T('جدّد', 'Renew') + '</button>' : '') + '<button type="button" id="nxApLock">' + T('قفل', 'Lock') + '</button>';
 if (el.__h !== hk) { el.__h = hk; el.innerHTML = h; }
 }

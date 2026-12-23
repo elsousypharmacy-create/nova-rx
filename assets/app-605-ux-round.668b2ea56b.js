@@ -1196,7 +1196,7 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb91r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb92r1218');
 (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
@@ -1599,10 +1599,11 @@ return { byName: who, ap: ap ? { n: ap.n, u: !!ap.u, at: new Date().toISOString(
 (function () {
 'use strict';
 var d = document, U = ':not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9)', st = d.createElement('style'); st.id = 'nxR91Css';
-st.textContent = 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox:has(>.rcv-supnew:not([hidden]))' + U + '{height:auto!important;min-height:44px!important;padding-bottom:6px!important}'
-+ 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox>.rcv-supnew:not([hidden])' + U + '{position:static!important;flex:1 0 100%!important;width:100%!important}'
-+ 'html:has(.rcv-supnew:not([hidden])) body .rcv-ov.rcv-inline .rcv-side .rcv-dlg-f' + U + '{top:calc(var(--nx-conf-top,204px) + 60px)!important}'
-+ 'html body .rcv-ov.rcv-inline .rcv-side .rcv-supnew>#rcvSupNew' + U + '{min-height:44px!important;height:44px!important}'
-+ 'html body .rcv-ov.rcv-inline .rcv-side .rcv-supnew>#rcvSupAdd' + U + '{min-height:44px!important;height:44px!important;min-width:64px}';
+var SB = 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox';
+st.textContent = SB + ':has(>.rcv-supnew:not([hidden]))>select#rcvSup' + U + ',' + SB + ':has(>.rcv-supnew:not([hidden]))>label' + U + '{visibility:hidden!important}'
++ SB + '>.rcv-supnew:not([hidden])' + U + '{position:absolute!important;inset:0!important;display:flex!important;gap:6px!important;align-items:center!important;z-index:3;margin:0!important;width:auto!important}'
++ SB + '>.rcv-supnew>#rcvSupNew' + U + '{flex:1 1 auto!important;min-width:0!important;min-height:44px!important;height:44px!important}'
++ SB + '>.rcv-supnew>#rcvSupAdd' + U + '{flex:0 0 auto!important;min-height:44px!important;height:44px!important;min-width:64px}'
++ SB + '>.rcv-supnew>#rcvSupCancel' + U + '{flex:0 0 44px!important;width:44px!important;min-width:44px!important;min-height:44px!important;height:44px!important;padding:0!important;font-size:20px;line-height:1}';
 (d.head || d.documentElement).appendChild(st);
 })();

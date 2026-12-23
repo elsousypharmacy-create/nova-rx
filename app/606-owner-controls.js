@@ -27,7 +27,7 @@
   var KIND = {
     line: ['حذف سطر من الفاتورة', 'Line deleted'], clear: ['مسح الفاتورة', 'Invoice cleared'], held: ['حذف فاتورة معلّقة', 'Held invoice deleted'],
     cancel: ['إلغاء فاتورة', 'Invoice voided'], 'return': ['مرتجع', 'Return'], reprint: ['إعادة طباعة إيصال', 'Receipt re-printed'],
-    disc: ['موافقة على خصم كبير', 'Big discount approved'], undo: ['تراجع', 'Undo'], open: ['اعتماد فتح باب (لنطاقه بس 10 دقايق)', 'Door approval (that scope only, 10 minutes)'], credit: ['تجاوز حد ائتمان بموافقة', 'Credit limit override approved'], drv: ['عهدة الطيارين / طيار باعتماد', 'Drivers cash / driver (approved)'], limit: ['ضبط حد ائتمان باعتماد', 'Credit limit set (approved)'], qty: ['تأكيد كمية كبيرة', 'Big quantity confirmed']
+    disc: ['موافقة على خصم كبير', 'Big discount approved'], undo: ['تراجع', 'Undo'], open: ['اعتماد فتح باب (المدة مكتوبة في السطر)', 'Door approval (the duration is in the line)'], credit: ['تجاوز حد ائتمان بموافقة', 'Credit limit override approved'], drv: ['عهدة الطيارين / طيار باعتماد', 'Drivers cash / driver (approved)'], limit: ['ضبط حد ائتمان باعتماد', 'Credit limit set (approved)'], qty: ['تأكيد كمية كبيرة', 'Big quantity confirmed']
   };
   function logAdd(rec) {
     try { var a = J(AK, []); if (!Array.isArray(a)) a = []; a.unshift(rec); localStorage.setItem(AK, JSON.stringify(a.slice(0, 1000))); } catch (e) { /* the log is best effort; the action itself is never blocked by it */ }
@@ -67,6 +67,7 @@
   function scSave() { try { var keep = {}; Object.keys(SCOPES || {}).forEach(function (k) { if (FAM[k]) keep[k] = SCOPES[k]; }); var js = JSON.stringify(keep); try { localStorage.setItem(SC_KEY, js); } catch (e) { sessionStorage.setItem(SC_KEY, js); } try { sessionStorage.removeItem(SC_KEY); } catch (e) {} } catch (e) {} }
   var FAM = { products: 1, receiving: 1, purch: 1, tools: 1 }; /* R69 (Nova): ONE stock approval covers every stock door (stock, receiving, purchase orders, tools, import) for its whole duration */
   function scGet(sc) { var o = sc ? scLoad()[sc] : null; if (o && (!(Date.now() < o.exp) || (o.sk && shiftKey() !== o.sk))) { delete SCOPES[sc]; scSave(); o = null; } /* R70 (Nova): an approval lives for the whole shift (up to 12 h) or until an explicit lock; closing the shift ends it */ if (!o && FAM[sc]) Object.keys(FAM).forEach(function (f) { var x = f !== sc ? scLoad()[f] : null; if (x && Date.now() < x.exp && (!o || x.exp > o.exp)) o = x; }); return o || null; }
+  function durLabel(sc) { return FAM[sc] ? T('لحد 12 ساعة (وبتخلص بقفل الوردية أو زر «قفل»)', 'up to 12 hours (ends on shift close or «Lock»)') : T('10 دقايق', '10 minutes'); } /* R92: ONE real duration per scope — the dialog text, the pill's clock and the log line all come from SC_TTL / SC_SHORT */
   function scOk(sc) { return !!(sc && scGet(sc)); }
   function scSet(sc, ap, unv, home) { scLoad()[sc] = { ap: ap, unv: !!unv, at: Date.now(), exp: Date.now() + (FAM[sc] ? SC_TTL : SC_SHORT), home: home || null, sk: FAM[sc] ? shiftKey() : '' }; scSave(); } /* R64: an approval belongs to the page it was given on (home): any other page drops it */
   function scDropAll() { SCOPES = {}; scSave(); }
@@ -78,7 +79,9 @@
   function embedOk(sc) { try { if (sc !== 'receiving' || w.parent === w || !d.documentElement.classList.contains('nova-embed')) return false; var P = w.parent.__nxBlind; return typeof P !== 'function' || !P('receiving') || !P('purch'); } catch (e) { return false; } }
   function recvShell() { try { var f = d.getElementById('novaPurFrame'); if (!f) return false; var lc = f.contentWindow.location; if (/\/purchases/.test(lc.pathname)) return /^#receive/.test(lc.hash); return /#receive/.test(f.getAttribute('src') || ''); } catch (e) { return false; } } /* R67: «استلام طلبية» was approved on its own door: the shell opened on that section does not ask a second time */
   var COSTK = { recv: 1, retsup: 1, destroy: 1 }; /* movements whose amount is a purchase cost: shown only under the accounts approval */
-  function blind(sc) { if (sc === undefined) sc = curScope(); if (embedOk(sc)) return false; if (sc === 'purch' && purchOpen() && recvShell() && scOk('receiving')) return false; return !(mgrNow() || scOk(sc)); }
+  function shiftLocked(sc) { if (w.parent !== w || (sc !== 'purch' && sc !== 'receiving')) return false; var SR = w.novaShiftReady && w.novaShiftReady(); return !!(SR && !SR.ok); } /* R92: orders and receiving need an OPEN shift — a gate approval alone never opens them while the shift is closed */
+  function shiftLockMsg() { try { if ($('nxShiftLock')) return; var dl = d.createElement('dialog'); dl.id = 'nxShiftLock'; dl.setAttribute('role', 'alertdialog'); dl.setAttribute('aria-labelledby', 'nxShiftLockT'); dl.dir = en() ? 'ltr' : 'rtl'; dl.style.cssText = 'max-width:520px;width:calc(100% - 40px);border:2px solid #d97706;border-radius:14px;padding:18px 20px;background:#fff;color:#1f2937;font:600 15px/1.7 Cairo,sans-serif'; dl.innerHTML = '<h3 id="nxShiftLockT" style="margin:0 0 8px;font:800 18px/1.4 Cairo,sans-serif;color:#8a4b00">' + T('الوردية مقفولة، افتح وردية الأول', 'The shift is closed — open a shift first') + '</h3><p style="margin:0 0 14px">' + T('الطلبات والاستلام مقفولين لحد ما تفتح وردية. الاعتماد بالاسم لوحده مبيفتحهمش. افتح الوردية من شاشة البيع (زر «افتح الوردية») وبعدين ارجع.', 'Orders and receiving stay shut until a shift is open. A name approval alone does not open them. Open the shift from the sale screen («Open shift»), then come back.') + '</p><button type="button" style="min-height:44px;padding:0 20px;border-radius:8px;border:0;background:#166534;color:#fff;font:800 15px Cairo,sans-serif;cursor:pointer">' + T('حسنًا', 'OK') + '</button>'; d.body.appendChild(dl); var cl = function () { try { dl.close(); } catch (e) {} dl.remove(); }; dl.querySelector('button').addEventListener('click', cl); dl.addEventListener('cancel', function (e) { e.preventDefault(); cl(); }); dl.showModal(); } catch (e) { toast63(T('الوردية مقفولة، افتح وردية الأول', 'The shift is closed — open a shift first')); } }
+  function blind(sc) { if (sc === undefined) sc = curScope(); if (shiftLocked(sc)) return true; if (embedOk(sc)) return false; if (sc === 'purch' && purchOpen() && recvShell() && scOk('receiving')) return false; return !(mgrNow() || scOk(sc)); }
   function openDlg() { try { var q = d.querySelectorAll('#nx610M,.nx-dm,#nxActLog,#nxWhy,#novaItemWin,.nova-modal,dialog[open],[role=dialog],[aria-modal=true]'); for (var i = 0; i < q.length; i++) { var e = q[i]; if (e.id === 'novaSaUser' || e.closest('#novaSaUser,#novaSaleApproval')) continue; if (e.offsetParent !== null || (e.getClientRects && e.getClientRects().length)) return true; } } catch (e2) { /* kept */ } return false; }
   function ownerView() { // the log is for the pharmacy owner / manager (signed in, or an approval in the last 10 minutes)
     try { return !blind(); } catch (e) { return false; }
@@ -440,12 +443,13 @@
   var gating = 0, gatingT = 0;
   function askOwner(what, entry, scope, force) { // what = [ar, en]; resolves true when an owner / manager (or someone typed as one on a device without accounts) approved THIS scope
     scope = scope || scopeOfLb(what) || 'shift';
+    if (shiftLocked(scope)) { shiftLockMsg(); return Promise.resolve(false); } /* R92: no approval is even asked while the shift is closed */
     if (!force && !blind(scope)) return Promise.resolve(true);
     if (!w.novaSaleApproval) return Promise.resolve(false);
     return w.novaSaleApproval.request({ title: T('اعتماد صاحب / مدير — ', 'Owner / manager approval — ') + T(what[0], what[1]), message: FAM[scope] ? T('اعتماد المخزون بالاسم: بيفتح كل أبواب المخزون (المخزون والاستلام والطلبيات والأدوات والاستيراد) لحد 12 ساعة، مربوط بالوردية المفتوحة: بيتقفل بقفل الوردية أو بزر «قفل» أو بانتهاء المدة، وبيفضل شغال بعد تحديث الصفحة، وبتقدر تجدّده من نفس المكان.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', 'The stock approval (by name) opens every stock door (stock, receiving, purchases, tools, import) for up to 12 hours, tied to the open shift: it ends when the shift closes, on «Lock» or when the time runs out, it survives a page reload, and it can be renewed in place.\nThe approver must be someone other than the current cashier.') : T('«' + what[0] + '» للمالك أو المدير بس، واعتمادها يفتح «' + what[0] + '» لوحدها 10 دقايق (مش أي باب تاني).\nالمعتمد لازم يكون شخص غير الكاشير الحالي.', '«' + what[1] + '» is for the owner / manager only; this approval opens «' + what[1] + '» alone for 10 minutes (no other door).\nThe approver must be someone other than the current cashier.'), reason: 'owner-view' }).then(function (ap) {
       if (!ap) return false;
       lastAp = ap.approvedBy; var cs0 = curScope(); scSet(scope, ap.approvedBy, ap.unverified, entry || !cs0 ? scope : cs0); if (FAM[scope]) { var o0 = scLoad()[scope]; Object.keys(FAM).forEach(function (f) { if (f !== scope && (force || scLoad()[f])) scLoad()[f] = Object.assign({}, o0); }); scSave(); } /* the family keeps one expiry */
-      record(['open', { r: T(what[0], what[1]), by: who(), ap: ap.approvedBy, unv: !!ap.unverified, note: T('نطاق: ', 'scope: ') + scope }, Date.now()]);
+      record(['open', { r: T(what[0], what[1]), by: who(), ap: ap.approvedBy, unv: !!ap.unverified, note: T('نطاق: ', 'scope: ') + scope + T(' · المدة: ', ' · duration: ') + durLabel(scope) }, Date.now()]);
       sched(); return true;
     });
   }
@@ -795,7 +799,8 @@
     try { wrapDone(); decRows(); decCustomer(); decPicker(); decHeader(); decInvoices(); decReceipt(); logButton(); retMenu(); undoBar(); dlvGate(); limLock(); limWrap(); gatePage(); scopeChip(); archPass(); firstPass(); var sr = w.novaShiftReady && w.novaShiftReady(), sk = sr ? sr.ok + '|' + sr.name : ''; if (sk !== lastSR) { lastSR = sk; if (w.__nxPaintGo) w.__nxPaintGo(); } } catch (e) { /* decoration must never break the sale screen */ }
   }
   /* R63: the open approval is always visible: who (unverified), which scope, the time left and «قفل». The stock screen draws it inside its filter row (app/608); every other scoped page gets this small pill at the bottom. */
-  function mmss(ms) { var t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? h + ':' + ('0' + m).slice(-2) + ':' + ('0' + x).slice(-2) : m + ':' + ('0' + x).slice(-2); }
+  function mmss(ms) { var t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return en() ? (h ? h + 'h ' : '') + (h || m ? m + 'm ' : '') + x + 's' : (h ? h + 'س ' : '') + (h || m ? m + 'د ' : '') + x + 'ث'; } /* R92: the clock names its units (hours / minutes / seconds) so «11:57» can never be read as minutes */
+  w.__nxFmtLeft = mmss;
   function scopeChip() {
     var el = $('nxScopeChip'), ss = w.__nxK.sess(), pg = d.body && d.body.dataset.activePage || 'sale', show = !!ss.scope && !ss.mgr && ss.open && (pg !== 'products' || (function () { try { return !!(w.novaPurShell && w.novaPurShell.isOpen && w.novaPurShell.isOpen()); } catch (e2) { return false; } })()) && !$('novaSaleApproval') && !d.documentElement.classList.contains('nova-embed');
     if (!show) { if (el) el.remove(); d.documentElement.classList.remove('nx-chip-pur'); return; }
@@ -841,9 +846,11 @@
     var o = scGet(sc || 'products'); return o ? { n: o.ap, u: !!o.unv } : { n: '', u: false };
   }
   function nz(v) { return v == null || v === '' ? '—' : String(v); }
+  var EVSIG = null;
   function ev(kind, x) {
     x = x || {}; var a = x.apx || apNow(x.scope), at = Date.now(), by = x.by || who();
     var chg = x.chg || ((x.from != null || x.to != null) ? (x.field ? x.field + ': ' : '') + T('من «' + nz(x.from) + '» إلى «' + nz(x.to) + '»', 'from «' + nz(x.from) + '» to «' + nz(x.to) + '»') : '');
+    if (x.key && x.from != null && x.to != null) { var sg = kind + '|' + x.key + '|' + String(x.from) + '|' + String(x.to); EVSIG = EVSIG || {}; if (EVSIG[sg] && at - EVSIG[sg] < 10000) return; EVSIG[sg] = at; } /* R92: ONE event per change — the stock layer's own line and a caller's explicit line for the same change (same item, same from→to, seconds apart) are the same event */
     record([kind, { r: x.item || '', by: by, ap: a.n, unv: a.u, why: x.why || '', chg: chg, key: x.key || '', note: x.note || '', a: x.amount }, at]);
     if (x.key) { try { var L = J(IEK, []); if (!Array.isArray(L)) L = []; L.push({ at: at, k: String(x.key), kind: kind, by: by, ap: a.n, unv: a.u, chg: chg, why: x.why || '', item: x.item || '' }); localStorage.setItem(IEK, JSON.stringify(L.slice(-5000))); } catch (e) {} }
   }
@@ -997,6 +1004,7 @@
       var rec = { name: n, by: who(), ap: a.ap.n, unv: !!a.ap.u, at: new Date().toISOString() }, L = J(SUPNEW, []); if (!Array.isArray(L)) L = [];
       L = L.filter(function (x) { return x && x.name !== n; }); L.push(rec);
       try { localStorage.setItem(SUPNEW, JSON.stringify(L.slice(-300))); } catch (e) {}
+      try { var PV = w.__novaSupplierProvider; if (PV && PV.addSupplier && !(PV.suppliers() || []).some(function (x) { return String(x && x.name || '').trim().toLowerCase() === n.toLowerCase(); })) PV.addSupplier({ name: n }); } catch (e1) { /* the supplier record above is kept either way */ } /* R92: a registered supplier is in «الحسابات ← الموردين» at once, balance 0.00, even before its first invoice */
       ev('supnew', { item: n, scope: 'receiving', apx: a.ap, chg: T('مورد جديد — أنشأه ' + rec.by + ' · اعتمده ' + rec.ap, 'New supplier — by ' + rec.by + ' · approved by ' + rec.ap) });
       return rec;
     });
@@ -1007,9 +1015,10 @@
     return act63({ scope: 'purch', fresh: true, title: T('اعتماد طازج لتسجيل سعر شراء', 'Fresh approval to enter a purchase price'), msg: '«' + (o.name || k) + '»\n' + T('سعر الشراء: ', 'Purchase price: ') + c.toFixed(2) + T(' ج.م\nبيتسجل مين كتبه ومين اعتمده وإمتى.', ' EGP') }).then(function (a) {
       if (!a) return { ok: false, code: 'declined', msg: T('السعر ما اتسجلش: الاعتماد اتلغى أو اسم المعتمد هو اسم الكاشير.', 'Not saved: the approval was declined.') };
       var m = J(PCOST, {}); if (!m || typeof m !== 'object' || Array.isArray(m)) m = {};
-      var rec = { cost: c, by: who(), ap: a.ap.n, unv: !!a.ap.u, at: new Date().toISOString(), name: o.name || '' }; m[k] = rec;
+      var prevR = m[k], prev = prevR && Number(prevR.cost) > 0 ? Number(prevR.cost) : (o.from != null && isFinite(Number(o.from)) && Number(o.from) > 0 ? Math.round(Number(o.from) * 100) / 100 : null); /* R92: before = the last approved entry, else the catalog value the row had */
+      var rec = { cost: c, prev: prev, by: who(), ap: a.ap.n, unv: !!a.ap.u, at: new Date().toISOString(), name: o.name || '' }; m[k] = rec;
       try { localStorage.setItem(PCOST, JSON.stringify(m)); } catch (e) { return { ok: false, code: 'save', msg: T('تعذر الحفظ.', 'Could not save.') }; }
-      ev('pcost', { item: o.name || k, key: k, scope: 'purch', apx: a.ap, from: '—', to: c.toFixed(2), field: T('سعر الشراء', 'Purchase price') });
+      ev('pcost', { item: o.name || k, key: k, scope: 'purch', apx: a.ap, from: prev == null ? '—' : prev.toFixed(2), to: c.toFixed(2), field: T('سعر الشراء (الكتالوج)', 'Purchase price (catalog)') });
       return { ok: true, rec: rec };
     });
   }
@@ -1096,7 +1105,7 @@
     + 'html.nova-pur-open.nx-chip-pur body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:72px;background:#f4f5f7;border-top:1px solid #e1e5ea;z-index:8999}'
     + '#nxScopeChip{position:fixed;left:14px;bottom:10px;z-index:9000;display:flex;align-items:center;gap:10px;padding:4px 6px 4px 12px;background:#fff;border:1px solid #b2bcc7;border-radius:12px;box-shadow:0 4px 14px rgba(16,24,40,.14);font:600 14px/1.3 Cairo,sans-serif;color:#1f2937}'
     + '#nxScopeChip b{font-weight:800}#nxScopeChip i{font-style:normal;color:#8a4b00;font-weight:700}#nxScopeChip .nx-sc-n{padding:2px 10px;border-radius:999px;background:#eef2f7;font-weight:700}'
-    + '#nxScopeChip .nx-sc-t,#nx-ap-t{font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center;direction:ltr}'
+    + '#nxScopeChip .nx-sc-t,#nx-ap-t,#nxAp [data-nx-left]{font-variant-numeric:tabular-nums;min-width:6.4em;text-align:center;direction:ltr;unicode-bidi:isolate;white-space:nowrap}'
     + '#nxScopeChip button{min-height:44px;min-width:56px;padding:0 12px;border:1px solid #dde2e8;border-radius:10px;background:#fff;color:#1d1d1f;font:700 14px Cairo,sans-serif;cursor:pointer}'
     + '.nx-su{display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin:6px 0 10px;border:1px dashed #9aa5b1;border-radius:10px;background:#f6f8fa;color:#1f2937;font-size:14px;line-height:1.5}'
     + '.nx-su button{align-self:flex-start;min-height:44px}'

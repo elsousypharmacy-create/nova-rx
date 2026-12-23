@@ -1075,6 +1075,13 @@ state.flash = { kind: 'err', text: t('المصروف اتسجل مصروف بس 
 renderSection();
 }
 
+function supNewHint(name) {
+try {
+const L = JSON.parse(localStorage.getItem('nova-rx-supplier-new-v1') || '[]');
+const r = Array.isArray(L) ? L.find((x) => x && String(x.name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase()) : null;
+return r ? `<div class="nsa-muted">${esc(t('مورد جديد — أنشأه ', 'New supplier — created by ') + (r.by || '—') + t(' · اعتمده ', ' · approved by ') + (r.ap || '—'))}</div>` : '';
+} catch (e) { return ''; }
+}
 function renderSuppliersTab(acct, suppliers) {
 let totalOwed = 0;
 const rows = suppliers.map((s) => {
@@ -1089,6 +1096,7 @@ return `
         <tr>
           <td>
             <strong>${esc(s.name)}</strong>
+            ${supNewHint(s.name)}
             ${discHint}
           </td>
           <td><strong>${esc(fmtMoney(bal))}</strong></td>
