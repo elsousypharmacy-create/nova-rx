@@ -393,6 +393,22 @@
 
     var closeBtn = overlay.querySelector('[data-pur-hist-close]');
     if (closeBtn) closeBtn.focus();
+    function markCancelled(r, reasonText) { /* R93: the details that are open while the cancel succeeds say «ملغية» at once — the same status as the list and as the details opened afterwards */
+      try {
+        var nowIso = new Date().toISOString();
+        item.cancelled = { at: nowIso, by: r.by || '', ap: r.ap || '', reason: reasonText }; item.statusLabel = 'ملغية'; item.statusKind = 'cancel';
+        var st = overlay.querySelector('.pur-hist-summary-bar .st'); if (st) { st.textContent = 'ملغية'; st.className = 'st st-cancel'; }
+        var who = overlay.querySelector('#purHistWho');
+        if (who && !overlay.querySelector('.pur-hist-cancelled')) {
+          var box = doc.createElement('div'); box.className = 'pur-hist-cancelled'; box.setAttribute('role', 'status');
+          box.innerHTML = '<b>الفاتورة دي ملغية</b><span>السبب: ' + esc(reasonText || '—') + '</span><span>ألغاها: ' + esc(r.by || '—') + ' · اعتمد الإلغاء: ' + esc(r.ap || '—') + ' · ' + esc(whenShort(nowIso)) + '</span>';
+          who.parentNode.insertBefore(box, who.nextSibling);
+        }
+        var h3 = overlay.querySelector('.pur-hist-dlg-body h3'); if (h3 && !/قبل الإلغاء/.test(h3.textContent)) h3.textContent += ' (قبل الإلغاء)';
+        var cb = overlay.querySelector('.pur-hist-cancel-box');
+        if (cb) { var bd = doc.createElement('span'); bd.className = 'pur-hist-ro-badge'; bd.textContent = 'ملغية — للقراءة فقط'; cb.parentNode.replaceChild(bd, cb); }
+      } catch (e) { /* the message above still says it */ }
+    }
     var cBtn = overlay.querySelector('#purHistCancelBtn');
     if (cBtn) cBtn.onclick = function () {
       var K = parentK(), msg = overlay.querySelector('#purHistCancelMsg'), why = overlay.querySelector('#purHistCancelWhy');
@@ -402,7 +418,7 @@
       cBtn.disabled = true; msg.hidden = true;
       Promise.resolve(K.cancelReceipt({ id: item.id, reason: why.value })).then(function (r) {
         cBtn.disabled = false;
-        if (r && r.ok) { say(r.msg || 'اتلغت الفاتورة.', false); if (typeof onChange === 'function') onChange(); setTimeout(close, 1600); }
+        if (r && r.ok) { say(r.msg || 'اتلغت الفاتورة.', false); markCancelled(r, String(why.value || '').trim()); if (typeof onChange === 'function') onChange(); setTimeout(close, 1600); }
         else say((r && r.msg) || 'الإلغاء ما اتمّش.', true);
       }).catch(function () { cBtn.disabled = false; say('حصل خطأ، الأرقام ما اتغيرتش.', true); });
     };

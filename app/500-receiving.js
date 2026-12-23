@@ -4,6 +4,28 @@
 (function () {
   'use strict';
   var RK = 'nova-rx-receipts-v1', POK = 'nova.purchase.orders';
+  /* R93 (Nova): ONE supplier list for the whole app. The provider's registry (nova-rx-suppliers-v1) is the only list: the two built-in names of the receive screen and every supplier of an earlier invoice or purchase order are registered in it the first time they are seen, so Receive, Accounts and the purchase screens never differ. A removed supplier stays as an archived tombstone (who / approver / when) so an old receipt can never bring it back. */
+  (function supRegistry() { /* runs first of all the lazy files (500 loads before 550 / 606), also inside the receive iframe */
+    var P = window.__novaSupplierProvider; if (!P || P.__reg || typeof P.suppliers !== 'function') return; P.__reg = 1;
+    var SK = 'nova-rx-suppliers-v1', norm = function (x) { return String(x == null ? '' : x).trim(); }, low = function (x) { return norm(x).toLowerCase(); };
+    function arr(k) { try { var a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function registry() {
+      var all = arr(SK), have = {}, add = [], names = ['أوميت', 'فارما أوفرسيز'];
+      ['nova-rx-receipts-v1', 'nova.purchase.orders'].forEach(function (k) { arr(k).forEach(function (r) { if (r && r.supplier) names.push(String(r.supplier)); }); });
+      all.forEach(function (x) { if (x && x.name) have[low(x.name)] = 1; });
+      names.forEach(function (n) { var k = low(n); if (k && !have[k]) { have[k] = 1; add.push({ id: 'sup-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7), name: norm(n).slice(0, 80), phone: '' }); } });
+      if (add.length) { all = all.concat(add); try { localStorage.setItem(SK, JSON.stringify(all)); } catch (e) { /* a full disk never blocks a screen */ } }
+      return all;
+    }
+    var oldAdd = P.addSupplier;
+    P.suppliers = function () { return registry().filter(function (x) { return x && !x.archived; }).map(function (x) { return { id: x.id, name: x.name, phone: x.phone || '' }; }); };
+    P.addSupplier = function (o) { /* adding a name that was removed brings the same supplier back */
+      var n = norm(o && o.name), all = registry(), hit = all.filter(function (x) { return x && low(x.name) === low(n); })[0];
+      if (!hit || !hit.archived) return oldAdd.call(P, o);
+      delete hit.archived; delete hit.archivedBy; delete hit.archivedAp; delete hit.archivedAt; var ph = norm(o && o.phone); if (ph) hit.phone = ph.slice(0, 20);
+      localStorage.setItem(SK, JSON.stringify(all)); return { id: hit.id, name: hit.name };
+    };
+  })();
   var SUPPLIERS = ['أوميت', 'فارما أوفرسيز'];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function money(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م'; }
@@ -78,6 +100,15 @@
         if (KK && KK.allowEdit) KK.allowEdit('سعر بيع جديد من استلام فاتورة ' + String(receipt.invoice || ''), true);
         const rs = C.updateItem(p.barcode || line.key, { price: np });
         if (rs && rs.ok && KK && KK.ev) KK.ev('price', { item: p.name, key: line.key, amount: np, from: old.toFixed(2), to: np.toFixed(2), field: 'سعر البيع', why: 'استلام فاتورة ' + String(receipt.invoice || ''), scope: 'products' });
+      }
+    } catch (_) { /* a price that could not be written never blocks the receipt */ }
+    /* R93 (Nova): the purchase price typed on a received line (approved with the receipt itself) becomes the item's catalog purchase price — before / after, cashier and approver are logged; Orders rows and searches show it at once */
+    try {
+      const KP = window.__nxK, S2 = window.novaStock, prods2 = (window.NOVA_DEMO && window.NOVA_DEMO.products) || [];
+      if (KP && KP.pcostSet && S2) for (const line of lines) {
+        const c = Math.round((Number(line.invoiceCost != null ? line.invoiceCost : line.cost) || 0) * 100) / 100; if (!(c > 0)) continue;
+        const p = prods2.find(x => x && S2.keyOf(x) === line.key);
+        KP.pcostSet({ key: line.key, code: line.code, name: (p && p.name) || line.name, cost: c, base: p ? (Number(p.purchasePrice) > 0 ? Number(p.purchasePrice) : Number(p.cost) > 0 ? Number(p.cost) : Number(p.price) > 0 ? Number(p.price) : null) : null, invoice: receipt.invoice, by: receipt.byName, ap: receipt.ap });
       }
     } catch (_) { /* a price that could not be written never blocks the receipt */ }
     const finished = { ...receipt, pending: false, poState: poResult?.po.state || null,
@@ -390,7 +421,11 @@
     var prevFocus = document.activeElement;
     pre = pre || {};
     var st = { lines: (pre.lines && pre.lines.length ? pre.lines : inline ? [] : [null]).map(blankLine), poId: pre.poId || '', pending: pre.pending ? pre : null };
-    var sups = SUPPLIERS.concat(receipts().map(function (r) { return r.supplier; })).filter(function (s, i, a) { return s && a.indexOf(s) === i; });
+    function supNames() { /* R93: ONE supplier list for the app — the registry of app/548 (the built-in names and every supplier of an earlier invoice or order are registered there the first time they are seen) */
+      try { var pv = window.__novaSupplierProvider; if (pv && typeof pv.suppliers === 'function') return pv.suppliers().map(function (x) { return x.name; }).filter(Boolean); } catch (e) { /* falls back below */ }
+      return SUPPLIERS.concat(receipts().map(function (r) { return r.supplier; })).filter(function (s, i, a) { return s && a.indexOf(s) === i; });
+    }
+    var sups = supNames();
     var ov = document.createElement('div'); ov.id = 'rcvForm'; ov.className = 'rcv-ov'; ov.dir = 'rtl';
     ov.innerHTML = '<div class="rcv-dlg" role="dialog" aria-modal="true" aria-labelledby="rcvTitle">'
       + '<div class="rcv-dlg-h"><h2 id="rcvTitle">استلام فاتورة' + (st.poId ? ' <small>' + esc(st.poId) + '</small>' : '') + '</h2><button type="button" class="rcv-x" data-rcv-close aria-label="إغلاق">' + I.x + '</button></div>'
@@ -419,8 +454,9 @@
     } else { inline = false; document.body.appendChild(ov); }
     form = { ov: ov, st: st, inline: inline };
     var supSel = ov.querySelector('#rcvSup');
-    function supOptions(cur) {
-      var list = sups.slice(); if (cur && list.indexOf(cur) < 0) list.push(cur);
+    function supOptions(cur, keep) {
+      var list = supNames(); if (cur && list.indexOf(cur) < 0) list.push(cur);
+      if (keep) keep.forEach(function (x) { if (x && list.indexOf(x) < 0) list.push(x); });
       sups = list;
       supSel.innerHTML = '<option value="">اختر المورد</option>' + list.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + '</option>'; }).join('') + '<option value="__new">+ مورد جديد</option>';
       supSel.value = cur || '';
@@ -450,6 +486,16 @@
       supBox.hidden = true; lastSup = supSel.value; msg(''); sum();
       if (supSel.value) ov.querySelector('#rcvInv').focus(); // typing never edits the supplier
     });
+    function refreshSups() { /* R93: a supplier added / removed from Accounts (or another tab) shows here at once — no reload */
+      if (st.poId || st.pending || supSel.disabled) return;
+      var now = supNames(), cur = supSel.value === '__new' ? '' : supSel.value, same = now.length === (sups.length - (cur && now.indexOf(cur) < 0 ? 1 : 0)) && now.every(function (x) { return sups.indexOf(x) >= 0; });
+      if (same) return;
+      var typed = supSel.value === '__new'; supOptions(cur); if (typed) supSel.value = '__new';
+    }
+    ['focus', 'mousedown', 'keydown', 'touchstart'].forEach(function (evn) { supSel.addEventListener(evn, refreshSups, true); });
+    window.addEventListener('storage', function (e) { if (!e.key || e.key === 'nova-rx-suppliers-v1') refreshSups(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshSups(); });
+    refreshSups();
     ov.querySelector('#rcvSupAdd').addEventListener('click', addSupplier);
     ov.querySelector('#rcvSupCancel').addEventListener('click', function () { supBox.hidden = true; supNew.value = ''; supOptions(lastSup); msg(''); sum(); supSel.focus(); });
     supNew.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); addSupplier(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); supBox.hidden = true; supOptions(lastSup); sum(); } });
@@ -528,7 +574,7 @@
     function pick(i, k) {
       var p = (found[i] || [])[k]; if (!p) return;
       var l = st.lines[i]; l.key = window.novaStock ? window.novaStock.keyOf(p) : (p.key || p.barcode || p.name); l.name = p.name; l.code = p.barcode || l.key;
-      if (l.cost === '' && p.cost) l.cost = p.cost;
+      if (l.cost === '') { var pc0 = window.__nxK && window.__nxK.pcostOf ? window.__nxK.pcostOf(l.key) : null; if (pc0 > 0) l.cost = pc0; else if (p.cost) l.cost = p.cost; } /* R93: the approved (latest) purchase price first */
       var row = box.children[i], inp = row.querySelector('[data-f=q]');
       inp.value = disp(p.name); inp.setAttribute('data-ok', '1');
       row.querySelector('.rcv-sug').hidden = true;
@@ -707,7 +753,7 @@
       var scanAdd = function (p) {
         if (!p) return;
         var k = window.novaStock ? window.novaStock.keyOf(p) : (p.key || p.barcode || p.name), i = st.lines.findIndex(function (l) { return l.key === k; }), f = 'qty';
-        if (i < 0) { var nl = blankLine(); nl.key = k; nl.name = p.name; nl.code = p.barcode || k; if (p.cost) nl.cost = p.cost; nl.qty = 1; st.lines.push(nl); i = st.lines.length - 1; }
+        if (i < 0) { var nl = blankLine(); nl.key = k; nl.name = p.name; nl.code = p.barcode || k; { var pc1 = window.__nxK && window.__nxK.pcostOf ? window.__nxK.pcostOf(k) : null; if (pc1 > 0) nl.cost = pc1; else if (p.cost) nl.cost = p.cost; } nl.qty = 1; st.lines.push(nl); i = st.lines.length - 1; }
         else if (st.poId) f = 'exp'; else st.lines[i].qty = (Number(st.lines[i].qty) || 0) + 1;
         scan.value = ''; scanSug.hidden = true; scanRes = []; draw(); msg('');
         var row = box.children[i]; if (!row) return; row.classList.add('rcv-flash'); row.scrollIntoView({ block: 'nearest' });

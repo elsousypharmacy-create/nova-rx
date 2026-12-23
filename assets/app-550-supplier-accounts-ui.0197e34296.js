@@ -846,6 +846,22 @@ showDialogErr(dlg, errMsg(err));
 });
 }
 
+function handleRemoveSupplier(sup) {
+const K = window.novaR90;
+if (!K || typeof K.removeSupplier !== 'function') {
+state.flash = { kind: 'err', text: t('حذف المورد مش متفعّل حالياً.', 'Removing suppliers is not available.') };
+renderSection();
+return;
+}
+Promise.resolve(K.removeSupplier({ id: String(sup.id), name: sup.name })).then((r) => {
+state.flash = { kind: r && r.ok ? 'ok' : 'err', text: (r && r.msg) || t('المورد ما اتشالش.', 'Supplier not removed.') };
+renderSection();
+}).catch(() => {
+state.flash = { kind: 'err', text: t('حصل خطأ، المورد ما اتشالش.', 'Error — the supplier was not removed.') };
+renderSection();
+});
+}
+
 function openRenameSupplierDialog(supplier) {
 const provider = getProvider();
 if (!provider || typeof provider.renameSupplier !== 'function') {
@@ -1106,6 +1122,7 @@ return `
               <button type="button" class="btn btn-secondary" data-nsa-act="pay" data-sid="${esc(sid)}" ${bal <= 0 ? 'disabled' : ''}>${esc(t('سداد', 'Pay'))}</button>
               <button type="button" class="btn btn-secondary" data-nsa-act="stmt" data-sid="${esc(sid)}">${esc(t('كشف حساب', 'Statement'))}</button>
               <button type="button" class="btn btn-secondary" data-nsa-act="rename" data-sid="${esc(sid)}">${esc(t('تعديل الاسم', 'Rename'))}</button>
+              <button type="button" class="btn btn-secondary" data-nsa-act="del" data-sid="${esc(sid)}">${esc(t('حذف المورد', 'Remove supplier'))}</button>
             </div>
           </td>
         </tr>
@@ -1326,6 +1343,7 @@ if (act === 'inv') openInvoiceDialog(sup);
 else if (act === 'pay') openPaymentDialog(sup);
 else if (act === 'stmt') openStatementDialog(sup);
 else if (act === 'rename') openRenameSupplierDialog(sup);
+else if (act === 'del') handleRemoveSupplier(sup);
 return;
 }
 

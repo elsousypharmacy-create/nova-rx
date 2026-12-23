@@ -1,4 +1,4 @@
-// OWNER-R70 (competitor review, member 4 of 4, round 2): real mouse + real keyboard at FB_W x FB_H (1366x768 and 1920x959). One block per item (ONLY=n runs one). Every assert prints what it measured. Preview only; NOT measured here: real supplier/server import, real printing (window.print is stubbed), a live delivery server, comprehensive/old suites (run last, after all screens).
+// OWNER-R93 (orders screen, owner member verdict 8.9/10 on fb92, target 9): real mouse at FB_W x FB_H (1366x768 and 1920x959). Five items: cancel restores the supplier balance + total owed, a typed receive price updates the catalog with before/after, one cancelled status everywhere, ONE supplier list (Receive = Accounts), removal of an empty supplier with another person approval. Every assert prints what it measured.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -243,12 +243,12 @@ if (run(1)) {
     for (const [f, v] of Object.entries(o)) await L.locator('[data-f="' + f + '"]').fill(v);
     await sleep(300);
   };
-  const sec = async (i, name, fn) => { try { await fn(); } catch (e) { atk(i, name + ' — section crashed: ' + String(e && e.message || e).slice(0, 200), false); try { await shotN('92-crash-' + name.replace(/\W/g, '')); M('crash dump', JSON.stringify({ main: (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 250), rf: (await rf.evaluate(() => document.body.innerText).catch(() => '')).replace(/\s+/g, ' ').slice(0, 250), stack: String(e && e.stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400) })); } catch (e2) {} } };
+  const sec = async (i, name, fn) => { try { await fn(); } catch (e) { atk(i, name + ' — section crashed: ' + String(e && e.message || e).slice(0, 200), false); try { await shotN('93-crash-' + name.replace(/\W/g, '')); M('crash dump', JSON.stringify({ main: (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 250), rf: (await rf.evaluate(() => document.body.innerText).catch(() => '')).replace(/\s+/g, ' ').slice(0, 250), stack: String(e && e.stack || '').split('\n').slice(0, 4).join(' | ').slice(0, 400) })); } catch (e2) {} } };
   const prodBy = re => ev(`const S=window.novaStock; const p=(window.NOVA_DEMO.products||[]).find(x=>new RegExp(arg).test(x.name)); const k=S.keyOf(p); const lots=S.lots(k)||[]; return {key:k,name:p.name,price:p.price,avail:S.available(k),hasLots:S.hasLots(k),onHand:lots.reduce((a,l)=>a+(Number(l.onHand)||0),0)}`, re);
   const fillRcv2 = async (q, inv, sup, o) => { await inF(() => { const x = document.getElementById('purHistoryDetailOverlay'); if (x) x.remove(); }); await rcv(); await rClear(); await addR(q); await sleep(400); await rf.locator('#rcvInv').fill(inv); await rf.locator('#rcvSup').selectOption({ label: sup }); const L = rf.locator('.rcv-line').first(); for (const [f, v] of Object.entries(o)) await L.locator('[data-f="' + f + '"]').fill(v); await sleep(300); };
   const confirmRcv = async name => { await rcl('#rcvOk'); await sleep(1300); await rdlgBtn('استلم'); await sleep(900); if (name) { await apAnswer(name); await sleep(2500); } };
   const openInv = async inv => { await tab('history'); await sleep(900); await inF(v => { const c = [...document.querySelectorAll('.pur-hist-card')].find(x => x.innerText.includes(v)); if (c) c.scrollIntoView({ block: 'center' }); }, inv); const pos = await inF(v => { const c = [...document.querySelectorAll('.pur-hist-card')].find(x => x.innerText.includes(v)); if (!c) return null; const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, inv); if (!pos) return false; const o = await frOff(); await page.mouse.click(o[0] + pos[0], o[1] + pos[1]); await sleep(900); return true; };
-  const cancelUI = async (reason, name) => { await fclick('#purHistCancelWhy'); await page.keyboard.type(reason, { delay: 10 }); await fclick('#purHistCancelBtn'); await sleep(1300); if (name) { await apAnswer(name); await sleep(2500); } return inF(() => (document.getElementById('purHistCancelMsg') || {}).innerText || ''); };
+  const cancelUI = async (reason, name) => { await fclick('#purHistCancelWhy'); await page.keyboard.type(reason, { delay: 10 }); await fclick('#purHistCancelBtn'); await sleep(1300); let last = ''; if (name) { await apAnswer(name); for (let i = 0; i < 25; i++) { await sleep(100); const t = await inF(() => (document.getElementById('purHistCancelMsg') || {}).innerText || '').catch(() => ''); if (t) last = t; } await sleep(1200); return last; } return inF(() => (document.getElementById('purHistCancelMsg') || {}).innerText || ''); };
   const hitAll = ids => rf.evaluate(ids => { const o = {}; for (const id of ids) { const e = document.getElementById(id); if (!e || !e.getClientRects().length) { o[id] = { ok: false, why: 'not visible' }; continue; } const r = e.getBoundingClientRect(); const pts = [[r.left + 4, r.top + 4], [r.left + r.width / 2, r.top + r.height / 2], [r.right - 4, r.bottom - 4]]; const tops = pts.map(([x, y]) => { const t = document.elementFromPoint(x, y); return t && (t === e || e.contains(t)) ? 1 : (t ? (t.id || t.className || t.tagName) : 0); }); o[id] = { ok: tops.every(v => v === 1), r: [r.left, r.top, r.width, r.height].map(Math.round), tops }; } return o; }, ids);
   const supLogs = async () => (await logAll()).filter(x => x.kind === 'supnew');
   const reenter = async () => { await routePur(); const nvx = await ev(`const b=document.getElementById('novaPurchasesNav'); const r=b.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]`); await page.mouse.click(nvx[0], nvx[1]); await sleep(3200); await approve('هاني').catch(() => {}); await sleep(2200); fr = purFrame(); await tab('receive'); await sleep(900); rf = page.frames().find(f => /embed=receiving/.test(f.url())); };
@@ -257,187 +257,152 @@ if (run(1)) {
   const maxDiff = (a, b) => Math.max(...Object.keys(a).map(k => Math.max(...a[k].map((v, j) => Math.abs(v - b[k][j])))));
   const accountsSup = async () => { await page.locator('[data-page="reports"]').first().click(); await sleep(1200); await approve('هاني').catch(() => {}); await sleep(2500); await page.locator('button.nx-item').filter({ hasText: /^\s*الموردين\s*$/ }).first().click(); await sleep(2200); return ev(`const s=document.getElementById('novaSupplierAccountsSection'); if(!s) return null; return {n:(s.querySelector('.nsa-summary')||{}).innerText||'', rows:[...s.querySelectorAll('tbody tr')].map(r=>r.innerText.replace(/\\s+/g,' '))}`); };
 
-  /* ===== item 3: zero movement when the new-supplier row opens ===== */
-  await sec(2, 'S-3', async () => {
-    await rcv(); await rClear(); await sleep(400);
-    const ids = ['rcvInv', 'rcvDate', 'rcvOk', 'rcvSup'];
-    const p0 = await posOf(ids); M('before opening the new-supplier row', JSON.stringify(p0));
-    await rcl('#rcvSup'); await rf.locator('#rcvSup').selectOption('__new'); await sleep(700);
-    const p1 = await posOf(ids); M('after opening it', JSON.stringify(p1));
-    const dd = maxDiff(p0, p1);
-    atk(2, 'S-3 invoice box, date box, «استلام الفاتورة» button and the supplier slot move ≤2px when the new-supplier row opens (max shift ' + dd.toFixed(2) + 'px)', dd <= 2, JSON.stringify([p0, p1]));
-    const h = await hitAll(['rcvSupNew', 'rcvSupAdd', 'rcvSupCancel', 'rcvInv', 'rcvDate', 'rcvOk']);
-    atk(2, 'S-3 name box, «إضافة», «×», invoice, date and confirm are all reachable by the mouse (' + Object.keys(h).map(i => i + ':' + (h[i].ok ? 'ok' : 'COVERED')).join(' ') + ')', Object.values(h).every(x => x.ok), JSON.stringify(h));
-    const sz = await rf.evaluate(() => ['rcvSupNew', 'rcvSupAdd', 'rcvSupCancel'].map(i => { const r = document.getElementById(i).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
-    atk(2, 'S-3 the three controls are ≥44px tall (' + JSON.stringify(sz) + ') and the name box is wide enough to type (' + sz[0][0] + 'px)', sz.every(s => s[1] >= 44) && sz[0][0] >= 100);
-    await shotN('92-3-newsup-open');
-    await rcl('#rcvSupCancel'); await sleep(600);
-    const p2 = await posOf(ids), vis = await rf.evaluate(() => getComputedStyle(document.getElementById('rcvSup')).visibility + '/' + document.getElementById('rcvSupNewBox').hidden);
-    atk(2, 'S-3 «×» returns to the supplier list in the same slot (shift ' + maxDiff(p0, p2).toFixed(2) + 'px; list ' + vis + ')', maxDiff(p0, p2) <= 2 && vis === 'visible/true');
-  });
 
-  /* ===== item 4: a registered supplier with a 0 balance appears in Accounts → Suppliers ===== */
-  await sec(3, 'S-4', async () => {
-    const a0 = await accountsSup(); M('accounts before', JSON.stringify(a0 && { n: a0.n, rows: a0.rows.length }));
-    await shotN('92-4-accounts-before');
-    await reenter(); await rcv(); await rClear(); await rcl('#rcvSup'); await rf.locator('#rcvSup').selectOption('__new'); await sleep(500);
-    await rcl('#rcvSupNew'); await page.keyboard.type('مورد اختبار R92 صفر', { delay: 15 }); await rcl('#rcvSupAdd'); await sleep(1400);
-    await apAnswer('هاني'); await sleep(2200);
-    const rec = await ev(`return JSON.parse(localStorage.getItem('nova-rx-supplier-new-v1')||'[]').filter(x=>/R92 صفر/.test(x.name))`);
-    atk(3, 'S-4 the supplier was created with approval (' + JSON.stringify(rec.map(r => [r.by, r.ap])) + ') and NO invoice has been received from it', rec.length === 1 && rec[0].ap === 'هاني' && !(await rcpts()).some(r => /R92 صفر/.test(r.supplier || '')));
-    const a1 = await accountsSup(); M('accounts after', JSON.stringify(a1 && { n: a1.n, rows: a1.rows }));
-    await shotN('92-4-accounts-after');
-    const row = a1 && a1.rows.find(r => /R92 صفر/.test(r));
-    const cnt = x => Number((((x && x.n) || '').match(/[\d٠-٩]+/) || ['-1'])[0].replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632));
-    atk(3, 'S-4 it appears at once in Accounts → Suppliers (count ' + cnt(a0) + ' → ' + cnt(a1) + ')', !!row && cnt(a1) === cnt(a0) + 1, JSON.stringify(a1 && a1.rows));
-    atk(3, 'S-4 its row shows the name, a balance of 0.00 and who created / approved it («' + (row || '').slice(0, 90) + '»)', !!row && /(0[.,٫]00|٠[.,٫]٠٠)/.test(row) && /أنشأه منى علي/.test(row) && /اعتمده هاني/.test(row), row || '');
-    await reenter();
-  });
+  /* ===== helpers R93 ===== */
+  const eng = name => ev(`const P=window.__novaSupplierProvider; const s=((P&&P.suppliers())||[]).find(x=>String(x.name).trim()===arg); const L=JSON.parse(localStorage.getItem('nova.supplierAccounts')||'null'); const has=!!(s&&L&&L.suppliers&&L.suppliers[s.id]); if(!s) return {reg:false}; if(!has) return {reg:true,acct:false,id:s.id,bal:0}; const A=window.NovaSupplierAccounts.createSupplierAccounts(localStorage,'nova.supplierAccounts'); return {reg:true,acct:true,id:s.id,bal:A.balance(s.id)}`, name);
+  const money = t => { const m = String(t).match(/[\d,]+\.\d\d(?=\s*ج\.م)/g); return m ? Number(m[m.length - 1].replace(/,/g, '')) : null; };
+  const rowBal = (acc, name) => { const r = (acc && acc.rows || []).find(x => x.startsWith(name)); if (!r) return null; return money(r.split('فاتورة شراء')[0]); };
+  const totalOwed = acc => { const m = acc && /إجمالي المستحق للموردين:\s*([\d,]+\.\d\d)/.exec(acc.n || ''); return m ? Number(m[1].replace(/,/g, '')) : null; };
+  const accNames = acc => ((acc && acc.rows) || []).map(x => x.split(/\s+(?:مورد جديد|[\d,]+\.\d\d ج\.م)/)[0].trim());
+  const reloadApp = async () => { await page.reload({ waitUntil: 'load' }); await sleep(4500); };
+  const histCard = async inv => inF(v => { const c = [...document.querySelectorAll('.pur-hist-card')].find(x => x.innerText.includes(v)); return c ? c.innerText.replace(/\s+/g, ' ') : null; }, inv);
+  const dlgTxt = () => inF(() => { const o = document.getElementById('purHistoryDetailOverlay'); return o ? o.innerText.replace(/\s+/g, ' ') : ''; });
+  const dlgStatus = () => inF(() => { const o = document.getElementById('purHistoryDetailOverlay'); const s = o && o.querySelector('.pur-hist-summary-bar .st'); return s ? s.innerText.trim() : null; });
+  const canclLogs = inv => logAll().then(a => a.filter(x => x.kind === 'rcvcancel' && String(x.ref || '').includes(inv)));
 
-  /* ===== item 2: ONE real duration per scope — dialog text, clock and log agree ===== */
-  await sec(1, 'S-2', async () => {
-    await page.locator('[data-page="sale"]').first().click(); await sleep(1500);
-    await ev(`window.__nxK.lock && window.__nxK.lock(); return 1`); await sleep(500);
-    await routePur(); const nv = await ev(`const b=document.getElementById('novaPurchasesNav'); const r=b.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]`); await page.mouse.click(nv[0], nv[1]); await sleep(1500);
-    const at = await apText(); M('orders approval text', at.slice(0, 500));
-    atk(1, 'S-2 the Orders approval text states the duration («12 ساعة»)', /12 ساعة/.test(at), at);
-    await apAnswer('هاني'); await sleep(3000); await shotN('92-2-chip-12h');
-    const c0 = await leftSec(); M('chip start', c0.t);
-    atk(1, 'S-2 the clock starts at about 12 hours and NAMES its units («' + c0.t + '»)', c0.s !== null && c0.s > 11 * 3600 + 58 * 60 && c0.s <= 12 * 3600 && /س/.test(c0.t) && /د/.test(c0.t) && /ث/.test(c0.t), c0.t);
-    const dirs = await ev(`const e=document.querySelector('#nxScopeChip [data-nx-left]'); return e?getComputedStyle(e).direction+'/'+Math.round(e.getBoundingClientRect().width)+'/'+(e.scrollWidth<=e.clientWidth+1):''`);
-    atk(1, 'S-2 the clock is drawn left-to-right, unclipped (' + dirs + ')', /^ltr\/\d+\/true$/.test(dirs), dirs);
-    await sleep(60000);
-    const c1 = await leftSec(); const dlt = c0.s - c1.s; M('chip after a real minute', c1.t + ' (Δ ' + dlt + 's)');
-    atk(1, 'S-2 after a REAL minute the clock fell by 60s ±2 (' + c0.t + ' → ' + c1.t + ', Δ ' + dlt + 's)', dlt >= 58 && dlt <= 62);
-    const lg = (await logAll()).filter(x => x.kind === 'open');
-    M('open log lines', JSON.stringify(lg.slice(0, 2).map(x => x.note)));
-    atk(1, 'S-2 the log line for this approval writes the SAME duration (' + (lg[0] && lg[0].note) + ')', !!lg[0] && /12 ساعة/.test(lg[0].note) && !/10 دقايق/.test(lg[0].note));
-    atk(1, 'S-2 the log kind label no longer says «10 دقايق»', !/10 دقيق/.test(JSON.stringify(await ev(`return window.__nxK.KIND.open`))));
-    /* a 10-minute scope (Accounts) says 10 minutes everywhere */
-    await page.locator('[data-page="reports"]').first().click(); await sleep(1300);
-    const t2 = await apText(); await apAnswer('هاني'); await sleep(2500);
-    const c2 = await leftSec(); const lg2 = (await logAll()).filter(x => x.kind === 'open'); await shotN('92-2-chip-10min');
-    atk(1, 'S-2 a 10-minute door (Accounts) says «10 دقايق» in its text («' + t2.slice(0, 70) + '»), its clock starts at ≤10:00 («' + c2.t + '») and its log line says 10 minutes («' + (lg2[0] && lg2[0].note) + '»)', /10 دقايق/.test(t2) && c2.s !== null && c2.s <= 600 && c2.s > 570 && !!lg2[0] && /10 دقايق/.test(lg2[0].note), t2 + '|' + c2.t);
-    await reenter();
-  });
-
-  /* ===== item 5: the purchase price entered from the order updates the catalog, the row and the log ===== */
-  await sec(4, 'S-5', async () => {
-    await inF(() => { window.NOVA_NEEDS_CATALOG = [{ id: 't-nop2', code: '900012', name: 'تيست بلا سعر R92', stock: 5 }, { id: 't-ok', code: '900003', name: 'تيست عادي', stock: 5, price: 20 }]; });
-    await ev(`localStorage.removeItem('nova-rx-purchase-cost-v1'); return 1`);
-    await tab('needs'); await sleep(600); await setRows(0); await sleep(400);
-    await addBySearch('تيست بلا'); await sleep(500); if (!(await rowsN())) { await page.keyboard.press('Enter'); await sleep(900); }
-    const rowTxt = () => inF(() => (document.querySelector('#rows tr[data-key]') || { innerText: '' }).innerText.replace(/\s+/g, ' '));
-    const r0 = await rowTxt(); M('row before', r0);
-    atk(4, 'S-5 before: the row says «تكلفة غير معروفة»', /تكلفة غير معروفة/.test(r0), r0);
-    const D0 = await ev(`return (JSON.parse(localStorage.getItem('novaPurchaseDraftsV1')||'[]')||[]).length`), L0 = (await logAll()).filter(x => x.kind === 'pcost').length;
-    await fclick('#prepareOrderBtn'); await sleep(1000);
-    const okSt = () => inF(() => { const b = document.querySelector('#nxOrdGate [data-g="ok"]'); if (!b) return null; const c = getComputedStyle(b); return { dis: b.disabled, aria: b.getAttribute('aria-disabled'), bg: c.backgroundColor, color: c.color, op: c.opacity, bd: c.borderStyle, h: Math.round(b.getBoundingClientRect().height), t: b.innerText.trim() }; });
-    const s0 = await okSt(); M('ok button while a price is missing', JSON.stringify(s0));
-    atk(4, 'S-5 «كمّل تجهيز الطلبية» looks OFF while the price is missing (disabled, dashed grey: ' + JSON.stringify(s0) + ')', !!s0 && s0.dis && s0.bd === 'dashed' && s0.t === 'كمّل تجهيز الطلبية');
-    await fclick('#nxOrdGate [data-cost]'); await page.keyboard.type('15', { delay: 20 }); await fclick('#nxOrdGate [data-save]'); await sleep(1300);
-    await apAnswer('هاني'); await sleep(1800);
-    const rec = await ev(`return JSON.parse(localStorage.getItem('nova-rx-purchase-cost-v1')||'{}')`), recs = Object.values(rec)[0], pl = (await logAll()).filter(x => x.kind === 'pcost');
-    atk(4, 'S-5 the entry is stored with who / approver / time and the BEFORE value (' + JSON.stringify(recs) + ')', !!recs && recs.cost === 15 && recs.by === 'منى علي' && recs.ap === 'هاني' && !!Date.parse(recs.at) && recs.prev === null, JSON.stringify(recs));
-    atk(4, 'S-5 the log line carries before → after («' + (pl[0] && pl[0].chg) + '») and the approver', pl.length === L0 + 1 && /—/.test(pl[0].chg) && /15\.00/.test(pl[0].chg) && pl[0].ap === 'هاني', JSON.stringify(pl[0]));
-    const s1 = await okSt(), msg = await inF(() => (document.querySelector('#nxOrdGate [data-msg]') || {}).innerText || ''), hint = await inF(() => (document.querySelector('#nxOrdGate .needs-cost-hint') || {}).innerText || '');
-    M('ok button after the price', JSON.stringify(s1)); await shotN('92-5-cost-done');
-    atk(4, 'S-5 the dialog says the catalog price was updated and shows the before value («' + msg.slice(0, 120) + '»)', /اتحدّث سعر شراء الصنف في الكتالوج/.test(msg) && /من غير سعر/.test(msg), msg);
-    atk(4, 'S-5 «كمّل تجهيز الطلبية» now looks ON: enabled, solid green, white text, 44px+ (' + JSON.stringify(s1) + ') and the hint says to press it («' + hint + '»)', !!s1 && !s1.dis && s1.aria === 'false' && s1.bg === 'rgb(22, 101, 52)' && s1.color === 'rgb(255, 255, 255)' && s1.op === '1' && s1.h >= 44 && /اضغط «كمّل تجهيز الطلبية»/.test(hint), JSON.stringify(s1));
-    const r1 = await rowTxt();
-    atk(4, 'S-5 behind the dialog the ORDER ROW already shows the new price (15.00 ج.م) and no longer says «تكلفة غير معروفة» («' + r1.slice(0, 90) + '»)', /15\.00 ج\.م/.test(r1) && !/تكلفة غير معروفة/.test(r1), r1);
-    await fclick('#nxOrdGate [data-g="ok"]'); await sleep(1500);
-    const ds = await inF(() => { const d = document.getElementById('localDraftDialog'); return d && d.open ? d.innerText.replace(/\s+/g, ' ') : ''; }), D1 = await ev(`return (JSON.parse(localStorage.getItem('novaPurchaseDraftsV1')||'[]')||[]).length`);
-    atk(4, 'S-5 the order continues with the new price (drafts ' + D0 + ' → ' + D1 + '; «' + ds.slice(0, 80) + '»)', D1 === D0 + 1 && /15\.00/.test(ds), ds);
-    await inF(() => { const d = document.getElementById('localDraftDialog'); if (d) { try { d.close(); } catch (e) {} } }); await sleep(400);
-    /* re-prepare: not a silent / ambiguous path */
-    await fclick('#prepareOrderBtn'); await sleep(1100);
-    const ds2 = await inF(() => { const d = document.getElementById('localDraftDialog'); return d && d.open ? d.innerText.replace(/\s+/g, ' ') : ''; }), D2 = await ev(`return (JSON.parse(localStorage.getItem('novaPurchaseDraftsV1')||'[]')||[]).length`);
-    M('re-prepare same list', ds2.slice(0, 260)); await shotN('92-5-reprepare-same');
-    atk(4, 'S-5 preparing the SAME list again says it is already prepared and made no new draft (drafts ' + D1 + ' → ' + D2 + '; «' + ds2.slice(0, 80) + '»)', D2 === D1 && /متجهّزة بالفعل/.test(ds2) && /ما اتكررتش/.test(ds2) && /مفيش تغيير/.test(ds2), ds2);
-    await inF(() => { const d = document.getElementById('localDraftDialog'); if (d) { try { d.close(); } catch (e) {} } }); await sleep(400);
-    await fclick('#rows tr[data-key] [data-action="qty-inc"]'); await sleep(500);
-    await fclick('#prepareOrderBtn'); await sleep(1100);
-    const ds3 = await inF(() => { const d = document.getElementById('localDraftDialog'); return d && d.open ? d.innerText.replace(/\s+/g, ' ') : ''; }), D3 = await ev(`return (JSON.parse(localStorage.getItem('novaPurchaseDraftsV1')||'[]')||[]).length`);
-    M('re-prepare changed list', ds3.slice(0, 320)); await shotN('92-5-reprepare-edited');
-    atk(4, 'S-5 preparing a CHANGED list says it updated the same draft, makes no new one and names what changed (drafts ' + D2 + ' → ' + D3 + '; «' + ds3.slice(0, 100) + '»)', D3 === D2 && /اتحدّثت نفس المسودة/.test(ds3) && /ما اتعملتش مسودة جديدة/.test(ds3) && /اللي اتغيّر: كمية «تيست بلا سعر R92» 1 ← 2/.test(ds3), ds3);
-    await inF(() => { const d = document.getElementById('localDraftDialog'); if (d) { try { d.close(); } catch (e) {} } }); await sleep(400);
-    /* the catalog itself carries the price: remove the row, search the item again, it comes back priced */
-    await fclick('#rows tr[data-key] [data-action="delete"]'); await sleep(900);
-    const n1 = await rowsN(); await addBySearch('تيست بلا'); await sleep(600); if (!(await rowsN())) { await page.keyboard.press('Enter'); await sleep(900); }
-    const r2 = await rowTxt();
-    atk(4, 'S-5 the CATALOG now carries it: searching the item again brings it back with 15.00 ج.م (rows ' + n1 + ' → ' + (await rowsN()) + '; «' + r2.slice(0, 80) + '»)', /15\.00 ج\.م/.test(r2) && !/تكلفة غير معروفة/.test(r2), r2);
-  });
-
-  /* ===== item 6: ONE event per change in the activity log ===== */
-  await sec(5, 'S-6', async () => {
-    const P = await prodInfo(); M('before', JSON.stringify(P));
-    const np = (Number(P.price) + 3).toFixed(2), op = Number(P.price).toFixed(2);
-    await fillRcv2('بانادول 24', 'R92-P1', 'أوميت', { qty: '2', cost: '10', exp: '12/27', lot: 'P92', price: np });
-    await confirmRcv('هاني');
-    const same = async () => { const all = (await logAll()).filter(x => x.kind === 'price' && x.key === P.key); const g = {}; all.forEach(x => { g[x.chg] = (g[x.chg] || 0) + 1; }); return { all, g, dup: Object.entries(g).filter(([k, v]) => v > 1) }; };
-    const a = await same(); M('price log after receive', JSON.stringify(a.all.map(x => [x.chg, x.why])));
-    atk(5, 'S-6 the receipt with a new selling price (' + op + ' → ' + np + ') wrote exactly ONE price line (' + a.all.length + ')', a.all.length === 1 && !a.dup.length, JSON.stringify(a.all));
-    const pAfter = (await prodInfo()).price;
-    await openInv('R92-P1'); const cm = await cancelUI('إلغاء اختبار R92', 'هاني');
-    const b = await same(); M('price log after cancel', JSON.stringify(b.all.map(x => [x.chg, x.why, x.ap])));
-    const back = (await prodInfo()).price;
-    atk(5, 'S-6 cancelling the invoice restored the price (' + pAfter + ' → ' + back + ') — «' + cm.replace(/\s+/g, ' ').slice(0, 60) + '»', Number(back) === Number(P.price), cm);
-    atk(5, 'S-6 the cancel wrote exactly ONE line for the price restore — total price lines for the item ' + a.all.length + ' → ' + b.all.length + ' (one per change), no identical pair (' + b.dup.length + ' duplicates)', b.all.length === 2 && !b.dup.length, JSON.stringify(b.all.map(x => x.chg)));
-    await shotN('92-6-log');
-    const ids = b.all.map(x => x.chg); atk(5, 'S-6 the two lines are distinct: receive (' + op + ' → ' + np + ') and restore (' + np + ' → ' + op + ')', new Set(ids).size === 2 && ids.some(c => c.includes(op) && c.includes(np)));
-  });
-
-  /* ===== item 1: a closed shift blocks Orders / Receiving EVEN AFTER a gate approval ===== */
+  /* ===== item 1: cancelling an invoice gives the supplier balance and the total owed back, exactly ===== */
   await sec(0, 'S-1', async () => {
-    const ready = () => ev(`const r=window.novaShiftReady&&window.novaShiftReady(); return r?{ok:r.ok}:null`);
-    const shellOpen = () => ev(`return !!(window.novaPurShell&&window.novaPurShell.isOpen&&window.novaPurShell.isOpen())`);
-    const lockTxt = () => ev(`const d=document.getElementById('nxShiftLock'); return d&&d.open?d.innerText.replace(/\\s+/g,' '):''`);
-    const r0 = await ready(); atk(0, 'S-1 before: the shift is open (' + JSON.stringify(r0) + ')', r0 && r0.ok === true);
-    const n0 = (await rcpts()).length, DR0 = await ev(`return (JSON.parse(localStorage.getItem('novaPurchaseDraftsV1')||'[]')||[]).length`);
-    await page.locator('[data-page="shift"]').first().click(); await sleep(2200);
-    await page.locator('#novaSaUser').fill('هاني').catch(() => {}); await page.getByRole('button', { name: 'موافقة' }).first().click({ timeout: 1500 }).catch(() => {}); await sleep(1200);
-    await page.locator('#novaShiftCount').fill('500'); await sleep(400);
-    if (await page.locator('#novaShiftNote').isVisible().catch(() => false)) await page.locator('#novaShiftNote').fill('اختبار إقفال وردية حقيقي R92');
-    await page.locator('#novaShiftDo').click(); await sleep(1800);
-    const r1 = await ready(), sc = await ev(`return JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1')||'[]').length`);
-    atk(0, 'S-1 the shift is REALLY closed through the screen (closing records ' + sc + ', ready ' + JSON.stringify(r1) + ')', sc >= 1 && r1 && r1.ok === false);
-    /* attempt 1: the Orders door */
-    await routePur(); const nv = await ev(`const b=document.getElementById('novaPurchasesNav'); const r=b.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]`); await page.mouse.click(nv[0], nv[1]); await sleep(1800);
-    const m1 = await lockTxt(), apOpen1 = !!(await apDlg()), sh1 = await shellOpen(); await shotN('92-1-orders-blocked');
-    M('closed-shift door', JSON.stringify({ m1, apOpen1, sh1 }));
-    atk(0, 'S-1 closed shift: the Orders door answers «الوردية مقفولة، افتح وردية الأول» («' + m1.slice(0, 60) + '»), asks NO approval and the screen does not open', /الوردية مقفولة، افتح وردية الأول/.test(m1) && !apOpen1 && !sh1, m1);
-    await page.locator('#nxShiftLock button').click().catch(() => {}); await sleep(400);
-    /* attempt 2: an approval given elsewhere (the stock gate) does not open it either */
-    await page.locator('[data-page="products"]').first().click(); await sleep(1000);
-    const ap2 = await apDlg(); if (ap2) { await apAnswer('هاني'); await sleep(2000); }
-    const fam = await ev(`return !!(window.__nxK.scOk('purch') || window.__nxK.scOk('receiving'))`);
-    await page.mouse.click(nv[0], nv[1]); await sleep(1800);
-    const m2 = await lockTxt(), sh2 = await shellOpen(), apOpen2 = !!(await apDlg()); await shotN('92-1-approved-still-blocked');
-    atk(0, 'S-1 even WITH a valid name approval on record (stock family approved: ' + fam + ') the Orders door stays shut with the same message', fam === true && /الوردية مقفولة، افتح وردية الأول/.test(m2) && !sh2 && !apOpen2, m2);
-    await page.locator('#nxShiftLock button').click().catch(() => {}); await sleep(400);
-    const prog = await ev(`window.novaPurShell.open('#receive'); return !!(window.novaPurShell.isOpen&&window.novaPurShell.isOpen())`); await sleep(1500);
-    const m3 = await lockTxt(), sh3 = await shellOpen();
-    atk(0, 'S-1 opening Receiving by any other route (the shell\'s own open) is refused the same way (open: ' + sh3 + ')', /الوردية مقفولة/.test(m3) && !sh3, m3);
-    await page.locator('#nxShiftLock button').click().catch(() => {}); await sleep(400);
-    /* the engine refuses too (defence in depth) */
-    const eng = await ev(`const R = window.novaR90; const sOk = R.shiftOk(); return {shiftOk: sOk}`);
-    atk(0, 'S-1 the execution guard itself says no while closed (shiftOk ' + JSON.stringify(eng) + ')', eng.shiftOk === false);
-    atk(0, 'S-1 nothing executed during the closed shift (receipts ' + n0 + ' → ' + (await rcpts()).length + ', drafts ' + DR0 + ' → ' + (await ev(`return (JSON.parse(localStorage.getItem('novaPurchaseDraftsV1')||'[]')||[]).length`)) + ')', (await rcpts()).length === n0);
-    /* reopen and everything works */
-    await page.locator('[data-page="sale"]').first().click(); await sleep(1500);
-    await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await sleep(700);
-    await page.locator('.nso-amt').fill('500'); await page.locator('#nsoWho').fill('منى علي'); await page.locator('.nso-actions button[type=submit]').click(); await sleep(3200);
-    const r2 = await ready(); atk(0, 'S-1 reopened through the screen (' + JSON.stringify(r2) + ')', r2 && r2.ok === true);
-    await reenter(); const sh4 = await shellOpen();
-    atk(0, 'S-1 with the shift open again the Orders screen opens (open: ' + sh4 + ')', sh4 === true);
-    await tab('needs'); await sleep(500); await setRows(0); await addBySearch('تيست عادي'); await sleep(500);
-    await fclick('#prepareOrderBtn'); await sleep(1400);
-    const dlgOpen = await inF(() => { const x = document.getElementById('localDraftDialog'); return x && x.open ? x.innerText.replace(/\s+/g, ' ').slice(0, 70) : ''; });
-    atk(0, 'S-1 shift open again: preparing an order works («' + dlgOpen + '»)', /اتجهّزت|اتحدّثت|متجهّزة|مسودة/.test(dlgOpen));
-    await inF(() => { for (const x of document.querySelectorAll('dialog[open]')) { try { x.close(); } catch (e) {} } }); await sleep(300);
-    await fillRcv2('بانادول 24', 'R92-OK', 'أوميت', { qty: '2', cost: '10', exp: '12/27', lot: 'OK92' }); const nR = (await rcpts()).length; await confirmRcv('هاني');
-    atk(0, 'S-1 shift open again: a receipt executes (receipts ' + nR + ' → ' + (await rcpts()).length + ')', (await rcpts()).length === nR + 1);
+    await fillRcv2('بانادول 24', 'R93-BASE', 'أوميت', { qty: '2', cost: '10', exp: '12/27', lot: 'B93' }); await confirmRcv('هاني');
+    const e0 = await eng('أوميت'); M('engine before', JSON.stringify(e0));
+    const nR0 = (await rcpts()).length;
+    await fillRcv2('بانادول 24', 'R93-X1', 'أوميت', { qty: '3', cost: '7.5', exp: '12/27', lot: 'X93' }); await confirmRcv('هاني');
+    const e1 = await eng('أوميت'); const rc = await rcpts();
+    atk(0, 'S-1 the receipt R93-X1 (3 × 7.50 = 22.50) raised the supplier balance by exactly 22.50 (' + (e0 && e0.bal) + ' → ' + (e1 && e1.bal) + ')', rc.length === nR0 + 1 && Math.abs((e1.bal - e0.bal) - 22.5) < 0.005, JSON.stringify([e0, e1]));
+    await openInv('R93-X1'); const m = await cancelUI('إلغاء اختبار R93 رصيد المورد', 'هاني'); M('cancel message', m);
+    const e2 = await eng('أوميت'); const L = await canclLogs('R93-X1');
+    atk(0, 'S-1 after the cancel the balance is back to its value before the receipt (' + e1.bal + ' → ' + e2.bal + ', expected ' + e0.bal + ')', Math.abs(e2.bal - e0.bal) < 0.005, JSON.stringify([e0, e1, e2]));
+    atk(0, 'S-1 the cancel message says how much went back to the supplier («' + m.replace(/\s+/g, ' ').slice(0, 130) + '»)', /22\.50/.test(m) && /المورد/.test(m), m);
+    atk(0, 'S-1 exactly ONE cancel line in the log, carrying the refunded amount (' + L.length + ' line; amount ' + (L[0] && L[0].amount) + ')', L.length === 1 && Number(L[0].amount) === 22.5, JSON.stringify(L));
+    const acc1 = await accountsSup(); await shotN('93-1-accounts-after-cancel');
+    const bUi = rowBal(acc1, 'أوميت'), tUi = totalOwed(acc1);
+    atk(0, 'S-1 Accounts → Suppliers shows the same balance for «أوميت» (' + bUi + ') and the total owed ' + tUi + ' matches the sum of the rows', bUi !== null && Math.abs(bUi - e0.bal) < 0.005 && Math.abs(tUi - (acc1.rows || []).reduce((a, r) => a + (money(r.split('فاتورة شراء')[0]) || 0), 0)) < 0.005, JSON.stringify(acc1));
+    await reloadApp(); const acc2 = await accountsSup(); const e3 = await eng('أوميت');
+    atk(0, 'S-1 after a full page reload the balance (' + rowBal(acc2, 'أوميت') + ') and the total (' + totalOwed(acc2) + ') are unchanged (' + bUi + ' / ' + tUi + ')', rowBal(acc2, 'أوميت') === bUi && totalOwed(acc2) === tUi && Math.abs(e3.bal - e0.bal) < 0.005, JSON.stringify(acc2));
+    await reenter();
+  });
+
+  /* ===== item 3: a cancelled invoice says «ملغية» everywhere ===== */
+  await sec(2, 'S-3', async () => {
+    const card = await (async () => { await tab('history'); await sleep(900); return histCard('R93-X1'); })();
+    atk(2, 'S-3 the LIST says «ملغية» for the cancelled invoice and never «تم الاستلام» («' + String(card).slice(0, 90) + '»)', !!card && /ملغية/.test(card) && !/تم الاستلام/.test(card), card);
+    await openInv('R93-X1'); await sleep(500);
+    const st = await dlgStatus(), dt = await dlgTxt(); await shotN('93-3-details-cancelled');
+    atk(2, 'S-3 the DETAILS say «الحالة: ملغية» (' + st + ') with the reason, who cancelled and who approved', st === 'ملغية' && /السبب: إلغاء اختبار R93 رصيد المورد/.test(dt) && /ألغاها: منى علي/.test(dt) && /اعتمد الإلغاء: هاني/.test(dt), dt.slice(0, 300));
+    atk(2, 'S-3 the details never say «تم الاستلام» for a cancelled invoice', !/تم الاستلام/.test(dt), dt.slice(0, 300));
+    atk(2, 'S-3 no cancel box on a cancelled invoice (read-only badge only)', !(await inF(() => !!document.getElementById('purHistCancelBtn'))), '');
+    await inF(() => { const x = document.getElementById('purHistoryDetailOverlay'); if (x) x.remove(); });
+    /* the dialog that is OPEN while the cancel happens updates itself at once */
+    await fillRcv2('بانادول 24', 'R93-X2', 'أوميت', { qty: '1', cost: '5', exp: '12/27', lot: 'X94' }); await confirmRcv('هاني');
+    await openInv('R93-X2'); const s0 = await dlgStatus();
+    await fclick('#purHistCancelWhy'); await page.keyboard.type('إلغاء اختبار R93 حالة الفاتورة', { delay: 10 }); await fclick('#purHistCancelBtn'); await sleep(1300); await apAnswer('هاني');
+    await inF(() => new Promise(r => { const t0 = Date.now(); const f = () => { const m = document.getElementById('purHistCancelMsg'); if ((m && !m.hidden && /اتلغت/.test(m.innerText)) || Date.now() - t0 > 6000) r(); else setTimeout(f, 100); }; f(); }));
+    await sleep(350); const s1 = await dlgStatus(), d1 = await dlgTxt(); await shotN('93-3-status-right-after-cancel');
+    atk(2, 'S-3 the OPEN details switch from «' + s0 + '» to «' + s1 + '» the moment the cancel succeeds (no stale «تم الاستلام»)', s0 === 'تم الاستلام' && s1 === 'ملغية' && /الفاتورة دي ملغية/.test(d1) && !/تم الاستلام/.test(d1), d1.slice(0, 260));
+    await sleep(2000);
+    const rt = await rf.evaluate(() => document.body.innerText.replace(/\s+/g, ' ')); await rcv();
+    const rtx = await rf.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+    atk(2, 'S-3 the Receive tab does not present a cancelled invoice as received (no «R93-X1 … تم الاستلام»)', !/R93-X1[^.]{0,60}تم الاستلام/.test(rtx), rtx.slice(0, 200));
+    /* the log */
+    await ev(`window.__nxK.openLog(); return 1`); await sleep(700);
+    const lg = await ev(`const o=document.getElementById('nxActLog'); return o?o.innerText.replace(/\\s+/g,' '):''`); await shotN('93-3-log');
+    await ev(`const o=document.getElementById('nxActLog'); if(o) o.remove(); return 1`);
+    const rowRecv = (lg.match(/استلام فاتورة R93-X1[^|]{0,160}/) || [''])[0];
+    atk(2, 'S-3 the activity log marks the original receive line of the cancelled invoice «ملغية» too («' + rowRecv.slice(0, 80) + '»)', /ملغية/.test(rowRecv) && /إلغاء فاتورة استلام/.test(lg), lg.slice(0, 300));
+  });
+
+  /* ===== item 2: the purchase price typed on a received invoice updates the catalog purchase price ===== */
+  await sec(1, 'S-2', async () => {
+    const P0 = await ev(`const S=window.novaStock; const p=(window.NOVA_DEMO.products||[]).find(x=>/ريفوباسين/.test(x.name)); if(!p) return null; return {key:S.keyOf(p),name:p.name,price:p.price,code:p.barcode}`);
+    M('catalog item', JSON.stringify(P0));
+    atk(1, 'S-2 the test item exists and the catalog (Orders) shows 4.40 for it (' + JSON.stringify(P0) + ')', !!P0 && Number(P0.price) === 4.4, JSON.stringify(P0));
+    const lc0 = (await logAll()).filter(x => x.kind === 'pcost' && x.key === P0.key).length;
+    await fillRcv2('ريفوباسين', 'R93-C1', 'أوميت', { qty: '2', cost: '4.44', exp: '12/27', lot: 'C93' });
+    const dfl = await rf.evaluate(() => document.querySelector('.rcv-line [data-f="cost"]').value);
+    M('cost field after typing', dfl); await confirmRcv('هاني');
+    const rec = (await ev(`return JSON.parse(localStorage.getItem('nova-rx-purchase-cost-v1')||'{}')`))[P0.key];
+    atk(1, 'S-2 the catalog purchase price record now holds 4.44 with the before value 4.40, the cashier and the approver (' + JSON.stringify(rec) + ')', !!rec && rec.cost === 4.44 && rec.prev === 4.4 && rec.by === 'منى علي' && rec.ap === 'هاني' && !!Date.parse(rec.at), JSON.stringify(rec));
+    const pl = (await logAll()).filter(x => x.kind === 'pcost' && x.key === P0.key);
+    atk(1, 'S-2 ONE log line with before → after, the approver and the cashier («' + (pl[0] && pl[0].chg) + '»)', pl.length === lc0 + 1 && /4\.40/.test(pl[0].chg) && /4\.44/.test(pl[0].chg) && pl[0].ap === 'هاني' && pl[0].by === 'منى علي', JSON.stringify(pl[0]));
+    await tab('needs'); await sleep(600); await setRows(0); await sleep(400); await addBySearch('ريفوباسين'); await sleep(700);
+    const row = await inF(() => (document.querySelector('#rows tr[data-key]') || { innerText: '' }).innerText.replace(/\s+/g, ' '));
+    M('order row', row); await shotN('93-2-order-row');
+    atk(1, 'S-2 the Orders search row shows the NEW purchase price 4.44 ج.م, not 4.40 and not «تكلفة غير معروفة» («' + row.slice(0, 90) + '»)', /4\.44 ج\.م/.test(row) && !/4\.40/.test(row) && !/تكلفة غير معروفة/.test(row), row);
+    await fillRcv2('ريفوباسين', 'R93-C2', 'أوميت', { qty: '1', exp: '12/27', lot: 'C94' });
+    const d2 = await rf.evaluate(() => document.querySelector('.rcv-line [data-f="cost"]').value);
+    atk(1, 'S-2 the next receipt of the same item starts from the new price (cost box = «' + d2 + '»)', Number(d2) === 4.44, d2);
+    await rf.locator('.rcv-line [data-f="cost"]').fill('4.44'); await confirmRcv('هاني');
+    const pl2 = (await logAll()).filter(x => x.kind === 'pcost' && x.key === P0.key);
+    atk(1, 'S-2 receiving again at the SAME price writes no new before/after line (' + pl2.length + ')', pl2.length === pl.length, JSON.stringify(pl2.map(x => x.chg)));
+  });
+
+  /* ===== item 4: one supplier list, identical in Receive and Accounts ===== */
+  const rcvOpts = async () => { await rcv(); await sleep(400); return rf.evaluate(() => [...document.querySelectorAll('#rcvSup option')].map(o => o.textContent.trim()).filter(t => t && t !== 'اختر المورد' && !/مورد جديد$/.test(t))); };
+  const sameSet = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const newSupInRcv = async name => { await rcv(); await rf.locator('#rcvSup').selectOption('__new'); await sleep(300); await rf.locator('#rcvSupNew').fill(name); await rf.locator('#rcvSupAdd').click(); await sleep(1300); await apAnswer('هاني'); await sleep(2200); };
+  await sec(3, 'S-4', async () => {
+    const o0 = await rcvOpts(); const acc0 = await accountsSup(); const n0 = accNames(acc0); M('receive list', JSON.stringify(o0)); M('accounts list', JSON.stringify(n0));
+    atk(3, 'S-4 the supplier names in Receive (' + o0.length + ') and in Accounts (' + n0.length + ') are the SAME set — «فارما أوفرسيز» is in both', sameSet(o0, n0) && o0.includes('فارما أوفرسيز') && n0.includes('فارما أوفرسيز'), JSON.stringify([o0, n0]));
+    const pv = rowBal(acc0, 'فارما أوفرسيز');
+    atk(3, 'S-4 an old supplier without any invoice shows an explicit 0.00 in Accounts (' + pv + ')', pv === 0, JSON.stringify(acc0));
+    /* created in Accounts → in Receive at once, no reload */
+    await page.locator('[data-nsa-act="addsup"]').first().click(); await sleep(700); await page.locator('#nsaSupName').fill('مورد من الحسابات R93'); await page.getByRole('button', { name: 'حفظ المورد' }).click(); await sleep(1500);
+    const acc1 = await ev(`const s=document.getElementById('novaSupplierAccountsSection'); return s?[...s.querySelectorAll('tbody tr')].map(r=>r.innerText.replace(/\\s+/g,' ')):[]`);
+    await shotN('93-4-accounts-added');
+    await reenter(); const o1 = await rcvOpts();
+    atk(3, 'S-4 a supplier added in Accounts is in the Receive list at once, without a reload (' + o1.includes('مورد من الحسابات R93') + ')', o1.includes('مورد من الحسابات R93') && acc1.some(r => r.startsWith('مورد من الحسابات R93')), JSON.stringify(o1));
+    /* created in Receive (zero balance, no invoice) → in Accounts at once */
+    await newSupInRcv('مورد من الاستلام R93'); const o2 = await rcvOpts(); const acc2 = await accountsSup(); const n2 = accNames(acc2);
+    atk(3, 'S-4 a zero-balance supplier created in Receive is in Accounts at once with 0.00 (' + rowBal(acc2, 'مورد من الاستلام R93') + ') and the two lists stay identical (' + o2.length + ' / ' + n2.length + ')', rowBal(acc2, 'مورد من الاستلام R93') === 0 && sameSet(o2, n2), JSON.stringify([o2, n2]));
+    await shotN('93-4-accounts-both');
+    await reenter();
+  });
+
+  /* ===== item 5: remove a zero-balance supplier with no invoices — approval by another person, logged ===== */
+  await sec(4, 'S-5', async () => {
+    await newSupInRcv('مورد للحذف R93'); await newSupInRcv('مورد فواتير ملغية R93');
+    await fillRcv2('بانادول 24', 'R93-Z1', 'مورد فواتير ملغية R93', { qty: '1', cost: '5', exp: '12/27', lot: 'Z93' }); await confirmRcv('هاني');
+    await openInv('R93-Z1'); await cancelUI('إلغاء اختبار R93 مورد بفواتير', 'هاني');
+    const delBtn = name => page.locator('#novaSupplierAccountsSection tbody tr').filter({ hasText: name }).locator('[data-nsa-act="del"]');
+    const secTxt = () => ev(`const s=document.getElementById('novaSupplierAccountsSection'); return s?s.innerText.replace(/\\s+/g,' '):''`);
+    const accA = await accountsSup(); const nA = accNames(accA); await shotN('93-5-accounts-before');
+    atk(4, 'S-5 every supplier row has a «حذف المورد» button (' + (await page.locator('#novaSupplierAccountsSection [data-nsa-act="del"]').count()) + ' for ' + nA.length + ' rows)', (await page.locator('#novaSupplierAccountsSection [data-nsa-act="del"]').count()) === nA.length && nA.length > 0, '');
+    /* refusals: a balance / invoices — the reason is shown, no approval is even asked */
+    await delBtn('أوميت').first().click(); await sleep(900);
+    const ap1 = !!(await apDlg()); const t1 = await secTxt(); const still1 = accNames(await ev(`const s=document.getElementById('novaSupplierAccountsSection'); return {n:'',rows:[...s.querySelectorAll('tbody tr')].map(r=>r.innerText.replace(/\\s+/g,' '))}`));
+    M('refusal (balance + invoices)', (t1.match(/ما يتشالش[^.]*\./) || t1.match(/مينفعش[^.]*\./) || [''])[0]);
+    atk(4, 'S-5 a supplier with a balance / invoices («أوميت») is NOT removed and the screen says why («فواتير» / «رصيد»); no approval asked', !ap1 && still1.includes('أوميت') && /(ما ينفعش|مينفعش|ما يتشالش)[^.]*?(فواتير|رصيد)/.test(t1), t1.slice(0, 200));
+    await delBtn('مورد فواتير ملغية R93').first().click(); await sleep(900);
+    const t2 = await secTxt(), ap2 = !!(await apDlg()); await shotN('93-5-refused-invoices');
+    atk(4, 'S-5 a supplier whose only invoice was CANCELLED (balance 0.00) still has invoices on record → refused with the reason («فواتير»)', !ap2 && /(ما ينفعش|مينفعش|ما يتشالش)[^.]*?فواتير/.test(t2) && accNames({ rows: await ev(`return [...document.querySelectorAll('#novaSupplierAccountsSection tbody tr')].map(r=>r.innerText.replace(/\\s+/g,' '))`) }).includes('مورد فواتير ملغية R93'), t2.slice(0, 200));
+    /* the cashier cannot approve their own removal */
+    await delBtn('مورد للحذف R93').first().click(); await sleep(1100);
+    const apTxt = await apText(); await shotN('93-5-approval');
+    await apAnswer('منى علي'); await sleep(900); const er = await apErr();
+    atk(4, 'S-5 the approval text names the supplier and the removal, and the cashier\'s own name is refused («' + er.slice(0, 60) + '»)', /مورد للحذف R93/.test(apTxt) && /حذف/.test(apTxt) && /اسم الكاشير|نفس اسم|غير الكاشير|الكاشير/.test(er) && accNames({ rows: await ev(`return [...document.querySelectorAll('#novaSupplierAccountsSection tbody tr')].map(r=>r.innerText.replace(/\\s+/g,' '))`) }).includes('مورد للحذف R93'), apTxt.slice(0, 200) + ' | ' + er);
+    await apCancel(); await sleep(700);
+    const nB = accNames({ rows: await ev(`return [...document.querySelectorAll('#novaSupplierAccountsSection tbody tr')].map(r=>r.innerText.replace(/\\s+/g,' '))`) });
+    atk(4, 'S-5 declining the approval removes nothing (' + nB.length + ' rows, same as before ' + nA.length + ')', nB.length === nA.length && nB.includes('مورد للحذف R93'), JSON.stringify(nB));
+    /* the real removal */
+    await delBtn('مورد للحذف R93').first().click(); await sleep(1100); await apAnswer('هاني'); await sleep(2200);
+    const rowsC = await ev(`return [...document.querySelectorAll('#novaSupplierAccountsSection tbody tr')].map(r=>r.innerText.replace(/\\s+/g,' '))`), nC = accNames({ rows: rowsC }); await shotN('93-5-after-delete');
+    const lg = (await logAll()).filter(x => x.kind === 'supdel');
+    atk(4, 'S-5 the zero supplier is gone from Accounts after the approval (' + nA.length + ' → ' + nC.length + ')', nC.length === nA.length - 1 && !nC.includes('مورد للحذف R93'), JSON.stringify(nC));
+    atk(4, 'S-5 the log has ONE removal line with the supplier, the cashier and the approver (' + lg.length + '; «' + (lg[0] && lg[0].ref) + '» by ' + (lg[0] && lg[0].by) + ' / approved ' + (lg[0] && lg[0].ap) + ')', lg.length === 1 && /مورد للحذف R93/.test(lg[0].ref) && lg[0].by === 'منى علي' && lg[0].ap === 'هاني', JSON.stringify(lg));
+    await reenter(); const oD = await rcvOpts();
+    atk(4, 'S-5 and it is gone from the Receive list too, and stays gone after a page reload', !oD.includes('مورد للحذف R93'), JSON.stringify(oD));
+    await reloadApp(); await reenter(); const oR = await rcvOpts(); const accR = await accountsSup();
+    atk(4, 'S-5 after the reload neither list brings it back (Receive ' + oR.length + ' / Accounts ' + accNames(accR).length + ')', !oR.includes('مورد للحذف R93') && !accNames(accR).includes('مورد للحذف R93') && sameSet(oR, accNames(accR)), JSON.stringify([oR, accNames(accR)]));
+    await reenter();
   });
 }
 console.log('console errors:', JSON.stringify(errors.slice(0, 3)));
