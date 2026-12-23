@@ -78,7 +78,7 @@
   /* R67 (item 1): the receiving screen lives inside an iframe of the purchases shell/page. That frame has its own empty memory, so it threw the user back to the sale screen. Inside that embed the door is the parent's: open when the parent holds the «receiving» or «purch» approval, or when the parent page has no gate at all (standalone purchases page). */
   function embedOk(sc) { try { if (sc !== 'receiving' || w.parent === w || !d.documentElement.classList.contains('nova-embed')) return false; var P = w.parent.__nxBlind; return typeof P !== 'function' || !P('receiving') || !P('purch'); } catch (e) { return false; } }
   function recvShell() { try { var f = d.getElementById('novaPurFrame'); if (!f) return false; var lc = f.contentWindow.location; if (/\/purchases/.test(lc.pathname)) return /^#receive/.test(lc.hash); return /#receive/.test(f.getAttribute('src') || ''); } catch (e) { return false; } } /* R67: «استلام طلبية» was approved on its own door: the shell opened on that section does not ask a second time */
-  var COSTK = { recv: 1, retsup: 1, destroy: 1, rcvcancel: 1 }; /* movements whose amount is a purchase cost: shown only under the accounts approval */
+  var COSTK = { recv: 1, retsup: 1, destroy: 1, rcvcancel: 1, supfix: 1 }; /* movements whose amount is a purchase cost: shown only under the accounts approval */
   function shiftLocked(sc) { if (w.parent !== w || (sc !== 'purch' && sc !== 'receiving')) return false; var SR = w.novaShiftReady && w.novaShiftReady(); return !!(SR && !SR.ok); } /* R92: orders and receiving need an OPEN shift — a gate approval alone never opens them while the shift is closed */
   function shiftLockMsg() { try { if ($('nxShiftLock')) return; var dl = d.createElement('dialog'); dl.id = 'nxShiftLock'; dl.setAttribute('role', 'alertdialog'); dl.setAttribute('aria-labelledby', 'nxShiftLockT'); dl.dir = en() ? 'ltr' : 'rtl'; dl.style.cssText = 'max-width:520px;width:calc(100% - 40px);border:2px solid #d97706;border-radius:14px;padding:18px 20px;background:#fff;color:#1f2937;font:600 15px/1.7 Cairo,sans-serif'; dl.innerHTML = '<h3 id="nxShiftLockT" style="margin:0 0 8px;font:800 18px/1.4 Cairo,sans-serif;color:#8a4b00">' + T('الوردية مقفولة، افتح وردية الأول', 'The shift is closed — open a shift first') + '</h3><p style="margin:0 0 14px">' + T('الطلبات والاستلام مقفولين لحد ما تفتح وردية. الاعتماد بالاسم لوحده مبيفتحهمش. افتح الوردية من شاشة البيع (زر «افتح الوردية») وبعدين ارجع.', 'Orders and receiving stay shut until a shift is open. A name approval alone does not open them. Open the shift from the sale screen («Open shift»), then come back.') + '</p><button type="button" style="min-height:44px;padding:0 20px;border-radius:8px;border:0;background:#166534;color:#fff;font:800 15px Cairo,sans-serif;cursor:pointer">' + T('حسنًا', 'OK') + '</button>'; d.body.appendChild(dl); var cl = function () { try { dl.close(); } catch (e) {} dl.remove(); }; dl.querySelector('button').addEventListener('click', cl); dl.addEventListener('cancel', function (e) { e.preventDefault(); cl(); }); dl.showModal(); } catch (e) { toast63(T('الوردية مقفولة، افتح وردية الأول', 'The shift is closed — open a shift first')); } }
   function blind(sc) { if (sc === undefined) sc = curScope(); if (shiftLocked(sc)) return true; if (embedOk(sc)) return false; if (sc === 'purch' && purchOpen() && recvShell() && scOk('receiving')) return false; return !(mgrNow() || scOk(sc)); }
@@ -996,8 +996,26 @@
   Object.assign(w.__nxK, { allowRecall: function (why) { RCTOK = { why: String(why || '').trim(), at: Date.now() }; }, allowEdit: function (why, fresh) { EDITTOK = { why: String(why || '').trim(), at: Date.now(), fresh: !!fresh && !!FRESHAP && Date.now() - FRESHAP.t < 60000 }; }, fresh: function (o) { o = o || {}; o.fresh = true; return act63(o); }, door: function (sc) { return askOwner(LB[sc], 0, sc); }, ev: ev, why: whyAsk, act: act63, shiftOk: shiftOk, apOf: apNow, itemEvents: itemEvents, archive: archiveItem, restore: restoreItem, archived: archList, openLog: openLog, INVK: INVK, toast: toast63 });
 
   /* ---------- R90: cancel a RECEIVED invoice (fresh approval + a written reason; stock and the selling price go back; never twice) ---------- */
-  KIND.supnew = ['إنشاء مورد جديد', 'New supplier created']; KIND.supdel = ['حذف مورد', 'Supplier removed']; KIND.pcost = ['إدخال سعر شراء', 'Purchase price entered'];
+  KIND.supnew = ['إنشاء مورد جديد', 'New supplier created']; KIND.supdel = ['حذف مورد', 'Supplier removed']; KIND.supfix = ['مطابقة رصيد مورد', 'Supplier balance reconciled']; KIND.pcost = ['إدخال سعر شراء', 'Purchase price entered'];
   var SUPNEW = 'nova-rx-supplier-new-v1', PCOST = 'nova-rx-purchase-cost-v1';
+  function reconcileSupplier(o) { /* R94 (Nova): bring a supplier's balance in line with its REAL invoices — an invoice that was cancelled (receipt marked cancelled) but is still standing in the account (old cancels from before R93) gets its reversal; nothing else is touched: no payment, no good invoice, no manual invoice, no rewrite. Fresh approval from another person, before / after + reason in the log; already matching → says so, no change, no approval. */
+    o = o || {}; var id = String(o.id || ''), done = function (r) { return Promise.resolve(r); };
+    var a0 = acctRaw(), sup = a0 && a0.suppliers && a0.suppliers[id];
+    if (!sup || !w.NovaSupplierAccounts) return done({ ok: false, code: 'missing', msg: T('المورد ده مش موجود في الحسابات.', 'This supplier is not in the accounts.') });
+    var nm = String(sup.name || o.name || id), AC = w.NovaSupplierAccounts.createSupplierAccounts(localStorage, ACCT), stale = [], held = [];
+    rcptRows().forEach(function (r) { if (!r || !r.cancelled) return; var im = invMoveOf(r.id); if (!im || String(im.supplierId) !== id || im.reversed) return; if (im.paid > 0.004) held.push({ inv: r.invoice, amount: im.amount }); else stale.push({ id: r.id, inv: r.invoice, amount: im.amount }); });
+    var before = AC.balance(id), fix = stale.reduce(function (t, x) { return t + x.amount; }, 0), f2 = function (n) { return (Math.round(n * 100) / 100).toFixed(2); };
+    if (!stale.length) return done({ ok: true, changed: false, before: before, after: before, msg: T('رصيد «' + nm + '» مطابق لفواتيره الفعلية (' + f2(before) + ' ج.م) — مفيش تغيير.', 'The balance of «' + nm + '» already matches its real invoices (' + f2(before) + ') — no change.') + (held.length ? T(' (فيه فاتورة ملغية عليها سداد: ' + held.map(function (x) { return x.inv; }).join('، ') + ' — اعكس السداد الأول.)', '') : '') });
+    var list = stale.map(function (x) { return x.inv + ' (' + f2(x.amount) + ')'; }).join('، ');
+    return act63({ scope: 'reports', fresh: true, title: T('اعتماد طازج لمطابقة رصيد مورد', 'Fresh approval to reconcile a supplier balance'), msg: T('مطابقة رصيد «' + nm + '» من فواتيره الفعلية.\nفواتير ملغية لسه محسوبة على المورد: ' + list + '.\nالرصيد من ' + f2(before) + ' إلى ' + f2(before - fix) + ' ج.م. مفيش سداد ولا فاتورة سليمة بتتلمس.', 'Reconcile «' + nm + '» from its real invoices: ' + list) }).then(function (a) {
+      if (!a) return { ok: false, code: 'declined', msg: T('الرصيد ما اتغيرش: الاعتماد اتلغى أو اسم المعتمد هو اسم الكاشير.', 'Not changed: the approval was declined.') };
+      var why = T('فواتير ملغية لسه محسوبة على المورد: ' + list, 'Cancelled invoices still counted: ' + list);
+      try { stale.forEach(function (x) { AC.reverse(x.id, T('مطابقة الرصيد: الفاتورة ', 'Balance reconcile: invoice ') + x.inv + T(' ملغية', ' is cancelled')); }); } catch (e) { return { ok: false, code: 'save', msg: T('تعذرت المطابقة وما اتغيرش حاجة تامة — راجع كشف الحساب.', 'Reconcile failed — check the statement.') }; }
+      var after = AC.balance(id);
+      ev('supfix', { item: nm, scope: 'reports', apx: a.ap, why: why, amount: fix, chg: T('رصيد المورد من ' + f2(before) + ' إلى ' + f2(after) + ' ج.م (نقص ' + f2(fix) + ') — مطابقة من الفواتير الفعلية', 'Supplier balance from ' + f2(before) + ' to ' + f2(after) + ' — reconciled from real invoices') });
+      return { ok: true, changed: true, before: before, after: after, delta: fix, msg: T('اتطابق رصيد «' + nm + '»: من ' + f2(before) + ' إلى ' + f2(after) + ' ج.م (نقص ' + f2(fix) + ') — اعتمده ' + a.ap.n + '.', 'Balance of «' + nm + '» reconciled: ' + f2(before) + ' → ' + f2(after)) };
+    });
+  }
   function removeSupplier(o) { /* R93 (Nova): a supplier with a ZERO balance, no invoices (not even cancelled ones) and no purchase orders can be removed — with a fresh approval from someone other than the cashier, logged who / who approved. Any other supplier stays and the screen says why. */
     o = o || {}; var P = w.__novaSupplierProvider, id = String(o.id || ''), fail = function (code, msg) { return Promise.resolve({ ok: false, code: code, msg: msg }); };
     if (!P || typeof P.suppliers !== 'function') return fail('unavailable', T('حذف المورد مش متاح دلوقتي. أعد تحميل الصفحة.', 'Removing a supplier is not available. Reload the page.'));
@@ -1041,7 +1059,7 @@
       var prevR = m[k], prev = prevR && Number(prevR.cost) > 0 ? Number(prevR.cost) : (o.from != null && isFinite(Number(o.from)) && Number(o.from) > 0 ? Math.round(Number(o.from) * 100) / 100 : null); /* R92: before = the last approved entry, else the catalog value the row had */
       var rec = { cost: c, prev: prev, by: who(), ap: a.ap.n, unv: !!a.ap.u, at: new Date().toISOString(), name: o.name || '' }; m[k] = rec;
       try { localStorage.setItem(PCOST, JSON.stringify(m)); } catch (e) { return { ok: false, code: 'save', msg: T('تعذر الحفظ.', 'Could not save.') }; }
-      ev('pcost', { item: o.name || k, key: k, scope: 'purch', apx: a.ap, from: prev == null ? '—' : prev.toFixed(2), to: c.toFixed(2), field: T('سعر الشراء (الكتالوج)', 'Purchase price (catalog)') });
+      ev('pcost', { item: o.name || k, key: k, scope: 'purch', apx: a.ap, from: prev == null ? T('غير مسجّل', 'Not recorded') : prev.toFixed(2), to: c.toFixed(2), field: T('سعر الشراء (الكتالوج)', 'Purchase price (catalog)') });
       return { ok: true, rec: rec };
     });
   }
@@ -1058,16 +1076,21 @@
   /* R93 (Nova): the purchase price typed on a RECEIVED invoice (approved with the receipt) is the item's catalog purchase price from then on */
   function pcostRec(k) { var m = J(PCOST, {}), r = m && typeof m === 'object' && !Array.isArray(m) ? m[String(k)] : null; return r && Number(r.cost) > 0 ? r : null; }
   function pcostOf(k) { var r = pcostRec(k); return r ? Number(r.cost) : null; }
+  function lastBuy(k, exceptInv) { /* the cost typed on the most recent NOT cancelled received invoice for this item (an actual purchase price), else null */
+    var best = null, bt = -1;
+    try { rcptRows().forEach(function (r) { if (!r || r.cancelled || r.pending || (exceptInv && String(r.invoice) === String(exceptInv))) return; var t = Date.parse(r.at) || 0; (r.lines || []).forEach(function (l) { if (!l || String(l.key) !== String(k)) return; var c = Number(l.invoiceCost != null ? l.invoiceCost : l.cost); if (c > 0 && t >= bt) { bt = t; best = Math.round(c * 100) / 100; } }); }); } catch (e) { best = null; }
+    return best;
+  }
   function pcostSet(o) {
     o = o || {}; var k = String(o.key || ''), c = Math.round((Number(o.cost) || 0) * 100) / 100; if (!k || !(c > 0) || c > 100000) return false;
     var m = J(PCOST, {}); if (!m || typeof m !== 'object' || Array.isArray(m)) m = {};
-    var pr = m[k], cur = pr && Number(pr.cost) > 0 ? Number(pr.cost) : (o.base != null && Number(o.base) > 0 ? Math.round(Number(o.base) * 100) / 100 : null);
+    var pr = m[k], cur = pr && Number(pr.cost) > 0 ? Number(pr.cost) : (o.base != null && Number(o.base) > 0 ? Math.round(Number(o.base) * 100) / 100 : lastBuy(k, o.invoice)); /* R94 (Nova): «before» is always an ACTUAL earlier purchase price (an approved entry, the product's own purchase price, or the cost on the last received invoice) — the selling price is never a «before»; none → null = «غير مسجّل» */
     if (cur != null && Math.abs(cur - c) < 0.005) return false;
     var ap = o.ap && o.ap.n ? { n: String(o.ap.n), u: !!o.ap.u } : apNow('receiving'), by = String(o.by || who()), inv = String(o.invoice || '');
     var rec = { cost: c, prev: cur, by: by, ap: ap.n, unv: !!ap.u, at: new Date().toISOString(), name: o.name || '', src: 'receive', invoice: inv }; m[k] = rec;
     if (o.code && String(o.code) !== k) m[String(o.code)] = rec;
     try { localStorage.setItem(PCOST, JSON.stringify(m)); } catch (e) { return false; }
-    ev('pcost', { item: o.name || k, key: k, scope: 'receiving', apx: ap, by: by, from: cur == null ? '—' : cur.toFixed(2), to: c.toFixed(2), field: T('سعر الشراء (الكتالوج)', 'Purchase price (catalog)'), why: inv ? T('استلام فاتورة ' + inv, 'received invoice ' + inv) : '' });
+    ev('pcost', { item: o.name || k, key: k, scope: 'receiving', apx: ap, by: by, from: cur == null ? T('غير مسجّل', 'Not recorded') : cur.toFixed(2), to: c.toFixed(2), field: T('سعر الشراء (الكتالوج)', 'Purchase price (catalog)'), why: inv ? T('استلام فاتورة ' + inv, 'received invoice ' + inv) : '' });
     return true;
   }
   KIND.rcvcancel = ['إلغاء فاتورة استلام', 'Received invoice cancelled']; KIND.fresh = ['اعتماد طازج لحركة حساسة', 'Fresh approval for a sensitive action'];
@@ -1147,7 +1170,7 @@
   }
   function __nxEdit(why) { try { w.__nxK.allowEdit(why, true); } catch (e) {} }
   Object.assign(w.__nxK, { pcostOf: pcostOf, pcostSet: pcostSet });
-  w.novaR90 = { removeSupplier: removeSupplier, newSupplier: newSupplier, costEntry: costEntry, cancelReceipt: cancelReceipt, cancelCheck: cancelCheck, shiftOk: shiftOk, fresh: function (o) { o = o || {}; o.fresh = true; return act63(o); } };
+  w.novaR90 = { removeSupplier: removeSupplier, reconcileSupplier: reconcileSupplier, newSupplier: newSupplier, costEntry: costEntry, cancelReceipt: cancelReceipt, cancelCheck: cancelCheck, shiftOk: shiftOk, fresh: function (o) { o = o || {}; o.fresh = true; return act63(o); } };
 
   /* ---------- styles ---------- */
   var css = ''

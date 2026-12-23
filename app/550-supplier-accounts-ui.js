@@ -859,6 +859,22 @@
     });
   }
 
+  function handleReconcileSupplier(sup) { /* R94: the balance is rebuilt from the supplier's REAL invoices (cancelled ones out) with a fresh approval from another person; matching already → says so, no change */
+    const K = window.novaR90;
+    if (!K || typeof K.reconcileSupplier !== 'function') {
+      state.flash = { kind: 'err', text: t('مطابقة الرصيد مش متفعّلة حالياً.', 'Reconcile is not available.') };
+      renderSection();
+      return;
+    }
+    Promise.resolve(K.reconcileSupplier({ id: String(sup.id), name: sup.name })).then((r) => {
+      state.flash = { kind: r && r.ok ? 'ok' : 'err', text: (r && r.msg) || t('الرصيد ما اتغيرش.', 'Not changed.') };
+      renderSection();
+    }).catch(() => {
+      state.flash = { kind: 'err', text: t('حصل خطأ، الرصيد ما اتغيرش.', 'Error — the balance was not changed.') };
+      renderSection();
+    });
+  }
+
   function handleRemoveSupplier(sup) { /* R93: a zero-balance supplier with no invoices / orders is removed with a fresh approval from another person (logged); any other supplier stays and the reason is shown */
     const K = window.novaR90;
     if (!K || typeof K.removeSupplier !== 'function') {
@@ -1139,6 +1155,7 @@
               <button type="button" class="btn btn-secondary" data-nsa-act="pay" data-sid="${esc(sid)}" ${bal <= 0 ? 'disabled' : ''}>${esc(t('سداد', 'Pay'))}</button>
               <button type="button" class="btn btn-secondary" data-nsa-act="stmt" data-sid="${esc(sid)}">${esc(t('كشف حساب', 'Statement'))}</button>
               <button type="button" class="btn btn-secondary" data-nsa-act="rename" data-sid="${esc(sid)}">${esc(t('تعديل الاسم', 'Rename'))}</button>
+              <button type="button" class="btn btn-secondary" data-nsa-act="recon" data-sid="${esc(sid)}">${esc(t('مطابقة الرصيد', 'Reconcile'))}</button>
               <button type="button" class="btn btn-secondary" data-nsa-act="del" data-sid="${esc(sid)}">${esc(t('حذف المورد', 'Remove supplier'))}</button>
             </div>
           </td>
@@ -1362,6 +1379,7 @@
         else if (act === 'pay') openPaymentDialog(sup);
         else if (act === 'stmt') openStatementDialog(sup);
         else if (act === 'rename') openRenameSupplierDialog(sup);
+        else if (act === 'recon') handleReconcileSupplier(sup);
         else if (act === 'del') handleRemoveSupplier(sup);
         return;
       }

@@ -1871,3 +1871,5 @@ html body .pur-hist-ws .pur-hist-card.inv .pur-hist-who-row:not(#nx0){white-spac
 dialog.needs-ord-cost [data-g="ok"]{min-height:44px;padding:0 18px;border-radius:8px;border:2px solid #166534;background:#166534;color:#fff;font:800 15px Cairo,sans-serif;cursor:pointer;opacity:1}
 dialog.needs-ord-cost [data-g="ok"]:disabled{background:#e5e7eb;border:2px dashed #9ca3af;color:#6b7280;opacity:1;cursor:not-allowed}
 dialog.needs-ord-cost [data-g="no"]{min-height:44px;padding:0 16px}
+/* R94: the summary has one more row («ملغية (مش محسوبة)») when the list holds cancelled invoices — the fixed 206px (3 rows) grows by that row, nothing overlaps */
+html[data-nx-page=purchases] .pur-history-view .pur-hist-sum.cx:not(#nx0):not(#nx1):not(#nx2){height:250px!important}

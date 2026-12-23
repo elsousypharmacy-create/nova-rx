@@ -108,7 +108,7 @@
       if (KP && KP.pcostSet && S2) for (const line of lines) {
         const c = Math.round((Number(line.invoiceCost != null ? line.invoiceCost : line.cost) || 0) * 100) / 100; if (!(c > 0)) continue;
         const p = prods2.find(x => x && S2.keyOf(x) === line.key);
-        KP.pcostSet({ key: line.key, code: line.code, name: (p && p.name) || line.name, cost: c, base: p ? (Number(p.purchasePrice) > 0 ? Number(p.purchasePrice) : Number(p.cost) > 0 ? Number(p.cost) : Number(p.price) > 0 ? Number(p.price) : null) : null, invoice: receipt.invoice, by: receipt.byName, ap: receipt.ap });
+        KP.pcostSet({ key: line.key, code: line.code, name: (p && p.name) || line.name, cost: c, base: p ? (Number(p.purchasePrice) > 0 ? Number(p.purchasePrice) : Number(p.cost) > 0 ? Number(p.cost) : null) : null, invoice: receipt.invoice, by: receipt.byName, ap: receipt.ap });
       }
     } catch (_) { /* a price that could not be written never blocks the receipt */ }
     const finished = { ...receipt, pending: false, poState: poResult?.po.state || null,
@@ -348,15 +348,17 @@
   function renderContent(view) {
     host = view || host; if (!host) return;
     var receiptsList = receipts().slice().reverse(), all = receiptsList.filter(r => !r.pending), pending = receiptsList.filter(r => r.pending), pos = pendingPOs(), t = today();
-    var todays = all.filter(function (r) { return String(r.at || '').slice(0, 10) === t; });
-    var month = all.filter(function (r) { return String(r.date || r.at || '').slice(0, 7) === t.slice(0, 7); });
+    var live = all.filter(function (r) { return !r.cancelled; }), nCx = all.length - live.length; /* R94 (Nova): every invoice counter leaves the cancelled invoices out and says how many were left out */
+    var cxN = function (n) { return n > 0 ? ' · ' + n + (localStorage.getItem('nova-rx-language') === 'en' ? ' cancelled (not counted)' : ' ملغية (مش محسوبة)') : ''; };
+    var todaysAll = all.filter(function (r) { return String(r.at || '').slice(0, 10) === t; }), monthAll = all.filter(function (r) { return String(r.date || r.at || '').slice(0, 7) === t.slice(0, 7); });
+    var todays = todaysAll.filter(function (r) { return !r.cancelled; }), month = monthAll.filter(function (r) { return !r.cancelled; });
     var h = '<div class="rcv">'
       + '<div class="nova-page-header rcv-head"><div><h1>الطلبيات</h1><p>استلم فاتورة المورد وأضفها للمخزون بالتشغيلة والصلاحية.</p></div>'
       + '<div class="rcv-actions"><button type="button" class="rcv-btn" data-rcv="photo">' + I.cam + 'قراءة فاتورة بالصورة</button><button type="button" class="rcv-btn primary" data-rcv="new">' + I.plus + 'استلام فاتورة</button></div></div>'
       + '<div class="rcv-kpis">'
-      + '<div class="rcv-kpi"><small>استلامات النهارده</small><strong>' + todays.length + '</strong><span>' + (todays.length ? nBox(todays.reduce(function (s, r) { return s + boxes(r); }, 0)) : 'لسه مفيش') + '</span></div>'
+      + '<div class="rcv-kpi"><small>استلامات النهارده</small><strong>' + todays.length + '</strong><span>' + (todays.length ? nBox(todays.reduce(function (s, r) { return s + boxes(r); }, 0)) : 'لسه مفيش') + cxN(todaysAll.length - todays.length) + '</span></div>'
       + '<div class="rcv-kpi"><small>طلبيات مستنية</small><strong>' + pos.length + '</strong><span>من «طلب»</span></div>'
-      + '<div class="rcv-kpi"><small>استلامات الشهر</small><strong>' + money(month.reduce(function (s, r) { return s + total(r); }, 0)) + '</strong><span>' + month.length + (localStorage.getItem('nova-rx-language') === 'en' ? ' invoices' : ' فاتورة') + '</span></div>'
+      + '<div class="rcv-kpi"><small>استلامات الشهر</small><strong>' + money(month.reduce(function (s, r) { return s + total(r); }, 0)) + '</strong><span>' + month.length + (localStorage.getItem('nova-rx-language') === 'en' ? ' invoices' : ' فاتورة') + cxN(monthAll.length - month.length) + '</span></div>'
       + '</div>';
     h += '<section class="rcv-sec"><div class="rcv-sec-h"><h2>طلبيات مستنية الاستلام</h2><span class="rcv-count">' + pos.length + '</span></div>';
     if (!pos.length) h += '<p class="rcv-empty-line">مفيش طلبيات مستنية — اللي بتأكدها من «طلب» هتظهر هنا.</p>';
@@ -376,12 +378,12 @@
       esc(r.id) + '">كمّل الاستلام</button></div></div>').join('') + '</div></section>';
     var isEmbed = document.documentElement.classList.contains('nova-embed');
     if (isEmbed) {
-      h += '<section class="rcv-sec"><div class="rcv-sec-h"><h2>سجل الفواتير</h2><span class="rcv-count">' + all.length + '</span></div>';
+      h += '<section class="rcv-sec"><div class="rcv-sec-h"><h2>سجل الفواتير</h2><span class="rcv-count">' + live.length + '</span>' + (nCx ? '<small class="rcv-cx" style="font-size:14px;color:#6b7683;margin-inline-start:8px">' + cxN(nCx).slice(3) + '</small>' : '') + '</div>';
       if (!all.length) h += '<div class="rcv-empty">' + I.truck + '<b>لسه مفيش استلامات</b><span>لما المندوب يوصل، اضغط «استلام فاتورة» واكتب الأصناف، أو صوّر الفاتورة.</span><div class="rcv-actions"><button type="button" class="rcv-btn" data-rcv="needs">اطلب من النواقص</button><button type="button" class="rcv-btn" data-rcv="history">سجل الفواتير</button></div></div>';
       else h += '<div class="rcv-po"><div class="rcv-po-top"><b>آخر فاتورة: ' + esc(all[0].supplier) + ' · ' + esc(all[0].invoice) + '</b><span class="rcv-tag">' + fmtDate(all[0].date || all[0].at) + '</span></div><small>' + nItems(all[0].lines.length) + ' · ' + boxes(all[0]) + ' علبة · ' + money(total(all[0])) + '</small><div class="rcv-po-foot"><div class="rcv-actions"><button type="button" class="rcv-btn sm" data-rcv-correct="' + esc(all[0].id) + '">تصحيح الكميات</button><button type="button" class="rcv-btn sm" data-rcv-moves="' + esc(all[0].id) + '">حركة المخزون</button></div><button type="button" class="rcv-btn sm primary" data-rcv="history">عرض سجل الفواتير</button></div></div>';
       h += '</section></div>';
     } else {
-      h += '<section class="rcv-sec"><div class="rcv-sec-h"><h2>آخر الاستلامات</h2><span class="rcv-count">' + all.length + '</span></div>';
+      h += '<section class="rcv-sec"><div class="rcv-sec-h"><h2>آخر الاستلامات</h2><span class="rcv-count">' + live.length + '</span>' + (nCx ? '<small class="rcv-cx" style="font-size:14px;color:#6b7683;margin-inline-start:8px">' + cxN(nCx).slice(3) + '</small>' : '') + '</div>';
       if (!all.length) h += '<div class="rcv-empty">' + I.truck + '<b>لسه مفيش استلامات</b><span>لما المندوب يوصل، اضغط «استلام فاتورة» واكتب الأصناف، أو صوّر الفاتورة.</span><button type="button" class="rcv-btn" data-rcv="needs">اطلب من النواقص</button></div>';
       else h += '<div class="rcv-table"><div class="rcv-tr rcv-th"><span>التاريخ</span><span>المورد</span><span>رقم الفاتورة</span><span>الأصناف</span><span>الإجمالي</span></div>'
         + all.slice(0, 50).map(function (r) {

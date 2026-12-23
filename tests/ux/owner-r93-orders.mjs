@@ -1,4 +1,4 @@
-// OWNER-R93 (orders screen, owner member verdict 8.9/10 on fb92, target 9): real mouse at FB_W x FB_H (1366x768 and 1920x959). Five items: cancel restores the supplier balance + total owed, a typed receive price updates the catalog with before/after, one cancelled status everywhere, ONE supplier list (Receive = Accounts), removal of an empty supplier with another person approval. Every assert prints what it measured.
+// OWNER-R93 (orders screen, owner member verdict 8.9/10 on fb92, target 9): real mouse at FB_W x FB_H (1366x768 and 1920x959). Five items: cancel restores the supplier balance + total owed, a typed receive price updates the catalog with before/after, one cancelled status everywhere, ONE supplier list (Receive = Accounts), removal of an empty supplier with another person approval. Every assert prints what it measured. (R94: the purchase-price «before» of an item with no real earlier purchase price is now «غير مسجّل», so the S-2 «4.40» expectation is superseded by owner-r94-orders.mjs)
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

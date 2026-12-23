@@ -258,7 +258,7 @@
     var filter = activeFilter || 'all';
     return (items || []).filter(function (item) {
       if (filter === 'draft' && !item.isDraft) return false;
-      if (filter === 'diff' && !item.hasDiff) return false;
+      if (filter === 'diff' && (!item.hasDiff || item.cancelled)) return false;
       if (q) {
         var hay = (item.invoice + ' ' + item.supplier + ' ' + (item.poId || '')).toLocaleLowerCase();
         if (hay.indexOf(q) === -1) return false;
@@ -467,8 +467,8 @@
 
     function render() {
       var allItems = loadHistoryItems(storage);
-      var draftCount = allItems.filter(function (i) { return i.isDraft; }).length;
-      var diffCount = allItems.filter(function (i) { return i.hasDiff; }).length;
+      var draftCount = allItems.filter(function (i) { return i.isDraft && !i.cancelled; }).length;
+      var diffCount = allItems.filter(function (i) { return i.hasDiff && !i.cancelled; }).length;
 
       // Reset filter if the active filter chip is no longer backed by data
       if (state.filter === 'draft' && draftCount === 0) state.filter = 'all';
@@ -541,7 +541,7 @@
 
       // PUR-UNIFY (owner 2026-11-29): same frame as «استلام» — invoices on the right, search/filters/totals in the left rail
       var sumTotal = filtered.reduce(function (s, it) { return s + (Number(it.total) || 0); }, 0);
-      var supCount = filtered.reduce(function (m, it) { m[it.supplier] = 1; return m; }, {});
+      var supCount = filtered.reduce(function (m, it) { if (!it.cancelled) m[it.supplier] = 1; return m; }, {});
       containerEl.innerHTML =
         '<section class="pur-history-view pur-hist-ws" aria-label="سجل الفواتير">' +
           '<div class="pur-hist-main">' +
@@ -560,11 +560,12 @@
             '<label>إلى <input type="date" id="purHistTo" lang="ar-EG"' + (state.to ? '' : ' data-empty') + ' value="' + esc(state.to) + '"' + (state.from ? ' min="' + esc(state.from) + '"' : '') + '></label>' +
             (state.from || state.to ? '<button type="button" class="pur-hist-range-x" data-pur-hist-range-x aria-label="شيل التاريخ" title="كل المدة">×</button>' : '') +
           '</div>' +
-          '<div class="pur-hist-sum">' +
+          '<div class="pur-hist-sum' + (filtered.some(function (it) { return it.cancelled; }) ? ' cx' : '') + '">' +
             '<div class="big"><small>إجمالي ' + esc(rangeLabel()) + '</small><b dir="rtl">' + esc(formatMoney(sumTotal)) + '</b></div>' +
-            '<div class="row"><span>الفواتير</span><b>' + filtered.length + '</b></div>' +
+            '<div class="row"><span>الفواتير</span><b>' + filtered.filter(function (it) { return !it.cancelled; }).length + '</b></div>' +
+            (filtered.some(function (it) { return it.cancelled; }) ? '<div class="row pur-hist-cxrow"><span>ملغية (مش محسوبة)</span><b>' + filtered.filter(function (it) { return it.cancelled; }).length + '</b></div>' : '') +
             '<div class="row"><span>الموردين</span><b>' + Object.keys(supCount).length + '</b></div>' +
-            '<div class="row"><span>فيها فرق</span><b>' + filtered.filter(function (it) { return it.hasDiff; }).length + '</b></div>' +
+            '<div class="row"><span>فيها فرق</span><b>' + filtered.filter(function (it) { return it.hasDiff && !it.cancelled; }).length + '</b></div>' +
           '</div>' +
           '</aside>' +
         '</section>';
