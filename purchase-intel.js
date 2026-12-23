@@ -1,0 +1,125 @@
+/* R97 (orders screen): pure helpers over the LOCAL data only — saved receipts, the item catalogue, the draft lines.
+   Nothing here reads a live supplier price or invents one. Works as <script> (window.NovaPurchaseIntel) and in Node. */
+(function (root) {
+  'use strict';
+  var AR2EN = { 'باراسيتامول': 'paracetamol', 'بارسيتامول': 'paracetamol', 'ايبوبروفين': 'ibuprofen', 'ديكلوفيناك': 'diclofenac', 'اموكسيسيلين': 'amoxicillin', 'ميتفورمين': 'metformin', 'اوميبرازول': 'omeprazole', 'سيتيريزين': 'cetirizine', 'سيتريزين': 'cetirizine', 'اسبرين': 'aspirin', 'كافيين': 'caffeine', 'كودايين': 'codeine', 'بيسوبرولول': 'bisoprolol', 'اتورفاستاتين': 'atorvastatin', 'ازيثروميسين': 'azithromycin', 'لوراتادين': 'loratadine', 'دومبيريدون': 'domperidone', 'املوديبين': 'amlodipine', 'ايزوميبرازول': 'esomeprazole' };
+  var EN2AR = {}; Object.keys(AR2EN).forEach(function (k) { if (!EN2AR[AR2EN[k]]) EN2AR[AR2EN[k]] = k; });
+  var DIG = '٠١٢٣٤٥٦٧٨٩';
+  function nd(s) { return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return DIG.indexOf(d); }).replace(/[\u064B-\u065F\u0640]/g, ''); }
+  function fold(s) { return nd(s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[()\[\]{}.,،;:\/\\_\-+*&]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function num(v) { if (v == null || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+  function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+  /* ---------- active ingredient ---------- */
+  function ingOfQuery(q) { /* the typed word IS an ingredient (English or Arabic) we hold a name for → its English key, else '' */
+    var t = fold(q); if (!t || t.indexOf(' ') >= 0) return '';
+    if (AR2EN[t]) return AR2EN[t];
+    return EN2AR[t] ? t : '';
+  }
+  function ingLabel(en) { return EN2AR[en] || en; }
+  function ingOfItem(item, en) {
+    if (!item || !en) return false;
+    var hay = fold(String(item.generic || '') + ' ' + String(item.activeIngredient || '') + ' ' + String(item.nameEn || '') + ' ' + String(item.name || ''));
+    if (hay.indexOf(en) >= 0) return true;
+    return Object.keys(AR2EN).some(function (k) { return AR2EN[k] === en && hay.indexOf(k) >= 0; });
+  }
+  function strengthOf(item) { /* «500 مجم» from the name; '' when the name carries none */
+    var s = nd(String((item && (item.strength || item.nameEn)) || '') + ' ' + String((item && item.name) || '')), m = /(\d+(?:\.\d+)?)\s*(mg|mcg|ug|g|ml|مجم|مج|ملجم|ملغ|جم|مل)\b/i.exec(s);
+    if (!m) { m = /(\d+(?:\.\d+)?)\s*(mg|mcg|ml|مجم|مج|ملجم|جم|مل)/i.exec(s); }
+    if (!m) return '';
+    var u = m[2].toLowerCase(); u = /^(mg|مجم|مج|ملجم|ملغ)$/.test(u) ? 'مجم' : /^(g|جم)$/.test(u) ? 'جم' : /^(ml|مل)$/.test(u) ? 'مل' : 'مكجم';
+    return m[1] + ' ' + u;
+  }
+  function strengthVal(label) { var m = /^([\d.]+)\s*(\S+)/.exec(label || ''); if (!m) return 1e9; var n = Number(m[1]); return m[2] === 'جم' ? n * 1000 : m[2] === 'مكجم' ? n / 1000 : n; }
+  function groupByStrength(items) { /* [{label, items}] — same concentration together, smaller first, unrecorded last */
+    var g = {}, order = [];
+    items.forEach(function (it) { var k = strengthOf(it) || ''; if (!g[k]) { g[k] = []; order.push(k); } g[k].push(it); });
+    order.sort(function (a, b) { return (a === '' ? 1 : 0) - (b === '' ? 1 : 0) || strengthVal(a) - strengthVal(b); });
+    return order.map(function (k) { return { label: k, items: g[k] }; });
+  }
+
+  /* ---------- near-duplicate names (spelling slips: ادفاس / ادفانس) ---------- */
+  function lev1(a, b) { /* true when the two strings are at most ONE edit apart */
+    if (a === b) return true; var la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false;
+    var i = 0, j = 0, edits = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (la === lb) { i++; j++; } else if (la > lb) i++; else j++;
+    }
+    return edits + (la - i) + (lb - j) <= 1;
+  }
+  function dupKeyOf(it) { var f = fold(it.name); return { f: f.replace(/\s+/g, ''), digits: (f.match(/\d+(?:\.\d+)?/g) || []).join('|') }; }
+  /* clusters of the SAME item written twice: ≤1 letter apart, same numbers (strength / pack), different record. The primary stays visible (known stock, then a purchase history, then the first); the rest are «dupOf». */
+  function dupMap(items, hasBuy) {
+    var blocks = {}, out = {};
+    items.forEach(function (it, i) { var k = dupKeyOf(it); if (k.f.length < 6) return; var b = k.digits + '#' + k.f.slice(0, 3); (blocks[b] = blocks[b] || []).push({ it: it, f: k.f, i: i }); });
+    Object.keys(blocks).forEach(function (b) {
+      var L = blocks[b]; if (L.length < 2 || L.length > 60) return;
+      var parent = L.map(function (_, i) { return i; });
+      function root(i) { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; }
+      for (var x = 0; x < L.length; x++) for (var y = x + 1; y < L.length; y++) if (L[x].f !== L[y].f && lev1(L[x].f, L[y].f)) parent[root(y)] = root(x);
+      var groups = {}; L.forEach(function (e, i) { (groups[root(i)] = groups[root(i)] || []).push(e); });
+      Object.keys(groups).forEach(function (g) {
+        var G = groups[g]; if (G.length < 2) return;
+        function score(e) { var st = num(e.it.stock), s = 0; if (st !== null && st > 0) s += 4; if (hasBuy && hasBuy(e.it)) s += 2; if (e.it.code) s += 1; return s * 1e6 - e.i; }
+        G.sort(function (p, q) { return score(q) - score(p); });
+        for (var k = 1; k < G.length; k++) out[G[k].it.key] = G[0].it.key;
+      });
+    });
+    return out;
+  }
+
+  /* ---------- local purchase history (saved receipts) ---------- */
+  function buysIndex(receipts) {
+    var all = [];
+    (Array.isArray(receipts) ? receipts : []).forEach(function (r) {
+      if (!r || r.pending || r.cancelled || !Array.isArray(r.lines)) return;
+      var ts = Date.parse(r.at || r.date || '') || 0, date = r.date || (ts ? new Date(ts).toISOString().slice(0, 10) : '');
+      r.lines.forEach(function (l) {
+        if (!l) return; var c = num(l.invoiceCost != null ? l.invoiceCost : l.cost); if (c === null || !(c > 0)) return;
+        all.push({ key: l.key != null ? String(l.key) : '', code: l.code ? String(l.code) : '', nm: fold(l.name), price: c, supplier: r.supplier ? String(r.supplier) : '', ts: ts, date: date, invoice: r.invoice || r.id || '', rid: r.id });
+      });
+    });
+    all.sort(function (a, b) { return b.ts - a.ts; });
+    return all;
+  }
+  function buysFor(idx, item) { var nm = fold(item && item.name); return idx.filter(function (b) { return (b.key && item.key && b.key === String(item.key)) || (b.code && item.code && b.code === String(item.code)) || (b.nm && b.nm === nm); }); }
+  function bySupplier(buys) { var seen = {}, out = []; buys.forEach(function (b) { var k = b.supplier || ''; if (seen[k]) return; seen[k] = 1; out.push(b); }); return out; }
+  function cheapest(rows) { var best = null; rows.forEach(function (r) { if (r.supplier && (best === null || r.price < best.price)) best = r; }); return best; }
+  function priceGap(linePrice, last) { /* the order line's price against the last real purchase: null when they agree (or nothing to compare) */
+    var p = num(linePrice); if (!last || p === null) return null; var d = r2(p - last.price); if (Math.abs(d) < 0.005) return null;
+    return { diff: d, pct: Math.round((d / last.price) * 1000) / 10, last: last.price, line: p };
+  }
+  function deviation(oldP, newP) { var o = num(oldP), n = num(newP); if (o === null || n === null || !(o > 0)) return null; var pct = Math.round(((n - o) / o) * 1000) / 10; return { oldP: o, newP: n, pct: pct, over: Math.abs(pct) > 10 }; }
+
+  /* ---------- economics ---------- */
+  function lineNet(l) { /* price, qty, discPct, bonus → paid money, boxes received, price per box actually received */
+    var p = num(l.price) || 0, q = Math.max(0, num(l.qty) || 0), d = Math.min(100, Math.max(0, num(l.discPct) || 0)), b = Math.max(0, Math.floor(num(l.bonus) || 0));
+    var gross = r2(p * q), paid = r2(gross * (1 - d / 100)), got = q + b;
+    return { gross: gross, paid: paid, boxes: got, eff: got > 0 && p > 0 ? r2(paid / got) : null, known: p > 0 };
+  }
+  function orderNet(lines, orderDiscPct) {
+    var gross = 0, afterLine = 0, unknown = 0;
+    lines.forEach(function (l) { var n = lineNet(l); if (!n.known) { unknown++; return; } gross += n.gross; afterLine += n.paid; });
+    var od = Math.min(100, Math.max(0, num(orderDiscPct) || 0)), net = r2(afterLine * (1 - od / 100));
+    return { gross: r2(gross), afterLine: r2(afterLine), orderDisc: r2(afterLine - net), orderDiscPct: od, net: net, unknown: unknown };
+  }
+
+  /* ---------- aging ---------- */
+  function agingBuckets(open, now) { /* open: [{due(ms), open(cents|amount)}] → current / late amounts */
+    var b = { current: 0, late: 0, n: 0 }; (open || []).forEach(function (d) { var a = Number(d.amount) || 0; b.n++; if (d.due && d.due < now) b.late += a; else b.current += a; });
+    b.current = r2(b.current); b.late = r2(b.late); return b;
+  }
+
+  /* ---------- share text ---------- */
+  function shareText(draft) {
+    var L = (draft.items || []).map(function (l, i) { var n = lineNet(l); return (i + 1) + '. ' + l.name + ' × ' + l.qty + (l.bonus ? ' + ' + l.bonus + ' بونص' : '') + (l.discPct ? ' (خصم ' + l.discPct + '%)' : '') + (n.known ? ' — ' + r2(l.price).toFixed(2) + ' ج.م' : ''); });
+    var tot = orderNet(draft.items || [], draft.orderDiscPct);
+    return 'طلبية' + (draft.supplier ? ' ' + draft.supplier : '') + ' — صيدلية السوسي\n' + L.join('\n') + (tot.net > 0 ? '\nالصافي التقديري: ' + tot.net.toFixed(2) + ' ج.م' + (tot.orderDisc > 0 ? ' (بعد خصم الطلبية ' + tot.orderDisc.toFixed(2) + ')' : '') : '');
+  }
+  function waLink(text, phone) { var p = String(phone || '').replace(/[^\d]/g, ''); return 'https://wa.me/' + (p ? p : '') + '?text=' + encodeURIComponent(text); }
+
+  var api = { fold: fold, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NovaPurchaseIntel = api;
+})(typeof window !== 'undefined' ? window : globalThis);

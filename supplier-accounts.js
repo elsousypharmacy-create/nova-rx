@@ -58,7 +58,7 @@
       var id = str(inv.id, 'missing-key'), c = cents(inv.amount);
       if (find(s.moves, id)) return find(s.moves, id).id;
       var sp = s.suppliers[inv.supplierId], at = inv.at || now();
-      s.moves.push({ id: id, type: 'invoice', supplierId: sp.id, cents: c, at: at, due: at + sp.termDays * DAY, ref: inv.ref || id });
+      s.moves.push({ id: id, type: 'invoice', supplierId: sp.id, cents: c, at: at, due: Number(inv.due) > 0 ? Number(inv.due) : at + sp.termDays * DAY, ref: inv.ref || id });
       save(s); return id;
     }
     function openInvoices(s, sid) {

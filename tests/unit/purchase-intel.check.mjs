@@ -1,0 +1,72 @@
+// R97 orders screen helpers (purchase-intel.js): pure logic, no DOM. Run: node tests/unit/purchase-intel.check.mjs
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const req = createRequire(import.meta.url);
+const I = req('../../purchase-intel.js');
+let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ingredient search: English and Arabic words reach the same ingredient */
+ck('paracetamol and باراسيتامول are the same ingredient', I.ingOfQuery('paracetamol') && I.ingOfQuery('paracetamol') === I.ingOfQuery('باراسيتامول'), I.ingOfQuery('paracetamol') + '|' + I.ingOfQuery('باراسيتامول'));
+ck('an ordinary brand word is NOT an ingredient', I.ingOfQuery('بانادول ادفانس') === '', String(I.ingOfQuery('بانادول ادفانس')));
+const items = [{ name: 'باراسيتامول 1000مج 20حبة' }, { name: 'ريفانين باراسيتامول 500مج 20حبة' }, { name: 'بنادول 500 مجم', nameEn: 'PARACETAMOL 500MG' }];
+const grp = I.groupByStrength(items);
+ck('alternatives group by concentration, smaller first', grp.length >= 2 && grp[0].items.some(x => /500/.test(x.name)) && grp[grp.length - 1].items.some(x => /1000/.test(x.name)), JSON.stringify(grp.map(g => g.label)));
+
+/* near-duplicate spelling slips */
+ck('one-edit spelling slip detected', I.lev1('ادفاس', 'ادفانس') === true && I.lev1('ادفاس', 'بروفين') === false);
+const dm = I.dupMap([{ key: 'a', name: 'بانادول ادفانس 24 حبة' }, { key: 'b', name: 'بانادول ادفاس 24 حبة' }, { key: 'c', name: 'بانادول ادفانس 12 حبة' }], k => k === 'a');
+ck('dupMap pairs the typo twin and keeps the 12-tablet pack separate', JSON.stringify(dm).includes('"b"') && !JSON.stringify(dm).includes('"c"'), JSON.stringify(dm));
+
+/* last purchases per supplier, cheapest, gap reasons */
+const rec = [
+  { id: 'r1', at: '2026-11-01T10:00:00Z', date: '2026-11-01', supplier: 'فارما', invoice: 'A', lines: [{ name: 'كونجستال شراب', key: 'k1', qty: 12, cost: 6.4 }] },
+  { id: 'r2', at: '2026-12-01T10:00:00Z', date: '2026-12-01', supplier: 'أوميت', invoice: 'B', lines: [{ name: 'كونجستال شراب', key: 'k1', qty: 6, cost: 5 }] },
+  { id: 'r3', at: '2026-12-05T10:00:00Z', date: '2026-12-05', supplier: 'أوميت', invoice: 'C', cancelled: { at: 'x' }, lines: [{ name: 'كونجستال شراب', key: 'k1', qty: 6, cost: 1 }] }
+];
+const idx = I.buysIndex(rec), buys = I.buysFor(idx, { key: 'k1', name: 'كونجستال شراب' }), per = I.bySupplier(buys), ch = I.cheapest(per);
+ck('a cancelled receipt never counts as a purchase', buys.every(b => b.price !== 1), JSON.stringify(buys));
+ck('last purchase per supplier, newest first', per.length === 2 && per[0].supplier === 'أوميت' && per[0].price === 5 && per[1].supplier === 'فارما' && per[1].price === 6.4, JSON.stringify(per));
+ck('cheapest supplier is marked from real receipts', ch && ch.supplier === 'أوميت' && ch.price === 5, JSON.stringify(ch));
+const gap = I.priceGap(7.77, per[0]);
+ck('order line 7.77 vs last purchase 5.00 gives the explicit gap (+55.4%)', gap && gap.last === 5 && gap.line === 7.77 && gap.pct === 55.4, JSON.stringify(gap));
+ck('equal prices give no gap', I.priceGap(5, per[0]) === null);
+ck('no history gives no gap (never an invented number)', I.priceGap(7.77, null) === null);
+
+/* receive price protection: more than 10% either way */
+const d1 = I.deviation(5, 7.77), d2 = I.deviation(5, 5.4), d3 = I.deviation(5, 4.2);
+ck('+55.4% is over the 10% line', d1 && d1.over === true && d1.pct === 55.4, JSON.stringify(d1));
+ck('+8% is not over', d2 && d2.over === false, JSON.stringify(d2));
+ck('a 16% DROP is over too (a mistyped price either way)', d3 && d3.over === true && d3.pct === -16, JSON.stringify(d3));
+ck('no old price → no comparison', I.deviation(0, 5) === null && I.deviation('', 5) === null);
+
+/* order economics */
+const ln = I.lineNet({ price: 39.8, qty: 3, discPct: 10, bonus: 1 });
+ck('line: 3 × 39.80 − 10% = 107.46 paid for 4 boxes → 26.865 → 26.87 each', ln.gross === 119.4 && ln.paid === 107.46 && ln.boxes === 4 && ln.eff === 26.87, JSON.stringify(ln));
+const on = I.orderNet([{ price: 39.8, qty: 3, discPct: 10, bonus: 1 }, { price: 7.77, qty: 2 }], 5);
+ck('order: gross 134.94 → after line discounts 123.0 → net after 5% = 116.85', on.gross === 134.94 && on.afterLine === 123 && on.orderDiscPct === 5 && on.net === 116.85 && on.orderDisc === 6.15, JSON.stringify(on));
+ck('a line with no price is counted as unknown, not as zero cost', I.orderNet([{ qty: 2 }, { price: 10, qty: 1 }], 0).unknown === 1);
+
+/* aging */
+const NOW = Date.UTC(2026, 11, 23), D = 86400000;
+const ag = I.agingBuckets([{ due: NOW - 40 * D, amount: 20 }, { due: NOW + 5 * D, amount: 7 }, { due: NOW - 1 * D, amount: 3 }], NOW);
+ck('aging: current vs late', ag.current === 7 && ag.late === 23 && ag.n === 3, JSON.stringify(ag));
+
+/* sharing */
+const txt = I.shareText({ supplier: 'الشرق', items: [{ name: 'بانادول ادفانس', qty: 3, price: 39.8, discPct: 10, bonus: 1 }], orderDiscPct: 5 });
+ck('share text carries the item, bonus, discount and the net', /بانادول ادفانس × 3/.test(txt) && /1 بونص/.test(txt) && /خصم 10%/.test(txt) && /الصافي/.test(txt), txt);
+ck('WhatsApp link: saved phone → number; none → generic share (no invented number)', I.waLink('x', '201012345678').startsWith('https://wa.me/201012345678?text=') && I.waLink('x', '').startsWith('https://wa.me/?text='));
+
+/* supplier accounts: an invoice due-date override + simple aging */
+const SA = req('../../supplier-accounts.js');
+const mem = {}; const store = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+let clock = Date.UTC(2026, 11, 23); const acct = SA.createSupplierAccounts(store, 'k', { now: () => clock });
+acct.setSupplier('s1', { name: 'فارما', termDays: 30 });
+acct.addInvoice({ id: 'i1', supplierId: 's1', amount: 28.8, at: clock - 5 * D, due: clock - 40 * D });
+acct.addInvoice({ id: 'i2', supplierId: 's1', amount: 10, at: clock });
+const a2 = acct.aging('s1');
+ck('an explicit due date wins: the old-due invoice is late, the default one is current', a2.current === 10 && a2.d31_60 === 28.8 && acct.balance('s1') === 38.8, JSON.stringify(a2));
+acct.pay({ id: 'p1', supplierId: 's1', amount: 10, ref: 'PAY-97' });
+ck('a payment lowers the balance (oldest due first)', acct.balance('s1') === 28.8 && acct.aging('s1').d31_60 === 18.8 && acct.aging('s1').current === 10, JSON.stringify(acct.aging('s1')) + acct.balance('s1'));
+console.log(fail ? 'FAIL ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);

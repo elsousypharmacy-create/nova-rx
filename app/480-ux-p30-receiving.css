@@ -436,3 +436,15 @@ html body .rcv-ov.rcv-inline #rcvLines:has(>.rcv-empty):not(#nx0){flex:1 1 auto;
 html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty:not(#nx0){flex:1 1 auto}
 /* R75 (Nova #8): the empty «waiting orders» list is not a dead end — it carries the two next steps */
 .rcv-pos-pop .rcv-empty-act,.rcv-side-list .rcv-empty-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+/* R97 (receive protection): discount %, damaged/expired/return status with quantity + reason, and the last-purchase hint on every line */
+.rcv-line .rcv-extra{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;padding-top:6px;margin-top:2px;border-top:1px dashed #d7dde5}
+.rcv-line .rcv-x1{display:flex;flex-direction:column;gap:2px;font-size:14px;color:#2a3744}
+.rcv-line .rcv-x1[hidden]{display:none}
+.rcv-line .rcv-x1>span{font-size:14px;font-weight:700;color:#2a3744}
+.rcv-line .rcv-x1 input,.rcv-line .rcv-x1 select{min-height:44px;height:44px;box-sizing:border-box;padding:0 8px;font:700 15px Cairo,sans-serif;border:1px solid #b9c4cf;border-radius:8px;background:#fff;color:#111;min-width:92px}
+.rcv-line .rcv-x1.wide input{min-width:220px}
+.rcv-line .rcv-lb{flex:1 1 220px;font-size:14px;font-weight:600;color:#14532d;background:#e8f6ec;border-radius:8px;padding:6px 10px;align-self:flex-end}
+.rcv-note{display:block;font-size:14px;color:#3b4754;margin-top:2px}
+.rcv-note.rcv-bad{color:#8a1c1c;font-weight:700}
+.rcv-note.rcv-dev{color:#7a4a00;font-weight:700;padding:6px 8px}

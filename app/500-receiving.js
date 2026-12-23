@@ -32,6 +32,26 @@
   function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function read(k) { const a = JSON.parse(window.NovaReceiptOperations.readRaw(localStorage, k) || '[]'); if (!Array.isArray(a)) throw new Error('invalid-store'); return a; }
   function receipts() { return read(RK).filter(function (r) { return r && Array.isArray(r.lines); }); }
+  /* R97 (competitor member #5): the last known purchase price of a line (this supplier first, else any supplier), from the saved receipts */
+  function normN(x) { return String(x || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function lastBuy(l, sup) {
+    var best = null, same = null;
+    try {
+      receipts().forEach(function (r) {
+        if (r.cancelled || r.pending) return;
+        (r.lines || []).forEach(function (x) {
+          var hit = (l.key && x.key === l.key) || (l.code && x.code && x.code === l.code) || (l.name && normN(x.name) === normN(l.name)); if (!hit) return;
+          var c = Number(x.invoiceCost != null ? x.invoiceCost : x.cost); if (!(c > 0)) return;
+          var rec = { price: c, supplier: r.supplier || '', date: String(r.date || r.at || '').slice(0, 10), at: String(r.at || r.date || '') };
+          if (!best || rec.at > best.at) best = rec;
+          if (sup && r.supplier === sup && (!same || rec.at > same.at)) same = rec;
+        });
+      });
+    } catch (_) { /* no history → no hint */ }
+    return same || best;
+  }
+  function lbText(lb) { return lb ? 'آخر شراء ' + money(lb.price) + (lb.supplier ? ' · ' + lb.supplier : '') + (lb.date ? ' · ' + lb.date : '') : 'مفيش شراء سابق للصنف ده'; }
+  var DKIND = { damaged: 'تالف', expired: 'منتهي الصلاحية', 'return': 'مرتجع للمورد' };
   function saveReceipt(receipt) {
     const rows = JSON.parse(localStorage.getItem(RK) || '[]');
     if (!Array.isArray(rows)) throw new Error('invalid-receipt-store');
@@ -60,6 +80,11 @@
   window.addEventListener('storage', function (e) { if (!e || !e.key || e.key === RK) { try { refreshCnt(); } catch (_) { /* the counters catch up at the next event */ } } });
   window.addEventListener('focus', function () { try { refreshCnt(); } catch (_) { /* kept */ } });
   document.addEventListener('visibilitychange', function () { try { refreshCnt(); } catch (_) { /* kept */ } });
+  /* R97: an order marked «اتبعتت» (or received) on the Orders screen shows up in the waiting list here without a reload */
+  function refreshWaiting() { try { if (form && form.side) form.side(); refreshCnt(); } catch (_) { /* the list catches up at the next event */ } }
+  window.addEventListener('storage', function (e) { if (!e || !e.key || e.key === POK) refreshWaiting(); });
+  window.addEventListener('nova:shell-show', refreshWaiting);
+  window.addEventListener('focus', refreshWaiting);
   function appliedCount(receipt) {
     try {
       return receipt.lines.filter((line, index) => window.novaStock.hasReceiptLine(receipt.id + '/' + index)).length;
@@ -81,7 +106,7 @@
       let raw = null;
       try { raw = JSON.parse(localStorage.getItem('nova.supplierAccounts') || 'null'); } catch (_) {}
       if (!raw || !raw.suppliers || !raw.suppliers[supId]) acct.setSupplier(supId, { name: supName, termDays: 30 });
-      acct.addInvoice({ id: String(receipt.id), supplierId: supId, amount: amt, at: Date.parse(receipt.at) || Date.now(), ref: receipt.invoice || receipt.id });
+      acct.addInvoice({ id: String(receipt.id), supplierId: supId, amount: amt, at: Date.parse(receipt.at) || Date.now(), ref: receipt.invoice || receipt.id, due: receipt.due });
     } catch (_) {}
   }
   function applyReceipt(receipt) {
@@ -101,14 +126,14 @@
         }
       };
       const store = window.NovaPurchaseOrders.createStore(localStorage, retryLedger);
-      grn = { ref: receipt.invoice, lines: lines.map(({ code, lot, expiry, qty, cost }) => ({ code, lot, expiry, qty, cost })) };
+      grn = { ref: receipt.invoice, lines: lines.map(({ code, lot, expiry, qty, cost, defect }) => ({ code, lot, expiry, qty: qty - (defect ? defect.qty : 0), cost })) };
       const po = store.get(receipt.poId);
       const prior = po.grns.find(entry => entry.ref === grn.ref);
       if (prior && JSON.stringify(prior.lines) !== JSON.stringify(grn.lines)) throw new Error('receipt-conflict');
       poResult = prior ? { po, warnings: prior.warnings || [] } : store.receive(receipt.poId, grn, { confirmed: true, by: receipt.by });
     }
     for (const [index, line] of lines.entries()) {
-      if (!window.novaStock.addLot(line, receipt.id + '/' + index, { opening: true })?.ok) throw new Error('stock-save-failed');
+      if (!window.novaStock.addLot(line.defect ? { ...line, qty: line.qty - line.defect.qty } : line, receipt.id + '/' + index, { opening: true })?.ok) throw new Error('stock-save-failed'); /* R97: damaged / expired / returned units are recorded on the line but never enter sellable stock */
     }
     /* R68: a new selling price typed on a received line also becomes the item's list (catalog) price and is written in the price history; it never stays only on the lot */
     try {
@@ -136,7 +161,7 @@
     saveReceipt(finished);
     try { /* R63: one stock-log line per received invoice: who received, who approved the door, which invoice / supplier, how many lines; the amount is the invoice cost and shows only under the accounts approval */
       const K = window.__nxK, qn = lines.reduce((a, l) => a + (Number(l.qty) || 0), 0);
-      if (K && K.ev) K.ev('recv', { item: 'استلام فاتورة ' + String(receipt.invoice || '') + (receipt.supplier ? ' — ' + receipt.supplier : ''), chg: lines.length + ' بند · إجمالي الكمية ' + qn, amount: Math.round(lines.reduce((t, l) => t + lineMoney(l), 0) * 100) / 100, why: receipt.poId ? 'على أمر شراء' : 'استلام مباشر', scope: 'products' });
+      if (K && K.ev) K.ev('recv', { item: 'استلام فاتورة ' + String(receipt.invoice || '') + (receipt.supplier ? ' — ' + receipt.supplier : ''), chg: lines.length + ' بند · إجمالي الكمية ' + qn + (lines.some(l => l.defect) ? ' · منها ' + lines.reduce((a, l) => a + (l.defect ? l.defect.qty : 0), 0) + ' علبة تالف/منتهي/مرتجع (' + lines.filter(l => l.defect).map(l => String(l.name) + ': ' + DKIND[l.defect.kind] + ' — ' + l.defect.why).join('؛ ') + ')' : ''), amount: Math.round(lines.reduce((t, l) => t + lineMoney(l), 0) * 100) / 100, why: receipt.poId ? 'على أمر شراء' : 'استلام مباشر', scope: 'products' });
     } catch (_) { /* the log never blocks the receipt */ }
     recordSupplierInvoice(finished);
     if (poResult) {
@@ -408,7 +433,7 @@
       else h += '<div class="rcv-table"><div class="rcv-tr rcv-th"><span>التاريخ</span><span>المورد</span><span>رقم الفاتورة</span><span>الأصناف</span><span>الإجمالي</span></div>'
         + all.slice(0, 50).map(function (r) {
           return '<details class="rcv-row" id="rcv-' + esc(r.id) + '"><summary class="rcv-tr"><span>' + fmtDate(r.date || r.at) + '</span><span><b>' + esc(r.supplier) + '</b>' + (r.poId ? ' <small class="rcv-po-ref">' + esc(r.poId) + '</small>' : '') + (r.warnings && r.warnings.length ? ' <small class="rcv-warn" title="' + esc(r.warnings.join('، ')) + '">⚠ ' + r.warnings.length + '</small>' : '') + '</span><span dir="ltr">' + esc(r.invoice) + '</span><span>' + nItems(r.lines.length) + ' · ' + boxes(r) + ' علبة</span><span><b>' + money(total(r)) + '</b></span></summary>'
-            + '<div class="rcv-lines">' + window.NovaReceiptOperations.effectiveLines(r).map(function (l) { return '<div><span>' + esc(disp(l.name)) + '</span><span>' + qtyLabel(l) + '</span><span dir="ltr">' + esc(l.autoLot ? '—' : l.lot) + '</span><span dir="ltr">' + esc(String(l.expiry || '').slice(0, 7)) + '</span><span>' + money(lineMoney(l)) + '</span></div>'; }).join('') + '</div>' + receiptActions(r) + '</details>';
+            + '<div class="rcv-lines">' + window.NovaReceiptOperations.effectiveLines(r).map(function (l) { return '<div><span>' + esc(disp(l.name)) + '</span><span>' + qtyLabel(l) + '</span><span dir="ltr">' + esc(l.autoLot ? '—' : l.lot) + '</span><span dir="ltr">' + esc(String(l.expiry || '').slice(0, 7)) + '</span><span>' + money(lineMoney(l)) + '</span>' + (l.discPct ? '<small class="rcv-note">خصم ' + l.discPct + '% على ' + money(l.listCost) + '</small>' : '') + (l.defect ? '<small class="rcv-note rcv-bad">' + esc(DKIND[l.defect.kind] || l.defect.kind) + ' ' + l.defect.qty + ' علبة — ' + esc(l.defect.why) + ' (مش داخلة المخزون)</small>' : '') + '</div>'; }).join('') + (r.priceDev && r.priceDev.length ? '<div class="rcv-note rcv-dev">سعر مختلف عن آخر شراء (اتأكد قبل الحفظ): ' + r.priceDev.map(function (d) { return esc(disp(d.name)) + ' ' + money(d.old) + ' ← ' + money(d.nu); }).join('، ') + '</div>' : '') + (r.due ? '<div class="rcv-note">الاستحقاق: ' + esc(fmtDate(new Date(r.due).toISOString().slice(0, 10))) + '</div>' : '') + '</div>' + receiptActions(r) + '</details>';
         }).join('') + '</div>';
       h += '</section></div>';
     }
@@ -434,7 +459,7 @@
     return y + '-' + String(mo).padStart(2, '0');
   }
   function expShow(e) { return /^\d{4}-\d{2}/.test(e || '') ? e.slice(5, 7) + '/' + e.slice(2, 4) : (e || ''); }
-  function blankLine(p) { return { key: p && p.key || '', name: p && p.name || '', code: p && p.code || '', qty: p && (p.paidQty != null ? p.paidQty : p.qty) || '', bonus: p && p.bonus || '', lot: p && !p.autoLot && p.lot || '', exp: p && p.expiry ? p.expiry.slice(0, 7) : '', cost: p && p.invoiceCost != null ? p.invoiceCost : (p && p.cost != null ? p.cost : ''), price: p && p.expiry && p.price != null ? p.price : '' }; } // a new price is pre-filled only when resuming a saved receipt line (never the catalog price)
+  function blankLine(p) { return { key: p && p.key || '', name: p && p.name || '', code: p && p.code || '', qty: p && (p.paidQty != null ? p.paidQty : p.qty) || '', bonus: p && p.bonus || '', lot: p && !p.autoLot && p.lot || '', exp: p && p.expiry ? p.expiry.slice(0, 7) : '', cost: p && p.listCost != null ? p.listCost : p && p.invoiceCost != null ? p.invoiceCost : (p && p.cost != null ? p.cost : ''), price: p && p.expiry && p.price != null ? p.price : '', disc: p && p.discPct ? p.discPct : '', dstat: p && p.defect ? p.defect.kind : '', dqty: p && p.defect ? p.defect.qty : '', dwhy: p && p.defect ? p.defect.why : '' }; } // a new price is pre-filled only when resuming a saved receipt line (never the catalog price)
   function openForm(pre) {
     if (document.getElementById('rcvForm')) {
       if (!(form && form.inline) || !form.release()) return;
@@ -454,7 +479,8 @@
       + '<div class="rcv-meta"><div class="rcv-supbox"><label for="rcvSup">المورد <b class="rcv-req" aria-hidden="true">*</b></label><select id="rcvSup" aria-required="true"></select>'
       + '<div id="rcvSupNewBox" class="rcv-supnew" hidden><input id="rcvSupNew" autocomplete="off" maxlength="60" placeholder="اسم المورد الجديد" aria-label="اسم المورد الجديد"><button type="button" class="rcv-btn sm primary" id="rcvSupAdd">إضافة</button><button type="button" class="rcv-btn sm" id="rcvSupCancel" aria-label="رجوع لقائمة الموردين" title="رجوع">×</button></div></div>'
       + '<label for="rcvInv"><span>رقم الفاتورة <b class="rcv-req" aria-hidden="true">*</b></span><input id="rcvInv" dir="ltr" autocomplete="off" aria-required="true" value="' + esc(pre.invoice || '') + '" placeholder="مثلًا 10452"></label>'
-      + '<label>تاريخ الفاتورة<input id="rcvDate" type="text" inputmode="numeric" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" value="' + esc(fmtDate(pre.date || today())) + '"></label></div>'
+      + '<label>تاريخ الفاتورة<input id="rcvDate" type="text" inputmode="numeric" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" value="' + esc(fmtDate(pre.date || today())) + '"></label>'
+      + '<label>الاستحقاق<input id="rcvDue" type="text" inputmode="numeric" dir="ltr" aria-label="تاريخ استحقاق الفاتورة (اختياري)" placeholder="اختياري" maxlength="10" autocomplete="off" value="' + esc(pre.due ? fmtDate(new Date(pre.due).toISOString().slice(0, 10)) : '') + '"></label></div>'
       + '<div id="rcvLines" class="rcv-grid"></div>'
       + '<button type="button" class="rcv-add" data-rcv-add>' + I.plus + 'إضافة صنف</button>'
       + '<section id="rcvReview" class="rcv-review" aria-label="مراجعة فروق الاستلام"></section>'
@@ -525,6 +551,8 @@
     ov.querySelector('#rcvInv').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); var f = box.querySelector(st.poId ? '[data-f=exp]' : '[data-f=q]') || ov.querySelector('#rcvScan'); if (f) f.focus(); } });
     ov.querySelector('#rcvInv').addEventListener('input', function () { msg(''); sum(); });
     var box = ov.querySelector('#rcvLines');
+    var lbMemo = {};
+    function lbOf(l) { var k = (l.key || l.name || '') + '|' + (supValue ? supValue() : ''); if (!(k in lbMemo)) lbMemo[k] = lastBuy(l, supValue ? supValue() : ''); return lbMemo[k]; }
     function rowHtml(l, i) {
       return '<div class="rcv-line" data-i="' + i + '">'
         + '<div class="rcv-fld rcv-pick"><span class="rcv-lbl">الصنف <b class="rcv-req" aria-hidden="true">*</b></span><input data-f="q" autocomplete="off" placeholder="ابحث بالاسم أو امسح الباركود" value="' + esc(l.key ? disp(l.name) : (l.name || '')) + '" aria-label="الصنف" aria-required="true"' + (l.key ? ' data-ok="1"' : '') + '><div class="rcv-sug" hidden></div></div>'
@@ -535,7 +563,12 @@
         + '<div class="rcv-fld"><span class="rcv-lbl">الصلاحية <b class="rcv-req" aria-hidden="true">*</b></span><input data-f="exp" type="text" dir="ltr" inputmode="numeric" maxlength="7" autocomplete="off" value="' + esc(expShow(l.exp)) + '" aria-label="تاريخ الصلاحية شهر/سنة" aria-required="true" placeholder="MM/YY"><small class="rcv-err" data-err role="alert"></small></div>'
         + '<div class="rcv-fld"><span class="rcv-lbl">التشغيلة</span><input data-f="lot" dir="ltr" maxlength="40" value="' + esc(l.lot) + '" aria-label="رقم التشغيلة (اختياري)" placeholder="اختياري"></div>'
         + '<div class="rcv-fld"><span class="rcv-lbl">الإجمالي</span><output class="rcv-lt" data-lt>—</output></div>'
-        + '<button type="button" class="rcv-del" data-rcv-del aria-label="حذف السطر">' + I.x + '<span>حذف</span></button></div>';
+        + '<button type="button" class="rcv-del" data-rcv-del aria-label="حذف السطر">' + I.x + '<span>حذف</span></button>'
+        + '<div class="rcv-extra"><label class="rcv-x1"><span>خصم %</span><input data-f="disc" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="' + esc(l.disc) + '" aria-label="خصم % على سعر العلبة" placeholder="0"></label>'
+        + '<label class="rcv-x1"><span>حالة جزء من الكمية</span><select data-f="dstat" aria-label="حالة جزء من الكمية"><option value="">كلها سليمة</option>' + Object.keys(DKIND).map(function (k) { return '<option value="' + k + '"' + (l.dstat === k ? ' selected' : '') + '>' + DKIND[k] + '</option>'; }).join('') + '</select></label>'
+        + '<label class="rcv-x1" data-dx' + (l.dstat ? '' : ' hidden') + '><span>كمية الحالة</span><input data-f="dqty" type="number" min="1" step="1" inputmode="numeric" value="' + esc(l.dqty) + '" aria-label="عدد العلب في الحالة دي" placeholder="0"></label>'
+        + '<label class="rcv-x1 wide" data-dx' + (l.dstat ? '' : ' hidden') + '><span>السبب (لازم يتكتب)</span><input data-f="dwhy" maxlength="80" value="' + esc(l.dwhy) + '" aria-label="سبب التالف أو المنتهي أو المرتجع" placeholder="مثلًا: علبة مكسورة"></label>'
+        + '<small class="rcv-lb" data-lb>' + esc(lbText(lbOf(l))) + '</small></div></div>';
     }
     /* R74 (Nova #3): the empty receiving box says what to do AND offers the actions — scan / waiting orders / read an invoice photo (they press the same controls the bar above has) */
     function emptyHtml() { return inline ? '<div class="rcv-empty" id="rcvEmpty"><h3>لسه مفيش أصناف — ابدأ كده:</h3><ol><li>اختار المورد واكتب رقم الفاتورة (على الجنب)</li><li>امسح الباركود أو اكتب اسم الصنف في الخانة اللي فوق</li><li>اكتب الكمية والتشغيلة والصلاحية لكل صنف</li><li>اضغط «استلام الفاتورة» تحت</li></ol><p>الفاتورة على طلبية؟ أو معاك صورة؟ ابدأ من هنا:</p><div class="rcv-empty-act"><button type="button" class="rcv-btn primary" data-rcv-e="scan">ابدأ بمسح باركود أو اسم صنف</button><button type="button" class="rcv-btn" data-rcv-e="po">طلبيات مستنية</button><button type="button" class="rcv-btn" data-rcv-e="photo">قراءة فاتورة بالصورة</button></div></div>' : ''; }
@@ -544,8 +577,9 @@
       var n = 0, b = 0, t = 0;
       st.lines.forEach(function (l, i) {
         var q = Number(l.qty) || 0, bn = bonusOf(l), c = Number(l.cost) || 0, row = box.children[i];
-        if (row) row.querySelector('[data-lt]').textContent = q && c ? money(q * c) : '—';
-        if (l.key || l.name) { n++; b += q + (Number.isInteger(bn) && bn > 0 ? bn : 0); t += q * c; }
+        var dsc = Math.min(100, Math.max(0, Number(l.disc) || 0)), cn = c * (1 - dsc / 100);
+        if (row) row.querySelector('[data-lt]').textContent = q && c ? money(q * cn) : '—';
+        if (l.key || l.name) { n++; b += q + (Number.isInteger(bn) && bn > 0 ? bn : 0); t += q * cn; }
       });
       var miss = [], now0 = new Date(), tt = Date.UTC(now0.getFullYear(), now0.getMonth(), now0.getDate()), anyItem = false, expBad = false, qtyBad = false, bonusBad = false, pickBad = false;
       if (!supValue()) miss.push('المورد');
@@ -597,7 +631,8 @@
     function pick(i, k) {
       var p = (found[i] || [])[k]; if (!p) return;
       var l = st.lines[i]; l.key = window.novaStock ? window.novaStock.keyOf(p) : (p.key || p.barcode || p.name); l.name = p.name; l.code = p.barcode || l.key;
-      if (l.cost === '') { var pc0 = window.__nxK && window.__nxK.pcostOf ? window.__nxK.pcostOf(l.key) : null; if (pc0 > 0) l.cost = pc0; else if (p.cost) l.cost = p.cost; } /* R93: the approved (latest) purchase price first */
+      if (l.cost === '') { var lb0 = lbOf(l); if (lb0) l.cost = lb0.price; else { var pc0 = window.__nxK && window.__nxK.pcostOf ? window.__nxK.pcostOf(l.key) : null; if (pc0 > 0) l.cost = pc0; else if (p.cost) l.cost = p.cost; } } /* R97: the LAST PURCHASE price first (this supplier, else any); R93: then the approved catalog price */
+      { var lbEl0 = box.children[i].querySelector('[data-lb]'); if (lbEl0) lbEl0.textContent = lbText(lbOf(l)); }
       var row = box.children[i], inp = row.querySelector('[data-f=q]');
       inp.value = disp(p.name); inp.setAttribute('data-ok', '1');
       row.querySelector('.rcv-sug').hidden = true;
@@ -606,7 +641,7 @@
     }
     box.addEventListener('input', function (e) {
       var f = e.target.getAttribute('data-f'), i = lineOf(e.target); if (i < 0) return;
-      if (f === 'q') { suggest(e.target, i); sum(); } else { st.lines[i][f] = e.target.value; sum(); }
+      if (f === 'q') { suggest(e.target, i); sum(); } else { st.lines[i][f] = e.target.value; if (f === 'dstat') { box.children[i].querySelectorAll('[data-dx]').forEach(function (x) { x.hidden = !e.target.value; }); if (!e.target.value) { st.lines[i].dqty = ''; st.lines[i].dwhy = ''; } } sum(); }
       msg('');
     });
     box.addEventListener('focusout', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-f') === 'exp') { var r = e.target.closest('.rcv-line'); if (r) { r.dataset.touched = '1'; sum(); } } });
@@ -651,10 +686,12 @@
       else if (e.target.closest('[data-rcv-add]')) addLine();
       else if (!e.target.closest('.rcv-pick')) ov.querySelectorAll('.rcv-sug').forEach(function (s) { s.hidden = true; });
     });
+    function dueMs() { var v = String(ov.querySelector('#rcvDue').value || '').trim(); if (!v) return undefined; var iso = parseDmy(v); return iso ? Date.parse(iso + 'T12:00:00') : undefined; }
     function validateReceipt(mode) {
       var sup = supValue().trim(), inv = ov.querySelector('#rcvInv').value.trim(), date = parseDmy(ov.querySelector('#rcvDate').value) || today();
       if (!sup) { msg('اختر المورد'); supSel.focus(); return; }
       if (!inv) { msg('اكتب رقم الفاتورة'); ov.querySelector('#rcvInv').focus(); return; }
+      if (String(ov.querySelector('#rcvDue').value || '').trim() && !parseDmy(ov.querySelector('#rcvDue').value)) { msg('تاريخ الاستحقاق مش صحيح — اكتبه يوم/شهر/سنة أو سيبه فاضي'); ov.querySelector('#rcvDue').focus(); return; }
       if (String(ov.querySelector('#rcvDate').value || '').trim() && !parseDmy(ov.querySelector('#rcvDate').value)) { msg('التاريخ مش صحيح — اكتبه يوم/شهر/سنة، مثلًا 05/12/2026'); ov.querySelector('#rcvDate').focus(); return; }
       const previous = receipts().find(r => r.supplier === sup && r.invoice === inv);
       if (previous) {
@@ -681,12 +718,24 @@
         if (l.cost !== '' && (!Number.isFinite(Number(l.cost)) || Number(l.cost) < 0)) return bad('cost', 'اكتب سعر شراء صحيح');
         var priceRaw = String(l.price == null ? '' : l.price).trim(), newPrice = priceRaw === '' ? null : Math.round(Number(priceRaw) * 100) / 100;
         if (newPrice !== null && (!Number.isFinite(newPrice) || newPrice <= 0)) return bad('price', 'اكتب سعر بيع صحيح أو سيبه فاضي');
-        var invCost = l.cost === '' ? 0 : Number(l.cost) || 0, expStr = pe + '-' + String(last.getUTCDate()).padStart(2, '0');
+        var listCost = l.cost === '' ? 0 : Number(l.cost) || 0, dp = l.disc === '' || l.disc == null ? 0 : Number(l.disc);
+        if (!Number.isFinite(dp) || dp < 0 || dp > 100) return bad('disc', 'اكتب خصم من 0 لـ 100');
+        var invCost = dp > 0 ? Math.round(listCost * (1 - dp / 100) * 10000) / 10000 : listCost, expStr = pe + '-' + String(last.getUTCDate()).padStart(2, '0');
+        var defect = null;
+        if (l.dstat) {
+          var dq = Number(l.dqty), dwhy = String(l.dwhy || '').trim();
+          if (!Number.isInteger(dq) || dq <= 0) return bad('dqty', 'اكتب كام علبة ' + DKIND[l.dstat]);
+          if (dq >= q + bn) return bad('dqty', 'الكمية كلها ' + DKIND[l.dstat] + ' — لازم يفضل علبة سليمة واحدة على الأقل. لو الشحنة كلها مرفوضة ما تستلمهاش');
+          if (!dwhy) return bad('dwhy', 'اكتب سبب ' + DKIND[l.dstat]);
+          defect = { kind: l.dstat, qty: dq, why: dwhy.slice(0, 80) };
+        }
         // no bonus → exactly today's line shape (replay/idempotency compares it)
         out.push(bn > 0
           ? { key: l.key, code: l.code || l.key, name: l.name, qty: q + bn, paidQty: q, bonus: bn, lot: lot, autoLot: autoLot, expiry: expStr, invoiceCost: invCost, cost: Math.round(q * invCost / (q + bn) * 10000) / 10000 }
           : { key: l.key, code: l.code || l.key, name: l.name, qty: q, lot: lot, autoLot: autoLot, expiry: expStr, cost: invCost });
         if (newPrice !== null) out[out.length - 1].price = newPrice;
+        if (dp > 0) { out[out.length - 1].discPct = dp; out[out.length - 1].listCost = listCost; }
+        if (defect) out[out.length - 1].defect = defect;
       }
       var b = out.reduce(function (s, o) { return s + o.qty; }, 0), bb = out.reduce(function (s, o) { return s + (o.bonus || 0); }, 0);
       var bTxt = bb ? (b - bb) + ' + ' + bb + ' بونص = ' + nBox(b) : nBox(b);
@@ -707,13 +756,18 @@
           if (dl.length) diffTxt = '\nالفرق عن الطلبية:\n' + dl.slice(0, 6).join('\n') + (dl.length > 6 ? '\nو' + (dl.length - 6) + ' كمان' : '');
         } catch (_) {}
       }
+      var dev = [];
+      out.forEach(function (o) {
+        var lb = lastBuy(o, sup), np = Number(o.invoiceCost != null ? o.invoiceCost : o.cost); if (!lb || !(np > 0)) return;
+        var pct = (np - lb.price) / lb.price * 100; if (Math.abs(pct) > 10) dev.push({ name: o.name, old: lb.price, nu: np, pct: Math.round(pct * 10) / 10, sup: lb.supplier, date: lb.date });
+      });
       // PHASE7: the question is asked by the save button before the stock lock is taken (a person can take their time).
-      if (mode === 'ask') return { ask: asOrdered ? '' : 'تأكيد استلام ' + nItems(out.length) + ' (' + bTxt + ') من ' + sup + ' وإضافتهم للمخزون؟' + diffTxt + (short ? '\nتنبيه: ' + short + ' صنف صلاحيته أقل من 3 شهور.' : '') + (wn ? '\n' + wn : '') };
+      if (mode === 'ask') return { dev: dev, ask: asOrdered ? '' : 'تأكيد استلام ' + nItems(out.length) + ' (' + bTxt + ') من ' + sup + ' وإضافتهم للمخزون؟' + diffTxt + (short ? '\nتنبيه: ' + short + ' صنف صلاحيته أقل من 3 شهور.' : '') + (wn ? '\n' + wn : '') };
       if (st.poId) {
         const po = pendingPOs().find(entry => entry.id === st.poId);
         if (!po || po.grns?.some(entry => entry.ref === inv)) { msg('الفاتورة دي اتسجلت قبل كده للطلبية أو الطلبية اكتملت'); return; }
       }
-      return { id, at: new Date().toISOString(), date, supplier: sup, invoice: inv, poId: st.poId || null, lines: out, pending: true, by: window.novaAuth?.current()?.id || null, ...window.__rcvMeta?.() };
+      return { id, at: new Date().toISOString(), date, supplier: sup, invoice: inv, poId: st.poId || null, lines: out, priceDev: dev.length ? dev : undefined, due: dueMs(), pending: true, by: window.novaAuth?.current()?.id || null, ...window.__rcvMeta?.() };
     }
     const submit = ov.querySelector('#rcvOk');
     function showPending() {
@@ -735,6 +789,7 @@
         if (!st.pending) {
           const pre = validateReceipt('ask');
           if (!pre) return;
+          if (pre.dev && pre.dev.length && !(await ask('الفرق أكتر من 10% — راجع قبل الحفظ:\n' + pre.dev.slice(0, 8).map(function (d) { return '• ' + disp(d.name) + ': كان ' + money(d.old) + ' ← بقى ' + money(d.nu) + ' (' + (d.pct > 0 ? '+' : '−') + Math.abs(d.pct) + '%)' + (d.sup ? ' · آخر شراء من ' + d.sup : ''); }).join('\n') + (pre.dev.length > 8 ? '\nو' + (pre.dev.length - 8) + ' صنف كمان' : '') + '\nلو السعر صح اضغط «السعر صح — كمّل»، وإلا ارجع صحّحه.', { title: 'سعر مختلف عن آخر شراء', ok: 'السعر صح — كمّل', cancel: 'راجع السعر' }))) return;
           if (pre.ask && !(await ask(pre.ask, { title: 'استلام الفاتورة', ok: 'استلم' }))) return;
           const fa = window.__nxK?.act && await window.__nxK.act({ scope: 'receiving', fresh: true, title: 'اعتماد طازج لتأكيد الاستلام', msg: window.__rcvMsg?.() || 'الاستلام بيزوّد المخزون.' }); if (!fa) { var sr0 = window.novaShiftReady && window.novaShiftReady(); msg(sr0 && !sr0.ok ? 'الاستلام ما اتنفّذش: مفيش وردية مفتوحة باسم الكاشير — افتح الوردية الأول وبعدين استلم.' : 'الاستلام ما اتنفّذش: الاعتماد الطازج اتلغى أو اسم المعتمد هو اسم الكاشير.'); return; } window.__rcvAp = fa.ap; /* R90: a receipt is a stock + money move: a FRESH approval by another person, logged */
         }
@@ -776,7 +831,7 @@
       var scanAdd = function (p) {
         if (!p) return;
         var k = window.novaStock ? window.novaStock.keyOf(p) : (p.key || p.barcode || p.name), i = st.lines.findIndex(function (l) { return l.key === k; }), f = 'qty';
-        if (i < 0) { var nl = blankLine(); nl.key = k; nl.name = p.name; nl.code = p.barcode || k; { var pc1 = window.__nxK && window.__nxK.pcostOf ? window.__nxK.pcostOf(k) : null; if (pc1 > 0) nl.cost = pc1; else if (p.cost) nl.cost = p.cost; } nl.qty = 1; st.lines.push(nl); i = st.lines.length - 1; }
+        if (i < 0) { var nl = blankLine(); nl.key = k; nl.name = p.name; nl.code = p.barcode || k; { var lb1 = lbOf(nl); if (lb1) nl.cost = lb1.price; else { var pc1 = window.__nxK && window.__nxK.pcostOf ? window.__nxK.pcostOf(k) : null; if (pc1 > 0) nl.cost = pc1; else if (p.cost) nl.cost = p.cost; } } nl.qty = 1; st.lines.push(nl); i = st.lines.length - 1; }
         else if (st.poId) f = 'exp'; else st.lines[i].qty = (Number(st.lines[i].qty) || 0) + 1;
         scan.value = ''; scanSug.hidden = true; scanRes = []; draw(); msg('');
         var row = box.children[i]; if (!row) return; row.classList.add('rcv-flash'); row.scrollIntoView({ block: 'nearest' });
@@ -804,7 +859,7 @@
           return '<button type="button" class="rcv-side-po is-held" data-rcv-resume="' + esc(r.id) + '"><b>' + esc(r.supplier) + '</b><small>محتاجة استكمال · فاتورة ' + esc(r.invoice) + '</small><span class="rcv-po-tag">كمّل</span></button>';
         }).join('') + pos.map(function (p) {
           var q = p.lines.reduce(function (s, l) { return s + (Number(l.qty) || 0); }, 0), got = p.lines.reduce(function (s, l) { return s + Math.min(Number(l.received) || 0, Number(l.qty) || 0); }, 0);
-          return '<div class="rcv-po-row"><button type="button" class="rcv-side-po' + (st.poId === p.id ? ' on' : '') + '" data-rcv-po="' + esc(p.id) + '"' + (st.poId === p.id ? ' aria-current="true"' : '') + '><b>' + esc(p.supplier) + '</b><small>' + nItems(p.lines.length) + ' · ' + (got ? got + ' من ' : '') + nBox(q) + ' · ' + fmtDate(p.sentAt || p.createdAt) + '</small>' + (p.state === 'partial' ? '<span class="rcv-po-tag">وصل جزء</span>' : '') + '</button><button type="button" class="rcv-po-del" data-rcv-po-del="' + esc(p.id) + '" title="' + (p.state === 'partial' ? 'قفل الباقي وشيلها' : 'حذف الطلبية') + '" aria-label="حذف طلبية ' + esc(p.supplier) + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div>';
+          return '<div class="rcv-po-row"><button type="button" class="rcv-side-po' + (st.poId === p.id ? ' on' : '') + '" data-rcv-po="' + esc(p.id) + '"' + (st.poId === p.id ? ' aria-current="true"' : '') + '><b>' + esc(p.supplier) + '</b><small>' + nItems(p.lines.length) + ' · ' + (got ? got + ' من ' : '') + nBox(q) + (got && q > got ? ' · باقي ' + (q - got) : '') + ' · ' + fmtDate(p.sentAt || p.createdAt) + '</small>' + (p.state === 'partial' ? '<span class="rcv-po-tag">وصل جزء</span>' : '') + '</button><button type="button" class="rcv-po-del" data-rcv-po-del="' + esc(p.id) + '" title="' + (p.state === 'partial' ? 'قفل الباقي وشيلها' : 'حذف الطلبية') + '" aria-label="حذف طلبية ' + esc(p.supplier) + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div>';
         }).join('') : '<p class="rcv-side-empty">مفيش طلبيات مستنية. اللي بتأكدها من «طلب» هتظهر هنا.</p><div class="rcv-empty-act"><button type="button" class="rcv-btn primary" data-rcv-e="mk">إنشاء طلبية</button><button type="button" class="rcv-btn" data-rcv-e="scan">استلام فاتورة بدون طلبية</button></div>';
         var cnt = ov.querySelector('.rcv-badge'), nWait = pos.length + held.length; cnt.textContent = nWait; cnt.hidden = !nWait;
         ov.querySelector('[data-rcv-pos]').setAttribute('aria-label', 'طلبيات مستنية' + (nWait ? ': ' + nWait : ''));
@@ -844,7 +899,7 @@
       var po = read(POK).filter(function (p) { return p.id === a.getAttribute('data-rcv-po'); })[0]; if (!po) return;
       openForm({ supplier: po.supplier, poId: po.id, lines: po.lines.filter(function (l) { return (l.qty - (l.received || 0)) > 0; }).map(function (l) {
         var hit = window.novaSearch && l.code ? window.novaSearch.search(l.code, 1)[0] : null;
-        return { key: hit ? (window.novaStock ? window.novaStock.keyOf(hit) : hit.name) : '', name: hit ? hit.name : (l.name || l.code), code: l.code, qty: l.qty - (l.received || 0), cost: l.cost };
+        return { key: hit ? (window.novaStock ? window.novaStock.keyOf(hit) : hit.name) : '', name: hit ? hit.name : (l.name || l.code), code: l.code, qty: l.qty - (l.received || 0), cost: l.cost > 0 ? l.cost : (function () { var lb = lastBuy({ key: hit ? (window.novaStock ? window.novaStock.keyOf(hit) : hit.name) : '', name: hit ? hit.name : (l.name || l.code), code: l.code }, po.supplier); return lb ? lb.price : l.cost; })() };
       }) });
     }
   });

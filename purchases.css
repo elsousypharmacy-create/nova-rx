@@ -1873,3 +1873,117 @@ dialog.needs-ord-cost [data-g="ok"]:disabled{background:#e5e7eb;border:2px dashe
 dialog.needs-ord-cost [data-g="no"]{min-height:44px;padding:0 16px}
 /* R94: the summary has one more row («ملغية (مش محسوبة)») when the list holds cancelled invoices — the fixed 206px (3 rows) grows by that row, nothing overlaps */
 html[data-nx-page=purchases] .pur-history-view .pur-hist-sum.cx:not(#nx0):not(#nx1):not(#nx2){height:250px!important}
+
+/* ===== R97 (competitor member): rich search rows, ingredient groups, hidden duplicates ===== */
+html[data-nx-page=purchases] .needs-dd-o{flex-wrap:wrap;row-gap:2px}
+html[data-nx-page=purchases] .needs-dd-meta{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13px;line-height:1.45;color:#2a3744;padding-inline-start:2px}
+html[data-nx-page=purchases] .needs-dd-meta [data-dd-lb]{font-weight:600}
+html[data-nx-page=purchases] .needs-dd-inord{flex:none;background:#fff4e0;border:1px solid #c9791a;color:#5a3300;border-radius:999px;padding:1px 10px;font:800 13px Cairo,sans-serif;white-space:nowrap}
+html[data-nx-page=purchases] .needs-dd-grp{position:sticky;top:0;z-index:1;padding:6px 14px;background:#e6f3fa;color:#0b4f6e;font:800 14px Cairo,sans-serif;border-bottom:1px solid #b9d9e8}
+html[data-nx-page=purchases] .needs-dd-dups{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#f5f5f7;color:#2a3744;font:600 14px Cairo,sans-serif;border-top:1px solid #dfe3e8}
+html[data-nx-page=purchases] .needs-dd-dups button{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid #1f7aa0;background:#fff;color:#0b5f86;font:800 14px Cairo,sans-serif;cursor:pointer}
+
+/* ===== R97 item 2: local supplier compare, price notes, baskets, honest supplier status ===== */
+html[data-nx-page=purchases] .needs-pnote{display:block;font-size:13px;line-height:1.45;color:#1f3a50;font-weight:600}
+html[data-nx-page=purchases] .needs-pnote.warn{color:#7a3900;background:#fff4e0;border:1px solid #e6b36b;border-radius:8px;padding:2px 8px;margin-top:2px}
+html[data-nx-page=purchases] .lc h3{font:800 15px Cairo,sans-serif;margin:0 0 6px;color:#1d1d1f}
+html[data-nx-page=purchases] .lc h3 small{font-weight:600;color:#4a5866}
+html[data-nx-page=purchases] .lc-t{width:100%;border-collapse:collapse;font-size:14px}
+html[data-nx-page=purchases] .lc-t th{text-align:start;font:700 13px Cairo,sans-serif;color:#4a5866;padding:4px 8px;border-bottom:1px solid #dfe3e8}
+html[data-nx-page=purchases] .lc-t td{padding:6px 8px;border-bottom:1px solid #eef1f5;color:#1d1d1f;font-variant-numeric:tabular-nums}
+html[data-nx-page=purchases] .lc-t tr.best td{background:#e8f6ec}
+html[data-nx-page=purchases] .lc-best{background:#1b7a3a;color:#fff;border-radius:999px;padding:1px 10px;font:800 12px Cairo,sans-serif}
+html[data-nx-page=purchases] .lc-cur{background:#e6f3fa;color:#0b4f6e;border:1px solid #1f7aa0;border-radius:999px;padding:0 9px;font:800 12px Cairo,sans-serif}
+html[data-nx-page=purchases] .lc-pick{min-height:40px;padding:0 14px;border-radius:10px;font:800 14px Cairo,sans-serif;cursor:pointer}
+html[data-nx-page=purchases] .lc-gap{margin:8px 0;padding:6px 10px;background:#fff4e0;border:1px solid #e6b36b;border-radius:8px;color:#5a3300;font:700 14px/1.5 Cairo,sans-serif}
+html[data-nx-page=purchases] .lc-ok{margin:8px 0;color:#14532d;font:700 14px Cairo,sans-serif}
+html[data-nx-page=purchases] .lc-none,html[data-nx-page=purchases] .lc-quiet{margin:0 0 8px;color:#2a3744;font:600 14px/1.5 Cairo,sans-serif}
+html[data-nx-page=purchases] .lc-more{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font:600 14px Cairo,sans-serif;color:#2a3744}
+html[data-nx-page=purchases] .sc-localwrap{margin-bottom:12px}
+html[data-nx-page=purchases] .sc-h{font:800 16px Cairo,sans-serif;margin:0 0 8px}
+html[data-nx-page=purchases] .sc-h small{font-weight:600;color:#4a5866}
+html[data-nx-page=purchases] .sc-lines{margin:6px 0 0;padding:0 18px;font:600 13.5px/1.5 Cairo,sans-serif;color:#1d1d1f}
+html[data-nx-page=purchases] .sp-panel{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}
+html[data-nx-page=purchases] .sp-row{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font:800 14px Cairo,sans-serif;color:#1d1d1f;padding:8px 10px;border:1px solid #dfe3e8;border-radius:10px;background:#fff}
+html[data-nx-page=purchases] .sp-row small{order:3;flex:1 0 100%;color:#2a3744;font:600 13.5px/1.5 Cairo,sans-serif}
+html[data-nx-page=purchases] .sp-row[data-supplier-state=connected]{color:#14532d}
+html[data-nx-page=purchases] .sp-row[data-supplier-state=auth_failed]{color:#7a3900}
+html[data-nx-page=purchases] .sp-act{min-height:40px;padding:0 14px;border-radius:10px;font:800 14px Cairo,sans-serif;text-decoration:none;display:inline-flex;align-items:center;order:2;margin-inline-start:auto}
+html[data-nx-page=purchases] .sp-time{color:#4a5866}
+/* R97: «قارن» is always there (it used to show only when the supplier column was hidden) */
+html[data-nx-page=purchases] .needs-table .needs-cmp{display:inline-flex!important;align-items:center;justify-content:center;min-width:56px;height:44px;padding:0 10px;margin-inline-end:6px;border:1px solid #b9dcef;border-radius:10px;background:#fff;color:#00537a;font:800 14px Cairo,sans-serif;cursor:pointer}
+html[data-nx-page=purchases] .needs-table .needs-cmp:hover{background:#e6f3fa}
+
+/* ===== R97 item 3: the visible tool bar ===== */
+html[data-nx-page=purchases] .needs-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px;padding:8px 10px;background:#fff;border:1px solid #dfe3e8;border-radius:12px}
+html[data-nx-page=purchases] .needs-toolbar[hidden]{display:none}
+html[data-nx-page=purchases] .needs-toolbar .needs-inline-ctrls{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0;background:none}
+html[data-nx-page=purchases] .needs-toolbar .needs-inline-ctrls[hidden]{display:none}
+html[data-nx-page=purchases] .needs-toolbar .needs-sel,html[data-nx-page=purchases] .needs-toolbar .needs-tile{min-height:44px;height:44px;display:inline-flex;flex-direction:row;align-items:center;gap:8px;padding:0 14px;border:1px solid #b9dcef;border-radius:10px;background:#fff;color:#00537a;font:800 14px Cairo,sans-serif;width:auto;cursor:pointer;white-space:nowrap}
+html[data-nx-page=purchases] .needs-toolbar .needs-tile small{font-weight:600;color:#2a3744;font-size:13px}
+html[data-nx-page=purchases] .needs-toolbar .needs-tile .k{display:none}
+html[data-nx-page=purchases] .needs-toolbar .needs-tile:hover,html[data-nx-page=purchases] .needs-toolbar .needs-sel:hover{background:#e6f3fa}
+html[data-nx-page=purchases] .needs-toolbar .needs-sel b{color:#1d1d1f}
+html[data-nx-page=purchases] .needs-toolbar .tb-lb{font:800 14px Cairo,sans-serif}
+html[data-nx-page=purchases] .needs-toolbar .tb-add{background:#e8f6ec;border-color:#1b7a3a;color:#14532d}
+@media (min-width:1200px){
+  html[data-nx-page=purchases] #needsMain:not(#nx0):not(#nx1):not(#nx2):not(#nx3){grid-template-rows:auto auto auto minmax(0,1fr)!important}
+  html[data-nx-page=purchases] #needsMain>.needs-toolbar:not(#nx0):not(#nx1){grid-column:1/-1;grid-row:2;margin:0}
+  html[data-nx-page=purchases] #needsMain>.needs-recap:not(#nx0):not(#nx1):not(#nx2){grid-row:3}
+  html[data-nx-page=purchases] #needsMain>.needs-tw:not(#nx0):not(#nx1):not(#nx2){grid-row:4}
+}
+html[data-nx-page=purchases] .needs-table td.col-del{white-space:nowrap;min-width:136px}
+html[data-nx-page=purchases] .needs-table .needs-cmp{white-space:nowrap}
+html[data-nx-page=purchases] .lc-t th,html[data-nx-page=purchases] .lc-t td{white-space:nowrap}
+html[data-nx-page=purchases] .lc-t td:first-child{min-width:170px}
+
+/* ===== R97 items 3+4: order economics, draft actions ===== */
+html[data-nx-page=purchases] .needs-econ{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+html[data-nx-page=purchases] .needs-econ label{display:inline-flex;align-items:center;gap:5px;font:700 14px Cairo,sans-serif;color:#2a3744}
+html[data-nx-page=purchases] .needs-econ input{width:64px;min-height:44px;height:44px;box-sizing:border-box;padding:0 6px;text-align:center;font:700 15px Cairo,sans-serif;border:1px solid #b9c4cf;border-radius:8px;background:#fff;color:#111}
+html[data-nx-page=purchases] .needs-econ input:focus-visible{outline:2px solid #0071a4;outline-offset:1px}
+html[data-nx-page=purchases] .needs-econ i{font-style:normal;font-weight:600;color:#3b4754}
+html[data-nx-page=purchases] .needs-eff{font:700 14px Cairo,sans-serif;color:#14532d;background:#e8f6ec;border-radius:8px;padding:4px 8px}
+html[data-nx-page=purchases] .needs-pr-eff{display:block;font:700 14px Cairo,sans-serif;color:#14532d}
+html[data-nx-page=purchases] .needs-manual{color:#5a4a00}
+html[data-nx-page=purchases] .needs-od{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid #b9dcef;border-radius:10px;background:#fff;font:800 14px Cairo,sans-serif;color:#00537a}
+html[data-nx-page=purchases] .needs-od input{width:70px;min-height:36px;height:36px;box-sizing:border-box;text-align:center;font:700 15px Cairo,sans-serif;border:1px solid #b9c4cf;border-radius:8px}
+html[data-nx-page=purchases] .needs-od i{font-style:normal;font-weight:600}
+html[data-nx-page=purchases] .needs-draft-acts{display:flex;flex-wrap:wrap;gap:8px}
+html[data-nx-page=purchases] .needs-draft-acts button{min-height:44px}
+html[data-nx-page=purchases] .needs-draft-edit.armed{background:#fff3d6;border-color:#a35f00;color:#5a3500}
+html[data-nx-page=purchases] .needs-draft-wa{color:#14532d;border-color:#1b7a3a}
+html[data-nx-page=purchases] .sc-wa{display:flex;align-items:center;gap:10px;margin-top:8px}
+html[data-nx-page=purchases] .sc-wa .sc-wa-btn{min-height:44px;color:#14532d;border-color:#1b7a3a}
+html[data-nx-page=purchases] .sc-wa small{font-size:14px;color:#3b4754}
+html[data-nx-page=purchases] #needsMain>.needs-recap .nr-tiles>div[data-net] span{font-size:14px;line-height:1.25}
+
+/* ===== R97 item 6: supplier money, invoice dialog actions, draft «sent» ===== */
+html[data-nx-page=purchases] .sm-panel{margin:12px 0}
+html[data-nx-page=purchases] .sm-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 12px;border:1px solid #dfe3e8;border-radius:10px;margin-top:8px;background:#fff}
+html[data-nx-page=purchases] .sm-row>b{min-width:120px;font-size:15px}
+html[data-nx-page=purchases] .sm-vals,html[data-nx-page=purchases] .sc-money{display:flex;flex-wrap:wrap;gap:4px 14px;flex:1 1 320px;font-size:14px;color:#2a3744}
+html[data-nx-page=purchases] .sc-money{margin-top:8px;align-items:center}
+html[data-nx-page=purchases] .sm-bal{font-weight:800;color:#00537a}
+html[data-nx-page=purchases] .sm-age.late{color:#8a1c1c;font-weight:800}
+html[data-nx-page=purchases] .sm-age.ok{color:#14532d;font-weight:700}
+html[data-nx-page=purchases] .sm-btn{min-height:44px}
+html[data-nx-page=purchases] .sm-none{font-size:14px;color:#3b4754}
+html[data-nx-page=purchases] #supPayDialog .sp-f{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:14px;font-weight:700}
+html[data-nx-page=purchases] #supPayDialog .sp-f input{min-height:44px;font:700 16px Cairo,sans-serif;padding:0 10px;border:1px solid #b9c4cf;border-radius:8px}
+html[data-nx-page=purchases] .needs-draft-sentb{color:#14532d}
+html[data-nx-page=purchases] .needs-draft-sent{border-color:#1b7a3a;color:#14532d}
+.pur-hist-acts{display:inline-flex;flex-wrap:wrap;gap:8px;margin-inline-end:auto}
+.pur-hist-acts .pur-hist-btn{min-height:44px}
+.pur-hist-due{margin:6px 0;font-size:14px;font-weight:700}
+.pur-hist-due.late{color:#8a1c1c}
+.pur-hist-due.current{color:#14532d}
+.pur-hist-due.paid{color:#3b4754}
+
+/* R97: the discount / bonus / order-discount inputs are light like every other field on this screen (the generic dark-input rule above would win otherwise), and the pair fits ONE line in the narrow name cell at 1366 */
+html body #rows .needs-econ :is(input[data-econ-d],input[data-econ-b])[type=number]:not(.qty):not(.lim-in),html body .needs-od #orderDiscInput[type=number]:not(.qty):not(.lim-in){background-color:#fff!important;color:#111!important;border:1px solid #b9c4cf!important;border-radius:8px!important;text-align:center}
+html[data-nx-page=purchases] .needs-econ{gap:4px 8px;flex-wrap:wrap}
+html[data-nx-page=purchases] .needs-econ label{gap:4px;font-size:14px;white-space:nowrap}
+html[data-nx-page=purchases] .needs-econ input{width:54px}
+html[data-nx-page=purchases] .needs-econ .needs-eff{white-space:normal;flex:1 0 100%}
+html[data-nx-page=purchases] #needsTableWrap{scroll-padding-top:56px;scroll-padding-bottom:12px} /* R97: a row scrolled into view by Tab / a button is never left under the sticky column header */

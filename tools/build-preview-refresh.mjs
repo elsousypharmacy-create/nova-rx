@@ -17,6 +17,7 @@ import { splitTags, check as splitCheck } from './split-index.mjs';
 const EXTRA_ROUTES = {
   '/receipt-operations.js': ['receipt-operations.js', 'application/javascript; charset=utf-8'],
   '/purchases-history.js': ['purchases-history.js', 'application/javascript; charset=utf-8'],
+  '/purchase-intel.js': ['purchase-intel.js', 'application/javascript; charset=utf-8'], // R97 orders-screen helpers (local receipts / catalogue / economics)
   '/nova-dialog.js': ['nova-dialog.js', 'application/javascript; charset=utf-8'],
   '/purchases-history.css': ['purchases-history.css', 'text/css; charset=utf-8'],
   '/staff-gate.js': ['staff-gate.js', 'application/javascript; charset=utf-8'], // SEC-01 / S1-07 staff login gate
