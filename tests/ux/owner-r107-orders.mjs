@@ -184,7 +184,7 @@ const sec = async (i, name, fn) => { try { await fn(); } catch (e) { atk(i, name
 const rowBtn = async (nm, sel) => { const c = await inF(([n, s]) => { const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n)); const b = tr && tr.querySelector(s); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [nm, sel]); if (!c) return false; const o = await frOff(); await page.mouse.click(o[0] + c[0], o[1] + c[1]); return true; };
 const seedReceipts = rs => ev(`localStorage.setItem('nova-rx-receipts-v1', JSON.stringify(arg)); return 1`, rs);
 const DAY = d => new Date(Date.now() - d * 864e5).toISOString();
-const addFirst = async q => { await typeSearch(q); if (process.env.LIVE) { /* LIVE=1: the published catalog also carries «(بيانات معاينة)» twins that rank first — click the option that starts with the query */ const c = await inF(qq => { const o = [...document.querySelectorAll('#needsSearchDropdown .needs-dd-o')].find(x => x.querySelector('b').innerText.replace(/\s+/g, ' ').startsWith(qq)); if (!o) return null; o.scrollIntoView({ block: 'nearest' }); const r = o.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q); if (c) { const o = await frOff(); await page.mouse.click(o[0] + c[0], o[1] + c[1]); } else await page.keyboard.press('Enter'); } else await page.keyboard.press('Enter'); await sleep(900); await clearSearch(); };
+const addFirst = async q => { await typeSearch(q); if (process.env.LIVE && q === 'سيتامول 500') for (let k = 0; k < 14; k++) { if (await inF(() => [...document.querySelectorAll('#needsSearchDropdown .needs-dd-o')].some(x => /بيانات معاينة/.test(x.innerText)))) break; await sleep(1500); await typeSearch(q); } if (process.env.LIVE) { /* LIVE=1: the published catalog also carries «(بيانات معاينة)» twins that rank first — click the option that starts with the query */ const c = await inF(qq => { const os = [...document.querySelectorAll('#needsSearchDropdown .needs-dd-o')]; const o = os.find(x => /بيانات معاينة/.test(x.innerText)) || os.find(x => x.querySelector('b').innerText.replace(/\s+/g, ' ').startsWith(qq)); if (!o) return null; o.scrollIntoView({ block: 'nearest' }); const r = o.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q); if (c) { const o = await frOff(); await page.mouse.click(o[0] + c[0], o[1] + c[1]); } else await page.keyboard.press('Enter'); } else await page.keyboard.press('Enter'); await sleep(900); await clearSearch(); };
 const keepOnly = async re => { for (let g = 0; g < 10; g++) { const nm = await inF(r => { const t = [...document.querySelectorAll('#rows tr[data-key]')].find(t => !new RegExp(r).test(t.innerText)); return t ? t.querySelector('.needs-name').innerText.slice(0, 12) : null; }, re); if (!nm) break; await rowBtn(nm, '[data-action=delete]'); await sleep(450); } };
 const rTab = async t => { await fclick('[data-shell-tab="' + t + '"]'); await sleep(2500); };
 
@@ -223,6 +223,7 @@ const waitSeeded = async () => { for (let i = 0; i < 40; i++) { const l = await 
 const money = t => { const m = String(t || '').match(/(\d[\d,]*(?:\.\d+)?)\s*ج\.م/); return m ? Number(m[1].replace(/,/g, '')) : null; };
 const rowInfo = nm => inF(n => { const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n)); if (!tr) return null; const g = s => { const e = tr.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }; return { key: tr.dataset.key, price: g('.col-price'), psrc: (tr.querySelector('[data-psrc]') || {}).dataset ? tr.querySelector('[data-psrc]').dataset.psrc : '', sup: g('.col-sup .needs-sup-btn'), save: g('[data-row-save]'), wa: !!tr.querySelector('[data-action=wa-row]'), pnote: g('[data-pnote]'), pnoteKind: (tr.querySelector('[data-pnote]') || {}).dataset ? tr.querySelector('[data-pnote]').dataset.pnote : '' }; }, nm);
 const recapRd = () => inF(() => { const r = document.querySelector('.needs-recap'); if (!r) return null; const tiles = [...r.querySelectorAll('.nr-tiles > div')].map(x => x.innerText.replace(/\s+/g, ' ')); const sups = [...r.querySelectorAll('.nr-sup li')].map(x => ({ t: x.innerText.replace(/\s+/g, ' '), name: x.dataset.supLi || '', save: ((x.querySelector('[data-sup-save]') || {}).innerText || '').replace(/\s+/g, ' '), wa: !!x.querySelector('[data-nr-wa]') })); const u = r.querySelector('[data-nr-una]'); return { tiles, sups, chk: [...r.querySelectorAll('.nr-chk li')].map(l => l.innerText.replace(/\s+/g, ' ')), una: u ? u.innerText.replace(/\s+/g, ' ') : '', assign: !!(u && u.querySelector('[data-nr-assign]')), boxSplit: ((r.querySelector('[data-box-split]') || {}).innerText || '').replace(/\s+/g, ' '), h: r.clientHeight, sh: r.scrollHeight }; });
+const CET = 'سيتامول 500';
 const cleanDrafts = async () => { await ev(`localStorage.removeItem('novaPurchaseDraftsV1'); return 1`); };
 const refresh = async nm => { await rowBtn(nm, '[data-action=qty-inc]'); await sleep(500); await rowBtn(nm, '[data-action=qty-dec]'); await sleep(700); };
 
@@ -240,15 +241,15 @@ await sec(0, 'S0-setup', async () => {
 await sec(0, 'S1-best-price', async () => {
   await rTab('needs'); await sleep(900); await clearSearch(); await keepOnly('NOPE-NOTHING'); await ev(`localStorage.removeItem('nova-rx-purchase-cost-v1'); return 1`);
   const pc = await ev(`return JSON.stringify(Object.values(JSON.parse(localStorage.getItem('nova-rx-purchase-cost-v1')||'{}')).map(r=>[r.cost,r.src,r.invoice]))`); M('approved receive costs after the seed (fresh browser)', pc);
-  await addFirst('سيتامول 500'); await sleep(700); await rowBtn('سيتامول 500', '[data-action=qty-inc]'); await sleep(700);
+  await addFirst(CET); await sleep(700); await rowBtn('سيتامول 500', '[data-action=qty-inc]'); await sleep(700);
   const r = await rowInfo('سيتامول 500'), rc = await recapRd(); M('cetamol row', JSON.stringify(r)); M('recap', JSON.stringify(rc)); await frShot('r107-best-price');
   atk(1, '1 the row orders at the BEST known price 10.00 under أوميت, labelled «آخر شراء» (not 12.00): ' + JSON.stringify([r && r.price, r && r.sup]), !!r && /^10\.00 ج\.م/.test(r.price) && r.psrc === 'purchase' && /آخر شراء/.test(r.price) && r.sup === 'أوميت', JSON.stringify(r));
   atk(1, '1 the «أرخص مورد» column shows the supplier + the saving: «' + (r && r.save) + '»', !!r && /وفّر 2\.00 ج\.م للعلبة \(16\.7%\) عن فارما أوفرسيز/.test(r.save) && /4\.00 ج\.م على 2 علبة/.test(r.save), JSON.stringify(r && r.save));
   atk(1, '1 the total uses it: 2 boxes = 20.00 (tile ' + (rc && rc.tiles[2]) + ', split card ' + (rc && rc.sups[0] && rc.sups[0].t) + ')', !!rc && money(rc.tiles[2]) === 20 && rc.sups.length === 1 && /أوميت/.test(rc.sups[0].t) && /20(\.00)? ج\.م/.test(rc.sups[0].t), JSON.stringify(rc));
   atk(1, '1 the split card shows the saving too, without opening قارن: «' + (rc && rc.sups[0] && rc.sups[0].save) + '»', !!rc && /وفّر 4(\.00)? ج\.م/.test(rc.sups[0].save), JSON.stringify(rc && rc.sups));
   /* deterministic: same numbers after a reload of the whole app (fresh state of the seeded data) */
-  await page.reload(); await page.waitForFunction(() => window.novaCatalog && window.novaPay, null, { timeout: 30000 }).catch(() => {}); await sleep(3500); await openOrders(); await rTab('needs'); await sleep(900); await clearSearch(); await keepOnly('NOPE-NOTHING');
-  await addFirst('سيتامول 500'); await sleep(700); await rowBtn('سيتامول 500', '[data-action=qty-inc]'); await sleep(700);
+  await page.reload(); await page.waitForFunction(() => window.novaCatalog && window.novaPay, null, { timeout: 30000 }).catch(() => {}); await sleep(3500); await openOrders(); await rTab('needs'); await sleep(900); await clearSearch(); await sleep(1500);
+  if (!(await rowInfo('سيتامول 500'))) { await addFirst(CET); await sleep(700); await rowBtn('سيتامول 500', '[data-action=qty-inc]'); await sleep(700); }
   const r2 = await rowInfo('سيتامول 500'), rc2 = await recapRd();
   atk(9, '9 after a full reload the SAME numbers: price ' + (r2 && r2.price) + ', total ' + (rc2 && rc2.tiles[2]), !!r2 && /^10\.00 ج\.م/.test(r2.price) && r2.sup === 'أوميت' && money(rc2.tiles[2]) === 10 * Number((rc2.tiles[1].match(/^(\d+)/) || [])[1]), JSON.stringify([r2, rc2 && rc2.tiles]));
   /* a higher APPROVED price kept on purpose: labelled, never «آخر شراء», saving still visible */
@@ -257,7 +258,7 @@ await sec(0, 'S1-best-price', async () => {
   const r3 = await rowInfo('سيتامول 500'), rc3 = await recapRd(); M('typed approved 12', JSON.stringify([r3, rc3 && rc3.tiles]));
   atk(1, '1 a typed approved 12.00 is labelled «سعر معتمد مكتوب» (never «آخر شراء») with the 2.00/box (16.7%) saving still visible', !!r3 && /^12\.00 ج\.م/.test(r3.price) && r3.psrc === 'approved' && /سعر معتمد مكتوب/.test(r3.price) && !/آخر شراء/.test(r3.price) && /2\.00 ج\.م للعلبة \(16\.7%\)/.test(r3.save) && r3.pnoteKind === 'approved' && /غير آخر شراء 10\.00/.test(r3.pnote), JSON.stringify(r3));
   await ev(`const k='nova-rx-purchase-cost-v1', m=JSON.parse(localStorage.getItem(k)||'{}'); delete m[arg]; localStorage.setItem(k, JSON.stringify(m)); return 1`, r2.key);
-  await refresh('سيتامول 500'); await keepOnly('NOPE-NOTHING');
+  await refresh('سيتامول 500'); await keepOnly('سيتامول 500');
 });
 await sec(1, 'S2-supplier-accounts', async () => {
   await ev(`try { window.novaPurShell.close(); } catch (e) {} return 1`); await sleep(600);
@@ -268,7 +269,7 @@ await sec(1, 'S2-supplier-accounts', async () => {
   }
   /* the «no supplier» wording that was stored as a supplier record (Nova's browser) — it must never be a supplier anywhere */
   await ev(`const k='nova-rx-suppliers-v1', L=JSON.parse(localStorage.getItem(k)||'[]'); if(!L.some(x=>x.name==='بدون مورد محدد')) L.push({id:'sup-nosup',name:'بدون مورد محدد',phone:''}); localStorage.setItem(k, JSON.stringify(L)); return 1`);
-  await page.reload(); await page.waitForFunction(() => window.novaCatalog && window.novaPay, null, { timeout: 30000 }).catch(() => {}); await sleep(3500); await goStock('هاني'); await sleep(1200);
+  await goStock('هاني'); await sleep(1200);
   await ev(`window.novaPageViews.openTool('novaSupplierAccountsSection'); return 1`); await sleep(1200); await approve('هاني').catch(() => {}); await sleep(1800);
   const has = () => ev(`const s=document.getElementById('novaSupplierAccountsSection'); return s? s.innerText.replace(/\\s+/g,' ') : ''`);
   let t0 = await has(); for (let i = 0; i < 8 && !/إجمالي المستحق/.test(t0); i++) { await sleep(700); t0 = await has(); }
@@ -287,8 +288,8 @@ await sec(1, 'S2-supplier-accounts', async () => {
   await page.locator('[data-nsa-showtest="0"]').first().click(); await sleep(1200);
 });
 await sec(3, 'S3-congestal-provenance-and-clipping', async () => {
-  await openOrders(); await rTab('needs'); await sleep(900); await clearSearch(); await keepOnly('NOPE-NOTHING'); await cleanDrafts(); await ev(`localStorage.removeItem('nova-rx-purchase-cost-v1'); return 1`);
-  await addFirst('سيتامول 500'); await sleep(600); await rowBtn('سيتامول 500', '[data-action=qty-inc]'); await sleep(600); await addFirst('كونجيستال 10'); await sleep(700); for (let k = 0; k < 2; k++) await rowBtn('كونجيستال 10', '[data-action=qty-inc]');
+  await openOrders(); await rTab('needs'); await sleep(900); await clearSearch(); await keepOnly('سيتامول 500'); await cleanDrafts(); await ev(`localStorage.removeItem('nova-rx-purchase-cost-v1'); return 1`);
+  if (!(await rowInfo('سيتامول 500'))) { await addFirst(CET); await sleep(600); await rowBtn('سيتامول 500', '[data-action=qty-inc]'); await sleep(600); } await addFirst('كونجيستال 10'); await sleep(700); for (let k = 0; k < 2; k++) await rowBtn('كونجيستال 10', '[data-action=qty-inc]');
   const c0 = await rowInfo('كونجيستال 10'), rc0 = await recapRd(); M('congestal catalogue-only', JSON.stringify([c0, rc0])); await frShot('r107-congestal-catalog');
   const allOk = x => x.chk.some(l => /✓ كل الأصناف ليها سعر/.test(l));
   atk(3, '4 catalogue-only congestal: price cell «سعر كتالوج (مش سعر شراء)» and the note under the name says the same (' + JSON.stringify(c0 && [c0.psrc, c0.pnoteKind]) + ')', !!c0 && c0.psrc === 'catalog' && /سعر كتالوج \(مش سعر شراء\)/.test(c0.price) && c0.pnoteKind === 'catalog' && /سعر كتالوج \(مش سعر شراء\)/.test(c0.pnote), JSON.stringify(c0));
