@@ -20,7 +20,7 @@ const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
 execFileSync(process.execPath, ['--check', ART]); ck('node --check', true);
 const stampMatch = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(art);
 const stamp = stampMatch ? JSON.parse(stampMatch[1]) : null;
-ck('NOVA_BUILD stamp present with built_at, main_sha, task=fb115r1218', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'fb115r1218'));
+ck('NOVA_BUILD stamp present with built_at, main_sha, task=fb115r1218b', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'fb115r1218b'));
 const bs = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(base); const bstamp = bs ? JSON.parse(bs[1]) : null;
 const pv = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(readFileSync(PREV, 'utf8')); ck('built after fb112r1218 (newest artifact wins in the auto-deploy picker)', !pv || stamp.built_at > JSON.parse(pv[1]).built_at);
 ck('built after fb106r1218b (newest artifact wins in the auto-deploy picker)', !bstamp || stamp.built_at > bstamp.built_at, JSON.stringify([stamp && stamp.built_at, bstamp && bstamp.built_at]));
