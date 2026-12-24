@@ -2158,6 +2158,6 @@ Per item (1920×887 frame / 1366×696 frame): (1) draft card = 2×2 grid (title 
 
 Decisions taken (not written in the brief, flagged): the rail stays and ends with a shortcuts card (existing content moved, not duplicated); panel / card padding raised to 22 / 18px so content-sized cards still fill the screen — the 123px under the panels remains (only 2 order lines; it is page background); the warning toast inside the suppliers window became an inline line; dd list ceiling 340px.
 
-Tests: `tests/ux/owner-r117-orders.mjs` (see CURRENT/report for counts), units: 13 purchase/shell units PASS, size-ratchet PASS (index.html 70,766 B, total 1,390,384 B), artifact check PASS.
+Tests: `tests/ux/owner-r117-orders.mjs` local ALL PASS at 1366 and 1920 (before the deploy) and LIVE (`LIVE=1 NOVA_URL=https://nova-rx-fb1218.elsousypharmacy.workers.dev/`) ALL PASS 205/205 at both; units: 13 purchase/shell units PASS, size-ratchet PASS (index.html 70,766 B, total 1,390,384 B), artifact check PASS.
 
 NOT tested: real WhatsApp/print, dark/English/touch, widths other than 1366/1920, the comprehensive pass, Nova's own data (≥8 lines), ≥2-supplier panel variant, phone layout, suppliers window with the warehouses/money folds opened.
