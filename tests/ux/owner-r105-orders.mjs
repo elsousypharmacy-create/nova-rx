@@ -159,7 +159,7 @@ const kpiTxt = () => ev(`const k=document.getElementById('nxK'); return k?k.inne
 const chipNum = k => ev(`const b=document.querySelector('[data-xq="${k}"] [data-xn]'); return b?Number(b.textContent.replace(/[^0-9]/g,'')):null`);
 const setCols = async keys => { await page.locator('#nxColsBtn').click(); await sleep(400); for (const k of keys) await page.locator('#nxColsMenu [data-xcol="' + k + '"]').check(); await sleep(250); await page.locator('#nxColsBtn').click(); await sleep(500); };
 const purFrame = () => page.frames().find(f => f !== page.mainFrame() && /purchases/.test(f.url()) && !/embed=receiving/.test(f.url())) || page.frames().find(f => /purchases/.test(f.url()) && !/embed=receiving/.test(f.url()));
-const routePur = () => page.route(/\/purchases(\?.*)?$/, r => r.fulfill({ status: 200, contentType: 'text/html', body: readFileSync('purchases.html', 'utf8') }));
+const routePur = () => process.env.LIVE ? Promise.resolve() : page.route(/\/purchases(\?.*)?$/, r => r.fulfill({ status: 200, contentType: 'text/html', body: readFileSync('purchases.html', 'utf8') })); /* LIVE=1: the published preview serves its own /purchases — nothing is replaced from disk */
 A.length = 0; for (let q = 0; q < 20; q++) A.push([]);
 await goStock('هاني'); await sleep(2500);
 await routePur();
@@ -184,7 +184,7 @@ const sec = async (i, name, fn) => { try { await fn(); } catch (e) { atk(i, name
 const rowBtn = async (nm, sel) => { const c = await inF(([n, s]) => { const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n)); const b = tr && tr.querySelector(s); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [nm, sel]); if (!c) return false; const o = await frOff(); await page.mouse.click(o[0] + c[0], o[1] + c[1]); return true; };
 const seedReceipts = rs => ev(`localStorage.setItem('nova-rx-receipts-v1', JSON.stringify(arg)); return 1`, rs);
 const DAY = d => new Date(Date.now() - d * 864e5).toISOString();
-const addFirst = async q => { await typeSearch(q); await page.keyboard.press('Enter'); await sleep(900); await clearSearch(); };
+const addFirst = async q => { await typeSearch(q); if (process.env.LIVE) { /* LIVE=1: the published catalog also carries «(بيانات معاينة)» twins that rank first — click the option that starts with the query */ const c = await inF(qq => { const o = [...document.querySelectorAll('#needsSearchDropdown .needs-dd-o')].find(x => x.querySelector('b').innerText.replace(/\s+/g, ' ').startsWith(qq)); if (!o) return null; o.scrollIntoView({ block: 'nearest' }); const r = o.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q); if (c) { const o = await frOff(); await page.mouse.click(o[0] + c[0], o[1] + c[1]); } else await page.keyboard.press('Enter'); } else await page.keyboard.press('Enter'); await sleep(900); await clearSearch(); };
 const keepOnly = async re => { for (let g = 0; g < 10; g++) { const nm = await inF(r => { const t = [...document.querySelectorAll('#rows tr[data-key]')].find(t => !new RegExp(r).test(t.innerText)); return t ? t.querySelector('.needs-name').innerText.slice(0, 12) : null; }, re); if (!nm) break; await rowBtn(nm, '[data-action=delete]'); await sleep(450); } };
 const rTab = async t => { await fclick('[data-shell-tab="' + t + '"]'); await sleep(2500); };
 
@@ -229,12 +229,15 @@ const seedAll = async () => {
     dr('k-d1', 'هاني', [{ key: '9970002', name: 'ريفانين باراسيتامول', qty: 2, sup: 'فارما' }], 3)]);
 };
 await sec(0, 'S0-seed', async () => {
-  await rTab('needs'); await sleep(800); await seedAll();
+  await rTab('needs'); await sleep(800); if (process.env.LIVE) for (let i = 0; i < 25; i++) { if ((await ev(`return localStorage.getItem('nova-r99-seed-v1')`)) === 'done') break; await sleep(1000); } /* LIVE=1: let the published preview finish ITS OWN hidden seed first, then lay Nova's data shape over it */
+  await seedAll();
   await page.reload(); await page.waitForFunction(() => window.novaCatalog && window.novaPay, null, { timeout: 30000 }).catch(() => {}); await sleep(3500);
   await openOrders(); await rTab('needs'); await sleep(900);
+  const stamp = await ev(`return document.documentElement.getAttribute('data-nx-build')`); atk(0, '0 the page under test carries the stamp fb105r1218 (' + BASE + '): ' + stamp, stamp === 'fb105r1218', String(stamp));
   atk(0, '0 setup: Nova\'s data shape in place (12181 = سيتامول 10.00 on ' + DATE1221 + ', no congestal purchase, 2 test records on أوميت, 4 drafts)', true, 'seeded');
 });
 await sec(0, 'S1-live-compare', async () => {
+  if (process.env.LIVE) return; /* LIVE=1: item 1 is proven by tests/ux/owner-r105-live.mjs with receipts typed through the real form */
   await rTab('needs'); await sleep(900); await clearSearch(); await keepOnly('NOPE-NOTHING');
   /* ONE real price: سيتامول at أوميت */
   await addFirst('سيتامول 500'); await sleep(700); for (let k = 0; k < 2; k++) await rowBtn('سيتامول 500', '[data-action=qty-inc]');
@@ -383,7 +386,7 @@ await sec(4, 'S7-first-open', async () => {
   await page.reload(); await page.waitForFunction(() => window.novaCatalog && window.novaPay, null, { timeout: 30000 }).catch(() => {}); await sleep(3500);
   await goStock('هاني'); await sleep(1500);
   let n = 0; const T0 = { t: 0 };
-  await page.route(/\/purchases(\?.*)?$/, async r => { n++; if (n <= 2) { await new Promise(res => setTimeout(res, 40000)); try { await r.abort(); } catch { /* page closed */ } return; } return r.fulfill({ status: 200, contentType: 'text/html', body: readFileSync('purchases.html', 'utf8') }); });
+  await page.route(/\/purchases(\?.*)?$/, async r => { n++; if (n <= 2) { await new Promise(res => setTimeout(res, 40000)); try { await r.abort(); } catch { /* page closed */ } return; } return process.env.LIVE ? r.continue() : r.fulfill({ status: 200, contentType: 'text/html', body: readFileSync('purchases.html', 'utf8') }); });
   const nv = await ev(`const b=document.getElementById('novaPurchasesNav'); const r=b.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]`);
   await page.mouse.click(nv[0], nv[1]); T0.t = Date.now(); await sleep(1500);
   const wait = () => ev(`const b=document.getElementById('novaPurWait'); if(!b) return null; const r=b.getBoundingClientRect(); const i=b.querySelector('i'); return { t:b.innerText.replace(/\\s+/g,' '), w: i? parseFloat(i.style.width):0, rect:[r.left,r.top,r.width,r.height].map(Math.round), btn: !!b.querySelector('#novaPurRetry'), frameVisible: getComputedStyle(document.getElementById('novaPurFrame')).visibility }`);
