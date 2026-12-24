@@ -81,8 +81,7 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
             <span id="prepareOrderLabel">جهّز طلبية 0 صنف</span>
             <small>مسودة على الجهاز بس، مش بتتبعت للمورد</small>
           </button>
-          <div id="needsRailSend" class="needs-railsend" hidden></div>
-          <div id="needsRailDrafts" class="needs-raildrafts" hidden></div>
+          <div id="needsRailStack" class="needs-railstack"><div id="needsRailSend" class="needs-railsend" hidden></div></div>
 
           <div class="needs-g2">
             <button type="button" id="tileAddItemBtn" class="needs-tile">
@@ -199,7 +198,6 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
             <tbody id="rows"></tbody>
           </table>
         </div>
-        <div class="needs-below" id="needsBelow" hidden></div>
 
         <!-- Bottom undo toast (5s) -->
         <div id="needsUndoToast" class="needs-toast" role="status" aria-live="polite" hidden>
@@ -213,6 +211,7 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
           <button type="button" id="phonePrepareOrderBtn" class="needs-cta">جهّز طلبية 0 صنف</button>
         </div>
       </section>
+      <div class="needs-below" id="needsBelow" hidden></div>
     </div>
   </div>
 

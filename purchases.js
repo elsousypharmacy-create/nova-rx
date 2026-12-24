@@ -447,21 +447,22 @@ function updateDraftsCountUI() {
 }
 /* R113 (Nova 1): under the table, two panels from data that already exists — the current order's total per supplier, and the saved drafts (count, value, open) */
 function paintBelow() {
-  const box = $('needsBelow'), rail = $('needsRailDrafts'); if (!box) return;
+  const box = $('needsBelow'); if (!box) return;
   const active = items.filter(i => !i.issue && Number(i.qty) > 0), list = loadDraftsList(), shown = testHide(list, 'draft').shown;
   const NP = active.length ? netPicture(active) : null, eco = active.length ? hasEcon(active) : false;
   const sups = NP ? [...NP.by.entries()].filter(([k]) => k !== '—') : [];
   const boxN = sups.reduce((t, [, g]) => t + g.b, 0);
-  /* R114 (Nova 8): one home per number — the strip holds the order total, this panel holds each supplier's SHARE (items · boxes · share), money only when there is more than one supplier */
-  const pA = sups.length ? `<section class="nb-p nb-sup" data-pnl-sup><h3>الطلبية حسب المورد</h3><ul>${sups.map(([k, g]) => { const pct = boxN > 0 ? Math.round(g.b / boxN * 100) : 0; return `<li><b dir="auto">${esc(k)}</b><span>${fmt(g.n)} ${g.n === 1 ? 'صنف' : 'أصناف'} · ${fmt(g.b)} علبة</span><em>${sups.length > 1 ? (g.c > 0 ? fmtMoney(g.c) + ' ج.م' + (eco ? ' صافي' : '') : 'تكلفة غير معروفة') + ' · ' + fmt(pct) + '%' : 'كل الطلبية'}</em></li>`; }).join('')}</ul></section>` : '';
+  /* R115 (Nova 1+6): ONE row under the rail and the table, top-aligned: drafts (the only drafts door) + the order by supplier. Counters live in the strip only — this panel says WHICH items go to which supplier (names), money/share only with 2+ suppliers. */
+  const itemsOf = k => active.filter(i => itemSupplierLabel(i) === k);
+  const pA = sups.length ? `<section class="nb-p nb-sup" data-pnl-sup><h3>الطلبية حسب المورد</h3><ul>${sups.map(([k, g]) => { const pct = boxN > 0 ? Math.round(g.b / boxN * 100) : 0, its = itemsOf(k), top = its.slice(0, 3); return `<li><b dir="auto">${esc(k)}</b><span class="nb-its">${top.map(i => `<i dir="auto">${esc(dn(i.name))} <u dir="ltr">×${fmt(Number(i.qty) || 0)}</u></i>`).join('')}${its.length > top.length ? `<i class="nb-more1">و ${fmt(its.length - top.length)} كمان</i>` : ''}</span>${sups.length > 1 ? `<em>${g.c > 0 ? fmtMoney(g.c) + ' ج.م' + (eco ? ' صافي' : '') : 'تكلفة غير معروفة'} · ${fmt(pct)}%</em>` : ''}</li>`; }).join('')}</ul></section>` : '';
   const dVal = d => { try { const a = (d.items || []).filter(l => l && Number(l.price) > 0 && !NOSUP(l)), I = INTEL(), t = I && a.length ? I.orderNet(a, d.orderDiscPct).net : 0; return t > 0 ? fmtMoney(t) + ' ج.م' : 'تكلفة غير معروفة'; } catch { return 'تكلفة غير معروفة'; } };
-  const rowsD = list.map((d, idx) => [d, idx]).filter(([d]) => shown.includes(d)).slice(0, innerHeight < 820 ? 2 : 3); /* the rail never runs past the fold */
-  const pB = shown.length ? `<section class="nb-p nb-dr" data-pnl-drafts><h3>مسودات جاهزة <small>(${fmt(shown.length)})</small></h3><ul>${rowsD.map(([d, idx]) => { const cnt = Array.isArray(d.items) ? d.items.length : (d.itemCount ?? 0), bx = (d.items || []).reduce((t, l) => t + (Number(l && l.qty) || 0) + Math.max(0, Math.floor(Number(l && l.bonus) || 0)), 0); return `<li><b>مسودة #${fmt(list.length - idx)}</b><span>${fmt(cnt)} ${cnt === 1 ? 'صنف' : 'أصناف'} · ${fmt(bx)} علبة</span><em>${dVal(d)}</em><button type="button" class="secondary" data-pnl-draft="${idx}">افتح</button></li>`; }).join('')}</ul>${shown.length > rowsD.length ? `<p class="nb-more">و ${fmt(shown.length - rowsD.length)} مسودة كمان في «المسودات»</p>` : ''}</section>` : '';
-  box.innerHTML = pA; box.hidden = !pA;
-  if (rail) { rail.innerHTML = pB; rail.hidden = !pB; }
+  const rowsD = list.map((d, idx) => [d, idx]).filter(([d]) => shown.includes(d)).slice(0, 3);
+  const pB = `<section class="nb-p nb-dr" data-pnl-drafts><h3><span>مسودات جاهزة <small>(${fmt(shown.length)})</small></span><button type="button" class="nb-all" data-pnl-all>كل المسودات والسلال</button></h3>${rowsD.length ? `<ul>${rowsD.map(([d, idx]) => { const cnt = Array.isArray(d.items) ? d.items.length : (d.itemCount ?? 0), bx = (d.items || []).reduce((t, l) => t + (Number(l && l.qty) || 0) + Math.max(0, Math.floor(Number(l && l.bonus) || 0)), 0); return `<li><b>مسودة #${fmt(list.length - idx)}</b><span>${fmt(cnt)} ${cnt === 1 ? 'صنف' : 'أصناف'} · ${fmt(bx)} علبة</span><em>${dVal(d)}</em><button type="button" class="secondary" data-pnl-draft="${idx}">افتح</button></li>`; }).join('')}</ul>${shown.length > rowsD.length ? `<p class="nb-more">و ${fmt(shown.length - rowsD.length)} مسودة كمان في «كل المسودات»</p>` : ''}` : '<p class="nb-none">مفيش مسودات محفوظة</p>'}</section>`;
+  box.innerHTML = pB + pA; box.hidden = false;
 }
+
 window.__purPaintBelow = paintBelow; /* tests only */
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pnl-draft]'); if (!b) return; const idx = b.dataset.pnlDraft; renderDraftsDialog(); try { $('draftsDialog').showModal(); } catch { /* open */ } requestAnimationFrame(() => { const c = document.querySelector('#draftsDialog [data-draft-idx="' + idx + '"]'); if (c) { try { c.scrollIntoView({ block: 'nearest' }); } catch { /* scroll only */ } c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1600); } }); });
+document.addEventListener('click', e => { const all = e.target.closest && e.target.closest('[data-pnl-all]'); if (all) { renderDraftsDialog(); try { $('draftsDialog').showModal(); } catch { /* open */ } return; } const b = e.target.closest && e.target.closest('[data-pnl-draft]'); if (!b) return; const idx = b.dataset.pnlDraft; renderDraftsDialog(); try { $('draftsDialog').showModal(); } catch { /* open */ } requestAnimationFrame(() => { const c = document.querySelector('#draftsDialog [data-draft-idx="' + idx + '"]'); if (c) { try { c.scrollIntoView({ block: 'nearest' }); } catch { /* scroll only */ } c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1600); } }); });
 
 function persist() {
   syncFilterUI();
@@ -843,7 +844,7 @@ function render() {
       + `<td class="col-stk ${stkCls}"${sv.note ? ` title="${esc('الرصيد: ' + sv.note)}" data-stk-why="${esc(sv.note)}"` : ''}><b data-stk-val>${stk !== null ? fmt(stk) : 'غير معروف'}</b></td>`
       + `<td class="col-rate"${wWide !== '—' ? ` title="بيتباع ${esc(wWide)} في الأسبوع"` : ''}>${esc(wWide)}</td>`
       + `<td class="col-sup"><button type="button" class="needs-sup-btn${pend0 ? ' pend' : ''}" data-action="offers"${sup === '—' && !pend0 ? ' data-nosup="1" title="من غير مورد الصنف ده خارج الإجمالي والرسالة"' : ''} aria-label="العروض لصنف ${esc(dn(item.name))}"><span class="nsb-t">${esc(sup === '—' ? (pend0 ? 'المورد: ' + pend0 : 'اختار مورد') : sup)}</span><i class="nsb-ch" aria-hidden="true"></i></button>${pend0 ? '' : rowSaveHtml(item, sup)}</td>`
-      + `<td class="col-price${sup === '—' && !pend0 ? ' nosup' : ''}">${sup === '—' && !pend0 ? `<span class="needs-pr-dash">—</span>${pr !== null ? `<small class="needs-psrc cat" data-psrc="${priceSrc(item) === 'catalog' ? 'catalog' : 'cheapest'}">${priceSrc(item) === 'catalog' ? 'سعر كتالوج ' + fmtMoney(pr) + ' ج.م (مش سعر شراء)' : 'أرخص معروف ' + fmtMoney(pr) + ' ج.م'}</small>` : ''}` : pend0 ? `<span class="needs-pr-dash">—</span><button type="button" class="needs-wa" data-action="rec-pend" data-pend-sup="${esc(pend0)}" data-row-pend>سجّل سعر ${esc(pend0)}</button>` : esc(prText) + prEff + (pr !== null ? (ps => ps ? `<small class="needs-psrc${ps === 'catalog' ? ' cat' : ''}" data-psrc="${ps}">${SRC_LABEL[ps]}${(pi => pi.row && pi.row.date && ps !== 'catalog' && ps !== 'approved' && ps !== 'offer' ? ' · ' + esc(pi.row.date) : '')(priceInfo(item))}</small>` : '')(priceSrc(item)) : '')}</td>`
+      + `<td class="col-price${sup === '—' && !pend0 ? ' nosup' : ''}">${sup === '—' && !pend0 ? `<span class="needs-pr-dash">—</span>${pr !== null ? `<small class="needs-psrc cat" data-psrc="${priceSrc(item) === 'catalog' ? 'catalog' : 'cheapest'}">${priceSrc(item) === 'catalog' ? 'سعر كتالوج ' + fmtMoney(pr) + ' ج.م (مش سعر شراء)' : 'أرخص معروف ' + fmtMoney(pr) + ' ج.م'}</small>` : ''}` : pend0 ? `<span class="needs-pr-dash">—</span><button type="button" class="needs-wa" data-action="rec-pend" data-pend-sup="${esc(pend0)}" data-row-pend>سجّل سعر ${esc(pend0)}</button>` : esc(prText) + prEff + (pr !== null ? (ps => ps ? `<small class="needs-psrc${ps === 'catalog' ? ' cat' : ''}" data-psrc="${ps}">${SRC_LABEL[ps]}${(pi => pi.row && pi.row.date && ps !== 'catalog' && ps !== 'approved' && ps !== 'offer' ? ' <span class="needs-psrc-d">' + esc(pi.row.date) + '</span>' : '')(priceInfo(item))}</small>` : '')(priceSrc(item)) : '')}</td>`
       + `<td class="col-del"><button type="button" class="needs-trash" data-action="delete" aria-label="احذف الصنف" title="احذف الصنف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></td>`
       + `<td class="col-meta">${phoneMeta}</td>`
       + `</tr>`;
@@ -1487,13 +1488,14 @@ function renderDropdown() {
     return head + `<div class="needs-dd-o${on ? ' on' : ''}" role="option" aria-selected="${on ? 'true' : 'false'}" data-sugg-idx="${idx}">`
       + `<b dir="auto">${esc(dn(c.name))}</b>`
       + (inO ? `<span class="needs-dd-inord" data-in-order>في الطلبية ×${fmt(Number(inO.qty) || 0)}</span>` : '')
-      + `<small class="needs-dd-stk">الرصيد <span class="${stkCls}">${stk !== null ? fmt(stk) : 'غير معروف'}</span></small>`
+      + `<small class="needs-dd-stk"${stkWhy ? ` title="${esc(stkFull || stkWhy)}"` : ''}>الرصيد <span class="${stkCls}">${stk !== null ? fmt(stk) : 'غير معروف'}</span></small>`
       + `<span class="needs-dd-pr" data-dd-price="catalog" title="سعر الكتالوج (مش سعر الطلب ولا آخر شراء)">${pr !== null ? '<small>سعر الكتالوج</small>' + fmtMoney(pr) + ' ج.م' : '—'}</span>`
       + `${on ? `<small class="needs-dd-enter" aria-hidden="true">${riskyReason(c) ? (warnKey === c.key ? '↵ Enter يضيفه' : '↵ Enter ينبّه') : '↵ Enter يضيفه'}</small>` : ''}`
       + `<button type="button" class="needs-dd-add" data-sugg-add="${idx}" tabindex="-1">+ ضيف</button>`
-      + `<div class="needs-dd-meta"><span data-dd-exp>${esc(exTxt)}</span><span data-dd-lb>${esc(lbTxt)}</span>${stkWhy ? `<span data-dd-stkwhy${sm.split && !sm.unknown ? ' data-dd-twin' : ''} class="needs-dd-twin" title="${esc(stkFull)}">${esc(stkWhy)}</span>` : ''}</div>`
+      + `<div class="needs-dd-meta"><span data-dd-exp>${esc(exTxt)}</span><span data-dd-lb>${esc(lbTxt)}</span></div>`
       + `</div>`;
   }).join('')
+    + (() => { const ac = currentSuggestions[activeSuggIdx]; if (!ac) return ''; const sa = stockModel(ac), w = sa.unknown || sa.split ? (sa.short || sa.note) : ''; return w ? `<div class="needs-dd-why" data-dd-stkwhy role="note">السبب: ${esc(w)}</div>` : ''; })() /* R115: the reason is said once, for the highlighted result */
     + `<div class="needs-dd-hint">${(() => { const ac = currentSuggestions[activeSuggIdx]; const why = ac ? riskyReason(ac) : ''; return !why ? '↑ ↓ للاختيار · Enter يضيفه بكمية 1 · Esc يقفل' : warnKey === ac.key ? 'Enter تاني يضيفه · Esc يلغي' : '↑ ↓ للاختيار · الصنف ده ' + why + ': Enter ينبّه الأول، وEnter التاني يضيفه · Esc يقفل'; })()}</div>`;
   dd.hidden = false;
   inp.setAttribute('aria-expanded', 'true');
@@ -2744,8 +2746,9 @@ function showTab(name, { push = true, focus = false } = {}) {
   const mo = document.createElement('div'); mo.className = 'needs-more'; mo.id = 'needsMore';
   mo.innerHTML = '<button type="button" id="needsMoreBtn" class="needs-more-btn" aria-haspopup="true" aria-expanded="false" aria-controls="needsMorePanel"><span>خيارات</span><i class="needs-caret" aria-hidden="true"></i></button><div id="needsMorePanel" class="needs-more-panel" role="group" aria-label="خيارات الطلبية" hidden></div>';
   bar.appendChild(mo);
+  { const stack = $('needsRailStack'), mq = window.matchMedia('(min-width:768px)'); const placeMore = () => { try { if (mq.matches && stack) { if (mo.parentNode !== stack) stack.appendChild(mo); } else if (mo.parentNode !== bar) bar.appendChild(mo); } catch { /* cosmetic */ } }; placeMore(); if (mq.addEventListener) mq.addEventListener('change', placeMore); } /* R115 (Nova 6/7): the secondary tools sit under the send group in the rail — their menu opens over empty rail, never over a number */
   const mp = mo.querySelector('#needsMorePanel'), mb = mo.querySelector('#needsMoreBtn');
-  const od = document.createElement('label'); od.className = 'needs-od'; od.innerHTML = '<span>خصم الطلبية %</span><input id="orderDiscInput" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="0" aria-label="خصم على الطلبية كلها %">';
+  const od = document.createElement('label'); od.className = 'needs-od'; od.innerHTML = '<span>خصم الطلبية</span><input id="orderDiscInput" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="0" aria-label="خصم على الطلبية كلها %"><b class="od-u" aria-hidden="true">%</b>';
   [$('tileAddItemBtn'), $('tileFilterBtn'), $('load'), od].forEach(el => { if (el) mp.appendChild(el); });
   panel.querySelectorAll('.needs-opts-sup,.needs-opts-add,.needs-opts-tools').forEach(r => { if (!r.children.length) r.remove(); });
   opts.hidden = true; opts.style.display = 'none'; panel.hidden = true;
