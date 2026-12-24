@@ -519,7 +519,7 @@ function netPicture(active) {
 function hasEcon(active) { return !!(working.orderDisc > 0 || active.some(i => (Number(i.discPct) || 0) > 0 || (Number(i.bonus) || 0) > 0)); }
 function econHtml(item) {
   const d = Number(item.discPct) || 0, b = Number(item.bonus) || 0, n = lineEcon(item), nm = esc(dn(item.name));
-  const eff = n.known && n.eff !== null ? `<span class="needs-eff" data-econ-eff>السعر الفعلي ${fmtMoney(n.eff)} ج.م للعلبة${b > 0 ? ' (' + fmt(n.boxes) + ' علبة بـ ' + fmtMoney(n.paid) + ')' : (d > 0 ? '' : ' — من غير خصم')}</span>` : '';
+  const eff = n.known && n.eff !== null ? (b > 0 || d > 0 ? `<span class="needs-eff" data-econ-eff>السعر الفعلي ${fmtMoney(n.eff)} ج.م للعلبة${b > 0 ? ' (' + fmt(n.boxes) + ' علبة بـ ' + fmtMoney(n.paid) + ')' : ''}</span>` : `<span class="needs-eff plain" data-econ-eff title="السعر الفعلي ${fmtMoney(n.eff)} ج.م للعلبة">من غير خصم</span>`) : '';
   return `<div class="needs-econ" data-econ><label>خصم <input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-econ-d value="${d > 0 ? d : ''}" placeholder="0" aria-label="خصم % على ${nm}"><i>%</i></label><label>بونص <input type="number" inputmode="numeric" min="0" step="1" data-econ-b value="${b > 0 ? b : ''}" placeholder="0" aria-label="علب بونص مجانية لصنف ${nm}"><i>علبة</i></label>${eff}</div>`;
 }
 function setEcon(key, d, b) {
@@ -531,7 +531,7 @@ function setEcon(key, d, b) {
 function formulaLine(item) {
   const stk = numberOrNull(item.stock), q = Number(item.qty) || 0, tg = numberOrNull(item.target), mn = numberOrNull(item.minLimit ?? item.minStock);
   const dly = numberOrNull(item.dailyRate ?? item.dailySales), wk = dly !== null ? Math.round(dly * 7 * 10) / 10 : null;
-  if (item.manuallyAdded && !item.suggested) return `<small class="needs-formula needs-manual" data-manual>كمية يدوية — مضاف بإيدك، مفيش اقتراح من النظام</small>`;
+  if (item.manuallyAdded && !item.suggested) return `<small class="needs-formula needs-manual" data-manual>كمية يدوية — مفيش اقتراح من النظام</small>`;
   if (stk === null || tg === null || !item.suggested) return '';
   const sg = Math.max(0, Math.ceil(tg - stk - 1e-9)), manual = Number(q) !== sg;
   const txt = `الاقتراح ${fmt(sg)} = المستهدف ${fmt(tg)} (تغطية ${fmt(prefs.days)} يوم) − الرصيد ${fmt(stk)} · الحد الأدنى ${mn !== null ? fmt(mn) : 'غير محدد'} · مبيعات الأسبوع ${wk !== null ? fmt(wk) : 'غير معروفة'}${wk === 0 ? ' (مفيش مبيعات: بيوصّل للحد الأدنى بس)' : ''}`;
@@ -539,8 +539,9 @@ function formulaLine(item) {
 }
 window.__purFormulaLine = formulaLine; /* tests only */
 function manualCostRec(item) { /* R92: the catalog purchase price entered from the order row (fresh approval, logged before/after) — it IS the item's purchase price from then on, in the rows, the search and the drafts */
-  try { const m = JSON.parse(localStorage.getItem('nova-rx-purchase-cost-v1') || '{}'); const r = m[item.key] || m[item.code] || m[item.id]; return r && Number(r.cost) > 0 ? r : null; } catch { return null; }
+  try { const raw = localStorage.getItem('nova-rx-purchase-cost-v1') || '{}'; if (mcC.raw !== raw) mcC = { raw, m: JSON.parse(raw) || {} }; const m = mcC.m; const r = m[item.key] || m[item.code] || m[item.id]; return r && Number(r.cost) > 0 ? r : null; } catch { mcC = { raw: null, m: {} }; return null; } /* R110: parsed once per saved text, not once per catalogue line */
 }
+let mcC = { raw: null, m: {} };
 function manualCost(item) { const r = manualCostRec(item); return r ? Number(r.cost) : null; }
 /* R107 (Nova 1/4): ONE price model for the whole screen. The price an order line uses, where it comes from and how it is labelled are decided HERE and nowhere else (row, note, recap, compare, drafts all read it) */
 const SRC_LABEL = { offer: 'من عرض حي', approved: 'سعر معتمد مكتوب', purchase: 'آخر شراء', cheapest: 'الأرخص المعروف', supplier: 'آخر سعر من المورد', quick: 'سعر يدوي', catalog: 'سعر كتالوج (مش سعر شراء)' };
@@ -815,10 +816,10 @@ function render() {
       +   `</div>`
       + `</td>`
       + `<td class="col-name">`
-      +   `<div class="needs-name-wrap"><span class="needs-name" dir="auto">${esc(dn(item.name))}</span>${isNew ? '<span class="needs-newtag">جديد</span>' : ''}</div>`
-      +   `${offerDetail}${expMsg}${priceNote(item)}${formulaLine(item)}${econHtml(item)}`
+      +   `<div class="needs-id"><div class="needs-name-wrap"><span class="needs-name" dir="auto">${esc(dn(item.name))}</span>${isNew ? '<span class="needs-newtag">جديد</span>' : ''}${(fl0 => /data-manual/.test(fl0) ? fl0 : '')(formulaLine(item))}</div>`
+      +   `${offerDetail}${expMsg}${priceNote(item)}${sv.note ? `<small class="needs-stk-why" data-stk-why>الرصيد: ${esc(sv.note)}</small>` : ''}${(fl1 => /data-manual/.test(fl1) ? '' : fl1)(formulaLine(item))}</div>${econHtml(item)}`
       + `</td>`
-      + `<td class="col-stk ${stkCls}"><b data-stk-val>${stk !== null ? fmt(stk) : 'غير معروف'}</b>${sv.note ? `<small class="needs-stk-why" data-stk-why>${esc(sv.note)}</small>` : ''}</td>`
+      + `<td class="col-stk ${stkCls}"><b data-stk-val>${stk !== null ? fmt(stk) : 'غير معروف'}</b></td>`
       + `<td class="col-rate">${esc(wWide)}</td>`
       + `<td class="col-sup"><button type="button" class="needs-sup-btn${pend0 ? ' pend' : ''}" data-action="offers" aria-label="العروض لصنف ${esc(dn(item.name))}">${esc(sup === '—' ? (pend0 ? 'المورد: ' + pend0 : 'اختار مورد') : sup)}</button>${pend0 ? `<small class="needs-save up" data-row-pend>⚠ سعر ${esc(pend0)} للصنف ده مجهول — خارج الإجمالي والمسودة والواتساب لحد ما تسجّل سعر</small><span class="needs-row-acts"><button type="button" class="needs-wa" data-action="rec-pend" data-pend-sup="${esc(pend0)}">سجّل سعر ${esc(pend0)}</button></span>` : rowSaveHtml(item, sup)}</td>`
       + `<td class="col-price">${esc(prText)}${prEff}${pr !== null ? (ps => ps ? `<small class="needs-psrc${ps === 'catalog' ? ' cat' : ''}" data-psrc="${ps}">${SRC_LABEL[ps]}${(pi => pi.row && pi.row.date && ps !== 'catalog' && ps !== 'approved' && ps !== 'offer' ? ' · ' + esc(pi.row.date) : '')(priceInfo(item))}</small>` : '')(priceSrc(item)) : ''}</td>`
@@ -1055,7 +1056,19 @@ function lazyLoadExternalCatalog() {
 }
 
 let canonSig = '';
+/* R110 (fan-boy, speed): the combined catalogue (≈ thousands of names normalised + folded) used to be rebuilt on EVERY call — one filter «تمام» re-ran it ~10 times (≈ 2.4 s). It is now built once per source signature (stock list, snapshot text, extras, preview catalogue) and handed out as cheap copies, so the approved-price overlay stays live. */
+let gccC = { sig: '', base: null, raw: null, ex: null, nc: null };
+function gccSig() {
+  let raw = ''; try { raw = localStorage.getItem('nova-stock-snapshot-v1') || ''; } catch { raw = ''; }
+  let h = 5381; const st = raw.length > 60000 ? 37 : 1; for (let i = 0; i < raw.length; i += st) h = ((h << 5) + h + raw.charCodeAt(i)) | 0; h = ((h << 5) + h + (raw.length ? raw.charCodeAt(raw.length - 1) : 0)) | 0;
+  const nc = Array.isArray(window.NOVA_NEEDS_CATALOG) ? window.NOVA_NEEDS_CATALOG : null;
+  return [rawItems.length, rawItems[0] && rawItems[0].code, rawItems.length && rawItems[rawItems.length - 1].code, catalogExtra.length, nc ? nc.length : -1, raw.length, h, INTEL() ? 1 : 0].join('|');
+}
 function getCombinedCatalog() {
+  const sig = gccSig(), nc = Array.isArray(window.NOVA_NEEDS_CATALOG) ? window.NOVA_NEEDS_CATALOG : null; if (gccC.sig !== sig || !gccC.base || gccC.raw !== rawItems || gccC.ex !== catalogExtra || gccC.nc !== nc) gccC = { sig, base: getCombinedCatalogBase(), raw: rawItems, ex: catalogExtra, nc };
+  return gccC.base.map(b => { const e = { ...b }, m = manualCostRec(e); if (m) { e.catPrice = e.price === undefined ? numberOrNull(e.purchasePrice) : e.price; e.purchasePrice = Number(m.cost); e.price = Number(m.cost); e.costSource = 'approved'; } return e; }); /* R92: the catalog purchase price follows the approved entry */
+}
+function getCombinedCatalogBase() {
   const byId = new Map();
   const seenCode = new Set();
   const seenGtin = new Set();
@@ -1098,7 +1111,7 @@ function getCombinedCatalog() {
   for (const r of catalogExtra) addEntry(r);
   const all = [...byId.values()];
   try { const I = INTEL(); if (I && I.displayName) { const sg = all.length + ':' + (all[0] ? all[0].name : '') + ':' + (all.length ? all[all.length - 1].name : ''); if (canonSig !== sg) { canonSig = sg; I.setCanon(all.map(e => e.name)); } all.forEach(e => { e.rawName = e.name; e.name = I.displayName(e.name); }); } } catch { /* names stay as stored */ }
-  return all.map(e => { const m = manualCostRec(e); if (m) { e.catPrice = e.price === undefined ? numberOrNull(e.purchasePrice) : e.price; e.purchasePrice = Number(m.cost); e.price = Number(m.cost); e.costSource = 'approved'; } return e; }); /* R92: the catalog purchase price follows the approved entry */
+  return all;
 }
 
 /* ---- R97 (competitor member): everything a search row shows comes from what the app already holds — the live balance, the lots, the saved receipts ---- */
@@ -1183,7 +1196,7 @@ function rowSaveHtml(item, sup) { /* R107 (Nova 1/7): the saving and the WhatsAp
   if (!bi) return wa ? `<span class="needs-row-acts">${wa}</span>` : '';
   const txt = bi.up > 0
     ? `<small class="needs-save up" data-row-save>أغلى بـ ${fmtMoney(bi.up)} ج.م للعلبة (${fmt(bi.upPct)}% ${PCT_HI}) من ${esc(bi.best.supplier)} (${fmtMoney(bi.best.price)}) — الأرخص</small>`
-    : bi.d > 0 ? `<small class="needs-save" data-row-save>الأرخص: وفّر ${fmtMoney(bi.d)} ج.م للعلبة (${fmt(bi.pct)}% ${PCT_HI}) عن ${esc(bi.next.supplier)} (${fmtMoney(bi.next.price)})${bi.q > 0 ? ` — ${fmtMoney(bi.line)} ج.م على ${fmt(bi.q)} علبة` : ''}</small>` : '';
+    : bi.d > 0 ? `<small class="needs-save" data-row-save>وفّر ${fmtMoney(bi.d)} ج.م للعلبة (${fmt(bi.pct)}% ${PCT_HI}) عن ${esc(bi.next.supplier)} ${fmtMoney(bi.next.price)}</small>` : '';
   return txt + (wa ? `<span class="needs-row-acts">${wa}</span>` : '');
 }
 function priceNote(item) { /* R107: the note under the name says the SAME thing as the badge in the price cell (one provenance, from priceInfo) */
@@ -1202,7 +1215,7 @@ function priceNote(item) { /* R107: the note under the name says the SAME thing 
   const gap = I.priceGap(p, last);
   if (gap) return `<small class="needs-pnote warn" data-pnote="gap">⚠ السعر ${fmtMoney(gap.line)} (${SRC_LABEL[pi.src] || ''}) غير سعر ${esc(who)} ${fmtMoney(gap.last)}: ${gap.diff > 0 ? '+' : '−'}${fmtMoney(Math.abs(gap.diff))} (${fmt(gap.pctHi)}% ${PCT_HI})</small>`;
   const catGap = cat !== null && !rows.some(r => Math.abs(cat - r.price) < 0.005) ? ` · الكتالوج ${fmtMoney(cat)} (مش سعر شراء)` : '';
-  if (lt) return `<small class="needs-pnote warn" data-pnote="old">✓ ${pi.src === 'cheapest' ? 'الأرخص المعروف' : 'آخر سعر من المورد'}: ${esc(who)} ${fmtMoney(last.price)} — ⚠ آخر شراء فعلي أحدث: ${esc(lt.supplier || 'مورد مش متسجل')} ${fmtMoney(lt.price)}${lt.date ? ' · ' + esc(lt.date) : ''} — احتمال إن سعر ${esc(last.supplier || '')} قديم${catGap}</small>`;
+  if (lt) return `<small class="needs-pnote warn" data-pnote="old">⚠ آخر شراء فعلي أحدث: ${esc(lt.supplier || 'مورد مش متسجل')} ${fmtMoney(lt.price)}${lt.date ? ' · ' + esc(lt.date) : ''} — احتمال إن سعر ${esc(last.supplier || '')} قديم${catGap}</small>`;
   return `<small class="needs-pnote" data-pnote="last">${last.manual ? '✓ سعر يدوي (مش فاتورة): ' : '✓ آخر شراء: '}${esc(who)}${catGap}</small>`;
 }
 /* R97: the compare list = what each supplier REALLY charged us last, from the saved receipts. No live price is invented. */
@@ -1226,14 +1239,14 @@ function localCmpHtml(item) {
   const I = INTEL(), rows = localRows(item), best = I ? I.cheapest(rows) : null, lt0 = latestRow(item), line = itemPriceNumber(item), cr = chosenRow(item), pk = supplierPicks()[item.key] || '';
   let sups = []; try { const pv = window.__novaSupplierProvider || parentWin().__novaSupplierProvider; if (pv && typeof pv.suppliers === 'function') sups = pv.suppliers().map(x => x.name).filter(n => n && !isNoSupName(n)); } catch { sups = []; }
   const names = new Set(rows.map(r => r.supplier)), more = sups.filter(n => !names.has(n) && !(I && I.isTestSupplier(n)));
-  const head = rows.length ? `<table class="lc-t"><thead><tr><th>المورد</th><th>آخر سعر شراء</th><th>التاريخ</th><th>الفاتورة</th><th></th></tr></thead><tbody>${rows.map(r => `<tr data-lc-row="${esc(r.supplier)}"${best && r === best ? ' class="best"' : ''}${(pk ? pk === r.supplier : cr === r) ? ' data-lc-chosen="1"' : ''}><td dir="auto"><b>${esc(r.supplier || 'مورد مش متسجل')}</b>${best && r === best ? ' <span class="lc-best">الأرخص</span>' : ''}${(lt0 && r === lt0 && rows.filter(x => x.supplier).length > 1) ? ' <span class="lc-latest" data-lc-latest>آخر شراء فعلي</span>' : ''}${(pk ? pk === r.supplier : cr === r) ? ' <span class="lc-cur">المختار</span>' : ''}</td><td>${fmtMoney(r.price)} ج.م${lcDelta(r, rows, best)}${I && ((Number(item.discPct) || 0) > 0 || (Number(item.bonus) || 0) > 0) ? `<span class="lc-econ" data-lc-econ>لنفس الطلب: ${esc(I.econText({ price: r.price, qty: item.qty, discPct: item.discPct, bonus: item.bonus }))}</span>` : ''}</td><td>${esc(r.date || '—')}</td><td dir="ltr">${r.manual ? `<span class="lc-manual" data-lc-manual title="${esc('سعر مكتوب بإيدك' + (r.by ? ' — ' + r.by : '') + ' — مش من فاتورة')}">سعر يدوي</span>` : esc(INV(r.invoice || '—'))}</td><td>${r.supplier ? ((pk ? pk === r.supplier : cr === r) ? `<button type="button" class="secondary lc-pick lc-picked" disabled aria-disabled="true" data-lc-picked title="ده المورد المختار لسطر الطلبية دلوقتي">المختار</button>` : `<button type="button" class="secondary lc-pick" data-lc-pick="${esc(r.supplier)}">اطلب منه</button>`) : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="lc-none" data-lc-none>مفيش سعر شراء معروف للصنف ده من أي مورد (مفيش فاتورة استلام محفوظة بيه) — مفيش مقارنة ولا توفير يتحسب. ${line !== null ? 'السعر الحالي من الكتالوج. ' : ''}<button type="button" class="secondary lc-rec" data-lc-record="">سجّل سعر</button></p>`;
+  const head = rows.length ? `<table class="lc-t"><thead><tr><th>المورد</th><th>آخر سعر شراء</th><th>التاريخ</th><th>الفاتورة</th><th></th></tr></thead><tbody>${rows.map(r => `<tr data-lc-row="${esc(r.supplier)}"${best && r === best ? ' class="best"' : ''}${(pk ? pk === r.supplier : cr === r) ? ' data-lc-chosen="1"' : ''}><td dir="auto"><b>${esc(r.supplier || 'مورد مش متسجل')}</b>${best && r === best ? ' <span class="lc-best">الأرخص</span>' : ''}${(lt0 && r === lt0 && rows.filter(x => x.supplier).length > 1) ? ' <span class="lc-latest" data-lc-latest>آخر شراء فعلي</span>' : ''}</td><td>${fmtMoney(r.price)} ج.م${I && ((Number(item.discPct) || 0) > 0 || (Number(item.bonus) || 0) > 0) ? `<span class="lc-econ" data-lc-econ>لنفس الطلب: ${esc(I.econText({ price: r.price, qty: item.qty, discPct: item.discPct, bonus: item.bonus }))}</span>` : ''}</td><td>${esc(r.date || '—')}</td><td dir="ltr">${r.manual ? `<span class="lc-manual" data-lc-manual title="${esc('سعر مكتوب بإيدك' + (r.by ? ' — ' + r.by : '') + ' — مش من فاتورة')}">سعر يدوي</span>` : esc(INV(r.invoice || '—'))}</td><td>${r.supplier ? ((pk ? pk === r.supplier : cr === r) ? `<button type="button" class="secondary lc-pick lc-picked" disabled aria-disabled="true" data-lc-picked title="ده المورد المختار لسطر الطلبية دلوقتي">المختار</button>` : `<button type="button" class="secondary lc-pick" data-lc-pick="${esc(r.supplier)}">اطلب منه</button>`) : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="lc-none" data-lc-none>مفيش سعر شراء معروف للصنف ده من أي مورد (مفيش فاتورة استلام محفوظة بيه) — مفيش مقارنة ولا توفير يتحسب. ${line !== null ? 'السعر الحالي من الكتالوج. ' : ''}<button type="button" class="secondary lc-rec" data-lc-record="">سجّل سعر</button></p>`;
   const save = lcSaveHtml(item, rows, best, more);
-  const oldW = lt0 && best && lt0 !== best && (lt0.ts || 0) > (best.ts || 0) ? `<p class="lc-oldwarn" data-lc-oldwarn>⚠ الأرخص (${esc(best.supplier)} ${fmtMoney(best.price)} · ${esc(best.date || '—')}) أقدم من آخر شراء فعلي (${esc(lt0.supplier)} ${fmtMoney(lt0.price)} · ${esc(lt0.date || '—')}) — احتمال إن سعره قديم. التوفير اللي فوق محسوب على الأسعار المسجّلة، راجع المورد الأرخص قبل ما تطلب.</p>` : '';
+  const oldW = lt0 && best && lt0 !== best && (lt0.ts || 0) > (best.ts || 0) ? `<p class="lc-oldwarn" data-lc-oldwarn>⚠ الأرخص (${esc(best.supplier)} ${fmtMoney(best.price)} · ${esc(best.date || '—')}) أقدم من آخر شراء فعلي (${esc(lt0.supplier)} ${fmtMoney(lt0.price)} · ${esc(lt0.date || '—')}) — احتمال إن سعره قديم، راجعه قبل ما تطلب.</p>` : '';
   const np = lcNoPriceHtml(item, more, rows);
-  const lc = rows.length && line !== null ? (() => { const g = I.priceGap(line, cr || rows[0]); return g ? `<p class="lc-gap" data-lc-gap>سعر سطر الطلبية ${fmtMoney(line)} ج.م غير سعر ${esc((cr || rows[0]).supplier || '')} ${fmtMoney(g.last)} ج.م: ${g.diff > 0 ? '+' : '−'}${fmtMoney(Math.abs(g.diff))} (${fmt(g.pctHi)}% ${PCT_HI}) — ${manualCost(item) !== null ? 'السعر مكتوب بموافقة' : item.allocations?.[0] ? 'من عرض حي' : 'من الكتالوج'}.</p>` : `<p class="lc-ok" data-lc-ok>سعر سطر الطلبية ${fmtMoney(line)} ج.م = سعر ${esc((cr || rows[0]).supplier || '')} المسجّل.</p>`; })() : '';
+  const lc = rows.length && line !== null ? (() => { const g = I.priceGap(line, cr || rows[0]); return g ? `<p class="lc-gap" data-lc-gap>سعر سطر الطلبية ${fmtMoney(line)} ج.م غير سعر ${esc((cr || rows[0]).supplier || '')} ${fmtMoney(g.last)} ج.م: ${g.diff > 0 ? '+' : '−'}${fmtMoney(Math.abs(g.diff))} (${fmt(g.pctHi)}% ${PCT_HI}) — ${manualCost(item) !== null ? 'السعر مكتوب بموافقة' : item.allocations?.[0] ? 'من عرض حي' : 'من الكتالوج'}.</p>` : ''; })() : '';
   const en = lineEcon(item), eco = en && en.known && en.eff !== null && ((Number(item.discPct) || 0) > 0 || (Number(item.bonus) || 0) > 0) ? `<p class="lc-eff" data-lc-eff>السعر الفعلي لسطر الطلبية بعد ${(Number(item.discPct) || 0) > 0 ? 'خصم ' + fmt(item.discPct) + '%' : ''}${(Number(item.discPct) || 0) > 0 && (Number(item.bonus) || 0) > 0 ? ' و' : ''}${(Number(item.bonus) || 0) > 0 ? 'بونص ' + fmt(item.bonus) + ' علبة' : ''}: <b>${fmtMoney(en.eff)} ج.م للعلبة</b> (${fmt(en.boxes)} علبة بـ ${fmtMoney(en.paid)} ج.م)</p>` : '';
   let cxN = 0; try { const raw = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), cx = I.buysFor(I.buysIndex(raw, { cancelledOnly: true }), item); cxN = new Set(cx.map(b => b.invoice)).size; } catch { cxN = 0; }
-  const cxLine = `<p class="lc-cx" data-lc-cx>${cxN > 0 ? '⚠ ' + fmt(cxN) + (cxN === 1 ? ' فاتورة استلام ملغية' : ' فواتير استلام ملغية') + ' للصنف ده مستبعدة من الأسعار دي.' : 'فواتير الاستلام الملغية بتتشال من الأسعار دي — مفيش فاتورة ملغية للصنف ده دلوقتي.'}</p>`;
+  const cxLine = cxN <= 0 ? '' : `<p class="lc-cx" data-lc-cx>${cxN > 0 ? '⚠ ' + fmt(cxN) + (cxN === 1 ? ' فاتورة استلام ملغية' : ' فواتير استلام ملغية') + ' للصنف ده مستبعدة من الأسعار دي.' : ''}</p>`;
   let txCodes = []; try { const raw = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), tb = I.buysFor(I.buysIndex(raw, { testOnly: true }), item); txCodes = [...new Set(tb.map(b => b.invoice || b.supplier).concat(sups.filter(n => I.isTestSupplier(n))))].filter(Boolean); } catch { txCodes = []; }
   const txLine = txCodes.length > 0 ? `<p class="lc-tx" data-lc-tx>⚠ ${fmt(txCodes.length)} ${txCodes.length === 1 ? 'سجل اختبار' : 'سجلات اختبار'} مستبعدة من الأسعار والمقارنة دايمًا (حتى لو «إظهار الاختبار» شغال): <b dir="ltr">${esc(txCodes.slice(0, 4).join('، '))}${txCodes.length > 4 ? ' +' + fmt(txCodes.length - 4) : ''}</b></p>` : '';
   const others = np;
@@ -1977,7 +1990,7 @@ function msgPreview(o) { /* o = { kind: 'wa'|'copy', build: noPrices => text, su
   }
   pvState = o; pvRender();
   if (!dlg.open) { try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); } }
-  try { dlg.querySelector('[data-pv-ok]').focus({ preventScroll: true }); } catch { /* focus is cosmetic */ }
+  try { dlg.querySelector('[data-pv-cancel]').focus({ preventScroll: true }); } catch { /* focus is cosmetic */ } /* R110 (fan-boy 12): the safe «رجوع» has the focus on open — the send button is never active at open */
 }
 const waPend = {}; /* R105 (Nova 3): a number typed in ANY window stays until it is saved — the next window opens with it filled */
 function pendGet(n) { try { return waPend[n] || (JSON.parse(sessionStorage.getItem('novaPurWaPendV1') || '{}')[n]) || ''; } catch { return waPend[n] || ''; } }
@@ -2095,6 +2108,24 @@ function fitDraftCards() { /* R103 (Nova): the drafts window shows WHOLE cards a
   body.onscroll = upd; upd();
 }
 window.addEventListener('resize', () => { try { fitDraftCards(); } catch { /* cosmetic */ } });
+/* R110 (fan-boy 10): a draft card shows ONE main action and a «المزيد» menu — warnings after the first one wait inside the menu with the other actions */
+function consolidateDraftCards(box) {
+  box.querySelectorAll('.needs-draft-card').forEach(card => {
+    const acts = card.querySelector('.needs-draft-acts'); if (!acts || card.querySelector('.needs-draft-more')) return;
+    const banners = [...card.querySelectorAll(':scope > .needs-draft-stale, :scope > .needs-draft-openwhy')];
+    const first = banners.find(b => b.querySelector('button')) || null;
+    const menu = document.createElement('details'); menu.className = 'needs-draft-more'; menu.setAttribute('data-draft-more', '');
+    const sm = document.createElement('summary'); sm.textContent = 'المزيد'; menu.appendChild(sm);
+    const inner = document.createElement('div'); inner.className = 'needs-draft-morebox'; menu.appendChild(inner);
+    const keep = first || banners[0]; banners.forEach(b => { if (b !== keep) inner.appendChild(b); });
+    if (first) { first.querySelectorAll('button').forEach((b, i) => { if (i > 0) inner.appendChild(b); }); }
+    const vw = card.querySelector('.needs-draft-view'); if (vw) inner.insertBefore(vw, inner.firstChild);
+    [...acts.children].forEach(b => { if (!(b.matches('[data-draft-edit]') && !first && !b.disabled)) inner.appendChild(b); });
+    acts.appendChild(menu);
+    if (!inner.children.length) menu.remove();
+  });
+}
+
 function renderDraftsDialog() {
   const box = $('draftsList');
   if (!box) return;
@@ -2120,7 +2151,7 @@ function renderDraftsDialog() {
     const viewHtml = (d.items || []).length ? `<details class="needs-draft-view" data-draft-view><summary>عرض الأصناف والأسعار المعلنة (${fmt((d.items || []).length)})</summary><ul>${(d.items || []).map(l => `<li dir="auto"><span>${esc(dn(l.name))} × ${fmt(Number(l.qty) || 0)}</span><em>${Number(l.price) > 0 ? fmtMoney(Number(l.price)) + ' ج.م للعلبة (سعر معلن في المسودة)' : 'سعر مجهول'}</em><small>${esc(l.supplier && l.supplier !== '—' ? l.supplier : (l.pendSup ? 'مورده ' + l.pendSup + ' بس وسعره مجهول' : 'بدون مورد'))}</small></li>`).join('')}</ul></details>` : '';
     return `<article class="needs-draft-card" data-draft-idx="${idx}"${old ? ' data-draft-old="1"' : ''}>`
       + `<div class="needs-draft-top"><b>مسودة #${fmt(list.length - idx)} · ${fmt(cnt)} صنف</b><small>${esc(when)}</small></div>`
-      + `<div class="needs-draft-who">${d.by ? 'جهّزها: ' + esc(d.by) : 'جهّزها: غير مسجّل'}${d.ap ? ' · اعتمد الشاشة: ' + esc(d.ap) : ''}${when ? ' · ' + esc(when) : ''}</div>`
+      + `<div class="needs-draft-who">${d.by ? 'جهّزها: ' + esc(d.by) : 'جهّزها: غير مسجّل'}${d.ap ? ' · اعتمد الشاشة: ' + esc(d.ap) : ''}</div>`
       + `<div class="needs-draft-names" dir="auto">${nm || 'بدون أصناف'}</div>`
       + (!sup && idx > 0 && draftSuppliers(d).length ? (ov => `<div class="needs-draft-openwhy" data-draft-openwhy>🔓 مفتوحة: ${ov ? `المسودة الأحدث #${fmt(ov.num)} فيها ${esc(ov.shared.join('، '))} بس — «${esc(ov.missing.join('، '))}» مش فيها، فمش بتغطي المسودة دي. تقدر تدمجها في الأحدث (#${fmt(ov.num)}) أو تكمّل بيها` : `مفيش مسودة أحدث (غير ملغية) فيها المورد «${esc(draftSuppliers(d).join('، '))}» — المسودات الأحدث منها لموردين تانيين`}</div>`)(draftOverlap(d, idx)) : '')
       + (sup ? `<div class="needs-draft-stale needs-draft-sup" data-draft-superseded data-lock-kind="${sup.kind}" role="status"><span class="needs-draft-lockmsg">🔒 ${esc(sup.msg)}</span><span class="needs-draft-lockbtns">${sup.kind === 'nosup' ? `<button type="button" class="secondary" data-draft-assign="${idx}">عيّن مورد</button>${sup.newer ? `<button type="button" class="secondary" data-draft-merge="${idx}">ادمج في الأحدث (#${fmt(sup.newer.num)})</button>` : ''}` : `<button type="button" class="secondary needs-draft-opennew" data-draft-opennew="${sup.newer.idx}">افتح الأحدث (#${fmt(sup.newer.num)})</button>`}</span></div>` : '')
@@ -2141,6 +2172,7 @@ function renderDraftsDialog() {
       + `</div>`
       + `</article>`;
   }).join('');
+  consolidateDraftCards(box);
   try { requestAnimationFrame(() => requestAnimationFrame(fitDraftCards)); } catch { /* cosmetic */ }
 }
 
@@ -2683,17 +2715,33 @@ function showTab(name, { push = true, focus = false } = {}) {
 (function needsToolbar() {
   const opts = $('needsOpts'), panel = $('needsOptsPanel'), hd = document.querySelector('#needsMain > .needs-hd'), rail = $('needsRailOpen');
   if (!opts || !panel || !hd) return;
+  /* R110 (fan-boy 1): ONE top row — the title, the search, the supplier, the drafts and ONE «خيارات» menu (coverage, add item, filter, refresh, order discount). Nothing else is on the first screen but the rows and the green button. */
+  const top = document.createElement('div'); top.className = 'needs-toprow'; top.id = 'needsTopRow';
   const bar = document.createElement('div'); bar.className = 'needs-toolbar'; bar.id = 'needsToolbar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'أدوات الطلبية');
-  const ctrls = $('needsInlineCtrls');
-  [ctrls, $('tileAddItemBtn'), $('tileFilterBtn'), $('tileDraftsBtn'), $('load')].forEach(el => { if (el) bar.appendChild(el); });
+  const ctrls = $('needsInlineCtrls'), supBtn = $('inlineSupplierBtn'), covLbl = ctrls && ctrls.querySelector('.needs-sel-wrap'), h1 = hd.querySelector('.needs-h1'), sbox = $('needsSearchBox');
+  if (h1) { h1.textContent = 'طلبية النواقص'; h1.id = 'needsTitle'; top.appendChild(h1); }
+  if (sbox) top.appendChild(sbox);
+  top.appendChild(bar);
+  if (supBtn) bar.appendChild(supBtn);
+  if ($('tileDraftsBtn')) bar.appendChild($('tileDraftsBtn'));
+  const mo = document.createElement('div'); mo.className = 'needs-more'; mo.id = 'needsMore';
+  mo.innerHTML = '<button type="button" id="needsMoreBtn" class="needs-more-btn" aria-haspopup="true" aria-expanded="false" aria-controls="needsMorePanel"><span>خيارات</span><i class="needs-caret" aria-hidden="true"></i></button><div id="needsMorePanel" class="needs-more-panel" role="group" aria-label="خيارات الطلبية" hidden></div>';
+  bar.appendChild(mo);
+  const mp = mo.querySelector('#needsMorePanel'), mb = mo.querySelector('#needsMoreBtn');
+  const od = document.createElement('label'); od.className = 'needs-od'; od.innerHTML = '<span>خصم الطلبية %</span><input id="orderDiscInput" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="0" aria-label="خصم على الطلبية كلها %">';
+  [$('tileAddItemBtn'), $('tileFilterBtn'), $('load'), od].forEach(el => { if (el) mp.appendChild(el); });
   panel.querySelectorAll('.needs-opts-sup,.needs-opts-add,.needs-opts-tools').forEach(r => { if (!r.children.length) r.remove(); });
   opts.hidden = true; opts.style.display = 'none'; panel.hidden = true;
-  hd.after(bar);
-  const od = document.createElement('label'); od.className = 'needs-od'; od.innerHTML = '<span>خصم الطلبية</span><input id="orderDiscInput" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="0" aria-label="خصم على الطلبية كلها %"><i>%</i>'; bar.appendChild(od);
+  hd.before(top);
   { const oi = od.querySelector('input'); oi.value = working.orderDisc > 0 ? String(working.orderDisc) : ''; oi.addEventListener('change', () => { working.orderDisc = Math.min(100, Math.max(0, Number(oi.value) || 0)); oi.value = working.orderDisc > 0 ? String(working.orderDisc) : ''; saveWorking(); renderKeep(); }); }
-  bar.querySelectorAll('.needs-tool').forEach(b => { const lb = b.getAttribute('aria-label') || b.title || ''; if (lb && !b.querySelector('.tb-lb')) { Array.from(b.children).forEach(c => { if (!c.classList.contains('i') && c.tagName === 'SPAN' && (c.textContent || '').trim() === lb.trim()) c.remove(); }); /* R98: the old inline label span is dropped so the name shows once */ const sp = document.createElement('span'); sp.className = 'tb-lb'; sp.textContent = lb; b.appendChild(sp); } });
-  const addB = $('tileAddItemBtn'); if (addB) addB.classList.add('tb-add');
-  const sync = () => { bar.hidden = !!(rail && rail.hidden); };
+  mp.querySelectorAll('.needs-tool, .needs-tile').forEach(b => { const lb = b.getAttribute('aria-label') || b.title || ''; if (lb && !b.querySelector('.tb-lb')) { Array.from(b.children).forEach(c => { if (!c.classList.contains('i') && c.tagName === 'SPAN' && (c.textContent || '').trim() === lb.trim()) c.remove(); }); const sp = document.createElement('span'); sp.className = 'tb-lb'; sp.textContent = lb; b.appendChild(sp); } });
+  const dr = $('tileDraftsBtn'); if (dr) dr.classList.add('tb-drafts');
+  const setMore = on => { mp.hidden = !on; mb.setAttribute('aria-expanded', String(on)); mo.classList.toggle('open', on); if (on) { const f = mp.querySelector('select, button, input'); if (f) f.focus(); } };
+  mb.addEventListener('click', () => setMore(mp.hidden));
+  mp.addEventListener('click', e => { if (e.target.closest('button')) { setMore(false); } });
+  document.addEventListener('click', e => { if (!mp.hidden && !mo.contains(e.target)) setMore(false); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !mp.hidden) { e.stopPropagation(); setMore(false); mb.focus(); } }, true);
+  const sync = () => { const off = !!(rail && rail.hidden); bar.hidden = off; top.classList.toggle('locked', off); };
   try { if (rail) new MutationObserver(sync).observe(rail, { attributes: true, attributeFilter: ['hidden'] }); } catch { /* shown with the rail on the next render */ }
   sync();
 })();
@@ -2737,9 +2785,7 @@ function showTab(name, { push = true, focus = false } = {}) {
   const paintRecap = active => {
     if (!recapEl) return;
     if (!items.length) { /* R90: an empty order shows zeros in the same moment (never the numbers of the last order) */
-      recapEl.innerHTML = '<div class="nr-tiles"><div><b>0</b><span>صنف</span></div><div><b>0</b><span>علبة</span></div><div><b>—</b><span>ج.م تكلفة تقديرية</span></div></div>'
-        + '<div class="nr-sec"><h3>الطلب هيتقسم على</h3><ul class="nr-sup"><li class="more"><b>—</b></li></ul></div>'
-        + '<div class="nr-sec"><h3>قبل ما تجهّز</h3><ul class="nr-chk"><li class="warn">ضيف صنف الأول</li></ul></div>';
+      recapEl.innerHTML = '<div class="nr2" data-nr2><div class="nr2-facts" data-nr-facts><b>0 صنف</b><i aria-hidden="true">·</i><b>0 علبة</b><i aria-hidden="true">·</i><b class="nr2-cost">—</b></div><p class="nr2-warn" data-nr2-warn>ضيف صنف الأول</p></div>';
       recapEl.hidden = false; fitSoon(); fitWrap(); return;
     }
     const NP = netPicture(active), boxes = NP.boxes, cost = NP.net, eco = hasEcon(active), by = NP.by;
@@ -2762,19 +2808,25 @@ function showTab(name, { push = true, focus = false } = {}) {
     if (una.n) chk.push(`<li class="warn" data-chk-una>⚠ ${fmt(una.n)} صنف بدون مورد أو بسعر مجهول — خارج الإجمالي لحد ما تعيّن مورد / تسجّل سعر${pendA.length ? ' (' + fmt(pendA.length) + ' منهم مورده معيّن بس سعره مجهول)' : ''}</li>`);
     if (!nop.length && !catOnly.length && !apprOnly.length && !una.n) chk.push('<li class="ok" data-chk-allok>✓ كل الأصناف ليها سعر شراء محفوظ ومورد</li>');
     if (zero.length) chk.push(`<li class="warn">⚠ كمية صفر (مش هتتجهّز): ${nm2(zero)}</li>`);
-    const asg = boxes - una.b; /* R107 (Nova 4): the boxes in the tile and the money in the tile are explained against each other, on screen */
     recapEl.toggleAttribute('data-una', !!una.n);
-    recapEl.innerHTML = `<div class="nr-tiles"><div><b>${fmt(active.length)}</b><span>صنف</span></div><div data-boxes="${boxes}"><b>${fmt(boxes)}</b><span>${NP.bonus > 0 ? 'علبة<br>منها ' + fmt(NP.bonus) + ' بونص' : 'علبة'}${una.n ? `<br><i data-box-split>${fmt(asg)} علبة بمورد + ${fmt(una.b)} علبة بدون مورد</i>` : ''}</span></div><div${eco ? ' data-net="1"' : ''}><b>${cost > 0 ? fmtMoney(cost) : '—'}</b><span>${eco && cost > 0 ? 'ج.م صافي<br>قبل ' + fmtMoney(NP.gross) : (una.n ? 'ج.م تكلفة<br>(بمورد فقط)' : 'ج.م تكلفة تقديرية')}</span></div></div>`
-      + (una.n ? `<div class="nr-una" data-nr-una role="status"><span>⚠ ${fmt(una.n)} صنف بدون مورد (${fmt(una.b)} علبة) — <b>${una.c > 0 ? fmtMoney(una.c) + ' ج.م' : 'تكلفة غير معروفة'}</b> <u>خارج الإجمالي</u>: ${nm2(una.names)}${pendTxt(pendA)}</span><span class="nr-una-acts">${pendA.length ? '<button type="button" class="secondary" data-nr-recprice>سجّل سعر</button>' : ''}<button type="button" class="secondary" data-nr-assign>عيّن مورد</button></span></div>` : '')
-      + `<div class="nr-sec"><h3>الطلب هيتقسم على</h3><ul class="nr-sup">${supHtml}</ul></div>`
-      + `<div class="nr-sec"><h3>قبل ما تجهّز</h3><ul class="nr-chk">${chk.join('')}</ul></div>`;
+    const totSave = lcR2(sups.reduce((t, [k]) => t + supSave(k), 0)), multi = sups.length > 1;
+    const supChips = shown.map(([k, g]) => `<li data-sup-li="${esc(k)}">${multi ? `<b dir="auto">${esc(k)}</b><em>${g.c > 0 ? fmtMoney(g.c) + ' ج.م' : '—'}</em>` : ''}<button type="button" class="secondary nr-wa" data-nr-wa="${esc(k)}" aria-label="واتساب ${esc(k)}">${multi ? 'واتساب' : 'واتساب ' + esc(k)}</button></li>`).join('') + (sups.length > shown.length ? `<li class="more"><b>+ ${fmt(sups.length - shown.length)} مورد آخر</b></li>` : '');
+    const warnBits = [];
+    if (nop.length) warnBits.push(`<span data-chk-nop>⚠ ${fmt(nop.length)} بدون سعر</span>`);
+    if (catOnly.length) warnBits.push(`<span data-chk-catalog>⚠ ${fmt(catOnly.length)} بسعر كتالوج بس (مش سعر شراء)</span>`);
+    if (apprOnly.length) warnBits.push(`<span data-chk-approved>⚠ ${fmt(apprOnly.length)} بسعر معتمد مكتوب من غير شراء يأكده</span>`);
+    if (zero.length) warnBits.push(`<span data-chk-zero>⚠ ${fmt(zero.length)} بكمية صفر (مش هتتجهّز)</span>`);
+    if (!warnBits.length && !una.n) warnBits.push('<span class="ok" data-chk-allok>✓ كل الأصناف ليها سعر شراء ومورد</span>');
+    recapEl.innerHTML = `<div class="nr2" data-nr2><div class="nr2-facts" data-nr-facts><b>${fmt(active.length)} صنف</b><i aria-hidden="true">·</i><b data-boxes="${boxes}">${fmt(boxes)} علبة</b>${NP.bonus > 0 ? `<small>منها ${fmt(NP.bonus)} بونص</small>` : ''}<i aria-hidden="true">·</i><b class="nr2-cost"${eco ? ' data-net="1"' : ''}>${cost > 0 ? fmtMoney(cost) + ' ج.م' : '—'}</b><small>${eco && cost > 0 ? 'صافي (قبل ' + fmtMoney(NP.gross) + ')' : (una.n ? 'بمورد فقط' : 'تكلفة تقديرية')}</small>${totSave > 0 ? `<em class="nr2-save" data-sup-save>وفّر ${fmtMoney(totSave)} ج.م على الطلبية بالسعر الأرخص</em>` : ''}</div>`
+      + (supChips ? `<ul class="nr-sup">${supChips}</ul>` : '')
+      + `<p class="nr2-warn" data-nr2-warn>${warnBits.join('')}</p></div>`;
     recapEl.hidden = false; fitSoon(); fitWrap();
   };
   const sync = () => {
     const active = items.filter(i => !i.issue && Number(i.qty) > 0);
     try { placeUndoToast(); } catch { /* R90: a row added while the undo toast is up pushes the toast below it — it never sits over the new row's buttons */ }
     paintRecap(active);
-    if (endEl) { if (items.length) { endEl.textContent = 'تمام — ده كل الطلب (' + fmt(items.length) + ' صنف). جهّزه من الزر الأخضر على اليمين.'; endEl.hidden = false; if (!$('needsKeys')) { const k = document.createElement('p'); k.id = 'needsKeys'; k.className = 'nr-keys'; k.textContent = 'Enter في البحث يضيف الصنف على طول · الصنف اللي رصيده صفر أو مالوش سعر: Enter ينبّه الأول والتاني يضيفه · Ctrl+Z يرجّع آخر حذف · Esc يقفل القائمة'; endEl.after(k); } const kk = $('needsKeys'); if (kk) kk.hidden = false; fitWrap(); } else { endEl.hidden = true; const kk = $('needsKeys'); if (kk) kk.hidden = true; } }
+    if (endEl) { if (items.length) { endEl.textContent = 'تمام — ده كل الطلب. جهّزه من الزر الأخضر على اليمين.'; endEl.hidden = false; if (!$('needsKeys')) { const k = document.createElement('p'); k.id = 'needsKeys'; k.className = 'nr-keys'; k.textContent = 'Enter في البحث يضيف الصنف على طول · الصنف اللي رصيده صفر أو مالوش سعر: Enter ينبّه الأول والتاني يضيفه · Ctrl+Z يرجّع آخر حذف · Esc يقفل القائمة'; endEl.after(k); } const kk = $('needsKeys'); if (kk) kk.hidden = false; fitWrap(); } else { endEl.hidden = true; const kk = $('needsKeys'); if (kk) kk.hidden = true; } }
     if (why) {
       const off = !!(btn && btn.disabled);
       why.textContent = off ? (busy ? 'بيتجهّز…' : (items.length ? 'مفيش صنف جاهز في الطلبية' : 'ضيف صنف الأول')) : '';
@@ -2782,11 +2834,11 @@ function showTab(name, { push = true, focus = false } = {}) {
     }
     if (btn) btn.title = btn.disabled && why ? why.textContent : '';
     if (sum) {
-      if (!active.length) { sum.hidden = true; return; }
+      if (!active.length) { sum.hidden = true; sum.innerHTML = ''; return; }
       const NP = netPicture(active), boxes = NP.boxes, unk = NP.unk, cost = NP.net;
       const unaL = NP.una && NP.una.n ? active.filter(i => itemSupplierLabel(i) === '—').map(i => ({ name: i.name, pend: pendSupOf(i) || undefined })) : [], unaS = unaL.length ? `<span class="needs-sum-una" data-sum-una data-cta-excl>${exclLine(unaL)}${NP.una.c > 0 ? ' · ' + fmtMoney(NP.una.c) + ' ج.م خارج الإجمالي' : ''}</span>` : '';
-      sum.innerHTML = unaS + `<b>${fmt(active.length)} صنف · ${fmt(boxes)} علبة${NP.bonus > 0 ? ' (منها ' + fmt(NP.bonus) + ' بونص)' : ''}</b>` + (cost > 0 ? `<span>${hasEcon(active) ? 'صافي بعد الخصم ' + fmtMoney(cost) + ' ج.م (قبل ' + fmtMoney(NP.gross) + ')' : 'تكلفة تقديرية ' + fmtMoney(cost) + ' ج.م'}${unk ? ' + ' + fmt(unk) + ' بدون سعر' : ''}</span>` : (unk ? `<span>${fmt(unk)} بدون سعر</span>` : ''));
-      sum.hidden = false;
+      const pendA2 = unaL.filter(x => x.pend); sum.innerHTML = unaS + (unaL.length ? `<span class="needs-sum-acts">${pendA2.length ? '<button type="button" class="secondary" data-nr-recprice>سجّل سعر</button>' : ''}<button type="button" class="secondary" data-nr-assign>عيّن مورد</button></span>` : '');
+      sum.hidden = !unaL.length;
     }
   };
   try {
@@ -3628,3 +3680,55 @@ function r106SeedOnce(force, next) { previewSeed('r106', 'nova-r106-seed-v1', 'n
 window.__novaR99Seed = () => r99SeedOnce(true);
 window.__novaR106Seed = () => r106SeedOnce(true);
 setTimeout(() => r99SeedOnce(false, () => r106SeedOnce(false)), 4000);
+
+
+/* R110 (fan-boy 5): no orphan word — the last two words of every wrapped note/sentence are glued, so a line never ends with one lonely word */
+(function noOrphans() {
+  const SEL = 'small, p, li, label, h3, h4, span, b, em, div, td, .needs-eff, .needs-pnote, .needs-save, .needs-draft-sub, .needs-draft-who, .needs-draft-names, .lc-t td, .needs-end, .nr2-warn span, .nr2-save, summary';
+  const glue = el => {
+    if (!el || el.closest && el.closest('input, textarea, script, style, pre, [data-pv-text]')) return;
+    const n = el.lastChild; if (!n || n.nodeType !== 3) return;
+    const t = n.nodeValue; if (!t || t.length < 12) return;
+    const m = t.replace(/\s+$/, '').match(/^(.*\S)\s+(\S+\s+\S+)$/); if (!m) return; /* the last space before the last word becomes a no-break space */
+    const k = t.replace(/\s+$/, ''), i = k.lastIndexOf(' ');
+    if (i < 0 || k.slice(0, i).trim().split(/\s+/).length < 2) return;
+    if (k[i] === '\u00a0') return;
+    n.nodeValue = k.slice(0, i) + '\u00a0' + k.slice(i + 1) + t.slice(k.length);
+  };
+  const DATE = /\d{4}-\d{2}-\d{2}/;
+  const wrapDates = root => { /* an ISO date never breaks at its hyphens: it sits in a no-wrap span (the text stays the same) */
+    if (!root.querySelectorAll) return; const hits = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { const n = w.currentNode, pe = n.parentElement; if (pe && DATE.test(n.nodeValue) && !pe.closest('.nw, pre, textarea, script, style, option, [data-pv-text]')) hits.push(n); }
+    hits.forEach(n => { const fr = document.createDocumentFragment(); n.nodeValue.split(/(\d{4}-\d{2}-\d{2})/).forEach(part => { if (!part) return; if (DATE.test(part) && part.length === 10) { const sp = document.createElement('span'); sp.className = 'nw'; sp.textContent = part; fr.appendChild(sp); } else fr.appendChild(document.createTextNode(part)); }); if (n.parentNode) n.parentNode.replaceChild(fr, n); });
+  };
+  let q = new Set(), raf = 0;
+  const run = () => { raf = 0; const a = [...q]; q = new Set(); a.forEach(root => { if (!root.isConnected) return; try { wrapDates(root); if (root.matches && root.matches(SEL)) glue(root); root.querySelectorAll && root.querySelectorAll(SEL).forEach(glue); } catch { /* cosmetic */ } }); };
+  const push = n => { const el = n.nodeType === 1 ? n : n.parentElement; if (el) { q.add(el); if (!raf) raf = requestAnimationFrame(run); } };
+  try { new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(push); if (m.type === 'characterData') push(m.target); })).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch { /* cosmetic */ }
+  push(document.body);
+})();
+
+/* R110 (fan-boy 12): a window that closes gives the focus back to the control that opened it (a row button that was re-drawn is found again by its row + action) */
+(function focusReturn() {
+  let lastClick = { el: null, t: 0 }; document.addEventListener('click', e => { lastClick = { el: e.target.closest ? (e.target.closest('button, summary, a, [role=button]') || e.target) : e.target, t: Date.now() }; }, true);
+  const proto = HTMLDialogElement.prototype, orig = proto.showModal;
+  proto.showModal = function () {
+    let a = document.activeElement;
+    if ((!a || a === document.body) && lastClick.el && Date.now() - lastClick.t < 1500) a = lastClick.el; /* the clicked menu item hid with its menu → the click target is the opener */
+    if (a && a !== document.body && !this.contains(a)) {
+      const tr = a.closest && a.closest('tr[data-key]');
+      this.__opener = { el: a, key: tr ? tr.dataset.key : '', act: a.dataset ? (a.dataset.action || '') : '', id: a.id || '' };
+      if (!this.__fr) { this.__fr = 1; this.addEventListener('close', () => {
+        const o = this.__opener; this.__opener = null; if (!o) return;
+        setTimeout(() => {
+          let t = o.el && o.el.isConnected && o.el.offsetParent !== null ? o.el : null;
+          if (!t && o.key && o.act) t = document.querySelector('#rows tr[data-key="' + (window.CSS && CSS.escape ? CSS.escape(o.key) : o.key) + '"] [data-action="' + o.act + '"]');
+          if (!t && o.id) t = document.getElementById(o.id);
+          if ((!t || t.offsetParent === null) && o.el && o.el.closest && o.el.closest('#needsMorePanel')) t = document.getElementById('needsMoreBtn'); /* the menu item closed with the menu → the menu button gets the focus */
+          if (t && !document.querySelector('dialog[open]:modal')) { try { t.focus({ preventScroll: true }); } catch { /* cosmetic */ } }
+        }, 30);
+      }); }
+    }
+    return orig.apply(this, arguments);
+  };
+})();
