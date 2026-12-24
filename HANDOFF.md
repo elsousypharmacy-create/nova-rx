@@ -2172,6 +2172,6 @@ Decisions taken (not written in the brief, flagged): staff-sales / invoices-list
 
 Journey «collect a debt» from the sale screen to the confirmed payment (1920): BEFORE (fb117r1218 live) 6 mouse clicks + 2 typed approver names + 1 hover (approval asked twice); AFTER mouse path 5 clicks + 1 typed name + 0 hover; AFTER keyboard path 4 clicks + 2 typed fields + 2 Enter.
 
-Tests: `tests/ux/owner-r118-accounts.mjs` (29 checks) ALL PASS locally at 1366 and 1920, LIVE results in the report; `tests/ux/owner-r118-journey.mjs`; units: the 17 failing unit files fail identically on the previous commit (pre-existing), everything else passes; artifact check PASS; size ratchet PASS.
+Tests: `tests/ux/owner-r118-accounts.mjs` (29 checks) ALL PASS locally AND on the published preview (fb118r1218, run 51677362457) at 1366 and 1920 (29/29 each); live journey re-measured: mouse path 5 clicks, keyboard path 4 clicks + 2 Enter; `tests/ux/owner-r118-journey.mjs`; units: the 17 failing unit files fail identically on the previous commit (pre-existing), everything else passes; artifact check PASS; size ratchet PASS.
 
 NOT tested: real accounts (none on the preview), phone / touch, printing, English / dark themes, widths other than 1366 / 1920, ≥2 users concurrently, the old owner-r64 isolation assertions (they describe the per-door approvals this round intentionally merged), the comprehensive pass.
