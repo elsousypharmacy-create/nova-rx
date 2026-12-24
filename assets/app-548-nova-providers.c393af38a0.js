@@ -21,11 +21,13 @@ return n;
 }
 };
 var auth=function () {var a=window.novaAuth;return a&&typeof a.hasAccounts==='function'&&a.hasAccounts()?a:null;};
+var noSup=function (n) {return /^\s*(?:—|–|-|بدون مورد.*|من غير مورد.*|لسه من غير مورد.*|مورد غير (?:محدد|معروف|معين)|غير محدد|no supplier|unassigned)\s*$/i.test(String(n==null?'':n));};
 window.__novaSupplierProvider={
-suppliers:function () {return read(SUP_KEY).map(function (s) {return {id:s.id,name:s.name,phone:s.phone||''};});},
+suppliers:function () {return read(SUP_KEY).filter(function (s) {return s&&!noSup(s.name);}).map(function (s) {return {id:s.id,name:s.name,phone:s.phone||''};});},
 addSupplier:function (o) {
 var name=norm(o&&o.name),phone=norm(o&&o.phone);
 if (!name) throw err('missing-supplier');
+if (noSup(name)) throw err('missing-supplier');
 var all=read(SUP_KEY);
 if (all.some(function (s) {return norm(s.name).toLowerCase()===name.toLowerCase();})) throw err('duplicate-supplier');
 var s={id:rid('sup'),name:name.slice(0,80),phone:phone.slice(0,20)};

@@ -18,7 +18,7 @@
       return all;
     }
     var oldAdd = P.addSupplier;
-    P.suppliers = function () { return registry().filter(function (x) { return x && !x.archived; }).map(function (x) { return { id: x.id, name: x.name, phone: x.phone || '' }; }); };
+    P.suppliers = function () { return registry().filter(function (x) { return x && !x.archived && !/^\s*(?:—|–|-|بدون مورد.*|من غير مورد.*|لسه من غير مورد.*|مورد غير (?:محدد|معروف|معين)|غير محدد|no supplier|unassigned)\s*$/i.test(String(x.name == null ? '' : x.name)); }) /* R107: «no supplier» wording is never a supplier */.map(function (x) { return { id: x.id, name: x.name, phone: x.phone || '' }; }); };
     P.addSupplier = function (o) { /* adding a name that was removed brings the same supplier back */
       var n = norm(o && o.name), all = registry(), hit = all.filter(function (x) { return x && low(x.name) === low(n); })[0];
       if (!hit || !hit.archived) return oldAdd.call(P, o);
