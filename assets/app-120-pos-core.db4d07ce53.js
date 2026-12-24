@@ -975,7 +975,7 @@ const DEMO_CUSTOMERS_KEY='nova-rx-demo-customers-v1';
 try {
 const savedCustomers=JSON.parse(localStorage.getItem(DEMO_CUSTOMERS_KEY)||'[]');
 if (Array.isArray(savedCustomers)) savedCustomers.filter(c=>c&&c.id&&c.phone).forEach(c=>{
-if (!DEMO_CUSTOMERS.some(existing=>existing.id===c.id||existing.phone===c.phone)) DEMO_CUSTOMERS.push({...c,pastInvoices:Array.isArray(c.pastInvoices)?c.pastInvoices:[]});
+if (!DEMO_CUSTOMERS.some(existing=>existing.id===c.id)) DEMO_CUSTOMERS.push({...c,pastInvoices:Array.isArray(c.pastInvoices)?c.pastInvoices:[]});
 });
 } catch (_) {}
 function saveDemoCustomers() {

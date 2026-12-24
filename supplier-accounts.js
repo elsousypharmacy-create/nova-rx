@@ -162,8 +162,21 @@
       if (x.status !== 'approved') fail('not-approved');
       x.status = 'paid'; x.paidAt = at || now(); save(s);
     }
+    /* R118: a new expense (or its drawer payment) taken back in one press. voidExpense keeps the record (status 'voided') but it leaves every list and total;
+       unpayExpense puts a paid expense back to «approved». Both refuse an expense that is not in the state the undo expects. */
+    function voidExpense(id, reason) {
+      var s = load(), x = find(s.expenses, str(id, 'missing-key')); if (!x) fail('unknown-expense');
+      if (x.status === 'voided') return;
+      if (x.status === 'rejected') fail('not-draft');
+      x.status = 'voided'; x.voidedAt = now(); x.voidReason = String(reason || '').slice(0, 200); save(s);
+    }
+    function unpayExpense(id) {
+      var s = load(), x = find(s.expenses, str(id, 'missing-key')); if (!x) fail('unknown-expense');
+      if (x.status !== 'paid') fail('not-approved');
+      x.status = 'approved'; delete x.paidAt; save(s);
+    }
     function expenses(status) {
-      return load().expenses.filter(function (x) { return !status || x.status === status; })
+      return load().expenses.filter(function (x) { return status ? x.status === status : x.status !== 'voided'; })
         .map(function (x) { var o = JSON.parse(JSON.stringify(x)); o.amount = pounds(x.cents); delete o.cents; return o; });
     }
 
@@ -202,7 +215,7 @@
 
     return { setSupplier: setSupplier, addInvoice: addInvoice, pay: pay, credit: credit, creditBalance: creditBalance, reverse: reverse, balance: balance, aging: aging,
       discountsAvailable: discountsAvailable, addExpense: addExpense, addQuickExpense: addQuickExpense, QUICK_MAX: QUICK_MAX_CENTS / 100, approveExpense: approveExpense, rejectExpense: rejectExpense,
-      payExpense: payExpense, expenses: expenses, addBankEntry: addBankEntry, reconcile: reconcile };
+      payExpense: payExpense, voidExpense: voidExpense, unpayExpense: unpayExpense, expenses: expenses, addBankEntry: addBankEntry, reconcile: reconcile };
   }
 
   var api = { createSupplierAccounts: createSupplierAccounts };

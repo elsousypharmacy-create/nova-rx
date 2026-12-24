@@ -952,7 +952,7 @@ html body .inv-rail #novaStockChips .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux
 html body .inv-rail #novaStockChips .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5)::before{content:none!important;display:none!important}
 html body .inv-rail #novaStockChips .nova-stock-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5) b{font-size:13px!important;font-weight:700!important;opacity:1!important}
 /* FIX-ALL (Ive #5): 30 identical «سداد» buttons — the button shows on the row under the pointer or keyboard focus only */
-@media (hover:hover){html body #novaPageView tr[data-cust-row]:not(:hover):not(:focus-within) [data-pay-debt]:not(#ux0#ux1#ux2#ux3#ux4#ux5){opacity:0!important}}
+/* R118 (Nova): «سداد» is on every debtor row at all times — no hover, works for touch */
 /* FIX-ALL (Ive #4): one coloured pill on the empty sale bar (WhatsApp, owner 2026-12-02); stickers and the closed-shift clock are quiet */
 html body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#fff!important;color:#1d1d1f!important;border:1px solid #dde2e8!important}
 html body[data-active-page=sale] .nova-sale-actions>#btnSaleLabels:not(#ux0#ux1#ux2#ux3#ux4#ux5) svg{color:#525c68!important}
@@ -1126,3 +1126,26 @@ html[dir=rtl]:not(.nx-rail-right) body.nova-rail .pos-root .main-workspace:not(#
 @media (min-width:1000px){ /* RAIL-RIGHT review: in split payment «الباقي 0.00» means nothing, so it hides when zero (as before) */
 html body #checkoutModal .modal-body:has(>#splitDetailsBox[style*=block]) #cashDetailsBox.nx-no-change .change-due-box:not(#ux0#ux1#ux2#ux3#ux4#ux5){display:none!important}
 }
+
+/* ---- R118 (accounts cashier): visible pay button, shared-number warning, search count, pressed shortcut, undo toast ---- */
+html body #novaPageView td.nova-cust-acts>.nova-pay-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){opacity:1!important;visibility:visible!important;min-width:84px;height:44px!important;min-height:44px!important;background:#e8f3f9!important;color:#0b4d70!important;border:1.5px solid #0b5d84!important;font-weight:800!important}
+html body #novaPageView td.nova-cust-acts>.nova-pay-btn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#d6ebf6!important}
+html[data-nova-theme=dark] body #novaPageView td.nova-cust-acts>.nova-pay-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#12384c!important;color:#d6ecf8!important;border-color:#4d91b0!important}
+html body #novaPageView .nova-dup-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){display:inline-block;margin-inline-start:8px;padding:2px 10px;border-radius:999px;background:#fff1d6;color:#7a4300;border:1px solid #d9a441;font:700 13px/1.5 Cairo,sans-serif;white-space:nowrap}
+html body #novaPageView .nova-dup-banner:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){margin:0 0 10px;padding:12px 16px;border-radius:12px;background:#fff1d6;color:#5f3500;border:1.5px solid #d9a441;font:600 15px/1.7 Cairo,sans-serif}
+html body #novaPageView .nova-dup-banner b{font-weight:800}
+html body #novaPageView .nova-search-count:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){position:absolute;inset-inline-end:52px;top:50%;transform:translateY(-50%);font:600 14px/1 Cairo,sans-serif;color:#3b4754;pointer-events:none;white-space:nowrap}
+html[data-nova-theme=dark] body #novaPageView .nova-search-count{color:#c6d0da}
+#novaPayDebt [data-pay-chip][aria-pressed=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#0b5d84!important;border-color:#0b5d84!important;color:#fff!important;font-weight:800!important}
+#novaPayDebt [data-pay-chip][aria-pressed=true]::before{content:"✓ "}
+#novaPayDebt .nova-pay-dup{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#fff1d6;color:#5f3500;border:1.5px solid #d9a441;font:600 14px/1.6 Cairo,sans-serif;max-width:340px}
+#nxAccToast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:100001;display:flex;align-items:center;gap:12px;max-width:min(760px,94vw);padding:8px 8px 8px 16px;border-radius:14px;background:#1d2733;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.35);font:600 15px/1.5 Cairo,sans-serif}
+#nxAccToast.is-err{background:#7a1d12}
+#nxAccToast .nx-at-t{flex:1;min-width:0}
+#nxAccToast button{min-height:44px;min-width:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:800 15px Cairo,sans-serif;cursor:pointer;padding:0 14px}
+#nxAccToast .nx-at-undo{background:#fff;color:#14202b;border-color:#fff}
+#nxAccToast .nx-at-undo small{font:600 12px Cairo,sans-serif;color:#51606f;margin-inline-start:6px}
+#nxAccToast button:focus-visible{outline:3px solid #8fd0f0;outline-offset:2px}
+html body #novaPageView td.nova-cust-phone:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){white-space:nowrap}
+html body #novaPageView .nova-phone-row:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+html body #novaPageView .nova-phone-row .nova-dup-chip{margin-inline-start:0}
