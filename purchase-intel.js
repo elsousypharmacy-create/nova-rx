@@ -196,7 +196,7 @@
   function cheapest(rows) { var best = null; rows.forEach(function (r) { if (r.supplier && (best === null || r.price < best.price)) best = r; }); return best; }
   function priceGap(linePrice, last) { /* the order line's price against the last real purchase: null when they agree (or nothing to compare) */
     var p = num(linePrice); if (!last || p === null) return null; var d = r2(p - last.price); if (Math.abs(d) < 0.005) return null;
-    return { diff: d, pct: Math.round((d / last.price) * 1000) / 10, last: last.price, line: p };
+    return { diff: d, pct: Math.round((d / last.price) * 1000) / 10, pctHi: Math.round((Math.abs(d) / Math.max(p, last.price)) * 1000) / 10, last: last.price, line: p }; /* pct = ÷ the reference price (kept for callers); pctHi = ÷ the higher of the two (the one basis the screen shows) */
   }
   function deviation(oldP, newP) { var o = num(oldP), n = num(newP); if (o === null || n === null || !(o > 0)) return null; var pct = Math.round(((n - o) / o) * 1000) / 10; return { oldP: o, newP: n, pct: pct, over: Math.abs(pct) > 10 }; }
 

@@ -693,8 +693,8 @@
     var fk = innerWidth + '|' + k.textContent; if (kn.__fk === fk) return; kn.__fk = fk; kn.classList.remove('nx-k2'); if (k.getBoundingClientRect().width > kn.getBoundingClientRect().width + 1 || k.scrollWidth > k.clientWidth + 1) kn.classList.add('nx-k2');
   }
   function apBadge(rail) {
-    var s = K() && K().sess ? K().sess() : null, ap = s && s.shAp ? s.shAp : '', el = $('nxAp');
-    if (!ap) { if (el) el.remove(); return; }
+    var s = K() && K().sess ? K().sess() : null, ap = s && s.shAp ? s.shAp : '', el = $('nxAp'), pur = false; try { pur = !!(w.novaPurShell && w.novaPurShell.isOpen && w.novaPurShell.isOpen()); } catch (e0) { pur = false; }
+    if (!ap || pur) { if (el) el.remove(); return; } /* R108 (Nova 6): over the orders / receiving shell the ONE approval pill is the bottom-left chip — the stock rail's copy underneath is gone, never a second «اعتماد محلي» */
     if (!el) { el = d.createElement('div'); el.id = 'nxAp'; el.className = 'nx-ap'; rail.insertBefore(el, rail.firstChild); }
     var ss = s, mm = w.__nxFmtLeft || function (ms) { var t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60; return h ? h + ':' + ('0' + m).slice(-2) + ':' + ('0' + x).slice(-2) : m + ':' + ('0' + x).slice(-2); };
     var low = ss.left > 0 && ss.left < 15 * 60 * 1000, hk = ap + '|' + (ss.unv ? 1 : 0) + '|' + ss.scopeLabel + '|' + (low ? 1 : 0), h = '<span title="' + E(T('اعتماد محلي: ', 'Local approval: ') + ap + ' · ' + ss.scopeLabel) + '"><span class="nx-l1">' + T('اعتماد محلي: ', 'Local approval: ') + '<b>' + E(ap) + '</b></span><span class="nx-l2"><u>' + E(ss.scopeLabel) + '</u> · <em data-nx-left>' + mm(ss.left) + '</em></span></span>' + (low ? '<button type="button" id="nxApRenew">' + T('جدّد', 'Renew') + '</button>' : '') + '<button type="button" id="nxApLock">' + T('قفل', 'Lock') + '</button>';
