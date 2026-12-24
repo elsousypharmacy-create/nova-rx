@@ -243,7 +243,7 @@ await sec(0, 'S1-seed-two-prices', async () => {
   await ev(`const k='nova-rx-receipts-v1'; localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).filter(r=>String(r.invoice)!=='12186'))); return 1`);
   await openCmp('سيتامول 500'); const b = await readCmp(); const hasBtn = await inF(() => !!document.querySelector('#offers [data-lc-reseed]'));
   atk(0, '1 a visitor with only 12181: the compare shows ONE price + «أضف السعر التاني»' + (process.env.LIVE ? ' + the one-press «أعد إثبات فاتورتي المعاينة» button' : ''), !!b && b.rows.length === 1 && b.saveBtn && (process.env.LIVE ? hasBtn : !hasBtn), JSON.stringify([b && b.rows, hasBtn]));
-  if (process.env.LIVE) { await fclick('#offers [data-lc-reseed]'); for (let i = 0; i < 30; i++) { if ((await rcN()).some(x => /\|12186\|/.test(x))) break; await sleep(1000); } await sleep(1500); const c = await readCmp(); await frShot('r106-reseed-one-press');
+  if (process.env.LIVE) { await fclick('#offers [data-lc-reseed]'); for (let i = 0; i < 30; i++) { if ((await rcN()).some(x => /\|12186\|/.test(x))) break; await sleep(1000); } let c = null; for (let i = 0; i < 30; i++) { await sleep(1000); c = await readCmp().catch(() => null); if (c && c.rows && c.rows.length === 2) break; } await frShot('r106-reseed-one-press');
     atk(0, '1 ONE press on «أعد إثبات فاتورتي المعاينة» brings back 12186 and the saving: «' + cmpSave(c).slice(0, 110) + '»', !!c && c.rows.length === 2 && /أوفر من فارما أوفرسيز \(12\.00\)/.test(cmpSave(c)), JSON.stringify(c && c.rows)); }
   else { await inF(() => window.__novaR106Seed()); await waitSeeded(); await closeCmp(); }
   await closeCmp(); await keepOnly('NOPE-NOTHING');
