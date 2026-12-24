@@ -2111,3 +2111,40 @@ html[data-nova-theme=light][data-nx-page=purchases] .pur-hist-kind{color:#0b3d5a
 .needs-draft-card button[data-stale-blocked]{opacity:.45;cursor:not-allowed}
 .needs-dialog .dialog-actions{box-shadow:0 -8px 10px -8px rgba(0,0,0,.3);position:relative}
 .needs-dialog .dialog-body{scroll-padding-bottom:16px}
+
+/* ===== R103 (Nova): exclusion lines that stay (with a way back), compare savings + unknown prices, message preview, shell count, whole-card drafts ===== */
+.needs-testline.on,.pur-hist-testline.on,.rcv-testline.on{background:rgba(52,199,89,.12);border-color:rgba(52,199,89,.5)}
+.needs-testline b,.pur-hist-testline b,.rcv-testline b{font-weight:800;word-break:break-word}
+.lc-delta{display:block;font-size:13px;line-height:1.5;margin-top:2px;font-weight:700;color:#4a5866}
+.lc-delta.ok{color:#14532d}.lc-delta.up{color:#8a3d00}
+.lc-save{margin:10px 0;padding:8px 12px;border-radius:10px;background:#e8f6ec;border:1px solid #1b7a3a;color:#14532d;font:600 14.5px/1.6 Cairo,sans-serif}
+.lc-save.none{background:#f4f6f9;border-color:#8d99a6;color:#2a3744}
+.lc-np{margin:10px 0;padding:8px 12px;border-radius:10px;border:1px dashed #8d99a6;background:rgba(141,153,166,.08)}
+.lc-np h4{margin:0 0 6px;font:800 14.5px Cairo,sans-serif}.lc-np h4 small{font-weight:600}
+.lc-np-row{display:grid;grid-template-columns:minmax(120px,max-content) max-content 1fr;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid rgba(141,153,166,.3)}
+.lc-np-row:first-of-type{border-top:0}
+.lc-unk{background:#fff4e0;border:1px solid #e6b36b;color:#5a3300;border-radius:999px;padding:1px 10px;font:800 12.5px Cairo,sans-serif}
+.lc-why{grid-column:1/-1;font:600 13.5px/1.55 Cairo,sans-serif;color:#2a3744}
+.lc-np-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.lc-np-acts button{min-height:44px;padding:0 14px;border-radius:10px;font:800 14px Cairo,sans-serif;cursor:pointer}
+.pv-dlg{width:min(640px,94vw)}
+.pv-dlg .pv-text{white-space:pre-wrap;word-break:break-word;font:600 15px/1.7 Cairo,sans-serif;background:#f4f6f9;color:#1d1d1f;border:1px solid #c9d3de;border-radius:10px;padding:12px 14px;max-height:min(46vh,380px);overflow:auto;margin:8px 0}
+html[data-nova-theme=dark] .pv-dlg .pv-text{background:#10151b;color:#e8edf2;border-color:#2c343e}
+.pv-dlg .pv-to{margin:0 0 6px;font:700 14.5px/1.6 Cairo,sans-serif}
+.pv-dlg .pv-prices{display:flex;align-items:center;gap:8px;min-height:44px;font:700 14.5px Cairo,sans-serif}.pv-dlg .pv-prices[hidden]{display:none}
+.pv-dlg .dialog-actions button{min-height:44px;padding:0 18px;font:800 15px Cairo,sans-serif}
+.pur-shell-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;margin-inline-start:8px;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font:800 12.5px/1 Cairo,sans-serif}.pur-shell-cnt[hidden]{display:none}
+.needs-drafts-more{padding:6px 18px;font:700 13.5px Cairo,sans-serif;color:#8a5a00;background:rgba(246,196,83,.14);border-top:1px solid rgba(246,196,83,.5)}.needs-drafts-more[hidden]{display:none}
+/* R103 (Nova): compact draft cards so two whole cards fit the window; the hint above is a single quiet line */
+html[data-nx-page=purchases] .needs-draft-card{padding:8px 12px;gap:4px}
+html[data-nx-page=purchases] .needs-draft-acts{gap:6px;flex-wrap:wrap}
+html[data-nx-page=purchases] .needs-draft-acts button{padding:0 8px!important;font-size:13px!important}
+#draftsDialog .dialog-body>.notice{padding:5px 10px!important;margin:0 0 6px!important;font-size:13px!important}
+/* R103 (Nova): a no-price supplier is ONE compact row — name, «سعر غير معروف», the three actions on the same line, the reason under it (so the compare window shows whole rows) */
+.lc-np-row{grid-template-columns:max-content max-content 1fr;padding:5px 0}
+.lc-np-acts{grid-column:3;grid-row:1;justify-self:end;gap:6px}
+.lc-np-row .lc-why{grid-row:2;font-size:13px;line-height:1.45}
+.lc-np-acts button{padding:0 11px}
+
+/* R103: the balance sentence of a merged / unknown row stays whole in the DOM (and in the tooltip) but never makes one search row taller than two lines — the list keeps showing several rows at once */
+html[data-nx-page=purchases] .needs-dd-o .needs-dd-twin{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12.5px;line-height:1.4}

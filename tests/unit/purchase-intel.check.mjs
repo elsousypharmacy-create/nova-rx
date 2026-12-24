@@ -143,4 +143,19 @@ ck('isTestDraft: «جهّزها R99-TEST» is a test draft; a real draft is not'
   const off = I.hideTest(L, I.isTestReceipt); I.setShowTest(true); const on = I.hideTest(L, I.isTestReceipt); I.setShowTest(false);
   ck('hideTest: switch OFF hides the test record and counts it (1 hidden, 1 shown); switch ON shows both', off.shown.length === 1 && off.hidden === 1 && on.shown.length === 2 && on.hidden === 0 && I.showTest() === false); delete globalThis.localStorage; }
 ck('priceDiff: says what the line means (ordered 7.77, received 7.00 → cheaper by 0.77 per box)', I.priceDiff(7.77, 7) === 'اتطلب 7.77 واستلمت 7.00 — الفاتورة اتحسبت بسعر الاستلام (أرخص من المطلوب بـ 0.77 ج.م للعلبة)' && /أغلى من المطلوب بـ 1\.00/.test(I.priceDiff(6, 7)));
+/* R103 (Nova): the banner names the REAL excluded codes; a real supplier's test invoice never becomes a price source */
+{ const mem = {}; globalThis.localStorage = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
+  const L = [{ invoice: 'R99-TEST-3', supplier: 'R99-TEST' }, { invoice: 'R90-TEST-1', supplier: 'أوميت' }, { invoice: 'INV-A1', supplier: 'أوميت' }, { invoice: 'R99-TEST-2', supplier: 'R99-TEST' }];
+  const off = I.testBar(L, 'receipt', I.isTestReceipt);
+  ck('testBar (switch OFF): 3 hidden, the real codes are named (R99-TEST-3 / R90-TEST-1 / R99-TEST-2), not a guessed one', off.hidden === 3 && off.total === 3 && off.on === false && ['R99-TEST-3', 'R90-TEST-1', 'R99-TEST-2'].every((c) => off.codes.includes(c)) && !off.codes.includes('R90'), JSON.stringify(off));
+  I.setShowTest(true); const on = I.testBar(L, 'receipt', I.isTestReceipt); I.setShowTest(false);
+  ck('testBar (switch ON): nothing hidden, 3 shown, the same codes (the line stays on screen)', on.hidden === 0 && on.shown === 3 && on.on === true && on.codes.length === 3, JSON.stringify(on));
+  const many = Array.from({ length: 6 }, (_, i) => ({ invoice: 'R9' + i + '-TEST-1', supplier: 'x' }));
+  ck('testBar text: first four codes then «+N»', I.testBar(many, 'receipt', I.isTestReceipt).text.endsWith(' +2') && I.testBar(many, 'receipt', I.isTestReceipt).text.split('، ').length === 4);
+  ck('testTok(draft): the draft\'s own offending preparer/supplier, never another code', I.testTok({ by: 'R99-TEST', id: 'abc', suppliers: ['أوميت'] }, 'draft') === 'R99-TEST' && I.testTok({ by: 'منى', id: 'x', suppliers: ['R94-TEST'] }, 'draft') === 'R94-TEST');
+  const R = [{ id: 'a', supplier: 'أوميت', invoice: 'INV-A1', at: '2026-12-04T10:00:00Z', lines: [{ key: 'k1', name: 'كونجيستال', cost: 5, invoiceCost: 5 }] }, { id: 'b', supplier: 'أوميت', invoice: 'R90-TEST-1', at: '2026-12-23T10:00:00Z', lines: [{ key: 'k1', name: 'كونجيستال', cost: 4.5, invoiceCost: 4.5 }] }];
+  const bi = I.buysIndex(R); I.setShowTest(true); const bi2 = I.buysIndex(R); I.setShowTest(false);
+  ck('buysIndex: the NEWER «R90-TEST-1» invoice of a REAL supplier is not a price source (5.00 stays), switch off or on', bi.length === 1 && bi[0].price === 5 && bi2.length === 1 && bi2[0].price === 5, JSON.stringify([bi, bi2]));
+  ck('buysIndex({testOnly}) still lists the test invoice (to count what was left out)', I.buysIndex(R, { testOnly: true }).length === 1);
+}
 console.log(fail ? 'FAIL ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);

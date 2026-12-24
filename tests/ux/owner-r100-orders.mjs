@@ -16,6 +16,7 @@ await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
 await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
 await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('novaShowTestV1', '1'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
+await page.addInitScript(() => { setInterval(() => { try { const b = document.querySelector('#msgPreviewDlg[open] [data-pv-ok]'); if (b) b.click(); } catch (e) { /* none */ } }, 30); }); /* R103: every copy / WhatsApp now goes through the message preview — the older suites confirm it automatically (the R103 suite reads and confirms it by hand) */
 await page.goto(BASE + 'index.html#sale');
 await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
 await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600);
@@ -201,12 +202,13 @@ const R = {};
 await sec(0, 'D0-seed', async () => {
   await rTab('needs'); await sleep(800);
   await seedReceipts([
-    { id: 'R100-A', at: DAY(20), date: DAY(20).slice(0, 10), supplier: 'مورد النور', invoice: 'R100-OLD-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 6, invoiceCost: 6 }] },
-    { id: 'R100-B', at: DAY(1), date: DAY(1).slice(0, 10), supplier: 'مورد الشرق', invoice: 'R100-CX-1', cancelled: { at: DAY(0), by: 'اختبار', ap: 'اختبار', reason: 'اختبار R100' }, lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 4, invoiceCost: 4 }] },
-    { id: 'R100-C', at: DAY(3), date: DAY(3).slice(0, 10), supplier: 'أوميت', invoice: 'R90-CANCEL-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 2, cost: 5, invoiceCost: 5 }] },
-    { id: 'R100-D', at: DAY(5), date: DAY(5).slice(0, 10), supplier: 'مورد النور', invoice: 'R90-TEST-1', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] },
-    { id: 'R100-E', at: DAY(6), date: DAY(6).slice(0, 10), supplier: 'مورد النور', invoice: 'R90-TEST-2', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] },
-    { id: 'R100-F', at: DAY(7), date: DAY(7).slice(0, 10), supplier: 'مورد النور', invoice: '8891', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] }
+    { id: 'S100-A', at: DAY(20), date: DAY(20).slice(0, 10), supplier: 'مورد النور', invoice: 'S100-OLD-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 6, invoiceCost: 6 }] },
+    { id: 'S100-B', at: DAY(1), date: DAY(1).slice(0, 10), supplier: 'مورد الشرق', invoice: 'S100-CX-1', cancelled: { at: DAY(0), by: 'اختبار', ap: 'اختبار', reason: 'اختبار R100' }, lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 4, invoiceCost: 4 }] },
+    { id: 'S100-C', at: DAY(3), date: DAY(3).slice(0, 10), supplier: 'أوميت', invoice: 'R90-CANCEL-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 2, cost: 5, invoiceCost: 5 }] },
+    { id: 'S103-OM', at: DAY(4), date: DAY(4).slice(0, 10), supplier: 'أوميت', invoice: 'INV-OM-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 2, cost: 5, invoiceCost: 5 }] },
+    { id: 'S100-D', at: DAY(5), date: DAY(5).slice(0, 10), supplier: 'مورد النور', invoice: 'R90-TEST-1', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] },
+    { id: 'S100-E', at: DAY(6), date: DAY(6).slice(0, 10), supplier: 'مورد النور', invoice: 'R90-TEST-2', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] },
+    { id: 'S100-F', at: DAY(7), date: DAY(7).slice(0, 10), supplier: 'مورد النور', invoice: '8891', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] }
   ]);
   await inF(() => location.reload()); await sleep(4500); await rTab('needs'); await sleep(1500);
   await typeSearch('كونجيستال 10'); await sleep(500);
@@ -258,7 +260,7 @@ await sec(1, 'D2-price-truth', async () => {
   const prices = (cmp ? cmp.rows : []).map(r => Number((/(\d+\.\d\d)/.exec(r.txt) || [])[1]));
   atk(2, '3 compare is sorted cheapest first (' + prices.join(' ≤ ') + ') and the first row is marked «الأرخص» and chosen', cmp && cmp.rows.length >= 2 && prices.every((p, i) => i === 0 || prices[i - 1] <= p) && cmp.rows[0].best && cmp.rows[0].chosen && /الأرخص/.test(cmp.rows[0].txt), JSON.stringify(cmp && cmp.rows));
   atk(2, '3 every REAL supplier with a saved purchase is shown with price + date: أوميت 5.00 and مورد النور 6.00 (the latter is MY test fixture, not Nova\'s data)', !!cmp && cmp.rows.some(r => /أوميت/.test(r.txt) && /5\.00/.test(r.txt) && /\d{4}|\d{1,2}\/\d{1,2}/.test(r.txt)) && cmp.rows.some(r => /النور/.test(r.txt) && /6\.00/.test(r.txt)), JSON.stringify(cmp && cmp.rows));
-  atk(2, '3 NO test supplier anywhere in the compare (not in the rows, not in «موردين تانيين»)', !!cmp && !cmp.rows.some(r => /TEST|تجريب/i.test(r.sup)) && !cmp.more.some(n => /TEST|تجريب/i.test(n)) && !/R99-TEST/.test(cmp.txt), JSON.stringify([cmp && cmp.rows.map(r => r.sup), cmp && cmp.more]));
+  atk(2, '3 NO test supplier anywhere in the compare (not in the rows, not in «موردين تانيين»)', !!cmp && !cmp.rows.some(r => /TEST|تجريب/i.test(r.sup)) && !cmp.more.some(n => /TEST|تجريب/i.test(n)) && !/R99-TEST/.test(String(cmp.txt).replace(/⚠[^]*?(إظهار الاختبار»?)[^.]*\.?/, '')), JSON.stringify([cmp && cmp.rows.map(r => r.sup), cmp && cmp.more]));
   atk(2, '3 a visible warning line says cancelled receipts\' invoices are excluded from the prices («' + (cmp && cmp.cx) + '»)', !!cmp && /ملغي/.test(cmp.cx) && /مستبعد|بتتشال/.test(cmp.cx) && /1/.test(cmp.cx), cmp && cmp.cx);
   await page.keyboard.press('Escape'); await sleep(400); await inF(() => { const d = document.getElementById('offers'); if (d && d.open) d.close(); });
   /* receive search + prefill */
@@ -314,7 +316,7 @@ await sec(4, 'D5-twin-stock', async () => {
   const tw = await rEv(() => (window.NOVA_DEMO.products || []).filter(p => /بانادول ادفانس 24/.test(p.name)).map(p => ({ n: p.name, stock: p.stock }))); M('twin catalogue products', JSON.stringify(tw));
   /* 1) stock truly unknown for both → the row says WHY, never a bare «—» */
   const u = await typeIt('بانادول ادفانس 24'); const ur = u.filter(x => /ادفا?ن?س 24/.test(x.n)); M('unknown stock row', JSON.stringify(ur)); await frShot('r100-5-unknown');
-  atk(4, '5 stock truly unknown → the row says why («' + (ur[0] && ur[0].meta) + '»), never a silent «—»', ur.length === 1 && /الرصيد مش معروف — مفيش جرد ولا حركة/.test(ur[0].meta) && !/الرصيد —/.test(ur[0].meta), JSON.stringify(ur));
+  atk(4, '5 stock truly unknown → the row says why («' + (ur[0] && ur[0].meta) + '»), never a silent «—»', ur.length === 1 && /(?:الرصيد مش معروف — مفيش جرد ولا حركة|الرصيد غير معروف — السبب: .*مفيش جرد ولا حركة)/.test(ur[0].meta) && !/الرصيد —/.test(ur[0].meta), JSON.stringify(ur));
   /* 2) the catalogue holds a balance on each spelling (like Nova's data: 5 and 3) → the SUM, same from either spelling */
   await rEv(() => { const L = (window.NOVA_DEMO.products || []).filter(p => /بانادول ادفانس 24/.test(p.name)); L.forEach((p, i) => { p.stock = i === 0 ? 5 : 3; }); });
   const a = await typeIt('بانادول ادفانس 24'); const b = await typeIt('بانادول ادفاس 24'); await frShot('r100-5-twins');
@@ -322,7 +324,7 @@ await sec(4, 'D5-twin-stock', async () => {
   const ra = a.filter(x => /ادفا?ن?س 24/.test(x.n)), rb = b.filter(x => /ادفا?ن?س 24/.test(x.n)), num = m => (/الرصيد (\d+)/.exec(m) || [])[1];
   atk(4, '5 ONE row for the twins from either spelling (' + ra.length + '/' + rb.length + ')', ra.length === 1 && rb.length === 1, JSON.stringify([a, b]));
   atk(4, '5 stock = the SUM of both spellings (5 + 3 = 8) from either spelling, never «—» (' + (ra[0] && num(ra[0].meta)) + ' / ' + (rb[0] && num(rb[0].meta)) + ')', ra.length === 1 && rb.length === 1 && num(ra[0].meta) === '8' && num(rb[0].meta) === '8' && !/الرصيد —/.test(ra[0].meta + rb[0].meta), JSON.stringify([ra, rb]));
-  atk(4, '5 the row explains the sum: «الرصيد مجموع (5 + 3) — نفس الصنف متسجّل بإملاء تاني»', ra.length === 1 && /الرصيد مجموع \((5 \+ 3|3 \+ 5)\) — نفس الصنف متسجّل بإملاء تاني/.test(ra[0].meta), JSON.stringify(ra));
+  atk(4, '5 the row explains the sum: «الرصيد مجموع (5 + 3) — نفس الصنف متسجّل بإملاء تاني»', ra.length === 1 && /(?:الرصيد مجموع \((5 \+ 3|3 \+ 5)\) — نفس الصنف متسجّل بإملاء تاني|8 = 5 \(.+\) \+ 3 \(.+\) — نفس الصنف بإملاءين)/.test(ra[0].meta), JSON.stringify(ra));
   await rEv(() => { (window.NOVA_DEMO.products || []).filter(p => /بانادول ادفانس 24/.test(p.name)).forEach(p => { p.stock = null; }); const s = document.getElementById('rcvScan'); s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true })); });
 });
 /* ===== R100 items 6-8: one reconciliation line, WhatsApp to the supplier's own number + prices switch, exact invoice-code search ===== */
@@ -414,7 +416,7 @@ await sec(7, 'D8-invoice-search', async () => {
 });
 await sec(7, 'D9-stamp', async () => {
   const st = await ev(`return document.documentElement.getAttribute('data-nx-build')`);
-  atk(7, 'stamp: the preview shows build ' + st, /^fb10[0-2]r1218$/.test(st), String(st));
+  atk(7, 'stamp: the preview shows build ' + st, /^fb10[0-3]r1218$/.test(st), String(st));
 });
 console.log('console errors:', JSON.stringify(errors.slice(0, 3)));
 const bad = A.flat().filter(x => !x).length; console.log(bad ? `FAIL ${bad}` : 'ALL PASS ' + A.flat().length); await browser.close(); process.exit(bad ? 1 : 0);

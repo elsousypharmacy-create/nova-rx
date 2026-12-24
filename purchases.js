@@ -409,8 +409,21 @@ function syncFilterUI() {
   if ($('modeManual')) $('modeManual').setAttribute('aria-pressed', String(prefs.mode === 'manual'));
 }
 
-function testHide(list, kind) { /* R102 (Nova): test records stay out of every face unless «إظهار الاختبار» is on; returns the kept list + how many were left out */ const I = INTEL(); if (!I || !I.hideTest) return { shown: list, hidden: 0 }; return I.hideTest(list, kind === 'draft' ? I.isTestDraft : I.isTestReceipt); }
-function testLineHtml(n, what) { return n > 0 ? `<p class="needs-testline" data-testline role="status">⚠ ${fmt(n)} ${what} اختبار مستبعد (الاسم أو الكود فيه test أو تجريب أو اختبار، أو R90-…) <button type="button" class="secondary" data-show-test>إظهار الاختبار</button></p>` : ''; }
+function shellBadge() {
+  try {
+    const b = document.querySelector('[data-shell-cnt]'); if (!b) return;
+    let a = []; try { a = JSON.parse(localStorage.getItem('nova.purchase.orders') || '[]'); } catch { a = []; }
+    const live = (Array.isArray(a) ? a : []).filter(p => p && Array.isArray(p.lines) && ['sent', 'accepted', 'partial'].includes(p.state)), n = testHide(live, 'po').shown.length;
+    b.hidden = !n; b.textContent = n ? fmt(n) : ''; const btn = b.closest('button'); if (btn) btn.setAttribute('aria-label', n ? `استلام — ${fmt(n)} طلبية مستنية` : 'استلام');
+  } catch { /* badge is cosmetic */ }
+}
+function testHide(list, kind) { /* R102 (Nova): test records stay out of every face unless «إظهار الاختبار» is on; returns the kept list + how many were left out. R103: also {bar} = the real codes + counts for the exclusion line (it stays on screen, with a way back, while the switch is ON) */ const I = INTEL(); if (!I || !I.hideTest) return { shown: list, hidden: 0, bar: { on: false, total: 0, hidden: 0, shown: 0, codes: [], text: '' } }; const isT = kind === 'draft' ? I.isTestDraft : kind === 'supplier' ? I.isTestSupplier : I.isTestReceipt; const r = I.hideTest(list, isT); r.bar = I.testBar(list, kind === 'supplier' ? 'supplier' : kind, isT); return r; }
+function testLineHtml(bar, what) { /* R103 (Nova): «⚠ 3 مسودة اختبار مستبعدة: R99-TEST، R94-TEST» + [إظهار الاختبار]; once it is ON the line stays: «✓ ظاهر 3 …» + [إخفاء الاختبار] — the switch is reversible from the SAME place */
+  if (typeof bar === 'number') bar = { on: false, hidden: bar, shown: 0, total: bar, text: '' };
+  if (!bar) return '';
+  if (bar.on) return `<p class="needs-testline on" data-testline data-testline-on role="status">✓ الاختبار ظاهر دلوقتي — ${bar.total ? fmt(bar.total) + ' ' + what + ' اختبار' + (bar.text ? ': <b dir="ltr">' + esc(bar.text) + '</b>' : '') : 'مفيش ' + what + ' اختبار هنا'} <button type="button" class="secondary" data-show-test="0">إخفاء الاختبار</button></p>`;
+  return bar.hidden > 0 ? `<p class="needs-testline" data-testline role="status">⚠ ${fmt(bar.hidden)} ${what} اختبار مستبعد${bar.text ? ': <b dir="ltr">' + esc(bar.text) + '</b>' : ''} <button type="button" class="secondary" data-show-test="1">إظهار الاختبار</button></p>` : '';
+}
 function applyShowTest(on) { /* R102: ONE switch for every face; the receive frame hears it through the storage event */
   const I = INTEL(); if (!I || !I.setShowTest) return; I.setShowTest(!!on);
   const cb = $('purShowTest'); if (cb) cb.checked = !!on;
@@ -419,7 +432,8 @@ function applyShowTest(on) { /* R102: ONE switch for every face; the receive fra
   try { if (window.__purHistoryCtrl) window.__purHistoryCtrl.refresh(); } catch { /* optional */ }
   try { const rf = $('receiveFrame'); if (rf && rf.contentWindow) rf.contentWindow.dispatchEvent(new StorageEvent('storage', { key: 'novaShowTestV1' })); } catch { /* receive frame not open */ }
 }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-show-test]'); if (b) applyShowTest(true); });
+window.__novaApplyShowTest = () => { const I = INTEL(); applyShowTest(!!(I && I.showTest())); }; /* R103: the history / receive faces flip the ONE switch, then every other face redraws from it */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-show-test]'); if (b) applyShowTest(b.getAttribute('data-show-test') !== '0'); });
 function updateDraftsCountUI() {
   const n = testHide(loadDraftsList(), 'draft').shown.length;
   if ($('tileDraftsCount')) $('tileDraftsCount').textContent = n ? `${fmt(n)} محفوظة` : '0 محفوظة';
@@ -1094,13 +1108,24 @@ function nearestExpiry(item) { /* «03/27» + how many days — from the open lo
 }
 function expShort(e) { return /^\d{4}-\d{2}/.test(e) ? e.slice(5, 7) + '/' + e.slice(2, 4) : e; }
 /* R99 (Nova b): a spelling twin is never hidden WITH its stock — the merged row carries the combined balance and says so */
-function stockView(item) { /* R102 (Nova): ONE balance sentence for a table row — the sum over every spelling of the product with its split (8 = 5 + 3), and the REASON when it is unknown (never a bare dash) */
-  const own0 = numberOrNull(item.stock); let tw = []; try { tw = twinsOf(item); } catch { tw = []; }
-  if (!tw.length) return { stk: own0, note: own0 === null ? 'السبب: مفيش جرد ولا حركة مسجّلة' : '' };
-  const parts = [liveStock(item) ?? own0].concat(tw.map(liveStock)), kn = parts.filter(v => v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
-  if (!kn.length) return { stk: null, note: 'السبب: مفيش جرد ولا حركة لأي إملاء من الصنف ده' };
-  return { stk: kn.reduce((a, v) => a + v, 0), note: kn.length > 1 ? `${kn.map(fmt).join(' + ')} — نفس الصنف بإملاءين` : 'نفس الصنف بإملاء تاني (رصيده الباقي غير معروف)' };
+function stockSrc(item) { /* the balance + WHERE it comes from: the live stock ledger, else the catalogue figure, else nothing (unknown) */
+  const own = numberOrNull(item.stock);
+  try { const pp = parentProd(item), f = parentWin().novaStockNow; if (pp && typeof f === 'function') { const v = f(pp); if (v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v))) return { v: Number(v), src: 'المخزون الحي' }; } } catch { /* falls back */ }
+  return own !== null ? { v: own, src: 'رصيد الكتالوج' } : { v: null, src: '' };
 }
+const STK_FIX = 'هيتعرف بعد جرد الصنف أو استلام فاتورة بيه';
+function stockModel(item) { /* R103 (Nova): ONE balance sentence for every face (table row, search list, receive list): a merged balance always shows its split and each part's SOURCE (8 = 5 (بانادول ادفانس — المخزون الحي) + 3 (…)), an unknown one says WHY and what makes it known — never a silent aggregate */
+  let tw = []; try { tw = twinsOf(item); } catch { tw = []; }
+  const parts = [{ name: dn(item.name), ...stockSrc(item) }].concat(tw.map(t => ({ name: dn(t.name), ...stockSrc(t) })));
+  if (tw.length && new Set(parts.map(x => x.name)).size < parts.length) { const raw = [item].concat(tw).map(x => String(x.name || '').replace(/\s+/g, ' ').trim() + (x.code || x.gtin ? ' · كود ' + (x.code || x.gtin) : '')); parts.forEach((x, i) => { x.name = raw[i]; }); } /* the cleaned display names collide → name each part as it is WRITTEN in the catalogue, so the two spellings are told apart */
+  const kn = parts.filter(x => x.v !== null), total = kn.length ? Math.round(kn.reduce((a, x) => a + x.v, 0) * 1000) / 1000 : null;
+  if (!tw.length) return { stk: total, split: false, unknown: total === null, parts, note: total === null ? `السبب: مفيش جرد ولا حركة مسجّلة للصنف ده — ${STK_FIX}` : '' };
+  const pt = parts.map(x => `${x.v !== null ? fmt(x.v) : 'غير معروف'} (${x.name}${x.src ? ' — ' + x.src : ' — مفيش جرد ولا حركة'})`).join(' + ');
+  if (total === null) return { stk: null, split: true, unknown: true, parts, note: `السبب: نفس الصنف بإملاءين (${parts.map(x => x.name).join(' + ')}) ومفيش جرد ولا حركة لأي منهم — ${STK_FIX}` };
+  const ptS = parts.map(x => `${x.v !== null ? fmt(x.v) : 'غير معروف'} (${x.name}${x.v !== null && x.src ? ' — ' + x.src : ''})`).join(' + '); /* the search list keeps one short line per row; the table row and the tooltip carry the whole sentence */
+  return { stk: total, split: true, unknown: false, parts, short: kn.length > 1 ? '' : `${fmt(total)} = ${ptS} — الإملاء التاني رصيده غير معروف`, note: kn.length > 1 ? `${fmt(total)} = ${pt} — نفس الصنف بإملاءين` : `${fmt(total)} = ${pt} — الإملاء التاني رصيده غير معروف (${STK_FIX})` };
+}
+function stockView(item) { const m = stockModel(item); return { stk: m.stk, note: m.note, model: m }; }
 function twinsOf(c) { /* R101: every OTHER spelling of the same product — whichever spelling is the row (primary or twin), so both rows carry the same combined balance */ const dm = dupMapNow(); if (!dm || !Object.keys(dm).length) return []; const root = dm[c.key] || c.key; return getCombinedCatalog().filter(x => x.key !== c.key && (x.key === root || dm[x.key] === root)); }
 function inOrderOf(c) { const nm = normSearch(c.name); return items.find(i => i.key === c.key || (c.gtin && i.gtin && String(i.gtin) === String(c.gtin)) || (c.code && i.code && String(i.code) === String(c.code)) || normSearch(i.name) === nm) || null; }
 let dupC = { n: -1, m: {} };
@@ -1124,22 +1149,58 @@ function priceNote(item) {
   return `<small class="needs-pnote" data-pnote="last">✓ آخر شراء: ${esc(who)}${catGap}</small>`;
 }
 /* R97: the compare list = what each supplier REALLY charged us last, from the saved receipts. No live price is invented. */
+function lcR2(n) { return Math.round(n * 100) / 100; }
+function lcDelta(r, rows, best) { /* R103 (Nova): every priced row says how far it is from the cheapest, in money and percent (never a bare number) */
+  const sorted = rows.filter(x => x.supplier); if (!best || sorted.length < 2) return '';
+  if (r === best) { const nx = sorted.find(x => x !== best); const d = lcR2(nx.price - best.price); return d > 0 ? `<span class="lc-delta ok" data-lc-delta>أرخص من ${esc(nx.supplier)} بـ ${fmtMoney(d)} ج.م للعلبة (${fmt(Math.round(d / nx.price * 1000) / 10)}%)</span>` : `<span class="lc-delta" data-lc-delta>نفس سعر ${esc(nx.supplier)}</span>`; }
+  const d = lcR2(r.price - best.price); return d > 0 ? `<span class="lc-delta up" data-lc-delta>أغلى من الأرخص بـ ${fmtMoney(d)} ج.م للعلبة (${fmt(Math.round(d / best.price * 1000) / 10)}%)</span>` : `<span class="lc-delta" data-lc-delta>نفس سعر الأرخص</span>`;
+}
+function lcSaveHtml(item, rows, best, noPrice) { /* the saving against the NEXT cheapest KNOWN price — or the honest reason there is nothing to compare */
+  const sorted = rows.filter(x => x.supplier), qty = Number(item.qty) || 0;
+  if (sorted.length >= 2 && best) { const nx = sorted.find(x => x !== best), d = lcR2(nx.price - best.price), pct = nx.price > 0 ? Math.round(d / nx.price * 1000) / 10 : 0; return d > 0 ? `<p class="lc-save" data-lc-save>التوفير: ${esc(best.supplier)} (${fmtMoney(best.price)}) أوفر من ${esc(nx.supplier)} (${fmtMoney(nx.price)}) بـ <b>${fmtMoney(d)} ج.م للعلبة</b> = <b>${fmt(pct)}%</b>${qty > 0 ? ` — على ${fmt(qty)} علبة: ${fmtMoney(lcR2(d * qty))} ج.م` : ''}.</p>` : `<p class="lc-save" data-lc-save>مفيش فرق توفير: ${esc(best.supplier)} و${esc(nx.supplier)} بنفس السعر (${fmtMoney(best.price)} ج.م).</p>`; }
+  if (sorted.length === 1) return `<p class="lc-save none" data-lc-save>مفيش سعر تاني معروف للمقارنة — «${esc(sorted[0].supplier)}» هو السعر الوحيد المسجّل${noPrice.length ? '، و' + fmt(noPrice.length) + ' مورد من غير سعر (مجهول، مش صفر ومش أرخص)' : ''}. فرق التوفير هيظهر لما يتسجّل سعر تاني.</p>`;
+  return '';
+}
+function lcNoPriceHtml(item, noPrice, rows) { /* a supplier with no saved purchase of this item: UNKNOWN price (not zero, not cheapest) + why + the next action */
+  if (!noPrice.length) return '';
+  return `<div class="lc-np" data-lc-np><h4>موردين من غير سعر معروف <small>(مجهول — مش صفر ومش الأرخص)</small></h4>${noPrice.map(n => `<div class="lc-np-row" data-lc-np-row="${esc(n)}"><b dir="auto">${esc(n)}</b><span class="lc-unk" data-lc-unk>سعر غير معروف</span><small class="lc-why" data-lc-why>السبب: مفيش فاتورة استلام محفوظة للصنف ده من المورد ده، ومفيش سعر مكتوب عنده. الخطوة الجاية: اطلب سعر منه، أو سجّل سعره من فاتورة استلام لما توصل.</small><span class="lc-np-acts"><button type="button" class="secondary lc-askprice" data-lc-askprice="${esc(n)}">اطلب سعر</button><button type="button" class="secondary lc-rec" data-lc-record="${esc(n)}">سجّل سعر (استلام)</button><button type="button" class="secondary lc-pick" data-lc-pick="${esc(n)}">اختاره من غير سعر</button></span></div>`).join('')}</div>`;
+}
 function localCmpHtml(item) {
   const I = INTEL(), rows = localRows(item), best = I ? I.cheapest(rows) : null, line = itemPriceNumber(item), cr = chosenRow(item), pk = supplierPicks()[item.key] || '';
   let sups = []; try { const pv = window.__novaSupplierProvider || parentWin().__novaSupplierProvider; if (pv && typeof pv.suppliers === 'function') sups = pv.suppliers().map(x => x.name).filter(Boolean); } catch { sups = []; }
   const names = new Set(rows.map(r => r.supplier)), more = sups.filter(n => !names.has(n) && !(I && I.isTestSupplier(n)));
-  const head = rows.length ? `<table class="lc-t"><thead><tr><th>المورد</th><th>آخر سعر شراء</th><th>التاريخ</th><th>الفاتورة</th><th></th></tr></thead><tbody>${rows.map(r => `<tr data-lc-row="${esc(r.supplier)}"${best && r === best ? ' class="best"' : ''}${(pk ? pk === r.supplier : cr === r) ? ' data-lc-chosen="1"' : ''}><td dir="auto"><b>${esc(r.supplier || 'مورد مش متسجل')}</b>${best && r === best ? ' <span class="lc-best">الأرخص</span>' : ''}${(pk ? pk === r.supplier : cr === r) ? ' <span class="lc-cur">المختار</span>' : ''}</td><td>${fmtMoney(r.price)} ج.م${I && ((Number(item.discPct) || 0) > 0 || (Number(item.bonus) || 0) > 0) ? `<span class="lc-econ" data-lc-econ>لنفس الطلب: ${esc(I.econText({ price: r.price, qty: item.qty, discPct: item.discPct, bonus: item.bonus }))}</span>` : ''}</td><td>${esc(r.date || '—')}</td><td dir="ltr">${esc(INV(r.invoice || '—'))}</td><td>${r.supplier ? ((pk ? pk === r.supplier : cr === r) ? `<button type="button" class="secondary lc-pick lc-picked" disabled aria-disabled="true" data-lc-picked title="ده المورد المختار لسطر الطلبية دلوقتي">المختار</button>` : `<button type="button" class="secondary lc-pick" data-lc-pick="${esc(r.supplier)}">اطلب منه</button>`) : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="lc-none">مفيش شراء محفوظ للصنف ده من أي مورد — اختار المورد بإيدك${line !== null ? '، والسعر الحالي من الكتالوج' : ' واكتب السعر'}.</p>`;
+  const head = rows.length ? `<table class="lc-t"><thead><tr><th>المورد</th><th>آخر سعر شراء</th><th>التاريخ</th><th>الفاتورة</th><th></th></tr></thead><tbody>${rows.map(r => `<tr data-lc-row="${esc(r.supplier)}"${best && r === best ? ' class="best"' : ''}${(pk ? pk === r.supplier : cr === r) ? ' data-lc-chosen="1"' : ''}><td dir="auto"><b>${esc(r.supplier || 'مورد مش متسجل')}</b>${best && r === best ? ' <span class="lc-best">الأرخص</span>' : ''}${(pk ? pk === r.supplier : cr === r) ? ' <span class="lc-cur">المختار</span>' : ''}</td><td>${fmtMoney(r.price)} ج.م${lcDelta(r, rows, best)}${I && ((Number(item.discPct) || 0) > 0 || (Number(item.bonus) || 0) > 0) ? `<span class="lc-econ" data-lc-econ>لنفس الطلب: ${esc(I.econText({ price: r.price, qty: item.qty, discPct: item.discPct, bonus: item.bonus }))}</span>` : ''}</td><td>${esc(r.date || '—')}</td><td dir="ltr">${esc(INV(r.invoice || '—'))}</td><td>${r.supplier ? ((pk ? pk === r.supplier : cr === r) ? `<button type="button" class="secondary lc-pick lc-picked" disabled aria-disabled="true" data-lc-picked title="ده المورد المختار لسطر الطلبية دلوقتي">المختار</button>` : `<button type="button" class="secondary lc-pick" data-lc-pick="${esc(r.supplier)}">اطلب منه</button>`) : ''}</td></tr>`).join('')}</tbody></table>` : `<p class="lc-none">مفيش شراء محفوظ للصنف ده من أي مورد — اختار المورد بإيدك${line !== null ? '، والسعر الحالي من الكتالوج' : ' واكتب السعر'}.</p>`;
+  const save = lcSaveHtml(item, rows, best, more);
+  const np = lcNoPriceHtml(item, more, rows);
   const lc = rows.length && line !== null ? (() => { const g = I.priceGap(line, cr || rows[0]); return g ? `<p class="lc-gap" data-lc-gap>سعر سطر الطلبية ${fmtMoney(line)} ج.م غير آخر شراء ${fmtMoney(g.last)} ج.م: ${g.diff > 0 ? '+' : '−'}${fmtMoney(Math.abs(g.diff))} (${fmt(Math.abs(g.pct))}%) — ${manualCost(item) !== null ? 'السعر مكتوب بموافقة' : item.allocations?.[0] ? 'من عرض حي' : 'من الكتالوج'}.</p>` : `<p class="lc-ok" data-lc-ok>سعر سطر الطلبية ${fmtMoney(line)} ج.م = آخر شراء ${esc((cr || rows[0]).supplier || '')}.</p>`; })() : '';
   const en = lineEcon(item), eco = en && en.known && en.eff !== null && ((Number(item.discPct) || 0) > 0 || (Number(item.bonus) || 0) > 0) ? `<p class="lc-eff" data-lc-eff>السعر الفعلي لسطر الطلبية بعد ${(Number(item.discPct) || 0) > 0 ? 'خصم ' + fmt(item.discPct) + '%' : ''}${(Number(item.discPct) || 0) > 0 && (Number(item.bonus) || 0) > 0 ? ' و' : ''}${(Number(item.bonus) || 0) > 0 ? 'بونص ' + fmt(item.bonus) + ' علبة' : ''}: <b>${fmtMoney(en.eff)} ج.م للعلبة</b> (${fmt(en.boxes)} علبة بـ ${fmtMoney(en.paid)} ج.م)</p>` : '';
   let cxN = 0; try { const raw = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), cx = I.buysFor(I.buysIndex(raw, { cancelledOnly: true }), item); cxN = new Set(cx.map(b => b.invoice)).size; } catch { cxN = 0; }
   const cxLine = `<p class="lc-cx" data-lc-cx>${cxN > 0 ? '⚠ ' + fmt(cxN) + (cxN === 1 ? ' فاتورة استلام ملغية' : ' فواتير استلام ملغية') + ' للصنف ده مستبعدة من الأسعار دي.' : 'فواتير الاستلام الملغية بتتشال من الأسعار دي — مفيش فاتورة ملغية للصنف ده دلوقتي.'}</p>`;
-  let txN = 0; try { const raw = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), tb = I.buysFor(I.buysIndex(raw, { testOnly: true }), item); txN = new Set(tb.map(b => b.supplier).concat(sups.filter(n => I.isTestSupplier(n)))).size; } catch { txN = 0; }
-  const txLine = txN > 0 ? `<p class="lc-tx" data-lc-tx>⚠ ${fmt(txN)} ${txN === 1 ? 'مورد اختبار' : 'موردين اختبار'} (الاسم فيه test أو تجريب أو اختبار) مستبعدين من الأسعار والمقارنة.</p>` : '';
-  const others = more.length ? `<div class="lc-more"><span>موردين تانيين (مفيش شراء محفوظ):</span>${more.map(n => `<button type="button" class="secondary lc-pick" data-lc-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
-  return `<section class="lc" data-local-compare><h3>آخر سعر شراء فعلي لكل مورد <small>(من فواتير الاستلام المحفوظة)</small></h3>${head}${lc}${eco}${cxLine}${txLine}${others}</section>`;
+  let txCodes = []; try { const raw = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), tb = I.buysFor(I.buysIndex(raw, { testOnly: true }), item); txCodes = [...new Set(tb.map(b => b.invoice || b.supplier).concat(sups.filter(n => I.isTestSupplier(n))))].filter(Boolean); } catch { txCodes = []; }
+  const txLine = txCodes.length > 0 ? `<p class="lc-tx" data-lc-tx>⚠ ${fmt(txCodes.length)} ${txCodes.length === 1 ? 'سجل اختبار' : 'سجلات اختبار'} مستبعدة من الأسعار والمقارنة دايمًا (حتى لو «إظهار الاختبار» شغال): <b dir="ltr">${esc(txCodes.slice(0, 4).join('، '))}${txCodes.length > 4 ? ' +' + fmt(txCodes.length - 4) : ''}</b></p>` : '';
+  const others = np;
+  return `<section class="lc" data-local-compare><h3>آخر سعر شراء فعلي لكل مورد <small>(من فواتير الاستلام المحفوظة)</small></h3>${head}${save}${others}${lc}${eco}${cxLine}${txLine}</section>`;
 }
+function fitOfferRows() { /* R103 (Nova): the compare window shows WHOLE rows at rest — a row is never cut under the bottom edge; when more wait below, a line says how many */
+  const d = $('offers'), body = $('offerRows'); if (!d || !body) return;
+  let cue = $('offersMore'); if (!cue) { cue = document.createElement('p'); cue.id = 'offersMore'; cue.className = 'needs-drafts-more'; cue.setAttribute('role', 'status'); cue.hidden = true; body.after(cue); }
+  body.style.removeProperty('max-height'); body.scrollTop = 0; cue.hidden = true; body.onscroll = null;
+  if (!d.open || body.scrollHeight <= body.clientHeight + 2) return;
+  const rows = [...body.querySelectorAll('[data-lc-row],[data-lc-np-row]')]; if (rows.length < 2) return;
+  const bt = body.getBoundingClientRect().top, ch = body.clientHeight; let last = -1;
+  rows.forEach((r, i) => { if (r.getBoundingClientRect().bottom - bt <= ch - 2) last = i; });
+  if (last < 0) return;
+  if (last < rows.length - 1) body.style.maxHeight = Math.ceil(rows[last].getBoundingClientRect().bottom - bt) + 'px'; /* rows touch each other: no extra pixel, or the next row's border would show as a sliver */
+  const upd = () => { const bb = body.getBoundingClientRect().bottom, below = rows.filter(r => r.getBoundingClientRect().top >= bb - 1).length; cue.hidden = below <= 0; cue.textContent = below > 0 ? `⬇ فيه ${fmt(below)} مورد كمان تحت — اسحب القايمة بالماوس أو السكرول` : ''; };
+  body.onscroll = upd; upd();
+}
+window.addEventListener('resize', () => { try { fitOfferRows(); } catch { /* cosmetic */ } });
 function bindLocalCmp(item) {
+  $('offerRows').querySelectorAll('[data-lc-askprice]').forEach(b => b.onclick = () => { const n = b.dataset.lcAskprice; const tx = `السلام عليكم — محتاجين سعر «${dn(item.name)}» ${Number(item.qty) > 0 ? '(' + fmt(item.qty) + ' علبة) ' : ''}لو سمحت، وهل في خصم أو بونص؟ — صيدلية السوسي`; msgPreview({ kind: 'wa', supplier: n, fixed: true, build: () => tx }); });
+  $('offerRows').querySelectorAll('[data-lc-record]').forEach(b => b.onclick = () => { try { $('offers').close(); } catch { /* closed */ } try { const t = document.querySelector('[data-shell-tab="receive"]'); if (t) t.click(); } catch { /* receive tab */ } showNoteToast('سجّل سعر «' + dn(item.name) + '» من فاتورة استلام المورد — السعر بيتسجّل من الفاتورة الفعلية بس'); });
+
   $('offerRows').querySelectorAll('[data-lc-pick]').forEach(b => b.onclick = () => { setPick(item.key, b.dataset.lcPick); $('offers').close(); renderKeep(); showNoteToast(`«${dn(item.name)}» اتوزّع على ${b.dataset.lcPick}${(chosenRow(item) || {}).price ? ' بسعر آخر شراء ' + fmtMoney(chosenRow(item).price) + ' ج.م' : ''}`); });
+  try { requestAnimationFrame(() => requestAnimationFrame(fitOfferRows)); } catch { /* cosmetic */ }
 }
 function searchCatalog(query, limit = 6) {
   const q = normSearch(query);
@@ -1277,9 +1338,7 @@ function renderDropdown() {
   if (sw) { sw.hidden = !wc; sw.textContent = wc ? '⚠ ' + wtxt + ' — Enter تاني يضيفه · Esc يلغي' : ''; }
   dd.innerHTML = (wc ? `<div class="needs-dd-warn" role="alertdialog" aria-label="تأكيد الإضافة"><b dir="auto">⚠ «${esc(dn(wc.name))}» ${esc(wtxt)}</b><span>تضيفه للطلب برضه؟</span><button type="button" class="needs-dd-wadd" data-warn-add>أضفه برضه · Enter</button><button type="button" class="needs-dd-wno" data-warn-no>إلغاء · Esc</button></div>` : '') + (currentSuggestions.hiddenDups ? `<div class="needs-dd-dups"><span>${fmt(currentSuggestions.hiddenDups)} صنف مكرر بخطأ إملائي مخفي من البحث (باقي في المخزون)</span><button type="button" data-dd-dups>اعرضهم</button></div>` : showDups ? `<div class="needs-dd-dups"><span>المكررات ظاهرة دلوقتي</span><button type="button" data-dd-dups>اخفيهم</button></div>` : '') + currentSuggestions.map((c, idx) => {
     const on = idx === activeSuggIdx;
-    const twAll = twinsOf(c), tw = twAll.map(t => ({ t, s: liveStock(t) })).filter(x => x.s !== null && x.s > 0);
-    const stk0 = liveStock(c), stk = tw.length ? (stk0 || 0) + tw.reduce((a, x) => a + x.s, 0) : stk0;
-    const stkWhy = stk === null ? (twAll.length ? 'الرصيد مش معروف لأي إملاء — نفس الصنف متسجّل بإملاء تاني، ومفيش جرد ولا حركة مسجّلة' : 'الرصيد مش معروف — مفيش جرد ولا حركة مسجّلة للصنف ده') : '';
+    const sm = stockModel(c), stk = sm.stk, stkWhy = sm.unknown || sm.split ? (sm.short || sm.note) : '', stkFull = sm.unknown || sm.split ? sm.note : '';
     const stkCls = stk !== null && stk <= 0 ? 'red' : stk !== null && stk <= 3 ? 'amber' : '';
     const pr = numberOrNull(c.catPrice !== undefined ? c.catPrice : (c.price ?? c.purchasePrice)); /* R100: the CATALOGUE price never follows an order / receipt / approved price */
     const inO = inOrderOf(c), lb = lastBuyOf(c), ex = nearestExpiry(c);
@@ -1293,7 +1352,7 @@ function renderDropdown() {
       + `<span class="needs-dd-pr" data-dd-price="catalog" title="سعر الكتالوج (مش سعر الطلب ولا آخر شراء)">${pr !== null ? '<small>سعر الكتالوج</small>' + fmtMoney(pr) + ' ج.م' : '—'}</span>`
       + `${on ? `<small class="needs-dd-enter" aria-hidden="true">${riskyReason(c) ? (warnKey === c.key ? '↵ Enter يضيفه' : '↵ Enter ينبّه') : '↵ Enter يضيفه'}</small>` : ''}`
       + `<button type="button" class="needs-dd-add" data-sugg-add="${idx}" tabindex="-1">+ ضيف</button>`
-      + `<div class="needs-dd-meta"><span data-dd-exp>${esc(exTxt)}</span><span data-dd-lb>${esc(lbTxt)}</span>${stkWhy ? `<span data-dd-stkwhy class="needs-dd-twin">${esc(stkWhy)}</span>` : ''}${tw.length ? `<span data-dd-twin class="needs-dd-twin">الرصيد مجموع (${esc([fmt(stk0 || 0)].concat(tw.map(x => fmt(x.s))).join(' + '))}) — نفس الصنف متسجّل بإملاء تاني</span>` : ''}</div>`
+      + `<div class="needs-dd-meta"><span data-dd-exp>${esc(exTxt)}</span><span data-dd-lb>${esc(lbTxt)}</span>${stkWhy ? `<span data-dd-stkwhy${sm.split && !sm.unknown ? ' data-dd-twin' : ''} class="needs-dd-twin" title="${esc(stkFull)}">${esc(stkWhy)}</span>` : ''}</div>`
       + `</div>`;
   }).join('')
     + `<div class="needs-dd-hint">${(() => { const ac = currentSuggestions[activeSuggIdx]; const why = ac ? riskyReason(ac) : ''; return !why ? '↑ ↓ للاختيار · Enter يضيفه بكمية 1 · Esc يقفل' : warnKey === ac.key ? 'Enter تاني يضيفه · Esc يلغي' : '↑ ↓ للاختيار · الصنف ده ' + why + ': Enter ينبّه الأول، وEnter التاني يضيفه · Esc يقفل'; })()}</div>`;
@@ -1681,7 +1740,7 @@ function formulaText(item) { const h = formulaLine(item); return h ? h.replace(/
 function orderSig(its, od) { return (its || []).map(l => (l.key || l.code || l.name) + ':' + l.qty + ':' + (l.price ?? '') + ':' + (l.discPct || 0) + ':' + (l.bonus || 0)).sort().join('|') + '|od' + (od || 0); }
 function liveOrderSig() { const act = items.filter(i => !i.issue && Number(i.qty) > 0); return act.length ? orderSig(act.map(i => ({ key: i.key, code: i.code || '', name: i.name, qty: Number(i.qty) || 1, price: itemPriceNumber(i), discPct: Number(i.discPct) || 0, bonus: Number(i.bonus) || 0 })), working.orderDisc || 0) : ''; }
 function draftIsStale(d, idx) { /* R101: the newest draft (or the one being edited) no longer matches the card in front of the cashier → say so, never a silent old copy */ try { if (!d || d.state !== 'local-draft') return false; if (!(idx === 0 || working.editingId === d.id)) return false; const live = liveOrderSig(); return !!live && live !== orderSig(d.items, d.orderDiscPct); } catch { return false; } }
-const STALE_MSG = 'المسودة دي قديمة — الطلبية الحالية اتغيّرت بعدها. الإرسال والنسخ متوقفين لحد ما تدوس «حدّث المسودة» (ضغطة واحدة).';
+const STALE_MSG = 'المسودة دي قديمة — الطلبية الحالية اتغيّرت بعدها. الإرسال والنسخ والطباعة والتصدير متوقفين لحد ما تدوس «حدّث المسودة» (ضغطة واحدة).';
 function staleDraftNow(d) { try { if (!d) return false; const L = loadDraftsList(), i = L.findIndex(x => x && x.id === d.id); return i >= 0 && draftIsStale(L[i], i); } catch { return false; } } /* R102 (Nova decision 3): a stale draft can be flagged, but NOT sent or copied until it is re-prepared */
 function blockIfStale(d) { if (!staleDraftNow(d)) return false; window.__lastBlocked = STALE_MSG; try { visSay('⛔ ' + STALE_MSG); } catch { /* message only */ } if ($('localDraftStatus')) $('localDraftStatus').textContent = '⛔ ' + STALE_MSG; return true; }
 function renderDraftDialog(draft) { /* R102: the dialog header + every line follow the «إظهار الأسعار للمورد» switch; OFF = names, boxes and bonus only (no price, no total, no effective price) */
@@ -1730,6 +1789,45 @@ function shareWhatsApp(text, supplierName) {
   try { window.open(url, '_blank', 'noopener'); } catch { /* the link stays in __lastWa */ }
   visSay(ph ? '✓ اتفتح واتساب على رقم ' + (supplierName || '') + ' بنص الطلبية' + (waWithPrices() ? '' : ' (من غير أسعار)') : supplierName ? 'مفيش رقم واتساب محفوظ للمورد ده (' + supplierName + ') — اتفتح واتساب بنص الطلبية للمشاركة العامة، اختار المورد من هناك' : '✓ اتفتح واتساب بنص الطلبية — اختار المورد من هناك');
   return { url, phone: ph };
+}
+/* R103 (Nova): NOTHING is copied or sent before the cashier has SEEN the whole message. Every copy / WhatsApp entry point opens this preview (from the same spot), its text is the very string that is then copied / shared (window.__lastCopy / __lastWa), and the «إظهار الأسعار للمورد» switch lives inside it, so what you see is always what leaves. */
+let pvState = null;
+function msgPreview(o) { /* o = { kind: 'wa'|'copy', build: noPrices => text, supplier, title, done(text) } */
+  let dlg = $('msgPreviewDlg');
+  if (!dlg) {
+    dlg = document.createElement('dialog'); dlg.id = 'msgPreviewDlg'; dlg.className = 'needs-dialog pv-dlg'; dlg.setAttribute('aria-labelledby', 'pvTitle');
+    dlg.innerHTML = '<div class="dialog-head"><h2 id="pvTitle">معاينة الرسالة قبل الإرسال</h2><button type="button" class="close" data-pv-x aria-label="إغلاق المعاينة">×</button></div>'
+      + '<div class="dialog-body"><p class="pv-to" data-pv-to></p><label class="pv-prices"><input type="checkbox" id="pvPrices"><span>إظهار الأسعار للمورد</span></label><pre class="pv-text" data-pv-text tabindex="0" dir="auto"></pre><p class="hint pv-hint">ده النص نفسه حرفيًا اللي هيتنسخ أو يتبعت — مفيش حاجة بتتغيّر بعد ما تضغط.</p></div>'
+      + '<div class="dialog-actions"><button type="button" class="primary" data-pv-ok></button><button type="button" class="secondary" data-pv-cancel>رجوع</button></div>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener('click', e => {
+      if (e.target.closest('[data-pv-x],[data-pv-cancel]')) { try { dlg.close(); } catch { /* closed */ } return; }
+      if (e.target.closest('[data-pv-ok]') && pvState) pvConfirm();
+    });
+    dlg.querySelector('#pvPrices').onchange = e => { waPrices = e.target.checked; const c = $('waShowPrices'); if (c) { c.checked = waPrices; try { if (c.onchange) c.onchange(); } catch { /* dialog redraw only */ } } pvRender(); };
+    dlg.addEventListener('close', () => { pvState = null; });
+  }
+  pvState = o; pvRender();
+  if (!dlg.open) { try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); } }
+  try { dlg.querySelector('[data-pv-ok]').focus({ preventScroll: true }); } catch { /* focus is cosmetic */ }
+}
+function pvRender() {
+  const dlg = $('msgPreviewDlg'); if (!dlg || !pvState) return; const o = pvState, noP = !waWithPrices();
+  o.text = String(o.build(noP)); dlg.querySelector('#pvPrices').checked = !noP; dlg.querySelector('.pv-prices').hidden = !!o.fixed;
+  dlg.querySelector('[data-pv-text]').textContent = o.text;
+  const t = o.supplier ? { name: o.supplier, phone: supplierPhone(o.supplier) } : null;
+  dlg.querySelector('[data-pv-to]').textContent = o.kind === 'copy' ? 'هيتنسخ النص ده على الحافظة (من غير ما يتبعت لحد).' : t && t.phone ? 'هيتفتح واتساب على رقم ' + t.name + ' بالنص ده.' : t ? 'مفيش رقم واتساب محفوظ للمورد ' + t.name + ' — هيتفتح واتساب بالنص ده للمشاركة العامة وانت تختار المورد.' : 'هيتفتح واتساب بالنص ده للمشاركة العامة وانت تختار المورد من هناك.';
+  dlg.querySelector('[data-pv-ok]').textContent = o.kind === 'copy' ? 'انسخ النص ده' : 'افتح واتساب بالنص ده';
+}
+async function pvConfirm() {
+  const o = pvState, dlg = $('msgPreviewDlg'); if (!o || !dlg) return; const text = o.text;
+  if (o.kind === 'copy') {
+    window.__lastCopy = text;
+    let ok = true; try { await navigator.clipboard.writeText(text); } catch { ok = false; }
+    if (ok) visSay('✓ اتنسخت الطلبية'); else visSay('تعذّر النسخ تلقائي — استخدم «تصدير» أو «واتساب»');
+    try { if (o.done) o.done(ok, text); } catch { /* status only */ }
+  } else { shareWhatsApp(text, o.supplier || ''); try { if (o.done) o.done(true, text); } catch { /* status only */ } }
+  try { dlg.close(); } catch { /* closed */ }
 }
 /* R98: every action says what happened ON SCREEN (a strip at the top of the page), not only in a hidden status line */
 function visSay(msg) { try { if (window.novaVisibleSay) window.novaVisibleSay(document, msg); } catch { /* cosmetic */ } }
@@ -1800,15 +1898,28 @@ function editDraft(idx, btn, force) { /* R97: a saved draft opens again for edit
   try { const w = $('needsTableWrap'); if (w) { w.scrollTop = 0; w.classList.remove('just-loaded'); void w.offsetWidth; w.classList.add('just-loaded'); setTimeout(() => w.classList.remove('just-loaded'), 2600); } const r = $('rows'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); } catch { /* cosmetic */ }
 }
 
+function fitDraftCards() { /* R103 (Nova): the drafts window shows WHOLE cards at rest (never a half card under the footer); when more wait below, a line says how many and the list scrolls */
+  const dlg = $('draftsDialog'), body = dlg && dlg.querySelector('.dialog-body'), cue = $('draftsMore'); if (!body) return;
+  body.style.removeProperty('max-height'); body.scrollTop = 0; if (cue) cue.hidden = true; body.onscroll = null;
+  const cards = [...body.querySelectorAll('.needs-draft-card')];
+  if (!dlg.open || cards.length < 2 || body.scrollHeight <= body.clientHeight + 2) return;
+  const bt = body.getBoundingClientRect().top, ch = body.clientHeight; let last = -1;
+  cards.forEach((c, i) => { if (c.getBoundingClientRect().bottom - bt <= ch - 2) last = i; });
+  if (last >= 0 && last < cards.length - 1) body.style.maxHeight = Math.ceil(cards[last].getBoundingClientRect().bottom - bt + 2) + 'px';
+  else if (last < 0) return;
+  const upd = () => { const bb = body.getBoundingClientRect().bottom, below = cards.filter(c => c.getBoundingClientRect().top >= bb - 1).length; if (cue) { cue.hidden = below <= 0; cue.textContent = below > 0 ? `⬇ فيه ${fmt(below)} مسودة كمان تحت — اسحب القايمة بالماوس أو السكرول` : ''; } };
+  body.onscroll = upd; upd();
+}
+window.addEventListener('resize', () => { try { fitDraftCards(); } catch { /* cosmetic */ } });
 function renderDraftsDialog() {
   const box = $('draftsList');
   if (!box) return;
   const list = loadDraftsList(), th = testHide(list, 'draft'), hideSet = new Set(list.filter(d => !th.shown.includes(d)));
   if (!th.shown.length) {
-    box.innerHTML = (list.length ? '' : '<p class="hint">لسه مفيش مسودات محفوظة. اضغط «جهّز طلبية» لحفظ أول مسودة على الجهاز.</p>') + testLineHtml(th.hidden, 'مسودة');
+    box.innerHTML = (list.length ? '' : '<p class="hint">لسه مفيش مسودات محفوظة. اضغط «جهّز طلبية» لحفظ أول مسودة على الجهاز.</p>') + testLineHtml(th.bar, 'مسودة');
     return;
   }
-  box.innerHTML = testLineHtml(th.hidden, 'مسودة') + list.map((d, idx) => {
+  box.innerHTML = testLineHtml(th.bar, 'مسودة') + list.map((d, idx) => {
     if (hideSet.has(d)) return '';
     const dt = new Date(d.savedAt);
     const when = Number.isNaN(dt.getTime()) ? '' : dt.toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
@@ -1823,13 +1934,13 @@ function renderDraftsDialog() {
       + `<div class="needs-draft-top"><b>مسودة #${fmt(list.length - idx)} · ${fmt(cnt)} صنف</b><small>${esc(when)}</small></div>`
       + `<div class="needs-draft-who">${d.by ? 'جهّزها: ' + esc(d.by) : 'جهّزها: غير مسجّل'}${d.ap ? ' · اعتمد الشاشة: ' + esc(d.ap) : ''}${when ? ' · ' + esc(when) : ''}</div>`
       + `<div class="needs-draft-names" dir="auto">${nm || 'بدون أصناف'}</div>`
-      + (draftIsStale(d, idx) ? `<div class="needs-draft-stale" data-draft-stale role="status">⚠ الطلبية الحالية اتغيّرت بعد المسودة دي (كمية أو خصم أو بونص) — الإرسال والنسخ متوقفين لحد ما تحدّثها.<button type="button" class="secondary needs-draft-reprep" data-draft-reprep>حدّث المسودة</button></div>` : '')
+      + (draftIsStale(d, idx) ? `<div class="needs-draft-stale" data-draft-stale role="status">⚠ الطلبية الحالية اتغيّرت بعد المسودة دي (كمية أو خصم أو بونص) — الإرسال والنسخ والطباعة والتصدير متوقفين لحد ما تحدّثها.<button type="button" class="secondary needs-draft-reprep" data-draft-reprep>حدّث المسودة</button></div>` : '')
       + `<div class="needs-draft-sub">${fmt(qty)} علبة${est && est > 0 ? (gross && gross > est + 0.004 ? ` · صافي ${fmtMoney(est)} ج.م (قبل الخصم ${fmtMoney(gross)})` : ` · ${fmtMoney(est)} ج.م`) : ' · تكلفة غير معروفة'}${old ? ` · <b class="needs-draft-old">قديمة (${fmt(age)} يوم)</b>` : ''} · ${d.state === 'sent' ? '<b class="needs-draft-sentb" data-draft-sentb>اتبعتت للمورد — مستنية الاستلام</b>' : 'مسودة محلية'}</div>`
       + `<div class="needs-draft-acts">`
       +   (d.state === 'local-draft' && (d.poIds || []).length ? `<button type="button" class="secondary needs-draft-sent" data-draft-sent="${idx}">اتبعتت للمورد</button>` : '')
       +   `<button type="button" class="secondary needs-draft-edit" data-draft-edit="${idx}">${working.editingId === d.id ? 'بتتعدّل دلوقتي' : 'افتح وعدّل'}</button>`
-      +   `<button type="button" class="secondary" data-draft-print="${idx}">اطبع</button>`
-      +   `<button type="button" class="secondary" data-draft-export="${idx}">تصدير</button>`
+      +   `<button type="button" class="secondary" data-draft-print="${idx}"${draftIsStale(d, idx) ? ' disabled data-stale-blocked="1"' : ''}>اطبع</button>`
+      +   `<button type="button" class="secondary" data-draft-export="${idx}"${draftIsStale(d, idx) ? ' disabled data-stale-blocked="1"' : ''}>تصدير</button>`
       +   (() => { const t = waTargetOf(d); return `<button type="button" class="secondary needs-draft-wa" data-draft-wa="${idx}"${draftIsStale(d, idx) ? ' disabled data-stale-blocked="1"' : ''}${t.phone ? '' : ' title="مفيش رقم واتساب محفوظ لمورد واحد — بيفتح مشاركة عامة (مش للمورد)"'}>${t.phone ? 'واتساب للمورد' : 'مشاركة عامة'}</button>`; })()
       +   `<button type="button" class="secondary" data-draft-copy="${idx}"${draftIsStale(d, idx) ? ' disabled data-stale-blocked="1"' : ''}>نسخ</button>`
       +   (idx > 0 ? `<button type="button" class="secondary" data-draft-merge="${idx}">ادمج في الأحدث</button>` : '')
@@ -1837,6 +1948,7 @@ function renderDraftsDialog() {
       + `</div>`
       + `</article>`;
   }).join('');
+  try { requestAnimationFrame(() => requestAnimationFrame(fitDraftCards)); } catch { /* cosmetic */ }
 }
 
 /* R70: the stock approval + a written reason live in the app window (this page runs inside its frame) */
@@ -1976,7 +2088,7 @@ async function openOffers(item) {
   setBusy(true);
   $('offerTitle').textContent = dn(item.name);
   $('offerRows').textContent = 'جارٍ البحث…';
-  $('offers').showModal();
+  $('offers').showModal(); try { requestAnimationFrame(() => requestAnimationFrame(fitOfferRows)); } catch { /* cosmetic */ }
   try {
     const rows = await searchOffers(item);
     const mapped = filterOffers(item, rows, prefs);
@@ -2235,7 +2347,8 @@ function showTab(name, { push = true, focus = false } = {}) {
     strip.className = 'pur-shell-strip';
     strip.setAttribute('aria-label', 'أقسام المشتريات');
     const items = [['needs', 'طلب'], ['receive', 'استلام'], ['history', 'سجل الفواتير']];
-    strip.innerHTML = items.map(it => `<button type="button" class="pur-shell-btn" data-shell-tab="${it[0]}">${it[1]}</button>`).join('');
+    strip.innerHTML = items.map(it => `<button type="button" class="pur-shell-btn" data-shell-tab="${it[0]}">${it[1]}${it[0] === 'receive' ? '<span class="pur-shell-cnt" data-shell-cnt hidden></span>' : ''}</button>`).join('');
+    shellBadge(); setInterval(shellBadge, 4000); window.addEventListener('storage', shellBadge); /* R103 (Nova): a waiting order is a COUNT on «استلام», never a silent change of tab */
     strip.addEventListener('click', e => {
       const b = e.target.closest('[data-shell-tab]');
       if (b) showTab(b.dataset.shellTab);
@@ -2481,7 +2594,9 @@ window.addEventListener('hashchange', () => showTab(tabFromHash(location.hash), 
 window.addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
   if (TABS[e.data.novaPurchasesTab]) showTab(e.data.novaPurchasesTab, { focus: true });
+  if (e.data.novaShowTest != null) window.__novaApplyShowTest(); /* R103: the receive frame flipped the switch — redraw drafts / money / history from it */
 });
+window.addEventListener('storage', e => { if (e.key === 'novaShowTestV1' || e.key === null) { try { window.__novaApplyShowTest(); } catch { /* views redraw on next open */ } } });
 
 // Lock / Unlock
 if ($('unlockNeedsBtn')) $('unlockNeedsBtn').onclick = unlockStock;
@@ -2530,10 +2645,10 @@ function wireDraftsDialog() {
     const yes = e.target.closest('[data-draft-edit-yes]'); if (yes) { editDraft(Number(yes.dataset.draftEditYes), null, true); return; }
     const sn = e.target.closest('[data-draft-sent]'); if (sn) { markDraftSent(Number(sn.dataset.draftSent)); return; }
     const ed = e.target.closest('[data-draft-edit]'); if (ed) { editDraft(Number(ed.dataset.draftEdit), ed); return; }
-    const pr = e.target.closest('[data-draft-print]'); if (pr) { const d = loadDraftsList()[Number(pr.dataset.draftPrint)]; if (d) printDraft(d); return; }
-    const ex = e.target.closest('[data-draft-export]'); if (ex) { const d = loadDraftsList()[Number(ex.dataset.draftExport)]; if (d) { const nm = exportDraft(d); ex.textContent = 'اتصدّر'; ex.classList.add('done'); ex.title = nm; setTimeout(() => { ex.textContent = 'تصدير'; ex.classList.remove('done'); }, 3000); } return; }
+    const pr = e.target.closest('[data-draft-print]'); if (pr) { const d = loadDraftsList()[Number(pr.dataset.draftPrint)]; if (d && !blockIfStale(d)) printDraft(d); return; }
+    const ex = e.target.closest('[data-draft-export]'); if (ex) { const d = loadDraftsList()[Number(ex.dataset.draftExport)]; if (d && !blockIfStale(d)) { const nm = exportDraft(d); ex.textContent = 'اتصدّر'; ex.classList.add('done'); ex.title = nm; setTimeout(() => { ex.textContent = 'تصدير'; ex.classList.remove('done'); }, 3000); } return; }
     const rp = e.target.closest('[data-draft-reprep]'); if (rp) { const dd = $('draftsDialog'); if (dd && dd.open) { try { dd.close(); } catch { /* closed */ } } prepareLocalOrder(); return; }
-    const wa = e.target.closest('[data-draft-wa]'); if (wa) { const d = loadDraftsList()[Number(wa.dataset.draftWa)]; if (d && !blockIfStale(d)) { const t = waTargetOf(d); shareWhatsApp(draftText(d, { noPrices: !waWithPrices() }), t.name); } return; }
+    const wa = e.target.closest('[data-draft-wa]'); if (wa) { const d = loadDraftsList()[Number(wa.dataset.draftWa)]; if (d && !blockIfStale(d)) { const t = waTargetOf(d); msgPreview({ kind: 'wa', supplier: t.name, build: np => draftText(d, { noPrices: np }) }); } return; }
     const del = e.target.closest('[data-draft-del]');
     if (del) { deleteDraft(Number(del.dataset.draftDel)); return; }
     const mg = e.target.closest('[data-draft-merge]');
@@ -2543,8 +2658,7 @@ function wireDraftsDialog() {
       const idx = Number(cp.dataset.draftCopy);
       const d = loadDraftsList()[idx];
       if (!d || blockIfStale(d)) return;
-      const text = draftText(d, { noPrices: !waWithPrices() }); window.__lastCopy = text;
-      try { await navigator.clipboard.writeText(text); cp.textContent = 'اتنسخت'; cp.classList.add('done'); visSay('✓ اتنسخت الطلبية'); setTimeout(() => { cp.textContent = 'نسخ'; cp.classList.remove('done'); }, 3000); } catch { visSay('تعذّر النسخ تلقائي — استخدم «تصدير» أو «واتساب»'); }
+      msgPreview({ kind: 'copy', build: np => draftText(d, { noPrices: np }), done: ok => { if (ok) { cp.textContent = 'اتنسخت'; cp.classList.add('done'); setTimeout(() => { cp.textContent = 'نسخ'; cp.classList.remove('done'); }, 3000); } } });
     }
     } catch (err) { visSay('حصلت مشكلة في الزرار ده: ' + String(err && err.message || err).slice(0, 80)); }
   });
@@ -2844,8 +2958,8 @@ window.addEventListener('nova-reorder', e => { /* R97: «أعد طلب نفس ا
 if ($('closeLocalDraft')) $('closeLocalDraft').onclick = () => $('localDraftDialog').close();
 if ($('closeLocalDraftOk')) $('closeLocalDraftOk').onclick = () => $('localDraftDialog').close();
 if ($('viewAllDrafts')) $('viewAllDrafts').onclick = () => { $('localDraftDialog').close(); renderDraftsDialog(); $('draftsDialog').showModal(); };
-if ($('printLocalDraft')) $('printLocalDraft').onclick = () => { if (lastDraftObj) printDraft(lastDraftObj); };
-if ($('exportLocalDraft')) $('exportLocalDraft').onclick = () => { if (lastDraftObj) { const nm = exportDraft(lastDraftObj); if ($('localDraftStatus')) $('localDraftStatus').textContent = 'اتصدّر ملف ' + nm; } };
+if ($('printLocalDraft')) $('printLocalDraft').onclick = () => { if (lastDraftObj && !blockIfStale(lastDraftObj)) printDraft(lastDraftObj); };
+if ($('exportLocalDraft')) $('exportLocalDraft').onclick = () => { if (lastDraftObj && !blockIfStale(lastDraftObj)) { const nm = exportDraft(lastDraftObj); if ($('localDraftStatus')) $('localDraftStatus').textContent = 'اتصدّر ملف ' + nm; } };
 function refreshWaNote() { /* R100/R101: says WHERE the WhatsApp button goes before it is pressed. No saved number → the «send to the supplier» button is OFF (it never pretends), the generic share says it is NOT for the supplier, and the number can be added right here */
   const n = $('waTargetNote'); if (!n || !lastDraftObj) return;
   const t = waTargetOf(lastDraftObj), wb = $('waLocalDraft'), gb = $('waGenericDraft'), ap = $('waAddPhone');
@@ -2868,17 +2982,12 @@ function saveSupplierPhone(name, phone) { /* the number goes into the supplier's
 if ($('waPhoneSave')) $('waPhoneSave').onclick = () => { if (!lastDraftObj) return; const t = waTargetOf(lastDraftObj), r = saveSupplierPhone(t.name, ($('waPhoneInput') || {}).value); if ($('localDraftStatus')) $('localDraftStatus').textContent = r.ok ? '✓ اتحفظ رقم ' + t.name + ' في بيانات المورد — زرار واتساب للمورد اشتغل.' : r.why; if (r.ok) { if ($('waPhoneInput')) $('waPhoneInput').value = ''; refreshWaNote(); } };
 if ($('waPhoneInput')) $('waPhoneInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); $('waPhoneSave').click(); } });
 if ($('waShowPrices')) $('waShowPrices').onchange = () => { waPrices = $('waShowPrices').checked; try { renderDraftDialog(lastDraftObj); } catch { /* dialog redraw only */ } if ($('localDraftStatus')) $('localDraftStatus').textContent = waPrices ? 'الأسعار هتظهر للمورد في نص الواتساب.' : 'الأسعار والإجمالي اتشالوا من نص الواتساب — الأصناف والكميات بس.'; };
-if ($('waLocalDraft')) $('waLocalDraft').onclick = () => { if (!lastDraftObj || blockIfStale(lastDraftObj)) return; const t = waTargetOf(lastDraftObj); shareWhatsApp(draftText(lastDraftObj, { noPrices: !waWithPrices() }), t.name); if ($('localDraftStatus')) $('localDraftStatus').textContent = t.phone ? 'اتفتح واتساب على رقم ' + t.name + ' بنص الطلبية' + (waWithPrices() ? '.' : ' (من غير أسعار).') : t.name ? 'مفيش رقم واتساب محفوظ للمورد ده — اتفتح واتساب بنص الطلبية للمشاركة العامة.' : 'اتفتح واتساب بنص الطلبية — اختار المورد من هناك.'; };
-if ($('waGenericDraft')) $('waGenericDraft').onclick = () => { if (!lastDraftObj || blockIfStale(lastDraftObj)) return; shareWhatsApp(draftText(lastDraftObj, { noPrices: !waWithPrices() }), ''); if ($('localDraftStatus')) $('localDraftStatus').textContent = 'اتفتح واتساب بنص الطلبية للمشاركة العامة — اختار المورد من هناك.'; };
+if ($('waLocalDraft')) $('waLocalDraft').onclick = () => { if (!lastDraftObj || blockIfStale(lastDraftObj)) return; const t = waTargetOf(lastDraftObj); msgPreview({ kind: 'wa', supplier: t.name, build: np => draftText(lastDraftObj, { noPrices: np }), done: () => { if ($('localDraftStatus')) $('localDraftStatus').textContent = t.phone ? 'اتفتح واتساب على رقم ' + t.name + ' بنص الطلبية' + (waWithPrices() ? '.' : ' (من غير أسعار).') : t.name ? 'مفيش رقم واتساب محفوظ للمورد ده — اتفتح واتساب بنص الطلبية للمشاركة العامة.' : 'اتفتح واتساب بنص الطلبية — اختار المورد من هناك.'; } }); };
+if ($('waGenericDraft')) $('waGenericDraft').onclick = () => { if (!lastDraftObj || blockIfStale(lastDraftObj)) return; msgPreview({ kind: 'wa', supplier: '', build: np => draftText(lastDraftObj, { noPrices: np }), done: () => { if ($('localDraftStatus')) $('localDraftStatus').textContent = 'اتفتح واتساب بنص الطلبية للمشاركة العامة — اختار المورد من هناك.'; } }); };
 if ($('copyLocalDraft')) {
-  $('copyLocalDraft').onclick = async () => {
+  $('copyLocalDraft').onclick = () => {
     if (lastDraftObj && blockIfStale(lastDraftObj)) return;
-    try {
-      await navigator.clipboard.writeText(lastDraftObj ? draftText(lastDraftObj, { noPrices: !waWithPrices() }) : lastDraftText); window.__lastCopy = lastDraftObj ? draftText(lastDraftObj, { noPrices: !waWithPrices() }) : lastDraftText;
-      if ($('localDraftStatus')) $('localDraftStatus').textContent = 'تم نسخ القائمة بنجاح.';
-    } catch {
-      if ($('localDraftStatus')) $('localDraftStatus').textContent = 'النسخ غير متاح في المتصفح الحالي.';
-    }
+    msgPreview({ kind: 'copy', build: np => lastDraftObj ? draftText(lastDraftObj, { noPrices: np }) : lastDraftText, done: ok => { if ($('localDraftStatus')) $('localDraftStatus').textContent = ok ? 'تم نسخ القائمة بنجاح.' : 'النسخ غير متاح في المتصفح الحالي.'; } });
   };
 }
 
@@ -3039,8 +3148,8 @@ function moneyHtml(name) {
 function renderSupplierMoney() {
   const box = $('supplierMoney'); if (!box) return;
   let names = [...new Set([...registryNames(), ...Object.values(rawLedger().suppliers || {}).map(x => String(x.name || '').trim())])].filter(Boolean);
-  const I0 = INTEL(), nAll = names.length; if (I0 && I0.isTestSupplier && !I0.showTest()) names = names.filter(n => !I0.isTestSupplier(n)); /* R102 (Nova): test suppliers stay out of the money window unless «إظهار الاختبار» is on */
-  box.innerHTML = `<h3 class="qs-h">حسابات الموردين <small>(من فواتير الاستلام والدفعات)</small></h3>` + testLineHtml(nAll - names.length, 'مورد') + (names.length ? names.map(n => `<div class="sm-row" data-sm="${esc(n)}"><b dir="auto">${esc(n)}</b><div class="sm-vals">${moneyHtml(n)}</div><button type="button" class="secondary sm-btn" data-sm-pay-btn="${esc(n)}"${supMoney(n).has && supMoney(n).bal > 0 ? '' : ' disabled'}>سجّل دفعة</button></div>`).join('') : '<p class="hint">مفيش موردين مسجّلين لسه.</p>');
+  const tbS = testHide(names, 'supplier'); names = tbS.shown; /* R102 (Nova): test suppliers stay out of the money window unless «إظهار الاختبار» is on */
+  box.innerHTML = `<h3 class="qs-h">حسابات الموردين <small>(من فواتير الاستلام والدفعات)</small></h3>` + testLineHtml(tbS.bar, 'مورد') + (names.length ? names.map(n => `<div class="sm-row" data-sm="${esc(n)}"><b dir="auto">${esc(n)}</b><div class="sm-vals">${moneyHtml(n)}</div><button type="button" class="secondary sm-btn" data-sm-pay-btn="${esc(n)}"${supMoney(n).has && supMoney(n).bal > 0 ? '' : ' disabled'}>سجّل دفعة</button></div>`).join('') : '<p class="hint">مفيش موردين مسجّلين لسه.</p>');
 }
 function openSupPay(name) {
   const m = supMoney(name); if (!m.has || !(m.bal > 0)) return;
@@ -3086,7 +3195,7 @@ function basketDraft(k) { /* the lines of ONE supplier's basket as a draft-shape
   const act = items.filter(i => !i.issue && Number(i.qty) > 0 && itemSupplierLabel(i) === k);
   return { savedAt: new Date().toISOString(), orderDiscPct: working.orderDisc, supplier: k === '—' ? '' : k, items: act.map(i => ({ key: i.key, name: i.name, qty: Number(i.qty) || 1, supplier: k, price: itemPriceNumber(i), discPct: Number(i.discPct) || 0, bonus: Number(i.bonus) || 0 })) };
 }
-if ($('localBaskets')) $('localBaskets').addEventListener('click', e => { const b = e.target.closest('[data-lb-wa]'); if (!b) return; const k = b.dataset.lbWa, d = basketDraft(k); shareWhatsApp(draftText(d, { noPrices: !waWithPrices() }).replace('طلبية NOVA Rx', 'طلبية' + (k !== '—' ? ' ' + k : '') + ' — صيدلية السوسي'), k === '—' ? '' : k); });
+if ($('localBaskets')) $('localBaskets').addEventListener('click', e => { const b = e.target.closest('[data-lb-wa]'); if (!b) return; const k = b.dataset.lbWa, d = basketDraft(k); msgPreview({ kind: 'wa', supplier: k === '—' ? '' : k, build: np => draftText(d, { noPrices: np }).replace('طلبية NOVA Rx', 'طلبية' + (k !== '—' ? ' ' + k : '') + ' — صيدلية السوسي') }); });
 function fillSupplierCarts() {
   fillLocalBaskets();
   const groups = groupCart(items), lang = localStorage.getItem('nova-rx-language'), S = window.NovaSupplierStatus;

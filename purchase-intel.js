@@ -155,11 +155,28 @@
   function showTest() { try { return localStorage.getItem(SHOW_KEY) === '1'; } catch (_) { return false; } }
   function setShowTest(on) { try { if (on) localStorage.setItem(SHOW_KEY, '1'); else localStorage.removeItem(SHOW_KEY); } catch (_) { /* no storage */ } }
   function hideTest(list, isT) { var arr = Array.isArray(list) ? list : []; if (showTest()) return { shown: arr, hidden: 0 }; var keep = arr.filter(function (x) { return !isT(x); }); return { shown: keep, hidden: arr.length - keep.length }; }
+  /* R103 (Nova): an exclusion line must name the REAL codes it hides and stay on screen (with a way back) once the switch is ON */
+  function testTok(x, kind) {
+    if (!x) return '';
+    if (kind === 'draft') { var f = [x.by, x.sentBy, x.id].concat(x.poIds || [], x.suppliers || [], [x.supplier], (x.items || []).map(function (l) { return l && l.supplier; })).filter(function (v) { return v && (v === x.id ? testWords(v) : isTestSupplier(v) || testWords(v)); }); return String(f[0] || (x.id || '')); }
+    if (kind === 'supplier') return String(x);
+    if (kind === 'po') return String(x.id || x.supplier || '');
+    if (isTestCode(x.invoice)) return String(x.invoice);
+    if (isTestSupplier(x.supplier)) return String(x.supplier);
+    if (testWords(x.id)) return String(x.id);
+    if (testWords(x.poId)) return String(x.poId);
+    return x.cancelled ? 'ملغية بسبب اختبار' : '';
+  }
+  function testBar(list, kind, isT) { /* {hidden, shown, total, codes, text} — hidden = left out right now, shown = test records on screen, text = «R99-TEST-3، R94-TEST-1 +2» */
+    var arr = Array.isArray(list) ? list : [], on = showTest(), tests = arr.filter(isT), seen = {}, codes = [];
+    tests.forEach(function (x) { var t = testTok(x, kind); if (t && !seen[t]) { seen[t] = 1; codes.push(t); } });
+    return { on: on, total: tests.length, hidden: on ? 0 : tests.length, shown: on ? tests.length : 0, codes: codes, text: codes.slice(0, 4).join('، ') + (codes.length > 4 ? ' +' + (codes.length - 4) : '') };
+  }
   function buysIndex(receipts, opt) { /* opt.cancelledOnly → the CANCELLED invoices only (to say how many were left out); opt.testOnly → the TEST suppliers' live invoices only (same reason) */
     var all = [], co = !!(opt && opt.cancelledOnly), to = !!(opt && opt.testOnly);
     (Array.isArray(receipts) ? receipts : []).forEach(function (r) {
       if (!r || r.pending || !!r.cancelled !== co || !Array.isArray(r.lines)) return;
-      if (!co && isTestSupplier(r.supplier) !== to) return;
+      if (!co && isTestReceipt(r) !== to) return; /* R103 (Nova): a REAL supplier's «R90-TEST-1» invoice is a test record too — it never feeds last purchase, compare or price sources, switch on or off */
       var ts = Date.parse(r.at || r.date || '') || 0, date = r.date || (ts ? new Date(ts).toISOString().slice(0, 10) : '');
       r.lines.forEach(function (l) {
         if (!l) return; var c = num(l.invoiceCost != null ? l.invoiceCost : l.cost); if (c === null || !(c > 0)) return;
@@ -214,6 +231,6 @@
   }
   function waLink(text, phone) { var p = String(phone || '').replace(/[^\d]/g, ''); return 'https://wa.me/' + (p ? p : '') + '?text=' + encodeURIComponent(text); }
 
-  var api = { reconcile: reconcile, setCanon: setCanon, priceDiff: priceDiff, isTestSupplier: isTestSupplier, isTestReceipt: isTestReceipt, isTestDraft: isTestDraft, isTestCode: isTestCode, showTest: showTest, setShowTest: setShowTest, hideTest: hideTest, byPrice: byPrice, displayName: displayName, spellCanonBuild: spellCanonBuild, lskel: lskel, invLabel: invLabel, payable: payable, fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, econText: econText, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
+  var api = { reconcile: reconcile, setCanon: setCanon, priceDiff: priceDiff, isTestSupplier: isTestSupplier, isTestReceipt: isTestReceipt, isTestDraft: isTestDraft, isTestCode: isTestCode, showTest: showTest, setShowTest: setShowTest, hideTest: hideTest, testTok: testTok, testBar: testBar, byPrice: byPrice, displayName: displayName, spellCanonBuild: spellCanonBuild, lskel: lskel, invLabel: invLabel, payable: payable, fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, econText: econText, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NovaPurchaseIntel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

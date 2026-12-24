@@ -16,6 +16,7 @@ await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
 await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
 await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('novaShowTestV1', '1'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
+await page.addInitScript(() => { setInterval(() => { try { const b = document.querySelector('#msgPreviewDlg[open] [data-pv-ok]'); if (b) b.click(); } catch (e) { /* none */ } }, 30); }); /* R103: every copy / WhatsApp now goes through the message preview — the older suites confirm it automatically (the R103 suite reads and confirms it by hand) */
 await page.goto(BASE + 'index.html#sale');
 await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
 await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600);
@@ -204,14 +205,15 @@ await sec(0, 'C1-seed', async () => {
   await rTab('needs'); await sleep(800);
   const T0 = Date.now();
   await seedReceipts([
-    { id: 'R99-A', at: DAY(20), date: DAY(20).slice(0, 10), supplier: 'مورد النور', invoice: 'R99-OLD-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 6, invoiceCost: 6 }] },
-    { id: 'R99-B', at: DAY(1), date: DAY(1).slice(0, 10), supplier: 'مورد الشرق', invoice: 'R99-CX-1', cancelled: { at: DAY(0), by: 'اختبار', ap: 'اختبار', reason: 'اختبار R99' }, lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 4, invoiceCost: 4 }] },
-    { id: 'R99-C', at: DAY(3), date: DAY(3).slice(0, 10), supplier: 'أوميت', invoice: 'R90-CANCEL-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 2, cost: 5, invoiceCost: 5 }] }
+    { id: 'S99-A', at: DAY(20), date: DAY(20).slice(0, 10), supplier: 'مورد النور', invoice: 'S99-OLD-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 6, invoiceCost: 6 }] },
+    { id: 'S99-B', at: DAY(1), date: DAY(1).slice(0, 10), supplier: 'مورد الشرق', invoice: 'S99-CX-1', cancelled: { at: DAY(0), by: 'اختبار', ap: 'اختبار', reason: 'فاتورة غلط' }, lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 4, invoiceCost: 4 }] },
+    { id: 'S99-C', at: DAY(3), date: DAY(3).slice(0, 10), supplier: 'أوميت', invoice: 'R90-CANCEL-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 2, cost: 5, invoiceCost: 5 }] },
+    { id: 'S103-OM', at: DAY(4), date: DAY(4).slice(0, 10), supplier: 'أوميت', invoice: 'INV-OM-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 2, cost: 5, invoiceCost: 5 }] }
   ]);
   await inF(([t0]) => { const AC = window.NovaSupplierAccounts.createSupplierAccounts(localStorage, 'nova.supplierAccounts'); const raw = JSON.parse(localStorage.getItem('nova.supplierAccounts') || 'null') || { suppliers: {} };
     const sid = Object.keys(raw.suppliers || {}).find(k => /أوميت/.test((raw.suppliers[k] || {}).name || '')) || 'r99-omit'; if (!raw.suppliers[sid]) AC.setSupplier(sid, { name: 'أوميت', termDays: 30 });
-    AC.addInvoice({ id: 'R99-C', supplierId: sid, amount: 10, at: t0 - 3 * 864e5, ref: 'R90-CANCEL-1' });
-    AC.addInvoice({ id: 'R99-B', supplierId: sid, amount: 24, at: t0 - 1 * 864e5, ref: 'R99-CX-1' }); }, [T0]);
+    AC.addInvoice({ id: 'S99-C', supplierId: sid, amount: 10, at: t0 - 3 * 864e5, ref: 'R90-CANCEL-1' });
+    AC.addInvoice({ id: 'S99-B', supplierId: sid, amount: 24, at: t0 - 1 * 864e5, ref: 'S99-CX-1' }); }, [T0]);
   await inF(() => location.reload()); await sleep(4500); await rTab('needs'); await sleep(1500);
 });
 await sec(0, 'C1-search', async () => {
@@ -228,10 +230,10 @@ await sec(0, 'C1-search', async () => {
   await rowBtn('كونجيستال 10', '[data-action=compare]'); await sleep(1800); await frShot('r99-1-compare');
   const cmp = await inF(() => { const d = document.getElementById('offers'); return d ? { open: d.open, head: (document.getElementById('offerTitle') || {}).innerText || '', txt: d.innerText.replace(/\s+/g, ' ') } : null; });
   M('compare', (cmp && cmp.txt || '').slice(0, 500));
-  const tbl = ((cmp && cmp.txt) || '').split('موردين تانيين')[0];
+  const tbl = ((cmp && cmp.txt) || '').split(/موردين (?:تانيين|من غير سعر معروف)/)[0];
   atk(0, '1 the comparison heading has no machine code («' + (cmp && cmp.head) + '»)', !!cmp && cmp.open && !/JHCGH/.test(cmp.head) && /كونجيستال 10/.test(cmp.head), JSON.stringify(cmp && cmp.head));
-  atk(0, '1 the comparison table: أوميت 5.00 (cheapest) + مورد النور 6.00; the cancelled-only supplier is NOT in it and nothing says CANCEL', /أوميت/.test(tbl) && /5\.00/.test(tbl) && /مورد النور/.test(tbl) && !/مورد الشرق/.test(tbl) && !/CANCEL/i.test(cmp.txt) && !/4\.00/.test(tbl), tbl);
-  atk(0, '1 (decision a) the cancelled-only supplier appears only under «موردين تانيين (مفيش شراء محفوظ)»', /موردين تانيين \(مفيش شراء محفوظ\)/.test(cmp.txt) && !/بدون شراء محفوظ/.test(cmp.txt), (cmp.txt.split('موردين تانيين')[1] || '').slice(0, 160));
+  atk(0, '1 the comparison table: أوميت 5.00 (cheapest) + مورد النور 6.00; the cancelled-only supplier is NOT in it and nothing says CANCEL', /أوميت/.test(tbl) && /5\.00/.test(tbl) && /مورد النور/.test(tbl) && !/مورد الشرق/.test(tbl) && !/CANCEL/i.test(String(cmp.txt).replace(/⚠[^]*?إظهار الاختبار»?[^.]*\.?/, '')) && !/4\.00/.test(tbl), tbl);
+  atk(0, '1 (decision a) the cancelled-only supplier appears only under «موردين تانيين (مفيش شراء محفوظ)»', /(?:موردين تانيين \(مفيش شراء محفوظ\)|موردين من غير سعر معروف)/.test(cmp.txt) && !/بدون شراء محفوظ/.test(cmp.txt), (cmp.txt.split('موردين تانيين')[1] || '').slice(0, 160));
   await page.keyboard.press('Escape'); await sleep(500); await inF(() => { const d = document.getElementById('offers'); if (d && d.open) d.close(); });
 });
 await sec(0, 'C1-order-text', async () => {
@@ -275,7 +277,7 @@ await sec(6, 'C2-twins', async () => {
   M('receive search twins', JSON.stringify(sr));
   const adv = sr.filter(x => /ادفانس 24|ADVANCE 24/.test(x.n));
   atk(6, '7 the receive search shows ONE row for the spelling twins «ادفانس 24» / «ادفاس 24» (' + adv.length + ')', adv.length === 1, JSON.stringify(sr.map(x => x.n)));
-  atk(6, '7 (decision b) that merged row carries the COMBINED stock (5 + 3 = 8) and a visible note naming the twin', tw.length >= 2 && adv.length === 1 && /الرصيد 8/.test(adv[0].meta) && /الرصيد مجموع \(5 \+ 3\)/.test(adv[0].meta), JSON.stringify(adv));
+  atk(6, '7 (decision b) that merged row carries the COMBINED stock (5 + 3 = 8) and a visible note naming the twin', tw.length >= 2 && adv.length === 1 && /الرصيد 8/.test(adv[0].meta) && /(?:الرصيد مجموع \(5 \+ 3\)|8 = 5 \(.+\) \+ 3 \()/.test(adv[0].meta), JSON.stringify(adv));
   atk(6, '7 no name in the receive search ends with a dot or carries a code', !sr.some(x => /\.\s*$/.test(x.n.trim()) || /JHCGH/.test(x.n)), JSON.stringify(sr.map(x => x.n)));
   atk(4, '5 the price shown in the receive search row is labelled «كتالوج» and the last purchase is labelled «آخر شراء»', sr.length > 0 && sr.every(x => !x.price || /كتالوج/.test(x.price)) && sr.every(x => /آخر شراء|مفيش شراء محفوظ/.test(x.meta)), JSON.stringify(sr.slice(0, 3)));
   await rEv(() => { const s = document.getElementById('rcvScan'); s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true })); });

@@ -17,6 +17,7 @@ await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
 await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
 await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('novaShowTestV1', '1'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
+await page.addInitScript(() => { setInterval(() => { try { const b = document.querySelector('#msgPreviewDlg[open] [data-pv-ok]'); if (b) b.click(); } catch (e) { /* none */ } }, 30); }); /* R103: every copy / WhatsApp now goes through the message preview — the older suites confirm it automatically (the R103 suite reads and confirms it by hand) */
 await page.goto(BASE + 'index.html#sale');
 await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
 await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600);
@@ -358,7 +359,7 @@ await sec(2, 'I3b', async () => {
   await fclick('#closeLocalDraftOk'); await sleep(400);
   /* drafts list: actions + re-edit */
   await fclick('#tileDraftsBtn'); await sleep(800); await frShot('s3-drafts');
-  const dc = await inF(() => ({ n: document.querySelectorAll('.needs-draft-card').length, acts: [...document.querySelectorAll('.needs-draft-card:first-child .needs-draft-acts button')].map(b => b.innerText.trim()), sub: (document.querySelector('.needs-draft-sub') || {}).innerText || '' }));
+  const dc = await inF(() => ({ n: document.querySelectorAll('.needs-draft-card').length, acts: [...document.querySelectorAll('.needs-draft-card .needs-draft-acts button')].map(b => b.innerText.trim()), sub: (document.querySelector('.needs-draft-sub') || {}).innerText || '' }));
   M('draft card', JSON.stringify(dc));
   atk(2, '3d the draft card has افتح وعدّل/اطبع/تصدير/واتساب (or «مشاركة عامة» when no number is saved)/نسخ/حذف, and shows net with before (' + dc.sub.slice(0, 60) + ')', ['افتح وعدّل', 'اطبع', 'تصدير', 'نسخ', 'حذف'].every(x => dc.acts.includes(x)) && dc.acts.some(x => /واتساب|مشاركة عامة/.test(x)) && /صافي 119\.57/.test(dc.sub) && /قبل الخصم 137\.8/.test(dc.sub), JSON.stringify(dc));
   await fclick('#closeDraftsOk'); await sleep(400);
@@ -444,7 +445,7 @@ await sec(4, 'I5b', async () => {
   atk(4, '5c the receive line shows the LAST purchase beside the price: «آخر شراء X ج.م · المورد · التاريخ» (' + (row && row.lb) + ')', !!row && new RegExp('آخر شراء ' + lastP.toFixed(2).replace('.', '\\.') + ' ج\\.م').test(row.lb) && row.lb.includes(SUP), JSON.stringify(row));
   atk(4, '5c the line has خصم % and a damaged/expired/return status next to the price', !!row && row.extra, JSON.stringify(row));
   /* A) PO price 7.77 vs last purchase 5.00 → warning + damaged box with a reason */
-  const inv = 'R97-INV-1'; const dueD = new Date(Date.now() - 40 * 864e5);
+  const inv = 'S97-INV-1'; const dueD = new Date(Date.now() - 40 * 864e5);
   await rType('#rcvInv', inv); await rType('#rcvDue', dmy(dueD)); M('due typed', dmy(dueD) + ' → ' + JSON.stringify(await rEv(() => ['rcvInv', 'rcvDate', 'rcvDue'].map(i => document.getElementById(i).value)))); await frShot('s5-form');
   await rType('#rcvLines .rcv-line [data-f=qty]', String(ord - 1)); await rType('#rcvLines .rcv-line [data-f=cost]', typed);
   await rType('#rcvLines .rcv-line [data-f=exp]', '12/28'); await rType('#rcvLines .rcv-line [data-f=lot]', 'C97');
@@ -484,7 +485,7 @@ await sec(4, 'I5b', async () => {
   atk(4, '5f re-opening the partial order pre-fills only the REMAINING boxes (' + ex.qty + ')', ex && Number(ex.qty) === ln.q - ln.r, JSON.stringify(ex));
   /* B) the rest, with a 10% discount: net price = list × 0.9; the last purchase is now receipt A (the typed price), so a list price 4% above it nets 6% below = no deviation */
   listB = Math.round(Number(typed) * 1.04 * 100) / 100; lastP = Number(typed);
-  await rType('#rcvInv', 'R97-INV-2'); await rType('#rcvLines .rcv-line [data-f=cost]', String(listB)); await rType('#rcvLines .rcv-line [data-f=disc]', '10');
+  await rType('#rcvInv', 'S97-INV-2'); await rType('#rcvLines .rcv-line [data-f=cost]', String(listB)); await rType('#rcvLines .rcv-line [data-f=disc]', '10');
   await rType('#rcvLines .rcv-line [data-f=exp]', '12/28'); await rType('#rcvLines .rcv-line [data-f=lot]', 'C97B');
   const tot = await rEv(() => ({ lt: (document.querySelector('#rcvLines .rcv-line [data-lt]') || {}).innerText || '', all: (document.getElementById('rcvTotal') || document.querySelector('.rcv-side') || {}).innerText || '' }));
   M('line total with discount', JSON.stringify(tot));
@@ -493,7 +494,7 @@ await sec(4, 'I5b', async () => {
   await rcl4('#rcvOk'); await sleep(1200); const d3 = await rDlg(); M('dlg B', d3.slice(0, 160));
   atk(4, '5g no deviation warning when the NET price (' + netB + ') is within 10% of the last purchase (' + lastP + ')', !/سعر مختلف/.test(d3) && /استلم|الفاتورة/.test(d3), d3.slice(0, 200));
   await rDlgBtn('استلم'); await sleep(900); await approve('هاني'); await sleep(2800);
-  const rb = (await rcpts()).find(r => r.invoice === 'R97-INV-2'); M('receipt B', JSON.stringify(rb && rb.lines.map(l => ({ q: l.qty, ic: l.invoiceCost, c: l.cost, dp: l.discPct, lc: l.listCost }))));
+  const rb = (await rcpts()).find(r => r.invoice === 'S97-INV-2'); M('receipt B', JSON.stringify(rb && rb.lines.map(l => ({ q: l.qty, ic: l.invoiceCost, c: l.cost, dp: l.discPct, lc: l.listCost }))));
   atk(4, '5g the saved line stores the discount, the list price and the net cost (10% · list → net)', !!rb && rb.lines[0].discPct === 10 && rb.lines[0].listCost === listB && Math.abs((rb.lines[0].invoiceCost != null ? rb.lines[0].invoiceCost : rb.lines[0].cost) - netB) < 1e-9 && !rb.priceDev, JSON.stringify(rb && rb.lines[0]));
   const po2 = await poOf(/كونج(ي)?ستال/);
   atk(4, '5f the second receipt completes the order: «' + (po2 ? po2.st : '?') + '»', !!po2 && po2.st === 'received', JSON.stringify(po2));
@@ -504,8 +505,8 @@ await sec(5, 'I6', async () => {
   await fclick('#inlineSupplierBtn'); await sleep(1500); await frShot('s6-suppliers');
   const rowTxt = await inF((arg) => { const r = [...document.querySelectorAll('#supplierMoney .sm-row')].find(x => x.querySelector('b').innerText.trim() === arg); return r ? r.innerText.replace(/\s+/g, ' ') : ''; }, SUP);
   M(SUP + ' money row', rowTxt);
-  atk(5, '6a each supplier shows balance, last invoice, last payment (' + rowTxt.slice(0, 120) + ')', /الرصيد/.test(rowTxt) && /آخر فاتورة R97-INV-2/.test(rowTxt) && /آخر دفعة|مفيش دفعات/.test(rowTxt), rowTxt);
-  const expBal = Math.round((((await rcpts()).filter(r => r.supplier === SUP && /^R97-INV/.test(r.invoice)).reduce((a, r) => a + r.lines.reduce((s, l) => s + (l.paidQty != null ? l.paidQty : l.qty) * (l.invoiceCost != null ? l.invoiceCost : l.cost), 0), 0)) * 100)) / 100;
+  atk(5, '6a each supplier shows balance, last invoice, last payment (' + rowTxt.slice(0, 120) + ')', /الرصيد/.test(rowTxt) && /آخر فاتورة S97-INV-2/.test(rowTxt) && /آخر دفعة|مفيش دفعات/.test(rowTxt), rowTxt);
+  const expBal = Math.round((((await rcpts()).filter(r => r.supplier === SUP && /^S97-INV/.test(r.invoice)).reduce((a, r) => a + r.lines.reduce((s, l) => s + (l.paidQty != null ? l.paidQty : l.qty) * (l.invoiceCost != null ? l.invoiceCost : l.cost), 0), 0)) * 100)) / 100;
   M('expected balance', expBal);
   atk(5, '6a the balance equals the receive invoices recorded (' + expBal + ' ج.م)', new RegExp('الرصيد ' + String(expBal).replace('.', '\\.')).test(rowTxt.replace(/٫/g, '.')) || rowTxt.includes(String(expBal)), rowTxt);
   atk(5, '6b the 40-day-old due date shows as LATE in the aging line (متأخر X ج.م)', /متأخر [\d.]+ ج\.م/.test(rowTxt), rowTxt);
@@ -533,7 +534,7 @@ await sec(5, 'I6', async () => {
   await fclick('#settingsClose').catch(() => {}); await inF(() => { const d = document.getElementById('settings'); if (d && d.open) d.close(); });
   /* due-date + aging in the purchase invoice dialog; reorder / return / print / export from it */
   await rTab('history'); await sleep(900);
-  const pos = await inF(() => { const c = [...document.querySelectorAll('.pur-hist-card')].find(x => x.innerText.includes('R97-INV-1')); if (!c) return null; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const pos = await inF(() => { const c = [...document.querySelectorAll('.pur-hist-card')].find(x => x.innerText.includes('S97-INV-1')); if (!c) return null; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   if (!pos) throw new Error('invoice card not found'); const fo = await frOff(); await page.mouse.click(fo[0] + pos[0], fo[1] + pos[1]); await sleep(1000); await frShot('s6-invoice');
   const dd = await inF(() => ({ due: (document.querySelector('[data-pur-hist-due]') || {}).innerText || '', btns: [...document.querySelectorAll('#purHistoryDetailOverlay .pur-hist-dlg-foot button')].map(b => b.innerText.trim()), h: [...document.querySelectorAll('#purHistoryDetailOverlay .pur-hist-acts button')].map(b => Math.round(b.getBoundingClientRect().height)) }));
   M('invoice dialog', JSON.stringify(dd));
@@ -543,7 +544,7 @@ await sec(5, 'I6', async () => {
   /* print + export from the invoice */
   await fclick('[data-pur-hist-print]'); await sleep(700);
   const pr = await inF(() => window.__lastPrintHtml || ''); await fclick('#purPrintPreview [data-ppv=close]'); await sleep(400);
-  atk(5, '6e print builds the invoice page (items, discount, defect line is in the history) with the total', /فاتورة R97-INV-1/.test(pr) && /كونج(ي)?ستال/.test(pr) && /الإجمالي/.test(pr), pr.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200));
+  atk(5, '6e print builds the invoice page (items, discount, defect line is in the history) with the total', /فاتورة S97-INV-1/.test(pr) && /كونج(ي)?ستال/.test(pr) && /الإجمالي/.test(pr), pr.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200));
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), fclick('[data-pur-hist-export]')]);
   const csv = dl ? fsm.readFileSync(await dl.path(), 'utf8') : '';
   M('invoice export', (dl ? dl.suggestedFilename() : 'none') + ' · ' + csv.replace(/\r?\n/g, ' | ').slice(0, 260));

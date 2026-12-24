@@ -1196,7 +1196,14 @@ function pkVal() { var i = $('uxCustPick'); return i ? i.value : ''; }
 d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true);
 setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-d.documentElement.setAttribute('data-nx-build', 'fb102r1218');
+d.documentElement.setAttribute('data-nx-build', 'fb103r1218');
+
+(function () {
+if (window.parent !== window || window.__nxStale) return; window.__nxStale = 1;
+function bar() { if (d.getElementById('novaUpdBar')) return; var b = d.createElement('div'); b.id = 'novaUpdBar'; b.setAttribute('role', 'alert'); b.setAttribute('data-nx-stale', '1'); b.style.cssText = 'left:50%;right:auto;bottom:auto;top:54px;transform:translateX(-50%);border:2px solid #b45309;background:#fff7e6;max-width:92vw'; b.innerHTML = '<span>⚠ الشاشة دي شغالة على نسخة أقدم — فيه نسخة أحدث جاهزة</span><button type="button">حدّث دلوقتي</button>'; b.querySelector('button').addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; location.reload(); }); (d.body || d.documentElement).appendChild(b); }
+function stale() { if (d.getElementById('novaUpdBar')) return; try { fetch('/index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) { var cur = d.documentElement.innerHTML; if ((h.match(/\/assets\/app-[^"']+/g) || []).some(function (u) { return cur.indexOf(u) < 0; })) bar(); }).catch(function () {}); } catch (e) { } }
+setTimeout(stale, 2500); d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible') stale(); }); window.__nxStaleCheck = stale;
+})();
 (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
 d.addEventListener('click', function (e) {
 var b = e.target && e.target.closest && e.target.closest('.ux-cpick-newc'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();

@@ -16,6 +16,7 @@ await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
 await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
 await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('novaShowTestV1', '1'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
+await page.addInitScript(() => { setInterval(() => { try { const b = document.querySelector('#msgPreviewDlg[open] [data-pv-ok]'); if (b) b.click(); } catch (e) { /* none */ } }, 30); }); /* R103: every copy / WhatsApp now goes through the message preview — the older suites confirm it automatically (the R103 suite reads and confirms it by hand) */
 await page.goto(BASE + 'index.html#sale');
 await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
 await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600);
@@ -167,7 +168,7 @@ await page.mouse.click(nv0[0], nv0[1]); await sleep(3500); await approve('هان
 let fr = purFrame();
 const frOff = () => ev(`const f=[...document.querySelectorAll('iframe')].find(x=>/purchases/.test(x.src)); const r=f.getBoundingClientRect(); return [r.left,r.top]`);
 const inF = async (js, arg) => (fr = purFrame()).evaluate(js, arg);
-const frm = async sel => { const o = await frOff(); const r = await inF(s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; e.scrollIntoView({ block: 'nearest' }); const q = e.getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }, sel); return r && [o[0] + r[0], o[1] + r[1], r[2], r[3]]; };
+const frm = async sel => { const o = await frOff(); const r0 = await inF(s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; e.scrollIntoView({ block: 'nearest' }); return 1; }, sel); if (!r0) return null; await sleep(450); /* R103: the drafts window scrolls smoothly — measure after it settled */ const r = await inF(s => { const e = document.querySelector(s); if (!e) return null; const q = e.getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }, sel); return r && [o[0] + r[0], o[1] + r[1], r[2], r[3]]; };
 const fclick = async sel => { const r = await frm(sel); if (!r) return false; await page.mouse.click(r[0] + r[2] / 2, r[1] + r[3] / 2); return true; };
 const rowsN = () => inF(() => document.querySelectorAll('#rows tr[data-key]').length);
 const typeSearch = async q => { await fclick('#needsSearchInput'); await inF(() => { const i = document.getElementById('needsSearchInput'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); }); await page.keyboard.type(q, { delay: 25 }); await sleep(900); };
@@ -195,7 +196,7 @@ const rSelect = async (sel, val) => { await rFrame().locator(sel).selectOption(v
 const rEv = (fn, arg) => rFrame().evaluate(fn, arg);
 /* ===== item 1: every button has a visible result (drafts window close x3, open-and-edit, print preview, exports) ===== */
 await sec(0, 'I1', async () => {
-  await seedReceipts([{ id: 'R98-1', at: DAY(5), date: DAY(5).slice(0, 10), supplier: 'أوميت', invoice: 'R98-INV-1', lines: [{ name: 'بانادول ادفانس 24حبة', key: '6221073001', qty: 4, cost: 40, invoiceCost: 40 }, { name: 'كونجستال شراب 20حبة', qty: 4, cost: 5, invoiceCost: 5 }] }]);
+  await seedReceipts([{ id: 'R98-1', at: DAY(5), date: DAY(5).slice(0, 10), supplier: 'أوميت', invoice: 'S98-INV-1', lines: [{ name: 'بانادول ادفانس 24حبة', key: '6221073001', qty: 4, cost: 40, invoiceCost: 40 }, { name: 'كونجستال شراب 20حبة', qty: 4, cost: 5, invoiceCost: 5 }] }]);
   await addFirst('بانادول ادفانس 24'); await addFirst('كونجستال');
   await keepOnly('بانادول ادفانس 24|كونجستال');
   await fclick('#prepareOrderBtn'); await sleep(1500);
@@ -263,16 +264,16 @@ await sec(0, 'I1', async () => {
 await sec(0, 'I1b', async () => {
   /* 1e: the purchase-invoice dialog: print preview + export with a visible result */
   await rTab('history'); await sleep(900);
-  const pos = await inF(() => { const c = [...document.querySelectorAll('.pur-hist-card')].find(x => x.innerText.includes('R98-INV-1')); if (!c) return null; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  const pos = await inF(() => { const c = [...document.querySelectorAll('.pur-hist-card')].find(x => x.innerText.includes('S98-INV-1')); if (!c) return null; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   if (!pos) throw new Error('invoice card not found'); const fo = await frOff(); await page.mouse.click(fo[0] + pos[0], fo[1] + pos[1]); await sleep(1000);
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), fclick('[data-pur-hist-export]')]); await sleep(500); await frShot('r98-1e-export');
   const ex = await inF(() => { const e = document.getElementById('purVisSay'), b = document.querySelector('[data-pur-hist-export]'); const r = e && e.getBoundingClientRect(); return { say: e ? e.innerText : '', vis: !!r && r.top >= 0 && r.height > 20, btn: b ? b.innerText : '', done: !!(b && b.classList.contains('done')) }; });
   M('invoice export', JSON.stringify(ex) + ' ' + (dl ? dl.suggestedFilename() : 'no download'));
-  atk(0, '1e invoice «تصدير»: the file downloads and the screen says «✓ اتصدّرت الفاتورة … ملف …csv» (the button turns green «اتصدّرت»)', !!dl && /\.csv$/.test(dl.suggestedFilename()) && /✓ اتصدّرت الفاتورة R98-INV-1/.test(ex.say) && ex.vis && /اتصدّرت/.test(ex.btn) && ex.done, JSON.stringify(ex));
+  atk(0, '1e invoice «تصدير»: the file downloads and the screen says «✓ اتصدّرت الفاتورة … ملف …csv» (the button turns green «اتصدّرت»)', !!dl && /\.csv$/.test(dl.suggestedFilename()) && /✓ اتصدّرت الفاتورة S98-INV-1/.test(ex.say) && ex.vis && /اتصدّرت/.test(ex.btn) && ex.done, JSON.stringify(ex));
   await fclick('[data-pur-hist-print]'); await sleep(900); await frShot('r98-1e-print');
   const pv = await inF(() => { const d = document.getElementById('purPrintPreview'); if (!d) return null; const r = d.getBoundingClientRect(); let body = ''; try { body = d.querySelector('iframe').contentDocument.body.innerText.replace(/\s+/g, ' '); } catch (e) {} return { open: d.open, vis: r.top >= 0 && r.bottom <= innerHeight, body: body.slice(0, 120) }; });
   M('invoice print preview', JSON.stringify(pv));
-  atk(0, '1e invoice «طباعة» opens a visible preview with the invoice lines', !!pv && pv.open && pv.vis && /R98-INV-1/.test(pv.body) && /كونج(ي)?ستال/.test(pv.body), JSON.stringify(pv));
+  atk(0, '1e invoice «طباعة» opens a visible preview with the invoice lines', !!pv && pv.open && pv.vis && /S98-INV-1/.test(pv.body) && /كونج(ي)?ستال/.test(pv.body), JSON.stringify(pv));
   await fclick('#purPrintPreview [data-ppv=close]'); await sleep(400);
   const pc = await inF(() => !!document.getElementById('purPrintPreview'));
   atk(0, '1e the preview closes with «إغلاق»', !pc, String(pc));
@@ -282,7 +283,7 @@ const resetOrder = async () => { await ev(`for (const k of Object.keys(localStor
 const injectCat = items => inF(a => { window.NOVA_NEEDS_CATALOG = a; return 1; }, items);
 await sec(1, 'I2', async () => {
   await resetOrder();
-  await seedReceipts([{ id: 'R98-2', at: DAY(5), date: DAY(5).slice(0, 10), supplier: 'أوميت', invoice: 'R98-INV-2', lines: [{ name: 'بانادول ادفانس 24حبة', key: '6221073001', qty: 4, cost: 40, invoiceCost: 40 }] }]);
+  await seedReceipts([{ id: 'R98-2', at: DAY(5), date: DAY(5).slice(0, 10), supplier: 'أوميت', invoice: 'S98-INV-2', lines: [{ name: 'بانادول ادفانس 24حبة', key: '6221073001', qty: 4, cost: 40, invoiceCost: 40 }] }]);
   await injectCat([
     { code: 'R98T1', name: 'بانادول ادفاس 24حبة', stock: 0 }, { code: 'R98T2', name: 'بانادول ادفانس 24 حبة', stock: 0 },
     { code: 'R98T3', name: 'كونجيستال20حبة', stock: 0 }, { code: 'R98T4', name: 'كونجيستال 10 حبة (JHCGHTYHRH)', stock: 0 }, { code: 'R98T5', name: 'فيتامونت سيدات 15كبسول', stock: 0 } ]);
@@ -314,7 +315,7 @@ await sec(1, 'I2', async () => {
 
 await sec(2, 'I3', async () => {
   await resetOrder();
-  await seedReceipts([{ id: 'R98-3', at: DAY(5), date: DAY(5).slice(0, 10), supplier: 'أوميت', invoice: 'R98-INV-3', lines: [{ name: 'بانادول ادفانس 24حبة', key: '6221073001', qty: 4, cost: 40, invoiceCost: 40 }, { name: 'كونجيستال 20حبة', key: 'R98K2', qty: 4, cost: 50, invoiceCost: 50 }] }]);
+  await seedReceipts([{ id: 'R98-3', at: DAY(5), date: DAY(5).slice(0, 10), supplier: 'أوميت', invoice: 'S98-INV-3', lines: [{ name: 'بانادول ادفانس 24حبة', key: '6221073001', qty: 4, cost: 40, invoiceCost: 40 }, { name: 'كونجيستال 20حبة', key: 'R98K2', qty: 4, cost: 50, invoiceCost: 50 }] }]);
   await addFirst('بانادول ادفانس 24'); await addFirst('كونجيستال 20');
   await keepOnly('بانادول ادفانس 24|كونجيستال');
   const typeEcon = async (nm, sel, val) => { const c = await inF(([n, s]) => { const tr = [...document.querySelectorAll('#rows tr[data-key]')].find(t => t.innerText.includes(n)); const b = tr && tr.querySelector(s); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [nm, sel]); if (!c) return false; const o = await frOff(); await page.mouse.click(o[0] + c[0], o[1] + c[1]); await page.keyboard.press('Control+a'); await page.keyboard.type(String(val)); await page.keyboard.press('Tab'); await sleep(600); return true; };
@@ -352,9 +353,9 @@ await sec(6, 'I7', async () => {
 const resetAll = async () => { await ev(`for (const k of Object.keys(localStorage)) { if (/^novaPurchaseNeedsWorkingV1$|^novaPurchaseDraftsV1$/.test(k)) localStorage.removeItem(k); } return 1`); await inF(() => location.reload()); await sleep(4000); await approve('هاني').catch(() => {}); await sleep(1500); };
 await resetAll();
 await seedReceipts([
-  { id: 'R-C1', at: DAY(14), date: DAY(14).slice(0, 10), supplier: 'فارما', invoice: 'R98-TEST-OLD1', lines: [{ name: 'كونجستال شراب 20حبة', qty: 12, cost: 6.4, invoiceCost: 6.4 }] },
-  { id: 'R-C2', at: DAY(3), date: DAY(3).slice(0, 10), supplier: 'أوميت', invoice: 'R98-TEST-OLD2', lines: [{ name: 'كونجستال شراب 20حبة', qty: 6, cost: 5, invoiceCost: 5 }] },
-  { id: 'R-CX', at: DAY(1), date: DAY(1).slice(0, 10), supplier: 'الشرق', invoice: 'R98-TEST-CANCELLED', cancelled: { at: DAY(1), by: 'هاني', reason: 'اختبار' }, lines: [{ name: 'كونجستال شراب 20حبة', qty: 5, cost: 99, invoiceCost: 99 }] }
+  { id: 'R-C1', at: DAY(14), date: DAY(14).slice(0, 10), supplier: 'فارما', invoice: 'S98-OLD1', lines: [{ name: 'كونجستال شراب 20حبة', qty: 12, cost: 6.4, invoiceCost: 6.4 }] },
+  { id: 'R-C2', at: DAY(3), date: DAY(3).slice(0, 10), supplier: 'أوميت', invoice: 'S98-OLD2', lines: [{ name: 'كونجستال شراب 20حبة', qty: 6, cost: 5, invoiceCost: 5 }] },
+  { id: 'R-CX', at: DAY(1), date: DAY(1).slice(0, 10), supplier: 'الشرق', invoice: 'S98-CANCELLED', cancelled: { at: DAY(1), by: 'هاني', reason: 'فاتورة غلط' }, lines: [{ name: 'كونجستال شراب 20حبة', qty: 5, cost: 99, invoiceCost: 99 }] }
 ]);
 await ev(`const rs=JSON.parse(localStorage.getItem('nova-rx-receipts-v1')||'[]'); rs.forEach(r=>r.lines.forEach(l=>{ if(/كونجستال/.test(l.name)){ l.key='9970100'; l.code='9970100'; } })); localStorage.setItem('nova-rx-receipts-v1', JSON.stringify(rs)); return 1`);
 await addFirst('كونجستال شراب');
@@ -441,7 +442,7 @@ await sec(5, 'I5b', async () => {
   atk(5, '5c the receive line shows the LAST purchase beside the price: «آخر شراء X ج.م · المورد · التاريخ» (' + (row && row.lb) + ')', !!row && new RegExp('آخر شراء ' + lastP.toFixed(2).replace('.', '\\.') + ' ج\\.م').test(row.lb) && row.lb.includes(SUP), JSON.stringify(row));
   atk(5, '5c the line has خصم % and a damaged/expired/return status next to the price', !!row && row.extra, JSON.stringify(row));
   /* A) PO price 7.77 vs last purchase 5.00 → warning + damaged box with a reason */
-  const inv = 'R98-TEST-INV-1'; const dueD = new Date(Date.now() - 40 * 864e5);
+  const inv = 'S98-INV-A'; const dueD = new Date(Date.now() - 40 * 864e5);
   await rType('#rcvInv', inv); await rType('#rcvDue', dmy(dueD)); M('due typed', dmy(dueD) + ' → ' + JSON.stringify(await rEv(() => ['rcvInv', 'rcvDate', 'rcvDue'].map(i => document.getElementById(i).value)))); await frShot('s5-form');
   await rType('#rcvLines .rcv-line [data-f=qty]', String(ord - 1)); await rType('#rcvLines .rcv-line [data-f=cost]', typed);
   await rType('#rcvLines .rcv-line [data-f=exp]', '12/28'); await rType('#rcvLines .rcv-line [data-f=lot]', 'C98');
@@ -491,7 +492,7 @@ await sec(5, 'I5b', async () => {
   atk(5, '5f re-opening the partial order pre-fills only the REMAINING boxes (' + ex.qty + ')', ex && Number(ex.qty) === ln.q - ln.r, JSON.stringify(ex));
   /* B) the rest, with a 10% discount: net price = list × 0.9; the last purchase is now receipt A (the typed price), so a list price 4% above it nets 6% below = no deviation */
   listB = Math.round(Number(typed) * 1.04 * 100) / 100; lastP = Number(typed);
-  await rType('#rcvInv', 'R98-TEST-INV-2'); await rType('#rcvLines .rcv-line [data-f=cost]', String(listB)); await rType('#rcvLines .rcv-line [data-f=disc]', '10');
+  await rType('#rcvInv', 'S98-INV-B'); await rType('#rcvLines .rcv-line [data-f=cost]', String(listB)); await rType('#rcvLines .rcv-line [data-f=disc]', '10');
   await rType('#rcvLines .rcv-line [data-f=exp]', '12/28'); await rType('#rcvLines .rcv-line [data-f=lot]', 'C98B');
   const tot = await rEv(() => ({ lt: (document.querySelector('#rcvLines .rcv-line [data-lt]') || {}).innerText || '', all: (document.getElementById('rcvTotal') || document.querySelector('.rcv-side') || {}).innerText || '' }));
   M('line total with discount', JSON.stringify(tot));
@@ -500,7 +501,7 @@ await sec(5, 'I5b', async () => {
   await rcl4('#rcvOk'); await sleep(1200); const d3 = await rDlg(); M('dlg B', d3.slice(0, 160));
   atk(5, '5g no deviation warning when the NET price (' + netB + ') is within 10% of the last purchase (' + lastP + ')', !/سعر مختلف/.test(d3) && /استلم|الفاتورة/.test(d3), d3.slice(0, 200));
   await rDlgBtn('استلم'); await sleep(900); await approve('هاني'); await sleep(2800);
-  const rb = (await rcpts()).find(r => r.invoice === 'R98-TEST-INV-2'); M('receipt B', JSON.stringify(rb && rb.lines.map(l => ({ q: l.qty, ic: l.invoiceCost, c: l.cost, dp: l.discPct, lc: l.listCost }))));
+  const rb = (await rcpts()).find(r => r.invoice === 'S98-INV-B'); M('receipt B', JSON.stringify(rb && rb.lines.map(l => ({ q: l.qty, ic: l.invoiceCost, c: l.cost, dp: l.discPct, lc: l.listCost }))));
   atk(5, '5g the saved line stores the discount, the list price and the net cost (10% · list → net)', !!rb && rb.lines[0].discPct === 10 && rb.lines[0].listCost === listB && Math.abs((rb.lines[0].invoiceCost != null ? rb.lines[0].invoiceCost : rb.lines[0].cost) - netB) < 1e-9 && !rb.priceDev, JSON.stringify(rb && rb.lines[0]));
   const po2 = await poOf(/كونج(ي)?ستال/);
   atk(5, '5f the second receipt completes the order: «' + (po2 ? po2.st : '?') + '»', !!po2 && po2.st === 'received', JSON.stringify(po2));
@@ -509,7 +510,7 @@ await sec(5, 'I5b', async () => {
 await sec(4, 'I5x', async () => {
   await rTab('needs'); await sleep(800);
   /* the receipts still hold the CANCELLED invoice (99.00 from الشرق, newest) next to the real ones */
-  const rs0 = await rcpts(); const cx = rs0.find(r => r.invoice === 'R98-TEST-CANCELLED');
+  const rs0 = await rcpts(); const cx = rs0.find(r => r.invoice === 'S98-CANCELLED');
   atk(4, '5a the cancelled invoice (99.00 · الشرق, the NEWEST) is in the store, flagged cancelled', !!cx && !!cx.cancelled, JSON.stringify(cx && { c: cx.cancelled, inv: cx.invoice }));
   await typeSearch('كونجستال شراب'); await sleep(500);
   const dd = await ddRows(); M('search row', JSON.stringify(dd[0]));
@@ -518,8 +519,8 @@ await sec(4, 'I5x', async () => {
   await rowBtn('كونجستال شراب', '[data-action=compare]'); await sleep(1800); await frShot('r98-5a-compare');
   const cmp = await inF(() => { const d = document.getElementById('offers'); return d ? { open: d.open, txt: d.innerText.replace(/\s+/g, ' ') } : null; });
   M('compare dialog', (cmp && cmp.txt || '').slice(0, 400));
-  const tbl = ((cmp && cmp.txt) || '').split('موردين تانيين')[0];
-  atk(4, '5a the compare price table never cites the cancelled invoice (no 99.00, no R98-TEST-CANCELLED, no الشرق price row); a supplier with only a cancelled invoice is listed as «بدون شراء محفوظ»', !!cmp && tbl.length > 80 && /R98-TEST-INV-2/.test(tbl) && !/99(\.00)?\s*ج/.test(cmp.txt) && !/الشرق/.test(tbl) && !/CANCELLED/.test(cmp.txt) && /موردين تانيين[^]*الشرق/.test(cmp.txt), (cmp && cmp.txt || '').slice(0, 600));
+  const tbl = ((cmp && cmp.txt) || '').split(/موردين (?:تانيين|من غير سعر معروف)/)[0];
+  atk(4, '5a the compare price table never cites the cancelled invoice (no 99.00, no S98-CANCELLED, no الشرق price row); a supplier with only a cancelled invoice is listed as «بدون شراء محفوظ»', !!cmp && tbl.length > 80 && /S98-INV-B/.test(tbl) && !/99(\.00)?\s*ج/.test(cmp.txt) && !/الشرق/.test(tbl) && !/CANCELLED/.test(cmp.txt) && /(موردين تانيين|موردين من غير سعر معروف)[^]*الشرق/.test(cmp.txt), (cmp && cmp.txt || '').slice(0, 600));
   await page.keyboard.press('Escape'); await sleep(500); await inF(() => { const d = document.getElementById('offers'); if (d && d.open) d.close(); });
 });
 await sec(4, 'I5y', async () => {

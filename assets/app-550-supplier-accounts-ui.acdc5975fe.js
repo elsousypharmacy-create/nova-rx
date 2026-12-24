@@ -1280,8 +1280,9 @@ const flashHtml = state.flash
          </div>`
 : '';
 
-const sh = suppliers.filter((x) => localStorage.getItem('novaShowTestV1') || !/test|تجريب|[اإأآ]ختبار/i.test(x.name)), nh = suppliers.length - sh.length;
-const bodyHtml = (nh ? `<p class="nsa-muted" data-nsa-testline>⚠ ${nh} ${t('مورد اختبار مستبعد', 'test suppliers hidden')} <button type="button" class="btn btn-secondary" data-nsa-showtest>${t('إظهار الاختبار', 'Show test')}</button></p>` : '') + renderSuppliersTab(acct, sh);
+const isT = (x) => /test|تجريب|[اإأآ]ختبار/i.test(x.name), showT = localStorage.getItem('novaShowTestV1') === '1', tl = suppliers.filter(isT), sh = showT ? suppliers : suppliers.filter((x) => !isT(x)), nh = suppliers.length - sh.length;
+const tcodes = tl.slice(0, 4).map((x) => esc(x.name)).join('، ') + (tl.length > 4 ? ' +' + (tl.length - 4) : '');
+const bodyHtml = (showT ? `<p class="nsa-muted" data-nsa-testline data-nsa-testline-on>✓ ${t('الاختبار ظاهر دلوقتي', 'Test records are shown')} — ${tl.length ? tl.length + ' ' + t('مورد اختبار', 'test suppliers') + ': <b dir="ltr">' + tcodes + '</b>' : t('مفيش موردين اختبار', 'no test suppliers')} <button type="button" class="btn btn-secondary" data-nsa-showtest="0">${t('إخفاء الاختبار', 'Hide test')}</button></p>` : nh ? `<p class="nsa-muted" data-nsa-testline>⚠ ${nh} ${t('مورد اختبار مستبعد', 'test suppliers hidden')}: <b dir="ltr">${tcodes}</b> — ${t('الأرصدة والإجماليات من غيرهم', 'balances and totals exclude them')} <button type="button" class="btn btn-secondary" data-nsa-showtest="1">${t('إظهار الاختبار', 'Show test')}</button></p>` : '') + renderSuppliersTab(acct, sh);
 
 section.innerHTML = `
       <div class="nsa-header">
@@ -1336,7 +1337,7 @@ renderSection();
 return;
 }
 
-if (e.target.closest('[data-nsa-showtest]')) { localStorage.setItem('novaShowTestV1', '1'); renderSection(); return; }
+{ const tb = e.target.closest('[data-nsa-showtest]'); if (tb) { if (tb.getAttribute('data-nsa-showtest') === '0') localStorage.removeItem('novaShowTestV1'); else localStorage.setItem('novaShowTestV1', '1'); try { window.dispatchEvent(new StorageEvent('storage', { key: 'novaShowTestV1' })); } catch (_) { } renderSection(); return; } }
 const actBtn = e.target.closest('[data-nsa-act]');
 if (!actBtn) return;
 

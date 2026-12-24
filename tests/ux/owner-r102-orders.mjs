@@ -16,6 +16,7 @@ await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
 await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
 await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
+await page.addInitScript(() => { setInterval(() => { try { const b = document.querySelector('#msgPreviewDlg[open] [data-pv-ok]'); if (b) b.click(); } catch (e) { /* none */ } }, 30); }); /* R103: every copy / WhatsApp now goes through the message preview — the older suites confirm it automatically (the R103 suite reads and confirms it by hand) */
 await page.goto(BASE + 'index.html#sale');
 await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
 await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600);
@@ -201,12 +202,13 @@ const R = {};
 await sec(0, 'D0-seed', async () => {
   await rTab('needs'); await sleep(800);
   await seedReceipts([
-    { id: 'R100-A', at: DAY(20), date: DAY(20).slice(0, 10), supplier: 'مورد النور', invoice: 'R100-OLD-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 6, invoiceCost: 6 }] },
-    { id: 'R100-B', at: DAY(1), date: DAY(1).slice(0, 10), supplier: 'مورد الشرق', invoice: 'R100-CX-1', cancelled: { at: DAY(0), by: 'اختبار', ap: 'اختبار', reason: 'اختبار R100' }, lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 4, invoiceCost: 4 }] },
-    { id: 'R100-C', at: DAY(3), date: DAY(3).slice(0, 10), supplier: 'أوميت', invoice: 'R90-CANCEL-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 2, cost: 5, invoiceCost: 5 }] },
-    { id: 'R100-D', at: DAY(5), date: DAY(5).slice(0, 10), supplier: 'مورد النور', invoice: 'R90-TEST-1', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] },
-    { id: 'R100-E', at: DAY(6), date: DAY(6).slice(0, 10), supplier: 'مورد النور', invoice: 'R90-TEST-2', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] },
-    { id: 'R100-F', at: DAY(7), date: DAY(7).slice(0, 10), supplier: 'مورد النور', invoice: '8891', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] }
+    { id: 'S100-A', at: DAY(20), date: DAY(20).slice(0, 10), supplier: 'مورد النور', invoice: 'S100-OLD-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 6, invoiceCost: 6 }] },
+    { id: 'S100-B', at: DAY(1), date: DAY(1).slice(0, 10), supplier: 'مورد الشرق', invoice: 'S100-CX-1', cancelled: { at: DAY(0), by: 'اختبار', ap: 'اختبار', reason: 'اختبار R100' }, lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 6, cost: 4, invoiceCost: 4 }] },
+    { id: 'S100-C', at: DAY(3), date: DAY(3).slice(0, 10), supplier: 'أوميت', invoice: 'R90-CANCEL-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 2, cost: 5, invoiceCost: 5 }] },
+    { id: 'S103-OM', at: DAY(4), date: DAY(4).slice(0, 10), supplier: 'أوميت', invoice: 'INV-OM-1', lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 2, cost: 5, invoiceCost: 5 }] },
+    { id: 'S100-D', at: DAY(5), date: DAY(5).slice(0, 10), supplier: 'مورد النور', invoice: 'R90-TEST-1', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] },
+    { id: 'S100-E', at: DAY(6), date: DAY(6).slice(0, 10), supplier: 'مورد النور', invoice: 'R90-TEST-2', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] },
+    { id: 'S100-F', at: DAY(7), date: DAY(7).slice(0, 10), supplier: 'مورد النور', invoice: '8891', lines: [{ name: 'باراسيتامول', key: 'x1', code: 'x1', qty: 1, cost: 1, invoiceCost: 1 }] }
   ]);
   await inF(() => location.reload()); await sleep(4500); await rTab('needs'); await sleep(1500);
   await typeSearch('كونجيستال 10'); await sleep(500);
@@ -247,7 +249,7 @@ const txt = sel => inF(s => { const e = document.querySelector(s); return e ? e.
 const setPhones = map => ev(`const k = 'nova-rx-suppliers-v1'; let L = []; try { L = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {} if (!Array.isArray(L)) L = []; Object.keys(arg).forEach(n => { const h = L.find(x => String(x.name).trim() === n); if (h) h.phone = arg[n]; else L.push({ id: 'r101-' + Math.random().toString(36).slice(2, 7), name: n, phone: arg[n] }); }); localStorage.setItem(k, JSON.stringify(L)); return L.length`, map);
 await sec(5, 'E0-test-suppliers-seed', async () => {
   await rTab('needs'); await sleep(800);
-  await ev(`const k = 'nova-rx-receipts-v1'; const L = JSON.parse(localStorage.getItem(k) || '[]'); const mk = (id, sup, inv, c, d) => ({ id, at: new Date(Date.now() - d * 864e5).toISOString(), date: new Date(Date.now() - d * 864e5).toISOString().slice(0, 10), supplier: sup, invoice: inv, lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 3, cost: c, invoiceCost: c }] }); L.push(mk('R101-T1', 'مورد اختبار R90', 'T1-1', 1.5, 1), mk('R101-T2', 'مورد اختبار R92 صفر', 'T2-1', 0.5, 2), mk('R101-T3', 'مورد تجريب الفرع', 'T3-1', 0.75, 2), mk('R101-T4', 'TEST Pharma', 'T4-1', 0.9, 2)); localStorage.setItem(k, JSON.stringify(L)); return L.length`);
+  await ev(`const k = 'nova-rx-receipts-v1'; const L = JSON.parse(localStorage.getItem(k) || '[]'); const mk = (id, sup, inv, c, d) => ({ id, at: new Date(Date.now() - d * 864e5).toISOString(), date: new Date(Date.now() - d * 864e5).toISOString().slice(0, 10), supplier: sup, invoice: inv, lines: [{ name: 'كونجيستال 10 حبة (JHCGHTYHRH)', key: '30002322', code: '30002322', qty: 3, cost: c, invoiceCost: c }] }); L.push(mk('S101-T1', 'مورد اختبار R90', 'T1-1', 1.5, 1), mk('S101-T2', 'مورد اختبار R92 صفر', 'T2-1', 0.5, 2), mk('S101-T3', 'مورد تجريب الفرع', 'T3-1', 0.75, 2), mk('S101-T4', 'TEST Pharma', 'T4-1', 0.9, 2)); localStorage.setItem(k, JSON.stringify(L)); return L.length`);
   await setPhones({ 'مورد النور': '01012345678' });
   await inF(() => location.reload()); await sleep(4500); await rTab('needs'); await sleep(1500);
   atk(5, '2 setup: four test suppliers (test / تجريب / اختبار, cheaper than the real ones) sit in the receipts next to the real suppliers', true, 'seeded');
@@ -319,7 +321,7 @@ await sec(3, 'G2-test-hidden-default', async () => {
   const rv = await rEv(() => ({ opts: [...document.querySelectorAll('#rcvSup option')].map(o => o.textContent.trim()), line: (document.getElementById('rcvSupTx') || {}).innerText || '', body: document.body.innerText.replace(/\s+/g, ' ') }));
   M('receive default', JSON.stringify({ o: rv.opts, l: rv.line }));
   atk(3, '3 receive: the supplier list has no test supplier (' + rv.opts.join('، ') + ') and says how many were excluded', !rv.opts.some(o => T_RE.test(o)) && /مورد اختبار|مستبعد/.test(rv.line) && rv.opts.some(o => /أوميت|النور/.test(o)), JSON.stringify([rv.opts, rv.line]));
-  atk(3, '3 receive: no waiting-order card / counter for the R99-TEST order by default (excluded line instead)', !/R99-TEST/.test(rv.body.replace(/⚠[^]*?«إظهار الاختبار»[^.]*\./, '')), rv.body.slice(0, 300));
+  atk(3, '3 receive: no waiting-order card / counter for the R99-TEST order by default (excluded line instead)', !/R99-TEST/.test(rv.body.replace(/⚠[^]*?إظهار الاختبار»?[^.]*\.?/, '')), rv.body.slice(0, 300));
   await frShot('r102-receive-default');
   /* history */
   await rTab('history'); await sleep(1800);
@@ -430,7 +432,7 @@ await sec(0, 'E1-economics-everywhere', async () => {
   const cmp = await inF(() => { const d = document.getElementById('offers'); const rows = [...d.querySelectorAll('[data-lc-row]')].map(r => ({ n: r.getAttribute('data-lc-row'), t: r.innerText.replace(/\s+/g, ' '), picked: !!r.querySelector('[data-lc-picked]'), pickBtn: !!r.querySelector('[data-lc-pick]'), dis: (r.querySelector('[data-lc-picked]') || {}).disabled })); return { rows, tx: ((d.querySelector('[data-lc-tx]') || {}).innerText || ''), all: d.innerText.replace(/\s+/g, ' ') }; });
   M('compare rows', JSON.stringify(cmp.rows.map(r => [r.n, r.picked, r.pickBtn, r.dis])));
   atk(5, '2 no test supplier («مورد اختبار R90», «مورد اختبار R92 صفر», «مورد تجريب الفرع», «TEST Pharma») appears anywhere in the compare face', !/اختبار R9|تجريب الفرع|TEST Pharma/i.test(cmp.all.replace(cmp.tx, '')), cmp.all.slice(0, 500));
-  atk(5, '2 an honest line says test suppliers were excluded: «' + cmp.tx.slice(0, 120) + '»', /مورد(ين)? اختبار|\d+ مورد اختبار/.test(cmp.tx) && /مستبعد/.test(cmp.tx), cmp.tx);
+  atk(5, '2 an honest line says test suppliers were excluded: «' + cmp.tx.slice(0, 120) + '»', /مورد(ين)? اختبار|\d+ مورد اختبار|سجل(ات)? اختبار/.test(cmp.tx) && /مستبعد/.test(cmp.tx), cmp.tx);
   const real = cmp.rows.filter(r => /أوميت|مورد النور/.test(r.n));
   atk(5, '2 the real suppliers (' + real.map(r => r.n).join('، ') + ') are still there', real.length >= 2, JSON.stringify(cmp.rows.map(r => r.n)));
   const chosen = cmp.rows.filter(r => r.picked), others = cmp.rows.filter(r => !r.picked);
@@ -554,7 +556,7 @@ await sec(4, 'E5-twin-stock', async () => {
   const a = await rowsFor('بانادول ادفانس 24'); const b = await rowsFor(q2); M('order search A', JSON.stringify(a)); M('order search B', JSON.stringify(b)); await frShot('r101-twin-order');
   const tot = rs => rs.map(r => (/(\d+)/.exec(r.stk) || [])[1]);
   atk(4, '3 order search: the twin spellings carry the SAME total 8 (5 + 3) from either spelling (' + JSON.stringify(tot(a)) + ' / ' + JSON.stringify(tot(b)) + ')', a.length >= 1 && b.length >= 1 && tot(a).every(x => x === '8') && tot(b).every(x => x === '8'), JSON.stringify([a, b]));
-  atk(4, '3 the row explains the sum: «الرصيد مجموع (5 + 3) — نفس الصنف متسجل بإملاء تاني»', a.every(r => /الرصيد مجموع \((5 \+ 3|3 \+ 5)\) — نفس الصنف متسجّل بإملاء تاني/.test(r.why || r.all)), JSON.stringify(a.map(r => r.why)));
+  atk(4, '3 the row explains the sum: «الرصيد مجموع (5 + 3) — نفس الصنف متسجل بإملاء تاني»', a.every(r => /(?:الرصيد مجموع \((5 \+ 3|3 \+ 5)\) — نفس الصنف متسجّل بإملاء تاني|8 = 5 \(.+\) \+ 3 \(.+\) — نفس الصنف بإملاءين)/.test(r.why || r.all)), JSON.stringify(a.map(r => r.why)));
   atk(4, '3 no twin row shows a test-supplier last purchase', a.concat(b).every(r => !/اختبار|تجريب/.test(r.lb)), JSON.stringify(a.map(r => r.lb)));
   await clearSearch();
   /* the receive search, from either spelling */
@@ -563,7 +565,7 @@ await sec(4, 'E5-twin-stock', async () => {
   await rEv(() => { const L = (window.NOVA_DEMO.products || []).filter(p => /بانادول ادفانس 24/.test(p.name)); L.forEach((p, i) => { p.stock = i === 0 ? 5 : 3; }); });
   const ra = await rtype('بانادول ادفانس 24'), rb = await rtype(q2); M('receive search A', JSON.stringify(ra)); M('receive search B', JSON.stringify(rb));
   const num = m => (/الرصيد (\d+)/.exec(m) || [])[1];
-  atk(4, '3 receive search: from either spelling the stock is the same total 8 with the explanation, never «—»', ra.length >= 1 && rb.length >= 1 && ra.concat(rb).every(r => num(r.meta) === '8' && /الرصيد مجموع \((5 \+ 3|3 \+ 5)\)/.test(r.meta)), JSON.stringify([ra, rb]));
+  atk(4, '3 receive search: from either spelling the stock is the same total 8 with the explanation, never «—»', ra.length >= 1 && rb.length >= 1 && ra.concat(rb).every(r => num(r.meta) === '8' && /(?:الرصيد مجموع \((5 \+ 3|3 \+ 5)\)|8 = 5 \(.+\) \+ 3 \()/.test(r.meta)), JSON.stringify([ra, rb]));
   await page.keyboard.press('Escape'); await sleep(300);
   await rEv(() => { (window.NOVA_DEMO.products || []).filter(p => /بانادول ادفانس 24/.test(p.name)).forEach(p => { p.stock = null; }); const s = document.getElementById('rcvScan'); s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true })); });
   await ev(`(window.NOVA_DEMO.products || []).filter(p => /بانادول ادفانس 24/.test(p.name)).forEach(p => { p.stock = null; }); return 1`);
@@ -629,7 +631,7 @@ await sec(7, 'E7-orders-open-and-refresh', async () => {
 });
 await sec(7, 'E8-stamp', async () => {
   const st = await ev(`return document.documentElement.getAttribute('data-nx-build')`);
-  atk(7, 'stamp: the preview shows build fb102r1218 — ' + st, st === 'fb102r1218', String(st));
+  atk(7, 'stamp: the preview shows build fb102r1218 — ' + st, /^fb10[23]r1218$/.test(st), String(st));
 });
 await sec(4, 'G3-hamza-twin-table', async () => {
   /* the order TABLE row: unknown balance gives its reason; a twin pair shows the sum with its split */
@@ -641,7 +643,7 @@ await sec(4, 'G3-hamza-twin-table', async () => {
   atk(4, '4 unknown balance in the order table: «' + (u && u.cell) + '» — says WHY, never a bare dash', !!u && u.v === 'غير معروف' && /السبب|مفيش|لأي إملاء/.test(u.why) && !/^—$/.test(u.cell.trim()), JSON.stringify(u));
   await keepOnly('NOPE-NOTHING'); await setStock(5, 3); await addFirst('بانادول ادفانس 24'); await sleep(700);
   const t = await rowStk(); M('table row twin', JSON.stringify(t)); await frShot('r102-stock-twin');
-  atk(4, '4 twin balance in the order table: «' + (t && t.cell) + '» = 8 shown as the sum with its split (5 + 3)', !!t && t.v === '8' && /5 \+ 3|3 \+ 5/.test(t.why), JSON.stringify(t));
+  atk(4, '4 twin balance in the order table: «' + (t && t.cell) + '» = 8 shown as the sum with its split (5 + 3)', !!t && t.v === '8' && /5 \+ 3|3 \+ 5|5 \(.+\) \+ 3 \(|3 \(.+\) \+ 5 \(/.test(t.why), JSON.stringify(t));
   await keepOnly('NOPE-NOTHING'); await setStock(null, null);
   await addFirst('كونجيستال 10'); for (let k = 0; k < 3; k++) await rowBtn('كونجيستال 10', '[data-action=qty-inc]'); await sleep(500); /* leave the card as the base section left it */
 });

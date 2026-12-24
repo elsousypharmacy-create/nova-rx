@@ -599,9 +599,9 @@
     containerEl.setAttribute('dir', 'rtl');
 
     function render() {
-      var allItems = loadHistoryItems(storage), hidT = 0, XI = root.NovaPurchaseIntel;
-      if (XI && XI.isTestReceipt && !XI.showTest()) { var kept = allItems.filter(function (it) { return !XI.isTestReceipt(it.raw); }); hidT = allItems.length - kept.length; allItems = kept; } /* R102 (Nova): test invoices stay out of the log unless «إظهار الاختبار» is on */
-      var testLine = hidT > 0 ? '<p class="pur-hist-testline" data-hist-testline role="status">⚠ ' + hidT + (hidT === 1 ? ' فاتورة اختبار مستبعدة' : ' فواتير اختبار مستبعدة') + ' (المورد أو الكود فيه test أو تجريب أو اختبار، أو الكود R90-…) <button type="button" class="pur-hist-btn" data-hist-showtest>إظهار الاختبار</button></p>' : '';
+      var allItems = loadHistoryItems(storage), hidT = 0, XI = root.NovaPurchaseIntel, hb = { on: false, total: 0, hidden: 0, shown: 0, codes: [], text: '' };
+      if (XI && XI.isTestReceipt) { hb = XI.testBar(allItems.map(function (it) { return it.raw; }), 'receipt', XI.isTestReceipt); if (!XI.showTest()) { var kept = allItems.filter(function (it) { return !XI.isTestReceipt(it.raw); }); hidT = allItems.length - kept.length; allItems = kept; } } /* R102 (Nova): test invoices stay out of the log unless «إظهار الاختبار» is on; R103: the totals / counters / chips below are computed from what is left (allItems), and the line names the REAL codes */
+      var testLine = hb.on ? '<p class="pur-hist-testline on" data-hist-testline data-hist-testline-on role="status">✓ الاختبار ظاهر دلوقتي — ' + (hb.total ? hb.total + (hb.total === 1 ? ' فاتورة اختبار' : ' فواتير اختبار') + (hb.text ? ': <b dir="ltr">' + hb.text.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b>' : '') : 'مفيش فواتير اختبار هنا') + ' <button type="button" class="pur-hist-btn" data-hist-showtest="0">إخفاء الاختبار</button></p>' : hidT > 0 ? '<p class="pur-hist-testline" data-hist-testline role="status">⚠ ' + hidT + (hidT === 1 ? ' فاتورة اختبار مستبعدة' : ' فواتير اختبار مستبعدة') + (hb.text ? ': <b dir="ltr">' + hb.text.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b>' : '') + ' — الإجماليات والعدادات من غيرها <button type="button" class="pur-hist-btn" data-hist-showtest="1">إظهار الاختبار</button></p>' : '';
       /* R101 (Nova): the chips and the side-rail counters come from ONE set — what the search and the dates leave (never the whole log next to a filtered list) */
       var range0 = periodRange();
       var scope = filterHistoryItems(allItems, state.query, 'all');
@@ -717,7 +717,7 @@
     }
 
     function wireEvents(allItems) {
-      var stb = containerEl.querySelector('[data-hist-showtest]'); if (stb) stb.onclick = function () { try { root.NovaPurchaseIntel.setShowTest(true); } catch (_) { /* no storage */ } try { if (options.onShowTest) options.onShowTest(); } catch (_) { /* shell sync only */ } render(); };
+      var stb = containerEl.querySelector('[data-hist-showtest]'); if (stb) stb.onclick = function () { var on = stb.getAttribute('data-hist-showtest') !== '0'; try { root.NovaPurchaseIntel.setShowTest(on); } catch (_) { /* no storage */ } try { if (options.onShowTest) options.onShowTest(); } catch (_) { /* shell sync only */ } render(); };
       var searchInput = containerEl.querySelector('#purHistorySearch');
       if (searchInput) {
         searchInput.oninput = function (e) {

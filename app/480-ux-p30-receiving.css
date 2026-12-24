@@ -495,3 +495,5 @@ html body .rcv-ov.rcv-inline .rcv-scan #rcvScanSug .nx-hint:not(#nx0):not(#nx1){
 .rcv-testline,.rcv-suptx{margin:8px 0;padding:8px 12px;border-radius:10px;background:rgba(246,196,83,.12);border:1px solid rgba(246,196,83,.4);font-size:14px;font-weight:600;line-height:1.5}
 .rcv-suptx{display:block;margin:6px 0 0;padding:6px 10px;font-size:13.5px}.rcv-suptx[hidden]{display:none}
 .rcv-testline .rcv-btn{margin-inline-start:8px}
+/* R103 (Nova): in the inline rail the hidden-suppliers note lives in the free space UNDER the fixed confirm panel (it used to sit over the date/due fields) */
+html body .rcv-ov.rcv-inline .rcv-side>#rcvSupTx{margin:calc(var(--nx-conf-top,164px) + 32px) 0 0;padding:5px 9px;font-size:12.5px;line-height:1.5}
