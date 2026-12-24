@@ -2917,3 +2917,7 @@ html[data-nx-page=purchases] body .needs-psrc .needs-psrc-d{display:inline-block
   html[data-nx-page=purchases] body .nb-dr li b:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12){white-space:nowrap}
   html[data-nx-page=purchases] body .nb-dr li em:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12){white-space:normal;max-width:92px;line-height:1.25;text-align:start}
 }
+@media (max-height:820px) and (min-width:768px){
+  html[data-nx-page=purchases] body .nb-dr ul li:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12){width:288px}
+  html[data-nx-page=purchases] body .nb-sup .nb-its:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11){max-width:230px}
+}
