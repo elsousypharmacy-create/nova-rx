@@ -118,7 +118,7 @@ ck('buysIndex {cancelledOnly} returns only the cancelled invoice (so the screen 
 const rc = I.reconcile({ ordered: 4, sound: 2, damaged: 1, price: 7, ordPrice: 7.77 });
 ck('reconcile: ordered 4, arrived 3 (2 sound + 1 damaged), remaining 2 (1 not arrived + 1 damaged), owed 21.00, credit −7.00, after 14.00', rc.ordered === 4 && rc.arrived === 3 && rc.missing === 1 && rc.remaining === 2 && rc.owed === 21 && rc.credit === 7 && rc.after === 14, JSON.stringify(rc));
 ck('reconcile text is the one line used everywhere', rc.line === 'اتطلب 4 · وصل 3 (2 سليمة + 1 تالف) · الباقي للاستلام 2 (1 ما وصلش + 1 تالف يتعوّض أو يتخصم)' && rc.money === 'المستحق 21.00 ج.م · إشعار دائن (مسودة) −7.00 · بعد الاعتماد 14.00 ج.م', rc.text);
-ck('reconcile price difference line: «اتطلب 7.77 واستلمت 7.00»; no line when the prices agree', rc.priceDiff === 'اتطلب 7.77 واستلمت 7.00' && I.reconcile({ ordered: 4, sound: 4, price: 7.77, ordPrice: 7.77 }).priceDiff === '');
+ck('reconcile price difference line: «اتطلب 7.77 واستلمت 7.00 — الفاتورة اتحسبت بسعر الاستلام (…)»; no line when the prices agree', rc.priceDiff === 'اتطلب 7.77 واستلمت 7.00 — الفاتورة اتحسبت بسعر الاستلام (أرخص من المطلوب بـ 0.77 ج.م للعلبة)' && I.reconcile({ ordered: 4, sound: 4, price: 7.77, ordPrice: 7.77 }).priceDiff === '');
 ck('reconcile with nothing damaged and everything arrived: remaining 0, no credit line', (() => { const r = I.reconcile({ ordered: 4, sound: 4, damaged: 0, price: 5 }); return r.remaining === 0 && r.credit === 0 && !/إشعار/.test(r.money) && !/\(/.test(r.line.split('الباقي للاستلام')[1] || ''); })());
 ck('reconcile honours explicit owed / credit amounts (invoice totals) over price × boxes', I.reconcile({ ordered: 4, sound: 2, damaged: 1, owed: 22.5, credit: 7.5 }).after === 15);
 
@@ -135,4 +135,12 @@ ck('econText: 4 boxes + 1 bonus, 10% discount → «5 علبة (4 + 1 بونص) 
 ck('econText {prices:false}: quantity and bonus only — no price, discount, net or effective figure', I.econText({ price: 7, qty: 4, discPct: 10, bonus: 1 }, { prices: false }) === '5 علبة (4 + 1 بونص)', I.econText({ price: 7, qty: 4, discPct: 10, bonus: 1 }, { prices: false }));
 ck('econText for a plain line: boxes and the plain total only (3 × 7 = 21.00) — no invented discount or bonus', I.econText({ price: 7, qty: 3 }) === '3 علبة · صافي 21.00 ج.م', I.econText({ price: 7, qty: 3 }));
 
+/* R102: test records (receipts, drafts) are recognised; hidden by default, shown only with the switch */
+ck('isTestReceipt: «R90-CANCEL-1» / test supplier / test cancel reason are test records; a real invoice is not', I.isTestReceipt({ invoice: 'R90-CANCEL-1', supplier: 'أوميت' }) && I.isTestReceipt({ invoice: '8891', supplier: 'مورد اختبار R90' }) && I.isTestReceipt({ invoice: '9', supplier: 'أوميت', cancelled: { reason: 'اختبار R100' } }) && !I.isTestReceipt({ invoice: '8891', supplier: 'مورد النور' }) && !I.isTestReceipt(null));
+ck('isTestDraft: «جهّزها R99-TEST» is a test draft; a real draft is not', I.isTestDraft({ by: 'R99-TEST', supplier: 'مورد R99-TEST' }) && !I.isTestDraft({ by: 'هاني', supplier: 'أوميت', items: [] }));
+{ const mem = {}; globalThis.localStorage = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
+  const L = [{ invoice: 'R90-TEST-1' }, { invoice: '8891' }];
+  const off = I.hideTest(L, I.isTestReceipt); I.setShowTest(true); const on = I.hideTest(L, I.isTestReceipt); I.setShowTest(false);
+  ck('hideTest: switch OFF hides the test record and counts it (1 hidden, 1 shown); switch ON shows both', off.shown.length === 1 && off.hidden === 1 && on.shown.length === 2 && on.hidden === 0 && I.showTest() === false); delete globalThis.localStorage; }
+ck('priceDiff: says what the line means (ordered 7.77, received 7.00 → cheaper by 0.77 per box)', I.priceDiff(7.77, 7) === 'اتطلب 7.77 واستلمت 7.00 — الفاتورة اتحسبت بسعر الاستلام (أرخص من المطلوب بـ 0.77 ج.م للعلبة)' && /أغلى من المطلوب بـ 1\.00/.test(I.priceDiff(6, 7)));
 console.log(fail ? 'FAIL ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);

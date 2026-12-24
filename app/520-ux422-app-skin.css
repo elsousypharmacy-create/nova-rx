@@ -1336,8 +1336,8 @@ html[data-nova-theme=light] body .nova-prod-cards .nova-stock-out:not(#nx0),html
 }
 #novaRepPrint{display:none}
 /* PUR-SHELL: the kept-alive «الطلبيات» frame — hidden but laid out (instant paint), clipped below the app bar */
-#novaPurFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;visibility:hidden;pointer-events:none;clip-path:inset(48px 0 0 0);background:#08090b}
-html.nova-pur-open #novaPurFrame{visibility:visible;pointer-events:auto}html[data-nova-theme=light] #novaPurFrame{background:#f5f5f7}html.nova-pur-open,html.nova-pur-open body{overflow:hidden!important}
+#novaPurFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;visibility:hidden;pointer-events:none;clip-path:inset(48px 0 0 0);background:linear-gradient(#8a96a42e,#8a96a42e) 50% 76px/90% 34px no-repeat,#08090b}
+html.nova-pur-open #novaPurFrame{visibility:visible;pointer-events:auto}html[data-nova-theme=light] #novaPurFrame{background-color:#f5f5f7}html.nova-pur-open,html.nova-pur-open body{overflow:hidden!important}
 html.nova-pur-open body{overflow:hidden}
 /* TOOLS-PAL: the tools icon beside ⚙ and the Ctrl+K window (same look as the sections popovers) */
 html body .nova-nav-row .nova-top-tools>.nova-tab-tools:not(#nx0){position:relative}
@@ -1732,3 +1732,4 @@ html[data-nova-theme=light] .nova-return-overlay [style*="#1f1a0e"],html[data-no
 html[data-nova-theme=light] .nova-return-overlay :is(input,select,textarea){background:#ffffff!important;color:#1d1d1f!important;border:1px solid #c9d1db!important}
 html[data-nova-theme=light] .nova-return-overlay :is(.nova-chip,#novaCancelBox){color:#1d1d1f!important;border-color:#c9d1db!important}
 html[data-nova-theme=light] .nova-return-overlay #novaCancelBox,html[data-nova-theme=light] .nova-return-overlay #novaCancelBox>summary{background:#fff5f5!important;border-color:#f5c2c2!important}
+

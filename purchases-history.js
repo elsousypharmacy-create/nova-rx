@@ -179,7 +179,7 @@
         var gotAll = Number.isFinite(Number(poLine.received)) && Number(poLine.received) > got ? Number(poLine.received) - (matching.reduce(function (s, l) { return s + (Number(l.bonus) || 0); }, 0)) : got;
         var defHere = matching.reduce(function (s, l) { return s + (l.defect ? Math.max(0, Number(l.defect.qty) || 0) : 0); }, 0);
         recO += Number(poLine.qty) || 0; recD += defHere; recS += Number.isFinite(Number(poLine.received)) ? Math.min(Number(poLine.received), Number(poLine.qty) || 0) : Math.max(0, got - defHere);
-        matching.forEach(function (l) { var c9 = Number(l.invoiceCost != null ? l.invoiceCost : l.cost) || 0; if (c9 > 0 && Number(poLine.cost) > 0 && Math.abs(c9 - Number(poLine.cost)) > 0.004) recPds.push((po.lines.length > 1 ? String(l.name || poLine.name || '') + ': ' : '') + 'اتطلب ' + Number(poLine.cost).toFixed(2) + ' واستلمت ' + c9.toFixed(2)); });
+        matching.forEach(function (l) { var c9 = Number(l.invoiceCost != null ? l.invoiceCost : l.cost) || 0; if (c9 > 0 && Number(poLine.cost) > 0 && Math.abs(c9 - Number(poLine.cost)) > 0.004) recPds.push((po.lines.length > 1 ? String(l.name || poLine.name || '') + ': ' : '') + (root.NovaPurchaseIntel && root.NovaPurchaseIntel.priceDiff ? root.NovaPurchaseIntel.priceDiff(poLine.cost, c9) : 'اتطلب ' + Number(poLine.cost).toFixed(2) + ' واستلمت ' + c9.toFixed(2))); });
         if (gotAll < poLine.qty) { poShortage += (poLine.qty - gotAll); hasPoDiff = true; }
         else if (got > poLine.qty) { poExcess += (got - poLine.qty); hasPoDiff = true; }
         if (matching.some(function (l) { return Math.round((Number(l.invoiceCost != null ? l.invoiceCost : l.cost) || 0) * 100) !== Math.round((Number(poLine.cost) || 0) * 100); })) {
@@ -299,17 +299,21 @@
   }
 
   function isCodeQuery(q) { return /^[a-z0-9][a-z0-9_.\/-]*$/i.test(q) && /[0-9-]/.test(q); }
+  function codesOf(item) { var c = [String(item.invoice || ''), String(item.rawInvoice || (item.raw && item.raw.invoice) || ''), String(item.poId || '')]; try { var II = typeof window !== 'undefined' && window.NovaPurchaseIntel; if (II && II.invLabel) c.push(String(II.invLabel(item.invoice))); } catch (_) { /* label only */ } return c.map(function (x) { return x.toLocaleLowerCase(); }); }
+  /* R102 (Nova): a code query is either a FULL match (that invoice only) or a PREFIX search (every code that starts with it) — and the screen says which one it did, with the count */
+  function rawCodesOf(item) { return codesOf(item).slice(0, 3); } /* the codes written on the invoice itself (the 4th, if any, is only the display label) */
+  function codeMatchKind(items, query) { var q = String(query || '').trim().toLocaleLowerCase(); if (!q || !isCodeQuery(q)) return ''; var list = items || []; if (list.some(function (it) { return codesOf(it).indexOf(q) >= 0; })) return 'exact'; return list.some(function (it) { return codesOf(it).some(function (c) { return c.indexOf(q) === 0; }); }) ? 'prefix' : 'none'; }
   function filterHistoryItems(items, query, activeFilter) {
     var q = String(query || '').trim().toLocaleLowerCase();
     var filter = activeFilter || 'all';
+    var kind = codeMatchKind(items, q);
     return (items || []).filter(function (item) {
       if (filter === 'draft' && !item.isDraft) return false;
       if (filter === 'diff' && (!item.hasDiff || item.cancelled)) return false;
       if (q) {
         if (isCodeQuery(q)) { /* R100 (Nova): a query that looks like an invoice CODE (dash / digits, no Arabic, no spaces) matches the code itself or its START only — «R90-CANCEL» never drags in «R90-TEST-1» */
-          var codes = [String(item.invoice || ''), String(item.rawInvoice || (item.raw && item.raw.invoice) || ''), String(item.poId || '')];
-          try { var II = typeof window !== 'undefined' && window.NovaPurchaseIntel; if (II && II.invLabel) codes.push(String(II.invLabel(item.invoice))); } catch (_) { /* label only */ }
-          if (!codes.some(function (c) { return c.toLocaleLowerCase().indexOf(q) === 0; })) return false;
+          var rawHit = kind === 'exact' && (items || []).some(function (it) { return rawCodesOf(it).indexOf(q) >= 0; }), codes = rawHit ? rawCodesOf(item) : codesOf(item);
+          if (kind === 'exact' ? codes.indexOf(q) < 0 : !codes.some(function (c) { return c.indexOf(q) === 0; })) return false;
         } else {
           var hay = (item.invoice + ' ' + item.supplier + ' ' + (item.poId || '')).toLocaleLowerCase();
           if (hay.indexOf(q) === -1) return false;
@@ -595,7 +599,9 @@
     containerEl.setAttribute('dir', 'rtl');
 
     function render() {
-      var allItems = loadHistoryItems(storage);
+      var allItems = loadHistoryItems(storage), hidT = 0, XI = root.NovaPurchaseIntel;
+      if (XI && XI.isTestReceipt && !XI.showTest()) { var kept = allItems.filter(function (it) { return !XI.isTestReceipt(it.raw); }); hidT = allItems.length - kept.length; allItems = kept; } /* R102 (Nova): test invoices stay out of the log unless «إظهار الاختبار» is on */
+      var testLine = hidT > 0 ? '<p class="pur-hist-testline" data-hist-testline role="status">⚠ ' + hidT + (hidT === 1 ? ' فاتورة اختبار مستبعدة' : ' فواتير اختبار مستبعدة') + ' (المورد أو الكود فيه test أو تجريب أو اختبار، أو الكود R90-…) <button type="button" class="pur-hist-btn" data-hist-showtest>إظهار الاختبار</button></p>' : '';
       /* R101 (Nova): the chips and the side-rail counters come from ONE set — what the search and the dates leave (never the whole log next to a filtered list) */
       var range0 = periodRange();
       var scope = filterHistoryItems(allItems, state.query, 'all');
@@ -608,6 +614,9 @@
       if (state.filter === 'diff' && diffCount === 0) state.filter = 'all';
 
       var filtered = filterHistoryItems(allItems, state.query, state.filter);
+      var kindLine = ''; { var ck = codeMatchKind(allItems, state.query), qq = esc(String(state.query || '').trim()), nn = filtered.length;
+        if (ck === 'exact') kindLine = '<p class="pur-hist-kind" data-hist-kind="exact" role="status">مطابقة كاملة لكود الفاتورة «' + qq + '» — ' + (nn === 1 ? 'فاتورة واحدة' : nn + ' فواتير') + '.</p>';
+        else if (ck === 'prefix') kindLine = '<p class="pur-hist-kind" data-hist-kind="prefix" role="status">بحث بالبداية: كل فاتورة كودها بيبدأ بـ «' + qq + '» — ' + (nn === 1 ? 'فاتورة واحدة' : nn + ' فواتير') + ' (مش مطابقة كاملة).</p>'; }
       var range = periodRange();
       if (range) filtered = filtered.filter(function (it) { return it.dateKey && it.dateKey >= range[0] && it.dateKey <= range[1]; });
 
@@ -627,7 +636,7 @@
               '<h2>لسه مفيش فواتير</h2>' +
               '<p>لما تستلم فاتورة من المورد وتتحفظ على الجهاز، هتظهر هنا في سجل الفواتير بالتاريخ والإجمالي والحالة.</p>' +
               '<button type="button" class="pur-hist-btn pur-hist-btn-primary" data-pur-hist-start-receive>استلام فاتورة</button>' +
-            '</div>' +
+            '</div>' + testLine +
           '</section>';
         wireEvents(allItems);
         return;
@@ -684,7 +693,7 @@
               '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>' +
               '<input type="search" id="purHistorySearch" class="pur-hist-search-input" placeholder="ابحث برقم الفاتورة أو المورد…" aria-label="ابحث برقم الفاتورة أو المورد" value="' + esc(state.query) + '">' +
             '</div>' +
-            '</div>' +
+            '</div>' + testLine + kindLine +
             listHtml +
           '</div>' +
           '<aside class="pur-hist-side" aria-label="تصفية وإجماليات">' +
@@ -708,6 +717,7 @@
     }
 
     function wireEvents(allItems) {
+      var stb = containerEl.querySelector('[data-hist-showtest]'); if (stb) stb.onclick = function () { try { root.NovaPurchaseIntel.setShowTest(true); } catch (_) { /* no storage */ } try { if (options.onShowTest) options.onShowTest(); } catch (_) { /* shell sync only */ } render(); };
       var searchInput = containerEl.querySelector('#purHistorySearch');
       if (searchInput) {
         searchInput.oninput = function (e) {

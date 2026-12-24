@@ -1614,11 +1614,11 @@ isOpen: function () { return open; }
 function waiting() { try { var a = JSON.parse(localStorage.getItem('nova.purchase.orders') || '[]'); return Array.isArray(a) && a.some(function (p) { return p && Array.isArray(p.lines) && ['sent', 'accepted', 'partial'].indexOf(p.state) >= 0; }); } catch (er) { return false; } }
 window.novaPurWaiting = waiting;
 nav.addEventListener('click', function (e) {
-if (!open) nav.setAttribute('href', '/purchases' + (waiting() ? '#receive' : ''));
+if (!open) nav.setAttribute('href', '/purchases');
 if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1 || (!wide() && !open)) return;
 e.preventDefault(); e.stopImmediatePropagation();
 if (open) { try { frame.contentWindow.__purShellToggleNav(); } catch (er) {} return; }
-show(waiting() ? '#receive' : '');
+show('');
 }, true);
 var bar = nav.closest('.nova-nav') || nav.parentNode;
 bar.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-page],[data-nav-receive]'); if (t && open) hide(); }, true);

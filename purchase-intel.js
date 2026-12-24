@@ -94,6 +94,10 @@
 
   /* R100 (Nova): ONE reconciliation of a partly received order — the same numbers in the waiting list, the receive review, the invoice details and the print.
      ordered 4 · arrived 3 (2 sound + 1 damaged) · remaining to receive 2 (1 did not arrive + 1 damaged to be replaced or deducted) · owed 21.00 · credit draft −7.00 · after approval 14.00 */
+  function priceDiff(asked, got) { /* R102 (Nova): the order-vs-receipt price line says what it MEANS: which price the invoice used and by how much it differs per box */
+    var a = Number(asked), g = Number(got), d = Math.abs(a - g);
+    return 'اتطلب ' + a.toFixed(2) + ' واستلمت ' + g.toFixed(2) + ' — الفاتورة اتحسبت بسعر الاستلام (' + (g < a ? 'أرخص' : 'أغلى') + ' من المطلوب بـ ' + d.toFixed(2) + ' ج.م للعلبة)';
+  }
   function reconcile(o) {
     o = o || {}; var n = function (v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; };
     var ordered = n(o.ordered), sound = n(o.sound), dmg = n(o.damaged), price = n(o.price), ordPrice = n(o.ordPrice);
@@ -102,7 +106,7 @@
     var why = [missing ? missing + ' ما وصلش' : '', dmg ? dmg + ' تالف يتعوّض أو يتخصم' : ''].filter(Boolean).join(' + ');
     var line = 'اتطلب ' + ordered + ' · وصل ' + arrived + (dmg ? ' (' + sound + ' سليمة + ' + dmg + ' تالف)' : '') + ' · الباقي للاستلام ' + remaining + (remaining && why ? ' (' + why + ')' : '');
     var money = owed > 0 ? 'المستحق ' + owed.toFixed(2) + ' ج.م' + (credit > 0 ? ' · إشعار دائن (مسودة) −' + credit.toFixed(2) + ' · بعد الاعتماد ' + after.toFixed(2) + ' ج.م' : '') : '';
-    var pd = ordPrice > 0 && price > 0 && Math.abs(ordPrice - price) > 0.004 ? 'اتطلب ' + ordPrice.toFixed(2) + ' واستلمت ' + price.toFixed(2) : '';
+    var pd = ordPrice > 0 && price > 0 && Math.abs(ordPrice - price) > 0.004 ? priceDiff(ordPrice, price) : '';
     return { ordered: ordered, arrived: arrived, sound: sound, damaged: dmg, missing: missing, remaining: remaining, owed: owed, credit: credit, after: after, line: line, money: money, priceDiff: pd, text: line + (money ? ' · ' + money : '') };
   }
 
@@ -141,6 +145,16 @@
 
   /* ---------- local purchase history (saved receipts) ---------- */
   function isTestSupplier(n) { return /test|تجريب|[اإأآ]ختبار/i.test(String(n == null ? '' : n)); } /* R101 (Nova): a name holding test / تجريب / اختبار (any case, any alef) is a test supplier; R100 (Nova): a TEST / «تجريبي» supplier never feeds «last purchase», the compare or «other suppliers» */
+  /* R102 (Nova): test data is hidden from every operational face by default; ONE switch «إظهار الاختبار» (off by default, kept on the device) brings it back so the verification scenarios stay reachable.
+     A test record = a supplier / invoice code / order id / preparer holding test, تجريب or اختبار (any case, any alef), an invoice code shaped R90-… (the named preview scenarios), or a cancel reason holding those words. */
+  function testWords(v) { return /test|تجريب|[اإأآ]ختبار/i.test(String(v == null ? '' : v)); }
+  function isTestCode(c) { c = String(c == null ? '' : c).trim(); return testWords(c) || /^R\d{2,3}-/i.test(c); }
+  function isTestReceipt(r) { return !!r && (isTestSupplier(r.supplier) || isTestCode(r.invoice) || testWords(r.id) || testWords(r.poId) || !!(r.cancelled && testWords(r.cancelled.reason))); }
+  function isTestDraft(d) { return !!d && (testWords(d.by) || testWords(d.sentBy) || isTestSupplier(d.supplier) || (d.suppliers || []).some(isTestSupplier) || (d.items || []).some(function (l) { return !!l && isTestSupplier(l.supplier); }) || (d.poIds || []).some(testWords)); }
+  var SHOW_KEY = 'novaShowTestV1';
+  function showTest() { try { return localStorage.getItem(SHOW_KEY) === '1'; } catch (_) { return false; } }
+  function setShowTest(on) { try { if (on) localStorage.setItem(SHOW_KEY, '1'); else localStorage.removeItem(SHOW_KEY); } catch (_) { /* no storage */ } }
+  function hideTest(list, isT) { var arr = Array.isArray(list) ? list : []; if (showTest()) return { shown: arr, hidden: 0 }; var keep = arr.filter(function (x) { return !isT(x); }); return { shown: keep, hidden: arr.length - keep.length }; }
   function buysIndex(receipts, opt) { /* opt.cancelledOnly → the CANCELLED invoices only (to say how many were left out); opt.testOnly → the TEST suppliers' live invoices only (same reason) */
     var all = [], co = !!(opt && opt.cancelledOnly), to = !!(opt && opt.testOnly);
     (Array.isArray(receipts) ? receipts : []).forEach(function (r) {
@@ -200,6 +214,6 @@
   }
   function waLink(text, phone) { var p = String(phone || '').replace(/[^\d]/g, ''); return 'https://wa.me/' + (p ? p : '') + '?text=' + encodeURIComponent(text); }
 
-  var api = { reconcile: reconcile, setCanon: setCanon, isTestSupplier: isTestSupplier, byPrice: byPrice, displayName: displayName, spellCanonBuild: spellCanonBuild, lskel: lskel, invLabel: invLabel, payable: payable, fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, econText: econText, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
+  var api = { reconcile: reconcile, setCanon: setCanon, priceDiff: priceDiff, isTestSupplier: isTestSupplier, isTestReceipt: isTestReceipt, isTestDraft: isTestDraft, isTestCode: isTestCode, showTest: showTest, setShowTest: setShowTest, hideTest: hideTest, byPrice: byPrice, displayName: displayName, spellCanonBuild: spellCanonBuild, lskel: lskel, invLabel: invLabel, payable: payable, fold: fold, cleanName: cleanName, coreOf: coreOf, ingOfQuery: ingOfQuery, ingLabel: ingLabel, ingOfItem: ingOfItem, strengthOf: strengthOf, groupByStrength: groupByStrength, lev1: lev1, dupMap: dupMap, buysIndex: buysIndex, buysFor: buysFor, bySupplier: bySupplier, cheapest: cheapest, priceGap: priceGap, deviation: deviation, lineNet: lineNet, econText: econText, orderNet: orderNet, agingBuckets: agingBuckets, shareText: shareText, waLink: waLink };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NovaPurchaseIntel = api;
 })(typeof window !== 'undefined' ? window : globalThis);

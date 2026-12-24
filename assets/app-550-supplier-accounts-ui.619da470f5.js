@@ -1280,7 +1280,8 @@ const flashHtml = state.flash
          </div>`
 : '';
 
-const bodyHtml = renderSuppliersTab(acct, suppliers);
+const sh = suppliers.filter((x) => localStorage.getItem('novaShowTestV1') || !/test|تجريب|[اإأآ]ختبار/i.test(x.name)), nh = suppliers.length - sh.length;
+const bodyHtml = (nh ? `<p class="nsa-muted" data-nsa-testline>⚠ ${nh} ${t('مورد اختبار مستبعد', 'test suppliers hidden')} <button type="button" class="btn btn-secondary" data-nsa-showtest>${t('إظهار الاختبار', 'Show test')}</button></p>` : '') + renderSuppliersTab(acct, sh);
 
 section.innerHTML = `
       <div class="nsa-header">
@@ -1335,6 +1336,7 @@ renderSection();
 return;
 }
 
+if (e.target.closest('[data-nsa-showtest]')) { localStorage.setItem('novaShowTestV1', '1'); renderSection(); return; }
 const actBtn = e.target.closest('[data-nsa-act]');
 if (!actBtn) return;
 

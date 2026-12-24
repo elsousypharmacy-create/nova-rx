@@ -490,3 +490,8 @@ html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvInv] input:not(#b0
 /* R101 (Nova): the receive search list is docked to its box in the page flow — the table, totals, confirm and review text move down instead of being covered */
 html body .rcv-ov.rcv-inline .rcv-scan #rcvScanSug.rcv-sug:not(#nx0):not(#nx1):not(#nx2):not(#nx3){position:static!important;inset:auto!important;width:auto!important;margin:6px 0 0!important;max-height:min(340px,38vh)!important;overflow-y:auto;box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:12px}
 html body .rcv-ov.rcv-inline .rcv-scan #rcvScanSug .nx-hint:not(#nx0):not(#nx1){position:sticky;bottom:0}
+
+/* R102: the test-data line under the receive header / supplier list */
+.rcv-testline,.rcv-suptx{margin:8px 0;padding:8px 12px;border-radius:10px;background:rgba(246,196,83,.12);border:1px solid rgba(246,196,83,.4);font-size:14px;font-weight:600;line-height:1.5}
+.rcv-suptx{display:block;margin:6px 0 0;padding:6px 10px;font-size:13.5px}.rcv-suptx[hidden]{display:none}
+.rcv-testline .rcv-btn{margin-inline-start:8px}

@@ -15,7 +15,7 @@ const ctx = await browser.newContext({ viewport: { width: W, height: H }, locale
 await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(new URL(BASE).origin) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort(); });
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
 await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
-await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
+await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('novaShowTestV1', '1'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
 await page.goto(BASE + 'index.html#sale');
 await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
 await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600);
@@ -337,13 +337,13 @@ await sec(5, 'D6-reconcile', async () => {
   const Mn = 'المستحق 21.00 ج.م · إشعار دائن (مسودة) −7.00 · بعد الاعتماد 14.00 ج.م';
   atk(5, '6 the waiting-order card shows ONE reconciliation: «' + (wl.card && wl.card.line) + '»', !!wl.card && wl.card.line === L && wl.card.money === Mn, JSON.stringify(wl.card));
   atk(5, '6 the receive side list shows the SAME line + money (not a different «باقي»)', !!sd && sd.line === L && sd.money === Mn && !/باقي 2 · 1 تالف/.test(sd.all), JSON.stringify(sd));
-  atk(5, '6 the price difference is visible next to it: «اتطلب 7.77 واستلمت 7.00»', !!wl.card && wl.card.pd.includes('اتطلب 7.77 واستلمت 7.00') && !!sd && sd.pd.includes('اتطلب 7.77 واستلمت 7.00'), JSON.stringify([wl.card && wl.card.pd, sd && sd.pd]));
+  atk(5, '6 the price difference is visible next to it: «اتطلب 7.77 واستلمت 7.00»', !!wl.card && wl.card.pd.join(' ').includes('اتطلب 7.77 واستلمت 7.00') && !!sd && sd.pd.join(' ').includes('اتطلب 7.77 واستلمت 7.00'), JSON.stringify([wl.card && wl.card.pd, sd && sd.pd]));
   /* before confirming: open the order, take the remaining boxes at 7.00 → the review block shows the difference */
   await rcl4('.rcv-side-po[data-rcv-po]'); await sleep(1300);
   await rType('#rcvLines [data-f=cost]', '7'); await sleep(700);
   const rv = await rEv(() => { const q = e => (e ? e.innerText.replace(/\s+/g, ' ').trim() : ''); const r = document.querySelector('#rcvReview'); return r ? { line: q(r.querySelector('[data-rec-line]')), money: q(r.querySelector('[data-rec-money]')), pd: [...r.querySelectorAll('[data-rec-pd]')].map(q) } : null; });
   M('review block before confirming', JSON.stringify(rv)); await frShot('r100-6-review');
-  atk(5, '6 BEFORE confirming, the review block carries the reconciliation and «اتطلب 7.77 واستلمت 7.00» («' + (rv && rv.line) + '»)', !!rv && /اتطلب 4/.test(rv.line) && rv.pd.includes('اتطلب 7.77 واستلمت 7.00'), JSON.stringify(rv));
+  atk(5, '6 BEFORE confirming, the review block carries the reconciliation and «اتطلب 7.77 واستلمت 7.00» («' + (rv && rv.line) + '»)', !!rv && /اتطلب 4/.test(rv.line) && rv.pd.join(' ').includes('اتطلب 7.77 واستلمت 7.00'), JSON.stringify(rv));
   await rcl4('.rcv-del'); await sleep(400);
   /* invoice details + print */
   await rTab('history'); await sleep(1500);
@@ -352,7 +352,7 @@ await sec(5, 'D6-reconcile', async () => {
   await inF(() => { const c = [...document.querySelectorAll('.pur-hist-card')].find(x => /R99-TEST-INV-1/.test(x.innerText)); if (c) c.click(); }); await sleep(900);
   const hd = await inF(() => { const q = e => (e ? e.innerText.replace(/\s+/g, ' ').trim() : ''); const r = document.querySelector('[data-hist-rec]'); return r ? { line: q(r.querySelector('[data-hist-rec-line]')), money: q(r.querySelector('[data-hist-rec-money]')), pd: [...r.querySelectorAll('[data-hist-rec-pd]')].map(q) } : null; });
   M('invoice details reconciliation', JSON.stringify(hd)); await frShot('r100-6-details');
-  atk(5, '6 the invoice details show the SAME reconciliation line + money + price difference as the waiting list', !!hd && hd.line === L && hd.money === Mn && hd.pd.includes('اتطلب 7.77 واستلمت 7.00'), JSON.stringify(hd));
+  atk(5, '6 the invoice details show the SAME reconciliation line + money + price difference as the waiting list', !!hd && hd.line === L && hd.money === Mn && hd.pd.join(' ').includes('اتطلب 7.77 واستلمت 7.00'), JSON.stringify(hd));
   await inF(() => { const b = document.querySelector('[data-pur-hist-print]'); if (b) b.click(); }); await sleep(1300);
   const pr = await inF(() => window.__lastPrintHtml || '');
   const body = pr.replace(/<style[\s\S]*?<\/style>/g, '');
@@ -414,7 +414,7 @@ await sec(7, 'D8-invoice-search', async () => {
 });
 await sec(7, 'D9-stamp', async () => {
   const st = await ev(`return document.documentElement.getAttribute('data-nx-build')`);
-  atk(7, 'stamp: the preview shows build ' + st, /^fb10[01]r1218$/.test(st), String(st));
+  atk(7, 'stamp: the preview shows build ' + st, /^fb10[0-2]r1218$/.test(st), String(st));
 });
 console.log('console errors:', JSON.stringify(errors.slice(0, 3)));
 const bad = A.flat().filter(x => !x).length; console.log(bad ? `FAIL ${bad}` : 'ALL PASS ' + A.flat().length); await browser.close(); process.exit(bad ? 1 : 0);

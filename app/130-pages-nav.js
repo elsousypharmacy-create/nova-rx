@@ -1450,9 +1450,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       l.children.length ? l : null, a] };
   }
   var PAGES = {
-    /* RCV-RAIL (2026-12-06): «الطلبيات» gets the same frame as every other page (rail with totals, quiet actions, green
-       primary at the bottom). Its own buttons stay inside .rcv (their click handler is delegated there); the rail buttons
-       only click them. The page re-renders with innerHTML, so layout() rebuilds this rail each time. */
+    /* RCV-RAIL (2026-12-06): «الطلبيات» gets the same frame as every other p */
     receiving: function (v) {
       var root = v.querySelector(':scope > .rcv'); if (!root || root.classList.contains('rcv-ws')) return null;
       var hdr = root.querySelector(':scope > .rcv-head'), ks = root.querySelectorAll(':scope > .rcv-kpis .rcv-kpi');
@@ -1538,8 +1536,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
         shb.addEventListener('click', function () { var t = document.querySelector('.nova-nav .nova-tab[data-page="shift"]'); if (t) t.click(); });
         secs.insertBefore(shb, secs.firstChild);
       }
-      /* SALE-BAR (owner 2026-12-08 «خلي الفواتير والعملاء في الحسابات»): «الفواتير والمرتجعات» and «العملاء والمديونيات» are entries here too
-         (the sale screen's own buttons stay for the old layout); they open the same pages as those buttons, so roles stay theirs. */
+      /* SALE-BAR (owner 2026-12-08 «خلي الفواتير والعملاء في الحسابات»): «الفو */
       [['btnSaleInvoices', 'الفواتير والمرتجعات', 'Invoices & returns'], ['', 'العملاء والمديونيات', 'Customers & debts']].forEach(function (e, i) {
         var src = e[0] ? document.getElementById(e[0]) : null; if (e[0] && !src) return;
         var xb = document.createElement('button'); xb.type = 'button'; xb.className = 'nx-item nx-rep-link'; xb.hidden = !!src && src.hidden;
@@ -1648,15 +1645,15 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     isOpen: function () { return open; }
   };
   // «الطلبيات» in the bar: opens the shell; when it is already open it opens the purchases sections window (طلب / استلام / سجل)
-  // NAV-RCV (stage 2): one receiving screen — «الطلبيات» opens on «استلام» while an order is waiting to be received
+  // R102 (Nova): «الطلبيات» always opens on «طلب»; waiting orders show as a count on «استلام»
   function waiting() { try { var a = JSON.parse(localStorage.getItem('nova.purchase.orders') || '[]'); return Array.isArray(a) && a.some(function (p) { return p && Array.isArray(p.lines) && ['sent', 'accepted', 'partial'].indexOf(p.state) >= 0; }); } catch (er) { return false; } }
   window.novaPurWaiting = waiting;
   nav.addEventListener('click', function (e) {
-    if (!open) nav.setAttribute('href', '/purchases' + (waiting() ? '#receive' : ''));
+    if (!open) nav.setAttribute('href', '/purchases');
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1 || (!wide() && !open)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (open) { try { frame.contentWindow.__purShellToggleNav(); } catch (er) {} return; }
-    show(waiting() ? '#receive' : '');
+    show('');
   }, true);
   // any other app tab closes it (the app's own handler then switches the page)
   var bar = nav.closest('.nova-nav') || nav.parentNode;

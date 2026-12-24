@@ -1,8 +1,4 @@
-/* 605 — UX round 2026-12-12 (owner spec «إصلاح ونعومة بس»). Lazy: app/548 loads it at idle; on the desk sale screen
-   app/600 starts it at once (any lazy app-60x script). No money logic here: it only reshapes what the screens show.
-   Parts: day/shift report preview (moved here from app/130 to keep the eager budget), message lifetime, closed-shift
-   banner on the sale screen, return window −/+ and the refund formula in words, search-result tidying, open-shift
-   wording, shift-close card, invoices entry in the sale menu, page titles. */
+/* 605 — UX round 2026-12-12 (owner spec «إصلاح ونعومة بس»). Lazy: app/54 */
 (function () {
   'use strict';
   if (window.__nx605u) return; window.__nx605u = 1; // own flag: app/602's English block already uses __nx605, and when it ran first this file quit (closed-shift banner missing)
@@ -15,9 +11,7 @@
   function page() { return (d.body && d.body.dataset.activePage) || ''; }
 
   /* ---------- 1. Day / shift report preview ----------
-     Owner 2026-12-11: the ✕, the bottom «إغلاق» and Esc must all close it. The title bar (with a 44×44 ✕) and the
-     button bar stay in view while the report scrolls; Esc is caught on window (before any other key handler); an
-     older preview is closed properly (its key handlers and the page scroll lock go with it). */
+     Owner 2026-12 */
   var repClose = null;
   function discOf(dd) { // UX2 1212: discounts in the period (the shift view has no sale list, so count the open shift's sales here)
     if (dd && dd.disc != null) return dd.disc;
@@ -287,7 +281,7 @@
     });
     var nt = box.querySelector('.nx-unk-note');
     if (unk && box.querySelector('.suggestion-item')) { if (!nt) { nt = d.createElement('div'); nt.className = 'nx-unk-note'; nt.setAttribute('role', 'note'); nt.textContent = T('المخزون والصلاحية هيبانوا بعد الجرد', 'Stock and expiry will show after the stock count'); box.insertBefore(nt, box.firstChild); } } else if (nt) nt.remove();
-    /* Nova 8th verdict: (1) ONE shading per row: when the Arabic name carries the typed word the English line / hidden parts are not shaded again; (2) the «same name, other strength» warning is written ONCE above the list (not on every row) and only for the SAME product name with another concentration — brand siblings (فيتامين دي / فيتامين اي) and sizes / weights never trigger it */
+    /* Nova 8th verdict: (1) ONE shading per row: when the Arabic name carrie */
     var g = {}, any = 0;
     [].forEach.call(box.querySelectorAll('.suggestion-item'), function (it) {
       var w0 = it.querySelector('.ux-lasa'); if (w0) w0.remove();
@@ -570,11 +564,7 @@
     };
     f.__nx = 1; window.novaSaleDone = f;
   }
-  /* owner 1920 test (12-12): after «تأكيد البيع» the card froze the counter (no receipt, no nav, no typing until reload).
-     The sale then opened the browser print window by itself although no printer is set up yet; that window can hold the
-     whole page. With no printer set up the sale no longer opens it: «الإيصال» on the card opens the receipt and its
-     «طباعة». Owner 12-12 16:46: no print window opens by itself, even with a printer marked connected, until we try the real printer. The card gets a written «إغلاق» and
-     leaves as soon as the cashier types or goes to another screen. */
+  /* owner 1920 test (12-12): after «تأكيد البيع» the card froze the counte */
   function doneSafe() {
     var R = window.novaReceipt;
     if (R && R.autoPrint && !R.autoPrint.__nx) {
@@ -615,8 +605,7 @@
     d.addEventListener('beforeinput', function (e) { if (!num(e.target) || !e.data || !RX.test(e.data)) return; e.preventDefault(); d.execCommand('insertText', false, fix(e.data)); }, true);
     d.addEventListener('paste', function (e) { var t = e.target, x = e.clipboardData && e.clipboardData.getData('text'); if (!num(t) || !x || !RX.test(x)) return; e.preventDefault(); d.execCommand('insertText', false, fix(x).replace(/[^\d.\-]/g, '')); }, true);
   })();
-  /* owner hat: an item taken off the invoice before the sale (the ×, qty 0, «مسح الفاتورة») leaves a trace: who, what, how much; counted in the shift / day report.
-     No approval is asked (owner decision CART-DEL-FREE): this only writes it down. A sale, a parked invoice or a resumed one is not a removal. */
+  /* owner hat: an item taken off the invoice before the sale (the ×, qty 0 */
   var VK = 'nova-rx-voids-v1', vPrev = null, vSold = 0, vHolds = -1, vSales = -1;
   window.addEventListener('nova:invoice-completed', function () { vSold = Date.now(); });
   function dLines() { var x = J('nova-rx-active-invoice-v1', null); return x && Array.isArray(x.lines) ? x.lines : []; }
@@ -732,9 +721,7 @@
   }
   setInterval(function () { voidTick(); openInvNote(); suppCard(); phFit(); profitUnknown(); toastHook(); rcptEnsure(); dlvPaint(); rcptPaint(); }, 700);
 
-  /* ---------- Nova committee 2026-12-18 (hat 4, sale screen): the «تم البيع» card closes with a visible button on every width, leaves by itself
-     (at most 4.5 s, even while the mouse rests on it), leaves when the page changes or Esc is pressed, and is never left on the
-     navigation bar or the totals ---------- */
+  /* ---------- Nova committee 2026-12-18 (hat 4, sale screen): the «تم الب */
   var cardCap = 0;
   function cardHide() { var c = $('novaSaleDone'); clearTimeout(cardCap); if (c) { c.__nxP = 1; c.classList.remove('show'); } }
   function cardAvoid(c) {
@@ -764,7 +751,7 @@
     c.style.setProperty('--nx-l', Math.round(cx) + 'px'); c.style.setProperty('--nx-t', Math.round(ty) + 'px'); c.classList.add('nx-near');
   }
   /* Nova 2nd verdict: the success message is centred over the items panel (the app's own rule centres it on the screen plus a rail shift, which at 1024-1180 lands on the pay column) */
-  function undoBand(c) { /* R29 item 4 + R30 item 4: the «اتحذف … · تراجع» toast sits where the success card sits: under the pay column, its right edge on the column's edge, never over the table, confirm or the last-sale receipt; when the success card is there too the toast goes UNDER it (or, when the screen is not tall enough, BESIDE it), always with a clear gap; a toast whose undo died with the sale is removed */
+  function undoBand(c) { /* R29 item 4 + R30 item 4: the «اتحذف … · تراجع» toast sits where the su */
     var u = c.querySelector('#btnUndoToast'), bar = $('nxSaleBar'), tb = d.querySelector('.pos-root .table-container');
     var sl = window.__nxLastSale ? String(window.__nxLastSale.number) : ''; if (!u) c.__nxSale = null; else if (c.__nxSale == null) c.__nxSale = sl; else if (c.__nxSale !== sl) { c.replaceChildren(); c.__nxSale = null; u = null; }
     var on = !!u && live() && !!bar && bar.getClientRects().length > 0 && !!tb && innerWidth >= 1000 && !d.querySelector('.modal-backdrop.active');
@@ -791,7 +778,7 @@
     if (r && r.width > 300 && c.firstElementChild && !d.querySelector('.modal-backdrop.active')) { c.style.setProperty('left', Math.round(r.left + r.width / 2) + 'px', 'important'); c.__nxL = 1; }
     else if (!freeSpot(c) && c.__nxL) { c.style.removeProperty('left'); c.__nxL = 0; }
   }
-  /* R76 (Nova #9): outside the sale screen a toast takes the first corner / edge spot that covers no row, price, field or button (bottom-left, bottom-right, bottom-centre, then the top ones); a message that cannot be placed free goes where it covers least; it never blocks a click (pointer-events none) unless it holds «تراجع» */
+  /* R76 (Nova #9): outside the sale screen a toast takes the first corner */
   function freeSpot(c) {
     var k = c.firstElementChild; if (!k) { if (c.__nxF) { ['left', 'right', 'top', 'bottom', 'transform'].forEach(function (p) { c.style.removeProperty(p); }); c.__nxF = 0; } return false; }
     var w = c.offsetWidth, h = c.offsetHeight; if (!w || !h) return false;
@@ -954,7 +941,7 @@
     var t = n > 0 ? T(n + ' صنف تاني تحت في القايمة دي ↓ مرّر' + (ns ? ' (منهم ' + ns + ' بدائل)' : ''), n + ' more items below in this list ↓ scroll' + (ns ? ' (' + ns + ' of them substitutes)' : '')) : '';
     if (st.textContent !== t) st.textContent = t; if (n <= 0) st.style.setProperty('display', 'none', 'important'); else st.style.removeProperty('display');
   }
-  /* R23 item 6: the result list starts UNDER the invoice lines (they, the total and the confirm button stay uncovered). Under the lines it is fixed to the screen (the sale area clips anything that hangs out of it), its height is what is left of the screen, rows keep their size and a clear «more results» line says when the rest waits below */
+  /* R23 item 6: the result list starts UNDER the invoice lines (they, the */
   var LOWP = ['position', 'top', 'left', 'right', 'inset-inline-start', 'inset-inline-end', 'width'];
   function listLow(b) {
     var rs = d.querySelectorAll('#invoiceTableBody tr[data-id]'); if (b.__nxFx) { LOWP.forEach(function (k) { b.style.removeProperty(k); }); b.__nxFx = 0; }
@@ -1016,7 +1003,7 @@
     inp.value = window.__nxDlvAddr || ''; dlvLabel(); dlvPlace(); if (!window.__nxDlvAddr && !inp.__r22f) { inp.__r22f = 1; inp.focus(); }
   }
   /* R22 items 4 + 6: the discount reason, the other pay methods and the delivery address open BESIDE the pay column (fixed, left of it, level with their trigger), so the total, cash, remaining, delivery and confirm are never covered and nothing in the column moves */
-  /* R23 item 1: a window beside the pay column never hides what is being sold. It sits level with its button, but never above the last invoice line: it drops under the lines (name, quantity and line total stay readable). When the lines leave no room (many items) a fixed summary strip under the window repeats the covered lines. */
+  /* R23 item 1: a window beside the pay column never hides what is being s */
   function headEnd() { var tb = $('invoiceTableBody'), t = tb && tb.closest && tb.closest('table'), q = 0; if (t) [].forEach.call(t.querySelectorAll('thead th'), function (h) { var r = h.getBoundingClientRect(); if (r.height && r.bottom > q) q = r.bottom; }); return q; }
   window.__nxHeadEnd = headEnd;
   function rowsEnd() { var rs = d.querySelectorAll('#invoiceTableBody tr[data-id]'); if (!rs.length) return 0; var b = rs[rs.length - 1].getBoundingClientRect().bottom, tb = $('invoiceTableBody'), host = tb && tb.closest && tb.closest('.table-container'); return host ? Math.min(b, host.getBoundingClientRect().bottom) : b; }
@@ -1033,7 +1020,7 @@
     if (s.__h !== h) { s.__h = h; s.innerHTML = h; }
     s.hidden = false; var st = s.style; st.position = 'fixed'; st.left = (L / z) + 'px'; st.width = W + 'px'; var sh = s.getBoundingClientRect().height; st.top = ((fly.top - 6 - sh) / z) + 'px';
   }
-  function popPlace(pp, z) { /* R30 item 1 (Nova's decision): «طرق تانية» opens right under its own button, as wide as the pay column; all its rows (card / credit / cash wallet / InstaPay / remaining) are whole, no scrolling; it may cover the remaining + delivery blocks but never the cash row, «تأكيد البيع», the lines or the headers */
+  function popPlace(pp, z) { /* R30 item 1 (Nova's decision): «طرق تانية» opens right under its own bu */
     var mb = $('nxPayMore'), cf = $('btnCheckout'); if (!mb || !pp) return;
     var mr = mb.getBoundingClientRect(), row = mb.parentNode.getBoundingClientRect(), st = pp.style, top = mr.bottom + 3 * z;
     ['max-height', 'overflow-y'].forEach(function (k) { st.removeProperty(k); });
@@ -1231,7 +1218,7 @@
     if (!live() || !e.target || !e.target.closest || !d.querySelector('.ux-cpick:not([hidden])')) return; var t = e.target, i = $('uxCustPick'); if (!i || t === i || t.closest('.ux-cpick-list') || t.closest('button,a,[role=button]')) return;
     if (t.closest('.ux-cpick') || t.closest('.search-container')) { e.stopPropagation(); e.preventDefault(); i.focus(); }
   }, true);
-  /* R24 item 1: the customer search is locked until an explicit exit (Esc, attaching a customer, the mode button itself). Losing focus no longer closes it, and anything that lands in the medicine box while it is open (a script, a scanner, a stray focus) is moved into the customer box, so a typed name or number never flips to medicine search */
+  /* R24 item 1: the customer search is locked until an explicit exit (Esc, */
   function pkOpen() { return live() && !!d.querySelector('.ux-cpick:not([hidden])'); }
   d.addEventListener('focusout', function (e) { if (pkOpen() && e.target && e.target.closest && e.target.closest('.ux-cpick')) e.stopPropagation(); }, true);
   d.addEventListener('focusin', function (e) { var t = e.target; if (t && t.id === 'mainSearchInput' && pkOpen()) { var i = $('uxCustPick'); if (i) i.focus({ preventScroll: true }); } }, true);
@@ -1243,7 +1230,7 @@
     var t = e.target; if (!t || !t.closest || !pkOpen() || !t.closest('#searchModeTag')) return;
     cx(); e.preventDefault(); e.stopImmediatePropagation(); if (window.novaRailCustomerPicker) window.novaRailCustomerPicker.close(true);
   }, true);
-  /* R25 item 1: whatever closes the customer search WITHOUT an explicit exit (focus lost, the page rebuilt by a resize, a stray mode change, a panel opening) is undone at once: the search opens again with the text that was typed. Explicit exits: Esc, the mode button, picking / registering a customer, Enter in the box, the remove-customer mark, confirm / hold / new invoice / clear invoice, leaving the sale page. Keys typed while the focus sits on a button or the page body (after «المزيد» or any panel) go into the customer box. */
+  /* R25 item 1: whatever closes the customer search WITHOUT an explicit ex */
   var CL = { on: 0, exit: 0, txt: '', att: null, keep: '', reg: 0, ce: 0 };
   function cx() { CL.exit = Date.now(); }
   d.addEventListener('click', function (e) { var t = e.target; if (t && t.closest && t.closest('#searchModeTag,.ux-cpick-list,#novaCustCardX,#btnCheckout,#holdCurrentInvoice,#btnNewSale,.nova-clear-invoice,#btnHeldInvoices')) cx(); }, true);
@@ -1282,7 +1269,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb101r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb102r1218');
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
   (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } /* R82: the embedded receiving frame has no stamp (it sat on «استلام الفاتورة») */ var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
@@ -1426,7 +1413,7 @@
   side(); w.addEventListener('resize', side); setInterval(tick, 400);
   try { new MutationObserver(function () { fixMissing(); }).observe(d.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) { /* the 400 ms tick repairs it */ }
 })();
-/* R87 (Nova verdict on fb86r1218, receive tab): the search list opens UNDER the last row (never on a cell); the rows fit the width with the whole «حذف» (≥ 44 × 44); the disable-reason names every item missing its expiry / quantity as a button that jumps to that row, and a price warning names the items with no purchase price; all text ≥ 14 px */
+/* R87 (Nova verdict on fb86r1218, receive tab): the search list opens UN */
 (function () {
   var d = document, w = window, $ = function (i) { return d.getElementById(i); };
   if (!d.documentElement.classList.contains('nova-embed') && !/[?&]embed=/.test(w.location.search)) return;
@@ -1500,9 +1487,7 @@
     if (inp) { inp.focus(); if (inp.select) inp.select(); }
   }, true);
   /* the search list: under the last row and the end of the rows, never over a cell; the rows stay clickable */
-  function placeSug() { /* R101 (Nova): the list is DOCKED to the search box, in the page flow (CSS) — never fixed, so it covers no table, total, button or review text */
-    var sug = $('rcvScanSug'); if (sug && sug.style.position) ['position', 'top', 'left', 'width', 'maxHeight', 'overflowY', 'insetInline'].forEach(function (k) { sug.style[k] = ''; });
-  }
+  function placeSug() { if (w.__nxFit) w.__nxFit(); } /* R102: list fits whole rows (500-receiving) */
   function wire() {
     var sug = $('rcvScanSug'); if (!sug || sug.getAttribute('data-r87')) return; sug.setAttribute('data-r87', '1');
     try { new MutationObserver(placeSug).observe(sug, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true }); } catch (e) { /* tick repairs */ }
@@ -1583,7 +1568,7 @@
   setInterval(place, 300);
 })();
 
-/* R89 (Nova verdict on fb88r1218, receive tab): the search list talks Enter like the orders list — «↵ Enter يضيفه» on the highlighted row, a guide line at the bottom, ↑ ↓ move a real highlight, Enter adds the highlighted one; clicking back into the box with text re-opens the list; every text ≥ 14 px; a quiet guide line fills the card under the rows */
+/* R89 (Nova verdict on fb88r1218, receive tab): the search list talks En */
 (function () {
   var d = document, w = window, $ = function (i) { return d.getElementById(i); };
   if (!/[?&]embed=/.test(w.location.search) && !d.documentElement.classList.contains('nova-embed')) return;
@@ -1617,7 +1602,7 @@
     });
     var h = s.querySelector('.nx-hint'); if (!h) { h = d.createElement('div'); h.className = 'nx-hint'; s.appendChild(h); }
     h.textContent = '↑ ↓ للاختيار · Enter يضيفه بكمية 1 · Esc يقفل';
-    var cur = b[act]; if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+    var cur = b[act], ps = act + ':' + b.length + ':' + (cur ? cur.textContent.length : 0); if (cur && cur.scrollIntoView && s.__nxPs !== ps) cur.scrollIntoView({ block: 'nearest' }); s.__nxPs = ps; /* R102: only a NEW highlight scrolls — a mouse-wheel scroll of the list is never snapped back to the first row */
     mine = false;
     if (w.__nxRcvPlace) w.__nxRcvPlace();
   }
@@ -1636,7 +1621,7 @@
   setInterval(function () { wire(); paint(); }, 300);
 })();
 
-/* R90 (owner member, receive tab): before a receipt is confirmed every anomaly is NAMED (huge quantity / bonus, purchase price zero or missing, a selling-price change from → to, no lot, near expiry, a new supplier) in the confirm dialog and in the fresh-approval dialog; the receipt keeps who received it, who approved it and when, and the old selling prices (so a cancel can put them back) */
+/* R90 (owner member, receive tab): before a receipt is confirmed every a */
 (function () {
   'use strict';
   var w = window, d = document;

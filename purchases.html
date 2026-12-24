@@ -339,7 +339,7 @@ html[data-nova-theme=light] body{background:#f5f5f7;color:#1d1d1f}
 var ctrl=window.__purHistoryCtrl=window.mountInvoiceHistory(ph,{onStartReceive:function(){var tr=document.getElementById('tabReceive');if(tr)tr.click();var fr=document.getElementById('receiveFrame');function op(){try{var w=fr&&fr.contentWindow;if(w&&w.novaReceiving&&w.novaReceiving.open)w.novaReceiving.open();}catch(_){}}if(fr&&fr.contentDocument&&fr.contentDocument.readyState==='complete')setTimeout(op,50);else if(fr)fr.addEventListener('load',function(){setTimeout(op,50);},{once:true});}});
 if(th)th.addEventListener('click',function(){ctrl.refresh();});
 window.addEventListener('hashchange',function(){if(location.hash.indexOf('history')!==-1)ctrl.refresh();});
-window.addEventListener('storage',function(e){if(!e.key||e.key==='nova-rx-receipts-v1'||e.key==='nova.purchase.orders')ctrl.refresh();});
+window.addEventListener('storage',function(e){if(!e.key||e.key==='nova-rx-receipts-v1'||e.key==='nova.purchase.orders'||e.key==='novaShowTestV1')ctrl.refresh();});
 })();</script><script>(function(){
 var pn=document.getElementById('panelNeeds'),sb=document.getElementById('needsStateBox');
 /* UX2 1212: no fake «15 ثانية» failure while the read is still running. Only a page that did not start
