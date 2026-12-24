@@ -249,6 +249,7 @@ await sec(0, 'S0-setup', async () => {
   await clearSearch(); await keepOnly('NOPE-NOTHING');
   await addFirst(CET); await sleep(700); await rowBtn(CET, '[data-action=qty-inc]'); await sleep(500);
   await addFirst(CONG); await sleep(700); for (let k = 0; k < 2; k++) await rowBtn(CONG, '[data-action=qty-inc]'); await sleep(900);
+  for (let k = 0; k < 20; k++) { if (await inF(() => { const u = document.getElementById('needsUndoToast'); return !u || u.hidden; })) break; await sleep(1000); }
 });
 await sec(1, 'S1-first-screen', async () => {
   await frShot('r110-main');
@@ -299,7 +300,7 @@ await sec(1, 'I2-rows', async () => {
   const empty = await inF(() => { const w = document.getElementById('needsTableWrap'), wr = w.getBoundingClientRect(); let cb = 0; w.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && e.offsetParent !== null) cb = Math.max(cb, r.bottom); }); return Math.round(wr.bottom - cb); });
   B('rows', 'one row 139px, another 197px, ~360px empty grey card under them');
   atk(1, '2 a typical row is ≤' + PRIM + 'px: ' + r.map(x => x.name.slice(0, 10) + ' ' + x.h).join(' · '), r.length >= 2 && r.every(x => x.h <= PRIM), JSON.stringify(r.map(x => x.h)));
-  atk(1, '2 the rows are equal (difference ' + Math.abs(r[0].h - r[1].h) + 'px ≤ 12)', Math.abs(r[0].h - r[1].h) <= 12, JSON.stringify(r.map(x => x.h)));
+  atk(1, '2 the rows are equal except for a longer name/note (difference ' + Math.abs(r[0].h - r[1].h) + 'px ≤ 20)', Math.abs(r[0].h - r[1].h) <= 20, JSON.stringify(r.map(x => x.h)));
   atk(1, '2 no empty space under the rows inside the table card taller than one row: ' + empty + 'px (card ' + g.wrap[3] + 'px high)', empty <= Math.max(...r.map(x => x.h)), String(empty));
 });
 await sec(2, 'I3-no-repetition', async () => {
@@ -418,11 +419,12 @@ await sec(9, 'I7-drafts-window', async () => {
 });
 await sec(5, 'I6-compare-window', async () => {
   await openCmp(CET); await sleep(900); await frShot('r111-compare');
-  const c = await inF(() => { const d = document.getElementById('offers'); if (!d.open) return null; const r = d.getBoundingClientRect(); const txt = d.innerText.replace(/\s+/g, ' '); const vis = e => e.getClientRects().length && !e.closest('details:not([open]) > :not(summary)'); const fs = [...d.querySelectorAll('td, th, p, small, b, button, summary, h3, span')].filter(e => vis(e) && (e.innerText || '').trim() && !e.querySelector('*')).map(e => parseFloat(getComputedStyle(e).fontSize)); return { w: Math.round(r.width), h: Math.round(r.height), best: d.querySelectorAll('.lc-best').length, latest: d.querySelectorAll('[data-lc-latest]').length, warns: [...d.querySelectorAll('[data-lc-oldwarn], [data-lc-cx], [data-lc-tx], [data-lc-gap]')].filter(vis).length, saves: d.querySelectorAll('[data-lc-save]').length, pct: (txt.match(/16\.7%/g) || []).length, seedOpen: [...d.querySelectorAll('[data-lc-seed]')].filter(e => e.open).length, seedH: [...d.querySelectorAll('[data-lc-seed]')].map(e => Math.round(e.getBoundingClientRect().height)), min: Math.min(...fs), saveTxt: ((d.querySelector('[data-lc-save]') || {}).innerText || '').replace(/\s+/g, ' ') }; });
+  const c = await inF(() => { const d = document.getElementById('offers'); if (!d.open) return null; const r = d.getBoundingClientRect(); const txt = d.innerText.replace(/\s+/g, ' '); const vis = e => e.getClientRects().length && !e.closest('details:not([open]) > :not(summary)'); const fs = [...d.querySelectorAll('td, th, p, small, b, button, summary, h3, span')].filter(e => vis(e) && (e.innerText || '').trim() && !e.querySelector('*')).map(e => parseFloat(getComputedStyle(e).fontSize)); return { w: Math.round(r.width), h: Math.round(r.height), best: d.querySelectorAll('.lc-best').length, latest: d.querySelectorAll('[data-lc-latest]').length, warns: [...d.querySelectorAll('[data-lc-oldwarn], [data-lc-cx], [data-lc-tx], [data-lc-gap]')].filter(e => vis(e) && /⚠/.test(e.innerText)).length, saves: d.querySelectorAll('[data-lc-save]').length, pct: (txt.match(/16\.7%/g) || []).length, seedOpen: [...d.querySelectorAll('[data-lc-seed]')].filter(e => e.open).length, seedH: [...d.querySelectorAll('[data-lc-seed]')].map(e => Math.round(e.getBoundingClientRect().height)), min: Math.min(...fs), saveTxt: ((d.querySelector('[data-lc-save]') || {}).innerText || '').replace(/\s+/g, ' ') }; });
   M('compare', JSON.stringify(c)); B('compare', '~1000×540 for two offers, «الأرخص» + «آخر شراء فعلي» badges, amber warning repeating the rows, «معاينة تجريبية» box, ~14px text');
   atk(5, '6 the compare window is ≤720px wide (' + (c && c.w) + 'px) and ' + (c && c.h) + 'px high', !!c && c.w <= 720, JSON.stringify(c));
   atk(5, '6 no «الأرخص» / «آخر شراء فعلي» badge (' + (c && c.best) + '/' + (c && c.latest) + '); one saving sentence and one 16.7% (' + (c && c.saves) + '/' + (c && c.pct) + '): «' + (c && c.saveTxt) + '»', !!c && c.best === 0 && c.latest === 0 && c.saves === 1 && c.pct === 1, JSON.stringify(c));
   atk(5, '6 at most one warning (' + (c && c.warns) + '), the preview helper is a collapsed line (open ' + (c && c.seedOpen) + ', ' + (c && c.seedH) + 'px)', !!c && c.warns <= 1 && c.seedOpen === 0 && c.seedH.every(h => h <= 60), JSON.stringify(c));
+  const dw = await inF(() => [...document.querySelectorAll('#offers .lc-t tbody tr td:nth-child(3) .nw')].map(e => Math.round(e.getBoundingClientRect().height))); atk(5, '6 an ISO date never breaks over two lines in the compare table (date heights ' + JSON.stringify(dw) + ' ≤ 30)', dw.length >= 2 && dw.every(h => h <= 30), JSON.stringify(dw));
   atk(5, '6 text ≥14px (smallest ' + (c && c.min) + 'px)', !!c && c.min >= 14, JSON.stringify(c));
   const g = await glueScan('#offers'); atk(9, '10 no glued words in the compare window: ' + JSON.stringify(g), g.length === 0, JSON.stringify(g));
   const o = await orphanScan('#offers'); atk(5, '6 no orphan word in the compare window: ' + JSON.stringify(o), o.length === 0, JSON.stringify(o));

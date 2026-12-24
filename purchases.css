@@ -2590,3 +2590,5 @@ html body .needs-draft-card .needs-draft-acts{margin-top:2px}
 html body #offers .lc-t td:nth-child(3),html body #offers .lc-t td:nth-child(4){white-space:nowrap!important}
 html body #offers .lc-t .lc-pick{white-space:nowrap;min-width:96px}
 html body #offers .lc-save{line-height:1.7}
+html body #offers .lc-t .nw{white-space:nowrap!important;overflow-wrap:normal!important}
+html body .nw{overflow-wrap:normal}
