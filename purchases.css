@@ -2921,3 +2921,83 @@ html[data-nx-page=purchases] body .needs-psrc .needs-psrc-d{display:inline-block
   html[data-nx-page=purchases] body .nb-dr ul li:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12){width:288px}
   html[data-nx-page=purchases] body .nb-sup .nb-its:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11){max-width:230px}
 }
+
+/* ===== R116 (fan-boy, after 8.9 again): counters in the strip, panels one height, real zero, readable labels ===== */
+:root{--nx-rail-y:134px}
+/* rail starts level with the strip now that the counters live in it */
+html.needs-same body #prepareOrderBtn:not(#nx0#nx1#nx2#nx3#nx4#nx5){top:var(--nx-rail-y)!important}
+html.needs-same .needs-rail-open>.needs-why:not(#nx0#nx1#nx2){top:calc(var(--nx-rail-y) - 22px)!important}
+html.needs-same body .needs-rail-open>.needs-railstack:not(#nx0#nx1#nx2#nx3){top:calc(var(--nx-rail-y) + 54px)}
+/* strip: the two shortage chips are cells like the others */
+html[data-nx-page=purchases] body .nr2-cnt{padding:2px 8px}
+html[data-nx-page=purchases] body .nr2-cnt .needs-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;min-height:52px;height:auto!important;padding:0 6px!important;border:1.5px solid transparent!important;border-radius:10px;background:transparent!important;box-shadow:none!important}
+html[data-nx-page=purchases] body .nr2-cnt .needs-cnt b{order:-1;font:800 21px/1.7 Cairo,sans-serif;color:#0b4f73;min-width:0}
+html[data-nx-page=purchases] body .nr2-cnt .needs-cnt>span{font:600 14px/1.6 Cairo,sans-serif;color:#3b4754;display:inline-flex;align-items:center;gap:6px}
+html[data-nx-page=purchases] body .nr2-cnt .needs-cnt[aria-pressed=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){border-color:#0b5f86!important;background:#e7f1f6!important}
+html[data-nx-page=purchases] body .nr2-cnt .needs-cnt:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){background:#eef3f7!important}
+/* shell tabs: three equal buttons, 14px */
+html.pur-shell body .pur-shell-strip .pur-shell-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5){flex:1 1 0;min-width:0;padding:0 6px;font-size:14px;text-align:center;white-space:nowrap}
+/* bottom of the table card: «+ أضف صنف» and the keys on ONE line */
+html[data-nx-page=purchases] body #needsTableWrap>.needs-foot:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){display:flex;align-items:center;gap:18px;padding:10px 14px 12px;margin-top:0}
+html[data-nx-page=purchases] body #needsTableWrap .needs-foot #needsAddRow:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){flex:0 0 280px;width:280px;margin:0}
+html[data-nx-page=purchases] body #needsTableWrap .needs-foot>.nr-keys:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){flex:1 1 auto;margin:0!important;padding:0!important;border:0!important;text-align:start;font:600 14px Cairo,sans-serif!important;color:#243240!important}
+/* real zero: the same weight and colour as any other number; labels readable */
+html body .needs-econ :is(input[data-econ-d],input[data-econ-b])[type=number]:not(.qty):not(.lim-in):not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){color:#1f2d3a!important;font:800 17px Cairo,sans-serif!important}
+html[data-nx-page=purchases] body #rows tr.needs-row .needs-econ label.ef .ef-l:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){font:700 14px/18px Cairo,sans-serif!important;color:#243240!important}
+/* delete: bigger icon, 44px target stays */
+html[data-nx-page=purchases] body .needs-trash svg:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){width:20px;height:20px}
+/* search: names carry the weight, the stock is a quiet fact, one common note */
+html[data-nx-page=purchases] body #needsSearchDropdown .needs-dd-o b:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){font:800 16px/1.4 Cairo,sans-serif;color:#17222d}
+html[data-nx-page=purchases] body #needsSearchDropdown .needs-dd-o .needs-dd-stk:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9),html[data-nx-page=purchases] body #needsSearchDropdown .needs-dd-o .needs-dd-stk span:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){font:500 14px/1.4 Cairo,sans-serif!important;color:#3b4754!important}
+html[data-nx-page=purchases] body #needsSearchDropdown .needs-dd-o .needs-dd-stk span.red:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){color:#b42318!important;font-weight:700!important}
+html[data-nx-page=purchases] body #needsSearchDropdown .needs-dd-common{padding:8px 14px;font:600 14px/1.4 Cairo,sans-serif;color:#243240;background:#f4f6f8;border-top:1px solid #dde2e8}
+html[data-nx-page=purchases] body #needsSearchDropdown .needs-dd-o:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){align-items:center}
+/* R116 (Nova 1): ONE row across the whole width, both panels the same height; the content spreads (cards / a share bar), never empty white */
+@media (min-width:768px){
+  html[data-nx-page=purchases] body .needs-body>.needs-below:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){display:flex;flex-wrap:nowrap;align-items:stretch;gap:14px}
+}
+html[data-nx-page=purchases] body .needs-below .nb-p:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){display:flex;flex-direction:column;min-width:0!important;width:auto!important;max-width:none}
+html[data-nx-page=purchases] body .needs-below .nb-dr:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){flex:3 1 0}
+html[data-nx-page=purchases] body .needs-below .nb-sup:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){flex:2 1 0}
+html[data-nx-page=purchases] body .nb-dr ul:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){flex:1 1 auto;display:flex;flex-wrap:nowrap;gap:12px;align-items:stretch}
+html[data-nx-page=purchases] body .nb-dr ul li:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){flex:1 1 0;width:auto!important;min-width:0}
+html[data-nx-page=purchases] body .nb-sup ul:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){flex:1 1 auto;display:flex;flex-direction:column;gap:10px}
+html[data-nx-page=purchases] body .nb-sup ul li:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){flex:1 1 auto;display:grid!important;grid-template-columns:1fr auto!important;align-content:center;align-items:center;gap:10px 16px;padding:12px 16px;border:1px solid #dde2e8;border-radius:12px;background:#f7f9fb;border-top:1px solid #dde2e8}
+html[data-nx-page=purchases] body .nb-sup li b:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){grid-column:1;grid-row:1;min-width:0;font-size:16px}
+html[data-nx-page=purchases] body .nb-sup li em:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){grid-column:2;grid-row:1;font:700 14px Cairo,sans-serif;color:#243240;white-space:nowrap}
+html[data-nx-page=purchases] body .nb-sup li .nb-bar:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13){grid-column:1/3;grid-row:2;display:block;height:10px;border-radius:5px;background:#dbe4ec;overflow:hidden;flex:none}
+html[data-nx-page=purchases] body .nb-sup li .nb-bar i{display:block;height:100%;background:#0b5f86;border-radius:5px}
+html[data-nx-page=purchases] body .nr2-cnt .needs-cnt b:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){font:800 21px/1.7 Cairo,sans-serif!important;color:#0b4f73!important}
+html.pur-shell body .pur-shell-strip .pur-shell-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){font-size:13.5px;padding:0 2px}
+html[data-nx-page=purchases] body .needs-below .nb-p:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13#ux14){padding:16px 18px 18px}
+html[data-nx-page=purchases] body .needs-below .nb-p h3:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13#ux14){margin-bottom:12px}
+html[data-nx-page=purchases] body .nb-dr ul li:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13#ux14){min-height:156px}
+@media (min-width:768px){html[data-nx-page=purchases] body .needs-body>.needs-below:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13#ux14){margin-top:34px}}
+html[data-nx-page=purchases] body #needsSearchDropdown .needs-dd-common:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){display:block;padding:8px 14px;margin:0;border-bottom:1px solid #dde2e8;background:#f4f6f8;font:700 14px/1.4 Cairo,sans-serif;color:#243240}
+html[data-nx-page=purchases] body #needsSearchDropdown .needs-dd-hint:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){padding:8px 14px;font:600 14px/1.45 Cairo,sans-serif;color:#243240}
+/* R116 (Nova 6): ONE primary (#0b5f86) in every window; ONE accent for «selected» (a primary-blue border + a pale-blue fill); the connection state is a calm grey fact, not a coloured shout */
+html body dialog#settings .qs-card:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){border:1.5px solid #c5d0db;background:#fff}
+html body dialog#settings .qs-card:has(input:checked):not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){border:2px solid #0b5f86;background:#f1f7fa}
+html body dialog#settings input[type=checkbox]:not(#ux0#ux1#ux2#ux3#ux4#ux5){accent-color:#0b5f86}
+html body dialog#settings .qs-stat .sp-row:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6),html body dialog#settings .qs-stat .sp-row[data-supplier-state]:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){color:#3b4754!important;font:600 14px/1.4 Cairo,sans-serif!important}
+html body dialog#settings #sellers .check:has(input:checked):not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#f1f7fa!important}
+html body dialog#settings{overflow:auto;max-height:calc(100vh - 48px)}
+html[data-nx-page=purchases] .lc-t tr.best td:not(#ux0#ux1#ux2#ux3#ux4#ux5){background:#eef5f9}
+html body #offers .lc-t .lc-pick:not(.lc-picked):not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){background:#fff!important;color:#0b5f86!important;border:2px solid #0b5f86!important;box-shadow:none}
+html body #offers .lc-t .lc-pick:not(.lc-picked):hover:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){background:#eef5f9!important}
+html body #offers .lc-t .lc-pick.lc-picked:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){background:#e7f1f6!important;color:#0b4f73!important;border:2px solid #9bc3d6!important;opacity:1!important}
+html body #offers .lc-np-acts .lc-askprice:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9),html body #offers .lc-np-acts .lc-rec:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9){background:#fff!important;color:#0b5f86!important;border:2px solid #0b5f86!important}
+/* menu tiles: identical size, icon above its label (no crowding) */
+html[data-nx-page=purchases] body .needs-railstack #needsMorePanel .needs-tile:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11){flex-direction:column;justify-content:center;gap:4px!important;min-height:64px!important;height:64px;padding:6px 8px!important;line-height:1.2;text-align:center;width:100%;box-sizing:border-box}
+html[data-nx-page=purchases] body .needs-railstack #needsMorePanel .needs-tile svg,html[data-nx-page=purchases] body .needs-railstack #needsMorePanel .needs-tile i{margin:0;flex:none}
+/* row delete: 20px icon, 44px target, hover ring */
+html[data-nx-page=purchases] body #rows .needs-trash:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){min-width:44px;min-height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+html[data-nx-page=purchases] body #rows .needs-trash:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){background:#eef2f6;box-shadow:0 0 0 1px #c5d0db}
+@media (min-width:768px){html[data-nx-page=purchases] body .needs-body>.needs-below:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13#ux14#ux15){margin-top:24px}}
+html[data-nx-page=purchases] body .needs-toast-left:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){opacity:1;font-size:14px;font-weight:700}
+html[data-nx-page=purchases] body .needs-below .nb-dr ul li:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13#ux14#ux15){min-height:172px}
+/* R116 (Nova 2): nothing pale — the dashes, the amber facts and the small field labels all reach ≥ 7:1 */
+html[data-nx-page=purchases] body .needs-pr-dash:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10),html[data-nx-page=purchases] body #rows td [class*=dash]:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){color:#3b4754!important}
+html[data-nx-page=purchases] body #rows td.col-stk:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10),html[data-nx-page=purchases] body #rows td.col-stk *:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){color:#8a4b00!important}
+html[data-nx-page=purchases] body .needs-sel>span:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10),html[data-nx-page=purchases] body .needs-sel-wrap>span:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){color:#3b4754!important}
+html[data-nx-page=purchases] body #rows .needs-newtag:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){background:#0a4f73!important;color:#fff!important;font-size:14px}
