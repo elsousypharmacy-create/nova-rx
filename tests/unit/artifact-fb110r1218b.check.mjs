@@ -1,6 +1,6 @@
-// Preview artifact fb110r1218 (page stamp «fb110r1218») = fb109r1218 + R110 (fan-boy: look, feel, speed): one decision-first top row, one summary strip, compact grid rows, one options menu, compact filter / drafts / compare windows, focus return, safe WhatsApp-preview focus, 44px targets, no orphan words, the catalogue built once (filter «تمام» 3.7 s → 0.4 s).
-// Rollback: fb109r1218. No deploy, no network.
-// Run: node tests/unit/artifact-fb110r1218.check.mjs
+// Preview artifact fb110r1218b (page stamp «fb110r1218»)  = fb109r1218 + R110 (fan-boy: look, feel, speed): one decision-first top row, one summary strip, compact grid rows, one options menu, compact filter / drafts / compare windows, focus return, safe WhatsApp-preview focus, 44px targets, no orphan words, the catalogue built once (filter «تمام» 3.7 s → 0.4 s).
+// Rollback: fb110r1218 (first R110 build, same marker) → fb109r1218. No deploy, no network.
+// Run: node tests/unit/artifact-fb110r1218b.check.mjs
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,8 +10,9 @@ import { splitTags, check as splitCheck } from '../../tools/split-index.mjs';
 import { buildWaLite } from '../../tools/build-wa-lite.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const ART = join(ROOT, 'worker/live/nova-rx-preview.fb110r1218.js');
+const ART = join(ROOT, 'worker/live/nova-rx-preview.fb110r1218b.js');
 const BASE = join(ROOT, 'worker/live/nova-rx-preview.fb106r1218b.js');
+const PREV = join(ROOT, 'worker/live/nova-rx-preview.fb110r1218.js');
 let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
 const rd = (f) => readFileSync(join(ROOT, f), 'utf8');
 const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
@@ -19,11 +20,12 @@ const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
 execFileSync(process.execPath, ['--check', ART]); ck('node --check', true);
 const stampMatch = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(art);
 const stamp = stampMatch ? JSON.parse(stampMatch[1]) : null;
-ck('NOVA_BUILD stamp present with built_at, main_sha, task=fb110r1218', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'fb110r1218'));
+ck('NOVA_BUILD stamp present with built_at, main_sha, task=fb110r1218b', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'fb110r1218b'));
 const bs = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(base); const bstamp = bs ? JSON.parse(bs[1]) : null;
+const pv = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(readFileSync(PREV, 'utf8')); ck('built after fb110r1218 (newest artifact wins in the auto-deploy picker)', !pv || stamp.built_at > JSON.parse(pv[1]).built_at);
 ck('built after fb106r1218b (newest artifact wins in the auto-deploy picker)', !bstamp || stamp.built_at > bstamp.built_at, JSON.stringify([stamp && stamp.built_at, bstamp && bstamp.built_at]));
 
-const dir = mkdtempSync(join(tmpdir(), 'fb110r1218-'));
+const dir = mkdtempSync(join(tmpdir(), 'fb110r1218b-'));
 execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '--extract', ART, join(dir, 'app.html')], { stdio: 'pipe' });
 const ix = rd('index.html');
 ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
@@ -53,7 +55,7 @@ const pj = rd('purchases.js'), pc = rd('purchases.css'), sa = rd('app/550-suppli
 ck('item 1/3: one top row (title + search + tools menu) and ONE summary strip (nr2), the rail keeps only the excluded sentence + actions', pj.includes('needsTopRow') && pj.includes('class="nr2" data-nr2') && pj.includes('needsMorePanel') && !pj.includes('data-nr-una') );
 ck('item 2: the search list floats (absolute) and a no-result answer is ≤90px with «مسح البحث»', pc.includes('.needs-toprow .needs-dd') && pj.includes('data-sugg-clear'));
 ck('item 4/6: compact 2-row grid, same columns in every row (reserved places)', pc.includes('grid-template-columns:136px minmax(240px,1fr) 60px 60px 190px 172px 164px'));
-ck('item 5: no orphan word (glue of the last two words; ISO dates never break at their hyphens)', pj.includes('R110 (fan-boy 5)') && pj.includes('wrapDates') && pc.includes('.nw{white-space:nowrap'));
+ck('item 5: no orphan word (glue of the last two words; ISO dates never break at their hyphens)', pj.includes('R110 (fan-boy 5)') && pj.includes('wrapDates') && pj.includes("m[0] === '\\u00a0'") && pc.includes('.nw{white-space:nowrap'));
 ck('item 7: build stamp ≥13px dark', rd('app/608-inventory.js').includes('700 13.5px/1.3 Cairo'));
 ck('item 9: the filter window repeats neither suppliers nor coverage (only «تمام», full width)', rd('purchases.html').includes('data-nf-sup-moved') && rd('purchases.html').includes('id="applyFilterDialog" class="primary">تمام<'));
 ck('item 10: draft card = one main action + «المزيد» (consolidateDraftCards)', pj.includes('function consolidateDraftCards') && pj.includes('needs-draft-more'));

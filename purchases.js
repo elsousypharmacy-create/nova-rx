@@ -1248,7 +1248,7 @@ function localCmpHtml(item) {
   let cxN = 0; try { const raw = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), cx = I.buysFor(I.buysIndex(raw, { cancelledOnly: true }), item); cxN = new Set(cx.map(b => b.invoice)).size; } catch { cxN = 0; }
   const cxLine = cxN <= 0 ? '' : `<p class="lc-cx" data-lc-cx>${cxN > 0 ? '⚠ ' + fmt(cxN) + (cxN === 1 ? ' فاتورة استلام ملغية' : ' فواتير استلام ملغية') + ' للصنف ده مستبعدة من الأسعار دي.' : ''}</p>`;
   let txCodes = []; try { const raw = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), tb = I.buysFor(I.buysIndex(raw, { testOnly: true }), item); txCodes = [...new Set(tb.map(b => b.invoice || b.supplier).concat(sups.filter(n => I.isTestSupplier(n))))].filter(Boolean); } catch { txCodes = []; }
-  const txLine = txCodes.length > 0 ? `<p class="lc-tx" data-lc-tx>⚠ ${fmt(txCodes.length)} ${txCodes.length === 1 ? 'سجل اختبار' : 'سجلات اختبار'} مستبعدة من الأسعار والمقارنة دايمًا (حتى لو «إظهار الاختبار» شغال): <b dir="ltr">${esc(txCodes.slice(0, 4).join('، '))}${txCodes.length > 4 ? ' +' + fmt(txCodes.length - 4) : ''}</b></p>` : '';
+  const txLine = txCodes.length > 0 ? `<p class="lc-tx" data-lc-tx>⚠ ${fmt(txCodes.length)} ${txCodes.length === 1 ? 'سجل اختبار مستبعد' : 'سجلات اختبار مستبعدة'} من الأسعار والمقارنة دايمًا (حتى لو «إظهار الاختبار» شغال).</p>` : '';
   const others = np;
   const seedLine = PREVIEW_HOST ? `<p class="lc-seed" data-lc-seed>🧪 نسخة معاينة: لو سعري سيتامول مش ظاهرين (12181 أوميت 10.00 · 12186 فارما أوفرسيز 12.00) <button type="button" class="secondary" data-lc-reseed>أعد إثبات فاتورتي المعاينة</button></p>` : '';
   return `<section class="lc" data-local-compare><h3>آخر سعر شراء فعلي لكل مورد <small>(من فواتير الاستلام المحفوظة وأسعارك اليدوية)</small></h3>${head}${save}${oldW}${others}${lc}${eco}${cxLine}${txLine}${seedLine}</section>`;
@@ -3686,14 +3686,13 @@ setTimeout(() => r99SeedOnce(false, () => r106SeedOnce(false)), 4000);
 (function noOrphans() {
   const SEL = 'small, p, li, label, h3, h4, span, b, em, div, td, .needs-eff, .needs-pnote, .needs-save, .needs-draft-sub, .needs-draft-who, .needs-draft-names, .lc-t td, .needs-end, .nr2-warn span, .nr2-save, summary';
   const glue = el => {
-    if (!el || el.closest && el.closest('input, textarea, script, style, pre, [data-pv-text]')) return;
+    if (!el || (el.closest && el.closest('input, textarea, script, style, pre, [data-pv-text]'))) return;
     const n = el.lastChild; if (!n || n.nodeType !== 3) return;
     const t = n.nodeValue; if (!t || t.length < 12) return;
-    const m = t.replace(/\s+$/, '').match(/^(.*\S)\s+(\S+\s+\S+)$/); if (!m) return; /* the last space before the last word becomes a no-break space */
-    const k = t.replace(/\s+$/, ''), i = k.lastIndexOf(' ');
-    if (i < 0 || k.slice(0, i).trim().split(/\s+/).length < 2) return;
-    if (k[i] === '\u00a0') return;
-    n.nodeValue = k.slice(0, i) + '\u00a0' + k.slice(i + 1) + t.slice(k.length);
+    const k = t.replace(/\s+$/, ''), m = /\s(?=\S+$)/.exec(k); /* the LAST whitespace of the text = the space between the last two words */
+    if (!m || m[0] === '\u00a0') return; /* already glued (also stops the observer from re-gluing its own edit) */
+    if (k.slice(0, m.index).trim().split(/\s+/).length < 2) return; /* a short two-word text stays as it is */
+    n.nodeValue = k.slice(0, m.index) + '\u00a0' + k.slice(m.index + 1) + t.slice(k.length);
   };
   const DATE = /\d{4}-\d{2}-\d{2}/;
   const wrapDates = root => { /* an ISO date never breaks at its hyphens: it sits in a no-wrap span (the text stays the same) */
