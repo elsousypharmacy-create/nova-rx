@@ -1085,6 +1085,27 @@
     var receipt = { id: 'RCV-' + S.newKey(), at: new Date().toISOString(), date: today(), supplier: SUP, invoice: INV, poId: po.id, lines: [line], priceDev: dev, due: Date.now() + 30 * 864e5, pending: true, by: (window.novaAuth && window.novaAuth.current && window.novaAuth.current() || {}).id || null };
     return S.withLock(function () { saveReceipt(receipt); applyReceipt(receipt); return 'seeded'; }).then(function (r) { try { localStorage.setItem(DONE, 'done'); } catch (_) { /* flag only */ } return r; });
   }
+  /* R106 (Nova 1): the two purchase invoices of the report, entered through the REAL receive pipeline on the preview (stock lot + supplier invoice), each ONLY if not already saved — so the next person who opens the preview sees both prices and the saving. Preview host / hand call only. */
+  function seedR106() {
+    var DONE = 'nova-r106-seed-v1';
+    var prods = (window.NOVA_DEMO && window.NOVA_DEMO.products) || [], S = window.novaStock;
+    var p = prods.filter(function (x) { return /^سيتامول\s*500/.test(String(x && x.name || '')); })[0];
+    if (!p || !S) return Promise.resolve('not-ready');
+    var rc = receipts(), d0 = new Date(), exp = (d0.getFullYear() + 2) + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-28', key = S.keyOf(p), code = p.barcode || key;
+    var specs = [{ sup: 'أوميت', inv: '12181', date: '2026-12-21', qty: 3, cost: 10 }, { sup: 'فارما أوفرسيز', inv: '12186', date: '2026-12-22', qty: 2, cost: 12 }];
+    var todo = specs.filter(function (sp) { return !rc.some(function (r) { return String(r.invoice) === sp.inv && String(r.supplier).trim() === sp.sup && !r.cancelled; }); });
+    if (!todo.length) { try { localStorage.setItem(DONE, 'done'); } catch (_) { /* flag only */ } return Promise.resolve('already'); }
+    return S.withLock(function () {
+      todo.forEach(function (sp) {
+        var line = { key: key, code: code, name: p.name, qty: sp.qty, lot: 'R106-' + sp.inv, autoLot: false, expiry: exp, cost: sp.cost };
+        var receipt = { id: 'RCV-' + S.newKey(), at: sp.date + 'T09:00:00.000Z', date: sp.date, supplier: sp.sup, invoice: sp.inv, poId: null, lines: [line], due: Date.now() + 30 * 864e5, pending: true, seed: 'R106', by: (window.novaAuth && window.novaAuth.current && window.novaAuth.current() || {}).id || null };
+        saveReceipt(receipt); applyReceipt(receipt);
+      });
+      return 'seeded';
+    }).then(function (r) { try { localStorage.setItem(DONE, 'done'); } catch (_) { /* flag only */ } return r; });
+  }
+  window.novaR106Seed = seedR106;
+  if (/[?&]seed=r106(&|$)/.test(location.search)) { var tries6 = 0, tick6 = function () { tries6++; Promise.resolve().then(seedR106).then(function (r) { if (r === 'not-ready' && tries6 < 40) setTimeout(tick6, 500); else { try { window.parent.postMessage({ novaR106Seed: r }, location.origin); } catch (_) { /* parent not listening */ } } }, function () { try { window.parent.postMessage({ novaR106Seed: 'error' }, location.origin); } catch (_) { /* parent not listening */ } }); }; setTimeout(tick6, 800); }
   window.novaR99Seed = seedR99;
   if (/[?&]seed=r99(&|$)/.test(location.search)) { var tries = 0, tick = function () { tries++; Promise.resolve().then(seedR99).then(function (r) { if (r === 'not-ready' && tries < 40) setTimeout(tick, 500); else { try { window.parent.postMessage({ novaR99Seed: r }, location.origin); } catch (_) { /* parent not listening */ } } }, function () { try { window.parent.postMessage({ novaR99Seed: 'error' }, location.origin); } catch (_) { /* parent not listening */ } }); }; setTimeout(tick, 800); }
   window.novaReceiving = { render: render, open: openForm, openOrder };

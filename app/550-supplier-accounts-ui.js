@@ -1277,12 +1277,12 @@
     `;
   }
 
-  function testView() { /* R105 (Nova 7): invoices of REAL suppliers that are test records (the orders screen's rules) leave the balances, the total and the statement unless «إظهار الاختبار» is on; the banner names them */
+  function testView(isTid) { /* R105 (Nova 7): invoices of REAL suppliers that are test records (the orders screen's rules) leave the balances, the total and the statement unless «إظهار الاختبار» is on; the banner names them */
     const I = window.NovaPurchaseIntel;
     if (!I) { if (!window.__nsaI) { window.__nsaI = 1; const sc = document.createElement('script'); sc.src = '/purchase-intel.js'; sc.onload = () => { try { renderSection(); } catch (e) { /* redraw only */ } }; document.head.appendChild(sc); } return null; }
     try {
       const rc = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), ids = new Set((Array.isArray(rc) ? rc : []).filter((r) => r && I.isTestReceipt(r)).map((r) => String(r.id))), raw = readRawLedger();
-      const bad = (raw.moves || []).filter((m) => m.type === 'invoice' && ids.has(String(m.id))); if (!bad.length) return null;
+      const bad = (raw.moves || []).filter((m) => m.type === 'invoice' && ids.has(String(m.id)) && !(isTid && isTid(m.supplierId))); if (!bad.length) return null; /* R106 (Nova 5): an invoice of a test SUPPLIER is already counted with that supplier — never twice */
       const bi = new Set(bad.map((m) => m.id)), snap = JSON.stringify({ ...raw, moves: raw.moves.filter((m) => !bi.has(m.id) && !(m.type === 'reversal' && bi.has(m.target))) });
       return { n: bad.length, amt: bad.reduce((a, m) => a + (Number(m.cents) || 0), 0) / 100, codes: bad.map((m) => m.ref || m.id), bi, acct: window.NovaSupplierAccounts.createSupplierAccounts({ getItem: () => snap, setItem: () => {} }, STORAGE_KEY, { categories: CATEGORIES }) };
     } catch (e) { return null; }
@@ -1309,9 +1309,11 @@
          </div>`
       : '';
 
-    const isT = (x) => /test|تجريب|[اإأآ]ختبار/i.test(x.name), showT = localStorage.getItem('novaShowTestV1') === '1', tl = suppliers.filter(isT), sh = showT ? suppliers : suppliers.filter((x) => !isT(x)), nh = suppliers.length - sh.length, tv = testView(), hv = tv && !showT ? tv : null; state.view = hv;
-    const cd = tl.map((x) => esc(x.name)).concat(tv ? tv.codes.map(esc) : []), tcodes = cd.slice(0, 4).join('، ') + (cd.length > 4 ? ' +' + (cd.length - 4) : ''), tn = (showT ? tl.length : nh) + (tv ? tv.n : 0), tb = (v) => `<button type="button" class="btn btn-secondary" data-nsa-showtest="${v}">${v ? t('إظهار الاختبار', 'Show test') : t('إخفاء الاختبار', 'Hide test')}</button>`, tw = t('مورد/فاتورة اختبار', 'test suppliers/invoices'); /* R103/R105 (Nova): names the hidden test suppliers AND the test invoices of real suppliers; once ON the line stays with «إخفاء الاختبار» */
-    const bodyHtml = (showT ? `<p class="nsa-muted" data-nsa-testline data-nsa-testline-on>✓ ${t('الاختبار ظاهر دلوقتي', 'Test records are shown')} — ${tn ? tn + ' ' + tw + ': <b dir="ltr">' + tcodes + '</b>' : t('مفيش سجلات اختبار', 'no test records')} ${tb(0)}</p>` : tn ? `<p class="nsa-muted" data-nsa-testline>⚠ ${tn} ${tw} ${t('مستبعد', 'hidden')}: <b dir="ltr">${tcodes}</b>${hv ? ' (' + esc(fmtMoney(hv.amt)) + ')' : ''} — ${t('الأرصدة والإجماليات من غيرهم', 'balances and totals exclude them')} ${tb(1)}</p>` : '') + renderSuppliersTab(hv ? hv.acct : acct, sh);
+    const isT = (x) => /test|تجريب|[اإأآ]ختبار/i.test(x.name), showT = localStorage.getItem('novaShowTestV1') === '1', tl = suppliers.filter(isT), sh = showT ? suppliers : suppliers.filter((x) => !isT(x)), nh = suppliers.length - sh.length, tv = testView((sid) => suppliers.some((x) => String(x.id) === String(sid) && isT(x))), hv = tv && !showT ? tv : null; state.view = hv;
+    const tot = (a, L) => Math.round(L.reduce((q, x) => q + a.balance(String(x.id)), 0) * 100) / 100, allTot = tot(acct, suppliers), visTot = tot(tv ? tv.acct : acct, suppliers.filter((x) => !isT(x)));
+    const exclAmt = Math.round((allTot - visTot) * 100) / 100; /* R106 (Nova 5): the amount in the banner IS (total with test records) − (total without) — it can never disagree with the two totals on screen */
+    const cd = tl.map((x) => esc(x.name)).concat(tv ? tv.codes.map(esc) : []), tcodes = cd.slice(0, 12).join('، ') + (cd.length > 12 ? ' +' + (cd.length - 12) : ''), tn = (showT ? tl.length : nh) + (tv ? tv.n : 0), tb = (v) => `<button type="button" class="btn btn-secondary" data-nsa-showtest="${v}">${v ? t('إظهار الاختبار', 'Show test') : t('إخفاء الاختبار', 'Hide test')}</button>`, tw = t('مورد/فاتورة اختبار', 'test suppliers/invoices'); /* R103/R105 (Nova): names the hidden test suppliers AND the test invoices of real suppliers; once ON the line stays with «إخفاء الاختبار» */
+    const bodyHtml = (showT ? `<p class="nsa-muted" data-nsa-testline data-nsa-testline-on>✓ ${t('الاختبار ظاهر دلوقتي', 'Test records are shown')} — ${tn ? tn + ' ' + tw + ': <b dir="ltr">' + tcodes + '</b> (' + t('داخلين في الإجمالي', 'included in the total') + ' ' + esc(fmtMoney(exclAmt)) + ')' : t('مفيش سجلات اختبار', 'no test records')} ${tb(0)}</p>` : tn ? `<p class="nsa-muted" data-nsa-testline>⚠ ${tn} ${tw} ${t('مستبعد', 'hidden')}: <b dir="ltr">${tcodes}</b> (${esc(fmtMoney(exclAmt))} — ${t('الإجمالي ظاهر', 'shown total')} ${esc(fmtMoney(allTot))} − ${t('مخفي', 'hidden')} ${esc(fmtMoney(visTot))}) — ${t('الأرصدة والإجماليات من غيرهم', 'balances and totals exclude them')} ${tb(1)}</p>` : '') + renderSuppliersTab(hv ? hv.acct : acct, sh);
 
     section.innerHTML = `
       <div class="nsa-header">

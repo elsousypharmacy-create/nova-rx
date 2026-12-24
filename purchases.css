@@ -2176,3 +2176,24 @@ dialog.needs-dialog[open]>form{display:contents}
 .lc-none .lc-rec,.lc-save .lc-rec{margin-inline-start:8px;min-height:44px;font-weight:800}
 dialog#localDraftDialog[open]{width:min(640px,calc(100vw - 24px))!important;max-width:640px!important}
 dialog#localDraftDialog .dialog-actions{gap:8px}
+
+/* ===== R106: supplier-less lines apart from the total, price-source badge, quick manual price, open-draft reason ===== */
+.nr-una,.sc-una{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #c0392b;border-radius:8px;background:#fde8e8;color:#5a0f0f;font:800 14px/1.5 Cairo,sans-serif}
+.nr-una u,.sc-una b{text-decoration:none;font-weight:900}
+.nr-una [data-nr-assign],.sc-una [data-nr-assign]{min-height:44px;font-weight:800}
+.needs-sum-una{display:block;color:#a8321f;font:800 13px/1.5 Cairo,sans-serif}
+.needs-psrc{display:block;font:700 12px/1.4 Cairo,sans-serif;color:#5b6572}
+.needs-psrc.cat{color:#8a5a00}
+.needs-draft-openwhy{margin:4px 0;font:700 13px/1.5 Cairo,sans-serif;color:#2f6f4f}
+.lc-manual{display:inline-block;padding:2px 8px;border-radius:999px;background:#fff3cd;color:#5c4400;border:1px solid #e0b64a;font:800 12px/1.4 Cairo,sans-serif}
+.lc-seed{margin:10px 0 0;padding:8px 10px;border:1px dashed #8aa;border-radius:8px;font:700 13px/1.6 Cairo,sans-serif}
+.lc-seed button{min-height:44px;font-weight:800;margin-inline-start:6px}
+#quickPriceDlg select,#quickPriceDlg input{min-height:44px;width:100%;margin:6px 0 10px;border-radius:8px;padding:0 12px;font:700 16px Cairo,sans-serif}
+#quickPriceDlg [data-qp-new][hidden]{display:none}
+#quickPriceDlg label{display:block;font:800 14px Cairo,sans-serif}
+#quickPriceDlg .qp-note{display:block;color:#5b6572;font:600 13px/1.6 Cairo,sans-serif}
+#quickPriceDlg [data-qp-ok]{min-height:44px;font-weight:800}
+
+html[data-nx-page=purchases] #needsMain>.needs-recap[data-una]:not(#nx0){height:auto!important;min-height:112px;grid-template-rows:auto auto}
+html[data-nx-page=purchases] #needsMain>.needs-recap[data-una]>.nr-una:not(#nx0){grid-column:1/-1;grid-row:2;margin:0;padding:6px 10px;justify-content:space-between;flex-wrap:nowrap}
+html[data-nx-page=purchases] #needsMain>.needs-recap[data-una]>.nr-una [data-nr-assign]:not(#nx0){min-height:36px;padding:0 16px;flex:none}

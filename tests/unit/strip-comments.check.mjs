@@ -11,21 +11,28 @@ let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL 
 
 // edge cases: comment-like text inside strings, templates and regex literals stays; division is not a regex
 const cases = [
-  ["var u = 'http://x.test/*a*/'; // c", "var u = 'http://x.test/*a*/';"],
-  ['var t = `a // b ${ "/*" + `/*${1}*/` } c`; /* d */', 'var t = `a // b ${ "/*" + `/*${1}*/` } c`;'],
-  ['var r = /\\/\\/[/*]+/g.test(s); // x', 'var r = /\\/\\/[/*]+/g.test(s);'],
-  ['var q = a / b / c; // x', 'var q = a / b / c;'],
+  ["var u = 'http://x.test/*a*/'; // c", "var u='http://x.test/*a*/';"],
+  ['var t = `a // b ${ "/*" + `/*${1}*/` } c`; /* d */', 'var t=`a // b ${ "/*" + `/*${1}*/`} c`;'],
+  ['var r = /\\/\\/[/*]+/g.test(s); // x', 'var r=/\\/\\/[/*]+/g.test(s);'],
+  ['var q = a / b / c; // x', 'var q=a / b / c;'],
   ['f(1)\n// whole line\ng(2)', 'f(1)\ng(2)'],
-  ['a = b /* x\n y */\n(c)', 'a = b\n\n(c)'],
+  ['a = b /* x\n y */\n(c)', 'a=b\n(c)'],
   ['a/* x */b', 'a b'],
   ['/*! keep */x', '/*! keep */x'],
   ['if (x) return /a\\/b/.test(y)', 'if (x) return /a\\/b/.test(y)'],
   // PERF-08: indentation goes, but never inside a template literal (multi-line HTML) or a continued string
   ['if (a) {\n    b();\n\t\tc();\n}', 'if (a) {\nb();\nc();\n}'],
   ['a();\n  // note\n  b();', 'a();\nb();'],
-  ['var h = `x\n    // not a comment\n    y`;', 'var h = `x\n    // not a comment\n    y`;'],
-  ['var h = `<div>\n    <b>x</b>\n  </div>`;\n    go(h)', 'var h = `<div>\n    <b>x</b>\n  </div>`;\ngo(h)'],
-  ["var s = 'a\\\n    b';\n  x()", "var s = 'a\\\n    b';\nx()"],
+  ['var h = `x\n    // not a comment\n    y`;', 'var h=`x\n    // not a comment\n    y`;'],
+  ['var h = `<div>\n    <b>x</b>\n  </div>`;\n    go(h)', 'var h=`<div>\n    <b>x</b>\n  </div>`;\ngo(h)'],
+  ["var s = 'a\\\n    b';\n  x()", "var s='a\\\n    b';\nx()"],
+  // PERF-10: spaces with no meaning go (after « , ; { ( [ », before « , ; ) } ] », around « = == === != !== => && || ?? ? : », trailing spaces, blank lines) — never a space that keeps two tokens apart
+  ['a( 1 , 2 ) ;  \n\n\nb = c  ', 'a(1,2);\nb=c'],
+  ['x = a + +b; y = a - -b; z = a + ++b', 'x=a + +b;y=a - -b;z=a + ++b'],
+  ['x = a ? b : c; y = a ? .5 : 1', 'x=a?b:c;y=a?.5:1'],
+  ['f = (a, b) => a && b || !c; g = x !== y', 'f=(a,b)=>a&&b||!c;g=x!==y'],
+  ['return /re/.test(x) ? 1 : 2', 'return /re/.test(x)?1:2'],
+  ['if (a) { b } else { c }', 'if (a) {b} else {c}'],
 ];
 for (const [src, want] of cases) { const got = stripJs(src); ck('js ' + JSON.stringify(src).slice(0, 50), got === want, JSON.stringify(got)); }
 ck('css drops indentation, keeps strings', stripCss('a{\n  color:red;\n  content:"  x"}') === 'a{color:red;content:"  x"}'); // PERF-09: line breaks next to { } ; , are joined

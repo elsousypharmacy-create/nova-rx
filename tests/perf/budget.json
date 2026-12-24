@@ -5,14 +5,14 @@
   "maxGrowthPct": 5,
   "size": {
     "indexHtmlBytes": 68032,
-    "totalJsCssBytes": 1375000,
+    "totalJsCssBytes": 1356974,
     "breakdown": {
       "inlineJsBytes": 11114,
       "inlineCssBytes": 10008,
       "externalJsBytes": 988097,
       "externalCssBytes": 264018
     },
-    "note": "Raised to the UX-HIG build (owner «نفذ» 2026-12-04, temporary; lazy-load task follows). R105 (Nova asked to widen the 48 B margin): total baseline 1,356,974 -> 1,375,000 (max +5% = 1,443,750 B; the build is 1,426,368 B, margin ~17.4 KB)."
+    "note": "Raised to the UX-HIG build (owner «نفذ» 2026-12-04, temporary; lazy-load task follows). R105 raised the baseline to 1,375,000; R106 (Nova: do not keep the raise) restored the ORIGINAL 1,356,974 (max +5% = 1,424,822 B) and cut the build instead: PERF-10 in tools/strip-comments.mjs drops meaningless spaces and blank lines in the generated assets (token-aware, outside strings/templates/regex; acorn AST of every app/*.js identical before/after). Build 1,390,040 B, margin ~34.8 KB (~2.4%)."
   },
   "lcp": {
     "budgetMs": 2500,

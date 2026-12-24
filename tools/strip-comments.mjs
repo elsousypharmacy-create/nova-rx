@@ -22,6 +22,22 @@ function dropComment(o, src, i, hadNewline) {
   return i;
 }
 
+
+// PERF-10: spaces that carry no meaning in JS (outside strings, templates and regex literals, which are copied whole): trailing spaces,
+// and spaces right after « , ; { ( [ » or right before « , ; ) } ] ». Line breaks are never touched except blank lines (ASI-safe: one stays).
+function squeezeOk(o, src, i) {
+  let j = i; while (src[j] === ' ' || src[j] === '\t') j++;
+  const nx = src[j];
+  if (nx === undefined || nx === '\n' || nx === '\r') return true;
+  if (',;)}]'.includes(nx)) return true;
+  if (OPS_BEFORE.test(src.slice(j, j + 3))) return true; // « a = b », « a && b », « a ? b : c », « a => b »: the space before the operator
+  const pc = o.length ? o[o.length - 1] : ''; const pv = pc ? pc[pc.length - 1] : '';
+  if (!pv || !o.length) return false;
+  if (pc.length === 1 && ',;{(['.includes(pv)) return true;
+  return pc.length === 1 && '=&|?:>'.includes(pv) && !(pv === '>' && /^[=>]/.test(nx)); // … and the space right after one of those operators
+}
+const OPS_BEFORE = /^(?:!==?|={1,3}|=>|&&|\|\||\?\?|\?(?![.?])|:)/;
+
 export function stripJs(src) {
   const o = [], n = src.length, tpl = [];
   let i = 0, last = '', brace = 0;
@@ -63,6 +79,8 @@ export function stripJs(src) {
       while (/[a-z]/.test(src[j] || '')) j++;
       o.push(src.slice(i, j)); i = j; last = 'r'; continue;
     }
+    if ((c === ' ' || c === '\t') && squeezeOk(o, src, i)) { while (src[i] === ' ' || src[i] === '\t') i++; continue; } // PERF-10
+    if (c === '\n' && o.length && o[o.length - 1] === '\n') { i++; while (src[i] === ' ' || src[i] === '\t') i++; continue; } // PERF-10: blank lines
     if (c === '{') brace++; else if (c === '}') brace--;
     if (/[\w$]/.test(c)) { let j = i; while (j < n && /[\w$]/.test(src[j])) j++; const w = src.slice(i, j); o.push(w); last = w; i = j; continue; }
     if (!/\s/.test(c)) last = c;

@@ -183,7 +183,7 @@
       var ts = Date.parse(r.at || r.date || '') || 0, date = r.date || (ts ? new Date(ts).toISOString().slice(0, 10) : '');
       r.lines.forEach(function (l) {
         if (!l) return; var c = num(l.invoiceCost != null ? l.invoiceCost : l.cost); if (c === null || !(c > 0)) return;
-        all.push({ key: l.key != null ? String(l.key) : '', code: l.code ? String(l.code) : '', nm: fold(displayName(l.name)), cf: coreKey(l.name), price: c, supplier: r.supplier ? String(r.supplier) : '', ts: ts, date: date, invoice: r.invoice || r.id || '', rid: r.id });
+        all.push({ key: l.key != null ? String(l.key) : '', code: l.code ? String(l.code) : '', nm: fold(displayName(l.name)), cf: coreKey(l.name), price: c, supplier: r.supplier ? String(r.supplier) : '', ts: ts, date: date, invoice: r.manual ? '' : (r.invoice || r.id || ''), rid: r.id, manual: !!r.manual, by: r.by || '' }); /* R106: a quick manual price carries its own flag — it is never mistaken for an invoice */
       });
     });
     all.sort(function (a, b) { return b.ts - a.ts; });

@@ -1618,15 +1618,18 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     return frame;
   }
   function rdy(f) { try { return !!f.contentWindow.__purReady; } catch (e) { return false; } }
-  function watch(f) { /* R105 (Nova 5): a first open is never a silent empty frame — a real count-up + bar, ONE automatic retry at 6 s, then a message with «إعادة المحاولة» */
+  function watch(f) { /* R105/R106 (Nova 4): a first open is never a silent empty frame — the count + a visible bar are drawn in the SAME tick as the click, ONE automatic retry at 6 s, then a message with «إعادة المحاولة» */
     var b = document.getElementById('novaPurWait'), t0 = Date.now(), tried = 0;
-    if (!b) { b = document.createElement('div'); b.id = 'novaPurWait'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;top:130px;left:0;right:0;z-index:61;text-align:center;font:700 16px Cairo,sans-serif;color:#9aa4b2'; b.addEventListener('click', function (e) { if (e.target.id === 'novaPurRetry') { tried = 1; t0 = Date.now(); f.src = '/purchases?shell=1' + (window.__novaPurHash || '') + '&r=' + t0; } }); document.body.appendChild(b); }
-    clearInterval(window.__purWT);
+    if (!b) { b = document.createElement('div'); b.id = 'novaPurWait'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;top:130px;left:50%;transform:translateX(-50%);z-index:61;min-width:300px;max-width:92vw;padding:14px 20px;border:1px solid #c9d2dc;border-radius:12px;background:#fff;box-shadow:0 6px 24px #0003;text-align:center;font:700 16px Cairo,sans-serif;color:#1f2933'; b.addEventListener('click', function (e) { if (e.target.id === 'novaPurRetry') { tried = 1; t0 = Date.now(); f.src = '/purchases?shell=1' + (window.__novaPurHash || '') + '&r=' + t0; paint(); } }); document.body.appendChild(b); }
+    function paint() {
+      var n = Math.round((Date.now() - t0) / 1000);
+      b.innerHTML = (tried && n >= 8 ? 'الطلبيات اتأخرت (' + n + ' ث) — <button type="button" id="novaPurRetry" style="pointer-events:auto;min-height:44px;padding:0 16px;font:inherit">إعادة المحاولة</button>' : (tried ? 'بنعيد تحميل الطلبيات… ' : 'جارٍ تحميل الطلبيات… ') + n + ' ث') + '<div style="margin:8px auto 0;width:220px;height:8px;border-radius:4px;background:#d5dbe2;overflow:hidden"><i style="display:block;height:100%;width:' + Math.max(8, Math.min(95, n * 12)) + '%;background:#2f9e6f"></i></div>';
+    }
+    clearInterval(window.__purWT); paint();
     window.__purWT = setInterval(function () {
       if (rdy(f) || !open || !f.isConnected) { clearInterval(window.__purWT); b.remove(); return; }
-      var n = Math.round((Date.now() - t0) / 1000);
-      if (n >= 6 && !tried) { tried = 1; t0 = Date.now(); f.src = '/purchases?shell=1' + (window.__novaPurHash || '') + '&r=' + t0; n = 0; }
-      b.innerHTML = (tried && n >= 8 ? 'الطلبيات اتأخرت (' + n + ' ث) — <button type="button" id="novaPurRetry" style="pointer-events:auto;min-height:44px;padding:0 16px;font:inherit">إعادة المحاولة</button>' : (tried ? 'بنعيد تحميل الطلبيات… ' : 'جارٍ تحميل الطلبيات… ') + n + ' ث') + '<div style="margin:8px auto 0;width:220px;height:6px;border-radius:3px;background:#8a96a44d;overflow:hidden"><i style="display:block;height:100%;width:' + Math.min(95, n * 12) + '%;background:#2f9e6f"></i></div>';
+      if (Math.round((Date.now() - t0) / 1000) >= 6 && !tried) { tried = 1; t0 = Date.now(); f.src = '/purchases?shell=1' + (window.__novaPurHash || '') + '&r=' + t0; }
+      paint();
     }, 400);
   }
   function syncTheme() { try { var t = document.documentElement.getAttribute('data-nova-theme'); if (t) frame.contentDocument.documentElement.setAttribute('data-nova-theme', t); } catch (e) {} }
