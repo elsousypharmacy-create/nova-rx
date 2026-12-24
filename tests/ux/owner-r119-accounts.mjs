@@ -47,7 +47,7 @@ const seedAll = async () => {
    try{ S.setSupplier(String(sup[0].id),{name:sup[0].name}); const t0=Date.now(); S.addInvoice({id:'rcp-t1',supplierId:String(sup[0].id),amount:25,at:t0-40*864e5,due:t0-10*864e5}); S.addInvoice({id:'seed-inv-1',supplierId:String(sup[0].id),amount:30,at:t0-5*864e5,due:t0+25*864e5}); localStorage.setItem('nova-rx-receipts-v1', JSON.stringify([{id:'rcp-t1',supplier:sup[0].name,invoice:'R90-TEST-1',lines:[],at:t0-40*864e5}])); }catch(e){ window.__seedErr=String(e&&e.message); } return 1`);
   await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2500); asks = 0;
 };
-const goAccounts = async () => { await page.locator('[data-page="reports"]').first().click(); await sleep(900); if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve('هاني'); };
+const goAccounts = async (first = false) => { await page.locator('[data-page="reports"]').first().click(); await sleep(900); if (first) await page.waitForSelector('#novaSaleApproval', { timeout: 3500 }).catch(() => {}); if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve('هاني'); };
 const goCust2 = async () => { await page.locator('[data-page="reports"]').first().click(); await sleep(900); if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve('هاني'); await page.locator('.nx-rep-link', { hasText: 'العملاء' }).first().click(); await sleep(1000); if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve('هاني'); };
 const goCust = async () => { await page.locator('.nx-rep-link', { hasText: 'العملاء' }).first().click(); await sleep(1000); if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve('هاني'); };
 const bal = id => ev(`return window.NovaCredit.createCreditLedger(localStorage,'nova.credit').balance(arg)`, id);
@@ -201,9 +201,10 @@ await sec(5, 'autofocus', async () => {
 
 /* ---------------- item 6: the approval lives through a reload for its 10 minutes ---------------- */
 await sec(6, 'reload', async () => {
+  await page.locator('[data-page="sale"]').first().click(); await sleep(700); /* leave the gated page first: a reload on it would (rightly) ask at boot */
   await ev(`localStorage.removeItem('nx-scope-ap'); sessionStorage.removeItem('nx-scope-acc'); return 1`);
   await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2500); asks = 0;
-  await goAccounts(); const a1 = asks;
+  await goAccounts(true); const a1 = asks;
   const trail = [['asked at first entry', a1]];
   await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2500); asks = 0;
   await goAccounts(); trail.push(['accounts after reload', asks, await locked()]);
@@ -224,9 +225,10 @@ await sec(6, 'reload', async () => {
 
 /* ---------------- item 7: every undo toast lives its full 20 s ---------------- */
 await sec(7, 'toast-20s', async () => {
+  await page.locator('[data-page="sale"]').first().click(); await sleep(700); /* leave the gated page first: a reload on it would (rightly) ask at boot */
   await ev(`localStorage.removeItem('nx-scope-ap'); sessionStorage.removeItem('nx-scope-acc'); return 1`);
   await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2500); asks = 0;
-  await goAccounts(); await goCust(); await sleep(600);
+  await goAccounts(true); await goCust(); await sleep(600);
   let T0 = 0; /* the clock starts at the confirm press, so the toast has really lived ≥18.8 s when it is checked */
   const t19 = async (what) => {
     const first = await toastTxt();
@@ -248,8 +250,10 @@ await sec(7, 'toast-20s', async () => {
   const s0 = await sb();
   await page.locator('#novaPageView tbody tr', { hasText: sname }).first().locator('[data-nsa-act="pay"]').click(); await sleep(500); await page.locator('#nsaPayAmt').fill('1'); T0 = Date.now(); await page.locator('.nsa-dialog [type=submit]').click(); await sleep(500);
   const rs = await t19('supplier');
+  const lastPay = await ev(`const m=JSON.parse(localStorage.getItem('nova.supplierAccounts')).moves.filter(x=>x.type==='payment'); return m.length?m[m.length-1].id:null`);
   await pressUndo(rs.st); await sleep(700);
-  atk118(7, '7 SUPPLIER payment toast is still there at 19 s and «تراجع» restores the balance (' + s0 + ' → ' + (await sb()) + ')', rs.st.on && rs.st.btn && rs.st.btn[3] >= 44 && (await sb()) === s0, JSON.stringify(rs));
+  const undone = await ev(`return JSON.parse(localStorage.getItem('nova.supplierAccounts')).moves.some(x=>x.type==='reversal'&&x.target===arg)`, lastPay); /* the live preview keeps syncing other receipts into the ledger, so the proof is the reversal of THIS payment, not the whole balance */
+  atk118(7, '7 SUPPLIER payment toast is still there at 19 s and «تراجع» reverses that payment (' + lastPay + ': ' + undone + ')', rs.st.on && rs.st.btn && rs.st.btn[3] >= 44 && !!lastPay && undone, JSON.stringify(rs));
   /* expense */
   await page.locator('.nx-item', { hasText: 'المصروفات' }).first().click(); await sleep(800);
   const ex = () => ev(`return JSON.parse(localStorage.getItem('nova.supplierAccounts')||'{}').expenses.filter(x=>x.status!=='voided').length`);
