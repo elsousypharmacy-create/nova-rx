@@ -148,10 +148,12 @@
   /* R102 (Nova): test data is hidden from every operational face by default; ONE switch «إظهار الاختبار» (off by default, kept on the device) brings it back so the verification scenarios stay reachable.
      A test record = a supplier / invoice code / order id / preparer holding test, تجريب or اختبار (any case, any alef), an invoice code shaped R90-… (the named preview scenarios), or a cancel reason holding those words. */
   function testWords(v) { return /test|تجريب|[اإأآ]ختبار/i.test(String(v == null ? '' : v)); }
-  function isTestCode(c) { c = String(c == null ? '' : c).trim(); return testWords(c) || /^R\d{2,3}-/i.test(c); }
-  function isTestReceipt(r) { return !!r && (isTestSupplier(r.supplier) || isTestCode(r.invoice) || testWords(r.id) || testWords(r.poId) || !!(r.cancelled && testWords(r.cancelled.reason))); }
+  function isTestCode(c) { c = String(c == null ? '' : c).trim(); return testWords(c) || /^R\d{2,3}-/i.test(c) || /^(\d)\1{3,}$/.test(c); }
+  function lineTest(r) { return !!r && Array.isArray(r.lines) && r.lines.some(function (l) { return !!l && testWords(l.name); }); }
+  function isTestReceipt(r) { return !!r && (isTestSupplier(r.supplier) || isTestCode(r.invoice) || testWords(r.id) || testWords(r.poId) || lineTest(r) || !!(r.cancelled && testWords(r.cancelled.reason))); }
   function isTestDraft(d) { return !!d && (testWords(d.by) || testWords(d.sentBy) || isTestSupplier(d.supplier) || (d.suppliers || []).some(isTestSupplier) || (d.items || []).some(function (l) { return !!l && isTestSupplier(l.supplier); }) || (d.poIds || []).some(testWords)); }
   var SHOW_KEY = 'novaShowTestV1';
+  try { if (window.top === window) localStorage.removeItem(SHOW_KEY); } catch (_) { /* framed / no storage */ }
   function showTest() { try { return localStorage.getItem(SHOW_KEY) === '1'; } catch (_) { return false; } }
   function setShowTest(on) { try { if (on) localStorage.setItem(SHOW_KEY, '1'); else localStorage.removeItem(SHOW_KEY); } catch (_) { /* no storage */ } }
   function hideTest(list, isT) { var arr = Array.isArray(list) ? list : []; if (showTest()) return { shown: arr, hidden: 0 }; var keep = arr.filter(function (x) { return !isT(x); }); return { shown: keep, hidden: arr.length - keep.length }; }
@@ -165,6 +167,7 @@
     if (isTestSupplier(x.supplier)) return String(x.supplier);
     if (testWords(x.id)) return String(x.id);
     if (testWords(x.poId)) return String(x.poId);
+    if (lineTest(x)) return String(x.invoice || x.id || '');
     return x.cancelled ? 'ملغية بسبب اختبار' : '';
   }
   function testBar(list, kind, isT) { /* {hidden, shown, total, codes, text} — hidden = left out right now, shown = test records on screen, text = «R99-TEST-3، R94-TEST-1 +2» */
@@ -180,13 +183,14 @@
       var ts = Date.parse(r.at || r.date || '') || 0, date = r.date || (ts ? new Date(ts).toISOString().slice(0, 10) : '');
       r.lines.forEach(function (l) {
         if (!l) return; var c = num(l.invoiceCost != null ? l.invoiceCost : l.cost); if (c === null || !(c > 0)) return;
-        all.push({ key: l.key != null ? String(l.key) : '', code: l.code ? String(l.code) : '', nm: fold(displayName(l.name)), price: c, supplier: r.supplier ? String(r.supplier) : '', ts: ts, date: date, invoice: r.invoice || r.id || '', rid: r.id });
+        all.push({ key: l.key != null ? String(l.key) : '', code: l.code ? String(l.code) : '', nm: fold(displayName(l.name)), cf: coreKey(l.name), price: c, supplier: r.supplier ? String(r.supplier) : '', ts: ts, date: date, invoice: r.invoice || r.id || '', rid: r.id });
       });
     });
     all.sort(function (a, b) { return b.ts - a.ts; });
     return all;
   }
-  function buysFor(idx, item) { var nm = fold(displayName(item && item.name)); return idx.filter(function (b) { return (b.key && item.key && b.key === String(item.key)) || (b.code && item.code && b.code === String(item.code)) || (b.nm && b.nm === nm); }); }
+  function coreKey(name) { var c = coreOf(name); return c.f.length >= 5 ? c.f + '#' + c.digits : ''; }
+  function buysFor(idx, item) { var nm = fold(displayName(item && item.name)), ck = coreKey(item && item.name); return idx.filter(function (b) { return (b.key && item.key && b.key === String(item.key)) || (b.code && item.code && b.code === String(item.code)) || (b.nm && b.nm === nm) || (ck && b.cf === ck); }); }
   function bySupplier(buys) { var seen = {}, out = []; buys.forEach(function (b) { var k = b.supplier || ''; if (seen[k]) return; seen[k] = 1; out.push(b); }); return out; }
   function byPrice(rows) { return (rows || []).slice().sort(function (a, b) { return a.price - b.price || b.ts - a.ts; }); } /* R100: the compare lists the cheapest supplier first */
   function cheapest(rows) { var best = null; rows.forEach(function (r) { if (r.supplier && (best === null || r.price < best.price)) best = r; }); return best; }

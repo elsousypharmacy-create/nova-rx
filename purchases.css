@@ -2148,3 +2148,14 @@ html[data-nx-page=purchases] .needs-draft-acts button{padding:0 8px!important;fo
 
 /* R103: the balance sentence of a merged / unknown row stays whole in the DOM (and in the tooltip) but never makes one search row taller than two lines — the list keeps showing several rows at once */
 html[data-nx-page=purchases] .needs-dd-o .needs-dd-twin{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12.5px;line-height:1.4}
+/* R104 (Nova): order-search list — whole rows at rest + a «⬇ فيه N كمان» cue in the hint line */
+html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-more{color:inherit;font-weight:800;margin-inline-end:4px}
+/* R104 (Nova): superseded draft lock, preview phone ask */
+.needs-draft-card.flash{outline:3px solid #0b5f86;outline-offset:-3px}
+.needs-draft-sup{background:#fde8e8!important;border-color:#c0392b!important;color:#5a0f0f!important}
+.needs-draft-sup .needs-draft-opennew{min-height:44px;font-weight:800}
+.pv-phone{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px;padding:10px 12px;border:1px solid #c9791a;border-radius:10px;background:#fff4e0;color:#4a2b00}
+.pv-phone label{font:800 14px Cairo,sans-serif}
+.pv-phone input{min-height:44px;border:1px solid #8a5a00;border-radius:8px;padding:0 12px;font:700 16px Cairo,sans-serif;background:#fff;color:#111}
+.pv-phone small{font-size:13px}
+.pv-phone-err{margin:0;color:#8f1d1d;font:800 14px Cairo,sans-serif}

@@ -234,15 +234,18 @@ try { window.novaReceiptSync?.afterReceive(poResult.po, grn); } catch (_) {}
 function poDamaged(id) {
 try { return receipts().filter(function (r) { return r.poId === id && !r.cancelled && !r.pending; }).reduce(function (s, r) { return s + window.NovaReceiptOperations.effectiveLines(r).reduce(function (a, l) { return a + (l.defect ? Number(l.defect.qty) || 0 : 0); }, 0); }, 0); } catch (_) { return 0; }
 }
+
+
 function tWord(v) { return /test|تجريب|[اإأآ]ختبار/i.test(String(v == null ? '' : v)); }
 function showT() { try { return localStorage.getItem('novaShowTestV1') === '1'; } catch (_) { return false; } }
 function hideT(a, f) { if (showT()) return { shown: a, hidden: 0 }; var k = a.filter(function (x) { return !f(x); }); return { shown: k, hidden: a.length - k.length }; }
-function tRcp(r) { return !!r && (tWord(r.supplier) || tWord(r.invoice) || /^R\d{2,3}-/i.test(String(r.invoice || '')) || tWord(r.id) || tWord(r.poId) || !!(r.cancelled && tWord(r.cancelled.reason))); }
+function tRcp(r) { return !!r && (tWord(r.supplier) || tWord(r.invoice) || /^R\d{2,3}-/i.test(String(r.invoice || '')) || /^(\d)\1{3,}$/.test(String(r.invoice || '').trim()) || (Array.isArray(r.lines) && r.lines.some(function (l) { return !!l && tWord(l.name); })) || tWord(r.id) || tWord(r.poId) || !!(r.cancelled && tWord(r.cancelled.reason))); }
 function visRcp(a) { return hideT(a, tRcp); }
 function shownPOs() { return hideT(pendingPOs(), function (p) { return tWord(p.id) || tWord(p.supplier); }); }
 function setT(on) { try { if (on) localStorage.setItem('novaShowTestV1', '1'); else localStorage.removeItem('novaShowTestV1'); } catch (_) { } }
 function tTok(r) { if (!r) return ''; var inv = String(r.invoice || ''); if (tWord(inv) || /^R\d{2,3}-/i.test(inv)) return inv; if (tWord(r.supplier)) return String(r.supplier); if (tWord(r.id)) return String(r.id); if (tWord(r.poId)) return String(r.poId); return r.cancelled ? 'ملغية بسبب اختبار' : ''; }
 function tCodes(a) { var seen = {}, out = []; a.forEach(function (x) { var t = tTok(x); if (t && !seen[t]) { seen[t] = 1; out.push(t); } }); return out.slice(0, 4).join('، ') + (out.length > 4 ? ' +' + (out.length - 4) : ''); }
+
 function testLine(n, codes, total) {
 if (showT()) return '<p class="rcv-testline on" data-rcv-testline data-rcv-testline-on role="status">✓ الاختبار ظاهر دلوقتي — ' + (total ? total + ' سجل اختبار' + (codes ? ': <b dir="ltr">' + esc(codes) + '</b>' : '') : 'مفيش سجلات اختبار هنا') + ' <button type="button" class="rcv-btn sm" data-rcv-showtest="0">إخفاء الاختبار</button></p>';
 return n > 0 ? '<p class="rcv-testline" data-rcv-testline role="status">⚠ ' + n + ' سجل اختبار مستبعد' + (codes ? ': <b dir="ltr">' + esc(codes) + '</b>' : '') + ' — العدادات والإجماليات من غيرهم <button type="button" class="rcv-btn sm" data-rcv-showtest="1">إظهار الاختبار</button></p>' : '';
@@ -290,7 +293,7 @@ x: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentC
 };
 
 const receiptOps = window.NovaReceiptOperations;
-window.__nxFit = function () {
+window.__nxFit = function () { 
 var s = document.getElementById('rcvScanSug'); if (!s || s.hidden) return; var sig = s.querySelectorAll('[data-spick]').length + ':' + innerHeight + ':' + s.clientWidth + ':' + s.scrollHeight; if (s.getAttribute('data-nxfit') === sig) return; var st = s.scrollTop; s.style.removeProperty('max-height');
 var R = [].slice.call(s.querySelectorAll('[data-spick]')), f = s.querySelector('.nx-hint'), a = f ? f.offsetHeight : 0, L = Math.min(340, innerHeight * .38), n = 0, t = 0, o = R[0] ? R[0].getBoundingClientRect().top - s.getBoundingClientRect().top : 0;
 R.forEach(function (r) { var h = r.offsetHeight; if (!n || 2 * o + t + h + a <= L) { t += h; n++; } });

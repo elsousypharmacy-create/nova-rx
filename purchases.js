@@ -1084,7 +1084,14 @@ function buysIdx() {
   if (buysC.sig !== sig) { let a = []; try { a = JSON.parse(raw || '[]'); } catch { a = []; } buysC = { sig, idx: INTEL() ? INTEL().buysIndex(a) : [] }; }
   return buysC.idx;
 }
-function lastBuyOf(item) { const I = INTEL(); return I ? (I.buysFor(buysIdx(), item)[0] || null) : null; }
+let famC = { sig: '', m: null };
+function famOf(item) {
+  const I = INTEL(); if (!I || !item) return []; const dm = dupMapNow(), sig = dupC.sig;
+  if (famC.sig !== sig || !famC.m) { const m = {}; getCombinedCatalog().forEach(c => { const r = dm[c.key] || c.key; (m[r] = m[r] || []).push(c); }); famC = { sig, m }; }
+  const r = dm[item.key] || item.key; return (famC.m[r] || []).filter(c => c.key !== item.key);
+}
+function buysAll(item) { const I = INTEL(); if (!I) return []; const out = I.buysFor(buysIdx(), item).slice(), fam = famOf(item); if (fam.length) { const seen = new Set(out); fam.forEach(c => I.buysFor(buysIdx(), c).forEach(b => { if (!seen.has(b)) { seen.add(b); out.push(b); } })); out.sort((a, b) => b.ts - a.ts); } return out; }
+function lastBuyOf(item) { const I = INTEL(); return I ? (buysAll(item)[0] || null) : null; }
 let ppC = { n: -1, m: null };
 function parentProd(item) {
   try {
@@ -1134,7 +1141,7 @@ let showDups = false;
 let pickC = null;
 function supplierPicks() { if (!pickC) { try { pickC = JSON.parse(localStorage.getItem('novaPurchaseSupplierPickV1') || '{}') || {}; } catch { pickC = {}; } try { const I = INTEL(); if (I) Object.keys(pickC).forEach(k => { if (I.isTestSupplier(pickC[k])) delete pickC[k]; }); } catch { /* kept */ } } return pickC; } /* R101: a test supplier is never a chosen supplier */
 function setPick(key, sup) { const m = supplierPicks(); if (sup) m[key] = sup; else delete m[key]; try { localStorage.setItem('novaPurchaseSupplierPickV1', JSON.stringify(m)); } catch { /* kept in memory */ } }
-function localRows(item) { const I = INTEL(); return I ? I.byPrice(I.bySupplier(I.buysFor(buysIdx(), item))) : []; } /* newest saved purchase per supplier */
+function localRows(item) { const I = INTEL(); return I ? I.byPrice(I.bySupplier(buysAll(item))) : []; } /* newest saved purchase per supplier */
 function chosenRow(item) { const rows = localRows(item); if (!rows.length) return null; const pk = supplierPicks()[item.key]; if (pk) return rows.find(r => r.supplier === pk) || null; return INTEL().cheapest(rows) || rows[0]; }
 function catalogPrice(item) { return numberOrNull(item.purchasePrice ?? item.cost); }
 /* R97: the line's price always says WHERE it comes from, and a difference from the last real purchase is spelled out next to it (never a silent 7.77 next to a 5.00) */
@@ -1313,7 +1320,24 @@ function placePopup(el, top, want) {
   el.style.position = 'fixed'; el.style.top = Math.round(top) + 'px'; el.style.insetInline = 'auto'; el.style.left = Math.round(b.l + 8) + 'px'; el.style.width = Math.round(w) + 'px';
   el.style.maxHeight = Math.max(96, innerHeight - top - 8) + 'px'; el.style.overflowY = 'auto';
 }
-function placeSearchDropdown() { const sb = $('needsSearchBox'), dd = $('needsSearchDropdown'); if (sb && dd && !dd.hidden) placePopup(dd, sb.getBoundingClientRect().bottom + 4, 900); }
+function fitDropdownRows() { /* whole rows only: the area above the sticky hint ends exactly where the next row starts */
+  const dd = $('needsSearchDropdown'); if (!dd || dd.hidden) return;
+  dd.onscroll = null; const old = dd.querySelector('[data-dd-more]'); if (old) old.remove();
+  const rows = [...dd.querySelectorAll('.needs-dd-o')], hint = dd.querySelector('.needs-dd-hint'), mh = parseFloat(dd.style.maxHeight) || 0;
+  if (rows.length < 2 || !hint || !mh || dd.scrollHeight <= mh + 2) return;
+  const base = dd.getBoundingClientRect().top + dd.clientTop - dd.scrollTop, rel = r => r.getBoundingClientRect().top - base, relB = r => r.getBoundingClientRect().bottom - base, hh = hint.offsetHeight, bw = dd.offsetHeight - dd.clientHeight;
+  let last = -1; rows.forEach((r, i) => { if (relB(r) <= mh - bw - hh + 0.5) last = i; });
+  last = Math.max(last, Math.min(2, rows.length - 1)); /* never fewer than 3 whole rows */
+  dd.style.maxHeight = Math.round(last < rows.length - 1 ? rel(rows[last + 1]) + hh + bw : dd.scrollHeight + bw) + 'px';
+  const cue = document.createElement('b'); cue.setAttribute('data-dd-more', ''); cue.className = 'needs-dd-more'; hint.prepend(cue);
+  const upd = () => { const b2 = dd.getBoundingClientRect().top + dd.clientTop - dd.scrollTop, vb = dd.scrollTop + dd.clientHeight - hh, below = rows.filter(r => r.getBoundingClientRect().bottom - b2 > vb + 1.5).length; cue.textContent = below > 0 ? `⬇ فيه ${fmt(below)} كمان — ` : ''; };
+  dd.onscroll = upd; upd();
+}
+function placeSearchDropdown() {
+  const sb = $('needsSearchBox'), dd = $('needsSearchDropdown'); if (!sb || !dd || dd.hidden) return;
+  const go = () => { placePopup(dd, sb.getBoundingClientRect().bottom + 4, 900); try { fitDropdownRows(); } catch { /* cosmetic */ } };
+  go(); if (!dd.__refit) { dd.__refit = 1; setTimeout(() => { dd.__refit = 0; if (!dd.hidden) go(); }, 350); }
+}
 
 function renderDropdown() {
   const dd = $('needsSearchDropdown');
@@ -1742,7 +1766,16 @@ function liveOrderSig() { const act = items.filter(i => !i.issue && Number(i.qty
 function draftIsStale(d, idx) { /* R101: the newest draft (or the one being edited) no longer matches the card in front of the cashier → say so, never a silent old copy */ try { if (!d || d.state !== 'local-draft') return false; if (!(idx === 0 || working.editingId === d.id)) return false; const live = liveOrderSig(); return !!live && live !== orderSig(d.items, d.orderDiscPct); } catch { return false; } }
 const STALE_MSG = 'المسودة دي قديمة — الطلبية الحالية اتغيّرت بعدها. الإرسال والنسخ والطباعة والتصدير متوقفين لحد ما تدوس «حدّث المسودة» (ضغطة واحدة).';
 function staleDraftNow(d) { try { if (!d) return false; const L = loadDraftsList(), i = L.findIndex(x => x && x.id === d.id); return i >= 0 && draftIsStale(L[i], i); } catch { return false; } } /* R102 (Nova decision 3): a stale draft can be flagged, but NOT sent or copied until it is re-prepared */
-function blockIfStale(d) { if (!staleDraftNow(d)) return false; window.__lastBlocked = STALE_MSG; try { visSay('⛔ ' + STALE_MSG); } catch { /* message only */ } if ($('localDraftStatus')) $('localDraftStatus').textContent = '⛔ ' + STALE_MSG; return true; }
+function supersededBy(d) {
+  try {
+    if (!d || d.state !== 'local-draft') return null; const L = loadDraftsList(), i = L.findIndex(x => x && x.id === d.id); if (i <= 0) return null;
+    const mine = draftSuppliers(L[i]); if (!mine.length) return null; const key = mine.slice().sort().join('|');
+    for (let j = 0; j < i; j++) { const nw = L[j]; if (!nw || nw.state === 'cancelled') continue; const sp = draftSuppliers(nw); if (sp.length && sp.slice().sort().join('|') === key) return { d: nw, idx: j, num: L.length - j }; }
+    return null;
+  } catch { return null; }
+}
+const SUPERSEDED_MSG = n => `فيه مسودة أحدث لنفس المورد (#${fmt(n)}) — الإرسال والنسخ والطباعة والتصدير مقفولة على المسودة القديمة دي. افتح الأحدث.`;
+function blockIfStale(d) { const sp = supersededBy(d); if (sp) { const m = SUPERSEDED_MSG(sp.num); window.__lastBlocked = m; try { visSay('⛔ ' + m); } catch { /* message only */ } if ($('localDraftStatus')) $('localDraftStatus').textContent = '⛔ ' + m; return true; } if (!staleDraftNow(d)) return false; window.__lastBlocked = STALE_MSG; try { visSay('⛔ ' + STALE_MSG); } catch { /* message only */ } if ($('localDraftStatus')) $('localDraftStatus').textContent = '⛔ ' + STALE_MSG; return true; }
 function renderDraftDialog(draft) { /* R102: the dialog header + every line follow the «إظهار الأسعار للمورد» switch; OFF = names, boxes and bonus only (no price, no total, no effective price) */
   const body = $('localDraftBody'); if (!body || !draft) return;
   const it = draft.items || [], P = waWithPrices(), I = INTEL();
@@ -1797,7 +1830,7 @@ function msgPreview(o) { /* o = { kind: 'wa'|'copy', build: noPrices => text, su
   if (!dlg) {
     dlg = document.createElement('dialog'); dlg.id = 'msgPreviewDlg'; dlg.className = 'needs-dialog pv-dlg'; dlg.setAttribute('aria-labelledby', 'pvTitle');
     dlg.innerHTML = '<div class="dialog-head"><h2 id="pvTitle">معاينة الرسالة قبل الإرسال</h2><button type="button" class="close" data-pv-x aria-label="إغلاق المعاينة">×</button></div>'
-      + '<div class="dialog-body"><p class="pv-to" data-pv-to></p><label class="pv-prices"><input type="checkbox" id="pvPrices"><span>إظهار الأسعار للمورد</span></label><pre class="pv-text" data-pv-text tabindex="0" dir="auto"></pre><p class="hint pv-hint">ده النص نفسه حرفيًا اللي هيتنسخ أو يتبعت — مفيش حاجة بتتغيّر بعد ما تضغط.</p></div>'
+      + '<div class="dialog-body"><p class="pv-to" data-pv-to></p><label class="pv-prices"><input type="checkbox" id="pvPrices"><span>إظهار الأسعار للمورد</span></label><div class="pv-phone" data-pv-phone hidden><label for="pvPhone">رقم واتساب المورد <b data-pv-phone-sup></b></label><input id="pvPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="off" placeholder="01xxxxxxxxx"><small>هيتحفظ على المورد مرة واحدة، وبعدها الإرسال يروح لرقمه مباشرة من غير سؤال.</small><p class="pv-phone-err" data-pv-phone-err role="alert" hidden></p></div><pre class="pv-text" data-pv-text tabindex="0" dir="auto"></pre><p class="hint pv-hint">ده النص نفسه حرفيًا اللي هيتنسخ أو يتبعت — مفيش حاجة بتتغيّر بعد ما تضغط.</p></div>'
       + '<div class="dialog-actions"><button type="button" class="primary" data-pv-ok></button><button type="button" class="secondary" data-pv-cancel>رجوع</button></div>';
     document.body.appendChild(dlg);
     dlg.addEventListener('click', e => {
@@ -1817,7 +1850,9 @@ function pvRender() {
   dlg.querySelector('[data-pv-text]').textContent = o.text;
   const t = o.supplier ? { name: o.supplier, phone: supplierPhone(o.supplier) } : null;
   dlg.querySelector('[data-pv-to]').textContent = o.kind === 'copy' ? 'هيتنسخ النص ده على الحافظة (من غير ما يتبعت لحد).' : t && t.phone ? 'هيتفتح واتساب على رقم ' + t.name + ' بالنص ده.' : t ? 'مفيش رقم واتساب محفوظ للمورد ' + t.name + ' — هيتفتح واتساب بالنص ده للمشاركة العامة وانت تختار المورد.' : 'هيتفتح واتساب بالنص ده للمشاركة العامة وانت تختار المورد من هناك.';
-  dlg.querySelector('[data-pv-ok]').textContent = o.kind === 'copy' ? 'انسخ النص ده' : 'افتح واتساب بالنص ده';
+  dlg.querySelector('[data-pv-ok]').textContent = o.kind === 'copy' ? 'انسخ النص ده' : t && !t.phone ? 'احفظ الرقم وافتح واتساب' : 'افتح واتساب بالنص ده';
+  const need = o.kind === 'wa' && t && !t.phone, ph = dlg.querySelector('[data-pv-phone]'); ph.hidden = !need; dlg.querySelector('[data-pv-phone-sup]').textContent = need ? '«' + t.name + '»' : '';
+  if (!need) { const er = dlg.querySelector('[data-pv-phone-err]'); er.hidden = true; er.textContent = ''; }
 }
 async function pvConfirm() {
   const o = pvState, dlg = $('msgPreviewDlg'); if (!o || !dlg) return; const text = o.text;
@@ -1826,7 +1861,16 @@ async function pvConfirm() {
     let ok = true; try { await navigator.clipboard.writeText(text); } catch { ok = false; }
     if (ok) visSay('✓ اتنسخت الطلبية'); else visSay('تعذّر النسخ تلقائي — استخدم «تصدير» أو «واتساب»');
     try { if (o.done) o.done(ok, text); } catch { /* status only */ }
-  } else { shareWhatsApp(text, o.supplier || ''); try { if (o.done) o.done(true, text); } catch { /* status only */ } }
+  } else {
+    if (o.supplier && !supplierPhone(o.supplier)) {
+      const inp = dlg.querySelector('#pvPhone'), er = dlg.querySelector('[data-pv-phone-err]'), raw = String(inp.value || '').trim(), dg = waPhone(raw);
+      if (!(dg.length >= 11 && dg.length <= 15)) { er.hidden = false; er.textContent = 'اكتب رقم واتساب صحيح للمورد (مثلًا 01012345678) — الرقم الحالي مش مظبوط.'; try { inp.focus(); } catch { /* focus only */ } return; }
+      let saved = false; try { const k = 'nova-rx-suppliers-v1', L = JSON.parse(localStorage.getItem(k) || '[]'); (Array.isArray(L) ? L : []).forEach(x => { if (String(x.name).trim() === String(o.supplier).trim()) { x.phone = raw.slice(0, 20); saved = true; } }); if (saved) localStorage.setItem(k, JSON.stringify(L)); } catch { saved = false; }
+      if (!saved) { er.hidden = false; er.textContent = 'تعذّر حفظ الرقم على المورد — اتأكد إن المورد مسجّل في حسابات الموردين.'; return; }
+      inp.value = ''; visSay('✓ اتحفظ رقم واتساب «' + o.supplier + '» على المورد'); try { renderDraftsDialog(); } catch { /* list redraw only */ }
+    }
+    shareWhatsApp(text, o.supplier || ''); try { if (o.done) o.done(true, text); } catch { /* status only */ }
+  }
   try { dlg.close(); } catch { /* closed */ }
 }
 /* R98: every action says what happened ON SCREEN (a strip at the top of the page), not only in a hidden status line */
@@ -1930,19 +1974,20 @@ function renderDraftsDialog() {
     const names = (d.items || []).map(l => l && dn(l.name)).filter(Boolean), age = Number.isNaN(dt.getTime()) ? 0 : Math.floor((Date.now() - dt.getTime()) / 864e5);
     const nm = names.slice(0, 3).map(esc).join('، ') + (names.length > 3 ? ` و${fmt(names.length - 3)} صنف آخر` : '');
     const old = age >= 7;
+    const sup = supersededBy(d);
     return `<article class="needs-draft-card" data-draft-idx="${idx}"${old ? ' data-draft-old="1"' : ''}>`
       + `<div class="needs-draft-top"><b>مسودة #${fmt(list.length - idx)} · ${fmt(cnt)} صنف</b><small>${esc(when)}</small></div>`
       + `<div class="needs-draft-who">${d.by ? 'جهّزها: ' + esc(d.by) : 'جهّزها: غير مسجّل'}${d.ap ? ' · اعتمد الشاشة: ' + esc(d.ap) : ''}${when ? ' · ' + esc(when) : ''}</div>`
       + `<div class="needs-draft-names" dir="auto">${nm || 'بدون أصناف'}</div>`
-      + (draftIsStale(d, idx) ? `<div class="needs-draft-stale" data-draft-stale role="status">⚠ الطلبية الحالية اتغيّرت بعد المسودة دي (كمية أو خصم أو بونص) — الإرسال والنسخ والطباعة والتصدير متوقفين لحد ما تحدّثها.<button type="button" class="secondary needs-draft-reprep" data-draft-reprep>حدّث المسودة</button></div>` : '')
+      + (sup ? `<div class="needs-draft-stale needs-draft-sup" data-draft-superseded role="status">🔒 ${esc(SUPERSEDED_MSG(sup.num))}<button type="button" class="secondary needs-draft-opennew" data-draft-opennew="${sup.idx}">افتح الأحدث (#${fmt(sup.num)})</button></div>` : '') + (draftIsStale(d, idx) ? `<div class="needs-draft-stale" data-draft-stale role="status">⚠ الطلبية الحالية اتغيّرت بعد المسودة دي (كمية أو خصم أو بونص) — الإرسال والنسخ والطباعة والتصدير متوقفين لحد ما تحدّثها.<button type="button" class="secondary needs-draft-reprep" data-draft-reprep>حدّث المسودة</button></div>` : '')
       + `<div class="needs-draft-sub">${fmt(qty)} علبة${est && est > 0 ? (gross && gross > est + 0.004 ? ` · صافي ${fmtMoney(est)} ج.م (قبل الخصم ${fmtMoney(gross)})` : ` · ${fmtMoney(est)} ج.م`) : ' · تكلفة غير معروفة'}${old ? ` · <b class="needs-draft-old">قديمة (${fmt(age)} يوم)</b>` : ''} · ${d.state === 'sent' ? '<b class="needs-draft-sentb" data-draft-sentb>اتبعتت للمورد — مستنية الاستلام</b>' : 'مسودة محلية'}</div>`
       + `<div class="needs-draft-acts">`
       +   (d.state === 'local-draft' && (d.poIds || []).length ? `<button type="button" class="secondary needs-draft-sent" data-draft-sent="${idx}">اتبعتت للمورد</button>` : '')
       +   `<button type="button" class="secondary needs-draft-edit" data-draft-edit="${idx}">${working.editingId === d.id ? 'بتتعدّل دلوقتي' : 'افتح وعدّل'}</button>`
-      +   `<button type="button" class="secondary" data-draft-print="${idx}"${draftIsStale(d, idx) ? ' disabled data-stale-blocked="1"' : ''}>اطبع</button>`
-      +   `<button type="button" class="secondary" data-draft-export="${idx}"${draftIsStale(d, idx) ? ' disabled data-stale-blocked="1"' : ''}>تصدير</button>`
-      +   (() => { const t = waTargetOf(d); return `<button type="button" class="secondary needs-draft-wa" data-draft-wa="${idx}"${draftIsStale(d, idx) ? ' disabled data-stale-blocked="1"' : ''}${t.phone ? '' : ' title="مفيش رقم واتساب محفوظ لمورد واحد — بيفتح مشاركة عامة (مش للمورد)"'}>${t.phone ? 'واتساب للمورد' : 'مشاركة عامة'}</button>`; })()
-      +   `<button type="button" class="secondary" data-draft-copy="${idx}"${draftIsStale(d, idx) ? ' disabled data-stale-blocked="1"' : ''}>نسخ</button>`
+      +   `<button type="button" class="secondary" data-draft-print="${idx}"${draftIsStale(d, idx) || sup ? ' disabled data-stale-blocked="1"' : ''}>اطبع</button>`
+      +   `<button type="button" class="secondary" data-draft-export="${idx}"${draftIsStale(d, idx) || sup ? ' disabled data-stale-blocked="1"' : ''}>تصدير</button>`
+      +   (() => { const t = waTargetOf(d); return `<button type="button" class="secondary needs-draft-wa" data-draft-wa="${idx}"${draftIsStale(d, idx) || sup ? ' disabled data-stale-blocked="1"' : ''}${t.name && !t.phone ? ' title="مفيش رقم واتساب محفوظ للمورد ده — هيتطلب مرة واحدة في المعاينة ويتحفظ عليه"' : ''}>${t.name ? 'واتساب للمورد' : 'مشاركة عامة'}</button>`; })()
+      +   `<button type="button" class="secondary" data-draft-copy="${idx}"${draftIsStale(d, idx) || sup ? ' disabled data-stale-blocked="1"' : ''}>نسخ</button>`
       +   (idx > 0 ? `<button type="button" class="secondary" data-draft-merge="${idx}">ادمج في الأحدث</button>` : '')
       +   `<button type="button" class="secondary needs-draft-del" data-draft-del="${idx}">حذف</button>`
       + `</div>`
@@ -2651,6 +2696,8 @@ function wireDraftsDialog() {
     const wa = e.target.closest('[data-draft-wa]'); if (wa) { const d = loadDraftsList()[Number(wa.dataset.draftWa)]; if (d && !blockIfStale(d)) { const t = waTargetOf(d); msgPreview({ kind: 'wa', supplier: t.name, build: np => draftText(d, { noPrices: np }) }); } return; }
     const del = e.target.closest('[data-draft-del]');
     if (del) { deleteDraft(Number(del.dataset.draftDel)); return; }
+    const on = e.target.closest('[data-draft-opennew]');
+    if (on) { const c = document.querySelector('[data-draft-idx="' + on.dataset.draftOpennew + '"]'); if (c) { try { c.scrollIntoView({ block: 'nearest' }); } catch { /* scroll only */ } document.querySelectorAll('.needs-draft-card.flash').forEach(x => x.classList.remove('flash')); c.classList.add('flash'); const b = c.querySelector('.needs-draft-edit'); try { if (b) b.focus({ preventScroll: true }); } catch { /* focus only */ } } return; }
     const mg = e.target.closest('[data-draft-merge]');
     if (mg) { mergeDraft(Number(mg.dataset.draftMerge)); return; }
     const cp = e.target.closest('[data-draft-copy]');
@@ -2964,9 +3011,9 @@ function refreshWaNote() { /* R100/R101: says WHERE the WhatsApp button goes bef
   const n = $('waTargetNote'); if (!n || !lastDraftObj) return;
   const t = waTargetOf(lastDraftObj), wb = $('waLocalDraft'), gb = $('waGenericDraft'), ap = $('waAddPhone');
   const noNum = !!t.name && !t.phone && !t.multi;
-  n.textContent = t.multi ? 'الطلبية فيها أكتر من مورد — مفيش زرار إرسال لمورد واحد؛ استخدم سلة كل مورد عشان تبعت لرقمه، أو «مشاركة عامة» (مش للمورد).' : !t.name ? 'مفيش مورد متحدد للطلبية دي — «مشاركة عامة» بس (مش للمورد).' : t.phone ? 'واتساب هيفتح على رقم ' + t.name + ' المحفوظ.' : 'مفيش رقم واتساب محفوظ للمورد ده (' + t.name + ') — زرار الإرسال للمورد مقفول لحد ما تسجّل الرقم تحت. «مشاركة عامة» بتفتح واتساب من غير رقم وإنت اللي بتختار المحادثة.';
+  n.textContent = t.multi ? 'الطلبية فيها أكتر من مورد — مفيش زرار إرسال لمورد واحد؛ استخدم سلة كل مورد عشان تبعت لرقمه، أو «مشاركة عامة» (مش للمورد).' : !t.name ? 'مفيش مورد متحدد للطلبية دي — «مشاركة عامة» بس (مش للمورد).' : t.phone ? 'واتساب هيفتح على رقم ' + t.name + ' المحفوظ.' : 'مفيش رقم واتساب محفوظ للمورد ده (' + t.name + ') — دوس «واتساب للمورد» وهتكتب الرقم مرة واحدة في المعاينة ويتحفظ على المورد (أو سجّله تحت). «مشاركة عامة» بتفتح واتساب من غير رقم وإنت اللي بتختار المحادثة.';
   n.dataset.waState = t.phone ? 'number' : t.multi ? 'multi' : 'none';
-  if (wb) { wb.disabled = !t.phone; wb.setAttribute('aria-disabled', t.phone ? 'false' : 'true'); wb.textContent = t.phone ? 'واتساب للمورد' : 'واتساب للمورد — مفيش رقم'; wb.title = t.phone ? 'يفتح واتساب على رقم ' + t.name : 'مقفول: مفيش رقم واتساب محفوظ للمورد'; }
+  if (wb) { const can = !!t.name && !t.multi; wb.disabled = !can; wb.setAttribute('aria-disabled', can ? 'false' : 'true'); wb.textContent = 'واتساب للمورد'; wb.title = t.phone ? 'يفتح واتساب على رقم ' + t.name : can ? 'مفيش رقم محفوظ للمورد ده — المعاينة هتطلبه مرة واحدة وتحفظه عليه' : 'مقفول: مفيش مورد واحد متحدد'; }
   if (gb) { gb.textContent = t.phone ? 'مشاركة عامة' : 'مشاركة عامة (مش للمورد)'; gb.classList.toggle('needs-wa-secondary', true); }
   if (ap) { ap.hidden = !noNum; const sp = $('waPhoneSup'); if (sp) sp.textContent = t.name || ''; }
 }
@@ -3112,18 +3159,28 @@ function ledger() { try { return window.NovaSupplierAccounts && window.NovaSuppl
 function rawLedger() { try { return JSON.parse(localStorage.getItem('nova.supplierAccounts') || 'null') || { suppliers: {}, moves: [] }; } catch { return { suppliers: {}, moves: [] }; } }
 function registryNames() { try { const pv = window.__novaSupplierProvider || parentWin().__novaSupplierProvider; return pv && pv.suppliers ? pv.suppliers().map(x => String(x.name).trim()).filter(Boolean) : []; } catch { return []; } }
 function supMoney(name) {
-  const raw = rawLedger(), sid = Object.keys(raw.suppliers || {}).find(id => String((raw.suppliers[id] || {}).name || '').trim() === String(name).trim());
+  let raw = rawLedger(), tHid = { by: {} }, A0 = null;
+  try {
+    const I0 = INTEL(); if (I0 && !I0.showTest()) {
+      const rc = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), ids = new Set((Array.isArray(rc) ? rc : []).filter(r => r && I0.isTestReceipt(r)).map(r => String(r.id)));
+      if (ids.size) {
+        const bad = (raw.moves || []).filter(m => m.type === 'invoice' && ids.has(String(m.id))), bi = new Set(bad.map(m => m.id));
+        if (bad.length) { bad.forEach(m => { const e = tHid.by[m.supplierId] || (tHid.by[m.supplierId] = { n: 0, c: 0 }); e.n++; e.c += Number(m.cents) || 0; }); raw = { ...raw, moves: (raw.moves || []).filter(m => !bi.has(m.id) && !(m.type === 'reversal' && bi.has(m.target))) }; const snap = JSON.stringify(raw); A0 = window.NovaSupplierAccounts.createSupplierAccounts({ getItem: () => snap, setItem: () => {} }, 'nova.supplierAccounts'); }
+      }
+    }
+  } catch { A0 = null; }
+  const sid =  Object.keys(raw.suppliers || {}).find(id => String((raw.suppliers[id] || {}).name || '').trim() === String(name).trim());
   if (!sid) return { sid: '', has: false };
   const rev = new Set((raw.moves || []).filter(m => m.type === 'reversal').map(m => m.target)), mv = (raw.moves || []).filter(m => m.supplierId === sid && !rev.has(m.id));
   let cxIds = new Set(); try { cxIds = new Set((JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]') || []).filter(r => r && r.cancelled).map(r => String(r.id))); } catch { cxIds = new Set(); }
   const stale = mv.filter(m => m.type === 'invoice' && cxIds.has(String(m.id))); /* R99: an invoice whose receipt was CANCELLED never counts as «last invoice», even if the account still carries it */
   const inv = mv.filter(m => m.type === 'invoice' && !cxIds.has(String(m.id))).sort((a, b) => (b.at || 0) - (a.at || 0))[0], pay = mv.filter(m => m.type === 'payment').sort((a, b) => (b.at || 0) - (a.at || 0))[0];
-  const A = ledger(); let bal = 0, ag = null; try { bal = A ? A.balance(sid) : 0; ag = A ? A.aging(sid) : null; } catch { /* no balance */ }
+  const A = A0 || ledger(); let bal = 0, ag = null; try { bal = A ? A.balance(sid) : 0; ag = A ? A.aging(sid) : null; } catch { /* no balance */ }
   const late = ag ? Math.round(((ag.d1_30 || 0) + (ag.d31_60 || 0) + (ag.d61_plus || 0)) * 100) / 100 : 0;
   const d = ms => { try { return new Date(ms).toISOString().slice(0, 10); } catch { return ''; } };
   const sumC = t => mv.filter(m => m.type === t).reduce((a, m) => a + (Number(m.cents) || 0), 0) / 100, nInv = mv.filter(m => m.type === 'invoice').length;
   const invSum = Math.round(sumC('invoice') * 100) / 100, paySum = Math.round((sumC('payment') + sumC('credit')) * 100) / 100, other = Math.round((bal - (invSum - paySum)) * 100) / 100; /* R98: where the balance comes from */
-  return { sid, has: true, stale: stale.map(m => ({ ref: m.ref, amt: m.cents / 100 })), bal, invSum, paySum, other, nInv, late, current: ag ? ag.current : bal, lastInv: inv ? { at: d(inv.at), ref: inv.ref, amt: inv.cents / 100, due: d(inv.due) } : null, lastPay: pay ? { at: d(pay.at), amt: pay.cents / 100 } : null };
+  return { sid, has: true, testHid: tHid.by[sid] ? { n: tHid.by[sid].n, amt: Math.round(tHid.by[sid].c) / 100 } : null, stale: stale.map(m => ({ ref: m.ref, amt: m.cents / 100 })), bal, invSum, paySum, other, nInv, late, current: ag ? ag.current : bal, lastInv: inv ? { at: d(inv.at), ref: inv.ref, amt: inv.cents / 100, due: d(inv.due) } : null, lastPay: pay ? { at: d(pay.at), amt: pay.cents / 100 } : null };
 }
 function creditDraftRows(name) { try { const x = JSON.parse(localStorage.getItem('novaSupplierCreditDraftsV1') || '[]'); return (Array.isArray(x) ? x : []).filter(d => d && String(d.supplier).trim() === String(name).trim()); } catch { return []; } }
 function creditDraftsHtml(name, m) { /* R99 (Nova c): damaged / returned boxes = a DRAFT credit note; the balance changes only after the owner approves */
@@ -3142,6 +3199,7 @@ function moneyHtml(name) {
     + `<span class="sm-pay" data-sm-pay>${m.lastPay ? 'آخر دفعة ' + fmtMoney(m.lastPay.amt) + ' ج.م · ' + esc(m.lastPay.at) : 'مفيش دفعات'}</span>`
     + `<span class="sm-why" data-sm-why>الرصيد ${fmtMoney(m.bal)} = ${m.nInv > 0 ? fmt(m.nInv) + (m.nInv === 1 ? ' فاتورة ' : ' فواتير ') : 'فواتير '}${fmtMoney(m.invSum)} − دفعات ${fmtMoney(m.paySum)}${Math.abs(m.other) > 0.004 ? ' ' + (m.other > 0 ? '+' : '−') + ' رصيد سابق ' + fmtMoney(Math.abs(m.other)) : ''} (آخر فاتورة بس هي اللي فوق، مش كل الرصيد)</span>`
     + creditDraftsHtml(name, m)
+    + (m.testHid ? `<span class="sm-testhid" data-sm-testhid>ℹ ${fmt(m.testHid.n)} ${m.testHid.n === 1 ? 'فاتورة اختبار مستبعدة' : 'فواتير اختبار مستبعدة'} من حساب المورد ده (${fmtMoney(m.testHid.amt)} ج.م) — «إظهار الاختبار» يرجّعها.</span>` : '')
     + (m.stale && m.stale.length ? `<span class="sm-stale" data-sm-stale>⚠ فاتورة ملغية لسه واقفة على الحساب (${esc(m.stale.map(x => INV(x.ref) + ' ' + fmtMoney(x.amt)).join('، '))}) — مش بتتحسب آخر فاتورة؛ شغّل «مطابقة الرصيد» من الحسابات.</span>` : '')
     + `<span class="sm-age ${m.late > 0 ? 'late' : 'ok'}" data-sm-age>${m.bal <= 0 ? 'مفيش مستحق' : m.late > 0 ? 'متأخر ' + fmtMoney(m.late) + ' ج.م' : 'كله في الميعاد'}</span>`;
 }
