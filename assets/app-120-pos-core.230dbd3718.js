@@ -1225,6 +1225,7 @@ window.novaCustomerPicker={
 search(query) {
 return custFind(query);
 },
+holders(c) {const k=c?custPh(c.phone):'';return k.length >=9?DEMO_CUSTOMERS.filter(x=>x!==c&&String(x.id)!==String(c.id)&&custPh(x.phone)===k):[];},
 isNewPhone:q=>isNewCustomerPhone(q),
 attach(c) {if (c) attachCustomer(c);},
 register(q) {openQuickRegister(q);},

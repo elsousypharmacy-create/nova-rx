@@ -71,8 +71,9 @@
       var s = load(), sp = sup(s, p && p.supplierId), id = str(p.id, 'missing-key');
       if (find(s.moves, id)) return find(s.moves, id).id;
       var c = cents(p.amount), at = p.at || now(), left = c, allocs = [];
+      var skip = {}; (Array.isArray(p.skipInvoices) ? p.skipInvoices : []).forEach(function (x) { skip[String(x)] = 1; }); /* R119: invoices the screen hides (test records) never receive a payment made while they are hidden */
       openInvoices(s, sp.id).forEach(function (d) {
-        if (left <= 0) return;
+        if (left <= 0 || skip[String(d.id)]) return;
         var disc = 0;
         if (sp.discount && at - d.at <= sp.discount.days * DAY) {
           var full = Math.round(d.open * (1 - sp.discount.pct / 100));  /* cash needed to settle the rest early */

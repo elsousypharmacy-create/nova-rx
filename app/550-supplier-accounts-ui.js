@@ -314,11 +314,12 @@
       #${SECTION_ID} .nsa-more > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; }
       #${SECTION_ID} .nsa-more > summary::-webkit-details-marker { display: none; }
       #${SECTION_ID} details.nsa-more:not([open]) > .nsa-more-menu { display: none !important; }
-      #${SECTION_ID} .nsa-more-menu { position: absolute; inset-inline-start: 0; top: calc(100% + 4px); z-index: 30; min-width: 190px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #fff; border: 1px solid #c5d0db; box-shadow: 0 10px 28px rgba(16,24,40,.22); }
+      #${SECTION_ID} .nsa-more-menu { position: fixed; inset: auto; left: 0; top: 0; z-index: 9000; max-width: calc(100vw - 16px); min-width: 190px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #fff; border: 1px solid #c5d0db; box-shadow: 0 10px 28px rgba(16,24,40,.22); }
       html[data-nova-theme=dark] #${SECTION_ID} .nsa-more-menu { background: #1b2027; border-color: #343b44; }
       #${SECTION_ID} .nsa-more-menu .btn { min-height: 44px; justify-content: flex-start; text-align: start; width: 100%; }
       #${SECTION_ID} .nsa-more-menu hr { margin: 2px 0; border: 0; border-top: 1px solid #d5dde6; }
-      #${SECTION_ID} .nsa-more-menu .nsa-danger { color: #b42318; font-weight: 700; }
+      #${SECTION_ID} .nsa-more-menu .btn.nsa-danger { color: #b42318 !important; font-weight: 800; }
+      html[data-nova-theme=dark] #${SECTION_ID} .nsa-more-menu .btn.nsa-danger { color: #ff8a80 !important; }
       #${SECTION_ID} .nsa-badge {
         display: inline-block;
         padding: 3px 8px;
@@ -558,6 +559,14 @@
       if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
         opener.focus();
       }
+      /* R119 (Nova 5): the section is redrawn after a payment / expense, which throws the opener away — focus goes to the same kind of control, never to the page body */
+      const oAct = opener && opener.getAttribute ? opener.getAttribute('data-nsa-act') : null, oSid = opener && opener.getAttribute ? opener.getAttribute('data-sid') : null;
+      setTimeout(() => {
+        const ae = document.activeElement; if (ae && ae !== document.body && document.contains(ae)) return;
+        const q = (sel) => document.querySelector('#novaPageView ' + sel + ':not([disabled])');
+        const el = (oAct && oSid && q('[data-nsa-act="' + oAct + '"][data-sid="' + oSid + '"]')) || (oAct && q('[data-nsa-act="' + oAct + '"]')) || q('[data-nsa-act="addexp"]') || q('[data-nsa-act="pay"]');
+        if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+      }, 80);
     };
 
     const focusables = getFocusable();
@@ -631,11 +640,24 @@
     });
   }
 
+  /* R119 (Nova 2): ONE source of truth for a supplier's balance — the one the row shows. While test records are hidden the row counts only the real invoices, so the payment window, the toast, the log and the undo text read that same view and a payment is allocated only to the invoices on screen (never to a hidden test invoice). */
+  function viewNow() {
+    const acct = getAcct(), provider = getProvider();
+    if (!acct) return null;
+    let tv = null;
+    try {
+      const L = provider && typeof provider.suppliers === 'function' ? provider.suppliers() || [] : [];
+      const isT = (x) => /test|تجريب|[اإأآ]ختبار/i.test(x.name);
+      if (localStorage.getItem('novaShowTestV1') !== '1') tv = testView((sid) => L.some((x) => String(x.id) === String(sid) && isT(x)));
+    } catch (e) { tv = null; }
+    return { acct: tv ? tv.acct : acct, skip: tv ? Array.from(tv.bi) : [] };
+  }
   function openPaymentDialog(supplier) {
     const acct = getAcct();
     const provider = getProvider();
     if (!acct) return;
-    const bal = acct.balance(String(supplier.id));
+    const vw0 = viewNow();
+    const bal = vw0.acct.balance(String(supplier.id));
     openDialog({
       title: t('سداد لمورد — ', 'Pay Supplier — ') + supplier.name,
       bodyHtml: `
@@ -682,7 +704,7 @@
           submitting = true;
           if (submitBtn) submitBtn.disabled = true;
           try {
-            acct.pay({ id: id, supplierId: String(supplier.id), amount: amt, ref: ref || id });
+            acct.pay({ id: id, supplierId: String(supplier.id), amount: amt, ref: ref || id, skipInvoices: viewNow().skip });
           } catch (err) {
             submitting = false;
             if (submitBtn) submitBtn.disabled = false;
@@ -707,14 +729,14 @@
           renderSection();
           const U = accUndo();
           if (U) {
-            U.log('spay', { item: t('سداد للمورد ', 'Payment to supplier ') + supplier.name + (ref ? ' (' + ref + ')' : ''), amount: amt, chg: t('المتبقي ', 'Remaining ') + fmtMoney(acct.balance(String(supplier.id))) });
+            U.log('spay', { item: t('سداد للمورد ', 'Payment to supplier ') + supplier.name + (ref ? ' (' + ref + ')' : ''), amount: amt, chg: t('المتبقي ', 'Remaining ') + fmtMoney(viewNow().acct.balance(String(supplier.id))) });
             U.push({
-              text: t('تم سداد ', 'Paid ') + fmtMoney(amt) + t(' للمورد ', ' to supplier ') + supplier.name + t(' — المتبقي ', ' — remaining ') + fmtMoney(acct.balance(String(supplier.id))),
+              text: t('تم سداد ', 'Paid ') + fmtMoney(amt) + t(' للمورد ', ' to supplier ') + supplier.name + t(' — المتبقي ', ' — remaining ') + fmtMoney(viewNow().acct.balance(String(supplier.id))),
               undo: () => {
                 acct.reverse(id, t('تراجع من شاشة الحسابات', 'Undone from the accounts screen'));
                 if (cashId) cashRemove(cashId);
                 renderSection();
-                return { text: t('اتراجع عن سداد ', 'Undone: payment of ') + fmtMoney(amt) + t(' للمورد ', ' to supplier ') + supplier.name + t(' — الرصيد رجع ', ' — the balance is back to ') + fmtMoney(acct.balance(String(supplier.id))), log: { kind: 'spayundo', item: t('تراجع عن سداد للمورد ', 'Undo payment to supplier ') + supplier.name, amount: amt, chg: t('الرصيد رجع ', 'Balance back to ') + fmtMoney(acct.balance(String(supplier.id))) } };
+                return { text: t('اتراجع عن سداد ', 'Undone: payment of ') + fmtMoney(amt) + t(' للمورد ', ' to supplier ') + supplier.name + t(' — الرصيد رجع ', ' — the balance is back to ') + fmtMoney(viewNow().acct.balance(String(supplier.id))), log: { kind: 'spayundo', item: t('تراجع عن سداد للمورد ', 'Undo payment to supplier ') + supplier.name, amount: amt, chg: t('الرصيد رجع ', 'Balance back to ') + fmtMoney(viewNow().acct.balance(String(supplier.id))) } };
               }
             });
           } else { state.flash = { kind: 'ok', text: t('اتسجل السداد بنجاح.', 'Supplier payment recorded.') }; renderSection(); }
@@ -1439,6 +1461,19 @@
   }
 
   function attachSectionEvents(section) {
+    /* R119 (Nova 1): the table wrapper scrolls (overflow-x:auto) so an absolute menu was clipped to a white strip — the menu is fixed to the viewport, placed under «المزيد» (above it when there is no room), and closes on scroll / resize */
+    const placeMenu = (d) => {
+      const m = d.querySelector('.nsa-more-menu'), sm = d.querySelector('summary'); if (!m || !sm) return;
+      m.style.visibility = 'hidden'; m.style.left = '0px'; m.style.top = '0px';
+      const r = sm.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight, rtl = section.getAttribute('dir') !== 'ltr';
+      let left = rtl ? r.right - mw : r.left; left = Math.max(8, Math.min(left, window.innerWidth - mw - 8));
+      let top = r.bottom + 4; if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+      m.style.left = Math.round(left) + 'px'; m.style.top = Math.round(top) + 'px'; m.style.visibility = '';
+    };
+    section.addEventListener('toggle', (e) => { const d = e.target; if (d && d.matches && d.matches('details.nsa-more') && d.open) placeMenu(d); }, true);
+    const closeMenus = () => section.querySelectorAll('details.nsa-more[open]').forEach((m) => m.removeAttribute('open'));
+    window.addEventListener('resize', closeMenus);
+    window.addEventListener('scroll', closeMenus, true);
     section.addEventListener('click', (e) => {
       state.flashIn = section.id === EXP_ID ? 'exp' : 'sup';
       section.querySelectorAll('details.nsa-more[open]').forEach((m) => { if (!m.contains(e.target)) m.removeAttribute('open'); });

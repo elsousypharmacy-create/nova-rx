@@ -12109,7 +12109,7 @@ if (document.body&&document.body.dataset.activePage==='tools') render();
 function place() {
 if (document.body.dataset.activePage!=='customers') return;
 var en=localStorage.getItem('nova-rx-language')==='en';
-var adds=document.querySelectorAll('#novaCustAdd');
+var adds=document.querySelectorAll('#novaCustAdd,#novaCustAddEmpty');
 for (var i=0;i < adds.length;i++) {
 var a=adds[i];
 if (a.nextElementSibling&&a.nextElementSibling.classList.contains('nova-cust-import')) continue;
@@ -12130,7 +12130,7 @@ a.insertAdjacentElement('afterend',b);
 }
 }
 window.__nova594Watch(place);
-new MutationObserver(function () {if (document.body.dataset.activePage==='customers'&&document.querySelector('#novaCustAdd')&&!document.querySelector('.nova-cust-import')) place();})
+new MutationObserver(function () {if (document.body.dataset.activePage==='customers'&&document.querySelector('#novaCustAdd,#novaCustAddEmpty')&&!document.querySelector('.nova-cust-import')) place();})
 .observe(document.getElementById('novaPageView')||document.body,{childList:true,subtree:true});
 place();
 })();

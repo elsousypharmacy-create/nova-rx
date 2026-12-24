@@ -174,7 +174,7 @@ await sec(7, 'dup-phone', async () => {
   await page.keyboard.press('Enter'); await sleep(500); const open1 = await ev('return !!document.getElementById("novaPayDebt")');
   atk118(7, '7 nothing is chosen silently: Enter on two results opens no payment window (open: ' + open1 + ')', !open1, '');
   await shot('dup');
-  await typeCust('ليلى'); await page.keyboard.press('Enter'); await sleep(600);
+  await typeCust('ليلى'); await page.locator('[data-pay-debt="DEMO-a2"]').click(); await sleep(600); /* R119: Enter no longer opens a shared-number holder, the row button does */
   const dn = await ev('const n=document.querySelector("#novaPayDebt .nova-pay-dup"); return n? n.innerText:null'); await shot('dup-pay');
   atk118(7, '7 paying ليلى حسن shows who else holds the number: «' + dn + '»', !!dn && /محمد أحمد/.test(dn), dn);
   await page.keyboard.press('Escape'); await sleep(300); await typeCust('');

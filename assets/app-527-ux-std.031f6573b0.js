@@ -306,11 +306,13 @@ wrap.addEventListener('focusout',function(e){if(!wrap.contains(e.relatedTarget))
 function newName(q){return q.length>=2&&!/[0-9٠-٩۰-۹]/.test(q)&&/[A-Za-z؀-ۿ]/.test(q)}
 function mark(){var it=list.querySelectorAll('[data-i]');for(var i=0;i<it.length;i++){var on=i===sel;it[i].classList.toggle('on',on);it[i].setAttribute('aria-selected',String(on));if(on)it[i].scrollIntoView({block:'nearest'})}}
 function render(){
-var q=inp.value.trim(),E=en();ledger=null;rows=q?api().search(q).slice(0,8):[];sel=rows.length===1?0:-1;
+var q=inp.value.trim(),E=en();ledger=null;rows=q?api().search(q).slice(0,8):[];var dupN=function(c){try{return api().holders?api().holders(c):[]}catch(x){return[]}};sel=rows.length===1&&!dupN(rows[0]).length?0:-1;
 var h='';
 if(!q)h='';
 else if(!rows.length)h=api().isNewPhone(q)?'<div class="ux-cpick-note">'+(E?'Number not registered':'الرقم ده مش مسجل')+' <button type="button" class="ux-cpick-reg">'+(E?'Register (Enter)':'سجّله (Enter)')+'</button></div>':newName(q)?'<div class="ux-cpick-note">«'+esc(q)+'» '+(E?'is not registered':'مش مسجل')+' <button type="button" class="ux-cpick-reg">'+(E?'Register (Enter)':'سجّله (Enter)')+'</button></div>':'<div class="ux-cpick-note">'+(E?'No customer with this name':'مفيش عميل بالاسم ده')+'</div>';
-else h=rows.map(function(c,i){var d=debt(c);return '<div class="ux-cpick-row" role="option" data-i="'+i+'" data-cid="'+esc(c.id)+'"><span class="ux-cpick-n">'+esc(c.name)+'</span><span class="ux-cpick-p" dir="ltr">'+esc(c.phone)+'</span>'+(d?'<span class="ux-cpick-d">'+(E?'Owes ':'عليه ')+money(d)+(E?' EGP':' ج.م')+'</span>':'')+'</div>'}).join('');
+else h=rows.map(function(c,i){var d=debt(c);return '<div class="ux-cpick-row" role="option" data-i="'+i+'" data-cid="'+esc(c.id)+'"><span class="ux-cpick-n">'+esc(c.name)+'</span><span class="ux-cpick-p" dir="ltr">'+esc(c.phone)+'</span>'+(dupN(c).length?'<span class="ux-cpick-dup-chip" title="'+(E?'This number is registered on more than one customer':'نفس الرقم مسجّل على أكتر من عميل')+'">'+(E?'Shared number':'رقم مكرر')+'</span>':'')+(d?'<span class="ux-cpick-d">'+(E?'Owes ':'عليه ')+money(d)+(E?' EGP':' ج.م')+'</span>':'')+'</div>'}).join('');
+if(rows.length){var seen={},warn=[];rows.forEach(function(c){var o=dupN(c);if(!o.length)return;var k=String(c.phone||'').replace(/\D/g,'');if(seen[k])return;seen[k]=1;var all=[c].concat(o);warn.push('<b dir="ltr">'+esc(c.phone)+'</b> — '+all.map(function(x){var d=debt(x);return esc(x.name)+(d?' ('+money(d)+(E?' EGP':' ج.م')+')':'')}).join(E?', ':'، '))});
+if(warn.length)h='<div class="ux-cpick-note ux-cpick-dup" role="alert">'+(E?'Shared number — pick the right customer by name (Enter does not choose for you): ':'تنبيه — رقم مكرر على أكتر من عميل؛ اختار العميل بالاسم (Enter ما بيختارش لوحده): ')+warn.join(E?'; ':'؛ ')+'</div>'+h}
 list.innerHTML=h;inp.setAttribute('aria-expanded',String(rows.length>0));mark();
 }
 function open(){

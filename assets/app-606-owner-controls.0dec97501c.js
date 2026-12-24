@@ -45,12 +45,12 @@ logAdd({at:new Date(it[2]||Date.now()).toISOString(),by:x.by||who(),kind:k,ref:r
 w.novaActivity={list:function () {return J(AK,[]);},add:function (k,x) {record([k,x,Date.now()]);}};
 function mgrNow() {try {var A=w.novaAuth,me=A&&A.current&&A.current();return !!(me&&(me.role==='manager'||me.role==='owner'));} catch (e) {return false;}}
 w.__nxBlind=function (sc) {return blind(sc);};
-var SC_KEY='nx-scope-ap',SC_TTL=12 * 3600 * 1000,SC_SHORT=10 * 60 * 1000,SCOPES=null,lastScope;
+var ACC_KEY='nx-scope-acc',SC_KEY='nx-scope-ap',SC_TTL=12 * 3600 * 1000,SC_SHORT=10 * 60 * 1000,SCOPES=null,lastScope;
 function scRaw() {var r=null;try {r=localStorage.getItem(SC_KEY);} catch (e) {} if (r==null) {try {r=sessionStorage.getItem(SC_KEY);} catch (e) {}} return r;}
 function oldVerdictAp(n) {return /(^|[^A-Za-z0-9])R\d{2,3}([^0-9]|$)|\btest\b|اختبار|تجريب/i.test(String(n||''));}
-function scLoad() {if (!SCOPES) {SCOPES={};var dropped=false;try {var raw=JSON.parse(scRaw()||'{}');Object.keys(raw||{}).forEach(function (k) {var o=raw[k];if (FAM[k]&&o&&typeof o==='object'&&Date.now() < Number(o.exp)&&(!o.sk||o.sk===shiftKey())) {if (oldVerdictAp(o.ap)) dropped=true;else SCOPES[k]=o;}});} catch (e) {SCOPES={};} if (dropped) {try {scSave();} catch (e) {}}} return SCOPES;}
+function scLoad() {if (!SCOPES) {SCOPES={};var dropped=false;try {var raw=JSON.parse(scRaw()||'{}');Object.keys(raw||{}).forEach(function (k) {var o=raw[k];if (FAM[k]&&o&&typeof o==='object'&&Date.now() < Number(o.exp)&&(!o.sk||o.sk===shiftKey())) {if (oldVerdictAp(o.ap)) dropped=true;else SCOPES[k]=o;}});} catch (e) {SCOPES={};} try {var ra=JSON.parse(sessionStorage.getItem(ACC_KEY)||'{}');Object.keys(ra||{}).forEach(function (k) {var o=ra[k];if (ACC[k]&&o&&typeof o==='object'&&Date.now() < Number(o.exp)&&!oldVerdictAp(o.ap)) SCOPES[k]=o;});} catch (e) {} if (dropped) {try {scSave();} catch (e) {}}} return SCOPES;}
 try {w.addEventListener('storage',function (e) {if (e.key!==SC_KEY&&e.key!==null) return;var cur=SCOPES;SCOPES=null;if (cur) {var fresh=scLoad();Object.keys(cur).forEach(function (k) {if (!FAM[k]) fresh[k]=cur[k];});}});} catch (e) {}
-function scSave() {try {var keep={};Object.keys(SCOPES||{}).forEach(function (k) {if (FAM[k]) keep[k]=SCOPES[k];});var js=JSON.stringify(keep);try {localStorage.setItem(SC_KEY,js);} catch (e) {sessionStorage.setItem(SC_KEY,js);} try {sessionStorage.removeItem(SC_KEY);} catch (e) {}} catch (e) {}}
+function scSave() {try {var ak={};Object.keys(SCOPES||{}).forEach(function (k) {if (ACC[k]) ak[k]=SCOPES[k];});if (Object.keys(ak).length) sessionStorage.setItem(ACC_KEY,JSON.stringify(ak));else sessionStorage.removeItem(ACC_KEY);} catch (e) {} try {var keep={};Object.keys(SCOPES||{}).forEach(function (k) {if (FAM[k]) keep[k]=SCOPES[k];});var js=JSON.stringify(keep);try {localStorage.setItem(SC_KEY,js);} catch (e) {sessionStorage.setItem(SC_KEY,js);} try {sessionStorage.removeItem(SC_KEY);} catch (e) {}} catch (e) {}}
 var FAM={receiving:1,purch:1},STK={products:1,tools:1};
 var ACC={reports:1,customers:1};
 function famOf(sc) {return FAM[sc]?FAM:STK[sc]?STK:ACC[sc]?ACC:null;}

@@ -1296,6 +1296,8 @@
         search(query) {
           return custFind(query);
         },
+        /* R119: the OTHER customers that carry the same mobile number (a shared number is warned about, never silently resolved) */
+        holders(c) { const k = c ? custPh(c.phone) : ''; return k.length >= 9 ? DEMO_CUSTOMERS.filter(x => x !== c && String(x.id) !== String(c.id) && custPh(x.phone) === k) : []; },
         isNewPhone: q => isNewCustomerPhone(q),
         attach(c) { if (c) attachCustomer(c); },
         register(q) { openQuickRegister(q); },
