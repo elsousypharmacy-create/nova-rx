@@ -3001,3 +3001,4 @@ html[data-nx-page=purchases] body .needs-pr-dash:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux
 html[data-nx-page=purchases] body #rows td.col-stk:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10),html[data-nx-page=purchases] body #rows td.col-stk *:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){color:#8a4b00!important}
 html[data-nx-page=purchases] body .needs-sel>span:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10),html[data-nx-page=purchases] body .needs-sel-wrap>span:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){color:#3b4754!important}
 html[data-nx-page=purchases] body #rows .needs-newtag:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){background:#0a4f73!important;color:#fff!important;font-size:14px}
+html[data-nx-page=purchases] body #rows .needs-wa:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10){color:#0a4f73!important}
