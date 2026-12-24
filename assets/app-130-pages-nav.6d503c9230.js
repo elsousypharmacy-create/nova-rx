@@ -1584,6 +1584,18 @@ lang = cur(); frame.src = '/purchases?shell=1' + (window.__novaPurHash || '');
 document.body.appendChild(frame);
 return frame;
 }
+function rdy(f) { try { return !!f.contentWindow.__purReady; } catch (e) { return false; } }
+function watch(f) {
+var b = document.getElementById('novaPurWait'), t0 = Date.now(), tried = 0;
+if (!b) { b = document.createElement('div'); b.id = 'novaPurWait'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;top:130px;left:0;right:0;z-index:61;text-align:center;font:700 16px Cairo,sans-serif;color:#9aa4b2'; b.addEventListener('click', function (e) { if (e.target.id === 'novaPurRetry') { tried = 1; t0 = Date.now(); f.src = '/purchases?shell=1' + (window.__novaPurHash || '') + '&r=' + t0; } }); document.body.appendChild(b); }
+clearInterval(window.__purWT);
+window.__purWT = setInterval(function () {
+if (rdy(f) || !open || !f.isConnected) { clearInterval(window.__purWT); b.remove(); return; }
+var n = Math.round((Date.now() - t0) / 1000);
+if (n >= 6 && !tried) { tried = 1; t0 = Date.now(); f.src = '/purchases?shell=1' + (window.__novaPurHash || '') + '&r=' + t0; n = 0; }
+b.innerHTML = (tried && n >= 8 ? 'الطلبيات اتأخرت (' + n + ' ث) — <button type="button" id="novaPurRetry" style="pointer-events:auto;min-height:44px;padding:0 16px;font:inherit">إعادة المحاولة</button>' : (tried ? 'بنعيد تحميل الطلبيات… ' : 'جارٍ تحميل الطلبيات… ') + n + ' ث') + '<div style="margin:8px auto 0;width:220px;height:6px;border-radius:3px;background:#8a96a44d;overflow:hidden"><i style="display:block;height:100%;width:' + Math.min(95, n * 12) + '%;background:#2f9e6f"></i></div>';
+}, 400);
+}
 function syncTheme() { try { var t = document.documentElement.getAttribute('data-nova-theme'); if (t) frame.contentDocument.documentElement.setAttribute('data-nova-theme', t); } catch (e) {} }
 function show(hash) {
 if (lang && lang !== cur() && frame) { frame.remove(); frame = null; }
@@ -1594,7 +1606,7 @@ open = true; try { scrollTo(0, 0); } catch (e) {} document.documentElement.class
 document.querySelectorAll('.nova-nav .nova-tab').forEach(function (t) { t.classList.toggle('active', t === nav); });
 nav.setAttribute('aria-current', 'page');
 try { history.replaceState(null, '', '#purchases'); } catch (e) {}
-syncTheme();
+syncTheme(); if (!rdy(f)) watch(f);
 try { f.contentWindow.dispatchEvent(new Event('nova:shell-show')); f.contentWindow.focus(); } catch (e) {}
 }
 function hide() {

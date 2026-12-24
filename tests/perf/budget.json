@@ -5,14 +5,14 @@
   "maxGrowthPct": 5,
   "size": {
     "indexHtmlBytes": 68032,
-    "totalJsCssBytes": 1356974,
+    "totalJsCssBytes": 1375000,
     "breakdown": {
       "inlineJsBytes": 11114,
       "inlineCssBytes": 10008,
       "externalJsBytes": 988097,
       "externalCssBytes": 264018
     },
-    "note": "Raised to the UX-HIG build (owner «نفذ» 2026-12-04, temporary; lazy-load task follows)."
+    "note": "Raised to the UX-HIG build (owner «نفذ» 2026-12-04, temporary; lazy-load task follows). R105 (Nova asked to widen the 48 B margin): total baseline 1,356,974 -> 1,375,000 (max +5% = 1,443,750 B; the build is 1,426,368 B, margin ~17.4 KB)."
   },
   "lcp": {
     "budgetMs": 2500,

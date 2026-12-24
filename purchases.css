@@ -2159,3 +2159,20 @@ html[data-nx-page=purchases] #needsSearchDropdown .needs-dd-more{color:inherit;f
 .pv-phone input{min-height:44px;border:1px solid #8a5a00;border-radius:8px;padding:0 12px;font:700 16px Cairo,sans-serif;background:#fff;color:#111}
 .pv-phone small{font-size:13px}
 .pv-phone-err{margin:0;color:#8f1d1d;font:800 14px Cairo,sans-serif}
+
+/* ===== R105 (Nova 6): every window sits fully BELOW the app's top bar band (the shell frame hides its first 48px) and above the bottom edge — nothing is cut at the top or the side, and the footer never covers the scrolling body (the «احفظ الرقم» button stays whole) ===== */
+dialog.needs-dialog[open],dialog#offers[open],dialog#supplierCarts[open],dialog#orderDialog[open],dialog#poDialog[open],dialog#settings[open]{position:fixed!important;inset:60px 0 14px 0!important;margin:auto!important;height:fit-content!important;max-height:calc(100dvh - 74px)!important;max-width:calc(100vw - 24px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+dialog.needs-dialog[open]>.dialog-head,dialog.needs-dialog[open]>.dialog-actions,dialog#offers[open]>.dialog-head{flex:0 0 auto}
+dialog.needs-dialog[open]>.dialog-body,dialog#offers[open]>.dialog-body{flex:1 1 auto;min-height:0;max-height:none!important;overflow:auto!important}
+dialog.needs-dialog[open]>form{display:contents}
+.needs-draft-lockbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.needs-draft-lockbtns button,.needs-draft-una button,.pv-dlg [data-as-ok]{min-height:44px;font-weight:800}
+.needs-draft-una{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.needs-draft-lockmsg{display:block}
+.pv-una{margin:0 0 8px;padding:8px 10px;border:1px solid #c0392b;border-radius:8px;background:#fde8e8;color:#5a0f0f;font:800 14px Cairo,sans-serif}
+.pv-una[hidden]{display:none}
+#assignSupDlg select,#assignSupDlg input{min-height:44px;width:100%;margin-top:6px;border-radius:8px;padding:0 12px;font:700 16px Cairo,sans-serif}
+#assignSupDlg [data-as-new][hidden]{display:none}
+.lc-none .lc-rec,.lc-save .lc-rec{margin-inline-start:8px;min-height:44px;font-weight:800}
+dialog#localDraftDialog[open]{width:min(640px,calc(100vw - 24px))!important;max-width:640px!important}
+dialog#localDraftDialog .dialog-actions{gap:8px}
