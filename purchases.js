@@ -536,8 +536,9 @@ function manualCost(item) { const r = manualCostRec(item); return r ? Number(r.c
 function priceSrc(item) { /* R106 (Nova 2): WHERE the line's price comes from — offer / approved typed price / last real purchase / quick manual price / catalogue figure only */
   const alloc = item.allocations?.[0];
   if (alloc && numberOrNull(alloc.price) !== null) return 'offer';
-  if (manualCost(item) !== null) return 'approved';
-  const cr = chosenRow(item); if (cr) return cr.manual ? 'quick' : 'purchase';
+  const mr = manualCostRec(item), cr = chosenRow(item);
+  if (mr) { if (mr.src === 'receive' && !cr) return 'catalog'; /* R106: an «approved» cost that only came from a receipt nobody can see here (a hidden test invoice) is a catalogue figure, not a visible purchase price */ if (mr.src !== 'receive') return 'approved'; }
+  if (cr) return cr.manual ? 'quick' : 'purchase';
   return numberOrNull(item.purchasePrice ?? item.cost) !== null ? 'catalog' : null;
 }
 function itemPriceNumber(item) {
@@ -803,7 +804,7 @@ function render() {
       + `<td class="col-stk ${stkCls}"><b data-stk-val>${stk !== null ? fmt(stk) : 'غير معروف'}</b>${sv.note ? `<small class="needs-stk-why" data-stk-why>${esc(sv.note)}</small>` : ''}</td>`
       + `<td class="col-rate">${esc(wWide)}</td>`
       + `<td class="col-sup"><button type="button" class="needs-sup-btn" data-action="offers" aria-label="العروض لصنف ${esc(dn(item.name))}">${esc(sup === '—' ? 'اختار مورد' : sup)}</button></td>`
-      + `<td class="col-price">${esc(prText)}${prEff}${pr !== null ? (ps => ps === 'catalog' ? '<small class="needs-psrc cat" data-psrc="catalog">سعر كتالوج (مش سعر شراء)</small>' : ps === 'purchase' ? '<small class="needs-psrc" data-psrc="purchase">آخر شراء</small>' : ps === 'quick' ? '<small class="needs-psrc" data-psrc="quick">سعر يدوي</small>' : '')(priceSrc(item)) : ''}</td>`
+      + `<td class="col-price">${esc(prText)}${prEff}${pr !== null ? (ps => ps === 'catalog' ? '<small class="needs-psrc cat" data-psrc="catalog">سعر كتالوج (مش سعر شراء)</small>' : ps === 'purchase' ? '<small class="needs-psrc" data-psrc="purchase">آخر شراء</small>' : ps === 'quick' ? '<small class="needs-psrc" data-psrc="quick">سعر يدوي</small>' : ps === 'approved' ? '<small class="needs-psrc" data-psrc="approved">سعر معتمد (مكتوب بإيدك)</small>' : '')(priceSrc(item)) : ''}</td>`
       + `<td class="col-del"><button type="button" class="needs-cmp" data-action="compare" aria-label="قارن عروض الموردين لصنف ${esc(dn(item.name))}">قارن</button><button type="button" class="needs-trash" data-action="delete" aria-label="احذف الصنف" title="احذف الصنف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></td>`
       + `<td class="col-meta">${phoneMeta}</td>`
       + `</tr>`;

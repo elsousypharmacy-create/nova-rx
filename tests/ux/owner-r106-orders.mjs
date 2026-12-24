@@ -15,7 +15,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, locale: 'ar-EG', serviceWorkers: 'block' });
 await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(new URL(BASE).origin) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort(); });
 const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
-await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
+if (!process.env.LIVE) await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
 await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
 await page.goto(BASE + 'index.html#sale');
 await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
@@ -233,11 +233,12 @@ await sec(0, 'S1-seed-two-prices', async () => {
   atk(0, '1 the preview carries BOTH invoices without anyone typing them (12181 أوميت 2026-12-21, 12186 فارما أوفرسيز 2026-12-22): ' + JSON.stringify(l.filter(x => /12181|12186/.test(x))), ok && l.filter(x => /\|12181\|/.test(x)).length === 1 && l.filter(x => /\|12186\|/.test(x)).length === 1, JSON.stringify(l));
   await rTab('needs'); await sleep(900); await clearSearch(); await keepOnly('NOPE-NOTHING');
   await addFirst('سيتامول 500'); await sleep(700); for (let k = 0; k < 2; k++) await rowBtn('سيتامول 500', '[data-action=qty-inc]');
-  await openCmp('سيتامول 500'); const a = await readCmp(); M('compare citamol (seeded)', JSON.stringify(a)); await frShot('r106-cmp-two');
+  await openCmp('سيتامول 500'); const a = await readCmp(); M('compare citamol (seeded)', JSON.stringify(a));
+  if (process.env.DBG) console.log('DBGITEM', JSON.stringify(await inF(() => { const I = window.NovaPurchaseIntel, rc = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'); const ix = I.buysIndex(rc); return { n: ix.length, flags: rc.map(r => [r.invoice, I.isTestReceipt(r), r.pending, !!r.cancelled]), href: location.href, show: localStorage.getItem('novaShowTestV1'), ver: String(I.buysIndex).length, rows: ix.map(x => [x.supplier, x.price, x.key]) }; })));
   atk(0, '1 the saving shows with the SAME numbers as the report: أوميت (10.00) أوفر من فارما أوفرسيز (12.00) بـ 2.00 ج.م للعلبة = 16.7%: «' + cmpSave(a).slice(0, 150) + '»', !!a && a.rows.length === 2 && /أوميت \(10\.00\) أوفر من فارما أوفرسيز \(12\.00\) بـ 2\.00 ج\.م للعلبة = 16\.7%/.test(cmpSave(a)) && /12181/.test(a.rows[0]) && /12186/.test(a.rows[1]) && /2026-12-21/.test(a.rows[0]) && /2026-12-22/.test(a.rows[1]), JSON.stringify(a && a.rows));
   await closeCmp();
   /* idempotent + additive: a second seed adds nothing; with 12186 removed (a visitor who only had 12181) the seed adds ONLY 12186 */
-  await inF(() => window.__novaR106Seed()); await sleep(6000); const l2 = await rcN();
+  await inF(() => window.__novaR106Seed()); await sleep(process.env.LIVE ? 16000 : 6000); const l2 = await rcN();
   atk(0, '1 running the seed again adds nothing (' + l2.filter(x => /12181|12186/.test(x)).length + ' invoices)', l2.filter(x => /\|12181\|/.test(x)).length === 1 && l2.filter(x => /\|12186\|/.test(x)).length === 1, JSON.stringify(l2));
   await ev(`const k='nova-rx-receipts-v1'; localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).filter(r=>String(r.invoice)!=='12186'))); return 1`);
   await openCmp('سيتامول 500'); const b = await readCmp(); const hasBtn = await inF(() => !!document.querySelector('#offers [data-lc-reseed]'));
