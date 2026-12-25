@@ -551,6 +551,7 @@ c(RP + ' .nx-rail .nx-acts>.nx-act','font-size:14px!important');
 c(RP + '>#nxEnd,' + CP + '>#nxEnd,' + IP + '>#nxEnd','display:flex!important;order:99!important');
 c(RP + '>#nxEnd.nx-end-off,' + CP + '>#nxEnd.nx-end-off,' + IP + '>#nxEnd.nx-end-off','display:none!important');
 c(RPS('sum') + '>#nxAcctBar','order:-5!important');
+c(CP + ' #novaCustEmpty .nova-cust-import,' + CP + ' #novaCustEmpty .nx-foot','display:none!important');
 c('html body[data-active-page=reports] #novaPageView[data-rsec=sum]>#nxEnd,html body[data-active-page=reports] #novaPageView[data-rsec=sum]>#nxEnd.nx-end-fixed','grid-column:1/-1');
 function secName() {var a=$('#novaPageView .rep-secs .nx-item.active span');return a?a.textContent.trim():'';}
 function title() {

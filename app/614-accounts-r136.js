@@ -632,6 +632,8 @@
   c(RP + '>#nxEnd.nx-end-off,' + CP + '>#nxEnd.nx-end-off,' + IP + '>#nxEnd.nx-end-off', 'display:none!important');
   /* an empty profile builds the summary card before the title bar — the title always leads */
   c(RPS('sum') + '>#nxAcctBar', 'order:-5!important');
+  /* an empty customers list: one row, one action (the rail already offers import and the count) */
+  c(CP + ' #novaCustEmpty .nova-cust-import,' + CP + ' #novaCustEmpty .nx-foot', 'display:none!important');
   c('html body[data-active-page=reports] #novaPageView[data-rsec=sum]>#nxEnd,html body[data-active-page=reports] #novaPageView[data-rsec=sum]>#nxEnd.nx-end-fixed', 'grid-column:1/-1');
   function secName() { var a = $('#novaPageView .rep-secs .nx-item.active span'); return a ? a.textContent.trim() : ''; }
   function title() {
