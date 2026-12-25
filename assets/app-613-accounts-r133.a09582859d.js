@@ -36,8 +36,8 @@ var lbl='display:block;margin:6px 0 4px;font-size:13px';
 w.__novaCxBody=function () {
 if (hasAcc()) return ob.apply(this,arguments);
 var cn=cashier();
-return '<p id="novaCxNoAccNote" style="font-size:12px;color:#f0d9a0;margin:0 0 6px">' + T('فعّل الحسابات من الإعدادات عشان الإلغاء يبقى باعتماد حقيقي','Enable accounts in Settings so cancellations need a real approval') + '</p>'
-+ '<div id="novaCxExec" style="font-size:13px;margin-bottom:6px"><strong>' + T('المنفّذ:','Executor:') + '</strong> <span class="cust-name" data-cx-by>' + (cn?E(cn):T('اسم الكاشير مش متسجل','cashier name not set')) + '</span></div>'
+return '<p id="novaCxNoAccNote" style="font-size:13px;color:#6b4500;margin:0 0 6px">' + T('فعّل الحسابات من الإعدادات عشان الإلغاء يبقى باعتماد حقيقي','Enable accounts in Settings so cancellations need a real approval') + '</p>'
++ '<div id="novaCxExec" style="font-size:14px;margin-bottom:6px;color:#1f2a36"><strong>' + T('المنفّذ:','Executor:') + '</strong> <span class="cust-name" data-cx-by style="color:#1f2a36;font-weight:700">' + (cn?E(cn):T('اسم الكاشير مش متسجل','cashier name not set')) + '</span></div>'
 + '<label for="novaCxApprover" style="' + lbl + '">' + T('اسم المعتمد (شخص آخر)','Approver name (another person)') + ' — <b data-cx-unv>' + T('غير متحقق منه','not verified') + '</b></label><input id="novaCxApprover" maxlength="60">'
 + '<div id="novaCxErr" role="alert" style="color:#ff9b9b;font-size:13px;min-height:18px;margin:4px 0"></div>'
 + '<button type="button" id="novaCxOk" class="btn btn-secondary nova-return-btn" style="font-weight:700">' + T('تأكيد الإلغاء','Confirm cancellation') + '</button>';
@@ -53,6 +53,35 @@ if (ka===kc||(wa.length===1&&wa[0]===wc[0])||(wc.length===1&&wc[0]===wa[0])) {se
 return {reason:reason,by:by,approvedBy:ap,unverified:true};
 };
 })();
+var COSTRE=/ربح|تكلف|هامش|profit|cost|margin/i;
+var GATES=[
+{sel:'[data-export="stock"]',kind:'المخزون بالتكلفة',own:1},
+{sel:'#novaSalesExport',kind:'نسخة المبيعات الكاملة (JSON — فيها تكلفة التشغيلات)'},
+{sel:'[data-rep-share]',kind:null,card:function (b) {var c=b.closest('.rep-share');return c?c.parentNode:null;}},
+{sel:'#novaIncomeCard .ni-bar button',kind:null,card:function (b) {return b.closest('#novaIncomeCard');}},
+{sel:'#nxxgo',kind:'المخزون بالتكلفة (حوار المخزون)',own:1,cond:function () {var c=d.getElementById('nxxc');return !!(c&&c.checked);}},
+{sel:'#nxfLx, #nxfLp',kind:null,card:function (b) {var dl=b.closest('[role=dialog],.nova-modal,dialog')||d.body;return [].slice.call(dl.querySelectorAll('table')).filter(function (x) {var th=x.querySelector('thead');return th&&/التاريخ/.test(th.textContent)&&/بواسطة/.test(th.textContent);})[0]||null;},kindFix:'حركة الصنف (فيها تكلفة/ربح)'}
+];
+var PASS=0;
+d.addEventListener('click',function (e) {
+if (PASS||!e.target||!e.target.closest) return;
+for (var i=0;i < GATES.length;i++) {
+var g=GATES[i],b=e.target.closest(g.sel);if (!b) continue;
+var kind=g.kind,need=true;
+if (g.cond) need=g.cond(b);
+if (g.card) {var cd=g.card(b);var tx=cd?String(cd.textContent||''):'';need=COSTRE.test(tx);if (need&&!kind&&g.kindFix) kind=g.kindFix;if (need&&!kind) {var h=cd&&(cd.querySelector('.nova-panel-title,h3,h2,.rep-t'));kind=(b.getAttribute('data-rep-share')==='pdf'?'PDF — ':b.getAttribute('data-rep-share')==='xls'?'Excel — ':'') + String((h&&h.textContent)||(cd&&cd.id)||'تقرير').replace(/\s+/g,' ').trim().slice(0,60) + ' (فيه ربح/تكلفة)';}}
+if (!need) return;
+var K=w.__nxK;if (!K||!K.fresh) return;
+e.preventDefault();e.stopImmediatePropagation();
+var kk=kind,gg=g,bb=b;
+K.fresh({scope:'reports',title:T('اعتماد جديد لتصدير فيه تكلفة أو ربح','New approval for an export with cost or profit'),msg:T('التصدير: ','Export: ') + kk + '\n' + T('لازم يعتمده شخص غير الكاشير الحالي قبل ما أي ملف ينزل.','Someone other than the current cashier must approve it before any file is made.')}).then(function (fr) {
+if (!fr) return;
+PASS=1;try {bb.click();} finally {PASS=0;}
+if (!gg.own) {try {K.ev('expt',{item:T('تصدير: ','Export: ') + kk,chg:T('اعتماد منفصل قبل التنزيل','separate approval before the download'),scope:'reports',apx:fr.ap});} catch (er) {}}
+});
+return;
+}
+},true);
 var st=d.createElement('style');st.id='nx613css';
 st.textContent='.nx-sess-ap{margin:0 0 10px;padding:8px 12px;border:1px solid #c9a54a;border-radius:10px;background:#fff7e6;color:#5c3b00;font:700 14px/1.6 Cairo,sans-serif}.nx-sess-ap small{font-weight:600}';
 d.head.appendChild(st);

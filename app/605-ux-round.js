@@ -437,6 +437,7 @@
     var p2 = function (n) { return ('0' + n).slice(-2); }, dx = has ? new Date(at) : null, stamp = has ? p2(dx.getDate()) + '/' + p2(dx.getMonth() + 1) + '/' + dx.getFullYear() + ' ' + p2(dx.getHours()) + ':' + p2(dx.getMinutes()) : '';
     /* R133 (owner Nova 7): the line says the exact date and time of the last backup; a warning shows ONLY when it is older than 24 hours (or none exists) and the limit is written beside it */
     var st = has ? (old ? T('تحذير: آخر نسخة احتياطية قديمة — ', 'Warning: the last backup is old — ') : T('آخر نسخة احتياطية: ', 'Last backup: ')) + stamp + ' (' + ago(Date.now() - at) + ')' + (old ? T(' — الحد المقبول: نسخة كل 24 ساعة', ' — limit: one every 24 h') : '') : T('مفيش نسخة احتياطية متسجلة — المطلوب نسخة كل 24 ساعة', 'No backup recorded — one is needed every 24 h');
+    var bs = window.__nxBk && window.__nxBk(); if (bs) { st = bs.text; has = bs.has; old = bs.old; } /* R134: the one shared status (app/558) */
     var bar = $('nxAcctBar');
     if (bar && bar.parentNode === v && bar.getAttribute('data-st') === st) return;
     if (!bar) {
@@ -449,7 +450,7 @@
       };
       bar.querySelector('#nxAbBackup').onclick = function () {
         var t = d.querySelector('.nova-tab[data-page="settings"]'); if (t) t.click();
-        var n = 0, tm = setInterval(function () { var b = [].filter.call(d.querySelectorAll('#novaPageView button'), function (x) { return x.textContent.trim() === 'النسخ الاحتياطي' || x.textContent.trim() === 'Backup'; })[0]; if (b || ++n > 20) { clearInterval(tm); if (b) b.click(); } }, 150);
+        var n = 0, tm = setInterval(function () { var b = [].filter.call(d.querySelectorAll('#novaPageView button'), function (x) { return x.textContent.trim() === 'النسخ الاحتياطي' || x.textContent.trim() === 'Backup'; })[0]; if (b || ++n > 20) { clearInterval(tm); if (b) b.click(); var n2 = 0, t2 = setInterval(function () { var c = $('nfbCreateBtn'); if (c || ++n2 > 30) { clearInterval(t2); if (c) c.click(); } }, 150); } }, 150); /* R134: one clear path — the bar's button lands straight on the «make a backup» window */
       };
     }
     bar.setAttribute('data-st', st); bar.setAttribute('data-bk', has ? (old ? 'old' : 'ok') : 'none');
@@ -1271,7 +1272,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb133r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb134r1218');
 
   /* R103 (Nova): the first load after a deploy may run from the cache (fast open). Never silently — a clear bar with ONE button says this screen is on an older build */
   (function () {

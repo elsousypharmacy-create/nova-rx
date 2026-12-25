@@ -82,12 +82,26 @@
       if (hr && !$('.nx-pth', hr)) { var th = el('th', 'nx-pth', T('النقاط', 'Points')); th.setAttribute('scope', 'col'); var ths = hr.children; hr.insertBefore(th, ths[Math.min(3, ths.length - 1)]); }
       $$('tbody tr[data-cust-row]', tbl).forEach(fixRow);
       var tb = $('tbody', tbl);
-      if (tb && !tb.__nx611) { tb.__nx611 = 1; try { new MutationObserver(function () { $$('tr[data-cust-row]', tb).forEach(fixRow); }).observe(tb, { childList: true }); } catch (e) { /* rows stay as drawn */ } }
+      if (tb && !tb.__nx611) { tb.__nx611 = 1; try { new MutationObserver(function () { $$('tr[data-cust-row]', tb).forEach(fixRow); testView(view); }).observe(tb, { childList: true }); } catch (e) { /* rows stay as drawn */ } }
     }
-    totals(view); mergeBanner(view); addFollow(view); lateNote(view);
+    totals(view); mergeBanner(view); addFollow(view); lateNote(view); testView(view);
+  }
+  /* R134 (owner Nova 3): test customers are hidden by default, like the suppliers; every counter counts the REAL customers only in both positions of the switch; the number of test customers is its own note beside the switch */
+  function testView(view) {
+    var tests = custs().filter(isTestCust), on = showTest(), chips = $('#novaCustChips', view), n = chips ? $('[data-nx-tnote]', chips) : null, now = Date.now();
+    $$('tr[data-test]', view).forEach(function (tr) { var h = !on; if (tr.hidden !== h) tr.hidden = h; var dp = h ? 'none' : ''; if (tr.style.display !== dp) tr.style.display = dp; });
+    if (chips) {
+      var tn = tests.length, tx = on ? T(tn + ' اختبار باينين — مش داخلين في أي عدّاد ولا إجمالي', tn + ' test shown — in no counter or total') : T(tn + ' اختبار مخفيين — مش داخلين في أي عدّاد ولا إجمالي', tn + ' test hidden — in no counter or total');
+      if (!tn) { if (n) n.parentNode.removeChild(n); } else {
+        if (!n) { n = el('div', 'nx-tnote', '<span></span><button type="button" class="btn btn-secondary" data-nx-testtog="1"></button>'); n.setAttribute('data-nx-tnote', '1'); chips.appendChild(n); }
+        var sp = n.firstChild, bt = n.lastChild; if (sp.textContent !== tx) sp.textContent = tx; var bl = on ? T('إخفاء الاختبار', 'Hide test') : T('إظهار الاختبار', 'Show test'), bv = on ? '0' : '1'; if (bt.textContent !== bl) bt.textContent = bl; if (bt.getAttribute('data-nx-testtog') !== bv) bt.setAttribute('data-nx-testtog', bv);
+      }
+      var cut = { all: 0, debtors: 0, late: 0 }; tests.forEach(function (c) { cut.all++; if (debtOf(c.id) > 0.004) { cut.debtors++; if (openDebts(c.id).some(function (x) { return x.due < now; })) cut.late++; } });
+      $$('b[data-cust-count]', chips).forEach(function (b) { var k = b.getAttribute('data-cust-count'); if (!(k in cut)) return; var raw = b.textContent === b.getAttribute('data-nx-out') ? Number(b.getAttribute('data-nx-raw')) : Number(b.textContent); if (isNaN(raw)) return; var out = String(Math.max(0, raw - cut[k])); b.setAttribute('data-nx-raw', String(raw)); b.setAttribute('data-nx-out', out); if (b.textContent !== out) b.textContent = out; });
+    }
   }
   function lateNote(view) {
-    var tb = $('.nova-tbl-scroll', view) || ($('table', view) && $('table', view).parentNode); if (!tb || !tb.parentNode) return; var n = $('#nxLateDef', view), txt = lateDef() + T(' · متابعة اليوم = كل مدين، الأقدم × الأكبر أولًا.', ' · Follow up = every debtor, oldest × biggest first.');
+    var tb = $('.nova-tbl-scroll', view) || ($('table', view) && $('table', view).parentNode); if (!tb || !tb.parentNode) return; var n = $('#nxLateDef', view), txt = lateDef() + T(' · متابعة اليوم = كل مدين، الأقدم × الأكبر أولًا · «فوق الحد» = الدين أكبر من الحد؛ ومن غير حد مكتوب الحد = 0.', ' · Follow up = every debtor, oldest × biggest first · «Over limit» = debt above the limit; with no written limit the limit is 0.');
     if (!n) { n = el('p', 'nx-latedef', ''); n.id = 'nxLateDef'; tb.parentNode.insertBefore(n, tb); } if (n.textContent !== txt) n.textContent = txt;
   }
   function fixRow(tr) {
@@ -561,6 +575,10 @@
     if (w.__nxInvPay !== 'all' && sl && sl.length > (w.__novaInvLimit || 50)) { w.__novaInvLimit = sl.length; rerender(); return; }
     if (p) invApply(p);
   }, true);
+  /* R134 (owner Nova 4): the small grey labels / previous-period numbers on the summary are darker and a little larger (they passed 4.5:1 but read as faint) — the colours keep their meaning (green up / red down are untouched) */
+  var U2 = ':not(#a#a#a#a#a#a)';
+  css('html body[data-active-page=reports] #novaPageView .nova-kpis .nova-kpi small' + U2 + ',html body[data-active-page=reports] #novaPageView .nova-kpis .nova-kpi .nova-kpi-delta' + U2 + '{color:#2b3743!important;font-size:14px!important;font-weight:600!important}html body[data-active-page=reports] #novaRepHours .rep-ax span' + U2 + ',html body[data-active-page=reports] .nx-cmp h4 small' + U2 + ',html body[data-active-page=reports] .nx-cc span' + U2 + ',html body[data-active-page=reports] .nx-cc i' + U2 + ',html body[data-active-page=reports] .nx-cc em:not([data-good])' + U2 + '{color:#2b3743!important;font-size:14px!important}html body[data-active-page=reports] .nx-dmuted' + U2 + '{color:#33414e!important;font-size:14px!important}');
+  css('.nx-tnote{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:8px 10px;border:1px dashed #c9a54a;border-radius:10px;background:#fff7e6;color:#5c3b00;font:600 13px/1.5 Cairo,sans-serif}.nx-tnote .btn{min-height:44px}');
   w.__nx611 = { ptsOf: ptsOf, openDebts: openDebts, debtOf: debtOf, isTestCust: isTestCust, groupOf: groupOf, followRows: followRows, waLink: waLink };
 
   /* ================= styles ================= */

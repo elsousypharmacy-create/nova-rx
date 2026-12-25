@@ -251,7 +251,8 @@
   }
   function overLine(l, id, bal, eff) {
     var d = debtSince(l, id);
-    return 'فوق الحد بـ ' + fmtMoney(round2(bal - eff)) + ' (الحد ' + fmtMoney(eff) + ')' + (d ? ' — الدين من ' + d.date + ' (' + d.why + ')' : '');
+    var nl = false; try { nl = l.limitOf(id) === null; } catch (e0) { nl = false; }
+    return 'فوق الحد بـ ' + fmtMoney(round2(bal - eff)) + (nl ? ' (بدون حد مكتوب — الحد 0)' : ' (الحد ' + fmtMoney(eff) + ')') + (d ? ' — الدين من ' + d.date + ' (' + d.why + ')' : '');
   }
 
   function renderLimitSection(container, customerId) {
@@ -268,7 +269,7 @@
 
     var eff = lim === null ? 0 : lim, chk = checkLimit(bal, eff, 0), isOver = bal > eff + TOLERANCE;
     var availColor = chk.available < 0 ? '#ff8a8f' : '#79c9eb';
-    var limLabel = lim === null ? 'صفر (الافتراضي)' : fmtMoney(lim);
+    var limLabel = lim === null ? 'بدون حد مكتوب (الحد 0)' : fmtMoney(lim);
     var availLabel = fmtMoney(chk.available);
 
     var html = ''
@@ -354,7 +355,7 @@
         var commit = function (why, fr) { /* R65: a credit-limit change needs the customers approval + a written reason and leaves an attributed line */
           try {
             apiSetLimit(customerId, nextVal);
-            try { if (KK && KK.ev) KK.ev('crlimit', { scope: 'customers', item: 'عميل ' + (function () { try { var h = document.getElementById('novaCustDetailT'); var n = h ? String(h.textContent || '').replace(/\s+/g, ' ').trim() : ''; return n ? n.slice(0, 60) : String(customerId); } catch (e2) { return String(customerId); } })(), chg: 'حد الائتمان: من «' + (prevLim === null ? 'بدون حد' : fmtMoney(prevLim)) + '» إلى «' + fmtMoney(nextVal) + '»', why: why, apx: fr && fr.ap, note: fr ? 'اعتماد جديد منفصل عند الحفظ' : '' }); } catch (e1) {}
+            try { if (KK && KK.ev) KK.ev('crlimit', { scope: 'customers', item: 'عميل ' + (function () { try { var h = document.getElementById('novaCustDetailT'); var n = h ? String(h.textContent || '').replace(/\s+/g, ' ').trim() : ''; return n ? n.slice(0, 60) : String(customerId); } catch (e2) { return String(customerId); } })(), chg: 'حد الائتمان: من «' + (prevLim === null ? 'بدون حد مكتوب (الحد 0)' : fmtMoney(prevLim)) + '» إلى «' + fmtMoney(nextVal) + '»', why: why, apx: fr && fr.ap, note: fr ? 'اعتماد جديد منفصل عند الحفظ' : '' }); } catch (e1) {}
             renderLimitSection(container, customerId);
             var eb = container.querySelector('[data-cl-edit]'); if (eb) eb.focus();
             notify(nextVal === null ? 'تم إلغاء حد الائتمان' : 'تم تحديث حد الائتمان إلى ' + fmtMoney(nextVal));
@@ -365,7 +366,7 @@
         if (KK && KK.act) {
           KK.act({ scope: 'customers', title: 'سبب تغيير حد الائتمان', msg: 'تغيير حد الائتمان بيتسجل: مين غيّره ومين اعتمده والسبب.', presets: ['طلب العميل وسداد منتظم', 'تخفيض بسبب تأخر السداد', 'تصحيح حد غلط'] }).then(function (r) {
             if (!r) return; /* R133 (owner Nova 2): the change itself needs a NEW approval at the moment of saving, from a person other than the cashier (the session approval only opened the screen) */
-            return KK.fresh({ scope: 'customers', title: 'اعتماد جديد لتعديل حد الائتمان', msg: 'تعديل حد الائتمان من «' + (prevLim === null ? 'بدون حد' : fmtMoney(prevLim)) + '» إلى «' + fmtMoney(nextVal) + '» — لازم يعتمده شخص غير الكاشير الحالي.' }).then(function (fr) { if (fr) commit(r.why, fr); else errEl.textContent = 'ما اتحفظش: محتاج اعتماد جديد من شخص غير الكاشير.'; });
+            return KK.fresh({ scope: 'customers', title: 'اعتماد جديد لتعديل حد الائتمان', msg: 'تعديل حد الائتمان من «' + (prevLim === null ? 'بدون حد مكتوب (الحد 0)' : fmtMoney(prevLim)) + '» إلى «' + fmtMoney(nextVal) + '» — لازم يعتمده شخص غير الكاشير الحالي.' }).then(function (fr) { if (fr) commit(r.why, fr); else errEl.textContent = 'ما اتحفظش: محتاج اعتماد جديد من شخص غير الكاشير.'; });
           });
         } else { errEl.textContent = 'تغيير حد الائتمان محتاج اعتماد وسبب وهو مش متاح دلوقتي.'; }
       }

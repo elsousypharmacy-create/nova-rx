@@ -807,12 +807,16 @@
   }
 
   /* ---------- Settings Card ---------- */
-  function formatLastBackupLine() {
-    var lb = lastBackup();
-    if (!lb) return 'آخر نسخة: لسه ما اتعملتش نسخة';
-    var extra = lb.size ? ' (' + formatBytes(lb.size) + ')' : '';
-    return 'آخر نسخة: ' + formatDateTime(lb.at) + extra;
+  /* R134 (owner Nova 5): ONE status of «the last backup» for Settings, the Accounts bar and the summary — the same words and the same 24-hour limit; recorded only after a finished download */
+  function bkStatus() {
+    var lb = lastBackup(), at = lb ? Date.parse(lb.at) : NaN, has = isFinite(at), old = has && Date.now() - at > 864e5, dx = has ? new Date(at) : null;
+    var stamp = has ? pad2(dx.getDate()) + '/' + pad2(dx.getMonth() + 1) + '/' + dx.getFullYear() + ' ' + pad2(dx.getHours()) + ':' + pad2(dx.getMinutes()) : '';
+    var hrs = has ? Math.max(0, Math.floor((Date.now() - at) / 36e5)) : 0, ago = !has ? '' : hrs < 1 ? 'دلوقتي' : hrs < 24 ? 'من ' + hrs + ' ساعة' : 'من ' + Math.floor(hrs / 24) + ' يوم';
+    var text = !has ? 'مفيش نسخة احتياطية متسجلة — المطلوب نسخة كل 24 ساعة' : (old ? 'تحذير: آخر نسخة احتياطية قديمة — ' : 'آخر نسخة احتياطية: ') + stamp + ' (' + ago + ')' + (old ? ' — الحد المقبول: نسخة كل 24 ساعة' : '');
+    return { has: has, old: old, at: has ? at : null, text: text };
   }
+  window.__nxBk = bkStatus;
+  function formatLastBackupLine() { return bkStatus().text; }
 
   function refreshCardMeta() {
     var el = document.getElementById('nfbCardLastLine');
@@ -855,6 +859,7 @@
     var createBtn = document.createElement('button');
     createBtn.type = 'button';
     createBtn.className = 'btn btn-secondary';
+    createBtn.id = 'nfbCreateBtn';
     createBtn.textContent = 'اعمل نسخة دلوقتي';
     createBtn.addEventListener('click', openCreateDialog);
 

@@ -466,6 +466,8 @@ style.textContent=(`
       #${DIALOG_HOST_ID} .btn-danger-solid { background: #b42318 !important; color: #fff !important; border: 1px solid #b42318 !important; font-weight: 800; }
       html[data-nova-theme=light] table[data-nsa-stmt-table] tr[data-nsa-fold-row] td { color: #44525f; } /* R133 (owner Nova 6): the folded-line explanations were faint grey on white (2.5:1) */
       html[data-nova-theme=light] #${DIALOG_HOST_ID} .nsa-fold-ctl { color: #3d4b58; }
+      html body button.nsa-pay-primary[disabled]:not(#a#a#a#a#a#a) { color: #34424f !important; background: #e5e8ec !important; border: 1px dashed #5d6b79 !important; opacity: 1 !important; } /* R134 (owner Nova 4): the disabled «سداد» reads at 7:1 (it was 3:1) */
+      html[data-nova-theme=dark] body button.nsa-pay-primary[disabled]:not(#a#a#a#a#a#a) { color: #c9d1da !important; background: #2a3139 !important; border-color: #8a97a4 !important; }
       table[data-nsa-stmt-table].nsa-folded tr[data-nsa-pair] { display: none; }
       table[data-nsa-stmt-table].nsa-unfolded tr[data-nsa-fold-row] { display: none; }
       table[data-nsa-stmt-table] tr[data-nsa-fold-row] td { color: #7a8794; font-size: 13px; text-align: center; background: rgba(127,140,155,.08); }
@@ -1336,7 +1338,7 @@ return `
 return `
       <div class="nsa-toolbar">
         <div class="nsa-summary">
-          <span>${esc(t('عدد الموردين:','Suppliers:'))} <strong data-nsa-count data-total="${suppliers.length}">${suppliers.length}</strong></span>
+          <span>${esc(t('عدد الموردين:','Suppliers:'))} <strong data-nsa-count data-total="${suppliers.filter((x)=>!isTs(x)).length}">${suppliers.filter((x)=>!isTs(x)).length}</strong></span>
           <span><span data-nsa-totlbl>${esc(t('إجمالي المستحق للموردين:','Total Owed:'))}</span> <strong data-nsa-tot>${esc(fmtMoney(totalOwed))}</strong></span>
         </div>
         ${suppliers.length?`<div class="nsa-sup-find"><input type="search" id="nsaSupSearch" class="nsa-sup-q" autocomplete="off" inputmode="search" placeholder="${esc(t('ابحث باسم المورد…','Search suppliers…'))}" aria-label="${esc(t('بحث في الموردين','Search suppliers'))}" value="${esc(state.supQ||'')}"><button type="button" class="nsa-sup-clr" data-nsa-supclr aria-label="${esc(t('مسح البحث','Clear search'))}" ${state.supQ?'':'hidden'}>✕</button></div>`:''}
@@ -1471,11 +1473,11 @@ const supNorm=(v)=>String(v==null?'':v).toLowerCase().replace(/[\u064B-\u0652\u0
 function applySupFilter() {
 const sec=document.getElementById(SECTION_ID);if (!sec) return;
 const q=supNorm(state.supQ);let shown=0;
-sec.querySelectorAll('tr[data-sup-row]').forEach((r)=>{const ok=!q||supNorm(r.getAttribute('data-sup-name')).indexOf(q) >=0;r.hidden=!ok;if (ok) shown++;});
+sec.querySelectorAll('tr[data-sup-row]').forEach((r)=>{const ok=!q||supNorm(r.getAttribute('data-sup-name')).indexOf(q) >=0;r.hidden=!ok;if (ok&&!r.hasAttribute('data-sup-test')) shown++;});
 const nr=sec.querySelector('[data-nsa-noresult]');if (nr) nr.hidden=!(q&&!shown);
 const clr=sec.querySelector('[data-nsa-supclr]');if (clr) clr.hidden=!state.supQ;
 const cnt=sec.querySelector('[data-nsa-count]');if (cnt) {const tot=cnt.getAttribute('data-total');cnt.textContent=q?shown + t(' من ',' of ') + tot:tot;}
-const td=sec.querySelector('[data-nsa-testdetail]');if (td) {if (td.getAttribute('data-orig')==null) td.setAttribute('data-orig',td.textContent);const o=td.getAttribute('data-orig');td.textContent=q?o.replace(/^\d+/,String(shown)):o;}
+const td=sec.querySelector('[data-nsa-testdetail]');if (td) {if (td.getAttribute('data-orig')==null) td.setAttribute('data-orig',td.textContent);const o=td.getAttribute('data-orig');td.textContent=o;}
 const tl=sec.querySelector('[data-nsa-totlbl]'),tv=sec.querySelector('[data-nsa-tot]');
 if (tl&&tv) {let sum=0,all=0;sec.querySelectorAll('tr[data-sup-row]').forEach((r)=>{if (r.hasAttribute('data-sup-test')) return;const b=Number(r.getAttribute('data-sup-bal'))||0;all +=b;if (!r.hidden) sum +=b;});tl.textContent=q?t('إجمالي المعروض:','Shown total:'):t('إجمالي المستحق للموردين:','Total Owed:');tv.textContent=fmtMoney(Math.round((q?sum:all) * 100) / 100);}
 }
@@ -1517,7 +1519,7 @@ const invTxt=ti?t(' · ' + ti + ' فاتورة اختبار مستبعدة من 
 const namesTxt=cd.length?`<span class="nsa-tn-names">${t('الأسماء','Names')}: <b dir="ltr">${tcodes}</b></span>`:'';
 const totTxt=tn?`<span class="nsa-tn-tot">${t('الإجمالي كله','all')} ${esc(fmtMoney(allTot))} − ${t(showT?'منه اختبار':'الاختبار المستبعد',showT?'of which test':'hidden test')} ${esc(fmtMoney(exclAmt))} = ${t(showT?'من غير الاختبار':'الظاهر',showT?'without test':'shown')} ${esc(fmtMoney(visTot))} — ${t('الأرصدة والإجماليات من غيرهم','balances and totals exclude them')}</span>`:'';
 const foldHtml=tn?` <details class="nsa-testnames" data-nsa-testnames><summary>${t('تفاصيل الاختبار','Test details')}</summary><div class="nsa-tn-body">${invTxt?`<span class="nsa-tn-inv">${esc(invTxt.replace(/^ · /,''))}</span>`:''}${totTxt}${namesTxt}</div></details>`:'';
-const bodyHtml=(showT?`<p class="nsa-muted" data-nsa-testline data-nsa-testline-on><span class="nsa-ic">✓</span> <span data-nsa-testdetail>${tn?shN + t(' معروض من ' + regN + ' — منهم ' + ts + ' اختبار',' shown of ' + regN + ' — ' + ts + ' of them test'):t('مفيش سجلات اختبار','no test records')}</span>${foldHtml} ${tb(0)}</p>`:tn?`<p class="nsa-muted" data-nsa-testline><span class="nsa-ic">⚠</span> <span data-nsa-testdetail>${shN + t(' معروض من ' + regN + ' — ' + ts + ' اختبار مستبعد',' shown of ' + regN + ' — ' + ts + ' hidden test')}</span>${foldHtml} ${tb(1)}</p>`:'') + renderSuppliersTab(hv?hv.acct:acct,sh);
+const bodyHtml=(showT?`<p class="nsa-muted" data-nsa-testline data-nsa-testline-on><span class="nsa-ic">✓</span> <span data-nsa-testdetail>${tn?ts + t(' اختبار باينين — مش داخلين في أي عدّاد ولا رصيد ولا إجمالي',' test shown — in no counter, balance or total'):t('مفيش سجلات اختبار','no test records')}</span>${foldHtml} ${tb(0)}</p>`:tn?`<p class="nsa-muted" data-nsa-testline><span class="nsa-ic">⚠</span> <span data-nsa-testdetail>${ts + t(' اختبار مخفيين — مش داخلين في أي عدّاد ولا رصيد ولا إجمالي',' test hidden — in no counter, balance or total')}</span>${foldHtml} ${tb(1)}</p>`:'') + renderSuppliersTab(hv?hv.acct:acct,sh);
 section.innerHTML=`
       <div class="nsa-header">
         <h2 class="nsa-title">${esc(t('حسابات الموردين','Supplier Accounts'))}</h2>
