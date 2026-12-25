@@ -2393,3 +2393,21 @@ Items (all in lazy `app/614-accounts-r136.js`, plus `#nxScopeChip` added to the 
 
 Tests: `tests/ux/owner-r138-accounts.mjs` (31 assertions, 1366 and 1920). Not run by instruction: comprehensive suites; the R136/R137 harness assertions about ledger filler / reaching the bottom are superseded. Not measured: phone/touch, printing, English/dark themes, widths other than 1366/1920, real accounts/server sync, first-paint speed, fonts on the owner's machine.
 Next: Nova's independent verdict on fb138r1218.
+
+## OWNER-R139 — Accounts «الفان بوي» 4/4, fourth pass (preview only; stamp fb139r1218)
+
+Owner: this Claude session (implementer; design owner = Nova). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb139r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger added then reverted). Preview only, no merge, the real pharmacy link/Worker untouched.
+
+Items (all in lazy `app/614-accounts-r136.js`; stamp in `app/605-ux-round.js`):
+1. Section leak: root cause = my `display:grid!important` on `#novaPharmacySwaps` / `#novaIncomeCard` beat the shell rule that hides non-active sections; both now gated with `[data-rsec=swap]` / `[data-rsec=inc]`.
+2. Half-empty cards: income tiles (34px figure, no forced min-height), expenses total (stacked category bar in the header row, total beside it), returns + top-sellers empty states (icon+message+action; stretched to the payments card), summary comparison boxes (label/change | figure | previous), money suppliers box shows the open-invoice count (computed from the supplier ledger, test-named suppliers skipped).
+3. Short lists close with a counter bar («يعرض N من TOTAL …» + total debt/due); rail action group sits 18px under the list; no filler rows.
+4. Log: movement column 206px, amount 124px, no-amount cell = «—» (explanation in the tooltip), typical row 63px.
+5. Title separator (2px divider + 14px space), customers explanation wraps whole.
+6. Filter buttons sized to their labels (44px high), searches max 560px.
+7. Empty invoices = one compact row (message + action), notes box = writing row with visible placeholder.
+8. Share menu opens beside its button (row pill), on top, never over a figure.
+9. Stamp 13px, #1d2a36 on white with border, bottom-centre, clear of toast and session chip.
+
+Tests: `tests/ux/owner-r139-accounts.mjs` (33 assertions, 1366 and 1920). Not run by instruction: comprehensive suites and earlier harness assertions superseded by this round (R136/R137 ledger/reach-bottom, R138 log column widths and income tile spread).
+Next: Nova's independent verdict on fb139r1218.
