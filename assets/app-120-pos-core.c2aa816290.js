@@ -2645,13 +2645,13 @@ cancelSale(sale,o) {
 o=o||{};
 const reason=String(o.reason||'').trim(),by=String(o.by||'').trim(),approver=String(o.approvedBy||'').trim();
 if (!reason) return {ok:false,error:'reason'};
-if (!this.CANCEL_ROLES.includes(o.role)) return {ok:false,error:'permission'};
+if (o.role?!this.CANCEL_ROLES.includes(o.role):!o.unverified) return {ok:false,error:'permission'};
 if (!by||!approver) return {ok:false,error:'approval'};
 if (by.toLowerCase()===approver.toLowerCase()) return {ok:false,error:'self-approval'};
 if (this.isCancelled(sale.id)) return {ok:false,error:'already-cancelled'};
 const done=this.returnedQty(sale.id),rest={};
 sale.lines.forEach((l,i)=>{const left=l.qty - (done[i]||0);if (left >0) rest[i]=left;});
-return this.addReturn(sale,rest,reason,{kind:'cancel',by,role:o.role,approvedBy:approver,...(o.approverId?{approverId:String(o.approverId)}:{})});
+return this.addReturn(sale,rest,reason,{kind:'cancel',by,...(o.role?{role:o.role}:{unverifiedApproval:true}),approvedBy:approver,...(o.approverId?{approverId:String(o.approverId)}:{})});
 },
 removeReturn(id) {try {const all=this.returns(),gone=all.find(x=>x.id===id),n=all.filter(x=>x.id!==id);if (n.length===all.length) return false;localStorage.setItem(RKEY,JSON.stringify(n));if (gone&&gone.foldRestored&&window.novaStock&&window.novaStock._fold) window.novaStock._fold.refold(gone);return true;} catch (_) {return false;}},
 addReturn(sale,qtyByIdx,reason,extra) {

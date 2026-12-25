@@ -24,6 +24,8 @@
     try {
       if ((w.novaCartItems ? w.novaCartItems() : []).length) return false;
       var q = d.getElementById('mainSearchInput'); if (q && String(q.value || '').trim()) return false;
+      /* R133: an open accounts / stock approval is work in progress — a reload would lock it (the session no longer survives a reload), so only the button updates then */
+      var k = w.__nxK, ss = k && k.sess && k.sess(); if (ss && ss.open && !ss.mgr && /^(reports|customers|invoices|products|tools)$/.test(ss.scope)) return false;
       var ds = d.querySelectorAll('[role="dialog"],[aria-modal="true"],.nova-ic-dialog');
       for (var i = 0; i < ds.length; i++) {
         var x = ds[i]; if (!x.getClientRects().length || w.getComputedStyle(x).visibility === 'hidden') continue;

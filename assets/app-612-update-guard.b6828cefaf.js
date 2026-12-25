@@ -15,6 +15,7 @@ function idle() {
 try {
 if ((w.novaCartItems?w.novaCartItems():[]).length) return false;
 var q=d.getElementById('mainSearchInput');if (q&&String(q.value||'').trim()) return false;
+var k=w.__nxK,ss=k&&k.sess&&k.sess();if (ss&&ss.open&&!ss.mgr&&/^(reports|customers|invoices|products|tools)$/.test(ss.scope)) return false;
 var ds=d.querySelectorAll('[role="dialog"],[aria-modal="true"],.nova-ic-dialog');
 for (var i=0;i < ds.length;i++) {
 var x=ds[i];if (!x.getClientRects().length||w.getComputedStyle(x).visibility==='hidden') continue;

@@ -98,6 +98,23 @@
 
   /* R118 (Nova): every payment / expense entered here can be taken back in ONE press (toast «تراجع» + Ctrl+Z); the log keeps the entry and an opposite line */
   function accUndo() { return window.novaAccUndo || null; }
+  /* R133 (owner Nova 4): THE supplier total — real suppliers only, test invoices out; the Accounts screen and the owner summary both read it, so they can never disagree */
+  window.__nsaRealTotal = function () {
+    try {
+      const a = getAcct(), p = getProvider(); if (!a || !p || typeof p.suppliers !== 'function') return null;
+      const L = p.suppliers() || [], isT = (x) => /test|تجريب|[اإأآ]ختبار/i.test(x.name), tv = testView((sid) => L.some((x) => String(x.id) === String(sid) && isT(x))), ac = tv ? tv.acct : a;
+      return Math.round(L.filter((x) => !isT(x)).reduce((q, x) => q + ac.balance(String(x.id)), 0) * 100) / 100;
+    } catch (e) { return null; }
+  };
+  /* R133 (owner Nova 2): money actions inside the accounts session show WHO approved the session, in the dialog itself (typed names are marked «غير متحقق منه») */
+  function sessApHtml() {
+    try {
+      const K = window.__nxK, a = K && K.apOf ? K.apOf('reports') : null; let n = a && a.n, u = a && a.u;
+      if (!n && K && K.who) { n = K.who(); u = true; }
+      if (!n) return '';
+      return `<p class="nsa-sess-ap" data-nsa-sess-ap>${esc(t('معتمد الجلسة:', 'Session approved by:'))} <strong dir="auto">${esc(n)}</strong>${u ? ` <small>${esc(t('— غير متحقق منه (اعتماد بالاسم)', '— not verified (approved by name)'))}</small>` : ''}</p>`;
+    } catch (e) { return ''; }
+  }
   function cashRemove(id) { try { return !!(id && window.novaCashOut && typeof window.novaCashOut.remove === 'function' && window.novaCashOut.remove(id)); } catch (e) { return false; } }
   /* R123: which drawer line paid which expense, so cancelling a paid expense can give the money back */
   const EXP_CASH_KEY = 'nova-rx-exp-cash-v1';
@@ -481,11 +498,15 @@
       html[data-nova-theme=light] #${DIALOG_HOST_ID} .nsa-dialog-foot button[disabled] { background: #e8ecf0 !important; color: #5b6773 !important; border-color: #8b97a4 !important; }
       #${DIALOG_HOST_ID} .nsa-confirm-name { font-weight: 800; }
       #${DIALOG_HOST_ID} .btn-danger-solid { background: #b42318 !important; color: #fff !important; border: 1px solid #b42318 !important; font-weight: 800; }
+      html[data-nova-theme=light] table[data-nsa-stmt-table] tr[data-nsa-fold-row] td { color: #44525f; } /* R133 (owner Nova 6): the folded-line explanations were faint grey on white (2.5:1) */
+      html[data-nova-theme=light] #${DIALOG_HOST_ID} .nsa-fold-ctl { color: #3d4b58; }
       table[data-nsa-stmt-table].nsa-folded tr[data-nsa-pair] { display: none; }
       table[data-nsa-stmt-table].nsa-unfolded tr[data-nsa-fold-row] { display: none; }
       table[data-nsa-stmt-table] tr[data-nsa-fold-row] td { color: #7a8794; font-size: 13px; text-align: center; background: rgba(127,140,155,.08); }
       #${DIALOG_HOST_ID} .nsa-fold-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 8px; color: #9aa6b2; font: 600 13px Cairo, sans-serif; }
       #${DIALOG_HOST_ID} .nsa-fold-ctl button { min-height: 44px; flex: none; }
+      #${SECTION_ID} .nsa-tchip { display: inline-block; margin-inline-start: 6px; padding: 1px 8px; border: 1px solid #c9a54a; border-radius: 999px; background: #fff7e6; color: #5c3b00; font: 700 12px/1.6 Cairo, sans-serif; }
+      #${DIALOG_HOST_ID} .nsa-sess-ap { margin: 0 0 10px; padding: 8px 12px; border: 1px solid #c9a54a; border-radius: 10px; background: #fff7e6; color: #5c3b00; font: 700 14px/1.6 Cairo, sans-serif; } #${DIALOG_HOST_ID} .nsa-sess-ap small { font-weight: 600; }
       #${DIALOG_HOST_ID} .nsa-fold-ctl { box-sizing: border-box; max-width: 100%; padding-inline: 2px; overflow-wrap: anywhere; } /* R132: the explanation line never reaches (or passes) the edge of the window, at any width or zoom */
       #${DIALOG_HOST_ID} .nsa-fold-ctl [data-nsa-fold-txt] { flex: 1 1 260px; min-width: 0; }
       #${DIALOG_HOST_ID} .nsa-aging-grid {
@@ -502,6 +523,11 @@
       }
       #${DIALOG_HOST_ID} .nsa-aging-card span { display: block; font-size: 0.8rem; color: #aab1bb; }
       #${DIALOG_HOST_ID} .nsa-aging-card strong { font-size: 0.95rem; }
+      #${DIALOG_HOST_ID} .nsa-aging-card strong { color: #f1f3f5; } /* R133 (owner Nova 6): the numbers on the dark cards were dark blue on near-black */
+      #${DIALOG_HOST_ID} .nsa-aging-card span { color: #c9d1da; }
+      html[data-nova-theme=light] #${DIALOG_HOST_ID} .nsa-aging-card { background: #f3f6f9; border-color: #cfd8e1; }
+      html[data-nova-theme=light] #${DIALOG_HOST_ID} .nsa-aging-card strong { color: #14202c; }
+      html[data-nova-theme=light] #${DIALOG_HOST_ID} .nsa-aging-card span { color: #41505f; }
       #${DIALOG_HOST_ID} table {
         width: 100%;
         border-collapse: collapse;
@@ -703,7 +729,7 @@
     try {
       const L = provider && typeof provider.suppliers === 'function' ? provider.suppliers() || [] : [];
       const isT = (x) => /test|تجريب|[اإأآ]ختبار/i.test(x.name);
-      if (localStorage.getItem('novaShowTestV1') !== '1') tv = testView((sid) => L.some((x) => String(x.id) === String(sid) && isT(x)));
+      tv = testView((sid) => L.some((x) => String(x.id) === String(sid) && isT(x))); /* R133 (owner Nova 4): test invoices never move a real supplier's balance, whatever the show-test switch says */
     } catch (e) { tv = null; }
     return { acct: tv ? tv.acct : acct, skip: tv ? Array.from(tv.bi) : [] };
   }
@@ -717,6 +743,7 @@
       title: t('سداد لمورد — ', 'Pay Supplier — ') + supplier.name,
       bodyHtml: `
         <p class="nsa-muted" style="margin-top:0">${esc(t('الرصيد المستحق حالياً:', 'Current balance owed:'))} <strong>${esc(fmtMoney(bal))}</strong></p>
+        ${sessApHtml()}
         <form data-nsa-form>
           <div class="nsa-field">
             <label for="nsaPayAmt">${esc(t('مبلغ السداد (ج.م)', 'Payment Amount (EGP)'))}</label>
@@ -784,7 +811,7 @@
           renderSection();
           const U = accUndo();
           if (U) {
-            U.log('spay', { item: t('سداد للمورد ', 'Payment to supplier ') + supplier.name + (ref ? ' (' + ref + ')' : ''), amount: amt, chg: t('المتبقي ', 'Remaining ') + fmtMoney(viewNow().acct.balance(String(supplier.id))) });
+            U.log('spay', { item: t('سداد للمورد ', 'Payment to supplier ') + supplier.name + (ref ? ' (' + ref + ')' : ''), amount: amt, chg: t('المتبقي ', 'Remaining ') + fmtMoney(viewNow().acct.balance(String(supplier.id))) + t(' · الطريقة: ', ' · method: ') + (fromCash ? t('نقدي من الدرج', 'cash from the drawer') : t('بدون خصم من الدرج (تحويل/شيك)', 'no drawer deduction (transfer / cheque)')) });
             U.push({
               focus: '[data-nsa-act="pay"][data-sid="' + String(supplier.id).replace(/"/g, '') + '"]',
               text: t('تم سداد ', 'Paid ') + fmtMoney(amt) + t(' للمورد ', ' to supplier ') + supplier.name + t(' — المتبقي ', ' — remaining ') + fmtMoney(viewNow().acct.balance(String(supplier.id))),
@@ -1356,19 +1383,19 @@
     } catch (e) { return ''; }
   }
   function renderSuppliersTab(acct, suppliers) {
-    let totalOwed = 0;
+    let totalOwed = 0; const isTs = (x) => /test|تجريب|[اإأآ]ختبار/i.test(x.name);
     const rows = suppliers.map((s) => {
       const sid = String(s.id);
       const bal = acct.balance(sid);
-      totalOwed += bal;
+      if (!isTs(s)) totalOwed += bal; /* R133: a test supplier row (shown when the switch is on) is never part of the total */
       const discounts = acct.discountsAvailable(sid);
       const discHint = discounts.length
         ? `<div class="nsa-muted">${esc(t('خصم سداد مبكر متاح:', 'Early-pay discount:'))} ${esc(fmtMoney(discounts.reduce((a, d) => a + d.saves, 0)))}</div>`
         : '';
       return `
-        <tr data-sup-row data-sup-name="${esc(s.name)}" data-sup-bal="${bal}">
+        <tr data-sup-row data-sup-name="${esc(s.name)}" data-sup-bal="${bal}"${isTs(s) ? ' data-sup-test="1"' : ''}>
           <td>
-            <strong>${esc(s.name)}</strong>
+            <strong>${esc(s.name)}</strong>${isTs(s) ? ` <span class="nsa-tchip" data-nsa-tchip>${esc(t('اختبار — مستبعد من الإجمالي', 'test — not in the total'))}</span>` : ''}
             ${supNewHint(s.name)}
             ${discHint}
           </td>
@@ -1551,7 +1578,7 @@
     /* R126 (Nova 8): the test-records line follows the search too («1 معروض من 6 — …») and returns to its own text when the search is cleared */
     const td = sec.querySelector('[data-nsa-testdetail]'); if (td) { if (td.getAttribute('data-orig') == null) td.setAttribute('data-orig', td.textContent); const o = td.getAttribute('data-orig'); td.textContent = q ? o.replace(/^\d+/, String(shown)) : o; }
     const tl = sec.querySelector('[data-nsa-totlbl]'), tv = sec.querySelector('[data-nsa-tot]');
-    if (tl && tv) { let sum = 0, all = 0; sec.querySelectorAll('tr[data-sup-row]').forEach((r) => { const b = Number(r.getAttribute('data-sup-bal')) || 0; all += b; if (!r.hidden) sum += b; }); tl.textContent = q ? t('إجمالي المعروض:', 'Shown total:') : t('إجمالي المستحق للموردين:', 'Total Owed:'); tv.textContent = fmtMoney(Math.round((q ? sum : all) * 100) / 100); }
+    if (tl && tv) { let sum = 0, all = 0; sec.querySelectorAll('tr[data-sup-row]').forEach((r) => { if (r.hasAttribute('data-sup-test')) return; const b = Number(r.getAttribute('data-sup-bal')) || 0; all += b; if (!r.hidden) sum += b; }); tl.textContent = q ? t('إجمالي المعروض:', 'Shown total:') : t('إجمالي المستحق للموردين:', 'Total Owed:'); tv.textContent = fmtMoney(Math.round((q ? sum : all) * 100) / 100); }
   }
   function focusSupSearch() {
     let n = 0; clearTimeout(window.__nsaSupFocus);
@@ -1585,13 +1612,13 @@
          </div>`
       : '';
 
-    const isT = (x) => /test|تجريب|[اإأآ]ختبار/i.test(x.name), showT = localStorage.getItem('novaShowTestV1') === '1', tl = suppliers.filter(isT), sh = showT ? suppliers : suppliers.filter((x) => !isT(x)), nh = suppliers.length - sh.length, tv = testView((sid) => suppliers.some((x) => String(x.id) === String(sid) && isT(x))), hv = tv && !showT ? tv : null; state.view = hv;
+    const isT = (x) => /test|تجريب|[اإأآ]ختبار/i.test(x.name), showT = localStorage.getItem('novaShowTestV1') === '1', tl = suppliers.filter(isT), sh = showT ? suppliers : suppliers.filter((x) => !isT(x)), nh = suppliers.length - sh.length, tv = testView((sid) => suppliers.some((x) => String(x.id) === String(sid) && isT(x))), hv = tv || null; state.view = hv; /* R133: the test invoices of a real supplier stay out of its balance and of the totals in BOTH positions of the switch — the switch only shows or hides the test ROWS */
     const tot = (a, L) => Math.round(L.reduce((q, x) => q + a.balance(String(x.id)), 0) * 100) / 100, allTot = tot(acct, suppliers), visTot = tot(tv ? tv.acct : acct, suppliers.filter((x) => !isT(x)));
     const exclAmt = Math.round((allTot - visTot) * 100) / 100; /* R106 (Nova 5): the amount in the banner IS (total with test records) − (total without) — it can never disagree with the two totals on screen */
     const cd = tl.map((x) => esc(x.name)).concat(tv ? tv.codes.map(esc) : []), tcodes = cd.slice(0, 12).join('، ') + (cd.length > 12 ? ' +' + (cd.length - 12) : ''), tn = (showT ? tl.length : nh) + (tv ? tv.n : 0), tb = (v) => `<button type="button" class="btn btn-secondary" data-nsa-showtest="${v}">${v ? t('إظهار الاختبار', 'Show test') : t('إخفاء الاختبار', 'Hide test')}</button>`, tw = t('مورد/فاتورة اختبار', 'test suppliers/invoices'); /* R103/R105 (Nova): names the hidden test suppliers AND the test invoices of real suppliers; once ON the line stays with «إخفاء الاختبار» */
     /* R123 (Nova 6): the first words of the line are the meaning — «معروض من الكل — كام اختبار مستبعد»; the names of the test records sit behind a small disclosure, the totals follow */
     const ti = tv ? tv.n : 0, ts = tl.length, regN = suppliers.length, shN = showT ? regN : regN - ts;
-    const invTxt = ti ? t(' · ' + ti + ' فاتورة اختبار ' + (showT ? 'ظاهرة' : 'مستبعدة') + ' داخل موردين حقيقيين', ' · ' + ti + ' test invoice(s) ' + (showT ? 'shown' : 'hidden') + ' inside real suppliers') : '';
+    const invTxt = ti ? t(' · ' + ti + ' فاتورة اختبار مستبعدة من الأرصدة داخل موردين حقيقيين', ' · ' + ti + ' test invoice(s) left out of the balances inside real suppliers') : '';
     /* R124 (Nova 2): the visible line is ONLY «N معروض من M — K اختبار مستبعد»; every other clause (test invoices, the totals split, the names) is inside the folded «تفاصيل الاختبار» */
     const namesTxt = cd.length ? `<span class="nsa-tn-names">${t('الأسماء', 'Names')}: <b dir="ltr">${tcodes}</b></span>` : '';
     const totTxt = tn ? `<span class="nsa-tn-tot">${t('الإجمالي كله', 'all')} ${esc(fmtMoney(allTot))} − ${t(showT ? 'منه اختبار' : 'الاختبار المستبعد', showT ? 'of which test' : 'hidden test')} ${esc(fmtMoney(exclAmt))} = ${t(showT ? 'من غير الاختبار' : 'الظاهر', showT ? 'without test' : 'shown')} ${esc(fmtMoney(visTot))} — ${t('الأرصدة والإجماليات من غيرهم', 'balances and totals exclude them')}</span>` : '';

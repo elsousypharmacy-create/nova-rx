@@ -187,7 +187,7 @@ var c=customers[i];
 if (!c||c.customerId===undefined||c.customerId===null) continue;
 var ag=ledger.aging(c.customerId);
 if (!ag) continue;
-if (testIds[String(c.customerId)]) {testSum +=toNum(c.balance)||0;if (!showT) continue;}
+if (testIds[String(c.customerId)]) {testSum +=toNum(c.balance)||0;continue;}
 overdue +=(toNum(ag.d1_30)||0)
 + (toNum(ag.d31_60)||0)
 + (toNum(ag.d61_90)||0)
@@ -196,16 +196,17 @@ overdue +=(toNum(ag.d1_30)||0)
 }
 return {
 available:isFinite(total),
-totalOutstanding:isFinite(total)?Math.round((showT?total:total - testSum) * 100) / 100:null,
+totalOutstanding:isFinite(total)?Math.round((total - testSum) * 100) / 100:null,
 overdue:isFinite(total)?overdue:null,
 testOutstanding:Math.round(testSum * 100) / 100,
-includesTest:showT
+includesTest:false
 };
 } catch (e) {
 return {available:false,totalOutstanding:null,overdue:null};
 }
 }
 function computeSupplierDues() {
+try {var rt=window.__nsaRealTotal&&window.__nsaRealTotal();if (rt!=null&&isFinite(rt)) return {available:true,total:rt};} catch (eR) {}
 var data=safeReadJSON('nova.supplierAccounts');
 if (!data||!Array.isArray(data.moves)) {
 return {available:false,total:null};
@@ -425,7 +426,7 @@ if (!backup.available) {
 alerts.push({
 kind:'backup',
 severity:'danger',
-text:'مفيش نسخة احتياطية متسجلة'
+text:'مفيش نسخة احتياطية متسجلة — المطلوب نسخة كل 24 ساعة'
 });
 } else if (backup.isRed) {
 alerts.push({

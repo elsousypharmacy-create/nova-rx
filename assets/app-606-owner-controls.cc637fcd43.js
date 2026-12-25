@@ -48,9 +48,9 @@ w.__nxBlind=function (sc) {return blind(sc);};
 var ACC_KEY='nx-scope-acc',SC_KEY='nx-scope-ap',SC_TTL=12 * 3600 * 1000,SC_SHORT=10 * 60 * 1000,ACC_WARN=2 * 60 * 1000,SCOPES=null,lastScope;
 function scRaw() {var r=null;try {r=localStorage.getItem(SC_KEY);} catch (e) {} if (r==null) {try {r=sessionStorage.getItem(SC_KEY);} catch (e) {}} return r;}
 function oldVerdictAp(n) {return /(^|[^A-Za-z0-9])R\d{2,3}([^0-9]|$)|\btest\b|اختبار|تجريب/i.test(String(n||''));}
-function scLoad() {if (!SCOPES) {SCOPES={};var dropped=false;try {var raw=JSON.parse(scRaw()||'{}');Object.keys(raw||{}).forEach(function (k) {var o=raw[k];if (FAM[k]&&o&&typeof o==='object'&&Date.now() < Number(o.exp)&&(!o.sk||o.sk===shiftKey())) {if (oldVerdictAp(o.ap)) dropped=true;else SCOPES[k]=o;}});} catch (e) {SCOPES={};} try {var ra=JSON.parse(sessionStorage.getItem(ACC_KEY)||'{}');Object.keys(ra||{}).forEach(function (k) {var o=ra[k];if (ACC[k]&&o&&typeof o==='object'&&Date.now() < Number(o.exp)&&!oldVerdictAp(o.ap)) SCOPES[k]=o;});} catch (e) {} if (dropped) {try {scSave();} catch (e) {}}} return SCOPES;}
+function scLoad() {if (!SCOPES) {SCOPES={};var dropped=false;try {var raw=JSON.parse(scRaw()||'{}');Object.keys(raw||{}).forEach(function (k) {var o=raw[k];if (FAM[k]&&o&&typeof o==='object'&&Date.now() < Number(o.exp)&&(!o.sk||o.sk===shiftKey())) {if (oldVerdictAp(o.ap)) dropped=true;else SCOPES[k]=o;}});} catch (e) {SCOPES={};} try {sessionStorage.removeItem(ACC_KEY);} catch (e) {} if (dropped) {try {scSave();} catch (e) {}}} return SCOPES;}
 try {w.addEventListener('storage',function (e) {if (e.key!==SC_KEY&&e.key!==null) return;var cur=SCOPES;SCOPES=null;if (cur) {var fresh=scLoad();Object.keys(cur).forEach(function (k) {if (!FAM[k]) fresh[k]=cur[k];});}});} catch (e) {}
-function scSave() {try {var ak={};Object.keys(SCOPES||{}).forEach(function (k) {if (ACC[k]) ak[k]=SCOPES[k];});if (Object.keys(ak).length) sessionStorage.setItem(ACC_KEY,JSON.stringify(ak));else sessionStorage.removeItem(ACC_KEY);} catch (e) {} try {var keep={};Object.keys(SCOPES||{}).forEach(function (k) {if (FAM[k]) keep[k]=SCOPES[k];});var js=JSON.stringify(keep);try {localStorage.setItem(SC_KEY,js);} catch (e) {sessionStorage.setItem(SC_KEY,js);} try {sessionStorage.removeItem(SC_KEY);} catch (e) {}} catch (e) {}}
+function scSave() {try {sessionStorage.removeItem(ACC_KEY);} catch (e) {} try {var keep={};Object.keys(SCOPES||{}).forEach(function (k) {if (FAM[k]) keep[k]=SCOPES[k];});var js=JSON.stringify(keep);try {localStorage.setItem(SC_KEY,js);} catch (e) {sessionStorage.setItem(SC_KEY,js);} try {sessionStorage.removeItem(SC_KEY);} catch (e) {}} catch (e) {}}
 var FAM={receiving:1,purch:1},STK={products:1,tools:1};
 var ACC={reports:1,customers:1};
 function famOf(sc) {return FAM[sc]?FAM:STK[sc]?STK:ACC[sc]?ACC:null;}
@@ -259,7 +259,7 @@ S.__nx31=1;
 var add=S.add;S.add=function (rec) {try {enrich(rec);} catch (e) {} return add.apply(this,arguments);};
 var ar=S.addReturn;S.addReturn=function (sale,q,reason,extra) {
 var res=ar.apply(this,arguments);
-try {if (res&&res.ok&&res.ret) {record([extra&&extra.kind==='cancel'?'cancel':'return',{r:res.ret.number||sale.number,a:res.ret.amount,by:extra&&extra.by,note:reason,ap:extra&&extra.approvedBy},Date.now()]);if (!(extra&&extra.kind==='cancel')) slotSet({k:'return',id:res.ret.id,ref:res.ret.number||sale.number,a:res.ret.amount});}} catch (e) {}
+try {if (res&&res.ok&&res.ret) {record([extra&&extra.kind==='cancel'?'cancel':'return',{r:res.ret.number||sale.number,a:res.ret.amount,by:extra&&extra.by,note:reason,ap:extra&&extra.approvedBy,unv:!!(extra&&extra.unverifiedApproval)},Date.now()]);if (!(extra&&extra.kind==='cancel')) slotSet({k:'return',id:res.ret.id,ref:res.ret.number||sale.number,a:res.ret.amount});}} catch (e) {}
 return res;
 };
 var rr=S.removeReturn;if (typeof rr==='function') S.removeReturn=function (id) {
@@ -568,7 +568,7 @@ if (!w.novaSaleApproval) {say(T('الإلغاء محتاج اعتماد صاحب
 busy=true;var sl=sale;
 w.novaSaleApproval.request({title:T('إلغاء فاتورة كاملة','Void the whole invoice'),message:T('إلغاء الفاتورة ' + sl.number + ' محتاج اعتماد صاحب أو مدير غير الكاشير الحالي.','Voiding invoice ' + sl.number + ' needs an owner / manager other than the current cashier.'),reason:'cancel'}).then(function (ap) {
 busy=false;if (!ap) {say(T('اتلغى الطلب: مفيش اعتماد.','Not voided: no approval.'));return;}
-var r=S.cancelSale(sl,{reason:reason,role:'manager',by:who(),approvedBy:ap.approvedBy,approverId:ap.approverId});
+var r=S.cancelSale(sl,ap.unverified?{reason:reason,by:who(),approvedBy:ap.approvedBy,unverified:true}:{reason:reason,role:ap.role||'manager',by:who(),approvedBy:ap.approvedBy,approverId:ap.approverId});
 if (!r||!r.ok) {say(T('تعذر إلغاء الفاتورة.','Could not void the invoice.'));return;}
 close();if (typeof w.showToast==='function') w.showToast(T('الفاتورة ' + sl.number + ' اتلغت باعتماد ' + ap.approvedBy + '.','Invoice ' + sl.number + ' voided, approved by ' + ap.approvedBy + '.'));
 });
