@@ -1155,3 +1155,7 @@ html body .ux-cpick-list .ux-cpick-note.ux-cpick-dup:not(#u0#u1#u2#u3#u4#u5#u6#u
 /* R119 (Nova 1): the delete inside «المزيد» is really red (the shared .btn-secondary colour rule outweighed the section's own CSS) */
 html body #novaPageView .nsa-more-menu .btn.nsa-danger:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26#u27#u28#u29#u30){color:#b42318!important;font-weight:800!important}
 html[data-nova-theme=dark] body #novaPageView .nsa-more-menu .btn.nsa-danger:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16#u17#u18#u19#u20#u21#u22#u23#u24#u25#u26#u27#u28#u29#u30){color:#ff8a80!important}
+/* R120 (Nova 3): EVERY customer row carries a visible «تفاصيل» button (≥44px), so a row is never a silent click target */
+html body #novaPageView td.nova-cust-acts>.nova-detail-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){min-width:84px;height:44px!important;min-height:44px!important;background:#fff!important;color:#27323d!important;border:1.5px solid #8a96a3!important;font-weight:700!important}
+html body #novaPageView td.nova-cust-acts>.nova-detail-btn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#eef2f6!important}
+html[data-nova-theme=dark] body #novaPageView td.nova-cust-acts>.nova-detail-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#1b2027!important;color:#e5ebf1!important;border-color:#5b6672!important}

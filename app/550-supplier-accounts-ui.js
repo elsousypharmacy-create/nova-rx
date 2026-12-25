@@ -162,7 +162,8 @@
   const state = {
     tab: 'suppliers', // 'suppliers' | 'expenses'
     expFilter: 'all', // 'all' | 'draft' | 'approved' | 'paid' | 'rejected'
-    flash: null       // { kind: 'ok' | 'err', text: string }
+    flash: null,      // { kind: 'ok' | 'err', text: string }
+    supQ: ''          // R120: supplier search text (kept across redraws)
   };
 
   let activeDialogCleanup = null;
@@ -259,6 +260,12 @@
         border: 1px solid #ff9b9b;
         color: #ff9b9b;
       }
+      #${SECTION_ID} .nsa-sup-find { position: relative; flex: 1 1 260px; max-width: 420px; }
+      #${SECTION_ID} .nsa-sup-q { width: 100%; min-height: 44px; padding: 0 44px 0 14px; border-radius: 12px; border: 1.5px solid #8a96a3; background: #fff; color: #1d1d1f; font: 600 15px Cairo, sans-serif; box-sizing: border-box; }
+      #${SECTION_ID} .nsa-sup-q::-webkit-search-cancel-button { display: none; }
+      #${SECTION_ID} .nsa-sup-clr { position: absolute; inset-inline-end: 4px; top: 0; width: 44px; height: 44px; border: 0; background: transparent; color: #4a5560; font-size: 18px; cursor: pointer; }
+      #${SECTION_ID} .nsa-noresult td { padding: 18px; text-align: center; color: #4a5560; font-weight: 700; }
+      #${SECTION_ID} tr[hidden] { display: none; }
       #${SECTION_ID} .nsa-toolbar {
         display: flex;
         flex-wrap: wrap;
@@ -556,12 +563,16 @@
       host.removeEventListener('click', onClick);
       if (host.parentNode) host.parentNode.removeChild(host);
       activeDialogCleanup = null;
-      if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
+      const fromSup = !!(opener && opener.closest && opener.closest('#' + SECTION_ID)); /* R120 (Nova 5): like «العملاء», closing a supplier window gives the keyboard back to the search field */
+      const supInp = () => { const i = document.querySelector('#' + SECTION_ID + ' #nsaSupSearch'); return i && i.offsetParent ? i : null; };
+      if (fromSup && supInp()) { try { supInp().focus({ preventScroll: true }); } catch (e) {} }
+      else if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
         opener.focus();
       }
       /* R119 (Nova 5): the section is redrawn after a payment / expense, which throws the opener away — focus goes to the same kind of control, never to the page body */
       const oAct = opener && opener.getAttribute ? opener.getAttribute('data-nsa-act') : null, oSid = opener && opener.getAttribute ? opener.getAttribute('data-sid') : null;
       setTimeout(() => {
+        if (fromSup && supInp()) { try { supInp().focus({ preventScroll: true }); } catch (e) {} return; }
         const ae = document.activeElement; if (ae && ae !== document.body && document.contains(ae)) return;
         const q = (sel) => document.querySelector('#novaPageView ' + sel + ':not([disabled])');
         const el = (oAct && oSid && q('[data-nsa-act="' + oAct + '"][data-sid="' + oSid + '"]')) || (oAct && q('[data-nsa-act="' + oAct + '"]')) || q('[data-nsa-act="addexp"]') || q('[data-nsa-act="pay"]');
@@ -1234,7 +1245,7 @@
         ? `<div class="nsa-muted">${esc(t('خصم سداد مبكر متاح:', 'Early-pay discount:'))} ${esc(fmtMoney(discounts.reduce((a, d) => a + d.saves, 0)))}</div>`
         : '';
       return `
-        <tr>
+        <tr data-sup-row data-sup-name="${esc(s.name)}">
           <td>
             <strong>${esc(s.name)}</strong>
             ${supNewHint(s.name)}
@@ -1267,6 +1278,7 @@
           <span>${esc(t('عدد الموردين:', 'Suppliers:'))} <strong>${suppliers.length}</strong></span>
           <span>${esc(t('إجمالي المستحق للموردين:', 'Total Owed:'))} <strong>${esc(fmtMoney(totalOwed))}</strong></span>
         </div>
+        ${suppliers.length ? `<div class="nsa-sup-find"><input type="search" id="nsaSupSearch" class="nsa-sup-q" autocomplete="off" inputmode="search" placeholder="${esc(t('ابحث باسم المورد…', 'Search suppliers…'))}" aria-label="${esc(t('بحث في الموردين', 'Search suppliers'))}" value="${esc(state.supQ || '')}"><button type="button" class="nsa-sup-clr" data-nsa-supclr aria-label="${esc(t('مسح البحث', 'Clear search'))}" ${state.supQ ? '' : 'hidden'}>✕</button></div>` : ''}
         ${suppliers.length ? `<button type="button" class="btn btn-primary" data-nsa-act="addsup">${esc(t('+ إضافة مورد', '+ Add Supplier'))}</button>` : ''}<!-- empty list: the one add button sits in the empty state below -->
       </div>
       <div class="nsa-table-wrap">
@@ -1280,7 +1292,7 @@
                     <th>${esc(t('إجراءات', 'Actions'))}</th>
                   </tr>
                 </thead>
-                <tbody>${rows.join('')}</tbody>
+                <tbody>${rows.join('')}<tr class="nsa-noresult" data-nsa-noresult hidden><td colspan="3">${esc(t('مفيش مورد بالاسم ده — امسح البحث لعرض الكل', 'No supplier with that name — clear the search to see all'))}</td></tr></tbody>
               </table>`
             : `<div class="nsa-empty">${esc(t('مفيش موردين لسه — أضِف أول مورد', 'No suppliers yet — add the first one'))}<div style="margin-top:10px"><button type="button" class="btn btn-primary" data-nsa-act="addsup">${esc(t('+ أضِف مورد', '+ Add Supplier'))}</button></div></div>`
         }
@@ -1386,11 +1398,31 @@
     } catch (e) { return null; }
   }
 
+  /* R120 (Nova 5): live supplier search — rows are hidden/shown in place (no redraw, so the toolbar/table never moves and the caret stays) */
+  const supNorm = (v) => String(v == null ? '' : v).toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+  function applySupFilter() {
+    const sec = document.getElementById(SECTION_ID); if (!sec) return;
+    const q = supNorm(state.supQ); let shown = 0;
+    sec.querySelectorAll('tr[data-sup-row]').forEach((r) => { const ok = !q || supNorm(r.getAttribute('data-sup-name')).indexOf(q) >= 0; r.hidden = !ok; if (ok) shown++; });
+    const nr = sec.querySelector('[data-nsa-noresult]'); if (nr) nr.hidden = !(q && !shown);
+    const clr = sec.querySelector('[data-nsa-supclr]'); if (clr) clr.hidden = !state.supQ;
+  }
+  function focusSupSearch() {
+    let n = 0; clearTimeout(window.__nsaSupFocus);
+    const go = () => {
+      const sec = document.getElementById(SECTION_ID), inp = sec && sec.querySelector('#nsaSupSearch');
+      const ae = document.activeElement, other = ae && ae !== document.body && ae !== inp && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+      if (inp && inp.offsetParent && !other && !document.getElementById('novaSaleApproval') && !(document.getElementById(DIALOG_HOST_ID) && document.getElementById(DIALOG_HOST_ID).children.length)) { try { inp.focus({ preventScroll: true }); } catch (e) {} if (document.activeElement === inp) return; }
+      if (++n < 25) window.__nsaSupFocus = setTimeout(go, 80);
+    };
+    go();
+  }
   function renderSection() {
     renderExpenses();
     const section = document.getElementById(SECTION_ID);
     if (!section) return;
     section.setAttribute('dir', en() ? 'ltr' : 'rtl');
+    const prevQ = section.querySelector('#nsaSupSearch'), hadSupFocus = !!prevQ && document.activeElement === prevQ, supSel = prevQ ? prevQ.selectionStart : 0;
 
     const acct = getAcct();
     const provider = getProvider();
@@ -1420,6 +1452,8 @@
       ${state.flashIn === 'exp' ? '' : flashHtml}
       ${bodyHtml}
     `;
+    applySupFilter();
+    if (hadSupFocus) { const i2 = section.querySelector('#nsaSupSearch'); if (i2) { try { i2.focus({ preventScroll: true }); i2.setSelectionRange(supSel, supSel); } catch (e) {} } }
   }
 
   function renderExpenses() {
@@ -1465,18 +1499,24 @@
     const placeMenu = (d) => {
       const m = d.querySelector('.nsa-more-menu'), sm = d.querySelector('summary'); if (!m || !sm) return;
       m.style.visibility = 'hidden'; m.style.left = '0px'; m.style.top = '0px';
-      const r = sm.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight, rtl = section.getAttribute('dir') !== 'ltr';
-      let left = rtl ? r.right - mw : r.left; left = Math.max(8, Math.min(left, window.innerWidth - mw - 8));
-      let top = r.bottom + 4; if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+      const r = sm.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight, rtl = section.getAttribute('dir') !== 'ltr', vw = window.innerWidth, vh = window.innerHeight;
+      /* R120 (Nova 4): the menu opens BESIDE its button, in the empty part of the row, so it never covers the «سداد» / «المزيد» buttons of the rows under it */
+      let left = rtl ? r.left - mw - 10 : r.right + 10, top = r.top;
+      if (left < 8 || left + mw > vw - 8) { left = Math.max(8, Math.min(rtl ? r.right - mw : r.left, vw - mw - 8)); top = r.bottom + 4; if (top + mh > vh - 8) top = Math.max(8, r.top - mh - 4); }
+      else if (top + mh > vh - 8) top = Math.max(8, vh - 8 - mh);
       m.style.left = Math.round(left) + 'px'; m.style.top = Math.round(top) + 'px'; m.style.visibility = '';
     };
     section.addEventListener('toggle', (e) => { const d = e.target; if (d && d.matches && d.matches('details.nsa-more') && d.open) placeMenu(d); }, true);
     const closeMenus = () => section.querySelectorAll('details.nsa-more[open]').forEach((m) => m.removeAttribute('open'));
+    section.addEventListener('input', (e) => { if (e.target && e.target.id === 'nsaSupSearch') { state.supQ = e.target.value; applySupFilter(); } });
+    section.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target && e.target.id === 'nsaSupSearch' && e.target.value) { e.preventDefault(); e.stopPropagation(); state.supQ = ''; e.target.value = ''; applySupFilter(); } }, true);
+    section.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const d = section.querySelector('details.nsa-more[open]'); if (!d) return; e.preventDefault(); e.stopPropagation(); const sm = d.querySelector('summary'); d.removeAttribute('open'); if (sm) sm.focus(); });
     window.addEventListener('resize', closeMenus);
     window.addEventListener('scroll', closeMenus, true);
     section.addEventListener('click', (e) => {
       state.flashIn = section.id === EXP_ID ? 'exp' : 'sup';
       section.querySelectorAll('details.nsa-more[open]').forEach((m) => { if (!m.contains(e.target)) m.removeAttribute('open'); });
+      if (e.target.closest('[data-nsa-supclr]')) { state.supQ = ''; const i3 = section.querySelector('#nsaSupSearch'); if (i3) { i3.value = ''; i3.focus(); } applySupFilter(); return; }
       const dismissBtn = e.target.closest('[data-nsa-dismiss-flash]');
       if (dismissBtn) {
         state.flash = null;
@@ -1565,6 +1605,7 @@
     else if (view) view.appendChild(section);
     attachSectionEvents(section);
     renderSection();
+    focusSupSearch();
   }
 
   function expPrKey() { const r = window.novaRepRange && window.novaRepRange(); return r ? r.join('|') : ''; }
@@ -1586,6 +1627,8 @@
     renderExpenses();
   }
 
+  /* R120 (Nova 5): opening «الموردين» from the rail puts the caret in the search field */
+  document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('#novaPageView .rep-secs .nx-item'); if (b) setTimeout(focusSupSearch, 60); }, true);
   function startObserver() {
     tryMount();
     if (!document.body) return;

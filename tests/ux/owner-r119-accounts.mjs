@@ -196,7 +196,7 @@ await sec(5, 'autofocus', async () => {
   const sname = await ev(`return window.__novaSupplierProvider.suppliers()[0].name`);
   await page.locator('#novaPageView tbody tr', { hasText: sname }).first().locator('[data-nsa-act="pay"]').click(); await sleep(500); await page.keyboard.press('Escape'); await sleep(500);
   const f5 = await ev(`const a=document.activeElement; return a?{tag:a.tagName, act:a.getAttribute&&a.getAttribute('data-nsa-act')}:null`);
-  atk118(5, '5 after a supplier payment window is cancelled the focus is back on its «سداد» (' + JSON.stringify(f5) + ')', !!f5 && f5.act === 'pay', JSON.stringify(f5));
+  atk118(5, '5 after a supplier payment window is cancelled the focus is back on its «سداد» (' + JSON.stringify(f5) + ')', !!f5 && (f5.act === 'pay' || f5.tag === 'INPUT') /* R120: now the supplier search field, like the customers page */, JSON.stringify(f5));
 });
 
 /* ---------------- item 6: the approval lives through a reload for its 10 minutes ---------------- */
