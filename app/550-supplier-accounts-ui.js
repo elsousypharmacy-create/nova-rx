@@ -260,6 +260,8 @@
         border: 1px solid #ff9b9b;
         color: #ff9b9b;
       }
+      #${SECTION_ID} [data-nsa-count] { display: inline-block; min-width: 7.5ch; text-align: start; }
+      #${SECTION_ID}::after, #${EXP_ID}::after { content: ''; display: block; height: 150px; } /* R121: room under the last row for the approval chip, the build stamp and the undo toast */
       #${SECTION_ID} .nsa-sup-find { position: relative; flex: 1 1 260px; max-width: 420px; }
       #${SECTION_ID} .nsa-sup-q { width: 100%; min-height: 44px; padding: 0 44px 0 14px; border-radius: 12px; border: 1.5px solid #8a96a3; background: #fff; color: #1d1d1f; font: 600 15px Cairo, sans-serif; box-sizing: border-box; }
       #${SECTION_ID} .nsa-sup-q::-webkit-search-cancel-button { display: none; }
@@ -1275,7 +1277,7 @@
     return `
       <div class="nsa-toolbar">
         <div class="nsa-summary">
-          <span>${esc(t('عدد الموردين:', 'Suppliers:'))} <strong>${suppliers.length}</strong></span>
+          <span>${esc(t('عدد الموردين:', 'Suppliers:'))} <strong data-nsa-count data-total="${suppliers.length}">${suppliers.length}</strong></span>
           <span>${esc(t('إجمالي المستحق للموردين:', 'Total Owed:'))} <strong>${esc(fmtMoney(totalOwed))}</strong></span>
         </div>
         ${suppliers.length ? `<div class="nsa-sup-find"><input type="search" id="nsaSupSearch" class="nsa-sup-q" autocomplete="off" inputmode="search" placeholder="${esc(t('ابحث باسم المورد…', 'Search suppliers…'))}" aria-label="${esc(t('بحث في الموردين', 'Search suppliers'))}" value="${esc(state.supQ || '')}"><button type="button" class="nsa-sup-clr" data-nsa-supclr aria-label="${esc(t('مسح البحث', 'Clear search'))}" ${state.supQ ? '' : 'hidden'}>✕</button></div>` : ''}
@@ -1406,6 +1408,8 @@
     sec.querySelectorAll('tr[data-sup-row]').forEach((r) => { const ok = !q || supNorm(r.getAttribute('data-sup-name')).indexOf(q) >= 0; r.hidden = !ok; if (ok) shown++; });
     const nr = sec.querySelector('[data-nsa-noresult]'); if (nr) nr.hidden = !(q && !shown);
     const clr = sec.querySelector('[data-nsa-supclr]'); if (clr) clr.hidden = !state.supQ;
+    /* R121 (Nova 5): with a search on, the counter says how many are SHOWN out of all («1 من 2»); without one it is the plain total */
+    const cnt = sec.querySelector('[data-nsa-count]'); if (cnt) { const tot = cnt.getAttribute('data-total'); cnt.textContent = q ? shown + t(' من ', ' of ') + tot : tot; }
   }
   function focusSupSearch() {
     let n = 0; clearTimeout(window.__nsaSupFocus);

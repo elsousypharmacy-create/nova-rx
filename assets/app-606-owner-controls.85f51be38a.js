@@ -795,7 +795,7 @@ pord:['تجهيز طلب شراء من النواقص','Purchase order prepared 
 };
 var INVK=Object.keys(K63).concat(['open']);
 Object.keys(K63).forEach(function (k) {KIND[k]=K63[k];});
-Object.assign(KIND,{cpay:['سداد عميل','Customer payment'],cpayundo:['تراجع عن سداد عميل (سطر عكسي)','Customer payment undone (reverse line)'],spayundo:['تراجع عن سداد مورد (سطر عكسي)','Supplier payment undone (reverse line)'],expadd:['مصروف من الدرج','Drawer expense'],expundo:['تراجع عن مصروف (سطر عكسي)','Expense undone (reverse line)'],expaypay:['صرف مصروف معتمد من الدرج','Approved expense paid from the drawer'],expaypayundo:['تراجع عن صرف مصروف (سطر عكسي)','Expense payment undone (reverse line)'],suppdel:['حذف مورد','Supplier removed']});
+Object.assign(KIND,{cpay:['سداد عميل','Customer payment'],cpayundo:['تراجع عن سداد عميل (سطر عكسي)','Customer payment undone (reverse line)'],spayundo:['تراجع عن سداد مورد (سطر عكسي)','Supplier payment undone (reverse line)'],expadd:['مصروف من الدرج','Drawer expense'],expundo:['تراجع عن مصروف (سطر عكسي)','Expense undone (reverse line)'],expaypay:['صرف مصروف معتمد من الدرج','Approved expense paid from the drawer'],expaypayundo:['تراجع عن صرف مصروف (سطر عكسي)','Expense payment undone (reverse line)'],suppdel:['حذف مورد','Supplier removed'],custdel:['حذف عميل مكرر','Duplicate customer removed'],custdelundo:['تراجع عن حذف عميل مكرر','Duplicate customer removal undone']});
 var FRESHAP=null;
 function apNow(sc) {
 if (FRESHAP&&Date.now() - FRESHAP.t < 60000) return {n:FRESHAP.n,u:FRESHAP.u};

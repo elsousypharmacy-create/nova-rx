@@ -1159,3 +1159,11 @@ html[data-nova-theme=dark] body #novaPageView .nsa-more-menu .btn.nsa-danger:not
 html body #novaPageView td.nova-cust-acts>.nova-detail-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){min-width:84px;height:44px!important;min-height:44px!important;background:#fff!important;color:#27323d!important;border:1.5px solid #8a96a3!important;font-weight:700!important}
 html body #novaPageView td.nova-cust-acts>.nova-detail-btn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#eef2f6!important}
 html[data-nova-theme=dark] body #novaPageView td.nova-cust-acts>.nova-detail-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#1b2027!important;color:#e5ebf1!important;border-color:#5b6672!important}
+/* R121 (Nova 1): the customers panel fits under the shared-number warning; the list ends with room for the approval chip, the build stamp and the undo toast (constant, so nothing moves when the toast appears) */
+html body #novaPageView.nx-frame:has(>#novaDupBanner)>.nova-panel.nx-fill:not(.nova-empty-card):not(#nx0):not(#nx1):not(#nx2){height:calc(100dvh - 128px - var(--nx-extra,0px))!important}
+html body #novaPageView.nx-frame:has(#novaCustChips)>.nx-fill .nova-tbl-scroll:not(#nx0)::after{content:"";display:block;height:150px}
+/* R121 (Nova 3): the shared-number warning inside a customer's details */
+html body #novaCustDetail .nova-cd-dup:not(#ux0#ux1#ux2){margin:8px 0;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1.5px solid #b45309;color:#7a2e00;font-size:14px;line-height:1.7}
+html body #novaCustDetail .nova-cd-dup b:not(#ux0#ux1#ux2){color:#5c1f00}
+html body #novaCustDetail .nova-cd-dup .nova-dup-chip:not(#ux0#ux1#ux2){background:#ffe0b2;color:#7a2e00;border-color:#b45309}
+html body #novaCustDetail .nova-cd-deldup:not(#ux0#ux1#ux2#ux3#ux4#ux5),html body #novaDelDup .nova-dd-yes:not(#ux0#ux1#ux2#ux3#ux4#ux5){color:#b42318!important;border:1.5px solid #b42318!important;background:#fff!important;font-weight:800!important}

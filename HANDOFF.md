@@ -2199,3 +2199,15 @@ Tests: `tests/ux/owner-r120-accounts.mjs` (41 checks, real mouse + keyboard) ALL
 Decisions taken (flagged): supplier window close focuses the search field (like customers) rather than the opener button; the supplier total/count above the table stays the full total while searching (no motion); the page-level duplicate warning keeps showing the first 3 numbers + count.
 
 NOT tested: Nova's real data, touch hardware, dark/English themes, other widths, printing, comprehensive pass.
+
+## OWNER-R121 — accounts screen, cashier 1 of 4, fourth pass (marker `fb121r1218`, preview Worker `nova-rx-fb1218` only)
+
+Task: Nova's verdict on fb120r1218 = 8.8/10 (speed 8.7, correction 9, zero motion 8.8; target 9). Five items in one pass; the approver-name gate at the entrance of accounts stays untouched (her decision).
+
+(1) Last row: the customers panel had a fixed height that ignored the shared-number warning (panel bottom 1001 > screen 959, last row under the chip/stamp). A JS-set `--nx-extra` (warning height) now shrinks the panel to end inside the screen, and a 150px spacer after the list (customers list, suppliers and expenses sections) keeps the last row clear of the approval chip, build stamp and undo toast (constant, so nothing moves when a toast appears). (2) Customer details open with the focus on «إغلاق» (✕); Esc/Enter-close return the focus to the row's «تفاصيل» button. (3) Details of a shared-number customer carry the warning naming the other holders (in the initial HTML — no later movement). (4) «حذف المكرر» in the details (only when the customer is a duplicate AND `DEMO-` local data AND balance 0 AND no ledger move AND no invoice AND no chronic list); otherwise the reason is printed. Confirmation names both customers and the number, opens on «إلغاء»; deletion is logged (`custdel`/`custdelundo`), toast 20 s + Ctrl+Z 30 min restore the customer at its place; no new approval gate (it rides on the existing 10-minute accounts approval). Esc on the confirmation closes only the confirmation. (5) Supplier counter shows «N من M» while a search is active (plain total otherwise), fixed-width slot so the bar does not move.
+
+Tests: `tests/ux/owner-r121-accounts.mjs` (30 checks) ALL PASS at 1366 and 1920 locally; R120 (41), R119 (30), R118 (29) regression ALL PASS locally; size ratchet PASS (+4.02% / +4.19%).
+
+Decisions taken (flagged): the delete action is «حذف» (not merge); base-data customers (non-`DEMO-` ids) cannot be removed from here; a deleted local demo seed customer would return on reload in the local demo build (not in live data).
+
+NOT tested: Nova's real data, touch hardware, dark/English themes, other widths, printing, comprehensive pass.

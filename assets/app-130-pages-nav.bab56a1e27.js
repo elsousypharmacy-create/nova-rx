@@ -183,6 +183,42 @@ document.addEventListener('keydown',key,true);
 ov.querySelector('#novaCaOk').addEventListener('click',ok);ov.querySelector('#novaCaCancel').addEventListener('click',close);ov.querySelector('[data-dlg-close]').addEventListener('click',close);ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
 nm.focus();
 }
+const CUST_KEY='nova-rx-demo-customers-v1';
+const saveCusts=()=>{try{localStorage.setItem(CUST_KEY,JSON.stringify(data().customers.filter(x=>String(x.id).startsWith('DEMO-'))));return true}catch(e){return false}};
+const delCheck=c=>{const id=String(c.id);
+if(!/^DEMO-/.test(id))return{ok:false,why:tr('عميل من بيانات النظام الأساسية — مش بيتحذف من هنا.','A base-data customer — cannot be removed here.')};
+const dd=debtOf(id);if(Math.abs(dd)>0.004)return{ok:false,why:tr('عليه رصيد ','He has a balance of ')+money(dd)+tr(' — سدّده الأول.',' — settle it first.')};
+let mv=0;try{const l=ledger();mv=l?l.statement(id).length:0}catch(e){}
+if(mv)return{ok:false,why:tr('له '+mv+' حركة في حساب الآجل — مش بيتحذف.',mv+' ledger movement(s) — cannot be removed.')};
+let inv=0;try{inv=(window.novaSales&&window.novaSales.list?window.novaSales.list():[]).filter(x=>x&&String(x.customerId)===id).length}catch(e){}
+if(!inv&&Array.isArray(c.pastInvoices))inv=c.pastInvoices.length;
+if(inv)return{ok:false,why:tr('مرتبط بـ '+inv+' فاتورة — مش بيتحذف.','Linked to '+inv+' invoice(s) — cannot be removed.')};
+let ch=0;try{ch=window.novaChronic?window.novaChronic.list(c).length:0}catch(e){}
+if(ch)return{ok:false,why:tr('عنده أدوية مزمنة مسجلة — مش بيتحذف.','He has chronic medicines on file — cannot be removed.')};
+return{ok:true}};
+function openDelDup(c,after){
+const oth=phoneHolders(c).filter(x=>String(x.id)!==String(c.id));if(!oth.length)return;
+const old=_gi('novaDelDup');if(old)old.remove();const prev=document.activeElement;
+const ov=document.createElement('div');ov.id='novaDelDup';ov.setAttribute('role','alertdialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','novaDelDupT');ov.dir='rtl';ov.style.cssText=_OV.replace('z-index:9999','z-index:100000');
+ov.innerHTML='<div style="'+_DLG+'width:min(460px,94vw)"><h2 id="novaDelDupT" style="margin:0 0 10px;font-size:18px">'+tr('حذف العميل المكرر؟','Remove the duplicate customer?')+'</h2><p style="margin:0 0 8px;line-height:1.7">'+tr('هتحذف ','You are removing ')+'<b>'+esc(c.name)+'</b> '+tr('(رقم ','(number ')+'<bdi dir="ltr">'+esc(c.phone)+'</bdi>) '+tr('لأنه مكرر مع ','because it duplicates ')+oth.map(x=>'<b>'+esc(x.name)+'</b>').join('، ')+'.</p><p style="margin:0 0 14px;color:#9eacb9;font-size:14px">'+tr('رصيده صفر ومالوش حركات ولا فواتير. تقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.','His balance is zero with no movements or invoices. You can undo (Ctrl+Z) for 30 minutes.')+'</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="nova-return-btn btn btn-secondary" style="min-height:44px" data-dd-no>'+tr('إلغاء','Cancel')+'</button><button type="button" class="nova-return-btn btn btn-secondary nova-dd-yes" style="min-height:44px" data-dd-yes>'+tr('حذف المكرر','Remove duplicate')+'</button></div></div>';
+document.body.appendChild(ov);
+const close=()=>{ov.remove();document.removeEventListener('keydown',key,true);if(prev&&document.contains(prev)&&prev.focus)prev.focus()};
+function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){const f=Array.from(ov.querySelectorAll('button'));const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===f.length-1)){e.preventDefault();f[0].focus()}}}
+document.addEventListener('keydown',key,true);
+ov.querySelector('[data-dd-no]').addEventListener('click',close);ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
+ov.querySelector('[data-dd-yes]').addEventListener('click',()=>{
+const chk=delCheck(c);if(!chk.ok){close();if(typeof window.novaToast==='function')window.novaToast(chk.why);return}
+const list=data().customers,idx=list.indexOf(c);if(idx<0){close();return}
+list.splice(idx,1);if(!saveCusts()){list.splice(idx,0,c);close();if(typeof window.novaToast==='function')window.novaToast(tr('تعذر الحذف على هذا المتصفح.','Could not save on this browser.'));return}
+const who=oth.map(x=>x.name).join('، ');
+window.novaAccUndo.log('custdel',{item:tr('حذف عميل مكرر ','Removed duplicate customer ')+c.name+' ('+c.phone+')',amount:0,chg:tr('مكرر مع ','Duplicate of ')+who});
+window.novaAccUndo.push({text:tr('اتحذف العميل المكرر ','Removed duplicate customer ')+c.name+tr(' (مكرر مع ',' (duplicate of ')+who+')',undo:()=>{const l=data().customers;if(!l.includes(c))l.splice(Math.min(idx,l.length),0,c);saveCusts();const f=_gi('novaFilter');if(document.body.dataset.activePage==='customers')render('customers',f?f.value:'');return{text:tr('اتراجع عن الحذف — العميل ','Undone: customer ')+c.name+tr(' رجع',' is back'),log:{kind:'custdelundo',item:tr('تراجع عن حذف عميل مكرر ','Undo duplicate removal ')+c.name+' ('+c.phone+')',amount:0,chg:tr('رجع العميل','Customer restored')}}}});
+ov.remove();document.removeEventListener('keydown',key,true);const det=_gi('novaCustDetail');if(det)det.remove();
+const f=_gi('novaFilter');render('customers',f?f.value:'');const f2=_gi('novaFilter');if(f2)try{f2.focus({preventScroll:true})}catch(e){}
+if(after)after();
+});
+ov.querySelector('[data-dd-no]').focus();
+}
 function openCustDetail(id){
 const c=data().customers.find(x=>String(x.id)===String(id));if(!c)return;
 const prev=document.activeElement,d=debtOf(c.id);
@@ -191,22 +227,23 @@ const ov=document.createElement('div');ov.id='novaCustDetail';ov.setAttribute('r
 ov.style.cssText=_OV;
 const row=(l,v,x)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #2a3139"><span style="color:#9eacb9">'+l+'</span><strong'+(x||'')+'>'+v+'</strong></div>';
 ov.innerHTML='<div style="'+_DLG+'width:min(420px,94vw)">'+_DX()+'<h2 id="novaCustDetailT" style="margin:0 0 12px;font-size:18px;padding-inline-start:48px">'+(n=>{const m=/^(.*?)\s*\(([^()]*[A-Za-z][^()]*)\)\s*$/.exec(String(n||''));return m?'<bdi>'+esc(m[1])+'</bdi><span style="display:block;font-size:13px;font-weight:500;color:#9eacb9;margin-top:2px"><bdi dir="ltr">'+esc(m[2])+'</bdi></span>':'<bdi>'+esc(n)+'</bdi>'})(c.name)+'</h2>'
-+row('الهاتف',esc(c.phone),' dir="ltr"')+row('المديونية',money(d),d>0?' style="color:#ff5d5d"':'')
++row('الهاتف',esc(c.phone),' dir="ltr"')+(()=>{const oth=phoneHolders(c).filter(x=>String(x.id)!==String(c.id));if(!oth.length)return '';const nm=x=>{const dd=debtOf(x.id);return '<b>'+esc(x.name)+'</b>'+(dd>0?' ('+tr('عليه ','owes ')+money(dd)+')':'')};return '<div class="nova-cd-dup" id="novaCdDup" role="alert"><span class="nova-dup-chip nova-chip">'+tr('رقم مكرر','Shared number')+'</span> '+tr('نفس الرقم مسجّل أيضًا على: ','The same number is also on: ')+oth.map(nm).join('، ')+'</div>'})()+row('المديونية',money(d),d>0?' style="color:#ff5d5d"':'')
 +(()=>{const ch=window.novaChronic?window.novaChronic.list(c):[];if(!ch.length)return '';return '<section id="novaCustChronic" aria-label="أدوية مزمنة" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:15px">أدوية مزمنة</h3>'+ch.map(x=>'<div data-chronic-row="'+esc(x.productId)+'" style="padding:6px 0;border-bottom:1px solid #2a3139;font-size:13px"><strong dir="auto">'+esc(x.name)+'</strong> <span style="color:#9eacb9">— آخر صرف: <bdi dir="ltr">'+esc(x.lastDate)+'</bdi> · الصرف القادم: <bdi dir="ltr">'+esc(x.nextDue)+'</bdi></span>'+(x.due?' <span class="nova-chip" style="color:#ffcf6b">مستحقة للصرف</span>':'')+'</div>').join('')+'<p style="color:#9eacb9;font-size:12px;margin:6px 0 0">تذكير يدوي فقط — بدون رسائل تلقائية.</p><button type="button" class="nova-return-btn btn btn-secondary" style="min-height:44px;margin-top:8px" data-cd-refill>إعادة صرف</button></section>'})()
 +(()=>{let rs=[];try{rs=(window.novaSales&&window.novaSales.list?window.novaSales.list():[]).filter(x=>x&&x.source!=='DEMO'&&String(x.customerId)===String(c.id)).sort((a,b)=>(Date.parse(b.at)||b.at||0)-(Date.parse(a.at)||a.at||0)).slice(0,5)}catch(_){rs=[]}if(!rs.length)return '<p class="nova-cd-none" style="margin:12px 0 0;font-size:14px;color:#525c68">مفيش فواتير متسجلة للعميل ده لسه.</p>';const dt=a=>{try{return window.NovaFmt&&window.NovaFmt.formatDateTime?window.NovaFmt.formatDateTime(a):String(a).slice(0,10)}catch(_){return ''}};return '<section id="novaCustRecent" aria-label="آخر الفواتير" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:16px">آخر الفواتير</h3>'+rs.map(x=>'<button type="button" class="nova-cd-inv" data-cd-inv="'+esc(x.id!=null?x.id:x.number)+'" style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 0;background:none;border:0;border-bottom:1px solid #e2e6ec;font:inherit;font-size:14px;cursor:pointer;text-align:start"><span><bdi dir="ltr" style="font-weight:700">'+esc(x.number||'')+'</bdi> <span style="color:#525c68">· <bdi dir="ltr">'+esc(dt(x.at))+'</bdi> · '+((x.lines||[]).length)+' صنف</span></span><strong style="white-space:nowrap">'+money(Number(x.total)||0)+'</strong></button>').join('')+'</section>'})()
-+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">'+(hasStmt(c.id)?'<button type="button" class="nova-return-btn btn btn-secondary" style="min-height:44px" data-cd-stmt>كشف حساب</button>':'')+(d>0?'<button type="button" class="nova-return-btn btn btn-primary" style="min-height:44px" data-cd-pay>سداد</button>':'')+'<button type="button" class="nova-return-btn btn btn-secondary" style="min-height:44px" data-cd-wa>واتساب</button></div></div>';
++'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">'+(hasStmt(c.id)?'<button type="button" class="nova-return-btn btn btn-secondary" style="min-height:44px" data-cd-stmt>كشف حساب</button>':'')+(d>0?'<button type="button" class="nova-return-btn btn btn-primary" style="min-height:44px" data-cd-pay>سداد</button>':'')+'<button type="button" class="nova-return-btn btn btn-secondary" style="min-height:44px" data-cd-wa>واتساب</button>'+(()=>{if(phoneHolders(c).length<2)return '';const k=delCheck(c);return k.ok?'<button type="button" class="nova-return-btn btn btn-secondary nova-cd-deldup" style="min-height:44px" data-cd-deldup>'+tr('حذف المكرر','Remove duplicate')+'</button>':'<p class="nova-cd-nodel" id="novaCdNoDel" style="flex:1 1 100%;margin:4px 0 0;font-size:13px;color:#9eacb9">'+tr('حذف المكرر غير متاح: ','Removing the duplicate is not available: ')+esc(k.why)+'</p>'})()+'</div></div>';
 document.body.appendChild(ov);
-const close=(restore=true)=>{ov.remove();document.removeEventListener('keydown',key,true);if(restore){const r=document.querySelector('tr[data-cust-row="'+String(id).replace(/"/g,'')+'"]')||prev;if(r&&r.focus)r.focus()}};
+const close=(restore=true)=>{ov.remove();document.removeEventListener('keydown',key,true);if(restore){const sid=String(id).replace(/"/g,''),r=document.querySelector('[data-cust-detail="'+sid+'"]')||document.querySelector('tr[data-cust-row="'+sid+'"]')||prev;if(r&&r.focus)r.focus()}};
 const foc=()=>Array.from(ov.querySelectorAll('button')).filter(b=>!b.disabled);
-function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){const f=foc();if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===f.length-1)){e.preventDefault();f[0].focus()}}}
+function key(e){if(_gi('novaDelDup'))return; if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){const f=foc();if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===f.length-1)){e.preventDefault();f[0].focus()}}}
 document.addEventListener('keydown',key,true);
 ov.querySelector('[data-dlg-close]').addEventListener('click',()=>close());ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
 const sb=ov.querySelector('[data-cd-stmt]');if(sb)sb.addEventListener('click',()=>{close(false);openStatement(c.id)});
 ov.querySelectorAll('[data-cd-inv]').forEach(b=>b.addEventListener('click',()=>{close(false);try{(window.novaOpenInvoiceDetails||openInvoiceDetails)(b.dataset.cdInv,null)}catch(_){}}));
 const rb=ov.querySelector('[data-cd-refill]');if(rb)rb.addEventListener('click',()=>{close(false);window.novaChronic.refill(c.id)});
 const pb=ov.querySelector('[data-cd-pay]');if(pb)pb.addEventListener('click',()=>{close(false);openPayDebt(c.id)});
+const dd=ov.querySelector('[data-cd-deldup]');if(dd)dd.addEventListener('click',()=>openDelDup(c));
 ov.querySelector('[data-cd-wa]').addEventListener('click',()=>{close(false);const w=_gi('novaWaBtn');if(w)w.click()});
-const first=foc();(first[1]||first[0]).focus();
+const first=foc();first[0].focus();
 }
 document.addEventListener('click',e=>{const t=e.target;const db=t.closest&&t.closest('[data-cust-detail]');if(db){openCustDetail(db.getAttribute('data-cust-detail'));return}if(!t.closest||t.closest('button,a,input,select'))return;const r=t.closest('tr[data-cust-row]');if(r)openCustDetail(r.getAttribute('data-cust-row'))});
 const hasStmt=id=>{try{const l=ledger();return !!l&&l.statement(String(id)).length>0}catch(e){return false}};
@@ -1597,7 +1634,15 @@ secPending=false;
 var b=items.filter(function (x) {return (x.textContent||'').trim()===saved.label;})[0];
 if (b) setTimeout(function () {if (document.body.dataset.activePage==='reports') b.click();},0);
 }
-function layout() {layout0();try {restoreSec();} catch (e) {}}
+function fitCust() {
+var v=document.getElementById('novaPageView');if (!v) return;
+if (document.body.dataset.activePage!=='customers') {if (v.style.getPropertyValue('--nx-extra')) v.style.removeProperty('--nx-extra');return;}
+var b=v.querySelector(':scope > #novaDupBanner'),x=0;
+if (b&&b.getClientRects().length) {var r=b.getBoundingClientRect(),cs=getComputedStyle(b);x=Math.ceil(r.height + (parseFloat(cs.marginTop)||0) + (parseFloat(cs.marginBottom)||0));}
+if (v.style.getPropertyValue('--nx-extra')!==x + 'px') v.style.setProperty('--nx-extra',x + 'px');
+}
+window.addEventListener('resize',function () {try {fitCust();} catch (e) {}});
+function layout() {layout0();try {fitCust();} catch (e) {} try {restoreSec();} catch (e) {}}
 function init() {
 var v=document.getElementById('novaPageView');if (!v) return;
 new MutationObserver(layout).observe(v,{childList:true});
