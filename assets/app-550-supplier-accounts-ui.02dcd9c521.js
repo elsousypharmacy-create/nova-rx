@@ -1483,6 +1483,7 @@ const tl=sec.querySelector('[data-nsa-totlbl]'),tv=sec.querySelector('[data-nsa-
 if (tl&&tv) {let sum=0,all=0;sec.querySelectorAll('tr[data-sup-row]').forEach((r)=>{if (r.hasAttribute('data-sup-test')) return;const b=Number(r.getAttribute('data-sup-bal'))||0;all +=b;if (!r.hidden) sum +=b;});tl.textContent=q?t('إجمالي المعروض:','Shown total:'):t('إجمالي المستحق للموردين:','Total Owed:');tv.textContent=fmtMoney(Math.round((q?sum:all) * 100) / 100);}
 }
 function focusSupSearch() {
+return;
 let n=0;clearTimeout(window.__nsaSupFocus);
 const go=()=>{
 const sec=document.getElementById(SECTION_ID),inp=sec&&sec.querySelector('#nsaSupSearch');

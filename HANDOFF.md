@@ -2411,3 +2411,21 @@ Items (all in lazy `app/614-accounts-r136.js`; stamp in `app/605-ux-round.js`):
 
 Tests: `tests/ux/owner-r139-accounts.mjs` (33 assertions, 1366 and 1920). Not run by instruction: comprehensive suites and earlier harness assertions superseded by this round (R136/R137 ledger/reach-bottom, R138 log column widths and income tile spread).
 Next: Nova's independent verdict on fb139r1218.
+
+## OWNER-R140 — Accounts «الفان بوي» 4/4, fifth pass (preview only; stamp fb140r1218)
+
+Owner: this Claude session (implementer; design owner = Nova). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb140r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger added then reverted). Preview only, no merge, the real pharmacy link/Worker untouched. Harness: `tests/ux/owner-r140-accounts.mjs` (44 assertions, 1366 + 1920; both ALL PASS locally before release).
+
+Items (CSS + JS in lazy `app/614-accounts-r136.js`; stamp in `app/605-ux-round.js`; one-line edit in `app/550-supplier-accounts-ui.js`):
+1. Comparison overlap: `.nx-cc` is a 2-track grid (label+figure | change+previous), each state wraps inside its own track; stress test injects 99,999,999.99 and the longest states.
+2. Name+number groups: strip/hero KPI tiles hug their content (label+figure inline, delta beside), payments as flex tiles, profit/swaps KPIs centered pairs, income table name end-aligned beside its figure, expense totals as `name figure bar` rows (+ total row with its own bar), empty returns/profit tables as ≤90px blocks.
+3. Content area white, closing bars (`.nx-closer` inside the card for swaps/income/profit; `.nx-foot` for expenses/customers/suppliers), backup/export row lives in the title bar, rail: log button has an icon + same 14px/44px as the list, 29px gap.
+4. One frame: title «الحسابات | section» on customers/invoices/suppliers, injected section list (same icons) in the customers/invoices rail, top tab «الحسابات» lit (CSS) and kept in sync on reports screens (tabSync).
+5. Log window 1120px, columns 132/68/236/514/132, rows ≤64px (approval/file notes inline), close button 132×44.
+6. Empty invoices one 43px row; notes 52px/16px.
+7. Search ≤360px, neutral border + ring only on `:focus-visible`; entering a section never focuses a field (`noAutoFocus`, and `focusSupSearch()` in 550 returns immediately); expenses filters one bordered group.
+8. Debt total once (rail), duplicate-phone banner merged into the closing bar, rail total on one line, strike-through only on the number (`.nx-vn`), share menu on expenses + swaps (PDF via print clone, Excel = CSV with BOM).
+9. Contrast (backup line 6.5:1, group titles 9.5:1, stamp 14px), share buttons/pop buttons ≥44px, 96px reserved under every accounts screen.
+
+NOT measured: phone/touch, real printing (PDF path only checked as DOM clone), English/dark themes, widths other than 1366/1920, real accounts/server sync, first-paint speed, comprehensive/old suites (deferred by instruction; note: `focusSupSearch` no-op may affect old supplier-focus tests).
+
