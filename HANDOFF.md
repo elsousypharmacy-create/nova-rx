@@ -2361,3 +2361,20 @@ Owner/implementer: Claude (Nova = design owner). Branch `claude/amazing-babbage-
 9. **Undo + focus** — `#nxUndoBtn` («تراجع عن: <action>» + Ctrl+Z, disabled «مفيش حاجة للتراجع» when empty) in the accounts bar and in the customers/invoices rail, wired to `novaAccUndo.run()`; after any window closes the focus returns to the opener (or the section).
 
 Tests: `tests/ux/owner-r136-accounts.mjs` (items 1–9; 1366 and 1920). Not measured: phone/touch, printing, English/dark themes, widths other than 1366/1920, real accounts, server sync, the first-paint speed of the screens (no code in the render path changed beyond one lazy file).
+
+## OWNER-R137 — Accounts, fan-boy member (4/4, last), second pass: composed screens, no tofu, buttons, wording, breathing room (stamp fb137r1218, 2026-12-25)
+
+Owner/implementer: Claude (Nova = design owner). Branch `claude/amazing-babbage-9yfcu3`; preview artifact `worker/live/nova-rx-preview.fb137r1218.js`; no merge, no PR, pharmacy link/Worker untouched. Nova's R136 verdict 8.6 (look 8.3, feel 8.6, speed 9.0).
+
+All changes are in the lazy `app/614-accounts-r136.js` (extended in place; `index.html` unchanged, size ratchet PASS: index 71,180 B, JS/CSS 1,424,500 B).
+
+1. **White space / short sections** — each screen is measured against the free height (`--nx-av`, set by `avail()`): money = 3 equal tiles + payment card with a stacked mix bar and equal cells + a 4-cell delivery card; income = statement table (54%) beside three figure tiles and a «من كل 100 ج.م مبيعات» split bar; expenses = totals as category bars across the card, six equal filter tiles; customers / suppliers / expenses lists end in ruled ledger lines to the bottom (no invented rows); invoices notes card grows into the free height; hero KPI cards are two-sided (figure start, change chip far edge).
+2. **Tofu** — `glyphs()` wraps every ↶ ▲ ▴ ▼ ▾ ← → ⚠ ✓ ✕ in `span.nx-g` drawn as a CSS-mask SVG (character kept in the DOM for text/a11y, hidden by indent); undo button uses a real inline SVG. A text scan of 8 sections + customers + invoices + log/detail/pay windows finds none left.
+3. **Share** — bordered button (1.5px, light fill), ≥44px, in all places.
+4. **Top sellers empty** — «اعرض الشهر كله» / «اعرض اليوم» button (the screen's own text is «لا مبيعات في هذه الفترة»).
+5. **Green buttons** — outlined (white, green border and text) in the sub-sections; 44px kept; customers rail «إضافة عميل» left solid.
+6. **Income title** — «قائمة الدخل — <شهر سنة>»; when the selected period is not the month, a line says the statement is for the whole month. Decision: the statement is computed per month only (594 `compute(month)`); a daily statement would change money logic, so not done.
+7. **Expense reason** — wraps to full text (no ellipsis), row grows.
+8. **Crowding** — chips as equal cells (≥12px gap), delivery as 4 cells, log columns nowrap with the amount on one line, 16px row padding.
+
+Tests: `tests/ux/owner-r137-accounts.mjs` (25 assertions, 1366 and 1920). R136 assertions about compact/narrow cards (2.b, 2.c, 2.i, 2.k, 4.c, 5.c) are deliberately superseded by this round. Not measured: phone/touch, printing, English/dark themes, widths other than 1366/1920, real accounts, server sync, the first-paint speed, real font rendering on the owner's machine (tofu checked by text scan + masks).
