@@ -55,22 +55,14 @@
   }
   window.addEventListener('nova:lang-change', function () { setTimeout(function () { ITEMS.forEach(label); renderSummary(); }, 0); });
 
-  /* R128: ONE test for «a newer build exists»: the page asks the network (the service worker's cache is bypassed by the query) and a different entry script (app-605: it carries the build stamp, so it changes with every build) than the running one must be named twice, 8 s apart. '' = no, a path = yes, null = could not ask. */
+  /* ONE test for «a newer build exists»: ask the network, compare the app-605 entry script, twice. '' = no, a path = yes, null = could not ask. */
   function nwr() { var s = [].map.call(document.querySelectorAll('script[src*="app-605-"]'), function (x) { return x.src; }); return fetch('/index.html?nxv=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (h) { var m = h && h.match(/\/assets\/app-605-[^"']+/); return m && s.length ? (s.indexOf(location.origin + m[0]) >= 0 ? '' : m[0]) : null; }, function () { return null; }); }
-  window.__nxNewer = function () { return nwr().then(function (a) { return a ? new Promise(function (r) { setTimeout(function () { nwr().then(function (b) { r(b === a ? a : ''); }); }, 8000); }) : a; }); };
+  window.__nxNewer = function () { return nwr().then(function (a) { return a ? new Promise(function (r) { setTimeout(function () { nwr().then(function (b) { r(b === a ? a : ''); }); }, 2500); }) : a; }); };
   /* ---------- 2. quiet update bar ---------- */
-  /* R54 (Nova): the page NEVER reloads by itself (a cashier's work is never cut). When a new version is ready a calm fixed bar says so; its one button reloads once and lands on the new build */
+  /* R54: a calm bar says a new version is ready; its one button reloads once (the guard app/612 may reload an idle screen) */
   function initAutoUpdate() {
     if (!('serviceWorker' in navigator)) return;
-    var sw = navigator.serviceWorker, hadController = !!sw.controller;
-    function bar() {
-      if (document.getElementById('novaUpdBar')) return;
-      var b = document.createElement('div'); b.id = 'novaUpdBar'; b.setAttribute('role', 'status');
-      b.innerHTML = '<span>' + tr('فيه نسخة جديدة', 'A new version is ready') + '</span><button type="button">' + tr('حدّث', 'Update') + '</button>';
-      b.querySelector('button').addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; location.reload(); });
-      (document.body || document.documentElement).appendChild(b);
-    }
-    sw.addEventListener('controllerchange', function () { if (!hadController) { hadController = true; return; }window.__nxNewer().then(n => { if (n) bar(); }); });
+    var sw = navigator.serviceWorker; /* the loud alert and the update itself live in app/612 (it also listens to controllerchange) */
     function check() { try { sw.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {}); } catch (e) { /* no SW */ } }
     setInterval(check, 30 * 60 * 1000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });

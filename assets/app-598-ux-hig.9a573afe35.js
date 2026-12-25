@@ -40,18 +40,10 @@ if (c&&window.MutationObserver) new MutationObserver(function () {label(it);}).o
 }
 window.addEventListener('nova:lang-change',function () {setTimeout(function () {ITEMS.forEach(label);renderSummary();},0);});
 function nwr() {var s=[].map.call(document.querySelectorAll('script[src*="app-605-"]'),function (x) {return x.src;});return fetch('/index.html?nxv=' + Date.now(),{cache:'no-store'}).then(function (r) {return r.ok?r.text():null;}).then(function (h) {var m=h&&h.match(/\/assets\/app-605-[^"']+/);return m&&s.length?(s.indexOf(location.origin + m[0]) >=0?'':m[0]):null;},function () {return null;});}
-window.__nxNewer=function () {return nwr().then(function (a) {return a?new Promise(function (r) {setTimeout(function () {nwr().then(function (b) {r(b===a?a:'');});},8000);}):a;});};
+window.__nxNewer=function () {return nwr().then(function (a) {return a?new Promise(function (r) {setTimeout(function () {nwr().then(function (b) {r(b===a?a:'');});},2500);}):a;});};
 function initAutoUpdate() {
 if (!('serviceWorker' in navigator)) return;
-var sw=navigator.serviceWorker,hadController=!!sw.controller;
-function bar() {
-if (document.getElementById('novaUpdBar')) return;
-var b=document.createElement('div');b.id='novaUpdBar';b.setAttribute('role','status');
-b.innerHTML='<span>' + tr('فيه نسخة جديدة','A new version is ready') + '</span><button type="button">' + tr('حدّث','Update') + '</button>';
-b.querySelector('button').addEventListener('click',function (e) {e.currentTarget.disabled=true;e.currentTarget.textContent='…';location.reload();});
-(document.body||document.documentElement).appendChild(b);
-}
-sw.addEventListener('controllerchange',function () {if (!hadController) {hadController=true;return;}window.__nxNewer().then(n=>{if (n) bar();});});
+var sw=navigator.serviceWorker;
 function check() {try {sw.getRegistration().then(function (r) {if (r) r.update();}).catch(function () {});} catch (e) {}}
 setInterval(check,30 * 60 * 1000);
 document.addEventListener('visibilitychange',function () {if (document.visibilityState==='visible') check();});

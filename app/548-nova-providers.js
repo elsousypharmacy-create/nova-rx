@@ -177,6 +177,7 @@
       var mo = new MutationObserver(function () { if (lazyPromise) { mo.disconnect(); return; } checkLazy(); });
       mo.observe(document.body, { attributes: true, attributeFilter: ['data-active-page'] });
     }
+    var g = document.querySelector('link[data-nx-guard]'); if (g) setTimeout(function () { document.head.appendChild(document.createElement('script')).src = g.href; }, 300); /* R131: the old-build guard loads alone and early */
     var idle = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(function () { loadLazy(); }, { timeout: 1800 }); };
     if (document.readyState === 'complete') setTimeout(idle, 1800);
     else window.addEventListener('load', function () { setTimeout(idle, 1800); });

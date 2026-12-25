@@ -449,6 +449,11 @@ style.textContent=(`
       html[data-nova-theme=light] #${DIALOG_HOST_ID} .nsa-dialog-foot button[disabled] { background: #e8ecf0 !important; color: #5b6773 !important; border-color: #8b97a4 !important; }
       #${DIALOG_HOST_ID} .nsa-confirm-name { font-weight: 800; }
       #${DIALOG_HOST_ID} .btn-danger-solid { background: #b42318 !important; color: #fff !important; border: 1px solid #b42318 !important; font-weight: 800; }
+      table[data-nsa-stmt-table].nsa-folded tr[data-nsa-pair] { display: none; }
+      table[data-nsa-stmt-table].nsa-unfolded tr[data-nsa-fold-row] { display: none; }
+      table[data-nsa-stmt-table] tr[data-nsa-fold-row] td { color: #7a8794; font-size: 13px; text-align: center; background: rgba(127,140,155,.08); }
+      #${DIALOG_HOST_ID} .nsa-fold-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 8px; color: #9aa6b2; font: 600 13px Cairo, sans-serif; }
+      #${DIALOG_HOST_ID} .nsa-fold-ctl button { min-height: 44px; flex: none; }
       #${DIALOG_HOST_ID} .nsa-aging-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -758,7 +763,13 @@ if (m.type==='payment') return -(amt + (m.allocations||[]).reduce((q,a)=>q + (a.
 if (m.type==='credit') return -(amt - (m.leftover||0) / 100);
 return 0;
 };
-let running=0,lastRun=0;
+const pairIds=new Set();const foldGroups={};
+moves.forEach((m)=>{const tg=m.type==='reversal'?byId[m.target]:null;if (tg&&tg.type!=='reversal'&&!pairIds.has(tg.id)) {pairIds.add(tg.id);pairIds.add(m.id);const k=tg.type + '|' + (tg.cents||0);(foldGroups[k]=foldGroups[k]||{type:tg.type,cents:tg.cents||0,n:0}).n++;}});
+const foldN=Object.keys(foldGroups).reduce((q,k)=>q + foldGroups[k].n,0);
+const foldFirst=foldN?moves.find((m)=>pairIds.has(m.id)).id:null;
+const foldSummary=()=>foldN + t(foldN===1?' حركة معكوسة (هي وعكسها) مطوية — ':' حركات معكوسة (كل حركة وعكسها) مطوية — ',foldN===1?' reversed transaction (it and its reversal) folded — ':' reversed transactions (each with its reversal) folded — ')
++ Object.keys(foldGroups).map((k)=>{const g=foldGroups[k];return (g.type==='payment'?t('سداد','Payment'):g.type==='credit'?t('مرتجع للمورد','Supplier return'):t('فاتورة شراء','Invoice')) + ' ' + fmtMoney(g.cents / 100) + ' × ' + g.n;}).join(' · ') + t(' — صافي الأثر على الرصيد ',' — net effect on the balance ') + fmtMoney(0);
+let running=0,runningC=0,lastRun=0;
 const rowsHtml=moves.length
 ?moves
 .map((m)=>{
@@ -773,14 +784,16 @@ typeLabel=t('عكس حركة','Reversal') + (tg?' — ' + kindN(tg) + (rawRef(tg
 if (delta >0) inCol=fmtMoney(delta);else if (delta < 0) outCol=fmtMoney(-delta);
 }
 running=Math.round((running + delta) * 100) / 100;lastRun=running;
-return `
-              <tr data-nsa-stmt-row>
+const folded=pairIds.has(m.id);if (!folded) runningC=Math.round((runningC + delta) * 100) / 100;
+const foldRow=m.id===foldFirst?`<tr data-nsa-fold-row class="nsa-fold-row"><td colspan="6">${esc('⋯ ' + foldN + t(' حركات معكوسة مطوية (صافي 0.00) — الزر فوق بيظهرها',' reversed transactions folded (net 0.00) — the button above shows them'))}</td></tr>`:'';
+return foldRow + `
+              <tr data-nsa-stmt-row${folded?' data-nsa-pair="1"':''}>
                 <td>${esc(fmtDate(m.at))}</td>
                 <td>${esc(typeLabel)}${esc(note)}</td>
                 <td>${esc(humRef(m))}</td>
                 <td>${esc(inCol)}</td>
                 <td>${esc(outCol)}</td>
-                <td data-nsa-run="${running}">${esc(fmtMoney(running))}</td>
+                <td data-nsa-run="${folded?running:runningC}" data-nsa-run-c="${folded?'':runningC}" data-nsa-run-f="${running}">${esc(fmtMoney(folded?running:runningC))}</td>
               </tr>
             `;
 })
@@ -788,7 +801,7 @@ return `
 :`<tr><td colspan="6" style="text-align:center;color:#aab1bb">${esc(t('مفيش حركات متسجلة للمورد ده لسه.','No transactions yet for this supplier.'))}</td></tr>`;
 const stmtOk=Math.abs(lastRun - bal) < 0.005||!moves.length;
 const tableHtml=`
-      <table>
+      <table data-nsa-stmt-table class="${foldN?'nsa-folded':''}">
         <thead>
           <tr>
             <th>${esc(t('التاريخ','Date'))}</th>
@@ -813,6 +826,7 @@ bodyHtml:`
           <div class="nsa-aging-card"><span>${esc(t('متأخر 31-60 يوم','31-60 Days'))}</span><strong>${esc(fmtMoney(aging.d31_60))}</strong></div>
           <div class="nsa-aging-card"><span>${esc(t('متأخر +60 يوم','60+ Days'))}</span><strong>${esc(fmtMoney(aging.d61_plus))}</strong></div>
         </div>
+        ${foldN?`<p class="nsa-fold-ctl" data-nsa-fold-ctl><span data-nsa-fold-txt>${esc(foldSummary())}</span> <button type="button" class="btn btn-secondary" data-nsa-fold-toggle aria-pressed="false">${esc(t('إظهار الحركات المعكوسة','Show reversed transactions'))} (${foldN * 2})</button></p>`:''}
         ${tableHtml}
         <p class="nsa-muted" data-nsa-stmt-sum data-nsa-stmt-ok="${stmtOk?1:0}">${esc(t('آخر رصيد في الكشف','Last balance in the statement'))} ${esc(fmtMoney(lastRun))} ${stmtOk?'= ' + esc(t('الرصيد الحالي','Current Balance')):'≠ ' + esc(t('الرصيد الحالي (راجع الحركات)','Current Balance (check the movements)'))} ${esc(fmtMoney(bal))}</p>
         <div class="nsa-dialog-foot">
@@ -821,8 +835,19 @@ bodyHtml:`
         </div>
       `,
 onMount:(dlg)=>{
+const tbl=dlg.querySelector('[data-nsa-stmt-table]');
+const setFold=(show)=>{
+if (!tbl||!foldN) return;
+tbl.classList.toggle('nsa-folded',!show);tbl.classList.toggle('nsa-unfolded',show);
+tbl.querySelectorAll('[data-nsa-stmt-row]').forEach((tr)=>{const td=tr.querySelector('[data-nsa-run]');const v=show?td.getAttribute('data-nsa-run-f'):(td.getAttribute('data-nsa-run-c')||td.getAttribute('data-nsa-run-f'));td.setAttribute('data-nsa-run',v);td.textContent=fmtMoney(Number(v));});
+const b=dlg.querySelector('[data-nsa-fold-toggle]');if (b) {b.setAttribute('aria-pressed',show?'true':'false');b.textContent=(show?t('طيّ الحركات المعكوسة','Fold reversed transactions'):t('إظهار الحركات المعكوسة','Show reversed transactions')) + ' (' + foldN * 2 + ')';}
+};
+const tb=dlg.querySelector('[data-nsa-fold-toggle]');
+if (tb) tb.addEventListener('click',()=>setFold(tb.getAttribute('aria-pressed')!=='true'));
+setFold(false);
 dlg.querySelector('[data-nsa-print]').addEventListener('click',()=>{
-printStatement(supplier.name,bal,tableHtml);
+const shown=!!tbl&&tbl.classList.contains('nsa-unfolded');
+printStatement(supplier.name,bal,shown||!foldN?tbl.outerHTML:tbl.outerHTML + `<p>${esc(foldSummary())}</p>`);
 });
 }
 });

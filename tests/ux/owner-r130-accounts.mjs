@@ -203,6 +203,7 @@ await sec(1, 'raw refs', async () => {
   const rv = await ev(`const raw=JSON.parse(localStorage.getItem('nova.supplierAccounts')); const r=raw.moves.filter(m=>m.type==='reversal').pop(); return r?{id:r.id,target:r.target}:null`);
   okk(1, `1.a ${W}: made the case — a payment with a blank reference is stored as «${made && made.ref}» and its undo as «${rv && rv.id}» (the raw ids)`, made && /^pay-/.test(made.ref) && rv && /^rev-/.test(rv.id) && rv.target === made.id, JSON.stringify({ made, rv }));
   await page.locator(`[data-nsa-act="stmt"][data-sid="${sid}"]`).click(); await sleep(900);
+  if (await page.locator('[data-nsa-fold-toggle]').count()) { await page.locator('[data-nsa-fold-toggle]').click(); await sleep(400); } /* R131: reversed pairs are folded by default; this check reads the reversal row, so it shows them */
   const st = await ev(`const dlg=[...document.querySelectorAll('[role=dialog],.nsa-dialog')].find(e=>/كشف حساب مورد/.test(e.innerText)); if(!dlg) return null; return {t:dlg.innerText.replace(/\\s+/g,' '), rows:[...dlg.querySelectorAll('tbody tr')].map(r=>[(r.children[1]||{}).innerText,(r.children[2]||{}).innerText])}`);
   const rawHit = new RegExp(RAWRE).test(st ? st.t : 'x');
   const payRows = st.rows.filter(r => /^سداد/.test(r[0]) ), revRow = st.rows.find(r => /^عكس/.test(r[0]));
