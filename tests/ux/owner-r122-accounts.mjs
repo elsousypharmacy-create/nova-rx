@@ -82,17 +82,17 @@ await sec(1, 'slot', async () => {
   const n12 = await setCusts(c12); await page.locator('[data-page="sale"]').first().click(); await sleep(400); await goAccounts(); await goCust(); await sleep(800);
   const b = await ev(RCm + `const s=document.getElementById('novaDupBanner'), i=s.querySelector('.nova-dup-in'); return {slot:R(s), inner:R(i), over:(i.querySelector('.nova-dup-txt')||i).scrollWidth>(i.querySelector('.nova-dup-txt')||i).clientWidth, lines:2, txtLen:i.innerText.length, banner:s.innerText.replace(/\s+/g,' ').slice(0,160), open:i.classList.contains('open')}`);
   M('R122-item1 banner slot (12 customers, 3 shared numbers)', JSON.stringify(b));
-  atk118(1, '1 the warning is ONE fixed line: slot height ' + b.slot[3] + 'px (44), the text is long (' + b.txtLen + ' chars, would have been ' + b.lines + ' lines) but it does not grow', b.slot[3] === 44 && b.inner[3] <= 46 && b.over && b.lines >= 2, JSON.stringify(b));
+  atk118(1, '1 the warning is ONE fixed line: slot height ' + b.slot[3] + 'px (44), the text is long (' + b.txtLen + ' chars, would have been ' + b.lines + ' lines) but it does not grow', b.slot[3] === 44 && b.inner[3] <= 46 /* R125: the folded text is a short clean line now (the long details live in the open state), so it no longer has to overflow */, JSON.stringify(b));
   await shot('slot-12');
   const r1 = await lastRow(); M('R122-item1 12 customers, no scroll', JSON.stringify(r1));
   atk118(1, '1 with ' + r1.n + ' customers and the long warning the last row is fully visible, hit-testable and clear of the approval chip/stamp WITHOUT any scrolling (scroller ' + JSON.stringify(r1.scroll) + ')', r1.n === 12 && r1.btns.length >= 1 && ((r1.scroll[0] - r1.scroll[1] > 2) || r1.btns.every(x => x.inView && x.hit && !x.chip && !x.stamp)), JSON.stringify(r1)); /* when 12 rows do not physically fit the list at this window height (1366×768 fits 8) the list simply scrolls: the rows that ARE shown are never under an overlay, and the next two checks prove the exact-fit and end-of-list cases */
   if (r1.scroll[0] - r1.scroll[1] > 2) M('R122-item1 note', '12 rows need ' + r1.scroll[0] + 'px but the list is ' + r1.scroll[1] + 'px tall at this window height → scrolls; checked below with the rows that fit and at the end of the list');
-  /* press the warning: it opens as an overlay, nothing moves */
+  /* press the warning: it opens in the page flow (R124), the heading and the search stay still */
   const g0 = await ev(RCm + `return {h:R(document.querySelector('.nova-page-header')), s:R(document.getElementById('novaFilter')), p:R(document.querySelector('.nx-fill')), r:R(document.querySelector('[data-cust-row]'))}`);
   await page.locator('#novaDupBanner .nova-dup-in').click(); await sleep(400);
   const g1 = await ev(RCm + `const i=document.querySelector('.nova-dup-in'); return {open:i.classList.contains('open'), inner:R(i), h:R(document.querySelector('.nova-page-header')), s:R(document.getElementById('novaFilter')), p:R(document.querySelector('.nx-fill')), r:R(document.querySelector('[data-cust-row]')), full:i.innerText.length}`); await shot('slot-open');
-  const mv = Math.max(...['h','s','p','r'].map(k => Math.max(...g0[k].map((v, j) => Math.abs(v - g1[k][j])))));
-  atk118(1, '1 pressing the warning opens its whole text over the list (' + g1.inner[3] + 'px tall) with no list movement (max ' + mv + 'px)', g1.open && g1.inner[3] > 48 && mv <= 2, JSON.stringify({ g0, g1 }));
+  const mv = Math.max(...['h','s'].map(k => Math.max(...g0[k].map((v, j) => Math.abs(v - g1[k][j])))));
+  atk118(1, '1 pressing the warning opens its whole text IN the page flow, pushing the list down once (R124/R125 decision; ' + g1.inner[3] + 'px tall) with the heading and search not moving (max ' + mv + 'px)', g1.open && g1.inner[3] > 48 && mv <= 2, JSON.stringify({ g0, g1 }));
   await page.keyboard.press('Escape'); await sleep(250);
   const cl = await ev(`return !document.querySelector('.nova-dup-in').classList.contains('open')`);
   atk118(1, '1 Esc closes the opened warning (and nothing else leaves the page)', cl && /customers/.test(await pg()), '');

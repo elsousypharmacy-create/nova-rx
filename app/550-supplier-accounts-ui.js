@@ -39,7 +39,8 @@
     draft: () => t('مستني اعتماد', 'Pending Approval'),
     approved: () => t('معتمد (جاهز للصرف)', 'Approved (Ready to Pay)'),
     rejected: () => t('مرفوض', 'Rejected'),
-    paid: () => t('اتصرف', 'Paid')
+    paid: () => t('اتصرف', 'Paid'),
+    voided: () => t('ملغي', 'Cancelled')
   };
 
   const ERR_LABELS = {
@@ -358,6 +359,11 @@
       #${SECTION_ID} .nsa-badge-approved { color: #79c9eb; border-color: #79c9eb; }
       #${SECTION_ID} .nsa-badge-paid { color: #9be8b0; border-color: #3a7d52; }
       #${SECTION_ID} .nsa-badge-rejected { color: #ff9b9b; border-color: #ff9b9b; }
+      #${SECTION_ID} .nsa-ic { margin-inline-end: 6px; }
+      #${SECTION_ID} [data-nsa-voidwhy] { max-width: 300px; white-space: normal; line-height: 1.5; }
+      #${SECTION_ID} [data-nsa-noact] { display: inline-block; max-width: 150px; white-space: normal; line-height: 1.4; }
+      #${SECTION_ID} .nsa-badge-voided { color: #6b7683; border-color: #9aa4b0; }
+      #${SECTION_ID} tr[data-nsa-voided] td:not(:last-child) strong { text-decoration: line-through; }
       #${SECTION_ID} .nsa-muted { color: #aab1bb; font-size: 0.85rem; }
       #${SECTION_ID} details.nsa-testnames { display: inline-block; vertical-align: middle; }
       #${SECTION_ID} details.nsa-testnames > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; cursor: pointer; text-decoration: underline; list-style: none; }
@@ -1227,7 +1233,7 @@
     openDialog({
       title: t('إلغاء المصروف؟', 'Cancel this expense?'),
       bodyHtml: `
-        <p style="margin:0 0 8px;line-height:1.7">${esc(t('هتلغي مصروف ', 'You are cancelling the expense '))}<b>${esc(fmtMoney(expense.amount))}</b> — <b>${esc(catText)}</b> (${esc(expense.document)}) ${esc(t('بتاريخ ', 'of '))}${esc(fmtDate(expense.at))}.</p>
+        <p style="margin:0 0 8px;line-height:1.7">${esc(t('هتلغي مصروف\u00a0', 'You are cancelling the expense\u00a0'))}<b>${esc(fmtMoney(expense.amount))}</b> — <b>${esc(catText)}</b> (${esc(expense.document)}) ${esc(t('بتاريخ ', 'of '))}${esc(fmtDate(expense.at))}.</p>
         <p class="nsa-muted" style="margin:0 0 12px">${esc(wasPaid ? (cashId ? t('اتصرف من الدرج — الفلوس هترجع للدرج، وتقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.', 'It was paid from the drawer — the money goes back to the drawer; you can undo (Ctrl+Z) for 30 minutes.') : t('معلّم مدفوع لكن ملقيناش له سطر في الدرج — الدرج مش هيتغيّر. تقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.', 'Marked paid but no drawer line was found for it — the drawer will not change. You can undo (Ctrl+Z) for 30 minutes.')) : t('مفيش فلوس اتصرفت منه. تقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.', 'No money was paid out for it. You can undo (Ctrl+Z) for 30 minutes.'))}</p>
         <div class="nsa-dialog-foot">
           <button type="button" class="btn btn-secondary" data-nsa-close>${esc(t('رجوع', 'Back'))}</button>
@@ -1324,7 +1330,7 @@
         ? `<div class="nsa-muted">${esc(t('خصم سداد مبكر متاح:', 'Early-pay discount:'))} ${esc(fmtMoney(discounts.reduce((a, d) => a + d.saves, 0)))}</div>`
         : '';
       return `
-        <tr data-sup-row data-sup-name="${esc(s.name)}">
+        <tr data-sup-row data-sup-name="${esc(s.name)}" data-sup-bal="${bal}">
           <td>
             <strong>${esc(s.name)}</strong>
             ${supNewHint(s.name)}
@@ -1355,7 +1361,7 @@
       <div class="nsa-toolbar">
         <div class="nsa-summary">
           <span>${esc(t('عدد الموردين:', 'Suppliers:'))} <strong data-nsa-count data-total="${suppliers.length}">${suppliers.length}</strong></span>
-          <span>${esc(t('إجمالي المستحق للموردين:', 'Total Owed:'))} <strong>${esc(fmtMoney(totalOwed))}</strong></span>
+          <span><span data-nsa-totlbl>${esc(t('إجمالي المستحق للموردين:', 'Total Owed:'))}</span> <strong data-nsa-tot>${esc(fmtMoney(totalOwed))}</strong></span>
         </div>
         ${suppliers.length ? `<div class="nsa-sup-find"><input type="search" id="nsaSupSearch" class="nsa-sup-q" autocomplete="off" inputmode="search" placeholder="${esc(t('ابحث باسم المورد…', 'Search suppliers…'))}" aria-label="${esc(t('بحث في الموردين', 'Search suppliers'))}" value="${esc(state.supQ || '')}"><button type="button" class="nsa-sup-clr" data-nsa-supclr aria-label="${esc(t('مسح البحث', 'Clear search'))}" ${state.supQ ? '' : 'hidden'}>✕</button></div>` : ''}
         ${suppliers.length ? `<button type="button" class="btn btn-primary" data-nsa-act="addsup">${esc(t('+ إضافة مورد', '+ Add Supplier'))}</button>` : ''}<!-- empty list: the one add button sits in the empty state below -->
@@ -1385,15 +1391,17 @@
     const dayIso = (ms) => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     const inPr = (x) => !pr || x.status === 'draft' || (() => { const d = dayIso(x.at); return (!pr[0] || d >= pr[0]) && (!pr[1] || d <= pr[1]); })();
     const sec = document.getElementById(EXP_ID); if (sec) sec.setAttribute('data-pr', expPrKey());
-    const all = acct.expenses().filter(inPr);
-    const pendingCount = all.filter((x) => x.status === 'draft').length;
+    /* R125 (Nova 3): a cancelled expense stays in «الكل» as a «ملغي» row with its reason — the trace is never lost */
+    const all = acct.expenses().map((x, i) => [x, i]).concat(acct.expenses('voided').map((x, i) => [x, 1e6 + i])).sort((a, b) => (a[0].at - b[0].at) || (a[1] - b[1])).map((p) => p[0]).filter(inPr);
+    const pendingCount = all.filter((x) => x.status === 'draft').length, voidedCount = all.filter((x) => x.status === 'voided').length;
     const filtered = state.expFilter === 'all' ? all : all.filter((x) => x.status === state.expFilter);
     const filters = [
       { id: 'all', label: t('الكل', 'All') + ' (' + all.length + ')' },
       { id: 'draft', label: t('مستني اعتماد', 'Pending') + ' (' + pendingCount + ')' },
       { id: 'approved', label: t('معتمد', 'Approved') },
       { id: 'paid', label: t('اتصرف', 'Paid') },
-      { id: 'rejected', label: t('مرفوض', 'Rejected') }
+      { id: 'rejected', label: t('مرفوض', 'Rejected') },
+      { id: 'voided', label: t('ملغي', 'Cancelled') + ' (' + voidedCount + ')' }
     ];
 
     const rows = filtered
@@ -1426,7 +1434,7 @@
           actions = `<div class="nsa-actions">${cancelBtn}</div>`;
         }
         return `
-          <tr>
+          <tr${x.status === 'voided' ? ' data-nsa-voided' : ''}>
             <td>${esc(fmtDate(x.at))}</td>
             <td><strong>${esc(catText)}</strong>${x.note ? `<div class="nsa-muted">${esc(x.note)}</div>` : ''}</td>
             <td>${esc(x.document)}</td>
@@ -1434,6 +1442,7 @@
             <td>
               <span class="nsa-badge nsa-badge-${esc(x.status)}">${esc(stText)}</span>
               ${x.reason ? `<div class="nsa-muted">${esc(x.reason)}</div>` : ''}
+              ${x.status === 'voided' ? `<div class="nsa-muted" data-nsa-voidwhy>${esc(t('سبب الإلغاء: ', 'Cancel reason: ') + (x.voidReason || t('إلغاء من شاشة الحسابات', 'Cancelled from the accounts screen')) + (x.voidedFrom === 'paid' ? t(' — كان مدفوع والفلوس رجعت للدرج', ' — was paid, the money went back to the drawer') : x.voidedFrom ? t(' — كان ', ' — was ') + (STATUS_LABELS[x.voidedFrom] ? STATUS_LABELS[x.voidedFrom]() : x.voidedFrom) : '') + (x.voidedAt ? ' · ' + fmtDate(x.voidedAt) : ''))}</div>` : ''}
             </td>
             <td>${actions}</td>
           </tr>
@@ -1495,6 +1504,9 @@
     const clr = sec.querySelector('[data-nsa-supclr]'); if (clr) clr.hidden = !state.supQ;
     /* R121 (Nova 5): with a search on, the counter says how many are SHOWN out of all («1 من 2»); without one it is the plain total */
     const cnt = sec.querySelector('[data-nsa-count]'); if (cnt) { const tot = cnt.getAttribute('data-total'); cnt.textContent = q ? shown + t(' من ', ' of ') + tot : tot; }
+    /* R125 (Nova 6): the total follows the search — «إجمالي المعروض» = the sum of the rows on screen; clearing the search brings the full total back */
+    const tl = sec.querySelector('[data-nsa-totlbl]'), tv = sec.querySelector('[data-nsa-tot]');
+    if (tl && tv) { let sum = 0, all = 0; sec.querySelectorAll('tr[data-sup-row]').forEach((r) => { const b = Number(r.getAttribute('data-sup-bal')) || 0; all += b; if (!r.hidden) sum += b; }); tl.textContent = q ? t('إجمالي المعروض:', 'Shown total:') : t('إجمالي المستحق للموردين:', 'Total Owed:'); tv.textContent = fmtMoney(Math.round((q ? sum : all) * 100) / 100); }
   }
   function focusSupSearch() {
     let n = 0; clearTimeout(window.__nsaSupFocus);
@@ -1539,7 +1551,7 @@
     const namesTxt = cd.length ? `<span class="nsa-tn-names">${t('الأسماء', 'Names')}: <b dir="ltr">${tcodes}</b></span>` : '';
     const totTxt = tn ? `<span class="nsa-tn-tot">${t('الإجمالي كله', 'all')} ${esc(fmtMoney(allTot))} − ${t(showT ? 'منه اختبار' : 'الاختبار المستبعد', showT ? 'of which test' : 'hidden test')} ${esc(fmtMoney(exclAmt))} = ${t(showT ? 'من غير الاختبار' : 'الظاهر', showT ? 'without test' : 'shown')} ${esc(fmtMoney(visTot))} — ${t('الأرصدة والإجماليات من غيرهم', 'balances and totals exclude them')}</span>` : '';
     const foldHtml = tn ? ` <details class="nsa-testnames" data-nsa-testnames><summary>${t('تفاصيل الاختبار', 'Test details')}</summary><div class="nsa-tn-body">${invTxt ? `<span class="nsa-tn-inv">${esc(invTxt.replace(/^ · /, ''))}</span>` : ''}${totTxt}${namesTxt}</div></details>` : '';
-    const bodyHtml = (showT ? `<p class="nsa-muted" data-nsa-testline data-nsa-testline-on>✓ <span data-nsa-testdetail>${tn ? shN + t(' معروض من ' + regN + ' — منهم ' + ts + ' اختبار', ' shown of ' + regN + ' — ' + ts + ' of them test') : t('مفيش سجلات اختبار', 'no test records')}</span>${foldHtml} ${tb(0)}</p>` : tn ? `<p class="nsa-muted" data-nsa-testline>⚠ <span data-nsa-testdetail>${shN + t(' معروض من ' + regN + ' — ' + ts + ' اختبار مستبعد', ' shown of ' + regN + ' — ' + ts + ' hidden test')}</span>${foldHtml} ${tb(1)}</p>` : '') + renderSuppliersTab(hv ? hv.acct : acct, sh);
+    const bodyHtml = (showT ? `<p class="nsa-muted" data-nsa-testline data-nsa-testline-on><span class="nsa-ic">✓</span> <span data-nsa-testdetail>${tn ? shN + t(' معروض من ' + regN + ' — منهم ' + ts + ' اختبار', ' shown of ' + regN + ' — ' + ts + ' of them test') : t('مفيش سجلات اختبار', 'no test records')}</span>${foldHtml} ${tb(0)}</p>` : tn ? `<p class="nsa-muted" data-nsa-testline><span class="nsa-ic">⚠</span> <span data-nsa-testdetail>${shN + t(' معروض من ' + regN + ' — ' + ts + ' اختبار مستبعد', ' shown of ' + regN + ' — ' + ts + ' hidden test')}</span>${foldHtml} ${tb(1)}</p>` : '') + renderSuppliersTab(hv ? hv.acct : acct, sh);
 
     section.innerHTML = `
       <div class="nsa-header">

@@ -177,8 +177,8 @@ await sec(3, 'old-paid', async () => {
   const dt = await ev(`const d=document.querySelector('.nsa-dialog'); return {txt:d?d.innerText.replace(/\\s+/g,' '):'', ae:document.activeElement.innerText.trim()}`);
   atk118(3, '3 the confirmation shows amount, category and date («' + dt.txt.slice(0, 130) + '») and the focus starts on «رجوع» (' + dt.ae + ')', /70\.00/.test(dt.txt) && /أخرى/.test(dt.txt) && /\d{2}\/\d{2}\/\d{4}/.test(dt.txt) && /هترجع للدرج/.test(dt.txt) && dt.ae === 'رجوع', dt.txt);
   await page.locator('[data-nsa-cancel-yes]').click(); await sleep(900);
-  const d1 = await dr(); const gone = await ev(`return !document.querySelector('#novaExpensesSection tbody')||![...document.querySelectorAll('#novaExpensesSection tbody tr')].some(r=>/مستند قديم مدفوع/.test(r.innerText))`);
-  atk118(3, '3 confirming returns the 70 to the drawer (expected cash ' + d0 + ' → ' + d1 + ') and the row leaves the list (' + gone + ')', Math.abs((d1 - d0) - 70) < 0.01 && gone, JSON.stringify({ d0, d1, gone }));
+  const d1 = await dr(); const gone = await ev(`const r=[...document.querySelectorAll('#novaExpensesSection tbody tr')].find(r=>/مستند قديم مدفوع/.test(r.innerText)); return !!r&&!!r.querySelector('.nsa-badge-voided')`); /* R125 (Nova 3): the cancelled row now STAYS in «الكل» as a «ملغي» row (it used to leave the list) */
+  atk118(3, '3 confirming returns the 70 to the drawer (expected cash ' + d0 + ' → ' + d1 + ') and the row stays as «ملغي» (' + gone + ')', Math.abs((d1 - d0) - 70) < 0.01 && gone, JSON.stringify({ d0, d1, gone }));
   await page.keyboard.press('Control+z'); await sleep(900); const d2 = await dr();
   atk118(3, '3 undo takes the 70 from the drawer again (' + d1 + ' → ' + d2 + ') and the row is back', Math.abs(d2 - d0) < 0.01 && await ev(`return [...document.querySelectorAll('#novaExpensesSection tbody tr')].some(r=>/مستند قديم مدفوع/.test(r.innerText))`), '');
   const orph = page.locator('#novaExpensesSection tr', { hasText: 'مستند بلا درج' });
