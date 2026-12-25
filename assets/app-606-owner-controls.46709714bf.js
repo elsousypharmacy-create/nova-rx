@@ -45,7 +45,7 @@ logAdd({at:new Date(it[2]||Date.now()).toISOString(),by:x.by||who(),kind:k,ref:r
 w.novaActivity={list:function () {return J(AK,[]);},add:function (k,x) {record([k,x,Date.now()]);}};
 function mgrNow() {try {var A=w.novaAuth,me=A&&A.current&&A.current();return !!(me&&(me.role==='manager'||me.role==='owner'));} catch (e) {return false;}}
 w.__nxBlind=function (sc) {return blind(sc);};
-var ACC_KEY='nx-scope-acc',SC_KEY='nx-scope-ap',SC_TTL=12 * 3600 * 1000,SC_SHORT=10 * 60 * 1000,SCOPES=null,lastScope;
+var ACC_KEY='nx-scope-acc',SC_KEY='nx-scope-ap',SC_TTL=12 * 3600 * 1000,SC_SHORT=10 * 60 * 1000,ACC_WARN=2 * 60 * 1000,SCOPES=null,lastScope;
 function scRaw() {var r=null;try {r=localStorage.getItem(SC_KEY);} catch (e) {} if (r==null) {try {r=sessionStorage.getItem(SC_KEY);} catch (e) {}} return r;}
 function oldVerdictAp(n) {return /(^|[^A-Za-z0-9])R\d{2,3}([^0-9]|$)|\btest\b|اختبار|تجريب/i.test(String(n||''));}
 function scLoad() {if (!SCOPES) {SCOPES={};var dropped=false;try {var raw=JSON.parse(scRaw()||'{}');Object.keys(raw||{}).forEach(function (k) {var o=raw[k];if (FAM[k]&&o&&typeof o==='object'&&Date.now() < Number(o.exp)&&(!o.sk||o.sk===shiftKey())) {if (oldVerdictAp(o.ap)) dropped=true;else SCOPES[k]=o;}});} catch (e) {SCOPES={};} try {var ra=JSON.parse(sessionStorage.getItem(ACC_KEY)||'{}');Object.keys(ra||{}).forEach(function (k) {var o=ra[k];if (ACC[k]&&o&&typeof o==='object'&&Date.now() < Number(o.exp)&&!oldVerdictAp(o.ap)) SCOPES[k]=o;});} catch (e) {} if (dropped) {try {scSave();} catch (e) {}}} return SCOPES;}
@@ -58,6 +58,7 @@ function scGet(sc) {var o=sc?scLoad()[sc]:null;if (o&&(!(Date.now() < o.exp)||(o
 function durLabel(sc) {return FAM[sc]?T('لحد 12 ساعة (وبتخلص بقفل الوردية أو زر «قفل»)','up to 12 hours (ends on shift close or «Lock»)'):T('10 دقايق','10 minutes');}
 function scOk(sc) {return !!(sc&&scGet(sc));}
 function scSet(sc,ap,unv,home) {scLoad()[sc]={ap:ap,unv:!!unv,at:Date.now(),exp:Date.now() + (FAM[sc]?SC_TTL:SC_SHORT),home:home||null,sk:(FAM[sc]||STK[sc])?shiftKey():''};scSave();}
+function scRenewAcc() {var any=false,n=Date.now();Object.keys(scLoad()).forEach(function (k) {var o=SCOPES[k];if (ACC[k]&&o&&n < Number(o.exp)) {o.exp=n + SC_SHORT;any=true;}});if (any) {scSave();try {var ss0=w.__nxK.sess();record(['open',{r:T('اعتماد صاحب / مدير — الحسابات','Owner / manager approval — accounts'),by:who(),ap:ss0.shAp,unv:ss0.unv,note:T('تجديد بضغطة قبل الانتهاء · المدة: 10 دقايق','renewed with one press before it ended · duration: 10 minutes')},n]);} catch (e) {}} return any;}
 function scDropAll() {SCOPES={};scSave();}
 function scKeep(home) {Object.keys(scLoad()).forEach(function (k) {if (SCOPES[k].home!==home) delete SCOPES[k];});scSave();}
 function scDrop(sc) {if (sc&&scLoad()[sc]) {delete SCOPES[sc];scSave();}}
@@ -231,7 +232,7 @@ return true;
 }
 };
 w.__nxG=G;
-w.__nxK={renew:function () {return askOwner(LB.products,0,'products',true);},askAct:askAct,askOwner:askOwner,blind:blind,who:who,record:record,mgr:mgrNow,KIND:KIND,scope:curScope,scGet:scGet,scOk:scOk,scLabel:function (sc) {var l=LB[sc];return l?l[en()?1:0]:'';},sess:function () {var sc=curScope(),o=mgrNow()?null:scGet(sc);return {open:!blind(),left:o?Math.max(0,o.exp - Date.now()):0,ap:lastAp||who(),mgr:!!mgrNow(),shAp:o?o.ap:'',unv:o?!!o.unv:false,scope:sc||'',scopeLabel:sc&&LB[sc]?LB[sc][en()?1:0]:'',extra:mgrNow()?[]:Object.keys(scLoad()).filter(function (k) {return k!==sc&&scGet(k);}).map(function (k) {var x=scGet(k);return {scope:k,label:LB[k]?LB[k][en()?1:0]:k,left:Math.max(0,x.exp - Date.now()),ap:x.ap,unv:!!x.unv};})};},lock:function (sc) {if (sc&&LB[sc]) scDropFam(sc);else scDropAll();sched();}};
+w.__nxK={extend:function () {var ok=scRenewAcc();sched();return ok;},renew:function () {return askOwner(LB.products,0,'products',true);},askAct:askAct,askOwner:askOwner,blind:blind,who:who,record:record,mgr:mgrNow,KIND:KIND,scope:curScope,scGet:scGet,scOk:scOk,scLabel:function (sc) {var l=LB[sc];return l?l[en()?1:0]:'';},sess:function () {var sc=curScope(),o=mgrNow()?null:scGet(sc);return {open:!blind(),left:o?Math.max(0,o.exp - Date.now()):0,ap:lastAp||who(),mgr:!!mgrNow(),shAp:o?o.ap:'',unv:o?!!o.unv:false,scope:sc||'',scopeLabel:sc&&LB[sc]?LB[sc][en()?1:0]:'',extra:mgrNow()?[]:Object.keys(scLoad()).filter(function (k) {return k!==sc&&scGet(k);}).map(function (k) {var x=scGet(k);return {scope:k,label:LB[k]?LB[k][en()?1:0]:k,left:Math.max(0,x.exp - Date.now()),ap:x.ap,unv:!!x.unv};})};},lock:function (sc) {if (sc&&LB[sc]) scDropFam(sc);else scDropAll();sched();}};
 function ledger() {try {return w.NovaCredit&&w.NovaCredit.createCreditLedger(localStorage,'nova.credit');} catch (e) {return null;}}
 function discOf(s) {
 var ld=0,gross=0;(s.lines||[]).forEach(function (l) {ld +=Number(l.discount)||0;gross +=(Number(l.price)||0) * (Number(l.qty)||0);});
@@ -764,9 +765,10 @@ function scopeChip() {
 var el=$('nxScopeChip'),ss=w.__nxK.sess(),pg=d.body&&d.body.dataset.activePage||'sale',show=!!ss.scope&&!ss.mgr&&ss.open&&(pg!=='products'||(function () {try {return !!(w.novaPurShell&&w.novaPurShell.isOpen&&w.novaPurShell.isOpen());} catch (e2) {return false;}})())&&!$('novaSaleApproval')&&!d.documentElement.classList.contains('nova-embed');
 if (!show) {if (el) el.remove();d.documentElement.classList.remove('nx-chip-pur');return;}
 var pur0=false;try {pur0=!!(w.novaPurShell&&w.novaPurShell.isOpen&&w.novaPurShell.isOpen());} catch (e0) {pur0=false;}
-var h=pur0?'<span><b>' + E(ss.shAp) + '</b></span><button type="button" data-nx-sclock>' + T('قفل','Lock') + '</button>':'<span>' + T('اعتماد محلي: ','Local approval: ') + '<b>' + E(ss.shAp) + '</b></span><span class="nx-sc-n">' + E(ss.scopeLabel) + '</span><span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span><button type="button" data-nx-sclock>' + T('قفل','Lock') + '</button>';
-if (!el) {el=d.createElement('div');el.id='nxScopeChip';el.setAttribute('role','status');el.dir=en()?'ltr':'rtl';d.body.appendChild(el);el.addEventListener('click',function (e) {if (e.target.closest('[data-nx-sclock]')) {var sc0=curScope();w.__nxK.lock(STK[sc0]?sc0:undefined);}});}
-var key=ss.shAp + '|' + ss.scope + '|' + ss.unv + '|' + (pur0?'p':'');if (el.__k!==key) {el.__k=key;el.innerHTML=h;}
+var low=!pur0&&!!ACC[ss.scope]&&ss.left >0&&ss.left < ACC_WARN;
+var h=pur0?'<span><b>' + E(ss.shAp) + '</b></span><button type="button" data-nx-sclock>' + T('قفل','Lock') + '</button>':'<span>' + T('اعتماد محلي: ','Local approval: ') + '<b>' + E(ss.shAp) + '</b></span><span class="nx-sc-n">' + E(low?T('هيخلص بعد','ends in'):ss.scopeLabel) + '</span><span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span>' + (low?'<button type="button" class="nx-sc-renew" data-nx-screnew>' + T('جدّد','Renew') + '</button>':'') + '<button type="button" data-nx-sclock>' + T('قفل','Lock') + '</button>';
+if (!el) {el=d.createElement('div');el.id='nxScopeChip';el.setAttribute('role','status');el.dir=en()?'ltr':'rtl';d.body.appendChild(el);el.addEventListener('mousedown',function (e) {if (e.target.closest('[data-nx-screnew]')) e.preventDefault();});el.addEventListener('click',function (e) {if (e.target.closest('[data-nx-screnew]')) {w.__nxK.extend();return;} if (e.target.closest('[data-nx-sclock]')) {var sc0=curScope();w.__nxK.lock(STK[sc0]?sc0:undefined);}});}
+var key=ss.shAp + '|' + ss.scope + '|' + ss.unv + '|' + (pur0?'p':'') + '|' + (low?'low':'');el.classList.toggle('nx-sc-low',low);if (el.__k!==key) {el.__k=key;el.innerHTML=h;}
 var pur=false;try {pur=!!(w.novaPurShell&&w.novaPurShell.isOpen&&w.novaPurShell.isOpen());} catch (e1) {pur=false;}
 d.documentElement.classList.toggle('nx-chip-pur',pur);
 if (el.__pos) {el.__pos='';el.style.left=el.style.right=el.style.top=el.style.bottom='';}
@@ -775,6 +777,7 @@ setInterval(function () {
 var ss=w.__nxK&&w.__nxK.sess();if (!ss||!ss.scope||ss.mgr) return;
 [].forEach.call(d.querySelectorAll('[data-nx-left]'),function (n) {var t=mmss(ss.left);if (n.textContent!==t) n.textContent=t;});
 if (!ss.open) sched();
+var chipEl=$('nxScopeChip');if (chipEl&&ACC[ss.scope]&&((ss.left >0&&ss.left < ACC_WARN)!==chipEl.classList.contains('nx-sc-low'))) sched();
 if (ACC[ss.scope]) {w.__nxWarned=null;} else if (ss.left >0&&ss.left < 15 * 60 * 1000) {var wk=ss.shAp + '|' + Math.round((Date.now() + ss.left) / 60000 / 5);if (w.__nxWarned!==ss.shAp + '|' + ss.scope) {w.__nxWarned=ss.shAp + '|' + ss.scope;try {w.__nxK.toast(T('اعتماد المخزون هيخلص بعد أقل من ١٥ دقيقة — اضغط «جدّد» في الشريط وهتكمل في نفس المكان.','The stock approval ends in under 15 minutes — press «Renew» in the bar and you stay where you are.'));} catch (e) {}}} else if (ss.left >=15 * 60 * 1000) w.__nxWarned=null;
 },1000);
 function sched() {if (!pend) pend=requestAnimationFrame(pass);}
@@ -795,7 +798,7 @@ pord:['تجهيز طلب شراء من النواقص','Purchase order prepared 
 };
 var INVK=Object.keys(K63).concat(['open']);
 Object.keys(K63).forEach(function (k) {KIND[k]=K63[k];});
-Object.assign(KIND,{cpay:['سداد عميل','Customer payment'],cpayundo:['تراجع عن سداد عميل (سطر عكسي)','Customer payment undone (reverse line)'],spayundo:['تراجع عن سداد مورد (سطر عكسي)','Supplier payment undone (reverse line)'],expadd:['مصروف من الدرج','Drawer expense'],expundo:['تراجع عن مصروف (سطر عكسي)','Expense undone (reverse line)'],expaypay:['صرف مصروف معتمد من الدرج','Approved expense paid from the drawer'],expaypayundo:['تراجع عن صرف مصروف (سطر عكسي)','Expense payment undone (reverse line)'],suppdel:['حذف مورد','Supplier removed'],custdel:['حذف عميل مكرر','Duplicate customer removed'],custdelundo:['تراجع عن حذف عميل مكرر','Duplicate customer removal undone']});
+Object.assign(KIND,{expcancel:['إلغاء مصروف','Expense cancelled'],expcancelundo:['تراجع عن إلغاء مصروف (سطر عكسي)','Expense cancellation undone (reverse line)'],cpay:['سداد عميل','Customer payment'],cpayundo:['تراجع عن سداد عميل (سطر عكسي)','Customer payment undone (reverse line)'],spayundo:['تراجع عن سداد مورد (سطر عكسي)','Supplier payment undone (reverse line)'],expadd:['مصروف من الدرج','Drawer expense'],expundo:['تراجع عن مصروف (سطر عكسي)','Expense undone (reverse line)'],expaypay:['صرف مصروف معتمد من الدرج','Approved expense paid from the drawer'],expaypayundo:['تراجع عن صرف مصروف (سطر عكسي)','Expense payment undone (reverse line)'],suppdel:['حذف مورد','Supplier removed'],custdel:['حذف عميل مكرر','Duplicate customer removed'],custdelundo:['تراجع عن حذف عميل مكرر','Duplicate customer removal undone']});
 var FRESHAP=null;
 function apNow(sc) {
 if (FRESHAP&&Date.now() - FRESHAP.t < 60000) return {n:FRESHAP.n,u:FRESHAP.u};
@@ -1179,6 +1182,7 @@ var css=''
 + 'html.nx-chip-pur #nxScopeChip .nx-sc-t,html.nx-chip-pur #nxScopeChip .nx-sc-n{display:none!important}html.nx-chip-pur #nxScopeChip>span:first-child{font-size:0}html.nx-chip-pur #nxScopeChip>span:first-child b{font-size:14px}'
 + 'html.nova-pur-open.nx-chip-pur body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:72px;background:#f4f5f7;border-top:1px solid #e1e5ea;z-index:8999}'
 + '#nxScopeChip{position:fixed;left:14px;bottom:10px;z-index:9000;display:flex;align-items:center;gap:10px;padding:4px 6px 4px 12px;background:#fff;border:1px solid #b2bcc7;border-radius:12px;box-shadow:0 4px 14px rgba(16,24,40,.14);font:600 14px/1.3 Cairo,sans-serif;color:#1f2937}'
++ '#nxScopeChip.nx-sc-low{border-color:#d9a441;background:#fff8e6}#nxScopeChip.nx-sc-low{z-index:100002!important}#nxScopeChip .nx-sc-renew{background:#1b6e3c!important;color:#fff!important;border-color:#1b6e3c!important}'
 + '#nxScopeChip b{font-weight:800}#nxScopeChip i{font-style:normal;color:#8a4b00;font-weight:700}#nxScopeChip .nx-sc-n{padding:2px 10px;border-radius:999px;background:#eef2f7;font-weight:700}'
 + '#nxScopeChip .nx-sc-t,#nx-ap-t,#nxAp [data-nx-left]{font-variant-numeric:tabular-nums;min-width:6.4em;text-align:center;direction:ltr;unicode-bidi:isolate;white-space:nowrap}'
 + '#nxScopeChip button{min-height:44px;min-width:56px;padding:0 12px;border:1px solid #dde2e8;border-radius:10px;background:#fff;color:#1d1d1f;font:700 14px Cairo,sans-serif;cursor:pointer}'

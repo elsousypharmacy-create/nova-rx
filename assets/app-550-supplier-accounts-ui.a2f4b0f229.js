@@ -79,6 +79,9 @@ return String(ts);
 }
 function accUndo() {return window.novaAccUndo||null;}
 function cashRemove(id) {try {return !!(id&&window.novaCashOut&&typeof window.novaCashOut.remove==='function'&&window.novaCashOut.remove(id));} catch (e) {return false;}}
+const EXP_CASH_KEY='nova-rx-exp-cash-v1';
+function expCashMap() {try {const m=JSON.parse(localStorage.getItem(EXP_CASH_KEY)||'{}');return m&&typeof m==='object'?m:{};} catch (e) {return {};}}
+function expCashSet(eid,cid) {try {const m=expCashMap();if (cid) m[eid]=cid;else delete m[eid];localStorage.setItem(EXP_CASH_KEY,JSON.stringify(m));} catch (e) {}}
 function cashLast() {try {return window.novaCashOut&&window.novaCashOut.lastId||null;} catch (e) {return null;}}
 function parseAmount(raw) {
 const cleaned=String(raw==null?'':raw).replace(/,/g,'').trim();
@@ -232,7 +235,7 @@ style.textContent=(`
         color: #ff9b9b;
       }
       #${SECTION_ID} [data-nsa-count] { display: inline-block; min-width: 7.5ch; text-align: start; }
-      #${SECTION_ID}::after, #${EXP_ID}::after { content: ''; display: block; height: 150px; } /* R121: room under the last row for the approval chip, the build stamp and the undo toast */
+      #${SECTION_ID}::after, #${EXP_ID}::after { content: ''; display: block; height: 12px; } /* R123: the page itself now ends 66px above the screen bottom (chip, stamp and undo toast live in that strip), so only a small gap is left under the last row */
       #${SECTION_ID} .nsa-sup-find { position: relative; flex: 1 1 260px; max-width: 420px; }
       #${SECTION_ID} .nsa-sup-q { width: 100%; min-height: 44px; padding: 0 44px 0 14px; border-radius: 12px; border: 1.5px solid #8a96a3; background: #fff; color: #1d1d1f; font: 600 15px Cairo, sans-serif; box-sizing: border-box; }
       #${SECTION_ID} .nsa-sup-q::-webkit-search-cancel-button { display: none; }
@@ -313,6 +316,10 @@ style.textContent=(`
       #${SECTION_ID} .nsa-badge-paid { color: #9be8b0; border-color: #3a7d52; }
       #${SECTION_ID} .nsa-badge-rejected { color: #ff9b9b; border-color: #ff9b9b; }
       #${SECTION_ID} .nsa-muted { color: #aab1bb; font-size: 0.85rem; }
+      #${SECTION_ID} details.nsa-testnames { display: inline-block; vertical-align: middle; }
+      #${SECTION_ID} details.nsa-testnames > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; cursor: pointer; text-decoration: underline; list-style: none; }
+      #${SECTION_ID} details.nsa-testnames > summary::-webkit-details-marker { display: none; }
+      #${SECTION_ID} details.nsa-testnames[open] > b { display: block; padding: 4px 10px 8px; }
       #${SECTION_ID} .nsa-empty {
         padding: 24px;
         text-align: center;
@@ -529,20 +536,19 @@ window.removeEventListener('keydown',onEsc,true);
 host.removeEventListener('click',onClick);
 if (host.parentNode) host.parentNode.removeChild(host);
 activeDialogCleanup=null;
-const fromSup=!!(opener&&opener.closest&&opener.closest('#' + SECTION_ID));
-const supInp=()=>{const i=document.querySelector('#' + SECTION_ID + ' #nsaSupSearch');return i&&i.offsetParent?i:null;};
-if (fromSup&&supInp()) {try {supInp().focus({preventScroll:true});} catch (e) {}}
-else if (opener&&typeof opener.focus==='function'&&document.contains(opener)) {
-opener.focus();
-}
-const oAct=opener&&opener.getAttribute?opener.getAttribute('data-nsa-act'):null,oSid=opener&&opener.getAttribute?opener.getAttribute('data-sid'):null;
-setTimeout(()=>{
-if (fromSup&&supInp()) {try {supInp().focus({preventScroll:true});} catch (e) {} return;}
-const ae=document.activeElement;if (ae&&ae!==document.body&&document.contains(ae)) return;
-const q=(sel)=>document.querySelector('#novaPageView ' + sel + ':not([disabled])');
-const el=(oAct&&oSid&&q('[data-nsa-act="' + oAct + '"][data-sid="' + oSid + '"]'))||(oAct&&q('[data-nsa-act="' + oAct + '"]'))||q('[data-nsa-act="addexp"]')||q('[data-nsa-act="pay"]');
-if (el&&el.focus) {try {el.focus({preventScroll:true});} catch (e) {el.focus();}}
-},80);
+const oAct=opener&&opener.getAttribute?opener.getAttribute('data-nsa-act'):null,oSid=opener&&opener.getAttribute?opener.getAttribute('data-sid'):null,oEid=opener&&opener.getAttribute?opener.getAttribute('data-eid'):null;
+const inMore=!!(opener&&opener.closest&&opener.closest('details.nsa-more'));
+const find=()=>{
+const R=document.getElementById('novaPageView')||document;
+const q=(sel)=>R.querySelector(sel + ':not([disabled])');
+const visible=(el)=>el&&el.getClientRects().length?el:null;
+if (inMore&&oSid) {const b=R.querySelector('[data-sid="' + oSid + '"]');const row=b&&b.closest('tr');const sm=row&&row.querySelector('details.nsa-more > summary');if (visible(sm)) return sm;}
+if (opener&&document.contains(opener)&&visible(opener)) return opener;
+return (oAct&&oSid&&visible(q('[data-nsa-act="' + oAct + '"][data-sid="' + oSid + '"]')))||(oAct&&oEid&&visible(q('[data-nsa-act="' + oAct + '"][data-eid="' + oEid + '"]')))||(oAct&&visible(q('[data-nsa-act="' + oAct + '"]')))||visible(q('[data-nsa-act="addexp"]'));
+};
+const give=()=>{const el=find();if (el) {try {el.focus({preventScroll:true});} catch (e) {el.focus();} return true;} return false;};
+give();
+setTimeout(()=>{const ae=document.activeElement;if (ae&&ae!==document.body&&document.contains(ae)&&ae.getClientRects().length&&!/^(nsaSupSearch)$/.test(ae.id||'')) return;give();},80);
 };
 const focusables=getFocusable();
 const firstInput=dialogEl.querySelector('input, select, textarea');
@@ -719,40 +725,43 @@ const bal=acct.balance(sid);
 const aging=acct.aging(sid);
 const raw=readRawLedger();
 const moves=(raw.moves||[]).filter((m)=>m.supplierId===sid&&!(hv&&(hv.bi.has(m.id)||(m.type==='reversal'&&hv.bi.has(m.target))))).sort((a,b)=>(a.at||0) - (b.at||0));
-let running=0;
+const byId={};moves.forEach((m)=>{byId[m.id]=m;});
+const effect=(m)=>{
+const amt=(m.cents||0) / 100;
+if (m.type==='invoice') return amt;
+if (m.type==='payment') return -(amt + (m.allocations||[]).reduce((q,a)=>q + (a.discount||0),0) / 100);
+if (m.type==='credit') return -(amt - (m.leftover||0) / 100);
+return 0;
+};
+let running=0,lastRun=0;
 const rowsHtml=moves.length
 ?moves
 .map((m)=>{
 const amt=(m.cents||0) / 100;
-let typeLabel=m.type;
-let delta=0;
-if (m.type==='invoice') {
-typeLabel=t('فاتورة شراء','Invoice');
-delta=amt;
-} else if (m.type==='payment') {
-typeLabel=t('سداد','Payment');
-const disc=(m.allocations||[]).reduce((s,a)=>s + (a.discount||0),0) / 100;
-delta=-(amt + disc);
-} else if (m.type==='credit') {
-typeLabel=t('مرتجع للمورد','Supplier return');
-delta=-amt;
-} else if (m.type==='reversal') {
-typeLabel=t('عكس حركة','Reversal');
+let typeLabel=m.type,delta=0,inCol='—',outCol='—',note='';
+if (m.type==='invoice') {typeLabel=t('فاتورة شراء','Invoice');delta=amt;inCol=fmtMoney(amt);}
+else if (m.type==='payment') {typeLabel=t('سداد','Payment');delta=effect(m);outCol=fmtMoney(amt);}
+else if (m.type==='credit') {typeLabel=t('مرتجع للمورد','Supplier return');delta=effect(m);outCol=fmtMoney(amt);if (m.leftover) note=t(' (منه ' + fmtMoney(m.leftover / 100) + ' رصيد دائن للمورد)',' (' + fmtMoney(m.leftover / 100) + ' stays as supplier credit)');}
+else if (m.type==='reversal') {
+const tg=byId[m.target];delta=tg?-effect(tg):0;
+typeLabel=t('عكس حركة','Reversal') + (tg?' — ' + (tg.type==='payment'?t('سداد','payment'):tg.type==='credit'?t('مرتجع','return'):t('فاتورة','invoice')) + ' ' + (tg.ref||tg.id):'');
+if (delta >0) inCol=fmtMoney(delta);else if (delta < 0) outCol=fmtMoney(-delta);
 }
-running +=delta;
+running=Math.round((running + delta) * 100) / 100;lastRun=running;
 return `
-              <tr>
+              <tr data-nsa-stmt-row>
                 <td>${esc(fmtDate(m.at))}</td>
-                <td>${esc(typeLabel)}</td>
+                <td>${esc(typeLabel)}${esc(note)}</td>
                 <td>${esc(m.ref||m.id)}</td>
-                <td>${m.type==='invoice'?esc(fmtMoney(amt)):'—'}</td>
-                <td>${m.type==='payment'||m.type==='credit'?esc(fmtMoney(amt)):'—'}</td>
-                <td>${esc(fmtMoney(Math.max(0,running)))}</td>
+                <td>${esc(inCol)}</td>
+                <td>${esc(outCol)}</td>
+                <td data-nsa-run="${running}">${esc(fmtMoney(running))}</td>
               </tr>
             `;
 })
 .join('')
 :`<tr><td colspan="6" style="text-align:center;color:#aab1bb">${esc(t('مفيش حركات متسجلة للمورد ده لسه.','No transactions yet for this supplier.'))}</td></tr>`;
+const stmtOk=Math.abs(lastRun - bal) < 0.005||!moves.length;
 const tableHtml=`
       <table>
         <thead>
@@ -780,6 +789,7 @@ bodyHtml:`
           <div class="nsa-aging-card"><span>${esc(t('متأخر +60 يوم','60+ Days'))}</span><strong>${esc(fmtMoney(aging.d61_plus))}</strong></div>
         </div>
         ${tableHtml}
+        <p class="nsa-muted" data-nsa-stmt-sum data-nsa-stmt-ok="${stmtOk?1:0}">${esc(t('آخر رصيد في الكشف','Last balance in the statement'))} ${esc(fmtMoney(lastRun))} ${stmtOk?'= ' + esc(t('الرصيد الحالي','Current Balance')):'≠ ' + esc(t('الرصيد الحالي (راجع الحركات)','Current Balance (check the movements)'))} ${esc(fmtMoney(bal))}</p>
         <div class="nsa-dialog-foot">
           <button type="button" class="btn btn-secondary" data-nsa-close>${esc(t('إغلاق','Close'))}</button>
           <button type="button" class="btn btn-primary" data-nsa-print>${esc(t('طباعة كشف الحساب','Print Statement'))}</button>
@@ -1117,6 +1127,46 @@ submitBtn.disabled=false;
 }
 });
 }
+function openCancelExpenseDialog(expense) {
+const acct=getAcct(),provider=getProvider();
+if (!acct) return;
+const catText=CAT_LABELS[expense.category]?CAT_LABELS[expense.category]():expense.category;
+const wasPaid=expense.status==='paid',cashId=wasPaid?expCashMap()[expense.id]:null;
+openDialog({
+title:t('إلغاء المصروف؟','Cancel this expense?'),
+bodyHtml:`
+        <p style="margin:0 0 8px;line-height:1.7">${esc(t('هتلغي مصروف ','You are cancelling the expense '))}<b>${esc(fmtMoney(expense.amount))}</b> — <b>${esc(catText)}</b> (${esc(expense.document)}) ${esc(t('بتاريخ ','of '))}${esc(fmtDate(expense.at))}.</p>
+        <p class="nsa-muted" style="margin:0 0 12px">${esc(wasPaid?t('اتصرف من الدرج — الفلوس هترجع للدرج، وتقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.','It was paid from the drawer — the money goes back to the drawer; you can undo (Ctrl+Z) for 30 minutes.'):t('مفيش فلوس اتصرفت منه. تقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.','No money was paid out for it. You can undo (Ctrl+Z) for 30 minutes.'))}</p>
+        <div class="nsa-dialog-foot">
+          <button type="button" class="btn btn-secondary" data-nsa-close>${esc(t('رجوع','Back'))}</button>
+          <button type="button" class="btn btn-danger" data-nsa-cancel-yes>${esc(t('إلغاء المصروف','Cancel expense'))}</button>
+        </div>`,
+onMount:(dlg,close)=>{
+const back=dlg.querySelector('.nsa-dialog-foot [data-nsa-close]');if (back) back.focus();
+dlg.querySelector('[data-nsa-cancel-yes]').addEventListener('click',()=>{
+try {
+acct.voidExpense(expense.id,t('إلغاء من شاشة الحسابات','Cancelled from the accounts screen'));
+if (wasPaid&&cashId) cashRemove(cashId);
+} catch (err) {showDialogErr(dlg,errMsg(err));return;}
+if (wasPaid) expCashSet(expense.id,null);
+close();renderSection();
+const U=accUndo();
+if (U) {
+U.log('expcancel',{item:t('إلغاء مصروف: ','Expense cancelled: ') + catText + ' (' + expense.document + ')',amount:expense.amount});
+U.push({
+text:t('اتلغى مصروف ','Cancelled expense ') + fmtMoney(expense.amount) + ' — ' + catText + ' (' + expense.document + ')' + (wasPaid?t(' — الفلوس رجعت للدرج',' — the money is back in the drawer'):''),
+undo:()=>{
+acct.restoreExpense(expense.id);
+if (wasPaid&&provider&&typeof provider.cashOut==='function') {window.novaCashOut&&(window.novaCashOut.lastId=null);provider.cashOut(expense.amount,t('مصروف: ','Expense: ') + catText + ' (' + expense.document + ')','expense');expCashSet(expense.id,cashLast());}
+renderSection();
+return {text:t('اتراجع عن إلغاء المصروف ','Undone: cancelled expense ') + fmtMoney(expense.amount) + ' (' + catText + ')',log:{kind:'expcancelundo',item:t('تراجع عن إلغاء مصروف: ','Undo expense cancellation: ') + catText + ' (' + expense.document + ')',amount:expense.amount}};
+}
+});
+}
+});
+}
+});
+}
 function handlePayExpense(expense,opts) {
 const acct=getAcct();
 const provider=getProvider();
@@ -1138,6 +1188,7 @@ const catText=CAT_LABELS[expense.category]?CAT_LABELS[expense.category]():expens
 window.novaCashOut&&(window.novaCashOut.lastId=null);
 provider.cashOut(expense.amount,t('مصروف: ','Expense: ') + catText + ' (' + expense.document + ')','expense');
 const cashId=cashLast(),fresh=!!(opts&&opts.fresh);
+expCashSet(expense.id,cashId);
 state.flash=null;
 const U=accUndo();
 if (U) {
@@ -1250,19 +1301,25 @@ const rows=filtered
 const catText=CAT_LABELS[x.category]?CAT_LABELS[x.category]():x.category;
 const stText=STATUS_LABELS[x.status]?STATUS_LABELS[x.status]():x.status;
 let actions='<span class="nsa-muted">—</span>';
+const cancelBtn=`<button type="button" class="btn btn-secondary" data-nsa-act="cancelexp" data-eid="${esc(x.id)}">${esc(t('إلغاء المصروف','Cancel expense'))}</button>`;
+const canCancel=x.status==='draft'||x.status==='approved'||(x.status==='paid'&&!!expCashMap()[x.id]);
 if (x.status==='draft') {
 actions=`
             <div class="nsa-actions">
               <button type="button" class="btn btn-secondary" data-nsa-act="approve" data-eid="${esc(x.id)}">${esc(t('اعتماد','Approve'))}</button>
               <button type="button" class="btn btn-danger" data-nsa-act="reject" data-eid="${esc(x.id)}">${esc(t('رفض','Reject'))}</button>
+              ${cancelBtn}
             </div>
           `;
 } else if (x.status==='approved') {
 actions=`
             <div class="nsa-actions">
               <button type="button" class="btn btn-secondary" data-nsa-act="payexp" data-eid="${esc(x.id)}">${esc(t('صرف من الدرج','Pay from Drawer'))}</button>
+              ${cancelBtn}
             </div>
           `;
+} else if (canCancel) {
+actions=`<div class="nsa-actions">${cancelBtn}</div>`;
 }
 return `
           <tr>
@@ -1363,8 +1420,10 @@ const isT=(x)=>/test|تجريب|[اإأآ]ختبار/i.test(x.name),showT=localS
 const tot=(a,L)=>Math.round(L.reduce((q,x)=>q + a.balance(String(x.id)),0) * 100) / 100,allTot=tot(acct,suppliers),visTot=tot(tv?tv.acct:acct,suppliers.filter((x)=>!isT(x)));
 const exclAmt=Math.round((allTot - visTot) * 100) / 100;
 const cd=tl.map((x)=>esc(x.name)).concat(tv?tv.codes.map(esc):[]),tcodes=cd.slice(0,12).join('، ') + (cd.length >12?' +' + (cd.length - 12):''),tn=(showT?tl.length:nh) + (tv?tv.n:0),tb=(v)=>`<button type="button" class="btn btn-secondary" data-nsa-showtest="${v}">${v?t('إظهار الاختبار','Show test'):t('إخفاء الاختبار','Hide test')}</button>`,tw=t('مورد/فاتورة اختبار','test suppliers/invoices');
-const ti=tv?tv.n:0,ts=tl.length,regN=suppliers.length,shN=showT?regN:regN - ts,detail=ts||ti?' — <span data-nsa-testdetail>' + t('التفصيل: ','Breakdown: ') + (showT?t('الموردين المعروضين ' + shN + ' (منهم ' + ts + ' اختبار)',shN + ' suppliers shown (' + ts + ' of them test)'):t('السجل ' + regN + ' مورد − ' + ts + ' اختبار مستبعد = ' + shN + ' معروض',regN + ' in the register − ' + ts + ' hidden test = ' + shN + ' shown')) + t(' · ' + ti + ' فاتورة اختبار ' + (showT?'ظاهرة':'مستبعدة') + ' داخل موردين حقيقيين',' · ' + ti + ' test invoice(s) ' + (showT?'shown':'hidden') + ' inside real suppliers') + '</span>':'';
-const bodyHtml=(showT?`<p class="nsa-muted" data-nsa-testline data-nsa-testline-on>✓ ${t('الاختبار ظاهر دلوقتي','Test records are shown')} — ${tn?tn + ' ' + tw + ': <b dir="ltr">' + tcodes + '</b> (' + t('الإجمالي الظاهر','shown total') + ' ' + esc(fmtMoney(allTot)) + ' ' + t('منه اختبار','of which test') + ' ' + esc(fmtMoney(exclAmt)) + ' — ' + t('من غيره','without it') + ' ' + esc(fmtMoney(visTot)) + ')' + detail:t('مفيش سجلات اختبار','no test records')} ${tb(0)}</p>`:tn?`<p class="nsa-muted" data-nsa-testline>⚠ ${tn} ${tw} ${t('مستبعد','hidden')}: <b dir="ltr">${tcodes}</b> (${t('الإجمالي كله','all')} ${esc(fmtMoney(allTot))} − ${t('الاختبار المستبعد','hidden test')} ${esc(fmtMoney(exclAmt))} = ${t('الظاهر','shown')} ${esc(fmtMoney(visTot))})${detail} — ${t('الأرصدة والإجماليات من غيرهم','balances and totals exclude them')} ${tb(1)}</p>`:'') + renderSuppliersTab(hv?hv.acct:acct,sh);
+const ti=tv?tv.n:0,ts=tl.length,regN=suppliers.length,shN=showT?regN:regN - ts;
+const invTxt=ti?t(' · ' + ti + ' فاتورة اختبار ' + (showT?'ظاهرة':'مستبعدة') + ' داخل موردين حقيقيين',' · ' + ti + ' test invoice(s) ' + (showT?'shown':'hidden') + ' inside real suppliers'):'';
+const namesHtml=cd.length?` <details class="nsa-testnames" data-nsa-testnames><summary>${t('أسماء الاختبار','Test names')} (${cd.length})</summary><b dir="ltr">${tcodes}</b></details>`:'';
+const bodyHtml=(showT?`<p class="nsa-muted" data-nsa-testline data-nsa-testline-on>✓ ${t('الاختبار ظاهر','Test records are shown')}: <span data-nsa-testdetail>${tn?shN + t(' معروض من ' + regN + ' — منهم ' + ts + ' اختبار',' shown of ' + regN + ' — ' + ts + ' of them test') + invTxt:t('مفيش سجلات اختبار','no test records')}</span>${tn?' (' + t('الإجمالي الظاهر','shown total') + ' ' + esc(fmtMoney(allTot)) + ' ' + t('منه اختبار','of which test') + ' ' + esc(fmtMoney(exclAmt)) + ' — ' + t('من غيره','without it') + ' ' + esc(fmtMoney(visTot)) + ')':''}${namesHtml} ${tb(0)}</p>`:tn?`<p class="nsa-muted" data-nsa-testline>⚠ <span data-nsa-testdetail>${shN + t(' معروض من ' + regN + ' — ' + ts + ' اختبار مستبعد',' shown of ' + regN + ' — ' + ts + ' hidden test') + invTxt}</span> (${t('الإجمالي كله','all')} ${esc(fmtMoney(allTot))} − ${t('الاختبار المستبعد','hidden test')} ${esc(fmtMoney(exclAmt))} = ${t('الظاهر','shown')} ${esc(fmtMoney(visTot))}) — ${t('الأرصدة والإجماليات من غيرهم','balances and totals exclude them')}${namesHtml} ${tb(1)}</p>`:'') + renderSuppliersTab(hv?hv.acct:acct,sh);
 section.innerHTML=`
       <div class="nsa-header">
         <h2 class="nsa-title">${esc(t('حسابات الموردين','Supplier Accounts'))}</h2>
@@ -1484,6 +1543,7 @@ if (!exp) return;
 if (act==='approve') openDecideExpenseDialog(exp,true);
 else if (act==='reject') openDecideExpenseDialog(exp,false);
 else if (act==='payexp') handlePayExpense(exp);
+else if (act==='cancelexp') openCancelExpenseDialog(exp);
 }
 });
 }

@@ -169,7 +169,13 @@
       var s = load(), x = find(s.expenses, str(id, 'missing-key')); if (!x) fail('unknown-expense');
       if (x.status === 'voided') return;
       if (x.status === 'rejected') fail('not-draft');
-      x.status = 'voided'; x.voidedAt = now(); x.voidReason = String(reason || '').slice(0, 200); save(s);
+      x.voidedFrom = x.status; x.status = 'voided'; x.voidedAt = now(); x.voidReason = String(reason || '').slice(0, 200); save(s);
+    }
+    /* R123: «تراجع» on a cancelled expense — it comes back in the state it was cancelled from */
+    function restoreExpense(id) {
+      var s = load(), x = find(s.expenses, str(id, 'missing-key')); if (!x) fail('unknown-expense');
+      if (x.status !== 'voided') return;
+      x.status = x.voidedFrom || 'draft'; delete x.voidedFrom; delete x.voidedAt; delete x.voidReason; save(s);
     }
     function unpayExpense(id) {
       var s = load(), x = find(s.expenses, str(id, 'missing-key')); if (!x) fail('unknown-expense');
@@ -216,7 +222,7 @@
 
     return { setSupplier: setSupplier, addInvoice: addInvoice, pay: pay, credit: credit, creditBalance: creditBalance, reverse: reverse, balance: balance, aging: aging,
       discountsAvailable: discountsAvailable, addExpense: addExpense, addQuickExpense: addQuickExpense, QUICK_MAX: QUICK_MAX_CENTS / 100, approveExpense: approveExpense, rejectExpense: rejectExpense,
-      payExpense: payExpense, voidExpense: voidExpense, unpayExpense: unpayExpense, expenses: expenses, addBankEntry: addBankEntry, reconcile: reconcile };
+      payExpense: payExpense, voidExpense: voidExpense, restoreExpense: restoreExpense, unpayExpense: unpayExpense, expenses: expenses, addBankEntry: addBankEntry, reconcile: reconcile };
   }
 
   var api = { createSupplierAccounts: createSupplierAccounts };

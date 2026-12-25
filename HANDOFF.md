@@ -2219,3 +2219,15 @@ NOT tested: Nova's real data, touch hardware, dark/English themes, other widths,
 4. Supplier test line states the arithmetic: «السجل N مورد − T اختبار مستبعد = S معروض · I فاتورة اختبار …»; counter equals S.
 5. Expenses last-row acceptance (15 expenses, with undo toast) at 1366/1920.
 Tests: owner-r122-accounts.mjs 37/37 at 1366 and 1920; R121 30, R120 41, R119 30, R118 29 pass; size ratchet PASS (+4.02% / +4.29%). NOT tested: Nova's real data, touch, dark/English themes, other widths, printing, comprehensive pass.
+
+## OWNER-R123 (2026-12-25) — Accounts screen, 9 items after Nova's 8.6 on fb122r1218 (preview fb123r1218, branch claude/amazing-babbage-9yfcu3, NOT merged)
+1. Accounts/customers pages end 66px above the screen bottom: that strip holds the approval chip (left), the build stamp (centre, hidden while a toast is up) and the undo toast (right of the chip, ≤2 lines). Measured before (fb122): toast covered 4/7/10 cells of customers/expenses/suppliers; after: 0 at top/middle/end, «تراجع» still hit-testable.
+2. Esc / close returns the keyboard to the exact opener (supplier windows → that row's button; «المزيد» items → that row's «المزيد»; customers pay → row «سداد»); 20 windows swept.
+3. Customer-import preview marks rows whose normalised mobile already exists (owner name + line) and repeats inside the file; explicit choice: link to the existing customer (default) or skip.
+4. Undo history 8 → 100 actions; reaching its end is announced (how many undone, how many older are out of reach and why). Expense rows got «إلغاء المصروف» (confirmation + undo, paid ones return the money to the drawer); any customer without balance/moves/invoices can be removed from «تفاصيل» (same confirmation + undo).
+5. Quick-register on the sale screen shows the owner + «استخدم العميل الموجود» while typing in a fixed-height box (0px motion).
+6. Supplier line opens with «N معروض من M — K اختبار مستبعد»; test names behind a closed disclosure.
+7. Supplier statement: reversals give back what their target took; last row = header balance (supplier-accounts.js gains restoreExpense; voidExpense keeps voidedFrom).
+8. Accounts approval: in the last 2 minutes the chip turns amber («هيخلص بعد … / جدّد»), one press renews 10 min for the same approver without touching an open window; expiry with a window open already asked above it.
+9. Customers entry: sampled every frame, no scroll, header/search/first row together; build stamp is bottom-centre on every screen.
+Tests: owner-r123-accounts.mjs 70/70 at 1366 and 1920 locally; R122 37, R121 30, R120 41, R119 30, R118 29 pass; size ratchet PASS (+4.02% / +4.58%). NOT tested: Nova's real data, touch, dark/English themes, other widths, printing, comprehensive pass; stock page list bottom row sits under the centred stamp.

@@ -38,7 +38,8 @@ function money(v) {
 }
 
 /* text -> { rows:[{line,name,phone,balance,limit}], issues:[{line,message}], total, columns } */
-export function parseCustomers(text) {
+/* R123: `known` (optional Map canonKey -> existing customer) lets the preview say which rows carry a mobile the app already has */
+export function parseCustomers(text, known) {
   const lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/);
   const first = lines.findIndex((l) => l.trim());
   const rows = [], issues = [];
@@ -59,24 +60,27 @@ export function parseCustomers(text) {
     if (!name) { bad('NAME_MISSING'); continue; }
     if (name.length > 80) { bad('NAME_TOO_LONG'); continue; }
     if (phone.length < 9 || phone.length > 15) { bad('PHONE_INVALID'); continue; }
-    if (seen.has(canonKey(phone))) { bad('PHONE_DUPLICATE:' + seen.get(canonKey(phone))); continue; }
+    if (seen.has(canonKey(phone))) { bad('PHONE_DUPLICATE:' + seen.get(canonKey(phone)).line + '|' + seen.get(canonKey(phone)).name); continue; }
     if (Number.isNaN(balance)) { bad('BALANCE_INVALID'); continue; }
     if (balance != null && balance < 0) { bad('BALANCE_NEGATIVE'); continue; }
     if (Number.isNaN(limit) || (limit != null && limit < 0)) { bad('LIMIT_INVALID'); continue; }
-    seen.set(canonKey(phone), line);
-    rows.push({ line, name, phone, balance: balance || 0, limit });
+    seen.set(canonKey(phone), { line, name });
+    const own = known && known.get ? known.get(canonKey(phone)) : null;
+    rows.push({ line, name, phone, balance: balance || 0, limit, existing: own ? { name: String(own.name || ''), id: String(own.id) } : null });
   }
   const total = Math.round(rows.reduce((t, r) => t + r.balance, 0) * 100) / 100;
   return { rows, issues, total, columns: col };
 }
 
 /* rows + deps { customers: [], persist(list), ledger } -> summary. Safe to run twice. */
+/* d.existing: 'link' (default — the balance is recorded on the customer who already owns the mobile) or 'skip' (a row whose mobile is already here is left out completely) */
 export function applyCustomers(rows, d) {
-  const out = { added: 0, existing: 0, openings: 0, openingTotal: 0, openingSkipped: 0, limits: 0, failed: [] };
+  const out = { added: 0, existing: 0, skipped: 0, openings: 0, openingTotal: 0, openingSkipped: 0, limits: 0, failed: [] };
   const byPhone = new Map(d.customers.filter((c) => c && c.phone).map((c) => [canonKey(c.phone), c]));
   const added = [];
   for (const r of rows) {
     let c = byPhone.get(canonKey(r.phone));
+    if (c && d.existing === 'skip') { out.skipped++; continue; }
     if (c) out.existing++;
     else {
       c = { id: 'DEMO-imp-' + r.phone, name: r.name, phone: r.phone, tier: 'جديد', points: 0, visits: 0, pastInvoices: [], source: 'import' };
@@ -103,12 +107,12 @@ export const templateCsv = (en = false) => '﻿' + (en ? 'name,mobile,balance,cr
 /* ---------- screen ---------- */
 const AR = {
   NEED_NAME_AND_PHONE: 'الملف لازم يكون فيه عمود للاسم وعمود للموبايل في أول سطر.', NAME_MISSING: 'الاسم فاضي', NAME_TOO_LONG: 'الاسم أطول من 80 حرف',
-  PHONE_INVALID: 'الموبايل لازم يكون من 9 لـ 15 رقم', PHONE_DUPLICATE: 'نفس الموبايل متكرر في سطر', BALANCE_INVALID: 'الرصيد مش رقم', BALANCE_NEGATIVE: 'رصيد بالسالب (العميل ليه فلوس) مش مدعوم في الاستيراد',
+  PHONE_INVALID: 'الموبايل لازم يكون من 9 لـ 15 رقم', PHONE_DUPLICATE: 'نفس الموبايل (بعد توحيد الشكل) متكرر داخل الملف نفسه، أول مرة في سطر', BALANCE_INVALID: 'الرصيد مش رقم', BALANCE_NEGATIVE: 'رصيد بالسالب (العميل ليه فلوس) مش مدعوم في الاستيراد',
   LIMIT_INVALID: 'حد الآجل مش رقم صحيح',
 };
 const EN = {
   NEED_NAME_AND_PHONE: 'The first line needs a name column and a mobile column.', NAME_MISSING: 'Name is empty', NAME_TOO_LONG: 'Name is longer than 80 characters',
-  PHONE_INVALID: 'Mobile must be 9 to 15 digits', PHONE_DUPLICATE: 'Same mobile repeated on line', BALANCE_INVALID: 'Balance is not a number', BALANCE_NEGATIVE: 'Negative balance (store owes the customer) is not supported',
+  PHONE_INVALID: 'Mobile must be 9 to 15 digits', PHONE_DUPLICATE: 'Same mobile (after normalising) is repeated inside the file, first on line', BALANCE_INVALID: 'Balance is not a number', BALANCE_NEGATIVE: 'Negative balance (store owes the customer) is not supported',
   LIMIT_INVALID: 'Credit limit is not a valid number',
 };
 
@@ -116,7 +120,8 @@ export function open(w, opener) {
   const doc = w.document, en = w.localStorage.getItem('nova-rx-language') === 'en', tr = (a, e) => (en ? e : a);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (n) => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + tr(' ج.م', ' EGP');
-  const msg = (code) => { const [k, ln] = String(code).split(':'); return ((en ? EN : AR)[k] || code) + (ln ? ' ' + ln : ''); };
+  const msg = (code) => { const [k, ln] = String(code).split(':'); const [n, who] = String(ln || '').split('|'); return ((en ? EN : AR)[k] || code) + (n ? ' ' + n : '') + (who ? ' (' + who + ')' : ''); };
+  const known = () => { const m = new Map(); for (const c of (w.NOVA_DEMO && w.NOVA_DEMO.customers) || []) if (c && c.phone) { const k = canonKey(c.phone); if (k && !m.has(k)) m.set(k, c); } return m; };
   doc.getElementById('novaCustImpModal')?.remove();
   const INP = 'background:#0b0e11;color:#e8eef3;border:1px solid #2a3139;border-radius:8px';
   const ov = doc.createElement('div');
@@ -148,12 +153,12 @@ export function open(w, opener) {
   ov.addEventListener('mousedown', (e) => { if (e.target === ov) close(); });
   const refresh = () => {
     state.textContent = '';
-    model = parseCustomers(txt.value);
-    const r = model.rows;
+    model = parseCustomers(txt.value, known());
+    const r = model.rows, ex = r.filter((x) => x.existing);
     prev.innerHTML = r.length ? '<p style="margin:0 0 6px"><b>' + r.length + '</b> ' + tr('عميل', 'customers') + ' · ' + tr('إجمالي الديون', 'total owed') + ' <b dir="ltr">' + fmt(model.total) + '</b></p>'
       + '<table class="nova-table" style="width:100%"><thead><tr><th>' + tr('الاسم', 'Name') + '</th><th>' + tr('الموبايل', 'Mobile') + '</th><th>' + tr('الرصيد', 'Balance') + '</th><th>' + tr('حد الآجل', 'Limit') + '</th></tr></thead><tbody>'
       + r.slice(0, 8).map((x) => '<tr><td>' + esc(x.name) + '</td><td dir="ltr" class="nova-num">' + esc(x.phone) + '</td><td dir="ltr" class="nova-num">' + fmt(x.balance) + '</td><td dir="ltr" class="nova-num">' + (x.limit == null ? '—' : fmt(x.limit)) + '</td></tr>').join('')
-      + '</tbody></table>' + (r.length > 8 ? '<p style="margin:4px 0 0;opacity:.75">' + tr('و ', 'and ') + (r.length - 8) + tr(' عميل كمان', ' more') + '</p>' : '') : '';
+      + '</tbody></table>' + (ex.length ? '<div id="novaCiExisting" role="alert" style="margin:8px 0;padding:10px 12px;border:1.5px solid #d9a441;border-radius:10px;background:#fff1d6;color:#5f3500"><b>' + ex.length + tr(' صف رقمه موجود أصلًا عندنا (بعد توحيد شكل الرقم):', ' row(s) carry a mobile that is already saved (after normalising):') + '</b><ul style="margin:6px 0">' + ex.slice(0, 6).map((x) => '<li>' + tr('سطر ', 'Line ') + x.line + ' — <span dir="ltr">' + esc(x.phone) + '</span> ' + tr('مسجّل باسم ', 'belongs to ') + '<b>' + esc(x.existing.name) + '</b>' + (fold(x.existing.name) !== fold(x.name) ? ' (' + tr('الاسم في الملف: ', 'name in the file: ') + esc(x.name) + ')' : '') + '</li>').join('') + (ex.length > 6 ? '<li>' + tr('و ', 'and ') + (ex.length - 6) + tr(' كمان', ' more') + '</li>' : '') + '</ul><label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="radio" name="novaCiMode" value="link" checked> ' + tr('اربطهم بالعميل الموجود (يتسجّل الرصيد على صاحب الرقم، ومفيش عميل مكرر)', 'Link them to the existing customer (the balance goes on the owner of the mobile; no duplicate customer)') + '</label><label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="radio" name="novaCiMode" value="skip"> ' + tr('تخطّاهم (مفيش حاجة تتغيّر ليهم)', 'Skip them (nothing changes for them)') + '</label></div>' : '') + (r.length > 8 ? '<p style="margin:4px 0 0;opacity:.75">' + tr('و ', 'and ') + (r.length - 8) + tr(' عميل كمان', ' more') + '</p>' : '') : '';
     err.innerHTML = model.issues.length ? (r.length ? '<b>' + tr('الصفوف دي هتتخطى، والباقي هيدخل:', 'These rows will be skipped; the rest go in:') + '</b>' : '') + '<ul class="nova-imp-errs">' + model.issues.slice(0, 12).map((x) => '<li>' + tr('سطر ', 'Line ') + x.line + (x.name ? ' (' + esc(x.name) + ')' : '') + ': ' + esc(msg(x.message)) + '</li>').join('') + '</ul>' : '';
     ok.disabled = !r.length;
   };
@@ -177,11 +182,11 @@ export function open(w, opener) {
     let s;
     try {
       s = applyCustomers(model.rows, {
-        customers: D.customers, ledger: w.NovaCredit.createCreditLedger(w.localStorage, 'nova.credit'),
+        existing: (q('input[name=novaCiMode]:checked') || {}).value === 'skip' ? 'skip' : 'link', customers: D.customers, ledger: w.NovaCredit.createCreditLedger(w.localStorage, 'nova.credit'),
         persist: (list) => w.localStorage.setItem('nova-rx-demo-customers-v1', JSON.stringify(list.filter((x) => String(x.id).startsWith('DEMO-')))),
       });
     } catch (x) { err.textContent = tr('تعذر الحفظ على الجهاز؛ لم يكتمل الاستيراد.', 'Could not save on this device; the import did not finish.'); ok.disabled = false; return; }
-    state.innerHTML = '<b>' + tr('تم.', 'Done.') + '</b> ' + tr('عملاء جداد: ', 'New customers: ') + s.added + ' · ' + tr('موجودين قبل كده: ', 'Already here: ') + s.existing + ' · '
+    state.innerHTML = '<b>' + tr('تم.', 'Done.') + '</b> ' + tr('عملاء جداد: ', 'New customers: ') + s.added + ' · ' + tr('موجودين قبل كده: ', 'Already here: ') + s.existing + (s.skipped ? ' · ' + tr('اتخطّوا: ', 'Skipped: ') + s.skipped : '') + ' · '
       + tr('ديون اتسجلت: ', 'Balances recorded: ') + s.openings + ' (' + '<span dir="ltr">' + fmt(s.openingTotal) + '</span>)'
       + (s.openingSkipped ? ' · ' + tr('رصيدهم متسجل قبل كده: ', 'Balance already recorded: ') + s.openingSkipped : '')
       + (s.failed.length ? '<br>' + tr('ما اتسجلش: ', 'Not recorded: ') + s.failed.map((f) => esc(f.name || f.line)).join('، ') : '');

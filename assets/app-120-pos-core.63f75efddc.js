@@ -1248,7 +1248,7 @@ ov.innerHTML=`<form id="novaQuickRegForm" novalidate style="width:min(400px,100%
           <input id="novaQrName" autocomplete="off" dir="auto" style="${inp}" value="${escH(name0)}" placeholder="${en?"Customer name":"اسم العميل"}">
           <label for="novaQrLimit" style="font-size:13px;color:#aab1bb">${en?"Credit limit, EGP (optional)":"حد الائتمان بالجنيه (اختياري)"}</label>
           <input id="novaQrLimit" type="number" min="0" step="0.01" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="${en?"Default 0 — any limit needs owner approval":"الافتراضي صفر — أي حد ائتمان باعتماد صاحب"}" style="${inp};text-align:left">
-          <div id="novaQrErr" role="alert" style="color:#ff8a8f;min-height:18px;font-size:13px"></div>
+          <div id="novaQrErr" role="alert" style="color:#ff8a8f;height:96px;box-sizing:border-box;overflow:hidden;font-size:13px;display:flex;flex-direction:column;align-items:flex-start;gap:6px"></div>
           <div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary" style="min-height:44px;flex:1">${en?"Save and attach":"حفظ وربط بالفاتورة"}</button><button type="button" class="btn btn-secondary" id="novaQrCancel" style="min-height:44px">${en?"Cancel":"إلغاء"}</button></div>
         </form>`;
 document.body.appendChild(ov);
@@ -1264,7 +1264,14 @@ else if (/^F\d+$/.test(e.key)) {e.preventDefault();e.stopPropagation();}
 document.addEventListener("keydown",onKey,true);
 ov.addEventListener("mousedown",e=>{if (e.target===ov) close();});
 ov.querySelector("#novaQrCancel").addEventListener("click",close);
-ph.addEventListener("input",()=>{const k=custPh(ph.value);const hit=k.length >=9?DEMO_CUSTOMERS.find(c=>custPh(c.phone)===k):null;if (hit) err.textContent=(en?"This mobile is already saved for: ":"الموبايل ده متسجل باسم: ") + hit.name;else if (err.textContent&&!err.querySelector("button")&&/^(الموبايل ده متسجل|This mobile is already)/.test(err.textContent)) err.textContent="";});
+const useExisting=hit=>{close();attachCustomer(hit);setSearchMode("PRODUCT");showToast((en?"Existing customer attached: ":"اتربط العميل الموجود: ") + hit.name);};
+const setErr=(msg,hit)=>{
+err.textContent="";err.dataset.dup=hit?"1":"";
+const sp=document.createElement("span");sp.id="novaQrMsg";sp.textContent=msg;err.appendChild(sp);
+if (hit) {const ub=document.createElement("button");ub.type="button";ub.id="novaQrUse";ub.className="btn btn-secondary";ub.style.cssText="min-height:44px;flex:none";ub.textContent=en?"Use the existing customer":"استخدم العميل الموجود";ub.onclick=()=>useExisting(hit);err.appendChild(ub);}
+};
+ph.addEventListener("input",()=>{const k=custPh(ph.value);const hit=k.length >=9?DEMO_CUSTOMERS.find(c=>custPh(c.phone)===k):null;if (hit) setErr((en?"This mobile is already saved for: ":"الموبايل ده متسجل باسم: ") + hit.name,hit);else if (err.dataset.dup==="1") {err.textContent="";err.dataset.dup="";}});
+if (phone) ph.dispatchEvent(new Event("input"));
 form.addEventListener("submit",e=>{
 e.preventDefault();
 const p=custPhoneDigits(ph.value),name=nm.value.trim();
@@ -1273,7 +1280,7 @@ if (!name) {err.textContent=en?"Type the customer's name.":"اكتب اسم ال
 const lmv=ov.querySelector("#novaQrLimit").value.trim();
 if (lmv!==""&&!(Number(lmv) >=0)) {err.textContent=en?"Credit limit must be 0 or more.":"حد الائتمان لازم يكون صفر أو أكتر.";ov.querySelector("#novaQrLimit").focus();return;}
 let customer=DEMO_CUSTOMERS.find(c=>custPh(c.phone)===custPh(p));
-if (customer&&custNm(customer.name)!==custNm(name)) {err.textContent=(en?"This mobile is already saved for: ":"الموبايل ده متسجل باسم: ") + customer.name;const ub=document.createElement("button");ub.type="button";ub.id="novaQrUse";ub.className="btn btn-secondary";ub.textContent=en?"Use the existing customer":"استخدم العميل الموجود";ub.onclick=()=>{close();attachCustomer(customer);setSearchMode("PRODUCT");showToast((en?"Existing customer attached: ":"اتربط العميل الموجود: ") + customer.name);};err.appendChild(ub);ph.focus();return;}
+if (customer&&custNm(customer.name)!==custNm(name)) {setErr((en?"This mobile is already saved for: ":"الموبايل ده متسجل باسم: ") + customer.name,customer);ph.focus();return;}
 if (!customer) {
 customer={id:"DEMO-" + Date.now() + "-" + Math.random().toString(36).slice(2,6),name,phone:p,tier:"جديد",points:0,visits:0,pastInvoices:[]};
 DEMO_CUSTOMERS.push(customer);

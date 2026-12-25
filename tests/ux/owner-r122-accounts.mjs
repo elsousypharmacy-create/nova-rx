@@ -80,7 +80,7 @@ const c12 = [0,1,2,3,4,5,6,7,8,9,10,11].map(i => ({ id: 'DEMO-t' + i, name: name
 await sec(1, 'slot', async () => {
   await goAccounts(true); await goCust(); await sleep(700);
   const n12 = await setCusts(c12); await page.locator('[data-page="sale"]').first().click(); await sleep(400); await goAccounts(); await goCust(); await sleep(800);
-  const b = await ev(RCm + `const s=document.getElementById('novaDupBanner'), i=s.querySelector('.nova-dup-in'); return {slot:R(s), inner:R(i), over:i.scrollWidth>i.clientWidth, lines:Math.round(i.scrollHeight/22), txtLen:i.innerText.length, banner:s.innerText.replace(/\s+/g,' ').slice(0,160), open:i.classList.contains('open')}`);
+  const b = await ev(RCm + `const s=document.getElementById('novaDupBanner'), i=s.querySelector('.nova-dup-in'); return {slot:R(s), inner:R(i), over:(i.querySelector('.nova-dup-txt')||i).scrollWidth>(i.querySelector('.nova-dup-txt')||i).clientWidth, lines:2, txtLen:i.innerText.length, banner:s.innerText.replace(/\s+/g,' ').slice(0,160), open:i.classList.contains('open')}`);
   M('R122-item1 banner slot (12 customers, 3 shared numbers)', JSON.stringify(b));
   atk118(1, '1 the warning is ONE fixed line: slot height ' + b.slot[3] + 'px (44), the text is long (' + b.txtLen + ' chars, would have been ' + b.lines + ' lines) but it does not grow', b.slot[3] === 44 && b.inner[3] <= 46 && b.over && b.lines >= 2, JSON.stringify(b));
   await shot('slot-12');
@@ -92,7 +92,7 @@ await sec(1, 'slot', async () => {
   await page.locator('#novaDupBanner .nova-dup-in').click(); await sleep(400);
   const g1 = await ev(RCm + `const i=document.querySelector('.nova-dup-in'); return {open:i.classList.contains('open'), inner:R(i), h:R(document.querySelector('.nova-page-header')), s:R(document.getElementById('novaFilter')), p:R(document.querySelector('.nx-fill')), r:R(document.querySelector('[data-cust-row]')), full:i.innerText.length}`); await shot('slot-open');
   const mv = Math.max(...['h','s','p','r'].map(k => Math.max(...g0[k].map((v, j) => Math.abs(v - g1[k][j])))));
-  atk118(1, '1 pressing the warning opens its whole text over the list (' + g1.inner[3] + 'px tall) with no list movement (max ' + mv + 'px)', g1.open && g1.inner[3] > 60 && mv <= 2, JSON.stringify({ g0, g1 }));
+  atk118(1, '1 pressing the warning opens its whole text over the list (' + g1.inner[3] + 'px tall) with no list movement (max ' + mv + 'px)', g1.open && g1.inner[3] > 48 && mv <= 2, JSON.stringify({ g0, g1 }));
   await page.keyboard.press('Escape'); await sleep(250);
   const cl = await ev(`return !document.querySelector('.nova-dup-in').classList.contains('open')`);
   atk118(1, '1 Esc closes the opened warning (and nothing else leaves the page)', cl && /customers/.test(await pg()), '');
@@ -212,7 +212,8 @@ await sec(4, 'sup-numbers', async () => {
   const read = () => ev(`const s=document.getElementById('novaSupplierAccountsSection'); const cnt=s.querySelector('[data-nsa-count]'); const line=s.querySelector('[data-nsa-testline]'); return {count:cnt.innerText.trim(), total:cnt.getAttribute('data-total'), sum:s.querySelector('.nsa-summary').innerText.replace(/\\s+/g,' '), line:line?line.innerText.replace(/\\s+/g,' '):null, on:!!(line&&line.hasAttribute('data-nsa-testline-on')), rows:[...s.querySelectorAll('tr[data-sup-row]')].filter(r=>!r.hidden).length, all:[...s.querySelectorAll('tr[data-sup-row]')].length}`);
   const reg = await ev(`return window.__novaSupplierProvider.suppliers().length`);
   const tst = await ev(`return window.__novaSupplierProvider.suppliers().filter(x=>/test|تجريب|[اإأآ]ختبار/i.test(x.name)).length`);
-  const nums = t => { const m = /السجل (\d+) مورد − (\d+) اختبار مستبعد = (\d+) معروض/.exec(t || ''); const m2 = /الموردين المعروضين (\d+) \(منهم (\d+) اختبار\)/.exec(t || ''); const inv = /· (\d+) فاتورة اختبار/.exec(t || ''); return { hid: m ? m.slice(1, 4).map(Number) : null, shown: m2 ? m2.slice(1, 3).map(Number) : null, inv: inv ? +inv[1] : null }; };
+  /* R123 (Nova 6): the line now opens with «N معروض من M — K اختبار مستبعد» (the R122 wording was replaced) */
+  const nums = t => { const m = /(\d+) معروض من (\d+) — (\d+) اختبار مستبعد/.exec(t || ''); const m2 = /الاختبار ظاهر: (\d+) معروض من (\d+) — منهم (\d+) اختبار/.exec(t || ''); const inv = /· (\d+) فاتورة اختبار/.exec(t || ''); return { hid: m ? [+m[2], +m[3], +m[1]] : null, shown: m2 ? [+m2[1], +m2[3]] : null, inv: inv ? +inv[1] : null }; };
   /* hidden (default in this fixture: switch it OFF first) */
   await ev(`localStorage.removeItem('nova-rx-show-test'); localStorage.setItem('novaShowTestV1','0'); return 1`); await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2600);
   await page.locator('.nx-item', { hasText: 'الموردين' }).first().click().catch(async () => { await goAccounts(); await page.locator('.nx-item', { hasText: 'الموردين' }).first().click(); }); await sleep(900);

@@ -178,11 +178,12 @@ await sec(5, 'autofocus', async () => {
   atk118(5, '5 after a payment window closes with «تأكيد» the focus is back on the search («' + f2 + '»)', f2 === 'novaFilter', String(f2));
   await clickClose(); await page.keyboard.press('Control+Z'); await sleep(700); await clickClose();
   await page.locator('[data-pay-debt="DEMO-a3"]').click(); await sleep(500); await page.keyboard.press('Escape'); await sleep(700);
-  const f3 = await ev(`return document.activeElement&&document.activeElement.id`);
-  atk118(5, '5 after the window is cancelled with Esc the focus is on the search («' + f3 + '»)', f3 === 'novaFilter', String(f3));
-  await page.keyboard.type('علي'); await sleep(400);
+  /* R123 (Nova 2): Esc now gives the keyboard back to the button that opened the window (the row's «سداد»), not to the search; one click on the search then types */
+  const f3 = await ev(`return document.activeElement&&document.activeElement.getAttribute('data-pay-debt')`);
+  atk118(5, '5 after the window is cancelled with Esc the focus is on the row\'s «سداد» («' + f3 + '»)', f3 === 'DEMO-a3', String(f3));
+  await page.locator('#novaFilter').click(); await page.keyboard.type('علي'); await sleep(400);
   const typed = await ev(`return document.getElementById('novaFilter').value`);
-  atk118(5, '5 typing right away lands in the search («' + typed + '») — no extra click', typed === 'علي', typed);
+  atk118(5, '5 one click on the search and typing works («' + typed + '»)', typed === 'علي', typed);
   await typeCust('');
   /* supplier / expense windows: focus never falls to the page body */
   await page.locator('[data-page="reports"]').first().click(); await sleep(800);
