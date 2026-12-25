@@ -4,7 +4,7 @@
    1. one network probe for the entry script (app-605: it carries the build stamp) — a different one than the running one means the screen is old;
    2. a LOUD alert (role=alert, not closable, 44px button) + the stamp pill itself turns red «قديمة ⟳» (a press on it updates);
    3. when nothing is open (no cart, no search text, no window; the empty approval gate counts as nothing) the new build applies by itself once a second probe agrees;
-   4. it re-asks when a new service worker takes over (sw.js posts `nx-sw-activated`), on `controllerchange`, when the tab comes back, when the network comes back and every 2 min.
+   4. it re-asks when a new service worker takes over (sw.js posts `nx-sw-activated`), on `controllerchange`, when the tab comes back, when the network comes back and every minute.
    The service worker also opens the page network-first (1.2 s limit) so the first open after a deploy is already the new build when the line is up. Vanilla JS. */
 (function () {
   'use strict';
@@ -116,7 +116,7 @@
   (d.head || d.documentElement).appendChild(css);
 
   setTimeout(function () { check(false); }, 50);
-  setInterval(function () { check(false); }, 2 * 60 * 1000);
+  setInterval(function () { check(false); }, 60 * 1000);
   d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible') check(false); });
   w.addEventListener('online', function () { check(false); });
   try {

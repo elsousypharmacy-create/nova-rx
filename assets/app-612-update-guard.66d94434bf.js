@@ -102,7 +102,7 @@ css.textContent='#nxOldBuild{position:fixed;top:56px;left:50%;transform:translat
 + 'html body #nxBuild.nx-stale{pointer-events:auto;cursor:pointer;background:#b42318!important;color:#fff!important;border-color:#b42318!important;min-height:32px}';
 (d.head||d.documentElement).appendChild(css);
 setTimeout(function () {check(false);},50);
-setInterval(function () {check(false);},2 * 60 * 1000);
+setInterval(function () {check(false);},60 * 1000);
 d.addEventListener('visibilitychange',function () {if (d.visibilityState==='visible') check(false);});
 w.addEventListener('online',function () {check(false);});
 try {
