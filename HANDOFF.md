@@ -2258,7 +2258,8 @@ Tests: owner-r124-accounts.mjs 47/47 at 1366 and 1920. Per Nova's rule the older
 - Tests: `tests/ux/owner-r126-accounts.mjs` 55/55 at 1366 and 1920, local dev server. NOT run: old suites, Nova's real data, touch, dark/English themes, other widths, printing.
 
 ## OWNER-R127 (2026-12-25) — Accounts «الكاشير المستعجل» eighth pass after Nova's 8.7/10 on fb126br1218
-- Owner: Claude session (implementer). Branch `claude/amazing-babbage-9yfcu3`, artifact `worker/live/nova-rx-preview.fb127r1218.js` (sha256 a887ae48209693fe593ee49e35f5ddde5ad72eb098173f7a5c5206ac2f8219d4), same preview link. No merge, no PR, pharmacy link/Worker untouched.
+- Owner: Claude session (implementer). Branch `claude/amazing-babbage-9yfcu3`, artifact `worker/live/nova-rx-preview.fb127br1218.js` (sha256 1bc4a4a071c9aa7e165bdd34d2c0e7bec12dc858a02fd43712d6bcd47a507792), same preview link. No merge, no PR, pharmacy link/Worker untouched.
 - Items: 1 global Esc handler in 130 ignored `role=alertdialog` (the delete confirmation) so Esc went to the sale screen; 2 sticky th had a transparent background (`!important` rule elsewhere) and the 110 ms settle jumped — now opaque + smooth `scrollTo`; 3 `revealNewCust`; 4 open banner = absolute overlay; 5 undo focus on `[data-cust-del]`; 6 stale bar measured live (route-injected index.html); 7 disabled import button 2px dashed #55616d, 7.58:1.
 - Size: JS/CSS 1,424,708 B (+4.99%); budget.json untouched.
 - Tests: `tests/ux/owner-r127-accounts.mjs` passes locally at 1366 and 1920; live results in the report. NOT run: old suites, Nova's real data, touch, dark/English themes, other widths, printing.
+- fb127r1218 live run failed only item 5 at 1366 'end of list' (restored «حذف» 5px under the box bottom); fixed (re-reveal after the late row fill) and republished as fb127br1218.

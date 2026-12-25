@@ -47,7 +47,9 @@ tT=setTimeout(hide,withUndo?20000:7000);
 function push(e){live();e.at=Date.now();ST.push(e);if(ST.length>MAX){ST.shift();gone++}did=0;toast(e.text,true);if(e.undoFocus)focusUndo()}
 function focusUndo(){window.__nxUndoFocusUntil=Date.now()+1800;[0,60,160,320,600,1000,1500].forEach(ms=>setTimeout(()=>{const b=document.querySelector('#nxAccToast [data-acc-undo]');if(!b)return;const ae=document.activeElement;if(ae===b)return;if(document.querySelector('.nsa-dialog,#novaDelDup,#novaCustDetail,#novaPayDebt,#novaSaleApproval,#novaCustImpModal'))return;if(ae&&ae!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.id!=='novaFilter'&&ae.id!=='nsaSupSearch'&&ae.value)return;try{b.focus({preventScroll:true})}catch(x){b.focus()}},ms))}
 function focusBack(sel){
-if(!sel)return;const go=()=>{try{const el=[].slice.call(document.querySelectorAll(sel)).filter(x=>x.getClientRects().length)[0];if(el&&document.activeElement!==el){el.focus();try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(z){}}if(el){el.setAttribute('data-nx-refocus','');if(!el.__nxRf){el.__nxRf=1;el.addEventListener('blur',()=>el.removeAttribute('data-nx-refocus'))}}return !!el}catch(x){return false}};
+if(!sel)return;const go=()=>{try{const el=[].slice.call(document.querySelectorAll(sel)).filter(x=>x.getClientRects().length)[0];if(el&&document.activeElement!==el){el.focus();try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(z){}}rv(el);if(el){el.setAttribute('data-nx-refocus','');if(!el.__nxRf){el.__nxRf=1;el.addEventListener('blur',()=>el.removeAttribute('data-nx-refocus'))}}return !!el}catch(x){return false}};
+const rv=el=>{const sc=el&&el.closest('.nova-tbl-scroll');if(!sc)return;const q=sc.getBoundingClientRect(),r=el.getBoundingClientRect();if(r.bottom>q.bottom-2)sc.scrollTop+=r.bottom-q.bottom+8};
+[700,1500].forEach(ms=>setTimeout(()=>{const e=document.activeElement;e&&e.hasAttribute('data-nx-refocus')&&rv(e)},ms));
 let ok=go();setTimeout(()=>{ok=go()||ok},90);setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||a.id==='novaFilter'||a.id==='nsaSupSearch')ok=go()||ok},260);
 setTimeout(()=>{if(ok)return;const h=document.querySelector('#novaExpensesSection .nsa-title,#novaSupplierAccountsSection .nsa-title,#novaPageView .nx-top h1,#novaPageView h1,#novaPageView h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true})}catch(x){h.focus()}}},420);
 }
@@ -155,12 +157,12 @@ document.addEventListener('keydown',key,true);ov.querySelector('#novaPayOk').add
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pay-debt]');if(b)openPayDebt(b.getAttribute('data-pay-debt'))});
 function revealNewCust(c){
-const sid=String(c.id).replace(/"/g,''),nm=c.name,tw=m=>{if(typeof window.novaToast==='function')window.novaToast(m)};let n=0;
+const sid=String(c.id).replace(/"/g,''),nm=c.name,tw=m=>window.novaToast&&window.novaToast(m);let n=0;
 const tick=()=>{n++;const r=document.querySelector('#novaPageView tr[data-cust-row="'+sid+'"]');
 if(r){const sc=r.closest('.nova-tbl-scroll');if(sc){const th=sc.querySelector('th'),hh=th?th.getBoundingClientRect().height:0,q=sc.getBoundingClientRect(),rr=r.getBoundingClientRect();sc.scrollTop+=rr.top-q.top-hh-Math.max(0,(q.height-hh-rr.height)/2)}
-const b=r.querySelector('[data-cust-detail]');if(b){try{b.focus({preventScroll:true})}catch(e){b.focus()}b.setAttribute('data-nx-refocus','');b.addEventListener('blur',()=>b.removeAttribute('data-nx-refocus'),{once:true})}
+const b=r.querySelector('[data-cust-detail]');if(b){b.focus({preventScroll:true});b.setAttribute('data-nx-refocus','');b.addEventListener('blur',()=>b.removeAttribute('data-nx-refocus'),{once:true})}
 r.classList.add('nx-newrow');setTimeout(()=>r.classList.remove('nx-newrow'),4000);tw(tr('تمت إضافة العميل\u00a0','Customer added\u00a0')+nm);return}
-if((!window.__novaRowRest&&n>6)||n>50){const f=_gi('novaFilter'),cf=window.__novaCustFilter&&window.__novaCustFilter!=='all';tw(tr('اتحفظ العميل\u00a0','Customer\u00a0')+nm+tr('\u00a0لكنه مش ظاهر لأن '+(f&&f.value.trim()?'البحث':'الفلتر')+' شغال'+(f&&f.value.trim()&&cf?' والفلتر':'')+' — امسحه عشان تشوفه.',' was saved but is hidden by the active '+(f&&f.value.trim()?'search':'filter')+'.'));return}
+if((!window.__novaRowRest&&n>6)||n>50){const f=_gi('novaFilter'),q=f&&f.value.trim(),cf=window.__novaCustFilter&&window.__novaCustFilter!=='all';tw(tr('اتحفظ العميل\u00a0','Customer\u00a0')+nm+tr('\u00a0لكنه مش ظاهر لأن '+(q?'البحث':'الفلتر')+' شغال'+(q&&cf?' والفلتر':'')+' — امسحه عشان تشوفه.',' was saved but is hidden by the active '+(q?'search':'filter')+'.'));return}
 setTimeout(tick,100)};
 tick();
 }
