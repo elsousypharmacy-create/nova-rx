@@ -12,6 +12,8 @@
   const DIALOG_HOST_ID = 'novaSupplierAccountsDialogHost';
   const PRINT_HOST_ID = 'novaSupplierAccountsPrintHost';
   const ANCHOR_ID = 'novaRetReasons';
+  /* R130: ids the app makes itself (a blank reference falls back to them) — not a name a person gave */
+  const rawRef = (v) => /^(?:pay|rev|rcp|rcv|rv|co|ch|po|exp|sret|crd|cr|inv|mv|seed|tmp)-[A-Za-z0-9._-]*$/.test(String(v == null ? '' : v)) || /^[a-z]{2,6}-\d{8,}/.test(String(v == null ? '' : v));
   const STORAGE_KEY = 'nova.supplierAccounts';
   const CATEGORIES = ['rent', 'utilities', 'salaries', 'cleaning', 'transport', 'maintenance', 'other'];
 
@@ -803,6 +805,10 @@
 
     /* R123 (Nova 7): ONE rule for the running balance — each row moves it by exactly what it did to the open invoices; a reversal gives back what its target had taken, so the last row always equals the header balance (acct.balance) */
     const byId = {}; moves.forEach((m) => { byId[m.id] = m; });
+    /* R130 (Nova A): a machine id (pay-…, rev-…) is never shown — a row is named by its kind and its number in this statement */
+    const ordN = {}, hum = {}; moves.forEach((m) => { ordN[m.type] = (ordN[m.type] || 0) + 1; hum[m.id] = ordN[m.type]; });
+    const kindN = (m) => (m.type === 'payment' ? t('سداد', 'Payment') : m.type === 'credit' ? t('مرتجع للمورد', 'Supplier return') : m.type === 'reversal' ? t('عكس', 'Reversal') : t('فاتورة شراء', 'Invoice'));
+    const humRef = (m) => (rawRef(m.ref || m.id) ? kindN(m) + t(' رقم ', ' #') + hum[m.id] : (m.ref || m.id));
     const effect = (m) => {
       const amt = (m.cents || 0) / 100;
       if (m.type === 'invoice') return amt;
@@ -821,7 +827,7 @@
             else if (m.type === 'credit') { typeLabel = t('مرتجع للمورد', 'Supplier return'); delta = effect(m); outCol = fmtMoney(amt); if (m.leftover) note = t(' (منه ' + fmtMoney(m.leftover / 100) + ' رصيد دائن للمورد)', ' (' + fmtMoney(m.leftover / 100) + ' stays as supplier credit)'); }
             else if (m.type === 'reversal') {
               const tg = byId[m.target]; delta = tg ? -effect(tg) : 0;
-              typeLabel = t('عكس حركة', 'Reversal') + (tg ? ' — ' + (tg.type === 'payment' ? t('سداد', 'payment') : tg.type === 'credit' ? t('مرتجع', 'return') : t('فاتورة', 'invoice')) + ' ' + (tg.ref || tg.id) : '');
+              typeLabel = t('عكس حركة', 'Reversal') + (tg ? ' — ' + kindN(tg) + (rawRef(tg.ref || tg.id) ? t(' رقم ', ' #') + hum[tg.id] : ' ' + (tg.ref || tg.id)) : '');
               if (delta > 0) inCol = fmtMoney(delta); else if (delta < 0) outCol = fmtMoney(-delta);
             }
             running = Math.round((running + delta) * 100) / 100; lastRun = running;
@@ -829,7 +835,7 @@
               <tr data-nsa-stmt-row>
                 <td>${esc(fmtDate(m.at))}</td>
                 <td>${esc(typeLabel)}${esc(note)}</td>
-                <td>${esc(m.ref || m.id)}</td>
+                <td>${esc(humRef(m))}</td>
                 <td>${esc(inCol)}</td>
                 <td>${esc(outCol)}</td>
                 <td data-nsa-run="${running}">${esc(fmtMoney(running))}</td>
@@ -1499,7 +1505,7 @@
       const rc = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), ids = new Set((Array.isArray(rc) ? rc : []).filter((r) => r && I.isTestReceipt(r)).map((r) => String(r.id))), raw = readRawLedger();
       const bad = (raw.moves || []).filter((m) => m.type === 'invoice' && ids.has(String(m.id)) && !(isTid && isTid(m.supplierId))); if (!bad.length) return null; /* R106 (Nova 5): an invoice of a test SUPPLIER is already counted with that supplier — never twice */
       const bi = new Set(bad.map((m) => m.id)), snap = JSON.stringify({ ...raw, moves: raw.moves.filter((m) => !bi.has(m.id) && !(m.type === 'reversal' && bi.has(m.target))) });
-      return { n: bad.length, amt: bad.reduce((a, m) => a + (Number(m.cents) || 0), 0) / 100, codes: bad.map((m) => m.ref || m.id), bi, acct: window.NovaSupplierAccounts.createSupplierAccounts({ getItem: () => snap, setItem: () => {} }, STORAGE_KEY, { categories: CATEGORIES }) };
+      return { n: bad.length, amt: bad.reduce((a, m) => a + (Number(m.cents) || 0), 0) / 100, codes: bad.map((m) => (rawRef(m.ref || m.id) ? t('فاتورة شراء تجريبية', 'test invoice') : (m.ref || m.id))), bi, acct: window.NovaSupplierAccounts.createSupplierAccounts({ getItem: () => snap, setItem: () => {} }, STORAGE_KEY, { categories: CATEGORIES }) };
     } catch (e) { return null; }
   }
 

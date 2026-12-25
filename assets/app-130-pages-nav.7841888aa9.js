@@ -510,7 +510,7 @@ if(phoneQuery){const ph=x.phone?invoicePhone(x.phone):(phoneByCustomer.get(Strin
 return false;
 });
 }
-const lim=window.__novaInvLimit||50,shownRecs=sl.slice(0,lim);
+const lim=window.__novaInvLimit||50,shownRecs=sl.slice(0,lim);window.__nxInvSl=sl;
 const allRets=window.novaSales?(window.novaSales.uiReturns?window.novaSales.uiReturns():window.novaSales.returns()):[];
 const retsBySale=new Map();
 if(shownRecs.length&&allRets.length){

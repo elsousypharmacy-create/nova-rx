@@ -6,6 +6,7 @@ const STYLE_ID='novaSupplierAccountsStyles';
 const DIALOG_HOST_ID='novaSupplierAccountsDialogHost';
 const PRINT_HOST_ID='novaSupplierAccountsPrintHost';
 const ANCHOR_ID='novaRetReasons';
+const rawRef=(v)=>/^(?:pay|rev|rcp|rcv|rv|co|ch|po|exp|sret|crd|cr|inv|mv|seed|tmp)-[A-Za-z0-9._-]*$/.test(String(v==null?'':v))||/^[a-z]{2,6}-\d{8,}/.test(String(v==null?'':v));
 const STORAGE_KEY='nova.supplierAccounts';
 const CATEGORIES=['rent','utilities','salaries','cleaning','transport','maintenance','other'];
 const en=()=>{
@@ -747,6 +748,9 @@ const aging=acct.aging(sid);
 const raw=readRawLedger();
 const moves=(raw.moves||[]).filter((m)=>m.supplierId===sid&&!(hv&&(hv.bi.has(m.id)||(m.type==='reversal'&&hv.bi.has(m.target))))).sort((a,b)=>(a.at||0) - (b.at||0));
 const byId={};moves.forEach((m)=>{byId[m.id]=m;});
+const ordN={},hum={};moves.forEach((m)=>{ordN[m.type]=(ordN[m.type]||0) + 1;hum[m.id]=ordN[m.type];});
+const kindN=(m)=>(m.type==='payment'?t('سداد','Payment'):m.type==='credit'?t('مرتجع للمورد','Supplier return'):m.type==='reversal'?t('عكس','Reversal'):t('فاتورة شراء','Invoice'));
+const humRef=(m)=>(rawRef(m.ref||m.id)?kindN(m) + t(' رقم ',' #') + hum[m.id]:(m.ref||m.id));
 const effect=(m)=>{
 const amt=(m.cents||0) / 100;
 if (m.type==='invoice') return amt;
@@ -765,7 +769,7 @@ else if (m.type==='payment') {typeLabel=t('سداد','Payment');delta=effect(m);
 else if (m.type==='credit') {typeLabel=t('مرتجع للمورد','Supplier return');delta=effect(m);outCol=fmtMoney(amt);if (m.leftover) note=t(' (منه ' + fmtMoney(m.leftover / 100) + ' رصيد دائن للمورد)',' (' + fmtMoney(m.leftover / 100) + ' stays as supplier credit)');}
 else if (m.type==='reversal') {
 const tg=byId[m.target];delta=tg?-effect(tg):0;
-typeLabel=t('عكس حركة','Reversal') + (tg?' — ' + (tg.type==='payment'?t('سداد','payment'):tg.type==='credit'?t('مرتجع','return'):t('فاتورة','invoice')) + ' ' + (tg.ref||tg.id):'');
+typeLabel=t('عكس حركة','Reversal') + (tg?' — ' + kindN(tg) + (rawRef(tg.ref||tg.id)?t(' رقم ',' #') + hum[tg.id]:' ' + (tg.ref||tg.id)):'');
 if (delta >0) inCol=fmtMoney(delta);else if (delta < 0) outCol=fmtMoney(-delta);
 }
 running=Math.round((running + delta) * 100) / 100;lastRun=running;
@@ -773,7 +777,7 @@ return `
               <tr data-nsa-stmt-row>
                 <td>${esc(fmtDate(m.at))}</td>
                 <td>${esc(typeLabel)}${esc(note)}</td>
-                <td>${esc(m.ref||m.id)}</td>
+                <td>${esc(humRef(m))}</td>
                 <td>${esc(inCol)}</td>
                 <td>${esc(outCol)}</td>
                 <td data-nsa-run="${running}">${esc(fmtMoney(running))}</td>
@@ -1408,7 +1412,7 @@ try {
 const rc=JSON.parse(localStorage.getItem('nova-rx-receipts-v1')||'[]'),ids=new Set((Array.isArray(rc)?rc:[]).filter((r)=>r&&I.isTestReceipt(r)).map((r)=>String(r.id))),raw=readRawLedger();
 const bad=(raw.moves||[]).filter((m)=>m.type==='invoice'&&ids.has(String(m.id))&&!(isTid&&isTid(m.supplierId)));if (!bad.length) return null;
 const bi=new Set(bad.map((m)=>m.id)),snap=JSON.stringify({...raw,moves:raw.moves.filter((m)=>!bi.has(m.id)&&!(m.type==='reversal'&&bi.has(m.target)))});
-return {n:bad.length,amt:bad.reduce((a,m)=>a + (Number(m.cents)||0),0) / 100,codes:bad.map((m)=>m.ref||m.id),bi,acct:window.NovaSupplierAccounts.createSupplierAccounts({getItem:()=>snap,setItem:()=>{}},STORAGE_KEY,{categories:CATEGORIES})};
+return {n:bad.length,amt:bad.reduce((a,m)=>a + (Number(m.cents)||0),0) / 100,codes:bad.map((m)=>(rawRef(m.ref||m.id)?t('فاتورة شراء تجريبية','test invoice'):(m.ref||m.id))),bi,acct:window.NovaSupplierAccounts.createSupplierAccounts({getItem:()=>snap,setItem:()=>{}},STORAGE_KEY,{categories:CATEGORIES})};
 } catch (e) {return null;}
 }
 const supNorm=(v)=>String(v==null?'':v).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();

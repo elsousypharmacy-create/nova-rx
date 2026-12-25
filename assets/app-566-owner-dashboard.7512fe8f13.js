@@ -178,12 +178,16 @@ if (!ledger) return {available:false,totalOutstanding:null,overdue:null};
 var total=typeof ledger.totalOutstanding==='function'?toNum(ledger.totalOutstanding()):NaN;
 var overdue=0;
 var customers=typeof ledger.customers==='function'?ledger.customers():[];
+var showT=false;try {showT=window.localStorage.getItem('novaShowTestV1')==='1';} catch (e0) {}
+var testIds={},testSum=0;
+try {((window.NOVA_DEMO&&window.NOVA_DEMO.customers)||[]).forEach(function (c0) {if (c0&&(c0.isTest===true||c0.test===true||/test|تجريب|[اإأآ]ختبار/i.test(String(c0.name==null?'':c0.name)))) testIds[String(c0.id)]=1;});} catch (e1) {}
 if (Array.isArray(customers)&&typeof ledger.aging==='function') {
 for (var i=0;i < customers.length;i++) {
 var c=customers[i];
 if (!c||c.customerId===undefined||c.customerId===null) continue;
 var ag=ledger.aging(c.customerId);
 if (!ag) continue;
+if (testIds[String(c.customerId)]) {testSum +=toNum(c.balance)||0;if (!showT) continue;}
 overdue +=(toNum(ag.d1_30)||0)
 + (toNum(ag.d31_60)||0)
 + (toNum(ag.d61_90)||0)
@@ -192,8 +196,10 @@ overdue +=(toNum(ag.d1_30)||0)
 }
 return {
 available:isFinite(total),
-totalOutstanding:isFinite(total)?total:null,
-overdue:isFinite(total)?overdue:null
+totalOutstanding:isFinite(total)?Math.round((showT?total:total - testSum) * 100) / 100:null,
+overdue:isFinite(total)?overdue:null,
+testOutstanding:Math.round(testSum * 100) / 100,
+includesTest:showT
 };
 } catch (e) {
 return {available:false,totalOutstanding:null,overdue:null};
@@ -641,7 +647,7 @@ scrollToSelector('#novaSensitiveLog');
 }
 }));
 var creditSub=data.credit.available
-?('متأخر: ' + fmtMoney(data.credit.overdue))
+?('متأخر: ' + fmtMoney(data.credit.overdue) + (data.credit.testOutstanding >0?(data.credit.includesTest?' · شامل اختبار ':' · اختبار مستبعد ') + fmtMoney(data.credit.testOutstanding):''))
 :'—';
 grid.appendChild(createTile({
 id:'credit-out',
