@@ -1322,7 +1322,7 @@ return `
               <button type="button" class="btn btn-secondary" data-nsa-act="inv" data-sid="${esc(sid)}">${esc(t('فاتورة شراء','Add Invoice'))}</button>
               <button type="button" class="btn btn-secondary" data-nsa-act="stmt" data-sid="${esc(sid)}">${esc(t('كشف حساب','Statement'))}</button>
               <details class="nsa-more">
-                <summary class="btn btn-secondary" aria-label="${esc(t('المزيد من إجراءات المورد ','More actions for ') + s.name)}">${esc(t('المزيد','More'))} ▾</summary>
+                <summary class="btn btn-secondary" aria-label="${esc(t('المزيد من إجراءات المورد ','More actions for ') + s.name)}">${esc(t('المزيد','More'))}<span class="nsa-chev" aria-hidden="true"></span></summary>
                 <div class="nsa-more-menu" role="menu">
                   <button type="button" role="menuitem" class="btn btn-secondary" data-nsa-act="rename" data-sid="${esc(sid)}">${esc(t('تعديل الاسم','Rename'))}</button>
                   <button type="button" role="menuitem" class="btn btn-secondary" data-nsa-act="recon" data-sid="${esc(sid)}">${esc(t('مطابقة الرصيد','Reconcile'))}</button>
@@ -1336,12 +1336,13 @@ return `
       `;
 });
 return `
+      <div class="nsa-hero nx-hs" data-nx-hs="sup"><h2 class="nsa-h">${esc(t('الموردين','Suppliers'))}</h2>${suppliers.length?`<div class="nsa-sup-find nx-hs-find"><input type="search" id="nsaSupSearch" class="nsa-sup-q" autocomplete="off" inputmode="search" placeholder="${esc(t('ابحث باسم المورد…','Search suppliers…'))}" aria-label="${esc(t('بحث في الموردين','Search suppliers'))}" value="${esc(state.supQ||'')}"><button type="button" class="nsa-sup-clr" data-nsa-supclr aria-label="${esc(t('مسح البحث','Clear search'))}" ${state.supQ?'':'hidden'}>✕</button></div>`:''}</div>
       <div class="nsa-toolbar">
         <div class="nsa-summary">
           <span>${esc(t('عدد الموردين:','Suppliers:'))} <strong data-nsa-count data-total="${suppliers.filter((x)=>!isTs(x)).length}">${suppliers.filter((x)=>!isTs(x)).length}</strong></span>
           <span><span data-nsa-totlbl>${esc(t('إجمالي المستحق للموردين:','Total Owed:'))}</span> <strong data-nsa-tot>${esc(fmtMoney(totalOwed))}</strong></span>
         </div>
-        ${suppliers.length?`<div class="nsa-sup-find"><input type="search" id="nsaSupSearch" class="nsa-sup-q" autocomplete="off" inputmode="search" placeholder="${esc(t('ابحث باسم المورد…','Search suppliers…'))}" aria-label="${esc(t('بحث في الموردين','Search suppliers'))}" value="${esc(state.supQ||'')}"><button type="button" class="nsa-sup-clr" data-nsa-supclr aria-label="${esc(t('مسح البحث','Clear search'))}" ${state.supQ?'':'hidden'}>✕</button></div>`:''}
+        
         ${suppliers.length?`<button type="button" class="btn btn-primary" data-nsa-act="addsup">${esc(t('+ إضافة مورد','+ Add Supplier'))}</button>`:''}<!-- empty list: the one add button sits in the empty state below -->
       </div>
       <div class="nsa-table-wrap">
@@ -1355,7 +1356,7 @@ suppliers.length
                     <th>${esc(t('إجراءات','Actions'))}</th>
                   </tr>
                 </thead>
-                <tbody>${rows.join('')}<tr class="nsa-noresult" data-nsa-noresult hidden><td colspan="3">${esc(t('مفيش مورد بالاسم ده — امسح البحث لعرض الكل','No supplier with that name — clear the search to see all'))}</td></tr></tbody>
+                <tbody>${rows.join('')}<tr class="nsa-noresult" data-nsa-noresult hidden><td colspan="3">${esc(t('مفيش مورد بالاسم ده','No supplier with that name'))}<div class="nx-emp-act"><button type="button" class="btn btn-primary" data-nsa-supclr>${esc(t('امسح البحث واعرض كل الموردين','Clear the search and show all suppliers'))}</button></div></td></tr></tbody>
               </table>`
 :`<div class="nsa-empty">${esc(t('مفيش موردين لسه — أضِف أول مورد','No suppliers yet — add the first one'))}<div style="margin-top:10px"><button type="button" class="btn btn-primary" data-nsa-act="addsup">${esc(t('+ أضِف مورد','+ Add Supplier'))}</button></div></div>`
 }
@@ -1454,7 +1455,7 @@ filtered.length
                 </thead>
                 <tbody>${rows.join('')}</tbody>
               </table>`
-:`<div class="nsa-empty">${esc(t('مفيش مصروفات في القائمة دي.','No expenses in this view.'))}</div>`
+:`<div class="nsa-empty">${esc(t('مفيش مصروفات في القائمة دي.','No expenses in this view.'))}<div class="nx-emp-act">${all.length?`<button type="button" class="btn btn-primary" data-nsa-filter="all">${esc(t('اعرض كل المصروفات','Show all expenses'))}</button>`:`<button type="button" class="btn btn-primary" data-nsa-act="addexp">${esc(t('+ إضافة مصروف','+ Add expense'))}</button>`}</div></div>`
 }
       </div>
     `;

@@ -2345,3 +2345,19 @@ Owner/implementer: Claude. Branch `claude/amazing-babbage-9yfcu3`; artifact `wor
 4. **Zero-limit wording** — `556` `NOLIM`/`limTxt` for row line (new visible `[data-cl-nolim]`), tooltip, box, dialogs, toast, placeholder, log; `606` credit text, sale credit dialog and log use the same phrase; a written 0 is worded like no limit.
 
 Tests: `tests/ux/owner-r135-accounts.mjs` (1366 and 1920), R134 harness re-run (1.f adapted to the new second line), credit-limit unit, artifact check, split-index `--check`, size ratchet PASS. Not measured: dark theme, real hardware, phone beyond a 390 px viewport resize, comprehensive suites.
+
+## OWNER-R136 — Accounts, fan-boy member (4/4, last), look / feel / screen speed (stamp fb136r1218, 2026-12-25)
+
+Owner/implementer: Claude (Nova = design owner). Branch `claude/amazing-babbage-9yfcu3`; preview artifact `worker/live/nova-rx-preview.fb136r1218.js`; no merge, no PR, pharmacy link/Worker untouched. Nova's verdict before: fan-boy 7.9 (look 7.4, feel 7.8, speed 8.6). Criterion fixed by Nova: look, feel and screen speed only — no money logic touched (owner gates, money integrity, logs unchanged).
+
+1. **Title / hero / choices** — new lazy `app/614-accounts-r136.js`: «الحسابات» title row (`#nxAcctTitle`, current section beside it), the three hero figures (`sales`/`net`/`profit`) ≥34px, the other four KPIs in one quiet strip, the period chips are ONE segmented control, backup/export/log/print are ghost buttons (print no longer green/filled).
+2. **Dead space** — one centred 1240px column (view padding computed from the viewport), cards sized to content (expenses totals, money cards, payment breakdown, return reasons, income statement ≤600px with the values next to the labels); customers/invoices white boxes are as tall as their rows (JS moves the inline fit height into `--nx-fill-max`).
+3. **Search** — the same hero row (title 112px + 48px search + ≥44px clear ×) on customers, invoices and suppliers; suppliers' search moved from the toolbar into `.nsa-hero` (550); on the suppliers screen the accounts bar (backup status) sits below the table because the hero row owns y=60 like the other two screens.
+4. **Comparison** — `.nx-cc` grid: figure, «قبلها» + previous value and the change are adjacent (≈47px, was 339–389px).
+5. **Targets / glyphs / wrap** — share buttons 44×44 with the visible word «مشاركة»; «المزيد» uses a drawn chevron; UUID, file name and «(2.6 MB)» are wrapped in non-breaking spans (`wrapText`); expense status + reason on one line (rows 60px, was ~72px), actions column sized to content.
+6. **Empty states** — 550: suppliers zero-result button «امسح البحث واعرض كل الموردين», expenses «اعرض كل المصروفات» / «+ إضافة مصروف»; 614: return reasons and profit «اعرض الشهر كله/اليوم», lending «سجّل أول استلاف» (focus to the form), invoices zero-result «امسح البحث واعرض كل الفواتير».
+7. **Activity log** — card is a flex column with `max-height: 100dvh - 32px`, the body scrolls, «إغلاق» is always visible; search box (`#nxAlFind`) with count and a «امسح البحث» button; Tab cycles search ↔ undo ↔ close (606); Esc returns focus to «سجل النشاط».
+8. **Zero movement** — the duplicate-phone banner (`#novaDupBanner`) is ordered below the list (customers view becomes a flex column only while it exists); the list top equals the invoices top ±2px; the test note button sits under its text.
+9. **Undo + focus** — `#nxUndoBtn` («تراجع عن: <action>» + Ctrl+Z, disabled «مفيش حاجة للتراجع» when empty) in the accounts bar and in the customers/invoices rail, wired to `novaAccUndo.run()`; after any window closes the focus returns to the opener (or the section).
+
+Tests: `tests/ux/owner-r136-accounts.mjs` (items 1–9; 1366 and 1920). Not measured: phone/touch, printing, English/dark themes, widths other than 1366/1920, real accounts, server sync, the first-paint speed of the screens (no code in the render path changed beyond one lazy file).
