@@ -84,10 +84,11 @@
       var K = w.__nxK; if (!K || !K.fresh) return;
       e.preventDefault(); e.stopImmediatePropagation();
       var kk = kind, gg = g, bb = b;
-      K.fresh({ scope: 'reports', title: T('اعتماد جديد لتصدير فيه تكلفة أو ربح', 'New approval for an export with cost or profit'), msg: T('التصدير: ', 'Export: ') + kk + '\n' + T('لازم يعتمده شخص غير الكاشير الحالي قبل ما أي ملف ينزل.', 'Someone other than the current cashier must approve it before any file is made.') }).then(function (fr) {
+      K.fresh({ scope: 'reports', title: T('اعتماد جديد لتصدير فيه تكلفة أو ربح', 'New approval for an export with cost or profit'), msg: T('التصدير: ', 'Export: ') + kk + '\n' + T('لازم يعتمده شخص غير الكاشير الحالي قبل ما أي ملف ينزل.', 'Someone other than the current cashier must approve it before any file is made.') + '\n' + T('الاعتماد والتصدير بيتسجلوا في سجل النشاط باسم المعتمد (غير متحقق منه) والمنفذ والوقت. الإلغاء أو الرفض ما بيتسجلش كتصدير.', 'The approval and the export are both written to the activity log with the approver (unverified), the executor and the time. A cancel or a refusal is never logged as an export.') }).then(function (fr) {
         if (!fr) return;
+        try { K.ev('expt', { item: T('اعتماد تصدير: ', 'Export approved: ') + kk, chg: T('اعتماد منفصل قبل التنزيل — الملف بيتنزل بعده', 'separate approval before the download — the file follows'), scope: 'reports', apx: fr.ap }); } catch (er0) { /* the export still runs */ }
         PASS = 1; try { bb.click(); } finally { PASS = 0; }
-        if (!gg.own) { try { K.ev('expt', { item: T('تصدير: ', 'Export: ') + kk, chg: T('اعتماد منفصل قبل التنزيل', 'separate approval before the download'), scope: 'reports', apx: fr.ap }); } catch (er) { /* the file is already made */ } }
+        if (!gg.own) { try { K.ev('expt', { item: T('تنزيل ملف: ', 'File downloaded: ') + kk, chg: T('نزل بعد اعتماد منفصل', 'downloaded after a separate approval'), scope: 'reports', apx: fr.ap }); } catch (er) { /* the file is already made */ } }
       });
       return;
     }

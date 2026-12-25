@@ -471,6 +471,11 @@ var warn=document.createElement('div');
 warn.className='nfb-note nfb-warn';
 warn.textContent='الباسورد ده مش محفوظ في أي مكان — لو نسيته النسخة مش هتتفتح. اكتبه في مكان أمين.';
 dlg.appendChild(warn);
+var logNote=document.createElement('div');
+logNote.className='nfb-note';
+logNote.setAttribute('data-nfb-lognote','1');
+logNote.textContent='بعد ما الملف ينزل فعلًا: «آخر نسخة» بتتسجل بالوقت، وسطر في سجل النشاط باسم المعتمد والمنفذ والوقت. الإلغاء ما بيسجّل حاجة.';
+dlg.appendChild(logNote);
 var f1=document.createElement('div');
 f1.className='nfb-field';
 var l1=document.createElement('label');
@@ -527,8 +532,17 @@ return;
 goBtn.disabled=true;
 goBtn.textContent='جاري التشفير...';
 create(p1).then(function (res) {
-triggerDownload(res.blob,res.fileName);
+try {triggerDownload(res.blob,res.fileName);} catch (dlErr) {
+goBtn.disabled=false;
+goBtn.textContent='تشفير وتنزيل النسخة';
+errEl.textContent='الملف اتعمل بس المتصفح منع التنزيل — جرّب تاني';
+return;
+}
 recordLastBackup(res.fileName,res.blob.size);
+try {
+var KB=window.__nxK;
+if (KB&&KB.ev) KB.ev('expt',{item:'نسخة احتياطية كاملة (مشفّرة بكلمة سر)',chg:'نزل الملف ' + res.fileName + ' (' + formatBytes(res.blob.size) + ')',scope:'settings'});
+} catch (logErr) {}
 refreshCardMeta();
 removeBanner();
 close();

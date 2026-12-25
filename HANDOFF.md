@@ -2334,3 +2334,14 @@ Owner/implementer: Claude (Nova = design owner). Branch `claude/amazing-babbage-
 6. **Wording** — 556/606/611: «بدون حد مكتوب (الحد 0)» in dialog, approval dialog, log, row badge title, limit box; «فوق الحد» kept.
 
 Tests: `tests/ux/owner-r134-accounts.mjs` (items 1–6; 1366 and 1920), R133 harness 38/39 locally (item 7 obsolete: bar now opens the backup window itself), credit-limit unit 7/7, `artifact-fb134r1218.check.mjs`, split-index `--check`, size ratchet PASS (no budget change). Not measured: real supplier writes, production, mobile widths, dark theme of the new contrast rules, comprehensive suites (run at the end of the member).
+
+## OWNER-R135 — Accounts, owner member (3/4), Nova's R134 leftovers (stamp fb135r1218, 2026-12-25)
+
+Owner/implementer: Claude. Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb135r1218.js`; no merge, no PR, pharmacy link/Worker untouched. Nova's R134 verdict 8.9.
+
+1. **Logging text + lines** — `606` `reqLog()` appends the «approval and any export/backup are logged with approver (unverified), executor, time; a cancel is never logged» sentence to every non-orders scope approval window; `613` export gate message says it too and logs an «اعتماد تصدير» line at approval and a «تنزيل ملف» line after the download (stock flows keep their own export line); stock log (`only==='inv'`) no longer hides cost exports; `expt` kind label is now «تصدير».
+2. **Backup** — `558`: dialog note; download failure no longer records; one activity-log line («نسخة احتياطية كاملة (مشفّرة بكلمة سر)») after the download starts. Proven with the harness using a temporary in-test password (`preview-test-pw-9271`, never real data): short/mismatched password messages, cancel records nothing, real download (~760 KB .novabak), record time, warnings gone in bar/summary/Settings, reload persists, second cancelled attempt unchanged.
+3. **Session bar** — `606` `scopeChip`: accounts scopes (reports + customers) both show «الحسابات»; the low-time state keeps the scope and adds «هيخلص بعد»; fallback to the scope id when no label.
+4. **Zero-limit wording** — `556` `NOLIM`/`limTxt` for row line (new visible `[data-cl-nolim]`), tooltip, box, dialogs, toast, placeholder, log; `606` credit text, sale credit dialog and log use the same phrase; a written 0 is worded like no limit.
+
+Tests: `tests/ux/owner-r135-accounts.mjs` (1366 and 1920), R134 harness re-run (1.f adapted to the new second line), credit-limit unit, artifact check, split-index `--check`, size ratchet PASS. Not measured: dark theme, real hardware, phone beyond a 390 px viewport resize, comprehensive suites.

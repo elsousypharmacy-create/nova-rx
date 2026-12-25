@@ -249,10 +249,13 @@
       return { date: dd, why: open.type === 'opening' ? 'رصيد افتتاحي' : (open.ref ? 'فاتورة آجل ' + open.ref : 'دين آجل') };
     } catch (e) { return null; }
   }
+  /* R135 (owner Nova 4): ONE wording for a limit of zero — written or not — in the row, the box, the dialogs, the toast and the log */
+  var NOLIM = 'بدون حد مكتوب (الحد 0)';
+  function limTxt(v) { return v == null || Number(v) === 0 ? NOLIM : fmtMoney(v); }
   function overLine(l, id, bal, eff) {
     var d = debtSince(l, id);
-    var nl = false; try { nl = l.limitOf(id) === null; } catch (e0) { nl = false; }
-    return 'فوق الحد بـ ' + fmtMoney(round2(bal - eff)) + (nl ? ' (بدون حد مكتوب — الحد 0)' : ' (الحد ' + fmtMoney(eff) + ')') + (d ? ' — الدين من ' + d.date + ' (' + d.why + ')' : '');
+    var nl = !(Number(eff) > 0);
+    return 'فوق الحد بـ ' + fmtMoney(round2(bal - eff)) + (nl ? ' — ' + NOLIM : ' (الحد ' + fmtMoney(eff) + ')') + (d ? ' — الدين من ' + d.date + ' (' + d.why + ')' : '');
   }
 
   function renderLimitSection(container, customerId) {
@@ -269,7 +272,7 @@
 
     var eff = lim === null ? 0 : lim, chk = checkLimit(bal, eff, 0), isOver = bal > eff + TOLERANCE;
     var availColor = chk.available < 0 ? '#ff8a8f' : '#79c9eb';
-    var limLabel = lim === null ? 'بدون حد مكتوب (الحد 0)' : fmtMoney(lim);
+    var limLabel = limTxt(lim);
     var availLabel = fmtMoney(chk.available);
 
     var html = ''
@@ -321,8 +324,8 @@
       var initVal = lim === null ? '0' : String(lim);
       formWrap.innerHTML = ''
         + '<div data-cl-form style="margin-top:10px;padding-top:10px;border-top:1px solid #343b44">'
-        +   '<label for="novaClInput" style="display:block;font-size:13px;margin-bottom:4px;color:#e8eef3">حد الائتمان الجديد (الافتراضي صفر)</label>'
-        +   '<input id="novaClInput" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="' + escHtml(initVal) + '" placeholder="الافتراضي صفر" style="width:100%;min-height:40px;padding:6px 10px;background:#14181d;color:#e8eef3;border:1px solid #343b44;border-radius:8px;box-sizing:border-box;text-align:left">'
+        +   '<label for="novaClInput" style="display:block;font-size:13px;margin-bottom:4px;color:#e8eef3">حد الائتمان الجديد (الصفر أو الفاضي = بدون حد مكتوب (الحد 0))</label>'
+        +   '<input id="novaClInput" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="' + escHtml(initVal) + '" placeholder="بدون حد مكتوب (الحد 0)" style="width:100%;min-height:40px;padding:6px 10px;background:#14181d;color:#e8eef3;border:1px solid #343b44;border-radius:8px;box-sizing:border-box;text-align:left">'
         +   '<div data-cl-err role="alert" style="color:#ff8a8f;font-size:12px;min-height:18px;margin-top:4px"></div>'
         +   '<div style="display:flex;gap:8px;margin-top:6px">'
         +     '<button type="button" class="btn btn-primary" data-cl-save style="min-height:40px;flex:1">حفظ</button>'
@@ -355,10 +358,10 @@
         var commit = function (why, fr) { /* R65: a credit-limit change needs the customers approval + a written reason and leaves an attributed line */
           try {
             apiSetLimit(customerId, nextVal);
-            try { if (KK && KK.ev) KK.ev('crlimit', { scope: 'customers', item: 'عميل ' + (function () { try { var h = document.getElementById('novaCustDetailT'); var n = h ? String(h.textContent || '').replace(/\s+/g, ' ').trim() : ''; return n ? n.slice(0, 60) : String(customerId); } catch (e2) { return String(customerId); } })(), chg: 'حد الائتمان: من «' + (prevLim === null ? 'بدون حد مكتوب (الحد 0)' : fmtMoney(prevLim)) + '» إلى «' + fmtMoney(nextVal) + '»', why: why, apx: fr && fr.ap, note: fr ? 'اعتماد جديد منفصل عند الحفظ' : '' }); } catch (e1) {}
+            try { if (KK && KK.ev) KK.ev('crlimit', { scope: 'customers', item: 'عميل ' + (function () { try { var h = document.getElementById('novaCustDetailT'); var n = h ? String(h.textContent || '').replace(/\s+/g, ' ').trim() : ''; return n ? n.slice(0, 60) : String(customerId); } catch (e2) { return String(customerId); } })(), chg: 'حد الائتمان: من «' + limTxt(prevLim) + '» إلى «' + limTxt(nextVal) + '»', why: why, apx: fr && fr.ap, note: fr ? 'اعتماد جديد منفصل عند الحفظ' : '' }); } catch (e1) {}
             renderLimitSection(container, customerId);
             var eb = container.querySelector('[data-cl-edit]'); if (eb) eb.focus();
-            notify(nextVal === null ? 'تم إلغاء حد الائتمان' : 'تم تحديث حد الائتمان إلى ' + fmtMoney(nextVal));
+            notify(nextVal === null ? 'تم إلغاء حد الائتمان' : 'تم تحديث حد الائتمان إلى ' + limTxt(nextVal));
           } catch (e) {
             errEl.textContent = 'تعذر حفظ حد الائتمان';
           }
@@ -366,7 +369,7 @@
         if (KK && KK.act) {
           KK.act({ scope: 'customers', title: 'سبب تغيير حد الائتمان', msg: 'تغيير حد الائتمان بيتسجل: مين غيّره ومين اعتمده والسبب.', presets: ['طلب العميل وسداد منتظم', 'تخفيض بسبب تأخر السداد', 'تصحيح حد غلط'] }).then(function (r) {
             if (!r) return; /* R133 (owner Nova 2): the change itself needs a NEW approval at the moment of saving, from a person other than the cashier (the session approval only opened the screen) */
-            return KK.fresh({ scope: 'customers', title: 'اعتماد جديد لتعديل حد الائتمان', msg: 'تعديل حد الائتمان من «' + (prevLim === null ? 'بدون حد مكتوب (الحد 0)' : fmtMoney(prevLim)) + '» إلى «' + fmtMoney(nextVal) + '» — لازم يعتمده شخص غير الكاشير الحالي.' }).then(function (fr) { if (fr) commit(r.why, fr); else errEl.textContent = 'ما اتحفظش: محتاج اعتماد جديد من شخص غير الكاشير.'; });
+            return KK.fresh({ scope: 'customers', title: 'اعتماد جديد لتعديل حد الائتمان', msg: 'تعديل حد الائتمان من «' + limTxt(prevLim) + '» إلى «' + limTxt(nextVal) + '» — لازم يعتمده شخص غير الكاشير الحالي.' }).then(function (fr) { if (fr) commit(r.why, fr); else errEl.textContent = 'ما اتحفظش: محتاج اعتماد جديد من شخص غير الكاشير.'; });
           });
         } else { errEl.textContent = 'تغيير حد الائتمان محتاج اعتماد وسبب وهو مش متاح دلوقتي.'; }
       }
@@ -504,6 +507,13 @@
 
       var existing = nameCell.querySelector('[data-cl-badge]');
       var st = badgeStatus(bal, lim === null ? 0 : lim); /* R133: no limit = the default limit of zero */
+
+      /* R135 (owner Nova 4): a debtor whose limit is zero (written or not) carries the SAME words as the log and the dialogs, visible in the row — not only in a tooltip */
+      var nlEl = nameCell.querySelector('[data-cl-nolim]');
+      if (st === 'over' && !(Number(lim) > 0)) {
+        if (!nlEl) { nlEl = document.createElement('small'); nlEl.setAttribute('data-cl-nolim', '1'); nlEl.style.cssText = 'display:block;margin-top:2px;font-size:12px;font-weight:600;color:#7a1f1f'; nameCell.appendChild(nlEl); }
+        nlEl.textContent = NOLIM;
+      } else if (nlEl) { nlEl.parentNode.removeChild(nlEl); }
 
       if (st === 'ok') {
         if (existing) existing.remove();

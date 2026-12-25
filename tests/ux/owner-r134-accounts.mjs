@@ -216,7 +216,7 @@ await sec(1, 'exports', async () => {
   const dlP = page.waitForEvent('download', { timeout: 8000 }).catch(() => null);
   await page.locator('[data-export="stock"]').click(); await sleep(700); await page.fill('#novaSaUser', 'هاني'); await page.locator('#novaSaleApproval [data-sa-ok]').click(); const dd = await dlP; await sleep(900);
   okk(1, `1.e ${W}: another person's name is accepted and the file downloads (${dd && dd.suggestedFilename()})`, !!dd && /stock/.test(dd.suggestedFilename()));
-  const l2 = (await expLines()).filter(r => /المخزون/.test(r)); M('log stock', l2[0]);
+  const l2 = (await expLines()).filter(r => /المخزون/.test(r) && !/اعتماد تصدير/.test(r)); M('log stock', l2[0]);
   okk(1, `1.f ${W}: the log line has the export kind, the unverified approver, the executor and the time (${l2[0]})`, l2.length === 1 && /هاني/.test(l2[0]) && /غير متحقق/.test(l2[0]) && /منى علي/.test(l2[0]) && /\d\d:\d\d/.test(l2[0]), JSON.stringify(l2));
   /* no-cost exports stay inside the session */
   const n1 = dls.length; const dlS = page.waitForEvent('download', { timeout: 6000 }).catch(() => null);
