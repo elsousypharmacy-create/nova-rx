@@ -2250,3 +2250,9 @@ Tests: owner-r124-accounts.mjs 47/47 at 1366 and 1920. Per Nova's rule the older
 - Size: index.html 70,766 B (+4.02%), JS/CSS 1,420,727 B (+4.70%, limit 1,424,822): made room by compacting the dummy `:not(#ux0#ux1…)` specificity chains in `app/525-ux-std.css` (same specificity, −7.1 KB). Budget file untouched.
 - Tests: `tests/ux/owner-r125-accounts.mjs` 49/49 at 1366 and 1920 (local), old R122/R124 assertions updated to the new intended behaviour (R122 banner folded line + in-flow open; R124 cancelled row stays). Old comprehensive suites NOT run (by Nova's instruction; only at the very end).
 - NOT tested: Nova's real data, touch, dark/English themes, other widths, printing, the full suites.
+
+## OWNER-R126 (2026-12-25) — Accounts «الكاشير المستعجل» seventh pass after Nova's 8.6/10 on fb125r1218
+- Owner: Claude session (implementer). Branch `claude/amazing-babbage-9yfcu3`, artifact `worker/live/nova-rx-preview.fb126r1218.js` (sha256 4d6aa3e89437ef20d2cb1d24f25007c483a3db0bd83a9bdb69a9e40469f0ab4d), same preview link. No merge, no PR, pharmacy link/Worker untouched.
+- Items: 1 safe focus (`novaAccUndo.push({undoFocus})`, dialog-return `find()` never falls back to another row's button, heading fallback); 2 `#novaSaUser` maxlength 120 + `nx-sc-xl` font + title; 3 stale bar fixed in the top-bar corner, × stored in sessionStorage `nx-upd-off`; 4 expenses fixed frame (`fitExp`, 60px rows, JS settle to whole rows because CSS snap mis-snapped Home/End); 5 `phShow()`; 6 `parseDay()` + paste + `.rep-per-err`; 7 `[data-cust-del]` row button -> `openDelDup`, nbsp texts, `focusUndo()`; 8 `cntOf()` on all filters, `voidWhy()` single line, `noteAr()`, disabled import contrast, `[data-nsa-testdetail]` follows search.
+- Size: JS/CSS 1,424,290 B (+4.96%); budget.json untouched.
+- Tests: `tests/ux/owner-r126-accounts.mjs` 55/55 at 1366 and 1920, local dev server. NOT run: old suites, Nova's real data, touch, dark/English themes, other widths, printing.

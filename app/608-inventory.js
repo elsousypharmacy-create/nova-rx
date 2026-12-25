@@ -15,7 +15,7 @@
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function J(k, def) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } }
   function K() { return w.__nxK || null; }
-  var NX = ':not(#nx0):not(#nx1)', NY = ':not(#nx0):not(#nx1):not(#nx2):not(#nx3):not(#nx4)', V = 'html body #novaPageView.nova-inv2', VH = 'html body #novaPageView.nova-inv2:not([data-view]:not([data-view=""]))', R = V + ' .inv-rail';
+  var NX = ':not(#a#a)', NY = ':not(#a#a#a#a#a)', V = 'html body #novaPageView.nova-inv2', VH = 'html body #novaPageView.nova-inv2:not([data-view]:not([data-view=""]))', R = V + ' .inv-rail';
 
   /* ---------- styles ---------- */
   var CSS = '';
@@ -28,7 +28,7 @@
   CSS += V + ' .nova-inv-meta' + NX + '{display:none!important}';
   CSS += V + ' .nova-inv-tools' + NX + '{gap:12px!important}';
   CSS += V + ' .inv-go-receive' + NX + '{min-height:48px;display:inline-flex;align-items:center;white-space:nowrap}';
-  var N6 = NY + ':not(#nx5):not(#nx6)', W = 'min(var(--nx-w,1480px),100%)';
+  var N6 = NY + ':not(#a#a)', W = 'min(var(--nx-w,1480px),100%)';
   CSS += VH + N6 + '{padding:0 14px 8px!important;row-gap:0!important}';
   CSS += VH + '>*' + N6 + '{max-width:' + W + '!important;margin-inline:auto!important;width:100%!important;box-sizing:border-box!important}';
   CSS += VH + '>.nova-page-header' + N6 + '{order:0}' + VH + '>.nova-prod-panel' + N6 + '{order:2}' + VH + '>.nova-stock-more-bar' + N6 + '{order:3}';
@@ -50,7 +50,7 @@
   CSS += R + '[data-nxe="1"] #nxStockKnown' + N6 + '{visibility:hidden}';
   CSS += R + ' .inv-mg' + NX + '{display:none!important}';
   /* R52: the open menu floats over the table — its rail is lifted above the sticky table header (z 4) only while it is open */
-  CSS += R + '.nx-mg-open' + N6 + ':not(#nx7):not(#nx8){z-index:30!important}';
+  CSS += R + '.nx-mg-open' + N6 + ':not(#a#a){z-index:30!important}';
   CSS += R + '.nx-mg-open .inv-mg' + N6 + '{display:block!important;position:absolute!important;z-index:40;top:var(--nx-mt,52px);right:var(--nx-mr,0px);left:auto;bottom:auto;order:10;flex:none;margin:0;padding:0;border:0;background:transparent;width:auto;max-width:calc(100vw - 32px);box-sizing:border-box}';
   CSS += R + ' .inv-mg>summary' + NX + '{display:none!important}';
   CSS += R + ' .inv-mg .inv-links' + N6 + '{display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;width:max-content;min-width:max(var(--nx-mw,200px),220px);max-width:calc(100vw - 32px);box-sizing:border-box;padding:6px;border:1px solid #cfd6dd;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(16,24,40,.18)}';
@@ -83,12 +83,12 @@
   CSS += '#nxDupModal p:not(#nx0){color:#2f3a44!important;font-size:15px!important;font-weight:500}#nxDupModal .nx-dg small:not(#nx0),#nxDupModal .nx-dh:not(#nx0){color:#2f3a44!important;font-size:14px!important;font-weight:600}#nxDupModal .nx-dn small:not(#nx0){display:block;color:#2f3a44!important;font-size:14px!important;font-weight:600;line-height:1.6}#nxDupModal .nx-dn b:not(#nx0){font-size:16px!important}#nxDupModal .nx-do:not(#nx0){background:#0f6b32!important;border-color:#0f6b32!important}';
   /* 4 + 9: targets and a calm table */
   CSS += V + ' #novaRows>tr:not(#a0#a1#a2#a3#a4#a5#a6#a7){height:55px!important}';
-  CSS += V + ' #novaRows>tr>td' + ':not(#nx0):not(#nx1):not(#nx2):not(#nx3):not(#nx4):not(#nx5):not(#nx6):not(#nx7)' + '{padding-top:4px!important;padding-bottom:4px!important}';
+  CSS += V + ' #novaRows>tr>td' + ':not(#a#a#a#a#a#a#a#a)' + '{padding-top:4px!important;padding-bottom:4px!important}';
   CSS += V + ' .nova-prod-panel thead th' + NX + '{height:48px!important}';
   CSS += V + ' .nova-prod-panel thead' + NX + '{position:sticky;top:var(--nx-th,var(--nx-sh,54px));z-index:4;background:#eef1f5!important}' + V + ' .nova-prod-panel thead th' + NX + '{position:sticky!important;top:var(--nx-th,var(--nx-sh,54px))!important;z-index:4!important;background-color:#eef1f5!important;background-image:none!important;opacity:1!important;box-shadow:0 1px 0 #d5dbe2}';
   CSS += V + ' .nova-prod-panel .nova-sort-btn' + NX + '{min-height:44px!important;height:44px!important;min-width:44px}';
   CSS += V + ' #novaRows mark.nova-hl,' + V + ' #novaRows .nova-hl' + NX + '{background:transparent!important;color:inherit!important;font-weight:800!important;padding:0!important;border-radius:0!important;box-shadow:inset 0 -2px 0 rgba(217,119,6,.5)}';
-  CSS += V + ' td.pc-bar' + NY + ':not(#nx5):not(#nx6)' + '{width:auto!important;white-space:nowrap!important;font-size:14.5px!important;color:#2f3a46!important;font-variant-numeric:tabular-nums;letter-spacing:0}';
+  CSS += V + ' td.pc-bar' + NY + ':not(#a#a)' + '{width:auto!important;white-space:nowrap!important;font-size:14.5px!important;color:#2f3a46!important;font-variant-numeric:tabular-nums;letter-spacing:0}';
   CSS += V + ' td.pc-bar .nova-hl' + NX + '{font-weight:700!important}';
   CSS += V + ' .nova-prod-panel thead th' + NX + '{font-size:14px!important;color:#3f4a56!important}';
   CSS += V + ' .nova-prod-panel .nova-sort-btn' + NX + '{font-size:14px!important;color:#3f4a56!important}';
@@ -142,12 +142,12 @@
   CSS += '.nova-ic-dialog [data-ic-recall]:hover' + NY + '{background:#fdf1f0!important}';
   CSS += '#nxConfirm{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:rgba(16,24,40,.45);direction:rtl}#nxConfirm[hidden]{display:none}#nxConfirm .nx-cm{width:min(460px,92vw);background:#fff;color:#1d1d1f;border-radius:16px;padding:20px 22px;box-shadow:0 12px 40px rgba(16,24,40,.3)}#nxConfirm h2{margin:0 0 8px;font:800 19px/1.4 Cairo,sans-serif}#nxConfirm p{margin:0 0 16px;font:500 15px/1.7 Cairo,sans-serif;color:#344250}#nxConfirm .nx-cb{display:flex;gap:10px;justify-content:flex-start}#nxConfirm button{min-height:48px;min-width:110px;padding:0 20px;border-radius:12px;border:1px solid #dde2e8;background:#fff;color:#1d1d1f;font:700 15px Cairo,sans-serif;cursor:pointer}#nxConfirm button.nx-red{background:#b42318;border-color:#b42318;color:#fff}';
   CSS += '.nova-ic-dialog .nx-undo2{display:inline-flex;align-items:center;justify-content:center}.nova-ic-banner .nx-bn-undo{margin-inline-start:14px;min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:10px;background:#fff;color:inherit;font:700 14.5px Cairo,sans-serif;cursor:pointer;display:inline-flex;align-items:center}';
-  CSS += 'html body #novaPageView #novaStockCount.nx-cnt:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6){max-width:min(1100px,100%)!important;margin:24px auto 0!important}#novaStockCount.nx-cnt .nsc-actions{flex:1 1 auto;display:flex}#novaStockCount.nx-cnt .nsc-btn{justify-content:center;text-align:center}#novaStockCount.nx-cnt .nx-ls>div,#novaStockCount.nx-cnt .nx-steps>*{text-align:center;align-items:center;justify-content:center}';
+  CSS += 'html body #novaPageView #novaStockCount.nx-cnt:not(#a#a#a#a#a#a#a){max-width:min(1100px,100%)!important;margin:24px auto 0!important}#novaStockCount.nx-cnt .nsc-actions{flex:1 1 auto;display:flex}#novaStockCount.nx-cnt .nsc-btn{justify-content:center;text-align:center}#novaStockCount.nx-cnt .nx-ls>div,#novaStockCount.nx-cnt .nx-steps>*{text-align:center;align-items:center;justify-content:center}';
   CSS += '#novaStockCount.nx-cnt{display:flex;flex-direction:column;width:min(1100px,100%);box-sizing:border-box;margin:0 auto;padding:22px 24px 24px;border:1px solid #e2e6ec;border-radius:18px;background:#fff}';
   CSS += '#novaStockCount.nx-cnt .nsc-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}#novaStockCount.nx-cnt .nsc-title{font-size:24px;font-weight:800;margin:0}';
   CSS += '#novaStockCount.nx-cnt .nsc-btn{min-height:52px;padding:0 24px;font-size:17px;flex:1 1 auto}';
   CSS += '#novaStockCount.nx-cnt .nsc-intro{font-size:15px;line-height:1.7;color:#344250;margin:4px 0 16px}';
-  CSS += '#novaStockCount .nx-ls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}#novaStockCount .nx-ls>div{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:104px;padding:14px 18px;border-radius:14px;background:#f3f6f9}html body #novaStockCount .nx-ls small:not(#nx0):not(#nx1):not(#nx2){font:600 15px Cairo,sans-serif!important;color:#344250}#novaStockCount .nx-ls b{font:800 24px/1.2 Cairo,sans-serif;color:#1d1d1f;font-variant-numeric:tabular-nums}#novaStockCount .nx-ls span{font:500 13px/1.4 Cairo,sans-serif;color:#566270}';
+  CSS += '#novaStockCount .nx-ls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}#novaStockCount .nx-ls>div{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:104px;padding:14px 18px;border-radius:14px;background:#f3f6f9}html body #novaStockCount .nx-ls small:not(#a#a#a){font:600 15px Cairo,sans-serif!important;color:#344250}#novaStockCount .nx-ls b{font:800 24px/1.2 Cairo,sans-serif;color:#1d1d1f;font-variant-numeric:tabular-nums}#novaStockCount .nx-ls span{font:500 13px/1.4 Cairo,sans-serif;color:#566270}';
   /* R47 #5/#6/#7/#10: item window — merged controlled row, tight lots table, calm scrollbar, full lot text, one undo, sticky banner */
   CSS += '.nova-ic-dialog .nx-sum>.nx-ctl{border:0!important;background:transparent!important;box-shadow:none!important;margin:0 0 0 0!important;margin-inline-start:auto!important;padding:0!important;min-height:44px;flex:0 1 auto;flex-wrap:wrap}.nova-ic-dialog .nx-sum>.nx-ctl input[type=text]{min-height:44px;font:500 15px Cairo,sans-serif}';
   CSS += '.nova-ic-dialog .nx-sum' + NY + '{padding:8px 14px!important;gap:6px 28px!important}';
@@ -161,7 +161,7 @@
   /* R47 #10: the add-item window — readable labels and an Arabic hint for the month field */
   CSS += '#novaProductModal label' + NY + '{font-size:14px!important;font-weight:600!important;color:#3f4a56!important}#novaProductModal .nx-np-h{display:block;margin:-4px 0 8px;font:500 13.5px/1.4 Cairo,sans-serif;color:#4b5662}';
   /* R48: boxes are as wide as their content; equal action buttons; the window top never moves; one fixed look for the month field */
-  CSS += '.nova-ic-dialog .nova-ic-body>.nx-sum,.nova-ic-dialog .nova-ic-body>.nova-ic-banner,.nova-ic-dialog .nova-ic-body>.nova-ic-sec:has(>.nova-ic-table-wrap){width:100%;max-width:100%;align-self:stretch;box-sizing:border-box}.nova-ic-dialog .nova-ic-body>.nova-ic-banner:not(:has(.nx-bn-undo)){width:fit-content;align-self:flex-start}.nova-ic-dialog .nova-ic-body>.nx-sum{justify-content:space-between;gap:10px 16px}.nova-ic-dialog .nova-ic-banner:has(.nx-bn-undo){display:flex;align-items:center;justify-content:space-between;gap:14px;font:700 20px Cairo,sans-serif}.nova-ic-banner .nx-bn-bal{flex:none;text-align:center;font:600 20px Cairo,sans-serif}.nova-ic-banner .nx-bn-undo{min-width:0;padding:0 12px;justify-content:center;font-size:16px}.nova-ic-banner .nx-bn-bal b{font-weight:800}.nova-ic-banner .nx-bn-undo{margin-inline-start:0}html body .nova-ic-dialog.nova-ic-dialog:not(#nx0):not(#nx1):not(#nx2):not(#nx3){width:min(640px,94vw)!important;max-width:none!important;height:var(--nx-h,min(590px,89vh))!important;max-height:89vh!important}html body .nova-ic-dialog .nova-ic-foot:not(#nx0):not(#nx1):not(#nx2){justify-content:center!important;gap:12px!important}html body .nova-ic-dialog .nova-ic-foot .btn:not(#nx0):not(#nx1){flex:1 1 0!important;min-width:0!important}html body .nova-ic-dialog .nova-ic-foot .nova-ic-actions:not(#nx0):not(#nx1){flex:1 1 0!important;display:flex!important;gap:12px}html body .nova-ic-dialog .nova-ic-sec:has(>.nova-ic-table-wrap) table.nova-ic-table:not(#nx0):not(#nx1):not(#nx2):not(#nx3):not(#nx4):not(#nx5){width:100%!important;min-width:100%!important}';
+  CSS += '.nova-ic-dialog .nova-ic-body>.nx-sum,.nova-ic-dialog .nova-ic-body>.nova-ic-banner,.nova-ic-dialog .nova-ic-body>.nova-ic-sec:has(>.nova-ic-table-wrap){width:100%;max-width:100%;align-self:stretch;box-sizing:border-box}.nova-ic-dialog .nova-ic-body>.nova-ic-banner:not(:has(.nx-bn-undo)){width:fit-content;align-self:flex-start}.nova-ic-dialog .nova-ic-body>.nx-sum{justify-content:space-between;gap:10px 16px}.nova-ic-dialog .nova-ic-banner:has(.nx-bn-undo){display:flex;align-items:center;justify-content:space-between;gap:14px;font:700 20px Cairo,sans-serif}.nova-ic-banner .nx-bn-bal{flex:none;text-align:center;font:600 20px Cairo,sans-serif}.nova-ic-banner .nx-bn-undo{min-width:0;padding:0 12px;justify-content:center;font-size:16px}.nova-ic-banner .nx-bn-bal b{font-weight:800}.nova-ic-banner .nx-bn-undo{margin-inline-start:0}html body .nova-ic-dialog.nova-ic-dialog:not(#a#a#a#a){width:min(640px,94vw)!important;max-width:none!important;height:var(--nx-h,min(590px,89vh))!important;max-height:89vh!important}html body .nova-ic-dialog .nova-ic-foot:not(#a#a#a){justify-content:center!important;gap:12px!important}html body .nova-ic-dialog .nova-ic-foot .btn:not(#a#a){flex:1 1 0!important;min-width:0!important}html body .nova-ic-dialog .nova-ic-foot .nova-ic-actions:not(#a#a){flex:1 1 0!important;display:flex!important;gap:12px}html body .nova-ic-dialog .nova-ic-sec:has(>.nova-ic-table-wrap) table.nova-ic-table:not(#a#a#a#a#a#a){width:100%!important;min-width:100%!important}';
   CSS += '.nova-ic-dialog .nx-sum>.nx-ctl{margin-inline-start:0!important}';
   CSS += '.nova-ic-dialog .nova-ic-body' + NY + '{justify-content:space-between}';
   CSS += '.nova-ic-dialog:has(#nova-ic-adj-sec,#nova-ic-edit-sec) .nova-ic-body>:not(#nova-ic-adj-sec):not(#nova-ic-edit-sec):is(.nova-ic-sec,details.nx-led)' + NY + '{display:none!important}';
@@ -173,7 +173,7 @@
   /* R48: the sort column shows clearly; the table scrolls in whole rows (no sliver under the header) */
   CSS += V + ' .nova-prod-panel .nova-sort-btn:not([data-sort-dir="none"])' + NX + '{background:#e3eefb!important;color:#0a58ad!important;font-weight:800!important;border-radius:10px}';
   CSS += V + ' .nova-prod-panel .nova-sort-btn:not([data-sort-dir="none"]) .nova-sort-ico' + NX + '{color:#0a58ad!important;stroke-width:3}';
-  CSS += V + ' #nxX:not(#nx0):not(#nx1):not(#nx2):not(#nx3){position:sticky!important;top:var(--nx-sh,54px);z-index:12;background:#fff}'; /* R81 (Nova #6) */
+  CSS += V + ' #nxX:not(#a#a#a#a){position:sticky!important;top:var(--nx-sh,54px);z-index:12;background:#fff}'; /* R81 (Nova #6) */
   CSS += V + NX + '{--nx-sh:44px;}';
   /* R47 #8: a sub screen starts with its own content — no stock rail/title stack above it; step numbers readable inside the discs */
   CSS += V + '[data-view="tool"]>.inv-rail' + N6 + '{display:none!important}';
@@ -193,20 +193,20 @@
   CSS += V + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"]' + NX + '{opacity:.6;background:#eef0f3!important;border:1px dashed #9aa4af!important;color:#566270!important;box-shadow:none!important;font-weight:500!important}' + V + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"] b' + NX + '{color:#566270!important;font-weight:600!important}';
   /* 2: the item window — fixed action bar below the scrolling area, banner on top without pushing */
   CSS += '.nova-ic-dialog{position:relative}.nova-ic-dialog:has(>.nx-fbar)>.nova-ic-foot{display:none!important}';
-  CSS += 'html body .nova-ic-dialog>.nx-fbar:not(#nx0):not(#nx1){display:flex;flex:none;gap:10px;margin:0;padding:12px 18px;border-top:1px solid #e2e6ec;background:#fff}html body .nova-ic-dialog>.nx-fbar .btn:not(#nx0):not(#nx1){flex:1 1 0;min-width:0;min-height:48px;font-size:15px;justify-content:center}';
-  CSS += 'html body .nova-ic-dialog #nova-ic-edit-form .nova-ic-adj-form:not(#nx0):not(#nx1){grid-template-columns:repeat(3,minmax(0,1fr))}html body .nova-ic-dialog #nova-ic-edit-form .nova-ic-field-wide:not(#nx0):not(#nx1){grid-column:1/-1}';
+  CSS += 'html body .nova-ic-dialog>.nx-fbar:not(#a#a){display:flex;flex:none;gap:10px;margin:0;padding:12px 18px;border-top:1px solid #e2e6ec;background:#fff}html body .nova-ic-dialog>.nx-fbar .btn:not(#a#a){flex:1 1 0;min-width:0;min-height:48px;font-size:15px;justify-content:center}';
+  CSS += 'html body .nova-ic-dialog #nova-ic-edit-form .nova-ic-adj-form:not(#a#a){grid-template-columns:repeat(3,minmax(0,1fr))}html body .nova-ic-dialog #nova-ic-edit-form .nova-ic-field-wide:not(#a#a){grid-column:1/-1}';
   CSS += '.nova-ic-dialog .nx-sum{min-height:64px;box-sizing:border-box}';
-  CSS += 'html body .nova-ic-dialog.nova-ic-dialog .nova-ic-body>.nova-ic-banner:not(#nx0):not(#nx1):not(#nx2){position:absolute!important;top:calc(var(--nx-bt,76px) + 0px);left:18px;right:18px;height:64px;box-sizing:border-box;margin:0!important;width:auto!important;max-width:none!important;align-self:auto;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:14px;overflow:hidden;box-shadow:0 4px 10px rgba(16,24,40,.14)}';
+  CSS += 'html body .nova-ic-dialog.nova-ic-dialog .nova-ic-body>.nova-ic-banner:not(#a#a#a){position:absolute!important;top:calc(var(--nx-bt,76px) + 0px);left:18px;right:18px;height:64px;box-sizing:border-box;margin:0!important;width:auto!important;max-width:none!important;align-self:auto;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:14px;overflow:hidden;box-shadow:0 4px 10px rgba(16,24,40,.14)}';
   CSS += '.nova-ic-dialog .nx-hid{margin:0;padding:6px 4px 0;font:500 14px/1.5 Cairo,sans-serif;color:#4b5662;text-align:center}';
   CSS += '.nova-ic-dialog .nova-ic-check' + NY + '{margin-top:6px!important;padding:6px 12px!important;gap:4px 16px!important;font-size:14px!important;line-height:1.4}';
   /* 5: owner-approval window — readable warning and labels */
   CSS += '#novaSaleApproval form p:not([data-sa-msg])' + NY + '{font-size:14px!important;line-height:1.6!important;color:#6b3f00!important;background:#fff1cc!important;border:1px solid #e0a93b;border-radius:8px;padding:8px 10px!important;margin:6px 0!important}';
   CSS += '#novaSaleApproval label' + NY + '{font-size:14px!important;color:inherit!important}#novaSaleApproval button' + NY + '{font-size:14px!important;min-height:44px!important}#novaSaleApproval [data-sa-err]' + NY + '{font-size:14px!important}';
   /* ================= R52 ================= */
-  var S9 = N6 + ':not(#nx7):not(#nx8)';
+  var S9 = N6 + ':not(#a#a)';
   /* 3: the item window scrolls with a normal, visible scrollbar (never a thin inner one); the saved/undo banner sits over the summary slot and scrolls with it */
   CSS += '.nova-ic-dialog .nova-ic-body' + NY + '{scrollbar-width:auto!important;scrollbar-color:#8b97a4 #eef1f4!important;position:relative!important}';
-  CSS += 'html body .nova-ic-dialog.nova-ic-dialog .nova-ic-body>.nova-ic-banner:not(#nx0):not(#nx1):not(#nx2):not(#nx3){top:12px!important}';
+  CSS += 'html body .nova-ic-dialog.nova-ic-dialog .nova-ic-body>.nova-ic-banner:not(#a#a#a#a){top:12px!important}';
   /* 5: zero-count filters stay visibly disabled (dashed, flat grey, no hover colour) but their name and number read clearly; counts and status lines ≥ 14px, dark */
   CSS += V + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"]' + S9 + '{opacity:1!important;background:#fff!important;border:1px dashed #7d8996!important;color:#2f3a46!important;box-shadow:none!important;font-weight:500!important}';
   CSS += V + ' #novaStockChips .nova-stock-chip[data-nx-zero="1"] b' + S9 + '{color:#2f3a46!important;font-weight:700!important;opacity:1!important}';
@@ -219,7 +219,7 @@
   CSS += V + ' #novaRows td.pc-pack' + S9 + '{overflow-wrap:normal!important;word-break:normal!important;text-align:center!important}' + V + ' #novaRows td.pc-stock .nova-stock' + S9 + '{white-space:nowrap!important}';
   CSS += 'html body .nova-ic-dialog .nx-acts .nx-e' + S9 + '{background:#fff!important;border:2px solid #15803d!important;color:#15803d!important;font-weight:700!important}html body .nova-ic-dialog .nx-acts .nx-e' + S9 + ':hover{background:#f0f9f3!important}';
   /* ================= R54 ================= */
-  var S11 = S9 + ':not(#nx9):not(#nx10)', HD = VH + '>.nova-page-header' + S11, NV = 'html.nx-nav54 body ';
+  var S11 = S9 + ':not(#a#a)', HD = VH + '>.nova-page-header' + S11, NV = 'html.nx-nav54 body ';
   CSS += V + ' .nova-stock-more-bar' + S11 + ',' + V + ' .nova-stock-more-bar *' + S11 + '{font-size:13.5px!important}';
   /* 1+6+9: one content column; row A = title (+ price date) · search · duplicates · receive; row B = filters · menu · add · approval · what is known (one line, fills the rest); table header 44px */
   CSS += HD + '{height:44px!important;min-height:44px!important;padding:0!important;gap:12px!important;align-items:center!important}';
@@ -245,7 +245,7 @@
   CSS += NV + '.nova-nav>:is(.nova-tab,#novaWaBtn,.nova-top-tools)' + S11 + '{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;height:44px!important;margin:0!important;background:transparent!important;border-radius:0!important}';
   CSS += NV + '.nova-nav>.nova-tab.active' + S11 + '{background:#fff!important;border-radius:10px!important}' + NV + '.nova-nav .nova-top-tools' + S11 + '{display:flex!important}' + NV + '.nova-nav .nova-top-tools .nova-tab-gear' + S11 + '{flex:1 1 0!important;width:auto!important;min-width:0!important;height:44px!important;background:transparent!important;border-radius:0!important}';
   /* 4: the item window — wider, balance big and shown once, ONE close (footer), print quiet, 44px checkbox, movement opens without hiding anything */
-  var DL = 'html body .nova-ic-dialog', SB = ':not(#nx0):not(#nx1):not(#nx2):not(#nx3):not(#nx4):not(#nx5):not(#nx6):not(#nx7):not(#nx8):not(#nx9)';
+  var DL = 'html body .nova-ic-dialog', SB = ':not(#a#a#a#a#a#a#a#a#a#a)';
   CSS += DL + SB + '{width:min(900px,94vw)!important}' + DL + ' .nova-ic-close' + SB + '{display:none!important}';
   CSS += DL + ' .nova-ic-body>.nx-top' + SB + '{display:flex!important;gap:12px;align-items:stretch;position:sticky;top:-12px;z-index:6;margin:-12px -2px 0;padding:12px 2px 8px;background:#fff}' + DL + ' .nx-top>.nx-sum' + SB + '{flex:1 1 auto!important;margin:0!important;min-width:0;width:auto!important;max-width:none!important}' + DL + ' .nx-top>.nx-acts' + SB + '{flex:0 0 auto!important;width:360px!important;margin:0!important;align-self:stretch}';
   CSS += DL + ' .nx-sum>span:first-child b' + SB + '{font-size:26px!important;line-height:1.1;font-weight:800}' + DL + ' .nova-ic-check.nx-eq' + SB + '{display:none!important}';
@@ -261,7 +261,7 @@
   CSS += DL + ' .nova-ic-body' + SB + '{padding-bottom:10px!important}' + DL + ' details.nx-led' + SB + '{margin-bottom:0!important}' + DL + ' .nova-ic-body>.nx-top' + SB + '{padding-bottom:0!important}';
   CSS += DL + ' .nx-sum>.nx-ctl' + SB + '{border:1.5px solid #8d99a6!important;border-radius:10px!important;background:#fff!important;padding:0 14px!important;min-height:48px!important;cursor:pointer}';
   /* ================= R56 ================= */
-  var S13 = S11 + ':not(#nx11):not(#nx12)', SD = SB + ':not(#nx10):not(#nx11)';
+  var S13 = S11 + ':not(#a#a)', SD = SB + ':not(#a#a)';
   /* 1: the two status lines never wrap a word alone, never pass the table edge, keep a clear gap from «قفل» and from the table header */
   CSS += R + S13 + '{margin:3px auto 5px!important}';
   CSS += R + ' #nxStockKnown' + S13 + ',' + R + ' #nxQRes' + S13 + '{margin-inline-start:8px!important;font:500 13.5px/1.2 Cairo,sans-serif!important;white-space:normal;min-width:134px!important;padding-bottom:5px!important;box-sizing:border-box}';
@@ -297,7 +297,7 @@
   CSS += DL + ' details.nx-led:not([open])' + SD + '{width:fit-content!important;align-self:flex-start!important;padding-inline:14px 16px}' + DL + ' details.nx-led>summary' + SD + '{gap:10px}' + DL + ' details.nx-led>summary::after' + SD + '{margin-inline-start:0!important}';
   CSS += DL + ' .nova-ic-meta strong' + SD + '{color:#1d1d1f!important;font-weight:700}' + DL + ' .nx-stok' + SD + '{color:#566270;font-weight:500}';
   /* ===== R57 (Nova, fast cashier) ===== */
-  var S15 = SB + ':not(#nx12):not(#nx13):not(#nx14):not(#nx15)';
+  var S15 = SB + ':not(#a#a#a#a)';
   /* floating banner (saved / undo / error / draft note): sits above the window, never inside it, so nothing moves or hides; the source banner in the window body is hidden */
   CSS += DL + ' .nova-ic-body>.nova-ic-banner' + S15 + '{display:none!important}';
   CSS += '.nx-bnr{position:fixed;z-index:9;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:3px 12px;border:1px solid;border-radius:12px;box-shadow:0 8px 24px rgba(16,24,40,.18);font:600 14.5px/1.35 Cairo,sans-serif;min-height:50px}.nx-bnr-t{flex:1 1 auto;min-width:0}.nx-bnr-ok{background:#ecf8f0;border-color:#7fc597;color:#14532d}.nx-bnr-err{background:#fdecec;border-color:#e39a9a;color:#7a1f1f}.nx-bnr-info{background:#f3f6f9;border-color:#b2bcc7;color:#2f3a46}';
@@ -348,7 +348,7 @@
   /* R61 (Nova): explicit unknown state, approver name never clipped, build name readable, disabled «0» chip readable */
   CSS += V + ' .nx-ec>span.nx-es' + NY + S15 + '{font:500 14px/1.5 Cairo,sans-serif!important;color:#4b5662!important}' + V + ' .nx-ec>span b' + S15 + '{font-weight:800}';
   CSS += R + ' .nx-ap b' + S15 + '{max-width:none!important;overflow:visible!important;text-overflow:clip!important;flex:none!important}' + R + ' #nxAp>span' + S15 + '{flex:none!important}' + R + ' .nx-ap' + S15 + '{flex:none!important}' + R + ' #nxApLock' + S15 + '{flex:none!important}';
-  var SX = S15 + ':not(#nx20):not(#nx21):not(#nx22):not(#nx23):not(#nx24):not(#nx25)'; /* R69: with the optional columns on, a long expiry text wraps inside its cell and the heading wraps (never clipped) */
+  var SX = S15 + ':not(#a#a#a#a#a#a)'; /* R69: with the optional columns on, a long expiry text wraps inside its cell and the heading wraps (never clipped) */
   CSS += '@media(max-width:1500px){' + R + SX + '{flex-wrap:wrap!important;row-gap:6px!important}' + R + ' #nxStockKnown' + SX + ',' + R + ' #nxQRes' + SX + '{flex:1 1 100%!important;order:99!important;min-height:0!important;margin:0!important;padding:0!important}}'; /* R69: when the rail row does not fit (1366: filters + approval pill), the result / known line drops to its own line instead of being pushed off the screen */
   CSS += 'html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-exp' + SX + ',html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-exp *' + SX + '{white-space:normal!important;overflow-wrap:anywhere}html.nx-xcols ' + V.replace(/^html /, '') + ' .nova-prod-panel thead th .nova-sort-btn' + SX + '{white-space:normal!important;line-height:1.15!important}'; CSS += 'html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-pack .nx-pl' + SX + ',html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-stock .nova-stock' + SX + ',html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-stock .nova-stock *' + SX + '{white-space:normal!important;overflow-wrap:anywhere;line-height:1.25!important}html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-name .nova-product-full-name' + SX + ',html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-name .nova-product-en-name' + SX + '{overflow-wrap:anywhere!important;word-break:break-word}html.nx-xcols ' + V.replace(/^html /, '') + ' #novaRows td.pc-price' + SX + '{padding-inline:4px!important;white-space:nowrap!important}'; /* R70: at 1366 with every optional column on, the pack lines and «19 علبة + 1 شريط» wrap inside their cell instead of running out of it */
   CSS += '#nxBuild' + S15 + '{left:18px!important;bottom:14px!important;font:700 13.5px/1.3 Cairo,sans-serif!important;color:#27323d!important;background:rgba(255,255,255,.92)!important;padding:2px 8px!important;border-radius:8px!important;box-shadow:0 0 0 1px rgba(16,24,40,.08)!important}';
@@ -1200,7 +1200,7 @@
   }, true);
 
   /* R71 (Nova #9): ONE fixed place for the toast on the stock screen — bottom centre, click-through, gone by itself. The page keeps a free band under its last row so the last controls (labels list…) can always scroll clear of it, and the stock value / action buttons at the top are never under it. */
-  CSS += 'html body[data-active-page="products"] #toastContainer:not(#nx0):not(#nx1):not(#nx2):not(#nx3){position:fixed!important;top:auto!important;bottom:18px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(560px,calc(100vw - 28px))!important;pointer-events:none!important;z-index:2147483000!important}';
+  CSS += 'html body[data-active-page="products"] #toastContainer:not(#a#a#a#a){position:fixed!important;top:auto!important;bottom:18px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:min(560px,calc(100vw - 28px))!important;pointer-events:none!important;z-index:2147483000!important}';
   w.__nxToastSlot = function () { /* kept for older callers: the place is fixed now */ };
 
   (function boot() {

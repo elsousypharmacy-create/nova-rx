@@ -24,7 +24,7 @@ ov.innerHTML='<form novalidate style="background:#1b2027;color:#e8eef3;border:1p
 + '<p data-sa-msg style="margin:0 0 6px;font-size:14px;line-height:1.6;white-space:pre-line">' + esc(opts.message||'') + '</p>'
 + (hasAcc?'':'<p style="font-size:12px;color:#f0d9a0;margin:0">' + T('مفيش حسابات على الجهاز: الموافقة هنا بالاسم بس (مش متحقق منها). فعّل الحسابات من الإعدادات.','No accounts on this device: approval is by name only (not verified). Enable accounts in Settings.') + '</p>')
 + '<label for="novaSaUser" style="' + lbl + '">' + (hasAcc?T('اسم المدير أو المالك','Manager or owner name'):T('اسم المعتمد','Approver name')) + '</label>'
-+ '<input id="novaSaUser" autocomplete="off" maxlength="60" style="' + inp + '">'
++ '<input id="novaSaUser" autocomplete="off" maxlength="120" style="' + inp + '">'
 + (hasAcc?'<label for="novaSaPw" style="' + lbl + '">' + T('كلمة السر','Password') + '</label><input id="novaSaPw" type="password" autocomplete="off" style="' + inp + '">':'')
 + (strict?'<label for="novaSaWhy" style="' + lbl + '">' + T('سبب التجاوز (لازم يتكتب)','Reason for going over (required)') + '</label><input id="novaSaWhy" autocomplete="off" maxlength="120" style="' + inp + '">':'')
 + '<div data-sa-err role="alert" style="color:#ff9b9b;font-size:13px;min-height:18px;margin:6px 0"></div>'

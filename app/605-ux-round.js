@@ -1269,15 +1269,27 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb125r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb126r1218');
 
   /* R103 (Nova): the first load after a deploy may run from the cache (fast open). Never silently — a clear bar with ONE button says this screen is on an older build */
   (function () {
     if (window.parent !== window || window.__nxStale) return; window.__nxStale = 1;
-    function bar() { if (d.getElementById('novaUpdBar')) return; var b = d.createElement('div'); b.id = 'novaUpdBar'; b.setAttribute('role', 'alert'); b.setAttribute('data-nx-stale', '1'); b.style.cssText = 'left:50%;right:auto;bottom:auto;top:54px;transform:translateX(-50%);border:2px solid #b45309;background:#fff7e6;max-width:92vw'; b.innerHTML = '<span>⚠ الشاشة دي شغالة على نسخة أقدم — فيه نسخة أحدث جاهزة</span><button type="button">حدّث دلوقتي</button>'; b.querySelector('button').addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; location.reload(); }); (d.body || d.documentElement).appendChild(b); }
+    function bar() { if (d.getElementById('novaUpdBar')) return; var b = d.createElement('div'); b.id = 'novaUpdBar'; b.setAttribute('role', 'alert'); b.setAttribute('data-nx-stale', '1'); b.style.cssText = 'left:50%;right:auto;bottom:auto;top:54px;transform:translateX(-50%);border:2px solid #b45309;background:#fff7e6;max-width:92vw'; b.title = 'الشاشة دي شغالة على نسخة أقدم — فيه نسخة أحدث جاهزة'; b.innerHTML = '<span>⚠ نسخة أقدم — فيه أحدث</span><button type="button">حدّث دلوقتي</button>'; b.querySelector('button').addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; location.reload(); }); (d.body || d.documentElement).appendChild(b); }
     function stale() { if (d.getElementById('novaUpdBar')) return; try { fetch('/index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) { var cur = d.documentElement.innerHTML; if ((h.match(/\/assets\/app-[^"']+/g) || []).some(function (u) { return cur.indexOf(u) < 0; })) bar(); }).catch(function () {}); } catch (e) { /* offline */ } }
     setTimeout(stale, 2500); d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible') stale(); }); window.__nxStaleCheck = stale;
   })();
+  /* R126 (Nova 3): the «older build / new version» bar sits in the free corner of the TOP bar row (never over the page content), has its own × and, once closed, stays closed for the session */
+  (function () {
+    var KEY = 'nx-upd-off';
+    function off() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+    function place(b) { b.style.cssText = 'position:fixed;top:5px;right:6px;left:auto;bottom:auto;transform:none;max-width:none;width:250px;height:38px;min-height:0;padding:0 6px;gap:6px;z-index:2147483000;border-radius:10px'; }
+    function fix(b) {
+      if (off()) { b.remove(); return; }
+      if (!b.querySelector('[data-nx-updx]')) { var x = d.createElement('button'); x.type = 'button'; x.setAttribute('data-nx-updx', ''); x.setAttribute('aria-label', 'إغلاق التنبيه'); x.title = 'إغلاق'; x.textContent = '×'; x.addEventListener('click', function () { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} b.remove(); }); b.appendChild(x); }
+      place(b);
+    }
+    if (window.MutationObserver) new MutationObserver(function () { var b = d.getElementById('novaUpdBar'); if (b && !b.__nxFixed) { b.__nxFixed = 1; fix(b); } }).observe(d.body || d.documentElement, { childList: true, subtree: false });
+      })();
   /* R77 (Nova #2): the build stamp is on EVERY screen (sale included) in the same bottom-left corner — it is created here, not only by the stock screen */
   (function () { function mk() { if (!d.body) return; if (window.parent !== window) { var o = d.getElementById('nxBuild'); if (o) o.remove(); return; } /* R82: the embedded receiving frame has no stamp (it sat on «استلام الفاتورة») */ var b = d.getElementById('nxBuild'); if (!b) { b = d.createElement('div'); b.id = 'nxBuild'; b.setAttribute('aria-hidden', 'true'); b.textContent = T('نسخة ', 'Build ') + (d.documentElement.getAttribute('data-nx-build') || '—'); d.body.appendChild(b); } } mk(); setInterval(mk, 1500); })();
   d.addEventListener('click', function (e) { /* the always-visible register button of the customer list */
@@ -1350,13 +1362,13 @@
   var d = document, w = window, $ = function (i) { return d.getElementById(i); }, CONF_Y = 276;
   if (!d.documentElement.classList.contains('nova-embed') && !/[?&]embed=/.test(w.location.search)) return;
   var st = d.createElement('style'); st.id = 'nxR82Css';
-  var U = ':not(#u1):not(#u2):not(#u3)', R = 'html.nx-rail-right .rcv-inline ';
+  var U = ':not(#a#a#a)', R = 'html.nx-rail-right .rcv-inline ';
   st.textContent = R + '.rcv-side' + U + '{padding:10px 10px 14px!important}'
     + R + '.rcv-dlg-f' + U + '{position:fixed!important;top:var(--nx-conf-top,204px)!important;right:10px!important;left:auto!important;bottom:auto!important;width:259px!important;display:flex!important;flex-direction:column!important;gap:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;z-index:20}'
-    + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-dlg-f:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){padding:0!important;border-top:0!important;margin:0!important;gap:0!important}'
-    + 'html body .rcv-ov.rcv-inline .rcv-side:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){padding-top:2px!important}'
-    + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){gap:2px!important}'
-    + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){height:44px!important;min-height:44px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;margin:0!important;align-items:center}'
+    + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-dlg-f:not(#a#a#a#a#a#a#a#a){padding:0!important;border-top:0!important;margin:0!important;gap:0!important}'
+    + 'html body .rcv-ov.rcv-inline .rcv-side:not(#a#a#a#a#a#a#a#a){padding-top:2px!important}'
+    + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta:not(#a#a#a#a#a#a#a#a){gap:2px!important}'
+    + 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox:not(#a#a#a#a#a#a#a#a),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#a#a#a#a#a#a#a#a){height:44px!important;min-height:44px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;margin:0!important;align-items:center}'
     + R + '.rcv-dlg-f #rcvMissing' + U + '{order:3;display:block!important;flex:none;height:42px;min-height:42px;margin:4px 0 0;padding:0;overflow:hidden;white-space:normal;font:700 14px/20px Cairo,sans-serif;color:#6b3f00;text-align:start}'
     + R + '.rcv-dlg-f #rcvMissing:empty{visibility:hidden}'
     + R + '.rcv-dlg-f .rcv-dlg-btns' + U + '{order:2;flex:none}'
@@ -1440,7 +1452,7 @@
     + '.nx-why-chip{min-height:44px;max-width:100%;padding:2px 10px;border-radius:10px;border:1px solid #c9791a;background:#fff4e0;color:#5a3300;font:700 14px/18px Cairo,sans-serif;cursor:pointer;text-align:start;white-space:normal}'
     + '.nx-why-chip:hover,.nx-why-chip:focus-visible{background:#ffe4b8}'
     + 'html body .rcv-ov.rcv-inline .rcv-dlg-f #nxRcvPrice:not(#a1#a2#a3#a4#a5#a6#a7#a8){order:5!important;margin:6px 0 0;color:#6b3f00;font:600 14px/20px Cairo,sans-serif}#nxRcvPrice:empty{display:none!important}'
-    + 'html.nx-rail-right .rcv-inline .rcv-dlg-f:not(#u1#u2#u3#u4#u5#u6#u7#u8){max-height:calc(100vh - var(--nx-conf-top,276px) - 8px);overflow-y:auto}'
+    + 'html.nx-rail-right .rcv-inline .rcv-dlg-f:not(#a#a#a#a#a#a#a#a){max-height:calc(100vh - var(--nx-conf-top,276px) - 8px);overflow-y:auto}'
     + '.rcv-line.nx-jump{animation:rcvFlash 1.2s ease-out}';
   (d.head || d.documentElement).appendChild(st);
   var NAME = '[data-f=q]', EXP = '[data-f=exp]', QTY = '[data-f=qty]', COST = '[data-f=cost]';
@@ -1687,7 +1699,7 @@
 /* R91/R92 (owner member): «+ مورد جديد» — the name box, «إضافة» and «×» take the supplier list's own slot (zero movement for the invoice / date / confirm button); and a new supplier is created only after a fresh approval (500 + 606). */
 (function () {
   'use strict';
-  var d = document, U = ':not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9)', st = d.createElement('style'); st.id = 'nxR91Css';
+  var d = document, U = ':not(#a#a#a#a#a#a#a#a#a#a)', st = d.createElement('style'); st.id = 'nxR91Css';
   var SB = 'html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox';
   st.textContent = SB + ':has(>.rcv-supnew:not([hidden]))>select#rcvSup' + U + ',' + SB + ':has(>.rcv-supnew:not([hidden]))>label' + U + '{visibility:hidden!important}' /* R92: the new-supplier box takes the SAME 44px slot of the supplier list (the list is hidden while it is open): nothing below it ever moves */
     + SB + '>.rcv-supnew:not([hidden])' + U + '{position:absolute!important;inset:0!important;display:flex!important;gap:6px!important;align-items:center!important;z-index:3;margin:0!important;width:auto!important}'

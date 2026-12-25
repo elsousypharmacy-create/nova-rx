@@ -409,20 +409,20 @@ html body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label[for=rcvSup]:not(#nx0){a
 /* TOPBAR-1 (owner 2026-12-06): embedded in the orders page on wide screens, the side column starts below the
    «طلب | استلام | سجل الفواتير» switch that the orders page puts at its top (purchases.css) */
 @media (min-width:1000px){html.nova-embed body .rcv-ws .rcv-side:not(#nx0){padding-top:60px!important}}
-@media (min-width:1000px){html.nova-embed body .rcv-ws :is(#rcvScan,.rcv-tool):not(#nx0):not(#nx1):not(#nx2){height:48px!important;min-height:48px!important}html.nova-embed body .rcv-ws .rcv-tool:not(#nx0):not(#nx1):not(#nx2){width:48px!important;min-width:48px!important}html.nova-embed body .rcv-ws #rcvScan:not(#nx0):not(#nx1):not(#nx2){background:#fff!important}}
+@media (min-width:1000px){html.nova-embed body .rcv-ws :is(#rcvScan,.rcv-tool):not(#a#a#a){height:48px!important;min-height:48px!important}html.nova-embed body .rcv-ws .rcv-tool:not(#a#a#a){width:48px!important;min-width:48px!important}html.nova-embed body .rcv-ws #rcvScan:not(#a#a#a){background:#fff!important}}
 .rcv-scan-l{display:block;font-weight:700;font-size:14px;margin:0 0 4px}.rcv-del{width:auto;min-width:44px;padding:0 10px;gap:6px;grid-auto-flow:column}.rcv-del span{font-size:13px;font-weight:600}.rcv-tool span{margin-inline-start:6px}
 /* R70 (Nova #4): the receiving search has its own title line ABOVE the field */
-html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0):not(#nx1):not(#nx2){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important}html body .rcv-ov.rcv-inline .rcv-scan .rcv-scan-l:not(#nx0):not(#nx1){font-size:15px!important;font-weight:800!important;margin:0!important}
+html body .rcv-ov.rcv-inline .rcv-scan:not(#a#a#a){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important}html body .rcv-ov.rcv-inline .rcv-scan .rcv-scan-l:not(#a#a){font-size:15px!important;font-weight:800!important;margin:0!important}
 /* R71 (Nova #3): every icon on the receiving search has its Arabic name beside it (≥44px target) and nothing is drawn over the search field */
-html body .rcv-ov.rcv-inline .rcv-scan .rcv-tools:not(#nx0):not(#nx1){display:flex!important;flex-wrap:wrap;gap:8px;align-items:center}
-html body .rcv-ov.rcv-inline .rcv-scan .rcv-tool span:not(#nx0):not(#nx1){display:inline!important;font-size:14px;font-weight:700;margin:0;white-space:nowrap}
-html body .rcv-ov.rcv-inline .rcv-scan .rcv-tool:not(#nx0):not(#nx1):not(#nx2),html.nova-embed body .rcv-ws .rcv-tool:not(#nx0):not(#nx1):not(#nx2):not(#nx3){width:auto!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:0 14px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px}
-html body .rcv-ov.rcv-inline .rcv-scan input#rcvScan:not(#nx0):not(#nx1){position:relative;z-index:3}
-html body .rcv-ov.rcv-inline .rcv-scan:not(#nx0):not(#nx1):not(#nx2){position:relative;z-index:2}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-tools:not(#a#a){display:flex!important;flex-wrap:wrap;gap:8px;align-items:center}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-tool span:not(#a#a){display:inline!important;font-size:14px;font-weight:700;margin:0;white-space:nowrap}
+html body .rcv-ov.rcv-inline .rcv-scan .rcv-tool:not(#a#a#a),html.nova-embed body .rcv-ws .rcv-tool:not(#a#a#a#a){width:auto!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:0 14px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:8px}
+html body .rcv-ov.rcv-inline .rcv-scan input#rcvScan:not(#a#a){position:relative;z-index:3}
+html body .rcv-ov.rcv-inline .rcv-scan:not(#a#a#a){position:relative;z-index:2}
 
 /* R72 (Nova #5): receiving field labels (المورد / رقم الفاتورة / التاريخ) readable like the rest of the screen */
-html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#nx0):not(#nx1),html body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label:not(#nx0):not(#nx1){font-size:14px!important;font-weight:700;color:#d3dde7!important}
-html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#nx0):not(#nx1),html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label:not(#nx0):not(#nx1){color:#26313b!important}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#a#a),html body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label:not(#a#a){font-size:14px!important;font-weight:700;color:#d3dde7!important}
+html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label:not(#a#a),html[data-nova-theme=light] body .rcv-ov.rcv-inline .rcv-side .rcv-supbox>label:not(#a#a){color:#26313b!important}
 
 /* R74 (Nova #3): the empty receiving box is a real, centred start panel with clear actions (it replaces the plain text that used to sit in the top corner of a mostly empty box) */
 html body .rcv-ov.rcv-inline #rcvLines>.rcv-empty:not(#nx0){display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:340px;padding:28px 24px;color:#c9d5e0}
@@ -465,8 +465,7 @@ html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label input:not(#nx0){position:
 
 /* R99: the invoice fields (supplier / number + date side by side / due date) end ABOVE the fixed confirm cluster — the due-date field is never cut by the receive button at 1366 or 1920 */
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:4px 6px!important;flex:none!important;overflow:visible!important;min-height:0!important;height:auto!important}
-html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){grid-column:1/-1!important}
-html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDue]:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){grid-column:1/-1!important}
+html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>.rcv-supbox:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDue]:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){grid-column:1/-1!important}
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvInv]:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDate]:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){flex-direction:column!important;align-items:stretch!important;gap:1px!important;height:auto!important;min-height:0!important}
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvInv] span:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDate] span:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){font-size:12px!important;line-height:16px!important}
 html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvInv] input:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11),html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvDate] input:not(#b0#b1#b2#b3#b4#b5#b6#b7#b8#b9#b10#b11){height:36px!important;min-height:36px!important;padding-inline:8px!important;font-size:14px!important}
@@ -488,8 +487,8 @@ html body .rcv-ov.rcv-inline .rcv-side .rcv-meta>label[for=rcvInv] input:not(#b0
 .rcv-rec-side i{display:block;font-style:normal}
 .rcv-rec-side [data-rec-money]{font-weight:800}
 /* R101 (Nova): the receive search list is docked to its box in the page flow — the table, totals, confirm and review text move down instead of being covered */
-html body .rcv-ov.rcv-inline .rcv-scan #rcvScanSug.rcv-sug:not(#nx0):not(#nx1):not(#nx2):not(#nx3){position:static!important;inset:auto!important;width:auto!important;margin:6px 0 0!important;max-height:min(340px,38vh)!important;overflow-y:auto;box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:12px}
-html body .rcv-ov.rcv-inline .rcv-scan #rcvScanSug .nx-hint:not(#nx0):not(#nx1){position:sticky;bottom:0}
+html body .rcv-ov.rcv-inline .rcv-scan #rcvScanSug.rcv-sug:not(#a#a#a#a){position:static!important;inset:auto!important;width:auto!important;margin:6px 0 0!important;max-height:min(340px,38vh)!important;overflow-y:auto;box-shadow:0 2px 10px rgba(0,0,0,.12);border-radius:12px}
+html body .rcv-ov.rcv-inline .rcv-scan #rcvScanSug .nx-hint:not(#a#a){position:sticky;bottom:0}
 
 /* R102: the test-data line under the receive header / supplier list */
 .rcv-testline,.rcv-suptx{margin:8px 0;padding:8px 12px;border-radius:10px;background:rgba(246,196,83,.12);border:1px solid rgba(246,196,83,.4);font-size:14px;font-weight:600;line-height:1.5}

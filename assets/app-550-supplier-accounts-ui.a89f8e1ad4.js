@@ -329,8 +329,8 @@ style.textContent=(`
       #${SECTION_ID} .nsa-badge-paid { color: #9be8b0; border-color: #3a7d52; }
       #${SECTION_ID} .nsa-badge-rejected { color: #ff9b9b; border-color: #ff9b9b; }
       #${SECTION_ID} .nsa-ic { margin-inline-end: 6px; }
-      #${SECTION_ID} [data-nsa-voidwhy] { max-width: 300px; white-space: normal; line-height: 1.5; }
-      #${SECTION_ID} [data-nsa-noact] { display: inline-block; max-width: 150px; white-space: normal; line-height: 1.4; }
+      #${SECTION_ID} .nsa-1l { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+      #${SECTION_ID} [data-nsa-noact] { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #${SECTION_ID} .nsa-badge-voided { color: #6b7683; border-color: #9aa4b0; }
       #${SECTION_ID} tr[data-nsa-voided] td:not(:last-child) strong { text-decoration: line-through; }
       #${SECTION_ID} .nsa-muted { color: #aab1bb; font-size: 0.85rem; }
@@ -564,9 +564,9 @@ const q=(sel)=>R.querySelector(sel + ':not([disabled])');
 const visible=(el)=>el&&el.getClientRects().length?el:null;
 if (inMore&&oSid) {const b=R.querySelector('[data-sid="' + oSid + '"]');const row=b&&b.closest('tr');const sm=row&&row.querySelector('details.nsa-more > summary');if (visible(sm)) return sm;}
 if (opener&&document.contains(opener)&&visible(opener)) return opener;
-return (oAct&&oSid&&visible(q('[data-nsa-act="' + oAct + '"][data-sid="' + oSid + '"]')))||(oAct&&oEid&&visible(q('[data-nsa-act="' + oAct + '"][data-eid="' + oEid + '"]')))||(oAct&&visible(q('[data-nsa-act="' + oAct + '"]')))||visible(q('[data-nsa-act="addexp"]'));
+return (oAct&&oSid&&visible(q('[data-nsa-act="' + oAct + '"][data-sid="' + oSid + '"]')))||(oAct&&oEid&&visible(q('[data-nsa-act="' + oAct + '"][data-eid="' + oEid + '"]')))||visible(q('[data-nsa-act="addexp"]'))||visible(document.querySelector('#novaPageView .nsa-title'));
 };
-const give=()=>{const el=find();if (el) {try {el.focus({preventScroll:true});} catch (e) {el.focus();} return true;} return false;};
+const give=()=>{if (window.__nxUndoFocusUntil >Date.now()) return true;const el=find();if (el) {if (/^H\d$/.test(el.tagName)) el.setAttribute('tabindex','-1');try {el.focus({preventScroll:true});} catch (e) {el.focus();} return true;} return false;};
 give();
 setTimeout(()=>{const ae=document.activeElement;if (ae&&ae!==document.body&&document.contains(ae)&&ae.getClientRects().length&&!/^(nsaSupSearch)$/.test(ae.id||'')) return;give();},80);
 };
@@ -1176,6 +1176,7 @@ const U=accUndo();
 if (U) {
 U.log('expcancel',{item:t('إلغاء مصروف: ','Expense cancelled: ') + catText + ' (' + expense.document + ')',amount:expense.amount});
 U.push({
+undoFocus:true,
 focus:'[data-nsa-act="cancelexp"][data-eid="' + String(expense.id).replace(/"/g,'') + '"]',
 text:t('اتلغى مصروف ','Cancelled expense ') + fmtMoney(expense.amount) + ' — ' + catText + ' (' + expense.document + ')' + (wasPaid&&cashId?t(' — الفلوس رجعت للدرج',' — the money is back in the drawer'):''),
 undo:()=>{
@@ -1303,6 +1304,11 @@ suppliers.length
       </div>
     `;
 }
+const noteAr=(n)=>({quick:t('صرف سريع من الدرج','Quick drawer expense')}[String(n).trim().toLowerCase()]||n);
+function voidWhy(x) {
+const full=t('سبب الإلغاء: ','Cancel reason: ') + (x.voidReason||t('إلغاء من شاشة الحسابات','Cancelled from the accounts screen')) + (x.voidedFrom==='paid'?t(' — كان مدفوع والفلوس رجعت للدرج',' — was paid, the money went back to the drawer'):x.voidedFrom?t(' — كان ',' — was ') + (STATUS_LABELS[x.voidedFrom]?STATUS_LABELS[x.voidedFrom]():x.voidedFrom):'') + (x.voidedAt?' · ' + fmtDate(x.voidedAt):'');
+return `<div class="nsa-muted nsa-1l" data-nsa-voidwhy title="${esc((x.reason?noteAr(x.reason) + ' — ':'') + full)}">${esc(t('السبب: ','Reason: ') + (x.voidReason||t('إلغاء من شاشة الحسابات','Cancelled from the accounts screen')) + (x.voidedAt?' · ' + fmtDate(x.voidedAt):''))}</div>`;
+}
 function renderExpensesTab(acct) {
 const pr=window.novaRepRange&&window.novaRepRange();
 const dayIso=(ms)=>{const d=new Date(ms);return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');};
@@ -1310,13 +1316,14 @@ const inPr=(x)=>!pr||x.status==='draft'||(()=>{const d=dayIso(x.at);return (!pr[
 const sec=document.getElementById(EXP_ID);if (sec) sec.setAttribute('data-pr',expPrKey());
 const all=acct.expenses().map((x,i)=>[x,i]).concat(acct.expenses('voided').map((x,i)=>[x,1e6 + i])).sort((a,b)=>(a[0].at - b[0].at)||(a[1] - b[1])).map((p)=>p[0]).filter(inPr);
 const pendingCount=all.filter((x)=>x.status==='draft').length,voidedCount=all.filter((x)=>x.status==='voided').length;
+const cntOf=(k)=>all.filter((x)=>x.status===k).length;
 const filtered=state.expFilter==='all'?all:all.filter((x)=>x.status===state.expFilter);
 const filters=[
 {id:'all',label:t('الكل','All') + ' (' + all.length + ')'},
 {id:'draft',label:t('مستني اعتماد','Pending') + ' (' + pendingCount + ')'},
-{id:'approved',label:t('معتمد','Approved')},
-{id:'paid',label:t('اتصرف','Paid')},
-{id:'rejected',label:t('مرفوض','Rejected')},
+{id:'approved',label:t('معتمد','Approved') + ' (' + cntOf('approved') + ')'},
+{id:'paid',label:t('اتصرف','Paid') + ' (' + cntOf('paid') + ')'},
+{id:'rejected',label:t('مرفوض','Rejected') + ' (' + cntOf('rejected') + ')'},
 {id:'voided',label:t('ملغي','Cancelled') + ' (' + voidedCount + ')'}
 ];
 const rows=filtered
@@ -1325,7 +1332,8 @@ const rows=filtered
 .map((x)=>{
 const catText=CAT_LABELS[x.category]?CAT_LABELS[x.category]():x.category;
 const stText=STATUS_LABELS[x.status]?STATUS_LABELS[x.status]():x.status;
-let actions=`<span class="nsa-muted" data-nsa-noact>${esc(x.status==='rejected'?t('اترفض — مفيش إجراء تاني عليه','Rejected — nothing more to do'):x.status==='voided'?t('ملغي — مفيش إجراء تاني عليه (التراجع Ctrl+Z لو لسه في الجلسة)','Cancelled — nothing more to do (Ctrl+Z if still in this session)'):t('مفيش إجراء متاح للحالة دي','No action for this state'))}</span>`;
+const noactFull=x.status==='rejected'?t('اترفض — مفيش إجراء تاني عليه','Rejected — nothing more to do'):x.status==='voided'?t('ملغي — مفيش إجراء تاني عليه (التراجع Ctrl+Z لو لسه في الجلسة)','Cancelled — nothing more to do (Ctrl+Z if still in this session)'):t('مفيش إجراء متاح للحالة دي','No action for this state');
+let actions=`<span class="nsa-muted" data-nsa-noact title="${esc(noactFull)}">${esc(x.status==='rejected'||x.status==='voided'?t('مفيش إجراء تاني','Nothing more to do'):noactFull)}</span>`;
 const cancelBtn=`<button type="button" class="btn btn-secondary" data-nsa-act="cancelexp" data-eid="${esc(x.id)}">${esc(t('إلغاء المصروف','Cancel expense'))}</button>`;
 const canCancel=x.status==='draft'||x.status==='approved'||x.status==='paid';
 if (x.status==='draft') {
@@ -1349,13 +1357,12 @@ actions=`<div class="nsa-actions">${cancelBtn}</div>`;
 return `
           <tr${x.status==='voided'?' data-nsa-voided':''}>
             <td>${esc(fmtDate(x.at))}</td>
-            <td><strong>${esc(catText)}</strong>${x.note?`<div class="nsa-muted">${esc(x.note)}</div>`:''}</td>
-            <td>${esc(x.document)}</td>
+            <td><strong>${esc(catText)}</strong>${x.note?`<div class="nsa-muted nsa-1l" title="${esc(noteAr(x.note))}">${esc(noteAr(x.note))}</div>`:''}</td>
+            <td><span class="nsa-1l" title="${esc(x.document)}">${esc(x.document)}</span></td>
             <td><strong>${esc(fmtMoney(x.amount))}</strong></td>
             <td>
               <span class="nsa-badge nsa-badge-${esc(x.status)}">${esc(stText)}</span>
-              ${x.reason?`<div class="nsa-muted">${esc(x.reason)}</div>`:''}
-              ${x.status==='voided'?`<div class="nsa-muted" data-nsa-voidwhy>${esc(t('سبب الإلغاء: ','Cancel reason: ') + (x.voidReason||t('إلغاء من شاشة الحسابات','Cancelled from the accounts screen')) + (x.voidedFrom==='paid'?t(' — كان مدفوع والفلوس رجعت للدرج',' — was paid, the money went back to the drawer'):x.voidedFrom?t(' — كان ',' — was ') + (STATUS_LABELS[x.voidedFrom]?STATUS_LABELS[x.voidedFrom]():x.voidedFrom):'') + (x.voidedAt?' · ' + fmtDate(x.voidedAt):''))}</div>`:''}
+              ${x.status==='voided'?voidWhy(x):x.reason?`<div class="nsa-muted nsa-1l" title="${esc(noteAr(x.reason))}">${esc(noteAr(x.reason))}</div>`:''}
             </td>
             <td>${actions}</td>
           </tr>
@@ -1412,6 +1419,7 @@ sec.querySelectorAll('tr[data-sup-row]').forEach((r)=>{const ok=!q||supNorm(r.ge
 const nr=sec.querySelector('[data-nsa-noresult]');if (nr) nr.hidden=!(q&&!shown);
 const clr=sec.querySelector('[data-nsa-supclr]');if (clr) clr.hidden=!state.supQ;
 const cnt=sec.querySelector('[data-nsa-count]');if (cnt) {const tot=cnt.getAttribute('data-total');cnt.textContent=q?shown + t(' من ',' of ') + tot:tot;}
+const td=sec.querySelector('[data-nsa-testdetail]');if (td) {if (td.getAttribute('data-orig')==null) td.setAttribute('data-orig',td.textContent);const o=td.getAttribute('data-orig');td.textContent=q?o.replace(/^\d+/,String(shown)):o;}
 const tl=sec.querySelector('[data-nsa-totlbl]'),tv=sec.querySelector('[data-nsa-tot]');
 if (tl&&tv) {let sum=0,all=0;sec.querySelectorAll('tr[data-sup-row]').forEach((r)=>{const b=Number(r.getAttribute('data-sup-bal'))||0;all +=b;if (!r.hidden) sum +=b;});tl.textContent=q?t('إجمالي المعروض:','Shown total:'):t('إجمالي المستحق للموردين:','Total Owed:');tv.textContent=fmtMoney(Math.round((q?sum:all) * 100) / 100);}
 }
@@ -1464,6 +1472,30 @@ section.innerHTML=`
 applySupFilter();
 if (hadSupFocus) {const i2=section.querySelector('#nsaSupSearch');if (i2) {try {i2.focus({preventScroll:true});i2.setSelectionRange(supSel,supSel);} catch (e) {}}}
 }
+function fitExp() {
+const pv=document.getElementById('novaPageView');if (!pv) return;
+const sec=document.getElementById(EXP_ID),wrap=sec&&sec.querySelector('.nsa-table-wrap'),on=!!wrap&&!!wrap.querySelector('tbody tr')&&sec.getClientRects().length >0;
+if (pv.classList.contains('nx-exp-fit')!==on) pv.classList.toggle('nx-exp-fit',on);
+if (!on) {if (wrap&&wrap.style.height) wrap.style.height='';return;}
+if (pv.scrollTop) pv.scrollTop=0;
+if (!wrap.__rowSnap) {
+wrap.__rowSnap=1;let tm=0;
+const settle=()=>{
+const r0=wrap.querySelector('tbody tr'),h=wrap.querySelector('th');if (!r0||!h) return;
+const rh=r0.offsetHeight||60,off=Math.round(r0.getBoundingClientRect().top - wrap.getBoundingClientRect().top + wrap.scrollTop - h.offsetHeight - wrap.clientTop),max=wrap.scrollHeight - wrap.clientHeight;
+const want=Math.min(Math.max(0,Math.round((wrap.scrollTop - off) / rh) * rh + off),Math.max(0,max));
+const last=Math.max(0,max - ((max - off) % rh + rh) % rh);
+const to=wrap.scrollTop >=max - 2?max:want >max?last:want;
+if (Math.abs(to - wrap.scrollTop) >1) wrap.scrollTop=to;
+};
+wrap.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(settle,110);},{passive:true});
+}
+const keep=wrap.scrollTop;wrap.style.height='';
+const th=wrap.querySelector('th'),rows=wrap.querySelectorAll('tbody tr'),thH=th?th.offsetHeight:46,rh=rows[0].offsetHeight||64;
+const top=wrap.getBoundingClientRect().top,avail=window.innerHeight - top - 16 - 82,n=Math.max(2,Math.floor((avail - thH - 2) / rh));
+if (rows.length >n) {wrap.style.height=(thH + n * rh + 2) + 'px';wrap.scrollTop=keep;wrap.style.scrollPaddingTop=thH + 'px';}
+}
+window.novaFitExp=fitExp;window.addEventListener('resize',fitExp);setInterval(()=>{if (document.getElementById(EXP_ID)||document.querySelector('#novaPageView.nx-exp-fit')) fitExp();},400);
 function renderExpenses() {
 const section=document.getElementById(EXP_ID);
 if (!section) return;
@@ -1481,6 +1513,7 @@ section.innerHTML=`
       ${flashHtml}
       ${renderExpensesTab(acct)}
     `;
+requestAnimationFrame(fitExp);
 }
 function confirmRemoveSupplier(sup) {
 openDialog({

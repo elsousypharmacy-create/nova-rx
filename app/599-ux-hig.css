@@ -70,8 +70,7 @@ html[data-nova-theme=light] body #invoiceTableBody>tr:not(#hg0#hg1#hg2#hg3#hg4){
 
 /* ---------- round 3 ---------- */
 /* no refresh button in the top bar: the app updates itself (app/598-ux-hig.js); «تحديث التطبيق والأسعار» lives in «⋯» */
-html body #btnRefreshApp:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
-html body .hig-phone-only:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
+html body #btnRefreshApp:not(#hg0#hg1#hg2#hg3#hg4),html body .hig-phone-only:not(#hg0#hg1#hg2#hg3#hg4){display:none!important}
 html body .hig-more-item:not(#hg0#hg1#hg2#hg3#hg4){display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:start}
 html body .hig-more-item svg{width:18px;height:18px;flex:none;opacity:.8}
 html body .hig-more-item .hig-t{flex:1 1 auto}
@@ -90,8 +89,7 @@ html[data-nova-theme=dark] body .hig-more-item .hig-n{background:#16303d;color:#
 }
 
 /* table text: the main line of every data table 14px -> 16px (secondary lines such as the English name stay 13px) */
-html body #novaPageView table.nova-data-table tbody td:not(#hg0#hg1#hg2#hg3#hg4){font-size:16px!important}
-html body #novaPageView table.nova-data-table tbody td .nova-product-full-name:not(#hg0#hg1#hg2#hg3#hg4){font-size:16px!important}
+html body #novaPageView table.nova-data-table tbody td:not(#hg0#hg1#hg2#hg3#hg4),html body #novaPageView table.nova-data-table tbody td .nova-product-full-name:not(#hg0#hg1#hg2#hg3#hg4){font-size:16px!important}
 html body #novaPageView table.nova-data-table tbody td :is(.nova-product-en-name,small,.nova-stock-t):not(#hg0#hg1#hg2#hg3#hg4){font-size:13px!important}
 
 /* sale rail summary (landscape rail only) */

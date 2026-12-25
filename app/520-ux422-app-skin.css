@@ -560,11 +560,7 @@ html body .invoice-table th.col-item,html body .invoice-table td.col-item{paddin
 html body.nova-rail .pos-root .top-header{direction:rtl!important}
 html body.nova-rail .pos-root .top-header .search-container{direction:ltr}
 html[dir=rtl] body.nova-rail .pos-root .top-header .search-container{direction:rtl}
-html body.nova-rail .nova-sale-actions{direction:rtl!important}
-html body.nova-rail .nova-sale-actions>.btn,html body.nova-rail .nova-sale-actions>#activeSaleNumber,html body.nova-rail .nova-sale-actions .nova-more-wrap>.btn{direction:rtl!important}
-html body.nova-rail .nova-rail-tiles{direction:rtl!important}
-html body.nova-rail .nova-rail-tiles>.btn,html body.nova-rail .nova-rail-held-head>#btnHeldInvoices{direction:rtl!important}
-html[dir=ltr] body.nova-rail .nova-rail-tiles>.btn,html[dir=ltr] body.nova-rail .nova-rail-held-head>#btnHeldInvoices{direction:rtl!important}
+html body.nova-rail .nova-sale-actions,html body.nova-rail .nova-sale-actions>.btn,html body.nova-rail .nova-sale-actions>#activeSaleNumber,html body.nova-rail .nova-sale-actions .nova-more-wrap>.btn,html body.nova-rail .nova-rail-tiles,html body.nova-rail .nova-rail-tiles>.btn,html body.nova-rail .nova-rail-held-head>#btnHeldInvoices,html[dir=ltr] body.nova-rail .nova-rail-tiles>.btn,html[dir=ltr] body.nova-rail .nova-rail-held-head>#btnHeldInvoices{direction:rtl!important}
 /* one box language: 48px high, 12px radius, 8px gaps */
 html body.nova-rail .pos-root .top-header{padding:8px 16px!important}
 html body.nova-rail .pos-root .top-header .search-container,html body.nova-rail .pos-root .top-header .search-container .search-box-wrapper{height:48px!important;min-height:48px!important}
@@ -578,8 +574,7 @@ html body.nova-rail .nova-rail-cust>#btnAddLoyalty{border-radius:12px!important}
 html body.nova-rail .nova-rail-box,html body.nova-rail .nova-rail-foot{gap:8px!important}
 html body.nova-rail .nova-rail-foot .discount-controls{border-radius:12px!important}
 html body.nova-rail .nova-rail-foot .discount-inputs .input-grp{border-radius:10px!important}
-html body.nova-rail .nova-rail-foot #btnCheckout{border-radius:12px!important}
-html body.nova-rail .pos-root .top-header .search-container .search-box-wrapper{border-radius:12px!important}
+html body.nova-rail .nova-rail-foot #btnCheckout,html body.nova-rail .pos-root .top-header .search-container .search-box-wrapper{border-radius:12px!important}
 html body.nova-rail .nova-sale-actions>#btnSaleLabels{width:172px!important;justify-content:center!important}
 html body.nova-rail .nova-sale-actions>#activeSaleNumber{width:92px!important;justify-content:center!important}
 html body.nova-rail .nova-sale-actions>#btnSaleInvoices{width:104px!important;justify-content:center!important}
@@ -641,8 +636,7 @@ html body.nova-rail .nova-rail-foot #discountControls:not(.open):not(:has(input:
 /* per-item discount column only when some line has a discount (owner approved 2026-11-29) */
 html body .pos-root .invoice-table:not(:has(#invoiceTableBody td.col-disc:not(.no-disc))) .col-disc{display:none!important}
 /* UX-APPLE1 (2026-11-29) — touch tablets: no keyboard hints; computers keep them */
-html.nova-touch .nx-k,html.nova-touch #btnCheckout .kbd-hint,html.nova-touch .nova-sale-actions .nova-more-wrap{display:none!important}
-html.nova-touch .empty-invoice-state .nova-first-run-hint{display:none!important}
+html.nova-touch .nx-k,html.nova-touch #btnCheckout .kbd-hint,html.nova-touch .nova-sale-actions .nova-more-wrap,html.nova-touch .empty-invoice-state .nova-first-run-hint{display:none!important}
 html.nova-touch .empty-invoice-state .nova-first-run-hint + .empty-invoice-sub{display:block!important}
 /* feedback: new/increased row glows, total ticks */
 @keyframes novaRowNew{0%{background:rgba(56,189,248,.22)}100%{background:transparent}}
@@ -877,8 +871,7 @@ html[data-nova-theme=light] body:not(.nova-rail) .pos-root .top-header #btnSaleL
 /* AUDIT-29N vertical rhythm: the invoice number in the rail sits on the same line as the table header (same 44px band) */
 @media(min-width:900px){html body.nova-rail .nova-rail-box #activeSaleNumber:not(#nx0){display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0 8px!important;margin-top:0!important;margin-bottom:0!important;line-height:1!important}}
 /* AUDIT-29N owner decision: no «منتج/عميل» chip (the placeholder already says what the search looks for); the search bar starts right under the «البيع» tab */
-html body .pos-root .top-header #searchModeTag:not(#nx0){display:none!important}
-html body.nova-rail .pos-root .top-header>.brand-section:not(#nx0){display:none!important}
+html body .pos-root .top-header #searchModeTag:not(#nx0),html body.nova-rail .pos-root .top-header>.brand-section:not(#nx0){display:none!important}
 html body .pos-root .top-header .search-container input#mainSearchInput:not(#nx0){padding-right:15px!important;padding-left:15px!important}
 /* AUDIT-29N the bar shows what it is looking for with a small icon at its start (magnifier = medicine, person = customer) instead of the removed chip */
 html body .pos-root .top-header .search-container input#mainSearchInput:not(#nx0){padding-right:44px!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:18px 18px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a96a3' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")!important}
@@ -891,8 +884,7 @@ html body.nova-rail .nova-rail-cust.is-on #novaCustCard:not(#nx0){display:flex!i
 html[dir=ltr] body.nova-rail .nova-rail-cust.is-on #novaCustCard:not(#nx0){padding:0 44px 0 14px!important}
 html body.nova-rail .nova-rail-cust.is-on #novaCustCard .ncc-name{display:flex!important;align-items:center;gap:8px;min-width:0;flex:1 1 auto;margin:0!important}
 html body.nova-rail .nova-rail-cust.is-on #novaCustCard [data-ncc=name]{font-size:15px!important;font-weight:700!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0}
-html body.nova-rail .nova-rail-cust.is-on #novaCustCard :is(.ncc-row,.ncc-hist){display:none!important}
-html body.nova-rail .nova-rail-cust.is-on #novaCustCard .ncc-badges:empty{display:none!important}
+html body.nova-rail .nova-rail-cust.is-on #novaCustCard :is(.ncc-row,.ncc-hist),html body.nova-rail .nova-rail-cust.is-on #novaCustCard .ncc-badges:empty{display:none!important}
 html body.nova-rail .nova-rail-cust.is-on #novaCustCard .ncc-badges{display:flex;gap:4px;flex:none;max-width:40%;overflow:hidden;white-space:nowrap}
 html body.nova-rail .nova-rail-cust.is-on #novaCustCardRefill{display:none!important}
 html body.nova-rail .nova-rail-cust.is-on #novaCustCardX:not(#nx0){position:absolute!important;top:50%!important;left:6px!important;right:auto!important;transform:translateY(-50%)!important;width:32px!important;height:32px!important;min-height:32px!important;border-radius:8px!important;display:flex!important;align-items:center;justify-content:center;background:transparent!important;border:0!important;color:var(--nx-muted,#9aa6b2)!important}
@@ -938,14 +930,13 @@ html body.nova-rail .pos-root .top-header .header-actions>:is(#btnSaleInvoices):
 html body.nova-rail .pos-root .top-header .header-actions>:is(#btnSaleInvoices):not(#nx0) svg{width:19px!important;height:19px!important;margin:0!important}
 html body.nova-rail .pos-root .top-header .header-actions>:is(#btnSaleInvoices):not(#nx0) :not(svg):not(path):not(circle):not(line):not(rect):not(polyline){display:none!important}
 }
-html body .nova-nav-row .nova-nav .nova-demo-label:not(#nx0):not(#nx1){display:none!important}
+html body .nova-nav-row .nova-nav .nova-demo-label:not(#a#a){display:none!important}
 @media(min-width:900px){
 html body.nova-rail .pos-root .top-header>.header-actions:not(#nx0){flex:0 0 auto!important;width:auto!important;max-width:none!important}
 html body.nova-rail .pos-root .top-header>.search-container:not(#nx0){flex:1 1 auto!important;width:auto!important;max-width:none!important;min-width:240px!important;margin-inline-end:12px!important}
 }
 /* AUDIT-29N owner: no «مسح الفاتورة» button (rows have their own delete; F4 still works) and no VAT line — in Egypt VAT is already inside the medicine price */
-html body .pos-root #btnClearInvoice:not(#nx0):not(#nx1){display:none!important}
-html body .pos-root .totals-breakdown .tot-row:has(#displayVat):not(#nx0){display:none!important}
+html body .pos-root #btnClearInvoice:not(#a#a),html body .pos-root .totals-breakdown .tot-row:has(#displayVat):not(#nx0){display:none!important}
 /* AUDIT-29N owner: subtotal only shows when a discount makes it different from the final total */
 html body .pos-root .totals-breakdown:is(:has(#discountRow[style*="display:none"]),:has(#discountRow[style*="display: none"])) .tot-row:has(#displaySubtotal):not(#nx0){display:none!important}
 /* AUDIT-29N sale line: no barcode under the medicine name (search by barcode still works) */
@@ -995,12 +986,12 @@ html body #checkoutModal #cashDetailsBox>div:first-child label{font-size:13px!im
 html body #checkoutModal #inputCashReceived:not(#nx0){height:56px!important;min-height:56px!important;border-radius:14px!important;font-size:26px!important;font-weight:800!important;text-align:center!important;font-variant-numeric:tabular-nums;margin:0!important}
 html body #checkoutModal .quick-cash-row:not(#nx0){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;margin:0!important}
 html body #checkoutModal .change-due-box:not(#nx0){margin:0!important;min-height:56px!important;border-radius:14px!important;padding:0 16px!important}
-html body #checkoutModal #checkoutAddCustomer:not(#nx0):not(#nx1){display:none!important}
+html body #checkoutModal #checkoutAddCustomer:not(#a#a){display:none!important}
 html body #checkoutModal #checkoutExtras:not(#nx0){border:0!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important}
 html body #checkoutModal #checkoutExtras:not(:has(#novaCouponBox:not(.nova-cp-folded))):not(:has(#novaCouponToggle)){display:none!important}
 html body #checkoutModal .nova-coupon-toggle:not(#nx0){background:transparent!important;border:0!important;color:var(--nx-acc,#3b9eff)!important;font-size:13px!important;font-weight:600!important;min-height:32px!important;padding:0 8px!important}
 html body #checkoutModal .modal-footer:not(#nx0){padding:12px 20px 20px!important;border:0!important;background:transparent!important;display:flex!important}
-html body #checkoutModal #btnCancelCheckout:not(#nx0):not(#nx1){display:none!important}
+html body #checkoutModal #btnCancelCheckout:not(#a#a){display:none!important}
 html body #checkoutModal #btnConfirmPayment:not(#nx0){flex:1 1 auto!important;width:100%!important;height:56px!important;min-height:56px!important;border-radius:14px!important;font-size:18px!important;font-weight:800!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important}
 html body #checkoutModal #btnConfirmPayment[data-nova-key]::before{order:2;color:rgba(255,255,255,.85);background:rgba(0,0,0,.18)}
 html[data-nova-theme=light] body #checkoutModal .pay-methods-grid:not(#nx0){background:#f3f5f8!important;border-color:#dfe4ea!important}
@@ -1014,16 +1005,11 @@ html[dir=ltr] body #checkoutModal .pay-method-btn[data-method="wallet"]>span::af
 html body #checkoutModal .pay-method-btn>span:not([data-nova-tl]){font-size:13.5px;font-weight:700}
 html body #checkoutModal .modal-card:not(#nx0){position:relative!important}
 /* SHIFT-SIMPLE (2026-11-29): the shift page fits one screen — close card on one side, drawer / expenses / notes on the other; only the needed lines */
-#novaPageView[data-view=shift] #novaShiftFormula{display:none!important}
-#novaPageView[data-view=shift] [data-shift-row]:not([data-shift-row=cash])[data-amount="0.00"]{display:none!important}
-#novaPageView[data-view=shift] #novaShiftClose:not(:has(#novaShiftNoteReq:not([hidden]))) :is(label[for=novaShiftNote],#novaShiftNote){display:none!important}
-#novaPageView[data-view=shift] #novaExpensesSection .nsa-toolbar{display:none!important}
+#novaPageView[data-view=shift] #novaShiftFormula,#novaPageView[data-view=shift] [data-shift-row]:not([data-shift-row=cash])[data-amount="0.00"],#novaPageView[data-view=shift] #novaShiftClose:not(:has(#novaShiftNoteReq:not([hidden]))) :is(label[for=novaShiftNote],#novaShiftNote),#novaPageView[data-view=shift] #novaExpensesSection .nsa-toolbar{display:none!important}
 #novaPageView[data-view=shift] .nova-view-head p{display:none}
 #novaPageView[data-view=shift] #novaShiftClose label{color:var(--ui-muted,#9aa6b2);font-size:13px}
 /* SHIFT-SIMPLE 2 (2026-11-29, owner): no note counting, card + wallet sales, timer on the close button, one expense bar */
-#novaPageView[data-view=shift] #novaShiftDenomBtn{display:none!important}
-#novaPageView[data-view=shift][data-shift-state=open] #novaShiftOpenBox,#novaPageView.nx-frame[data-view=shift] :is(#novaViewHead,#novaShiftExpBar):not(#nx0),#novaPageView[data-shift-state=closed] #novaShiftDo,#novaPageView[data-shift-state=open] .sh-c,#novaPageView[data-shift-state=closed] .sh-o{display:none!important}
-#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBody,#novaPageView[data-view=shift][data-shift-state=closed] #novaShiftExpBar{display:none!important}
+#novaPageView[data-view=shift] #novaShiftDenomBtn,#novaPageView[data-view=shift][data-shift-state=open] #novaShiftOpenBox,#novaPageView.nx-frame[data-view=shift] :is(#novaViewHead,#novaShiftExpBar):not(#nx0),#novaPageView[data-shift-state=closed] #novaShiftDo,#novaPageView[data-shift-state=open] .sh-c,#novaPageView[data-shift-state=closed] .sh-o,#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBody,#novaPageView[data-view=shift][data-shift-state=closed] #novaShiftExpBar{display:none!important}
 #novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed]{padding:14px 16px!important}
 #novaPageView[data-view=shift] [data-shift-sale] span{color:var(--ui-muted,#9aa6b2)}
 #novaPageView[data-view=shift] .nova-shift-acts:not(#nx0){display:flex!important;gap:8px!important;margin-top:6px}
@@ -1053,8 +1039,7 @@ html[data-nova-theme=light] body .nova-shift-clock:not(#nx0){background:#f4f6f8!
 html[data-nova-theme=light] body .nova-shift-clock[data-open="1"]:not(#nx0){color:#0f7a43!important;background:#e8f7ef!important;border-color:#a8dcbf!important}
 /* RCV-EMBED (owner 2026-11-29): «استلام» inside الطلبيات — only what is used: the actions, then the orders waiting; the
    history has its own «سجل الفواتير» tab, the tab already names the screen, the KPI tiles were noise */
-html.nova-embed body .rcv .rcv-head>div:first-child:not(#nx0),html.nova-embed body .rcv .rcv-kpis:not(#nx0){display:none!important}
-html.nova-embed body .rcv>.rcv-sec:nth-of-type(2):not(#nx0){display:none!important}
+html.nova-embed body .rcv .rcv-head>div:first-child:not(#nx0),html.nova-embed body .rcv .rcv-kpis:not(#nx0),html.nova-embed body .rcv>.rcv-sec:nth-of-type(2):not(#nx0){display:none!important}
 html.nova-embed body .rcv{padding:12px 14px!important;max-width:none!important}
 html.nova-embed body .rcv-head:not(#nx0){display:block!important;margin:0 0 12px!important;padding:0!important;border:0!important}
 html.nova-embed body .rcv-actions:not(#nx0){display:grid!important;grid-template-columns:1.4fr 1fr 1fr;gap:10px;width:100%}
@@ -1116,8 +1101,7 @@ html.nova-embed body .rcv .sret-list-head h2:not(#nx0){font-size:15px!important;
  html body #novaPageView.nova-inv2 .nova-prod-panel .nova-tbl-scroll:not(#nx0){flex:1;min-height:0;max-height:none!important;overflow:auto}
  html body #novaPageView.nova-inv2 .nova-prod-panel .nova-tbl-scroll:has(+.nova-empty):not(#nx0){flex:none}
  html body #novaPageView.nova-inv2 .nova-prod-panel>.nova-empty{flex:1;display:flex;align-items:center;justify-content:center}
- html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-rail{background:#fff;border-color:#e2e6ec}
- html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-sum{background:#fff;border-color:#e2e6ec}
+ html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-rail, html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-sum{background:#fff;border-color:#e2e6ec}
  html[data-nova-theme=light] body #novaPageView :is(.inv-sum,.nx-sum) :is(.big,.row):not(#nx0){border-color:#e3e8ee!important}
  html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-sum .big b,html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-sum .row b{color:#111}
  html[data-nova-theme=light] body #novaPageView.nova-inv2 .inv-sum .row{color:#334}
@@ -1259,8 +1243,7 @@ html[data-nova-theme=light] body .nova-prod-cards .nova-stock-out:not(#nx0),html
  html body #novaPageView.nx-frame.nx-rep[data-rsec=profit]>#novaProfitSlow,
  html body #novaPageView.nx-frame.nx-rep[data-rsec=money]>#novaRepMoney,
  html body #novaPageView.nx-frame.nx-rep[data-rsec=sales]>#novaExcelExport{display:block!important}
- html body #novaPageView.nx-frame.nx-rep[data-rsec=sales]>.nova-rep-bento{display:grid!important}
- html body #novaPageView.nx-frame.nx-rep[data-rsec=money]>#novaRepMoney{display:grid!important}
+ html body #novaPageView.nx-frame.nx-rep[data-rsec=sales]>.nova-rep-bento, html body #novaPageView.nx-frame.nx-rep[data-rsec=money]>#novaRepMoney{display:grid!important}
  html body #novaPageView.nx-frame.nx-rep>section,html body #novaPageView.nx-frame.nx-rep>div:not(.nx-rail){margin:0 0 12px!important}
  html body #novaPageView.nx-frame.nx-rep #novaKpiPeriod .nova-kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
  html body #novaPageView.nx-frame.nx-rep .rep-card{background:#12171e;border:.8px solid #222b36;border-radius:12px;padding:14px 16px;box-sizing:border-box}
@@ -1361,7 +1344,7 @@ html[data-nova-theme=light] .ntp-top input{color:#111}
 html[data-nova-theme=light] .ntp-i:hover,html[data-nova-theme=light] .ntp-i.on{background:#f1f5f9}
 html[data-nova-theme=light] :is(.ntp-top kbd,.ntp-g h4,.ntp-i small,.ntp-none){color:#566372}
 html[data-nova-theme=light] .ntp-g h4 i{color:#0b4f78;background:#e6f3fa}
-html body #novaToolsPal .ntp-top input[type=search]:not(#nx0):not(#nx1),html body #novaToolsPal .ntp-top input[type=search]:not(#nx0):not(#nx1):focus{border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important;border-radius:0!important}
+html body #novaToolsPal .ntp-top input[type=search]:not(#a#a),html body #novaToolsPal .ntp-top input[type=search]:not(#a#a):focus{border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important;border-radius:0!important}
 /* TOOLS-PAL: a tool's own header (title + «→ رجوع») — the stock page's header rules squeezed it to 1px on المخزون-hosted tools */
 html body #novaPageView #novaViewHead:not(#nx0){display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px;min-height:44px}
 html body #novaPageView #novaViewHead:not(#nx0)>div{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important;overflow:visible!important}
@@ -1398,7 +1381,7 @@ html body .pos-root #invoiceTableBody .qty-control:not(#nx0){height:auto!importa
 /* SALE-TILES (owner 2026-11-29 «فاتورة جديدة مش متناسقة»): «فاتورة جديدة» and «تعليق» are twins — equal halves, same tile look, same
    padding; the F2 badge moves to the tooltip (the key still works) so both centre the same way */
 @media (min-width:801px){
- html body.nova-rail .nova-rail-tiles:not(#nx0):not(#nx1){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important}
+ html body.nova-rail .nova-rail-tiles:not(#a#a){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important}
  html body.nova-rail .nova-rail-tiles>:is(#btnNewSale,#holdCurrentInvoice):not(#nx0){padding:0 8px!important;height:44px!important;min-height:44px!important;font-size:14px!important;font-weight:600!important;background:#1c2229!important;border:.8px solid #2c343e!important;color:#e6edf3!important;justify-content:center!important;gap:6px!important}
  html body.nova-rail .nova-rail-tiles>:is(#btnNewSale,#holdCurrentInvoice):hover:not(#nx0){border-color:#3d8fb3!important}
  html body.nova-rail #btnNewSale>.nx-k:not(#nx0){display:none!important}
@@ -1407,23 +1390,23 @@ html body .pos-root #invoiceTableBody .qty-control:not(#nx0){height:auto!importa
 /* BTN-SCALE (owner 2026-11-29 «حجم الزرار… كل الصفحات زي البيع»): one control size on every page, taken from the sale screen —
    44px tall, 14px / 600 text, 12px corners; tiles 76px (like «النواقص»). Table-header sort buttons keep their compact size. */
 @media (min-width:801px){
- html body #novaPageView :is(.nova-stock-chip,.nx-seg .nova-tab,.nova-subpills .nova-tab,.nx-acts .btn,.nx-acts .nx-act,#novaAddProduct,#novaImportProductsBtn,#novaCustAdd,#novaSalesExport,#novaSalesImport,.rep-act-go,.rep-share-btn,.rep-per-btn,#novaPrintDay,.nova-lang-btn,.nova-theme-btn,#novaProfSave,#novaProfReset):not(#nx0):not(#nx1){min-height:44px!important;height:44px!important;border-radius:12px!important;font-size:14px!important;font-weight:600!important;box-sizing:border-box}
+ html body #novaPageView :is(.nova-stock-chip,.nx-seg .nova-tab,.nova-subpills .nova-tab,.nx-acts .btn,.nx-acts .nx-act,#novaAddProduct,#novaImportProductsBtn,#novaCustAdd,#novaSalesExport,#novaSalesImport,.rep-act-go,.rep-share-btn,.rep-per-btn,#novaPrintDay,.nova-lang-btn,.nova-theme-btn,#novaProfSave,#novaProfReset):not(#a#a){min-height:44px!important;height:44px!important;border-radius:12px!important;font-size:14px!important;font-weight:600!important;box-sizing:border-box}
  html body #novaPageView .nx-rail select:not(#nx0),html body #novaPageView .nova-set-layout :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select):not(#nx0){min-height:44px!important;border-radius:12px!important;font-size:14px!important}
  html body #novaPageView .nx-seg:not(#nx0){gap:6px!important}
 }
 @media (min-width:801px){
  html body #novaPageView :is(.btn,select):not(.nova-sort-btn):not(.qty-btn):not(#nx0){border-radius:12px!important}
  html body #novaPageView .btn:not(.nova-sort-btn):not(.qty-btn):not(#nx0){min-height:44px!important}
- html body #novaPageView .nx-acts :is(.btn,button):not(#nx0):not(#nx1){font-size:14px!important}
+ html body #novaPageView .nx-acts :is(.btn,button):not(#a#a){font-size:14px!important}
 }
-@media (min-width:801px){html body #novaPageView #novaAddProductBtn:not(#nx0):not(#nx1):not(#nx2),html body #novaPageView #novaImportProductsBtn:not(#nx0):not(#nx1):not(#nx2){font-size:14px!important;font-weight:600!important}}
+@media (min-width:801px){html body #novaPageView #novaAddProductBtn:not(#a#a#a),html body #novaPageView #novaImportProductsBtn:not(#a#a#a){font-size:14px!important;font-weight:600!important}}
 /* RAIL-RIGHT trial (owner 2026-11-29 «العمود اللي ع الشمال يجي ع اليمين»): every page's side column on the right (RTL start), same
    280px width and inner grid; the content keeps 14px from the other edge. html.nx-rail-right is set by app/130 / purchases.html. */
 @media (min-width:801px){
  html.nx-rail-right body.nova-rail .pos-root>.customer-sidebar:not(#nx0){order:-1!important;border-right:0!important;border-left:.8px solid #2a313a!important}
- html.nx-rail-right body #novaPageView.nx-frame:not(#nx0):not(#nx1),html.nx-rail-right body #novaPageView.nova-inv2:not(#nx0):not(#nx1){padding:12px 294px 14px 14px!important}
+ html.nx-rail-right body #novaPageView.nx-frame:not(#a#a),html.nx-rail-right body #novaPageView.nova-inv2:not(#a#a){padding:12px 294px 14px 14px!important}
  html.nx-rail-right body #novaPageView.nx-frame .nx-rail:not(#nx0),html.nx-rail-right body #novaPageView.nova-inv2 .inv-rail:not(#nx0){left:auto!important;right:0!important;border-right:0!important;border-left:.8px solid #2a313a!important}
- html.nx-rail-right .rcv-inline .rcv-dlg:not(#nx0):not(#nx1){grid-template-columns:280px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:"side scan" "side lines" "side rev"!important}
+ html.nx-rail-right .rcv-inline .rcv-dlg:not(#a#a){grid-template-columns:280px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:"side scan" "side lines" "side rev"!important}
  html.nx-rail-right .rcv-inline .rcv-side:not(#nx0){border-inline-start:0!important;border-inline-end:1px solid #232a32!important}
  html[data-nova-theme=light].nx-rail-right body.nova-rail .pos-root>.customer-sidebar:not(#nx0),html[data-nova-theme=light].nx-rail-right body #novaPageView .nx-rail:not(#nx0),html[data-nova-theme=light].nx-rail-right body #novaPageView .inv-rail:not(#nx0){border-left-color:#e2e6ec!important}
 }
@@ -1435,50 +1418,50 @@ html body .pos-root #invoiceTableBody .qty-control:not(#nx0){height:auto!importa
 html body .pos-root .top-header:not(#nx0){padding-bottom:10px!important}
 html body .pos-root .invoice-table thead th:not(#nx0){height:44px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box;vertical-align:middle}
 html body .pos-root #invoiceTableBody tr:not(#nx0){min-height:54px!important;height:auto!important}
-html body .pos-root #invoiceTableBody td:not(#nx0):not(#nx1){min-height:54px!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important;vertical-align:middle!important;box-sizing:border-box}
+html body .pos-root #invoiceTableBody td:not(#a#a){min-height:54px!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important;vertical-align:middle!important;box-sizing:border-box}
 html body .pos-root #invoiceTableBody .col-item:not(#nx0){white-space:normal}
-html body .pos-root #invoiceTableBody .item-title:not(#nx0):not(#nx1){line-height:22px!important;display:block!important;white-space:normal!important;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
+html body .pos-root #invoiceTableBody .item-title:not(#a#a){line-height:22px!important;display:block!important;white-space:normal!important;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
 html body .pos-root #invoiceTableBody :is(.item-generic,.item-lot):not(#nx0){display:inline!important;font-size:12px!important;line-height:18px!important;margin:0!important;color:#8896a4}
 html body .pos-root #invoiceTableBody .item-lot:not(#nx0)::before{content:" · ";color:#5c6773}
 html body .pos-root #invoiceTableBody .item-generic:not(:empty) + .item-lot:not(#nx0){margin:0!important}
 }
 @media(min-width:900px){
-html body .pos-root .top-header:not(#nx0):not(#nx1){padding-bottom:9.2px!important}
-html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:18px!important}
+html body .pos-root .top-header:not(#a#a){padding-bottom:9.2px!important}
+html body .pos-root #invoiceTableBody .col-item:not(#a#a){line-height:18px!important}
 }
 /* NOTEBOOK — every page (owner 2026-11-29 «Yes, all pages»): same 54px lines as البيع. Side column: 10px gaps, a heading takes one
    line (44px, text on its baseline), summary rows 44px with the big number sized so the card ends on a line, tiles 98px (two lines);
    main: first row 60→104, table header 114→158, rows 54px (name + one detail line). */
 @media (min-width:801px){
- html body #novaPageView :is(.nx-rail,.inv-rail):not(#nx0):not(#nx1){gap:10px!important;padding-top:12px!important}
+ html body #novaPageView :is(.nx-rail,.inv-rail):not(#a#a){gap:10px!important;padding-top:12px!important}
  html body #novaPageView :is(.nx-rail,.inv-rail)>:not(#nx0){margin-top:0!important;margin-bottom:0!important;flex:none}
- html body #novaPageView .nx-rail-h:not(#nx0):not(#nx1){height:44px!important;margin:0!important;padding:0 4px 6px!important;display:flex!important;align-items:flex-end!important;box-sizing:border-box;line-height:1.2}
+ html body #novaPageView .nx-rail-h:not(#a#a){height:44px!important;margin:0!important;padding:0 4px 6px!important;display:flex!important;align-items:flex-end!important;box-sizing:border-box;line-height:1.2}
  html body #novaPageView :is(.nx-sum,.inv-sum):not(#nx0){display:flex!important;flex-direction:column!important;height:auto!important}
  html body #novaPageView :is(.nx-sum,.inv-sum)>.row:not(#nx0){height:36px!important;min-height:36px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box;flex:none}
- html body #novaPageView :is(#novaStockChips,#novaCustChips,.nx-list,.inv-group,.nx-acts):not(#nx0):not(#nx1){gap:8px!important;row-gap:8px!important}
+ html body #novaPageView :is(#novaStockChips,#novaCustChips,.nx-list,.inv-group,.nx-acts):not(#a#a){gap:8px!important;row-gap:8px!important}
  html body #novaPageView :is(.nx-frame,.nova-inv2)>.nova-panel:not(#nx0),html body #novaPageView.nx-frame>.nova-panel:not(#nx0),html body #novaPageView.nova-inv2>.nova-panel:not(#nx0){margin-top:0!important}
- html body #novaPageView:is(.nx-frame,.nova-inv2) table thead th:not(#nx0):not(#nx1){height:44px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box;vertical-align:middle}
+ html body #novaPageView:is(.nx-frame,.nova-inv2) table thead th:not(#a#a){height:44px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box;vertical-align:middle}
  html body #novaPageView:is(.nx-frame,.nova-inv2) table tbody tr:not(#nx0){min-height:54px!important;height:auto!important}
- html body #novaPageView:is(.nx-frame,.nova-inv2) table tbody td:not(#nx0):not(#nx1){min-height:54px!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important;vertical-align:middle!important;box-sizing:border-box;line-height:18px}
- html body #novaPageView :is(.nx-rail,.inv-rail)>:is(.nx-acts,.inv-acts):last-child:not(#nx0):not(#nx1){margin-top:auto!important}
+ html body #novaPageView:is(.nx-frame,.nova-inv2) table tbody td:not(#a#a){min-height:54px!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important;vertical-align:middle!important;box-sizing:border-box;line-height:18px}
+ html body #novaPageView :is(.nx-rail,.inv-rail)>:is(.nx-acts,.inv-acts):last-child:not(#a#a){margin-top:auto!important}
  html body #novaPageView:is(.nx-frame,.nova-inv2):not(#nx0){row-gap:10px!important}
  html body #novaPageView:is(.nx-frame,.nova-inv2)>*:not(.nx-rail):not(.inv-rail):not(#nx0){margin-top:0!important;margin-bottom:0!important}
- html body #novaPageView:is(.nx-frame,.nova-inv2)>.nova-panel:not(.nova-empty-card):not(#nx0):not(#nx1){border-top-width:0!important;padding-top:0!important}
- html body #novaPageView :is(.nx-sum,.inv-sum):not(#nx0):not(#nx1){box-sizing:border-box!important;height:auto!important;overflow:hidden}
- html body #novaPageView :is(.nx-sum,.inv-sum)>.big:not(#nx0):not(#nx1){flex:none!important;height:auto!important;padding:10px 14px!important}
- html body #novaPageView .inv-rail>.inv-h:not(#nx0):not(#nx1):not(#nx2){display:none!important}
+ html body #novaPageView:is(.nx-frame,.nova-inv2)>.nova-panel:not(.nova-empty-card):not(#a#a){border-top-width:0!important;padding-top:0!important}
+ html body #novaPageView :is(.nx-sum,.inv-sum):not(#a#a){box-sizing:border-box!important;height:auto!important;overflow:hidden}
+ html body #novaPageView :is(.nx-sum,.inv-sum)>.big:not(#a#a){flex:none!important;height:auto!important;padding:10px 14px!important}
+ html body #novaPageView .inv-rail>.inv-h:not(#a#a#a){display:none!important}
  html body #novaPageView .inv-group>.inv-sel:not(#nx0){height:38px!important;min-height:38px!important;box-sizing:border-box}
- html body #novaPageView:is(.nx-frame,.nova-inv2) table tbody td:not(.pc-name):not(#nx0):not(#nx1)>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ html body #novaPageView:is(.nx-frame,.nova-inv2) table tbody td:not(.pc-name):not(#a#a)>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
  html body #novaPageView:is(.nx-frame,.nova-inv2) table tbody td.pc-name:not(#nx0)>*{white-space:normal;overflow-wrap:anywhere;max-width:100%}
  html body #novaPageView:is(.nx-frame,.nova-inv2) table tbody td.nova-cust-name:not(#nx0)>*,html body #novaPageView:is(.nx-frame,.nova-inv2) table tbody td:first-child:not(#nx0)>*{display:block}
- html body #novaPageView.nx-frame>:is(.nova-page-header.nx-top,#novaInvoiceSearch,.nova-panel,.nova-demo-wm):not(#nx0):not(#nx1){margin-bottom:10px!important}
+ html body #novaPageView.nx-frame>:is(.nova-page-header.nx-top,#novaInvoiceSearch,.nova-panel,.nova-demo-wm):not(#a#a){margin-bottom:10px!important}
  html body #novaPageView .nova-cust-namebox:not(#nx0){display:flex!important;flex-direction:row!important;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  html body #novaPageView .nova-cust-namebox>*:not(#nx0){white-space:nowrap}
- html body #novaPageView.nova-inv2 :is(#novaStockChips,.inv-group):not(#nx0):not(#nx1){border:0!important;box-shadow:inset 0 0 0 .8px #2a313a}
- html[data-nova-theme=light] body #novaPageView.nova-inv2 :is(#novaStockChips,.inv-group):not(#nx0):not(#nx1){box-shadow:inset 0 0 0 .8px #e2e6ec}
+ html body #novaPageView.nova-inv2 :is(#novaStockChips,.inv-group):not(#a#a){border:0!important;box-shadow:inset 0 0 0 .8px #2a313a}
+ html[data-nova-theme=light] body #novaPageView.nova-inv2 :is(#novaStockChips,.inv-group):not(#a#a){box-shadow:inset 0 0 0 .8px #e2e6ec}
  html body #novaPageView #novaKpiPeriod .nova-kpi:not(#nx0){box-sizing:border-box;height:98px!important;min-height:0!important;overflow:hidden}
  html body #novaPageView #novaKpiPeriod>.nova-kpis:not(#nx0){margin:0!important}
- html body #novaPageView.nx-rep[data-rsec=sum]>:is(#novaRepHours,#novaRepActs):not(#nx0):not(#nx1){display:flex!important}
+ html body #novaPageView.nx-rep[data-rsec=sum]>:is(#novaRepHours,#novaRepActs):not(#a#a){display:flex!important}
  html body #novaPageView #novaRepHours>.rep-bars:not(#nx0){flex:1;min-height:0;margin:0!important}
  html body #novaPageView :is(#novaRepHours,#novaRepActs)>.rep-h:not(#nx0){margin:0!important}
  html body #novaPageView #novaRepActs>.rep-act:not(#nx0){flex:none;margin:0!important}
@@ -1486,155 +1469,154 @@ html body .pos-root #invoiceTableBody .col-item:not(#nx0):not(#nx1){line-height:
  html body #novaPageView td.nova-cust-name>.nova-cust-namebox:not(#nx0){display:inline-flex!important;vertical-align:middle;max-width:70%}
  html body #novaPageView td.nova-cust-name>.nova-chip:not(#nx0){display:inline-flex!important;vertical-align:middle;height:28px;margin:0 8px!important;align-items:center}
  html body #novaPageView:is(.nx-frame,.nova-inv2)>.nova-panel:not(.nova-empty-card):not(#novaShiftClose):not(#nx1){height:calc(100dvh - 128px)!important}
- .rcv-inline .rcv-scan:not(#nx0):not(#nx1){padding-bottom:10px!important}
- .rcv-inline .rcv-side:not(#nx0):not(#nx1){gap:10px!important}
- .rcv-inline .rcv-dlg-f:not(#nx0):not(#nx1){padding-top:0!important;border-top:0!important;gap:10px!important}
+ .rcv-inline .rcv-scan:not(#a#a){padding-bottom:10px!important}
+ .rcv-inline .rcv-side:not(#a#a){gap:10px!important}
+ .rcv-inline .rcv-dlg-f:not(#a#a){padding-top:0!important;border-top:0!important;gap:10px!important}
  .rcv-inline #rcvSum:not(#nx0){box-sizing:border-box;height:98px;align-content:center}
  .rcv-inline #rcvMsg:empty:not(#nx0){display:none!important}
- .rcv-inline #rcvOk:not(#nx0):not(#nx1){box-sizing:border-box;height:44px!important;min-height:0!important}
+ .rcv-inline #rcvOk:not(#a#a){box-sizing:border-box;height:44px!important;min-height:0!important}
 }
 /* NOTEBOOK settings: rail nav links 44 with 10 gaps; the cards grid runs on 44px rows + 10 gaps and each card spans whole rows
    (span set by SET-SNAP in app/130), so every card bottom lands on a notebook line. */
 @media (min-width:801px){
- html body #novaPageView.nx-settings .nova-set-nav:not(#nx0):not(#nx1){gap:2px!important;padding:0!important;border:0!important;background:none!important}
- html body #novaPageView.nx-settings .nova-set-nav>a:not(#nx0):not(#nx1){position:relative;box-sizing:border-box;height:38px!important;min-height:0!important;margin:0!important;padding:0 12px!important;border-radius:10px!important;display:flex;align-items:center}
+ html body #novaPageView.nx-settings .nova-set-nav:not(#a#a){gap:2px!important;padding:0!important;border:0!important;background:none!important}
+ html body #novaPageView.nx-settings .nova-set-nav>a:not(#a#a){position:relative;box-sizing:border-box;height:38px!important;min-height:0!important;margin:0!important;padding:0 12px!important;border-radius:10px!important;display:flex;align-items:center}
  html body #novaPageView.nx-settings .nova-set-nav>a[aria-current]::before{content:"";position:absolute;inset-inline-start:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:#38bdf8}
  html[data-nova-theme=light] body #novaPageView.nx-settings .nova-set-nav>a[aria-current]::before{background:#0b6ea8}
  html body #novaPageView.nx-settings .nova-settings-grid{grid-auto-rows:auto!important;align-items:start!important}
 }
 @media (min-width:801px){
- html.nx-rail-right body #novaPageView.nx-settings .nova-set-rail:not(#nx0):not(#nx1){left:auto!important;right:0!important;border-right:0!important;border-left:.8px solid #2a313a!important}
- html[data-nova-theme=light].nx-rail-right body #novaPageView.nx-settings .nova-set-rail:not(#nx0):not(#nx1){border-left-color:#e2e6ec!important}
+ html.nx-rail-right body #novaPageView.nx-settings .nova-set-rail:not(#a#a){left:auto!important;right:0!important;border-right:0!important;border-left:.8px solid #2a313a!important}
+ html[data-nova-theme=light].nx-rail-right body #novaPageView.nx-settings .nova-set-rail:not(#a#a){border-left-color:#e2e6ec!important}
 }
 /* BRAND-RAIL (owner 2026-11-29): «صيدلية السوسي» and «NOVA Rx» face each other on top of the right column (same 280px, same
    inner 10px edges, rail colour), and the page tabs start on the search-bar line (14px off the column), tools keep the far edge. */
 @media (min-width:801px){
- html.nx-rail-right body .nova-nav-row>.nova-nav-brand:not(#nx0):not(#nx1){order:-1!important;flex:0 0 280px!important;width:280px!important;max-width:280px!important;min-width:0!important;box-sizing:border-box;padding:0 10px!important;background:#111418!important;border-left:.8px solid #2a313a!important}
- html.nx-rail-right body .nova-nav-row .nova-brand-stack:not(#nx0):not(#nx1){flex-direction:row!important;justify-content:space-between!important;align-items:center!important;flex:1 1 auto!important;width:auto!important;max-width:none!important;height:100%!important;gap:10px}
+ html.nx-rail-right body .nova-nav-row>.nova-nav-brand:not(#a#a){order:-1!important;flex:0 0 280px!important;width:280px!important;max-width:280px!important;min-width:0!important;box-sizing:border-box;padding:0 10px!important;background:#111418!important;border-left:.8px solid #2a313a!important}
+ html.nx-rail-right body .nova-nav-row .nova-brand-stack:not(#a#a){flex-direction:row!important;justify-content:space-between!important;align-items:center!important;flex:1 1 auto!important;width:auto!important;max-width:none!important;height:100%!important;gap:10px}
  html.nx-rail-right body .nova-nav-row .nova-brand-stack>.pharmacy-banner-identity:not(#nx0){order:2}
  html.nx-rail-right body .nova-nav-row .nova-brand-stack>.pharmacy-banner-identity:not(#nx0),html.nx-rail-right body .nova-nav-row .nova-brand-stack .pharmacy-banner-copy:not(#nx0){width:auto!important}
- html.nx-rail-right body .nova-nav-row>.nova-nav:not(#nx0):not(#nx1){flex:1 1 auto!important;min-width:0!important;padding-right:14px!important;padding-left:14px!important}
- html[data-nova-theme=light].nx-rail-right body .nova-nav-row>.nova-nav-brand:not(#nx0):not(#nx1){background:#fff!important;border-left-color:#e2e6ec!important}
+ html.nx-rail-right body .nova-nav-row>.nova-nav:not(#a#a){flex:1 1 auto!important;min-width:0!important;padding-right:14px!important;padding-left:14px!important}
+ html[data-nova-theme=light].nx-rail-right body .nova-nav-row>.nova-nav-brand:not(#a#a){background:#fff!important;border-left-color:#e2e6ec!important}
 }
 /* REP-RAIL-SALE (owner 2026-11-29 «بص ع العمود اللي ع اليمين»): the reports side column reads like the sale one — no headings,
    the period picker on the first line (60→104, like «اختيار عميل»), the 4 sections as 44px buttons two per line with the icon
    beside the label (like «فاتورة جديدة» / «تعليق»), same colours and 12px corners; print stays the green bottom button. */
 @media (min-width:801px){
- html body #novaPageView.nx-rep>.nx-rail>.nx-rail-h:not(#nx0):not(#nx1){display:none!important}
- html body #novaPageView.nx-rep>.nx-rail:not(#nx0):not(#nx1){overflow-x:hidden!important}
- html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#nx0):not(#nx1){display:flex!important;flex-direction:column!important;gap:2px!important;width:100%!important;height:auto!important;overflow:visible}
- html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1){position:relative;box-sizing:border-box;width:100%!important;min-width:0!important;height:40px!important;min-height:0!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important;padding:0 12px!important;border-radius:10px!important;background:transparent!important;border:0!important;color:#e6edf3!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
+ html body #novaPageView.nx-rep>.nx-rail>.nx-rail-h:not(#a#a){display:none!important}
+ html body #novaPageView.nx-rep>.nx-rail:not(#a#a){overflow-x:hidden!important}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs:not(#a#a){display:flex!important;flex-direction:column!important;gap:2px!important;width:100%!important;height:auto!important;overflow:visible}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#a#a){position:relative;box-sizing:border-box;width:100%!important;min-width:0!important;height:40px!important;min-height:0!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important;padding:0 12px!important;border-radius:10px!important;background:transparent!important;border:0!important;color:#e6edf3!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
  html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item span:not(#nx0){color:inherit!important;font-size:inherit!important;font-weight:inherit!important}
  html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item svg:not(#nx0){width:18px!important;height:18px!important;flex:none}
- html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:hover:not(.active):not(#nx0):not(#nx1){background:#1c2229!important}
- html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1){background:#152936!important;color:#38bdf8!important}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:hover:not(.active):not(#a#a){background:#1c2229!important}
+ html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#a#a){background:#152936!important;color:#38bdf8!important}
  html body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active::before{content:"";position:absolute;inset-inline-start:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:#38bdf8}
- html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#nx0):not(#nx1){color:#1d1d1f!important}
- html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:hover:not(.active):not(#nx0):not(#nx1){background:#eef1f5!important}
- html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#nx0):not(#nx1){background:#e6f3fa!important;color:#0b6ea8!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:not(#a#a){color:#1d1d1f!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item:hover:not(.active):not(#a#a){background:#eef1f5!important}
+ html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active:not(#a#a){background:#e6f3fa!important;color:#0b6ea8!important}
  html[data-nova-theme=light] body #novaPageView.nx-rep>.nx-rail>.rep-secs>.nx-item.active::before{background:#0b6ea8}
 }
 /* REP-DASH (owner 2026-11-29 «اتعلم من الداش بورد بتاعتي واعمل زيها»): reports like the owner's pharmacy dashboard, in NOVA colours —
    period pills + «…» on the first line, rounded 20px cards with a bold title, numbers in 14px-corner mini tiles (net green,
    returns orange), «اتصرف» rows of 54px. Every card ends on a notebook line. */
 @media (min-width:801px){
- html body #novaPageView.nx-frame.nx-rep>.rep-top:not(#nx0):not(#nx1){display:flex!important;align-items:center;gap:10px;height:44px;margin:0!important;grid-column:1/-1}
- html body #novaPageView.nx-frame.nx-rep[data-rsec=sum]:not(#nx0):not(#nx1){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:10px!important;align-content:start}
+ html body #novaPageView.nx-frame.nx-rep>.rep-top:not(#a#a){display:flex!important;align-items:center;gap:10px;height:44px;margin:0!important;grid-column:1/-1}
+ html body #novaPageView.nx-frame.nx-rep[data-rsec=sum]:not(#a#a){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:10px!important;align-content:start}
  html body #novaPageView.nx-frame.nx-rep[data-rsec=sum]>:not(.nx-rail):not(#novaRepHours):not(#novaRepActs):not(#nx0){grid-column:1/-1}
  html body #novaPageView.nx-frame.nx-rep[data-rsec=sum]:not(:has(#novaRepHours))>#novaRepActs:not(#nx0){grid-column:1/-1!important;height:auto!important}
- html body #novaPageView.nx-frame.nx-rep>:not(.nx-rail):not(#nx0):not(#nx1):not(#nx2){margin-top:0!important;margin-bottom:0!important}
+ html body #novaPageView.nx-frame.nx-rep>:not(.nx-rail):not(#a#a#a){margin-top:0!important;margin-bottom:0!important}
 }
 html body #novaPageView.nx-rep .rep-pill:not(#nx0){box-sizing:border-box;height:44px;padding:0 18px;border-radius:12px;border:.8px solid transparent;background:transparent;color:#c4ced8;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
 html body #novaPageView.nx-rep .rep-pill:hover:not(#nx0){background:#171e27}
 html body #novaPageView.nx-rep .rep-pill.active:not(#nx0){background:#1a2430;border-color:#2c3a4a;color:#7cc4e0;font-weight:700}
-html body #novaPageView.nx-rep>:is(#novaKpiPeriod,#novaRepMoney):not(#nx0):not(#nx1){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-html body #novaPageView.nx-rep>:is(#novaRepHours,#novaRepActs,#novaKpiTotals,#novaProfitSlow,#novaExcelExport):not(#nx0):not(#nx1),
-html body #novaPageView.nx-rep>.nova-rep-bento>.nova-panel:not(#nx0):not(#nx1){box-sizing:border-box;background:#12171e!important;border:.8px solid #222b36!important;border-radius:12px!important;box-shadow:none!important;padding:12px 16px!important;margin:0!important}
-html body #novaPageView.nx-rep>.nova-rep-bento:not(#nx0):not(#nx1){gap:10px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;align-items:stretch!important}
-html body #novaPageView.nx-rep :is(.rep-h,.nova-kpi-group-title,.nova-panel-title,#novaExcelExport>h3):not(#nx0):not(#nx1){box-sizing:border-box;height:32px!important;min-height:0;margin:0 0 10px!important;padding:0!important;display:flex!important;align-items:center;font-size:17px!important;font-weight:800!important;color:#f1f4f7!important;border:0!important;background:none!important}
-html body #novaPageView.nx-rep>#novaKpiPeriod:not(#nx0):not(#nx1){height:auto!important;min-height:0!important;flex-direction:column}
-html body #novaPageView.nx-rep[data-rsec=sum]>#novaKpiPeriod:not(#nx0):not(#nx1){display:flex!important}
-html body #novaPageView.nx-rep #novaKpiPeriod>.nova-kpis:not(#nx0):not(#nx1){flex:1;min-height:0;gap:10px!important;margin:0!important}
-html body #novaPageView.nx-rep :is(#novaKpiPeriod .nova-kpi,#novaKpiTotals .nova-kpi,#novaRepMoney .rep-mc):not(#nx0):not(#nx1){box-sizing:border-box;height:auto!important;min-height:0!important;background:#171e27!important;border:.8px solid #27313d!important;border-radius:12px!important;box-shadow:none!important;padding:12px 16px!important;display:flex!important;flex-direction:column;justify-content:center;gap:2px}
-html body #novaPageView.nx-rep .nps-kpi:not(#nx0):not(#nx1){box-sizing:border-box;height:auto!important;min-height:0!important;background:#171e27!important;border:0!important;border-radius:8px!important;box-shadow:none!important;padding:10px 14px!important;display:flex!important;flex-direction:column;justify-content:center;gap:2px}
+html body #novaPageView.nx-rep>:is(#novaKpiPeriod,#novaRepMoney):not(#a#a){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body #novaPageView.nx-rep>:is(#novaRepHours,#novaRepActs,#novaKpiTotals,#novaProfitSlow,#novaExcelExport):not(#a#a),
+html body #novaPageView.nx-rep>.nova-rep-bento>.nova-panel:not(#a#a){box-sizing:border-box;background:#12171e!important;border:.8px solid #222b36!important;border-radius:12px!important;box-shadow:none!important;padding:12px 16px!important;margin:0!important}
+html body #novaPageView.nx-rep>.nova-rep-bento:not(#a#a){gap:10px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;align-items:stretch!important}
+html body #novaPageView.nx-rep :is(.rep-h,.nova-kpi-group-title,.nova-panel-title,#novaExcelExport>h3):not(#a#a){box-sizing:border-box;height:32px!important;min-height:0;margin:0 0 10px!important;padding:0!important;display:flex!important;align-items:center;font-size:17px!important;font-weight:800!important;color:#f1f4f7!important;border:0!important;background:none!important}
+html body #novaPageView.nx-rep>#novaKpiPeriod:not(#a#a){height:auto!important;min-height:0!important;flex-direction:column}
+html body #novaPageView.nx-rep[data-rsec=sum]>#novaKpiPeriod:not(#a#a){display:flex!important}
+html body #novaPageView.nx-rep #novaKpiPeriod>.nova-kpis:not(#a#a){flex:1;min-height:0;gap:10px!important;margin:0!important}
+html body #novaPageView.nx-rep :is(#novaKpiPeriod .nova-kpi,#novaKpiTotals .nova-kpi,#novaRepMoney .rep-mc):not(#a#a){box-sizing:border-box;height:auto!important;min-height:0!important;background:#171e27!important;border:.8px solid #27313d!important;border-radius:12px!important;box-shadow:none!important;padding:12px 16px!important;display:flex!important;flex-direction:column;justify-content:center;gap:2px}
+html body #novaPageView.nx-rep .nps-kpi:not(#a#a){box-sizing:border-box;height:auto!important;min-height:0!important;background:#171e27!important;border:0!important;border-radius:8px!important;box-shadow:none!important;padding:10px 14px!important;display:flex!important;flex-direction:column;justify-content:center;gap:2px}
 html body #novaPageView.nx-rep :is(#novaKpiPeriod .nova-kpi,#novaKpiTotals .nova-kpi) small:not(#nx0){font-size:12px!important;color:#9aa6b2!important;font-weight:500!important}
 html body #novaPageView.nx-rep :is(#novaKpiPeriod .nova-kpi,#novaKpiTotals .nova-kpi) strong:not(#nx0){font-size:24px!important;font-weight:800!important;line-height:1.25}
 html body #novaPageView.nx-rep #novaKpiPeriod .nova-kpi[data-kpi=net] strong:not(#nx0){color:#3ecf8e!important}
 html body #novaPageView.nx-rep #novaKpiPeriod .nova-kpi[data-kpi=ret] strong:not(#nx0){color:#f0a640!important}
-html body #novaPageView.nx-rep>:is(#novaRepHours,#novaRepActs):not(#nx0):not(#nx1){height:260px!important;flex-direction:column;justify-content:flex-start!important;gap:0!important;overflow:hidden}
-html body #novaPageView.nx-rep>#novaRepHours>.rep-bars:not(#nx0):not(#nx1){flex:1;min-height:0;padding:0!important}
-html body #novaPageView.nx-rep>#novaRepActs>.rep-act:not(#nx0):not(#nx1){box-sizing:border-box;height:54px!important;margin:0!important;padding:0 2px!important;align-items:center;border-bottom:.8px solid #1e2630;flex:none}
-html body #novaPageView.nx-rep>#novaRepActs>.rep-act:last-child:not(#nx0):not(#nx1){border-bottom:0}
+html body #novaPageView.nx-rep>:is(#novaRepHours,#novaRepActs):not(#a#a){height:260px!important;flex-direction:column;justify-content:flex-start!important;gap:0!important;overflow:hidden}
+html body #novaPageView.nx-rep>#novaRepHours>.rep-bars:not(#a#a){flex:1;min-height:0;padding:0!important}
+html body #novaPageView.nx-rep>#novaRepActs>.rep-act:not(#a#a){box-sizing:border-box;height:54px!important;margin:0!important;padding:0 2px!important;align-items:center;border-bottom:.8px solid #1e2630;flex:none}
+html body #novaPageView.nx-rep>#novaRepActs>.rep-act:last-child:not(#a#a){border-bottom:0}
 html body #novaPageView.nx-rep>#novaRepActs .rep-act-t:not(#nx0){font-size:15px;font-weight:700;color:#eef2f5}
-html body #novaPageView.nx-rep .rep-act-go:not(#nx0):not(#nx1):not(#nx2){height:36px!important;min-height:0!important;border-radius:12px!important;background:#151b23!important;border:.8px solid #2a3440!important;color:#7cc4e0!important;font-size:13px!important;font-weight:700!important}
-html body #novaPageView.nx-rep :is(.nps-wrap,.nova-tbl-scroll):not(#nx0):not(#nx1){border:0!important;border-radius:0!important;background:transparent!important}
-html body #novaPageView.nx-rep table th:not(#nx0):not(#nx1){background:transparent!important;color:#9aa6b2!important;font-size:13px!important;font-weight:600!important;border:0!important;border-bottom:.8px solid #27313d!important;height:44px}
-html body #novaPageView.nx-rep table td:not(#nx0):not(#nx1){background:transparent!important;border:0!important;border-bottom:.8px solid #1e2630!important}
+html body #novaPageView.nx-rep .rep-act-go:not(#a#a#a){height:36px!important;min-height:0!important;border-radius:12px!important;background:#151b23!important;border:.8px solid #2a3440!important;color:#7cc4e0!important;font-size:13px!important;font-weight:700!important}
+html body #novaPageView.nx-rep :is(.nps-wrap,.nova-tbl-scroll):not(#a#a){border:0!important;border-radius:0!important;background:transparent!important}
+html body #novaPageView.nx-rep table th:not(#a#a){background:transparent!important;color:#9aa6b2!important;font-size:13px!important;font-weight:600!important;border:0!important;border-bottom:.8px solid #27313d!important;height:44px}
+html body #novaPageView.nx-rep table td:not(#a#a){background:transparent!important;border:0!important;border-bottom:.8px solid #1e2630!important}
 html body #novaPageView.nx-rep>.nova-rep-bento>.nova-panel>div:not(.nova-panel-title):not(.rep-share):not(#nx0){box-sizing:border-box;min-height:44px;align-items:center;border-bottom:.8px solid #1e2630}
-html body #novaPageView.nx-rep .nps-kpis:not(#nx0):not(#nx1){gap:10px!important}
-html body #novaPageView.nx-rep .nps-sub:not(#nx0):not(#nx1){font-size:14px!important;font-weight:700!important;color:#dfe5ea!important;margin:14px 0 6px!important}
+html body #novaPageView.nx-rep .nps-kpis:not(#a#a){gap:10px!important}
+html body #novaPageView.nx-rep .nps-sub:not(#a#a){font-size:14px!important;font-weight:700!important;color:#dfe5ea!important;margin:14px 0 6px!important}
 html body #novaPageView.nx-rep .nps-badge{display:inline-block!important;width:auto!important;border:0!important;background:rgba(240,166,64,.13)!important;color:#f0a640!important;border-radius:999px!important;padding:1px 8px!important;font-size:12px!important}
-html body #novaPageView.nx-rep #novaProfitSlow>.nps-head:not(#nx0):not(#nx1){padding-inline-end:54px!important}
-html[data-nova-theme=light] body #novaPageView.nx-rep>:is(#novaRepHours,#novaRepActs,#novaKpiTotals,#novaProfitSlow,#novaExcelExport):not(#nx0):not(#nx1),
-html[data-nova-theme=light] body #novaPageView.nx-rep>.nova-rep-bento>.nova-panel:not(#nx0):not(#nx1){background:#fff!important;border-color:#e2e6ec!important}
-html[data-nova-theme=light] body #novaPageView.nx-rep :is(#novaKpiPeriod .nova-kpi,#novaKpiTotals .nova-kpi,#novaRepMoney .rep-mc):not(#nx0):not(#nx1){background:#fff!important;border-color:#e2e6ec!important}
-html[data-nova-theme=light] body #novaPageView.nx-rep .nps-kpi:not(#nx0):not(#nx1){background:#f6f8fa!important;border:0!important}
+html body #novaPageView.nx-rep #novaProfitSlow>.nps-head:not(#a#a){padding-inline-end:54px!important}
+html[data-nova-theme=light] body #novaPageView.nx-rep>:is(#novaRepHours,#novaRepActs,#novaKpiTotals,#novaProfitSlow,#novaExcelExport):not(#a#a),
+html[data-nova-theme=light] body #novaPageView.nx-rep>.nova-rep-bento>.nova-panel:not(#a#a),html[data-nova-theme=light] body #novaPageView.nx-rep :is(#novaKpiPeriod .nova-kpi,#novaKpiTotals .nova-kpi,#novaRepMoney .rep-mc):not(#a#a){background:#fff!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light] body #novaPageView.nx-rep .nps-kpi:not(#a#a){background:#f6f8fa!important;border:0!important}
 html body #novaPageView.nx-rep .nova-rep-bento>#novaTopSellers{grid-column:1/-1}
-html[data-nova-theme=light] body #novaPageView.nx-rep :is(.rep-h,.nova-kpi-group-title,.nova-panel-title,#novaExcelExport>h3):not(#nx0):not(#nx1),html[data-nova-theme=light] body #novaPageView.nx-rep>#novaRepActs .rep-act-t:not(#nx0){color:#111a22!important}
+html[data-nova-theme=light] body #novaPageView.nx-rep :is(.rep-h,.nova-kpi-group-title,.nova-panel-title,#novaExcelExport>h3):not(#a#a),html[data-nova-theme=light] body #novaPageView.nx-rep>#novaRepActs .rep-act-t:not(#nx0){color:#111a22!important}
 html[data-nova-theme=light] body #novaPageView.nx-rep .rep-pill:not(#nx0){color:#3a4652}
 html[data-nova-theme=light] body #novaPageView.nx-rep .rep-pill.active:not(#nx0){background:#e6f3fa;border-color:#b9dcec;color:#0a6a99}
-html[data-nova-theme=light] body #novaPageView.nx-rep .rep-act-go:not(#nx0):not(#nx1):not(#nx2){background:#f3f5f8!important;border-color:#dfe3e8!important;color:#0a6a99!important}
-html[data-nova-theme=light] body #novaPageView.nx-rep table th:not(#nx0):not(#nx1){color:#525c68!important;border-color:#e2e6ec!important}
-html[data-nova-theme=light] body #novaPageView.nx-rep table td:not(#nx0):not(#nx1),html[data-nova-theme=light] body #novaPageView.nx-rep>#novaRepActs>.rep-act:not(#nx0):not(#nx1),html[data-nova-theme=light] body #novaPageView.nx-rep>.nova-rep-bento>.nova-panel>div:not(.nova-panel-title):not(.rep-share):not(#nx0),html[data-nova-theme=light] body #novaPageView #novaAboutCard .nova-about>div{border-color:#e3e8ee!important}
+html[data-nova-theme=light] body #novaPageView.nx-rep .rep-act-go:not(#a#a#a){background:#f3f5f8!important;border-color:#dfe3e8!important;color:#0a6a99!important}
+html[data-nova-theme=light] body #novaPageView.nx-rep table th:not(#a#a){color:#525c68!important;border-color:#e2e6ec!important}
+html[data-nova-theme=light] body #novaPageView.nx-rep table td:not(#a#a),html[data-nova-theme=light] body #novaPageView.nx-rep>#novaRepActs>.rep-act:not(#a#a),html[data-nova-theme=light] body #novaPageView.nx-rep>.nova-rep-bento>.nova-panel>div:not(.nova-panel-title):not(.rep-share):not(#nx0),html[data-nova-theme=light] body #novaPageView #novaAboutCard .nova-about>div{border-color:#e3e8ee!important}
 html[data-nova-theme=light] body #novaPageView.nx-rep .nps-badge{background:#fef3c7!important;color:#92400e!important}
 html[data-nova-theme=light] body #novaTopSellers [aria-hidden]{background:#e6edf3!important}
 html[data-nova-theme=light] body #novaPageView.nx-rep #novaKpiPeriod .nova-kpi[data-kpi=net] strong:not(#nx0){color:#14995c!important}
 @media (min-width:801px){
- html body #novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay:not(#nx0):not(#nx1):not(#nx2){height:60px!important;min-height:0!important;border-radius:14px!important;background:#1e9a60!important;border:.8px solid #55d497!important;color:#fff!important;font-size:17px!important;font-weight:700!important;box-shadow:0 4px 16px rgba(30,154,96,.38)!important}
+ html body #novaPageView.nx-rep:not([data-rsec=exp]):not([data-rsec=sup]):not([data-rsec=inc]):not([data-rsec=swap]) #novaPrintDay:not(#a#a#a){height:60px!important;min-height:0!important;border-radius:14px!important;background:#1e9a60!important;border:.8px solid #55d497!important;color:#fff!important;font-size:17px!important;font-weight:700!important;box-shadow:0 4px 16px rgba(30,154,96,.38)!important}
 }
 /* BRAND-DOT + WA-NAME (owner 2026-11-29): green online dot before the pharmacy name; the «WhatsApp» tab shows its unread count only when there is one */
 @media (min-width:801px){
- html body .nova-nav-row .nova-nav-brand .pharmacy-banner-identity:not(#nx0):not(#nx1){display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:8px}
- html body .nova-nav-row .nova-nav-brand .pharmacy-banner-identity>.pharmacy-banner-live:not(#nx0):not(#nx1){width:10px!important;height:10px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none}
+ html body .nova-nav-row .nova-nav-brand .pharmacy-banner-identity:not(#a#a){display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:8px}
+ html body .nova-nav-row .nova-nav-brand .pharmacy-banner-identity>.pharmacy-banner-live:not(#a#a){width:10px!important;height:10px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none}
 }
 /* WA-SALE-SKIN (owner 2026-11-29 «خلي الواتس اب بنفس هوية جهاز البيع»): the WhatsApp screen uses the sale page frame — the chat list is
    the 280px right column (rail colour, 10px inner edges, 44px search / chips on the notebook lines, title lives on the «WhatsApp»
    tab), the conversation sits 14px off the left edge with a 44px header on the first line, a rounded message area and a 44px
    composer ending 14px above the bottom like «إتمام الدفع». */
 @media (min-width:801px){
- html body #novaInboxView .wa-root:not(#nx0):not(#nx1){height:calc(100dvh - 48px)!important;margin:0!important;border:0!important;border-radius:0!important;background:#0c0e12!important;box-shadow:none!important}
- html body #novaInboxView .wa-side:not(#nx0):not(#nx1){flex:0 0 280px!important;width:280px!important;max-width:280px!important;min-width:0!important;box-sizing:border-box;background:#111418!important;border:0!important;border-left:.8px solid #2a313a!important;padding:12px 10px 0!important;gap:10px!important;display:flex!important;flex-direction:column}
- html body #novaInboxView .wa-side-head:not(#nx0):not(#nx1){flex:none;height:44px!important;min-height:0!important;padding:0 4px!important;background:transparent!important;border:0!important}
+ html body #novaInboxView .wa-root:not(#a#a){height:calc(100dvh - 48px)!important;margin:0!important;border:0!important;border-radius:0!important;background:#0c0e12!important;box-shadow:none!important}
+ html body #novaInboxView .wa-side:not(#a#a){flex:0 0 280px!important;width:280px!important;max-width:280px!important;min-width:0!important;box-sizing:border-box;background:#111418!important;border:0!important;border-left:.8px solid #2a313a!important;padding:12px 10px 0!important;gap:10px!important;display:flex!important;flex-direction:column}
+ html body #novaInboxView .wa-side-head:not(#a#a){flex:none;height:44px!important;min-height:0!important;padding:0 4px!important;background:transparent!important;border:0!important}
  html body #novaInboxView .wa-side-head .wa-title:not(#nx0){display:none!important}
- html body #novaInboxView .wa-search:not(#nx0):not(#nx1){flex:none;padding:0!important;background:transparent!important;border:0!important}
- html body #novaInboxView .wa-search input:not(#nx0):not(#nx1){box-sizing:border-box;width:100%!important;height:44px!important;border-radius:12px!important;background:#0c0e12!important;border:.8px solid #2c343e!important;font-size:14px!important}
- html body #novaInboxView .wa-chips:not(#nx0):not(#nx1){flex:none;padding:0!important;gap:10px!important;background:transparent!important;border:0!important}
- html body #novaInboxView .wa-chip:not(#nx0):not(#nx1){flex:1 1 0;justify-content:center;box-sizing:border-box;height:44px!important;min-height:0!important;margin:0!important;border-radius:12px!important;font-size:14px!important;font-weight:600!important}
- html body #novaInboxView .wa-list:not(#nx0):not(#nx1){margin:0 -10px!important;flex:1;min-height:0}
- html body #novaInboxView .wa-item:not(#nx0):not(#nx1){box-sizing:border-box;min-height:54px}
- html body #novaInboxView .wa-main:not(#nx0):not(#nx1){padding:12px 14px 14px!important;gap:10px;background:#0c0e12!important}
- html body #novaInboxView .wa-head:not(#nx0):not(#nx1){flex:none;height:44px!important;min-height:0!important;box-sizing:border-box;border-radius:12px!important;background:#12171e!important;border:.8px solid #222b36!important;padding:0 12px!important}
- html body #novaInboxView .wa-msgs:not(#nx0):not(#nx1){border-radius:12px!important;border:.8px solid #1e2630!important}
- html body #novaInboxView .wa-composer:not(#nx0):not(#nx1){flex:none;min-height:44px!important;box-sizing:border-box;border-radius:12px!important;background:#12171e!important;border:.8px solid #222b36!important;padding:0 8px!important}
- html[data-nova-theme=light] body #novaInboxView .wa-root:not(#nx0):not(#nx1),html[data-nova-theme=light] body #novaInboxView .wa-main:not(#nx0):not(#nx1){background:#f5f6f8!important}
- html[data-nova-theme=light] body #novaInboxView .wa-side:not(#nx0):not(#nx1){background:#fff!important;border-left-color:#e2e6ec!important}
- html[data-nova-theme=light] body #novaInboxView .wa-search input:not(#nx0):not(#nx1){background:#f5f6f8!important;border-color:#dfe3e8!important}
- html[data-nova-theme=light] body #novaInboxView :is(.wa-head,.wa-composer):not(#nx0):not(#nx1){background:#fff!important;border-color:#e2e6ec!important}
+ html body #novaInboxView .wa-search:not(#a#a){flex:none;padding:0!important;background:transparent!important;border:0!important}
+ html body #novaInboxView .wa-search input:not(#a#a){box-sizing:border-box;width:100%!important;height:44px!important;border-radius:12px!important;background:#0c0e12!important;border:.8px solid #2c343e!important;font-size:14px!important}
+ html body #novaInboxView .wa-chips:not(#a#a){flex:none;padding:0!important;gap:10px!important;background:transparent!important;border:0!important}
+ html body #novaInboxView .wa-chip:not(#a#a){flex:1 1 0;justify-content:center;box-sizing:border-box;height:44px!important;min-height:0!important;margin:0!important;border-radius:12px!important;font-size:14px!important;font-weight:600!important}
+ html body #novaInboxView .wa-list:not(#a#a){margin:0 -10px!important;flex:1;min-height:0}
+ html body #novaInboxView .wa-item:not(#a#a){box-sizing:border-box;min-height:54px}
+ html body #novaInboxView .wa-main:not(#a#a){padding:12px 14px 14px!important;gap:10px;background:#0c0e12!important}
+ html body #novaInboxView .wa-head:not(#a#a){flex:none;height:44px!important;min-height:0!important;box-sizing:border-box;border-radius:12px!important;background:#12171e!important;border:.8px solid #222b36!important;padding:0 12px!important}
+ html body #novaInboxView .wa-msgs:not(#a#a){border-radius:12px!important;border:.8px solid #1e2630!important}
+ html body #novaInboxView .wa-composer:not(#a#a){flex:none;min-height:44px!important;box-sizing:border-box;border-radius:12px!important;background:#12171e!important;border:.8px solid #222b36!important;padding:0 8px!important}
+ html[data-nova-theme=light] body #novaInboxView .wa-root:not(#a#a),html[data-nova-theme=light] body #novaInboxView .wa-main:not(#a#a){background:#f5f6f8!important}
+ html[data-nova-theme=light] body #novaInboxView .wa-side:not(#a#a){background:#fff!important;border-left-color:#e2e6ec!important}
+ html[data-nova-theme=light] body #novaInboxView .wa-search input:not(#a#a){background:#f5f6f8!important;border-color:#dfe3e8!important}
+ html[data-nova-theme=light] body #novaInboxView :is(.wa-head,.wa-composer):not(#a#a){background:#fff!important;border-color:#e2e6ec!important}
 }
 @media (min-width:801px){
- html body #novaInboxView:not(#nx0):not(#nx1){padding:0!important;margin:0!important;border:0!important}
- html body .nova-nav-row .nova-nav-brand .pharmacy-banner-identity>.pharmacy-banner-live:not(#nx0):not(#nx1):not(#nx2){order:2}
- html body #novaInboxView .wa-chip:not(#nx0):not(#nx1):not(#nx2){white-space:nowrap;padding:0 6px!important;font-size:13px!important}
- html body #novaInboxView .wa-item:not(#nx0):not(#nx1):not(#nx2){height:54px!important;min-height:0!important;padding-block:0!important;align-items:center}
- html body #novaInboxView .wa-item .wa-avatar:not(#nx0):not(#nx1){width:36px!important;height:36px!important;min-width:36px!important;font-size:14px!important}
+ html body #novaInboxView:not(#a#a){padding:0!important;margin:0!important;border:0!important}
+ html body .nova-nav-row .nova-nav-brand .pharmacy-banner-identity>.pharmacy-banner-live:not(#a#a#a){order:2}
+ html body #novaInboxView .wa-chip:not(#a#a#a){white-space:nowrap;padding:0 6px!important;font-size:13px!important}
+ html body #novaInboxView .wa-item:not(#a#a#a){height:54px!important;min-height:0!important;padding-block:0!important;align-items:center}
+ html body #novaInboxView .wa-item .wa-avatar:not(#a#a){width:36px!important;height:36px!important;min-width:36px!important;font-size:14px!important}
 }
 @media (min-width:801px){
- html body #novaInboxView .wa-side:not(#nx0):not(#nx1):not(#nx2){padding-top:11px!important}
- html body #novaInboxView .wa-list:not(#nx0):not(#nx1):not(#nx2){margin:-10px -10px 0!important;padding-top:0!important}
+ html body #novaInboxView .wa-side:not(#a#a#a){padding-top:11px!important}
+ html body #novaInboxView .wa-list:not(#a#a#a){margin:-10px -10px 0!important;padding-top:0!important}
 }
 @media (min-width:801px){
- html body #novaInboxView .wa-main:not(#nx0):not(#nx1):not(#nx2){padding-top:11px!important}
- html body #novaInboxView .wa-composer:not(#nx0):not(#nx1):not(#nx2){height:44px!important;padding-block:0!important}
+ html body #novaInboxView .wa-main:not(#a#a#a){padding-top:11px!important}
+ html body #novaInboxView .wa-composer:not(#a#a#a){height:44px!important;padding-block:0!important}
 }
 /* WA-TAB-ALWAYS: the light tab hides once the real WhatsApp tab exists, and on phones (bottom bar instead) */
 /* WA-LOGO-OFF (owner 2026-11-29 «شيل لوجو الواتس»): on desktop the «WhatsApp» tab replaces the header logo; phones keep the logo (no tab there) */

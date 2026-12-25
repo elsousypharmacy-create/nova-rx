@@ -8,8 +8,7 @@ html body.nova-rail .nova-rail-box{display:flex;flex-direction:column;gap:8px;fl
 html body.nova-rail .nova-rail-cust>#btnAddLoyalty{position:relative;width:100%!important;min-width:0!important;height:auto!important;min-height:64px!important;margin:0!important;padding:8px 10px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;border-radius:12px!important;background:#18262e!important;border:1px solid #3f7891!important;color:#dff3fb!important;font-size:16px!important;font-weight:700!important;line-height:1.25!important;box-shadow:none!important}
 html body.nova-rail .nova-rail-cust>#btnAddLoyalty:hover{background:#1f3540!important;border-color:#79c9eb!important}
 html body.nova-rail .nova-rail-cust>#btnAddLoyalty:focus-visible{outline:2px solid #79c9eb!important;outline-offset:2px}
-html body.nova-rail .nova-rail-cust>#btnAddLoyalty::before{display:none!important}
-html body.nova-rail .nova-rail-cust>#btnAddLoyalty>svg{display:none!important}
+html body.nova-rail .nova-rail-cust>#btnAddLoyalty::before,html body.nova-rail .nova-rail-cust>#btnAddLoyalty>svg{display:none!important}
 html body.nova-rail .nova-rail-cust>#btnAddLoyalty .nx-rail-label{display:inline-flex;align-items:center;gap:8px}
 html body.nova-rail .nova-rail-cust>#btnAddLoyalty .nx-rail-label svg{width:24px;height:24px;flex:none}
 html body.nova-rail .nova-rail-cust>#btnAddLoyalty .nx-rail-sub{font-size:12px;color:#e6f4fa;font-weight:600}
