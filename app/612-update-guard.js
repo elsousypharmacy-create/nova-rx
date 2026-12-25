@@ -33,8 +33,38 @@
     } catch (e) { return false; }
     return true;
   }
+  /* R132: the new build is PREPARED in the background first (the new service worker installs and fills its cache while the screen stays alive); the reload then
+     comes from that cache in about a second. Reloading at once, as R131 did, made the page download everything cold next to the worker's own 4 MB install: a blank
+     screen for as long as the line is slow (minutes on a bad one). */
+  var prep = null, prepSig = '', isReady = false;
+  function prepare(sig) {
+    if (prep && prepSig === sig) return prep; prepSig = sig; isReady = false;
+    prep = new Promise(function (res) {
+      var ok = function () { isReady = true; res(true); }, sw = null;
+      try { sw = w.navigator.serviceWorker; } catch (e) { /* none */ }
+      if (!sw || !sw.getRegistration) return ok();
+      sw.getRegistration().then(function (r) {
+        if (!r) return ok();
+        return r.update().then(null, function () { /* offline: the probes say so */ }).then(function () {
+          var nw = r.installing || r.waiting; if (!nw || nw.state === 'activated') return ok();
+          nw.addEventListener('statechange', function () { if (nw.state === 'activated' || nw.state === 'redundant') ok(); });
+        });
+      }).then(null, ok);
+    });
+    return prep;
+  }
+  function status() {
+    var s2 = d.querySelector('#nxOldBuild [data-nx-st]'); if (!s2) return;
+    s2.textContent = isReady ? T('النسخة الجديدة جاهزة', 'the new build is ready') : T('بتتجهّز في الخلفية — الشاشة شغّالة عادي', 'getting ready in the background — the screen keeps working');
+  }
+  function press() { /* the user's own press: wait a few seconds for the preparation (the screen shows «…»), then update either way */
+    var go = function () { apply(); };
+    if (isReady || !prep) return go();
+    var t = setTimeout(go, 8000); prep.then(function () { clearTimeout(t); go(); });
+  }
   function apply() {
     var go = function () { try { w.location.reload(); } catch (e) { /* stays */ } };
+    if (isReady) return go();
     try { if (w.caches && w.caches.keys) { w.caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('nova-rx-shell-') === 0; }).map(function (k) { return w.caches.delete(k); })); }).then(go, go); return; } } catch (e) { /* plain reload */ }
     go();
   }
@@ -43,7 +73,7 @@
     if (on) {
       if (!b.hasAttribute('data-nx-was')) b.setAttribute('data-nx-was', b.textContent);
       b.classList.add('nx-stale'); b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.removeAttribute('aria-hidden');
-      b.textContent = b.getAttribute('data-nx-was') + ' — ' + T('قديمة ⟳', 'old ⟳'); b.onclick = function () { apply(); };
+      b.textContent = b.getAttribute('data-nx-was') + ' — ' + T('قديمة ⟳', 'old ⟳'); b.onclick = function () { press(); };
     } else if (b.hasAttribute('data-nx-was')) {
       b.textContent = b.getAttribute('data-nx-was'); b.removeAttribute('data-nx-was'); b.classList.remove('nx-stale'); b.removeAttribute('role'); b.removeAttribute('tabindex'); b.setAttribute('aria-hidden', 'true'); b.onclick = null;
     }
@@ -52,9 +82,9 @@
     mark(true);
     var b = d.getElementById('nxOldBuild'); if (b) return; b = d.createElement('div'); b.id = 'nxOldBuild'; b.setAttribute('role', 'alert'); b.setAttribute('data-nx-sig', sig); b.dir = en() ? 'ltr' : 'rtl';
     var cur = d.documentElement.getAttribute('data-nx-build') || '';
-    b.innerHTML = '<span><b>⚠ ' + T('الشاشة دي شغالة على نسخة أقدم', 'This screen is on an older build') + '</b>' + (cur ? ' <bdi dir="ltr">(' + E(cur) + ')</bdi>' : '') + ' — ' + T('النسخة الجديدة جاهزة', 'the new build is ready') + '</span><button type="button" data-nx-oldgo>' + T('حدّث الآن', 'Update now') + '</button>';
-    b.querySelector('button').addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; apply(); });
-    (d.body || d.documentElement).appendChild(b);
+    b.innerHTML = '<span><b>⚠ ' + T('الشاشة دي شغالة على نسخة أقدم', 'This screen is on an older build') + '</b>' + (cur ? ' <bdi dir="ltr">(' + E(cur) + ')</bdi>' : '') + ' — <span data-nx-st></span></span><button type="button" data-nx-oldgo>' + T('حدّث الآن', 'Update now') + '</button>';
+    b.querySelector('button').addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; press(); });
+    (d.body || d.documentElement).appendChild(b); status();
   }
   function clear() { var o = d.getElementById('nxOldBuild'); if (o) o.remove(); mark(false); }
   var busy = 0;
@@ -63,11 +93,14 @@
     ask().then(function (a) {
       if (a === null) { busy = 0; return; }
       if (!a) { clear(); busy = 0; return; }
-      bar(a);
+      bar(a); prepare(a).then(status);
       var settle = function (ok2) {
         busy = 0; if (!ok2) return;
-        var done = ''; try { done = sessionStorage.getItem('nx-upd-auto') || ''; } catch (e) { /* none */ }
-        if (idle() && done !== a) { try { sessionStorage.setItem('nx-upd-auto', a); } catch (e) { /* none */ } apply(); }
+        prepare(a).then(function () {
+          status();
+          var done = ''; try { done = sessionStorage.getItem('nx-upd-auto') || ''; } catch (e) { /* none */ }
+          if (idle() && done !== a) { try { sessionStorage.setItem('nx-upd-auto', a); } catch (e) { /* none */ } apply(); }
+        });
       };
       if (sure) { settle(true); return; }
       setTimeout(function () { ask().then(function (b2) { if (b2 === null) { busy = 0; return; } if (!b2) { clear(); busy = 0; return; } settle(b2 === a); }); }, 1500);

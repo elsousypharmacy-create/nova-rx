@@ -1329,7 +1329,7 @@
   }
   function keep() { if (w.__nxUpd.pending && !d.getElementById('novaUpdBar')) bar(); }
   function check() {
-    if (!w.fetch) return;
+    if (!w.fetch || w.__nxGuard) return; /* R132: app/612 owns the update flow (prepare in the background, then one quick reload) */
     if (!w.__nxNewer) return;
     w.__nxNewer().then(function (sg) {
       if (sg === null) return; if (!sg) { w.__nxUpd.pending = false; return; }

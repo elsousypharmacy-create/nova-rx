@@ -486,6 +486,8 @@
       table[data-nsa-stmt-table] tr[data-nsa-fold-row] td { color: #7a8794; font-size: 13px; text-align: center; background: rgba(127,140,155,.08); }
       #${DIALOG_HOST_ID} .nsa-fold-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 8px; color: #9aa6b2; font: 600 13px Cairo, sans-serif; }
       #${DIALOG_HOST_ID} .nsa-fold-ctl button { min-height: 44px; flex: none; }
+      #${DIALOG_HOST_ID} .nsa-fold-ctl { box-sizing: border-box; max-width: 100%; padding-inline: 2px; overflow-wrap: anywhere; } /* R132: the explanation line never reaches (or passes) the edge of the window, at any width or zoom */
+      #${DIALOG_HOST_ID} .nsa-fold-ctl [data-nsa-fold-txt] { flex: 1 1 260px; min-width: 0; }
       #${DIALOG_HOST_ID} .nsa-aging-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
