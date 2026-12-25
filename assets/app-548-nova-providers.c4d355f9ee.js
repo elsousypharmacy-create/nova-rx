@@ -87,7 +87,7 @@ document.body.appendChild(s);
 });
 return lazyPromise;
 }
-var LAZY_PAGES={reports:1,receiving:1,products:1,customers:1,settings:1,inbox:1,wa:1,tools:1,shift:1};
+var LAZY_PAGES={reports:1,receiving:1,products:1,customers:1,invoices:1,settings:1,inbox:1,wa:1,tools:1,shift:1};
 var inboxOpenPending=false;
 if (!window.NovaOpenInbox) {
 window.NovaOpenInbox=function () {

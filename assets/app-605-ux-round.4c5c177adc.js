@@ -1179,7 +1179,7 @@ function pkVal() {var i=$('uxCustPick');return i?i.value:'';}
 d.addEventListener('input',function (e) {if (e.target&&e.target.id==='uxCustPick') {CL.txt=e.target.value;CL.keep=e.target.value;CL.on=1;}},true);
 setInterval(guardTick,250);window.__nxGuardTick=guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) {for (var k=0;k < ms.length;k++) {var t=ms[k].target;if (t&&t.classList&&t.classList.contains('ux-cpick')) {if (live()) {guardTick();pickFix();} return;}}}).observe(d.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
-d.documentElement.setAttribute('data-nx-build','fb128r1218');
+d.documentElement.setAttribute('data-nx-build','fb129r1218');
 (function () {
 if (window.parent!==window||window.__nxStale) return;window.__nxStale=1;
 function bar() {if (d.getElementById('novaUpdBar')) return;var b=d.createElement('div');b.id='novaUpdBar';b.setAttribute('role','alert');b.setAttribute('data-nx-stale','1');b.style.cssText='left:50%;right:auto;bottom:auto;top:54px;transform:translateX(-50%);border:2px solid #b45309;background:#fff7e6;max-width:92vw';b.title='الشاشة دي شغالة على نسخة أقدم — فيه نسخة أحدث جاهزة';b.innerHTML='<span>⚠ نسخة أقدم</span><button type="button">حدّث</button>';b.querySelector('button').addEventListener('click',function (e) {e.currentTarget.disabled=true;e.currentTarget.textContent='…';location.reload();});(d.body||d.documentElement).appendChild(b);}
