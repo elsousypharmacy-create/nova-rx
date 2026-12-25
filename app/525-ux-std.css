@@ -1183,3 +1183,17 @@ html body[data-active-page="customers"] #novaPageView.nx-frame:not(#ux0#ux1#ux2#
 html body[data-active-page="customers"] #nxAccToast:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7),html body[data-active-page="reports"] #nxAccToast:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){left:484px;right:auto;bottom:4px;transform:none;max-width:min(760px,calc(100vw - 484px - 294px));min-height:58px;box-sizing:border-box}
 #nxAccToast .nx-at-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.45}
 html:has(#nxAccToast) #nxBuild:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){visibility:hidden}
+
+/* R124 (Nova 1): the customers page shows its «العملاء» heading beside the search (same single 44px row — no extra height, zero motion); the long subtitle stays folded away */
+html body[data-active-page="customers"] #novaPageView.nx-frame>.nx-top>div:first-child:not(#ux0#ux1#ux2){position:static!important;width:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;clip:auto!important;flex:0 0 auto!important;display:flex!important;align-items:center;padding:0 6px!important;margin:0!important}
+html body[data-active-page="customers"] #novaPageView.nx-frame>.nx-top>div:first-child>h1:not(#ux0#ux1#ux2){position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:nowrap!important;margin:0!important;font-size:20px!important;line-height:1.2!important}
+html body[data-active-page="customers"] #novaPageView.nx-frame>.nx-top>div:first-child>p:not(#ux0#ux1#ux2){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important}
+
+/* R124 (Nova 5/6): the list scrolls in whole rows (the bottom edge always falls on a row boundary); an OPEN shared-number warning is IN-FLOW — it pushes the list down and the list shrinks to fit, it never covers the headers or rows at any scroll position */
+html body[data-active-page="customers"] #novaPageView .nova-tbl-scroll:not(#ux0#ux1#ux2){scroll-snap-type:y mandatory;scroll-padding-top:45px}
+html body[data-active-page="customers"] #novaPageView .nova-tbl-scroll tbody>tr:not(#ux0#ux1#ux2){scroll-snap-align:start}
+html body #novaPageView .nova-dup-slot:has(.nova-dup-in.open):not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){height:auto!important;min-height:44px}
+html body #novaPageView .nova-dup-in.open:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){position:relative!important;box-shadow:0 1px 0 #b9862a!important;z-index:1!important}
+/* R124 (Nova 8): the build stamp lives in its own 38px strip under every page (it never sits over a table's last row, data or button) */
+html body #novaPageView:not(.nx-frame):not(#ux0#ux1#ux2){margin-bottom:38px}
+html body[data-active-page="customers"] #novaPageView.nx-frame>.nx-top>div:first-child .nx-i:not(#ux0#ux1#ux2){display:none!important}

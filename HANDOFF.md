@@ -2231,3 +2231,14 @@ Tests: owner-r122-accounts.mjs 37/37 at 1366 and 1920; R121 30, R120 41, R119 30
 8. Accounts approval: in the last 2 minutes the chip turns amber («هيخلص بعد … / جدّد»), one press renews 10 min for the same approver without touching an open window; expiry with a window open already asked above it.
 9. Customers entry: sampled every frame, no scroll, header/search/first row together; build stamp is bottom-centre on every screen.
 Tests: owner-r123-accounts.mjs 70/70 at 1366 and 1920 locally; R122 37, R121 30, R120 41, R119 30, R118 29 pass; size ratchet PASS (+4.02% / +4.58%). NOT tested: Nova's real data, touch, dark/English themes, other widths, printing, comprehensive pass; stock page list bottom row sits under the centred stamp.
+
+## OWNER-R124 (2026-12-25) — Accounts screen, 8 defects after Nova's 8.8 on fb123r1218 (preview fb124r1218, branch claude/amazing-babbage-9yfcu3, NOT merged)
+1. Customers page now shows a visible «العملاء» heading in the same 44px row as the search (no extra height); entry resets scroll to 0. Sampled per frame from 6 entry paths: heading + focused search + first row in the first frame, 0px scroll, 0px motion.
+2. Supplier counter: the visible line is only «N معروض من M — K اختبار مستبعد»; test invoices, totals split and names sit inside the folded «تفاصيل الاختبار».
+3. Every expense row has «إلغاء المصروف» (old paid rows matched to their drawer line by amount+wording; none found → says the drawer will not change) or a one-line reason (rejected/cancelled rows).
+4. Undo proof: 11 operations, 11 undos, 12th press: «وصلت لآخر عملية تتراجع (اتراجع عن 11)…».
+5. Toast starts right of the approval badge however wide it is (JS from the badge's right edge); customers list ends on a WHOLE row (height snapped to rows + scroll-snap), so no half-cut «تفاصيل».
+6. Open shared-number warning is IN-FLOW (the list shrinks), never covers headers/rows at any scroll position.
+7. Undo returns focus to the restored row's opener (customer «تفاصيل», expense «إلغاء المصروف», supplier «سداد», add-expense).
+8. Every non-accounts page ends 38px above the viewport bottom: the build stamp lives in that strip (inventory/invoices/settings/orders/sale) — never over a row.
+Tests: owner-r124-accounts.mjs 47/47 at 1366 and 1920. Per Nova's rule the older suites were NOT re-run this round (R122 banner-overlay and R123 supplier-line/names assertions are superseded by R124 items 6/2). Size ratchet PASS (+4.02% / +4.87%, only ~1.7KB headroom left).
