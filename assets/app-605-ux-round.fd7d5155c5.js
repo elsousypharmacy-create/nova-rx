@@ -721,7 +721,7 @@ if (r&&r.width >300&&c.firstElementChild&&!d.querySelector('.modal-backdrop.acti
 else if (!freeSpot(c)&&c.__nxL) {c.style.removeProperty('left');c.__nxL=0;}
 }
 function freeSpot(c) {
-var k=c.firstElementChild;if (!k) {if (c.__nxF) {['left','right','top','bottom','transform'].forEach(function (p) {c.style.removeProperty(p);});c.__nxF=0;} return false;}
+var k=/^(reports|customers|invoices)$/.test(d.body.dataset.activePage||'')?null:c.firstElementChild;if (!k) {if (c.__nxF) {['left','right','top','bottom','transform'].forEach(function (p) {c.style.removeProperty(p);});c.__nxF=0;} return false;}
 var w=c.offsetWidth,h=c.offsetHeight;if (!w||!h) return false;
 var rs=[].slice.call(d.querySelectorAll('button,a[href],input,select,textarea,tr,.suggestion-item,iframe,summary,[role=button],#nxBuild,#nxScopeChip')).filter(function (e) {return !e.closest('#toastContainer')&&e.getClientRects().length;}).map(function (e) {return e.getBoundingClientRect();}).filter(function (r) {return r.width >2&&r.height >2&&r.bottom >0&&r.top < innerHeight;});
 var W=innerWidth,H=innerHeight,cs=[[12,H - h - 12],[W - w - 12,H - h - 12],[(W - w) / 2,H - h - 12],[12,60],[W - w - 12,60],[(W - w) / 2,60]],best=null,bo=1e12;
@@ -1181,7 +1181,7 @@ function pkVal() {var i=$('uxCustPick');return i?i.value:'';}
 d.addEventListener('input',function (e) {if (e.target&&e.target.id==='uxCustPick') {CL.txt=e.target.value;CL.keep=e.target.value;CL.on=1;}},true);
 setInterval(guardTick,250);window.__nxGuardTick=guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) {for (var k=0;k < ms.length;k++) {var t=ms[k].target;if (t&&t.classList&&t.classList.contains('ux-cpick')) {if (live()) {guardTick();pickFix();} return;}}}).observe(d.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
-d.documentElement.setAttribute('data-nx-build','fb140r1218');
+d.documentElement.setAttribute('data-nx-build','fb141r1218');
 (function () {
 if (window.parent!==window||window.__nxStale) return;window.__nxStale=1;
 function bar() {if (d.getElementById('novaUpdBar')) return;var b=d.createElement('div');b.id='novaUpdBar';b.setAttribute('role','alert');b.setAttribute('data-nx-stale','1');b.style.cssText='left:50%;right:auto;bottom:auto;top:54px;transform:translateX(-50%);border:2px solid #b45309;background:#fff7e6;max-width:92vw';b.title='الشاشة دي شغالة على نسخة أقدم — فيه نسخة أحدث جاهزة';b.innerHTML='<span>⚠ نسخة أقدم</span><button type="button">حدّث</button>';b.querySelector('button').addEventListener('click',function (e) {e.currentTarget.disabled=true;e.currentTarget.textContent='…';location.reload();});(d.body||d.documentElement).appendChild(b);}

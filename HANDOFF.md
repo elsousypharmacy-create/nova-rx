@@ -2429,3 +2429,23 @@ Items (CSS + JS in lazy `app/614-accounts-r136.js`; stamp in `app/605-ux-round.j
 
 NOT measured: phone/touch, real printing (PDF path only checked as DOM clone), English/dark themes, widths other than 1366/1920, real accounts/server sync, first-paint speed, comprehensive/old suites (deferred by instruction; note: `focusSupSearch` no-op may affect old supplier-focus tests).
 
+
+## OWNER-R141 — Accounts «الفان بوي» 4/4, sixth pass (preview only; stamp fb141r1218)
+
+Owner: this Claude session (implementer; design owner = Nova). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb141r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger added then reverted, as R134–R140). Nova's R140 verdict: 8.8/10 (look 8.7, feel 8.6, speed 9.1), target 9.
+
+Items (CSS + JS in lazy `app/614-accounts-r136.js`; stamp + a 1-line toast guard in `app/605-ux-round.js`):
+1. Customers: the owner dashboard (`#novaOwnerDashboardSection`, mounted when the page is loaded with `#customers` while the reports tab is active) is hidden on customers/invoices — search + list are on top, no dark panel.
+2. Rail density: controls 36px (30px ≤940px high, 27px ≤740px), 2-column chips/actions/periods, compact summary, «تصفية/الفترة» headings hidden on short screens, test-note on one row with tooltip. Verified rail scrollHeight ≤ clientHeight on all 10 screens at 1280×720, 1366×768, 1536×864, 1920×959, 1920×1080.
+3. Empty states: `.nova-empty-card` is one flex row (message + single action) in summary/sales/customers/invoices; expenses `.nsa-empty` one row, toolbar add hidden only while the empty row carries the same add action; empty totals one row; notes textarea 480×48.
+4. Summary: offers + points strips compact, hourly «no sales» one line (total ≤ 200px).
+5. Income: grid 2.6fr / 1fr, third column «% من صافي المبيعات» (`incPct`), `.ni-warn` full-width 14.5px alert bar.
+6. Suppliers: hidden-test notice is one row; supplier total only in the toolbar (footer shows the count only); money screen figures once each.
+7. Log: search ≤520px on the dialog's dark theme, text 15px/14px headers.
+8. Helper text 14px #34404c (≥7:1), toast bottom-centre on accounts screens (`freeSpot` skips reports/customers/invoices), title separator on customers, tnote 13px.
+9. `#nxEnd` closing bar («حسابات هذا الجهاز فقط · <section> · آخر عرض HH:MM»): pinned to the bottom of the frame when the content is short, follows the content when the page scrolls, steps aside when the frame is already full (never clipped); the summary title bar always leads (`order:-5`).
+
+Tests: `tests/ux/owner-r141-accounts.mjs` (21 assertions; `EMPTY=1` = clean profile, which is what the preview shows): PASS at 1920×959, 1366×768 (both profiles) and 1920×1080 (empty); `tests/ux/owner-r140-accounts.mjs` regression 44/44 at both widths (3.e now compares to the shared rail control height). Size ratchet PASS (index +4.63%, total +4.98%).
+
+NOT measured: phone/touch, real printing (13 print @media rules exist; no physical print), English/dark themes (dark could not be toggled by the attribute in the probe), real accounts/server sync, comprehensive/old suites (deferred by instruction). First paint (local, unthrottled desktop): FCP 136ms, DCL 532ms, load 771ms. Note: on an empty profile the reports rail has no «سجل النشاط/طباعة» group (the print button only exists with data) — pre-existing.
+Next: Nova's independent verdict on fb141r1218.

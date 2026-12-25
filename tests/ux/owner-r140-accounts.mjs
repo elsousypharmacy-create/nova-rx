@@ -64,7 +64,8 @@ const clickClose = async () => { await ev('const x=document.querySelector("#nxAc
 const typeCust = async q => { await page.locator('#novaFilter').click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); if (q) await page.keyboard.type(q, { delay: 40 }); await sleep(700); };
 const shot = async n => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/r129-${n}-${W}.png` }); };
 
-await seedAll();
+const EMPTY = !!process.env.EMPTY;
+if (!EMPTY) await seedAll();
 const pressUndo = async st => { const b = st && (st.btn || st.r); if (b) await page.mouse.click(b[0] + b[2] / 2, b[1] + b[3] / 2); };
 const num = t => { const m = String(t || '').replace(/[٬,]/g, '').match(/-?\d+(?:\.\d+)?/g); return m ? m.map(Number) : []; };
 
@@ -167,7 +168,7 @@ const mkSale = (id, o) => ev(`const now=Date.now(); const s=Object.assign({ id: 
 /* ====================== R131 sections ====================== */
 const RAWRE = '\\b(?:pay|rev|rcp|rcv|inv|co|ch|po|exp|sret|crd|mv)-[A-Za-z0-9]';
 const EXPECT_BUILD = process.env.EXPECT_BUILD || '';
-await seedAll(); await seedR129();
+if (!EMPTY) { await seedAll(); await seedR129(); }
 
 /* ====================== R133 sections ====================== */
 const sessNow = () => ev(`const s=window.__nxK.sess(); return {open:!!s.open,left:s.left,scope:s.scope,ap:s.ap}`);
@@ -289,7 +290,7 @@ await sec(3, 'closing', async () => {
   const sb = await ev(`const items=[...document.querySelectorAll('#novaPageView .nx-rail .rep-secs .nx-item')].filter(e=>e.getClientRects().length); const last=items[items.length-1], lb=document.getElementById('nxActLogBtn'), pb=document.getElementById('novaPrintDay'); const g=e=>{ if(!e) return null; const c=getComputedStyle(e), r=e.getBoundingClientRect(); return {fs:c.fontSize,h:Math.round(r.height),w:Math.round(r.width),svg:!!e.querySelector('svg'),col:c.color,fw:c.fontWeight,top:Math.round(r.top),bottom:Math.round(r.bottom)}; }; return {item:g(last), log:g(lb), print:g(pb), gap:Math.round(lb.getBoundingClientRect().top-last.getBoundingClientRect().bottom), logIco:lb&&lb.querySelector('svg')? Math.round(lb.querySelector('svg').getBoundingClientRect().width):0, itemIco:Math.round(last.querySelector('svg').getBoundingClientRect().width)}`);
   M('sidebar', sb);
   okk(3, `3.d ${W}: the rail gap before «سجل النشاط» is ${sb.gap}px (was ~55; ≤30)`, sb.gap <= 30);
-  okk(3, `3.e ${W}: «سجل النشاط» has an icon (${sb.logIco}px, list icons ${sb.itemIco}px) and the same font (${sb.log.fs}) / height (${sb.log.h}) as the list (${sb.item.fs} / ${sb.item.h}); «طباعة التقرير» font ${sb.print.fs}`, sb.log.svg && sb.logIco === sb.itemIco && sb.log.fs === sb.item.fs && sb.print.fs === sb.item.fs && sb.log.h >= 44 && sb.print.h >= 44);
+  okk(3, `3.e ${W}: «سجل النشاط» has an icon (${sb.logIco}px, list icons ${sb.itemIco}px) and the same font (${sb.log.fs}) / height (${sb.log.h}) as the list (${sb.item.fs} / ${sb.item.h}); «طباعة التقرير» font ${sb.print.fs}`, sb.log.svg && sb.logIco === sb.itemIco && sb.log.fs === sb.item.fs && sb.print.fs === sb.item.fs && sb.log.h === sb.item.h && sb.print.h >= sb.item.h); /* R141: the rail shares one control height (36px, 30px on short screens) so the whole rail fits without scrolling */
 });
 
 /* ---------- 4. one frame, one title, back through the rail ---------- */
