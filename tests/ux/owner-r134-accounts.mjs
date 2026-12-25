@@ -257,6 +257,12 @@ await sec(1, 'exports', async () => {
   const jx = await ev(`const d=document.querySelector('.nova-kebab, details.nova-kebab, #novaPageView details'); if(d) d.open=true; const b=document.getElementById('novaSalesExport'); return !!b`); await sleep(300);
   if (jx) { const m1 = dls.length; await ev(`document.getElementById('novaSalesExport').click(); return 1`); await sleep(900); const jg = await gateUp(); if (jg) await gateCancel(); okk(1, `1.n ${W}: the full sales file (JSON with lot costs) is gated; cancel = no file (gate ${jg}, files ${dls.length - m1})`, jg && dls.length === m1); }
   else okk(1, `1.n ${W}: the full sales file button is reachable`, false);
+  /* the profit / slow-stock card (it renders late, so the card scan above can miss it) */
+  await goAccounts(); await goSec('الربح والراكد'); await approveIf('هاني'); await sleep(2200);
+  const pc = await ev(`const c=document.getElementById('novaProfitSlow'); return c? {share:!!c.querySelector('.rep-share'), cost:/ربح|تكلف|هامش/.test(c.textContent)}:null`); M('profit card', pc);
+  const p0 = dls.length; await ev(`const c=document.getElementById('novaProfitSlow'); const b=c.querySelector('.rep-share-btn'); if(b) b.click(); c.querySelector('[data-rep-share="xls"]').click(); return 1`); await sleep(1000);
+  const pg = await gateUp(); const pBefore = dls.length - p0; if (pg) await gateCancel(); await sleep(500);
+  okk(1, `1.o ${W}: the profit/slow-stock card's Excel asks a new approval; no file before it, none after cancel (gate ${pg}, files ${pBefore}/${dls.length - p0})`, !!pc && pc.cost && pg && pBefore === 0 && dls.length === p0);
 });
 
 /* ---- 2: the session approver never changes because of a one-action approval ---- */
