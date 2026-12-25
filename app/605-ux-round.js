@@ -1269,20 +1269,20 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb127br1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb128r1218');
 
   /* R103 (Nova): the first load after a deploy may run from the cache (fast open). Never silently — a clear bar with ONE button says this screen is on an older build */
   (function () {
     if (window.parent !== window || window.__nxStale) return; window.__nxStale = 1;
-    function bar() { if (d.getElementById('novaUpdBar')) return; var b = d.createElement('div'); b.id = 'novaUpdBar'; b.setAttribute('role', 'alert'); b.setAttribute('data-nx-stale', '1'); b.style.cssText = 'left:50%;right:auto;bottom:auto;top:54px;transform:translateX(-50%);border:2px solid #b45309;background:#fff7e6;max-width:92vw'; b.title = 'الشاشة دي شغالة على نسخة أقدم — فيه نسخة أحدث جاهزة'; b.innerHTML = '<span>⚠ نسخة أقدم — فيه أحدث</span><button type="button">حدّث دلوقتي</button>'; b.querySelector('button').addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; location.reload(); }); (d.body || d.documentElement).appendChild(b); }
-    function stale() { if (d.getElementById('novaUpdBar')) return; try { fetch('/index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (h) { var cur = d.documentElement.innerHTML; if ((h.match(/\/assets\/app-[^"']+/g) || []).some(function (u) { return cur.indexOf(u) < 0; })) bar(); }).catch(function () {}); } catch (e) { /* offline */ } }
+    function bar() { if (d.getElementById('novaUpdBar')) return; var b = d.createElement('div'); b.id = 'novaUpdBar'; b.setAttribute('role', 'alert'); b.setAttribute('data-nx-stale', '1'); b.style.cssText = 'left:50%;right:auto;bottom:auto;top:54px;transform:translateX(-50%);border:2px solid #b45309;background:#fff7e6;max-width:92vw'; b.title = 'الشاشة دي شغالة على نسخة أقدم — فيه نسخة أحدث جاهزة'; b.innerHTML = '<span>⚠ نسخة أقدم</span><button type="button">حدّث</button>'; b.querySelector('button').addEventListener('click', function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = '…'; location.reload(); }); (d.body || d.documentElement).appendChild(b); }
+    function stale() { if (d.getElementById('novaUpdBar') || !window.__nxNewer) return; window.__nxNewer().then(function (n) { if (n) bar(); }); }
     setTimeout(stale, 2500); d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible') stale(); }); window.__nxStaleCheck = stale;
   })();
   /* R126 (Nova 3): the «older build / new version» bar sits in the free corner of the TOP bar row (never over the page content), has its own × and, once closed, stays closed for the session */
   (function () {
     var KEY = 'nx-upd-off';
     function off() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
-    function place(b) { b.style.cssText = 'position:fixed;top:5px;right:6px;left:auto;bottom:auto;transform:none;max-width:none;width:250px;height:38px;min-height:0;padding:0 6px;gap:6px;z-index:2147483000;border-radius:10px'; }
+    function place(b) { b.style.cssText = 'position:fixed;top:0;right:6px;left:auto;bottom:auto;transform:none;width:auto;max-width:min(260px,92vw);height:48px;min-height:0;padding:0 12px 0 8px;gap:4px;z-index:2147483000;border-radius:10px'; }
     function fix(b) {
       if (off()) { b.remove(); return; }
       if (!b.querySelector('[data-nx-updx]')) { var x = d.createElement('button'); x.type = 'button'; x.setAttribute('data-nx-updx', ''); x.setAttribute('aria-label', 'إغلاق التنبيه'); x.title = 'إغلاق'; x.textContent = '×'; x.addEventListener('click', function () { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} b.remove(); }); b.appendChild(x); }

@@ -1115,7 +1115,7 @@
 #novaDayReport{display:none}
 #novaDayReportModal #novaDayReport{display:block}
 #novaDayReport .nova-dr-head{text-align:center;margin:0 0 6px;font-size:12px;line-height:1.5}#novaDayReport .nova-dr-ph{font-size:17px}
-#novaDayReport .nova-dr-blank{display:inline-block;min-width:40mm;border-bottom:1px solid #000}
+
 #novaDayReport .nova-dr-sigs{display:flex;gap:6mm;margin-top:14mm;font-size:12px}#novaDayReport .nova-dr-sigs>div{flex:1;text-align:center}#novaDayReport .nova-dr-sigs i{display:block;border-bottom:1px solid #000;height:12mm}
 #novaDayReport h1{font-size:16px;margin:0 0 4px}#novaDayReport p{font-size:12px;margin:0 0 8px}
 #novaDayReport table{width:100%;border-collapse:collapse;font-size:13px}
@@ -1186,7 +1186,7 @@ table.invoice-table tbody tr:hover{background:#171d23}
 .qty-input,.input-grp input{background:#10151a!important;color:#f3f5f6!important;height:38px}
 .invoice-footer{height:auto;min-height:118px;background:#101318;border-top:1px solid #2b3138;padding:10px 14px;gap:var(--sp-3);box-shadow:none}
 .discount-controls{background:#14191f;border:1px solid #2c343d;border-radius:var(--r-2);padding:9px}
-.discount-title{color:#aab6c1;font-size:12px}.discount-title span:last-child{display:none}
+.discount-title{color:#aab6c1;font-size:12px}
 .totals-breakdown,.tot-row{color:#aab4bf;font-size:12px}
 .tot-row span:last-child{color:#e8edf1}
 .tot-row.grand-total{border-color:#35404a;color:#f4f6f8}
@@ -1201,7 +1201,7 @@ table.invoice-table tbody tr:hover{background:#171d23}
 .cust-card,.past-inv-card{background:#191e24;border:1px solid #303841;border-radius:var(--r-2);padding:12px;box-shadow:none}
 .cust-name{color:#f1f3f5;font-size:16px}.cust-phone{color:#a7b3be;font-size:12px}
 .cust-stat-pill{background:#222830;color:#abb8c4;border-radius:var(--r-1);padding:6px 8px;font-size:12px}
-.cust-stat-pill strong{color:#f1f3f5}
+
 .cust-stat-pill.tier-gold{background:#2c271d;color:#d7bd85;border:1px solid #544831}
 .cust-actions-bar{gap:var(--sp-2);flex-wrap:wrap}.offer-item{color:#b8e7d6;font-size:12px}
 .history-search-input{height:40px;background:#0d1217;color:#eef2f5;border:1px solid #343e48;border-radius:var(--r-1);font-size:13px;padding:0 10px}
@@ -1322,13 +1322,13 @@ body{font-family:"Cairo",Tahoma,Arial,sans-serif}
 .nova-lang-btn.active{background:#344b59;color:#e2f4fc}
 .lang-ar .pos-root{direction:ltr}
 .lang-ar .main-workspace,.lang-ar .customer-sidebar{direction:rtl}
-.lang-ar .invoice-table{text-align:right}
+
 .lang-ar .search-box-wrapper{direction:ltr}
 .lang-ar .search-box-wrapper input{text-align:right;padding-right:110px;padding-left:15px}
 .lang-ar .search-mode-tag{left:10px;right:auto}
 .lang-ar .nova-page-view{direction:rtl}
 .lang-en .nova-page-view,.lang-en .nova-nav{direction:ltr}
-.lang-en .nova-data-table{text-align:left}
+
 .lang-en .pharmacy-banner-copy{text-align:left}
 @media(max-width:700px){.nova-demo-label{display:none}.nova-lang-btn{padding:5px 7px}}
 
@@ -1681,9 +1681,9 @@ body *:not(svg):not(svg *){
 .customer-compact-layout .cust-stats-compact{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)!important;margin:12px 0!important}
 .customer-compact-layout .cust-stats-compact>.cust-stat-pill{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:var(--sp-2)!important;padding:8px 9px!important;background:#20242a!important;border:1px solid #2d333a!important;border-radius:var(--r-2)!important;font-size:12px!important;color:#aeb7c2!important;min-width:0}
 .customer-compact-layout .cust-stats-compact strong{font-size:14px!important;color:#eef1f5!important}
-.customer-compact-layout .cust-actions-bar{display:flex!important;gap:var(--sp-2)!important;margin-top:0!important}
+
 .customer-compact-layout .cust-actions-bar .btn{height:32px!important;min-height:32px!important;padding:0 9px!important;border-radius:var(--r-1)!important;font-size:12px!important;flex:1!important}
-.customer-compact-layout .cust-actions-bar #btnRemoveCust{flex:0 0 auto!important;background:transparent!important;border:1px solid #393c42!important;color:#c5a9a9!important}
+
 .customer-compact-layout .cust-extra-details{border:1px solid #2b3037!important;background:#171a1f!important;border-radius:var(--r-2)!important;overflow:hidden}
 .customer-compact-layout .cust-extra-details>summary{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:11px 13px;cursor:pointer;list-style:none;font-size:12px;font-weight:700;color:#d9e0e9;user-select:none}
 .customer-compact-layout .cust-extra-details>summary::-webkit-details-marker{display:none}
@@ -1732,7 +1732,7 @@ body *:not(svg):not(svg *){
 .customer-sidebar .cust-stats-compact{gap:var(--sp-2)!important;margin-top:9px!important}
 .customer-sidebar .cust-stats-compact .cust-stat-pill{padding:4px 8px!important;font-size:12px!important}
 .customer-sidebar .cust-actions-bar{gap:var(--sp-2)!important;margin-top:10px!important}
-.customer-sidebar .cust-actions-bar .btn{font-size:12px!important;padding:7px 9px!important;min-height:34px}
+
 .customer-sidebar .cust-extra-details{margin-top:0!important}
 .customer-sidebar .cust-extra-details>summary{padding:10px 12px!important;font-size:12px!important}
 
@@ -1743,10 +1743,9 @@ body *:not(svg):not(svg *){
 .customer-sidebar #historySearchInput[hidden]{display:none!important}
 .customer-sidebar #historySearchInput:not([hidden]){display:block;margin:6px 0 8px}
 
-/* NOVA Rx UX pass 05 — compact customer controls */
-.customer-sidebar .cust-name-actions{display:flex;align-items:center;gap:var(--sp-1);min-width:0}
+
 .customer-sidebar .cust-name-actions .cust-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.customer-sidebar .cust-name-actions .cust-history-search-icon{width:27px;height:27px;flex-basis:27px}
+
 .customer-sidebar .cust-actions-bar{justify-content:flex-end!important;margin-top:4px!important}
 .customer-sidebar .cust-remove-icon{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.35);border-radius:var(--r-1);color:#f87171;cursor:pointer}
 .customer-sidebar .cust-remove-icon:hover,.customer-sidebar .cust-remove-icon:focus-visible{background:rgba(239,68,68,.19);outline:1px solid #ef4444}

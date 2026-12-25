@@ -2263,3 +2263,13 @@ Tests: owner-r124-accounts.mjs 47/47 at 1366 and 1920. Per Nova's rule the older
 - Size: JS/CSS 1,424,708 B (+4.99%); budget.json untouched.
 - Tests: `tests/ux/owner-r127-accounts.mjs` passes locally at 1366 and 1920; live results in the report. NOT run: old suites, Nova's real data, touch, dark/English themes, other widths, printing.
 - fb127r1218 live run failed only item 5 at 1366 'end of list' (restored «حذف» 5px under the box bottom); fixed (re-reveal after the late row fill) and republished as fb127br1218.
+
+## OWNER-R128 (2026-12-25) — Accounts «الكاشير المستعجل» ninth pass after Nova's 8.8/10 on fb127br1218
+- Owner: Claude session (implementer). Branch `claude/amazing-babbage-9yfcu3`, artifact `worker/live/nova-rx-preview.fb128r1218.js` (sha256 92ee542a79e48566a531175f8911b0bd8e56d56a5e136d621756630b51af6edb), same preview link. No merge, no PR, pharmacy link/Worker untouched.
+- 1 ghost row above the customers header: the customers table used collapsed borders, so its header sat at y+0.5 and the first pixel row of the scrolled rows showed above it (measured 951 stray pixels in a 6px band; 0 after). Fixed with `border-collapse:separate` on customers/invoices tables.
+- 2 «نسخة أقدم» on the newest stamp: sw.js answers a plain `fetch('/index.html')` from its cache (cache-first, CORE_SHELL), so after a deploy the page compared against an OLDER cached index (reproduced on the live fb127br1218 by putting an older index in the worker cache). New shared `__nxNewer()` (598): network (`?nxv=`), compares the app-605 entry script, two confirmations 8 s apart. Bar redesigned: one line, 48px tall, buttons ≥44px, amber for «older build».
+- 3 banner state kept through search (`window.__novaDupOpen`); a press inside the list still folds it. Table columns may re-flow sideways when rows change (pre-existing, not the banner).
+- 4 `novaMarkCust`: restored row marked (#d9eefb) until pointerdown/keydown/wheel.
+- 5 SECURITY NOTE: R118 had decided «invoices list keeps its own door». Now ONE accounts approval (reports/customers) also covers the invoices list while it lives (10 min, ends on «قفل»); one way only: an invoices-only approval does not open Accounts; a new session or «قفل» asks again. Owner/Nova to confirm.
+- Size: JS/CSS 1,424,603 B (+4.98%); budget.json untouched.
+- NOT tested: real data, touch, dark/English themes, other widths, printing, a genuine redeploy under an open tab, old suites.

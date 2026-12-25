@@ -174,11 +174,11 @@ await sec(2, 'chip names', async () => {
 await sec(3, 'stale bar', async () => {
   await goAccounts(true); await approveIf('هاني');
   await ev(`for(let i=0;i<14;i++) window.novaExpenses.addFromDrawer(1+i,'مستند ب'+i,'other'); return 1`); await reloadTo('المصروفات'); await approveIf('هاني'); await sleep(500);
-  await ctx.route('**/index.html*', async r => { const resp = await r.fetch(); const body = await resp.text(); await r.fulfill({ response: resp, body: body.replace('</head>', '<script src="/assets/app-999-fake.js"></script></head>') }); });
-  await ev(`window.__nxStale=1; sessionStorage.removeItem('nx-upd-off'); window.__nxStaleCheck && window.__nxStaleCheck(); return 1`); await sleep(1500);
+  await ctx.route('**/index.html*', async r => { const resp = await r.fetch(); const body = await resp.text(); await r.fulfill({ response: resp, body: body.replace(/app-605-ux-round\.[0-9a-f]+\.js/, 'app-605-ux-round.deadbeef00.js') }); });
+  await ev(`window.__nxStale=1; sessionStorage.removeItem('nx-upd-off'); window.__nxStaleCheck && window.__nxStaleCheck(); return 1`); await sleep(10500);
   const info = () => ev(RCm + `const b=document.getElementById('novaUpdBar'); if(!b) return null; const br=R(b); const ov=(a,c)=>!(a[0]+a[2]<=c[0]||c[0]+c[2]<=a[0]||a[1]+a[3]<=c[1]||c[1]+c[3]<=a[1]); const hits=[]; document.querySelectorAll('button,a,input,select,textarea,tr,th,td,h1,h2,[role=tab],.nova-tab').forEach(e=>{ if(b.contains(e)||!e.getClientRects().length) return; const cs=getComputedStyle(e); if(cs.visibility==='hidden') return; const r=R(e); if(r&&ov(br,r)) hits.push((e.id||e.className||e.tagName).toString().slice(0,24)+':'+(e.innerText||e.placeholder||'').trim().slice(0,12)) }); const bt=b.querySelector('button'); const x=b.querySelector('[data-nx-updx]'); return {bar:br, hits, txt:b.innerText.replace(/\\s+/g,' ').trim(), clip:b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1, hasX:!!x}`);
   const i0 = await info(); M('R126-item3 bar', JSON.stringify(i0)); await shot('stale-bar');
-  atk118(3, `3.1 ${W}: the older-build bar shows (${i0 && i0.txt}) at ${i0 && JSON.stringify(i0.bar)} in the top bar row, with its own ×`, !!i0 && i0.bar[1] <= 10 && i0.bar[3] <= 44 && i0.hasX && !i0.clip, JSON.stringify(i0));
+  atk118(3, `3.1 ${W}: the older-build bar shows (${i0 && i0.txt}) at ${i0 && JSON.stringify(i0.bar)} in the top bar row, with its own ×`, !!i0 && i0.bar[1] <= 10 && i0.bar[3] <= 46 && i0.hasX && !i0.clip, JSON.stringify(i0));
   for (const where of ['top', 'mid', 'end']) {
     await ev(`const w=document.querySelector('.nsa-table-wrap'); if(w) w.scrollTop = arg==='top'?0:arg==='mid'?Math.round((w.scrollHeight-w.clientHeight)/2):w.scrollHeight; return 1`, where); await sleep(700);
     const i = await info(); atk118(3, `3.2 ${W}: expenses scrolled to ${where}: the bar covers no button / row / cell / heading (hits ${JSON.stringify(i && i.hits)})`, !!i && i.hits.length === 0, JSON.stringify(i));

@@ -126,8 +126,7 @@ html[data-nova-theme=light] body :is(#novaSupplierCheques .nsc-chip,#novaPharmac
 html body #novaPageView .nova-ux-dup:not(#a#a#a){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;margin:0!important;padding:0!important;border:0!important}
 /* receiving: the three tool buttons (orders waiting / photo / more) share one look in light */
 html[data-nova-theme=light] body .rcv-tool:not(#a#a#a){background:#fff!important;border:1px solid #d5dbe2!important;color:#1d1d1f!important}
-/* layout: last off-grid gaps (shift source switch 3px → 4, period KPIs rows 10 → 12) */
-html body #novaPageView .nse-src:not(#a#a#a){padding:4px!important;gap:4px!important}
+/* layout: last off-grid gaps (shift source switch 3px → 4{padding:4px!important;gap:4px!important}
 html body #novaPageView .nova-kpis-period:not(#a#a#a){row-gap:12px!important;column-gap:12px!important}
 
 /* ===== Track A + Track B Consolidated Desktop & Tablet Polish (2026-11-30) ===== */
@@ -266,9 +265,9 @@ html body .nova-setting-card>h3:not(#a#a#a){line-height:24px!important}
 html body .nova-setting-card>h3.nova-ux-sub:not(#a#a#a){margin-top:8px!important}
 html body nav.nova-set-nav:not(#a#a#a){padding-top:4px!important;padding-bottom:4px!important;padding-right:4px!important}
 html body #novaShiftOpenBox:not(#a#a#a){margin-bottom:16px!important}
-html body .nse-bar .nse-src:not(#a#a#a){align-self:start}
+
 html:not(.nova-touch) body .nse-bar .nse-src:not(#a#a#a){height:44px!important;box-sizing:border-box!important;align-items:stretch!important}
-html:not(.nova-touch) body .nse-bar .nse-src>button:not(#a#a#a){height:auto!important;min-height:0!important}
+
 html body .nova-cx-body:not(#a#a#a){padding:0 12px 12px!important}
 html body .nova-cx-body>#novaCxNoAccNote:not(#a#a#a){margin-bottom:0!important}
 html body .nova-cx-body>label:not(#a#a#a){margin:8px 0 4px!important;line-height:20px!important}
@@ -1199,10 +1198,11 @@ html body #nxScopeChip .nx-sc-n,html body #nxScopeChip button:not(#a#a#a){flex:n
 html body [data-nx-refocus]:not(#a#a#a),html body button:focus-visible:not(#a#a#a),html body a:focus-visible:not(#a#a#a){outline:3px solid #0b5d84!important;outline-offset:2px!important;box-shadow:0 0 0 6px rgba(11,93,132,.28)!important}
 html[data-nova-theme=dark] body [data-nx-refocus]:not(#a#a#a),html[data-nova-theme=dark] body button:focus-visible:not(#a#a#a){outline-color:#7cc8ee!important;box-shadow:0 0 0 6px rgba(124,200,238,.3)!important}
 html body #nxScopeChip.nx-sc-xl>span:first-child:not(#a#a#a){font-size:11px}
-html body #novaUpdBar:not(#a#a#a){font:700 12.5px/1.15 Cairo,sans-serif;box-sizing:border-box;overflow:hidden;white-space:normal}
-html body #novaUpdBar>span:not(#a#a#a){flex:1 1 auto;min-width:0}
-html body #novaUpdBar button:not(#a#a#a){min-height:30px;min-width:0;padding:0 10px;font:inherit;flex:none}
-html body #novaUpdBar [data-nx-updx]:not(#a#a#a){width:30px;padding:0}
+html body #novaUpdBar:not(#a#a#a){font:700 13px/1 Cairo,sans-serif;box-sizing:border-box;overflow:hidden;white-space:nowrap}
+html body #novaUpdBar[data-nx-stale]:not(#a#a#a){border:2px solid #b45309;background:#fff7e6}
+html body #novaUpdBar>span:not(#a#a#a){flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body #novaUpdBar button:not(#a#a#a){min-height:44px;min-width:56px;padding:0 10px;font:inherit;flex:none}
+html body #novaUpdBar [data-nx-updx]:not(#a#a#a){width:44px;min-width:44px;padding:0;font-size:22px}
 /* R126 (Nova 4): expenses = fixed frame, own scroller, sticky header, whole 64px rows */
 html body #novaPageView.nx-exp-fit:not(#a#a#a){overflow-y:hidden!important}
 html body #novaExpensesSection .nsa-table-wrap:not(#a#a#a){overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;box-sizing:border-box}
@@ -1222,3 +1222,4 @@ html body #novaPageView td.nova-cust-acts>.nova-del-btn:not(#a#a#a){min-width:64
 html[data-nova-theme=dark] body #novaPageView td.nova-cust-acts>.nova-del-btn:not(#a#a#a){color:#ff9b9b;border-color:#7a3a3a}
 html body tr.nx-newrow:not(#a#a#a)>td{background:#d9eefb!important;box-shadow:inset 0 2px 0 #1f7aa0,inset 0 -2px 0 #1f7aa0}
 html[data-nova-theme=dark] body tr.nx-newrow:not(#a#a#a)>td{background:#163246!important}
+html body:is([data-active-page=customers],[data-active-page=invoices]) #novaPageView .nova-tbl-scroll table:not(#a#a#a){border-collapse:separate;border-spacing:0}

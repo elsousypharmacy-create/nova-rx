@@ -54,7 +54,7 @@ function scSave() {try {var ak={};Object.keys(SCOPES||{}).forEach(function (k) {
 var FAM={receiving:1,purch:1},STK={products:1,tools:1};
 var ACC={reports:1,customers:1};
 function famOf(sc) {return FAM[sc]?FAM:STK[sc]?STK:ACC[sc]?ACC:null;}
-function scGet(sc) {var o=sc?scLoad()[sc]:null;if (o&&(!(Date.now() < o.exp)||(o.sk&&shiftKey()!==o.sk))) {delete SCOPES[sc];scSave();o=null;} var fm=famOf(sc);if (!o&&fm) Object.keys(fm).forEach(function (f) {var x=f!==sc?scLoad()[f]:null;if (x&&Date.now() < x.exp&&(!o||x.exp >o.exp)) o=x;});return o||null;}
+function scGet(sc) {var o=sc?scLoad()[sc]:null;if (o&&(!(Date.now() < o.exp)||(o.sk&&shiftKey()!==o.sk))) {delete SCOPES[sc];scSave();o=null;} var fm=famOf(sc);if (!o&&fm) Object.keys(fm).forEach(function (f) {var x=f!==sc?scLoad()[f]:null;if (x&&Date.now() < x.exp&&(!o||x.exp >o.exp)) o=x;});if (!o&&sc==='invoices') Object.keys(ACC).forEach(function (f) {var x=scLoad()[f];if (x&&Date.now() < x.exp&&(!o||x.exp >o.exp)) o=x;});return o||null;}
 function durLabel(sc) {return FAM[sc]?T('لحد 12 ساعة (وبتخلص بقفل الوردية أو زر «قفل»)','up to 12 hours (ends on shift close or «Lock»)'):T('10 دقايق','10 minutes');}
 function scOk(sc) {return !!(sc&&scGet(sc));}
 function scSet(sc,ap,unv,home) {scLoad()[sc]={ap:ap,unv:!!unv,at:Date.now(),exp:Date.now() + (FAM[sc]?SC_TTL:SC_SHORT),home:home||null,sk:(FAM[sc]||STK[sc])?shiftKey():''};scSave();}
@@ -1251,10 +1251,10 @@ var bt=b.querySelector('button');if (bt&&!bt.__nxU) {var nb=bt.cloneNode(true);n
 function keep() {if (w.__nxUpd.pending&&!d.getElementById('novaUpdBar')) bar();}
 function check() {
 if (!w.fetch) return;
-w.fetch('/index.html?nxv=' + Date.now(),{cache:'no-store',credentials:'same-origin'}).then(function (r) {return r.ok?r.text():'';}).then(function (h) {
-var cur=d.documentElement.innerHTML,list=(h.match(/\/assets\/app-[^"']+/g)||[]);if (!list.length) return;
-var newer=list.filter(function (u) {return cur.indexOf(u) < 0;});if (!newer.length) {w.__nxUpd.pending=false;return;}
-var sig=newer.slice(0,3).join('|'),done='';try {done=sessionStorage.getItem('nx-upd-auto')||'';} catch (e) {}
+if (!w.__nxNewer) return;
+w.__nxNewer().then(function (sg) {
+if (sg===null) return;if (!sg) {w.__nxUpd.pending=false;return;}
+var sig=sg,done='';try {done=sessionStorage.getItem('nx-upd-auto')||'';} catch (e) {}
 w.__nxUpd.pending=true;w.__nxUpd.sig=sig;
 if (idle()&&done!==sig) {try {sessionStorage.setItem('nx-upd-auto',sig);} catch (e) {} w.__nxUpd.auto++;apply();return;}
 bar();
