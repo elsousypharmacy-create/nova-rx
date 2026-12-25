@@ -92,7 +92,7 @@ await sec(1, 'slot', async () => {
   await page.locator('#novaDupBanner .nova-dup-in').click(); await sleep(400);
   const g1 = await ev(RCm + `const i=document.querySelector('.nova-dup-in'); return {open:i.classList.contains('open'), inner:R(i), h:R(document.querySelector('.nova-page-header')), s:R(document.getElementById('novaFilter')), p:R(document.querySelector('.nx-fill')), r:R(document.querySelector('[data-cust-row]')), full:i.innerText.length}`); await shot('slot-open');
   const mv = Math.max(...['h','s'].map(k => Math.max(...g0[k].map((v, j) => Math.abs(v - g1[k][j])))));
-  atk118(1, '1 pressing the warning opens its whole text IN the page flow, pushing the list down once (R124/R125 decision; ' + g1.inner[3] + 'px tall) with the heading and search not moving (max ' + mv + 'px)', g1.open && g1.inner[3] > 48 && mv <= 2, JSON.stringify({ g0, g1 }));
+  atk118(1, '1 pressing the warning opens its whole text over the list without pushing anything (R127 decision; ' + g1.inner[3] + 'px tall) with the heading and search not moving (max ' + mv + 'px)', g1.open && g1.inner[3] > 48 && mv <= 2, JSON.stringify({ g0, g1 }));
   await page.keyboard.press('Escape'); await sleep(250);
   const cl = await ev(`return !document.querySelector('.nova-dup-in').classList.contains('open')`);
   atk118(1, '1 Esc closes the opened warning (and nothing else leaves the page)', cl && /customers/.test(await pg()), '');

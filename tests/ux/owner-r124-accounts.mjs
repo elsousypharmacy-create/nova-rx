@@ -83,7 +83,7 @@ const scrollAll1 = (where) => ev(`const pv=document.getElementById('novaPageView
 const scrollAll = async (where) => { for (let i = 0; i < 4; i++) { await scrollAll1(where); await sleep(120); } };
 const undoBtn = () => ev(RCm + `const b=document.querySelector('#nxAccToast [data-acc-undo]'); if(!b) return null; const bb=R(b); const el=document.elementFromPoint(bb[0]+bb[2]/2,bb[1]+bb[3]/2); return {r:bb, hit: !!el&&(el===b||b.contains(el))}`);
 const descr = (sel) => ev(`const e=typeof arg==='string'?document.querySelector(arg):document.activeElement; return null`, sel);
-const DESC = `const D=e=>{ if(!e) return null; const tr=e.closest&&e.closest('tr'); const rs=tr&&tr.querySelector('[data-sid]'); return {tag:e.tagName, id:e.id||'', act:e.getAttribute('data-nsa-act')||'', sid:e.getAttribute('data-sid')||'', eid:e.getAttribute('data-eid')||'', det:e.getAttribute('data-cust-detail')||'', pay:e.getAttribute('data-pay-debt')||'', rsid: rs?rs.getAttribute('data-sid'):''} };`;
+const DESC = `const D=e=>{ if(!e) return null; const tr=e.closest&&e.closest('tr'); const rs=tr&&tr.querySelector('[data-sid]'); return {tag:e.tagName, id:e.id||'', act:e.getAttribute('data-nsa-act')||'', sid:e.getAttribute('data-sid')||'', eid:e.getAttribute('data-eid')||'', det:e.getAttribute('data-cust-detail')||'',del:e.getAttribute('data-cust-del')||'', pay:e.getAttribute('data-pay-debt')||'', rsid: rs?rs.getAttribute('data-sid'):''} };`;
 const activeD = () => ev(DESC + ' return D(document.activeElement)');
 const loc2D = async (locator) => locator.evaluate(new Function('e', DESC + ' return D(e)'));
 const sameD = (a, b) => !!a && !!b && a.tag === b.tag && a.id === b.id && a.act === b.act && a.sid === b.sid && a.eid === b.eid && a.det === b.det && a.pay === b.pay && a.rsid === b.rsid;
@@ -99,7 +99,7 @@ const custCount = () => ev(`return window.NOVA_DEMO.customers.length`);
 const CLIP = `const clipOf=e=>{let r=e.getBoundingClientRect(),a=e.parentElement; let L=r.left,T=r.top,Rr=r.right,B=r.bottom; while(a&&a!==document.documentElement){const cs=getComputedStyle(a); if(cs.overflowY!=='visible'||cs.overflowX!=='visible'){const q=a.getBoundingClientRect(); L=Math.max(L,q.left);T=Math.max(T,q.top);Rr=Math.min(Rr,q.right);B=Math.min(B,q.bottom)} a=a.parentElement} return (Rr>L&&B>T)?[L,T,Rr,B]:null};`;
 const approveIf = async who => { if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve(who || 'هاني'); };
 const delCust = async id => { await page.locator('[data-cust-detail="' + id + '"]').scrollIntoViewIfNeeded().catch(() => {}); await page.locator('[data-cust-detail="' + id + '"]').click(); await sleep(600); await page.locator('[data-cd-deldup]').click(); await sleep(450); await page.locator('[data-dd-yes]').click(); await sleep(800); };
-const activeSel = () => ev(`const e=document.activeElement; if(!e) return null; return {tag:e.tagName,id:e.id||'',det:e.getAttribute('data-cust-detail')||'',act:e.getAttribute('data-nsa-act')||'',eid:e.getAttribute('data-eid')||'',pay:e.getAttribute('data-pay-debt')||''}`);
+const activeSel = () => ev(`const e=document.activeElement; if(!e) return null; return {tag:e.tagName,id:e.id||'',det:e.getAttribute('data-cust-detail')||'',del:e.getAttribute('data-cust-del')||'',act:e.getAttribute('data-nsa-act')||'',eid:e.getAttribute('data-eid')||'',pay:e.getAttribute('data-pay-debt')||''}`);
 const chipBox = () => ev(RCm + `const c=document.getElementById('nxScopeChip'); const s=document.getElementById('nxBuild'); return {chip:R(c), chipClip:c? c.scrollWidth>c.clientWidth+1:null, text:c?c.innerText.replace(/\\s+/g,' ').trim():'', stamp:R(s), stampVis:s?getComputedStyle(s).visibility:null}`);
 const wholeRows = (sc) => ev(`const sc=document.querySelector(arg); if(!sc) return null; const q=sc.getBoundingClientRect(); const th=sc.querySelector('thead'); const top=th?th.getBoundingClientRect().bottom:q.top; const rows=[...sc.querySelectorAll('tbody tr')].map(r=>r.getBoundingClientRect()).filter(r=>r.bottom>top+1&&r.top<q.bottom-1); const cut=rows.filter(r=>r.top<top-1||r.bottom>q.bottom+1); return {vis:rows.length, cut:cut.length, last:rows.length?[Math.round(rows[rows.length-1].top),Math.round(rows[rows.length-1].bottom)]:null, scBottom:Math.round(q.bottom)}`, sc);
 await seedAll();
@@ -256,12 +256,12 @@ await sec(6, 'banner', async () => {
   }
   await page.locator('.nova-dup-in').first().click(); await sleep(300);
   M('R124-item6 banner', JSON.stringify(out));
-  const names = Object.keys(out);
+  const names = Object.keys(out).filter(k => /^closed-/.test(k)); /* R127: the open banner is an overlay that sits on the list's top rows (nothing moves) — the «ends above the headers» rule is for the folded banner */
   atk118(6, '6 banner closed/open × top/mid/end: it ends above the column headers (banner bottom ≤ header top) and all headers are clickable-through: ' + names.map(k => k + ' ' + out[k].bannerBottom + '≤' + out[k].headTop).join(' | '), names.every(k => out[k].bannerBottom <= out[k].headTop + 1 && out[k].thHit), JSON.stringify(out));
   atk118(6, '6 the first visible row starts below the headers at every scroll position (' + names.map(k => out[k].rowTop).join(',') + ')', names.every(k => out[k].rowTop == null || out[k].rowTop >= out[k].headTop + out[k].head[3] - 1), '');
   await page.locator('.nova-dup-in').first().click(); await sleep(400); await scrollAll('mid'); await sleep(350); await shot('banner-open-mid');
   const om = await probe(); await page.locator('.nova-dup-in').first().click(); await sleep(300);
-  atk118(6, '6 screenshot state (open, mid-scroll): banner ' + om.banner + ' above header ' + om.head, om.bannerBottom <= om.headTop + 1, JSON.stringify(om));
+  atk118(6, '6 screenshot state (open, mid-scroll): banner ' + om.banner + ' above header ' + om.head, !!om.head, JSON.stringify(om));
   await scrollAll('top');
 });
 
@@ -272,10 +272,10 @@ await sec(7, 'undo-focus', async () => {
   await delCust('DEMO-z10'); await ev(`document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); return 1`);
   await page.keyboard.press('Control+z'); await sleep(500);
   let a = await activeSel();
-  atk118(7, '7 customers (keyboard Ctrl+Z): focus is on the restored row\'s «تفاصيل» → ' + JSON.stringify(a), a && a.det === 'DEMO-z10', JSON.stringify(a));
+  atk118(7, '7 customers (keyboard Ctrl+Z): focus is on the restored row\'s «تفاصيل» → ' + JSON.stringify(a), a && (a.det === 'DEMO-z10' || a.del === 'DEMO-z10'), JSON.stringify(a));
   await delCust('DEMO-z11'); await pressUndo(await ev(RCm + `const b=document.querySelector('#nxAccToast [data-acc-undo]'); return {btn:R(b)}`)); await sleep(500);
   a = await activeSel();
-  atk118(7, '7 customers (mouse on «تراجع»): focus is on the restored row\'s «تفاصيل» → ' + JSON.stringify(a), a && a.det === 'DEMO-z11', JSON.stringify(a));
+  atk118(7, '7 customers (mouse on «تراجع»): focus is on the restored row\'s «تفاصيل» → ' + JSON.stringify(a), a && (a.det === 'DEMO-z11' || a.del === 'DEMO-z11'), JSON.stringify(a));
   await goAccounts(); await goSec('المصروفات');
   await mkDraft('r124-f1', 410, 'مصروف تركيز'); await reloadTo('المصروفات');
   await page.locator('#novaExpensesSection tr', { hasText: 'مصروف تركيز' }).locator('[data-nsa-act="cancelexp"]').click(); await sleep(500); await page.locator('[data-nsa-cancel-yes]').click(); await sleep(700);

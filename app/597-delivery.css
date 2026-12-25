@@ -99,8 +99,8 @@ html[data-nova-theme=light] .nova-dlv :is(.dlv-link,.dlv-hint a,.dlv-loc){color:
 html[data-nova-theme=light] .nova-dlv-switch{background:#fff;border-color:#dfe3e8;color:#3a4654}
 @media (prefers-reduced-motion:reduce){.nova-dlv-switch i,.nova-dlv-switch i::after{transition:none}}
 /* the «التوصيل» tab badge (same look as the WhatsApp tab) and snapped driver cards */
-html body #novaDlvTab .nova-tab-badge:not(#nx0){display:inline-block;min-width:18px;height:18px;margin-inline-start:6px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#3ecf8e;color:#06210f;font-size:12px;font-weight:700;line-height:18px;text-align:center}
-html body #novaDlvTab .nova-tab-badge[hidden]:not(#nx0){display:none!important}
+html body #novaDlvTab .nova-tab-badge:not(#a){display:inline-block;min-width:18px;height:18px;margin-inline-start:6px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#3ecf8e;color:#06210f;font-size:12px;font-weight:700;line-height:18px;text-align:center}
+html body #novaDlvTab .nova-tab-badge[hidden]:not(#a){display:none!important}
 .nova-dlv .dlv-drv:has(>.dlv-btn){min-height:152px}
 .nova-dlv .dlv-drv:has(>.dlv-form){min-height:206px}
 .nova-dlv .dlv-rail>*,.nova-dlv .dlv-main>:not(.dlv-empty){flex:none}

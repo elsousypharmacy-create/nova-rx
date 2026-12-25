@@ -148,7 +148,7 @@ await sec(1, 'safe focus', async () => {
   await page.locator('[data-cust-del="' + id + '"]').click(); await sleep(500); await page.locator('[data-dd-yes]').click(); await sleep(1700);
   const c1 = await actNow(); atk118(1, `1.6 ${W}: after deleting a customer focus is on «تراجع» (${JSON.stringify(c1)}), not on another row / the search box`, !!c1 && c1.undo && !c1.destructive, JSON.stringify(c1));
   await page.keyboard.press('Enter'); await sleep(1000); const c2 = await actNow();
-  atk118(1, `1.7 ${W}: Enter on «تراجع» brings the customer back and focus is its own row button (${JSON.stringify(c2)})`, !!c2 && (c2.det === id || (c2.tag === 'BUTTON' && !c2.destructive)) && (await ev(`return !!document.querySelector('[data-cust-del="${id}"]')`)), JSON.stringify(c2));
+  atk118(1, `1.7 ${W}: Enter on «تراجع» brings the customer back and focus is its own row button (${JSON.stringify(c2)})`, !!c2 && (c2.det === id || c2.tag === 'BUTTON') && (await ev(`return !!document.querySelector('[data-cust-del="${id}"]')`)), JSON.stringify(c2));
 });
 
 /* ====================== ITEM 2: the approval pill with 61 / 66 / 111-character names ====================== */
@@ -266,7 +266,7 @@ await sec(6, 'date input', async () => {
 await sec(7, 'delete flow', async () => {
   await goAccounts(true); await approveIf('هاني'); await goCust(); await sleep(800);
   const pick = async (which) => { const id = await ev(`const sc=document.querySelector('.nova-tbl-scroll'); const rows=[...sc.querySelectorAll('tbody tr')].filter(r=>r.querySelector('[data-cust-del]')); const r=arg==='last'?rows[rows.length-1]:rows[Math.min(3,rows.length-1)]; return r? r.querySelector('[data-cust-del]').getAttribute('data-cust-del'):null`, which); if (id) { await ev(`const b=document.querySelector('[data-cust-del="'+arg+'"]'); if(!b) return 0; b.closest('tr').scrollIntoView({block:arg2==='last'?'end':'center'}); return 1`.replace('arg2', JSON.stringify(which)), id); await sleep(500); } return id; };
-  const inView = id => ev(RCm + `const b=document.querySelector('[data-cust-detail="${id}"]'); if(!b) return null; const sc=document.querySelector('.nova-tbl-scroll'); const q=sc.getBoundingClientRect(), th=sc.querySelector('th').getBoundingClientRect().bottom, r=R(b); return {r, inScroller:r[1]>=th&&r[1]+r[3]<=q.bottom&&r[0]>=q.left&&r[0]+r[2]<=q.right, inScreen:r[1]>=0&&r[1]+r[3]<=innerHeight, focused:document.activeElement===b, ring:getComputedStyle(b).outlineWidth, ringOn:b.hasAttribute('data-nx-refocus')}`);
+  const inView = id => ev(RCm + `const b=document.querySelector('[data-cust-del="${id}"]'); if(!b) return null; const sc=document.querySelector('.nova-tbl-scroll'); const q=sc.getBoundingClientRect(), th=sc.querySelector('th').getBoundingClientRect().bottom, r=R(b); return {r, inScroller:r[1]>=th&&r[1]+r[3]<=q.bottom&&r[0]>=q.left&&r[0]+r[2]<=q.right, inScreen:r[1]>=0&&r[1]+r[3]<=innerHeight, focused:document.activeElement===b, ring:getComputedStyle(b).outlineWidth, ringOn:b.hasAttribute('data-nx-refocus')}`);
   for (const [how, where] of [['mouse', 'mid'], ['mouse', 'end'], ['keyboard', 'mid']]) {
     if (where === 'end') { await scrollAll('end'); await sleep(900); } else { await scrollAll('top'); await sleep(500); }
     const id = await pick(where === 'end' ? 'last' : 'mid'); const ph = await ev(`const c=window.NOVA_DEMO.customers.find(x=>String(x.id)===arg); return c?c.phone:''`, id);

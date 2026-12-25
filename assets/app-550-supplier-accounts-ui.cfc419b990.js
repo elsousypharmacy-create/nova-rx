@@ -1386,11 +1386,11 @@ filtered.length
 ?`<table>
                 <thead>
                   <tr>
-                    <th>${esc(t('التاريخ','Date'))}</th>
-                    <th>${esc(t('البند','Category'))}</th>
-                    <th>${esc(t('المستند','Document'))}</th>
-                    <th>${esc(t('المبلغ','Amount'))}</th>
-                    <th>${esc(t('الحالة','Status'))}</th>
+                    <th style="width:104px">${esc(t('التاريخ','Date'))}</th>
+                    <th style="width:15%">${esc(t('البند','Category'))}</th>
+                    <th style="width:14%">${esc(t('المستند','Document'))}</th>
+                    <th style="width:104px">${esc(t('المبلغ','Amount'))}</th>
+                    <th style="width:22%">${esc(t('الحالة','Status'))}</th>
                     <th>${esc(t('إجراءات','Actions'))}</th>
                   </tr>
                 </thead>
@@ -1486,9 +1486,9 @@ const rh=r0.offsetHeight||60,off=Math.round(r0.getBoundingClientRect().top - wra
 const want=Math.min(Math.max(0,Math.round((wrap.scrollTop - off) / rh) * rh + off),Math.max(0,max));
 const last=Math.max(0,max - ((max - off) % rh + rh) % rh);
 const to=wrap.scrollTop >=max - 2?max:want >max?last:want;
-if (Math.abs(to - wrap.scrollTop) >1) wrap.scrollTop=to;
+if (Math.abs(to - wrap.scrollTop) >1) {wrap.__sUntil=Date.now() + 420;try {wrap.scrollTo({top:to,behavior:'smooth'});} catch (e) {wrap.scrollTop=to;}}
 };
-wrap.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(settle,110);},{passive:true});
+wrap.addEventListener('scroll',()=>{if (Date.now() < (wrap.__sUntil||0)) return;clearTimeout(tm);tm=setTimeout(settle,110);},{passive:true});
 }
 const keep=wrap.scrollTop;wrap.style.height='';
 const th=wrap.querySelector('th'),rows=wrap.querySelectorAll('tbody tr'),thH=th?th.offsetHeight:46,rh=rows[0].offsetHeight||64;
