@@ -1492,8 +1492,12 @@ wrap.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(settle,110);}
 }
 const keep=wrap.scrollTop;wrap.style.height='';
 const th=wrap.querySelector('th'),rows=wrap.querySelectorAll('tbody tr'),thH=th?th.offsetHeight:46,rh=rows[0].offsetHeight||64;
-const top=wrap.getBoundingClientRect().top,avail=window.innerHeight - top - 16 - 82,n=Math.max(2,Math.floor((avail - thH - 2) / rh));
-if (rows.length >n) {wrap.style.height=(thH + n * rh + 2) + 'px';wrap.scrollTop=keep;wrap.style.scrollPaddingTop=thH + 'px';}
+const top=wrap.getBoundingClientRect().top,avail=window.innerHeight - top - 16 - 82;let n=Math.max(2,Math.floor((avail - thH - 2) / rh));
+if (rows.length >n) {
+const put=()=>{wrap.style.height=(thH + n * rh + 2) + 'px';};
+put();for (let g=0;g < 3&&n >2&&pv.scrollHeight >pv.clientHeight + 1;g++) {n--;put();}
+wrap.scrollTop=keep;wrap.style.scrollPaddingTop=thH + 'px';
+}
 }
 window.novaFitExp=fitExp;window.addEventListener('resize',fitExp);setInterval(()=>{if (document.getElementById(EXP_ID)||document.querySelector('#novaPageView.nx-exp-fit')) fitExp();},400);
 function renderExpenses() {

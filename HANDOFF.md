@@ -2252,7 +2252,7 @@ Tests: owner-r124-accounts.mjs 47/47 at 1366 and 1920. Per Nova's rule the older
 - NOT tested: Nova's real data, touch, dark/English themes, other widths, printing, the full suites.
 
 ## OWNER-R126 (2026-12-25) — Accounts «الكاشير المستعجل» seventh pass after Nova's 8.6/10 on fb125r1218
-- Owner: Claude session (implementer). Branch `claude/amazing-babbage-9yfcu3`, artifact `worker/live/nova-rx-preview.fb126r1218.js` (sha256 4d6aa3e89437ef20d2cb1d24f25007c483a3db0bd83a9bdb69a9e40469f0ab4d), same preview link. No merge, no PR, pharmacy link/Worker untouched.
+- Owner: Claude session (implementer). Branch `claude/amazing-babbage-9yfcu3`, artifact `worker/live/nova-rx-preview.fb126br1218.js` (sha256 6dc3d36f1a4eb94ffab4f9abeaf251f8911bd0bd6655f817c6c9454d7791dfeb), same preview link. No merge, no PR, pharmacy link/Worker untouched.
 - Items: 1 safe focus (`novaAccUndo.push({undoFocus})`, dialog-return `find()` never falls back to another row's button, heading fallback); 2 `#novaSaUser` maxlength 120 + `nx-sc-xl` font + title; 3 stale bar fixed in the top-bar corner, × stored in sessionStorage `nx-upd-off`; 4 expenses fixed frame (`fitExp`, 60px rows, JS settle to whole rows because CSS snap mis-snapped Home/End); 5 `phShow()`; 6 `parseDay()` + paste + `.rep-per-err`; 7 `[data-cust-del]` row button -> `openDelDup`, nbsp texts, `focusUndo()`; 8 `cntOf()` on all filters, `voidWhy()` single line, `noteAr()`, disabled import contrast, `[data-nsa-testdetail]` follows search.
 - Size: JS/CSS 1,424,290 B (+4.96%); budget.json untouched.
 - Tests: `tests/ux/owner-r126-accounts.mjs` 55/55 at 1366 and 1920, local dev server. NOT run: old suites, Nova's real data, touch, dark/English themes, other widths, printing.
