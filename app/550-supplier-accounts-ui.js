@@ -558,10 +558,14 @@
     }
 
     document.addEventListener('keydown', onKeyDown);
+    /* R122 (Nova 3): Esc is taken at the WINDOW capture phase, so a focused field or any other handler can never swallow it — every window of this screen closes the same way */
+    const onEsc = (e) => { if (e.key !== 'Escape' || e.defaultPrevented || document.getElementById('novaSaleApproval')) return; if (!document.getElementById(DIALOG_HOST_ID)) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); closeDialog(); };
+    window.addEventListener('keydown', onEsc, true);
     host.addEventListener('click', onClick);
 
     activeDialogCleanup = () => {
       document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onEsc, true);
       host.removeEventListener('click', onClick);
       if (host.parentNode) host.parentNode.removeChild(host);
       activeDialogCleanup = null;
@@ -1447,7 +1451,8 @@
     const tot = (a, L) => Math.round(L.reduce((q, x) => q + a.balance(String(x.id)), 0) * 100) / 100, allTot = tot(acct, suppliers), visTot = tot(tv ? tv.acct : acct, suppliers.filter((x) => !isT(x)));
     const exclAmt = Math.round((allTot - visTot) * 100) / 100; /* R106 (Nova 5): the amount in the banner IS (total with test records) − (total without) — it can never disagree with the two totals on screen */
     const cd = tl.map((x) => esc(x.name)).concat(tv ? tv.codes.map(esc) : []), tcodes = cd.slice(0, 12).join('، ') + (cd.length > 12 ? ' +' + (cd.length - 12) : ''), tn = (showT ? tl.length : nh) + (tv ? tv.n : 0), tb = (v) => `<button type="button" class="btn btn-secondary" data-nsa-showtest="${v}">${v ? t('إظهار الاختبار', 'Show test') : t('إخفاء الاختبار', 'Hide test')}</button>`, tw = t('مورد/فاتورة اختبار', 'test suppliers/invoices'); /* R103/R105 (Nova): names the hidden test suppliers AND the test invoices of real suppliers; once ON the line stays with «إخفاء الاختبار» */
-    const bodyHtml = (showT ? `<p class="nsa-muted" data-nsa-testline data-nsa-testline-on>✓ ${t('الاختبار ظاهر دلوقتي', 'Test records are shown')} — ${tn ? tn + ' ' + tw + ': <b dir="ltr">' + tcodes + '</b> (' + t('الإجمالي الظاهر', 'shown total') + ' ' + esc(fmtMoney(allTot)) + ' ' + t('منه اختبار', 'of which test') + ' ' + esc(fmtMoney(exclAmt)) + ' — ' + t('من غيره', 'without it') + ' ' + esc(fmtMoney(visTot)) + ')' : t('مفيش سجلات اختبار', 'no test records')} ${tb(0)}</p>` : tn ? `<p class="nsa-muted" data-nsa-testline>⚠ ${tn} ${tw} ${t('مستبعد', 'hidden')}: <b dir="ltr">${tcodes}</b> (${t('الإجمالي كله', 'all')} ${esc(fmtMoney(allTot))} − ${t('الاختبار المستبعد', 'hidden test')} ${esc(fmtMoney(exclAmt))} = ${t('الظاهر', 'shown')} ${esc(fmtMoney(visTot))}) — ${t('الأرصدة والإجماليات من غيرهم', 'balances and totals exclude them')} ${tb(1)}</p>` : '') + renderSuppliersTab(hv ? hv.acct : acct, sh);
+    const ti = tv ? tv.n : 0, ts = tl.length, regN = suppliers.length, shN = showT ? regN : regN - ts, detail = ts || ti ? ' — <span data-nsa-testdetail>' + t('التفصيل: ', 'Breakdown: ') + (showT ? t('الموردين المعروضين ' + shN + ' (منهم ' + ts + ' اختبار)', shN + ' suppliers shown (' + ts + ' of them test)') : t('السجل ' + regN + ' مورد − ' + ts + ' اختبار مستبعد = ' + shN + ' معروض', regN + ' in the register − ' + ts + ' hidden test = ' + shN + ' shown')) + t(' · ' + ti + ' فاتورة اختبار ' + (showT ? 'ظاهرة' : 'مستبعدة') + ' داخل موردين حقيقيين', ' · ' + ti + ' test invoice(s) ' + (showT ? 'shown' : 'hidden') + ' inside real suppliers') + '</span>' : '';
+    const bodyHtml = (showT ? `<p class="nsa-muted" data-nsa-testline data-nsa-testline-on>✓ ${t('الاختبار ظاهر دلوقتي', 'Test records are shown')} — ${tn ? tn + ' ' + tw + ': <b dir="ltr">' + tcodes + '</b> (' + t('الإجمالي الظاهر', 'shown total') + ' ' + esc(fmtMoney(allTot)) + ' ' + t('منه اختبار', 'of which test') + ' ' + esc(fmtMoney(exclAmt)) + ' — ' + t('من غيره', 'without it') + ' ' + esc(fmtMoney(visTot)) + ')' + detail : t('مفيش سجلات اختبار', 'no test records')} ${tb(0)}</p>` : tn ? `<p class="nsa-muted" data-nsa-testline>⚠ ${tn} ${tw} ${t('مستبعد', 'hidden')}: <b dir="ltr">${tcodes}</b> (${t('الإجمالي كله', 'all')} ${esc(fmtMoney(allTot))} − ${t('الاختبار المستبعد', 'hidden test')} ${esc(fmtMoney(exclAmt))} = ${t('الظاهر', 'shown')} ${esc(fmtMoney(visTot))})${detail} — ${t('الأرصدة والإجماليات من غيرهم', 'balances and totals exclude them')} ${tb(1)}</p>` : '') + renderSuppliersTab(hv ? hv.acct : acct, sh);
 
     section.innerHTML = `
       <div class="nsa-header">

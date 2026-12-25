@@ -1269,7 +1269,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb121r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb122r1218');
 
   /* R103 (Nova): the first load after a deploy may run from the cache (fast open). Never silently — a clear bar with ONE button says this screen is on an older build */
   (function () {

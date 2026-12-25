@@ -15,6 +15,8 @@ const ALIAS = new Map();
 export const digits = (v) => String(v == null ? '' : v).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^0-9]/g, '');
 // Egyptian numbers written with the country code become the local form the counter types (2010... -> 010...).
 export const phoneKey = (v) => { let p = digits(v); if (/^0020\d{10}$/.test(p)) p = p.slice(3); else if (/^20\d{10}$/.test(p)) p = p.slice(1); return p; };
+/* R122: ONE normal form for duplicate checks — 1099990001, 01099990001 and +20 109 999 0001 are the same mobile */
+export const canonKey = (v) => phoneKey(v).replace(/^0+/, '');
 
 function splitLine(line, sep) {
   const out = []; let cur = '', q = false;
@@ -57,11 +59,11 @@ export function parseCustomers(text) {
     if (!name) { bad('NAME_MISSING'); continue; }
     if (name.length > 80) { bad('NAME_TOO_LONG'); continue; }
     if (phone.length < 9 || phone.length > 15) { bad('PHONE_INVALID'); continue; }
-    if (seen.has(phone)) { bad('PHONE_DUPLICATE:' + seen.get(phone)); continue; }
+    if (seen.has(canonKey(phone))) { bad('PHONE_DUPLICATE:' + seen.get(canonKey(phone))); continue; }
     if (Number.isNaN(balance)) { bad('BALANCE_INVALID'); continue; }
     if (balance != null && balance < 0) { bad('BALANCE_NEGATIVE'); continue; }
     if (Number.isNaN(limit) || (limit != null && limit < 0)) { bad('LIMIT_INVALID'); continue; }
-    seen.set(phone, line);
+    seen.set(canonKey(phone), line);
     rows.push({ line, name, phone, balance: balance || 0, limit });
   }
   const total = Math.round(rows.reduce((t, r) => t + r.balance, 0) * 100) / 100;
@@ -71,14 +73,14 @@ export function parseCustomers(text) {
 /* rows + deps { customers: [], persist(list), ledger } -> summary. Safe to run twice. */
 export function applyCustomers(rows, d) {
   const out = { added: 0, existing: 0, openings: 0, openingTotal: 0, openingSkipped: 0, limits: 0, failed: [] };
-  const byPhone = new Map(d.customers.filter((c) => c && c.phone).map((c) => [phoneKey(c.phone), c]));
+  const byPhone = new Map(d.customers.filter((c) => c && c.phone).map((c) => [canonKey(c.phone), c]));
   const added = [];
   for (const r of rows) {
-    let c = byPhone.get(r.phone);
+    let c = byPhone.get(canonKey(r.phone));
     if (c) out.existing++;
     else {
       c = { id: 'DEMO-imp-' + r.phone, name: r.name, phone: r.phone, tier: 'جديد', points: 0, visits: 0, pastInvoices: [], source: 'import' };
-      byPhone.set(r.phone, c); added.push(c); out.added++;
+      byPhone.set(canonKey(r.phone), c); added.push(c); out.added++;
     }
     const id = String(c.id);
     try {

@@ -160,7 +160,7 @@ document.body.appendChild(ov);
 const nm=ov.querySelector('#novaCaName'),ph=ov.querySelector('#novaCaPhone'),ne=ov.querySelector('#novaCaNameErr'),pe=ov.querySelector('#novaCaPhoneErr');
 const rel=dlgA11y(ov);const close=()=>{rel();document.removeEventListener('keydown',key,true)};
 const digits=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^0-9]/g,'');
-const dup=()=>{const p=digits(ph.value);return p?data().customers.find(c=>digits(c.phone)===p):null};
+const dup=()=>{const k=phoneKeyOf({phone:ph.value});return k.length>=9?data().customers.find(c=>phoneKeyOf(c)===k):null};
 const check=(strict)=>{let ok=true;const n=nm.value.trim(),p=digits(ph.value);
 if(!n){if(strict)ne.textContent='اكتب اسم العميل';nm.setAttribute('aria-invalid','true');ok=false}else{ne.textContent='';nm.removeAttribute('aria-invalid')}
 const d=dup();
@@ -245,6 +245,8 @@ const dd=ov.querySelector('[data-cd-deldup]');if(dd)dd.addEventListener('click',
 ov.querySelector('[data-cd-wa]').addEventListener('click',()=>{close(false);const w=_gi('novaWaBtn');if(w)w.click()});
 const first=foc();first[0].focus();
 }
+document.addEventListener('click',e=>{const t=e.target,w=t&&t.closest&&t.closest('.nova-dup-in');document.querySelectorAll('.nova-dup-in.open').forEach(x=>{if(x!==w){x.classList.remove('open');x.setAttribute('aria-expanded','false')}});if(w){const o=!w.classList.contains('open');w.classList.toggle('open',o);w.setAttribute('aria-expanded',String(o))}});
+document.addEventListener('keydown',e=>{const w=document.querySelector('.nova-dup-in.open');if(e.target&&e.target.classList&&e.target.classList.contains('nova-dup-in')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click();return}if(w&&e.key==='Escape'&&!document.getElementById('novaCustDetail')&&!document.getElementById('novaPayDebt')){e.preventDefault();e.stopPropagation();w.classList.remove('open');w.setAttribute('aria-expanded','false');w.focus()}},true);
 document.addEventListener('click',e=>{const t=e.target;const db=t.closest&&t.closest('[data-cust-detail]');if(db){openCustDetail(db.getAttribute('data-cust-detail'));return}if(!t.closest||t.closest('button,a,input,select'))return;const r=t.closest('tr[data-cust-row]');if(r)openCustDetail(r.getAttribute('data-cust-row'))});
 const hasStmt=id=>{try{const l=ledger();return !!l&&l.statement(String(id)).length>0}catch(e){return false}};
 function openStatement(id){
@@ -445,7 +447,7 @@ const cs=(window.__novaSort&&window.__novaSort.page==='customers')?window.__nova
 const custRowFn=c=>{const idStr=String(c.id),d=debtMap[idStr]||0;return '<tr tabindex="0" class="nova-row-focus" data-cust-row="'+esc(c.id)+'" aria-haspopup="dialog"><td data-label="الاسم" class="nova-cust-name">'+(()=>{const m=/^(.*?)\s*\(([A-Za-z][A-Za-z0-9 .%\/+'-]*)\)\s*$/.exec(String(c.name==null?'':c.name));return '<div class="nova-cust-namebox">'+(m&&/[\u0600-\u06FF]/.test(m[1])?'<span class="nova-cust-ar" dir="rtl">'+esc(m[1])+'</span><span class="nova-cust-en" dir="ltr">'+esc(m[2])+'</span>':'<span class="nova-cust-ar" dir="auto">'+esc(c.name)+'</span>')+'</div>'})()+((window.novaChronic&&window.novaChronic.dueList(c).length)?' <span class="nova-chip" data-refill-badge="'+esc(c.id)+'" style="color:#ffcf6b">'+tr('مستحقة للصرف','Refill due')+'</span>':'')+'</td><td dir="ltr" class="nova-num nova-cust-phone" data-label="الهاتف">'+'<span class="nova-phone-row">'+esc(c.phone)+(dupPhone.has(phoneKeyOf(c))?'<span class="nova-chip nova-dup-chip" title="'+esc(tr('نفس الرقم مسجّل على أكتر من عميل','The same number is on more than one customer'))+'">'+tr('رقم مكرر','Shared number')+'</span>':'')+'</span></td><td class="nova-num" data-label="المديونية" data-debt="'+esc(c.id)+'" data-has-debt="'+(d>0?'1':'0')+'"'+(d>0?' style="color:#ff8a8f;font-weight:700"':'')+'>'+money(d)+'</td><td class="nova-cust-acts">'+(d>0?'<button type="button" class="btn btn-secondary nova-pay-btn" data-pay-debt="'+esc(c.id)+'" aria-label="'+esc(tr('سداد مديونية — ','Pay debt — ')+c.name)+'">'+tr('سداد','Pay')+'</button>':'')+'<button type="button" class="btn btn-secondary nova-detail-btn" data-cust-detail="'+esc(c.id)+'" aria-label="'+esc(tr('تفاصيل العميل — ','Customer details — ')+c.name)+'">'+tr('تفاصيل','Details')+'</button></td></tr>'};
 window.__novaRowRest=csl.length>40?{tbId:'novaRows',items:csl.slice(40),fn:custRowFn}:null;
 const dupAll=[...dupPhone].map(k=>({k,who:customers.filter(x=>phoneKeyOf(x)===k)})),dupGroups=dupAll.slice(0,3),dupMore=dupAll.length-dupGroups.length;
-const dupBanner=dupGroups.length?'<div class="nova-dup-banner" id="novaDupBanner" role="alert"><b>'+tr('تنبيه — رقم مكرر: ','Shared number: ')+'</b>'+dupGroups.map(g=>'<bdi dir="ltr">'+esc((g.who[0]||{}).phone)+'</bdi> '+tr('مسجّل على ','is on ')+g.who.length+tr(' عملاء: ',' customers: ')+g.who.map(x=>esc(x.name)+((debtMap[String(x.id)]||0)>0?' ('+money(debtMap[String(x.id)])+')':'')).join('، ')).join(' — ')+(dupMore>0?' — +'+dupMore:'')+'. '+tr('اختار العميل بالاسم قبل السداد؛ Enter ما بيختارش لوحده.','Pick the customer by name before paying; Enter does not choose for you.')+'</div>':'';
+const dupBanner=dupGroups.length?'<div class="nova-dup-slot nova-dup-banner" id="novaDupBanner" role="alert"><div class="nova-dup-in" tabindex="0" role="button" aria-expanded="false" title="'+tr('اضغط لعرض التحذير كله','Press to show the whole warning')+'"><b>'+tr('تنبيه — رقم مكرر: ','Shared number: ')+'</b>'+dupGroups.map(g=>'<bdi dir="ltr">'+esc((g.who[0]||{}).phone)+'</bdi> '+tr('مسجّل على ','is on ')+g.who.length+tr(' عملاء: ',' customers: ')+g.who.map(x=>esc(x.name)+((debtMap[String(x.id)]||0)>0?' ('+money(debtMap[String(x.id)])+')':'')).join('، ')).join(' — ')+(dupMore>0?' — +'+dupMore:'')+'. '+tr('اختار العميل بالاسم قبل السداد؛ Enter ما بيختارش لوحده.','Pick the customer by name before paying; Enter does not choose for you.')+'<i class="nova-dup-caret" aria-hidden="true">▾</i></div></div>':'<div class="nova-dup-slot" id="novaDupSlot" aria-hidden="true"></div>';
 const custChipKeys=['all','debtors','late'].concat((cf==='refill'||custAll.some(cfTests.refill))?['refill']:[]);
 const custChips='<div class="nova-stock-chips" id="novaCustChips" role="group" aria-label="'+tr('تصفية العملاء','Customer filter')+'">'+custChipKeys.map(k=>'<button type="button" class="nova-stock-chip'+(cf===k?' active':'')+'" data-cust-filter="'+k+'" aria-pressed="'+(cf===k)+'">'+cfLbl[k]+' <b data-cust-count="'+k+'">'+customers.filter(cfTests[k]).length+'</b></button>').join('')+'</div>';
 content=subBar('customers')+head(title,tr('عملاء هذا الجهاز؛ تذكير إعادة الصرف بعد 30 يومًا من آخر صرف مسجّل، وليس وصفة أو موافقة للصرف.','Customers on this device; refill reminders start 30 days after the last recorded supply and are not a prescription or approval.'),true).replace(/<input class="nova-page-search" id="novaFilter"[^>]*>/,m=>'<span class="nova-search-wrap">'+m+(qNs?'<span class="nova-search-count" id="novaSearchCount" aria-live="polite">'+tr('نتائج البحث: ','Search results: ')+list.length+tr(' من ',' of ')+customers.length+'</span>':'')+'<button type="button" id="novaFilterClear" class="nova-search-clear" aria-label="'+tr('مسح البحث','Clear search')+'" title="'+tr('مسح البحث','Clear search')+'" hidden>×</button></span>')
@@ -1634,15 +1636,7 @@ secPending=false;
 var b=items.filter(function (x) {return (x.textContent||'').trim()===saved.label;})[0];
 if (b) setTimeout(function () {if (document.body.dataset.activePage==='reports') b.click();},0);
 }
-function fitCust() {
-var v=document.getElementById('novaPageView');if (!v) return;
-if (document.body.dataset.activePage!=='customers') {if (v.style.getPropertyValue('--nx-extra')) v.style.removeProperty('--nx-extra');return;}
-var b=v.querySelector(':scope > #novaDupBanner'),x=0;
-if (b&&b.getClientRects().length) {var r=b.getBoundingClientRect(),cs=getComputedStyle(b);x=Math.ceil(r.height + (parseFloat(cs.marginTop)||0) + (parseFloat(cs.marginBottom)||0));}
-if (v.style.getPropertyValue('--nx-extra')!==x + 'px') v.style.setProperty('--nx-extra',x + 'px');
-}
-window.addEventListener('resize',function () {try {fitCust();} catch (e) {}});
-function layout() {layout0();try {fitCust();} catch (e) {} try {restoreSec();} catch (e) {}}
+function layout() {layout0();try {restoreSec();} catch (e) {}}
 function init() {
 var v=document.getElementById('novaPageView');if (!v) return;
 new MutationObserver(layout).observe(v,{childList:true});

@@ -1281,6 +1281,7 @@
       // R32: customer search folds Arabic spelling (hamza / ya / ta marbuta), ignores dots + extra spaces, takes the words in any order, and reads a phone with or without the 0 / +20
       const custNm = s => String(s == null ? '' : s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647').replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6f0).replace(/[^a-z0-9\u0621-\u064A]+/g, ' ').trim();
       const custPh = v => { let d = custPhoneDigits(v).replace(/^00/, ''); if (d.length >= 11 && d.startsWith('20')) d = d.slice(2); return d.replace(/^0+/, ''); };
+      window.novaPhoneKey = custPh; /* R122: ONE normal form of a mobile (no 0 / 00 / +20 / spaces / Arabic digits) for every duplicate check */
       const custFind = q0 => { const q = String(q0 || '').trim(); if (!q) return []; const qp = /^[+٠-٩۰-۹0-9 ()-]+$/.test(q) ? custPh(q) : '', tk = custNm(q).split(' ').filter(Boolean); return DEMO_CUSTOMERS.filter(c => { const n = custNm(c.name); return (tk.length && (tk.every(x => n.includes(x)) || n.replace(/ /g, '').includes(tk.join('')))) || (qp && custPh(c.phone).includes(qp)); }); };
       // a phone number = only phone characters, 9 to 15 digits, no customer with it, and not an exact product barcode
       function isNewCustomerPhone(query) {
@@ -1335,6 +1336,8 @@
         document.addEventListener("keydown", onKey, true);
         ov.addEventListener("mousedown", e => { if (e.target === ov) close(); });
         ov.querySelector("#novaQrCancel").addEventListener("click", close);
+        /* R122: as the number is typed, a number that already belongs to someone (whatever its form: 0…, +20…, no 0) is named before anything is saved */
+        ph.addEventListener("input", () => { const k = custPh(ph.value); const hit = k.length >= 9 ? DEMO_CUSTOMERS.find(c => custPh(c.phone) === k) : null; if (hit) err.textContent = (en ? "This mobile is already saved for: " : "الموبايل ده متسجل باسم: ") + hit.name; else if (err.textContent && !err.querySelector("button") && /^(الموبايل ده متسجل|This mobile is already)/.test(err.textContent)) err.textContent = ""; });
         form.addEventListener("submit", e => {
           e.preventDefault();
           const p = custPhoneDigits(ph.value), name = nm.value.trim();
@@ -1342,7 +1345,7 @@
           if (!name) { err.textContent = en ? "Type the customer's name." : "اكتب اسم العميل."; nm.focus(); return; }
           const lmv = ov.querySelector("#novaQrLimit").value.trim();
           if (lmv !== "" && !(Number(lmv) >= 0)) { err.textContent = en ? "Credit limit must be 0 or more." : "حد الائتمان لازم يكون صفر أو أكتر."; ov.querySelector("#novaQrLimit").focus(); return; }
-          let customer = DEMO_CUSTOMERS.find(c => custPhoneDigits(c.phone) === p);
+          let customer = DEMO_CUSTOMERS.find(c => custPh(c.phone) === custPh(p));
           if (customer && custNm(customer.name) !== custNm(name)) { err.textContent = (en ? "This mobile is already saved for: " : "الموبايل ده متسجل باسم: ") + customer.name; const ub = document.createElement("button"); ub.type = "button"; ub.id = "novaQrUse"; ub.className = "btn btn-secondary"; ub.textContent = en ? "Use the existing customer" : "استخدم العميل الموجود"; ub.onclick = () => { close(); attachCustomer(customer); setSearchMode("PRODUCT"); showToast((en ? "Existing customer attached: " : "اتربط العميل الموجود: ") + customer.name); }; err.appendChild(ub); ph.focus(); return; } /* R33: the typed name is what is saved; a mobile that already belongs to another name is never attached silently */
           if (!customer) {
             customer = { id: "DEMO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), name, phone: p, tier: "جديد", points: 0, visits: 0, pastInvoices: [] };
@@ -4288,7 +4291,7 @@
             result.textContent = "راجع رقم الموبايل (من 9 إلى 15 رقم).";
             return;
           }
-          let customer = DEMO_CUSTOMERS.find(c => String(c.phone || "").replace(/[^0-9]/g, "") === phone);
+          let customer = DEMO_CUSTOMERS.find(c => custPh(c.phone) === custPh(phone));
           if (!customer) {
             const nameField = document.getElementById("gateCustomerName");
             const fields = document.getElementById("gateNewCustomerFields");

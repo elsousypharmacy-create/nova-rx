@@ -368,7 +368,8 @@ wrap.querySelector('[data-ce-save]').addEventListener('click',function () {
 var name=nm.value.trim(),phone=digits(ph.value);
 if (!name) {err.textContent='اكتب اسم العميل';nm.focus();return;}
 if (phone.length < 9||phone.length >15) {err.textContent='رقم الهاتف من 9 إلى 15 رقمًا';ph.focus();return;}
-var dup=custs.find(function (c) {return String(c.id)!==String(cust.id)&&digits(c.phone)===phone;});
+var pk=function (v) {return typeof window.novaPhoneKey==='function'?window.novaPhoneKey(v):digits(v);};
+var dup=custs.find(function (c) {return String(c.id)!==String(cust.id)&&pk(c.phone)===pk(phone);});
 if (dup) {err.textContent='هذا الرقم مسجّل بالفعل للعميل: ' + dup.name;ph.focus();return;}
 cust.name=name;cust.phone=phone;
 try {window.localStorage.setItem('nova-rx-demo-customers-v1',JSON.stringify(custs.filter(function (x) {return String(x.id).indexOf('DEMO-')===0;})));} catch (e) {}

@@ -1212,6 +1212,7 @@ return String(value??"").replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0) - (d 
 }
 const custNm=s=>String(s==null?'':s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[\u0622\u0623\u0625\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/[٠-٩]/g,d=>d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0) - 0x6f0).replace(/[^a-z0-9\u0621-\u064A]+/g,' ').trim();
 const custPh=v=>{let d=custPhoneDigits(v).replace(/^00/,'');if (d.length >=11&&d.startsWith('20')) d=d.slice(2);return d.replace(/^0+/,'');};
+window.novaPhoneKey=custPh;
 const custFind=q0=>{const q=String(q0||'').trim();if (!q) return [];const qp=/^[+٠-٩۰-۹0-9 ()-]+$/.test(q)?custPh(q):'',tk=custNm(q).split(' ').filter(Boolean);return DEMO_CUSTOMERS.filter(c=>{const n=custNm(c.name);return (tk.length&&(tk.every(x=>n.includes(x))||n.replace(/ /g,'').includes(tk.join(''))))||(qp&&custPh(c.phone).includes(qp));});};
 function isNewCustomerPhone(query) {
 const q=String(query||"").trim();
@@ -1263,6 +1264,7 @@ else if (/^F\d+$/.test(e.key)) {e.preventDefault();e.stopPropagation();}
 document.addEventListener("keydown",onKey,true);
 ov.addEventListener("mousedown",e=>{if (e.target===ov) close();});
 ov.querySelector("#novaQrCancel").addEventListener("click",close);
+ph.addEventListener("input",()=>{const k=custPh(ph.value);const hit=k.length >=9?DEMO_CUSTOMERS.find(c=>custPh(c.phone)===k):null;if (hit) err.textContent=(en?"This mobile is already saved for: ":"الموبايل ده متسجل باسم: ") + hit.name;else if (err.textContent&&!err.querySelector("button")&&/^(الموبايل ده متسجل|This mobile is already)/.test(err.textContent)) err.textContent="";});
 form.addEventListener("submit",e=>{
 e.preventDefault();
 const p=custPhoneDigits(ph.value),name=nm.value.trim();
@@ -1270,7 +1272,7 @@ if (p.length < 9||p.length >15) {err.textContent=en?"Mobile number must be 9 to 
 if (!name) {err.textContent=en?"Type the customer's name.":"اكتب اسم العميل.";nm.focus();return;}
 const lmv=ov.querySelector("#novaQrLimit").value.trim();
 if (lmv!==""&&!(Number(lmv) >=0)) {err.textContent=en?"Credit limit must be 0 or more.":"حد الائتمان لازم يكون صفر أو أكتر.";ov.querySelector("#novaQrLimit").focus();return;}
-let customer=DEMO_CUSTOMERS.find(c=>custPhoneDigits(c.phone)===p);
+let customer=DEMO_CUSTOMERS.find(c=>custPh(c.phone)===custPh(p));
 if (customer&&custNm(customer.name)!==custNm(name)) {err.textContent=(en?"This mobile is already saved for: ":"الموبايل ده متسجل باسم: ") + customer.name;const ub=document.createElement("button");ub.type="button";ub.id="novaQrUse";ub.className="btn btn-secondary";ub.textContent=en?"Use the existing customer":"استخدم العميل الموجود";ub.onclick=()=>{close();attachCustomer(customer);setSearchMode("PRODUCT");showToast((en?"Existing customer attached: ":"اتربط العميل الموجود: ") + customer.name);};err.appendChild(ub);ph.focus();return;}
 if (!customer) {
 customer={id:"DEMO-" + Date.now() + "-" + Math.random().toString(36).slice(2,6),name,phone:p,tier:"جديد",points:0,visits:0,pastInvoices:[]};
@@ -3993,7 +3995,7 @@ if (phone.length < 9||phone.length >15) {
 result.textContent="راجع رقم الموبايل (من 9 إلى 15 رقم).";
 return;
 }
-let customer=DEMO_CUSTOMERS.find(c=>String(c.phone||"").replace(/[^0-9]/g,"")===phone);
+let customer=DEMO_CUSTOMERS.find(c=>custPh(c.phone)===custPh(phone));
 if (!customer) {
 const nameField=document.getElementById("gateCustomerName");
 const fields=document.getElementById("gateNewCustomerFields");

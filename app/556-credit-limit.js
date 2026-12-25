@@ -437,7 +437,8 @@
         var name = nm.value.trim(), phone = digits(ph.value);
         if (!name) { err.textContent = 'اكتب اسم العميل'; nm.focus(); return; } // Enter customer name
         if (phone.length < 9 || phone.length > 15) { err.textContent = 'رقم الهاتف من 9 إلى 15 رقمًا'; ph.focus(); return; } // Phone number must be 9 to 15 digits
-        var dup = custs.find(function (c) { return String(c.id) !== String(cust.id) && digits(c.phone) === phone; });
+        var pk = function (v) { return typeof window.novaPhoneKey === 'function' ? window.novaPhoneKey(v) : digits(v); };
+        var dup = custs.find(function (c) { return String(c.id) !== String(cust.id) && pk(c.phone) === pk(phone); }); /* R122: normal form — 1099990001 equals 01099990001 */
         if (dup) { err.textContent = 'هذا الرقم مسجّل بالفعل للعميل: ' + dup.name; ph.focus(); return; } // This number is already registered to customer
         cust.name = name; cust.phone = phone;
         try { window.localStorage.setItem('nova-rx-demo-customers-v1', JSON.stringify(custs.filter(function (x) { return String(x.id).indexOf('DEMO-') === 0; }))); } catch (e) {}

@@ -2211,3 +2211,11 @@ Tests: `tests/ux/owner-r121-accounts.mjs` (30 checks) ALL PASS at 1366 and 1920 
 Decisions taken (flagged): the delete action is «حذف» (not merge); base-data customers (non-`DEMO-` ids) cannot be removed from here; a deleted local demo seed customer would return on reload in the local demo build (not in live data).
 
 NOT tested: Nova's real data, touch hardware, dark/English themes, other widths, printing, comprehensive pass.
+
+## OWNER-R122 (2026-12-25) — Accounts screen, 5 items (preview fb122r1218, branch claude/amazing-babbage-9yfcu3, NOT merged)
+1. Duplicate-warning banner is a fixed 44px slot (one line, whole text opens as an overlay on press; empty reserved slot when no duplicates) → zero motion on appear/disappear (0px measured over 54-68 frames); customers panel ends above the approval chip; build stamp moved to bottom-centre on customers/reports pages.
+2. Shared normal form `window.novaPhoneKey` (no 0/00/+20/spaces/Arabic digits) used by: accounts add-customer, sale quick-register (live owner hint + refusal + «استخدم العميل الموجود»), checkout gate, customer edit (556), customer-import.
+3. Esc closes every Accounts window (window-capture handler in the supplier/expense dialog host; focus back to opener). Original «إضافة مصروف» failure not reproducible locally; hardened + sweep of 14 windows.
+4. Supplier test line states the arithmetic: «السجل N مورد − T اختبار مستبعد = S معروض · I فاتورة اختبار …»; counter equals S.
+5. Expenses last-row acceptance (15 expenses, with undo toast) at 1366/1920.
+Tests: owner-r122-accounts.mjs 37/37 at 1366 and 1920; R121 30, R120 41, R119 30, R118 29 pass; size ratchet PASS (+4.02% / +4.29%). NOT tested: Nova's real data, touch, dark/English themes, other widths, printing, comprehensive pass.

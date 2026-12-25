@@ -1132,8 +1132,11 @@ html body #novaPageView td.nova-cust-acts>.nova-pay-btn:not(#ux0#ux1#ux2#ux3#ux4
 html body #novaPageView td.nova-cust-acts>.nova-pay-btn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#d6ebf6!important}
 html[data-nova-theme=dark] body #novaPageView td.nova-cust-acts>.nova-pay-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#12384c!important;color:#d6ecf8!important;border-color:#4d91b0!important}
 html body #novaPageView .nova-dup-chip:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){display:inline-block;margin-inline-start:8px;padding:2px 10px;border-radius:999px;background:#fff1d6;color:#7a4300;border:1px solid #d9a441;font:700 13px/1.5 Cairo,sans-serif;white-space:nowrap}
-html body #novaPageView .nova-dup-banner:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){margin:0 0 10px;padding:12px 16px;border-radius:12px;background:#fff1d6;color:#5f3500;border:1.5px solid #d9a441;font:600 15px/1.7 Cairo,sans-serif}
-html body #novaPageView .nova-dup-banner b{font-weight:800}
+html body #novaPageView .nova-dup-slot:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){position:relative;height:44px;margin:0 0 4px;padding:0;background:none;border:0}
+html body #novaPageView .nova-dup-in:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){position:absolute;top:0;inset-inline:0;box-sizing:border-box;min-height:44px;padding:10px 40px 10px 16px;border-radius:12px;background:#fff1d6;color:#5f3500;border:1.5px solid #d9a441;font:600 14px/22px Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+html body #novaPageView .nova-dup-in.open:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){height:auto;white-space:normal;overflow:visible;z-index:40;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+html body #novaPageView .nova-dup-in .nova-dup-caret{position:absolute;inset-inline-end:14px;top:10px;font-style:normal;font-weight:800}
+html body #novaPageView .nova-dup-in b{font-weight:800}
 html body #novaPageView .nova-search-count:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){position:absolute;inset-inline-end:52px;top:50%;transform:translateY(-50%);font:600 14px/1 Cairo,sans-serif;color:#3b4754;pointer-events:none;white-space:nowrap}
 html[data-nova-theme=dark] body #novaPageView .nova-search-count{color:#c6d0da}
 #novaPayDebt [data-pay-chip][aria-pressed=true]:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#0b5d84!important;border-color:#0b5d84!important;color:#fff!important;font-weight:800!important}
@@ -1160,8 +1163,7 @@ html body #novaPageView td.nova-cust-acts>.nova-detail-btn:not(#ux0#ux1#ux2#ux3#
 html body #novaPageView td.nova-cust-acts>.nova-detail-btn:hover:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#eef2f6!important}
 html[data-nova-theme=dark] body #novaPageView td.nova-cust-acts>.nova-detail-btn:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7){background:#1b2027!important;color:#e5ebf1!important;border-color:#5b6672!important}
 /* R121 (Nova 1): the customers panel fits under the shared-number warning; the list ends with room for the approval chip, the build stamp and the undo toast (constant, so nothing moves when the toast appears) */
-html body #novaPageView.nx-frame:has(>#novaDupBanner)>.nova-panel.nx-fill:not(.nova-empty-card):not(#nx0):not(#nx1):not(#nx2){height:calc(100dvh - 128px - var(--nx-extra,0px))!important}
-html body #novaPageView.nx-frame:has(#novaCustChips)>.nx-fill .nova-tbl-scroll:not(#nx0)::after{content:"";display:block;height:150px}
+html body #novaPageView.nx-frame:has(>.nova-dup-slot)>.nova-panel.nx-fill:not(.nova-empty-card):not(#nx0):not(#nx1):not(#nx2){height:calc(100dvh - 236px)!important} /* R122: banner slot 44+4 constant; the list ends 70px above the screen bottom = above the approval chip, so no row is ever under it */
 /* R121 (Nova 3): the shared-number warning inside a customer's details */
 html body #novaCustDetail .nova-cd-dup:not(#ux0#ux1#ux2){margin:8px 0;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1.5px solid #b45309;color:#7a2e00;font-size:14px;line-height:1.7}
 html body #novaCustDetail .nova-cd-dup b:not(#ux0#ux1#ux2){color:#5c1f00}
