@@ -2378,3 +2378,18 @@ All changes are in the lazy `app/614-accounts-r136.js` (extended in place; `inde
 8. **Crowding** — chips as equal cells (≥12px gap), delivery as 4 cells, log columns nowrap with the amount on one line, 16px row padding.
 
 Tests: `tests/ux/owner-r137-accounts.mjs` (25 assertions, 1366 and 1920). R136 assertions about compact/narrow cards (2.b, 2.c, 2.i, 2.k, 4.c, 5.c) are deliberately superseded by this round. Not measured: phone/touch, printing, English/dark themes, widths other than 1366/1920, real accounts, server sync, the first-paint speed, real font rendering on the owner's machine (tofu checked by text scan + masks).
+
+## OWNER-R138 — Accounts «الفان بوي» 4/4, third pass (preview only; stamp fb138r1218)
+
+Owner: this Claude session (implementer; design owner = Nova). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb138r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger added and reverted). No merge, real pharmacy link untouched.
+
+Items (all in lazy `app/614-accounts-r136.js`, plus `#nxScopeChip` added to the toast avoid-list in `app/605-ux-round.js`):
+1. Activity log: fixed 5-column table (time 146 / cashier 92 / movement 92 / item flexible / amount 156px) inside the 860px window; long file names/UUIDs wrap; no horizontal scroll.
+2. Cards spread across full width: money tiles (detail split into label↔figure rows from the existing text), payment/delivery cells (label at one edge, figure at the other), summary cards (hidden delta chip no longer renders as an empty pill; month view = six equal cards), income side blocks, expenses-total card (header row + bars + total row).
+3. Customers/suppliers: R137 ruled filler removed; sections end after their content (Nova decision 2); title column never shrinks under the search box (defensive: the overlap was not reproducible); suppliers ⚠ icon drawn (`.nx-g` uses `background-color:currentColor`).
+4. Invoices: shift-notes textarea 3 lines (76px), grows only with typing; toast placement avoids the scope chip.
+5. Swaps: empty pharmacies box = one 64px row with its action; equal segmented direction control; each form one row; empty status line hidden.
+6. Money share button sits in the period row; «إضافة عميل» outlined green (1.5px, 44px, weight 700).
+
+Tests: `tests/ux/owner-r138-accounts.mjs` (31 assertions, 1366 and 1920). Not run by instruction: comprehensive suites; the R136/R137 harness assertions about ledger filler / reaching the bottom are superseded. Not measured: phone/touch, printing, English/dark themes, widths other than 1366/1920, real accounts/server sync, first-paint speed, fonts on the owner's machine.
+Next: Nova's independent verdict on fb138r1218.

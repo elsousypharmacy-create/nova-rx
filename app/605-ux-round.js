@@ -785,7 +785,7 @@
   function freeSpot(c) {
     var k = c.firstElementChild; if (!k) { if (c.__nxF) { ['left', 'right', 'top', 'bottom', 'transform'].forEach(function (p) { c.style.removeProperty(p); }); c.__nxF = 0; } return false; }
     var w = c.offsetWidth, h = c.offsetHeight; if (!w || !h) return false;
-    var rs = [].slice.call(d.querySelectorAll('button,a[href],input,select,textarea,tr,.suggestion-item,iframe,summary,[role=button],#nxBuild')).filter(function (e) { return !e.closest('#toastContainer') && e.getClientRects().length; }).map(function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight; });
+    var rs = [].slice.call(d.querySelectorAll('button,a[href],input,select,textarea,tr,.suggestion-item,iframe,summary,[role=button],#nxBuild,#nxScopeChip')).filter(function (e) { return !e.closest('#toastContainer') && e.getClientRects().length; }).map(function (e) { return e.getBoundingClientRect(); }).filter(function (r) { return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight; });
     var W = innerWidth, H = innerHeight, cs = [[12, H - h - 12], [W - w - 12, H - h - 12], [(W - w) / 2, H - h - 12], [12, 60], [W - w - 12, 60], [(W - w) / 2, 60]], best = null, bo = 1e12;
     for (var gy = H - h - 12; gy >= 8; gy -= 36) for (var gx = 12; gx <= W - w - 8; gx += 48) cs.push([gx, gy]); /* a free place anywhere, scanning up from the bottom-left */
     cs.forEach(function (p) { if (bo === 0) return; var o = 0; rs.forEach(function (r) { var x = Math.min(p[0] + w + 4, r.right) - Math.max(p[0] - 4, r.left), y = Math.min(p[1] + h + 4, r.bottom) - Math.max(p[1] - 4, r.top); if (x > 0 && y > 0) o += x * y; }); if (o < bo) { bo = o; best = p; } });
@@ -1272,7 +1272,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'fb137r1218');
+  d.documentElement.setAttribute('data-nx-build', 'fb138r1218');
 
   /* R103 (Nova): the first load after a deploy may run from the cache (fast open). Never silently — a clear bar with ONE button says this screen is on an older build */
   (function () {
