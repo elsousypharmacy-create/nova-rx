@@ -252,6 +252,7 @@ await sec(2, 'backup', async () => {
   const TESTPW = 'preview-test-pw-9271';
   await ev(`localStorage.removeItem('nova-rx-last-backup-v1'); return 1`);
   await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2400);
+  await approveIf('هاني'); await sleep(500); /* the reload may land on a gated page (the previous section ends on the stock page) */
   const openDlg = async () => { await goAccounts(); await page.locator('#nxAbBackup').click(); await sleep(1800); await approveIf('هاني'); await sleep(1200); await approveIf('هاني'); await sleep(2600); return page.locator('#nfbPass1').count(); };
   const closeDlg = async () => { await page.keyboard.press('Escape'); await sleep(500); if (await page.locator('#nfbPass1').count()) await page.locator('button', { hasText: /^(إلغاء|إغلاق|رجوع)$/ }).first().click().catch(() => {}); await sleep(500); };
   const rec = () => ev(`return localStorage.getItem('nova-rx-last-backup-v1')`);
@@ -325,7 +326,7 @@ await sec(4, 'zero limit wording', async () => {
   const NL = 'بدون حد مكتوب (الحد 0)'; const BAD = /الحد 0\.00|حد الائتمان صفر|حد صفر|«بدون حد»|الافتراضي صفر|\(بدون حد مكتوب — /;
   await ev(`const cs = JSON.parse(localStorage.getItem('nova-rx-demo-customers-v1') || '[]'); if(!cs.some(c=>c.id==='DEMO-layla')) { cs.push({ id: 'DEMO-layla', name: 'ليلى', phone: '01066667777', tier: 'جديد', points: 0, visits: 0, pastInvoices: [] }); localStorage.setItem('nova-rx-demo-customers-v1', JSON.stringify(cs)); } const L = window.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); try{ L.setLimit('DEMO-layla', null); if (L.balance('DEMO-layla') < 1) L.charge({ id: 'lay-1', customerId: 'DEMO-layla', amount: 9, at: Date.now() - 12*864e5, override: true }); }catch(e){} return 1`);
   await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2400);
-  await setToggle(true); await goAccounts(true); await goCust(); await sleep(1200);
+  await approveIf('هاني'); await sleep(400); await setToggle(true); await goAccounts(true); await goCust(); await sleep(1200);
   const rowOf = sel => ev(`const r=document.querySelector(arg); if(!r) return null; const b=r.querySelector('[data-cl-badge]'); return {badge:b?b.innerText.trim():'', title:b?b.title:'', txt:r.innerText.replace(/\\s+/g,' ').trim(), test:r.hasAttribute('data-test')}`, sel);
   const real = await rowOf('[data-cust-row="DEMO-layla"]');
   const testId = await ev(`const r=document.querySelector('tr[data-test][data-cust-row]'); return r? r.getAttribute('data-cust-row'):null`);
