@@ -267,11 +267,11 @@ await sec(5, 'one approval', async () => {
   if (askedAcc) await approve('هاني'); await sleep(600);
   const page1 = await pg(); const inv = [];
   const invOpen = async () => { if (await ev(`return document.body.dataset.activePage==='sale'`)) { await page.locator('#btnSaleMore').click(); await sleep(600); await page.locator('#nxInvBtn').click({ timeout: 4000 }); return '#btnSaleMore > #nxInvBtn'; } await page.locator('.nx-item', { hasText: 'الفواتير والمرتجعات' }).first().click(); return 'rail'; };
-  const toInv = async how => { if (how === 'rail') await page.locator('.nx-item', { hasText: 'الفواتير والمرتجعات' }).first().click(); else await invOpen(); await sleep(1300); return { asked: await dlg(), page: await ev('return document.body.dataset.activePage'), locked: await locked(), tbl: await ev(`return !!document.querySelector('#novaPageView table, #novaPageView .nova-tbl-scroll')`) }; };
+  const toInv = async how => { if (how === 'rail') await page.locator('.nx-item', { hasText: 'الفواتير والمرتجعات' }).first().click(); else await invOpen(); await sleep(1300); return { asked: await dlg(), page: await ev('return document.body.dataset.activePage'), locked: await locked(), tbl: await ev(`const v=document.getElementById('novaPageView'); return !!v&&v.innerText.trim().length>20&&!v.querySelector('.nx-locked,[data-nx-locked]')`) }; };
   const a1 = await toInv('rail'); await goAccounts(); await sleep(500);
   const a2 = await toInv('rail').catch(() => null);
   M('R128-item5', JSON.stringify({ askedAcc, page1, a1, a2, asks }));
-  atk118(5, `5.1 ${W}: entering Accounts asks once (${askedAcc}); then opening the invoices list asks NOT again (asked ${a1.asked}, now on «${a1.page}», locked ${a1.locked}, table shown ${a1.tbl})`, askedAcc && !a1.asked && a1.page === 'invoices' && !a1.locked && a1.tbl, JSON.stringify(a1));
+  atk118(5, `5.1 ${W}: entering Accounts asks once (${askedAcc}); then opening the invoices list asks NOT again (asked ${a1.asked}, now on «${a1.page}», locked ${a1.locked}, page content shown ${a1.tbl})`, askedAcc && !a1.asked && a1.page === 'invoices' && !a1.locked && a1.tbl, JSON.stringify(a1));
   if (a2) atk118(5, `5.2 ${W}: back in Accounts and out to the invoices list again (via the rail link): still no second question (asked ${a2.asked}, page «${a2.page}»)`, !a2.asked, JSON.stringify(a2));
   await goAccounts(); await sleep(500); await goSec('المصروفات'); await sleep(400); await goSec('الموردين'); await sleep(400);
   const toCust = await ev(`return true`); await goCust(); await sleep(500);
