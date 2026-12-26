@@ -536,7 +536,7 @@
   c(RL + ' .nova-stock-chips,' + RL + ' .nova-inv-per', 'display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important');
   c(RL + ' .nova-stock-chip', 'justify-content:space-between!important;padding-inline:10px!important');
   c(RL + ' .nx-tnote', 'grid-column:1/-1;flex-direction:row!important;align-items:center!important;gap:6px!important;padding:4px 8px!important;margin:2px 0 0!important;font-size:13px!important;line-height:1.35!important');
-  c(RL + ' .nx-tnote>span', 'flex:1 1 0!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important');
+  c(RL + ' .nx-tnote>span', 'flex:1 1 0!important;min-width:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere');
   c(RL + ' .nx-tnote button', 'min-height:28px!important;height:28px!important;padding:0 8px!important;font-size:13px!important;white-space:nowrap;align-self:center!important;flex:none');
   [CP, IP].forEach(function (P) {
     c(P + '>.nx-rail .nx-acts', 'display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;margin-top:6px!important;padding-top:8px!important');
@@ -635,6 +635,75 @@
   /* an empty customers list: one row, one action (the rail already offers import and the count) */
   c(CP + ' #novaCustEmpty .nova-cust-import,' + CP + ' #novaCustEmpty .nx-foot', 'display:none!important');
   c('html body[data-active-page=reports] #novaPageView[data-rsec=sum]>#nxEnd,html body[data-active-page=reports] #novaPageView[data-rsec=sum]>#nxEnd.nx-end-fixed', 'grid-column:1/-1');
+  /* ===================== R142 ===================== */
+  /* 1. no dead white under a short screen: the main block takes the spare height (see endBar / fillTarget) and spreads what it holds */
+  c(RP + ' .nx-ft', 'box-sizing:border-box');
+  c(RP + ' #novaExcelExport.nx-ft', 'display:flex!important;flex-direction:column;justify-content:center');
+  c(RP + ' #novaProfitSlow.nx-ft', 'display:flex!important;flex-direction:column');
+  c(RP + ' #novaProfitSlow.nx-ft .nps-body', 'flex:1 1 auto;display:flex!important;flex-direction:column');
+  c(RP + ' #novaProfitSlow.nx-ft .nps-wrap.nx-emptytbl', 'flex:1 1 auto;display:flex!important;align-items:center;justify-content:center');
+  c(RP + ' #novaProfitSlow.nx-ft .nx-closer', 'margin-top:auto');
+  c(RP + ' .nsa-table-wrap.nx-ft', 'display:flex!important;flex-direction:column');
+  c(RP + ' .nsa-table-wrap.nx-ft>.nsa-empty', 'flex:1 1 auto;justify-content:center');
+  c(RP + ' .nsa-table-wrap.nx-ft>table', 'flex:none');
+  c(RP + ' .nsa-table-wrap.nx-ft>.nx-foot', 'margin-top:auto');
+  c(RP + ' #novaPharmacySwaps.nx-ft,' + RP + ' #novaRepMoney.nx-ft', 'align-content:space-between');
+  c(RP + ' #novaRepMoney .rep-mc', 'padding-top:12px!important;padding-bottom:12px!important;gap:6px!important');
+  c(RP + ' #novaRepMoney .nx-mr', 'min-height:40px!important;padding-block:6px!important');
+  c(RP + ' #novaRepMoney .nx-split-l>i', 'min-height:48px!important;padding-block:6px!important');
+  /* the rail spreads to the bottom edge: the list grows (rows up to 54px), the action group sits on the bottom */
+  c(RL + ' .rep-secs', 'flex:1 1 auto!important;display:flex!important;flex-direction:column;justify-content:space-between');
+  c(RL + ' .rep-secs>.nx-item', 'flex:1 1 auto;max-height:54px');
+  c(RL + ' .rep-secs>.rep-grp', 'flex:none');
+  [CP, IP, RP].forEach(function (P) { c(P + '>.nx-rail .nx-acts', 'margin-top:auto!important'); });
+  /* 2. an empty list: the shift notes fold into one line until there is something to note or the user opens them */
+  var X30 = ':not(' + new Array(31).join('#a') + ')';
+  c('html body #novaPageView #novaShiftNotes.nx-nc .nsn-form' + X30 + ',html body #novaPageView #novaShiftNotes.nx-nc .nsn-list' + X30, 'display:none!important');
+  c('#novaShiftNotes.nx-nc', 'padding-block:10px!important');
+  c('#novaShiftNotes.nx-nc .nsn-header', 'margin:0!important');
+  c('html body #novaPageView #novaShiftNotes .nx-nc-btn' + X30, 'display:none');
+  c('html body #novaPageView #novaShiftNotes.nx-nc .nx-nc-btn' + X30, 'display:inline-flex;align-items:center;min-height:36px;padding:0 14px;font-size:14px;font-weight:700;margin-inline-start:auto');
+  c(RP + ' .nsa-table-wrap.nx-ft>.nsa-empty', 'background:transparent!important;border:0!important');
+  /* 3. the hourly chart with nothing to draw is a quiet line */
+  c('html body #novaPageView #novaRepHours.nx-h0' + X30, 'height:auto!important;min-height:0!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:18px!important;padding:12px 18px!important');
+  c('html body #novaPageView #novaRepHours.nx-h0 .rep-bars' + X30 + ',html body #novaPageView #novaRepHours.nx-h0 .rep-ax' + X30, 'display:none!important');
+  c('html body #novaPageView #novaRepHours.nx-h0' + X30 + ',html body #novaPageView:has(#novaRepHours.nx-h0)>#novaRepActs' + X30, 'grid-column:1/-1!important;align-self:start!important');
+  c('html body #novaPageView:has(#novaRepHours.nx-h0)>#novaRepActs' + X30, 'height:auto!important;min-height:0!important');
+  c('html body #novaPageView #novaRepHours.nx-h0 .rep-share' + X30, 'display:none!important');
+  c('#novaRepHours .nx-h0m', 'display:none');
+  c('html body #novaPageView #novaRepHours.nx-h0 .nx-h0m' + X30, 'display:block;font-size:14px;color:#34404c');
+  c('html body #novaPageView #novaRepHours.nx-h0 .rep-h' + X30, 'margin:0!important;height:auto!important');
+  /* 5. the quiet texts read like the rest: bigger, darker */
+  c('#nxAbStatus:not(.nx-ab-warn),#nxAbStatus .nx-ab-bk', 'font-size:15px!important;color:#1f2a36!important;font-weight:600!important');
+  c('#nxEnd,#nxEnd span', 'font-size:15px!important;color:#1f2a36!important;font-weight:600!important');
+  c('#nxEnd b', 'font-size:15px!important;color:#0f1720!important;font-weight:800!important');
+  c(RL + ' .rep-grp', 'font-size:15px!important;color:#16202b!important;font-weight:800!important');
+  c('html body #nxActLog .nx-al-sub', 'font-size:15px!important;color:#e6edf3!important;font-weight:500!important');
+  c('html body #nxActLog th', 'font-size:14px!important;color:#e0e7ee!important;font-weight:700!important');
+  c('html body #nxActLog .nx-al-q small', 'font-size:14.5px!important;color:#e6edf3!important');
+  c('html body #nxActLog td small', 'font-size:14.5px!important');
+  /* the log window: scroll shadows say there is more; whole rows are snapped in snapLog() */
+  c('html body #nxActLog .nx-al-body', 'background:linear-gradient(#1b2027 30%,rgba(27,32,39,0)),linear-gradient(rgba(27,32,39,0),#1b2027 70%) 0 100%,radial-gradient(farthest-side at 50% 0,rgba(0,0,0,.6),rgba(0,0,0,0)),radial-gradient(farthest-side at 50% 100%,rgba(0,0,0,.6),rgba(0,0,0,0)) 0 100%!important;background-repeat:no-repeat!important;background-attachment:local,local,scroll,scroll!important;background-size:100% 36px,100% 36px,100% 12px,100% 12px!important;scrollbar-width:auto;scrollbar-color:#7a8794 #1b2027');
+  /* 6. one button language: primary = solid green, secondary = white with a grey border, danger = red text; 10px corners, 44px (36px inside a table row) */
+  var BT = function (x) { return PV + ' ' + x + ':not(#a#a#a#a#a#a#a#a#a#a#a#a#a#a#a#a)'; }, NB = ':not(.nx-act):not(.nsa-filter-btn):not(.nova-stock-chip):not(.nx-nc-btn-x)';
+  c(BT('.btn' + NB), 'border-radius:10px!important;min-height:44px;font:700 14px/1.2 Cairo,sans-serif!important;box-shadow:none!important;padding-inline:16px');
+  c(BT('.btn-primary' + NB), 'background:#157a3d!important;color:#fff!important;border:1px solid #157a3d!important');
+  c(BT('.btn-primary' + NB + ':hover'), 'background:#0f6a33!important');
+  c(BT('.btn-secondary' + NB + ',' + PV + ' .btn:not(.btn-primary):not(.btn-danger)' + NB), 'background:#fff!important;color:#1f2a36!important;border:1px solid #aeb9c4!important');
+  c(BT('.btn-danger' + NB), 'background:#fff!important;color:#9b1c1c!important;border:1px solid #e0b4b4!important');
+  c(BT('table .btn' + NB + ',' + PV + ' .nsa-table-wrap .btn' + NB), 'min-height:36px!important;padding-inline:12px!important;font-size:14px!important');
+  c(BT('#nxAcctBar .btn'), 'min-height:44px;font-size:14px!important;font-weight:600!important;color:#1f2a36!important');
+  c(PV + ' .nsa-filter-btn,' + PV + ' .nsa-filters', 'border-radius:10px!important');
+  /* the undo button disappears when there is nothing to undo (it comes back with the first undoable action) */
+  c('#nxUndoBtn:disabled', 'display:none!important');
+  c(RP + ' #nxUndoBtn:not(:disabled),#nxUndoBtn:not(:disabled)', 'font-size:14px!important;color:#1f2a36!important');
+  /* the invoices page ends above the bottom band that holds the session chip and the build stamp (like the other screens), so neither covers a row */
+  c(IP, 'height:calc(100dvh - 48px - 66px)!important;max-height:calc(100dvh - 48px - 66px)!important;min-height:0!important');
+  /* 7. the session chip and the build stamp: flat, on the bottom edge, never a floating pill */
+  var AP = ['reports', 'customers', 'invoices'].map(function (k) { return 'html body[data-active-page=' + k + ']'; });
+  var X40 = ':not(' + new Array(41).join('#a') + ')';
+  c(AP.map(function (x) { return x + ' #nxScopeChip' + X40; }).join(','), 'bottom:6px!important;left:10px!important;min-height:34px;padding:1px 6px 1px 12px!important;box-shadow:none!important;border:1px solid #cfd8e0!important;background:#f4f6f9!important;border-radius:10px!important;font-size:13.5px!important');
+  c(AP.map(function (x) { return x + ' #nxBuild' + X40; }).join(','), 'bottom:10px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0 6px!important;font:700 13px/1.3 Cairo,sans-serif!important;color:#34404c!important');
   function secName() { var a = $('#novaPageView .rep-secs .nx-item.active span'); return a ? a.textContent.trim() : ''; }
   function title() {
     var bar = $('#nxAcctBar'); if (!bar) return;
@@ -721,6 +790,15 @@
   }
 
   /* ---------------------------------------------------------------- 7: the activity log: search */
+  /* R142: the activity-log window ends on a whole row (rows never cut at the window edge) */
+  function snapLog() {
+    var ov = $('#nxActLog'); if (!ov) return; var body = $('.nx-al-body', ov); if (!body || !body.getClientRects().length) return;
+    var rows = $$('tbody tr', body).filter(function (r) { return !r.hidden; });
+    if (body.scrollTop > 0) return; var top0 = Math.round(body.getBoundingClientRect().top), key = innerHeight + '|' + rows.length + '|' + top0; if (body.__snap === key) return; body.__snap = key;
+    body.style.removeProperty('max-height'); var bb = body.getBoundingClientRect(), last = null;
+    rows.forEach(function (r) { var q = r.getBoundingClientRect(); if (q.bottom <= bb.bottom - 1) last = q; });
+    if (last && body.scrollHeight > body.clientHeight + 2 && last.bottom < bb.bottom - 0.5) body.style.setProperty('max-height', Math.round(last.bottom - bb.top) + 'px', 'important');
+  }
   function logSearch() {
     var ov = $('#nxActLog'); if (!ov || $('.nx-al-q', ov) || $('#nxAlQ', ov)) { if (ov) wrapText($('.nx-al-body', ov)); return; }
     var body = $('.nx-al-body', ov), tb = body && $('tbody', body); if (!body || !tb) return;
@@ -878,7 +956,7 @@
   function num(s) { var x = parseFloat(String(s || '').replace(/[^\d.\-]/g, '')); return isFinite(x) ? x : 0; }
   function fm(x) { return (Math.round(x * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + T('ج.م', 'EGP'); }
   /* R141: the income statement gets a third column — each line as a share of net sales — so the statement can use the whole panel while a name stays next to its figure */
-  function tnoteTip() { $$('#novaPageView .nx-rail .nx-tnote').forEach(function (n) { var sp = n.firstChild; if (sp && sp.textContent && n.getAttribute('title') !== sp.textContent) n.setAttribute('title', sp.textContent); }); }
+  function tnoteTip() { $$('#novaPageView .nx-rail .nx-tnote').forEach(function (n) { var sp = n.firstChild; var tt = sp && sp.textContent ? sp.textContent + T(' — مش داخلين في أي عدّاد ولا إجمالي', ' — in no counter or total') : ''; if (tt && n.getAttribute('title') !== tt) n.setAttribute('title', tt); }); }
   /* R141: the closing bar (see the CSS) */
   function endBar() {
     var p = pg(); if (!(p === 'reports' || p === 'customers' || p === 'invoices')) return;
@@ -889,12 +967,41 @@
     var now = new Date(), hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
     var html = '<span>' + T('حسابات هذا الجهاز فقط', 'Accounts of this device only') + ' · <b>' + E(secName()) + '</b></span><span>' + T('آخر عرض ', 'Last shown ') + hm + '</span>';
     if (b.getAttribute('data-k') !== html) { b.setAttribute('data-k', html); b.innerHTML = html; }
+    var tg = fillTarget(v, p), vr0 = v.__nxFt; if (vr0 && vr0 !== tg) { vr0.style.removeProperty('min-height'); vr0.style.removeProperty('margin-top'); vr0.style.removeProperty('margin-bottom'); vr0.classList.remove('nx-ft'); }
+    v.__nxFt = tg; if (tg) { tg.classList.add('nx-ft'); tg.style.setProperty('min-height', '0px', 'important'); tg.style.removeProperty('margin-top'); tg.style.removeProperty('margin-bottom'); }
     var vr = v.getBoundingClientRect(), bottom = 0;
     [].forEach.call(v.children, function (k) { if (k === b || !k.getClientRects().length) return; var cs = getComputedStyle(k); if (/^(absolute|fixed)$/.test(cs.position) && k.id !== 'nxAcctBar') return; var r = k.getBoundingClientRect(); if (k.classList.contains('nx-rail')) return; bottom = Math.max(bottom, r.bottom - vr.top + v.scrollTop); });
     var H = v.clientHeight, R = vr.bottom >= innerHeight - 4 ? 100 : 8, h = b.offsetHeight || 44, win = H + vr.top + (window.pageYOffset || 0) > innerHeight + 4, fix = !win && bottom + 32 + h <= H - R, off = !win && !fix && bottom + 32 + h > H - R + 8; /* win: the page itself scrolls (long list) — the bar simply follows the content */
     if (off !== b.classList.contains('nx-end-off')) b.classList.toggle('nx-end-off', off);
     if (fix !== b.classList.contains('nx-end-fixed')) b.classList.toggle('nx-end-fixed', fix);
     var top = fix ? Math.round(H - R - h) + 'px' : ''; if (b.style.top !== top) b.style.top = top;
+    if (tg) { var goal = Math.min(H - R - h - 16, H - (parseFloat(getComputedStyle(v).paddingBottom) || 0)), mh = fix ? Math.max(0, Math.round(tg.offsetHeight + (goal - bottom))) : 0; var sp = Math.round(mh - tg.offsetHeight); if (p !== 'reports') { tg.style.removeProperty('min-height'); var mg = fix && sp > 8 ? Math.floor(sp / 2) + 'px' : ''; if (mg) { tg.style.setProperty('margin-top', mg, 'important'); tg.style.setProperty('margin-bottom', mg, 'important'); } else { tg.style.removeProperty('margin-top'); tg.style.removeProperty('margin-bottom'); } } else if (mh > tg.offsetHeight && mh > 0) tg.style.setProperty('min-height', mh + 'px', 'important'); else tg.style.removeProperty('min-height'); }
+  }
+  /* R142: the block that takes the spare height of a short screen (so no white void is left under the content) */
+  var FILL = { sales: '#novaExcelExport', profit: '#novaProfitSlow', exp: '#novaExpensesSection .nsa-table-wrap', sup: '#novaSupplierAccountsSection .nsa-table-wrap', swap: '#novaPharmacySwaps', money: '#novaRepMoney' };
+  function fillTarget(v, p) {
+    var t = null;
+    if (p === 'reports') { var q = FILL[v.getAttribute('data-rsec')]; t = q ? $(q, v) : null; }
+    else if (p === 'invoices') t = $(':scope>.nova-empty-card', v) || $('.nova-inv-panel', v);
+    else if (p === 'customers') t = $(':scope>#novaCustEmpty', v);
+    return t && t.getClientRects().length ? t : null;
+  }
+  /* R142: the shift notes fold into one line on an empty screen; the hourly chart without a single sale becomes a line */
+  function notesCollapse() {
+    var n = $('#novaShiftNotes'); var p = pg(); if (!n || !(p === 'invoices' || p === 'customers')) return;
+    var empty = !!$('#novaPageView .nova-empty-card') && !$('.nsn-list>*:not(.nsn-empty)', n), open = n.getAttribute('data-nc-open') === '1', on = empty && !open;
+    if (on !== n.classList.contains('nx-nc')) n.classList.toggle('nx-nc', on);
+    var hd = $('.nsn-header', n); if (hd && !$('.nx-nc-btn', hd)) {
+      var b = d.createElement('button'); b.type = 'button'; b.className = 'btn btn-secondary nx-nc-btn'; b.textContent = T('+ إضافة ملاحظة', '+ Add a note');
+      b.addEventListener('click', function () { n.setAttribute('data-nc-open', '1'); n.classList.remove('nx-nc'); var t = $('.nsn-textarea', n); if (t) t.focus(); soon(); });
+      hd.appendChild(b);
+    }
+  }
+  function hoursEmpty() {
+    var h = $('#novaRepHours'); if (!h) return;
+    var bars = $$('.rep-bars>i', h), zero = bars.length > 0 && bars.every(function (i) { return !(parseFloat(i.style.height) > 0); });
+    if (zero !== h.classList.contains('nx-h0')) h.classList.toggle('nx-h0', zero);
+    if (zero && !$('.nx-h0m', h)) { var m = d.createElement('div'); m.className = 'nx-h0m'; m.textContent = T('مفيش مبيعات في الفترة دي — الرسم هيظهر مع أول بيع.', 'No sales in this period — the chart appears with the first sale.'); h.appendChild(m); }
   }
   function incPct() {
     var cd = $('#novaIncomeCard'); if (!cd || !cd.getClientRects().length) return;
@@ -1075,8 +1182,8 @@
     pend = 0;
     try {
       addCss(); var p = pg();
-      if (p === 'reports') { title(); shareMore(); shares(); empties(); money(); income(); incPct(); expBars(); topEmpty(); emptyTbls(); closers(); }
-      if (p === 'customers' || p === 'invoices') { heroes(); railNav(); tnoteTip(); }
+      if (p === 'reports') { title(); shareMore(); shares(); empties(); hoursEmpty(); money(); income(); incPct(); expBars(); topEmpty(); emptyTbls(); closers(); }
+      if (p === 'customers' || p === 'invoices') { heroes(); railNav(); tnoteTip(); notesCollapse(); }
       logIcon(); noAutoFocus(); tabSync(); endBar();
       listFoot();
       if (p === 'invoices') empties();
@@ -1084,15 +1191,17 @@
       if (p === 'reports' || p === 'customers' || p === 'invoices') ledger();
       var q = queue; queue = []; q.forEach(function (n) { if (n.isConnected && n.nodeType === 1) { glyphs(n); wrapText(n); } });
       if (p === 'reports' || p === 'customers' || p === 'invoices') avail();
-      logSearch(); undoBtn(); focusBack();
+      logSearch(); snapLog(); undoBtn(); focusBack();
     } catch (e) { if (w.__nx614dbg) console.log('NX614 ' + (e && e.stack)); }
+    if (mo) mo.takeRecords(); /* our own style / class writes are not news */
   }
   var queue = [];
   function soon(recs) {
     if (recs) for (var i = 0; i < recs.length; i++) { var a = recs[i].addedNodes; for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1 && a[j].closest && a[j].closest('#novaPageView,#nxActLog,.nsa-dialog,#novaCustDetail,#novaPayDebt') && queue.length < 200) queue.push(a[j]); }
     if (pend) return; pend = setTimeout(pass, 40);
   }
-  try { new MutationObserver(soon).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'data-active-page', 'data-rsec', 'class'] }); } catch (e) { /* timer below */ }
+  var mo = null;
+  try { mo = new MutationObserver(soon); mo.observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'data-active-page', 'data-rsec', 'class'] }); } catch (e) { /* timer below */ }
   setInterval(function () { var p = pg(); if (p === 'reports' || p === 'customers' || p === 'invoices') undoBtn(); }, 700);
   w.addEventListener('resize', function () { soon(); });
   w.__nx614pass = pass; var v0 = $('#novaPageView'); if (v0) queue.push(v0); pass();

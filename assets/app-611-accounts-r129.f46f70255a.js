@@ -73,7 +73,7 @@ function testView(view) {
 var tests=custs().filter(isTestCust),on=showTest(),chips=$('#novaCustChips',view),n=chips?$('[data-nx-tnote]',chips):null,now=Date.now();
 $$('tr[data-test]',view).forEach(function (tr) {var h=!on;if (tr.hidden!==h) tr.hidden=h;var dp=h?'none':'';if (tr.style.display!==dp) tr.style.display=dp;});
 if (chips) {
-var tn=tests.length,tx=on?T(tn + ' اختبار باينين — مش داخلين في أي عدّاد ولا إجمالي',tn + ' test shown — in no counter or total'):T(tn + ' اختبار مخفيين — مش داخلين في أي عدّاد ولا إجمالي',tn + ' test hidden — in no counter or total');
+var tn=tests.length,tx=on?T(tn + ' اختبار ظاهر',tn + ' test shown'):T(tn + ' اختبار مخفي',tn + ' test hidden');
 if (!tn) {if (n) n.parentNode.removeChild(n);} else {
 if (!n) {n=el('div','nx-tnote','<span></span><button type="button" class="btn btn-secondary" data-nx-testtog="1"></button>');n.setAttribute('data-nx-tnote','1');chips.appendChild(n);}
 var sp=n.firstChild,bt=n.lastChild;if (sp.textContent!==tx) sp.textContent=tx;var bl=on?T('إخفاء الاختبار','Hide test'):T('إظهار الاختبار','Show test'),bv=on?'0':'1';if (bt.textContent!==bl) bt.textContent=bl;if (bt.getAttribute('data-nx-testtog')!==bv) bt.setAttribute('data-nx-testtog',bv);

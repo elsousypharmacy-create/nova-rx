@@ -2449,3 +2449,24 @@ Tests: `tests/ux/owner-r141-accounts.mjs` (21 assertions; `EMPTY=1` = clean prof
 
 NOT measured: phone/touch, real printing (13 print @media rules exist; no physical print), English/dark themes (dark could not be toggled by the attribute in the probe), real accounts/server sync, comprehensive/old suites (deferred by instruction). First paint (local, unthrottled desktop): FCP 136ms, DCL 532ms, load 771ms. Note: on an empty profile the reports rail has no «سجل النشاط/طباعة» group (the print button only exists with data) — pre-existing.
 Next: Nova's independent verdict on fb141r1218.
+
+
+## OWNER-R142 — Accounts «الفان بوي» 4/4, seventh pass (preview only; stamp fb142r1218)
+
+Owner: this Claude session (implementer; design owner = Nova). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb142r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after success). Code: lazy `app/614-accounts-r136.js` (CSS + JS) and a text change in `app/611-accounts-r129.js` (test note); stamp in `app/605-ux-round.js`. Size ratchet unchanged (index.html +4.63 %, total +4.98 %; budget.json untouched).
+
+Items:
+1. Dead white space: `endBar()` now also picks a per-screen fill target (`fillTarget`: sales `#novaExcelExport`, profit `#novaProfitSlow`, expenses/suppliers `.nsa-table-wrap`, swaps `#novaPharmacySwaps`, money `#novaRepMoney`; customers/invoices strip is centred with equal margins) and gives it exactly the spare height down to the closing bar (value-guarded writes, `mo.takeRecords()` after each pass so our own style writes don't re-trigger). Inner rows are centred / spread (table stays on top, footer pinned to the bottom of the card). Rail: `.rep-secs` flex:1 with space-between (rows ≤54px), `.nx-acts` pinned to the bottom. Invoices page now ends 66px above the bottom edge like the other screens.
+2. Empty invoices/customers = one 58px strip (message + button), shift notes folded to 66px with «+ إضافة ملاحظة» (`notesCollapse`, only while the page is empty and no notes exist).
+3. Empty hourly chart (`hoursEmpty`) = 49px strip with a calm message (share row hidden); money cards −16px each (rows 40px, tiles 48px).
+4. Customers test note shortened («N اختبار مخفي», full sentence in the tooltip) and allowed to wrap (no ellipsis); log window `snapLog()` ends on a whole row (14 rows at 1920×959, 9 at 1366×768, scroll shadows).
+5. Helper texts: backup line / closing bar / rail group titles / log subtitle 15px, #1f2a36-ish (≥7:1); log texts 14–15px light on dark.
+6. Buttons: 10px radius everywhere, primary = solid #157a3d, secondary = white + grey border, danger = red text; 44px (36px in rows); disabled undo button hidden when nothing to undo.
+7. Chip + stamp: flat strip on the bottom edge on accounts screens, nothing covers text/controls (stamp bottom-centre, transparent).
+
+Tests: `tests/ux/owner-r142-accounts.mjs` (screen harness, 13 assertions; `EMPTY=1` = clean profile = what the preview shows): PASS at 1366×768 and 1920×959, empty and seeded. Old/comprehensive suites NOT run (per brief).
+
+Decisions for Nova: (a) cards/lists are stretched, so some inner whitespace remains inside stretched cards (e.g. sales export card, empty lists) — outer gap card→closing bar 44–67px; (b) the empty invoices/customers strip (≤72px) is vertically centred in the free area instead of being enlarged — a strip ≤72px and zero dead space cannot both hold; (c) notes fold on an empty page.
+
+NOT measured: phone/touch, real printing, English/dark themes, real accounts/server sync, widths other than 1366/1920, comprehensive/old suites.
+Next: Nova's independent verdict on fb142r1218.
