@@ -2571,3 +2571,19 @@ Nova's decision applied: cards do NOT grow and the notes bar stays; the spare he
 Tests: `tests/ux/owner-r147-accounts.mjs` (new sections 23–27: one customer, closers whole, control rows, money equal, rail void) ALL PASS at 1366×768 and 1920×959 on seeded/MID/EMPTY (local + live).
 NOT measured: phone/touch, real printing, English theme, server sync, other widths, comprehensive/old suites.
 Next: Nova's independent verdict on fb147r1218.
+
+## OWNER-R148 — Accounts «الفان بوي» last pass: no hollow cards (preview only; stamp fb148r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R147 = 8.9, shape 8.9/feel 8.9/speed 9.2). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb148r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after). UI only in the lazy `app/614-accounts-r136.js` (eager files untouched).
+
+Nova's decisions applied: (1) totals rows are the card's footer (profit, swaps, income pinned at the bottom); (2) content stays glued to the top but the void inside a card is distributed / filled by design; (3) one-customer measurement on all profiles.
+
+1. `compose()` after the R147 grow: `between` (card with ≥4 blocks), `evenly`, or `pin` (foot row pinned with `margin-top:auto`, equal gaps above every block); expenses category tiles and suppliers tiles are stretched (`data-nx-st`); expenses host is a column when grown.
+2. Customers with few rows: persistent `#nxFill` block (icon, «ده كل العملاء المسجلين عندك», «إضافة عميل» / «استيراد عملاء» wired to the rail buttons).
+3. `railFill()` spreads item gaps (≤ pitch 46), group gaps (≤44) and the gap before the foot blocks until ≤64px remain under the last rail element; a short `#nxRailHelp` card closes a rail without foot blocks (empty profile).
+4. Sales payment tiles: label band `min-height:2.7em` → one amount line. Summary: `#nxMore` fade + «فيه محتوى تحت» chip when the screen scrolls.
+5. Duplicate-number banner wraps full width (no clipping); captions/arrow ≥12px readable; small buttons ≥32px.
+
+Tests: `tests/ux/owner-r148-accounts.mjs` (new sections 28–34 + one customer on every profile) at 1366×768 and 1920×959 on seeded/MID/EMPTY. Rule changes in older sections: item 1 allows a run ≤120px inside a card; item 27 allows the 8 light rails to differ from the 2 full ones.
+NOT measured: phone/touch, real printing, English theme, server sync, other widths, comprehensive/old suites.
+Next: Nova's independent verdict on fb148r1218.
