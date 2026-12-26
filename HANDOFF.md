@@ -2537,3 +2537,21 @@ Decisions for Nova (not in the brief): gear-in-pill only on accounts pages; bala
 
 NOT measured: phone/touch, real printing, English theme, real accounts/server sync, widths other than 1366/1920, comprehensive/old suites.
 Next: Nova's independent verdict on fb145r1218.
+
+## OWNER-R146 — Accounts «الفان بوي» 4/4 (last), eleventh pass (preview only; stamp fb146r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R145 = 8.9, shape 8.7/feel 8.8/speed 9.1). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb146r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after). UI in lazy `app/614-accounts-r136.js`; settings-pill CSS in lazy `app/608-inventory.js`; eager files unchanged (size ratchet unchanged).
+
+Nova's decisions applied: (a) settings button joins the top button group on every page (44px, same fill, white `.active`); (b) TOP-COMPACT (the half-above remainder is removed; equal gaps ≤32px stay); (c) recent-invoice columns full width.
+
+1. Sparse sections: nothing pushed down; titles at y≈65–67 at 1920 and 1366; first block 12–28px under the head row.
+2. Customers: «فوق الحد» chip and «اضغط لعرض الكل» pill 44px; search box ≤620px, right beside the title; the «رقم مكرر» chip no longer cut (phone + chip stacked, 13px); notes bar anchored so ≤80px remain under it (the remainder above it is a hole of ~125px on the empty profile — decision for Nova); rows 57px.
+3. Invoices: empty banner buttons fill the width (left empty 2%), shortcuts 2%, recent rows within 19px of both edges.
+4. Profit empty rows: one centred block (message + button), hollow middle 2%.
+5. Money: «مشاركة» sits 11px from the period control on the same row.
+6. Toast is lifted above the notes bar (14px) and ≥32px above the closing bar/stamp.
+7. Rail icon↔label gap 12px (was 8).
+
+Tests: `tests/ux/owner-r146-accounts.mjs` (new sections 18–22 + R145 ones): ALL PASS at 1366×768 and 1920×959 on seeded/MID/EMPTY (local; live run in the Issue/report).
+NOT measured: phone/touch, real printing, English theme, server sync, other widths, comprehensive/old suites (to be run at the end).
+Next: Nova's independent verdict on fb146r1218.

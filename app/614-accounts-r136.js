@@ -866,6 +866,30 @@
   cx(RP + ' .nsa-toolbar .nsa-filters', 'background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important');
   cx(RP + ' .nsa-toolbar .rep-share', 'margin:0 8px 0 0!important;padding-inline-start:8px!important;border-inline-start:1px solid #cfd8e0!important');
   cx(RP + ' .nsa-toolbar .rep-share-btn', 'border:0!important;background:transparent!important;box-shadow:none!important');
+  /* ===== R146 ===== */
+  /* 7: icon-to-label gap in the rail */
+  cx(RF + ' .rep-secs .nx-item', 'gap:12px!important');
+  /* customers: search box capped, big chips, the phone number and its «رقم مكرر» chip stacked (the chip was cut by the cell) */
+  cx(CP + ' .nova-page-header .nova-search-wrap', 'flex:0 1 620px!important;max-width:620px!important');
+  cx(CP + ' td.nova-cust-name [data-cl-badge]', 'display:inline-flex!important;align-items:center;min-height:44px!important;box-sizing:border-box;padding:0 14px!important');
+  cx('html body #novaPageView .nova-dup-in .nova-dup-more', 'min-height:44px!important;padding:0 18px!important;font-size:14px!important');
+  cx(CP + ' .nova-phone-row', 'overflow:visible!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center;gap:2px!important');
+  cx(CP + ' .nova-phone-row', 'line-height:20px!important');
+  cx(CP + ' .nova-phone-row .nova-dup-chip', 'margin:0!important;min-height:22px!important;height:22px!important;line-height:22px!important;padding:0 8px!important;font-size:13px!important');
+  cx(CP + ' .nova-page-header', 'justify-content:flex-start!important');
+  /* invoices: the empty banner, the shortcuts and the recent rows use the whole card width */
+  var IE = IP + ' .nova-inv-panel:has(#novaInvRows td[colspan]) #novaInvRows td';
+  cx(IE, 'display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:16px!important;padding:12px 20px!important;width:100%!important;box-sizing:border-box');
+  cx(IE + ' button|' + IE + ' .btn', 'flex:1 1 0!important;max-width:none!important;min-width:0!important');
+  cx('.nx-cq .nx-qk', 'flex:1 1 auto!important;width:100%;justify-content:stretch!important');
+  cx('.nx-cq .nx-qk .btn', 'flex:1 1 0!important;max-width:none!important;min-width:0!important');
+  cx('.nx-cq .nx-rr', 'grid-template-columns:1fr 1.2fr 1fr 1fr!important;justify-content:stretch!important;gap:24px!important');
+  cx('.nx-cq .nx-rr>strong', 'justify-self:end;text-align:end');
+  cx('.nx-cq .nx-rr', 'padding-inline:0!important');
+  cx('.nx-cq .nx-rr>*', 'padding-inline:0!important;margin-inline:0!important');
+  cx('#novaProfitSlow .nx-closer', 'padding:3px 22px!important;line-height:1.2!important;margin-top:-2px!important');
+  /* profit: an empty row is ONE block (message + its button side by side) */
+  cx('#novaProfitSlow .nps-wrap.nx-emptytbl td', 'justify-content:center!important;gap:24px!important');
   function secName() { var a = $('#novaPageView .rep-secs .nx-item.active span'); return a ? a.textContent.trim() : ''; }
   function title() {
     var bar = $('#nxAcctBar'); if (!bar) return;
@@ -1124,6 +1148,7 @@
     var p = pg(); if (!(p === 'reports' || p === 'customers' || p === 'invoices')) return;
     var v = $('#novaPageView'); if (!v || !$(':scope>.nx-rail', v)) return;
     var b = $('#nxEnd', v);
+    try { toastClear(); if (p === 'reports') moneyShare(); } catch (e) {}
     if (!b) { b = d.createElement('div'); b.id = 'nxEnd'; b.setAttribute('role', 'contentinfo'); }
     if (b.parentNode !== v || b !== v.lastElementChild) v.appendChild(b);
     var now = new Date(), hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
@@ -1144,6 +1169,7 @@
     if (fix) spreadGaps(v, p, goal, b);
     v.__nxQs = v.clientHeight + ':' + p + (v.getAttribute('data-rsec') || '') + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',');
     var sg = Math.round(bottom) + ':' + H + ':' + (fix ? 1 : 0); v.__nxSig = sg;
+    try { toastClear(); } catch (e) {}
   }
   /* R145: a short screen is never stretched and never leaves one huge empty strip at its foot: the spare height first becomes equal gaps (never more than 32px) between the blocks, and what is still left is shared by the space above and below the blocks */
   var SPREAD = { sales: [], profit: ['#novaProfitSlow .nps-body', '#novaProfitSlow'], exp: ['#novaExpensesSection'], sup: ['#novaSupplierAccountsSection'], swap: ['#novaPharmacySwaps'], money: ['#novaRepMoney'] };
@@ -1173,11 +1199,35 @@
       spare -= used; /* the gaps are in-flow: the new bottom is known, no need to re-measure */
     }
     spare = goal - viewBottom(v, b); /* the real remainder, measured */
-    if (spare > 6) { /* what is still left: half above the blocks, half stays below them */
-      var fa = blocksOf(v, true), top0 = fa.length ? fa[0].getBoundingClientRect().top : 0, half = Math.floor(spare / 2);
-      fa.forEach(function (k) { if (Math.abs(k.getBoundingClientRect().top - top0) < 3) { k.setAttribute('data-nx-first', '1'); k.style.setProperty('margin-top', ((parseFloat(getComputedStyle(k).marginTop) || 0) + half) + 'px', 'important'); if (v.__nxSp.indexOf(k) < 0) v.__nxSp.push(k); } });
+    /* R146: nothing is added above the first block — the title and controls stay under the nav; what is left stays below */
+    if (p === 'customers' || p === 'invoices') { /* the notes bar sits near the foot: at most ~40px of void under it, the rest of the remainder is above it */
+      spare = goal - viewBottom(v, b); var nb = $('#novaShiftNotes', v);
+      if (nb && nb.parentNode === v && spare > 40) { nb.style.setProperty('margin-top', ((parseFloat(getComputedStyle(nb).marginTop) || 0) + spare - 40) + 'px', 'important'); if (v.__nxSp.indexOf(nb) < 0) v.__nxSp.push(nb); }
     }
   }
+  /* R146: «مشاركة» of الفلوس sits right beside the period control, not alone at the far side */
+  function moneyShare() {
+    var sh = $('#novaRepMoney>.rep-share'), per = $('#novaPageView>.rep-top'), v = $('#novaPageView'); if (!sh || !per || !v || !sh.getClientRects().length || !per.getClientRects().length) return;
+    var m = sh.parentElement.getBoundingClientRect(), pr = per.getBoundingClientRect(), sw = sh.offsetWidth, rtl = getComputedStyle(v).direction === 'rtl';
+    var x = Math.round(rtl ? pr.left - 12 - sw - m.left : pr.right + 12 - m.left);
+    if (sh.getAttribute('data-nx-sx') !== String(x)) { sh.setAttribute('data-nx-sx', String(x)); ['inset-inline-end', 'inset-inline-start', 'right'].forEach(function (k) { sh.style.setProperty(k, 'auto', 'important'); }); sh.style.setProperty('left', x + 'px', 'important'); }
+  }
+  /* R146: a toast never sits over the shift-notes bar: it is lifted above it (and stays above the closing bar and the stamp) */
+  function toastClear() {
+    var p = pg(); if (!(p === 'reports' || p === 'customers' || p === 'invoices')) return;
+    ['toastContainer', 'nxAccToast'].forEach(function (id) {
+      var c = d.getElementById(id); if (!c || !c.getClientRects().length) return;
+      var n = $('#novaShiftNotes'), b = $('#nxEnd'), lim = innerHeight - 150 + (c.offsetHeight || 0);
+      /* the bottom edge of the toast: above the notes bar (14px), above the closing bar (32px) */
+      var edge = innerHeight - 150;
+      if (n && n.getClientRects().length) edge = Math.min(edge, n.getBoundingClientRect().top - 14);
+      if (b && b.getClientRects().length) edge = Math.min(edge, b.getBoundingClientRect().top - 32);
+      var bt = Math.max(8, Math.round(innerHeight - edge));
+      if (c.style.getPropertyValue('bottom') !== bt + 'px') c.style.setProperty('bottom', bt + 'px', 'important');
+    });
+  }
+  w.__nxToastClear = toastClear;
+  (function () { var tc = d.getElementById('toastContainer'); if (tc && !tc.__nxTC && w.MutationObserver) { tc.__nxTC = 1; new MutationObserver(function () { toastClear(); [60, 250, 700].forEach(function (ms) { setTimeout(toastClear, ms); }); }).observe(tc, { childList: true }); } })();
   function viewBottom(v, b) {
     var vr = v.getBoundingClientRect(), bottom = 0;
     [].forEach.call(v.children, function (k) { if (k === b || !k.getClientRects().length) return; var cs = getComputedStyle(k); if (/^(absolute|fixed)$/.test(cs.position) && k.id !== 'nxAcctBar') return; if (k.classList.contains('nx-rail')) return; var kr = k.getBoundingClientRect(); if (!k.textContent.trim() && ![].some.call(k.querySelectorAll('input,button,img,svg,canvas,table'), function (x) { return x.getClientRects().length; })) return; bottom = Math.max(bottom, kr.bottom - vr.top + v.scrollTop); });
