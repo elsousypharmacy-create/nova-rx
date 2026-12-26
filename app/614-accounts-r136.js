@@ -1338,7 +1338,7 @@
       listFoot();
       if (p === 'invoices') empties();
       if (p === 'customers') fit();
-      endBar();
+      if (!w.__nxEndT) w.__nxEndT = setTimeout(function () { w.__nxEndT = 0; try { endBar(); } catch (e) { /* the bar is cosmetic */ } if (mo) mo.takeRecords(); }, 16); /* its own task: the frame paints first */
       if (p === 'reports' || p === 'customers' || p === 'invoices') ledger();
       var q = queue; queue = []; q.forEach(function (n) { if (n.isConnected && n.nodeType === 1) { glyphs(n); wrapText(n); } });
       if (p === 'reports' || p === 'customers' || p === 'invoices') avail();

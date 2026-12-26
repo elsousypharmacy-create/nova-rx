@@ -1203,7 +1203,7 @@ logIcon();noAutoFocus();tabSync();notesCollapse();companions();
 listFoot();
 if (p==='invoices') empties();
 if (p==='customers') fit();
-endBar();
+if (!w.__nxEndT) w.__nxEndT=setTimeout(function () {w.__nxEndT=0;try {endBar();} catch (e) {} if (mo) mo.takeRecords();},16);
 if (p==='reports'||p==='customers'||p==='invoices') ledger();
 var q=queue;queue=[];q.forEach(function (n) {if (n.isConnected&&n.nodeType===1) {glyphs(n);wrapText(n);}});
 if (p==='reports'||p==='customers'||p==='invoices') avail();

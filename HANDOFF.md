@@ -2484,7 +2484,7 @@ Items:
 5. Secondary texts: scan of all sections finds no text <13px or contrast <4.5:1; expense status badges were dark-theme pastels on white (contrast 1.4–2.0) → readable inks.
 6. All empty-state / strip / shortcut buttons 44px, 10px radius, same primary/secondary rules.
 7. Last invoice row and «نسخة» button stay ≥6px above the chip + stamp strip at the end of the scroll (view bottom padding 96px kept; harness 7.a).
-8. Speed: section switch measured click → 2 frames (harness 8.a); see report for numbers vs R142.
+8. Speed: section switch measured click → 2 frames (harness 8.a). The closing-bar measure runs in its own task (16ms timeout) so the frame paints first; one batch of reads/writes in the spread. Seeded invoices/customers page switch p90 is still ~220ms (R142 ≈100ms) — the only known speed regression, see report.
 Also: `switchPage is not defined` (customers rail link in `130-pages-nav.js`, pre-existing console error) fixed with `window.novaSwitchPage`.
 
 Tests: `tests/ux/owner-r143-accounts.mjs` (14 assertions: bands, strips, card heights, clipping, small texts, buttons, clearance, speed; `EMPTY=1` clean, `MID=1` = Nova's preview state, default seeded): ALL PASS at 1366×768 and 1920×959 on the three profiles in the final local runs (speed assertion noisy when runs overlap). Comprehensive/old suites NOT run (deferred to the end per the brief).
