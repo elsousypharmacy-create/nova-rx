@@ -1756,11 +1756,10 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
       if (document.body.dataset.activePage !== 'customers') return;
       var v = document.getElementById('novaPageView'), p = v && v.querySelector(':scope>.nova-panel.nx-fill'); if (!p || p.classList.contains('nova-empty-card')) return;
       var sc = p.querySelector('.nova-tbl-scroll'), th = sc && sc.querySelector('thead'), tr = sc && sc.querySelector('tbody tr'); if (!sc || !th || !tr) return;
-      var thh = th.getBoundingClientRect().height, rh = tr.getBoundingClientRect().height; if (!(rh > 20)) return;
-      var extra = p.offsetHeight - sc.clientHeight, top = p.getBoundingClientRect().top, avail = innerHeight - top - 150;
-      var k = Math.max(3, Math.floor((avail - extra - thh) / rh));
-      p.style.setProperty('height', Math.round(extra + thh + k * rh) + 'px', 'important');
-      sc.style.scrollPaddingTop = Math.max(0, Math.round(tr.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientTop + sc.scrollTop)) + 'px';
+      var thh = th.getBoundingClientRect().height, tr0 = tr.getBoundingClientRect(), rh = tr0.height; if (!(rh > 20)) return;
+      var spt = Math.max(0, Math.round(tr0.top - sc.getBoundingClientRect().top - sc.clientTop + sc.scrollTop)) + 'px', extra = p.offsetHeight - sc.clientHeight, top = p.getBoundingClientRect().top, avail = innerHeight - top - 150;
+      var k = Math.max(3, Math.floor((avail - extra - thh) / rh)), hh = Math.round(extra + thh + k * rh) + 'px';
+      if (p.style.getPropertyValue('height') !== hh) p.style.setProperty('height', hh, 'important'); if (sc.style.scrollPaddingTop !== spt) sc.style.scrollPaddingTop = spt; /* R149: reads first, writes only when the value changed (no layout churn) */
     } catch (e) { /* kept */ }
   }
   window.novaFitCust = fitCust; addEventListener('resize', function () { fitCust(); });

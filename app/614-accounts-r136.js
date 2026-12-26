@@ -937,12 +937,12 @@
   c(RPS('sales') + ' #novaPayBreakdown>div:not(.nova-panel-title):not(.rep-share)', 'justify-content:flex-start!important');
   c(RPS('sales') + ' #novaPayBreakdown>div>span', 'display:flex!important;align-items:center;justify-content:center;text-align:center;min-height:2.7em');
   /* «more below» fade over the closing bar */
-  c('#nxMore', 'position:fixed;z-index:30;height:56px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;background:linear-gradient(to bottom,rgba(246,248,250,0),rgba(246,248,250,.96) 78%);padding-bottom:8px;box-sizing:border-box');
-  c('#nxRailHelp', 'display:flex;flex-direction:column;gap:6px;margin:0 6px;padding:12px 14px;border:1px dashed #cfd8e0;border-radius:12px;background:#fafbfc;color:#41505f;font-size:13px;line-height:1.6');
-  c('#nxRailHelp[hidden]', 'display:none!important');
-  c('#nxRailHelp b', 'font-size:14px;color:#1f2a35');
+  c('#nxMore', 'position:absolute;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;pointer-events:none;z-index:3');
+  c('#nxMore[data-nx-full="0"]>span>em', 'display:none');
+  c('#nxMore[data-nx-full="0"]>span', 'padding:2px 9px!important;font-size:16px!important;line-height:1.3');
   c('#nxMore[hidden]', 'display:none!important');
-  c('#nxMore>span', 'font-size:13px;font-weight:700;color:#2f3b47;background:#fff;border:1px solid #cfd8e0;border-radius:999px;padding:4px 14px;box-shadow:0 2px 8px rgba(31,42,53,.12)');
+  c('#nxMore>span>em', 'font-style:normal');
+  c('#nxMore>span', 'font-size:13px;font-weight:700;color:#2f3b47;background:#fff;border:1px solid #b9c5d0;border-radius:999px;padding:3px 14px;white-space:nowrap');
   /* the duplicate-number banner wraps and spans the foot; its text is never cut behind the pill */
   cx('html body #novaPageView .nx-foot', 'flex-wrap:wrap!important;row-gap:8px');
   cx('html body #novaPageView #novaDupBanner', 'flex:1 1 100%!important;width:100%!important;max-width:none!important;order:5');
@@ -953,6 +953,48 @@
   cx('html body #novaPageView .nx-g-back', 'font-size:15px!important;color:#5a6b7b!important');
   cx(RF + ' .btn', 'min-height:32px!important;height:auto');
   cx(RF + ' .nx-tool-more>summary', 'min-height:32px!important;display:inline-flex;align-items:center');
+  /* ===== R149 ===== */
+  /* 2 · the rail help card (approved text) fills the rail's free height; same place in every section */
+  c('#nxRailHelp', 'display:flex;flex-direction:column;justify-content:space-between;gap:10px;flex:1 1 auto;min-height:96px;flex-shrink:0;margin:6px 6px 0;padding:14px;border:1px dashed #cfd8e0;border-radius:12px;background:#fafbfc;color:#34404c;font-size:14px;line-height:1.6;box-sizing:border-box');
+  c('#nxRailHelp[hidden]', 'display:none!important');
+  c('#nxRailHelp b', 'font-size:15px;color:#1f2a35;display:block');
+  c('#nxRailHelp span', 'display:block;font-size:14px;color:#34404c');
+  c('#nxRailHelp p', 'margin:0;display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid #e1e7ed');
+  c('#nxRailHelp small', 'font-size:13px;color:#4a5866');
+  c('#nxRailHelp strong', 'font-size:14px;color:#1f2a35');
+  /* 10 · the expiry toast is one line and lives in the free strip above the closing bar */
+  ['reports', 'customers', 'invoices'].forEach(function (k) { c('html body[data-active-page=' + k + '] #toastContainer .toast', 'max-width:min(780px,calc(100vw - 80px))!important;width:max-content!important;padding:8px 16px!important;line-height:1.45!important'); });
+  cx('html body #novaPageView .nova-demo-wm .nova-kpis,html body #novaPageView .nova-demo-wm .nova-panel', 'opacity:1!important');
+  cx('html body #novaPageView .nova-kpis-totals .nova-kpi', 'opacity:1!important');
+  /* 10 · «الحسابات | القسم» keeps ≥20px before the search box */
+  cx('html body #novaPageView .nx-acct-title small', 'margin-inline-end:6px!important');
+  cx('html body #novaPageView .nx-top-search', 'margin-inline-start:22px!important');
+  /* 3 · every totals footer is whole and clear: ≥12px of padding under its text, a solid band, never faint */
+  cx('html body #novaPageView .nx-closer', 'padding:12px 22px!important;min-height:46px!important;line-height:1.35!important;background:#eef2f6!important;color:#1f2a35!important;border-top:1px solid #c5d0da!important;font-size:15px!important;opacity:1!important');
+  cx('html body #novaPageView .nx-closer b', 'color:#101a24!important');
+  /* 5 · the customers filler is a quiet note, not a framed block */
+  cx('html body #novaPageView #nxFill', 'margin:10px 18px!important;padding:12px 18px!important;border:0!important;background:transparent!important;gap:8px!important;min-height:150px!important;max-height:360px!important;flex:1 1 auto!important');
+  cx('html body #novaPageView #nxFill svg', 'width:40px!important;height:40px!important;color:#7d93a6!important');
+  cx('html body #novaPageView #nxFill b', 'font-size:17px!important');
+  cx('html body #novaPageView #nxFill span', 'font-size:14px!important;line-height:1.5!important');
+  cx('html body #novaPageView #nxFill .btn', 'min-height:44px!important;padding:0 18px!important;font-size:14px!important;background:#fff!important;border:1px solid #9fb0bf!important;color:#1f2a35!important');
+  /* 6 · spare height lives INSIDE the blocks (taller bars, content centred), not as void strips between them */
+  cx('html body #novaPageView [data-nx-gk=plain]', 'background:#f7f9fb!important;border:1px solid #e1e7ed!important;border-radius:10px!important;padding-inline:16px!important;box-sizing:border-box!important');
+  cx('html body #novaPageView [data-nx-gk][data-nx-gd2=block]', 'display:flex!important;flex-direction:column!important;justify-content:center!important');
+  cx('html body #novaPageView [data-nx-gk][data-nx-gd2=flex]', 'align-items:center!important;align-content:center!important');
+  cx('html body #novaPageView [data-nx-gk][data-nx-gd2=grid]', 'align-content:center!important;align-items:center!important');
+  cx('html body #novaPageView #novaExcelExport>div', 'justify-content:space-between!important;flex-wrap:nowrap');
+  /* 8 · aging: the card starts at its title, the total sits at one fixed place (the title line) */
+  cx('html body #novaPageView .nx-cq h3', 'display:flex!important;justify-content:space-between!important;align-items:baseline!important;gap:12px;margin:0 0 12px!important');
+  cx('html body #novaPageView .nx-cq h3 .nx-agt', 'font:600 15px Cairo,sans-serif;font-style:normal;color:#34404c');
+  cx('html body #novaPageView .nx-cq h3 .nx-agt b', 'font:800 20px Cairo,sans-serif;color:#16202b;margin-inline-start:6px');
+  cx('html body #novaPageView .nx-cq .nx-agn', 'margin:0!important;font:600 14px/1.5 Cairo,sans-serif;color:#34404c')
+;
+  /* 7 · title and backup warning are two separate things: the warning is its own note with a visible border */
+  cx('html body #nxAcctBar .nx-ab-bk', 'margin-inline-start:22px!important;padding:6px 14px!important;border:1px solid #cfd8e0!important;border-radius:10px!important;background:#f6f8fa!important;color:#1f2a35!important;font-size:14px!important;font-weight:600!important;line-height:1.4!important;flex:0 1 auto!important');
+  cx('html body #nxAcctBar[data-bk=none] .nx-ab-bk,html body #nxAcctBar[data-bk=old] .nx-ab-bk', 'background:#fff4dc!important;border-color:#e3c27d!important;color:#5c3a00!important');
+  /* 9 · no italic, nothing under 13px */
+  cx('html body #novaPageView .nx-dmuted', 'font-style:normal!important;font-size:14px!important;color:#34404c!important');
   function secName() { var a = $('#novaPageView .rep-secs .nx-item.active span'); return a ? a.textContent.trim() : ''; }
   function title() {
     var bar = $('#nxAcctBar'); if (!bar) return;
@@ -1220,8 +1262,10 @@
     if (b.getAttribute('data-k') !== html) { b.setAttribute('data-k', html); b.innerHTML = html; }
     var qs = v.clientHeight + ':' + p + (v.getAttribute('data-rsec') || '') + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',');
     if (v.__nxQs === qs && b.parentNode === v && rl0 && rl0.__nxRf) return; /* nothing moved since the last measure: no clearing, no layout churn */
-    (v.__nxSp || []).forEach(function (k) { k.style.removeProperty('margin-top'); k.style.removeProperty('min-height'); k.removeAttribute('data-nx-first'); k.removeAttribute('data-nx-grown'); k.removeAttribute('data-nx-gd'); k.removeAttribute('data-nx-sp'); k.removeAttribute('data-nx-st'); }); v.__nxSp = []; var fl0 = $('#nxFill', v); if (fl0) fl0.hidden = true;
+    (v.__nxSp || []).forEach(function (k) { k.style.removeProperty('margin-top'); k.style.removeProperty('min-height'); k.removeAttribute('data-nx-first'); k.removeAttribute('data-nx-grown'); k.removeAttribute('data-nx-gd'); k.removeAttribute('data-nx-sp'); k.removeAttribute('data-nx-st'); k.removeAttribute('data-nx-gk'); k.removeAttribute('data-nx-gd2'); }); v.__nxSp = []; var fl0 = $('#nxFill', v); if (fl0) fl0.hidden = true;
     v.__nxQs = null;
+    var rfk = (v.getAttribute('data-rsec') || '') + ':' + p + ':' + innerWidth + 'x' + innerHeight; /* the rail is filled once per screen and size, not on every pass */
+    if (rl0 && rl0.__nxRfK !== rfk) { var hp0 = $('#nxRailHelp', rl0); if (hp0) hp0.hidden = true; rl0.style.removeProperty('height'); rl0.__nxRfK = null; }
     var vr = v.getBoundingClientRect(), bottom = viewBottom(v, b);
     var H = v.clientHeight, win = H + vr.top + (window.pageYOffset || 0) > innerHeight + 4, goal = H - 14, fix = !win && bottom <= goal + 4;
     if (b.classList.contains('nx-end-off')) b.classList.remove('nx-end-off');
@@ -1230,8 +1274,9 @@
     var chip = $('#nxScopeChip'), st = $('#nxBuild');
     if (chip && st && chip.getClientRects().length) { var sl = Math.round(chip.getBoundingClientRect().right + 18) + 'px'; if (st.style.left !== sl) st.style.setProperty('left', sl, 'important'); }
     if (fix !== v.classList.contains('nx-vfix')) v.classList.toggle('nx-vfix', fix);
+    var rfa = null, mha = null; try { rfa = railFill(v, b, rfk); } catch (e) {} try { mha = moreHint(v, b); } catch (e) {} /* R149: the rail and the «more» chip are READ now, on the layout the cleanup left; their writes come last */
     if (fix) spreadGaps(v, p, goal, b);
-    try { railFill(v, b); moreHint(v, b); } catch (e) {}
+    if (rfa) rfa(); if (mha) mha();
     v.__nxQs = v.clientHeight + ':' + p + (v.getAttribute('data-rsec') || '') + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',');
     var sg = Math.round(bottom) + ':' + H + ':' + (fix ? 1 : 0); v.__nxSig = sg;
     try { toastClear(); } catch (e) {}
@@ -1254,47 +1299,61 @@
     else cs.push(v);
     var ks = cs.map(function (c) { return blocksOf(c, c === v); });
     var spare = goal - viewBottom(v, b), pc = '.nps-sub,.nova-panel-title,h2,h3,h4,h5';
-    for (var it = 0; it < 3 && spare > 4; it++) {
-      var plan = [], G = 0; /* read every gap first, write after: one layout, not one per block */
-      ks.forEach(function (a, ai) { var rs = rowsOf(a), cap = cs[ai] === v ? 32 : 10; /* inside a card the gaps stay small: the text of a card never sits more than 32px apart */ rs.forEach(function (r, ix) { if (!ix) return; if (rs[ix - 1].items.every(function (x) { return x.k.matches(pc); })) return; G++; plan.push([r, r.top - rs[ix - 1].bottom, cap]); }); });
-      if (!G) break;
+    /* R149: every gap is read ONCE; the three rounds of sharing run on numbers (the gaps are in-flow, a round only adds to them); one write pass → one forced layout instead of up to three */
+    var plan = [], G = 0;
+    if (spare > 4) ks.forEach(function (a, ai) { var rs = rowsOf(a), cap = cs[ai] === v ? 32 : 10; /* inside a card the gaps stay small: the text of a card never sits more than 32px apart */ rs.forEach(function (r, ix) { if (!ix) return; if (rs[ix - 1].items.every(function (x) { return x.k.matches(pc); })) return; G++; plan.push({ r: r, g: r.top - rs[ix - 1].bottom, cap: cap, add: 0 }); }); });
+    for (var it = 0; it < 3 && spare > 4 && G; it++) {
       var gap = Math.min(Math.max(Math.ceil(spare / G), 1), 32), used = 0, did = 0;
-      plan.forEach(function (x) { var add = Math.min(gap, x[2] - x[1]); if (add < 1 || x[1] < 0) return; did++; used += add; x[0].items.forEach(function (m) { m.k.style.setProperty('margin-top', ((parseFloat(getComputedStyle(m.k).marginTop) || 0) + add) + 'px', 'important'); if (v.__nxSp.indexOf(m.k) < 0) v.__nxSp.push(m.k); }); });
+      plan.forEach(function (x) { var add = Math.min(gap, x.cap - x.g); if (add < 1 || x.g < 0) return; did++; used += add; x.g += add; x.add += add; });
       if (!did) break;
-      spare -= used; /* the gaps are in-flow: the new bottom is known, no need to re-measure */
+      spare -= used;
     }
+    var wr = [];
+    plan.forEach(function (x) { if (x.add > 0) x.r.items.forEach(function (m) { wr.push([m.k, (parseFloat(getComputedStyle(m.k).marginTop) || 0) + x.add]); }); });
+    wr.forEach(function (x) { x[0].style.setProperty('margin-top', x[1] + 'px', 'important'); if (v.__nxSp.indexOf(x[0]) < 0) v.__nxSp.push(x[0]); });
     spare = goal - viewBottom(v, b); /* the real remainder, measured */
     /* R146: nothing is added above the first block — the title and controls stay under the nav; what is left stays below */
     /* R147: what is still left goes INSIDE the section's main container (it grows; nothing else moves): customers/invoices keep the notes bar where it was (40px above the foot), the rest ends ≤24px above the closing bar */
-    spare = goal - viewBottom(v, b);
     var notes = (p === 'customers' || p === 'invoices') ? $('#novaShiftNotes', v) : null, room = spare - (notes && notes.parentNode === v ? 40 : 0);
     var tg = growTarget(v, p, b);
     if (tg && room > 6) {
-      var gd = getComputedStyle(tg).display;
+      var gd = getComputedStyle(tg).display, th = tg.getBoundingClientRect().height, cw = null;
+      try { cw = compose(v, tg, p, v.getAttribute('data-rsec'), room); } catch (e) {} /* R149: all reads first, then every write */
       tg.setAttribute('data-nx-grown', '1'); tg.setAttribute('data-nx-gd', gd === 'flex' || gd === 'inline-flex' ? 'flex' : gd === 'grid' ? 'grid' : 'block');
-      tg.style.setProperty('min-height', Math.round(tg.getBoundingClientRect().height + room) + 'px', 'important'); if (v.__nxSp.indexOf(tg) < 0) v.__nxSp.push(tg);
-      try { compose(v, tg, p, v.getAttribute('data-rsec'), room); } catch (e) {}
+      tg.style.setProperty('min-height', Math.round(th + room) + 'px', 'important'); if (v.__nxSp.indexOf(tg) < 0) v.__nxSp.push(tg);
+      if (cw) cw();
     }
   }
   /* R148: the spare height inside the grown card is never one hollow strip: a designed filler (customers), stretched tiles (capped) and even gaps (no run > ~110px) */
   var STRETCH = { exp: '#nxCmpCats .nx-cats', sup: '.nx-tiles' };
   function compose(v, tg, p, rs, room) {
-    var fill = null;
-    if (p === 'customers' && tg.classList.contains('nx-fill') && room >= 150) fill = custFill(v, tg);
-    if (fill) { tg.setAttribute('data-nx-sp', 'fill'); return; }
+    if (p === 'customers' && tg.classList.contains('nx-fill') && room >= 150) return function () { custFill(v, tg); tg.setAttribute('data-nx-sp', 'fill'); };
     var st = STRETCH[rs] ? $(STRETCH[rs], tg) : null, kids = [].filter.call(tg.children, function (k) { return k.getClientRects().length && k.offsetHeight > 0 && !/^(absolute|fixed)$/.test(getComputedStyle(k).position); }), n = kids.length;
-    if (n < 2 && !st) return;
+    if (n < 2 && !st) return null;
     var rows = 1; if (st) { var tops = {}; [].forEach.call(st.children, function (k) { if (k.getClientRects().length) tops[Math.round(k.getBoundingClientRect().top / 8)] = 1; }); rows = Math.max(1, Object.keys(tops).length); }
-    var stretch = st ? Math.min(room, rows * 64) : 0, L = room - stretch, mode = (n > 3 || (n > 2 && kids[n - 1].classList.contains('nx-closer'))) ? 'between' : 'evenly', g = mode === 'between' ? L / Math.max(1, n - 1) : L / (n + 1);
-    if (mode === 'between' && g > 110 && !(n > 2 && kids[n - 1].classList.contains('nx-closer'))) { mode = 'evenly'; g = L / (n + 1); }
-    if (st && g > 100) { stretch = Math.min(room, rows * 150, stretch + (g - 100) * (n + 1)); }
-    if (mode === 'between' && g > 110 && n > 2 && kids[n - 1].classList.contains('nx-closer')) {
-      /* a card with few blocks and a foot row: the foot stays pinned, the rest of the height becomes equal gaps above every block (top, between, before the foot) */
-      var gp2 = Math.floor(L / n); mode = 'pin'; g = gp2;
-      kids.forEach(function (k, i) { k.style.setProperty('margin-top', i === n - 1 ? 'auto' : gp2 + 'px', 'important'); if (v.__nxSp.indexOf(k) < 0) v.__nxSp.push(k); });
-    }
-    tg.setAttribute('data-nx-sp', mode);
-    if (st && stretch > 4) { st.setAttribute('data-nx-st', '1'); st.style.setProperty('min-height', Math.round(st.getBoundingClientRect().height + stretch) + 'px', 'important'); if (v.__nxSp.indexOf(st) < 0) v.__nxSp.push(st); }
+    /* R149: the spare height goes INTO the blocks (tiles taller, bars taller with their content centred) before it can become a gap — no repeated 66–70px void strip and no hollow top */
+    var stretch = st ? Math.min(room, rows * 85) : 0, L = room - stretch, HEAD = /^H[1-6]$/;
+    var SKIP = '.nps-sub,.nova-panel-title,.rep-share,.nx-closer', own0 = function (k) { var c0 = getComputedStyle(k); return c0.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(c0.borderTopWidth) > 0; };
+    var bodies = [], vis0 = function (k) { return k.getClientRects().length && k.offsetHeight > 0 && !/^(absolute|fixed)$/.test(getComputedStyle(k).position); };
+    if (p === 'reports') kids.forEach(function (k) {
+      if (HEAD.test(k.tagName) || k.matches(SKIP) || (st && k.contains(st))) return;
+      if (k.offsetHeight <= 170 || (k.offsetHeight <= 420 && own0(k))) { bodies.push(k); return; }
+      /* a big plain container: its own blocks take the height (the container grows by the sum) */
+      var sub = [].filter.call(k.children, function (c) { return vis0(c) && !HEAD.test(c.tagName) && !c.matches(SKIP) && c.offsetHeight <= 170; });
+      if (sub.length >= 2) sub.forEach(function (c) { bodies.push(c); });
+    });
+    var m = bodies.length, ex = bodies.map(function () { return 0; }), rest = L;
+    /* a block may grow by at most its own height (a 44px bar never becomes a 120px box); the share is handed out in rounds */
+    for (var rd = 0; rd < 3 && rest > 4 && m; rd++) { var cpf = function (k) { return k.offsetHeight > 170 ? Math.min(60, Math.round(k.offsetHeight * 0.25)) : m === 1 ? 130 : Math.min(k.offsetHeight, 130); }, open = bodies.filter(function (k, i) { return ex[i] < cpf(k); }); if (!open.length) break; var sh = rest / open.length; bodies.forEach(function (k, i) { var cp = cpf(k) - ex[i]; if (cp <= 0) return; var a = Math.min(sh, cp); ex[i] += a; rest -= a; }); }
+    var cl = kids[n - 1] && kids[n - 1].classList.contains('nx-closer'), mode = cl ? 'between' : 'evenly', g = cl ? rest / Math.max(1, n - 1) : rest / (n + 1); /* a totals foot stays flush with the card's bottom */
+    if (g > 30 && st) { var used = L - rest; stretch = Math.min(room - used, rows * (rs === 'sup' ? 170 : 110), stretch + (g - 30) * (cl ? n - 1 : n + 1)); rest = room - stretch - used; g = cl ? rest / Math.max(1, n - 1) : rest / (n + 1); }
+    var sth = st && stretch > 4 ? Math.round(st.getBoundingClientRect().height + stretch) : 0;
+    var bw = bodies.map(function (k) { var cs = getComputedStyle(k), tr = cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent', plain = tr && !(parseFloat(cs.borderTopWidth) > 0); var h0 = k.getBoundingClientRect().height; return [k, Math.round(h0 + ex[bodies.indexOf(k)]), plain, cs.display, h0]; });
+    return function () {
+      tg.setAttribute('data-nx-sp', mode);
+      bw.forEach(function (x) { if (x[1] - x[4] < 3) return; var k = x[0]; k.style.setProperty('min-height', x[1] + 'px', 'important'); k.setAttribute('data-nx-gk', x[2] ? 'plain' : 'own'); k.setAttribute('data-nx-gd2', x[4] > 170 ? 'top' : /grid/.test(x[3]) ? 'grid' : /flex/.test(x[3]) ? 'flex' : 'block'); if (v.__nxSp.indexOf(k) < 0) v.__nxSp.push(k); });
+      if (sth) { st.setAttribute('data-nx-st', '1'); st.style.setProperty('min-height', sth + 'px', 'important'); if (v.__nxSp.indexOf(st) < 0) v.__nxSp.push(st); }
+    };
   }
   /* customers with few rows: the empty rest of the card is a designed «that's everyone» block with the two real actions */
   function custFill(v, tg) {
@@ -1309,38 +1368,39 @@
   }
   /* R148: the rail never ends with a dead column: item pitch, group gaps and the gap before the foot blocks grow (capped) until the last element is ≤40px above the closing bar */
   function p0() { return pg(); }
-  function railFill(v, b) {
-    var rl = $(':scope>.nx-rail', v); if (!rl) return;
-    ['--nx-ip', '--nx-gi', 'row-gap'].forEach(function (k) { rl.style.removeProperty(k); });
-    var hp = $('#nxRailHelp', rl); if (hp) hp.hidden = true;
-    var vis = function (e) { return e.getClientRects().length && e.offsetHeight > 0; }, items = [].filter.call(rl.querySelectorAll('.rep-secs>.nx-item'), vis), grps = [].filter.call(rl.querySelectorAll('.rep-secs>.rep-grp'), vis), kids = [].filter.call(rl.children, vis);
-    if (!b || !items.length || !kids.length) return;
-    var last = Math.max.apply(null, kids.map(function (k) { return k.getBoundingClientRect().bottom; })), extra = Math.min(b.getBoundingClientRect().top, innerHeight - (b.offsetHeight || 54) - 8) - 62 - last;
-    rl.__nxRf = 1; if (extra < 12) return;
-    /* a rail with no foot blocks (empty profile) and a column that would stay hollow: a short help card closes it */
-    if (kids.length === 1 && extra > 130 && p0() === 'reports') {
-      if (!hp) { hp = d.createElement('div'); hp.id = 'nxRailHelp'; hp.innerHTML = '<b>' + T('مساعدة', 'Help') + '</b><span>' + T('اضغط على أي قسم من القائمة لعرضه — الأرقام من بيانات هذا الجهاز فقط، وتظهر بمجرد تسجيل أول عملية.', 'Pick any section from the list to open it — the numbers come from this device only and appear after the first record.') + '</span>'; rl.appendChild(hp); }
-      hp.hidden = false; kids = [].filter.call(rl.children, vis);
-      last = Math.max.apply(null, kids.map(function (k) { return k.getBoundingClientRect().bottom; }));
-      extra = Math.min(b.getBoundingClientRect().top, innerHeight - (b.offsetHeight || 54) - 8) - 62 - last; if (extra < 12) return;
-    }
-    var ipCap = Math.max(0, 46 - items[0].offsetHeight), ip = 0, gi = 0, gp = 0, ni = items.length, ng = grps.length, nk = kids.length - 1;
-    for (var pass = 0; pass < 5 && extra >= 2; pass++) {
-      var a = Math.min(ipCap - ip, Math.floor(extra * 0.75 / ni)); if (a > 0) { ip += a; extra -= a * ni; }
-      var g = ng ? Math.min(44 - gi, Math.floor(extra * 0.9 / ng)) : 0; if (g > 0) { gi += g; extra -= g * ng; }
-      var q = nk > 0 ? Math.min(11 - gp, Math.floor(extra * 0.2 / nk)) : 0; if (q > 0) { gp += q; extra -= q * nk; }
-    }
-    if (ip) rl.style.setProperty('--nx-ip', ip + 'px'); if (gi) rl.style.setProperty('--nx-gi', gi + 'px'); rl.style.setProperty('row-gap', (12 + gp) + 'px', 'important');
+  /* R149: the sections list never moves: it is laid out the same on all 10 screens. A light section's rail has a help card that takes the rest of the column (flex:1) between the list and the foot buttons, so the foot buttons sit at the same place on every screen and nothing under the last element is dead */
+  function railFill(v, b, key) {
+    var rl = $(':scope>.nx-rail', v); if (!rl || rl.__nxRfK === key) return null;
+    rl.__nxRfK = key; var hp = $('#nxRailHelp', rl);
+    if (!/^(reports|invoices|customers)$/.test(p0()) || !b) return null;
+    var acts = $(':scope>.nx-acts', rl), list = $(':scope>.rep-secs', rl); if (!list) return null; if (acts && !acts.getClientRects().length) acts = null;
+    var rr = rl.getBoundingClientRect(), rcs = getComputedStyle(rl), target = Math.min(b.getBoundingClientRect().top, innerHeight - (b.offsetHeight || 54) - 8) - 16, free = target - rr.bottom;
+    if (free < 125) return null;
+    var full = free >= 165;
+    var rh = rr.height + free - (rcs.boxSizing === 'content-box' ? (parseFloat(rcs.paddingTop) || 0) + (parseFloat(rcs.paddingBottom) || 0) : 0);
+    var per = $('.rep-pill.active,.nova-rep-seg .active', v), pl = per ? per.textContent.trim() : '';
+    return function () {
+      if (!hp) { hp = d.createElement('div'); hp.id = 'nxRailHelp'; }
+      var html = '<b>' + T('مساعدة', 'Help') + '</b><span>' + T('اضغط على أي قسم من القائمة لعرضه — الأرقام من بيانات هذا الجهاز فقط، وتظهر بمجرد تسجيل أول عملية.', 'Pick any section from the list to open it — the numbers come from this device only and appear after the first record.') + '</span>' +
+        (full && pl ? '<p><small>' + T('الفترة المعروضة', 'Period shown') + '</small><strong>' + E(pl) + '</strong></p>' : '');
+      if (hp.getAttribute('data-k') !== html) { hp.setAttribute('data-k', html); hp.innerHTML = html; }
+      if (hp.parentNode !== rl || hp.nextElementSibling !== (acts || null)) rl.insertBefore(hp, acts || null);
+      hp.hidden = false; rl.style.setProperty('height', Math.round(rh) + 'px', 'important');
+    };
   }
   /* R148: when the page scrolls, a soft fade + chip over the closing bar says there is more below (it never changes any card height) */
   function moreHint(v, b) {
     var m = $('#nxMore'), sc = v.scrollHeight > v.clientHeight + 6 ? v : (d.scrollingElement && d.scrollingElement.scrollHeight > innerHeight + 6 ? d.scrollingElement : null);
-    if (!m) { m = d.createElement('div'); m.id = 'nxMore'; m.setAttribute('aria-hidden', 'true'); m.innerHTML = '<span>' + T('فيه محتوى تحت', 'More below') + ' ⌄</span>'; d.body.appendChild(m); }
-    if (!sc || !b || !b.getClientRects().length) { m.hidden = true; return; }
+    if (!m) { m = d.createElement('div'); m.id = 'nxMore'; m.setAttribute('aria-hidden', 'true'); m.innerHTML = '<span><em>' + T('فيه محتوى تحت', 'More below') + '</em> ⌄</span>'; m.setAttribute('title', T('فيه محتوى تحت — مرّر لتحت', 'More below — scroll down')); }
+    if (b && m.parentNode !== b) b.appendChild(m); /* R149: the cue lives INSIDE the closing bar — it never floats over a card or a number */
+    if (!sc || !b || !b.getClientRects().length) { m.hidden = true; return null; }
+    var st = $('#nxBuild'), ps = null;
+    if (st && st.getClientRects().length) { var sr = st.getBoundingClientRect(), br = b.getBoundingClientRect(), nb = 1e9; [].forEach.call(b.children, function (k) { if (k === m || k === st || !k.getClientRects().length) return; var r = k.getBoundingClientRect(); if (r.left >= sr.right - 1 && r.left < nb) nb = r.left; }); ps = { left: Math.round(sr.right + 12 - br.left), full: nb - sr.right - 24 >= 150 }; }
     var upd = function () { var end = sc.scrollTop + (sc === v ? sc.clientHeight : innerHeight) >= sc.scrollHeight - 6; m.hidden = end; }; upd();
-    var br = b.getBoundingClientRect(), vr = v.getBoundingClientRect(), rl = $(':scope>.nx-rail', v), rr = rl ? rl.getBoundingClientRect() : null;
-    m.style.setProperty('bottom', Math.round(innerHeight - br.top) + 'px'); m.style.setProperty('left', Math.round(vr.left) + 'px'); m.style.setProperty('width', Math.round((rr && rr.left > vr.left + 100 ? rr.left : vr.right) - vr.left) + 'px');
-    if (!m.__nxSc || m.__nxSc !== sc) { if (m.__nxSc) m.__nxSc.removeEventListener('scroll', m.__nxUp); m.__nxSc = sc; m.__nxUp = upd; (sc === d.scrollingElement ? w : sc).addEventListener('scroll', upd, { passive: true }); } else m.__nxUp = upd;
+    return function () {
+      if (ps) { var lf = ps.left + 'px'; if (m.style.left !== lf) m.style.left = lf; var fl = ps.full ? '1' : '0'; if (m.getAttribute('data-nx-full') !== fl) m.setAttribute('data-nx-full', fl); }
+      if (!m.__nxSc || m.__nxSc !== sc) { if (m.__nxSc) (m.__nxSc === d.scrollingElement ? w : m.__nxSc).removeEventListener('scroll', m.__nxUp); m.__nxSc = sc; m.__nxUp = upd; (sc === d.scrollingElement ? w : sc).addEventListener('scroll', upd, { passive: true }); } else m.__nxUp = upd;
+    };
   }
   /* the one container of each section that takes the spare height (cards beside it never grow) */
   function growTarget(v, p, b) {
@@ -1367,6 +1427,22 @@
       if (n && n.getClientRects().length) edge = Math.min(edge, n.getBoundingClientRect().top - 14);
       if (b && b.getClientRects().length) edge = Math.min(edge, b.getBoundingClientRect().top - 32);
       var bt = Math.max(8, Math.round(innerHeight - edge));
+      /* R149: the toast never covers a button, a field or the notes bar: from its usual place it moves up until its rectangle touches none of them */
+      var tk = c.firstElementChild, th = tk ? tk.getBoundingClientRect() : null;
+      if (th && th.width > 0) {
+        var tw2 = th.width + 12, th2 = th.height + 12, cxm = innerWidth / 2, ob = [];
+        $$('#novaPageView button,#novaPageView a[href],#novaPageView input,#novaPageView select,#novaPageView textarea,#novaPageView [role=button],#novaShiftNotes').forEach(function (e) { if (c.contains(e)) return; var r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && !e.closest('.nx-rail')) ob.push(r); });
+        var best = bt;
+        /* first choice: the free strip between the notes bar and the closing bar, when the one-line toast fits in it */
+        if (b && b.getClientRects().length) { var nb = n && n.getClientRects().length ? n.getBoundingClientRect().bottom : 0, bt0 = b.getBoundingClientRect().top; if (bt0 - nb - 12 >= th.height) { var strip = Math.round(innerHeight - bt0 + 8); if (strip >= 8) { bt = strip; ob = []; } } }
+        best = bt;
+        for (var cand = bt; ob.length && cand <= bt + 460; cand += 6) {
+          var top2 = innerHeight - cand - th2 + 6, bot2 = innerHeight - cand + 6, hit = false;
+          for (var oi = 0; oi < ob.length; oi++) { var o = ob[oi]; if (o.right > cxm - tw2 / 2 && o.left < cxm + tw2 / 2 && o.bottom > top2 && o.top < bot2) { hit = true; break; } }
+          if (!hit) { best = cand; break; }
+        }
+        bt = best;
+      }
       if (c.style.getPropertyValue('bottom') !== bt + 'px') c.style.setProperty('bottom', bt + 'px', 'important');
     });
   }
@@ -1407,10 +1483,10 @@
   }
   function agingHtml(cust) {
     var tot = { current: 0, d1_30: 0, d31_60: 0, d61_plus: 0 };
-    if (cust) { try { var Lg = w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); Lg.customers().forEach(function (c) { var g = Lg.aging(c.id); tot.current += g.current || 0; tot.d1_30 += g.d1_30 || 0; tot.d31_60 += g.d31_60 || 0; tot.d61_plus += (g.d61_90 || 0) + (g.d90_plus || 0); }); } catch (e) { return ''; } }
-    else try { var ks = w.novaExpenses.categories().map(function (c) { return c[0]; }), A = w.NovaSupplierAccounts.createSupplierAccounts(localStorage, 'nova.supplierAccounts', { categories: ks }); (w.__novaSupplierProvider.suppliers() || []).forEach(function (s) { var g = A.aging(String(s.id)); Object.keys(tot).forEach(function (k) { tot[k] += g[k] || 0; }); }); } catch (e) { return ''; }
+    if (cust) { try { var Lg = w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); var tIds = {}; try { ((w.NOVA_DEMO && w.NOVA_DEMO.customers) || []).forEach(function (x) { if (x && (x.isTest === true || x.test === true || /test|تجريب|[اإأآ]ختبار/i.test(String(x.name == null ? '' : x.name)))) tIds[String(x.id)] = 1; }); } catch (e) {} var shT = ''; try { shT = localStorage.getItem('novaShowTestV1'); } catch (e) {} Lg.customers().forEach(function (c) { if (shT !== '1' && tIds[String(c.id)]) return; var g = Lg.aging(c.id); tot.current += g.current || 0; tot.d1_30 += g.d1_30 || 0; tot.d31_60 += g.d31_60 || 0; tot.d61_plus += (g.d61_90 || 0) + (g.d90_plus || 0); }); } catch (e) { return ''; } }
+    else try { var ks = w.novaExpenses.categories().map(function (c) { return c[0]; }), A = w.NovaSupplierAccounts.createSupplierAccounts(localStorage, 'nova.supplierAccounts', { categories: ks }); var shS = ''; try { shS = localStorage.getItem('novaShowTestV1'); } catch (e) {} (w.__novaSupplierProvider.suppliers() || []).forEach(function (s) { if (shS !== '1' && /test|تجريب|[اإأآ]ختبار/i.test(String(s.name == null ? '' : s.name))) return; var g = A.aging(String(s.id)); Object.keys(tot).forEach(function (k) { tot[k] += g[k] || 0; }); }); } catch (e) { return ''; }
     var all = tot.current + tot.d1_30 + tot.d31_60 + tot.d61_plus;
-    return '<h3>' + E(cust ? T('أعمار ديون العملاء', 'Customer balances by age') : T('أعمار ديون الموردين', 'Supplier balances by age')) + '</h3><div class="nx-tiles"><div class="nx-ct"><small>' + E(T('لسه ما حلّش', 'Not yet due')) + '</small><b>' + E(T0(tot.current)) + '</b><i>' + E(T('في ميعاده', 'on time')) + '</i></div><div class="nx-ct' + (tot.d1_30 ? ' nx-late' : '') + '"><small>' + E(T('متأخر 1–30 يوم', 'Late 1–30 days')) + '</small><b>' + E(T0(tot.d1_30)) + '</b><i>' + E(T('أول تأخير', 'recent')) + '</i></div><div class="nx-ct' + (tot.d31_60 ? ' nx-late' : '') + '"><small>' + E(T('متأخر 31–60 يوم', 'Late 31–60 days')) + '</small><b>' + E(T0(tot.d31_60)) + '</b><i>' + E(T('محتاج متابعة', 'needs a follow-up')) + '</i></div><div class="nx-ct' + (tot.d61_plus ? ' nx-late' : '') + '"><small>' + E(T('أكتر من 60 يوم', 'Over 60 days')) + '</small><b>' + E(T0(tot.d61_plus)) + '</b><i>' + E(T('الإجمالي ', 'Total ')) + E(T0(all)) + '</i></div></div>';
+    return '<h3><span>' + E(cust ? T('أعمار ديون العملاء', 'Customer balances by age') : T('أعمار ديون الموردين', 'Supplier balances by age')) + '</span><em class="nx-agt">' + E(T('الإجمالي ', 'Total ')) + '<b>' + E(T0(all)) + '</b></em></h3><div class="nx-tiles"><div class="nx-ct"><small>' + E(T('لسه ما حلّش', 'Not yet due')) + '</small><b>' + E(T0(tot.current)) + '</b><i>' + E(T('في ميعاده', 'on time')) + '</i></div><div class="nx-ct' + (tot.d1_30 ? ' nx-late' : '') + '"><small>' + E(T('متأخر 1–30 يوم', 'Late 1–30 days')) + '</small><b>' + E(T0(tot.d1_30)) + '</b><i>' + E(T('أول تأخير', 'recent')) + '</i></div><div class="nx-ct' + (tot.d31_60 ? ' nx-late' : '') + '"><small>' + E(T('متأخر 31–60 يوم', 'Late 31–60 days')) + '</small><b>' + E(T0(tot.d31_60)) + '</b><i>' + E(T('محتاج متابعة', 'needs a follow-up')) + '</i></div><div class="nx-ct' + (tot.d61_plus ? ' nx-late' : '') + '"><small>' + E(T('أكتر من 60 يوم', 'Over 60 days')) + '</small><b>' + E(T0(tot.d61_plus)) + '</b><i>' + E(cust ? T('محتاج تحصيل عاجل', 'needs urgent collection') : T('محتاج سداد عاجل', 'needs urgent payment')) + '</i></div></div><p class="nx-agn">' + E(cust ? T('الأعمار محسوبة من تاريخ استحقاق كل فاتورة آجلة — الأرقام من بيانات هذا الجهاز فقط.', 'Ages run from each credit invoice due date — this device only.') : T('الأعمار محسوبة من تاريخ استحقاق كل فاتورة شراء — الأرقام من بيانات هذا الجهاز فقط.', 'Ages run from each purchase invoice due date — this device only.')) + '</p>';
   }
   function cmpPut(host, id, html, before) {
     var el = $('#' + id); if (!html) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
@@ -1654,18 +1730,31 @@
     if (!rt.classList.contains('active')) { rt.classList.add('active'); rt.setAttribute('aria-current', 'page'); }
     if (st && st.classList.contains('active')) { st.classList.remove('active'); st.removeAttribute('aria-current'); }
   }
+  /* R149: the duplicate-number warning counts the customers the user can SEE; the hidden test ones are named in the same line */
+  function dupNote() {
+    var s = $('#novaDupBanner .nova-dup-s'); if (!s) return; var shT = ''; try { shT = localStorage.getItem('novaShowTestV1'); } catch (e) {} if (shT === '1') { if (s.__nxDn) { s.__nxDn = 0; } return; }
+    var txt = s.textContent, m = /على\s+(\d+)\s+عملاء/.exec(txt); if (!m || s.querySelector('[data-nx-dn]')) return;
+    var ph = s.querySelector('bdi'), key = ph ? String(ph.textContent).replace(/\D/g, '').replace(/^0+/, '') : ''; if (!key) return;
+    var all = ((w.NOVA_DEMO && w.NOVA_DEMO.customers) || []).filter(function (x) { return String(x && x.phone != null ? x.phone : '').replace(/\D/g, '').replace(/^0+/, '').replace(/^20/, '') === key.replace(/^20/, ''); }), hid = all.filter(function (x) { return x.isTest === true || x.test === true || /test|تجريب|[اإأآ]ختبار/i.test(String(x.name == null ? '' : x.name)); }).length;
+    if (!hid || hid >= all.length) return;
+    var nodes = []; var tw = d.createTreeWalker(s, NodeFilter.SHOW_TEXT), nd; while ((nd = tw.nextNode())) nodes.push(nd);
+    nodes.forEach(function (n2) { if (/على\s+\d+\s+عملاء/.test(n2.nodeValue)) { n2.nodeValue = n2.nodeValue.replace(/على\s+\d+\s+عملاء/, 'على ' + (all.length - hid) + ' عميل ظاهر'); var sp = d.createElement('span'); sp.setAttribute('data-nx-dn', '1'); sp.textContent = ' (+' + hid + ' اختبار مخفي)'; n2.parentNode.insertBefore(sp, n2.nextSibling); } });
+  }
   function pass() {
     pend = 0;
     try {
       addCss(); var p = pg();
       if (p === 'reports') { margin(); moneyBtns(); expTot0(); title(); shareMore(); shares(); empties(); hoursEmpty(); money(); income(); incPct(); expBars(); topEmpty(); emptyTbls(); closers(); }
       if (p === 'customers' || p === 'invoices') { heroes(); railNav(); tnoteTip(); notesCollapse(); }
-      if (p === 'customers') custMore();
+      if (p === 'customers') { custMore(); dupNote(); }
       logIcon(); noAutoFocus(); tabSync(); notesCollapse(); companions();
       listFoot();
       if (p === 'invoices') empties();
       if (p === 'customers') fit();
-      if (!w.__nxEndT) w.__nxEndT = setTimeout(function () { w.__nxEndT = 0; try { endBar(); } catch (e) { /* the bar is cosmetic */ } if (mo) mo.takeRecords(); }, 16); /* its own task: the frame paints first */
+      if (!w.__nxEndT) { /* R149: the closing pass (bar, rail fill, gap spread) is cosmetic — it runs in its own task AFTER the content frame is painted (two frames), never inside the click→frame window; a timer is the fallback when frames are throttled */
+        var dn = 0, go = function () { if (dn) return; dn = 1; w.__nxEndT = 0; try { endBar(); } catch (e) { /* the bar is cosmetic */ } if (mo) mo.takeRecords(); };
+        w.__nxEndT = 1; try { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); }); } catch (e) { /* timer below */ } setTimeout(go, 200);
+      }
       if (p === 'reports' || p === 'customers' || p === 'invoices') ledger();
       var q = queue; queue = []; q.forEach(function (n) { if (n.isConnected && n.nodeType === 1) { glyphs(n); wrapText(n); } });
       if (p === 'reports') avail();

@@ -2587,3 +2587,18 @@ Nova's decisions applied: (1) totals rows are the card's footer (profit, swaps, 
 Tests: `tests/ux/owner-r148-accounts.mjs` (new sections 28–34 + one customer on every profile) at 1366×768 and 1920×959 on seeded/MID/EMPTY. Rule changes in older sections: item 1 allows a run ≤120px inside a card; item 27 allows the 8 light rails to differ from the 2 full ones.
 NOT measured: phone/touch, real printing, English theme, server sync, other widths, comprehensive/old suites.
 Next: Nova's independent verdict on fb148r1218.
+
+## OWNER-R149 — Accounts «الفان بوي» speed cycle + 10 defects (preview only; stamp fb149r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R148 = 8.9, shape 9.0 / feel 8.9 / speed 8.9). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb149r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after). UI in the lazy `app/614-accounts-r136.js`; one eager edit (`app/130-pages-nav.js` `fitCust`: reads first, writes only on change). Size ratchet PASS (index +4.63%, total +4.99%).
+
+Nova's decisions applied: (1) the rail stays in the SAME place in every section (sections list ±2px identical on all 10; print/log buttons identical on the 8 light ones; the free column becomes the approved «مساعدة» card); (2) help card text as approved; (3) no R148 acceptance before this speed cycle.
+
+1. Speed: `spreadGaps` reads every gap once and simulates the three sharing rounds on numbers (one write pass); `compose()`/`railFill()`/`moreHint()` return writer closures so all reads happen before all writes (≈1 forced layout instead of 5–6); the closing pass (bar, rail fill, gap spread) now runs after the content frame is painted (2 rAF + timer fallback), not inside the click→frame window; `fitCust` stops write-thrashing. Same-session A/B at 1366 seeded (3 rounds each, same machine): R148 median 87–99ms / all-p90 173–203ms vs R149 median 78–86ms / all-p90 158–164ms; per-section p90 noise ±30–60ms between runs.
+2. Totals footers: ≥12px padding under the text, solid band, 15px; «فيه محتوى تحت» is now INSIDE the closing bar (pill, or a round ⌄ when the bar is tight) — it never floats over a card.
+3. Spare height goes INTO blocks (bars/boxes grow up to their own height with the content centred, tiles stretch) instead of 66–70px strips; a totals foot stays flush with the card bottom; the sales export row spans the card.
+4. Customers: lighter one-customer filler (no dashed frame, ≤360px); the dup-number warning counts the visible customers and names the hidden tests («على 1 عميل ظاهر (+1 اختبار مخفي)»).
+5. Aging cards: title line carries the total (same number as the suppliers header; hidden test suppliers/customers excluded); no hollow top. Backup warning is its own bordered note; faint texts (italic money note, 0.72/0.85 opacity demo/totals) fixed; expiry toast is one line in the strip above the closing bar or moves up until it covers no button/field/notes bar; invoices title keeps ≥20px before the search.
+
+Tests: `tests/ux/owner-r149-accounts.mjs` (new sections 35–41; 27/29/32/21/9/36 rules updated) at 1366×768 and 1920×959 on seeded/MID/EMPTY, local and live. NOT measured: phone/touch, real printing, English theme, server sync, other widths, comprehensive/old suites.
+Next: Nova's independent verdict on fb149r1218.
