@@ -2555,3 +2555,19 @@ Nova's decisions applied: (a) settings button joins the top button group on ever
 Tests: `tests/ux/owner-r146-accounts.mjs` (new sections 18–22 + R145 ones): ALL PASS at 1366×768 and 1920×959 on seeded/MID/EMPTY (local; live run in the Issue/report).
 NOT measured: phone/touch, real printing, English theme, server sync, other widths, comprehensive/old suites (to be run at the end).
 Next: Nova's independent verdict on fb146r1218.
+
+## OWNER-R147 — Accounts «الفان بوي» 4/4 (last), twelfth pass (preview only; stamp fb147r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R146 = 8.9, shape 8.8/feel 8.9/speed 9.2). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb147r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after). UI only in the lazy `app/614-accounts-r136.js` (eager files untouched).
+
+Nova's decision applied: cards do NOT grow and the notes bar stays; the spare height goes into the section's MAIN CONTAINER (`growTarget()` + `data-nx-grown` + `min-height`, cleaned on every pass) so the void is inside the card, ≤32px between it and the notes bar / closing bar.
+
+1. Customers/invoices: the list / empty card stretches down to 32px above the notes bar (one customer: card 140→741 at 1920, gap 32px); notes bar position unchanged.
+2. Profit totals row (`.nx-closer`): margin matched to the card's 12px padding → whole row, nothing clipped (was 12px visible, `overflow:hidden`).
+3. Expenses / suppliers / profit / income / swaps / money-delivery grow the same way; expenses filter pill + suppliers search + summary span the card (≤2% empty on a side).
+4. Three top money cards `align-self:stretch` → one height / one bottom line (diff 0).
+5. Rail is as tall as its content (`height:auto`, the divider is drawn by the page `::after`) → no dead strip; sections list unchanged.
+
+Tests: `tests/ux/owner-r147-accounts.mjs` (new sections 23–27: one customer, closers whole, control rows, money equal, rail void) ALL PASS at 1366×768 and 1920×959 on seeded/MID/EMPTY (local + live).
+NOT measured: phone/touch, real printing, English theme, server sync, other widths, comprehensive/old suites.
+Next: Nova's independent verdict on fb147r1218.
