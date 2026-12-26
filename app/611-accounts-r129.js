@@ -352,7 +352,7 @@
     Object.keys(by).forEach(function (k) { by[k] = r2(by[k]); });
     return { by: by, tot: r2(tot), n: n, testCredit: r2(tc) };
   }
-  var PD = [['cash', ['نقدي', 'Cash']], ['card', ['بطاقة', 'Card']], ['wallet', ['محفظة موبايل (فودافون كاش…)', 'Mobile wallet (Vodafone Cash…)']], ['instapay', ['إنستاباي', 'InstaPay']], ['fawry', ['فوري', 'Fawry']], ['credit', ['آجل', 'Credit']]];
+  var PD = [['cash', ['نقدي', 'Cash']], ['card', ['بطاقة', 'Card']], ['wallet', ['محفظة موبايل (فودافون كاش وغيرها)', 'Mobile wallet (Vodafone Cash etc.)']], ['instapay', ['إنستاباي', 'InstaPay']], ['fawry', ['فوري', 'Fawry']], ['credit', ['آجل', 'Credit']]];
   var PMN = { cash: ['كاش', 'Cash'], card: ['كارت', 'Card'], wallet: ['محفظة', 'Wallet'], credit: ['آجل', 'Credit'] };
 
   /* ----- suppliers: nearest due date + an overdue mark; the statement reads like a person wrote it ----- */

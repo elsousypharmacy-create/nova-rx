@@ -2470,3 +2470,26 @@ Decisions for Nova: (a) cards/lists are stretched, so some inner whitespace rema
 
 NOT measured: phone/touch, real printing, English/dark themes, real accounts/server sync, widths other than 1366/1920, comprehensive/old suites.
 Next: Nova's independent verdict on fb142r1218.
+
+
+## OWNER-R143 — Accounts «الفان بوي» 4/4, eighth pass (preview only; stamp fb143r1218)
+
+Owner: this Claude session (implementer; design owner = Nova). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb143r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after the deploy). All UI work is in the lazy `app/614-accounts-r136.js` (eager size ratchet unchanged: index.html +4.63%, total +4.98%, limits untouched); one label in `app/611-accounts-r129.js`, one scope bug in `app/130-pages-nav.js`, stamp in `app/605-ux-round.js`.
+
+Items:
+1. Dead space: R142's stretch engine is gone. `spreadGaps()` (called from `endBar()`) spreads the spare height as equal gaps (≤76px each) between the blocks of a short screen (and of its one big card: profit body, expenses, suppliers, swaps, money) — headings stay glued to their table. Short screens also get real small «companion» cards (class `nx-cq`, data read from the local stores): sales snapshot (today/yesterday/7 days/month) + latest invoices on empty sales/invoices/profit; customers at a glance + customer aging; expenses by category (with «+ إضافة» that opens the dialog); supplier aging. Measured with a band probe (largest empty band between blocks / inside a bordered box / under the last block): every section ≤80px at 1366×768 and 1920×959 on empty, mid (Nova's preview state) and seeded profiles. `endBar()` now runs after `fit()`/`empties()`, skips empty slot elements and early-exits when nothing moved.
+2. Empty invoices (mid profile): one 58px strip with «اعرض كل الفواتير» + «بيع جديد» side by side; empty profile: «ابدأ فاتورة» strip; customers: 58–62px strip; shift notes folded 66px in both.
+3. Sales: payment-method card is one row of 5 tiles (≈142px, was ~190), «الأكثر مبيعًا» / «أسباب المرتجعات» empty = two side-by-side ≤72px strips with the button inline, totals card one row, money cards ≤195px (arrow in the corner).
+4. Wallet title shown whole («محفظة موبايل (فودافون كاش وغيرها)», wraps, no clamp); scan of all 10 sections finds no ellipsis/clamp.
+5. Secondary texts: scan of all sections finds no text <13px or contrast <4.5:1; expense status badges were dark-theme pastels on white (contrast 1.4–2.0) → readable inks.
+6. All empty-state / strip / shortcut buttons 44px, 10px radius, same primary/secondary rules.
+7. Last invoice row and «نسخة» button stay ≥6px above the chip + stamp strip at the end of the scroll (view bottom padding 96px kept; harness 7.a).
+8. Speed: section switch measured click → 2 frames (harness 8.a); see report for numbers vs R142.
+Also: `switchPage is not defined` (customers rail link in `130-pages-nav.js`, pre-existing console error) fixed with `window.novaSwitchPage`.
+
+Tests: `tests/ux/owner-r143-accounts.mjs` (14 assertions: bands, strips, card heights, clipping, small texts, buttons, clearance, speed; `EMPTY=1` clean, `MID=1` = Nova's preview state, default seeded): ALL PASS at 1366×768 and 1920×959 on the three profiles in the final local runs (speed assertion noisy when runs overlap). Comprehensive/old suites NOT run (deferred to the end per the brief).
+
+Decisions for Nova (not in the brief): companion cards and their contents; gaps capped at 76px; hid the customers shortcut card on screens ≤800px high; invoices mid-profile strip shows two buttons.
+
+NOT measured: phone/touch, real printing, English/dark themes, real accounts/server sync, widths other than 1366/1920, comprehensive/old suites.
+Next: Nova's independent verdict on fb143r1218.
