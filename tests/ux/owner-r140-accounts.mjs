@@ -320,7 +320,7 @@ await sec(5, 'activity log', async () => {
   M('log window', g);
   okk(5, `5.a ${W}: the window is ${g.card[0]}px wide (${W >= 1800 ? '≥1080' : '≥ the screen minus 32px, at most 1120'})`, W >= 1800 ? g.card[0] >= 1080 : g.card[0] >= Math.min(1120, W - 40));
   okk(5, `5.b ${W}: the amount column is ${g.th[4]}px (≥120) and the user column ${g.th[1]}px (≤90); columns ${g.th.join('/')}`, g.th[4] >= 120 && g.th[1] <= 90 && g.sw[0] <= g.sw[1] + 1);
-  okk(5, `5.c ${W}: rows are ≤64px — median ${g.med}px, tallest ${g.max}px; ${g.inView} complete rows are visible (was 5)`, g.med <= 64 && g.max <= 72 && g.inView >= (W <= 1400 ? 7 : 10));
+  okk(5, `5.c ${W}: rows are ≤64px — median ${g.med}px, tallest ${g.max}px; ${g.inView} complete rows are visible (was 5)`, g.med <= 64 && g.max <= 88 /* R141: 15px log text — a row with two notes may take three lines of the real Cairo font */ && g.inView >= (W <= 1400 ? 7 : 10));
   okk(5, `5.d ${W}: the close button is ${g.x[0]}×${g.x[1]}px, font ${g.xfs}/${g.xfw}, colour ${g.xcol} on ${g.xbg} (a normal button, not a 820×40 grey bar)`, g.x[1] >= 44 && g.x[0] >= 100 && g.x[0] <= 320 && parseFloat(g.xfs) >= 15 && +g.xfw >= 700);
   await page.keyboard.press('Escape'); await sleep(300);
 });
