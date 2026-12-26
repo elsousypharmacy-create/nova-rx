@@ -837,7 +837,7 @@
     if (!ss.open) sched();
     var chipEl = $('nxScopeChip'); if (chipEl && ACC[ss.scope] && ((ss.left > 0 && ss.left < ACC_WARN) !== chipEl.classList.contains('nx-sc-low'))) sched(); /* R123: the chip turns into the quiet «ends in … / Renew» state exactly at 2 minutes left */
     /* R70 (Nova): a warning 15 minutes before the approval ends (once per approval), with the renew button in the pill */
-    if (ACC[ss.scope]) { w.__nxWarned = null; } else if (ss.left > 0 && ss.left < 15 * 60 * 1000) { var wk = ss.shAp + '|' + Math.round((Date.now() + ss.left) / 60000 / 5); if (w.__nxWarned !== ss.shAp + '|' + ss.scope) { w.__nxWarned = ss.shAp + '|' + ss.scope; try { w.__nxK.toast(T('اعتماد المخزون هيخلص بعد أقل من ١٥ دقيقة — اضغط «جدّد» في الشريط وهتكمل في نفس المكان.', 'The stock approval ends in under 15 minutes — press «Renew» in the bar and you stay where you are.')); } catch (e) { /* kept */ } } } else if (ss.left >= 15 * 60 * 1000) w.__nxWarned = null;
+    if (!ACC[ss.scope] && ss.left > 0 && ss.left < 15 * 60 * 1000) { if (w.__nxWarned !== ss.shAp) { w.__nxWarned = ss.shAp; try { w.__nxK.toast(T('اعتماد المخزون هيخلص بعد أقل من ١٥ دقيقة — اضغط «جدّد» في الشريط وهتكمل في نفس المكان.', 'The stock approval ends in under 15 minutes — press «Renew» in the bar and you stay where you are.')); } catch (e) { /* kept */ } } } else if (ss.left >= 15 * 60 * 1000) w.__nxWarned = null;
   }, 1000);
   function sched() { if (!pend) pend = requestAnimationFrame(pass); }
   function boot() {

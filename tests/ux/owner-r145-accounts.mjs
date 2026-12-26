@@ -1,0 +1,541 @@
+// OWNER-R143 (Nova fan-boy 4 of 4, eighth pass, Accounts): dead space inside/outside every section, empty invoices/customers strip, card heights, clipping, small texts, one button language, last row vs the stamp strip, speed — real mouse at 1366×768 and 1920×959, empty and seeded profiles
+// Run on the live preview (EXPECT_BUILD=fb143r1218) or a local dev server; EMPTY=1 = a profile with no sales / customers / expenses (what the preview shows). Acceptance at 1366×768, 1920×959 (and 1920×1080). NOT measured here: phone / touch, printing, server sync, English / dark themes, other widths.
+if (process.env.MID) process.env.EMPTY = '1'; /* MID = Nova's preview: no customers / expenses, one old sale, nothing today */
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const req = createRequire(import.meta.url); let pw; try { pw = req('@playwright/test'); } catch { pw = req('playwright'); }
+const { chromium } = pw;
+const BASE = (process.env.NOVA_URL || process.env.NOVA_UX_URL || 'http://127.0.0.1:8765/').replace(/\/?$/, '/');
+const snap = JSON.parse(readFileSync(new URL('../../data/emergency-stock.json', import.meta.url), 'utf8'));
+snap.items.push({ code: '9900021', namear: 'كونكور تجريبي 5 30 حبة', price: 10, units: 200 }, { code: '9900022', namear: 'كونكور تجريبي 10 30 حبة', price: 20, units: 200 }, { code: '9900011', namear: 'صنف حجم تجريبي 100 مل', price: 10, units: 200 }, { code: '9900012', namear: 'صنف حجم تجريبي 200 مل', price: 20, units: 200 }, { code: '9900013', namear: 'صنف وزن تجريبي 5 جم', price: 10, units: 200 }, { code: '9900014', namear: 'صنف وزن تجريبي 10 جم', price: 20, units: 200 }, { code: '9900015', namear: 'صنف تركيز تجريبي 250 مجم', price: 10, units: 200 }, { code: '9900016', namear: 'صنف تركيز تجريبي 500 مجم', price: 20, units: 200 }, { code: '9900001', namear: 'بانادول اكسترا 24 قرص', price: 54, units: 200 }, { code: '9900002', namear: 'فيتامين سي 1000 فوار', price: 55, units: 200 }, { code: '9900003', namear: 'صنف اختبار تسعة واربعين', price: 49, units: 200 });
+snap.items.push({ code: '6223001234567', namear: 'شامبو تجريبي 200 مل', price: 55, units: 50 }, { code: '6223009999990', namear: 'صابون تجريبي', price: 20, units: 50 }, { code: '6223009999991', namear: 'بانادول إكسترا أدفانس 500 مجم 24 قرص فوار للمذاب في الماء بطعم الليمون والعسل — عبوة العائلة الكبيرة', price: 60, units: 50 });
+snap.items.push({ code: '9910001', namear: 'ابا لاروش بوساي سيكابلاست بوم بي5 كريم مرطب ومهدئ للبشرة المتهيجة 40مل', price: 900, units: 3, nameen: 'LA ROCHE-POSAY CICAPLAST BAUME B5 REPAIRING SOOTHING CARE B5' }, { code: '9910003', namear: 'ابا فيشي مينرال 89 مقوي حيوية البشرة بحمض الهيالورونيك', price: 700, units: 3, nameen: 'VICHY MINERAL 89 HYALURONIC ACID SKIN FORTIFYING DAILY BOOSTER 50ML' }, { code: '9910002', namear: 'ابا فيتامينات ب المركبة اقراص', price: 55, units: 3, nameen: 'NEUROBION FORTE 100MG VITAMIN B1 B6 B12 FILM COATED TABLETS (.20 F.C. TAB)' });
+const W = +(process.env.FB_W || 1920), H = +(process.env.FB_H || 1080), SHOTS = process.env.SHOTS || '';
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'], headless: !process.env.HEADED });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, locale: 'ar-EG', serviceWorkers: 'block' });
+await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(new URL(BASE).origin) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort(); });
+const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
+await page.route('**/emergency/stock.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(snap) }));
+await page.addInitScript(() => { try { if (!sessionStorage.getItem('s')) { localStorage.clear(); sessionStorage.setItem('s', '1'); } localStorage.setItem('nova-rx-language', 'ar'); localStorage.setItem('nx-show-test', '1'); localStorage.setItem('nova-ux1212', 'on'); localStorage.setItem('nova-fullscreen', 'off'); } catch {} window.print = () => {}; window.NOVA_STOCK_PROBE = true; });
+if (process.env.EMPTY) await page.addInitScript(() => { try { localStorage.setItem('nova-rx-demo-mode', '0'); } catch {} }); /* the preview has no demo customers */
+await page.goto(BASE + 'index.html#sale');
+await page.waitForFunction(() => window.novaCatalog && window.novaCatalog.source === 'STOCK LIVE' && window.novaPay && window.novaSales, null, { timeout: 30000 }); await page.waitForSelector('#mainSearchInput', { state: 'visible' }); await page.waitForTimeout(1500);
+await page.getByRole('button', { name: 'افتح الوردية' }).first().click(); await page.waitForTimeout(600);
+await page.locator('.nso-amt').fill('500'); await page.locator('#nsoWho').fill('منى علي'); await page.locator('.nso-actions button[type=submit]').click(); await page.waitForTimeout(3200);
+/* packaged fixture made with the app's own API: 3 strips per box, 19.3333 boxes on hand → the balance reads «19 علبة + 1 شريط» */
+await page.evaluate(() => { const C = window.novaCatalogApi, S = window.novaStock, U = window.novaUnits; const p = C.addItem({ name: '[اختبار] صنف تغليف 30 قرص', barcode: '9900099', price: 30, pack: 'علبة' }).item; U.setPackaging(p, { stripsPerBox: 3, unitsPerStrip: 10 }); const k = S.keyOf(p), ex = new Date(Date.now() + 400 * 864e5).toISOString().slice(0, 10); S.addLot({ key: k, name: p.name, lot: 'PK', expiry: ex, qty: 20, cost: 5 }); S.adjustFraction({ key: k, lot: 'PK', expiry: ex, qty: -0.6667, cost: 5 }, 'FIX-1/f0'); }); await page.waitForTimeout(500);
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean).map(Number); const run = n => !ONLY.length || ONLY.includes(n);
+const A = Array.from({ length: 16 }, () => []); const atk = (i, n, c, d = '') => { A[i].push(!!c); console.log((c ? 'PASS ' : 'FAIL ') + `[item ${i + 1}] ` + n + (c || !d ? '' : '  ' + d.slice(0, 600))); };
+const M = (k, v) => console.log('  MEASURED ' + k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v)));
+const shotN = async n => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/r129-${n}-${W}.png` }); };
+const sleep = ms => page.waitForTimeout(ms);
+const ev = (body, arg) => page.evaluate(new Function('arg', body), arg);
+/* ===== R118 accounts cashier — real mouse + keyboard at FB_W×FB_H ===== */
+const A118 = Array.from({ length: 18 }, () => []); const atk118 = (i, n, c, d = '') => { A118[i - 1].push(!!c); console.log((c ? 'PASS ' : 'FAIL ') + `[item ${i}] ` + n + (c || !d ? '' : '  ' + String(d).slice(0, 700))); };
+const sec = async (i, name, fn) => { if (!run(i)) return; try { await fn(); } catch (e) { let ctx = ''; try { ctx = await ev('return document.body.dataset.activePage+"/"+(document.body.dataset.novaView||"")+" dlg="+[...document.querySelectorAll("dialog[open],[role=dialog]")].map(d=>d.id||d.className).join(",")'); if (SHOTS) await page.screenshot({ path: `${SHOTS}/r129-crash-${i}-${W}.png` }); } catch (e2) {} atk118(i, name + ' — section crashed: ' + String(e && e.message || e).slice(0, 300) + ' @' + ctx, false); } };
+let asks = 0; await page.exposeFunction('__asked', () => { asks++; });
+await page.addInitScript(() => { setInterval(() => { const on = !!document.getElementById('novaSaleApproval'); if (on && !window.__ap1) { window.__ap1 = 1; window.__asked && window.__asked(); } if (!on) window.__ap1 = 0; }, 40); });
+const RCm = `const R=e=>{if(!e||!e.getClientRects().length) return null; const r=e.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]};`;
+const approve = async who => { await page.locator('#novaSaUser').fill(who); await page.locator('#novaSaleApproval [data-sa-ok]').click(); await sleep(1300); };
+const seedAll = async () => {
+  await ev(`localStorage.setItem('nova-rx-demo-customers-v1', JSON.stringify([
+   {id:'DEMO-imp-1099990001',name:'نجلاء إبراهيم',phone:'1099990001',tier:'جديد',points:0,visits:0,pastInvoices:[],source:'import'},
+   {id:'DEMO-imp-01099990001',name:'هدى مصطفى',phone:'01099990001',tier:'جديد',points:0,visits:0,pastInvoices:[],source:'import'},
+   {id:'DEMO-a1',name:'محمد أحمد',phone:'+20 109 999 0001',tier:'جديد',points:0,visits:0,pastInvoices:[]},
+   {id:'DEMO-imp-1155550002',name:'ماجد فتحي',phone:'1155550002',tier:'جديد',points:0,visits:0,pastInvoices:[],source:'import'},
+   {id:'DEMO-imp-01155550002',name:'ماجد فتحي الثاني',phone:'01155550002',tier:'جديد',points:0,visits:0,pastInvoices:[],source:'import'},
+   {id:'DEMO-imp-1177770004',name:'رنا خالد',phone:'1177770004',tier:'جديد',points:0,visits:0,pastInvoices:[],source:'import'},
+   {id:'DEMO-imp-01177770004',name:'رنا خالد المكررة',phone:'01177770004',tier:'جديد',points:0,visits:0,pastInvoices:[],source:'import'},
+   {id:'DEMO-a3',name:'علي سعيد',phone:'01011112222',tier:'جديد',points:0,visits:0,pastInvoices:[]},
+   {id:'DEMO-a4',name:'سلمى كمال',phone:'01233334444',tier:'جديد',points:0,visits:0,pastInvoices:[]}].concat(Array.from({length:30},(_, i)=>({id:'DEMO-z'+i,name:'عميل رقم '+i,phone:'0100000'+String(1000+i),tier:'جديد',points:0,visits:0,pastInvoices:[]})))));
+   const L=window.NovaCredit.createCreditLedger(localStorage,'nova.credit'); if(!L.customers().length){ L.charge({id:'seed-1',customerId:'DEMO-a1',amount:250}); L.charge({id:'seed-2',customerId:'DEMO-imp-1099990001',amount:90}); L.charge({id:'seed-3',customerId:'DEMO-imp-01099990001',amount:40}); L.charge({id:'seed-4',customerId:'DEMO-a3',amount:75.5}); L.charge({id:'seed-5',customerId:'DEMO-imp-1177770004',amount:20}); L.collect({id:'co-seed-5',customerId:'DEMO-imp-1177770004',amount:20}); for(let k=0;k<12;k++){ try{ window.__novaSupplierProvider.addSupplier({name:'شركة الندى '+(k+1)}); }catch(e){} }  for(let k=0;k<3;k++){ try{ window.__novaSupplierProvider.addSupplier({name:'مورد اختبار '+(k+1)}); }catch(e){} } }
+   const P=window.__novaSupplierProvider, sup=P.suppliers(); const S=window.NovaSupplierAccounts.createSupplierAccounts(localStorage,'nova.supplierAccounts',{categories:['rent','electricity','salaries','cleaning','transport','maintenance','other']});
+   try{ S.setSupplier(String(sup[0].id),{name:sup[0].name}); const t0=Date.now(); S.addInvoice({id:'rcp-t1',supplierId:String(sup[0].id),amount:25,at:t0-40*864e5,due:t0-10*864e5}); S.addInvoice({id:'seed-inv-1',supplierId:String(sup[0].id),amount:30,at:t0-5*864e5,due:t0+25*864e5}); localStorage.setItem('nova-rx-receipts-v1', JSON.stringify([{id:'rcp-t1',supplier:sup[0].name,invoice:'R90-TEST-1',lines:[],at:t0-40*864e5}])); }catch(e){ window.__seedErr=String(e&&e.message); } return 1`);
+  await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2500); asks = 0;
+};
+const goAccounts = async (first = false) => { await page.locator('[data-page="reports"]').first().click(); await sleep(900); if (first) await page.waitForSelector('#novaSaleApproval', { timeout: 3500 }).catch(() => {}); if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve('هاني'); };
+const goCust2 = async () => { await page.locator('[data-page="reports"]').first().click(); await sleep(900); if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve('هاني'); await page.locator('.nx-rep-link', { hasText: 'العملاء' }).first().click(); await sleep(1000); if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve('هاني'); };
+const goCust = async () => { await page.locator('.nx-rep-link', { hasText: 'العملاء' }).first().click(); await sleep(1000); if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve('هاني'); };
+const bal = id => ev(`return window.NovaCredit.createCreditLedger(localStorage,'nova.credit').balance(arg)`, id);
+const nColl = id => ev(`return window.NovaCredit.createCreditLedger(localStorage,'nova.credit').allMoves().filter(m=>m.type==='collection'&&m.customerId===arg).length`, id);
+const pg = () => ev('return document.body.dataset.activePage+"/"+(document.body.dataset.novaView||"")');
+const locked = () => ev('return document.documentElement.classList.contains("nx-locked")');
+const toastTxt = () => ev('const t=document.getElementById("nxAccToast"); return t? t.innerText.replace(/\\s+/g," ").trim(): null');
+const clickClose = async () => { await ev('const x=document.querySelector("#nxAccToast [data-acc-x]"); if(x) x.click(); return 1'); await sleep(200); };
+const typeCust = async q => { await page.locator('#novaFilter').click(); await page.keyboard.press('Control+A'); await page.keyboard.press('Delete'); if (q) await page.keyboard.type(q, { delay: 40 }); await sleep(700); };
+const shot = async n => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/r129-${n}-${W}.png` }); };
+
+const EMPTY = !!process.env.EMPTY, MIDP = !!process.env.MID;
+if (!EMPTY) await seedAll();
+const pressUndo = async st => { const b = st && (st.btn || st.r); if (b) await page.mouse.click(b[0] + b[2] / 2, b[1] + b[3] / 2); };
+const num = t => { const m = String(t || '').replace(/[٬,]/g, '').match(/-?\d+(?:\.\d+)?/g); return m ? m.map(Number) : []; };
+
+
+
+
+const RR = RCm;
+/* ---- helpers shared by the sections ---- */
+const COVER = `const clipOf=e=>{let r=e.getBoundingClientRect(),a=e.parentElement; let L=r.left,T=r.top,Rr=r.right,B=r.bottom; while(a&&a!==document.body){const cs=getComputedStyle(a); if(cs.overflowY!=='visible'||cs.overflowX!=='visible'){const q=a.getBoundingClientRect(); L=Math.max(L,q.left);T=Math.max(T,q.top);Rr=Math.min(Rr,q.right);B=Math.min(B,q.bottom)} a=a.parentElement} return (Rr>L&&B>T)?[L,T,Rr,B]:null};
+ const cover=()=>{const t=document.getElementById('nxAccToast'); if(!t) return {toast:null}; const tr=t.getBoundingClientRect(); const hits=[]; const pv=document.getElementById('novaPageView'); const pr=pv.getBoundingClientRect();
+  document.querySelectorAll('#novaPageView td,#novaPageView th,#novaPageView button,#novaPageView h2,#novaPageView .nsa-muted,#novaPageView strong,#novaPageView input').forEach(e=>{ if(!e.getClientRects().length) return; if(!(e.innerText||e.value||'').toString().trim()) return; const c=clipOf(e); if(!c) return; const x=Math.min(c[2],tr.right)-Math.max(c[0],tr.left), y=Math.min(c[3],tr.bottom)-Math.max(c[1],tr.top); if(x>1&&y>1) hits.push(e.tagName+':'+(e.innerText||e.value||'').toString().trim().slice(0,12)+'@y'+Math.round(c[1])); });
+  return {toast:[Math.round(tr.left),Math.round(tr.top),Math.round(tr.width),Math.round(tr.height)], pvBottom:Math.round(pr.bottom), n:hits.length, hits:hits.slice(0,5)}};`;
+const coverNow = () => ev(COVER + ' return cover()');
+const lastRowBox = sel => ev(RCm + `const rows=[...document.querySelectorAll(arg)].filter(r=>r.getClientRects().length); const l=rows[rows.length-1]; if(!l) return null; const bs=[...l.querySelectorAll('button')].filter(b=>b.getClientRects().length).map(b=>{const bb=R(b); const pts=[[bb[0]+8,bb[1]+8],[bb[0]+bb[2]-8,bb[1]+bb[3]-8],[bb[0]+bb[2]/2,bb[1]+bb[3]/2]]; const hit=pts.every(p=>{const el=document.elementFromPoint(p[0],p[1]); return el&&(el===b||b.contains(el))}); return {t:b.innerText.trim().slice(0,8),r:bb,hit,inView:bb[1]>=0&&bb[1]+bb[3]<=innerHeight}}); return {n:rows.length,row:R(l),bs}`, sel);
+const scrollAll1 = (where) => ev(`const pv=document.getElementById('novaPageView'); const inner=document.querySelector('.nova-tbl-scroll'); const w=arg; for(const e of [pv,inner]){ if(!e) continue; e.scrollTop = w==='end'?e.scrollHeight: w==='mid'?Math.round((e.scrollHeight-e.clientHeight)/2):0 } return 1`, where);
+const scrollAll = async (where) => { for (let i = 0; i < 4; i++) { await scrollAll1(where); await sleep(120); } };
+const undoBtn = () => ev(RCm + `const b=document.querySelector('#nxAccToast [data-acc-undo]'); if(!b) return null; const bb=R(b); const el=document.elementFromPoint(bb[0]+bb[2]/2,bb[1]+bb[3]/2); return {r:bb, hit: !!el&&(el===b||b.contains(el))}`);
+const descr = (sel) => ev(`const e=typeof arg==='string'?document.querySelector(arg):document.activeElement; return null`, sel);
+const DESC = `const D=e=>{ if(!e) return null; const tr=e.closest&&e.closest('tr'); const rs=tr&&tr.querySelector('[data-sid]'); return {tag:e.tagName, id:e.id||'', act:e.getAttribute('data-nsa-act')||'', sid:e.getAttribute('data-sid')||'', eid:e.getAttribute('data-eid')||'', det:e.getAttribute('data-cust-detail')||'', pay:e.getAttribute('data-pay-debt')||'', rsid: rs?rs.getAttribute('data-sid'):''} };`;
+const activeD = () => ev(DESC + ' return D(document.activeElement)');
+const loc2D = async (locator) => locator.evaluate(new Function('e', DESC + ' return D(e)'));
+const sameD = (a, b) => !!a && !!b && a.tag === b.tag && a.id === b.id && a.act === b.act && a.sid === b.sid && a.eid === b.eid && a.det === b.det && a.pay === b.pay && a.rsid === b.rsid;
+const goSec = async name => { await page.locator('.nx-item', { hasText: name }).first().click(); await sleep(900); };
+const toastNow = () => ev(`const t=document.getElementById('nxAccToast'); return t? t.innerText.replace(/\\s+/g,' ').trim():null`);
+const mkDraft = (id, amt, doc) => ev(`const S=window.NovaSupplierAccounts.createSupplierAccounts(localStorage,'nova.supplierAccounts',{categories:['rent','electricity','salaries','cleaning','transport','maintenance','other']}); S.addExpense({id:arg[0],amount:arg[1],category:'other',document:arg[2],createdBy:'u-r123',note:''}); return 1`, [id, amt, doc]);
+const reloadTo = async sect => { await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2600); await goAccounts(); if (sect) await goSec(sect); };
+const paidN = () => ev(`return window.novaExpenses.list().filter(x=>x.status==='paid').length`);
+const custCount = () => ev(`return window.NOVA_DEMO.customers.length`);
+
+
+/* ====================== helpers for R124 ====================== */
+const CLIP = `const clipOf=e=>{let r=e.getBoundingClientRect(),a=e.parentElement; let L=r.left,T=r.top,Rr=r.right,B=r.bottom; while(a&&a!==document.documentElement){const cs=getComputedStyle(a); if(cs.overflowY!=='visible'||cs.overflowX!=='visible'){const q=a.getBoundingClientRect(); L=Math.max(L,q.left);T=Math.max(T,q.top);Rr=Math.min(Rr,q.right);B=Math.min(B,q.bottom)} a=a.parentElement} return (Rr>L&&B>T)?[L,T,Rr,B]:null};`;
+const approveIf = async who => { if (await ev('return !!document.getElementById("novaSaleApproval")')) await approve(who || 'هاني'); };
+const delCust = async id => { await page.locator('[data-cust-detail="' + id + '"]').scrollIntoViewIfNeeded().catch(() => {}); await page.locator('[data-cust-detail="' + id + '"]').click(); await sleep(600); await page.locator('[data-cd-deldup]').click(); await sleep(450); await page.locator('[data-dd-yes]').click(); await sleep(800); };
+const activeSel = () => ev(`const e=document.activeElement; if(!e) return null; return {tag:e.tagName,id:e.id||'',det:e.getAttribute('data-cust-detail')||'',act:e.getAttribute('data-nsa-act')||'',eid:e.getAttribute('data-eid')||'',pay:e.getAttribute('data-pay-debt')||''}`);
+const chipBox = () => ev(RCm + `const c=document.getElementById('nxScopeChip'); const s=document.getElementById('nxBuild'); return {chip:R(c), chipClip:c? c.scrollWidth>c.clientWidth+1:null, text:c?c.innerText.replace(/\\s+/g,' ').trim():'', stamp:R(s), stampVis:s?getComputedStyle(s).visibility:null}`);
+const wholeRows = (sc) => ev(`const sc=document.querySelector(arg); if(!sc) return null; const q=sc.getBoundingClientRect(); const th=sc.querySelector('thead'); const top=th?th.getBoundingClientRect().bottom:q.top; const rows=[...sc.querySelectorAll('tbody tr')].map(r=>r.getBoundingClientRect()).filter(r=>r.bottom>top+1&&r.top<q.bottom-1); const cut=rows.filter(r=>r.top<top-1||r.bottom>q.bottom+1); return {vis:rows.length, cut:cut.length, last:rows.length?[Math.round(rows[rows.length-1].top),Math.round(rows[rows.length-1].bottom)]:null, scBottom:Math.round(q.bottom)}`, sc);
+const CHROME_TH = `const sc=document.querySelector('.nova-tbl-scroll'); const th=sc&&sc.querySelector('th'); const q=sc.getBoundingClientRect(); const top=th?th.getBoundingClientRect().bottom:q.top;`;
+const halfRows = () => ev(CHROME_TH + ` const rows=[...sc.querySelectorAll('tbody tr')].map(r=>({r:r.getBoundingClientRect(),id:(r.querySelector('[data-cust-detail]')||{}).getAttribute&&r.querySelector('[data-cust-detail]').getAttribute('data-cust-detail')})); const half=rows.filter(o=>(o.r.top<top-1&&o.r.bottom>top+1)||(o.r.top<q.bottom-1&&o.r.bottom>q.bottom+1)); const vis=rows.filter(o=>o.r.bottom>top+1&&o.r.top<q.bottom-1); return {half:half.length, vis:vis.length, st:Math.round(sc.scrollTop), max:Math.round(sc.scrollHeight-sc.clientHeight), top:Math.round(top), bot:Math.round(q.bottom), ids:vis.map(o=>o.id)}`);
+const rowsView = () => ev(CHROME_TH + ` const rows=[...sc.querySelectorAll('tbody tr')].map(r=>{const b=r.querySelector('[data-cust-detail]'); return {id:b&&b.getAttribute('data-cust-detail'), y:Math.round(r.getBoundingClientRect().top), vis:r.getBoundingClientRect().bottom>top-1&&r.getBoundingClientRect().top<q.bottom+1}}); return {st:Math.round(sc.scrollTop), max:Math.round(sc.scrollHeight-sc.clientHeight), rows}`);
+
+const GLUE = /[\u0621-\u064A][0-9A-Za-z]|[0-9A-Za-z\)][\u0621-\u064A]|\)\s+\./;
+const DESTR = `const D=e=>!!e&&e.matches&&e.matches('[data-nsa-act="cancelexp"],[data-nsa-act="del"],[data-nsa-act="reject"],[data-cust-del],[data-cd-deldup],[data-dd-yes],[data-nsa-cancel-yes]');`;
+const actNow = () => ev(DESTR + ` const e=document.activeElement; if(!e) return null; return {tag:e.tagName, txt:(e.innerText||'').trim().slice(0,24), undo:e.hasAttribute('data-acc-undo'), act:e.getAttribute('data-nsa-act')||'', eid:e.getAttribute('data-eid')||'', det:e.getAttribute('data-cust-detail')||'', destructive:D(e), heading:/^H\\d$/.test(e.tagName), body:e===document.body}`);
+const expRows = () => ev(`return [...document.querySelectorAll('#novaPageView .nsa-table-wrap tbody tr')].map(r=>({doc:(r.querySelector('td:nth-child(3)')||{}).innerText||'', st:(r.querySelector('.nsa-badge')||{}).innerText||'', h:Math.round(r.getBoundingClientRect().height)}))`);
+const S_API = `const S=window.NovaSupplierAccounts.createSupplierAccounts(localStorage,'nova.supplierAccounts',{categories:['rent','electricity','salaries','cleaning','transport','maintenance','other']});`;
+
+
+const stNow = () => ev(`const pv=document.getElementById('novaPageView'); const sc=document.querySelector('.nova-tbl-scroll'); const f=document.getElementById('novaFilter'); return {ap:document.body.dataset.activePage, hash:location.hash, nav:[...document.querySelectorAll('[data-page].active,[data-page][aria-selected=true],[data-page][aria-current]')].map(e=>(e.getAttribute('data-page')||'')).join('|'), rsec:pv?(pv.getAttribute('data-rsec')||''):'', q:f?f.value:null, sc:sc?Math.round(sc.scrollTop):null}`);
+const sameSt = (a, b) => a.ap === b.ap && a.hash === b.hash && a.nav === b.nav && a.rsec === b.rsec && a.q === b.q && (a.sc == null || Math.abs(a.sc - b.sc) <= 2);
+const DLG = '#novaDelDup,#novaCustDetail,#novaPayDebt,#novaCustAddDlg,#novaCustImpModal,#novaImportModal,#novaSupplierAccountsDialogHost .nsa-dialog,dialog[open],.rep-per-pop:not([hidden])';
+const focOn = sel => ev(`const e=document.activeElement; return !!e&&!!e.matches&&e.matches(arg)`, sel);
+
+/* ---------- pixel helper: colours of a screenshot band, read back in the page ---------- */
+const bandCols = async clip => { const buf = await page.screenshot({ clip }); return page.evaluate(async b64 => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, m = {}; for (let i = 0; i < d.length; i += 4) { const k = d[i] + ',' + d[i + 1] + ',' + d[i + 2]; m[k] = (m[k] || 0) + 1; } return m; }, buf.toString('base64')); };
+const parseRgb = s => (String(s).match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number);
+const near = (a, b, t = 6) => a.length === 3 && b.length === 3 && Math.max(...a.map((v, i) => Math.abs(v - b[i]))) <= t;
+const ghostScan = async () => {
+  const g = await ev(`const sc=document.querySelector('.nova-tbl-scroll'); if(!sc) return null; const th=sc.querySelector('thead th'); if(!th) return null; const q=sc.getBoundingClientRect(); const pn=sc.closest('.nova-panel')||sc; return {x:Math.round(q.left+24), w:Math.round(q.width-48), y:Math.round(q.top), thTop:Math.round(th.getBoundingClientRect().top*10)/10, bg:getComputedStyle(th).backgroundColor, pan:getComputedStyle(pn).borderTopColor, dupR:(()=>{const o=document.querySelector('.nova-dup-in.open'); if(!o) return null; const r=o.getBoundingClientRect(); return [Math.round(r.left+10),Math.round(r.top+8)]})(), vis:q.top>=0&&q.top+6<=innerHeight}`);
+  if (!g || !g.vis) return null;
+  const cols = await bandCols({ x: g.x, y: g.y, width: g.w, height: 6 }); const bg = parseRgb(g.bg), pan = parseRgb(g.pan); let dup = [-99, -99, -99]; if (g.dupR) { const c1 = await bandCols({ x: g.dupR[0], y: g.dupR[1], width: 1, height: 1 }); dup = Object.keys(c1)[0].split(',').map(Number); } let bad = 0, total = 0; const odd = [];
+  for (const k of Object.keys(cols)) { total += cols[k]; const c = k.split(',').map(Number); if (!near(c, bg) && !near(c, pan) && !near(c, dup)) { bad += cols[k]; odd.push(k + 'x' + cols[k]); } }
+  return { bad, total, thTop: g.thTop, bg: g.bg, odd: odd.slice(0, 4) };
+};
+const wheelTo = async (dy, n) => { for (let i = 0; i < n; i++) { await page.mouse.wheel(0, dy); await sleep(25); } };
+const dupSeed = () => ev(`const a=JSON.parse(localStorage.getItem('nova-rx-demo-customers-v1')||'[]'); if(!a.some(x=>x.id==='DEMO-p1')) a.push({id:'DEMO-p1',name:'عميل تجريبي',phone:'1077776666',tier:'جديد',points:0,visits:0,pastInvoices:[]},{id:'DEMO-p2',name:'عميلة تجريبية',phone:'01077776666',tier:'جديد',points:0,visits:0,pastInvoices:[]}); localStorage.setItem('nova-rx-demo-customers-v1',JSON.stringify(a)); return 1`);
+const posN = () => ev(RCm + `const g=s=>{const e=document.querySelector(s); return e?R(e):null}; const th=document.querySelector('.nova-tbl-scroll th'); return {scroller:g('.nova-tbl-scroll'), th:th?R(th):null, search:g('#novaFilter'), add:g('#novaCustAdd'), chips:g('#novaCustChips')}`);
+const diffN = (a, b) => { const out = []; for (const k of Object.keys(a)) { if (!a[k] || !b[k]) continue; const d = Math.max(...a[k].map((v, i) => Math.abs(v - b[k][i]))); if (d > 2) out.push(k + ':' + d); } return out; };
+const diffV = (a, b) => { const o = Object.assign({}, a, b); const fx = x => { const r = Object.assign({}, x); if (r.th) r.th = [0, r.th[1], 0, r.th[3]]; return r; }; return diffN(fx(a), fx(b)); }; /* a table whose rows change (a search) may re-flow its columns sideways; what must not move is every vertical position and every other control */
+
+/* ====================== ITEM 1: no ghost row above the customers header ====================== */
+
+/* ====================== R129 seed: real-shaped sales (points, payment methods) + a test customer + a duplicate ====================== */
+const seedSales = () => ev(`
+  const S = window.novaSales, now = Date.now(); const sm = now - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime(); const tAgo = a => Math.min(a, Math.max(60e3, sm * 0.9 * (a / 18000e3))); const mk = (id, ago, total, o) => Object.assign({ id, number: id, at: new Date(now - ago - ${process.env.MID ? 2 * 86400e3 : 0}).toISOString(), status: 'final', payment: 'cash', tenders: [{ method: 'cash', amount: total }], customer: '', phone: '', credit: 0, collected: total, lines: [{ name: 'صنف ' + id, barcode: '99000' + id.length, qty: 1, price: total, lots: [{ qty: 1, cost: total * 0.7 }] }], total, subtotal: total }, o || {});
+  const list = [
+    mk('R9-1', tAgo(3600e3), 120, { customerId: 'DEMO-a3', customer: 'علي سعيد', phone: '01011112222', pointsEarned: 12 }),
+    mk('R9-2', tAgo(7200e3), 300, { customerId: 'DEMO-a3', customer: 'علي سعيد', phone: '01011112222', pointsEarned: 30, payment: 'card', tenders: [{ method: 'card', amount: 300 }] }),
+    mk('R9-3', tAgo(10800e3), 80, { payment: 'wallet', tenders: [{ method: 'wallet', amount: 80, ref: 'W1' }] }),
+    mk('R9-4', tAgo(14400e3), 150, { payment: 'instapay', tenders: [{ method: 'instapay', amount: 150, ref: 'I1' }] }),
+    mk('R9-5', tAgo(18000e3), 200, { payment: 'mixed', tenders: [{ method: 'cash', amount: 100 }, { method: 'card', amount: 100 }] }),
+    mk('R9-6', 86400e3 + 3600e3, 400, { customerId: 'DEMO-a4', customer: 'سلمى كمال', phone: '01233334444', pointsEarned: 40 }),
+    mk('R9-7', 90000e3, 60, { payment: 'credit', credit: 60, collected: 0, tenders: [], customerId: 'DEMO-a1', customer: 'محمد أحمد', phone: '+20 109 999 0001' }),
+  ];
+  list.forEach(s => S.add(s, { skipSync: true })); return S.list().length;`);
+const seedR129 = async () => {
+  await ev(`const cs = JSON.parse(localStorage.getItem('nova-rx-demo-customers-v1') || '[]'); cs.push({ id: 'DEMO-1700000000000-aa', name: 'عميل اختبار قديم', phone: '01550000001', tier: 'جديد', points: 0, visits: 0, pastInvoices: [] }, { id: 'DEMO-1700000000001-bb', name: 'عميل تجريبي تاني', phone: '01550000002', tier: 'جديد', points: 0, visits: 0, pastInvoices: [] }); localStorage.setItem('nova-rx-demo-customers-v1', JSON.stringify(cs)); const L = window.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); L.charge({ id: 'tst-1', customerId: 'DEMO-1700000000000-aa', amount: 33 }); L.charge({ id: 'tst-2', customerId: 'DEMO-1700000000001-bb', amount: 12 }); L.charge({ id: 'old-1', customerId: 'DEMO-a4', amount: 60, at: Date.now() - 45 * 864e5, due: Date.now() - 15 * 864e5 }); return 1`);
+  await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2200);
+  await seedSales(); await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit && window.novaCustMemory, null, { timeout: 30000 }); await sleep(2600); asks = 0;
+};
+
+if (MIDP) { await seedSales(); await page.reload(); await page.waitForFunction(() => window.novaPay && window.novaSales && window.NovaCredit, null, { timeout: 30000 }); await sleep(2600); asks = 0; }
+/* ====================== R129 sections ====================== */
+const okk = atk118;
+const txt = sel => ev(`const e=document.querySelector(arg); return e? e.innerText.replace(/\\s+/g,' ').trim():null`, sel);
+const rectOf = sel => ev(RCm + `const e=document.querySelector(arg); return e? R(e):null`, sel);
+const rerenderNow = () => ev(`window.dispatchEvent(new StorageEvent('storage',{key:'nova.credit'})); return 1`);
+const goInv = async () => { await goAccounts(); await page.locator('.nx-rep-link', { hasText: 'الفواتير' }).first().click(); await sleep(1100); await approveIf('هاني'); await sleep(700); };
+const mkSale = (id, o) => ev(`const now=Date.now(); const s=Object.assign({ id: arg.id, number: arg.id, at: new Date(arg.at||now).toISOString(), status:'final', payment:'cash', tenders:[{method:'cash',amount:arg.total}], customer:'', phone:'', credit:0, collected:arg.total, lines:[{name:'صنف '+arg.id, barcode:'9900099', qty:1, price:arg.total, lots:[{qty:1,cost:arg.total*0.7}]}], total:arg.total, subtotal:arg.total }, arg.o||{}); window.novaSales.add(s,{skipSync:true}); return 1`, { id, ...o });
+
+/* ====================== R131 sections ====================== */
+const RAWRE = '\\b(?:pay|rev|rcp|rcv|inv|co|ch|po|exp|sret|crd|mv)-[A-Za-z0-9]';
+const EXPECT_BUILD = process.env.EXPECT_BUILD || '';
+if (!EMPTY) { await seedAll(); await seedR129(); }
+
+/* ====================== R133 sections ====================== */
+const sessNow = () => ev(`const s=window.__nxK.sess(); return {open:!!s.open,left:s.left,scope:s.scope,ap:s.ap}`);
+const logRows = async () => { await page.locator('#nxActLogBtn').first().click(); await sleep(600); const r = await ev(`return [...document.querySelectorAll('#nxActLog tbody tr')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())`); await page.keyboard.press('Escape'); await sleep(300); return r; };
+const setToggle = async v => { await ev(v ? `localStorage.setItem('novaShowTestV1','1'); window.dispatchEvent(new StorageEvent('storage',{key:'novaShowTestV1'})); return 1` : `localStorage.removeItem('novaShowTestV1'); window.dispatchEvent(new StorageEvent('storage',{key:'novaShowTestV1'})); return 1`); await sleep(600); }; /* the shell clears the switch on every load, so it is set in the page, never across a reload */
+const supBal = () => ev(`const r=document.querySelector('tr[data-sup-row]'); const t=document.querySelector('[data-nsa-tot]'); return {name:r&&r.getAttribute('data-sup-name'), bal:r&&r.getAttribute('data-sup-bal'), tot:t&&t.innerText.replace(/\\s+/g,' ').trim(), rows:[...document.querySelectorAll('tr[data-sup-row]')].map(x=>x.getAttribute('data-sup-name')+':'+x.getAttribute('data-sup-bal')+(x.hasAttribute('data-sup-test')?':T':'')), chips:document.querySelectorAll('[data-nsa-tchip]').length}`);
+const custTot = () => ev(`const f=document.querySelector('[data-nx-follow] b'); const t=document.getElementById('novaDebtTotal'), c=document.getElementById('novaDebtorCount'); return {tot:t&&t.innerText.replace(/\\s+/g,' ').trim(), n:c&&c.innerText.trim(), follow:f&&f.innerText.trim(), testRows:document.querySelectorAll('tr[data-test]').length, chips:document.querySelectorAll('tr[data-test] .nx-tchip').length, chipTxt:(document.querySelector('tr[data-test] .nx-tchip')||{}).innerText||''}`);
+
+
+const CONTRAST = `
+ const parse=c=>{const m=c.match(/rgba?\\(([^)]+)\\)/); if(!m) return null; const p=m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}};
+ const over=(f,b)=>({r:f.r*f.a+b.r*(1-f.a),g:f.g*f.a+b.g*(1-f.a),b:f.b*f.a+b.b*(1-f.a),a:1});
+ const lum=c=>{const f=v=>{v/=255; return v<=0.03928? v/12.92: Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b)};
+ const bgOf=e=>{ const stack=[]; let unknown=false; for(let a=e;a;a=a.parentElement){ const cs=getComputedStyle(a); if(cs.backgroundImage&&cs.backgroundImage!=='none'&&!/^url/.test(cs.backgroundImage)){ unknown=true; } const c=parse(cs.backgroundColor); if(c&&c.a>0){ stack.push(c); if(c.a>=1) break; } } let b={r:255,g:255,b:255,a:1}; if(!stack.length||stack[stack.length-1].a<1){ b={r:255,g:255,b:255,a:1}; } for(let i=stack.length-1;i>=0;i--){ b=stack[i].a>=1?stack[i]:over(stack[i],b); } return {b,unknown}; };
+ const root=arg&&document.querySelector(arg)||document.body; const out=[]; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; const seen=new Set();
+ while(n=w.nextNode()){ const t=n.textContent.trim(); const e=n.parentElement; if(!t||!e||!/[\\u0600-\\u06FFA-Za-z0-9]/.test(t)) continue; if(!e.getClientRects().length) continue; const cs=getComputedStyle(e); if(cs.visibility==='hidden'||+cs.opacity===0) continue; const r=e.getBoundingClientRect(); if(r.width<2||r.height<2||r.bottom<0||r.top>innerHeight*3) continue;
+   const fg=parse(cs.color); if(!fg) continue; const {b,unknown}=bgOf(e); if(unknown) continue; const opa=(()=>{let o=1; for(let a=e;a;a=a.parentElement){o*=+getComputedStyle(a).opacity||1;} return o})(); const f=over({...fg,a:fg.a*opa},b); const L1=lum(f),L2=lum(b); const ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05); const px=parseFloat(cs.fontSize), bold=+cs.fontWeight>=700; const big=px>=24||(px>=18.66&&bold); const need=big?3:(window.__needN||4.5);
+   if(ratio<need){ const key=(e.className||e.tagName)+'|'+t.slice(0,20); if(seen.has(key)) continue; seen.add(key); out.push({t:t.slice(0,28), r:Math.round(ratio*100)/100, need, fg:cs.color, bg:'rgb('+Math.round(b.r)+','+Math.round(b.g)+','+Math.round(b.b)+')', cls:String(e.className||e.tagName).slice(0,30), op:Math.round(opa*100)/100, money:/\\d/.test(t)}); } }
+ return out;`;
+const scanC = async (sel, label) => { const o = await ev(CONTRAST, sel); M('contrast ' + label + ' (' + o.length + ' below the limit)', o.slice(0, 8)); return o; };
+
+const bkStat = () => ev(`const b=document.getElementById('nxAbStatus'); const bar=document.getElementById('nxAcctBar'); return {bar:b?b.innerText.replace(/\\s+/g,' ').trim():null, bk:bar?bar.getAttribute('data-bk'):null, rec:localStorage.getItem('nova-rx-last-backup-v1')}`);
+
+
+/* ====================== R138 sections (fan-boy 4 of 4, third pass): the log columns, half-empty cards, short lists, invoices, swaps, share row ====================== */
+const topOf = sel => ev(`const e=document.querySelector(arg); if(!e||!e.getClientRects().length) return null; const r=e.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]`, sel);
+const seedExp = () => ev(`const A=window.NovaSupplierAccounts.createSupplierAccounts(localStorage,'nova.supplierAccounts',{categories:['rent','utilities','salaries','cleaning','transport','maintenance','other']});
+  const mk=(id,amt,cat,doc,by)=>{ try{ A.addExpense({id,amount:amt,category:cat,document:doc,createdBy:by,note:''}); }catch(e){} };
+  mk('r138-e1',420,'rent','إيصال-1','u-a'); mk('r138-e2',130,'utilities','فاتورة-كهرباء-2026-12','u-a'); mk('r138-e3',75,'cleaning','إيصال-3','u-a'); mk('r138-e4',60,'cleaning','إيصال-4','u-a');
+  try{ A.rejectExpense('r138-e3','u-b','مرفوض لأن الإيصال غير واضح ومش مطابق للفئة المكتوبة — ارفع صورة أوضح وسجّله تاني'); }catch(e){}
+  try{ A.approveExpense('r138-e2','u-b'); }catch(e){}
+  return A.expenses().length`);
+const cs1 = (sel, props) => ev(`const e=document.querySelector(arg.s); if(!e) return null; const c=getComputedStyle(e); const o={}; arg.p.forEach(k=>o[k]=c[k]); const r=e.getBoundingClientRect(); o.w=Math.round(r.width); o.h=Math.round(r.height); return o`, { s: sel, p: props });
+const typeIn = async (sel, v) => { await page.locator(sel).first().fill(v); await sleep(700); };
+/* the largest empty rectangle of a card, as a share of the card: text, controls and bars count as content (padded 8px) */
+const EMPTYR = `
+ const vis=e=>{ if(!e||!e.getClientRects().length) return false; const cs=getComputedStyle(e); return cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0 };
+ const leaves=(root)=>{ const out=[]; const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT); let n; while(n=w.nextNode()){ if(!vis(n)) continue; const r=n.getBoundingClientRect(); if(r.width<2||r.height<2) continue; const tn=[...n.childNodes].filter(c=>c.nodeType===3&&c.textContent.trim()); const hasText=tn.length>0; if(hasText&&!/^(BUTTON|INPUT|SELECT|TEXTAREA)$/i.test(n.tagName)){ tn.forEach(t=>{ const rg=document.createRange(); rg.selectNodeContents(t); [...rg.getClientRects()].forEach(q=>{ if(q.width>=2&&q.height>=2) out.push(q); }); }); continue; } const isCtl=/^(BUTTON|INPUT|SELECT|TEXTAREA|IMG|CANVAS)$/i.test(n.tagName)||n.tagName==='svg'; const isBar=n.classList.contains('nx-mix')||n.classList.contains('nx-bar'); if(hasText||isCtl||isBar) out.push(r); } return out };
+ const emptyRect=(root)=>{ const c=root.getBoundingClientRect(), G=8, cols=Math.ceil(c.width/G), rows=Math.ceil(c.height/G); const L=leaves(root); const occ=[]; for(let y=0;y<rows;y++){ occ.push(new Array(cols).fill(0)); } L.forEach(r=>{ const x0=Math.max(0,Math.floor((r.left-8-c.left)/G)), x1=Math.min(cols-1,Math.floor((r.right+8-c.left)/G)), y0=Math.max(0,Math.floor((r.top-8-c.top)/G)), y1=Math.min(rows-1,Math.floor((r.bottom+8-c.top)/G)); for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) occ[y][x]=1; });
+   const h=new Array(cols).fill(0); let best=0, bw=0, bh=0; for(let y=0;y<rows;y++){ for(let x=0;x<cols;x++) h[x]=occ[y][x]?0:h[x]+1; const st=[]; for(let x=0;x<=cols;x++){ const cur=x===cols?0:h[x]; let start=x; while(st.length&&st[st.length-1][1]>=cur){ const [sx,sh]=st.pop(); const area=sh*(x-sx); if(area>best){ best=area; bw=(x-sx)*G; bh=sh*G; } start=sx; } st.push([start,cur]); } }
+   return {w:Math.round(c.width),h:Math.round(c.height),pct:Math.round(100*best/(cols*rows)), er:[bw,bh], n:L.length}; };`;
+const emptyOf = sel => ev(EMPTYR + `const e=document.querySelector(arg); return e&&vis(e)? emptyRect(e): null`, sel);
+const emptyAll = sel => ev(EMPTYR + `return [...document.querySelectorAll(arg)].filter(vis).map(e=>emptyRect(e))`, sel);
+const EMPTYPILL = `const bad=[]; for(const e of document.querySelectorAll('#novaPageView *')){ if(!e.getClientRects().length||e.closest('svg,.nx-mix,.nx-bar,.nx-ledger,.rep-bars,[aria-hidden=true],.nova-tbl-scroll,table,textarea,input,select,#nxActLog')) continue; if(e.children.length||e.textContent.trim()) continue; const cs=getComputedStyle(e); const r=e.getBoundingClientRect(); if(r.width<6||r.height<6) continue; const m=cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/); const a=m?(m[1].split(',').length>3?+m[1].split(',')[3]:1):0; if((a>0.3||(parseFloat(cs.borderTopWidth)>0&&cs.borderTopStyle!=='none'))&&cs.display!=='none') bad.push(e.tagName+'.'+String(e.className).slice(0,24)+' '+Math.round(r.width)+'x'+Math.round(r.height)); } return bad;`;
+
+/* ====================== R140 sections (fan-boy 4 of 4, fifth pass) ====================== */
+const GO = { 'الملخص': 'sum', 'المبيعات': 'sales', 'الربح والراكد': 'profit', 'قائمة الدخل': 'inc', 'الفلوس': 'money', 'المصروفات': 'exp', 'الموردين': 'sup', 'الاستلاف والتبديل': 'swap' };
+const ALLSEC = Object.keys(GO);
+const goSecP = async name => { await page.locator('#novaPageView .nx-rail .nx-item', { hasText: name }).first().click(); await sleep(1100); await approveIf('هاني'); await sleep(500); };
+const LIM = 25;
+const TXTR = `const leafRects=(root)=>{ const out=[]; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let t; while(t=w.nextNode()){ if(!t.nodeValue.trim()) continue; const e=t.parentElement; if(!e||!e.getClientRects().length||e.closest('svg')) continue; const cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.display==='none') continue; const rg=document.createRange(); rg.selectNodeContents(t); for(const q of rg.getClientRects()){ if(q.width<1||q.height<1) continue; out.push({el:e,t:t.nodeValue.trim().slice(0,22),l:q.left,t0:q.top,r:q.right,b:q.bottom}); } } return out; };
+ const inter=(a,b)=>Math.min(a.r,b.r)-Math.max(a.l,b.l)>3&&Math.min(a.b,b.b)-Math.max(a.t0,b.t0)>0.45*Math.min(a.b-a.t0,b.b-b.t0);`;
+const PAIR = `const pairGap=(card)=>{ const L=[]; const w=document.createTreeWalker(card,NodeFilter.SHOW_TEXT); let t; while(t=w.nextNode()){ if(!t.nodeValue.trim()) continue; const e=t.parentElement; if(!e||!e.getClientRects().length||e.closest('svg,.rep-share')) continue; const rg=document.createRange(); rg.selectNodeContents(t); const q=rg.getBoundingClientRect(); if(q.width<1) continue; L.push({t:t.nodeValue.trim(),q,fs:parseFloat(getComputedStyle(e).fontSize),num:/\\d/.test(t.nodeValue),chip:!!e.closest('.nova-kpi-delta')}); }
+ const nums=L.filter(x=>x.num).sort((a,b)=>b.fs-a.fs), names=L.filter(x=>!x.num&&x.t.length>1&&!x.chip); if(!nums.length||!names.length) return null; const n=nums[0].q, m=names[0].q;
+ const dx=Math.max(0,Math.max(n.left,m.left)-Math.min(n.right,m.right)), dy=Math.max(0,Math.max(n.top,m.top)-Math.min(n.bottom,m.bottom)); return {gap:Math.round(Math.hypot(dx,dy)),name:names[0].t.slice(0,18),num:nums[0].t.slice(0,16)}; };`;
+const pairs = (sel) => ev(PAIR + `const out=[]; for(const c of document.querySelectorAll(arg)){ if(!c.getClientRects().length) continue; const g=pairGap(c); if(g) out.push(g); } return out`, sel);
+const frameNow = () => ev(`const h=[...document.querySelectorAll('#novaPageView .nx-acct-title')].find(e=>e.getClientRects().length), sm=h&&h.querySelector('small'); const tab=document.querySelector('.nova-nav .nova-tab[data-page=reports]'), sale=document.querySelector('.nova-nav .nova-tab[data-page=sale]'); const items=[...document.querySelectorAll('#novaPageView .nx-rail .rep-secs .nx-item')].filter(e=>e.getClientRects().length).map(e=>e.textContent.trim()); const hr=h&&h.getBoundingClientRect(); const act=document.querySelector('#novaPageView .nx-rail .rep-secs .nx-item.active'); const m=document.getElementById('novaPageView'); return {ap:document.body.dataset.activePage, rsec:m&&m.dataset.rsec||'', h:h&&h.firstChild&&h.firstChild.textContent.trim(), sm:sm&&sm.textContent.trim(), h1:hr&&[Math.round(hr.left),Math.round(hr.top),Math.round(hr.width)], tabW:+getComputedStyle(tab).fontWeight, tabBg:getComputedStyle(tab).backgroundColor, saleBg:getComputedStyle(sale).backgroundColor, saleShadow:getComputedStyle(sale).boxShadow, frame:!!(m&&m.classList.contains('nx-frame')), items:items.length, act:act&&act.textContent.trim(), railW:Math.round((document.querySelector('#novaPageView .nx-rail')||{getBoundingClientRect(){return {width:0}}}).getBoundingClientRect().width)}`);
+const LUM = `const lum=s=>{const m=s.match(/[\\d.]+/g).map(Number); const f=v=>{v/=255; return v<=0.03928? v/12.92: Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])};
+ const crOf=e=>{ let bg='rgb(255, 255, 255)', a=e; while(a){ const b=getComputedStyle(a).backgroundColor; const m=b.match(/[\\d.]+/g); if(m&&(m.length===3||+m[3]>0.9)){bg=b;break;} a=a.parentElement;} const l1=lum(getComputedStyle(e).color), l2=lum(bg); return Math.round(100*(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05))/100; };`;
+
+/* ====================== R145 sections (fan-boy 4 of 4, tenth pass) ====================== */
+const MODE = MIDP ? 'mid profile (old sale, today empty)' : EMPTY ? 'empty profile' : 'seeded profile';
+const NAMES10 = ['الملخص', 'المبيعات', 'الربح والراكد', 'قائمة الدخل', 'الفلوس', 'المصروفات', 'الموردين', 'الاستلاف والتبديل', 'الفواتير والمرتجعات', 'العملاء والمديونيات'];
+const BAND = `const v=document.getElementById('novaPageView'); const bar=document.getElementById('nxEnd'); const barOn=bar&&bar.getClientRects().length; const vis=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity!=='0'; const leaves=[]; const tw=document.createTreeWalker(v,NodeFilter.SHOW_TEXT); let n; while(n=tw.nextNode()){ if(!n.textContent.trim()) continue; const e=n.parentElement; if(!e||e.closest('.nx-rail,#nxEnd,[hidden],script,style')||!vis(e)) continue; const r=document.createRange(); r.selectNodeContents(n); const q=r.getBoundingClientRect(); if(q.width>0&&q.height>0) leaves.push({t:q.top,b:q.bottom,l:q.left,r:q.right}); } v.querySelectorAll('input,button,textarea,select,svg,img,canvas,.rep-bars,.nx-emptytbl td').forEach(e=>{ if(e.closest('.nx-rail,#nxEnd')||!vis(e)) return; const q=e.getBoundingClientRect(); if(q.width>0&&q.height>0) leaves.push({t:q.top,b:q.bottom,l:q.left,r:q.right}); }); v.querySelectorAll('div,span,td,li,section,button,a,i,b').forEach(e=>{ if(e.closest('.nx-rail,#nxEnd')||!vis(e)||(e.id==='novaRepHours'&&!e.classList.contains('nx-h0'))||e.closest('#novaRepHours:not(.nx-h0)')) return; const q=e.getBoundingClientRect(); if(q.height<24||q.height>110||q.width<80) return; const cs=getComputedStyle(e); const bg=cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='rgb(255, 255, 255)'; const bd=parseFloat(cs.borderTopWidth)>0&&cs.borderTopStyle!=='none'; if(bg||bd) leaves.push({t:q.top,b:q.bottom,l:q.left,r:q.right}); }); /* a tile, strip or chip with its own fill or border is content, not empty space */ const lim=barOn?bar.getBoundingClientRect().top:v.getBoundingClientRect().bottom; const gapIn=(top,bot,arr)=>{ const a=arr.filter(x=>x.b>top&&x.t<bot&&x.t<bot).map(x=>[Math.max(top,x.t),Math.min(bot,x.b)]).sort((x,y)=>x[0]-y[0]); let cur=top,mx=0,at=top; if(!a.length) return {g:bot-top,at:top}; for(const [s,e] of a){ if(s-cur>mx){mx=s-cur;at=cur;} cur=Math.max(cur,e);} if(bot-cur>mx){mx=bot-cur;at=cur;} return {g:Math.round(mx),at:Math.round(at)}; }; const vr=v.getBoundingClientRect(); const top0=Math.min(...leaves.map(x=>x.t)); const scrolls=v.scrollHeight>v.clientHeight+2; const blocks=[...v.children].filter(k=>k!==bar&&!k.classList.contains('nx-rail')&&vis(k)&&!/^(absolute|fixed)$/.test(getComputedStyle(k).position)).map(k=>({r:k.getBoundingClientRect(),f:k.hasAttribute('data-nx-first')})).sort((a,b)=>a.r.top-b.r.top); let bg=0,topShift=0; for(let i=1;i<blocks.length;i++){ const g=blocks[i].r.top-blocks[i-1].r.bottom; if(blocks[i].f){ topShift=Math.max(topShift,g); continue; } bg=Math.max(bg,g); } const outer={g:Math.round(bg),at:0}; let worst={g:0,what:''}; v.querySelectorAll('section,div,form,article,table').forEach(c=>{ if(c.closest('.nx-rail,#nxEnd')||!vis(c)||(c.id==='novaRepHours'&&!c.classList.contains('nx-h0'))||c.closest('#novaRepHours:not(.nx-h0)')) return; const cs=getComputedStyle(c); const boxed=(parseFloat(cs.borderTopWidth)>0&&cs.borderTopStyle!=='none')||(cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='rgb(255, 255, 255)'); if(!boxed) return; const q=c.getBoundingClientRect(); if(q.height<90||q.width<160) return; const inside=leaves.filter(x=>x.l>=q.left-2&&x.r<=q.right+2&&x.t>=q.top-2&&x.b<=q.bottom+2); const r=gapIn(q.top+2,q.bottom-2,inside); if(r.g>worst.g) worst={g:r.g,what:(c.id||c.className||c.tagName).toString().slice(0,40)+' h'+Math.round(q.height)}; }); let kb=0; [...v.children].forEach(k=>{ if(k===bar||k.classList.contains('nx-rail')||!vis(k)) return; const cs=getComputedStyle(k); if(cs.position==='absolute'||cs.position==='fixed') return; kb=Math.max(kb,k.getBoundingClientRect().bottom); }); const tail=Math.round(lim-kb); return {scrolls, tail, outer:outer.g, top:Math.round(topShift), outerAt:outer.at, inner:worst.g, innerWhat:worst.what, lim:Math.round(lim)}`;
+
+const prep = async () => { await goAccounts(true); await approveIf('هاني'); if (!EMPTY && !MIDP) await seedExp(); };
+
+/* ---------- 1. no empty band >80px anywhere: between blocks (outer), inside boxes (inner), under the last block (tail) ---------- */
+await sec(1, 'bands', async () => {
+  await prep(); const bad = [];
+  for (const nm of NAMES10) {
+    await goSecP(nm); await sleep(700); const r = await ev(BAND); await shotN('r143-1-' + NAMES10.indexOf(nm) + (EMPTY ? 'e' : MIDP ? 'm' : 's'));
+    M('band ' + nm, `${r.scrolls ? 'scrolls' : 'fits'}; between blocks ${r.outer}px, above the blocks ${r.top}px, inside a box ${r.inner}px (${r.innerWhat}), under the last block ${r.scrolls ? 'n/a' : r.tail + 'px'}`);
+    if (r.outer > 32) bad.push(nm + ' outer ' + r.outer); if (r.inner > 32 && !/novaRepHours/.test(r.innerWhat)) bad.push(nm + ' inner ' + r.inner); /* novaRepHours = a bar chart's plot area (data, not filler) */
+    if (!r.scrolls && r.tail > r.top + 40) bad.push(nm + ' unbalanced: ' + r.top + 'px above, ' + r.tail + 'px below');
+  }
+  okk(1, `1.a ${W}×${H} (${MODE}): on all 10 sections no gap >32px between any two blocks and no empty band >32px inside any card (equal gaps ≤32px; what is left is shared above and below the blocks, never one big strip at the foot)${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+/* ---------- 2. empty invoices / customers: ONE strip ≤72 with its buttons beside the message, notes folded ≤72 ---------- */
+await sec(2, 'empty strip', async () => {
+  await prep();
+  for (const nm of ['الفواتير والمرتجعات', 'العملاء والمديونيات']) {
+    await goSecP(nm); await sleep(900); const inv = nm[0] === 'ا' && nm[2] === 'ف';
+    const r = await ev(`const v=document.getElementById('novaPageView'); const vis=e=>e&&e.getClientRects().length; const s=document.querySelector(${inv} ? '#novaInvRows td[colspan], .nova-empty-card' : '#novaCustEmpty'); const n=document.getElementById('novaShiftNotes'); const strip=vis(s)?s.getBoundingClientRect():null; const q=strip?[...s.querySelectorAll('button')].filter(vis).map(b=>({t:b.textContent.trim().slice(0,16),top:Math.round(b.getBoundingClientRect().top-strip.top),h:Math.round(b.getBoundingClientRect().height)})):[]; const rn=vis(n)?n.getBoundingClientRect():null; const f=n&&n.querySelector('.nsn-form'); return {rows:document.querySelectorAll('#novaInvRows tr').length, strip:strip?Math.round(strip.height):null, btns:q, notes:rn?Math.round(rn.height):null, formShown:!!(f&&vis(f)), addBtn:!!(n&&[...n.querySelectorAll('button')].some(b=>/إضافة ملاحظة/.test(b.textContent)&&vis(b)))}`);
+    M('empty ' + nm, r); await shotN('r143-2-' + (inv ? 'inv' : 'cust') + (EMPTY ? 'e' : MIDP ? 'm' : 's'));
+    const b = await ev(BAND);
+    if (r.strip !== null && (EMPTY || MIDP)) okk(2, `2.a ${W}×${H} (${MODE}): ${nm} — ONE strip ${r.strip}px (≤72) with ${r.btns.length} button(s) beside the message${inv ? ' incl. «بيع جديد»' : ''}; notes folded to ${r.notes}px (≤72) behind «+ إضافة ملاحظة»; gaps ${b.outer}px / under ${b.tail}px (≤80)`,
+      r.strip <= 72 && r.btns.length >= 1 && r.btns.every(x => x.top < 40) && (!inv || r.btns.some(x => /بيع جديد|ابدأ فاتورة|ابدأ بيع/.test(x.t))) && !r.formShown && r.addBtn && r.notes <= 72 && b.outer <= 32, JSON.stringify(r));
+    else okk(2, `2.b ${W}×${H} (${MODE}): ${nm} — has real data so no empty strip (${r.rows} rows); notes folded to ${r.notes}px (≤72) behind «+ إضافة ملاحظة»; the page has no gap >32px (${b.outer}px)`, (r.strip === null) && b.outer <= 32 && r.notes !== null && r.notes <= 72 && !r.formShown && r.addBtn);
+  }
+});
+
+/* ---------- 3. card heights: sales / money / summary cards hug their content; empty strips ≤72 ---------- */
+await sec(3, 'card heights', async () => {
+  await prep(); const bad = [];
+  const H3 = `return [...document.querySelectorAll('#novaPageView #nxMoneyPay, #novaPageView #nxMoneyDlv, #novaPageView #novaPayBreakdown, #novaPageView #novaKpiTotals, #novaPageView #novaTopSellers, #novaPageView #novaRetReasons, #novaPageView #novaKpiPeriod, #novaPageView .rep-mc, #novaPageView #novaExcelExport, #novaPageView .nx-cq')].filter(e=>e.getClientRects().length).map(e=>({id:e.id||e.className.toString().replace(/\\s+/g,'.').slice(0,22), h:Math.round(e.getBoundingClientRect().height), empty:!!e.querySelector('.nx-emp-act')}))`;
+  for (const nm of ['المبيعات', 'الفلوس', 'الملخص']) {
+    await goSecP(nm); await sleep(900); const L = await ev(H3); await shotN('r143-3-' + NAMES10.indexOf(nm) + (EMPTY ? 'e' : MIDP ? 'm' : 's'));
+    M('card heights ' + nm, L.map(x => x.id + '=' + x.h).join(', '));
+    L.forEach(x => { if (x.empty && x.h > 72) bad.push(nm + ' ' + x.id + ' empty strip ' + x.h); if (/rep-mc/.test(x.id) && x.h > (EMPTY || MIDP ? 176 : 216)) bad.push(nm + ' ' + x.id + ' ' + x.h); if (/novaPayBreakdown|novaKpiTotals|nxMoney/.test(x.id) && x.h > (EMPTY || MIDP ? 170 : 205)) bad.push(nm + ' ' + x.id + ' ' + x.h); });
+  }
+  okk(3, `3.a ${W}×${H} (${MODE}): payment-method / totals / الفلوس pay+delivery cards ≤170px (seeded ≤205), top الفلوس cards ≤176px (seeded ≤216), empty «الأكثر مبيعًا» / «أسباب المرتجعات» are strips ≤72px${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+/* ---------- 4. no clipped headings / labels; keep the hidden-tests line and the log rows ---------- */
+await sec(4, 'clipping', async () => {
+  await prep(); const bad = [];
+  for (const nm of NAMES10) {
+    await goSecP(nm); await sleep(600);
+    const c = await ev(`const out=[]; document.querySelectorAll('#novaPageView :is(h1,h2,h3,h4,span,b,strong,small,label,th,div,button,a)').forEach(e=>{ if(!e.getClientRects().length||e.closest('.nx-rail,#nxEnd,table')||e.children.length>3) return; const cs=getComputedStyle(e); const t=(e.textContent||'').trim(); if(!t||t.length<3) return; const clipH=(cs.overflow!=='visible'||cs.textOverflow==='ellipsis')&&e.scrollWidth>e.clientWidth+1; const clamp=cs.webkitLineClamp!=='none'&&e.scrollHeight>e.clientHeight+2; if(clipH||clamp) out.push(t.slice(0,30)); }); return out.slice(0,4)`);
+    if (c.length) bad.push(nm + ': ' + c.join(' | '));
+    if (nm === 'المبيعات') { const l = await ev(`const e=[...document.querySelectorAll('#novaPayBreakdown span')].find(x=>!x.children.length&&x.textContent.trim().startsWith('محفظة موبايل')); return e?{t:e.textContent, h:Math.round(e.getBoundingClientRect().height), clipped:getComputedStyle(e).textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1}:null`); M('wallet label', l); if (l && (l.clipped || /…/.test(l.t))) bad.push('wallet label ' + l.t); }
+  }
+  okk(4, `4.a ${W}×${H} (${MODE}): no heading / label in the 10 sections is cut with an ellipsis or a line clamp (wallet title shown whole)${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+  await goSecP('العملاء والمديونيات'); await sleep(800);
+  const t = await ev(`const s=[...document.querySelectorAll('#novaPageView .nx-tnote>span')].filter(e=>e.getClientRects().length)[0]; if(!s) return null; return {txt:s.textContent, clip:getComputedStyle(s).overflow!=='visible'&&(s.scrollWidth>s.clientWidth+1||s.scrollHeight>s.clientHeight+3), title:(s.parentElement.getAttribute('title')||'').length}`);
+  if (t) okk(4, `4.b ${W}×${H} (${MODE}): the hidden-tests line «${t.txt}» is whole and its tooltip carries the full sentence`, !t.clip && t.title > t.txt.length); else okk(4, `4.b ${W}×${H} (${MODE}): no test customers → no test line`, true);
+  await ev(`const k='nova-rx-activity-v1'; let a=[]; try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){} const kinds=['adj','recv','sale','open']; for(let i=0;i<16;i++) a.unshift({at:new Date(Date.now()-i*3600e3).toISOString(), by:'هاني', kind:kinds[i%4], ref:'حركة اختبار رقم '+(i+1)+' — صنف تجريبي'}); localStorage.setItem(k, JSON.stringify(a)); return 1`);
+  await goInv(); await sleep(700); await page.locator('#nxActLogBtn').first().click(); await sleep(1100);
+  const L = await ev(`const b=document.querySelector('#nxActLog .nx-al-body'); if(!b) return null; const bb=b.getBoundingClientRect(); const rows=[...b.querySelectorAll('tbody tr')].filter(r=>!r.hidden); let full=0, cut=0; rows.forEach(r=>{ const q=r.getBoundingClientRect(); if(q.top>=bb.top-1&&q.bottom<=bb.bottom+1) full++; else if(q.top<bb.bottom-1&&q.bottom>bb.top+1) cut++; }); return {rows:rows.length, full, cut, scroll:b.scrollHeight>b.clientHeight+2}`);
+  M('activity log window', L);
+  okk(4, `4.c ${W}×${H} (${MODE}): the log window shows ${L && L.full} whole rows and ${L && L.cut} cut rows (must be 0)`, !!L && L.cut === 0 && L.full >= Math.min(L.rows, 6));
+  await page.keyboard.press('Escape'); await sleep(400);
+});
+
+/* ---------- 5. every secondary text ≥13px with readable contrast (all 10 sections), plus the invoice row texts ---------- */
+await sec(5, 'small texts', async () => {
+  await prep(); const bad = [];
+  const SC = `const lum=c=>{const m=c.match(/[\\d.]+/g).map(Number); const f=x=>{x/=255; return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)}; return [.2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2]), m[3]===undefined?1:m[3]]}; const bgOf=e=>{ while(e){ const c=getComputedStyle(e).backgroundColor; const m=c.match(/[\\d.]+/g); if(m&&(m[3]===undefined||+m[3]>.5)) return c; e=e.parentElement;} return 'rgb(255,255,255)'}; const out=[], seen=new Set(); const w=document.createTreeWalker(document.getElementById('novaPageView'),NodeFilter.SHOW_TEXT); let n; while(n=w.nextNode()){ const t=n.textContent.trim(); if(!t) continue; const e=n.parentElement; if(!e||!e.getClientRects().length||e.closest('.nx-rail,#nxEnd,.nx-g')) continue; const q=e.getBoundingClientRect(); if(q.width<2||q.height<2) continue; const cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.opacity==='0') continue; const fs=parseFloat(cs.fontSize); const a=lum(cs.color)[0], b=lum(bgOf(e))[0]; const cr=(Math.max(a,b)+.05)/(Math.min(a,b)+.05); const big=fs>=24||(fs>=18.6&&+cs.fontWeight>=700); if(fs<13||cr<(big?3:4.5)){ const k=(e.className.toString().slice(0,18)||e.tagName)+'|'+fs+'|'+cr.toFixed(1); if(!seen.has(k)){ seen.add(k); out.push(k+'|'+t.slice(0,16)); } } } return out.slice(0,5)`;
+  for (const nm of NAMES10) { await goSecP(nm); await sleep(600); const c = await ev(SC); if (c.length) bad.push(nm + ': ' + c.join(' ; ')); }
+  okk(5, `5.a ${W}×${H} (${MODE}): all 10 sections — no visible text under 13px or under contrast 4.5:1 (3:1 for large text)${bad.length ? ' — ' + bad.join(' || ') : ''}`, bad.length === 0);
+  await goInv(); await sleep(700);
+  const rows = await ev(`const r=document.querySelector('#novaInvRows tr:not(:has(td[colspan]))'); if(!r) return null; const o=[]; r.querySelectorAll('td *,td').forEach(e=>{ if(e.children.length) return; const t=e.textContent.trim(); if(!t) return; o.push(t.slice(0,12)+':'+parseFloat(getComputedStyle(e).fontSize)); }); return o`);
+  if (rows) { M('invoice row texts', rows.join(' · ')); okk(5, `5.b ${W}×${H} (${MODE}): every text in an invoice row (cashier, date, amounts) is ≥13px`, rows.every(x => +x.split(':').pop() >= 13)); }
+  else okk(5, `5.b ${W}×${H} (${MODE}): no invoice rows on this profile`, true);
+  await goSecP('المصروفات'); await sleep(700);
+  const ex = await ev(`const q=(s)=>{ const e=document.querySelector(s); if(!e||!e.getClientRects().length) return null; return parseFloat(getComputedStyle(e).fontSize); }; return [q('#nxAbStatus'),q('#nxEnd span')]`);
+  okk(5, `5.c ${W}×${H} (${MODE}): regression — backup line and closing bar still ≥13px (${ex})`, ex.every(x => x === null || x >= 13));
+});
+
+/* ---------- 6. one button language: the empty-state buttons match the unified primary ---------- */
+await sec(6, 'buttons', async () => {
+  await prep(); const all = [];
+  const BT = `return [...document.querySelectorAll('#novaPageView .nx-emp-act .btn, #novaPageView .nx-emp-act button, #novaPageView td[colspan] button, #novaPageView .nova-empty-card button, #novaPageView #novaCustEmpty button, #novaPageView .nsa-empty button, #novaPageView [data-nx-q]')].filter(e=>e.getClientRects().length).map(e=>{ const c=getComputedStyle(e), q=e.getBoundingClientRect(); return {t:e.textContent.trim().slice(0,14), h:Math.round(q.height), r:parseFloat(c.borderTopLeftRadius), bg:c.backgroundColor}; })`;
+  for (const nm of ['المبيعات', 'المصروفات', 'الموردين', 'الفواتير والمرتجعات', 'العملاء والمديونيات']) { await goSecP(nm); await sleep(800); const b = await ev(BT); b.forEach(x => all.push(Object.assign({ nm }, x))); await shotN('r143-6-' + NAMES10.indexOf(nm) + (EMPTY ? 'e' : MIDP ? 'm' : 's')); }
+  M('empty-state / strip buttons', all.map(x => x.nm.slice(0, 8) + ':' + x.t + ' ' + x.h + 'px r' + x.r).join(' ; '));
+  const hs = [...new Set(all.map(x => x.h))], rs = [...new Set(all.map(x => x.r))], prim = all.filter(x => x.bg === 'rgb(21, 122, 61)');
+  okk(6, `6.a ${W}×${H} (${MODE}): ${all.length} empty-state/strip buttons — one corner radius (${rs.join('/')}px), heights ${hs.join('/')}px within 36–46, the green primary is the same size as the secondaries beside it`, all.length === 0 || (rs.length === 1 && rs[0] === 10 && all.every(x => x.h >= 36 && x.h <= 46) && prim.every(p => all.filter(x => x.nm === p.nm).every(x => Math.abs(x.h - p.h) <= 2))), JSON.stringify(all.slice(0, 8)));
+  const undo = await ev(`const u=document.getElementById('nxUndoBtn'); return u?{shown:u.getClientRects().length>0, disabled:u.disabled}:null`);
+  okk(6, `6.b ${W}×${H} (${MODE}): regression — with nothing to undo the undo button is not on the header (${JSON.stringify(undo)})`, !undo || !undo.disabled || !undo.shown);
+});
+
+/* ---------- 7. the last row / the «نسخة» button clear the chip + stamp strip at the end of the scroll ---------- */
+await sec(7, 'clearance', async () => {
+  await prep(); const bad = [];
+  const CL = `const v=document.getElementById('novaPageView'); v.scrollTop=1e7; window.scrollTo(0,1e7); await new Promise(r=>setTimeout(r,250)); const R=s=>{ const e=document.querySelector(s); if(!e||!e.getClientRects().length) return null; const q=e.getBoundingClientRect(); return {l:q.left,r:q.right,t:q.top,b:q.bottom}; }; const chip=R('#nxScopeChip'), st=R('#nxBuild'); const strip=Math.min(...[chip,st].filter(Boolean).map(x=>x.t)); let last=0, lastBtn=0, what=''; v.querySelectorAll('td,th,button,input,select,.nx-cq,.rep-card,.nova-panel,#nxEnd').forEach(e=>{ if(!e.getClientRects().length||e.closest('.nx-rail')) return; const q=e.getBoundingClientRect(); if(q.bottom>last&&q.bottom<=v.getBoundingClientRect().bottom+1){ last=q.bottom; what=e.tagName+'.'+(e.id||e.className.toString().slice(0,12)); } }); const rows=[...v.querySelectorAll('#novaInvRows tr')].filter(r=>r.getClientRects().length); const lr=rows.length?rows[rows.length-1].getBoundingClientRect().bottom:null; const copyBtn=rows.length?[...rows[rows.length-1].querySelectorAll('button')].map(b=>b.getBoundingClientRect().bottom).sort((a,b)=>b-a)[0]:null; return {strip:Math.round(strip), last:Math.round(last), what, lastRow:lr&&Math.round(lr), copyBtn:copyBtn&&Math.round(copyBtn), vh:innerHeight}`;
+  const evA = (body) => page.evaluate(`(async()=>{ ${body} })()`);
+  for (const nm of ['الفواتير والمرتجعات', 'العملاء والمديونيات', 'المبيعات', 'الموردين']) {
+    await goSecP(nm); await sleep(700); const r = await evA(CL); M('clearance ' + nm, r); await shotN('r143-7-' + NAMES10.indexOf(nm) + (EMPTY ? 'e' : MIDP ? 'm' : 's'));
+    if (r.lastRow !== null && r.lastRow > r.strip - 6) bad.push(nm + ': last row ' + r.lastRow + ' vs strip ' + r.strip);
+    if (r.copyBtn && r.copyBtn > r.strip - 6) bad.push(nm + ': copy button ' + r.copyBtn + ' vs strip ' + r.strip);
+    if (r.last > r.strip - 2 && !/nxEnd/.test(r.what)) bad.push(nm + ': ' + r.what + ' bottom ' + r.last + ' reaches the strip ' + r.strip);
+  }
+  okk(7, `7.a ${W}×${H} (${MODE}): at the end of the scroll the last row / «نسخة» button / last card stay ≥6px above the chip + stamp strip${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+
+
+/* ---------- 9. R144: الفلوس buttons inside their cards; companions hug content; expenses grid has no hole; margin label spaced ---------- */
+await sec(9, 'money + companions', async () => {
+  await prep(); const bad = []; const info = [];
+  await goSecP('الفلوس'); await sleep(900);
+  const mb = await ev(`const v=document.getElementById('novaPageView'); return {hs:v.scrollWidth-v.clientWidth, b:[...document.querySelectorAll('#novaRepMoney .rep-act-go')].filter(e=>e.getClientRects().length).map(b=>{const c=b.closest('.rep-mc').getBoundingClientRect(),r=b.getBoundingClientRect(); return {t:b.textContent.trim().slice(0,18), l:Math.round(r.left-c.left), rr:Math.round(c.right-r.right), clip:b.scrollWidth-b.clientWidth}})}`);
+  M('money buttons', mb);
+  if (mb.hs > 1 || !mb.b.length || mb.b.some(x => x.l < 0 || x.rr < 0 || x.clip > 1)) bad.push('money buttons ' + JSON.stringify(mb));
+  info.push(`money buttons: ${mb.b.map(x => x.t + ' (inside by ' + Math.min(x.l, x.rr) + 'px)').join(' / ')}, horizontal scroll ${mb.hs}px`);
+  await goSecP('الفواتير والمرتجعات'); await sleep(900);
+  const q = await ev(`const q=document.getElementById('nxCmpQuick'); const r=q&&q.getClientRects().length?q.getBoundingClientRect():null; return r?{h:Math.round(r.height), btns:[...q.querySelectorAll('button')].map(b=>Math.round(b.getBoundingClientRect().top-r.top))}:null`);
+  if (q) { info.push(`invoices «اختصارات» ${q.h}px`); if (q.h > 72 || q.btns.some(x => x > 30)) bad.push('quick ' + JSON.stringify(q)); }
+  if (EMPTY || MIDP) {
+    await goSecP('الربح والراكد'); await sleep(900);
+    const pe = await ev(`return [...document.querySelectorAll('#novaProfitSlow .nps-wrap.nx-emptytbl')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect(), t=e.querySelector('td'), b=e.querySelector('button'); const tr=t.getBoundingClientRect(), br=b?b.getBoundingClientRect():null; return {h:Math.round(r.height), btn:!!b, sameRow:!b||Math.abs((br.top+br.height/2)-(tr.top+tr.height/2))<20}})`);
+    info.push('profit empty tables ' + pe.map(x => x.h + 'px').join('/')); if (!pe.length || pe.some(x => x.h > 72 || !x.sameRow)) bad.push('profit ' + JSON.stringify(pe));
+    await goSecP('المصروفات'); await sleep(1000);
+    const ex = await ev(`const t=document.getElementById('nxExpTot'); const tr=t&&t.getClientRects().length?t.getBoundingClientRect():null; const g=document.querySelector('#nxCmpCats .nx-cats'); const cs=g?[...g.children].map(e=>e.getBoundingClientRect()):[]; const rows={}; cs.forEach(r=>{const k=Math.round(r.top/6); (rows[k]=rows[k]||[]).push(r)}); const gr=g?g.getBoundingClientRect():null; const fill=Object.values(rows).map(a=>Math.round(Math.max(...a.map(r=>r.right))-Math.min(...a.map(r=>r.left)))); return {tot:tr?Math.round(tr.height):null, gw:gr?Math.round(gr.width):0, rows:Object.keys(rows).length, fill}`);
+    info.push(`expenses totals strip ${ex.tot}px; category grid ${ex.rows} rows, widths ${ex.fill.join('/')} of ${ex.gw}`);
+    if (ex.tot !== null && ex.tot > 64) bad.push('exp total ' + ex.tot); if (!ex.rows || ex.fill.some(x => Math.abs(x - ex.gw) > 6)) bad.push('cat grid ' + JSON.stringify(ex));
+  }
+  const MGQ = `const o=[]; document.querySelectorAll('#novaPageView .nx-is span:has(i), #novaPageView .nova-kpi-delta:has(.nx-mg)').forEach(e=>{ if(!e.getClientRects().length) return; const i=e.querySelector('i'), b=e.querySelector('bdi'); if(!i||!b) return; const x=i.getBoundingClientRect(), y=b.getBoundingClientRect(); o.push(Math.round(Math.max(x.left-y.right, y.left-x.right))) }); return o`;
+  let mg = []; for (const nm of ['الملخص', 'قائمة الدخل']) { await goSecP(nm); await sleep(900); mg = mg.concat(await ev(MGQ)); }
+  info.push('«هامش» label↔value gap: ' + (mg.length ? mg.join('/') + 'px (summary + income)' : 'none shown')); if (mg.some(x => x < 6)) bad.push('margin gap ' + mg.join('/'));
+  okk(9, `9.a ${W}×${H} (${MODE}): ${info.join('; ')}${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+/* ---------- 10. R144: invoices scroll — title + search never overlap anything; the account toast sits above the closing bar and the stamp ---------- */
+await sec(10, 'scroll + toast', async () => {
+  await prep(); await goSecP('الفواتير والمرتجعات'); await sleep(900); const bad = []; const info = [];
+  for (const st of [0, 60, 120, 1e5]) {
+    await ev(`document.getElementById('novaPageView').scrollTop=${st}; return 1`); await sleep(250);
+    const r = await ev(`const v=document.getElementById('novaPageView'); const vr=v.getBoundingClientRect(); const s=document.getElementById('novaInvoiceSearch'); const sr=s&&s.getBoundingClientRect(); const t=document.querySelector('.nx-acct-title'); const tr=t&&t.getBoundingClientRect(); const probe=[]; if(sr){ for(const y of [sr.top+4, sr.top+sr.height/2, sr.bottom-4]) { const e=document.elementFromPoint(sr.left+sr.width/2, y); probe.push(!!e&&(s.contains(e)||e===s)); } } return {st:v.scrollTop, top:sr?Math.round(sr.top-vr.top):null, titleInside:tr?Math.round(tr.top-sr.top):null, onTop:probe.every(Boolean), h:sr?Math.round(sr.height):null}`);
+    info.push(`scroll ${r.st}: header top ${r.top}px, on top ${r.onTop}`);
+    if (r.top === null || Math.abs(r.top) > 1 || !r.onTop) bad.push('scroll ' + st + ' ' + JSON.stringify(r));
+  }
+  await ev(`document.getElementById('novaPageView').scrollTop=0; return 1`);
+  for (const nm of ['الفواتير والمرتجعات', 'العملاء والمديونيات', 'المصروفات']) {
+    await goSecP(nm); await sleep(800);
+    const r = await ev(`const old=document.getElementById('nxAccToast'); if(old) old.remove(); const t=document.createElement('div'); t.id='nxAccToast'; t.innerHTML='<span class="nx-at-t">ما تقدرش تعتمد لنفسك — محتاج اعتماد من مدير تاني</span>'; document.body.appendChild(t); const tr=t.getBoundingClientRect(); const b=document.getElementById('nxEnd'); const br=b&&b.getClientRects().length?b.getBoundingClientRect():null; const stamp=document.getElementById('nxBuild')||document.querySelector('[id*=Build],[class*=build-stamp]'); const sr=stamp&&stamp.getClientRects().length?stamp.getBoundingClientRect():null; const stampTop=sr?sr.top:innerHeight-40; const out={toastBottom:Math.round(tr.bottom), barTop:br?Math.round(br.top):null, stampTop:Math.round(stampTop)}; t.remove(); return out`);
+    const gap = Math.min(r.barTop === null ? 1e9 : r.barTop - r.toastBottom, r.stampTop - r.toastBottom);
+    info.push(`${nm}: toast ends ${r.toastBottom}, closing bar ${r.barTop === null ? 'hidden' : r.barTop}, stamp ${r.stampTop} → clear by ${gap}px`);
+    if (gap < 32) bad.push(nm + ' ' + JSON.stringify(r));
+  }
+  okk(10, `10.a ${W}×${H} (${MODE}): invoices title + search stay pinned and on top at every scroll position; toast stays ≥32px clear of the closing bar and the stamp — ${info.join('; ')}${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+
+/* ---------- 12. R145: ONE closing bar (chip + stamp + screen note on one baseline, readable), compact rail, no clipping on first entry, settings joined to the top buttons ---------- */
+await sec(12, 'bar + rail + nav', async () => {
+  await prep(); const bad = [], info = [];
+  const CHK = `const vis=e=>e&&e.getClientRects().length; const chip=document.getElementById('nxScopeChip'), st=document.getElementById('nxBuild'), bar=document.getElementById('nxEnd'); const R=e=>e&&e.getBoundingClientRect(); const c=R(chip), s=R(st), b=R(bar); const fs=e=>parseFloat(getComputedStyle(e).fontSize); const spans=bar?[...bar.querySelectorAll('span')].filter(vis).map(x=>R(x)):[]; const sl=spans.length?Math.min(...spans.map(x=>x.left)):null; const rail=document.querySelector('#novaPageView>.nx-rail'); const seq=[...rail.querySelectorAll('.rep-secs>.nx-item,.rep-secs>.rep-grp')].filter(vis); let worstPitch=0; for(let i=1;i<seq.length;i++){ if(seq[i].classList.contains('rep-grp')||seq[i-1].classList.contains('rep-grp')) continue; const d=Math.round(R(seq[i]).top-R(seq[i-1]).top); worstPitch=Math.max(worstPitch,d); } const btns=[...rail.querySelectorAll('.nx-acts button, .nx-acts .btn')].filter(vis); const lastB=btns.length?Math.max(...btns.map(x=>R(x).bottom)):0; const rr=R(rail); const clipped=btns.some(x=>R(x).bottom>rr.bottom+1||R(x).bottom>innerHeight)||[...rail.querySelectorAll('.nx-item')].filter(vis).some(x=>R(x).bottom>innerHeight); const gear=document.querySelector('.nova-nav .nova-tab-gear'), wa=document.getElementById('novaWaBtn'); const g=R(gear), w=R(wa); const pill=document.querySelector('.nova-nav .nova-tab.active'); return { chip:c&&[Math.round(c.left),Math.round(c.right),Math.round(c.top),Math.round(c.bottom)], stamp:s&&[Math.round(s.left),Math.round(s.right),Math.round(s.top),Math.round(s.bottom)], bar:b&&[Math.round(b.left),Math.round(b.right),Math.round(b.top),Math.round(b.bottom)], textLeft:sl&&Math.round(sl), chipFs:chip?fs(chip):0, stampFs:st?fs(st):0, barFs:bar?fs(bar.querySelector('span')):0, pitch:worstPitch, lastBottom:Math.round(lastB), clipped, ih:innerHeight, gearGap:g&&w?Math.round(Math.abs(g.right-w.left)):null, gearBg:gear?getComputedStyle(gear).backgroundColor:null, waBg:wa?getComputedStyle(wa).backgroundColor:null, gearH:g&&Math.round(g.height), waH:w&&Math.round(w.height) }`;
+  const stages = [['first entry (الفلوس)', null], ['الفواتير والمرتجعات', 'الفواتير والمرتجعات'], ['العملاء والمديونيات', 'العملاء والمديونيات'], ['back to الفلوس', 'الفلوس']];
+  for (const [lab, nm] of stages) {
+    if (nm) { await goSecP(nm); await sleep(1100); } else { await goSecP('الفلوس'); await sleep(1200); }
+    const r = await ev(CHK); await shotN('r145-12-' + lab.length + (EMPTY ? 'e' : MIDP ? 'm' : 's'));
+    info.push(`${lab}: pitch ${r.pitch}px, last rail button ends ${r.lastBottom}/${r.ih}, bar ${JSON.stringify(r.bar)}, chip ${JSON.stringify(r.chip)}, stamp ${JSON.stringify(r.stamp)}, fonts chip ${r.chipFs} stamp ${r.stampFs} bar ${r.barFs}`);
+    if (!r.bar || !r.chip || !r.stamp) { bad.push(lab + ' missing ' + JSON.stringify(r)); continue; }
+    if (r.pitch > 48) bad.push(lab + ' rail pitch ' + r.pitch);
+    if (r.clipped || r.lastBottom > r.ih - 12) bad.push(lab + ' rail clipped / touching the edge ' + r.lastBottom + '/' + r.ih);
+    const inBar = (x) => x[2] >= r.bar[2] - 2 && x[3] <= r.bar[3] + 2 && x[0] >= r.bar[0] - 2 && x[1] <= r.bar[1] + 2;
+    if (!inBar(r.chip) || !inBar(r.stamp)) bad.push(lab + ' chip/stamp outside the one bar ' + JSON.stringify([r.chip, r.stamp, r.bar]));
+    if (!(r.chip[1] + 8 <= r.stamp[0]) || (r.textLeft !== null && !(r.stamp[1] + 8 <= r.textLeft))) bad.push(lab + ' overlap chip/stamp/text ' + JSON.stringify([r.chip, r.stamp, r.textLeft]));
+    if (r.chipFs < 13 || r.stampFs < 13 || r.barFs < 13) bad.push(lab + ' font <13: ' + [r.chipFs, r.stampFs, r.barFs]);
+    if (r.bar[3] > r.ih - 8) bad.push(lab + ' bar has no safe padding at the bottom ' + r.bar[3] + '/' + r.ih);
+    if (r.gearGap === null || r.gearGap > 2 || r.gearBg !== r.waBg || r.gearH !== r.waH) bad.push(lab + ' settings not joined to the top buttons ' + JSON.stringify([r.gearGap, r.gearBg, r.waBg, r.gearH, r.waH]));
+  }
+  okk(12, `12.a ${W}×${H} (${MODE}): ONE closing bar holds the approval chip, the build stamp and the screen note (same row, fonts ≥13px, ≥8px from the screen edge, nothing overlapping); the rail runs at ≤48px pitch with its buttons ≥12px from the edge and never clipped (first entry and after switching); «إعدادات» is joined to the top buttons — ${info.join(' | ')}${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+/* ---------- 13. R145: the folded notes strip is there on EVERY visit to customers / invoices — no disappearing, no layout jump ---------- */
+await sec(13, 'notes stable', async () => {
+  await prep(); const bad = [], info = []; const seen = { c: [], i: [] };
+  const NOTE = `const n=document.getElementById('novaShiftNotes'); if(!n||!n.getClientRects().length) return null; const r=n.getBoundingClientRect(); return {h:Math.round(r.height), y:Math.round(r.top), folded:n.classList.contains('nx-nc'), btn:!!n.querySelector('.nx-nc-btn')}`;
+  for (let k = 0; k < 4; k++) {
+    for (const [key, nm] of [['c', 'العملاء والمديونيات'], ['i', 'الفواتير والمرتجعات']]) {
+      await goSecP(nm); await sleep(350); const a = await ev(NOTE); await sleep(1200); const b = await ev(NOTE);
+      seen[key].push([a, b]);
+      if (!a || !b) { bad.push(`${nm} visit ${k + 1}: notes ${!a ? 'missing at 350ms' : ''}${!b ? ' missing at 1.5s' : ''}`); continue; }
+      if (b.h > 72 || !b.folded || !b.btn) bad.push(`${nm} visit ${k + 1}: not folded (${b.h}px)`);
+      if (Math.abs(a.y - b.y) > 2) bad.push(`${nm} visit ${k + 1}: jumped ${a.y}→${b.y}`);
+    }
+    await goSecP('الفلوس'); await sleep(500);
+  }
+  for (const key of ['c', 'i']) { const ys = seen[key].map(x => x[1] && x[1].y).filter(Boolean); if (ys.length && Math.max(...ys) - Math.min(...ys) > 2) bad.push(key + ' y differs between visits ' + ys.join(',')); info.push(key === 'c' ? 'customers y ' + ys.join('/') : 'invoices y ' + ys.join('/')); }
+  okk(13, `13.a ${W}×${H} (${MODE}): the folded notes strip (66px) is present on all 4 visits to customers and invoices, at 0.35s and at 1.5s, with the same position every time (no jump) — ${info.join('; ')}${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+/* ---------- 14. R145: customers — compact rows, touch targets, balanced search row, 50-row cap with «show more» (seeded only) ---------- */
+await sec(14, 'customers table', async () => {
+  await prep(); await goSecP('العملاء والمديونيات'); await sleep(1800); const bad = [];
+  const r = await ev(`const vis=e=>e&&e.getClientRects().length; const rows=[...document.querySelectorAll('#novaRows tr[data-cust-row]')]; const hs=rows.slice(0,8).map(x=>Math.round(x.getBoundingClientRect().height)); const dup=document.getElementById('novaDupBanner'); const db=dup?[...dup.querySelectorAll('button')].filter(vis).map(b=>{const q=b.getBoundingClientRect(); return [Math.round(q.width),Math.round(q.height)]}):[]; const acts=[...document.querySelectorAll('#novaRows td.nova-cust-acts .btn')].filter(vis).slice(0,9).map(b=>Math.round(b.getBoundingClientRect().height)); const hd=document.querySelector('.nova-page-header'); const t=hd&&hd.querySelector('h1'), s=hd&&hd.querySelector('.nova-search-wrap'); const tr=t&&t.getBoundingClientRect(), sr=s&&s.getBoundingClientRect(); const more=document.querySelector('.nx-more-row'); return {rows:rows.length, hs, dupBtns:db, acts, searchW:sr&&Math.round(sr.width), searchGap:sr&&tr?Math.round(tr.left-sr.right):null, moreRow:!!more, all:(window.__nxCA||[]).length, complete:document.getElementById('novaRows')&&document.getElementById('novaRows').getAttribute('data-rows-complete')}`);
+  M('customers table', JSON.stringify(r));
+  if (EMPTY || MIDP) { okk(14, `14.a ${W}×${H} (${MODE}): no customers on this profile — the table checks run on the seeded profile`, true); return; }
+  if (!r.rows) bad.push('no rows');
+  if (r.hs.length && Math.max(...r.hs) > 66) bad.push('row height ' + Math.max(...r.hs));
+  if (r.dupBtns.some(b => b[0] < 44 || b[1] < 44)) bad.push('warning-strip buttons ' + JSON.stringify(r.dupBtns));
+  if (r.acts.some(h => h < 44)) bad.push('row buttons ' + r.acts);
+  if (r.searchW < 420 || r.searchGap > 80) bad.push('search row unbalanced ' + r.searchW + ' / ' + r.searchGap);
+  if (r.rows > 50 || (r.all > 50 && !r.moreRow) || (r.all <= 50 && r.moreRow)) bad.push('cap ' + JSON.stringify([r.rows, r.all, r.moreRow]));
+  okk(14, `14.a ${W}×${H} (${MODE}): customer rows ${Math.max(...r.hs)}px at most (≤66, was ~89); warning-strip buttons ≥44px (${r.dupBtns.map(b => b.join('×')).join(', ')}); row buttons ≥44px; search box ${r.searchW}px wide, ${r.searchGap}px from the title; ${r.rows} of ${r.all} customers drawn${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+/* ---------- 15. R145: a big customer list — only 50 rows are drawn, «show more» adds 50, search / filters / totals use ALL customers ---------- */
+await sec(15, 'customers cap', async () => {
+  if (EMPTY || MIDP) { okk(15, `15.a ${W}×${H} (${MODE}): checked on the seeded profile`, true); return; }
+  await prep(); const bad = []; const info = [];
+  await ev(`const L=window.NOVA_DEMO.customers; window.__bulkN=L.length; for(let i=0;i<90;i++){ L.push({id:'BULK-'+i,name:'عميل تجريبي '+i,phone:'0100000'+String(1000+i),tier:'جديد',points:0,visits:0,pastInvoices:[]}); } return L.length`);
+  await goSecP('الفلوس'); await sleep(500); await goSecP('العملاء والمديونيات'); await sleep(2200);
+  const S1 = `const tb=document.getElementById('novaRows'); const more=tb&&tb.querySelector('.nx-more-row'); const bt=more&&more.querySelector('.nx-more-btn'); const kp=[...document.querySelectorAll('#novaPageView .nova-kpi')].map(k=>k.textContent.replace(/\\s+/g,' ').trim().slice(0,40)); return {rows:tb?tb.querySelectorAll('tr[data-cust-row]').length:0, more:!!more, label:bt&&bt.textContent, complete:tb&&tb.getAttribute('data-rows-complete'), kpi:kp.join(' | '), total:window.NOVA_DEMO.customers.length, lastTop:tb?Math.round([...tb.querySelectorAll('tr')].pop().getBoundingClientRect().bottom):0}`;
+  const a = await ev(S1); info.push('opened: ' + JSON.stringify(a));
+  if (a.rows !== 50 || !a.more) bad.push('first screen should draw exactly 50 rows + «show more» ' + JSON.stringify(a));
+  if (!/العملاء[^|]*\b13[0-9]\b|13[0-9][^|]*العملاء/.test(a.kpi) && !new RegExp(String(a.total)).test(a.kpi)) bad.push('totals do not count every customer ' + a.kpi);
+  await ev(`document.querySelector('.nx-more-btn').click(); return 1`); await sleep(500);
+  const b = await ev(S1); info.push('after «show more»: rows ' + b.rows + ', more row ' + b.more);
+  if (b.rows !== 100 || !b.more) bad.push('first «show more» should reach 100 ' + JSON.stringify(b));
+  await ev(`document.querySelector('.nx-more-btn').click(); return 1`); await sleep(500);
+  const c = await ev(S1); info.push('after the second: rows ' + c.rows + ', more row ' + c.more);
+  if (c.rows !== c.total || c.more) bad.push('second «show more» should draw every customer ' + JSON.stringify(c));
+  await goSecP('الفلوس'); await sleep(500); await goSecP('العملاء والمديونيات'); await sleep(1800);
+  await ev(`const f=document.getElementById('novaFilter'); f.value='عميل تجريبي 87'; f.dispatchEvent(new Event('input',{bubbles:true})); return 1`); await sleep(1500);
+  const d = await ev(`const tb=document.getElementById('novaRows'); return {rows:tb?[...tb.querySelectorAll('tr[data-cust-row]')].map(r=>r.textContent.replace(/\\s+/g,' ').trim().slice(0,30)):[], total:window.NOVA_DEMO.customers.length}`);
+  info.push('search «عميل تجريبي 87» found ' + d.rows.length + ' row(s) among ' + d.total + ' customers');
+  if (!d.rows.some(x => /87/.test(x))) bad.push('search missed a customer beyond the first 50 ' + JSON.stringify(d.rows));
+  await ev(`const L=window.NOVA_DEMO.customers; L.splice(window.__bulkN); const f=document.getElementById('novaFilter'); if(f){ f.value=''; f.dispatchEvent(new Event('input',{bubbles:true})); } return L.length`);
+  okk(15, `15.a ${W}×${H} (${MODE}): with ${a.total} customers the table draws 50 rows + «عرض المزيد» (adds 50 each time); the counters count all ${a.total}; a search finds a customer that was not among the first 50 — ${info.join('; ')}${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+
+/* ---------- 16. R145: money cards hug, one button pattern; profit strip full width + one empty-row pattern; invoices shortcuts/rows; expenses share inside its group; hover never sticks ---------- */
+await sec(16, 'visual details', async () => {
+  await prep(); const bad = [], info = [];
+  /* money */
+  await goSecP('الفلوس'); await sleep(1000);
+  const m = await ev(`const vis=e=>e&&e.getClientRects().length; const cards=[...document.querySelectorAll('#novaRepMoney>.rep-mc')].filter(vis).map(c=>{ const r=c.getBoundingClientRect(); const kids=[...c.children].filter(vis); const lowest=Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)); const btn=c.querySelector('.rep-act-go'); const br=btn&&btn.getBoundingClientRect(); return {id:c.id||c.querySelector('small').textContent.trim().slice(0,12), h:Math.round(r.height), slack:Math.round(r.bottom-lowest), btn:btn?{t:btn.textContent.replace(/\\s+/g,' ').trim(), w:Math.round(br.width), inside:br.left>=r.left&&br.right<=r.right&&br.bottom<=r.bottom}:null}; }); return cards`);
+  info.push('money ' + m.map(c => `${c.id}=${c.h}px (slack ${c.slack}px)`).join(', '));
+  m.forEach(c => { if (c.slack > 30) bad.push('money card ' + c.id + ' has ' + c.slack + 'px empty at the foot'); if (c.btn && !c.btn.inside) bad.push('button outside ' + c.id); });
+  const bts = m.filter(c => c.btn).map(c => c.btn); if (bts.length) { if (!bts.every(b => /^حسابات /.test(b.t))) bad.push('button names ' + bts.map(b => b.t)); if (new Set(bts.map(b => b.w)).size > 1) bad.push('button widths ' + bts.map(b => b.w)); }
+  info.push('buttons ' + bts.map(b => b.t + ' ' + b.w + 'px').join(' / '));
+  /* profit */
+  await goSecP('الربح والراكد'); await sleep(1000);
+  const pf = await ev(`const vis=e=>e&&e.getClientRects().length; const c=document.getElementById('novaProfitSlow'); const k=c&&c.querySelector('.nps-kpis'); const cr=c&&c.getBoundingClientRect(), kr=k&&k.getBoundingClientRect(); const strips=[...document.querySelectorAll('#novaProfitSlow .nps-wrap.nx-emptytbl td')].filter(vis).map(td=>{ const r=td.getBoundingClientRect(); const b=td.querySelector('.btn'); const br=b&&b.getBoundingClientRect(); return {h:Math.round(r.height), btnLeft:br?Math.round(br.left):null, btnTop:br?Math.round(br.top-r.top):null, w:Math.round(r.width)}; }); return {kw:kr&&Math.round(kr.width), cw:cr&&Math.round(cr.width), strips}`);
+  info.push('profit strip ' + pf.kw + '/' + pf.cw + 'px, empty rows ' + JSON.stringify(pf.strips));
+  if (pf.kw && pf.kw < pf.cw * 0.9) bad.push('profit strip only ' + pf.kw + ' of ' + pf.cw);
+  if (pf.strips.some(s => s.h > 72)) bad.push('empty row taller than 72 ' + JSON.stringify(pf.strips));
+  const bl = pf.strips.filter(s => s.btnLeft !== null).map(s => s.btnLeft); if (bl.length > 1 && Math.max(...bl) - Math.min(...bl) > 2) bad.push('empty-row buttons not aligned ' + bl);
+  /* invoices */
+  await goSecP('الفواتير والمرتجعات'); await sleep(1100);
+  const iv = await ev(`const vis=e=>e&&e.getClientRects().length; const q=document.getElementById('nxCmpQuick'); const bs=q?[...q.querySelectorAll('.btn')].filter(vis).map(b=>Math.round(b.getBoundingClientRect().width)):[]; const qh=q&&Math.round(q.getBoundingClientRect().height); const rr=document.querySelector('.nx-cq .nx-rr'); const cols=rr?[...rr.children].filter(vis).map(x=>Math.round(x.getBoundingClientRect().left)).sort((a,b)=>b-a):[]; const span=cols.length?cols[0]-cols[cols.length-1]:0; const bc=rr?getComputedStyle(rr).borderTopColor:''; const rec=document.getElementById('nxCmpRecent'); return {bs, qh, span, bc, hasRecent:!!rr}`);
+  info.push('invoices shortcuts ' + JSON.stringify(iv));
+  if (iv.qh && iv.qh > 90) bad.push('shortcuts card ' + iv.qh); if (iv.bs.length > 1 && Math.min(...iv.bs) < 120) bad.push('shortcut buttons narrow ' + iv.bs);
+  if (iv.hasRecent && iv.span > 620) bad.push('recent-invoice columns spread over ' + iv.span + 'px');
+  /* expenses */
+  await goSecP('المصروفات'); await sleep(1100);
+  const ex = await ev(`const vis=e=>e&&e.getClientRects().length; const tb=document.querySelector('.nsa-toolbar'); const sh=tb&&tb.querySelector('.rep-share'); const fl=tb&&tb.querySelector('.nsa-filters'); if(!tb||!sh||!fl) return {err:'missing'}; const t=tb.getBoundingClientRect(), s=sh.getBoundingClientRect(), f=fl.getBoundingClientRect(); const sib=[...tb.children].filter(x=>x!==sh&&vis(x)).map(x=>x.getBoundingClientRect()); return {inside:s.left>=t.left-1&&s.right<=t.right+1, gap:Math.round(Math.min(...sib.map(x=>Math.min(Math.abs(s.left-x.right),Math.abs(x.left-s.right)))))}`);
+  info.push('expenses share ' + JSON.stringify(ex));
+  if (ex.err || !ex.inside || ex.gap > 24) bad.push('share not inside the filter group ' + JSON.stringify(ex));
+  /* hover never sticks on an inactive section */
+  await goSecP('الفلوس'); await sleep(600);
+  const sel = '#novaPageView .rep-secs>.nx-item:not(.active)';
+  const bgOf = (s) => ev(`const e=document.querySelector(${JSON.stringify(s)}); const c=getComputedStyle(e); return [c.backgroundColor, c.boxShadow, c.borderTopColor]`);
+  const act = await ev(`const e=document.querySelector('#novaPageView .rep-secs>.nx-item.active'); return getComputedStyle(e).backgroundColor`);
+  const pos = await ev(`const e=[...document.querySelectorAll(${JSON.stringify(sel)})].filter(x=>x.getClientRects().length)[2]; e.setAttribute('data-hv','1'); const r=e.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]`); const sel2 = '[data-hv="1"]'; const before = await bgOf(sel2); await page.mouse.move(pos[0], pos[1]); await sleep(250); const hov = await bgOf(sel2); await page.mouse.move(5, H / 2); await sleep(250); const after = await bgOf(sel2);
+  info.push(`hover: inactive ${before[0]} → hovered ${hov[0]} (active ${act}) → away ${after[0]}`);
+  if (hov[0] === act) bad.push('hovered inactive item looks like the active one'); if (after[0] !== before[0]) bad.push('hover colour stays after the mouse left');
+  okk(16, `16.a ${W}×${H} (${MODE}): money cards hug their content (≤30px slack) and both buttons read «حسابات …» at one width inside their cards; the profit strip spans its card and the empty rows are one aligned row; invoices shortcuts/rows hug; expenses share sits inside its filter group; hover never looks like the active section — ${info.join(' | ')}${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+/* ---------- 17. R145: dark theme — the pinned invoices header keeps a dark opaque band and readable title/search ---------- */
+await sec(17, 'dark theme', async () => {
+  await prep(); await goSecP('الفواتير والمرتجعات'); await sleep(900); const bad = [], info = [];
+  await ev(`document.documentElement.setAttribute('data-nova-theme','dark'); return 1`); await sleep(600);
+  for (const st of [0, 80, 1e5]) {
+    await ev(`document.getElementById('novaPageView').scrollTop=${st}; return 1`); await sleep(300);
+    const r = await ev(`const s=document.getElementById('novaInvoiceSearch'); const lum=c=>{ const m=c.match(/[\\d.]+/g).map(Number); return (0.2126*m[0]+0.7152*m[1]+0.0722*m[2])/255; }; const cs=getComputedStyle(s); const t=document.querySelector('.nx-acct-title'); const sr=s.getBoundingClientRect(); const e=document.elementFromPoint(sr.left+sr.width/2, sr.top+4); return {bg:cs.backgroundColor, bgLum:+lum(cs.backgroundColor).toFixed(2), titleLum:t?+lum(getComputedStyle(t).color).toFixed(2):null, top:Math.round(sr.top), onTop:!!(e&&s.contains(e))}`);
+    info.push(`scroll ${st}: band ${r.bg} (lum ${r.bgLum}), title lum ${r.titleLum}, top ${r.top}`);
+    if (r.bgLum > 0.25 || (r.titleLum !== null && r.titleLum < 0.6) || !r.onTop) bad.push(JSON.stringify(r));
+  }
+  await shotN('r145-17-dark' + (EMPTY ? 'e' : MIDP ? 'm' : 's'));
+  await ev(`document.documentElement.setAttribute('data-nova-theme','light'); return 1`);
+  okk(17, `17.a ${W}×${H} (${MODE}): dark theme — the pinned invoices header stays an opaque dark band with a light title, on top at every scroll position — ${info.join('; ')}${bad.length ? ' — ' + bad.join(' ; ') : ''}`, bad.length === 0);
+});
+
+/* ---------- 11. R144: speed — p90 per section ≤250ms (click → 2 frames), median stays low ---------- */
+await sec(11, 'speed per section', async () => {
+  await prep();
+  const sp = await page.evaluate(`(async()=>{ const live=()=>[...document.querySelectorAll('#novaPageView .nx-rail .nx-item')].filter(e=>e.getClientRects().length); const names=live().map(e=>e.textContent.trim()); const per={}; const all=[]; const bad=[]; const q=(a,p)=>{a=a.slice().sort((x,y)=>x-y); return a[Math.min(a.length-1,Math.floor(a.length*p))]}; for(let k=0;k<20;k++) for(const nm of names){ const it=live().find(e=>e.textContent.trim()===nm); if(!it){ bad.push(nm); continue; } const key=nm.slice(0,14); const t0=performance.now(); it.click(); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); const ms=Math.round(performance.now()-t0); (per[key]=per[key]||[]).push(ms); all.push(ms); await new Promise(r=>setTimeout(r,200)); } return {all:{n:all.length, med:q(all,.5), p90:q(all,.9), max:q(all,1)}, miss:bad.length, per:Object.fromEntries(Object.entries(per).map(([k,a])=>[k,{med:q(a,.5), p90:q(a,.9), max:Math.max(...a)}]))}; })()`);
+  M('per section ms', sp);
+  const worst = Object.entries(sp.per).sort((a, b) => b[1].p90 - a[1].p90)[0];
+  okk(11, `11.a ${W}×${H} (${MODE}): switching — all: median ${sp.all.med}ms, p90 ${sp.all.p90}ms; per section p90: ${Object.entries(sp.per).map(([k, v]) => k + ' ' + v.p90).join(', ')}; worst ${worst[0]} ${worst[1].p90}ms (limit 250; ${sp.miss} clicks skipped because the item was not on the rail)`, sp.miss === 0 && sp.all.med <= 120 && Object.values(sp.per).every(v => v.p90 <= 250 && v.max <= 400));
+});
+
+/* ====================== summary ====================== */
+for (let i = 1; i <= 17; i++) { if (i !== 8 && !A118[i - 1].length && run(i)) console.log('FAIL [item ' + i + '] no assertion ran'); }
+const fails = A118.flat().filter(x => !x).length + errors.filter(e => !/ResizeObserver|Failed to load resource|net::/.test(e)).length;
+console.log(fails ? 'FAIL ' + fails : 'ALL PASS ' + A118.flat().length);
+console.log('console errors', JSON.stringify(errors.slice(0, 5)));
+await browser.close();
+process.exit(fails ? 1 : 0);

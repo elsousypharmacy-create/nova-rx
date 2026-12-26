@@ -2514,3 +2514,26 @@ Decisions for Nova (not in the brief): hourly chart plot area excluded from the 
 
 NOT measured: phone/touch, real printing, English/dark themes (dark invoices band colour untested), real accounts/server sync, widths other than 1366/1920, comprehensive/old suites.
 Next: Nova's independent verdict on fb144r1218.
+
+## OWNER-R145 — Accounts «الفان بوي» 4/4, tenth pass (preview only; stamp fb145r1218)
+
+Owner: this Claude session (implementer; design owner = Nova). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb145r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after the deploy). UI in the lazy `app/614-accounts-r136.js`; eager edits net ≈0 (130: customers render 14 rows then progressive to 50 + `__nxCA/__nxCF`, fill-panel reserve 150; 590: `isPageActive` counts customers/invoices as reports for the notes card; 606: the 15-minute approval warning toast shows once per approval).
+
+Items:
+1. Notes strip: root cause = 590 mounted the card only on `reports`; now stable (66px, same y at 0.35s and 1.5s) across 4 round trips of customers/invoices.
+2. Dead space: `spreadGaps` is back as equal gaps ≤32px (v-level) / ≤10px (inside cards) added above whole rows, remainder split half above / half below the body; cards are not stretched.
+3. Money cards hug (top row 159–163, pay 165, delivery 153 at 1920; slack 11px); «العملاء ←» renamed «حسابات العملاء ←»; both buttons 190px.
+4. Profit KPI strip spans the card (4 columns); empty strips: message right, button left in one aligned place.
+5. Invoices: shortcuts one 66px row of equal buttons, recent-invoice columns 110/170/120/150 with #cdd6df dividers.
+6. Customers: rows 57px (was ~89), fixed column widths 38/13/12/9/29%, buttons ≥44px, wide centred search; dup-warning buttons 44px; first 14 rows + progressive to 50 then «عرض المزيد — فاضل N» (+50); search/filter/totals use ALL customers (verified with 135).
+7. ONE closing bar (chip + stamp + screen note, 14px, 8px from the edge), rail pitch 42px (≤940px tall screens 32px), gear joined to the top-button pill on accounts pages only.
+8. Warning toast once per approval; account toast ≥32px from bar/stamp.
+9. Type scale: money titles 15px/700, numbers 26px; expenses share inside the filter pill; hover = light bg, active = stronger.
+10. Speed: seeded section-switch p90 126–134ms (customers worst 180–185ms; was up to 343); dark invoices band fixed (opaque #0c0e12); empty hourly chart collapses to a ≈49px strip.
+
+Tests: `tests/ux/owner-r145-accounts.mjs` (sections 1–7, 9–17; `EMPTY=1`, `MID=1`, default seeded): ALL PASS 21/21 at 1366×768 and 1920×959 on the three profiles (local); speed section 11 run solo.
+
+Decisions for Nova (not in the brief): gear-in-pill only on accounts pages; balanced remainder (up to ~180px above/below on short screens) vs compact-from-top; hourly plot area excluded from the inner-band rule.
+
+NOT measured: phone/touch, real printing, English theme, real accounts/server sync, widths other than 1366/1920, comprehensive/old suites.
+Next: Nova's independent verdict on fb145r1218.

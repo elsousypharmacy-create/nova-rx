@@ -731,8 +731,8 @@
   cx('#novaProfitSlow .nps-wrap.nx-emptytbl td', 'display:flex!important;flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 18px;padding:7px 18px!important;min-height:58px;width:100%!important;max-width:none!important;box-sizing:border-box;flex-wrap:nowrap;white-space:normal');
   cx('#novaProfitSlow .nps-wrap.nx-emptytbl td .nx-emp-act', 'flex:none!important;width:auto!important');
   cx('#novaProfitSlow .nps-sub', 'margin:10px 0 6px!important');
-  cx(IP + ' #novaInvoiceSearch.nx-hs', 'z-index:6!important;top:-12px!important;margin-top:-12px!important;padding-top:12px!important;box-sizing:content-box;background:#fff!important;box-shadow:0 12px 0 0 #fff');
-  cx('html[data-nova-theme=dark] ' + IP + ' #novaInvoiceSearch.nx-hs', 'background:#0c0e12!important;box-shadow:0 12px 0 0 #0c0e12');
+  cx(IP + ' #novaInvoiceSearch.nx-hs', 'z-index:6!important;top:-12px!important;margin-top:-12px!important;padding-top:12px!important;padding-bottom:12px!important;box-sizing:content-box;background:#fff!important;box-shadow:none');
+  cx(IP.replace(/^html /, 'html[data-nova-theme=dark] ') + ' #novaInvoiceSearch.nx-hs', 'background:#0c0e12!important;box-shadow:none');
   cx(RP + ' .nova-kpi-delta:has(.nx-mg)', 'display:inline-flex!important;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap');
   cx(RP + ' .nova-kpi-delta .nx-mg', 'font-style:normal');
   cx(RP + ' .nx-inc-side .nx-is span', 'display:flex!important;align-items:baseline;gap:8px');
@@ -803,6 +803,69 @@
   var X40 = ':not(' + new Array(41).join('#a') + ')';
   c(AP.map(function (x) { return x + ' #nxScopeChip' + X40; }).join(','), 'bottom:6px!important;left:10px!important;min-height:34px;padding:1px 6px 1px 12px!important;box-shadow:none!important;border:1px solid #cfd8e0!important;background:#f4f6f9!important;border-radius:10px!important;font-size:13.5px!important');
   c(AP.map(function (x) { return x + ' #nxBuild' + X40; }).join(','), 'bottom:10px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0 6px!important;font:700 13px/1.3 Cairo,sans-serif!important;color:#34404c!important');
+  /* ===== R145 ===== */
+  var X50 = ':not(' + new Array(51).join('#a') + ')';
+  /* the rail: items follow each other at a compact rhythm, the action buttons keep a safe edge */
+  var RF = 'html body #novaPageView.nx-frame>.nx-rail';
+  cx(RF + ' .rep-secs', 'justify-content:flex-start!important;flex:0 0 auto!important');
+  cx(RF, 'padding-bottom:14px!important;overflow-y:auto!important');
+  cm('(min-height:941px)', function () {
+    cx(RF + ' .rep-secs', 'gap:2px!important;margin-bottom:8px!important;padding-bottom:8px!important');
+    cx(RF, 'padding-bottom:24px!important');
+    cx(RF + ' .rep-secs .nx-item|' + RF + ' .rep-secs .nx-rep-link', 'min-height:40px!important');
+    cx(RF + ' .rep-grp', 'margin-top:10px!important;padding:4px 10px 2px!important');
+  });
+  cx(RF + ' .rep-secs .nx-item:not(.active):hover', 'background:#f1f4f7!important;box-shadow:none!important;border-color:transparent!important');
+  cx(RF + ' .rep-secs .nx-item.active', 'background:#dfe9f2!important');
+  /* ONE closing bar at the foot: the approval chip on one side, the build stamp next to it, the screen note on the other — same baseline, readable type */
+  cx('html body #novaPageView>#nxEnd', 'position:fixed!important;top:auto!important;bottom:8px!important;left:10px!important;right:290px!important;height:54px!important;min-height:54px!important;margin:0!important;justify-content:flex-start!important;gap:28px!important;padding:0 18px!important;z-index:6!important;display:flex!important;box-sizing:border-box');
+  c(AP.map(function (x) { return x + ' #nxScopeChip' + X50; }).join(','), 'bottom:12px!important;left:18px!important;min-height:34px!important;max-height:46px!important;border:0!important;background:transparent!important;border-radius:0!important;padding:1px 6px 1px 6px!important;font-size:14px!important;z-index:7');
+  c(AP.map(function (x) { return x + ' #nxBuild' + X50; }).join(','), 'bottom:26px!important;right:auto!important;transform:none!important;font:700 14px/1.3 Cairo,sans-serif!important;color:#34404c!important;padding:0 6px!important;background:transparent!important;border:0!important;z-index:7');
+  cx('html body #novaPageView>#nxEnd span|html body #novaPageView>#nxEnd b', 'font-size:14px!important');
+  /* money: one scale for the type, cards hug their own content (never stretched to the tallest neighbour), the two buttons share one name pattern and one width */
+  cx(RP + ' #novaRepMoney', 'align-items:start!important');
+  cx(RP + ' #novaRepMoney>.rep-mc>small', 'font-size:15px!important;font-weight:700!important;color:#26323e!important;line-height:1.3!important');
+  cx(RP + ' #novaRepMoney>.rep-mc>b', 'font-size:26px!important;line-height:1.15!important');
+  cx(RP + ' #novaRepMoney>.rep-mc:not(.nx-mc2)>.rep-act-go', 'min-width:190px!important;width:190px!important');
+  cx(RP + ' #nxMoneyDlv .nx-dl', 'display:flex!important;flex-wrap:wrap;gap:8px!important;align-items:stretch');
+  cx(RP + ' #nxMoneyDlv .nx-dc', 'flex:1 1 180px!important');
+  cx(RP + ' #nxMoneyDlv .nx-dn', 'flex:1 0 100%!important;margin:0!important;text-align:center');
+  /* profit: the statistics strip spans the card; an empty table is one strip (message on one side, the button always on the other) */
+  cx('#novaProfitSlow .nps-kpis', 'display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:none!important;justify-content:stretch!important');
+  cx('#novaProfitSlow .nps-kpis>*', 'width:auto!important;max-width:none!important;min-width:0!important');
+  cx('#novaProfitSlow .nps-wrap.nx-emptytbl td', 'justify-content:space-between!important;gap:18px!important;min-height:56px!important;background:#f6f8fa!important;border:1px dashed #b9c4cf!important;border-radius:12px!important;color:#34404c!important;font-size:14px!important');
+  /* invoices: the shortcuts share the row, the empty card is a strip with its buttons on the far side, the recent rows have readable dividers and closer columns */
+  cx('.nx-cq .nx-qk', 'flex:1 1 auto;flex-wrap:nowrap!important;justify-content:flex-start');
+  cx('.nx-cq .nx-qk .btn', 'flex:1 1 0!important;max-width:240px;min-width:0');
+  cx('.nx-cq .nx-rr', 'grid-template-columns:110px 170px 120px 150px!important;justify-content:start!important;gap:24px!important;border-top:1px solid #cdd6df!important');
+  /* customers: compact rows, fixed column rhythm, big enough touch targets on the warning strip */
+  cx(CP + ' table.nova-data-table', 'table-layout:fixed!important;width:100%!important');
+  cx(CP + ' table.nova-data-table th:nth-child(1)', 'width:38%!important');
+  cx(CP + ' table.nova-data-table th:nth-child(2)', 'width:13%!important');
+  cx(CP + ' table.nova-data-table th:nth-child(3)', 'width:12%!important');
+  cx(CP + ' table.nova-data-table th:nth-child(4)', 'width:9%!important');
+  cx(CP + ' table.nova-data-table th:nth-child(5)', 'width:29%!important');
+  cx(CP + ' table.nova-data-table tbody td', 'padding:6px 12px!important;vertical-align:middle!important');
+  cx(CP + ' td.nova-cust-name .nova-cust-namebox', 'display:inline-block!important;vertical-align:middle');
+  cx(CP + ' td.nova-cust-name [data-cl-badge]', 'display:inline-block!important;margin-inline-start:8px!important;vertical-align:middle');
+  cx(CP + ' td.nova-cust-name small[data-cl-nolim]', 'display:block!important;margin-top:0!important');
+  cx(CP + ' td.nova-cust-acts', 'white-space:nowrap');
+  cx(CP + ' td.nova-cust-name', 'white-space:nowrap!important;padding-inline:10px!important');
+  cx(CP + ' td.nova-cust-acts .btn', 'min-height:44px!important;margin-inline-end:6px');
+  cx(CP + ' #novaDupBanner .nova-dup-in button|' + CP + ' #novaDupBanner button', 'min-height:44px!important;min-width:44px!important;padding:0 16px!important;font-size:14px!important');
+  /* the settings button joins the pill of the top buttons */
+  c(AP.map(function (x) { return x + ' .nova-nav .nova-top-tools .nova-tab-gear' + X50; }).join(','), 'background:#eef0f3!important;border-radius:12px 0 0 12px!important;margin-inline-start:0!important;height:44px!important;min-height:44px!important');
+  c(AP.map(function (x) { return x + ' .nova-nav #novaWaBtn' + X50; }).join(','), 'border-radius:0!important');
+  cx(CP + ' tr.nx-more-row td', 'text-align:center!important;padding:10px!important');
+  cx(CP + ' tr.nx-more-row .btn', 'min-height:44px!important;padding:0 28px!important');
+  cx(CP + ' .nova-page-header .nova-search-wrap|' + IP + ' .nova-page-header .nova-search-wrap', 'flex:1 1 560px!important;max-width:none!important;margin-inline-start:32px');
+  cx(CP + ' #novaFilter|' + IP + ' #novaInvoiceSearch .nova-page-search|' + IP + ' #novaFilter', 'width:100%!important;max-width:none!important;flex:1 1 auto!important');
+  cx(CP + ' td.nova-cust-name small[data-cl-nolim]', 'display:inline!important;margin-inline-start:8px!important');
+  /* expenses: the share button sits inside the filter group */
+  cx(RP + ' .nsa-toolbar', 'display:flex!important;align-items:center;gap:0!important;width:fit-content!important;background:#eef2f6!important;border:1px solid #d5dde5!important;border-radius:14px!important;padding:4px 6px!important');
+  cx(RP + ' .nsa-toolbar .nsa-filters', 'background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important');
+  cx(RP + ' .nsa-toolbar .rep-share', 'margin:0 8px 0 0!important;padding-inline-start:8px!important;border-inline-start:1px solid #cfd8e0!important');
+  cx(RP + ' .nsa-toolbar .rep-share-btn', 'border:0!important;background:transparent!important;box-shadow:none!important');
   function secName() { var a = $('#novaPageView .rep-secs .nx-item.active span'); return a ? a.textContent.trim() : ''; }
   function title() {
     var bar = $('#nxAcctBar'); if (!bar) return;
@@ -1068,16 +1131,57 @@
     if (b.getAttribute('data-k') !== html) { b.setAttribute('data-k', html); b.innerHTML = html; }
     var qs = v.clientHeight + ':' + p + (v.getAttribute('data-rsec') || '') + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',');
     if (v.__nxQs === qs && b.parentNode === v) return; /* nothing moved since the last measure: no clearing, no layout churn */
+    (v.__nxSp || []).forEach(function (k) { k.style.removeProperty('margin-top'); k.removeAttribute('data-nx-first'); }); v.__nxSp = [];
     v.__nxQs = null;
-    var vr = v.getBoundingClientRect(), bottom = 0;
-    [].forEach.call(v.children, function (k) { if (k === b || !k.getClientRects().length) return; var cs = getComputedStyle(k); if (/^(absolute|fixed)$/.test(cs.position) && k.id !== 'nxAcctBar') return; var r = k.getBoundingClientRect(); if (k.classList.contains('nx-rail') || (!k.textContent.trim() && ![].some.call(k.querySelectorAll('input,button,img,svg,canvas,table'), function (x) { return x.getClientRects().length; }))) return;  bottom = Math.max(bottom, r.bottom - vr.top + v.scrollTop); });
-    var H = v.clientHeight, R = vr.bottom >= innerHeight - 4 ? 100 : 8, h = b.offsetHeight || 44, win = H + vr.top + (window.pageYOffset || 0) > innerHeight + 4, fix = !win && bottom + 16 + h <= H - R, off = !win && !fix && bottom + 16 + h > H - R + 8; /* win: the page itself scrolls (long list) — the bar simply follows the content */
-    if (off !== b.classList.contains('nx-end-off')) b.classList.toggle('nx-end-off', off);
-    if (fix !== b.classList.contains('nx-end-fixed')) b.classList.toggle('nx-end-fixed', fix);
-    var top = fix ? Math.round(H - R - h) + 'px' : ''; if (b.style.top !== top) b.style.top = top;
+    var vr = v.getBoundingClientRect(), bottom = viewBottom(v, b);
+    var H = v.clientHeight, win = H + vr.top + (window.pageYOffset || 0) > innerHeight + 4, goal = H - 14, fix = !win && bottom <= goal + 4;
+    if (b.classList.contains('nx-end-off')) b.classList.remove('nx-end-off');
+    if (!b.classList.contains('nx-end-fixed')) b.classList.add('nx-end-fixed');
+    if (b.style.top) b.style.top = '';
+    var chip = $('#nxScopeChip'), st = $('#nxBuild');
+    if (chip && st && chip.getClientRects().length) { var sl = Math.round(chip.getBoundingClientRect().right + 18) + 'px'; if (st.style.left !== sl) st.style.setProperty('left', sl, 'important'); }
     if (fix !== v.classList.contains('nx-vfix')) v.classList.toggle('nx-vfix', fix);
+    if (fix) spreadGaps(v, p, goal, b);
     v.__nxQs = v.clientHeight + ':' + p + (v.getAttribute('data-rsec') || '') + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',');
-    var sg = Math.round(bottom) + ':' + H + ':' + (fix ? 1 : 0), cx = p + (v.getAttribute('data-rsec') || ''); v.__nxSig = sg; /* the layout moved under us (a fold, a late card) — measure once more */
+    var sg = Math.round(bottom) + ':' + H + ':' + (fix ? 1 : 0); v.__nxSig = sg;
+  }
+  /* R145: a short screen is never stretched and never leaves one huge empty strip at its foot: the spare height first becomes equal gaps (never more than 32px) between the blocks, and what is still left is shared by the space above and below the blocks */
+  var SPREAD = { sales: [], profit: ['#novaProfitSlow .nps-body', '#novaProfitSlow'], exp: ['#novaExpensesSection'], sup: ['#novaSupplierAccountsSection'], swap: ['#novaPharmacySwaps'], money: ['#novaRepMoney'] };
+  var HEADSEL = '#nxAcctBar,.rep-top,.nova-page-head,#novaInvoiceSearch,#novaDupSlot,#novaOwnerDashboardSection,.nova-subpage-bar,.nova-kpis';
+  function blocksOf(c, head) { var out = []; [].forEach.call(c.children, function (k) { if (!k.getClientRects().length || k.id === 'nxEnd' || k.classList.contains('nx-rail') || k.classList.contains('rep-share')) return; var pos = getComputedStyle(k).position; if (/^(absolute|fixed)$/.test(pos)) return; if (head && !out.length && k.matches(HEADSEL)) { return; } out.push(k); }); return out; }
+  /* blocks that sit side by side (a grid row) are one row: gaps are added above a whole row, measured from the lowest block of the rows above */
+  function rowsOf(a) {
+    var items = a.filter(function (k) { return k.offsetHeight > 1; }).map(function (k) { var r = k.getBoundingClientRect(); return { k: k, top: r.top, bottom: r.bottom }; }), rows = [];
+    items.sort(function (x, y) { return x.top - y.top; });
+    items.forEach(function (it) { var r = rows[rows.length - 1]; if (r && Math.abs(it.top - r.top) < 3) { r.items.push(it); r.bottom = Math.max(r.bottom, it.bottom); } else rows.push({ top: it.top, bottom: it.bottom, items: [it] }); });
+    return rows;
+  }
+  function spreadGaps(v, p, goal, b) {
+    if (w.__nxNoFill) return;
+    var cs = [];
+    if (p === 'reports') { var q = SPREAD[v.getAttribute('data-rsec')]; if (q) { q.forEach(function (x) { var e = $(x, v); if (e && e.getClientRects().length) cs.push(e); }); if (!q.length || v.getAttribute('data-rsec') === 'sales') cs.push(v); } }
+    else cs.push(v);
+    var ks = cs.map(function (c) { return blocksOf(c, c === v); });
+    var spare = goal - viewBottom(v, b), pc = '.nps-sub,.nova-panel-title,h2,h3,h4,h5';
+    for (var it = 0; it < 3 && spare > 4; it++) {
+      var plan = [], G = 0; /* read every gap first, write after: one layout, not one per block */
+      ks.forEach(function (a, ai) { var rs = rowsOf(a), cap = cs[ai] === v ? 32 : 10; /* inside a card the gaps stay small: the text of a card never sits more than 32px apart */ rs.forEach(function (r, ix) { if (!ix) return; if (rs[ix - 1].items.every(function (x) { return x.k.matches(pc); })) return; G++; plan.push([r, r.top - rs[ix - 1].bottom, cap]); }); });
+      if (!G) break;
+      var gap = Math.min(Math.max(Math.ceil(spare / G), 1), 32), used = 0, did = 0;
+      plan.forEach(function (x) { var add = Math.min(gap, x[2] - x[1]); if (add < 1 || x[1] < 0) return; did++; used += add; x[0].items.forEach(function (m) { m.k.style.setProperty('margin-top', ((parseFloat(getComputedStyle(m.k).marginTop) || 0) + add) + 'px', 'important'); if (v.__nxSp.indexOf(m.k) < 0) v.__nxSp.push(m.k); }); });
+      if (!did) break;
+      spare -= used; /* the gaps are in-flow: the new bottom is known, no need to re-measure */
+    }
+    spare = goal - viewBottom(v, b); /* the real remainder, measured */
+    if (spare > 6) { /* what is still left: half above the blocks, half stays below them */
+      var fa = blocksOf(v, true), top0 = fa.length ? fa[0].getBoundingClientRect().top : 0, half = Math.floor(spare / 2);
+      fa.forEach(function (k) { if (Math.abs(k.getBoundingClientRect().top - top0) < 3) { k.setAttribute('data-nx-first', '1'); k.style.setProperty('margin-top', ((parseFloat(getComputedStyle(k).marginTop) || 0) + half) + 'px', 'important'); if (v.__nxSp.indexOf(k) < 0) v.__nxSp.push(k); } });
+    }
+  }
+  function viewBottom(v, b) {
+    var vr = v.getBoundingClientRect(), bottom = 0;
+    [].forEach.call(v.children, function (k) { if (k === b || !k.getClientRects().length) return; var cs = getComputedStyle(k); if (/^(absolute|fixed)$/.test(cs.position) && k.id !== 'nxAcctBar') return; if (k.classList.contains('nx-rail')) return; var kr = k.getBoundingClientRect(); if (!k.textContent.trim() && ![].some.call(k.querySelectorAll('input,button,img,svg,canvas,table'), function (x) { return x.getClientRects().length; })) return; bottom = Math.max(bottom, kr.bottom - vr.top + v.scrollTop); });
+    return bottom;
   }
   /* R143: companions — small real cards (numbers read from the stores) that fill a short screen instead of a stretched empty card */
   function T0(n) { return fm(n); }
@@ -1157,6 +1261,21 @@
       b.addEventListener('click', function () { n.setAttribute('data-nc-open', '1'); n.classList.remove('nx-nc'); var t = $('.nsn-textarea', n); if (t) t.focus(); soon(); });
       hd.appendChild(b);
     }
+  }
+  /* R145: both money buttons read «حسابات …» */
+  function moneyBtns() { $$('#novaRepMoney .rep-act-go').forEach(function (b) { var tn = b.firstChild; if (tn && tn.nodeType === 3 && /^\s*العملاء\s*$/.test(tn.nodeValue)) tn.nodeValue = T('حسابات العملاء ', 'Customer accounts '); }); }
+  /* R145: the customers table shows 50 rows, then «show more» adds 50 at a time; search, filters and totals always run on every customer */
+  function custMore() {
+    if (pg() !== 'customers') return; var tb = $('#novaRows'), all = w.__nxCA; if (!tb || !all || tb.getAttribute('data-rows-complete') !== '1') return;
+    var n = tb.querySelectorAll('tr[data-cust-row]').length, mr = $('.nx-more-row', tb);
+    if (n >= all.length) { if (mr && mr.parentNode) mr.parentNode.removeChild(mr); return; }
+    var lbl = T('عرض المزيد — فاضل ', 'Show more — ') + (all.length - n) + T(' عميل', ' left');
+    if (!mr) {
+      mr = d.createElement('tr'); mr.className = 'nx-more-row'; mr.innerHTML = '<td colspan="5"><button type="button" class="btn btn-secondary nx-more-btn"></button></td>';
+      mr.addEventListener('click', function (e) { if (!e.target.closest('.nx-more-btn')) return; var m = w.__nxCA, k = tb.querySelectorAll('tr[data-cust-row]').length; mr.parentNode.removeChild(mr); tb.insertAdjacentHTML('beforeend', m.slice(k, k + 50).map(w.__nxCF).join('')); tb.appendChild(mr); soon(); });
+      tb.appendChild(mr);
+    }
+    var bt = $('.nx-more-btn', mr); if (bt && bt.textContent !== lbl) bt.textContent = lbl; if (mr !== tb.lastElementChild) tb.appendChild(mr);
   }
   function expTot0() { var t = $('#nxExpTot'); if (!t) return; var z = !$('.nx-etc', t); if (z !== t.classList.contains('nx-et0')) t.classList.toggle('nx-et0', z); }
   function hoursEmpty() {
@@ -1345,8 +1464,9 @@
     pend = 0;
     try {
       addCss(); var p = pg();
-      if (p === 'reports') { margin(); expTot0(); title(); shareMore(); shares(); empties(); hoursEmpty(); money(); income(); incPct(); expBars(); topEmpty(); emptyTbls(); closers(); }
+      if (p === 'reports') { margin(); moneyBtns(); expTot0(); title(); shareMore(); shares(); empties(); hoursEmpty(); money(); income(); incPct(); expBars(); topEmpty(); emptyTbls(); closers(); }
       if (p === 'customers' || p === 'invoices') { heroes(); railNav(); tnoteTip(); notesCollapse(); }
+      if (p === 'customers') custMore();
       logIcon(); noAutoFocus(); tabSync(); notesCollapse(); companions();
       listFoot();
       if (p === 'invoices') empties();

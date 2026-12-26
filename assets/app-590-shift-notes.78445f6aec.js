@@ -226,7 +226,8 @@ t('فيه ملاحظة مهمة من الوردية اللي فاتت','There is
 }
 }
 function isPageActive(pageName) {
-if (document.body&&document.body.dataset&&document.body.dataset.activePage===pageName) {
+var ap=document.body&&document.body.dataset&&document.body.dataset.activePage;
+if (ap===pageName||(pageName==='reports'&&(ap==='customers'||ap==='invoices'))) {
 return true;
 }
 return !!document.querySelector('.nova-tab.active[data-page="' + pageName + '"],.nova-hostmark.active[data-page="' + pageName + '"]');
