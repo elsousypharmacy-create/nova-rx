@@ -2493,3 +2493,24 @@ Decisions for Nova (not in the brief): companion cards and their contents; gaps 
 
 NOT measured: phone/touch, real printing, English/dark themes, real accounts/server sync, widths other than 1366/1920, comprehensive/old suites.
 Next: Nova's independent verdict on fb143r1218.
+
+## OWNER-R144 — Accounts «الفان بوي» 4/4, ninth pass (preview only; stamp fb144r1218)
+
+Owner: this Claude session (implementer; design owner = Nova). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb144r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after the deploy). All UI work is in the lazy `app/614-accounts-r136.js` (+ stamp in `app/605-ux-round.js`).
+
+Items:
+1. الفلوس: the «حسابات الموردين» / «العملاء» buttons are no longer absolute in the card corner (they spilled past the left edge): they sit in the card flow, centred, inside by ≥95px at 1366 and ≥126px at 1920, zero horizontal scroll.
+2. Shift notes fold (66px behind «+ إضافة ملاحظة») whenever there is no real note — on customers and invoices, empty and seeded (it used to need an empty page).
+3. Nova's decision: `spreadGaps` removed (spare height is no longer distributed; nothing is stretched); screens are compact from the top, natural gaps 12–28px (≤32). Companions hug their content: invoices «اختصارات» one row (66px), empty profit tables one strip beside its button (54–70px), expenses totals strip one line (38px), expense category grid is a flex-wrap `flex:1 1 calc(25% - 12px)` so the last row grows (no hole). Inner bands ≤32px everywhere except the hourly bar chart's plot area (data, excluded and reported).
+4. الفلوس cards hug rows: top row 184/132/137 → 170/166/169, pay 195 → 166 (seeded 199), delivery 191 → 158; spacing ≤12px.
+5. Invoices: title+search form is sticky on an opaque band (content no longer scrolls under it, header stays at 0px at every scroll); `#nxAccToast` sits 150px above the bottom (clear of the closing bar and stamp by ≥32px).
+6. «هامش» label and its value are separate elements with a gap (summary pill + income side cards).
+7. Speed: `avail()` only on reports, repeat passes on the same screen at most every 250ms (a new screen at once). Section-switch p90 per section on all 3 profiles/both widths is in the harness output (11.a); seeded customers is the slowest (~190–230ms; native page cost ≈165ms of it).
+Also: income card closer/rows tightened, swaps/profit section spacing, follow-up card hugs its content, summary comparison boxes tighter.
+
+Tests: `tests/ux/owner-r144-accounts.mjs` (sections 1–11: bands ≤32, strips/notes, card heights, clipping, small texts, buttons, clearance, money buttons + companions + margin, scroll + toast, speed per section; `EMPTY=1` clean, `MID=1` = Nova's preview state, default seeded): ALL PASS at 1366×768 and 1920×959 on the three profiles in the local runs.
+
+Decisions for Nova (not in the brief): hourly chart plot area excluded from the inner-band rule; follow-up card hugs (no longer equal height to the hours chart); toast 150px above the bottom on the three accounts pages; sticky invoices header with white band.
+
+NOT measured: phone/touch, real printing, English/dark themes (dark invoices band colour untested), real accounts/server sync, widths other than 1366/1920, comprehensive/old suites.
+Next: Nova's independent verdict on fb144r1218.

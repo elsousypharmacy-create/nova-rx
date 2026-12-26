@@ -442,7 +442,7 @@
   c(RP + ' .rep-share-pop', 'height:48px');
   c(RP + ' .rep-share-pop button', 'height:44px;min-width:60px');
   /* closing bar of a short section */
-  c('.nx-closer', 'display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding:12px 22px;border-top:1px solid #d5dde5;border-radius:0 0 12px 12px;background:#f6f8fa;font:600 14px Cairo,sans-serif;color:#2f3b47;margin:8px -22px -18px;grid-column:1/-1;position:relative;z-index:0');
+  c('.nx-closer', 'display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding:7px 22px;border-top:1px solid #d5dde5;border-radius:0 0 12px 12px;background:#f6f8fa;font:600 14px Cairo,sans-serif;color:#2f3b47;margin:4px -22px -18px;grid-column:1/-1;position:relative;z-index:0');
   c(RP + ' :is(#novaExpensesSection,#novaPharmacySwaps)', 'position:relative');
   c(RP + ' #novaPharmacySwaps>.rep-share', 'position:absolute!important;top:6px;left:16px;right:auto;margin:0;z-index:3');
   c(RP + ' #novaExpensesSection .nsa-toolbar>.rep-share', 'position:relative!important;inset:auto!important;margin:0;flex:none');
@@ -565,7 +565,7 @@
     [CP, IP, RP].forEach(function (P) { c(P + '>.nx-rail .nx-acts', 'margin-top:2px!important;padding-top:4px!important;gap:3px!important'); });
   });
   /* the expiry toast sits above the stamp, never on the title row */
-  ['reports', 'customers', 'invoices'].forEach(function (k) { c('html body[data-active-page=' + k + '] #toastContainer.nx-near:not(#q0#q1#q2#q3#q4#q5#q6#q7#q8#q9#q10#q11#q12),html body[data-active-page=' + k + '] #toastContainer:not(#q0#q1#q2#q3#q4#q5#q6#q7#q8#q9#q10#q11#q12)', 'top:auto!important;bottom:60px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important'); });
+  ['reports', 'customers', 'invoices'].forEach(function (k) { c('html body[data-active-page=' + k + '] #toastContainer.nx-near:not(#q0#q1#q2#q3#q4#q5#q6#q7#q8#q9#q10#q11#q12),html body[data-active-page=' + k + '] #toastContainer:not(#q0#q1#q2#q3#q4#q5#q6#q7#q8#q9#q10#q11#q12)', 'top:auto!important;bottom:150px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important'); });
   /* 3 / 4: an empty state is ONE row (message + its single action); no card with a lonely button in the middle of white */
   var EC = function (x) { return [RPS('sum'), RPS('sales'), CP, IP].map(function (P) { return P + ' ' + x; }).join(','); };
   c(EC('.nova-empty-card'), 'display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;justify-content:center!important;gap:6px 16px!important;min-height:0!important;height:auto!important;padding:8px 18px!important');
@@ -657,8 +657,8 @@
   c('.nx-cq .nx-ct b', 'font:800 20px/1.3 Cairo,sans-serif;color:#16202b');
   c('.nx-cq .nx-ct i', 'font:600 13px/1.3 Cairo,sans-serif;color:#46525f;font-style:normal');
   c('.nx-cq .nx-ct.nx-late b', 'color:#a8470a');
-  c('.nx-cq .nx-cats', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px');
-  c('.nx-cq .nx-cat', 'display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 8px 6px 14px;border:1px solid #dfe5eb;border-radius:10px;background:#f7f9fb');
+  c('.nx-cq .nx-cats', 'display:flex;flex-wrap:wrap;gap:8px 12px');
+  c('.nx-cq .nx-cat', 'flex:1 1 calc(25% - 12px);min-width:230px;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 8px 6px 14px;border:1px solid #dfe5eb;border-radius:10px;background:#f7f9fb');
   c('.nx-cq .nx-cat>span', 'flex:1;font:700 15px/1.3 Cairo,sans-serif;color:#16202b');
   c('.nx-cq .nx-cat>span i', 'display:block;font:600 13px/1.3 Cairo,sans-serif;color:#46525f;font-style:normal');
   c('.nx-cq .nx-cat>b', 'font:800 17px/1.3 Cairo,sans-serif;color:#16202b;white-space:nowrap');
@@ -667,7 +667,9 @@
   c('.nx-cq .nx-rr b', 'font-weight:800');
   c('.nx-cq .nx-rr strong', 'font:800 15px/1.3 Cairo,sans-serif;text-align:end');
   c('.nx-cq .nx-rn', 'display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:4px 14px;color:#34404c;font:600 14.5px/1.4 Cairo,sans-serif');
-  c('.nx-cq .nx-qk', 'display:flex;flex-wrap:wrap;gap:10px');
+  c('.nx-cq .nx-qk', 'display:flex;flex-wrap:wrap;gap:10px;margin:0');
+  c('#nxCmpQuick', 'display:flex!important;flex-direction:row;align-items:center;gap:18px;padding:10px 18px!important');
+  c('#nxCmpQuick>h3', 'margin:0!important;flex:none');
   c('.nx-cq .nx-qk .btn,.nx-cq .nx-cat .btn,.nx-cq .nx-rn .btn', 'min-height:44px');
   c('.nx-cq .nx-cat .btn', 'min-height:36px;padding-inline:12px');
   /* the invoices list with nothing in it is ONE strip: message + the two actions side by side */
@@ -711,8 +713,44 @@
   c(IP + ' #novaInvRows td[colspan]', 'padding:7px 16px!important');
   var X30 = ':not(' + new Array(31).join('#a') + ')';
   /* R143: the status badges were dark-theme pastels on white — readable inks on the light page */
-  c('html body #novaPageView.nx-rep #novaRepActs' + X30, 'justify-content:space-evenly!important');
+  c('html body #novaPageView.nx-rep #novaRepActs' + X30, 'justify-content:flex-start!important;gap:12px;height:auto!important;min-height:0!important;align-self:start!important');
   c('@media (max-height:800px){' + CP + ' #nxCmpQuick', 'display:none!important}');
+  /* R144: money cards hug their rows, buttons stay inside the card, empty tables are one-row strips, the head is an opaque band, the expenses totals strip is one line */
+  function cx(sels, body) { c(sels.split('|').map(function (s) { return s + X30; }).join(','), body); }
+  cx(RP + ' #novaRepMoney>.rep-mc:not(.nx-mc2)>.rep-act-go', 'position:static!important;inset:auto!important;width:auto!important;min-width:0!important;max-width:100%!important;height:36px!important;min-height:36px!important;padding:0 16px!important;margin:0 auto!important;align-self:center!important;white-space:nowrap!important;overflow:hidden');
+  cx(RP + ' #novaRepMoney>.rep-mc:not(.nx-mc2)', 'padding:10px 16px!important;gap:6px!important');
+  cx(RP + ' #novaRepMoney .nx-mrs', 'gap:6px!important');
+  cx(RP + ' #novaRepMoney .nx-mr', 'min-height:34px!important;padding:3px 14px!important');
+  cx(RP + ' #novaRepMoney>.rep-mc.nx-mc2', 'padding:10px 18px!important;row-gap:8px!important;align-content:start!important;min-height:0!important');
+  cx(RP + ' .nx-mc2 .nx-split-l i', 'min-height:36px!important;padding:3px 14px!important');
+  cx(RP + ' .nx-mc2 .nx-split-c i', 'min-height:36px!important;padding:3px 16px!important');
+  cx(RP + ' #novaRepMoney>.rep-mc.nx-mc2>b', 'line-height:1.1!important');
+  cx(RP + ' #novaRepMoney>.rep-mc.nx-mc2>small', 'line-height:1.2!important');
+  cx(RP + ' #nxMoneyDlv .nx-dc', 'min-height:40px!important;padding:3px 14px!important');
+  cx('#novaProfitSlow .nps-wrap.nx-emptytbl table|#novaProfitSlow .nps-wrap.nx-emptytbl tbody|#novaProfitSlow .nps-wrap.nx-emptytbl tr', 'display:block!important;width:100%');
+  cx('#novaProfitSlow .nps-wrap.nx-emptytbl td', 'display:flex!important;flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 18px;padding:7px 18px!important;min-height:58px;width:100%!important;max-width:none!important;box-sizing:border-box;flex-wrap:nowrap;white-space:normal');
+  cx('#novaProfitSlow .nps-wrap.nx-emptytbl td .nx-emp-act', 'flex:none!important;width:auto!important');
+  cx('#novaProfitSlow .nps-sub', 'margin:10px 0 6px!important');
+  cx(IP + ' #novaInvoiceSearch.nx-hs', 'z-index:6!important;top:-12px!important;margin-top:-12px!important;padding-top:12px!important;box-sizing:content-box;background:#fff!important;box-shadow:0 12px 0 0 #fff');
+  cx('html[data-nova-theme=dark] ' + IP + ' #novaInvoiceSearch.nx-hs', 'background:#0c0e12!important;box-shadow:0 12px 0 0 #0c0e12');
+  cx(RP + ' .nova-kpi-delta:has(.nx-mg)', 'display:inline-flex!important;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap');
+  cx(RP + ' .nova-kpi-delta .nx-mg', 'font-style:normal');
+  cx(RP + ' .nx-inc-side .nx-is span', 'display:flex!important;align-items:baseline;gap:8px');
+  cx(RP + ' .nx-inc-side .nx-is span i', 'font-style:normal');
+  ['reports', 'customers', 'invoices'].forEach(function (k) { cx('html body[data-active-page=' + k + '] #nxAccToast', 'bottom:150px!important'); });
+  cx('#novaPharmacySwaps .nps-sub', 'margin:10px 0 6px!important');
+  cx('#novaPharmacySwaps .nps-empty', 'margin-bottom:0!important');
+  cx(RP + '[data-rsec=inc] #novaIncomeCard', 'grid-template-rows:auto auto auto 1fr auto!important;row-gap:10px!important;padding-bottom:18px!important');
+  cx(RP + '[data-rsec=inc] #novaIncomeCard>.nx-closer', 'grid-row:5!important;margin-top:2px!important');
+  cx('#novaPharmacySwaps h4:nth-of-type(2)', 'margin-top:-4px!important');
+  cx('#novaProfitSlow .nps-head', 'margin-bottom:6px!important;padding-bottom:6px!important');
+  cx('#novaProfitSlow .nps-kpis', 'margin-bottom:12px!important');
+  cx('#novaProfitSlow .nx-closer', 'margin-top:0!important');
+  cx('#novaProfitSlow .nx-cq', 'padding-bottom:10px!important');
+  cx(RP + ' .nx-sum129 .nx-cmp', 'margin-bottom:6px!important;padding:8px 12px!important');
+  cx(RP + ' #nxExpTot.nx-et0', 'display:flex!important;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:8px 16px!important;min-height:0!important');
+  cx(RP + ' #nxExpTot.nx-et0 .nx-et-h', 'padding:0!important;margin:0!important');
+  cx(RP + ' #nxExpTot.nx-et0 .nx-et-l', 'display:block!important;flex:1 1 auto;margin:0!important;text-align:end');
   var LT = 'html:not([data-nova-theme=dark]) ';
   c(LT + '#novaExpensesSection .nsa-badge-draft', 'color:#7a4b00!important;border-color:#b7791f!important');
   c(LT + '#novaExpensesSection .nsa-badge-approved', 'color:#0b5c80!important;border-color:#2b8db8!important');
@@ -1030,7 +1068,6 @@
     if (b.getAttribute('data-k') !== html) { b.setAttribute('data-k', html); b.innerHTML = html; }
     var qs = v.clientHeight + ':' + p + (v.getAttribute('data-rsec') || '') + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',');
     if (v.__nxQs === qs && b.parentNode === v) return; /* nothing moved since the last measure: no clearing, no layout churn */
-    (v.__nxSp || []).forEach(function (k) { k.style.removeProperty('margin-top'); }); v.__nxSp = [];
     v.__nxQs = null;
     var vr = v.getBoundingClientRect(), bottom = 0;
     [].forEach.call(v.children, function (k) { if (k === b || !k.getClientRects().length) return; var cs = getComputedStyle(k); if (/^(absolute|fixed)$/.test(cs.position) && k.id !== 'nxAcctBar') return; var r = k.getBoundingClientRect(); if (k.classList.contains('nx-rail') || (!k.textContent.trim() && ![].some.call(k.querySelectorAll('input,button,img,svg,canvas,table'), function (x) { return x.getClientRects().length; }))) return;  bottom = Math.max(bottom, r.bottom - vr.top + v.scrollTop); });
@@ -1039,34 +1076,8 @@
     if (fix !== b.classList.contains('nx-end-fixed')) b.classList.toggle('nx-end-fixed', fix);
     var top = fix ? Math.round(H - R - h) + 'px' : ''; if (b.style.top !== top) b.style.top = top;
     if (fix !== v.classList.contains('nx-vfix')) v.classList.toggle('nx-vfix', fix);
-    if (fix) spreadGaps(v, p, H - R - h - 16, b);
     v.__nxQs = v.clientHeight + ':' + p + (v.getAttribute('data-rsec') || '') + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',');
     var sg = Math.round(bottom) + ':' + H + ':' + (fix ? 1 : 0), cx = p + (v.getAttribute('data-rsec') || ''); v.__nxSig = sg; /* the layout moved under us (a fold, a late card) — measure once more */
-  }
-  /* R143: a short screen is spread, never stretched: the spare height becomes equal gaps between the blocks of the screen (and of its one big card), so no card carries an empty band inside */
-  var SPREAD = { sales: [], profit: ['#novaProfitSlow .nps-body', '#novaProfitSlow'], exp: ['#novaExpensesSection'], sup: ['#novaSupplierAccountsSection'], swap: ['#novaPharmacySwaps'], money: ['#novaRepMoney'] };
-  function spreadGaps(v, p, goal, b) {
-    if (w.__nxNoFill) return;
-    var cs = [];
-    if (p === 'reports') { var q = SPREAD[v.getAttribute('data-rsec')]; if (q) { q.forEach(function (x) { var e = $(x, v); if (e && e.getClientRects().length) cs.push(e); }); if (!q.length || v.getAttribute('data-rsec') === 'sales') cs.push(v); } }
-    else cs.push(v);
-    var ks = cs.map(function (c) { var head = c === v, out = []; [].forEach.call(c.children, function (k) { if (!k.getClientRects().length || k.id === 'nxEnd' || k.classList.contains('nx-rail')) return; var pos = getComputedStyle(k).position; if (/^(absolute|fixed)$/.test(pos)) return; if (head && !out.length && k.matches('#nxAcctBar,.rep-top,.nova-page-head,#novaInvoiceSearch,#novaDupSlot,#novaOwnerDashboardSection')) { out.hd = 1; return; } out.push(k); }); return out; });
-    var G = ks.reduce(function (n, a) { return n + a.slice(1).filter(function (k, ix) { return !a[ix].matches('.nps-sub,.nova-panel-title,h2,h3'); }).length; }, 0); if (!G) return;
-    var spare = goal - viewBottom(v, b);
-    for (var it = 0; it < 3; it++) {
-      if (!(spare > 4)) break;
-      var gap = Math.min(Math.max(Math.ceil(spare / G), 1), 76); w.__nxSpDbg = { spare: Math.round(spare), G: G, gap: gap, it: it };
-      var plan = []; /* read every gap first, write after: one layout, not one per block */
-      ks.forEach(function (a) { a.slice(1).forEach(function (k, ix) { var pv = a[ix]; if (pv.matches('.nps-sub,.nova-panel-title,h2,h3')) return; var cur = k.getBoundingClientRect().top - pv.getBoundingClientRect().bottom, add = Math.min(gap, 76 - cur); if (add < 1) return; plan.push([k, (parseFloat(getComputedStyle(k).marginTop) || 0) + add, add]); }); });
-      if (!plan.length) break; var used = 0;
-      plan.forEach(function (x) { used += x[2]; x[0].style.setProperty('margin-top', x[1] + 'px', 'important'); if (v.__nxSp.indexOf(x[0]) < 0) v.__nxSp.push(x[0]); });
-      spare -= used; /* the gaps are in-flow: the new bottom is known, no need to re-measure */
-    }
-  }
-  function viewBottom(v, b) {
-    var vr = v.getBoundingClientRect(), bottom = 0;
-    [].forEach.call(v.children, function (k) { if (k === b || !k.getClientRects().length) return; var cs = getComputedStyle(k); if (/^(absolute|fixed)$/.test(cs.position) && k.id !== 'nxAcctBar') return; if (k.classList.contains('nx-rail')) return; var kr = k.getBoundingClientRect(); if (!k.textContent.trim() && ![].some.call(k.querySelectorAll('input,button,img,svg,canvas,table'), function (x) { return x.getClientRects().length; })) return; bottom = Math.max(bottom, kr.bottom - vr.top + v.scrollTop); });
-    return bottom;
   }
   /* R143: companions — small real cards (numbers read from the stores) that fill a short screen instead of a stretched empty card */
   function T0(n) { return fm(n); }
@@ -1139,7 +1150,7 @@
   /* R142: the shift notes fold into one line on an empty screen; the hourly chart without a single sale becomes a line */
   function notesCollapse() {
     var n = $('#novaShiftNotes'); var p = pg(); if (!n || !(p === 'invoices' || p === 'customers')) return;
-    var vv = $('#novaPageView'), empty = (!!$('#novaPageView .nova-empty-card') || (p === 'invoices' && invEmpty(vv))) && !$('.nsn-list>*:not(.nsn-empty)', n), open = n.getAttribute('data-nc-open') === '1', on = empty && !open;
+    var vv = $('#novaPageView'), empty = !$('.nsn-list>*:not(.nsn-empty)', n), open = n.getAttribute('data-nc-open') === '1', on = empty && !open;
     if (on !== n.classList.contains('nx-nc')) n.classList.toggle('nx-nc', on);
     var hd = $('.nsn-header', n); if (hd && !$('.nx-nc-btn', hd)) {
       var b = d.createElement('button'); b.type = 'button'; b.className = 'btn btn-secondary nx-nc-btn'; b.textContent = T('+ إضافة ملاحظة', '+ Add a note');
@@ -1147,12 +1158,14 @@
       hd.appendChild(b);
     }
   }
+  function expTot0() { var t = $('#nxExpTot'); if (!t) return; var z = !$('.nx-etc', t); if (z !== t.classList.contains('nx-et0')) t.classList.toggle('nx-et0', z); }
   function hoursEmpty() {
     var h = $('#novaRepHours'); if (!h) return;
     var bars = $$('.rep-bars>i', h), zero = bars.length > 0 && bars.every(function (i) { return !(parseFloat(i.style.height) > 0); });
     if (zero !== h.classList.contains('nx-h0')) h.classList.toggle('nx-h0', zero);
     if (zero && !$('.nx-h0m', h)) { var m = d.createElement('div'); m.className = 'nx-h0m'; m.textContent = T('مفيش مبيعات في الفترة دي — الرسم هيظهر مع أول بيع.', 'No sales in this period — the chart appears with the first sale.'); h.appendChild(m); }
   }
+  function margin() { $$('.nova-kpi-delta').forEach(function (e) { if ($('.nx-mg', e)) return; var m = /^\s*(هامش|Margin)\s*([-\d.,]+%)(.*)$/.exec(e.textContent || ''); if (!m) return; e.textContent = ''; var a = d.createElement('i'); a.className = 'nx-mg'; a.textContent = m[1]; var b = d.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.textContent = m[2]; e.appendChild(a); e.appendChild(b); if (m[3]) e.appendChild(d.createTextNode(m[3])); }); }
   function incPct() {
     var cd = $('#novaIncomeCard'); if (!cd || !cd.getClientRects().length) return;
     var tb = $('.ni-tbl-wrap table', cd); if (!tb) return; var trs = $$('tbody tr', tb), net = 0;
@@ -1180,8 +1193,8 @@
     var ns = num(rows['صافي المبيعات']), gp = num(rows['مجمل الربح']), np = num(rows['صافي الربح']), cg = Math.abs(num(rows['تكلفة البضاعة المباعة'])), ex = Math.abs(num(rows['إجمالي المصروفات']));
     if (!side) { side = d.createElement('div'); side.className = 'nx-inc-side'; cd.appendChild(side); }
     side.setAttribute('data-k', key);
-    var cell = function (lab, v, extra, cls) { return '<div class="nx-is"><small>' + E(lab) + '</small><b' + (cls ? ' ' + cls : '') + ' dir="rtl">' + E(fm(v)) + '</b>' + (extra ? '<span>' + E(extra) + '</span>' : '') + '</div>'; };
-    var html = cell(T('صافي المبيعات', 'Net sales'), ns, '') + cell(T('مجمل الربح', 'Gross profit'), gp, rows['هامش مجمل الربح'] ? T('هامش ', 'Margin ') + rows['هامش مجمل الربح'] : '') + cell(T('صافي الربح', 'Net profit'), np, rows['هامش صافي الربح'] ? T('هامش ', 'Margin ') + rows['هامش صافي الربح'] : '', np > 0 ? 'data-good="1"' : np < 0 ? 'data-bad="1"' : '');
+    var cell = function (lab, v, extra, cls) { return '<div class="nx-is"><small>' + E(lab) + '</small><b' + (cls ? ' ' + cls : '') + ' dir="rtl">' + E(fm(v)) + '</b>' + (extra ? '<span>' + (extra.length === 2 && typeof extra !== 'string' ? '<i>' + E(extra[0]) + '</i><bdi dir="ltr">' + E(extra[1]) + '</bdi>' : E(extra)) + '</span>' : '') + '</div>'; };
+    var html = cell(T('صافي المبيعات', 'Net sales'), ns, '') + cell(T('مجمل الربح', 'Gross profit'), gp, rows['هامش مجمل الربح'] ? [T('هامش', 'Margin'), rows['هامش مجمل الربح']] : '') + cell(T('صافي الربح', 'Net profit'), np, rows['هامش صافي الربح'] ? [T('هامش', 'Margin'), rows['هامش صافي الربح']] : '', np > 0 ? 'data-good="1"' : np < 0 ? 'data-bad="1"' : '');
     if (ns > 0) {
       var pc = function (x) { return Math.max(0, x / ns * 100); }, a = pc(cg), b2 = pc(ex), c3 = Math.max(0, 100 - a - b2);
       html += '<div class="nx-is nx-isplit"><small>' + E(T('من كل 100 ج.م مبيعات', 'Of every 100 EGP of sales')) + '</small><div class="nx-mix" role="img" aria-label="' + E(T('تقسيم المبيعات: تكلفة ومصروفات وصافي', 'Sales split: cost, expenses, net')) + '"><s style="width:' + a.toFixed(2) + '%;background:#6b7a89"></s>' + (b2 > 0 ? '<s style="width:' + b2.toFixed(2) + '%;background:#c27a1a"></s>' : '') + (c3 > 0 ? '<s style="width:' + c3.toFixed(2) + '%;background:#2d8a5f"></s>' : '') + '</div><div class="nx-isl"><i style="color:#4b5864">' + E(T('تكلفة ', 'Cost ')) + a.toFixed(1) + '%</i><i style="color:#8a5200">' + E(T('مصروفات ', 'Expenses ')) + b2.toFixed(1) + '%</i><i style="color:#14693a">' + E(T('صافي ', 'Net ')) + c3.toFixed(1) + '%</i></div></div>';
@@ -1332,7 +1345,7 @@
     pend = 0;
     try {
       addCss(); var p = pg();
-      if (p === 'reports') { title(); shareMore(); shares(); empties(); hoursEmpty(); money(); income(); incPct(); expBars(); topEmpty(); emptyTbls(); closers(); }
+      if (p === 'reports') { margin(); expTot0(); title(); shareMore(); shares(); empties(); hoursEmpty(); money(); income(); incPct(); expBars(); topEmpty(); emptyTbls(); closers(); }
       if (p === 'customers' || p === 'invoices') { heroes(); railNav(); tnoteTip(); notesCollapse(); }
       logIcon(); noAutoFocus(); tabSync(); notesCollapse(); companions();
       listFoot();
@@ -1341,16 +1354,19 @@
       if (!w.__nxEndT) w.__nxEndT = setTimeout(function () { w.__nxEndT = 0; try { endBar(); } catch (e) { /* the bar is cosmetic */ } if (mo) mo.takeRecords(); }, 16); /* its own task: the frame paints first */
       if (p === 'reports' || p === 'customers' || p === 'invoices') ledger();
       var q = queue; queue = []; q.forEach(function (n) { if (n.isConnected && n.nodeType === 1) { glyphs(n); wrapText(n); } });
-      if (p === 'reports' || p === 'customers' || p === 'invoices') avail();
+      if (p === 'reports') avail();
       logSearch(); snapLog(); undoBtn(); focusBack();
     } catch (e) { if (w.__nx614dbg) console.log('NX614 ' + (e && e.stack)); }
+    lastKey = pkey(); lastAt = Date.now();
     if (mo) mo.takeRecords(); /* our own style / class writes are not news */
   }
   var queue = [];
   function soon(recs) {
     if (recs) for (var i = 0; i < recs.length; i++) { var a = recs[i].addedNodes; for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1 && a[j].closest && a[j].closest('#novaPageView,#nxActLog,.nsa-dialog,#novaCustDetail,#novaPayDebt') && queue.length < 200) queue.push(a[j]); }
-    if (pend) return; pend = setTimeout(pass, 40);
+    if (pend) return; pend = setTimeout(pass, (pkey() === lastKey && Date.now() - lastAt < 250) ? 250 : 40); /* R144: other scripts keep touching classes while a page settles — the same screen is re-measured at most every 250 ms, a new screen at once */
   }
+  var lastKey = '', lastAt = 0;
+  function pkey() { var v = $('#novaPageView'); return pg() + '/' + (v ? v.getAttribute('data-rsec') || '' : ''); }
   var mo = null;
   try { mo = new MutationObserver(soon); mo.observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'data-active-page', 'data-rsec', 'class'] }); } catch (e) { /* timer below */ }
   setInterval(function () { var p = pg(); if (p === 'reports' || p === 'customers' || p === 'invoices') undoBtn(); }, 700);
