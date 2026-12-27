@@ -2633,3 +2633,13 @@ Owner: this Claude session (implementer; design owner = Nova; R151 judged 8.9, N
 2. Empty-invoices card hugs its row (message + buttons at their own width, card as wide as the row; no 1000px button, no button wrapping below).
 3. Profit empty boxes and the summary hourly empty box are one status line ≤44px. Delivery stat boxes span the card with small gaps (card shortened instead of widening gaps). Expenses ends ≤40px from the last content; with expenses recorded a one-row per-category strip (real totals) closes the page when there is room. Compare tiles: three groups centred with 28px gaps, plus the real difference («▲ 25% · +60.00 ج.م») when both numbers exist.
 4. Harness: new item 46 (R152 voids), item 45 also checks the customers age card total.
+
+## OWNER-R153 — Accounts «الفان بوي» (4 of 4): hug policy, compare tiles, companions (preview only; stamp fb153r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R152 judged 8.9, NOT approved). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb153r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after). Only the build stamp is touched in eager code (size ratchet unchanged: eager total 1,424,777 vs max 1,424,822); all other work is in lazy `app/614-accounts-r136.js`.
+
+1. Policy change: nothing is stretched any more. Tiles/cards/boxes hug their content (+≤16px); spare height of a page is plain space after a real companion strip (last 7 days sales, last 6 months expenses, per-category expenses strip — all from real data) instead of growing boxes. Gaps between blocks ≤48/56px; `compose` returns null for cards without a pinned foot (no growth).
+2. Summary compare tiles: 2-column grid, equal height (92px), difference column widened (no font change), no lone currency.
+3. Stagnant counter excludes the totals row (counter = visible product rows). Profit empty box 44px with the whole 30px button inside. Invoices empty card ≤72px, edge ≤17px. Delivery boxes hug content, centred. Expenses category strip fixed (not optional) incl. 1366. Money buttons full-width 44px. Readable contrast for notes/legend/log time cells.
+4. Harness: item 47 (hug scan on all 10 sections, profit button inset, counter, compare tiles, delivery axis, log contrast) + limits of items 1/3/18/23/46 moved to the R153 policy (outer ≤56, tail ≤130 except suppliers ≤280).
+Known exceptions (reported to Nova): page tail >120px at 1920x1080 on Suppliers (~235, no real companion yet), Money/Expenses/Customers with an EMPTY profile (139-178); item 23 under-notes 165px at 1080.
