@@ -1550,6 +1550,8 @@ if (Math.abs(to - wrap.scrollTop) >1) {wrap.__sUntil=Date.now() + 420;try {wrap.
 };
 wrap.addEventListener('scroll',()=>{if (Date.now() < (wrap.__sUntil||0)) return;clearTimeout(tm);tm=setTimeout(settle,110);},{passive:true});
 }
+const rws=wrap.querySelectorAll('tbody tr'),fk=window.innerHeight + ':' + rws.length + ':' + Math.round(wrap.getBoundingClientRect().top) + ':' + (rws[0]?rws[0].offsetHeight:0) + ':' + ((wrap.querySelector('th')||{}).offsetHeight||0) + ':' + pv.clientHeight + ':' + wrap.clientWidth;
+if (wrap.__fk===fk) return;wrap.__fk=fk;
 const keep=wrap.scrollTop;wrap.style.height='';
 const th=wrap.querySelector('th'),rows=wrap.querySelectorAll('tbody tr'),thH=th?th.offsetHeight:46,rh=rows[0].offsetHeight||64;
 const top=wrap.getBoundingClientRect().top,avail=window.innerHeight - top - 16 - 82;let n=Math.max(2,Math.floor((avail - thH - 2) / rh));

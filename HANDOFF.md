@@ -2602,3 +2602,15 @@ Nova's decisions applied: (1) the rail stays in the SAME place in every section 
 
 Tests: `tests/ux/owner-r149-accounts.mjs` (new sections 35–41; 27/29/32/21/9/36 rules updated) at 1366×768 and 1920×959 on seeded/MID/EMPTY, local and live. NOT measured: phone/touch, real printing, English theme, server sync, other widths, comprehensive/old suites.
 Next: Nova's independent verdict on fb149r1218.
+
+## OWNER-R150 — Accounts «الفان بوي»: speed root cause + live-profile fixes (preview only; stamp fb150r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R149 judged 8.9 and NOT approved). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb150r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after). Eager edits (size ratchet PASS, index +4.63%, total +4.99%): `app/130-pages-nav.js` (`fitCust` is queued once per frame instead of on every mutation). Lazy: `app/614-accounts-r136.js`, `app/550-supplier-accounts-ui.js` (`fitExp` skips when screen/row-count/heights are unchanged).
+
+1. Speed: ROOT CAUSE found with a forced-layout wrapper — a «pass» already waiting for another screen (started by unrelated periodic mutations) fired inside the next click's two frames and cost 100–200ms (the bimodal spikes at 80 vs 250ms). Now: a wait belonging to another screen is dropped and restarted at the click; same-screen re-measure only when a content/visibility signature changed; `fitExp` 400ms refresh skips when nothing changed; `fitCust` once per frame. The pass starts after 3 frames (+timer 450ms fallback).
+2. Customers (live profile): warning counts what is visible («على 1 عميل ظاهر (+1 اختبار مخفي)»), filler is a designed «that's everyone» block with 3 stats (≤48% of the card) and the rest is shared as gaps (≤120px).
+3. Suppliers aging: test suppliers AND test purchase invoices inside real suppliers are excluded exactly like the header (the old 25.00 gap = a test invoice inside a real supplier); aging tiles hollow ≤20px.
+4. Rail: real scrollbars hidden inside the rail, rail grows to hold its last button (print/log/export), tile text/icons ≥24px; text ≥13px incl. test chips; toast also avoids summary/demo badge.
+
+Harness note: Playwright headless hides scrollbars; since R150 the harness runs with real scrollbars (as the owner's browser). Tests: `tests/ux/owner-r149-accounts.mjs` (new 42–44; 23/36/39/40 updated) at 1366×768 and 1920×959 on seeded/MID/EMPTY. NOT measured: phone/touch, real printing, English theme, server sync, other widths, comprehensive/old suites.
+Next: Nova's independent verdict on fb150r1218.

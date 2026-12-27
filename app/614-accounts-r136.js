@@ -380,7 +380,7 @@
   c(RP + ' .nx-mc2 .nx-split-c i', 'justify-content:center!important');
   /* sales: the payment methods are tiles (name over figure), the empty returns card is a compact block */
   c(RPS('sales') + '>.nova-rep-bento', 'align-items:start!important');
-  c(RPS('sales') + ' #novaPayBreakdown', 'display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-content:start');
+  c(RPS('sales') + ' #novaPayBreakdown', 'display:grid!important;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px;align-content:start');
   c(RPS('sales') + ' #novaPayBreakdown>.nova-panel-title', 'grid-column:1/-1;margin:0 0 4px!important');
   c(RPS('sales') + ' #novaPayBreakdown>div:not(.nova-panel-title):not(.rep-share)', 'display:flex!important;flex-direction:column;align-items:center;justify-content:center!important;gap:4px;padding:10px 8px;border:1px solid #e3e8ee!important;border-radius:12px;background:#f6f8fa;text-align:center;min-width:0');
   c(RPS('sales') + ' #novaPayBreakdown>div>strong', 'font-size:18px');
@@ -687,11 +687,11 @@
   var BE = RPS('sales') + '>.nova-rep-bento';
   c(BE, 'grid-template-columns:1fr 1fr!important;gap:12px!important');
   c(BE + '>#novaPayBreakdown', 'grid-column:1/-1!important;flex-wrap:wrap!important;gap:10px!important;padding:10px 16px 12px!important;height:auto!important');
-  c(BE + '>#novaPayBreakdown>.nova-panel-title', 'flex:1 1 calc(100% - 140px)!important;margin:0!important;height:40px!important;white-space:nowrap!important');
+  c(BE + '>#novaPayBreakdown>.nova-panel-title', 'flex:1 1 calc(100% - 156px)!important;margin:0!important;height:40px!important;white-space:nowrap!important');
   c(BE + '>#novaPayBreakdown>.rep-share', 'position:static!important;flex:none!important;order:2');
   c(BE + '>#novaPayBreakdown>.nova-panel-title', 'order:1');
   c(BE + '>#novaPayBreakdown>div:not(.nova-panel-title):not(.rep-share)', 'order:3');
-  c(BE + '>#novaPayBreakdown>div:not(.nova-panel-title):not(.rep-share)', 'flex:1 1 calc(20% - 8px)!important;min-width:0!important;height:auto!important;min-height:64px!important;padding:8px 12px!important;margin:0!important;justify-content:center;gap:2px!important');
+  c(BE + '>#novaPayBreakdown>div:not(.nova-panel-title):not(.rep-share)', 'flex:1 1 calc(20% - 10px)!important;min-width:0!important;box-sizing:border-box!important;height:auto!important;min-height:64px!important;padding:8px 12px!important;margin:0!important;justify-content:center;gap:2px!important');
   c(BE + '>#novaPayBreakdown>div>span', 'display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;max-height:none!important;font-size:14px!important;line-height:1.3!important');
   c(BE + '>#novaRetReasons:has(.nx-emp-act),' + BE + '>#novaTopSellers:has(.nx-emp-act)', 'display:flex!important;align-items:center;gap:12px!important;grid-column:auto!important;height:auto!important;min-height:58px!important;padding:6px 16px!important');
   c(BE + '>#novaRetReasons:has(.nx-emp-act)>.nova-panel-title,' + BE + '>#novaTopSellers:has(.nx-emp-act)>.nova-panel-title', 'flex:none!important;margin:0!important;height:auto!important;font-size:16px!important');
@@ -921,6 +921,7 @@
   cx('html body #novaPageView .nx-cats[data-nx-st]>*', 'align-items:center!important');
   cx('html body #novaPageView .nx-tiles[data-nx-st]>*', 'justify-content:center!important');
   cx('html body #novaPageView [data-nx-sp=fill]>.nova-tbl-scroll', 'flex:0 0 auto!important');
+  cx('html body #novaPageView .nova-panel[data-nx-sp=fill]>#nxFill|html body #novaPageView .nova-panel[data-nx-sp=fill]>.nx-foot', 'margin-top:auto!important');
   cx('html body #novaPageView #nxFill', 'flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;margin:14px 18px;padding:18px;border:1px dashed #cfd8e0;border-radius:14px;background:#fafbfc;color:#41505f;min-height:120px');
   cx('html body #novaPageView #nxFill[hidden]', 'display:none!important');
   cx('html body #novaPageView #nxFill svg', 'color:#8aa0b2;width:64px;height:64px');
@@ -990,6 +991,20 @@
   cx('html body #novaPageView .nx-cq h3 .nx-agt b', 'font:800 20px Cairo,sans-serif;color:#16202b;margin-inline-start:6px');
   cx('html body #novaPageView .nx-cq .nx-agn', 'margin:0!important;font:600 14px/1.5 Cairo,sans-serif;color:#34404c')
 ;
+  c('html body #novaPageView .nx-rail', 'scrollbar-width:none;-ms-overflow-style:none');
+  c('html body #novaPageView .nx-rail::-webkit-scrollbar', 'display:none;width:0;height:0');
+  cx('html body #novaPageView .nx-rail svg', 'width:24px!important;height:24px!important;min-width:24px!important;max-width:none!important;max-height:none!important;flex:none');
+  cx('html body #novaPageView .rep-share-btn svg|html body #novaPageView .rep-per-btn svg|html body #novaPageView .nx-cq svg', 'width:24px!important;height:24px!important;min-width:24px!important;max-width:none!important;max-height:none!important;flex:none');
+  cx('html body #novaPageView #nxFill .nx-fst', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:560px;margin:6px 0 4px');
+  cx('html body #novaPageView #nxFill .nx-fst>div', 'display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid #dfe5eb;border-radius:10px;background:#f7f9fb');
+  cx('html body #novaPageView #nxFill .nx-fst small', 'font:600 14px/1.3 Cairo,sans-serif;color:#34404c');
+  cx('html body #novaPageView #nxFill .nx-fst b', 'font:800 20px/1.3 Cairo,sans-serif!important;color:#16202b');
+  cx('html body #novaPageView #nxFill .nx-fst .nx-late b', 'color:#a8470a');
+  cx('html body #novaPageView #nxFill[data-nx-fs=min] .nx-fst,html body #novaPageView #nxFill[data-nx-fs=tiny] .nx-fst,html body #novaPageView #nxFill[data-nx-fs=tiny] svg', 'display:none!important');
+  cx('html body #novaPageView #nxFill svg', 'width:44px!important;height:44px!important');
+  cx('html body #novaPageView #nxFill b', 'font-size:19px!important');
+  cx('html body #novaPageView #nxFill span', 'font-size:15px!important');
+  cx('html body #novaPageView .nsa-tchip|html body #novaPageView .nx-tchip|html body #novaPageView .nsa-tchip *|html body #novaPageView .nx-tchip *', 'font-size:13px!important;line-height:1.4!important;opacity:1!important');
   /* 7 · title and backup warning are two separate things: the warning is its own note with a visible border */
   cx('html body #nxAcctBar .nx-ab-bk', 'margin-inline-start:22px!important;padding:6px 14px!important;border:1px solid #cfd8e0!important;border-radius:10px!important;background:#f6f8fa!important;color:#1f2a35!important;font-size:14px!important;font-weight:600!important;line-height:1.4!important;flex:0 1 auto!important');
   cx('html body #nxAcctBar[data-bk=none] .nx-ab-bk,html body #nxAcctBar[data-bk=old] .nx-ab-bk', 'background:#fff4dc!important;border-color:#e3c27d!important;color:#5c3a00!important');
@@ -1277,9 +1292,11 @@
     var rfa = null, mha = null; try { rfa = railFill(v, b, rfk); } catch (e) {} try { mha = moreHint(v, b); } catch (e) {} /* R149: the rail and the «more» chip are READ now, on the layout the cleanup left; their writes come last */
     if (fix) spreadGaps(v, p, goal, b);
     if (rfa) rfa(); if (mha) mha();
+    try { var rg = $(':scope>.nx-rail', v); if (rg && rg.getClientRects().length) { var ovf = rg.scrollHeight - rg.clientHeight; if (ovf > 1) rg.style.setProperty('height', Math.min(innerHeight - 48, rg.offsetHeight + ovf + 2) + 'px', 'important'); } } catch (e) { /* the rail stays as drawn */ } /* R150: a rail whose content is taller than its height (real scrollbars, long names) grows to hold it — no button is ever cut by the rail's own edge */
     v.__nxQs = v.clientHeight + ':' + p + (v.getAttribute('data-rsec') || '') + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',');
     var sg = Math.round(bottom) + ':' + H + ':' + (fix ? 1 : 0); v.__nxSig = sg;
     try { toastClear(); } catch (e) {}
+    try { if (p === 'customers') dupNote(); } catch (e) {}
   }
   /* R145: a short screen is never stretched and never leaves one huge empty strip at its foot: the spare height first becomes equal gaps (never more than 32px) between the blocks, and what is still left is shared by the space above and below the blocks */
   var SPREAD = { sales: [], profit: ['#novaProfitSlow .nps-body', '#novaProfitSlow'], exp: ['#novaExpensesSection'], sup: ['#novaSupplierAccountsSection'], swap: ['#novaPharmacySwaps'], money: ['#novaRepMoney'] };
@@ -1327,12 +1344,12 @@
   /* R148: the spare height inside the grown card is never one hollow strip: a designed filler (customers), stretched tiles (capped) and even gaps (no run > ~110px) */
   var STRETCH = { exp: '#nxCmpCats .nx-cats', sup: '.nx-tiles' };
   function compose(v, tg, p, rs, room) {
-    if (p === 'customers' && tg.classList.contains('nx-fill') && room >= 150) return function () { custFill(v, tg); tg.setAttribute('data-nx-sp', 'fill'); };
+    if (p === 'customers' && tg.classList.contains('nx-fill') && room >= 150) { var ph0 = Math.round(tg.getBoundingClientRect().height + room); return function () { custFill(v, tg, ph0); tg.setAttribute('data-nx-sp', 'fill'); }; }
     var st = STRETCH[rs] ? $(STRETCH[rs], tg) : null, kids = [].filter.call(tg.children, function (k) { return k.getClientRects().length && k.offsetHeight > 0 && !/^(absolute|fixed)$/.test(getComputedStyle(k).position); }), n = kids.length;
     if (n < 2 && !st) return null;
     var rows = 1; if (st) { var tops = {}; [].forEach.call(st.children, function (k) { if (k.getClientRects().length) tops[Math.round(k.getBoundingClientRect().top / 8)] = 1; }); rows = Math.max(1, Object.keys(tops).length); }
     /* R149: the spare height goes INTO the blocks (tiles taller, bars taller with their content centred) before it can become a gap — no repeated 66–70px void strip and no hollow top */
-    var stretch = st ? Math.min(room, rows * 85) : 0, L = room - stretch, HEAD = /^H[1-6]$/;
+    var stretch = st ? Math.min(room, rows * (rs === 'sup' ? 14 : 85)) : 0, L = room - stretch, HEAD = /^H[1-6]$/;
     var SKIP = '.nps-sub,.nova-panel-title,.rep-share,.nx-closer', own0 = function (k) { var c0 = getComputedStyle(k); return c0.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(c0.borderTopWidth) > 0; };
     var bodies = [], vis0 = function (k) { return k.getClientRects().length && k.offsetHeight > 0 && !/^(absolute|fixed)$/.test(getComputedStyle(k).position); };
     if (p === 'reports') kids.forEach(function (k) {
@@ -1346,7 +1363,7 @@
     /* a block may grow by at most its own height (a 44px bar never becomes a 120px box); the share is handed out in rounds */
     for (var rd = 0; rd < 3 && rest > 4 && m; rd++) { var cpf = function (k) { return k.offsetHeight > 170 ? Math.min(60, Math.round(k.offsetHeight * 0.25)) : m === 1 ? 130 : Math.min(k.offsetHeight, 130); }, open = bodies.filter(function (k, i) { return ex[i] < cpf(k); }); if (!open.length) break; var sh = rest / open.length; bodies.forEach(function (k, i) { var cp = cpf(k) - ex[i]; if (cp <= 0) return; var a = Math.min(sh, cp); ex[i] += a; rest -= a; }); }
     var cl = kids[n - 1] && kids[n - 1].classList.contains('nx-closer'), mode = cl ? 'between' : 'evenly', g = cl ? rest / Math.max(1, n - 1) : rest / (n + 1); /* a totals foot stays flush with the card's bottom */
-    if (g > 30 && st) { var used = L - rest; stretch = Math.min(room - used, rows * (rs === 'sup' ? 170 : 110), stretch + (g - 30) * (cl ? n - 1 : n + 1)); rest = room - stretch - used; g = cl ? rest / Math.max(1, n - 1) : rest / (n + 1); }
+    if (g > 30 && st) { var used = L - rest; stretch = Math.min(room - used, rows * (rs === 'sup' ? 14 : 110), stretch + (g - 30) * (cl ? n - 1 : n + 1)); rest = room - stretch - used; g = cl ? rest / Math.max(1, n - 1) : rest / (n + 1); }
     var sth = st && stretch > 4 ? Math.round(st.getBoundingClientRect().height + stretch) : 0;
     var bw = bodies.map(function (k) { var cs = getComputedStyle(k), tr = cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent', plain = tr && !(parseFloat(cs.borderTopWidth) > 0); var h0 = k.getBoundingClientRect().height; return [k, Math.round(h0 + ex[bodies.indexOf(k)]), plain, cs.display, h0]; });
     return function () {
@@ -1356,7 +1373,7 @@
     };
   }
   /* customers with few rows: the empty rest of the card is a designed «that's everyone» block with the two real actions */
-  function custFill(v, tg) {
+  function custFill(v, tg, ph) {
     var f = $('#nxFill', tg);
     if (!f) {
       f = d.createElement('div'); f.id = 'nxFill';
@@ -1364,6 +1381,14 @@
       f.addEventListener('click', function (e) { var b = e.target.closest('[data-nx-fa]'); if (!b) return; var re = b.getAttribute('data-nx-fa') === 'add' ? /^\s*(\+\s*)?(إضافة عميل|Add customer)/ : /(استيراد عملاء|Import customers)/, host = $('#novaPageView .nx-rail .nx-acts'), t0 = host && [].filter.call(host.children, function (k) { return re.test(k.textContent) && k !== b; })[0]; if (t0) t0.click(); });
       var ft = $(':scope>.nx-foot', tg); tg.insertBefore(f, ft || null);
     }
+    /* R150: the block is a designed «that's everyone» card with the three real numbers, never more than 48% of the card; below ~250px the numbers fold away and the block keeps only the message and the actions */
+    var cs = (w.NOVA_DEMO && w.NOVA_DEMO.customers) || [], real = cs.filter(function (x) { return !(x && (x.isTest === true || x.test === true || /test|تجريب|[اإأآ]ختبار/i.test(String(x.name == null ? '' : x.name)))); }), dn = 0, dsum = 0;
+    try { var Lg2 = w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'), ids = {}; real.forEach(function (x) { ids[String(x.id)] = 1; }); Lg2.customers().forEach(function (c2) { if (ids[String(c2.id)] && c2.balance > 0) { dn++; dsum += c2.balance; } }); } catch (e) { /* none */ }
+    var st = $('.nx-fst', f), sh = '<div><small>' + E(T('العملاء', 'Customers')) + '</small><b>' + real.length + '</b></div><div class="' + (dn ? 'nx-late' : '') + '"><small>' + E(T('عليهم مديونية', 'With a balance')) + '</small><b>' + dn + '</b></div><div class="' + (dsum ? 'nx-late' : '') + '"><small>' + E(T('إجمالي المديونية', 'Total owed')) + '</small><b>' + E(T0(dsum)) + '</b></div>';
+    if (!st) { st = d.createElement('div'); st.className = 'nx-fst'; var bx = f.lastElementChild; f.insertBefore(st, bx && bx.tagName === 'DIV' ? bx : null); }
+    if (st.getAttribute('data-k') !== sh) { st.setAttribute('data-k', sh); st.innerHTML = sh; }
+    var mx = Math.max(150, Math.min(360, Math.floor((ph || 520) * 0.48))), mode = mx >= 262 ? 'full' : mx >= 196 ? 'min' : 'tiny';
+    if (f.getAttribute('data-nx-fs') !== mode) f.setAttribute('data-nx-fs', mode); f.style.setProperty('max-height', mx + 'px', 'important');
     f.hidden = false; return f;
   }
   /* R148: the rail never ends with a dead column: item pitch, group gaps and the gap before the foot blocks grow (capped) until the last element is ≤40px above the closing bar */
@@ -1431,7 +1456,7 @@
       var tk = c.firstElementChild, th = tk ? tk.getBoundingClientRect() : null;
       if (th && th.width > 0) {
         var tw2 = th.width + 12, th2 = th.height + 12, cxm = innerWidth / 2, ob = [];
-        $$('#novaPageView button,#novaPageView a[href],#novaPageView input,#novaPageView select,#novaPageView textarea,#novaPageView [role=button],#novaShiftNotes').forEach(function (e) { if (c.contains(e)) return; var r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && !e.closest('.nx-rail')) ob.push(r); });
+        $$('#novaPageView button,#novaPageView a[href],#novaPageView input,#novaPageView select,#novaPageView textarea,#novaPageView [role=button],#novaPageView summary,#novaPageView .nova-demo-wm,#novaPageView .nova-demo-chip,#novaPageView .nx-tchip,#novaShiftNotes').forEach(function (e) { if (c.contains(e)) return; var r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && !e.closest('.nx-rail')) ob.push(r); });
         var best = bt;
         /* first choice: the free strip between the notes bar and the closing bar, when the one-line toast fits in it */
         if (b && b.getClientRects().length) { var nb = n && n.getClientRects().length ? n.getBoundingClientRect().bottom : 0, bt0 = b.getBoundingClientRect().top; if (bt0 - nb - 12 >= th.height) { var strip = Math.round(innerHeight - bt0 + 8); if (strip >= 8) { bt = strip; ob = []; } } }
@@ -1483,8 +1508,10 @@
   }
   function agingHtml(cust) {
     var tot = { current: 0, d1_30: 0, d31_60: 0, d61_plus: 0 };
-    if (cust) { try { var Lg = w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); var tIds = {}; try { ((w.NOVA_DEMO && w.NOVA_DEMO.customers) || []).forEach(function (x) { if (x && (x.isTest === true || x.test === true || /test|تجريب|[اإأآ]ختبار/i.test(String(x.name == null ? '' : x.name)))) tIds[String(x.id)] = 1; }); } catch (e) {} var shT = ''; try { shT = localStorage.getItem('novaShowTestV1'); } catch (e) {} Lg.customers().forEach(function (c) { if (shT !== '1' && tIds[String(c.id)]) return; var g = Lg.aging(c.id); tot.current += g.current || 0; tot.d1_30 += g.d1_30 || 0; tot.d31_60 += g.d31_60 || 0; tot.d61_plus += (g.d61_90 || 0) + (g.d90_plus || 0); }); } catch (e) { return ''; } }
-    else try { var ks = w.novaExpenses.categories().map(function (c) { return c[0]; }), A = w.NovaSupplierAccounts.createSupplierAccounts(localStorage, 'nova.supplierAccounts', { categories: ks }); var shS = ''; try { shS = localStorage.getItem('novaShowTestV1'); } catch (e) {} (w.__novaSupplierProvider.suppliers() || []).forEach(function (s) { if (shS !== '1' && /test|تجريب|[اإأآ]ختبار/i.test(String(s.name == null ? '' : s.name))) return; var g = A.aging(String(s.id)); Object.keys(tot).forEach(function (k) { tot[k] += g[k] || 0; }); }); } catch (e) { return ''; }
+    if (cust) { try { var Lg = w.NovaCredit.createCreditLedger(localStorage, 'nova.credit'); var tIds = {}; try { ((w.NOVA_DEMO && w.NOVA_DEMO.customers) || []).forEach(function (x) { if (x && (x.isTest === true || x.test === true || /test|تجريب|[اإأآ]ختبار/i.test(String(x.name == null ? '' : x.name)))) tIds[String(x.id)] = 1; }); } catch (e) {} var shT = ''; try { shT = localStorage.getItem('novaShowTestV1'); } catch (e) {} Lg.customers().forEach(function (c) { if (tIds[String(c.id)]) return; var g = Lg.aging(c.id); tot.current += g.current || 0; tot.d1_30 += g.d1_30 || 0; tot.d31_60 += g.d31_60 || 0; tot.d61_plus += (g.d61_90 || 0) + (g.d90_plus || 0); }); } catch (e) { return ''; } }
+    else try { var ks = w.novaExpenses.categories().map(function (c) { return c[0]; }), A = w.NovaSupplierAccounts.createSupplierAccounts(localStorage, 'nova.supplierAccounts', { categories: ks }); var shS = ''; try { shS = localStorage.getItem('novaShowTestV1'); } catch (e) {} var TS = /test|تجريب|[اإأآ]ختبار/i; /* R150: the same balances as the suppliers header — test invoices that sit inside REAL suppliers (a test receipt) are left out unless «إظهار الاختبار» is on (that was the 25.00 gap: header 54.00 vs ages 79.00) */
+      try { var IN = w.NovaPurchaseIntel; if (IN && IN.isTestReceipt) { var rcs = JSON.parse(localStorage.getItem('nova-rx-receipts-v1') || '[]'), tids = {}; (Array.isArray(rcs) ? rcs : []).forEach(function (r) { if (r && IN.isTestReceipt(r)) tids[String(r.id)] = 1; }); var rawL = JSON.parse(localStorage.getItem('nova.supplierAccounts') || '{}'), tsup = {}; (w.__novaSupplierProvider.suppliers() || []).forEach(function (s) { if (TS.test(String(s.name == null ? '' : s.name))) tsup[String(s.id)] = 1; }); var bad = {}, nb = 0; (rawL.moves || []).forEach(function (m) { if (m && m.type === 'invoice' && tids[String(m.id)] && !tsup[String(m.supplierId)]) { bad[m.id] = 1; nb++; } }); if (nb) { var snapS = JSON.stringify(Object.assign({}, rawL, { moves: rawL.moves.filter(function (m) { return !bad[m.id] && !(m.type === 'reversal' && bad[m.target]); }) })); A = w.NovaSupplierAccounts.createSupplierAccounts({ getItem: function () { return snapS; }, setItem: function () {} }, 'nova.supplierAccounts', { categories: ks }); } } } catch (e) { /* the plain ledger */ }
+      (w.__novaSupplierProvider.suppliers() || []).forEach(function (s) { if (TS.test(String(s.name == null ? '' : s.name))) return; var g = A.aging(String(s.id)); Object.keys(tot).forEach(function (k) { tot[k] += g[k] || 0; }); }); } catch (e) { return ''; }
     var all = tot.current + tot.d1_30 + tot.d31_60 + tot.d61_plus;
     return '<h3><span>' + E(cust ? T('أعمار ديون العملاء', 'Customer balances by age') : T('أعمار ديون الموردين', 'Supplier balances by age')) + '</span><em class="nx-agt">' + E(T('الإجمالي ', 'Total ')) + '<b>' + E(T0(all)) + '</b></em></h3><div class="nx-tiles"><div class="nx-ct"><small>' + E(T('لسه ما حلّش', 'Not yet due')) + '</small><b>' + E(T0(tot.current)) + '</b><i>' + E(T('في ميعاده', 'on time')) + '</i></div><div class="nx-ct' + (tot.d1_30 ? ' nx-late' : '') + '"><small>' + E(T('متأخر 1–30 يوم', 'Late 1–30 days')) + '</small><b>' + E(T0(tot.d1_30)) + '</b><i>' + E(T('أول تأخير', 'recent')) + '</i></div><div class="nx-ct' + (tot.d31_60 ? ' nx-late' : '') + '"><small>' + E(T('متأخر 31–60 يوم', 'Late 31–60 days')) + '</small><b>' + E(T0(tot.d31_60)) + '</b><i>' + E(T('محتاج متابعة', 'needs a follow-up')) + '</i></div><div class="nx-ct' + (tot.d61_plus ? ' nx-late' : '') + '"><small>' + E(T('أكتر من 60 يوم', 'Over 60 days')) + '</small><b>' + E(T0(tot.d61_plus)) + '</b><i>' + E(cust ? T('محتاج تحصيل عاجل', 'needs urgent collection') : T('محتاج سداد عاجل', 'needs urgent payment')) + '</i></div></div><p class="nx-agn">' + E(cust ? T('الأعمار محسوبة من تاريخ استحقاق كل فاتورة آجلة — الأرقام من بيانات هذا الجهاز فقط.', 'Ages run from each credit invoice due date — this device only.') : T('الأعمار محسوبة من تاريخ استحقاق كل فاتورة شراء — الأرقام من بيانات هذا الجهاز فقط.', 'Ages run from each purchase invoice due date — this device only.')) + '</p>';
   }
@@ -1732,16 +1759,25 @@
   }
   /* R149: the duplicate-number warning counts the customers the user can SEE; the hidden test ones are named in the same line */
   function dupNote() {
-    var s = $('#novaDupBanner .nova-dup-s'); if (!s) return; var shT = ''; try { shT = localStorage.getItem('novaShowTestV1'); } catch (e) {} if (shT === '1') { if (s.__nxDn) { s.__nxDn = 0; } return; }
-    var txt = s.textContent, m = /على\s+(\d+)\s+عملاء/.exec(txt); if (!m || s.querySelector('[data-nx-dn]')) return;
-    var ph = s.querySelector('bdi'), key = ph ? String(ph.textContent).replace(/\D/g, '').replace(/^0+/, '') : ''; if (!key) return;
-    var all = ((w.NOVA_DEMO && w.NOVA_DEMO.customers) || []).filter(function (x) { return String(x && x.phone != null ? x.phone : '').replace(/\D/g, '').replace(/^0+/, '').replace(/^20/, '') === key.replace(/^20/, ''); }), hid = all.filter(function (x) { return x.isTest === true || x.test === true || /test|تجريب|[اإأآ]ختبار/i.test(String(x.name == null ? '' : x.name)); }).length;
-    if (!hid || hid >= all.length) return;
-    var nodes = []; var tw = d.createTreeWalker(s, NodeFilter.SHOW_TEXT), nd; while ((nd = tw.nextNode())) nodes.push(nd);
-    nodes.forEach(function (n2) { if (/على\s+\d+\s+عملاء/.test(n2.nodeValue)) { n2.nodeValue = n2.nodeValue.replace(/على\s+\d+\s+عملاء/, 'على ' + (all.length - hid) + ' عميل ظاهر'); var sp = d.createElement('span'); sp.setAttribute('data-nx-dn', '1'); sp.textContent = ' (+' + hid + ' اختبار مخفي)'; n2.parentNode.insertBefore(sp, n2.nextSibling); } });
+    /* R150: the warning counts what the list shows - whatever the reason a customer is not on screen (test switch off, merged), the number says N shown (+H hidden) and the explanation names tests when they are tests */
+    var s = $('#novaDupBanner .nova-dup-s'); if (!s) return;
+    var q = $('#novaFilter'); if (q && String(q.value || '').trim()) return;
+    var ph = s.querySelector('bdi'), key = ph ? String(ph.textContent).replace(/[^0-9]/g, '').replace(/^0+/, '').replace(/^20/, '') : ''; if (!key) return;
+    var all = ((w.NOVA_DEMO && w.NOVA_DEMO.customers) || []).filter(function (x) { return String(x && x.phone != null ? x.phone : '').replace(/[^0-9]/g, '').replace(/^0+/, '').replace(/^20/, '') === key; }), ids = {}; all.forEach(function (x) { ids[String(x.id == null ? '' : x.id)] = 1; });
+    if (all.length < 2) return;
+    var vis = 0, hidT = 0, rows = $$('tr[data-cust-row]', $('#novaPageView')); rows.forEach(function (r) { var id = r.getAttribute('data-cust-row'); if (!ids[id]) return; var on = !r.hidden && r.style.display !== 'none' && !r.closest('[hidden]'); if (on) vis++; else if (r.hasAttribute('data-test')) hidT++; });
+    var hid = rows.length ? all.length - vis : 0, mk = s.querySelector('[data-nx-dn]'), want = hid > 0 ? (vis > 0 ? ' (+' + hid + ' ' + (hidT >= hid ? T('اختبار مخفي', 'test hidden') : T('مخفي', 'hidden')) + ')' : ' (' + T('كلهم ' + (hidT >= hid ? 'اختبار ' : '') + 'مخفي', 'all ' + (hidT >= hid ? 'test ' : '') + 'hidden') + ')') : '';
+    if (!mk && !want) return;
+    if (mk && mk.textContent === want && s.getAttribute('data-nx-dv') === String(vis)) return;
+    if (mk && s.__nxO != null) { s.innerHTML = s.__nxO; mk = null; }
+    if (!want) { s.removeAttribute('data-nx-dv'); return; }
+    if (!/على\s+\d+\s+عملاء/.test(s.textContent)) return;
+    s.__nxO = s.innerHTML; s.setAttribute('data-nx-dv', String(vis));
+    var nodes = [], tw = d.createTreeWalker(s, NodeFilter.SHOW_TEXT), nd; while ((nd = tw.nextNode())) nodes.push(nd);
+    nodes.forEach(function (n2) { if (/على\s+\d+\s+عملاء/.test(n2.nodeValue)) { if (vis > 0) n2.nodeValue = n2.nodeValue.replace(/على\s+\d+\s+عملاء/, 'على ' + vis + ' ' + T('عميل ظاهر', 'customer shown')); var sp = d.createElement('span'); sp.setAttribute('data-nx-dn', '1'); sp.textContent = want; n2.parentNode.insertBefore(sp, n2.nextSibling); } });
   }
   function pass() {
-    pend = 0;
+    pend = 0; w.__nxPassN = (w.__nxPassN || 0) + 1; w.__nxPassT = performance.now();
     try {
       addCss(); var p = pg();
       if (p === 'reports') { margin(); moneyBtns(); expTot0(); title(); shareMore(); shares(); empties(); hoursEmpty(); money(); income(); incPct(); expBars(); topEmpty(); emptyTbls(); closers(); }
@@ -1753,25 +1789,37 @@
       if (p === 'customers') fit();
       if (!w.__nxEndT) { /* R149: the closing pass (bar, rail fill, gap spread) is cosmetic — it runs in its own task AFTER the content frame is painted (two frames), never inside the click→frame window; a timer is the fallback when frames are throttled */
         var dn = 0, go = function () { if (dn) return; dn = 1; w.__nxEndT = 0; try { endBar(); } catch (e) { /* the bar is cosmetic */ } if (mo) mo.takeRecords(); };
-        w.__nxEndT = 1; try { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); }); } catch (e) { /* timer below */ } setTimeout(go, 200);
+        w.__nxEndT = 1; try { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); }); } catch (e) { /* timer below */ } setTimeout(go, 450);
       }
       if (p === 'reports' || p === 'customers' || p === 'invoices') ledger();
       var q = queue; queue = []; q.forEach(function (n) { if (n.isConnected && n.nodeType === 1) { glyphs(n); wrapText(n); } });
       if (p === 'reports') avail();
       logSearch(); snapLog(); undoBtn(); focusBack();
     } catch (e) { if (w.__nx614dbg) console.log('NX614 ' + (e && e.stack)); }
-    lastKey = pkey(); lastAt = Date.now();
+    lastKey = pkey(); lastAt = Date.now(); try { lastSig = sigOf(); } catch (e) { lastSig = ''; }
     if (mo) mo.takeRecords(); /* our own style / class writes are not news */
   }
   var queue = [];
+  var lastSig = '', pendKey = '', pendGen = 0;
+  function sigOf() { var v = $('#novaPageView'); return v ? innerWidth + 'x' + innerHeight + ':' + v.getElementsByTagName('*').length + ':' + v.textContent.length + ':' + v.querySelectorAll('[hidden],[data-test],.active,[open]').length + ':' + (d.body.className.length) + (d.body.getAttribute('data-active-page') || '') + ':' + d.querySelectorAll('#nxActLog *,.nsa-dialog *,#novaCustDetail *,#novaPayDebt *').length + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',') : ''; }
+  function same() { pend = 0; if (sigOf() === lastSig) { queue.length = 0; return; } pass(); }
   function soon(recs) {
     if (recs) for (var i = 0; i < recs.length; i++) { var a = recs[i].addedNodes; for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1 && a[j].closest && a[j].closest('#novaPageView,#nxActLog,.nsa-dialog,#novaCustDetail,#novaPayDebt') && queue.length < 200) queue.push(a[j]); }
-    if (pend) return; pend = setTimeout(pass, (pkey() === lastKey && Date.now() - lastAt < 250) ? 250 : 40); /* R144: other scripts keep touching classes while a page settles — the same screen is re-measured at most every 250 ms, a new screen at once */
+    var k0 = pkey();
+    if (pend) { if (pendKey === k0) return; if (pend !== 1) clearTimeout(pend); pendGen++; pend = 0; } /* R150: a pass already waiting for ANOTHER screen is dropped — the new screen's own wait starts at its click, so a stale wait can never fire inside the next click's frames */
+    pendKey = k0;
+    /* R150: unrelated periodic mutations (clock, 400 ms fitters) used to start a full pass every ~450 ms and one of them landed inside the next click's frame window (the 80–250 ms spikes); the same screen is re-measured only when its content / visibility signature really changed */
+    if (pkey() === lastKey) { if (Date.now() - lastAt < 250) { pend = setTimeout(same, 250); return; } if (sigOf() === lastSig) { queue.length = 0; return; } }
+    /* R150: a NEW screen is finished after its first frame is painted (2 frames, then its own task; a timer is the fallback) — the click→picture time is the content render only */
+    pend = 1; var dn = 0, gen = ++pendGen, go = function (y) { if (dn || gen !== pendGen) return; dn = 1; w.__passWhy = y; pass(); };
+    try { requestAnimationFrame(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(function () { go('raf'); }, 0); }); }); }); } catch (e) { /* timer below */ } setTimeout(function () { go('timer'); }, 450);
   }
   var lastKey = '', lastAt = 0;
   function pkey() { var v = $('#novaPageView'); return pg() + '/' + (v ? v.getAttribute('data-rsec') || '' : ''); }
   var mo = null;
   try { mo = new MutationObserver(soon); mo.observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'data-active-page', 'data-rsec', 'class'] }); } catch (e) { /* timer below */ }
+  /* R150: the suppliers screen needs purchase-intel.js to tell test invoices apart; it was fetched on the FIRST visit and the section was drawn twice (the slowest first switch). Load it once, early and idle, so the first visit draws once */
+  try { if (!w.NovaPurchaseIntel && !d.querySelector('script[src="/purchase-intel.js"]')) { var ldI = function () { if (w.NovaPurchaseIntel || d.querySelector('script[src="/purchase-intel.js"]')) return; var sc = d.createElement('script'); sc.src = '/purchase-intel.js'; sc.async = true; d.head.appendChild(sc); }; if (w.requestIdleCallback) w.requestIdleCallback(ldI, { timeout: 1500 }); else setTimeout(ldI, 800); } } catch (e) { /* the screen loads it itself */ }
   setInterval(function () { var p = pg(); if (p === 'reports' || p === 'customers' || p === 'invoices') undoBtn(); }, 700);
   w.addEventListener('resize', function () { soon(); });
   w.__nx614pass = pass; var v0 = $('#novaPageView'); if (v0) queue.push(v0); pass();

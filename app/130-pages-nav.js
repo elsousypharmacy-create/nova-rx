@@ -1763,7 +1763,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     } catch (e) { /* kept */ }
   }
   window.novaFitCust = fitCust; addEventListener('resize', function () { fitCust(); });
-  function layout() { layout0(); try { restoreSec(); } catch (e) {} fitCust(); }
+  var fq = 0; function layout() { layout0(); try { restoreSec(); } catch (e) {} fq || (fq = requestAnimationFrame(function () { fq = 0; fitCust(); })); }
   function init() {
     var v = document.getElementById('novaPageView'); if (!v) return;
     new MutationObserver(layout).observe(v, { childList: true });
