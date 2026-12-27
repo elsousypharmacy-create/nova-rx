@@ -2652,3 +2652,21 @@ Owner: this Claude session (implementer; design owner = Nova; R153 judged 8.9, N
 2. Every secondary button ≥44px (profit empty-box button 44 in a 56px box with 6px inset, supplier row buttons/summary, expenses row actions, category «+ إضافة», money split pills, test-details summaries).
 3. Compare boxes ≤340px (halves both carry content); summary 2nd KPI row is one centred hugging group (gaps 16px); offers/points strips hug and centre; every `.nx-cq` card is one centred column ≤1000px; invoices empty card centred; small legend/pay/KPI texts ≥14px and ≥7:1; income table ≤660px, activity-log table ≤960px with the amount column next to the details; profit/cash gaps tightened.
 4. Harness: item 48 (buttons ≥44 on 10 sections, compare ≤350, KPI gaps ≤24, cards ≤1000, invoice card centred, small text ≥13.5px & 7:1, income table ≤660); item 46/47 profit box limit moved from ≤44 to ≤56 (44px button inside).
+
+## OWNER-R155 — Delivery «الكاشير المستعجل» 1 of 4: undo, search, dock, equations, gate hold (preview only; stamp dl155r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R154 judged 9.0). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.dl155r1218.js` (sha256 642a6abd83a5…0061); deploy via `Deploy FB preview` (TEMP push trigger, reverted); live stamp verified on https://nova-rx-fb1218.elsousypharmacy.workers.dev. No merge, pharmacy link untouched.
+
+1. Undo: in-memory + `nova-rx-dlv-undo-v1` stack (5, 6h); «تراجع» on the status strip names order/customer/amount; Ctrl+Z works after the strip is gone; restores job, credit charge, counters (compensating negative ledger entries, append-only).
+2. Search above the list (name per token, full or partial mobile incl. +20 and Arabic digits, invoice no.), clear ×, empty-result message with a clear action; counters/filters unaffected.
+3. ONE fixed dock `#nxDock` for collect and details: cards never change height or position; list gets bottom padding only at the end of the scroll; scrolls the card up only if the dock would hide it; focus returns to the origin on close. Floating approval chip hidden on this page (state lives in the head pill).
+4. One status strip replaces the delivery toasts (complete, never over the header, replaced in place).
+5. Confirm shows disabled + reason («المبلغ أكبر من الباقي 3.50 ج.م»); driver/settle forms show Arabic per-field messages in place (novalidate).
+6. Escape closes dock / driver collect panel / forms and returns focus.
+7. Equation on every card (items + delivery = total; paid + credit + door = total, ⚠ gap if not; door breakdown after a collection). Planted rows are explained, not rewritten; server cards without a tender list show not-due-at-door as paid.
+8. Empty filters: short calm «مفيش طلبات في «…»» + «اعرض المفتوحة»; the big server banner is a one-line pill in the head.
+9. 44px: «+ طيار», «قفل», «افتح تطبيق الطيار» and all delivery controls.
+10. A press (or Enter/Space) on a card opens the details in the dock.
+11. Gate: `__nxK.hold()` keeps the session ≥120s ahead while a collect is open and the cashier is active; countdown + «جدّد» in the head pill, locked state «افتح» one press, approver name prefilled; the stock-approval toast no longer fires for the delivery scope.
+Tests (cycle only): local + live probes at 1366×768 and 1920×959 (zero movement, last card confirm uncovered, 44px scan, undo, search, Escape, gate hold, p90 filter 34/48 ms, search 32/33 ms); `tests/unit/artifact-dl155r1218.check.mjs` ALL PASS; size ratchet PASS (45 B slack); split `--check` in sync. NOT run: comprehensive/old suites, dark theme of the sticky bar (light only), real server mode (mock only), Arabic digits in the amount field.
+Next: Nova's independent verdict on dl155r1218.
