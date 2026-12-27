@@ -1,0 +1,83 @@
+// Preview artifact dl157r1218 (page stamp «dl157r1218») = dl156r1218 + R157 (delivery screen, rush cashier 1 of 4, all the rest again): undo for the driver collection (partial and full) + Ctrl+Z, the lock question for every panel, Escape keeps what was typed, 48px visible boxes (mouse-measured), a fixed search ×, a delivered card stays in its place, one reason line, an approver-name example. Built with tools/build-preview-refresh.mjs.
+// Rollback: dl156r1218. No deploy, no network.
+// Run: node tests/unit/artifact-dl157r1218.check.mjs
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { splitTags, check as splitCheck } from '../../tools/split-index.mjs';
+import { buildWaLite } from '../../tools/build-wa-lite.mjs';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const ART = join(ROOT, 'worker/live/nova-rx-preview.dl157r1218.js');
+const BASE = join(ROOT, 'worker/live/nova-rx-preview.fb106r1218b.js');
+const PREV = join(ROOT, 'worker/live/nova-rx-preview.dl156r1218.js');
+let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
+const rd = (f) => readFileSync(join(ROOT, f), 'utf8');
+const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
+
+execFileSync(process.execPath, ['--check', ART]); ck('node --check', true);
+const stampMatch = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(art);
+const stamp = stampMatch ? JSON.parse(stampMatch[1]) : null;
+ck('NOVA_BUILD stamp present with built_at, main_sha, task=dl157r1218', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'dl157r1218'));
+const bs = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(base); const bstamp = bs ? JSON.parse(bs[1]) : null;
+const pv = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(readFileSync(PREV, 'utf8')); ck('built after fb112r1218 (newest artifact wins in the auto-deploy picker)', !pv || stamp.built_at > JSON.parse(pv[1]).built_at);
+ck('built after fb106r1218b (newest artifact wins in the auto-deploy picker)', !bstamp || stamp.built_at > bstamp.built_at, JSON.stringify([stamp && stamp.built_at, bstamp && bstamp.built_at]));
+
+const dir = mkdtempSync(join(tmpdir(), 'dl157r1218-'));
+execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '--extract', ART, join(dir, 'app.html')], { stdio: 'pipe' });
+const ix = rd('index.html');
+ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
+const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP|PWA)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
+ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to fb106r1218b', strip(art) === strip(base));
+
+const table = (c, name) => JSON.parse(new RegExp('const ' + name + '=(\\{.*?\\});\\n', 's').exec(c)[1]);
+const A = table(art, 'NOVA_APP_ASSETS'), P = table(art, 'NOVA_PURCHASING_ASSETS'), S = table(art, 'NOVA_STATIC_ASSETS');
+const PB = table(base, 'NOVA_PURCHASING_ASSETS'), SB = table(base, 'NOVA_STATIC_ASSETS');
+const tags = splitTags(ix);
+ck('split files are in sync with app/', splitCheck(ROOT).length === 0, splitCheck(ROOT).join('; '));
+ck('NOVA_APP_ASSETS has all split files of index.html', Object.keys(A).length === tags.length && tags.every((t) => A['/' + t.file] && A['/' + t.file].body === rd(t.file)));
+ck('no route removed or renamed; content types unchanged', Object.keys(PB).every((k) => k in P && P[k].type === PB[k].type) && Object.keys(SB).every((k) => k in S && S[k].type === SB[k].type));
+const lite = rd('whatsapp.html');
+ck('whatsapp.html is up to date with index.html', lite === buildWaLite(ix));
+
+/* the new routes carry the repo files byte for byte */
+ck('/purchase-intel.js route carries the repo file', P['/purchase-intel.js'] && P['/purchase-intel.js'].body === rd('purchase-intel.js'));
+for (const f of ['purchases.js', 'purchases.css', 'purchases.html', 'purchases-history.js', 'supplier-accounts.js']) ck('route /' + f + ' = repo file', P['/' + f] && P['/' + f].body === rd(f));
+ck('every script the Orders page loads is served', [...rd('purchases.html').matchAll(/<script[^>]*src="(\/[A-Za-z0-9_.\-/]+\.js)/g)].every((m) => P[m[1]] || S[m[1]] || A[m[1]]), [...rd('purchases.html').matchAll(/<script[^>]*src="(\/[A-Za-z0-9_.\-/]+\.js)/g)].map((m) => m[1]).filter((u) => !(P[u] || S[u] || A[u])).join(','));
+ck('purchases.html loads purchase-intel.js and supplier-accounts.js before purchases.js', (() => { const h = rd('purchases.html'); const i = h.indexOf('/purchase-intel.js'), j = h.indexOf('/supplier-accounts.js'), k = h.indexOf('/purchases.js'); return i > 0 && j > 0 && k > i && k > j; })());
+ck('service worker precaches the files and the build stamp is the new one', rd('sw.js').includes('"/purchase-intel.js"') && rd('sw.js').includes('"/supplier-accounts.js"') && rd('app/605-ux-round.js').includes("'data-nx-build', 'dl157r1218'"));
+
+
+/* behaviour markers per item (R155 items kept) + R156 markers (each one exercised with a real mouse at 1366 and 1920 by the R156 probes, locally and on the published preview) */
+const dl = rd('app/607-competitor.js'), oc = rd('app/606-owner-controls.js'), sa = rd('app/570-sale-approval.js'), bj = JSON.parse(rd('tests/perf/budget.json'));
+ck('item 1: undo stack + «تراجع» on the strip + Ctrl+Z (works after the strip is gone)', dl.includes('nova-rx-dlv-undo-v1') && dl.includes('function undoLast') && dl.includes('data-nx-u155') && dl.includes("e.code === 'KeyZ'"));
+ck('item 2: search above the list (name / full mobile) with clear × and an empty-result message', dl.includes('nxDlvQ') && dl.includes('nxDlvNoRes') && dl.includes('function cardMatch'));
+ck('item 3: one fixed dock for collect / details, cards never change height', dl.includes('id="nxDock"') || dl.includes("'nxDock'"));
+ck('item 4: one strip replaces toasts (delivery page toasts routed to it)', dl.includes('nxDlvSay') && dl.includes('function say('));
+ck('item 5: disabled confirm states its reason; empty forms show an in-page Arabic message', dl.includes('nx-dc-why') && dl.includes('nx-fe') && dl.includes('novalidate'));
+ck('item 6: Escape closes dock / collect panel / forms and returns focus', dl.includes("e.key === 'Escape'") && dl.includes('focusLast'));
+ck('item 7: every card shows items + delivery = total and paid + credit + door = total', dl.includes('function eqHtml') && dl.includes('function eqOf'));
+ck('item 8: calm empty state and one-line server pill', dl.includes('nxDlvEmpty') && dl.includes('nxDlvSrv'));
+ck('item 9: 44px targets for the delivery links and buttons', dl.includes('.dlv-hint a') && dl.includes('min-height:44px'));
+ck('item 10: a press on a card opens the details in the dock', dl.includes("mode === 't'") || dl.includes('detHtml'));
+ck('item 11: the approval is held while a collect is open, countdown on the head, prefilled re-approval', oc.includes('hold:') && oc.includes('o.prefill') && sa.includes('opts.prefill') && dl.includes('nxDlvSes'));
+ck('R156 item 1: order number in any form (S-000154 · 000154 · #154 · 154) + partial mobile', dl.includes('function ordCore') && dl.includes('جزء منه كفاية'));
+ck('R156 item 2: lock with an open collection asks first, saves it, re-approval restores the same order and amount; head pills never overlap', dl.includes('data-nx-lockgo') && dl.includes('nova-rx-dlv-dcs-v1') && dl.includes('function askPaint') && dl.includes('#nxDlvSes .nx-se-t'));
+ck('R156 item 3: collect / driver / settle forms open in the fixed bottom panel; the list keeps its place', dl.includes('.dlv-form.nx-coll{position:fixed') && dl.includes('mainTop'));
+ck('R156 item 4/9: 44px targets, 14px text floor, 7:1 palette', dl.includes('#0a5f2c') && dl.includes('#0b5a29') && dl.includes('#3a4654') && dl.includes('#nxBuild'));
+ck('R156 item 5: undo restores the full job record (code, counters)', dl.includes('JSON.parse(JSON.stringify(j))'));
+ck('R156 item 6: every form validates live with the reason beside the button', dl.includes('function fcheck') && dl.includes('nx-f-why') && dl.includes('aria-disabled'));
+ck('R156 item 7: one-line ok/over/under status and a gap note in the details', dl.includes('nx-eqs') && dl.includes('nx-dt-note') && dl.includes("'أكبر' : 'أقل'") && dl.includes('من الإجمالي بـ'));
+ck('R156 item 8: «التفاصيل» button on every card; the panel title has number and customer', dl.includes('data-nx-det') && dl.includes('id="nxDkT"'));
+ck('R156 item 9: one counter set (tiles hidden, chips keep the counts)', dl.includes('.dlv-kpis') && dl.includes('nx-fc'));
+ck('R157 item 1: undo of a driver collection (ledger counter-entry, strip + Ctrl+Z)', dl.includes('function undoDrv') && dl.includes('function uDrv') && dl.includes("e.kind === 'drv'"));
+ck('R157 item 2: lock question for every panel + restore after approval', dl.includes('function panelKind') && dl.includes('function savePanel') && dl.includes('function restorePanel') && dl.includes('data-nx-lockgo'));
+ck('R157 item 3: Escape / × keep typed values, only an explicit Cancel clears', dl.includes('DRF') && dl.includes('e.isTrusted') && dl.includes('PENDF'));
+ck('R157 item 4: visible 48px boxes (+ طيار, تراجع, التفاصيل, قفل, حاول تاني, ×)', dl.includes('min-height:48px;height:48px;min-width:48px') && dl.includes('.nx-sq-x{flex:none;width:48px;height:48px'));
+ck('R157 item 5: the search × keeps its place', dl.includes("style.visibility = (!SQ || bl) ? 'hidden' : 'visible'") && dl.includes('.nx-sq-n{display:inline-block;min-width:104px'));
+ck('R157 item 6: a changed card stays in its place until the filter changes or the list is refreshed', dl.includes('var PIN = null') && dl.includes('تراجع التسليم'));
+ck('R157 item 7: the reason once, approver example, 15px lines', dl.includes('shownN') && sa.includes('مثال: «د. سعاد محمود»') && dl.includes('nx-ll li'));
+ck('size: budget ceiling untouched at 1,356,974', bj.size.totalJsCssBytes === 1356974);
+console.log(fail ? 'FAIL ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);

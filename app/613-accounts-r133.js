@@ -55,7 +55,7 @@
       var by = cashier(), el = box.querySelector('#novaCxApprover'), ap = String((el && el.value) || '').trim();
       if (!by) { setErr(T('اسم الكاشير مش متسجل — افتح الوردية باسمك الأول', 'The cashier name is not set — open the shift under your name first')); return null; }
       if (!ap) { setErr(T('اكتب اسم المعتمد', 'Type the approver name')); return null; }
-      if (w.novaRealName && !w.novaRealName(ap)) { setErr(T('اكتب اسم المعتمد الحقيقي (مش اسم عام)', "Type the approver's real name (not a generic label)")); return null; }
+      if (w.novaRealName && !w.novaRealName(ap)) { setErr(T('اكتب اسم المعتمد الحقيقي (مش اسم عام) — مثال: «د. سعاد محمود»', "Type the approver's real name (not a generic label) — e.g. «Dr. Souad Mahmoud»")); return null; }
       var ka = w.novaNameKey ? w.novaNameKey(ap) : ap.toLowerCase(), kc = w.novaNameKey ? w.novaNameKey(by) : by.toLowerCase(), wa = ka.split(' '), wc = kc.split(' ');
       if (ka === kc || (wa.length === 1 && wa[0] === wc[0]) || (wc.length === 1 && wc[0] === wa[0])) { setErr(T('المعتمد لازم يكون شخص تاني غير الكاشير (' + by + ')', 'The approver must be another person than the cashier (' + by + ')')); return null; }
       return { reason: reason, by: by, approvedBy: ap, unverified: true };
