@@ -603,7 +603,7 @@
   c(RPS('sup') + ' #novaSupplierAccountsSection>.nsa-hero', 'order:1;grid-column:1/-1');
   c(RPS('sup') + ' #novaSupplierAccountsSection>p.nsa-muted', 'order:2;margin:0!important;font-size:14px!important;color:#34404c!important;line-height:1.4');
   c(RPS('sup') + ' #novaSupplierAccountsSection>details.nsa-testnames', 'order:3;margin:0!important');
-  c(RPS('sup') + ' #novaSupplierAccountsSection>details.nsa-testnames:not([open])>summary', 'min-height:34px!important;display:inline-flex;align-items:center;padding:0 10px!important;font-size:14px!important');
+  c(RPS('sup') + ' #novaSupplierAccountsSection>details.nsa-testnames:not([open])>summary', 'min-height:44px!important;display:inline-flex;align-items:center;padding:0 10px!important;font-size:14px!important');
   c(RPS('sup') + ' #novaSupplierAccountsSection>details.nsa-testnames[open]', 'grid-column:1/-1;order:3');
   c(RPS('sup') + ' #novaSupplierAccountsSection>.btn', 'order:4;min-height:34px!important;height:34px;padding:0 12px!important;font-size:14px!important;margin:0!important');
   c(RPS('sup') + ' #novaSupplierAccountsSection>.nsa-toolbar', 'order:5;grid-column:1/-1');
@@ -1138,6 +1138,46 @@
   cx(IP + ' .nx-rr span', 'color:#34404c!important;font-size:14px!important');
   /* 12 · income statement legend: two aligned columns */
   cx(RP + ' .nx-inc-side .nx-isl', 'display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px 18px!important;justify-items:start!important');
+
+  /* ===== R154 (Nova's fourth verdict): ≥44px secondary buttons, cards that hug (nothing floats in a wide card), tighter gutters, readable small text ===== */
+  /* 2 · every secondary button is a full 44px button; the empty-profit box grows to hold it with ≥6px above and below */
+  cx(EM + ' td', 'height:56px!important;min-height:56px!important;max-height:56px!important;padding:0 14px!important');
+  cx(EM + ' td .nx-emp-act,' + EM + ' td .nx-emp-act .btn,' + EM + ' td .btn', 'min-height:44px!important;height:44px!important;max-height:44px!important');
+  cx(RPS('sup') + ' #novaSupplierAccountsSection .btn,' + RPS('sup') + ' #novaSupplierAccountsSection tbody td summary,' + RPS('sup') + ' #novaSupplierAccountsSection .nsa-toolbar button', 'min-height:44px!important;height:44px!important;box-sizing:border-box!important;padding-block:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important');
+  cx(RPS('exp') + ' #novaExpensesSection td button,' + RPS('exp') + ' #novaExpensesSection td .btn,' + RPS('exp') + ' #novaExpensesSection .nsa-table-wrap button', 'min-height:44px!important;height:44px!important;box-sizing:border-box!important;padding-block:0!important');
+  cx(RPS('sup') + ' #novaSupplierAccountsSection details.nsa-testnames>summary,' + PV3 + ' .nova-demo-wm>summary', 'min-height:44px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important');
+  cx(RP + ' .nx-mc2 .nx-split-l i,' + RP + ' #novaRepMoney .nx-split-l i', 'min-height:44px!important;padding:0 14px!important;display:inline-flex!important;align-items:center!important;box-sizing:border-box!important');
+  cx(PV3 + ' .nx-split-l', 'min-height:44px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important');
+  cx(PV3 + ' .nx-cat .btn,' + PV3 + ' .nx-cat button', 'min-height:44px!important;height:44px!important;box-sizing:border-box!important');
+  cx(PV3 + ' .nx-cat', 'padding-block:8px!important;min-height:62px!important');
+  /* 3 · compare boxes: at most 340px wide, centred as a group — both halves of a box carry content */
+  cx(PV3 + ' .nx-ccs', 'grid-template-columns:repeat(3,minmax(0,340px))!important;justify-content:center!important;gap:14px!important');
+  /* 4 · summary: the second KPI row hugs and is centred as one group; offers / points strips hug */
+  cx(RP + ' #novaKpiPeriod .nx-kd', 'display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:stretch!important;gap:12px 16px!important;grid-template-columns:none!important');
+  cx(RP + ' #novaKpiPeriod .nx-kd>[data-kpi=sales],' + RP + ' #novaKpiPeriod .nx-kd>[data-kpi=net],' + RP + ' #novaKpiPeriod .nx-kd>[data-kpi=profit]', 'order:1!important;flex:1 1 calc(33.333% - 16px)!important;min-width:260px!important');
+  cx(RP + ' #novaKpiPeriod .nx-kd>*:not([data-kpi=sales]):not([data-kpi=net]):not([data-kpi=profit])', 'order:2!important;flex:0 0 auto!important;min-width:150px!important;justify-content:center!important');
+  cx(RP + ' #nxSumR129 .nx-offs', 'align-items:center!important');
+  cx(RP + ' #nxSumR129 .nx-offs>.nx-ol,' + RP + ' #nxSumR129 .nx-offs>.nx-pl', 'width:fit-content!important;max-width:100%!important;margin-inline:auto!important');
+  /* 5 · invoices: the empty card is centred as a deliberate column */
+  cx(HE, 'margin-inline:auto!important;width:fit-content!important;max-width:100%!important');
+  /* 6 · companion cards: one centred column ≤1000px, so nothing floats in a card that is wider than its content */
+  cx(PV3 + ' .nx-cq', 'max-width:1000px!important;margin-inline:auto!important;width:100%!important;box-sizing:border-box!important');
+  cx(PV3 + ' .nx-cq .nx-tiles.nx-t3', 'grid-template-columns:repeat(3,minmax(0,1fr))!important');
+  /* 9 · small pale texts */
+  cx(PV3 + ' .nx-agl,' + PV3 + ' .nx-agl *,' + PV3 + ' .nx-agn', 'color:#26313c!important;font-size:14px!important;line-height:1.5!important');
+  cx(PV3 + ' #novaPayBreakdown span,' + PV3 + ' #novaPayBreakdown small', 'color:#26313c!important;font-size:15px!important');
+  cx(PV3 + ' .nova-kpi small,' + PV3 + ' .nova-kpi-label,' + PV3 + ' .nova-kpi>span:first-child,' + PV3 + ' .nova-kpi-total small', 'color:#2f3b47!important;font-size:14.5px!important');
+  cx(PV3 + ' .nx-tiles small,' + PV3 + ' .nx-tiles span,' + PV3 + ' .nx-tiles i', 'color:#2f3b47!important;font-size:14px!important');
+  cx(PV3 + ' .nx-dmuted,' + PV3 + ' .nx-dc small,' + PV3 + ' .nx-dc span', 'color:#2f3b47!important;font-size:14px!important');
+  /* 10 · gutters: the income table and the activity log keep their columns close to the numbers */
+  cx(RP + ' #novaIncomeCard>.ni-tbl-wrap table', 'width:100%!important;max-width:660px!important;margin-inline:auto!important;flex:0 0 auto!important');
+  cx('html body #nxActLog table', 'max-width:960px!important;margin-inline:auto!important');
+  cx('html body #nxActLog th:nth-child(5),html body #nxActLog td:nth-child(5)', 'width:150px!important;text-align:start!important');
+  /* 8 · tighter gaps */
+  cx('#novaProfitSlow .nps-body', 'padding-top:8px!important;gap:8px!important');
+  cx('#novaProfitSlow .nps-controls', 'margin:0 0 6px!important');
+  cx('#nxMoneyDlv .nx-dl,#nxMoneyDlv small', 'margin-top:4px!important;margin-bottom:0!important');
+  cx('#nxMoneyDlv', 'padding-bottom:12px!important');
   function secName() { var a = $('#novaPageView .rep-secs .nx-item.active span'); return a ? a.textContent.trim() : ''; }
   function title() {
     var bar = $('#nxAcctBar'); if (!bar) return;
@@ -1986,7 +2026,7 @@
       if (p === 'invoices') empties();
       if (p === 'customers') fit();
       if (!w.__nxEndT) { /* R149: the closing pass (bar, rail fill, gap spread) is cosmetic — it runs in its own task AFTER the content frame is painted (two frames), never inside the click→frame window; a timer is the fallback when frames are throttled */
-        var dn = 0, go = function () { if (dn) return; dn = 1; w.__nxEndT = 0; try { endBar(); } catch (e) { /* the bar is cosmetic */ } if (mo) mo.takeRecords(); };
+        var dn = 0, t1 = performance.now(), go = function () { if (dn) return; var nw = performance.now(); if (nw - (w.__nxIn || 0) < 350 && nw - t1 < 4000) { setTimeout(go, 160); return; } /* R154: the cosmetic closing pass never lands inside the next click's frames — it waits for a short pause in the input (at most 4 s) */ dn = 1; w.__nxEndT = 0; try { endBar(); } catch (e) { /* the bar is cosmetic */ } if (mo) mo.takeRecords(); };
         w.__nxEndT = 1; try { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, 0); }); }); } catch (e) { /* timer below */ } setTimeout(go, 450);
       }
       if (p === 'reports' || p === 'customers' || p === 'invoices') ledger();
@@ -1994,12 +2034,13 @@
       if (p === 'reports') avail();
       logSearch(); snapLog(); undoBtn(); focusBack();
     } catch (e) { if (w.__nx614dbg) console.log('NX614 ' + (e && e.stack)); }
-    lastKey = pkey(); lastAt = Date.now(); try { lastSig = sigOf(); } catch (e) { lastSig = ''; }
+    lastKey = pkey(); lastAt = Date.now(); try { lastSig = sigOf(); lastSigL = sigOf(1); } catch (e) { lastSig = ''; lastSigL = ''; }
     if (mo) mo.takeRecords(); /* our own style / class writes are not news */
   }
   var queue = [];
-  var lastSig = '', pendKey = '', pendGen = 0;
-  function sigOf() { var v = $('#novaPageView'); return v ? innerWidth + 'x' + innerHeight + ':' + v.getElementsByTagName('*').length + ':' + v.textContent.length + ':' + v.querySelectorAll('[hidden],[data-test],.active,[open]').length + ':' + (d.body.className.length) + (d.body.getAttribute('data-active-page') || '') + ':' + d.querySelectorAll('#nxActLog *,.nsa-dialog *,#novaCustDetail *,#novaPayDebt *').length + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',') : ''; }
+  try { ['pointerdown', 'keydown', 'wheel'].forEach(function (ev) { d.addEventListener(ev, function () { w.__nxIn = performance.now(); }, true); }); } catch (e) { /* no input guard */ }
+  var lastSig = '', lastSigL = '', pendKey = '', pendGen = 0;
+  function sigOf(lite) { var v = $('#novaPageView'); return v ? innerWidth + 'x' + innerHeight + ':' + v.getElementsByTagName('*').length + ':' + v.textContent.length + ':' + v.querySelectorAll('[hidden],[data-test],.active,[open]').length + ':' + (d.body.className.length) + (d.body.getAttribute('data-active-page') || '') + ':' + d.querySelectorAll('#nxActLog *,.nsa-dialog *,#novaCustDetail *,#novaPayDebt *').length + ':' + (lite ? '' : [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',')) : ''; } /* R154: the mutation callback (inside the click) compares the light signature — no forced layout there; the timer compares the full one */
   function same() { pend = 0; if (sigOf() === lastSig) { queue.length = 0; return; } pass(); }
   function soon(recs) {
     if (recs) { try { moneyBtns(); } catch (e) { /* R151: the money-card button label is renamed in the same turn as the app re-draws it, never waiting for a layout pass */ } }
@@ -2008,7 +2049,7 @@
     if (pend) { if (pendKey === k0) return; if (pend !== 1) clearTimeout(pend); pendGen++; pend = 0; } /* R150: a pass already waiting for ANOTHER screen is dropped — the new screen's own wait starts at its click, so a stale wait can never fire inside the next click's frames */
     pendKey = k0;
     /* R150: unrelated periodic mutations (clock, 400 ms fitters) used to start a full pass every ~450 ms and one of them landed inside the next click's frame window (the 80–250 ms spikes); the same screen is re-measured only when its content / visibility signature really changed */
-    if (pkey() === lastKey) { if (Date.now() - lastAt < 250) { pend = setTimeout(same, 250); return; } if (sigOf() === lastSig) { queue.length = 0; return; } }
+    if (pkey() === lastKey) { if (Date.now() - lastAt < 250) { pend = setTimeout(same, 250); return; } if (sigOf(1) === lastSigL) { queue.length = 0; return; } }
     /* R150: a NEW screen is finished after its first frame is painted (2 frames, then its own task; a timer is the fallback) — the click→picture time is the content render only */
     pend = 1; var dn = 0, gen = ++pendGen, go = function (y) { if (dn || gen !== pendGen) return; dn = 1; w.__passWhy = y; pass(); };
     try { requestAnimationFrame(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(function () { go('raf'); }, 0); }); }); }); } catch (e) { /* timer below */ } setTimeout(function () { go('timer'); }, 450);

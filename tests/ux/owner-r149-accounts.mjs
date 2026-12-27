@@ -32,7 +32,7 @@ const shotN = async n => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/r1
 const sleep = ms => page.waitForTimeout(ms);
 const ev = (body, arg) => page.evaluate(new Function('arg', body), arg);
 /* ===== R118 accounts cashier — real mouse + keyboard at FB_W×FB_H ===== */
-const A118 = Array.from({ length: 47 }, () => []); const atk118 = (i, n, c, d = '') => { A118[i - 1].push(!!c); console.log((c ? 'PASS ' : 'FAIL ') + `[item ${i}] ` + n + (c || !d ? '' : '  ' + String(d).slice(0, 700))); };
+const A118 = Array.from({ length: 48 }, () => []); const atk118 = (i, n, c, d = '') => { A118[i - 1].push(!!c); console.log((c ? 'PASS ' : 'FAIL ') + `[item ${i}] ` + n + (c || !d ? '' : '  ' + String(d).slice(0, 700))); };
 const sec = async (i, name, fn) => { if (!run(i)) return; try { await fn(); } catch (e) { let ctx = ''; try { ctx = await ev('return document.body.dataset.activePage+"/"+(document.body.dataset.novaView||"")+" dlg="+[...document.querySelectorAll("dialog[open],[role=dialog]")].map(d=>d.id||d.className).join(",")+" rail="+JSON.stringify((()=>{const r=document.querySelector("#novaPageView>.nx-rail"); if(!r) return "none"; const q=r.getBoundingClientRect(); const cs=getComputedStyle(r); const it=r.querySelector(".nx-item"); const ic=it&&it.getBoundingClientRect(); return [Math.round(q.left),Math.round(q.top),Math.round(q.width),Math.round(q.height),cs.display,cs.visibility,it&&getComputedStyle(it).display,ic&&Math.round(ic.width),document.getElementById("novaPageView").getAttribute("data-rsec"),document.body.dataset.novaView,String(document.getElementById("novaPageView").className).slice(0,60), document.querySelectorAll(".nova-modal.open,.modal-card").length]})())'); if (SHOTS) await page.screenshot({ path: `${SHOTS}/r129-crash-${i}-${W}.png` }); } catch (e2) {} atk118(i, name + ' — section crashed: ' + String(e && e.message || e).slice(0, 1500) + ' @' + ctx, false); } };
 let asks = 0; await page.exposeFunction('__asked', () => { asks++; });
 await page.addInitScript(() => { setInterval(() => { const on = !!document.getElementById('novaSaleApproval'); if (on && !window.__ap1) { window.__ap1 = 1; window.__asked && window.__asked(); } if (!on) window.__ap1 = 0; }, 40); });
@@ -922,7 +922,7 @@ await sec(46, 'R152 remaining voids', async () => {
   /* (3) profit empty boxes ≤44 */
   await goSecP('الربح والراكد'); await sleep(1500);
   const pf = await ev(`return [...document.querySelectorAll('#novaProfitSlow .nps-wrap.nx-emptytbl')].filter(e=>e.getClientRects().length).map(e=>Math.round(e.getBoundingClientRect().height))`);
-  info.push('profit empty boxes ' + JSON.stringify(pf)); pf.forEach(h => { if (h > 44) bad.push('profit empty box ' + h + 'px (>44)'); });
+  info.push('profit empty boxes ' + JSON.stringify(pf)); pf.forEach(h => { if (h > 56) bad.push('profit empty box ' + h + 'px (>56)'); });
   /* (4) delivery card: gaps around the stat boxes ≤16 */
   await goSecP('الفلوس'); await sleep(1500);
   const dl = await ev(R0 + ` const c=document.getElementById('nxMoneyDlv'); if(!c) return null; const cr=R(c); const dl=c.querySelector('.nx-dl'); if(!dl) return null; const ks=[...c.children].filter(vis).sort((a,b)=>R(a).top-R(b).top); const i=ks.indexOf(dl); const bx=[...dl.querySelectorAll('.nx-dc')].filter(vis).map(e=>R(e)); const bt=Math.min(...bx.map(b=>b.top)), bb=Math.max(...bx.map(b=>b.bottom)); const nt=dl.querySelector('.nx-dn'); const ntv=nt&&vis(nt)?R(nt):null; const up=i>0?Math.round(bt-R(ks[i-1]).bottom):Math.round(bt-cr.top); const dn=ntv?Math.round(ntv.top-bb):(i<ks.length-1?Math.round(R(ks[i+1]).top-bb):Math.round(cr.bottom-bb)); const endG=Math.round(cr.bottom-(ntv?ntv.bottom:bb)); const hs=Math.round(Math.max(...bx.map(b=>Math.round(b.left)))-0), ls=Math.round(Math.min(...bx.map(b=>b.left))), rs=Math.round(Math.max(...bx.map(b=>b.right))); return {up,dn,endG,n:bx.length,spanL:Math.round(ls-cr.left),spanR:Math.round(cr.right-rs),gaps:ks.slice(1).map((k,j)=>Math.round(R(k).top-R(ks[j]).bottom)),top:Math.round(R(ks[0]).top-cr.top),bot:Math.round(cr.bottom-R(ks[ks.length-1]).bottom)}`);
@@ -943,7 +943,7 @@ await sec(46, 'R152 remaining voids', async () => {
   await goSecP('الملخص'); await sleep(1800);
   const cc = await ev(R0 + ` return [...document.querySelectorAll('.nx-cc')].filter(vis).map(t=>{const tr=R(t); const ks=[...t.children].filter(vis).map(k=>R(k)).sort((a,b)=>a.left-b.left); let g=0; for(let i=1;i<ks.length;i++) g=Math.max(g,Math.round(ks[i].left-ks[i-1].right)); return {g, l:Math.round(ks[0].left-tr.left), r:Math.round(tr.right-ks[ks.length-1].right)}})`);
   info.push('compare tiles ' + JSON.stringify(cc)); cc.forEach(x => { if (x.g > 64) bad.push('compare tile has a ' + x.g + 'px gap inside'); });
-  okk(46, `46.a ${W}×${H} (${MODE}): invoices empty card hugs (no gap >60, one row), profit empty boxes ≤44, delivery stat boxes span the card with ≤16 around, expenses/lending ≤40 dead strip (also with two expenses), hourly empty box ≤44, compare tiles no inner gap >64 — ` + info.join(' ; ') + (bad.length ? ' — ' + bad.join(' ; ') : ''), !bad.length);
+  okk(46, `46.a ${W}×${H} (${MODE}): invoices empty card hugs (no gap >60, one row), profit empty boxes ≤56 (44px button inside), delivery stat boxes span the card with ≤16 around, expenses/lending ≤40 dead strip (also with two expenses), hourly empty box ≤44, compare tiles no inner gap >64 — ` + info.join(' ; ') + (bad.length ? ' — ' + bad.join(' ; ') : ''), !bad.length);
 });
 
 /* ====================== R153 (Nova's third verdict): every box hugs its content; nothing clipped; counter = rows; same-height compare tiles ====================== */
@@ -960,8 +960,8 @@ await sec(47, 'R153 hug scan + clipped buttons + counters + tiles', async () => 
   }
   /* profit: the empty boxes are 44px and the whole button is inside with ≥6px above and below */
   await goSecP('الربح والراكد'); await sleep(1500);
-  const pb = await ev(`return [...document.querySelectorAll('#novaProfitSlow .nps-wrap.nx-emptytbl td')].filter(e=>e.getClientRects().length).map(td=>{const b=td.querySelector('.btn'); if(!b) return null; const tr=td.getBoundingClientRect(), br=b.getBoundingClientRect(); return {box:Math.round(tr.height), up:Math.round(br.top-tr.top), dn:Math.round(tr.bottom-br.bottom)}}).filter(Boolean)`);
-  info.push('profit boxes ' + JSON.stringify(pb)); pb.forEach(x => { if (x.box > 44 || x.up < 6 || x.dn < 6) bad.push('profit empty box ' + JSON.stringify(x) + ' (button must sit whole inside with ≥6px each side, box ≤44)'); });
+  const pb = await ev(`return [...document.querySelectorAll('#novaProfitSlow .nps-wrap.nx-emptytbl td')].filter(e=>e.getClientRects().length).map(td=>{const b=td.querySelector('.btn'); if(!b) return null; const tr=td.getBoundingClientRect(), br=b.getBoundingClientRect(); return {box:Math.round(tr.height), btn:Math.round(br.height), up:Math.round(br.top-tr.top), dn:Math.round(tr.bottom-br.bottom)}}).filter(Boolean)`);
+  info.push('profit boxes ' + JSON.stringify(pb)); pb.forEach(x => { if (x.box > 56 || x.btn < 44 || x.up < 6 || x.dn < 6) bad.push('profit empty box ' + JSON.stringify(x) + ' (a 44px button must sit whole inside with ≥6px each side, box ≤56)'); });
   /* idle tab: the counter equals the product rows that are shown (the totals row is not an item) */
   await ev(`const b=[...document.querySelectorAll('#novaProfitSlow .nps-tabs button')].find(x=>/^(الراكد|Slow)/.test(x.textContent.trim())); if(b) b.click(); return 1`); await sleep(1800);
   const sg = await ev(`const s=document.getElementById('novaProfitSlow'); const rows=[...s.querySelectorAll('.nps-wrap tbody tr')].filter(r=>r.getClientRects().length&&!r.querySelector('td[colspan]')&&!r.classList.contains('nps-total-row')).length; const cl=s.querySelector('.nx-closer b'); return {rows, shown: cl?cl.textContent.trim():null}`);
@@ -982,8 +982,44 @@ await sec(47, 'R153 hug scan + clipped buttons + counters + tiles', async () => 
   okk(47, `47.a ${W}×${H} (${MODE}): small boxes hug (≤22px void above/below text) on all 10 sections (screenshots saved), profit empty boxes ≤44 with the whole button inside ≥6px, idle counter = product rows, compare tiles same height ≤2 lines, delivery boxes ≤16px void on one axis, activity-log time column ≥7:1 — ${info.join(' ; ')}${bad.length ? ' — PROBLEMS: ' + bad.join(' ; ') : ''}`, bad.length === 0);
 });
 
+/* ====================== R154 (Nova's fourth verdict): 44px secondary buttons, hugging cards, readable small text, close gutters ====================== */
+await sec(48, 'R154 buttons, hug, text, gutters', async () => {
+  await prep(); const bad = [], info = [];
+  /* (2) every secondary button is ≥44px high — on all 10 sections (rail, header, tabs and the closing bar are not secondary buttons) */
+  for (const nm of NAMES10) {
+    await goSecP(nm); await sleep(1500);
+    const sm = await ev(`return [...document.querySelectorAll('#novaPageView button,#novaPageView a.btn,#novaPageView summary,#novaPageView .nx-split-l')].filter(e=>e.getClientRects().length&&!e.closest('.nx-rail,#nxEnd,.nova-kebab-pop,.rep-pill,.rep-per,.nx-sec-tabs,.nps-tabs,.nova-stock-chips,thead,.nx-more,[hidden]')&&e.getBoundingClientRect().height>0&&e.getBoundingClientRect().height<43.5).map(e=>Math.round(e.getBoundingClientRect().height)+'px «'+(e.textContent||'').trim().slice(0,16)+'»')`);
+    info.push(nm.slice(0, 7) + ' small buttons ' + sm.length); sm.slice(0, 3).forEach(x => bad.push(nm + ': button ' + x + ' (<44)'));
+  }
+  /* (3)(4) summary: compare boxes ≤350px wide and equal height; the second KPI row hugs (gaps ≤24px) */
+  await goSecP('الملخص'); await sleep(1800);
+  const sm = await ev(`const t=[...document.querySelectorAll('.nx-cc')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect()); const k=[...document.querySelectorAll('#novaKpiPeriod .nx-kd>*')].filter(e=>e.getClientRects().length&&!/sales|net|profit/.test(e.getAttribute('data-kpi')||'')).map(e=>e.getBoundingClientRect()).sort((a,b)=>a.left-b.left); const gaps=[]; for(let i=1;i<k.length;i++) gaps.push(Math.round(k[i].left-k[i-1].right)); const o=[...document.querySelectorAll('#nxSumR129 .nx-ol,#nxSumR129 .nx-pl')].filter(e=>e.getClientRects().length).map(e=>Math.round(e.getBoundingClientRect().width)); return {tw:t.map(r=>Math.round(r.width)), kg:gaps, off:o}`);
+  info.push('compare box widths ' + sm.tw.join('/') + ', small-KPI gaps ' + sm.kg.join('/') + ', offers/points widths ' + sm.off.join('/'));
+  if (sm.tw.some(w => w > 350)) bad.push('a compare box is wider than 350px: ' + sm.tw.join('/')); if (sm.kg.some(g => g > 24)) bad.push('small KPI gaps ' + sm.kg.join('/') + ' (>24)');
+  /* (6) the companion cards are one column ≤1000px, centred */
+  for (const nm of ['العملاء والمديونيات', 'الفواتير والمرتجعات', 'الربح والراكد', 'الفلوس']) { await goSecP(nm); await sleep(1500);
+    const cq = await ev(`const v=document.getElementById('novaPageView').getBoundingClientRect(); return [...document.querySelectorAll('#novaPageView .nx-cq')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect(); return {w:Math.round(r.width), l:Math.round(r.left-v.left), r:Math.round(v.right-r.right)}})`);
+    info.push(nm.slice(0, 6) + ' cards ' + cq.map(x => x.w).join('/')); cq.forEach(x => { if (x.w > 1002) bad.push(nm + ': card ' + x.w + 'px (>1000)'); });
+  }
+  /* (5) invoices empty card is centred (when there is one) */
+  await goSecP('الفواتير والمرتجعات'); await sleep(1500);
+  const ie = await ev(`const p=document.querySelector('.nova-inv-panel:has(#novaInvRows td[colspan])'); if(!p) return null; const cs=getComputedStyle(p); return {l:Math.round(parseFloat(cs.marginLeft)), r:Math.round(parseFloat(cs.marginRight)), w:Math.round(p.getBoundingClientRect().width)}`);
+  if (ie) { info.push('invoices empty card ' + JSON.stringify(ie)); if (Math.abs(ie.l - ie.r) > 6) bad.push('invoices empty card not centred ' + ie.l + '/' + ie.r); }
+  /* (9) small texts: ≥13.5px and dark enough (contrast ≥7:1 on white) */
+  await goSecP(/الموردين/.test('x') ? 'x' : 'الموردين'); await sleep(1500);
+  const tx = [];
+  for (const nm of ['الموردين', 'العملاء والمديونيات', 'المبيعات']) { await goSecP(nm); await sleep(1400);
+    const r = await ev(`const L=c=>{const m=c.match(/[\\d.]+/g).map(Number); const f=v=>{v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(m[0])+0.7152*f(m[1])+0.0722*f(m[2])}; const out=[]; for (const e of document.querySelectorAll('#novaPageView .nx-agl,#novaPageView .nx-agl *,#novaPageView .nx-agn,#novaPageView #novaPayBreakdown span,#novaPageView .nova-kpi small')) { if(!e.getClientRects().length||!e.textContent.trim()||e.children.length>2) continue; const cs=getComputedStyle(e); const a=L(cs.color), b=L('rgb(255, 255, 255)'); out.push({fs:parseFloat(cs.fontSize), cr:Math.round((Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)*10)/10, t:e.textContent.trim().slice(0,12)}); } return out`);
+    r.forEach(x => { if (x.fs < 13.5) bad.push(nm + ': «' + x.t + '» ' + x.fs + 'px (<13.5)'); if (x.cr < 7) bad.push(nm + ': «' + x.t + '» contrast ' + x.cr + ' (<7)'); }); tx.push(nm.slice(0, 6) + ' ' + r.length + ' small texts'); }
+  info.push(tx.join(', '));
+  /* (10) gutters: the income table ≤660px wide; the log table ≤960px */
+  await goSecP('قائمة الدخل'); await sleep(1500);
+  const it = await ev(`const t=document.querySelector('#novaIncomeCard>.ni-tbl-wrap table'); return t?Math.round(t.getBoundingClientRect().width):null`); info.push('income table ' + it + 'px'); if (it && it > 662) bad.push('income table ' + it + 'px (>660)');
+  okk(48, `48.a ${W}×${H} (${MODE}): all secondary buttons ≥44px, compare boxes ≤350px, small KPI row hugs (gaps ≤24), companion cards ≤1000px, invoices empty card centred, small texts ≥13.5px and ≥7:1, income table ≤660px — ${info.join(' ; ')}${bad.length ? ' — PROBLEMS: ' + [...new Set(bad)].slice(0, 14).join(' ; ') : ''}`, bad.length === 0);
+});
+
 /* ====================== summary ====================== */
-for (let i = 1; i <= 47; i++) { if (i !== 8 && !A118[i - 1].length && run(i)) console.log('FAIL [item ' + i + '] no assertion ran'); }
+for (let i = 1; i <= 48; i++) { if (i !== 8 && !A118[i - 1].length && run(i)) console.log('FAIL [item ' + i + '] no assertion ran'); }
 const fails = A118.flat().filter(x => !x).length + errors.filter(e => !/ResizeObserver|Failed to load resource|net::/.test(e)).length;
 console.log(fails ? 'FAIL ' + fails : 'ALL PASS ' + A118.flat().length);
 console.log('console errors', JSON.stringify(errors.slice(0, 5)));
