@@ -81,7 +81,7 @@ ck('R157 item 6: a changed card stays in its place until the filter changes or t
 ck('R157 item 7: the reason once, approver example, 15px lines', dl.includes('shownN') && sa.includes('مثال: «د. سعاد محمود»') && dl.includes('nx-ll li'));
 ck('R157x: server-driver collection undo (compensating entry via settle/reverse) + novaDelivery.req exposed', dl.includes('function undoSrv') && dl.includes("'settle/reverse'") && dl.includes('function srvColl') && readFileSync(join(ROOT, 'app/596-delivery.js'), 'utf8').includes('req: req, settle:'));
 ck('R158 item 2: any real activity (press/key/wheel) pushes a short approval back to the full window; silence alone locks', oc.includes('touch: function (sc)') && dl.includes('function actTouch') && dl.includes('k.touch(k.scope())'));
-ck('R158 item 3: the toast with undo stays 15 s', dl.includes("var u15 = !!undo && kind !== 'error'") && dl.includes('15000'));
+ck('R158 item 3: the toast with undo stays 20 s (>= 15 s)', dl.includes("var u15 = !!undo && kind !== 'error'") && dl.includes('20000'));
 ck('R158 item 4: first press on the session buttons acts on press-down; the lock question survives the transient empty panel', dl.includes('PDSEL') && dl.includes('ASKGAP') && dl.includes("(sideOf() || CS ? 'f' : '')"));
 ck('R158 item 5: card actions grouped (details inside the actions row) and the collection submit next to the amount', dl.includes("c.querySelector('.dlv-job-acts') || c.querySelector('.dlv-job-main')") && dl.includes('.nx-fg{order:1}'));
 ck('R158 item 6: the prefilled collection amount is focused and fully selected', dl.includes('ai0.focus(); ai0.select();'));

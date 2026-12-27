@@ -1523,7 +1523,7 @@
   w.__nxDlvUndo = undoLast;
   /* ---- one status strip in the sticky head: replaces the toasts on this page (one at a time, never over the header) ---- */
   var SAY = null, SAYT = 0;
-  function say(msg, kind, undo) { var u15 = !!undo && kind !== 'error'; SAY = { m: msg, k: kind || '', u: !!undo, at: Date.now() }; clearTimeout(SAYT); SAYT = setTimeout(function () { SAY = null; sched(); }, kind === 'error' ? 9000 : u15 ? 15000 : 10000); sched(); }
+  function say(msg, kind, undo) { var u15 = !!undo && kind !== 'error'; SAY = { m: msg, k: kind || '', u: !!undo, at: Date.now() }; clearTimeout(SAYT); SAYT = setTimeout(function () { SAY = null; sched(); }, kind === 'error' ? 9000 : u15 ? 20000 : 10000); sched(); }
   function lastU() { var e = UQ[UQ.length - 1]; return e && Date.now() - e.at < 30 * 60000 ? e : null; }
   function toolsPaint(v, head, banner, bl) {
     var hint = head.querySelector('.dlv-hint'), hs = $('nxDlvHs'); if (!hs) { hs = d.createElement('div'); hs.id = 'nxDlvHs'; hs.innerHTML = '<div id="nxDlvSes"></div><div id="nxDlvSrv"></div>'; } if (hs.parentNode !== head) head.insertBefore(hs, hint || null);
