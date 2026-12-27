@@ -2686,3 +2686,17 @@ Owner: this Claude session (implementer; design owner = Nova; R155 judged 8.4, t
 9. One counter set: KPI tiles + «النهارده» paragraph hidden, counts live in the filter chips («يتحصّل X» on «مع الطيار»); stamp readable.
 Tests: local + live probes at 1366×768 and 1920×959 (search, lock/restore, forms+motion, targets table, overlaps, text scan, speed p90, R155 regressions); `tests/unit/artifact-dl156r1218.check.mjs` ALL PASS. NOT measured: real server mode, dark theme, full suites, 1280/1536 widths, touch.
 Next: Nova's independent verdict on dl156r1218; open questions in the report (dead space idle state, nav scope).
+
+## OWNER-R157 — Delivery «الكاشير المستعجل» 1 of 4, all the rest again (preview only; stamp dl157r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R156 judged 8.3, target 9, NOT approved). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.dl157r1218.js`; deployed via the temporary push trigger (reverted) to `nova-rx-fb1218`; live stamp + hashed `app-607-competitor.ed58890e76.js` verified. Nova's R156 decisions kept: empty space under the list stays empty, nav 46px stays, S-000133→134 closed.
+
+1. Undo of driver collections (partial + full): compensating `settle` entry (negative amount, `undo` = original id) in the local ledger; toast/strip names amount + driver with a 48px «تراجع»; Ctrl+Z after the strip is gone (queue kind `drv`, 6 h). Snapshot before/after: custody, job records, counters identical; the rail ledger shows the extra «تراجع» line by design. Server drivers: the server ledger is append-only → no undo from the page (stated in the report).
+2. Lock question («اقفل واحفظ» / «كمّل», Esc cancels only the question) for driver collection, order collection, driver form and details; panel saved in memory/sessionStorage and restored with the same typed values after re-approval.
+3. Typed values survive Escape / × / lock (FV kept, order-collection drafts DRF); only a real press on «إلغاء» (trusted click) clears; successful submit clears; PIN never stored.
+4. Every target has a visible bordered box ≥48px (+ طيار, تراجع, التفاصيل, قفل/افتح/جدّد, حاول تاني, اعرض المفتوحة, search ×); measured on the LIVE page with bounding + hit-test boxes.
+5. Search × is always in the same place (visibility, not hidden); the duplicate clear button of the zero-result panel removed.
+6. A changed card (deliver / collect / send out) stays in place (PIN) in its new state with an in-place «↶ تراجع التسليم» until the filter changes or reload; counters update at once; cards 184px in «الكل»; `.dlv-main{overflow-anchor:none}` stops the browser from re-scrolling the list when a panel opens.
+7. Reason shown once (per-field message hidden in single-field forms; beside the button otherwise); generic approver name rejection shows an example; history line / stamp / unsynced / countdown 15px dark (scan 0 offenders, root body).
+Tests: local + live probes at 1366×768 and 1920×959 (undo snapshots, lock ask on 4 panels, Escape drafts, targets table, × stability, card jump 0px, text scan, p90 filter 41/50 ms, search 35/34 ms); `tests/unit/artifact-dl157r1218.check.mjs` ALL PASS; size ratchet PASS. NOT measured: real server mode, server-driver undo, dark theme, widths between 1366–1920, touch, full suites.
+Next: Nova's independent verdict on dl157r1218.
