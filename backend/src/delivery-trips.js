@@ -119,7 +119,7 @@ async function custody(db, t, driverId, since) {
     "COALESCE(SUM(CASE WHEN kind = 'settle' AND at >= ? THEN amount_p ELSE 0 END), 0) AS settledToday FROM dlv_cash WHERE tenant_id = ? AND driver_id = ?",
   since, since, t, driverId);
   // a reversed settlement (kind 'adjust', note 'reverse:<settlement id>') stops counting as settled today
-  const rv = await first(db, "SELECT COALESCE(SUM(a.amount_p), 0) AS n FROM dlv_cash a JOIN dlv_cash x ON x.tenant_id = a.tenant_id AND x.kind = 'settle' AND a.note = 'reverse:' || x.id " +
+  const rv = await first(db, "SELECT COALESCE(SUM(a.amount_p), 0) AS n FROM dlv_cash a JOIN dlv_cash x ON x.tenant_id = a.tenant_id AND x.kind = 'settle' AND substr(a.note, 1, length('reverse:' || x.id)) = 'reverse:' || x.id " +
     "WHERE a.tenant_id = ? AND a.driver_id = ? AND a.kind = 'adjust' AND x.at >= ?", t, driverId, since);
   return { outstanding: Number(r && r.bal) || 0, collectedToday: Number(r && r.today) || 0, settledToday: Math.max(0, (Number(r && r.settledToday) || 0) - (Number(rv && rv.n) || 0)) };
 }
@@ -238,15 +238,26 @@ export async function reverseSettle(db, t, b, ctx, env) {
   return idem(db, t, b.key ? 'unsettle:' + s(b.key, 100) : '', async () => {
     const orig = await first(db, "SELECT * FROM dlv_cash WHERE tenant_id = ? AND id = ? AND kind = 'settle'", t, sid);
     if (!orig) throw bad('التحصيل ده مش موجود.');
-    const done = await first(db, "SELECT id FROM dlv_cash WHERE tenant_id = ? AND kind = 'adjust' AND note = ?", t, 'reverse:' + sid);
+    const done = await first(db, "SELECT id FROM dlv_cash WHERE tenant_id = ? AND kind = 'adjust' AND substr(note, 1, ?) = ?", t, ('reverse:' + sid).length, 'reverse:' + sid);
     if (done) throw badState('التحصيل ده اتراجع عنه قبل كده.');
     const at = nowS(env);
     if (!ctx.manager && at - Number(orig.at) > 6 * 3600) throw forbidden('التراجع بعد أكتر من 6 ساعات محتاج المدير.');
     const id = id8('c_');
-    await run(db, "INSERT INTO dlv_cash (tenant_id, id, driver_id, kind, amount_p, actor, note, at) VALUES (?,?,?,'adjust',?,?,?,?)", t, id, orig.driver_id, Number(orig.amount_p), ctx.actor || null, 'reverse:' + sid, at);
+    await run(db, "INSERT INTO dlv_cash (tenant_id, id, driver_id, kind, amount_p, actor, note, at) VALUES (?,?,?,'adjust',?,?,?,?)", t, id, orig.driver_id, Number(orig.amount_p), ctx.actor || null, ('reverse:' + sid + (s(b.approver, 80) ? '|' + s(b.approver, 80) : '')).slice(0, 200), at);
     await event(db, t, null, 'settle_reverse', ctx.actor, null, null, { driverId: orig.driver_id, amount: Number(orig.amount_p), settlementId: sid }, at);
     return { reversal: { id, settlementId: sid, driverId: orig.driver_id, amount: Number(orig.amount_p), at }, custody: await custody(db, t, orig.driver_id, dayStart(at, env)) };
   });
+}
+// The driver's cash history for the pharmacy screen (R158): what the cashier recorded and what was reversed, each reversal linked to its original.
+export async function driverLedger(db, t, url) {
+  const driverId = s(url && url.searchParams ? url.searchParams.get('driverId') : '', 80);
+  if (!driverId) throw bad('اختار الطيار.');
+  const rows = await all(db, "SELECT id, kind, amount_p, actor, note, at FROM dlv_cash WHERE tenant_id = ? AND driver_id = ? AND kind IN ('settle','adjust') ORDER BY at DESC, rowid DESC LIMIT 12", t, driverId);
+  return { entries: rows.map((r) => {
+    const rev = r.kind === 'adjust' && String(r.note || '').startsWith('reverse:');
+    const rn = rev ? String(r.note).slice(8).split('|') : null;
+    return { id: r.id, kind: r.kind, amount: Number(r.amount_p), actor: r.actor || '', note: rev ? '' : String(r.note || ''), approver: rn ? (rn[1] || '') : '', at: Number(r.at), reverses: rn ? rn[0] : null };
+  }) };
 }
 export async function decideLocation(db, t, b, ctx, env) {
   if (!ctx.manager) throw forbidden('تغيير لوكيشن العميل محتاج موافقة المدير.');
@@ -479,6 +490,7 @@ export function registerDlvRoutes(route, { errorResponse }, { authenticate }) {
   const B = '/api/v1/dlv/';
   const staff = (name, fn) => route('POST', B + name, wrap('staff', ({ db, t, body, ctx, env }) => fn(db, t, body, ctx, env)));
   route('GET', B + 'board', wrap('staff', ({ db, t, env }) => board(db, t, env)));
+  route('GET', B + 'driver/ledger', wrap('staff', ({ db, t, url }) => driverLedger(db, t, url)));
   staff('job', createJob); staff('job/ready', setReady); staff('job/assign', assign); staff('job/cancel', cancelJob);
   staff('job/returned', confirmReturned); staff('job/retry', retryJob); staff('job/update', updateFromInvoice);
   staff('driver', addDriver); staff('driver/active', setDriverActive); staff('settle', settle); staff('settle/reverse', reverseSettle); staff('location/decide', decideLocation);

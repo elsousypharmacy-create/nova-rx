@@ -844,7 +844,8 @@
     f.querySelector('[data-nx-coll-x]').addEventListener('click', function () { CS = null; f.remove(); });
     CS = { drv: drv, amount: f.querySelector('[name=amount]').value, method: 'cash' };
     f.addEventListener('input', function () { if (CS) CS.amount = f.querySelector('[name=amount]').value; }); f.addEventListener('change', function () { if (CS) CS.method = f.querySelector('[name=method]').value; });
-    f.querySelector('[name=amount]').focus();
+    var ai0 = f.querySelector('[name=amount]'); ai0.focus(); ai0.select(); /* filled with the whole custody but SELECTED: the first typed digit replaces it */
+    requestAnimationFrame(function () { requestAnimationFrame(function () { var a = f.querySelector('[name=amount]'); if (a && f.isConnected && !a.__nxT && d.activeElement !== a) { try { a.focus({ preventScroll: true }); a.select(); } catch (e) { /* kept */ } } else if (a && f.isConnected && !a.__nxT && a.selectionStart === a.selectionEnd) { try { a.select(); } catch (e) { /* kept */ } } }); });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); e.stopPropagation(); var er = f.querySelector('.nx-coll-err'); er.textContent = '';
       var amt = Number(nd(f.querySelector('[name=amount]').value).replace(',', '.')), mth = f.querySelector('[name=method]').value, k = K();
@@ -1114,9 +1115,9 @@
             var n = L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'out'; }).length, hold = ldCustody(x.id), way = r2(L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'out'; }).reduce(function (a, j) { return a + (Number(j.collect) || 0); }, 0)), done = L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'delivered'; }).length;
             var led = L.ledger.filter(function (y) { return y.driverId === x.id && y.kind === 'settle'; }).slice(-3).reverse();
             return '<div class="dlv-drv" data-nx-ld="' + E(x.id) + '"><div class="dlv-drv-top"><b>' + E(x.name) + '</b><span class="dlv-pill ' + (n ? 'busy' : 'free') + '">' + (n ? T('في رحلة', 'On a trip') + ' · ' + n : T('فاضي', 'Free')) + '</span></div>'
-              + '<div class="dlv-drv-meta">' + (bl ? '' : '<span>' + T('معاه', 'Holds') + ' <b dir="ltr">' + M(hold) + '</b></span>' + (way > 0 ? '<span>' + T('هيحصّل', 'To collect') + ' <b dir="ltr">' + M(way) + '</b></span>' : '')) + '<span>' + T('سلّم النهارده', 'Done today') + ' <b>' + done + '</b></span>' + (x.local ? '<span class="nx-unsynced">' + T('محلي (معاينة) — مش على السيرفر الحقيقي', 'Local (preview) — not on the real server') + '</span>' : x.synced ? '' : '<span class="nx-unsynced">' + T('لسه ما اتبعتش للسيرفر', 'not on the server yet') + '</span>') + '</div>'
+              + '<div class="dlv-drv-meta">' + (bl ? '' : '<span>' + T('معاه', 'Holds') + ' <b dir="ltr">' + M(hold) + '</b></span>' + (way > 0 ? '<span>' + T('هيحصّل', 'To collect') + ' <b dir="ltr">' + M(way) + '</b></span>' : '')) + '<span>' + T('سلّم النهارده', 'Done today') + ' <b>' + done + '</b></span>' + (x.local ? '<span class="nx-unsynced">' + T('محلي (معاينة) — مش على السيرفر الحقيقي', 'Local (preview) — not on the real server') + '</span>' : '') + '</div>'
               + (!bl && hold > 0 ? '<button type="button" class="dlv-btn" data-nx-coll="1" data-driver="' + E(x.id) + '">' + T('تسجيل تحصيل', 'Record collection') + '</button>' : '')
-              + (!bl && led.length ? '<ul class="nx-ll">' + led.map(function (y) { return '<li><b dir="ltr">' + M(y.amount) + '</b> ' + (y.undo ? T('تراجع', 'Undone') : E(collLabel(y.method))) + ' · ' + T('اعتمد: ', 'approved by ') + E(y.ap || y.by) + ' · <span dir="ltr">' + new Date(y.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</span></li>'; }).join('') + '</ul>' : '') + '</div>';
+              + (!bl && led.length ? '<ul class="nx-ll">' + led.map(function (y) { return '<li><b dir="ltr">' + M(y.amount) + '</b><span>' + (y.undo ? T('تراجع عن التحصيل', 'Undo of the collection') : E(collLabel(y.method))) + '</span><span dir="ltr">' + new Date(y.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</span>' + (y.ap ? '<span class="nx-lp">' + T('اعتمد (مدير): ', 'approved (manager): ') + '<bdi>' + E(y.ap) + '</bdi></span>' : '') + (y.by ? '<span class="nx-lp">' + T('نفّذ (الكاشير): ', 'done by (cashier): ') + '<bdi>' + E(y.by) + '</bdi></span>' : '') + '</li>'; }).join('') + '</ul>' : '') + '</div>';
           }).join('');
         }
       }
@@ -1445,6 +1446,7 @@
     var e = { id: 'U' + Date.now().toString(36), at: Date.now(), kind: kind, jobId: U.jobId, no: U.no, cust: U.cust, before: U.before, led: v.ledger.filter(function (x) { return U.led.indexOf(x.id) < 0; }).map(function (x) { return x.id; }), after: { st: j.status, c: r2(j.collect), g: r2(j.got) }, a: r2(extra && extra.a), credit: extra && extra.credit || null };
     UQ.push(e); if (UQ.length > 5) UQ.shift(); uSave(); PIN = { id: U.jobId, f: curFilter() }; return e;
   }
+  function apNow() { var k = K(), ss = k && k.sess ? k.sess() : null; return ss ? (ss.mgr ? k.who() : ss.shAp || '') : ''; } /* who approved the session this action ran under (not the cashier) */
   function undoName(e) { return e.kind === 'drv' ? T('تحصيل ' + M(e.a) + ' ج.م من الطيار «' + e.name + '»', 'collection of ' + M(e.a) + ' EGP from driver «' + e.name + '»') : '#' + e.no + (e.cust ? ' — ' + e.cust : ''); }
   function uDrv(drv, name, a, meth, ledId) { /* a collection from a driver (partial or full): one press puts the custody back */
     var e = { id: 'U' + Date.now().toString(36), at: Date.now(), kind: 'drv', drv: drv, name: name, a: r2(a), meth: meth, led: [ledId], no: '', cust: '' };
@@ -1454,16 +1456,36 @@
   function srvColl(drv, nm, amt, mth, note) {
     var nd = w.novaDelivery; if (!nd || !nd.req) return;
     nd.req('POST', 'settle', { driverId: drv, amount: amt, note: note, key: 'tk-' + drv + '-' + Date.now() }).then(function (r) {
-      if (r && r.status === 200 && r.j && r.j.settlement) { var e = uDrv(drv, nm, amt, mth, ''); e.srv = r.j.settlement.id; uSave(); say(T('اتسجّل تحصيل ' + M(amt) + ' ج.م من الطيار «' + nm + '» — العهدة بقت ' + M((r.j.custody.outstanding || 0) / 100) + ' ج.م.', 'Recorded ' + M(amt) + ' EGP from «' + nm + '» — custody is now ' + M((r.j.custody.outstanding || 0) / 100) + '.'), 'ok', true); }
+      if (r && r.status === 200 && r.j && r.j.settlement) { var e = uDrv(drv, nm, amt, mth, ''); e.srv = r.j.settlement.id; uSave(); if (SLG[drv]) SLG[drv].at = 0; say(T('اتسجّل تحصيل ' + M(amt) + ' ج.م من الطيار «' + nm + '» — العهدة بقت ' + M((r.j.custody.outstanding || 0) / 100) + ' ج.م.', 'Recorded ' + M(amt) + ' EGP from «' + nm + '» — custody is now ' + M((r.j.custody.outstanding || 0) / 100) + '.'), 'ok', true); }
       else say((r && r.j && r.j.message_ar) || T('مش متوصلين بالسيرفر. التحصيل ما اتسجّلش.', 'Server unreachable. The collection was not recorded.'), 'error');
       if (nd.load) nd.load();
     });
   }
+  /* the cash history of a REAL-server driver (what was recorded, what was reversed — each reversal linked to its original) */
+  var SLG = {};
+  function srvLine(e, rows) {
+    var tm = function (x) { return new Date(x * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }, h;
+    if (e.reverses) { var o = rows.filter(function (y) { return y.id === e.reverses; })[0]; h = '<b dir="ltr">-' + M(e.amount / 100) + '</b><span>' + T('تراجع عن التحصيل', 'Undo of the collection') + (o ? ' (' + T('الأصلي ', 'original ') + '<span dir="ltr">' + tm(o.at) + '</span>)' : '') + '</span><span dir="ltr">' + tm(e.at) + '</span>'; if (e.approver) h += '<span class="nx-lp">' + T('اعتمد (مدير): ', 'approved (manager): ') + '<bdi>' + E(e.approver) + '</bdi></span>'; }
+    else { var seg = String(e.note || '').split(' — '), ap = (String(e.note || '').match(/اعتمد:\s*(.+)$/) || [])[1] || '', done = rows.some(function (y) { return y.reverses === e.id; }); h = '<b dir="ltr">' + M(e.amount / 100) + '</b><span>' + E(seg.length > 2 ? seg[1] : T('تحصيل', 'Collection')) + (done ? ' · ' + T('اتراجع عنه', 'reversed') : '') + '</span><span dir="ltr">' + tm(e.at) + '</span>'; if (ap) h += '<span class="nx-lp">' + T('اعتمد (مدير): ', 'approved (manager): ') + '<bdi>' + E(ap) + '</bdi></span>'; }
+    if (e.actor) h += '<span class="nx-lp">' + T('نفّذ (الكاشير): ', 'done by (cashier): ') + '<bdi>' + E(e.actor) + '</bdi></span>';
+    return '<li>' + h + '</li>';
+  }
+  function srvLedgerPaint(v, bl) {
+    var nd = w.novaDelivery; if (!nd || !nd.req || bl) return;
+    [].forEach.call(v.querySelectorAll('.dlv-drv'), function (c) {
+      var b = c.querySelector('[data-dlv-act=settle][data-driver],[data-nx-coll][data-driver]'); if (!b || c.hasAttribute('data-nx-ld')) return; var id = b.getAttribute('data-driver'); if (!id || String(id).indexOf('LD-') === 0) return;
+      var g = SLG[id] || (SLG[id] = { at: 0, rows: null, busy: false });
+      if (!g.busy && Date.now() - g.at > 20000) { g.busy = true; nd.req('GET', 'driver/ledger?driverId=' + encodeURIComponent(id)).then(function (r) { g.busy = false; g.at = Date.now(); if (r && r.status === 200 && r.j && r.j.entries) { g.rows = r.j.entries; sched(); } }, function () { g.busy = false; g.at = Date.now(); }); }
+      var ul = c.querySelector('ul.nx-ll'); if (!g.rows || !g.rows.length) { if (ul) ul.remove(); return; }
+      if (!ul) { ul = d.createElement('ul'); ul.className = 'nx-ll'; ul.setAttribute('data-nx-sl', '1'); c.appendChild(ul); }
+      var key = g.rows.map(function (x) { return x.id; }).join(','); if (ul.__k !== key) { ul.__k = key; ul.innerHTML = g.rows.slice(0, 3).map(function (e) { return srvLine(e, g.rows); }).join(''); }
+    });
+  }
   function undoSrv(e) {
     var nd = w.novaDelivery; if (!nd || !nd.req) return false;
-    nd.req('POST', 'settle/reverse', { settlementId: e.srv, key: 'un-' + e.srv }).then(function (r) {
+    nd.req('POST', 'settle/reverse', { settlementId: e.srv, key: 'un-' + e.srv, approver: apNow() }).then(function (r) {
       if (r && r.status === 200 && r.j && r.j.reversal) {
-        UQ = UQ.filter(function (y) { return y.id !== e.id; }); uSave();
+        UQ = UQ.filter(function (y) { return y.id !== e.id; }); uSave(); if (SLG[e.drv]) SLG[e.drv].at = 0;
         var k = K(); if (k && k.record) { if (k.KIND && !k.KIND.colu) k.KIND.colu = ['تراجع عن تحصيل من طيار', 'Driver collection undone']; k.record(['colu', { r: e.name + ' — ' + collLabel(e.meth), a: e.a, by: k.who() }, Date.now()]); }
         say(T('رجّعنا تحصيل ' + M(e.a) + ' ج.م من الطيار «' + e.name + '» — العهدة رجعت ' + M((r.j.custody.outstanding || 0) / 100) + ' ج.م. (قيد تعويضي في سجل السيرفر)', 'Undone: ' + M(e.a) + ' EGP from «' + e.name + '» — custody is back to ' + M((r.j.custody.outstanding || 0) / 100) + '. (compensating entry on the server ledger)'), 'ok');
       } else { if (r && r.status === 409) { UQ = UQ.filter(function (y) { return y.id !== e.id; }); uSave(); } say((r && r.status === 404) ? T('السيرفر لسه ما فيهوش التراجع — ما اتغيّرش حاجة.', 'The server does not support undo yet — nothing changed.') : ((r && r.j && r.j.message_ar) || T('مش متوصلين بالسيرفر — ما اتغيّرش حاجة.', 'Server unreachable — nothing changed.')), 'error'); }
@@ -1475,7 +1497,7 @@
     if (e.srv) return undoSrv(e);
     var v = ldGet(), x = v.ledger.filter(function (y) { return y.id === e.led[0]; })[0];
     if (!x || v.ledger.some(function (y) { return y.undo === x.id; })) { UQ.pop(); uSave(); say(T('التحصيل ده اتراجع قبل كده أو مش موجود — مفيش حاجة تتغيّر.', 'That collection was already undone or is gone — nothing changes.'), 'error'); return false; }
-    v.ledger.push({ id: 'LL-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), driverId: x.driverId, driverName: x.driverName, kind: 'settle', amount: -r2(x.amount), method: x.method, by: K() ? K().who() : '', ap: '', at: Date.now(), undo: x.id });
+    v.ledger.push({ id: 'LL-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), driverId: x.driverId, driverName: x.driverName, kind: 'settle', amount: -r2(x.amount), method: x.method, by: K() ? K().who() : '', ap: apNow(), at: Date.now(), undo: x.id });
     ldPut(v); UQ.pop(); uSave();
     var k = K(); if (k && k.record) { if (k.KIND && !k.KIND.colu) k.KIND.colu = ['تراجع عن تحصيل من طيار', 'Driver collection undone']; k.record(['colu', { r: e.name + ' — ' + collLabel(e.meth), a: r2(x.amount), by: k.who() }, Date.now()]); }
     say(T('رجّعنا تحصيل ' + M(x.amount) + ' ج.م من الطيار «' + e.name + '» — العهدة رجعت ' + M(ldCustody(x.driverId)) + ' ج.م.', 'Undone: ' + M(x.amount) + ' EGP collection from «' + e.name + '» — custody is back to ' + M(ldCustody(x.driverId)) + '.'), 'ok'); sched(); return true;
@@ -1501,7 +1523,7 @@
   w.__nxDlvUndo = undoLast;
   /* ---- one status strip in the sticky head: replaces the toasts on this page (one at a time, never over the header) ---- */
   var SAY = null, SAYT = 0;
-  function say(msg, kind, undo) { SAY = { m: msg, k: kind || '', u: !!undo, at: Date.now() }; clearTimeout(SAYT); SAYT = setTimeout(function () { SAY = null; sched(); }, kind === 'error' ? 9000 : 10000); sched(); }
+  function say(msg, kind, undo) { var u15 = !!undo && kind !== 'error'; SAY = { m: msg, k: kind || '', u: !!undo, at: Date.now() }; clearTimeout(SAYT); SAYT = setTimeout(function () { SAY = null; sched(); }, kind === 'error' ? 9000 : u15 ? 15000 : 10000); sched(); }
   function lastU() { var e = UQ[UQ.length - 1]; return e && Date.now() - e.at < 30 * 60000 ? e : null; }
   function toolsPaint(v, head, banner, bl) {
     var hint = head.querySelector('.dlv-hint'), hs = $('nxDlvHs'); if (!hs) { hs = d.createElement('div'); hs.id = 'nxDlvHs'; hs.innerHTML = '<div id="nxDlvSes"></div><div id="nxDlvSrv"></div>'; } if (hs.parentNode !== head) head.insertBefore(hs, hint || null);
@@ -1524,7 +1546,8 @@
       else if (key === 'l') se.innerHTML = '<span class="nx-se-t">' + T('التفاصيل مقفولة', 'Details are locked') + '</span><button type="button" class="dlv-btn pri" data-nx-unlock155="1">' + T('افتح', 'Unlock') + '</button>';
       else se.innerHTML = '<span class="nx-se-t">' + T('معتمد: ', 'Approved: ') + '<b>' + E(ss.shAp) + '</b> · ' + T('بيتقفل بعد ', 'locks in ') + '<span class="nx-se-c" data-nx-left dir="ltr">' + w.__nxFmtLeft(ss.left) + '</span></span>' + (low ? '<button type="button" class="dlv-btn pri" data-nx-renew155="1">' + T('جدّد', 'Renew') + '</button>' : '') + '<button type="button" class="dlv-btn" data-nx-lock="1">' + T('قفل', 'Lock') + '</button>';
     }
-    var sv = $('nxDlvSrv'), bk = banner ? banner.k : ''; if (sv.__k !== bk) { sv.__k = bk; sv.innerHTML = banner ? '<span class="nx-sv-t" title="' + E(banner.tip) + '">● ' + T('السيرفر مش متاح', 'Server unreachable') + '</span><button type="button" class="dlv-btn" data-dlv-act="reload">' + T('حاول تاني', 'Retry') + '</button>' : ''; }
+    var sv = $('nxDlvSrv'), pn = 0; try { pn = (w.novaDelivery.outbox() || []).length; } catch (e3) { /* kept */ } var bk = banner ? banner.k + '|' + pn : ''; if (sv.__k !== bk) { sv.__k = bk; sv.innerHTML = banner ? '<span class="nx-sv-t" title="' + E(banner.tip) + '">' + T('السيرفر مش متاح' + (pn ? ' · ' + pn + ' مستنية المزامنة' : ''), 'Server unreachable' + (pn ? ' · ' + pn + ' waiting to sync' : '')) + '</span><button type="button" class="dlv-btn" data-dlv-act="reload">' + T('حاول تاني', 'Retry') + '</button>' : ''; }
+    if (sv.nextElementSibling === null && se.nextElementSibling === sv) se.parentNode.insertBefore(sv, se); /* the session pill (and its قفل) is the LAST item: nothing that appears or disappears on its right can move it */
   }
   /* ---- the numbers on a card add up in front of the cashier: items + delivery = total · paid + credit + door = total ---- */
   function srvJob(sj) { /* a server-board order in the shape of a local one (the server counts in piastres) */
@@ -1552,23 +1575,36 @@
       + '<p class="nx-eqs ' + (okS ? 'ok' : 'bad') + '" title="' + E(st) + '">' + E(st) + '</p></div>';
   }
   /* ---- the dock: collect + details live in ONE fixed panel at the bottom of the page; nothing in the list ever moves for it ---- */
+  /* R158: real activity keeps the approval at its full 10 minutes (only silence locks); the pill follows at once */
+  var ACTT = 0;
+  function actTouch(e) {
+    if (!e.isTrusted) return; var n = Date.now(); if (n - ACTT < 2000) return; var v = $('novaDlvView'), k = K(); if (!v || v.hidden || !k || !k.touch || !k.scope) return;
+    if (k.touch(k.scope())) { ACTT = n; var c = d.querySelector('[data-nx-left]'); if (c && k.sess) c.textContent = w.__nxFmtLeft(k.sess().left); sched(); }
+  }
+  ['pointerdown', 'keydown', 'wheel'].forEach(function (t) { w.addEventListener(t, actTouch, { capture: true, passive: true }); });
+  /* R158: the session / undo buttons act on the PRESS: the page redraws itself every 10 s and a press that straddles a redraw lost its click (the «dead first press» on قفل) */
+  var PDSEL = '[data-nx-lock],[data-nx-renew155],[data-nx-unlock155],[data-nx-u155],[data-nx-lockgo],[data-nx-lockno],[data-dlv-act=reload]', PDT = 0, PDB = null;
+  w.addEventListener('pointerdown', function (e) { if (!e.isTrusted || e.button > 0) return; var b = e.target && e.target.closest && e.target.closest(PDSEL); if (!b || b.disabled) return; PDT = Date.now(); PDB = b; b.click(); }, true);
+  w.addEventListener('click', function (e) { if (e.isTrusted && e.detail > 0 && PDB && Date.now() - PDT < 2500 && e.target && e.target.closest && e.target.closest(PDSEL)) { PDB = null; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   var DT = null, ORG = null, dockWas = '', ACT155 = Date.now(), LOCKASK = false, DSK = 'nova-rx-dlv-dcs-v1';
   var DCS = (function () { try { var x = JSON.parse(sessionStorage.getItem(DSK) || 'null'); return x && x.id && Date.now() - x.at < 30 * 60000 ? x : null; } catch (e) { return null; } })(); /* the collection a lock (or a reload) interrupted: comes back after the next approval */
   function dcsPut(x) { DCS = x; try { if (x) sessionStorage.setItem(DSK, JSON.stringify(x)); else sessionStorage.removeItem(DSK); } catch (e) { /* kept in memory */ } }
   function dcsFrom() { var j = DC && jobById(DC.id); return { id: DC.id, amt: DC.amt != null ? String(DC.amt) : '', ch: DC.ch || '', no: j ? j.invoiceNo : '', cust: j ? j.customer || '' : '', at: Date.now() }; }
   var PSV = null, DRF = {}; /* PSV: the panel a lock interrupted · DRF: what was typed in an order's collection panel (kept until Cancel / success) */
   function sideOf() { return sideForm($('novaDlvView')); }
-  function panelKind() { return DC ? 'c' : DT ? 't' : (sideOf() ? 'f' : ''); }
+  function panelKind() { return DC ? 'c' : DT ? 't' : (sideOf() || CS ? 'f' : ''); } /* CS = an open collection form that the page redraw is about to bring back: it counts as open */
   function fvName(f) { var c = f.closest('.dlv-drv'); return c ? ((c.querySelector('.dlv-drv-top b') || {}).textContent || '') : ''; }
   function panelDesc(k) {
     if (k === 'c') { var j = jobById(DC.id), amt = String(DC.amt != null ? DC.amt : '').trim(), nm = j ? '#' + j.invoiceNo + (j.customer ? ' — ' + j.customer : '') : ''; return T('تحصيل الطلب ' + nm + (amt ? '، المبلغ المكتوب ' + amt + ' ج.م' : ''), 'collection of order ' + nm + (amt ? ', amount typed ' + amt + ' EGP' : '')); }
     if (k === 't') { var j2 = DT.j || jobById(DT.id); return T('تفاصيل الطلب ' + (j2 ? jobTitle(j2) : ''), 'details of order ' + (j2 ? jobTitle(j2) : '')); }
-    var f = sideOf(), kd = fkind(f), ai = f.querySelector('[name=amount]'), tp = ai && String(ai.value).trim() ? T('، المبلغ المكتوب ' + ai.value + ' ج.م', ', amount typed ' + ai.value + ' EGP') : '';
+    var f = sideOf(); if (!f) return T('تسجيل تحصيل من الطيار' + (CS && CS.amount ? '، المبلغ المكتوب ' + CS.amount + ' ج.م' : ''), 'collection from a driver' + (CS && CS.amount ? ', amount typed ' + CS.amount + ' EGP' : ''));
+    var kd = fkind(f), ai = f.querySelector('[name=amount]'), tp = ai && String(ai.value).trim() ? T('، المبلغ المكتوب ' + ai.value + ' ج.م', ', amount typed ' + ai.value + ' EGP') : '';
     return kd === 'driver' ? T('نموذج إضافة طيار', 'the add-driver form') : kd === 'settle' ? T('استلام نقدية من الطيار «' + fvName(f) + '»' + tp, 'cash from driver «' + fvName(f) + '»' + tp) : T('تسجيل تحصيل من الطيار «' + fvName(f) + '»' + tp, 'collection from driver «' + fvName(f) + '»' + tp);
   }
+  var ASKGAP = 0;
   function askPaint() {
     var k = panelKind(), dk = $('nxDock'), f = k === 'f' ? sideOf() : null, host = k === 'f' ? f : dk;
-    if (!k) LOCKASK = false;
+    if (!k) { if (!ASKGAP) ASKGAP = Date.now(); else if (Date.now() - ASKGAP > 1500) LOCKASK = false; } else ASKGAP = 0; /* a panel that is only re-drawn for a frame must not cancel the question */
     [].forEach.call(d.querySelectorAll('.nx-dk-ask'), function (el) { if (!LOCKASK || el.parentNode !== host) { el.remove(); if (dk) fitDock(dk); } });
     if (!LOCKASK || !host || host.querySelector('.nx-dk-ask')) return;
     var el = d.createElement('div'); el.className = 'nx-dk-ask'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-labelledby', 'nxAskT');
@@ -1581,7 +1617,7 @@
     var k = panelKind(), s = null, v = $('novaDlvView'); if (!k) return null;
     if (k === 'c') { dcsPut(dcsFrom()); DC = null; s = { t: 'c' }; }
     else if (k === 't') { s = { t: 't', id: DT.id, j: DT.j || null }; DT = null; }
-    else { var f = sideOf(); s = { t: 'f', kind: fkind(f), drv: f.getAttribute('data-driver') || '' }; closeSide(v); }
+    else { var f = sideOf(); s = f ? { t: 'f', kind: fkind(f), drv: f.getAttribute('data-driver') || '' } : { t: 'f', kind: 'coll', drv: CS ? CS.drv : '' }; closeSide(v); CS = null; }
     s.at = Date.now(); s.n = 0; if (s.t !== 'c') PSV = s; LOCKASK = false; return s;
   }
   function restorePanel(v) { /* after the approval: the same panel, the same order, the same typed values */
@@ -1737,8 +1773,8 @@
     var f = e.target && e.target.closest && e.target.closest(FSEL); if (!f) return;
     f.__nxT = 1; var bad = fpaint(f, true); if (!bad.length) { if (fkind(f) !== 'coll') PENDF = { key: fkey(f), at: Date.now() }; return; } e.preventDefault(); e.stopImmediatePropagation(); var i = f.querySelector('[name=' + bad[0][0] + ']'); if (i) i.focus();
   }, true);
-  d.addEventListener('input', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (!f) return; if (e.target.name) { e.target.__nxT = 1; if (fkind(f) !== 'login') (FV[fkey(f)] || (FV[fkey(f)] = {}))[e.target.name] = e.target.value; } fpaint(f, false); }, true);
-  d.addEventListener('change', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (!f || !e.target.name || fkind(f) === 'login') return; (FV[fkey(f)] || (FV[fkey(f)] = {}))[e.target.name] = e.target.value; }, true);
+  d.addEventListener('input', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (!f) return; if (e.target.name) { e.target.__nxT = 1; if (fkind(f) !== 'login' && e.target.name !== 'pin' && e.target.name !== 'pass') (FV[fkey(f)] || (FV[fkey(f)] = {}))[e.target.name] = e.target.value; } fpaint(f, false); }, true);
+  d.addEventListener('change', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (!f || !e.target.name || fkind(f) === 'login' || e.target.name === 'pin' || e.target.name === 'pass') return; (FV[fkey(f)] || (FV[fkey(f)] = {}))[e.target.name] = e.target.value; }, true);
   d.addEventListener('focusin', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (f && e.target.name) FV.__f = { k: fkey(f), n: e.target.name, s: e.target.selectionStart, e: e.target.selectionEnd }; }, true);
   d.addEventListener('keyup', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (f && e.target.name && FV.__f) { FV.__f.s = e.target.selectionStart; FV.__f.e = e.target.selectionEnd; } }, true);
   var PENDF = null; /* a valid submit waits to see the form go away: only then its typed values are dropped (a failed save keeps them) */
@@ -1776,7 +1812,7 @@
   }, true);
   d.addEventListener('click', function (e) {
     var v = $('novaDlvView'); if (!v || v.hidden) return; var t = e.target && e.target.closest ? e.target.closest('[data-nx-u155],[data-nx-sqx],[data-nx-dtx],[data-nx-unlock155],[data-nx-renew155],[data-nx-dcok],[data-nx-lock],[data-nx-lockgo],[data-nx-lockno],[data-nx-det],.nova-dlv .dlv-job') : null; if (!t) return;
-    if (t.hasAttribute('data-nx-lock')) { if (panelKind()) { e.preventDefault(); e.stopPropagation(); LOCKASK = true; sched(); } return; } /* a lock with a collection open asks first */
+    if (t.hasAttribute('data-nx-lock')) { if (panelKind()) { e.preventDefault(); e.stopPropagation(); LOCKASK = true; ASKGAP = 0; askPaint(); sched(); } return; } /* a lock with a collection open asks first */
     if (t.hasAttribute('data-nx-lockno')) { e.preventDefault(); e.stopPropagation(); LOCKASK = false; sched(); var ai0 = (sideOf() || $('nxDock') || d).querySelector('input:not([type=hidden])'); if (ai0) ai0.focus(); return; }
     if (t.hasAttribute('data-nx-lockgo')) { e.preventDefault(); e.stopPropagation(); savePanel(); LOCKASK = false; if (K() && K().lock) K().lock(); say(T('الجلسة اتقفلت. اللوحة المفتوحة اتحفظت — اضغط «افتح» وهترجع زي ما كانت.', 'The session locked. The open panel is kept — press «Unlock» and it comes back as it was.'), 'ok'); sched(); return; }
     if (t.hasAttribute('data-nx-det')) t = t.closest('.dlv-job') || t;
@@ -1804,10 +1840,10 @@
     var v = $('novaDlvView'); if (!v || v.hidden) return;
     var bl = K() ? K().blind('drv') : true, main = v.querySelector('.dlv-main'), head = main && main.querySelector('.dlv-head'); if (!head) return;
     var bn = v.querySelector('.dlv-main > .dlv-empty[data-nx-ban]'), banner = null; if (bn) { banner = { k: bn.textContent.length + '', tip: (bn.querySelector('span') || {}).textContent || '' }; bn.hidden = true; }
-    toolsPaint(v, head, banner, bl); sbApply(); formsPaint(v);
+    toolsPaint(v, head, banner, bl); sbApply(); formsPaint(v); srvLedgerPaint(v, bl);
     [].forEach.call(v.querySelectorAll('.dlv-main .dlv-job'), function (c) {
       if (c.getAttribute('tabindex') !== '0') { c.setAttribute('tabindex', '0'); c.setAttribute('aria-haspopup', 'dialog'); }
-      var mn = c.querySelector('.dlv-job-main'); if (mn && !mn.querySelector('[data-nx-det]')) { var db = d.createElement('button'); db.type = 'button'; db.className = 'dlv-btn nx-det'; db.setAttribute('data-nx-det', '1'); db.textContent = T('التفاصيل', 'Details'); db.setAttribute('aria-haspopup', 'dialog'); mn.appendChild(db); }
+      var mn = c.querySelector('.dlv-job-acts') || c.querySelector('.dlv-job-main'); if (mn && !c.querySelector('[data-nx-det]')) { var db = d.createElement('button'); db.type = 'button'; db.className = 'dlv-btn nx-det'; db.setAttribute('data-nx-det', '1'); db.textContent = T('التفاصيل', 'Details'); db.setAttribute('aria-haspopup', 'dialog'); mn.appendChild(db); }
     });
     /* one set of counters: the filter list carries them all (the six tiles repeated the same numbers); «يتحصّل» sits on «مع الطيار» */
     var kc = v.querySelector('.dlv-kpi .nx-kc'), kcT = kc ? kc.textContent.trim() : '';
@@ -1921,6 +1957,15 @@
     + 'html body #novaDlvView :is(small,.dlv-hint a,.dlv-empty-s,.dlv-hint):not(#hg0#hg1#hg2#hg3#hg4#hg5){font-size:14px!important}html body #novaDlvView .dlv-hint a:not(#hg0#hg1#hg2#hg3#hg4#hg5){font-size:15px!important}'; /* the page-wide 13px floor is raised to 14px on this screen */
   /* ---- R157: every target has a VISIBLE box of 48px or more (the mouse sees the box, not only the hit area); the × of the search never moves; text the cashier reads between orders is 15px and dark; cards keep their row for the actions ---- */
   var HB = 'html body #novaDlvView ', HD = 'html body #nxDock ';
+  CSSX += '@media (min-width:1101px){html body #novaDlvView:not(.nx-dlv-blind) .dlv-main .dlv-job{grid-template-columns:minmax(0,1.2fr) minmax(340px,520px) 350px}}@media (min-width:1101px) and (max-width:1500px){html body #novaDlvView:not(.nx-dlv-blind) .dlv-main .dlv-job{grid-template-columns:minmax(0,1fr) minmax(290px,330px) 312px;column-gap:12px}html body #novaDlvView:not(.nx-dlv-blind) .dlv-job-acts{gap:6px}}'
+    + HB + '.dlv-job-acts .nx-det{margin:0;height:48px;flex:none;order:9}' + HB + '.dlv-job-acts{justify-content:flex-start;gap:8px}'
+    /* the collection panel: amount · method · «سجّل» sit together, the reason after them */
+    + HB + '.dlv-form .nx-fg{order:1}' + HB + '.dlv-form .dlv-row{order:2}' + HB + '.dlv-form .nx-f-why{order:3}' + HB + '.dlv-form .nx-coll-err{order:4}' + HB + '.dlv-form.nx-coll .nx-fg{flex:0 1 190px}'
+    /* history lines: every name is one piece */
+    + HB + '.nx-ll li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}' + HB + '.nx-ll li>*{white-space:nowrap}' + HB + '.nx-ll .nx-lp{flex:1 1 100%}' + HB + '.nx-ll bdi{unicode-bidi:isolate}'
+    /* sync = one calm grey line; real warnings stay red / amber and bold */
+    + 'html body #nxDlvSrv .nx-sv-t{font:600 15px Cairo,sans-serif;color:#3a4654;background:none;border:0}html body #nxDlvSrv .nx-sv-t::before{content:"⟳ ";color:#6b7785}'
+    + HB + '.dlv-drv .nx-unsynced{font:600 15px Cairo,sans-serif!important;color:#3a4654!important}' + HB + '.nx-pm.nx-sy{color:#3a4654!important;font-weight:600}';
   var UP = ':not(' + new Array(41).join('#a') + ')'; /* beats the page-wide «not(#a#a…)» floors of the older rounds */
   CSSX += HB + '.dlv-btn,' + HB + '.dlv-link,' + HB + '.dlv-hint a,' + HB + 'select.dlv-sel,' + HB + '.btn.btn-secondary,' + HD + '.dlv-btn,html body #nxDlvBar .dlv-btn,html body #nxDlvSes .dlv-btn,html body #nxDlvSes .nx-se-t,' + HB + '.nx-fg input,' + HB + '.nx-fg select{box-sizing:border-box;min-height:48px;height:48px;min-width:48px}'
     + HB + '.dlv-link[data-dlv-act],' + HB + '.dlv-hint a{display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border:1.5px solid #0b5a29;border-radius:12px;background:#fff;color:#0b5a29;font:700 15px Cairo,sans-serif;text-decoration:none;white-space:nowrap}'
