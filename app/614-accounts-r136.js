@@ -1915,7 +1915,7 @@
   function sigOf() { var v = $('#novaPageView'); return v ? innerWidth + 'x' + innerHeight + ':' + v.getElementsByTagName('*').length + ':' + v.textContent.length + ':' + v.querySelectorAll('[hidden],[data-test],.active,[open]').length + ':' + (d.body.className.length) + (d.body.getAttribute('data-active-page') || '') + ':' + d.querySelectorAll('#nxActLog *,.nsa-dialog *,#novaCustDetail *,#novaPayDebt *').length + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',') : ''; }
   function same() { pend = 0; if (sigOf() === lastSig) { queue.length = 0; return; } pass(); }
   function soon(recs) {
-    if (recs) { try { moneyBtns(); cmpDiff(); } catch (e) { /* R151: the money-card button label is renamed in the same turn as the app re-draws it, never waiting for a layout pass */ } }
+    if (recs) { try { moneyBtns(); } catch (e) { /* R151: the money-card button label is renamed in the same turn as the app re-draws it, never waiting for a layout pass */ } }
     if (recs) for (var i = 0; i < recs.length; i++) { var a = recs[i].addedNodes; for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1 && a[j].closest && a[j].closest('#novaPageView,#nxActLog,.nsa-dialog,#novaCustDetail,#novaPayDebt') && queue.length < 200) queue.push(a[j]); }
     var k0 = pkey();
     if (pend) { if (pendKey === k0) return; if (pend !== 1) clearTimeout(pend); pendGen++; pend = 0; } /* R150: a pass already waiting for ANOTHER screen is dropped — the new screen's own wait starts at its click, so a stale wait can never fire inside the next click's frames */

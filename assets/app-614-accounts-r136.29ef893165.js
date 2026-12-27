@@ -1702,7 +1702,7 @@ var lastSig='',pendKey='',pendGen=0;
 function sigOf() {var v=$('#novaPageView');return v?innerWidth + 'x' + innerHeight + ':' + v.getElementsByTagName('*').length + ':' + v.textContent.length + ':' + v.querySelectorAll('[hidden],[data-test],.active,[open]').length + ':' + (d.body.className.length) + (d.body.getAttribute('data-active-page')||'') + ':' + d.querySelectorAll('#nxActLog *,.nsa-dialog *,#novaCustDetail *,#novaPayDebt *').length + ':' + [].map.call(v.children,function (k) {return k.offsetHeight;}).join(','):'';}
 function same() {pend=0;if (sigOf()===lastSig) {queue.length=0;return;} pass();}
 function soon(recs) {
-if (recs) {try {moneyBtns();cmpDiff();} catch (e) {}}
+if (recs) {try {moneyBtns();} catch (e) {}}
 if (recs) for (var i=0;i < recs.length;i++) {var a=recs[i].addedNodes;for (var j=0;j < a.length;j++) if (a[j].nodeType===1&&a[j].closest&&a[j].closest('#novaPageView,#nxActLog,.nsa-dialog,#novaCustDetail,#novaPayDebt')&&queue.length < 200) queue.push(a[j]);}
 var k0=pkey();
 if (pend) {if (pendKey===k0) return;if (pend!==1) clearTimeout(pend);pendGen++;pend=0;}
