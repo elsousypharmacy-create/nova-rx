@@ -2614,3 +2614,13 @@ Owner: this Claude session (implementer; design owner = Nova; R149 judged 8.9 an
 
 Harness note: Playwright headless hides scrollbars; since R150 the harness runs with real scrollbars (as the owner's browser). Tests: `tests/ux/owner-r149-accounts.mjs` (new 42–44; 23/36/39/40 updated) at 1366×768 and 1920×959 on seeded/MID/EMPTY. NOT measured: phone/touch, real printing, English theme, server sync, other widths, comprehensive/old suites.
 Next: Nova's independent verdict on fb150r1218.
+
+## OWNER-R151 — Accounts «الفان بوي»: live speed variance root cause + remaining voids (preview only; stamp fb151r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R150 judged 8.9, NOT approved). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb151r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after). Eager edit (size ratchet PASS, total +5% exactly, 45 B slack): `app/130-pages-nav.js` — the idle purchases warm-up (`warmWhenQuiet`) re-arms instead of firing while the Accounts rail is on screen. Lazy: `app/614-accounts-r136.js`.
+
+1. Speed (live 1366 seeded variance): ROOT CAUSE = the hidden purchases page warm-up. After 15 s with no key/pointer/input it loads `/purchases?shell=1` (~230 requests) and, inside it, `/?embed=receiving` (a second full app) on the SAME main thread; on the live Worker this overlaps the measured clicks at random (the 250–410 ms single outliers on customers/suppliers). It no longer starts while the Accounts screen is open. Evidence + A/B in the report.
+2. Customers filler numbers are READ from the screen (visible rows, KPI debtors/total = the rail); a duplicate-number warning whose holders are all hidden is not shown; with holders shown it counts the shown ones (+N hidden); gaps around the filler ≤40px (card capped, an optional «أعمار ديون العملاء» card fills the page when it has the room).
+3. Suppliers aging panel: proportion bar + legend (only when the page has room), note hugs its content, gaps capped (void ≤60). Profit empty boxes ≤64px; delivery card gaps ≤40px; print button is a 2px-bordered 44px button; sub-text ≥13.5px with a darker ink; the toast sits in the closing bar's empty middle (never over page content).
+4. Harness: `IDLE=N` (seconds without input before the speed clicks), `CPU=N` (throttle); new item 45; items 21/36/39/40/42/43 updated to the R151 rules.
+Next: Nova's independent verdict on fb151r1218.
