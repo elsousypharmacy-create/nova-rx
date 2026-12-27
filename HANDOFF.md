@@ -2706,3 +2706,19 @@ Next: Nova's independent verdict on dl157r1218.
 Owner: this Claude session. Backend `backend/src/delivery-trips.js`: new `reverseSettle` + route `POST /api/v1/dlv/settle/reverse {settlementId,key}`: appends one `adjust` row (+amount, note `reverse:<settlementId>`, no migration — `adjust` already in the CHECK), once per settlement (409 afterwards), idempotent by key, cashier within 6 h / manager any time, tenant-scoped; `custody()` stops counting a reversed settlement in `settledToday`. The settlement row is never touched (append-only). `tests/unit/backend-dlv.check.mjs`: 38 checks PASS (5 new). Page: `novaDelivery.req` exposed (+10 B in the eager 596; ratchet PASS), `srvColl` records server collections with the settlement id, `undoSrv` sends the compensating request (strip/Ctrl+Z, same as local; clear message when the server has no endpoint yet).
 Verified on the LIVE preview at 1366 and 1920 against the REAL backend handler (in-memory sqlite via request interception): custody 53.50 → 43.50 → 53.50, ledger `collect:5350,settle:1000,adjust:1000R`, Ctrl+Z after the strip is gone works, second Ctrl+Z says nothing to undo.
 NOT done / owner-only: deploying the backend Worker (production deploy). Until then the preview shows «السيرفر لسه ما فيهوش التراجع» for server drivers. Not measured: real production server, manager-vs-cashier roles through the page.
+
+## OWNER-R158 — Delivery «الكاشير المستعجل» 1 of 4, everything left at once (preview only; stamp dl158r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R157 judged 8.8, target 9). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.dl158r1218.js`; deployed to the same preview link only (no merge, pharmacy link untouched).
+
+1. Server driver undo: compensating `adjust` entry (original untouched), toast + pill + Ctrl+Z; new read-only `GET /api/v1/dlv/driver/ledger` + history line linked to the original («الأصلي hh:mm», «اتراجع عنه»); `settle/reverse` now records the approver (`approver` in the note after `|`). 39 backend checks PASS. Tested against the real backend handler through request interception; NOT deployed to the real server (owner-only).
+2. `__nxK.touch(scope)`: a trusted press / key / wheel pushes a non-family approval back to the full 10 min (silence alone locks); counter text updates at once.
+3. Toast with «تراجع» stays 15 s (replaced by the next operation's toast); pill stays.
+4. Dead first press: root causes (a) a press straddling the 10 s page redraw lost its click → session/undo buttons act on pointer-down (the following click is swallowed); (b) the lock question was cancelled when `panelKind()` was transiently empty → `ASKGAP` grace + `panelKind` keeps `CS`.
+5. Card actions grouped (details inside the actions row); collection submit moved beside amount/method; 1366 columns tightened.
+6. Amount prefilled and fully selected (typing replaces); drafts keep the typed value.
+7. Ledger line: names in `<bdi>`, no wrap inside a name; undo line attributes the real approver (`apNow`).
+8. One calm server line («السيرفر مش متاح · N مستنية المزامنة» + one «حاول تاني»); warnings stay red/amber.
+9. Order-collection lock ask from the first press verified; PIN / password never stored (typed-values store skips them; approval dialog empties after Escape).
+Tests: local + live probes at 1366×768 and 1920×959; `tests/unit/artifact-dl158r1218.check.mjs`. NOT measured: real production server, dark theme, widths between 1366–1920, touch.
+Next: Nova's independent verdict on dl158r1218; owner decision on publishing the backend Worker.
