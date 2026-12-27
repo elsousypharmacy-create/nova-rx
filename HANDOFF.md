@@ -2624,3 +2624,12 @@ Owner: this Claude session (implementer; design owner = Nova; R150 judged 8.9, N
 3. Suppliers aging panel: proportion bar + legend (only when the page has room), note hugs its content, gaps capped (void ≤60). Profit empty boxes ≤64px; delivery card gaps ≤40px; print button is a 2px-bordered 44px button; sub-text ≥13.5px with a darker ink; the toast sits in the closing bar's empty middle (never over page content).
 4. Harness: `IDLE=N` (seconds without input before the speed clicks), `CPU=N` (throttle); new item 45; items 21/36/39/40/42/43 updated to the R151 rules.
 Next: Nova's independent verdict on fb151r1218.
+
+## OWNER-R152 — Accounts «الفان بوي»: remaining voids and the customers age card (preview only; stamp fb152r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R151 judged 8.9, NOT approved). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.fb152r1218.js`; deploy via `.github/workflows/deploy-fb-preview.yml` (TEMP push trigger, reverted after). No eager edit except the build stamp (size ratchet unchanged). All code in lazy `app/614-accounts-r136.js`.
+
+1. Customers age card: the credit ledger keys its customers by `customerId` — the card read `c.id`, skipped every customer and showed 0.00. Now total = the visible debt (9.00 in the planted case) = filler = rail.
+2. Empty-invoices card hugs its row (message + buttons at their own width, card as wide as the row; no 1000px button, no button wrapping below).
+3. Profit empty boxes and the summary hourly empty box are one status line ≤44px. Delivery stat boxes span the card with small gaps (card shortened instead of widening gaps). Expenses ends ≤40px from the last content; with expenses recorded a one-row per-category strip (real totals) closes the page when there is room. Compare tiles: three groups centred with 28px gaps, plus the real difference («▲ 25% · +60.00 ج.م») when both numbers exist.
+4. Harness: new item 46 (R152 voids), item 45 also checks the customers age card total.
