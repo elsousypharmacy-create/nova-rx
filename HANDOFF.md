@@ -2670,3 +2670,19 @@ Owner: this Claude session (implementer; design owner = Nova; R154 judged 9.0). 
 11. Gate: `__nxK.hold()` keeps the session ≥120s ahead while a collect is open and the cashier is active; countdown + «جدّد» in the head pill, locked state «افتح» one press, approver name prefilled; the stock-approval toast no longer fires for the delivery scope.
 Tests (cycle only): local + live probes at 1366×768 and 1920×959 (zero movement, last card confirm uncovered, 44px scan, undo, search, Escape, gate hold, p90 filter 34/48 ms, search 32/33 ms); `tests/unit/artifact-dl155r1218.check.mjs` ALL PASS; size ratchet PASS (45 B slack); split `--check` in sync. NOT run: comprehensive/old suites, dark theme of the sticky bar (light only), real server mode (mock only), Arabic digits in the amount field.
 Next: Nova's independent verdict on dl155r1218.
+
+## OWNER-R156 — Delivery «الكاشير المستعجل» 1 of 4, all the rest (preview only; stamp dl156r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R155 judged 8.4, target 9, NOT approved). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.dl156r1218.js`; deploy via the temporary push trigger of `deploy-fb-preview.yml` (reverted); live `nova-rx-fb1218.elsousypharmacy.workers.dev` serves dl156r1218 (hashed `app-607-competitor.ab004a3ad9.js` = local). No merge, pharmacy link untouched. All changes are in lazy `app/607-competitor.js` (+ stamp in 605); size ratchet PASS (45 B slack).
+
+1. Search: `154 / #154 / 000154 / S-000154` (digits without leading zeros, prefix letters ignored), names per token, mobile by any part (≥4 digits, +20 ok); placeholder «…أو الموبايل (جزء منه كفاية)»; one clear × (the field's × hides while the empty-result panel has its own «مسح البحث»).
+2. Lock with an open collect asks («اقفل واحفظ التحصيل» / «كمّل التحصيل», Esc cancels), saves order + typed amount in sessionStorage (`nova-rx-dlv-dcs-v1`, 30 min); re-approval restores the same dock; head pills no longer overlap (nowrap, name ellipsis, 44px pills).
+3. Collect / driver / settle forms are a fixed bottom panel (same place as the dock), card/head/rail motion 0 px; main list keeps its scroll through the page redraw; the strip has one height (60px) so cards never step; a MutationObserver re-applies the decoration in the same microtask as the page's 10 s redraw (no blink).
+4. Every target ≥44×44 on both widths (table in the report); text floor 14px and 7:1 on the screen (scan 0 offenders in blind/open/details/collect/forms/locked).
+5. Undo restores the full deep-copied job record; snapshot test identical for deliver-prepaid / collect-full / collect-partial / send-out (only append-only activity log + compensating ledger lines differ). Nova's S-000133→S-000134 NOT reproduced; asked for exact steps.
+6. Live validation for driver / settle / login / driver-collection forms: reason beside the disabled button before any press.
+7. Card equation: 2 aligned columns + ONE status line («✓ الحساب مظبوط…» or «⚠ المجموع أكبر/أقل من الإجمالي بـ X»), cards all 184px; details gap note «مجموع الأصناف بأسعارها − خصم الفاتورة = أصناف».
+8. «التفاصيل» button (44px) on every card; dock title «تفاصيل الطلب #no — customer».
+9. One counter set: KPI tiles + «النهارده» paragraph hidden, counts live in the filter chips («يتحصّل X» on «مع الطيار»); stamp readable.
+Tests: local + live probes at 1366×768 and 1920×959 (search, lock/restore, forms+motion, targets table, overlaps, text scan, speed p90, R155 regressions); `tests/unit/artifact-dl156r1218.check.mjs` ALL PASS. NOT measured: real server mode, dark theme, full suites, 1280/1536 widths, touch.
+Next: Nova's independent verdict on dl156r1218; open questions in the report (dead space idle state, nav scope).
