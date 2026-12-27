@@ -2713,7 +2713,7 @@ Owner: this Claude session (implementer; design owner = Nova; R157 judged 8.8, t
 
 1. Server driver undo: compensating `adjust` entry (original untouched), toast + pill + Ctrl+Z; new read-only `GET /api/v1/dlv/driver/ledger` + history line linked to the original («الأصلي hh:mm», «اتراجع عنه»); `settle/reverse` now records the approver (`approver` in the note after `|`). 39 backend checks PASS. Tested against the real backend handler through request interception; NOT deployed to the real server (owner-only).
 2. `__nxK.touch(scope)`: a trusted press / key / wheel pushes a non-family approval back to the full 10 min (silence alone locks); counter text updates at once.
-3. Toast with «تراجع» stays 15 s (replaced by the next operation's toast); pill stays.
+3. Toast with «تراجع» stays 20 s (acceptance ≥15 s) (replaced by the next operation's toast); pill stays.
 4. Dead first press: root causes (a) a press straddling the 10 s page redraw lost its click → session/undo buttons act on pointer-down (the following click is swallowed); (b) the lock question was cancelled when `panelKind()` was transiently empty → `ASKGAP` grace + `panelKind` keeps `CS`.
 5. Card actions grouped (details inside the actions row); collection submit moved beside amount/method; 1366 columns tightened.
 6. Amount prefilled and fully selected (typing replaces); drafts keep the typed value.
