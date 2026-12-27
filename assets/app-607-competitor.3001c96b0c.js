@@ -795,7 +795,7 @@ if (!ap) {er.textContent=T('ما اتسجّلش: محتاج اعتماد صاح�
 CS=null;delete FV['coll' + drv];var note=('تحصيل — ' + collLabel(mth) + ' — اعتمد: ' + ap.approvedBy).slice(0,190);
 if (k.KIND&&!k.KIND.coll) k.KIND.coll=['تسجيل تحصيل من طيار','Collection recorded from a driver'];
 k.record(['coll',{r:nm + ' — ' + collLabel(mth),a:amt,by:k.who(),ap:ap.approvedBy},Date.now()]);
-if (String(drv).indexOf('LD-')===0) {var lid=w.__nxLdSettle(drv,amt,mth,ap.approvedBy);uDrv(drv,nm,amt,mth,lid);say(T('اتسجّل تحصيل ' + M(amt) + ' ج.م من الطيار «' + nm + '» — العهدة بقت ' + M(ldCustody(drv)) + ' ج.م.','Recorded ' + M(amt) + ' EGP from «' + nm + '» — custody is now ' + M(ldCustody(drv)) + '.'),'ok',true);} else w.novaDelivery.settle(drv,amt,note);
+if (String(drv).indexOf('LD-')===0) {var lid=w.__nxLdSettle(drv,amt,mth,ap.approvedBy);uDrv(drv,nm,amt,mth,lid);say(T('اتسجّل تحصيل ' + M(amt) + ' ج.م من الطيار «' + nm + '» — العهدة بقت ' + M(ldCustody(drv)) + ' ج.م.','Recorded ' + M(amt) + ' EGP from «' + nm + '» — custody is now ' + M(ldCustody(drv)) + '.'),'ok',true);} else srvColl(drv,nm,amt,mth,note);
 });
 });
 }
@@ -1350,7 +1350,28 @@ function uDrv(drv,name,a,meth,ledId) {
 var e={id:'U' + Date.now().toString(36),at:Date.now(),kind:'drv',drv:drv,name:name,a:r2(a),meth:meth,led:[ledId],no:'',cust:''};
 UQ.push(e);if (UQ.length >5) UQ.shift();uSave();return e;
 }
+function srvColl(drv,nm,amt,mth,note) {
+var nd=w.novaDelivery;if (!nd||!nd.req) return;
+nd.req('POST','settle',{driverId:drv,amount:amt,note:note,key:'tk-' + drv + '-' + Date.now()}).then(function (r) {
+if (r&&r.status===200&&r.j&&r.j.settlement) {var e=uDrv(drv,nm,amt,mth,'');e.srv=r.j.settlement.id;uSave();say(T('اتسجّل تحصيل ' + M(amt) + ' ج.م من الطيار «' + nm + '» — العهدة بقت ' + M((r.j.custody.outstanding||0) / 100) + ' ج.م.','Recorded ' + M(amt) + ' EGP from «' + nm + '» — custody is now ' + M((r.j.custody.outstanding||0) / 100) + '.'),'ok',true);}
+else say((r&&r.j&&r.j.message_ar)||T('مش متوصلين بالسيرفر. التحصيل ما اتسجّلش.','Server unreachable. The collection was not recorded.'),'error');
+if (nd.load) nd.load();
+});
+}
+function undoSrv(e) {
+var nd=w.novaDelivery;if (!nd||!nd.req) return false;
+nd.req('POST','settle/reverse',{settlementId:e.srv,key:'un-' + e.srv}).then(function (r) {
+if (r&&r.status===200&&r.j&&r.j.reversal) {
+UQ=UQ.filter(function (y) {return y.id!==e.id;});uSave();
+var k=K();if (k&&k.record) {if (k.KIND&&!k.KIND.colu) k.KIND.colu=['تراجع عن تحصيل من طيار','Driver collection undone'];k.record(['colu',{r:e.name + ' — ' + collLabel(e.meth),a:e.a,by:k.who()},Date.now()]);}
+say(T('رجّعنا تحصيل ' + M(e.a) + ' ج.م من الطيار «' + e.name + '» — العهدة رجعت ' + M((r.j.custody.outstanding||0) / 100) + ' ج.م. (قيد تعويضي في سجل السيرفر)','Undone: ' + M(e.a) + ' EGP from «' + e.name + '» — custody is back to ' + M((r.j.custody.outstanding||0) / 100) + '. (compensating entry on the server ledger)'),'ok');
+} else {if (r&&r.status===409) {UQ=UQ.filter(function (y) {return y.id!==e.id;});uSave();} say((r&&r.status===404)?T('السيرفر لسه ما فيهوش التراجع — ما اتغيّرش حاجة.','The server does not support undo yet — nothing changed.'):((r&&r.j&&r.j.message_ar)||T('مش متوصلين بالسيرفر — ما اتغيّرش حاجة.','Server unreachable — nothing changed.')),'error');}
+if (nd.load) nd.load();
+});
+return true;
+}
 function undoDrv(e) {
+if (e.srv) return undoSrv(e);
 var v=ldGet(),x=v.ledger.filter(function (y) {return y.id===e.led[0];})[0];
 if (!x||v.ledger.some(function (y) {return y.undo===x.id;})) {UQ.pop();uSave();say(T('التحصيل ده اتراجع قبل كده أو مش موجود — مفيش حاجة تتغيّر.','That collection was already undone or is gone — nothing changes.'),'error');return false;}
 v.ledger.push({id:'LL-' + Date.now().toString(36) + Math.random().toString(36).slice(2,5),driverId:x.driverId,driverName:x.driverName,kind:'settle',amount:-r2(x.amount),method:x.method,by:K()?K().who():'',ap:'',at:Date.now(),undo:x.id});

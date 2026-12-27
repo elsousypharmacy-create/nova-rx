@@ -111,6 +111,18 @@ assert.equal(j.kpis.delivered, 3); ok('board: custody 485 EGP with the winner, 3
 [s, j] = await call('POST', 'settle', { driverId: winner, amount: 1000, key: 'st1' }, CASH); assert.equal(s, 400); ok('cannot settle more than the custody');
 [s, j] = await call('POST', 'settle', { driverId: winner, amount: 400, key: 'st1' }, CASH); assert.equal(s, 200); assert.equal(j.custody.outstanding, 8500);
 [s, j] = await call('POST', 'settle', { driverId: winner, amount: 400, key: 'st1' }, CASH); assert.equal(j.custody.outstanding, 8500); ok('settlement is recorded once even when sent twice');
+{ const sid = j.settlement.id;
+  [s, j] = await call('POST', 'settle/reverse', { settlementId: sid, key: 'un1' }, CASH); assert.equal(s, 200); assert.equal(j.custody.outstanding, 48500); assert.equal(j.reversal.amount, 40000);
+  [s, j] = await call('POST', 'settle/reverse', { settlementId: sid, key: 'un1' }, CASH); assert.equal(s, 200); assert.equal(j.custody.outstanding, 48500); ok('reversal of a settlement gives the cash back to the custody, once even when sent twice');
+  [s, j] = await call('POST', 'settle/reverse', { settlementId: sid, key: 'un2' }, CASH); assert.equal(s, 409); ok('a settlement cannot be reversed twice (new key)');
+  [s, j] = await call('POST', 'settle/reverse', { settlementId: 'nope', key: 'un3' }, CASH); assert.equal(s, 400);
+  [s, j] = await call('POST', 'settle/reverse', { settlementId: sid, key: 'un4' }, OTHER); assert.equal(s, 400); ok('unknown / other-tenant settlement is refused');
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM dlv_cash WHERE kind='settle' AND id=?").get(sid).n, 1); assert.equal(db.prepare("SELECT COUNT(*) n FROM dlv_cash WHERE kind='adjust' AND note=?").get('reverse:' + sid).n, 1); ok('ledger stays append-only: the settlement row is untouched, one linked adjust row');
+  db.prepare("UPDATE dlv_cash SET at = at - 7*3600 WHERE id = ?").run(sid);
+  [s, j] = await call('POST', 'settle', { driverId: winner, amount: 100, key: 'st9' }, CASH); const old = j.settlement.id; db.prepare("UPDATE dlv_cash SET at = at - 7*3600 WHERE id = ?").run(old);
+  [s, j] = await call('POST', 'settle/reverse', { settlementId: old, key: 'un5' }, CASH); assert.equal(s, 403);
+  [s, j] = await call('POST', 'settle/reverse', { settlementId: old, key: 'un6' }, OWNER); assert.equal(s, 200); ok('after 6 hours only a manager can reverse');
+  [s, j] = await call('POST', 'settle', { driverId: winner, amount: 400, key: 'st1b' }, CASH); assert.equal(j.custody.outstanding, 8500); }
 
 // location change request -> manager approval
 [s, j] = await call('POST', 'location/request', { id: A2, lat: 30.06, lng: 31.2, acc: 8, reason: 'العميل نقل' }, winnerTok); const req = j.request.id;
