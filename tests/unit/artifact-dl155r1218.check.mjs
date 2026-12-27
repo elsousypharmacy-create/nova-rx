@@ -1,0 +1,67 @@
+// Preview artifact dl155r1218 (page stamp «dl155r1218») = fb154r1218 + R155 (delivery screen, rush cashier 1 of 4): one-press undo (strip + Ctrl+Z), search above the list, ONE fixed dock for collect / details (no card ever moves), complete single toasts, disabled states with reasons, Escape everywhere, card equations, calm empty state + one-line server pill, 44px targets, card opens details, approval hold during an open collect. Built with tools/build-preview-refresh.mjs.
+// Rollback: fb154r1218. No deploy, no network.
+// Run: node tests/unit/artifact-dl155r1218.check.mjs
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { splitTags, check as splitCheck } from '../../tools/split-index.mjs';
+import { buildWaLite } from '../../tools/build-wa-lite.mjs';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const ART = join(ROOT, 'worker/live/nova-rx-preview.dl155r1218.js');
+const BASE = join(ROOT, 'worker/live/nova-rx-preview.fb106r1218b.js');
+const PREV = join(ROOT, 'worker/live/nova-rx-preview.fb154r1218.js');
+let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
+const rd = (f) => readFileSync(join(ROOT, f), 'utf8');
+const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
+
+execFileSync(process.execPath, ['--check', ART]); ck('node --check', true);
+const stampMatch = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(art);
+const stamp = stampMatch ? JSON.parse(stampMatch[1]) : null;
+ck('NOVA_BUILD stamp present with built_at, main_sha, task=dl155r1218', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'dl155r1218'));
+const bs = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(base); const bstamp = bs ? JSON.parse(bs[1]) : null;
+const pv = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(readFileSync(PREV, 'utf8')); ck('built after fb112r1218 (newest artifact wins in the auto-deploy picker)', !pv || stamp.built_at > JSON.parse(pv[1]).built_at);
+ck('built after fb106r1218b (newest artifact wins in the auto-deploy picker)', !bstamp || stamp.built_at > bstamp.built_at, JSON.stringify([stamp && stamp.built_at, bstamp && bstamp.built_at]));
+
+const dir = mkdtempSync(join(tmpdir(), 'dl155r1218-'));
+execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '--extract', ART, join(dir, 'app.html')], { stdio: 'pipe' });
+const ix = rd('index.html');
+ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
+const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP|PWA)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
+ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to fb106r1218b', strip(art) === strip(base));
+
+const table = (c, name) => JSON.parse(new RegExp('const ' + name + '=(\\{.*?\\});\\n', 's').exec(c)[1]);
+const A = table(art, 'NOVA_APP_ASSETS'), P = table(art, 'NOVA_PURCHASING_ASSETS'), S = table(art, 'NOVA_STATIC_ASSETS');
+const PB = table(base, 'NOVA_PURCHASING_ASSETS'), SB = table(base, 'NOVA_STATIC_ASSETS');
+const tags = splitTags(ix);
+ck('split files are in sync with app/', splitCheck(ROOT).length === 0, splitCheck(ROOT).join('; '));
+ck('NOVA_APP_ASSETS has all split files of index.html', Object.keys(A).length === tags.length && tags.every((t) => A['/' + t.file] && A['/' + t.file].body === rd(t.file)));
+ck('no route removed or renamed; content types unchanged', Object.keys(PB).every((k) => k in P && P[k].type === PB[k].type) && Object.keys(SB).every((k) => k in S && S[k].type === SB[k].type));
+const lite = rd('whatsapp.html');
+ck('whatsapp.html is up to date with index.html', lite === buildWaLite(ix));
+
+/* the new routes carry the repo files byte for byte */
+ck('/purchase-intel.js route carries the repo file', P['/purchase-intel.js'] && P['/purchase-intel.js'].body === rd('purchase-intel.js'));
+for (const f of ['purchases.js', 'purchases.css', 'purchases.html', 'purchases-history.js', 'supplier-accounts.js']) ck('route /' + f + ' = repo file', P['/' + f] && P['/' + f].body === rd(f));
+ck('every script the Orders page loads is served', [...rd('purchases.html').matchAll(/<script[^>]*src="(\/[A-Za-z0-9_.\-/]+\.js)/g)].every((m) => P[m[1]] || S[m[1]] || A[m[1]]), [...rd('purchases.html').matchAll(/<script[^>]*src="(\/[A-Za-z0-9_.\-/]+\.js)/g)].map((m) => m[1]).filter((u) => !(P[u] || S[u] || A[u])).join(','));
+ck('purchases.html loads purchase-intel.js and supplier-accounts.js before purchases.js', (() => { const h = rd('purchases.html'); const i = h.indexOf('/purchase-intel.js'), j = h.indexOf('/supplier-accounts.js'), k = h.indexOf('/purchases.js'); return i > 0 && j > 0 && k > i && k > j; })());
+ck('service worker precaches the files and the build stamp is the new one', rd('sw.js').includes('"/purchase-intel.js"') && rd('sw.js').includes('"/supplier-accounts.js"') && rd('app/605-ux-round.js').includes("'data-nx-build', 'dl155r1218'"));
+
+
+/* behaviour markers per item (each one exercised with a real mouse at 1366 and 1920 by the R155 probes, locally and on the published preview) */
+const dl = rd('app/607-competitor.js'), oc = rd('app/606-owner-controls.js'), sa = rd('app/570-sale-approval.js'), bj = JSON.parse(rd('tests/perf/budget.json'));
+ck('item 1: undo stack + «تراجع» on the strip + Ctrl+Z (works after the strip is gone)', dl.includes('nova-rx-dlv-undo-v1') && dl.includes('function undoLast') && dl.includes('data-nx-u155') && dl.includes("e.code === 'KeyZ'"));
+ck('item 2: search above the list (name / full mobile) with clear × and an empty-result message', dl.includes('nxDlvQ') && dl.includes('nxDlvNoRes') && dl.includes('function cardMatch'));
+ck('item 3: one fixed dock for collect / details, cards never change height', dl.includes('id="nxDock"') || dl.includes("'nxDock'"));
+ck('item 4: one strip replaces toasts (delivery page toasts routed to it)', dl.includes('nxDlvSay') && dl.includes('function say('));
+ck('item 5: disabled confirm states its reason; empty forms show an in-page Arabic message', dl.includes('nx-dc-why') && dl.includes('nx-fe') && dl.includes('novalidate'));
+ck('item 6: Escape closes dock / collect panel / forms and returns focus', dl.includes("e.key === 'Escape'") && dl.includes('focusLast'));
+ck('item 7: every card shows items + delivery = total and paid + credit + door = total', dl.includes('function eqHtml') && dl.includes('function eqOf'));
+ck('item 8: calm empty state and one-line server pill', dl.includes('nxDlvEmpty') && dl.includes('nxDlvSrv'));
+ck('item 9: 44px targets for the delivery links and buttons', dl.includes('.dlv-hint a') && dl.includes('min-height:44px'));
+ck('item 10: a press on a card opens the details in the dock', dl.includes("mode === 't'") || dl.includes('detHtml'));
+ck('item 11: the approval is held while a collect is open, countdown on the head, prefilled re-approval', oc.includes('hold:') && oc.includes('o.prefill') && sa.includes('opts.prefill') && dl.includes('nxDlvSes'));
+ck('size: budget ceiling untouched at 1,356,974', bj.size.totalJsCssBytes === 1356974);
+console.log(fail ? 'FAIL ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);

@@ -31,7 +31,7 @@
         + '<p data-sa-msg style="margin:0 0 6px;font-size:14px;line-height:1.6;white-space:pre-line">' + esc(opts.message || '') + '</p>'
         + (hasAcc ? '' : '<p style="font-size:12px;color:#f0d9a0;margin:0">' + T('مفيش حسابات على الجهاز: الموافقة هنا بالاسم بس (مش متحقق منها). فعّل الحسابات من الإعدادات.', 'No accounts on this device: approval is by name only (not verified). Enable accounts in Settings.') + '</p>')
         + '<label for="novaSaUser" style="' + lbl + '">' + (hasAcc ? T('اسم المدير أو المالك', 'Manager or owner name') : T('اسم المعتمد', 'Approver name')) + '</label>'
-        + '<input id="novaSaUser" autocomplete="off" maxlength="120" style="' + inp + '">'
+        + '<input id="novaSaUser" autocomplete="off" maxlength="120" value="' + esc(opts.prefill || '') + '" style="' + inp + '">'
         + (hasAcc ? '<label for="novaSaPw" style="' + lbl + '">' + T('كلمة السر', 'Password') + '</label><input id="novaSaPw" type="password" autocomplete="off" style="' + inp + '">' : '')
         + (strict ? '<label for="novaSaWhy" style="' + lbl + '">' + T('سبب التجاوز (لازم يتكتب)', 'Reason for going over (required)') + '</label><input id="novaSaWhy" autocomplete="off" maxlength="120" style="' + inp + '">' : '')
         + '<div data-sa-err role="alert" style="color:#ff9b9b;font-size:13px;min-height:18px;margin:6px 0"></div>'
@@ -88,7 +88,7 @@
           finish({ approvedBy: v.name || name, approverId: v.id || '', role: v.role, at: new Date().toISOString(), unverified: false, note: why });
         }).catch(function () { okBtn.disabled = false; err.textContent = T('حصل خطأ أثناء التحقق', 'Verification failed'); });
       });
-      setTimeout(function () { var u = ov.querySelector('#novaSaUser'); if (u) u.focus(); }, 0);
+      setTimeout(function () { var u = ov.querySelector('#novaSaUser'); if (u) { u.focus(); if (u.value) u.select(); } }, 0);
     });
     return busy;
   }
