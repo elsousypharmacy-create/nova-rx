@@ -3,9 +3,6 @@
 name: Deploy FB preview
 
 on:
-  push:
-    branches: [claude/amazing-babbage-9yfcu3]
-    paths: [.github/workflows/deploy-fb-preview.yml]
   workflow_dispatch:
     inputs:
       artifact_path:
