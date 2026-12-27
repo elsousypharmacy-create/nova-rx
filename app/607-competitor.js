@@ -870,6 +870,9 @@
     });
   }
   PASSES.push(collBtns);
+  /* R156: the page redraws itself every 10 s; the decoration (cards' numbers, the open collection panel) is put back in the SAME microtask, before the browser paints, so nothing blinks for a frame */
+  var moBusy = false, mo = typeof MutationObserver === 'function' ? new MutationObserver(function () { if (moBusy) return; moBusy = true; try { pass(); } catch (e) { /* never break the screen */ } moBusy = false; }) : null;
+  PASSES.push(function () { var v = $('novaDlvView'); if (mo && v && !v.__nxMo) { v.__nxMo = 1; mo.observe(v, { childList: true }); } });
   PASSES.push(function () { var v = $('novaDlvView'); if (!CS || !v || v.hidden || v.querySelector('.nx-coll')) return; var b = v.querySelector('[data-nx-coll][data-driver="' + CS.drv + '"]'); if (!b) return; var cs = CS; collForm(b); CS = cs; var f = v.querySelector('.nx-coll'); if (f) { f.querySelector('[name=amount]').value = cs.amount; f.querySelector('[name=method]').value = cs.method; } });
   (function watchDlv() { var t = 0, iv = setInterval(function () { var v = $('novaDlvView'); if (v) { new MutationObserver(function () { sched(); }).observe(v, { childList: true, subtree: true }); clearInterval(iv); } if (++t > 120) clearInterval(iv); }, 1000); })();
   CSSX += '#novaDlvView .nx-coll{display:flex;flex-direction:column;gap:6px;margin-top:8px}#novaDlvView .nx-coll input,#novaDlvView .nx-coll select{min-height:40px;border:1px solid #d1d1d6;border-radius:10px;padding:0 10px;font:600 15px Cairo,sans-serif}#novaDlvView .nx-coll-err{margin:0;min-height:0;color:#b3261e;font:600 13px Cairo,sans-serif}#novaDlvView .nx-coll-err:empty{display:none}';
