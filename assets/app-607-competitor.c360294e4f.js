@@ -1557,9 +1557,12 @@ toolsPaint(v,head,banner,bl);sbApply();formsPaint(v);
 [].forEach.call(v.querySelectorAll('.dlv-main .dlv-job'),function (c) {if (c.getAttribute('tabindex')!=='0') {c.setAttribute('tabindex','0');c.setAttribute('aria-haspopup','dialog');c.title=T('اضغط لتفاصيل الطلب','Press for the order details');}});
 var shownCards=v.querySelectorAll('.dlv-main .dlv-job:not([hidden])').length,allCards=v.querySelectorAll('.dlv-main .dlv-job').length,em=$('nxDlvEmpty'),fOn=v.querySelector('.dlv-f.on'),fl=((fOn||{}).textContent||'').replace(/\d+/g,'').trim();
 var oldE=v.querySelector('.dlv-main > .dlv-empty:not(.dlv-login):not([data-nx-ban])');if (oldE&&!allCards) oldE.hidden=true;
-if (!allCards&&!(v.querySelector('.dlv-login'))&&!bn) {if (!em) {em=d.createElement('div');em.id='nxDlvEmpty';main.appendChild(em);} var ek=fl + (fOn&&fOn.getAttribute('data-dlv-filter')==='open'?'o':'');if (em.__k!==ek) {em.__k=ek;em.innerHTML='<b>' + T('مفيش طلبات في «' + fl + '» دلوقتي','No orders in «' + fl + '» right now') + '</b>' + (fOn&&fOn.getAttribute('data-dlv-filter')!=='open'?'<button type="button" class="dlv-btn" data-dlv-filter="open">' + T('اعرض المفتوحة','Show open orders') + '</button>':'<span>' + T('علّم «توصيل للعميل» في شاشة الدفع لما العميل يطلب توصيل.','Turn on «Home delivery» at checkout when a customer wants delivery.') + '</span>');}}
-else if (em) em.remove();
-if (bn&&!allCards) {if (!em) {em=d.createElement('div');em.id='nxDlvEmpty';main.appendChild(em);} var ek2='b' + fl;if (em.__k!==ek2) {em.__k=ek2;em.innerHTML='<b>' + T('مفيش طلبات في «' + fl + '» دلوقتي','No orders in «' + fl + '» right now') + '</b>' + (fOn&&fOn.getAttribute('data-dlv-filter')!=='open'?'<button type="button" class="dlv-btn" data-dlv-filter="open">' + T('اعرض المفتوحة','Show open orders') + '</button>':'');}}
+var wantE=!allCards&&!(v.querySelector('.dlv-login'))&&!v.querySelector('.dlv-loading,[data-nx-loading]');
+if (wantE) {
+if (!em||!em.isConnected) {em=d.createElement('div');em.id='nxDlvEmpty';main.appendChild(em);}
+var isOpen=fOn&&fOn.getAttribute('data-dlv-filter')==='open',ek=fl + (isOpen?'o':'');
+if (em.__k!==ek) {em.__k=ek;em.innerHTML='<b>' + T('مفيش طلبات في «' + fl + '» دلوقتي','No orders in «' + fl + '» right now') + '</b>' + (!isOpen?'<button type="button" class="dlv-btn" data-dlv-filter="open">' + T('اعرض المفتوحة','Show open orders') + '</button>':'<span>' + T('علّم «توصيل للعميل» في شاشة الدفع لما العميل يطلب توصيل.','Turn on «Home delivery» at checkout when a customer wants delivery.') + '</span>');}
+} else if (em) em.remove();
 }
 PASSES.push(function () {try {r155();} catch (e) {} try {dockPaint();} catch (e2) {}});
 var N='.nova-dlv ';
