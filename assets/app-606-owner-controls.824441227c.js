@@ -413,7 +413,7 @@ if (s.credit >0&&s.debtAfter!=null&&chRow) {var dd=d.createElement('div');dd.cla
 var bn=doc.querySelector('.nova-receipt-copy');if (bn) bn.textContent=T('نسخة معاد طباعتها — COPY','Re-printed copy — COPY') + (/#\s*\d+/.test(bn.textContent)?' ' + /#\s*\d+/.exec(bn.textContent)[0]:'');
 }
 var gating=0,gatingT=0;
-function reqLog(scope,o) {if (scope==='drv'&&lastAp) o.prefill=lastAp;if (!FAM[scope]&&w.novaSaleApproval) o.message=String(o.message||'') + '\n' + T('الاعتماد وأي تصدير أو نسخة احتياطية بعده بيتسجلوا في سجل النشاط باسم المعتمد (غير متحقق منه) والمنفذ والوقت. الإلغاء أو الرفض ما بيتسجلش.','The approval, and any export or backup made under it, is written to the activity log with the approver (unverified), the executor and the time. A cancel or a refusal is never logged.');return w.novaSaleApproval.request(o);}
+function reqLog(scope,o) {if (!FAM[scope]&&w.novaSaleApproval) o.message=String(o.message||'') + '\n' + T('الاعتماد وأي تصدير أو نسخة احتياطية بعده بيتسجلوا في سجل النشاط باسم المعتمد (غير متحقق منه) والمنفذ والوقت. الإلغاء أو الرفض ما بيتسجلش.','The approval, and any export or backup made under it, is written to the activity log with the approver (unverified), the executor and the time. A cancel or a refusal is never logged.');return w.novaSaleApproval.request(o);}
 function askOwner(what,entry,scope,force) {
 scope=scope||scopeOfLb(what)||'shift';
 if (shiftLocked(scope)) {shiftLockMsg();return Promise.resolve(false);}

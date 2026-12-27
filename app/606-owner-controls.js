@@ -452,7 +452,7 @@
   /* ---------- R32 2. totals, expected cash and accounts are for the owner / manager ---------- */
   var gating = 0, gatingT = 0;
   /* R135 (owner Nova 1): every approval window says out loud that the approval, and any export or backup made under it, is written to the activity log */
-  function reqLog(scope, o) { if (scope === 'drv' && lastAp) o.prefill = lastAp; if (!FAM[scope] && w.novaSaleApproval) o.message = String(o.message || '') + '\n' + T('الاعتماد وأي تصدير أو نسخة احتياطية بعده بيتسجلوا في سجل النشاط باسم المعتمد (غير متحقق منه) والمنفذ والوقت. الإلغاء أو الرفض ما بيتسجلش.', 'The approval, and any export or backup made under it, is written to the activity log with the approver (unverified), the executor and the time. A cancel or a refusal is never logged.'); return w.novaSaleApproval.request(o); }
+  function reqLog(scope, o) { if (!FAM[scope] && w.novaSaleApproval) o.message = String(o.message || '') + '\n' + T('الاعتماد وأي تصدير أو نسخة احتياطية بعده بيتسجلوا في سجل النشاط باسم المعتمد (غير متحقق منه) والمنفذ والوقت. الإلغاء أو الرفض ما بيتسجلش.', 'The approval, and any export or backup made under it, is written to the activity log with the approver (unverified), the executor and the time. A cancel or a refusal is never logged.'); return w.novaSaleApproval.request(o); }
   function askOwner(what, entry, scope, force) { // what = [ar, en]; resolves true when an owner / manager (or someone typed as one on a device without accounts) approved THIS scope
     scope = scope || scopeOfLb(what) || 'shift';
     if (shiftLocked(scope)) { shiftLockMsg(); return Promise.resolve(false); } /* R92: no approval is even asked while the shift is closed */
