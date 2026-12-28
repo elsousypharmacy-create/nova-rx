@@ -2743,7 +2743,7 @@ Next: Nova's independent verdict on dl159r1218.
 
 Owner: this Claude session (implementer; design owner = Nova; R159 judged 8.9, target 9). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.dl160r1218.js` (same preview link; no merge; pharmacy link untouched; backend stays undeployed by owner decision).
 
-1. Zero motion: card positions measured 0 px on every event at 1366×768 and 1920×1080 (collect, undo, lock, unlock, panels, banner, search, server orders). The 26 px push could not be reproduced; what did move was the RAIL (status tabs +80 px on lock/unlock, add-driver form 74 px, driver card +56 px when the first history line / the «to collect» line arrived) → rail top block fixed 168 px, driver cards fixed height; undo button is first in the strip message.
+1. Zero motion: card positions measured 0 px on every event at 1366×768 and 1920×1080 (collect, undo, lock, unlock, panels, banner, search, server orders). The 26 px push could not be reproduced; what did move was the RAIL (status tabs +80 px on lock/unlock, add-driver form 74 px, driver card +56 px when the first history line / the «to collect» line arrived) → rail top block fixed 144 px, driver cards fixed height; undo button is first in the strip message.
 2. Locked search: the `hidden` attribute lost to the card's `display:flex!important` → explicit `[hidden]{display:none!important}`; 1 match = 1 card, clearing restores every card at its old y.
 3. Locked card press-down opens the right approval (title names the scope); Escape returns focus to that card (`cardBack`).
 4. Re-opening an order collection starts at the exact due amount (draft dropped; kept only through a lock).

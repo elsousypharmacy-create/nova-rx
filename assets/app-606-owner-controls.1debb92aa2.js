@@ -691,7 +691,7 @@ var host=v.querySelector('.dlv-rail')||v;
 if (su&&su.parentNode!==host) {su.remove();su=null;}
 if (!su) {
 su=d.createElement('div');su.id='nxDlvUnlock';su.className='nx-su';su.setAttribute('role','note');
-su.innerHTML='<span>' + T('الأعداد والحالات عامة. مبالغ التحصيل والعهدة وأسماء الطيارين وإضافة طيار بتظهر لصاحب / مدير بعد اعتماد التوصيل (10 دقايق لباب التوصيل بس).','Counts and statuses are general. Collection amounts, custody, courier names and adding a courier appear to the owner / manager after the delivery approval (10 minutes, delivery only).') + '</span><button type="button" class="btn btn-secondary">' + T('افتح العهدة والتحصيل','Unlock custody and collection') + '</button>';
+su.innerHTML='<span>' + T('الأعداد والحالات عامة. مبالغ العهدة والتحصيل وأسماء الطيارين بتظهر بعد اعتماد صاحب / مدير (10 دقايق).','Counts and statuses are general. Custody and collection amounts and courier names appear after an owner / manager approval (10 minutes).') + '</span><button type="button" class="btn btn-secondary">' + T('افتح العهدة والتحصيل','Unlock custody and collection') + '</button>';
 su.querySelector('button').addEventListener('click',function () {askOwner(LB.drv).then(function (ok) {if (ok&&w.novaDelivery&&w.novaDelivery.load) w.novaDelivery.load();});});
 host.insertBefore(su,host.firstChild);
 }
