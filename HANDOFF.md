@@ -2933,3 +2933,21 @@ Owner: Claude session (implementer; Nova judges). All logic in lazy `app/607-com
 11. Sale summary: «أصناف X + رسم توصيل Y» under the total while delivery is on and a fee is set.
 Tests: probes `_dlA174` (1–9), `_dlB174` (chip fit), `_dlM174` (10), `_dlS174` (11) at 1366 and 1920; regression `_dlA173/_dlC173/_dlJ173/_dlP173/_dlF172/_dlD171/_dlT172/_dlC172` pass; `tests/unit/artifact-dl174r1218.check.mjs` ALL PASS; size ratchet PASS.
 NOT tested: the real server, dark theme, widths between 1366–1920, touch, screen-reader speech, real printing / WhatsApp, item 5 on the live pharmacy data (not reproduced locally).
+
+## OWNER-R175 — delivery, competitor round 8 (14 items after Nova's judgement of dl174 = 8.6/10) (stamp dl175r1218, preview only, branch `claude/amazing-babbage-9yfcu3`)
+Owner: Claude session (implementer; Nova judges). All logic in lazy `app/607-competitor.js` (+ stamp in 605). No merge, no pharmacy link, no backend deploy. Postponed decisions untouched.
+1. «اتسلّم النهارده» (local drivers) counts only deliveries with `doneAt` since midnight; the label is unchanged because it is now true. (Server drivers keep the server's `doneToday`.)
+2. Credit is named «آجل X — مفيش تحصيل عند الباب» on the card, the driver panel (`nocollTxt`) and `zsInfo` (no more «مدفوع X · آجل Y»); «مدفوع» = paid in full only.
+3. Delivered duration = difference of the two clock times the card shows (`clockMin`); inside one minute: «أقل من دقيقة»; never «0 د».
+4. «اتحصّل عند الباب» on every delivered card (hero line, equation line, details).
+5. Search: any part of the order number (zeros included) or mobile; counter «N طلب من الكل» / inside a filter «N طلب من M في «الفلتر»».
+6. ONE empty state (`#nxDlvEmpty`) for filter-empty, search-no-result, and both; the second card (`#nxDlvNoRes`) now only carries the locked-name-search message.
+7. The empty state fills the screen (min-height ≈ viewport − 340px) and lists the latest 4 orders (number · stage · time) — public facts only.
+8. One money breakdown on every card: الإجمالي / مدفوع [+ آجل] (the full equation lives in the details).
+9. Driver panel shows #S-000134 like the cards.
+10+11. One ordering rule (`ordCmp`): stage بيتجهز ← جاهز ← مع الطيار ← اتسلّم ← ملغي, then orders with money to collect, then newest; written under the list header; the driver panel uses the same rule.
+12. Customer debt next to a card: «مديونية سابقة X (مش من الطلب ده)» / «مديونية العميل X (منها Y من الطلب ده)».
+13. Skipped timeline step: «—» (title explains) in darker, bolder text in card and dialog. Not reproduced as an empty cell — hardened.
+14. Filter rows: one height (54px) grid, count badge on the centre line, the «يتحصّل …» line (12.5px) under the name.
+Tests: probe `_dlA175` (all 14, 1366 and 1920: 21 PASS each), regression `_dlA174` (12), `_dlB174`, `_dlA173` (9), `_dlC173` (10), `_dlJ173` (4), `_dlT172` (13), `_dlC172` (8); `tests/unit/artifact-dl175r1218.check.mjs` ALL PASS; size ratchet PASS.
+NOT tested: the real server, dark theme, widths between 1366–1920, touch, screen-reader speech, server-driver «today» count (server's own value), real printing / WhatsApp.

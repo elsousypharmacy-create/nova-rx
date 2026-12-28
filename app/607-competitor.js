@@ -1078,12 +1078,13 @@
   function tst(m, k) { if (w.showToast) w.showToast(m, k); }
   function srvBoard() { try { return (w.novaDelivery && w.novaDelivery.board && w.novaDelivery.board()) || null; } catch (e) { return null; } }
   /* R165 7: the two numbers on a driver card are explained ON the card: «معاه» = collected − handed to the pharmacy; «هيحصّل» = what the open orders still owe at the door; together = what the driver would hold when everything is collected (+ credit / waived orders, when there are any). */
+  function nocollTxt(j) { var zi = zsInfo(j, saleOf(j.invoiceNo)); return /آجل|Credit/.test(zi.txt) ? zi.txt : T('مدفوع بالكامل — بلا تحصيل', 'paid in full — nothing to collect'); } /* R175 2: the driver panel says what the card says */
   function drvEq(id, hold, way, n, L) {
-    var cl = 0, hd = 0, cr = 0, wv = 0, op = L.jobs.filter(function (j) { return j.driverId === id && j.status === 'out'; }).sort(function (x, y) { return (Number(y.collect) > 0) - (Number(x.collect) > 0); }); /* R174 2: EVERY open order of the trip is listed — the ones with nothing to collect say so */ L.ledger.forEach(function (y) { if (y.driverId !== id) return; if (y.kind === 'collect') cl += Number(y.amount) || 0; else if (y.kind === 'settle') hd += Number(y.amount) || 0; });
+    var cl = 0, hd = 0, cr = 0, wv = 0, op = L.jobs.filter(function (j) { return j.driverId === id && j.status === 'out'; }).sort(ordCmp); /* R174 2: EVERY open order of the trip is listed — the ones with nothing to collect say so */ L.ledger.forEach(function (y) { if (y.driverId !== id) return; if (y.kind === 'collect') cl += Number(y.amount) || 0; else if (y.kind === 'settle') hd += Number(y.amount) || 0; });
     L.jobs.forEach(function (j) { if (j.driverId === id) { cr += Number(j.toCredit) || 0; wv += Number(j.waived) || 0; } }); cl = r2(cl); hd = r2(hd); cr = r2(cr); wv = r2(wv);
     var b = function (v) { return '<b dir="ltr">' + M(v) + '</b>'; };
     return '<span class="nx-de">' + T('معاه', 'Holds') + ' ' + b(hold) + ' <small>= ' + T('اتحصّل ', 'collected ') + '<bdi dir="ltr">' + M(cl) + '</bdi> − ' + T('اتسلّم للصيدلية ', 'handed over ') + '<bdi dir="ltr">' + M(hd) + '</bdi></small></span>'
-      + '<span class="nx-de">' + T('هيحصّل', 'To collect') + ' ' + b(way) + ' <small>= ' + T('مجموع الطلبات المفتوحة:', 'the open orders:') + '</small>' + (op.length ? op.slice(0, 6).map(function (j) { var c = Number(j.collect) > 0; return '<small class="nx-dl' + (c ? '' : ' nx-dl0') + '">' + T('طلب ', 'order ') + '<bdi dir="ltr">#' + E(String(j.invoiceNo).replace(/^S-0*/, '')) + '</bdi> · ' + (c ? '<bdi dir="ltr">' + M(j.collect) + '</bdi>' : T('مدفوع — بلا تحصيل', 'paid — nothing to collect')) + '</small>'; }).join('') + (op.length > 6 ? '<small class="nx-dl">' + T('+ ' + (op.length - 6) + ' طلبات تانية', '+ ' + (op.length - 6) + ' more') + '</small>' : '') : '') + '</span>'
+      + '<span class="nx-de">' + T('هيحصّل', 'To collect') + ' ' + b(way) + ' <small>= ' + T('مجموع الطلبات المفتوحة:', 'the open orders:') + '</small>' + (op.length ? op.slice(0, 6).map(function (j) { var c = Number(j.collect) > 0; return '<small class="nx-dl' + (c ? '' : ' nx-dl0') + '">' + T('طلب ', 'order ') + '<bdi dir="ltr">#' + E(String(j.invoiceNo)) + '</bdi> · ' + (c ? '<bdi dir="ltr">' + M(j.collect) + '</bdi>' : nocollTxt(j)) + '</small>'; }).join('') + (op.length > 6 ? '<small class="nx-dl">' + T('+ ' + (op.length - 6) + ' طلبات تانية', '+ ' + (op.length - 6) + ' more') + '</small>' : '') : '') + '</span>'
       + '<span class="nx-de nx-det0">' + T('لو اتحصّل كله هيبقى معاه', 'If all is collected he holds') + ' ' + b(r2(hold + way)) + ' <small>= <bdi dir="ltr">' + M(hold) + '</bdi> + <bdi dir="ltr">' + M(way) + '</bdi></small></span>'
       + (cr > 0 ? '<span class="nx-de">' + T('آجل على عملاء', 'On customer credit') + ' ' + b(cr) + ' <small>' + T('(مش عنده — مش في العهدة)', '(not with him — not in custody)') + '</small></span>' : '') + (wv > 0 ? '<span class="nx-de">' + T('معفي', 'Waived') + ' ' + b(wv) + '</span>' : '');
   }
@@ -1226,14 +1227,14 @@
   /* R168 1: the card's zero-door label tells the truth about the money: all on credit = «آجل X — مفيش تحصيل عند الباب»; part paid + part credit = «مدفوع X · آجل Y»; «✓ مدفوع — مفيش تحصيل» ONLY when what was paid covers the total and nothing is on credit or due at the door */
   function zsInfo(j, sale) {
     var q = eqOf(j, sale), cr = r2(q.credit + q.tc), pd = r2(q.paid);
-    if (cr > 0.004) return { cls: 'nx-zs nx-zc', txt: pd > 0.004 ? T('مدفوع ' + M(pd) + ' · آجل ' + M(cr), 'Paid ' + M(pd) + ' · credit ' + M(cr)) : T('آجل ' + M(cr) + ' — مفيش تحصيل عند الباب', 'Credit ' + M(cr) + ' — nothing to collect at the door') };
+    if (cr > 0.004) return { cls: 'nx-zs nx-zc', txt: T('آجل ' + M(cr) + ' — مفيش تحصيل عند الباب', 'Credit ' + M(cr) + ' — nothing to collect at the door') }; /* R175 2: «مدفوع» is only for an order paid IN FULL; a credit part is named «آجل» wherever the order shows */
     return { cls: 'nx-zs', txt: T('✓ مدفوع — مفيش تحصيل', '✓ Paid — nothing to collect') };
   }
   function moneyBox(j) {
     if (j.status === 'cancelled') return '<b dir="ltr">' + M(0) + '</b><small class="nx-zs">' + T('ملغي — مش بيتحصّل منه', 'Cancelled — nothing is collected') + '</small>';
     var t = w.__nxPayTxt(j), del = j.status === 'delivered', h;
-    if (t.due > 0) h = '<b dir="ltr">' + M(t.due) + '</b><small>' + (del ? T('اتحصّل', 'Collected') : T('يتحصّل', 'To collect')) + '</small>' + (Number(j.fee) > 0 ? '<small class="nx-mfee">' + T('الإجمالي فيه توصيل ', 'Total includes delivery ') + '<bdi dir="ltr">' + M(j.fee) + '</bdi></small>' : ''); /* R171 11: «+ توصيل» is named wherever the fee is inside the amount */
-    else if (del && r2(j.got) > 0.004) h = '<b dir="ltr">' + M(j.got) + '</b><small class="nx-zs nx-zg">' + T('اتحصّل عند الباب ' + M(j.got), 'Collected at the door ' + M(j.got)) + '</small>'; /* R174 4: money taken at the door is «اتحصّل عند الباب X» — «مفيش تحصيل» is only for an order that was paid in full before */
+    if (t.due > 0) h = '<b dir="ltr">' + M(t.due) + '</b><small>' + (del ? T('اتحصّل عند الباب', 'Collected at the door') : T('يتحصّل', 'To collect')) + '</small>' + (Number(j.fee) > 0 ? '<small class="nx-mfee">' + T('الإجمالي فيه توصيل ', 'Total includes delivery ') + '<bdi dir="ltr">' + M(j.fee) + '</bdi></small>' : ''); /* R171 11: «+ توصيل» is named wherever the fee is inside the amount */
+    else if (del && r2(j.got) > 0.004) h = '<b dir="ltr">' + M(j.got) + '</b><small class="nx-zs nx-zg">' + T('اتحصّل عند الباب', 'Collected at the door') + '</small>'; /* R174 4: money taken at the door is «اتحصّل عند الباب X» — «مفيش تحصيل» is only for an order that was paid in full before */
     else { var zi = zsInfo(j, saleOf(j.invoiceNo)); h = '<b dir="ltr">' + M(0) + '</b><small class="' + zi.cls + '">' + zi.txt + '</small>'; }
     return h;
   }
@@ -1304,6 +1305,8 @@
   /* R77 (Nova #1): «needs to come back» is ONE rule for the tile AND the chip AND the cards: a failed order, or one with a part collected / a return recorded */
   function needRet(j) { return j.status === 'failed' || (j.status !== 'delivered' && j.status !== 'cancelled' && ((Number(j.got) > 0 && Number(j.collect) > 0) || Number(j.retN) > 0)); }
   function lateLocal(j) { return (j.status === 'waiting' || j.status === 'out') && Date.now() - (j.outAt || j.at || Date.now()) > LATE_MIN * 60000; }
+  var STG = { preparing: 0, waiting: 1, out: 2, failed: 2, delivered: 3, cancelled: 4, returned: 4 };
+  function ordCmp(a, c) { var ra = STG[a.status] == null ? 1 : STG[a.status], rc = STG[c.status] == null ? 1 : STG[c.status]; if (ra !== rc) return ra - rc; var ma = Number(a.collect) > 0 ? 1 : 0, mc = Number(c.collect) > 0 ? 1 : 0; if (ma !== mc && ra < 3) return mc - ma; return (c.doneAt || c.at || 0) - (a.doneAt || a.at || 0) || (c.at || 0) - (a.at || 0); }
   function dlvAll(b, locals) {
     var t0 = new Date(); t0.setHours(0, 0, 0, 0); t0 = t0.getTime(); var now = b && b.now ? b.now : Date.now() / 1000, out = [], LL = {}; ldGet().jobs.forEach(function (x) { if (x.srv) LL[x.id] = x.status; });
     ((b && b.jobs) || []).forEach(function (j) { var st = LL['srv-' + j.id] === 'delivered' ? 'delivered' : LL['srv-' + j.id] === 'cancelled' ? 'cancelled' : j.status === 'preparing' ? 'prep' : j.status === 'assigned' ? 'out' : j.status, late = j.late !== undefined ? !!j.late : ['ready', 'assigned', 'out'].indexOf(j.status) >= 0 && now - (j.readyAt || j.createdAt || now) > LATE_MIN * 60; out.push({ st: st, today: (j.createdAt || 0) * 1000 >= t0, doneToday: (j.doneAt || 0) * 1000 >= t0, late: late, ret: st === 'failed' }); });
@@ -1313,7 +1316,8 @@
 
   /* ---------- R169 6 + 9: the card's time line, contact + customer standing, the door exposure (ready + with the driver) ---------- */
   function hhmm(ms) { return ms ? new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''; }
-  function minsTxt(m) { m = Math.max(0, Math.round(m)); return m < 60 ? m + T(' د', ' min') : Math.floor(m / 60) + T(' س ', ' h ') + (m % 60) + T(' د', ' min'); }
+  function clockMin(a, b) { var d0 = Math.floor(b / 60000) - Math.floor(a / 60000); return d0 > 0 ? d0 : 0; } /* R175 3: the duration is the difference of the two clock times the card shows (00:47 → 00:48 = 1 د) — never «0 د» for a real gap */
+  function minsTxt(m) { m = Math.max(0, Math.round(m)); if (m === 0) return T('أقل من دقيقة', 'under a minute'); return m < 60 ? m + T(' د', ' min') : Math.floor(m / 60) + T(' س ', ' h ') + (m % 60) + T(' د', ' min'); }
   function tlSteps(j) {
     var st = j.status, o = [['c', T('اتعمل', 'Created'), j.at || 0]];
     o.push(['p', T('بيتجهز', 'Preparing'), j.prepAt || 0]); /* R170 8: the step is always on the line (— when the order went straight to ready) */
@@ -1324,12 +1328,12 @@
   }
   function tlHtml(j) {
     var cur = { waiting: 'r', preparing: 'p', out: 'o', delivered: 'd', cancelled: 'x', failed: 'o' }[j.status] || 'r';
-    return '<ol class="nx-tl" data-nx-tl="1" aria-label="' + E(T('خط حالة الطلب بالأوقات', 'Order status line with times')) + '">' + tlSteps(j).map(function (x) { return '<li class="' + (x[2] ? 'on' : '') + (x[0] === cur ? ' cur' : '') + '"><b>' + x[1] + '</b><time dir="ltr">' + (x[2] ? hhmm(x[2]) : '—') + '</time></li>'; }).join('') + '</ol>';
+    return '<ol class="nx-tl" data-nx-tl="1" aria-label="' + E(T('خط حالة الطلب بالأوقات', 'Order status line with times')) + '">' + tlSteps(j).map(function (x) { return '<li class="' + (x[2] ? 'on' : '') + (x[0] === cur ? ' cur' : '') + '"><b>' + x[1] + '</b><time dir="ltr"' + (x[2] ? '' : ' title="' + E(T('الخطوة دي ما اتسجّلش لها وقت', 'No time was recorded for this step')) + '"') + '>' + (x[2] ? hhmm(x[2]) : '—') + '</time></li>'; }).join('') + '</ol>';
   }
   function elHtml(j) { /* created at · elapsed · expected (the 45-minute rule the «late» flag already uses) */
     if (!j.at) return ''; var st = j.status, open = st === 'waiting' || st === 'preparing' || st === 'out', el = (Date.now() - j.at) / 60000, ex = LATE_MIN - el;
-    if (open) return '<div class="nx-el' + (ex < 0 ? ' bad' : '') + '" data-nx-el="1">' + T('اتعمل ' + hhmm(j.at) + ' · من ' + minsTxt(el) + ' · ' + (ex >= 0 ? 'المتوقع يتسلّم خلال ' + minsTxt(ex) + ' (المدة المتوقعة ' + LATE_MIN + ' د)' : 'عدّى المتوقع بـ ' + minsTxt(-ex)), 'Created ' + hhmm(j.at) + ' · ' + minsTxt(el) + ' ago · ' + (ex >= 0 ? 'expected within ' + minsTxt(ex) + ' (target ' + LATE_MIN + ' min)' : minsTxt(-ex) + ' past the target')) + '</div>';
-    if (st === 'delivered' && j.doneAt) return '<div class="nx-el" data-nx-el="1">' + T('اتعمل ' + hhmm(j.at) + ' · اتسلّم بعد ' + minsTxt((j.doneAt - j.at) / 60000), 'Created ' + hhmm(j.at) + ' · delivered after ' + minsTxt((j.doneAt - j.at) / 60000)) + '</div>';
+    if (open) return '<div class="nx-el' + (ex < 0 ? ' bad' : '') + '" data-nx-el="1">' + T('اتعمل ' + hhmm(j.at) + ' · ' + (Math.round(el) < 1 ? '' : 'من ') + minsTxt(el) + ' · ' + (ex >= 0 ? 'المتوقع يتسلّم خلال ' + minsTxt(ex) + ' (المدة المتوقعة ' + LATE_MIN + ' د)' : 'عدّى المتوقع بـ ' + minsTxt(-ex)), 'Created ' + hhmm(j.at) + ' · ' + minsTxt(el) + ' ago · ' + (ex >= 0 ? 'expected within ' + minsTxt(ex) + ' (target ' + LATE_MIN + ' min)' : minsTxt(-ex) + ' past the target')) + '</div>';
+    if (st === 'delivered' && j.doneAt) return '<div class="nx-el" data-nx-el="1">' + T('اتعمل ' + hhmm(j.at) + ' · اتسلّم بعد ' + minsTxt(clockMin(j.at, j.doneAt)), 'Created ' + hhmm(j.at) + ' · delivered after ' + minsTxt(clockMin(j.at, j.doneAt))) + '</div>';
     return '';
   }
   function cxInfo(j) { /* the customer's points and debt, read from the same places as the sale screen (the invoices + the credit ledger) */
@@ -1341,10 +1345,17 @@
     } catch (e) { return null; }
   }
   function cxSig(j) { var c = cxInfo(j); return c ? c.pts + '/' + c.debt : '-'; }
+  function debtLbl(j, debt) { /* R175 12: the customer's debt is named for what it is — «سابقة» when this order added nothing to it, «منها X من الطلب ده» when it did — it never reads as «left on this order» */
+    if (!(debt > 0.004)) return T('مديونية ', 'Debt ') + '<b dir="ltr">' + M(debt) + '</b>';
+    var own = 0; try { var q = eqOf(j, saleOf(j.invoiceNo)); own = r2((q.credit || 0) + (q.tc || 0)); } catch (e) { own = 0; }
+    if (own <= 0.004) return T('مديونية سابقة ', 'Previous debt ') + '<b dir="ltr">' + M(debt) + '</b> <small>' + T('(مش من الطلب ده)', '(not from this order)') + '</small>';
+    if (debt > own + 0.004) return T('مديونية العميل ', 'Customer debt ') + '<b dir="ltr">' + M(debt) + '</b> <small>' + T('(منها ' + M(own) + ' من الطلب ده)', '(' + M(own) + ' of it from this order)') + '</small>';
+    return T('مديونية العميل ', 'Customer debt ') + '<b dir="ltr">' + M(debt) + '</b> <small>' + T('(من الطلب ده)', '(from this order)') + '</small>';
+  }
   function cxHtml(j) {
     var c = cxInfo(j), ph = String(j.phone || '').replace(/[^\d+]/g, ''), h = '';
     if (ph) h += '<a class="dlv-btn nx-call" href="tel:' + E(ph) + '" data-nx-call="1" aria-label="' + E(T('اتصل بالعميل', 'Call the customer')) + '">☎ ' + T('اتصال', 'Call') + '</a><button type="button" class="dlv-btn nx-wa" data-nx-wa="' + E(j.id) + '">' + T('واتساب', 'WhatsApp') + '</button>';
-    h += c ? '<span class="nx-cxp" data-nx-pts="1">' + T('نقاط ', 'Points ') + '<b dir="ltr">' + c.pts + '</b></span><span class="nx-cxd' + (c.debt > 0 ? ' bad' : '') + '" data-nx-debt="1">' + T('مديونية ', 'Debt ') + '<b dir="ltr">' + M(c.debt) + '</b></span>' : '<span class="nx-cxp m" data-nx-pts="0">' + T('عميل مش متسجّل — مفيش نقاط ولا مديونية', 'Not a registered customer — no points or debt') + '</span>';
+    h += c ? '<span class="nx-cxp" data-nx-pts="1">' + T('نقاط ', 'Points ') + '<b dir="ltr">' + c.pts + '</b></span><span class="nx-cxd' + (c.debt > 0 ? ' bad' : '') + '" data-nx-debt="1"' + (c.debt > 0 ? ' title="' + E(T('مديونية العميل على حسابه دلوقتي', "The customer's balance on his account now")) + '"' : '') + '>' + debtLbl(j, c.debt) + '</span>' : '<span class="nx-cxp m" data-nx-pts="0">' + T('عميل مش متسجّل — مفيش نقاط ولا مديونية', 'Not a registered customer — no points or debt') + '</span>';
     return '<div class="nx-cx" role="group" aria-label="' + E(T('اتصال ونقاط ومديونية العميل', 'Contact, points and debt')) + '">' + h + '</div>';
   }
   var EXN = { out: 0, wait: 0, prep: 0, outN: 0, waitN: 0, prepN: 0 };
@@ -1376,7 +1387,7 @@
     var v = $('novaDlvView'); if (!v || v.hidden) { railTop = 0; lastRail = null; mainTop = 0; lastMain = null; return; }
     if (!v.__nxObs) { v.__nxObs = 1; new MutationObserver(function () { dlvSync(); }).observe(v, { childList: true }); } /* the page redraws itself: decorate again at once */
     var L = ldGet(), b = srvBoard(), onSrv = {}; ((b && b.jobs) || []).forEach(function (j) { onSrv[String(j.invoiceNo)] = 1; });
-    var jobs = L.jobs.filter(function (j) { return !onSrv[String(j.invoiceNo)] || (j.status === 'delivered' && !j.srv); }).sort(function (a, c) { return c.at - a.at; });
+    var jobs = L.jobs.filter(function (j) { return !onSrv[String(j.invoiceNo)] || (j.status === 'delivered' && !j.srv); }).sort(ordCmp); /* R175 10+11: ONE ordering rule everywhere — stage (بيتجهز ← جاهز ← مع الطيار ← اتسلّم ← ملغي), then the orders with money to collect, then the newest */
     var bl = K() ? K().blind() : true;
     /* R38 9: the «server unreachable» banner tells the truth — delivery keeps working on this device, sync is only pending */
     var bn = v.querySelector('.dlv-main > .dlv-empty:not(.dlv-login)');
@@ -1441,7 +1452,7 @@
         if (!box) { box = d.createElement('section'); box.id = 'nxDlvLoc'; head.insertAdjacentElement('afterend', box); }
         if (box.__k !== jk) {
           box.__k = jk;
-          box.innerHTML = '<div class="nx-ld-h">' + T('طلبات على الجهاز', 'Orders on this device') + ' — ' + E(((v.querySelector('.dlv-f.on span') || {}).textContent || '')) + '</div>' /* R174 7: ONE denominator — the list's own count; the search counter says «N من <the same count>» */ + shown.map(function (j) {
+          box.innerHTML = '<div class="nx-ld-h">' + T('طلبات على الجهاز', 'Orders on this device') + ' — ' + E(((v.querySelector('.dlv-f.on span') || {}).textContent || '')) + '<small class="nx-ld-r">' + (['all', 'open', 'today'].indexOf(curF) >= 0 ? T('الترتيب: بيتجهز ← جاهز ← مع الطيار ← اتسلّم ← ملغي · وجوا كل حالة: اللي عليه تحصيل الأول ثم الأحدث', 'Order: preparing → ready → with the driver → delivered → cancelled · inside each: money to collect first, then newest') : T('الترتيب: اللي عليه تحصيل الأول ثم الأحدث', 'Order: money to collect first, then newest')) + '</small></div>' /* R174 7: ONE denominator — the list's own count; the search counter says «N من <the same count>» */ + shown.map(function (j) {
             var acts = '';
             if (j.status === 'waiting') acts = '<select class="dlv-sel" data-nx-lsel="' + E(j.id) + '" aria-label="' + T('تعيين طيار', 'Assign driver') + '"><option value="">' + (ds.length ? T('اختار الطيار…', 'Pick a driver…') : T('مفيش طيارين', 'No drivers')) + '</option>' + ds.map(function (x) { return '<option value="' + E(x.id) + '">' + E(x.name) + '</option>'; }).join('') + '</select><button type="button" class="dlv-btn pri" data-nx-lout="' + E(j.id) + '">' + T('طلّع الطلب', 'Send out') + '</button>'; /* R174 3: a READY order has no «start preparing» — that button asked for a step back */
             else if (j.status === 'preparing') acts = '<button type="button" class="dlv-btn pri" data-nx-lrdy="' + E(j.id) + '">' + T('جاهز للطيار', 'Ready for the driver') + '</button>';
@@ -1466,7 +1477,8 @@
         if (lb.__k !== dk) {
           lb.__k = dk;
           lb.innerHTML = lds.map(function (x) {
-            var n = L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'out'; }).length, hold = ldCustody(x.id), way = r2(L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'out'; }).reduce(function (a, j) { return a + (Number(j.collect) || 0); }, 0)), done = L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'delivered'; }).length;
+            var tDay0 = new Date(); tDay0.setHours(0, 0, 0, 0); tDay0 = tDay0.getTime();
+            var n = L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'out'; }).length, hold = ldCustody(x.id), way = r2(L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'out'; }).reduce(function (a, j) { return a + (Number(j.collect) || 0); }, 0)), done = L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'delivered' && (j.doneAt || 0) >= tDay0; }).length; /* R175 1: only deliveries made since midnight — the label says «النهارده» */
             var led = L.ledger.filter(function (y) { return y.driverId === x.id && y.kind === 'settle'; }).slice(-3).reverse();
             return '<div class="dlv-drv" data-nx-ld="' + E(x.id) + '"><div class="dlv-drv-top"><b>' + E(x.name) + '</b><span class="dlv-pill ' + (x.off ? 'off' : n ? 'busy' : 'free') + '">' + (x.off ? T('موقوف', 'Off') : n ? T('في رحلة', 'On a trip') + ' · ' + n : T('فاضي', 'Free')) + '</span></div>'
               + '<div class="dlv-drv-meta">' + (bl ? '' : drvEq(x.id, hold, way, n, L)) + '<span>' + T('اتسلّم النهارده', 'Delivered today') + ' <b>' + done + '</b></span>' + (x.local ? '<span class="nx-unsynced">' + T('محلي (معاينة) — مش على السيرفر الحقيقي', 'Local (preview) — not on the real server') + '</span>' : '') + '</div>'
@@ -1990,13 +2002,12 @@
   }
   function eqHtml(j, sale, full) {
     var q = eqOf(j, sale), row = function (l, n, c) { return '<div' + (c ? ' class="' + c + '"' : '') + '><dt>' + l + '</dt><dd><bdi dir="ltr">' + M(n) + '</bdi></dd></div>'; }, sum = r2(q.paid + q.credit + q.door - q.refund), gap = r2(sum - q.total), okS = Math.abs(gap) < 0.005;
-    var door = []; if (q.got > 0) door.push(T('اتحصّل ', 'collected ') + M(q.got)); if (q.tc > 0) door.push(T('آجل ', 'credit ') + M(q.tc)); if (q.wv > 0) door.push(T('اتعفى ', 'waived ') + M(q.wv)); if (door.length && full) door.push(T('لسه ', 'still due ') + M(q.left)); /* the card's hero IS «still due» */
+    var door = []; if (q.got > 0) door.push(T('اتحصّل عند الباب ', 'collected at the door ') + M(q.got)); if (q.tc > 0) door.push(T('آجل ', 'credit ') + M(q.tc)); if (q.wv > 0) door.push(T('اتعفى ', 'waived ') + M(q.wv)); if (door.length && full) door.push(T('لسه ', 'still due ') + M(q.left)); /* the card's hero IS «still due» */
     var st = okS ? '✓ ' + T('الحساب مظبوط', 'The numbers add up') + (door.length ? ' · ' + door.join(' · ') : q.dup > 0 ? ' · ' + T('تحصيل الباب متسجّل كاش كمان على الفاتورة', 'the door amount is also booked as cash on the invoice') : '') : '⚠ ' + T('المجموع ' + (gap > 0 ? 'أكبر' : 'أقل') + ' من الإجمالي بـ ' + M(Math.abs(gap)) + ' ج.م', 'The sum is ' + M(Math.abs(gap)) + ' EGP ' + (gap > 0 ? 'above' : 'below') + ' the total');
     if (!full) { /* R163 1: every amount shows ONCE on the card. The door amount is the hero number; the detail line never repeats it: nothing paid -> «items + delivery» (their sum IS the hero), something paid/credited -> «total · paid [· credit]» (the door part is the hero); the full table lives in the details panel */
       var split = q.paid > 0 || q.credit > 0, pmx = q.pm.length ? ' <small class="nx-pmt">· ' + E(q.pm.map(function (x) { return x.replace(/\s[\d.]+$/, ''); }).join(' + ')) + '</small>' : '';
       var cmp = !okS ? row(T('أصناف', 'Items'), q.items) + row(T('+ توصيل', '+ Delivery'), q.fee) + (q.disc > 0 ? row(T('− خصم', '− Discount'), q.disc) : '') + (q.ret > 0 ? row(T('− مرتجع', '− Return'), q.ret) : '') + (q.resid ? row(T('± فرق', '± Diff'), q.resid, 'bad') : '') + row(T('= الإجمالي', '= Total'), q.total, 'tot') + row(T('مدفوع', 'Paid') + pmx, q.paid) + row(T('+ آجل', '+ Credit'), q.credit) + row(T('+ عند الباب', '+ At the door'), q.door) + row(T('= المجموع', '= Sum'), sum, 'tot bad')
-        : split ? row(T('الإجمالي', 'Total'), q.total) + row(T('مدفوع', 'Paid') + pmx, q.paid) + (q.credit > 0 ? row(T('+ آجل', '+ Credit'), q.credit) : '')
-        : row(T('أصناف', 'Items'), q.items) + row(T('+ توصيل', '+ Delivery'), q.fee) + (q.disc > 0 ? row(T('− خصم', '− Discount'), q.disc) : '') + (q.ret > 0 ? row(T('− مرتجع', '− Return'), q.ret) : '') + (q.resid ? row(T('± فرق', '± Diff'), q.resid, 'bad') : '');
+        : row(T('الإجمالي', 'Total'), q.total) + row(T('مدفوع', 'Paid') + pmx, q.paid) + (q.credit > 0 ? row(T('+ آجل', '+ Credit'), q.credit) : ''); /* R175 8: ONE breakdown on every card — total / paid (/ credit); the fee is named in the amount block («الإجمالي فيه توصيل»), the full equation lives in the details */
       return '<div class="nx-eq nx-eqc"><dl class="nx-eqa">' + cmp + '</dl>'
         + '<p class="nx-eqs ' + (okS ? 'ok' : 'bad') + '" title="' + E(st) + '">' + E(st) + '</p></div>';
     }
@@ -2008,7 +2019,7 @@
     else if (split) rB = row(T('مدفوع', 'Paid') + pmt, q.paid) + (q.credit > 0 ? row(T('+ آجل', '+ Credit'), q.credit) : '') + (q.door > 0 ? row(T('+ عند الباب', '+ At the door'), q.door) : '') + (q.refund > 0 ? row(T('− يتردّ للعميل (مستني)', '− To refund (pending)'), q.refund) : '');
     var rows = rA + (rB ? '</dl><dl class="nx-eqb">' + rB : '');
     var parts = []; if (okS && !split && q.door > 0) parts.push(T('كله عند الباب', 'all at the door'));
-    if (q.got > 0) parts.push(same(q.got) ? T('اتحصّل كله', 'collected in full') : T('اتحصّل ', 'collected ') + M(q.got)); if (q.tc > 0) parts.push(same(q.tc) ? T('كله آجل', 'all on credit') : T('آجل ', 'credit ') + M(q.tc)); if (q.wv > 0) parts.push(same(q.wv) ? T('اتعفى كله', 'waived in full') : T('اتعفى ', 'waived ') + M(q.wv)); if (split && q.left > 0 && (q.got > 0 || q.tc > 0 || q.wv > 0)) parts.push(T('لسه ', 'still due ') + M(q.left));
+    if (q.got > 0) parts.push(same(q.got) ? T('اتحصّل كله عند الباب', 'collected in full at the door') : T('اتحصّل عند الباب ', 'collected at the door ') + M(q.got)); if (q.tc > 0) parts.push(same(q.tc) ? T('كله آجل', 'all on credit') : T('آجل ', 'credit ') + M(q.tc)); if (q.wv > 0) parts.push(same(q.wv) ? T('اتعفى كله', 'waived in full') : T('اتعفى ', 'waived ') + M(q.wv)); if (split && q.left > 0 && (q.got > 0 || q.tc > 0 || q.wv > 0)) parts.push(T('لسه ', 'still due ') + M(q.left));
     var st2 = okS ? '✓ ' + T('الحساب مظبوط', 'The numbers add up') + (parts.length ? ' · ' + parts.join(' · ') : q.dup > 0 ? ' · ' + T('تحصيل الباب متسجّل كاش كمان على الفاتورة', 'the door amount is also booked as cash on the invoice') : '') : st;
     return '<div class="nx-eq nx-eqf"><dl class="nx-eqa">' + rows + '</dl><p class="nx-eqs ' + (okS ? 'ok' : 'bad') + '" title="' + E(st2) + '">' + E(st2) + '</p></div>';
   }
@@ -2387,6 +2398,7 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
       if (m) {
         var core = ordCore(m[2]), pd = m[2]; if (pd.indexOf('20') === 0 && pd.length >= 12) pd = '0' + pd.slice(2);
         var ordHit = !!core && !!noC && (noC === core || (core.length >= 3 && noC.indexOf(core) >= 0)), phHit = !bl && !m[1] && pd.length >= 4 && !!ph && ph.indexOf(pd) >= 0;
+        if (!ordHit && !phHit) { /* R175 5: ANY part of the order number (zeros included: «0» finds #S-000140) or of the mobile — the screen promises it */ var rawNo = mt.length ? nd(mt[0].textContent).replace(/\D/g, '') : ''; ordHit = !!rawNo && m[2].length >= 1 && rawNo.indexOf(m[2]) >= 0; if (!bl && !m[1] && ph && ph.indexOf(m[2]) >= 0) phHit = true; }
         return ordHit || phHit;
       }
       return nm.indexOf(nrm(t)) >= 0;
@@ -2406,9 +2418,11 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     var q = nrm(SQ), words = SQ.trim().split(/\s+/).filter(Boolean), cards = [].slice.call(v.querySelectorAll('.dlv-main .dlv-job')), shown = 0, on = !!q; v.classList.toggle('nx-sq-on', bl && on);
     var lockQ = bl && on && words.some(function (t) { return !/^[#+]?([a-z]{1,3}-?)?\d+$/i.test(nd(t)); }); /* R171 1: a NAME typed while the details are locked cannot be matched (the names are not in the page) — say so out loud, never count to 0 in silence */
     cards.forEach(function (c) { var hide = on && !lockQ && !cardMatch(c, words, bl); if (c.hidden !== hide) c.hidden = hide; if (!hide) shown++; });
-    var nr = $('nxDlvNoRes'); if (lockQ) { if (!nr) { nr = d.createElement('div'); nr.id = 'nxDlvNoRes'; $('nxDlvBar').insertAdjacentElement('afterend', nr); } var lk = 'L' + SQ; if (nr.__k !== lk) { nr.__k = lk; nr.innerHTML = '<b>' + T('البحث بالاسم مقفول', 'Searching by name is locked') + '</b><span>' + T('أسماء العملاء مخفية لحد ما تعتمد «العهدة والتحصيل». دلوقتي بيشتغل البحث برقم الطلب بس (مثلًا 154) — الكروت كلها معروضة زي ما هي.', 'Customer names are hidden until the custody & collection approval. Order-number search works now (e.g. 154) — all cards stay as they are.') + '</span>'; } nr.hidden = false; } else if (on && !shown) { if (!nr) { nr = d.createElement('div'); nr.id = 'nxDlvNoRes'; $('nxDlvBar').insertAdjacentElement('afterend', nr); } var nk = SQ; if (nr.__k !== nk) { nr.__k = nk; nr.innerHTML = '<b>' + T('مفيش طلب بالاسم أو الموبايل ده: «', 'No order matches «') + E(SQ) + T('»', '»') + '</b><span>' + T('جرّب جزء من الاسم، أو رقم الطلب (مثلًا 154)، أو أي جزء من الموبايل — أو امسح البحث بزر ×.', 'Try part of the name, the order number (e.g. 154) or any part of the mobile — or clear the search with ×.') + '</span>'; } } else if (nr) nr.remove();
+    var nr = $('nxDlvNoRes'); if (lockQ) { if (!nr) { nr = d.createElement('div'); nr.id = 'nxDlvNoRes'; $('nxDlvBar').insertAdjacentElement('afterend', nr); } var lk = 'L' + SQ; if (nr.__k !== lk) { nr.__k = lk; nr.innerHTML = '<b>' + T('البحث بالاسم مقفول', 'Searching by name is locked') + '</b><span>' + T('أسماء العملاء مخفية لحد ما تعتمد «العهدة والتحصيل». دلوقتي بيشتغل البحث برقم الطلب بس (مثلًا 154) — الكروت كلها معروضة زي ما هي.', 'Customer names are hidden until the custody & collection approval. Order-number search works now (e.g. 154) — all cards stay as they are.') + '</span>'; } nr.hidden = false; } else if (nr) nr.remove();
     var ln = $('nxDlvLockNote'); if (bl && $('nxDlvBar')) { if (!ln) { ln = d.createElement('div'); ln.id = 'nxDlvLockNote'; ln.setAttribute('role', 'note'); ln.innerHTML = '<span>' + T('الطلبات مقفولة قبل الاعتماد — الأعداد والحالات عامة، أما الاسم والعنوان والأصناف والمبلغ وأسماء الطيارين فبتظهر بعد اعتماد صاحب / مدير (10 دقايق). أو اضغط على أي كارت.', 'Orders are locked before approval — counts and states are public; name, address, items, amount and driver names show after an owner / manager approval (10 minutes). Or press any card.') + '</span><button type="button" class="dlv-btn pri" data-nx-unlock155="1">' + T('افتح العهدة والتحصيل', 'Unlock custody and collection') + '</button>'; $('nxDlvBar').insertAdjacentElement('afterend', ln); } } else if (ln) ln.remove(); /* R174 6: ONE lock message with ONE unlock button (the head pill, the rail box and the second button are hidden while locked) */
-    cn.textContent = lockQ ? T('بحث الاسم مقفول', 'name search locked') : on ? T(shown + ' طلب من ' + cards.length, shown + ' of ' + cards.length) : '';
+    var fo = v.querySelector('.dlv-f.on'), fon = fo ? fo.getAttribute('data-dlv-filter') : 'all', fnm = fo ? ((fo.querySelector('span') || {}).textContent || '').trim() : '';
+    cn.textContent = lockQ ? T('بحث الاسم مقفول', 'name search locked') : on ? (fon === 'all' ? T(shown + ' طلب من ' + cards.length, shown + ' of ' + cards.length) : T(shown + ' طلب من ' + cards.length + ' في «' + fnm + '»', shown + ' of ' + cards.length + ' in «' + fnm + '»')) : ''; /* R175 5: the denominator is NAMED — «من 13» is «الكل»; inside a filter it says which filter's count it is */
+    var sk0 = (on ? 1 : 0) + '|' + shown + '|' + cards.length + '|' + SQ; if (sbApply.__sk !== sk0) { sbApply.__sk = sk0; sched(); } /* the single empty state (search or filter) follows what the search just did */
   }
   /* ---- forms (add driver · receive cash · record a collection · sign in): they open in the SAME fixed panel as the collection, never under the fold; Arabic reasons appear while typing, the button LOOKS disabled before the press ---- */
   var FSEL = '#novaDlvView [data-dlv-form=driver],#novaDlvView [data-dlv-form=settle],#novaDlvView [data-dlv-form=login],#novaDlvView .nx-coll', FV = {};
@@ -2625,16 +2639,34 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     /* an empty filter is an empty list, not a fault */
     var shownCards = v.querySelectorAll('.dlv-main .dlv-job:not([hidden])').length, allCards = v.querySelectorAll('.dlv-main .dlv-job').length, em = $('nxDlvEmpty'), fOn = v.querySelector('.dlv-f.on'), fl = ((fOn || {}).textContent || '').replace(/\d+/g, '').trim();
     var oldE = v.querySelector('.dlv-main > .dlv-empty:not(.dlv-login):not([data-nx-ban])'); if (oldE) { var wantOld = !allCards && (!fOn || ['open', 'all'].indexOf(fOn.getAttribute('data-dlv-filter')) >= 0) && !!v.querySelector('.dlv-f[data-dlv-filter="all"] em') && v.querySelector('.dlv-f[data-dlv-filter="all"] em').textContent === '0'; if (oldE.hidden !== !wantOld) oldE.hidden = !wantOld; } /* R174 10: the page's own «no orders» sentence is only for a page with NO orders at all — any other empty list gets the one below, which always carries the next action */
-    var wantE = !allCards && !(v.querySelector('.dlv-login')) && !v.querySelector('.dlv-loading,[data-nx-loading]') && !(oldE && !oldE.hidden);
+    var searchOn = !!nrm(SQ) && !(K() ? K().blind('drv') && /[^\d#\s+a-z-]/i.test(nd(SQ)) : false);
+    var wantE = !shownCards && !(v.querySelector('.dlv-login')) && !v.querySelector('.dlv-loading,[data-nx-loading]') && !(oldE && !oldE.hidden) && !(allCards && !searchOn);
     if (wantE) {
       if (!em || !em.isConnected) { em = d.createElement('div'); em.id = 'nxDlvEmpty'; main.appendChild(em); }
-      var fk0 = fOn ? fOn.getAttribute('data-dlv-filter') : '', cn = function (k) { var e2 = v.querySelector('.dlv-f[data-dlv-filter="' + k + '"] em'); return e2 ? Number(e2.textContent) || 0 : 0; }, nOpen = cn('open'), nAll = cn('all'), ek = fl + '|' + fk0 + '|' + nOpen + '|' + nAll;
+      var fk0 = fOn ? fOn.getAttribute('data-dlv-filter') : '', cn = function (k) { var e2 = v.querySelector('.dlv-f[data-dlv-filter="' + k + '"] em'); return e2 ? Number(e2.textContent) || 0 : 0; }, nOpen = cn('open'), nAll = cn('all'), rc = recentJobs(4), ek = fl + '|' + fk0 + '|' + nOpen + '|' + nAll + '|' + (allCards ? 's' : 'f') + '|' + (searchOn ? SQ : '') + '|' + rc.k;
       if (em.__k !== ek) {
-        em.__k = ek; var ttl = fk0 === 'today' ? T('مفيش طلبات اتعملت النهارده', 'No orders were created today') : T('مفيش طلبات في «' + fl + '» دلوقتي', 'No orders in «' + fl + '» right now'), sub = fk0 === 'today' ? T('الطلبات المفتوحة من أيام فاتت (' + nOpen + ') لسه ظاهرة في «المفتوحة».', 'Open orders from earlier days (' + nOpen + ') are still listed under «Open».') : (fk0 === 'open' || (fk0 === 'all' && !nAll) ? T('علّم «توصيل للعميل» في شاشة الدفع لما العميل يطلب توصيل.', 'Turn on «Home delivery» at checkout when a customer wants delivery.') : '');
-        var acts = (fk0 !== 'open' ? '<button type="button" class="dlv-btn pri" data-dlv-filter="open">' + T('اعرض المفتوحة (' + nOpen + ')', 'Show open orders (' + nOpen + ')') + '</button>' : '') + (fk0 !== 'all' && nAll > 0 ? '<button type="button" class="dlv-btn" data-dlv-filter="all">' + T('اعرض الكل (' + nAll + ')', 'Show all (' + nAll + ')') + '</button>' : '');
-        em.innerHTML = '<b>' + ttl + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + (acts ? '<div class="nx-em-a">' + acts + '</div>' : '');
+        em.__k = ek; var ttl, sub = '', acts = '', qs = E(SQ.trim());
+        if (allCards && searchOn) { /* R175 6: ONE empty state — the search found nothing among the shown orders */
+          ttl = T('مفيش طلب مطابق «' + qs + '»', 'No order matches «' + qs + '»') + (fk0 !== 'all' ? T(' في «' + fl + '»', ' in «' + fl + '»') : '');
+          sub = T('جرّب جزء من الاسم، أو رقم الطلب (مثلًا 154)، أو أي جزء من الموبايل.', 'Try part of the name, the order number (e.g. 154) or any part of the mobile.');
+          acts = '<button type="button" class="dlv-btn pri" data-nx-sqx="1">' + T('امسح البحث', 'Clear search') + '</button>' + (fk0 !== 'all' && nAll > 0 ? '<button type="button" class="dlv-btn" data-dlv-filter="all">' + T('ابحث في الكل (' + nAll + ')', 'Search all (' + nAll + ')') + '</button>' : '');
+        } else {
+          ttl = fk0 === 'today' ? T('مفيش طلبات اتعملت النهارده', 'No orders were created today') : T('مفيش طلبات في «' + fl + '» دلوقتي', 'No orders in «' + fl + '» right now');
+          sub = fk0 === 'today' ? T('الطلبات المفتوحة من أيام فاتت (' + nOpen + ') لسه ظاهرة في «المفتوحة».', 'Open orders from earlier days (' + nOpen + ') are still listed under «Open».') : (fk0 === 'open' || (fk0 === 'all' && !nAll) ? T('علّم «توصيل للعميل» في شاشة الدفع لما العميل يطلب توصيل.', 'Turn on «Home delivery» at checkout when a customer wants delivery.') : '');
+          if (searchOn) sub += (sub ? ' ' : '') + T('والبحث «' + qs + '» مالوش نتايج هنا.', 'The search «' + qs + '» has no results here.');
+          acts = (searchOn ? '<button type="button" class="dlv-btn" data-nx-sqx="1">' + T('امسح البحث', 'Clear search') + '</button>' : '') + (fk0 !== 'open' ? '<button type="button" class="dlv-btn pri" data-dlv-filter="open">' + T('اعرض المفتوحة (' + nOpen + ')', 'Show open orders (' + nOpen + ')') + '</button>' : '') + (fk0 !== 'all' && nAll > 0 ? '<button type="button" class="dlv-btn" data-dlv-filter="all">' + T('اعرض الكل (' + nAll + ')', 'Show all (' + nAll + ')') + '</button>' : '');
+        }
+        em.innerHTML = '<b>' + ttl + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + (acts ? '<div class="nx-em-a">' + acts + '</div>' : '') + rc.h;
       }
     } else if (em) em.remove();
+  }
+  function recentJobs(n) { /* R175 7: the empty screen shows the latest orders on the device (number · state · time) so it is never dead — public facts only, the same with the details locked */
+    var all = [], day0 = new Date(), b0 = null; day0.setHours(0, 0, 0, 0); day0 = day0.getTime(); try { b0 = srvBoard(); } catch (e0) { b0 = null; }
+    ldGet().jobs.forEach(function (j) { all.push({ no: j.invoiceNo, st: j.status, at: j.at || 0 }); });
+    ((b0 && b0.jobs) || []).forEach(function (j) { all.push({ no: j.invoiceNo || j.id, st: j.status === 'assigned' ? 'out' : j.status === 'ready' ? 'waiting' : j.status, at: (j.createdAt || 0) * 1000 }); });
+    all.sort(function (a, c) { return c.at - a.at; }); all = all.slice(0, n); if (!all.length) return { k: '0', h: '' };
+    var h = '<div class="nx-rc" role="list" aria-label="' + E(T('آخر الطلبات على الجهاز', 'Latest orders on this device')) + '"><small>' + T('آخر الطلبات على الجهاز', 'Latest orders on this device') + '</small>' + all.map(function (j) { var dt = new Date(j.at), when = j.at >= day0 ? hhmm(j.at) : String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + ' ' + hhmm(j.at); return '<button type="button" role="listitem" class="nx-rc-r" data-dlv-filter="all"><bdi dir="ltr">#' + E(String(j.no)) + '</bdi><span class="dlv-st nx-lst">' + stTxt(j.st) + '</span><time dir="ltr">' + when + '</time></button>'; }).join('') + '</div>';
+    return { k: all.map(function (j) { return j.no + j.st; }).join(','), h: h };
   }
   PASSES.push(DLVP[DLVP.length] = function () { try { r155(); } catch (e) { /* decoration never breaks the page */ } try { dockPaint(); } catch (e2) { /* kept */ } });
   /* ---- R155 look: sticky head + one bar (search + strip), cards that show their numbers, the dock, 44px targets ---- */
@@ -2735,7 +2767,10 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     + 'html body #novaDlvView.nx-dlv-blind .nx-why:not(#a#a#a){display:none!important}'
     + 'html body #novaDlvView.nx-dlv-blind .dlv-job-acts:empty:not(#a#a#a){display:none!important}'
     + 'html body #nxDlvLockNote:not(#a#a#a){margin:0 0 6px;padding:8px 12px;border:1px dashed #b9801a;border-radius:10px;background:#fff8e6;color:#4a2a00;font:600 14px/1.5 Cairo,sans-serif}';
-  CSSX += 'html body #novaDlvView .dlv-f:has(>.nx-fc):not(#a#a#a#a){height:auto!important;min-height:47px;flex-wrap:wrap;align-content:center;padding-top:5px!important;padding-bottom:5px!important;row-gap:0}html body #novaDlvView .dlv-f>.nx-fc:not(#a#a#a#a){order:3;flex:0 0 100%!important;max-width:100%;white-space:nowrap;margin:0!important;font-size:12.5px!important;line-height:18px;text-align:start}'; /* R174 1: the «يتحصّل X من N طلبات» line sits UNDER the chip name — the count badge stays on the first line */
+  CSSX += 'html body #novaDlvView .dlv-f[data-dlv-filter]:not(#a#a#a#a){display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:8px;row-gap:0;box-sizing:border-box;height:54px!important;min-height:54px!important;padding-top:0!important;padding-bottom:0!important}html body #novaDlvView .dlv-f[data-dlv-filter]>span:not(.nx-fc):not(#a#a#a#a){grid-column:1;grid-row:1;align-self:end}html body #novaDlvView .dlv-f[data-dlv-filter]>em:not(#a#a#a#a){grid-column:2;grid-row:1/span 2;align-self:center;justify-self:end}html body #novaDlvView .dlv-f[data-dlv-filter]>.nx-fc:not(#a#a#a#a#a#a#a){grid-column:1;grid-row:2;align-self:start;margin:0!important;max-width:100%;white-space:nowrap;font-size:12.5px!important;line-height:18px;text-align:start}html body #novaDlvView .dlv-f[data-dlv-filter]:not(:has(>.nx-fc))>span:not(#a#a#a#a){grid-row:1/span 2;align-self:center}'; /* R174 1 + R175 14: every filter row is ONE height (54px); the count badge sits on the row's centre line in every row; the «يتحصّل …» line sits under the name */
+  CSSX += '#nxDlvLoc .nx-ld-h .nx-ld-r{display:block;margin-top:2px;font:500 12.5px Cairo,sans-serif;color:#566270}.nx-cxd small{font-weight:500;font-size:12.5px;color:#566270}';
+  CSSX += 'html body .nx-tl li:not(.on) time:not(#a#a#a#a#a#a#a){color:#3a4654!important;font-weight:700!important;min-width:1ch;opacity:1!important;visibility:visible!important}'; /* R175 13: a step with no recorded time shows a clear «—» in the card and the dialog alike */
+  CSSX += '#nxDlvEmpty{min-height:min(calc(100vh - 340px),700px);justify-content:center}#nxDlvEmpty .nx-rc{display:flex;flex-direction:column;gap:6px;width:min(420px,100%);margin-top:18px;padding-top:14px;border-top:1px solid #e3e6ea}#nxDlvEmpty .nx-rc>small{font:600 13px Cairo,sans-serif;color:#566270;text-align:start}#nxDlvEmpty .nx-rc-r{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid #e3e6ea;border-radius:10px;background:#fafbfc;font:600 14px Cairo,sans-serif;color:#1b2430;cursor:pointer}#nxDlvEmpty .nx-rc-r time{margin-inline-start:auto;color:#566270;font-weight:500}';
   CSSX += '#nxDlvEmpty .nx-em-a{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}#nxDlvEmpty .nx-em-a .dlv-btn{min-height:44px;padding:0 16px}';
   /* R174 6: locked page = one message + one button; the cards use the width (a grid) instead of full-width rows that are mostly empty */
   CSSX += 'html body #novaDlvView.nx-dlv-blind #nxDlvUnlock:not(#a#a#a),html body #novaDlvView.nx-dlv-blind #nxDlvSes.lock:not(#a#a#a){display:none!important}'
