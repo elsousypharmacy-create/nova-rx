@@ -2951,3 +2951,21 @@ Owner: Claude session (implementer; Nova judges). All logic in lazy `app/607-com
 14. Filter rows: one height (54px) grid, count badge on the centre line, the «يتحصّل …» line (12.5px) under the name.
 Tests: probe `_dlA175` (all 14, 1366 and 1920: 21 PASS each), regression `_dlA174` (12), `_dlB174`, `_dlA173` (9), `_dlC173` (10), `_dlJ173` (4), `_dlT172` (13), `_dlC172` (8); `tests/unit/artifact-dl175r1218.check.mjs` ALL PASS; size ratchet PASS.
 NOT tested: the real server, dark theme, widths between 1366–1920, touch, screen-reader speech, server-driver «today» count (server's own value), real printing / WhatsApp.
+
+## OWNER-R176 — delivery, competitor round 9 (13 items after Nova's judgement of dl175 = 8.8/10) (stamp dl176r1218, preview only, branch `claude/amazing-babbage-9yfcu3`)
+Owner: Claude session (implementer; Nova judges). All logic in lazy `app/607-competitor.js` (+ stamp in 605). No merge, no pharmacy link, no backend deploy. Postponed decisions untouched.
+1. Empty-state sentence uses the CLEAN filter label (the chip's name span only — never the «يتحصّل …» sub-line or the count) in every filter.
+2. Chip sub-line (`.nx-fc`) wraps inside its cell (12.5px / 15px lines) instead of running under the badge; the «منتظر» prefix is dropped on the «جاهز» chip; rows stay 54px.
+3. `dayTime` / `dayLbl`: a time that is not today carries «dd/mm», today says «النهارده»; applied to the timeline, the created/delivered line.
+4. `ordCmp`: money-first only for the open stages (بيتجهز / جاهز / مع الطيار); delivered = latest delivery first; cancelled = newest first; the caption under the list says exactly that.
+5. Driver panel: «هيحصّل X = مجموع طلبات التحصيل» lists collection orders only (sum = headline); credit orders sit in «آجل — مفيش تحصيل عند الباب»; fully paid ones in their own group.
+6+9. «آخر الطلبات على الجهاز» (`#nxDlvRecent`) is its own dashed panel OUTSIDE the empty card, titled «مش نتايج البحث ولا الفلتر ده … ومش محسوبة في أي رقم»; also shown under a result of one or two cards; never repeats a shown order; the empty card is ~174px high.
+7. Driver ledger: a collection that was undone and its undo line (net zero) are folded out of the default list with a named note «اتخفّى N سطر … صافيهم صفر»; the banner now says the reversals do not change the custody. Ledger data unchanged.
+8. «متأخر» KPI carries «النهارده X · قديم قبل النهارده Y» (X + Y = the number).
+10. Label + number use a no-break space (points, debt, to-collect, fee); a visual-gap audit over the whole delivery screen found no glued pair.
+11. One fee rule: every card with a fee > 0 names «رسم توصيل X · داخل الإجمالي» (cancelled too); a zero debt is not shown (real debt stays «سابقة / منها X من الطلب ده»).
+12. Address press: the pop-over belongs to the SALE screen (label press reopens it, Esc closes only it — `_dlA173` 9 PASS at both widths). On a DELIVERY card the address text is part of the card, which opens the details dialog by design; not changed (design decision for Nova).
+13. Synthetic acceptance case in the probe: delivered in the same clock minute → «أقل من دقيقة»; across a minute → «1 د»; never «0 د».
+Tests: probe `_dlA176` (all items, 1366 and 1920), regression `_dlA174/_dlB174/_dlA173/_dlC173/_dlC172/_dlT172/_dlJ173`; `_dlA175` has 3 intentional diffs (panel credit line now under the «آجل — مفيش تحصيل عند الباب» group, duration wrapped by the date, recent list moved out of the empty card); `tests/unit/artifact-dl176r1218.check.mjs` ALL PASS; size ratchet PASS (unchanged numbers).
+NOT tested: the real server, dark theme, widths between 1366–1920, touch, screen-reader speech, real printing / WhatsApp, a delivery card address pop-over (does not exist).
+
