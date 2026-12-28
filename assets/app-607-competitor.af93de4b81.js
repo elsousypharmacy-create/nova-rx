@@ -824,6 +824,15 @@ function ldGet() {var v=J(LDK,null);if (!v||typeof v!=='object') v={};v.drivers=
 function ldPut(v) {try {localStorage.setItem(LDK,JSON.stringify(v));} catch (e) {}}
 function tst(m,k) {if (w.showToast) w.showToast(m,k);}
 function srvBoard() {try {return (w.novaDelivery&&w.novaDelivery.board&&w.novaDelivery.board())||null;} catch (e) {return null;}}
+function drvEq(id,hold,way,n,L) {
+var cl=0,hd=0,cr=0,wv=0,op=L.jobs.filter(function (j) {return j.driverId===id&&j.status==='out'&&Number(j.collect) >0;});L.ledger.forEach(function (y) {if (y.driverId!==id) return;if (y.kind==='collect') cl +=Number(y.amount)||0;else if (y.kind==='settle') hd +=Number(y.amount)||0;});
+L.jobs.forEach(function (j) {if (j.driverId===id) {cr +=Number(j.toCredit)||0;wv +=Number(j.waived)||0;}});cl=r2(cl);hd=r2(hd);cr=r2(cr);wv=r2(wv);
+var b=function (v) {return '<b dir="ltr">' + M(v) + '</b>';};
+return '<span class="nx-de">' + T('معاه','Holds') + ' ' + b(hold) + ' <small>= ' + T('اتحصّل ','collected ') + '<bdi dir="ltr">' + M(cl) + '</bdi> − ' + T('اتسلّم للصيدلية ','handed over ') + '<bdi dir="ltr">' + M(hd) + '</bdi></small></span>'
++ '<span class="nx-de">' + T('هيحصّل','To collect') + ' ' + b(way) + ' <small>= ' + T('مجموع الطلبات المفتوحة:','the open orders:') + '</small>' + (op.length?op.slice(0,4).map(function (j) {return '<small class="nx-dl">' + T('طلب ','order ') + '<bdi dir="ltr">#' + E(String(j.invoiceNo).replace(/^S-0*/,'')) + '</bdi> · <bdi dir="ltr">' + M(j.collect) + '</bdi></small>';}).join('') + (op.length >4?'<small class="nx-dl">' + T('+ ' + (op.length - 4) + ' طلبات تانية','+ ' + (op.length - 4) + ' more') + '</small>':''):'') + '</span>'
++ '<span class="nx-de nx-det0">' + T('لو اتحصّل كله هيبقى معاه','If all is collected he holds') + ' ' + b(r2(hold + way)) + ' <small>= <bdi dir="ltr">' + M(hold) + '</bdi> + <bdi dir="ltr">' + M(way) + '</bdi></small></span>'
++ (cr >0?'<span class="nx-de">' + T('آجل على عملاء','On customer credit') + ' ' + b(cr) + ' <small>' + T('(مش عنده — مش في العهدة)','(not with him — not in custody)') + '</small></span>':'') + (wv >0?'<span class="nx-de">' + T('معفي','Waived') + ' ' + b(wv) + '</span>':'');
+}
 function ldCustody(id) {var s=0;ldGet().ledger.forEach(function (x) {if (x.driverId===id) s +=x.kind==='collect'?x.amount:-x.amount;});return r2(Math.max(0,s));}
 w.__nxLdCustody=ldCustody;
 w.__nxLocDrivers=function (b) {var names={};((b&&b.drivers)||[]).forEach(function (x) {names[String(x.name).trim()]=1;});return ldGet().drivers.filter(function (x) {return !names[String(x.name).trim()]&&!x.off;}).map(function (x) {return {id:x.id,name:x.name,active:true};});};
@@ -865,6 +874,37 @@ p.innerHTML='<b class="nx-fh">' + T('تعديل الطيار «' + E(x.name) + '
 + '<p class="nx-f-why" role="status"></p><div class="nx-ded-b"><button type="submit" class="dlv-btn pri">' + T('حفظ التعديل','Save') + '</button><button type="button" class="dlv-btn" data-nx-dedx="1">' + T('إلغاء','Cancel') + '</button><button type="button" class="dlv-btn nx-ded-off" data-nx-dedoff="1">' + (x.off?T('إعادة تفعيل الطيار','Enable the driver'):T('تعطيل الطيار','Disable the driver')) + '</button></div>';
 d.body.appendChild(p);try {p.querySelector('[name=name]').focus();p.querySelector('[name=name]').select();} catch (e) {}
 }
+var SRVREASON=function () {return T('السيرفر بيدعم تفعيل / تعطيل الطيار بس — مفيش عنده تعديل اسم أو موبايل أو رقم سري، فالحقول دي مقفولة بدل ما نوهم إنها اتحفظت.','The server only supports enabling / disabling a driver — it has no endpoint to edit a name, phone or code, so these fields are locked instead of pretending to save.');};
+function dedOpenSrv(sid) {
+var b=srvBoard(),x=((b&&b.drivers)||[]).filter(function (y) {return String(y.id)===String(sid);})[0],k=K();if (!x||!k||k.blind('drv')) return;
+dedClose();DED={id:'srv:' + sid,srv:1,off:false};
+var prev=isPrev(),why=SRVREASON(),p=d.createElement('form');p.id='nxDrvEd';p.setAttribute('role','dialog');p.setAttribute('aria-modal','false');p.setAttribute('aria-label',T('طيار السيرفر «' + x.name + '»','Server driver «' + x.name + '»'));p.setAttribute('novalidate','');p.dir=en()?'ltr':'rtl';p.setAttribute('data-srv','1');
+var fl=function (l,n,v,t) {return '<label>' + l + '<input name="' + n + '" ' + (t||'') + ' value="' + E(v) + '" disabled aria-disabled="true" aria-describedby="nxDrvWhy"></label>';};
+p.innerHTML='<b class="nx-fh">' + T('الطيار «' + E(x.name) + '» — طيار على السيرفر','Driver «' + E(x.name) + '» — a server driver') + '</b>' + fl(T('الاسم','Name'),'name',x.name) + fl(T('الجوال','Phone'),'phone',x.phone||'','dir="ltr"') + fl(T('رقم سري جديد','New code'),'pin','','type="password"')
++ '<p class="nx-f-why" id="nxDrvWhy" role="note">' + E(why) + '</p>' + (prev?'<p class="nx-f-why bad" role="note">' + T('المعاينة مش بتكتب على السيرفر الحقيقي — التعطيل / التفعيل هنا مقفول. ده بيشتغل على النسخة الحقيقية بس.','A preview never writes to the real server — enable / disable is locked here. It works on the real app only.') + '</p>':'')
++ '<div class="nx-ded-b"><button type="button" class="dlv-btn" data-nx-dedx="1">' + T('إغلاق','Close') + '</button><button type="button" class="dlv-btn nx-ded-off" data-nx-sdedoff="' + E(sid) + '"' + (prev?' disabled aria-disabled="true"':'') + '>' + (x.active?T('تعطيل الطيار','Disable the driver'):T('إعادة تفعيل الطيار','Enable the driver')) + '</button></div>';
+d.body.appendChild(p);try {p.querySelector('[data-nx-dedx]').focus();} catch (e) {}
+}
+function srvDecor(v) {
+var b=srvBoard();if (!b||!b.drivers) return;
+[].forEach.call(v.querySelectorAll('.dlv-drv:not([data-nx-ld])'),function (c) {
+var nm=String(((c.querySelector('.dlv-drv-top b')||{}).textContent)||'').trim(),x=b.drivers.filter(function (y) {return String(y.name).trim()===nm;})[0],bl=K()?K().blind('drv'):true,old=c.querySelector('[data-nx-sdedit]');
+if (!x||bl) {if (old) old.remove();return;}
+if (!old) c.insertAdjacentHTML('beforeend','<button type="button" class="dlv-btn nx-dedit" data-nx-sdedit="' + E(x.id) + '" aria-haspopup="dialog">' + T('تعديل / تعطيل','Edit / disable') + '</button>');
+});
+}
+d.addEventListener('click',function (e) {
+var t=e.target&&e.target.closest?e.target:null;if (!t) return;var o=t.closest('[data-nx-sdedit]');
+if (o) {e.preventDefault();e.stopPropagation();closeSide();DC=null;DT=null;dedOpenSrv(o.getAttribute('data-nx-sdedit'));sched();return;}
+var off=t.closest('[data-nx-sdedoff]');if (off&&DED&&DED.srv) {
+e.preventDefault();e.stopPropagation();if (off.disabled) return;var sid=off.getAttribute('data-nx-sdedoff'),b=srvBoard(),x=((b&&b.drivers)||[]).filter(function (y) {return String(y.id)===String(sid);})[0],k=K();if (!x||!k||k.blind('drv')) {dedClose();return;}
+if (!off.__nxArm) {off.__nxArm=1;off.textContent=x.active?T('تأكيد التعطيل — التاريخ والعهدة بيفضلوا','Confirm — history and custody stay'):T('تأكيد التفعيل','Confirm enabling');return;}
+off.disabled=true;w.novaDelivery.req('POST','driver/active',{id:sid,active:!x.active}).then(function (r) {
+var okk=r&&r.status===200;dedLog('drve',['تعديل / تعطيل طيار','Driver edited / disabled'],x,okk?(x.active?'اتعطّل على السيرفر':'اتفعّل على السيرفر'):'محاولة ' + (x.active?'تعطيل':'تفعيل') + ' فشلت — السيرفر رفض أو مش متاح');
+say(okk?T('اتنفّذ على السيرفر.','Done on the server.'):T('ما اتنفّذش — السيرفر رفض أو مش متاح، ولا اتغيّر حاجة.','Not done — the server refused or is unreachable; nothing changed.'),okk?'ok':'error');dedClose();try {w.novaDelivery.load();} catch (e2) {} sched();
+},function () {say(T('ما اتنفّذش — السيرفر مش متاح.','Not done — server unreachable.'),'error');dedClose();sched();});
+}
+},true);
 function dedLog(kind,label,x,text,ap) {var k=K();if (!k||!k.record) return;if (k.KIND&&!k.KIND[kind]) k.KIND[kind]=label;k.record([kind,{r:'«' + x.name + '» — ' + text,by:exec(),ap:ap||apNow()},Date.now()]);}
 d.addEventListener('click',function (e) {
 var t=e.target&&e.target.closest?e.target:null;if (!t) return;
@@ -920,12 +960,13 @@ v.jobs.push(job);ldPut(v);sched();
 function payLbl(m) {try {return w.NovaFmt.payLabel(m);} catch (e) {return m==='cash'?'كاش':m==='card'?'فيزا':m==='credit'?'آجل':String(m);}}
 w.__nxPayTxt=function (j) {var p=(j&&j.pay)||[],paid=p.filter(function (x) {return x.m!=='credit'&&x.m!=='cod'&&x.a >0;}),cr=p.filter(function (x) {return x.m==='credit';}).reduce(function (a,x) {return a + x.a;},0);return {paid:paid.map(function (x) {return payLbl(x.m) + ' ' + M(x.a);}).join(' + '),credit:r2(cr),due:r2(j&&j.collect)};};
 function moneyBox(j) {
+if (j.status==='cancelled') return '<b dir="ltr">' + M(0) + '</b><small class="nx-zs">' + T('ملغي — مش بيتحصّل منه','Cancelled — nothing is collected') + '</small>';
 var t=w.__nxPayTxt(j),del=j.status==='delivered',h;
 if (t.due >0) h='<b dir="ltr">' + M(t.due) + '</b><small>' + (del?T('اتحصّل','Collected'):T('يتحصّل','To collect')) + '</small>';
 else h='<b dir="ltr">' + M(0) + '</b><small class="nx-zs">' + T('✓ مدفوع — مفيش تحصيل','✓ Paid — nothing to collect') + '</small>';
 return h;
 }
-function stTxt(s) {return s==='out'?T('طالع','Out'):s==='delivered'?T('اتسلّم','Delivered'):T('منتظر','Waiting');}
+function stTxt(s) {return s==='out'?T('طالع','Out'):s==='delivered'?T('اتسلّم','Delivered'):s==='cancelled'?T('ملغي','Cancelled'):T('منتظر','Waiting');}
 function allDrivers() {var b=srvBoard();return ((b&&b.drivers)||[]).filter(function (x) {return x.active;}).map(function (x) {return {id:x.id,name:x.name};}).concat(w.__nxLocDrivers(b));}
 var railTop=0,lastRail=null,mainTop=0,lastMain=null;
 d.addEventListener('scroll',function (e) {var t=e.target;if (t&&t.classList&&t.classList.contains('dlv-rail')) railTop=t.scrollTop;else if (t&&t.classList&&t.classList.contains('dlv-main')) mainTop=t.scrollTop;},true);
@@ -967,9 +1008,11 @@ if (!DC.ch) return bad(T('اختار إيه اللي يحصل في الباقي 
 if (DC.ch==='keep') {dcCommit(j.id,a,'keep',null);return;}
 var cr=DC.ch==='credit',id=j.id,ch=DC.ch;DC.amt=f.querySelector('[name=amt]').value;
 if (!w.novaSaleApproval) return bad(T('خدمة الاعتماد مش متاحة.','Approval is not available.'));
-w.novaSaleApproval.request({title:cr?T('اعتماد: الباقي آجل على العميل','Approval: the rest goes on credit'):T('اعتماد المالك: إعفاء من الباقي','Owner approval: waive the rest'),message:T('الطلب ' + j.invoiceNo + ' — ' + (j.customer||'') + ': اتحصّل ' + M(a) + ' والباقي ' + M(rest) + (cr?' هيتسجّل دين على حساب العميل.':' هيتعفى ومش هيتحصّل.') + '\nمحتاج اعتماد صاحب أو مدير غير الكاشير الحالي + سبب مكتوب.','Order ' + j.invoiceNo + ': ' + M(a) + ' collected, ' + M(rest) + (cr?' will be debited to the customer account.':' will be waived and never collected.') + '\nNeeds an owner / manager other than the current cashier + a written reason.'),strict:true}).then(function (ap) {
+var xc=null,xmsg='';if (cr) {var sl0=saleOf(j.invoiceNo);var cc=custCredit(sl0,j);if (cc.cid&&cc.L) {var avl=cc.avail==null?0:cc.avail;if (cc.lim==null) {xc=cc;xmsg=T(NOLIM,'No limit recorded — new credit is locked until a limit is recorded or a logged exception is approved');} else if (r2(rest) >avl + 0.004) {xc=cc;xmsg=T('الآجل الجديد ' + M(rest) + ' أكبر من المتاح ' + M(Math.max(0,avl)) + ' (الحد ' + M(cc.lim) + ' − الرصيد ' + M(cc.bal) + ') — مقفول لحد اعتماد استثناء متسجّل','New credit ' + M(rest) + ' is above the available ' + M(Math.max(0,avl)) + ' — locked until a logged exception is approved');}}}
+w.novaSaleApproval.request({title:xc?T('اعتماد استثناء: حد الائتمان','Exception approval: credit limit'):cr?T('اعتماد: الباقي آجل على العميل','Approval: the rest goes on credit'):T('اعتماد المالك: إعفاء من الباقي','Owner approval: waive the rest'),message:(xc?'⚠ ' + xmsg + '.\n':'') + T('الطلب ' + j.invoiceNo + ' — ' + (j.customer||'') + ': اتحصّل ' + M(a) + ' والباقي ' + M(rest) + (cr?' هيتسجّل دين على حساب العميل.':' هيتعفى ومش هيتحصّل.') + '\nمحتاج اعتماد صاحب أو مدير غير الكاشير الحالي + سبب مكتوب.','Order ' + j.invoiceNo + ': ' + M(a) + ' collected, ' + M(rest) + (cr?' will be debited to the customer account.':' will be waived and never collected.') + '\nNeeds an owner / manager other than the current cashier + a written reason.'),strict:true}).then(function (ap) {
 if (!DC||DC.id!==id) return;
-if (!ap) {DC.err=T('ما اتنفّذش: محتاج اعتماد وسبب.','Not done: needs an approval and a reason.');sched();return;}
+if (!ap) {DC.err=xc?xmsg + '.':T('ما اتنفّذش: محتاج اعتماد وسبب.','Not done: needs an approval and a reason.');sched();return;}
+if (xc) {var kx=K();if (kx&&kx.record) {if (kx.KIND&&!kx.KIND.clx) kx.KIND.clx=['استثناء حد ائتمان على آجل توصيل','Credit-limit exception on delivery credit'];kx.record(['clx',{r:'#' + j.invoiceNo + ' — ' + (j.customer||'') + ' — ' + (xc.lim==null?'الحد مش متسجّل':'الحد ' + M(xc.lim)) + '، الرصيد ' + M(xc.bal) + '، المتاح ' + M(Math.max(0,xc.avail||0)),a:rest,by:exec(),ap:ap.approvedBy,note:String(ap.note||'')},Date.now()]);}}
 if (ch==='waive'&&!ap.unverified&&ap.role&&ap.role!=='owner') {DC.err=T('الإعفاء باعتماد صاحب الصيدلية بس.','A waiver needs the pharmacy owner\'s approval.');sched();return;}
 dcCommit(id,a,ch,ap);
 });
@@ -984,11 +1027,11 @@ if (!ls) {try {var all=w.novaSales.list();for (var i=all.length - 1;i >=0;i--) i
 if (!ls||!ls.length) return '';var sh=ls.slice(0,3).map(function (x) {return String(x.n||'').replace(/\s*\(.*$/,'').replace(/[A-Za-z][A-Za-z0-9 .\/&-]{3,}$/,'').trim().slice(0,30) + ' ×' + (x.q||1);});
 return sh.join('، ') + (ls.length >3?T(' و' + (ls.length - 3) + ' أصناف تانية',' +' + (ls.length - 3) + ' more'):'');
 }
-function needRet(j) {return j.status==='failed'||(j.status!=='delivered'&&((Number(j.got) >0&&Number(j.collect) >0)||Number(j.retN) >0));}
+function needRet(j) {return j.status==='failed'||(j.status!=='delivered'&&j.status!=='cancelled'&&((Number(j.got) >0&&Number(j.collect) >0)||Number(j.retN) >0));}
 function lateLocal(j) {return (j.status==='waiting'||j.status==='out')&&Date.now() - (j.outAt||j.at||Date.now()) >LATE_MIN * 60000;}
 function dlvAll(b,locals) {
 var t0=new Date();t0.setHours(0,0,0,0);t0=t0.getTime();var now=b&&b.now?b.now:Date.now() / 1000,out=[],LL={};ldGet().jobs.forEach(function (x) {if (x.srv) LL[x.id]=x.status;});
-((b&&b.jobs)||[]).forEach(function (j) {var st=LL['srv-' + j.id]==='delivered'?'delivered':j.status==='preparing'?'prep':j.status==='assigned'?'out':j.status,late=j.late!==undefined?!!j.late:['ready','assigned','out'].indexOf(j.status) >=0&&now - (j.readyAt||j.createdAt||now) >LATE_MIN * 60;out.push({st:st,today:(j.createdAt||0) * 1000 >=t0,doneToday:(j.doneAt||0) * 1000 >=t0,late:late,ret:st==='failed'});});
+((b&&b.jobs)||[]).forEach(function (j) {var st=LL['srv-' + j.id]==='delivered'?'delivered':LL['srv-' + j.id]==='cancelled'?'cancelled':j.status==='preparing'?'prep':j.status==='assigned'?'out':j.status,late=j.late!==undefined?!!j.late:['ready','assigned','out'].indexOf(j.status) >=0&&now - (j.readyAt||j.createdAt||now) >LATE_MIN * 60;out.push({st:st,today:(j.createdAt||0) * 1000 >=t0,doneToday:(j.doneAt||0) * 1000 >=t0,late:late,ret:st==='failed'});});
 locals.forEach(function (j) {var st=j.status==='waiting'?'ready':j.status;out.push({st:st,today:(j.at||0) >=t0,doneToday:(j.doneAt||j.at||0) >=t0,late:lateLocal(j),ret:needRet(j)});});
 return out;
 }
@@ -1067,7 +1110,7 @@ return '<article class="dlv-job" data-st="' + (j.status==='out'?'out':j.status) 
 }
 }
 var rail=v.querySelector('.dlv-rail'),lb=$('nxDlvLocD'),lds=L.drivers.filter(function (x) {return !(b&&(b.drivers||[]).some(function (y) {return String(y.name).trim()===String(x.name).trim();}));});
-var es=rail&&rail.querySelector('.dlv-empty-s');if (es) es.hidden=!!lds.length;
+var es=rail&&rail.querySelector('.dlv-empty-s');if (es) es.hidden=!!lds.length;if (rail) srvDecor(v);
 var dk=lds.map(function (x) {return x.id + (x.off?'X':'') + (x.synced?'s':'u') + ldCustody(x.id) + L.jobs.filter(function (j) {return j.driverId===x.id&&j.status==='out';}).reduce(function (a,j) {return a + 1 + (Number(j.collect)||0);},0);}).join('|') + (bl?'b':'o') + '|' + L.ledger.length + '|' + UQ.length + '|' + (UQ.some(function (u) {return u.kind==='drv';})?Math.floor(Date.now() / 60000):0);
 if (rail) {
 if (!lds.length) {if (lb) lb.remove();}
@@ -1079,7 +1122,7 @@ lb.innerHTML=lds.map(function (x) {
 var n=L.jobs.filter(function (j) {return j.driverId===x.id&&j.status==='out';}).length,hold=ldCustody(x.id),way=r2(L.jobs.filter(function (j) {return j.driverId===x.id&&j.status==='out';}).reduce(function (a,j) {return a + (Number(j.collect)||0);},0)),done=L.jobs.filter(function (j) {return j.driverId===x.id&&j.status==='delivered';}).length;
 var led=L.ledger.filter(function (y) {return y.driverId===x.id&&y.kind==='settle';}).slice(-3).reverse();
 return '<div class="dlv-drv" data-nx-ld="' + E(x.id) + '"><div class="dlv-drv-top"><b>' + E(x.name) + '</b><span class="dlv-pill ' + (x.off?'off':n?'busy':'free') + '">' + (x.off?T('موقوف','Off'):n?T('في رحلة','On a trip') + ' · ' + n:T('فاضي','Free')) + '</span></div>'
-+ '<div class="dlv-drv-meta">' + (bl?'':'<span>' + T('معاه','Holds') + ' <b dir="ltr">' + M(hold) + '</b></span>' + '<span>' + T('هيحصّل','To collect') + ' <b dir="ltr">' + M(way) + '</b></span>') + '<span>' + T('سلّم النهارده','Done today') + ' <b>' + done + '</b></span>' + (x.local?'<span class="nx-unsynced">' + T('محلي (معاينة) — مش على السيرفر الحقيقي','Local (preview) — not on the real server') + '</span>':'') + '</div>'
++ '<div class="dlv-drv-meta">' + (bl?'':drvEq(x.id,hold,way,n,L)) + '<span>' + T('سلّم النهارده','Done today') + ' <b>' + done + '</b></span>' + (x.local?'<span class="nx-unsynced">' + T('محلي (معاينة) — مش على السيرفر الحقيقي','Local (preview) — not on the real server') + '</span>':'') + '</div>'
 + (!bl&&hold >0?'<button type="button" class="dlv-btn" data-nx-coll="1" data-driver="' + E(x.id) + '">' + T('تسجيل تحصيل','Record collection') + '</button>':!bl?'<span class="nx-ph48" aria-hidden="true"></span>':'')
 + (!bl?'<button type="button" class="dlv-btn nx-dedit" data-nx-dedit="' + E(x.id) + '" aria-haspopup="dialog">' + T('تعديل / ' + (x.off?'تفعيل':'تعطيل'),'Edit / ' + (x.off?'enable':'disable')) + '</button>':'')
 + (!bl?'<ul class="nx-ll">' + (led.length?'':'<li class="nx-ll0">' + T('مفيش تحصيلات لسه','No collections yet') + '</li>') + led.map(function (y) {var un=!y.undo&&L.ledger.some(function (z) {return z.undo===y.id;});return '<li' + (un?' class="nx-und"':'') + '><b dir="ltr">' + M(y.amount) + '</b><span>' + (y.undo?T('تراجع عن التحصيل','Undo of the collection'):E(collLabel(y.method)) + (un?' · ' + T('اتراجع عنه','reversed'):'')) + '</span><span dir="ltr">' + new Date(y.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) + '</span>' + (y.undo?'':lundo(function (u) {return u.led&&u.led[0]===y.id;},un)) + (y.ap||y.by?'<span class="nx-lp">' + (y.ap?T('اعتمد: ','approved: ') + '<bdi>' + E(y.ap) + '</bdi>':'') + (y.ap&&y.by?' · ':'') + (y.by?T('نفّذ: ','done by: ') + '<bdi>' + E(y.by) + '</bdi>':'') + '</span>':'') + '</li>';}).join('') + '</ul>':'') + '</div>';
@@ -1392,10 +1435,11 @@ UQ.push(e);if (UQ.length >5) UQ.shift();uSave();PIN={id:U.jobId,f:curFilter()};r
 function apNow() {var k=K(),ss=k&&k.sess?k.sess():null;return ss?(ss.mgr?exec():ss.shAp||''):'';}
 var UW=10 * 60000,UWT='10';
 function uOpen(e) {return Date.now() - e.at < UW;}
+function uMoney(e) {return e.kind==='drv'||Number(e.a) >0||!!e.credit||!!(e.led&&e.led.length&&e.kind!=='out');}
 function uGate(e,go) {
-if (uOpen(e)) return go('');
+if (uOpen(e)&&!uMoney(e)) return go('');
 var NA=w.novaSaleApproval;if (!NA||!NA.request) {say(T('التراجع بعد المهلة محتاج اعتماد، والاعتماد مش متاح دلوقتي.','An undo after the window needs an approval, which is not available now.'),'error');return false;}
-NA.request({title:T('اعتماد صاحب / مدير','Owner / manager approval'),message:T('تراجع عن ' + undoName(e) + ' بعد انتهاء مهلة التراجع (' + UWT + ' دقايق): الاعتماد بيتسجّل باسم المعتمد.','Undo of ' + undoName(e) + ' after the ' + UWT + '-minute window: the approval is logged under the approver.'),reason:''}).then(function (ap) {
+NA.request({title:T('اعتماد صاحب / مدير','Owner / manager approval'),message:T('تراجع عن ' + undoName(e) + (uOpen(e)?'':' بعد انتهاء مهلة التراجع (' + UWT + ' دقايق)') + ': تراجع حركة فلوس بيطلب اعتماد جديد كل مرة، وبيتسجّل باسم المعتمد.','Undo of ' + undoName(e) + (uOpen(e)?'':' after the ' + UWT + '-minute window') + ': undoing a money movement asks a new approval every time and is logged under the approver.'),reason:''}).then(function (ap) {
 if (!ap) {say(T('التراجع ما اتنفّذش — الاعتماد اتلغى.','Undo not done — the approval was cancelled.'),'error');return;}
 if (!UQ.some(function (y) {return y.id===e.id;})) {say(T('العملية دي اتراجعت قبل كده — مفيش حاجة تتغيّر.','Already undone — nothing changes.'),'error');return;}
 go(ap.approvedBy||'');
@@ -1408,14 +1452,14 @@ var rail=v.querySelector('.dlv-rail');if (!rail) return;
 var e=null,i;if (!bl) for (i=UQ.length - 1;i >=0;i--) if (UQ[i].kind==='drv') {e=UQ[i];break;}
 var ws=e&&uOpen(e)?'in':'late',cur=rail.querySelector(':scope > .nx-undock');if (cur&&e&&cur.firstChild&&cur.firstChild.getAttribute('data-nx-lundo')===e.id&&cur.firstChild.getAttribute('data-nx-w')===ws&&cur===rail.lastElementChild) return;if (cur) cur.remove();if (!e) return;
 var dk=d.createElement('div'),bt=d.createElement('button');dk.className='nx-undock';bt.type='button';bt.className='dlv-btn nx-lu nx-cu';bt.setAttribute('data-nx-lundo',e.id);bt.setAttribute('aria-label',T('تراجع عن ' + undoName(e),'Undo ' + undoName(e)));
-bt.setAttribute('data-nx-w',ws);bt.innerHTML='<span>↶ ' + T('تراجع آخر تحصيل','Undo last collection') + ' <small dir="ltr">' + M(e.a) + '</small></span><em class="nx-uw">' + (ws==='in'?T('مهلة التراجع ' + UWT + ' دقايق من التحصيل','Undo window: ' + UWT + ' minutes from the collection'):T('انتهت مهلة الـ ' + UWT + ' د — التراجع باعتماد جديد','Window of ' + UWT + ' min is over — new approval')) + '</em>';dk.appendChild(bt);rail.appendChild(dk);
+bt.setAttribute('data-nx-w',ws);bt.innerHTML='<span>↶ ' + T('تراجع آخر تحصيل','Undo last collection') + ' <small dir="ltr">' + M(e.a) + '</small></span><em class="nx-uw">' + (ws==='in'?T('مهلة ' + UWT + ' د — التراجع باعتماد جديد','Window ' + UWT + ' min — undo needs a new approval'):T('انتهت مهلة الـ ' + UWT + ' د — التراجع باعتماد جديد','Window of ' + UWT + ' min is over — new approval')) + '</em>';dk.appendChild(bt);rail.appendChild(dk);
 }
 function lundo(match,reversed) {
 if (reversed) return '';
 var e=null,i;for (i=UQ.length - 1;i >=0;i--) if (UQ[i].kind==='drv'&&match(UQ[i])) {e=UQ[i];break;}
 if (!e) return '<span class="nx-lr">' + T('التراجع انتهى','Undo is over') + '</span>';
 var inw=uOpen(e);
-return '<button type="button" class="dlv-btn nx-lu" data-nx-lundo="' + E(e.id) + '" aria-label="' + E(T('تراجع عن ' + undoName(e) + (inw?' — مهلة ' + UWT + ' دقايق':' — بعد المهلة، باعتماد جديد'),'Undo ' + undoName(e) + (inw?' — ' + UWT + '-minute window':' — after the window, new approval'))) + '">↶ ' + T('تراجع','Undo') + ' <small>' + (inw?T('(' + UWT + ' د)','(' + UWT + ' min)'):T('(باعتماد)','(approval)')) + '</small></button>';
+return '<button type="button" class="dlv-btn nx-lu" data-nx-lundo="' + E(e.id) + '" aria-label="' + E(T('تراجع عن ' + undoName(e) + (inw?' — مهلة ' + UWT + ' دقايق':' — بعد المهلة، باعتماد جديد'),'Undo ' + undoName(e) + (inw?' — ' + UWT + '-minute window':' — after the window, new approval'))) + '">↶ ' + T('تراجع','Undo') + ' <small>' + (inw?T('(باعتماد · ' + UWT + ' د)','(approval · ' + UWT + ' min)'):T('(باعتماد · بعد المهلة)','(approval · after window)')) + '</small></button>';
 }
 function uDrv(drv,name,a,meth,ledId) {
 var e={id:'U' + Date.now().toString(36),at:Date.now(),kind:'drv',drv:drv,name:name,a:r2(a),meth:meth,led:[ledId],no:'',cust:''};
@@ -1453,7 +1497,7 @@ var nd=w.novaDelivery;if (!nd||!nd.req) return false;
 nd.req('POST','settle/reverse',{settlementId:e.srv,key:'un-' + e.srv,approver:apn||apNow()}).then(function (r) {
 if (r&&r.status===200&&r.j&&r.j.reversal) {
 UQ=UQ.filter(function (y) {return y.id!==e.id;});uSave();if (SLG[e.drv]) SLG[e.drv].at=0;
-var k=K();if (k&&k.record) {if (k.KIND&&!k.KIND.colu) k.KIND.colu=['تراجع عن تحصيل من طيار','Driver collection undone'];k.record(['colu',{r:e.name + ' — ' + collLabel(e.meth) + (apn?' — بعد المهلة':''),a:e.a,by:exec(),ap:apn||apNow()},Date.now()]);}
+var k=K();if (k&&k.record) {if (k.KIND&&!k.KIND.colu) k.KIND.colu=['تراجع عن تحصيل من طيار','Driver collection undone'];k.record(['colu',{r:e.name + ' — ' + collLabel(e.meth) + (apn&&!uOpen(e)?' — بعد المهلة':'') + (e.ap0?' — اعتماد الحركة الأصلية: ' + e.ap0:''),a:e.a,by:exec(),ap:apn||apNow()},Date.now()]);}
 say(T('رجّعنا تحصيل ' + M(e.a) + ' ج.م من الطيار «' + e.name + '» — العهدة رجعت ' + M((r.j.custody.outstanding||0) / 100) + ' ج.م. (قيد تعويضي في سجل السيرفر)','Undone: ' + M(e.a) + ' EGP from «' + e.name + '» — custody is back to ' + M((r.j.custody.outstanding||0) / 100) + '. (compensating entry on the server ledger)'),'ok');
 } else {if (r&&r.status===409) {UQ=UQ.filter(function (y) {return y.id!==e.id;});uSave();} say((r&&r.status===404)?T('السيرفر لسه ما فيهوش التراجع — ما اتغيّرش حاجة.','The server does not support undo yet — nothing changed.'):((r&&r.j&&r.j.message_ar)||T('مش متوصلين بالسيرفر — ما اتغيّرش حاجة.','Server unreachable — nothing changed.')),'error');}
 if (nd.load) nd.load();
@@ -1466,7 +1510,7 @@ var v=ldGet(),x=v.ledger.filter(function (y) {return y.id===e.led[0];})[0];
 if (!x||v.ledger.some(function (y) {return y.undo===x.id;})) {UQ=UQ.filter(function (y) {return y.id!==e.id;});uSave();say(T('التحصيل ده اتراجع قبل كده أو مش موجود — مفيش حاجة تتغيّر.','That collection was already undone or is gone — nothing changes.'),'error');return false;}
 v.ledger.push({id:'LL-' + Date.now().toString(36) + Math.random().toString(36).slice(2,5),driverId:x.driverId,driverName:x.driverName,kind:'settle',amount:-r2(x.amount),method:x.method,by:exec(),ap:apn||apNow(),at:Date.now(),undo:x.id});
 ldPut(v);UQ=UQ.filter(function (y) {return y.id!==e.id;});uSave();
-var k=K();if (k&&k.record) {if (k.KIND&&!k.KIND.colu) k.KIND.colu=['تراجع عن تحصيل من طيار','Driver collection undone'];k.record(['colu',{r:e.name + ' — ' + collLabel(e.meth) + (apn?' — بعد المهلة':''),a:r2(x.amount),by:exec(),ap:apn||apNow()},Date.now()]);}
+var k=K();if (k&&k.record) {if (k.KIND&&!k.KIND.colu) k.KIND.colu=['تراجع عن تحصيل من طيار','Driver collection undone'];k.record(['colu',{r:e.name + ' — ' + collLabel(e.meth) + (apn&&!uOpen(e)?' — بعد المهلة':'') + (x.ap?' — اعتماد الحركة الأصلية: ' + x.ap:''),a:r2(x.amount),by:exec(),ap:apn||apNow()},Date.now()]);}
 say(T('رجّعنا تحصيل ' + M(x.amount) + ' ج.م من الطيار «' + e.name + '» — العهدة رجعت ' + M(ldCustody(x.driverId)) + ' ج.م.','Undone: ' + M(x.amount) + ' EGP collection from «' + e.name + '» — custody is back to ' + M(ldCustody(x.driverId)) + '.'),'ok');sched();return true;
 }
 function undoLast() {var e=UQ[UQ.length - 1];if (!e) {say(T('مفيش عملية توصيل تتراجع دلوقتي.','No delivery action to undo.'),'error');return false;} return uGate(e,function (apn) {return undoLast0(apn);});}
@@ -1484,7 +1528,7 @@ v.ledger.filter(function (x) {return e.led.indexOf(x.id) >=0&&x.kind==='collect'
 v.ledger.push({id:'LL-' + Date.now().toString(36) + Math.random().toString(36).slice(2,5),driverId:x.driverId,driverName:x.driverName,kind:'collect',amount:-r2(x.amount),method:x.method,by:exec(),ap:'',at:Date.now(),invoiceNo:x.invoiceNo,undo:x.id});
 });
 ldPut(v);UQ.pop();uSave();PIN=null;
-dcLog('dlvu',['تراجع عن عملية توصيل','Delivery action undone'],e.before,e.a,apn||'',T('الطلب رجع لحالته قبل العملية','The order is back as it was') + (apn?T(' — بعد مهلة التراجع، باعتماد',' — after the window, approved'):''));
+dcLog('dlvu',['تراجع عن عملية توصيل','Delivery action undone'],e.before,e.a,apn||'',T('الطلب رجع لحالته قبل العملية','The order is back as it was') + (apn&&!uOpen(e)?T(' — بعد مهلة التراجع، باعتماد',' — after the window, approved'):apn?T(' — باعتماد جديد',' — new approval'):''));
 DC=null;DT=null;say(T('رجّعنا الطلب ' + undoName(e) + ' لحالته قبل ' + (e.kind==='out'?'التطليع':e.kind==='collect'?'التحصيل':'التسليم') + '.','Order ' + undoName(e) + ' is back as it was before the ' + (e.kind==='out'?'send-out':e.kind==='collect'?'collection':'delivery') + '.'),'ok');sched();
 return true;
 }
@@ -1512,13 +1556,13 @@ if (key==='none') se.innerHTML='';
 else if (key==='l') se.innerHTML='<span class="nx-se-t">' + T('التفاصيل مقفولة','Details are locked') + '</span><button type="button" class="dlv-btn pri" data-nx-unlock155="1">' + T('افتح العهدة والتحصيل','Unlock custody and collection') + '</button>';
 else se.innerHTML='<span class="nx-se-t">' + T('اعتماد العهدة والتحصيل: ','Custody and collection approved: ') + '<b>' + E(ss.shAp) + '</b> · ' + T('بيتقفل بعد ','locks in ') + '<span class="nx-se-c" data-nx-left data-nx-clk="1" dir="ltr">' + (w.__nxClk||w.__nxFmtLeft)(ss.left) + '</span></span>' + (low?'<button type="button" class="dlv-btn pri" data-nx-renew155="1">' + T('جدّد','Renew') + '</button>':'') + '<button type="button" class="dlv-btn" data-nx-lock="1" aria-label="' + E(T('قفل اعتماد العهدة والتحصيل','Lock the custody and collection approval')) + '">' + T('قفل','Lock') + '</button>';
 }
-var sv=$('nxDlvSrv'),pn=0;try {pn=(w.novaDelivery.outbox()||[]).length;} catch (e3) {} var bk=(banner?banner.k:'') + '|' + pn + (banner||pn?'v':'');if (sv.__k!==bk) {sv.__k=bk;sv.innerHTML=banner||pn?'<span class="nx-sv-w">' + (banner?'<span class="nx-sv-t" title="' + E(banner.tip) + '">' + T('السيرفر مش متاح','Server unreachable') + '</span>':'') + (pn?'<span class="nx-sv-n" role="status" title="' + E(T(pn + ' حركة مالية محفوظة على الجهاز ده بس لحد ما تتزامن مع السيرفر',pn + ' money movement' + (pn >1?'s':'') + ' saved on this device only until they sync')) + '">' + T(pn + ' حركة مالية على الجهاز بس لحد المزامنة',pn + ' movement' + (pn >1?'s':'') + ' on this device only until sync') + '</span>':'') + '</span>' + (banner?'<button type="button" class="dlv-btn" data-dlv-act="reload">' + T('حاول تاني','Retry') + '</button>':''):'';}
+var sv=$('nxDlvSrv'),pn=0,pr=0;try {pn=(w.novaDelivery.outbox()||[]).length;} catch (e3) {} try {ldGet().ledger.forEach(function (y) {pn++;if (y.undo) pr++;});} catch (e4) {} var bk=(banner?banner.k:'') + '|' + pn + '|' + pr + (banner||pn?'v':'');if (sv.__k!==bk) {sv.__k=bk;sv.innerHTML=banner||pn?'<span class="nx-sv-w">' + (pn?'<span class="nx-sv-n" role="status" title="' + E(T(pn + ' حركة مالية محفوظة على الجهاز ده بس لحد ما تتزامن مع السيرفر' + (pr?' — منها ' + pr + ' تراجع بيقابل تحصيل أو تسليم (صافيهم صفر)':''),pn + ' money movements are saved on this device only until they sync' + (pr?' — ' + pr + ' of them are undo lines that offset an earlier one (net zero)':''))) + '">' + T(pn + ' حركة مالية على الجهاز بس لحد المزامنة',pn + ' movement' + (pn >1?'s':'') + ' on this device only until sync') + '</span>':'') + (pr?'<span class="nx-sv-t nx-sv-p">' + T('منها ' + pr + ' تراجع بيقابل حركة قبله — صافيهم صفر',pr + ' undo line' + (pr >1?'s':'') + ' offset an earlier one — net zero') + '</span>':banner?'<span class="nx-sv-t" title="' + E(banner.tip) + '">' + T('السيرفر مش متاح','Server unreachable') + '</span>':'') + '</span>' + (banner?'<button type="button" class="dlv-btn" data-dlv-act="reload">' + T('حاول تاني','Retry') + '</button>':''):'';}
 if (sv.nextElementSibling===null&&se.nextElementSibling===sv) se.parentNode.insertBefore(sv,se);
 }
 function srvJob(sj) {
 var b=srvBoard(),dr=((b&&b.drivers)||[]).filter(function (x) {return x.id===sj.driverId;})[0],loc=ldGet().jobs.filter(function (x) {return x.id==='srv-' + sj.id;})[0]||null;
 var o={id:'srv-' + sj.id,srv:1,invoiceId:sj.invoiceId||'',invoiceNo:String(sj.invoiceNo),customer:sj.customer||'',phone:sj.phone||'',address:sj.address||'',total:r2((Number(sj.total)||0) / 100),fee:0,collect:r2(((sj.status==='delivered'?0:Number(sj.collect))||0) / 100),got:r2((Number(sj.collected)||0) / 100),pay:[],driverId:sj.driverId||'',driverName:dr?dr.name:'',status:sj.status==='delivered'?'delivered':sj.status==='out'||sj.status==='assigned'?'out':'waiting',at:(sj.createdAt||0) * 1000,outAt:(sj.pickedAt||0) * 1000,doneAt:(sj.doneAt||0) * 1000};
-if (loc) {o.collect=r2(loc.collect);o.got=r2((Number(loc.got)||0) + o.got);o.toCredit=loc.toCredit;o.waived=loc.waived;}
+if (loc) {o.collect=r2(loc.collect);o.got=r2((Number(loc.got)||0) + o.got);o.toCredit=loc.toCredit;o.waived=loc.waived;if (loc.adj&&loc.adj.length) {o.adj=loc.adj;o.address=loc.address;o.feeNow=loc.feeNow;o.feeDelta=loc.feeDelta;o.retVal=loc.retVal;o.retQty=loc.retQty;o.refundDue=loc.refundDue;if (loc.status==='cancelled') {o.status='cancelled';o.collect=0;}}}
 return o;
 }
 function saleOf(no) {try {var l=w.novaSales.list();for (var i=l.length - 1;i >=0;i--) if (String(l[i].number)===String(no)) return l[i];} catch (e) {} return null;}
@@ -1530,25 +1574,32 @@ var got=r2(j.got),tc=r2(j.toCredit),wv=r2(j.waived),left=r2(j.collect),door=r2(l
 var fee=r2(sale&&sale.deliveryFee!=null?sale.deliveryFee:j.fee),total=r2(sale?sale.total:j.total);if (!(total >0)) total=r2(paid + credit + door);
 if (!sale&&!(j.pay&&j.pay.length)&&total >0&&!(paid + credit >0)) paid=r2(Math.max(0,total - door));
 var exs=r2(paid + credit + door - total),dup=0;if (door >0&&paid >0&&exs >0.004&&Math.abs(paid - door) < 0.005&&Math.abs(r2(paid + credit) - total) < 0.005) {dup=paid;paid=0;pm=[];}
-return {dup:dup,items:r2(total - fee),fee:fee,total:total,paid:r2(paid),pm:pm,credit:r2(credit),door:door,got:got,tc:tc,wv:wv,left:left,diff:r2(total - paid - credit - door)};
+var ls=sale&&Array.isArray(sale.lines)?sale.lines:null,S=null,disc=sale?r2(Number(sale.discount)||0):0,feeRec=!!sale&&sale.deliveryFee!=null||Number(j.fee) >0,resid=0,derived=false;
+if (ls&&ls.length) {var okL=true,sm=0;ls.forEach(function (l) {var pr=Number(l.price!=null?l.price:l.unitPrice),qy=Number(l.qty!=null?l.qty:l.quantity!=null?l.quantity:1);if (!isFinite(pr)||!isFinite(qy)) okL=false;else sm +=pr * qy;});if (okL) S=r2(sm);}
+if (S==null) S=r2(Math.max(0,total - fee + disc));
+else {var imp=r2(total - (S - disc));if (feeRec) resid=r2(imp - fee);else if (imp >0.004) {fee=imp;derived=true;} else resid=imp;}
+if (Math.abs(resid) < 0.005) resid=0;
+var ret=r2(Number(j.retVal)||0),refund=r2(Number(j.refundDue)||0),fd=r2(Number(j.feeDelta)||0);if (j.feeNow!=null) {fee=r2(Number(j.feeNow));derived=false;} total=r2(total - ret + fd);
+return {ret:ret,refund:refund,dup:dup,items:S,disc:disc,resid:resid,feeDerived:derived,fee:fee,total:total,paid:r2(paid),pm:pm,credit:r2(credit),door:door,got:got,tc:tc,wv:wv,left:left,diff:r2(total - paid - credit - door)};
 }
 function eqHtml(j,sale,full) {
-var q=eqOf(j,sale),row=function (l,n,c) {return '<div' + (c?' class="' + c + '"':'') + '><dt>' + l + '</dt><dd><bdi dir="ltr">' + M(n) + '</bdi></dd></div>';},sum=r2(q.paid + q.credit + q.door),gap=r2(sum - q.total),okS=Math.abs(gap) < 0.005;
+var q=eqOf(j,sale),row=function (l,n,c) {return '<div' + (c?' class="' + c + '"':'') + '><dt>' + l + '</dt><dd><bdi dir="ltr">' + M(n) + '</bdi></dd></div>';},sum=r2(q.paid + q.credit + q.door - q.refund),gap=r2(sum - q.total),okS=Math.abs(gap) < 0.005;
 var door=[];if (q.got >0) door.push(T('اتحصّل ','collected ') + M(q.got));if (q.tc >0) door.push(T('آجل ','credit ') + M(q.tc));if (q.wv >0) door.push(T('اتعفى ','waived ') + M(q.wv));if (door.length&&full) door.push(T('لسه ','still due ') + M(q.left));
 var st=okS?'✓ ' + T('الحساب مظبوط','The numbers add up') + (door.length?' · ' + door.join(' · '):q.dup >0?' · ' + T('تحصيل الباب متسجّل كاش كمان على الفاتورة','the door amount is also booked as cash on the invoice'):''):'⚠ ' + T('المجموع ' + (gap >0?'أكبر':'أقل') + ' من الإجمالي بـ ' + M(Math.abs(gap)) + ' ج.م','The sum is ' + M(Math.abs(gap)) + ' EGP ' + (gap >0?'above':'below') + ' the total');
 if (!full) {
 var split=q.paid >0||q.credit >0,pmx=q.pm.length?' <small class="nx-pmt">· ' + E(q.pm.map(function (x) {return x.replace(/\s[\d.]+$/,'');}).join(' + ')) + '</small>':'';
-var cmp=!okS?row(T('أصناف','Items'),q.items) + row(T('+ توصيل','+ Delivery'),q.fee) + row(T('= الإجمالي','= Total'),q.total,'tot') + row(T('مدفوع','Paid') + pmx,q.paid) + row(T('+ آجل','+ Credit'),q.credit) + row(T('+ عند الباب','+ At the door'),q.door) + row(T('= المجموع','= Sum'),sum,'tot bad')
+var cmp=!okS?row(T('أصناف','Items'),q.items) + row(T('+ توصيل','+ Delivery'),q.fee) + (q.disc >0?row(T('− خصم','− Discount'),q.disc):'') + (q.ret >0?row(T('− مرتجع','− Return'),q.ret):'') + (q.resid?row(T('± فرق','± Diff'),q.resid,'bad'):'') + row(T('= الإجمالي','= Total'),q.total,'tot') + row(T('مدفوع','Paid') + pmx,q.paid) + row(T('+ آجل','+ Credit'),q.credit) + row(T('+ عند الباب','+ At the door'),q.door) + row(T('= المجموع','= Sum'),sum,'tot bad')
 :split?row(T('الإجمالي','Total'),q.total) + row(T('مدفوع','Paid') + pmx,q.paid) + (q.credit >0?row(T('+ آجل','+ Credit'),q.credit):'')
-:row(T('أصناف','Items'),q.items) + row(T('+ توصيل','+ Delivery'),q.fee);
+:row(T('أصناف','Items'),q.items) + row(T('+ توصيل','+ Delivery'),q.fee) + (q.disc >0?row(T('− خصم','− Discount'),q.disc):'') + (q.ret >0?row(T('− مرتجع','− Return'),q.ret):'') + (q.resid?row(T('± فرق','± Diff'),q.resid,'bad'):'');
 return '<div class="nx-eq nx-eqc"><dl class="nx-eqa">' + cmp + '</dl>'
 + '<p class="nx-eqs ' + (okS?'ok':'bad') + '" title="' + E(st) + '">' + E(st) + '</p></div>';
 }
-var pmt=q.pm.length?' <small class="nx-pmt">· ' + E(q.pm.map(function (x) {return x.replace(/\s[\d.]+$/,'');}).join(' + ')) + '</small>':'',split=q.paid >0||q.credit >0,rows;
+var pmt=q.pm.length?' <small class="nx-pmt">· ' + E(q.pm.map(function (x) {return x.replace(/\s[\d.]+$/,'');}).join(' + ')) + '</small>':'',split=q.paid >0||q.credit >0||q.refund >0,rA,rB='';
 var same=function (n) {return Math.abs(n - q.total) < 0.005;};
-if (!okS) rows=row(T('أصناف','Items'),q.items) + row(T('+ توصيل','+ Delivery'),q.fee) + row(T('= الإجمالي','= Total'),q.total,'tot') + row(T('مدفوع','Paid') + pmt,q.paid) + row(T('+ آجل','+ Credit'),q.credit) + row(T('+ عند الباب','+ At the door'),q.door) + row(T('= المجموع','= Sum'),sum,'tot bad');
-else if (!split) rows=row(T('أصناف','Items'),q.items) + row(T('+ توصيل','+ Delivery'),q.fee) + row(T('= الإجمالي','= Total'),q.total,'tot');
-else rows=row(T('الإجمالي','Total'),q.total,'tot') + row(T('مدفوع','Paid') + pmt,q.paid) + (q.credit >0?row(T('+ آجل','+ Credit'),q.credit):'') + (q.door >0?row(T('+ عند الباب','+ At the door'),q.door):'');
+rA=row(T('أصناف','Items'),q.items) + row(T('+ توصيل','+ Delivery') + (q.feeDerived?' <small class="nx-pmt">· ' + T('محسوب من الفرق — مش متسجّل على الفاتورة','derived from the difference — not recorded on the invoice') + '</small>':''),q.fee) + row(T('− خصم','− Discount'),q.disc) + (q.ret >0?row(T('− مرتجع (باعتماد)','− Return (approved)'),q.ret):'') + (q.resid?row(T('± فرق مش مفسّر (سببه مش متسجّل)','± Unexplained difference'),q.resid,'bad'):'') + row(T('= الإجمالي','= Total'),q.total,'tot');
+if (!okS) rB=row(T('مدفوع','Paid') + pmt,q.paid) + row(T('+ آجل','+ Credit'),q.credit) + row(T('+ عند الباب','+ At the door'),q.door) + (q.refund >0?row(T('− يتردّ للعميل','− To refund'),q.refund):'') + row(T('= المجموع','= Sum'),sum,'tot bad');
+else if (split) rB=row(T('مدفوع','Paid') + pmt,q.paid) + (q.credit >0?row(T('+ آجل','+ Credit'),q.credit):'') + (q.door >0?row(T('+ عند الباب','+ At the door'),q.door):'') + (q.refund >0?row(T('− يتردّ للعميل (مستني)','− To refund (pending)'),q.refund):'');
+var rows=rA + (rB?'</dl><dl class="nx-eqb">' + rB:'');
 var parts=[];if (okS&&!split&&q.door >0) parts.push(T('كله عند الباب','all at the door'));
 if (q.got >0) parts.push(same(q.got)?T('اتحصّل كله','collected in full'):T('اتحصّل ','collected ') + M(q.got));if (q.tc >0) parts.push(same(q.tc)?T('كله آجل','all on credit'):T('آجل ','credit ') + M(q.tc));if (q.wv >0) parts.push(same(q.wv)?T('اتعفى كله','waived in full'):T('اتعفى ','waived ') + M(q.wv));if (split&&q.left >0&&(q.got >0||q.tc >0||q.wv >0)) parts.push(T('لسه ','still due ') + M(q.left));
 var st2=okS?'✓ ' + T('الحساب مظبوط','The numbers add up') + (parts.length?' · ' + parts.join(' · '):q.dup >0?' · ' + T('تحصيل الباب متسجّل كاش كمان على الفاتورة','the door amount is also booked as cash on the invoice'):''):st;
@@ -1645,26 +1696,122 @@ var dayKey=function (ms) {var x=new Date(ms);return x.getFullYear() + '-' + (x.g
 var whenTxt=function (ms) {return ms?(dayKey(ms)===dayKey(Date.now())?'':new Date(ms).toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'}) + ' ') + hhmm(ms):'';};
 function timeWarn(j) {var bad=[];if (j.at&&j.outAt&&j.outAt < j.at) bad.push(T('«طلع» قبل «اتسجّل»','«Sent out» is before «Registered»'));if (j.at&&j.doneAt&&j.doneAt < j.at) bad.push(T('«اتسلّم» قبل «اتسجّل»','«Delivered» is before «Registered»'));if (j.outAt&&j.doneAt&&j.doneAt < j.outAt) bad.push(T('«اتسلّم» قبل «طلع»','«Delivered» is before «Sent out»'));return bad.length?'<p class="nx-dt-warn" role="alert">⚠ ' + T('ترتيب الأوقات مش منطقي: ','The order of the times is impossible: ') + bad.join(T(' — ',' — ')) + T('. الأوقات معروضة زي ما هي متخزّنة ومتغيّرتش.','. The times are shown exactly as stored — nothing was changed.') + '</p>':'';}
 var NOREC='مش متسجّل';
+function custCredit(sale,j) {
+var cid=sale&&sale.customerId!=null?String(sale.customerId):'',L=ledgerOf(),o={cid:cid,L:L,lim:null,bal:null,avail:null,due:0};
+if (!cid||!L) return o;
+try {o.lim=L.limitOf(cid);} catch (e) {o.lim=null;} try {o.bal=Number(L.balance(cid));} catch (e2) {o.bal=null;}
+if (o.bal!=null) o.avail=r2((o.lim==null?0:o.lim) - o.bal);
+try {var no=String(j.invoiceNo),mv=(L.statement(cid)||[]).filter(function (m) {return m.type==='charge'&&!m.reversed&&m.due&&(String(m.ref)===String(sale&&sale.id)||String(m.ref).indexOf('dlv-' + no + '-')===0);}).pop();if (mv) o.due=Number(mv.due)||0;} catch (e3) {}
+return o;
+}
+var NOLIM='الحد مش متسجّل — الآجل الجديد مقفول لحد ما يتسجّل أو اعتماد استثناء متسجّل';
 function creditHtml(j,sale,q) {
-if (!(q.credit >0||q.tc >0)) return '';
-var cid=sale&&sale.customerId!=null?String(sale.customerId):'',L=ledgerOf(),lim=null,bal=null,due=0;
-if (cid&&L) {try {lim=L.limitOf(cid);} catch (e) {lim=null;} try {bal=Number(L.balance(cid));} catch (e2) {bal=null;} try {var no=String(j.invoiceNo),mv=(L.statement(cid)||[]).filter(function (m) {return m.type==='charge'&&!m.reversed&&m.due&&(String(m.ref)===String(sale&&sale.id)||String(m.ref).indexOf('dlv-' + no + '-')===0);}).pop();if (mv) due=Number(mv.due)||0;} catch (e3) {}}
+var c=custCredit(sale,j);if (!c.cid&&!(q.credit >0||q.tc >0)) return '';
 var ap=String((sale&&sale.creditApproval&&sale.creditApproval.approvedBy)||j.creditBy||'').trim(),no0=T(NOREC,'Not recorded');
-var row=function (l,v) {return '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>';},money=function (n) {return '<bdi dir="ltr">' + M(n) + '</bdi>';};
-var av=lim!=null&&bal!=null?r2(lim - bal):null;
-return '<div class="nx-cr" role="group" aria-label="' + E(T('بيانات الآجل','Credit details')) + '"><h5>' + T('الآجل على العميل','Customer credit') + (cid?'':' — ' + T('مفيش عميل متسجّل على الفاتورة','no registered customer on the invoice')) + '</h5><dl>'
-+ row(T('حد الائتمان','Credit limit'),lim!=null?money(lim):'<span class="nx-nr">' + no0 + '</span>') + row(T('الرصيد الحالي','Current balance'),bal!=null?money(bal):'<span class="nx-nr">' + no0 + '</span>')
-+ row(T('المتاح','Available'),av!=null?'<span' + (av < 0?' class="bad"':'') + '>' + money(av) + '</span>':'<span class="nx-nr">' + no0 + '</span>')
-+ row(T('اعتمده','Approved by'),ap?'<bdi>' + E(ap) + '</bdi>':'<span class="nx-nr">' + no0 + '</span>')
-+ row(T('ميعاد الاستحقاق','Due date'),due?'<bdi dir="ltr">' + new Date(due).toLocaleDateString('en-GB') + '</bdi>':'<span class="nx-nr">' + no0 + '</span>') + '</dl></div>';
+var row=function (l,v,cl) {return '<div' + (cl?' class="' + cl + '"':'') + '><dt>' + l + '</dt><dd>' + v + '</dd></div>';},money=function (n) {return '<bdi dir="ltr">' + M(n) + '</bdi>';},nr='<span class="nx-nr">' + no0 + '</span>';
+var noLim=c.cid&&c.lim==null;
+return '<div class="nx-cr" role="group" data-nx-cid="' + E(c.cid) + '" aria-label="' + E(T('بيانات الآجل','Credit details')) + '"><h5>' + T('حساب العميل الآجل','Customer credit account') + (c.cid?'':' — ' + T('مفيش عميل متسجّل على الفاتورة','no registered customer on the invoice')) + '</h5><dl>'
++ row(T('حد الائتمان','Credit limit'),(c.lim!=null?money(c.lim):'<span class="nx-nr bad">' + T('مش متسجّل (يُعامل كصفر)','Not recorded (counts as zero)') + '</span>') + (c.cid&&c.L?' <button type="button" class="dlv-btn nx-clim" data-nx-clim="1">' + (c.lim!=null?T('تعديل الحد','Change'):T('تسجيل الحد','Set the limit')) + '</button>':''),'nx-cr-lim')
++ row(T('الرصيد الآجل','Credit balance'),c.bal!=null?money(c.bal):nr) + row(T('المتاح','Available'),c.avail!=null?'<span' + (c.avail <=0?' class="bad"':'') + '>' + money(c.avail) + '</span>':nr)
++ row(T('اعتمده','Approved by'),ap?'<bdi>' + E(ap) + '</bdi>':nr) + row(T('ميعاد الاستحقاق','Due date'),c.due?'<bdi dir="ltr">' + new Date(c.due).toLocaleDateString('en-GB') + '</bdi>':nr) + '</dl>'
++ (noLim?'<p class="nx-cr-w" role="status">' + T(NOLIM,'No limit recorded — new credit is locked until a limit is recorded or a logged exception is approved') + '.</p>':'') + '</div>';
+}
+d.addEventListener('click',function (e) {
+var t=e.target&&e.target.closest?e.target:null;if (!t) return;var box=t.closest('.nx-cr');if (!box) return;
+var lr=box.querySelector('.nx-cr-lim dd'),cid=box.getAttribute('data-nx-cid');
+if (t.closest('[data-nx-clim]')) {e.preventDefault();if (box.querySelector('[name=lim]')) return;lr.__h=lr.innerHTML;lr.innerHTML='<input name="lim" dir="ltr" inputmode="decimal" autocomplete="off" aria-label="' + E(T('حد الائتمان بالجنيه','Credit limit in EGP')) + '"> <button type="button" class="dlv-btn pri nx-clim" data-nx-climok="1">' + T('حفظ باعتماد','Save (approval)') + '</button> <button type="button" class="dlv-btn nx-clim" data-nx-climx="1">' + T('إلغاء','Cancel') + '</button><p class="nx-cr-w bad" data-nx-cerr role="status"></p>';try {lr.querySelector('input').focus();} catch (e0) {} return;}
+if (t.closest('[data-nx-climx]')) {e.preventDefault();if (lr.__h!=null) {lr.innerHTML=lr.__h;lr.__h=null;} return;}
+if (t.closest('[data-nx-climok]')) {
+e.preventDefault();var inp=lr.querySelector('input'),er=lr.querySelector('[data-nx-cerr]'),v=Number(nd(String(inp.value||'')).replace(',','.').trim()),k=K(),L=ledgerOf(),NA=w.novaSaleApproval;
+if (!String(inp.value).trim()||!isFinite(v)||v < 0) {er.textContent=T('اكتب حد صحيح (صفر أو أكتر).','Type a valid limit (zero or more).');return;}
+if (!k||!L||!NA||!NA.request||k.blind('drv')) {er.textContent=T('الاعتماد مش متاح دلوقتي.','Approval is not available now.');return;}
+var old=null;try {old=L.limitOf(cid);} catch (e1) {} v=r2(v);
+NA.request({title:T('اعتماد: حد الائتمان','Approval: credit limit'),message:T('حد ائتمان العميل ' + cid + ': من ' + (old==null?'مش متسجّل':M(old)) + ' إلى ' + M(v) + ' ج.م. بيتسجّل في السجل باسم المعتمد.','Credit limit of customer ' + cid + ': from ' + (old==null?'not recorded':M(old)) + ' to ' + M(v) + ' EGP. Logged under the approver.'),reason:''}).then(function (ap) {
+if (!ap) {if (er.isConnected) er.textContent=T('ما اتسجّلش: الاعتماد اتلغى.','Not saved: the approval was cancelled.');return;}
+try {if (w.novaCreditLimit&&w.novaCreditLimit.setLimit) w.novaCreditLimit.setLimit(cid,v,ap.approvedBy);else L.setLimit(cid,v);} catch (e2) {try {L.setLimit(cid,v);} catch (e3) {if (er.isConnected) er.textContent=T('ما اتسجّلش (ذاكرة الجهاز).','Not saved (device storage).');return;}}
+if (k.KIND&&!k.KIND.clim) k.KIND.clim=['تسجيل / تعديل حد ائتمان عميل','Customer credit limit set'];k.record(['clim',{r:'عميل ' + cid + ' — حد الائتمان من ' + (old==null?'مش متسجّل':M(old)) + ' إلى ' + M(v),a:v,by:exec(),ap:ap.approvedBy},Date.now()]);
+var dk=$('nxDock');if (dk) dk.__k=null;say(T('اتسجّل حد الائتمان ' + M(v) + ' ج.م — باعتماد ' + ap.approvedBy + '.','Credit limit ' + M(v) + ' EGP recorded — approved by ' + ap.approvedBy + '.'),'ok');sched();
+});
+}
+},true);
+var ADJK=['dlva','dlvk2','dlvr2'];
+function adjText(a) {return a.kind==='edit'?T('تعديل عنوان/رسوم','Address / fee edit'):a.kind==='cancel'?T('إلغاء الطلب','Order cancelled'):T('مرتجع أصناف','Items returned');}
+function adjHtml(j) {
+var l=Array.isArray(j.adj)?j.adj:[];if (!l.length) return '';
+return '<div class="nx-adj" role="group" aria-label="' + E(T('تعديلات على الطلب','Order adjustments')) + '"><h5>' + T('تعديلات على الطلب — مستنية المزامنة (السيرفر لسه ما اتعدّلش)','Order adjustments — waiting to sync (the server was NOT changed)') + '</h5><ul>' + l.map(function (a) {return '<li><b>' + adjText(a) + '</b> ' + E(a.sum||'') + ' <small>' + T('اعتمد: ','approved: ') + '<bdi>' + E(a.ap||'') + '</bdi> · ' + T('نفّذ: ','by: ') + '<bdi>' + E(a.by||'') + '</bdi> · <bdi dir="ltr">' + whenTxt(a.at) + '</bdi>' + (a.why?' · ' + T('السبب: ','reason: ') + E(a.why):'') + '</small></li>';}).join('') + '</ul></div>';
 }
 function actsHtml(j,sale) {
-var has=!!(sale&&sale.id),why=has?'':' disabled aria-disabled="true"';
-return '<div class="nx-da" role="group" aria-label="' + E(T('إجراءات الطلب (باعتماد)','Order actions (approved)')) + '"><h5>' + T('إجراءات الطلب — باعتماد','Order actions — approved') + '</h5><div class="nx-da-b">'
-+ '<button type="button" class="dlv-btn" data-nx-dact="reprint" data-nx-dno="' + E(j.invoiceNo) + '"' + why + '>' + T('إعادة طباعة','Reprint') + '</button>'
-+ '</div>'
-+ (has?'':'<p class="m">' + T('الفاتورة مش على الجهاز ده — الإجراءات مش متاحة.','The invoice is not on this device — the actions are unavailable.') + '</p>') + '</div>';
+var has=!!(sale&&sale.id),live=j.status==='waiting'||j.status==='out',done=j.status==='delivered',canc=j.status==='cancelled';
+var bt=function (act,txt,on) {return '<button type="button" class="dlv-btn" data-nx-dact="' + act + '" data-nx-dno="' + E(j.invoiceNo) + '"' + (on?'':' disabled aria-disabled="true"') + '>' + txt + '</button>';};
+var why=canc?T('الطلب ملغي.','The order is cancelled.'):!has?T('الفاتورة مش على الجهاز ده — التعديل/المرتجع مش متاحين (الإعادة والإلغاء متاحين).','The invoice is not on this device — edit / return are unavailable.'):done?T('الطلب اتسلّم — الإلغاء والتعديل مقفولين؛ المرتجع متاح.','Delivered — cancel and edit are closed; return is available.'):'';
+return '<div class="nx-da" role="group" aria-label="' + E(T('إجراءات الطلب (باعتماد)','Order actions (approved)')) + '"><h5>' + T('إجراءات الطلب — باعتماد صريح','Order actions — explicit approval') + '</h5><div class="nx-da-b">'
++ bt('edit',T('تعديل العنوان والرسوم','Edit address & fee'),live) + bt('cancel',T('إلغاء الطلب','Cancel order'),live||(!canc&&!done)) + bt('return',T('مرتجع / تعديل أصناف','Return / edit items'),has&&!canc) + bt('reprint',T('إعادة طباعة','Reprint'),has)
++ '</div>' + (why?'<p class="m">' + why + '</p>':'') + '</div>';
 }
+function curJ() {return DT?(DT.j||jobById(DT.id)||srvJobById(DT.id)):null;}
+function edSale(no) {return saleOf(no);}
+function edLines(sale) {return sale&&Array.isArray(sale.lines)?sale.lines.map(function (l,i) {var pr=Number(l.price!=null?l.price:l.unitPrice),qy=Number(l.qty!=null?l.qty:l.quantity!=null?l.quantity:1);return {i:i,n:String(l.name||''),q:qy,p:isFinite(pr)?pr:null};}):[];}
+function edFormHtml(act,j,sale) {
+var q=eqOf(j,sale),lf=function (l,inner) {return '<label>' + l + inner + '</label>';};
+var body='',head='<b class="nx-fh">' + (act==='edit'?T('تعديل العنوان والرسوم — على الطلب بس','Edit address & fee — on the order only'):act==='cancel'?T('إلغاء الطلب','Cancel the order'):T('مرتجع / تعديل أصناف','Return / edit items')) + '</b>';
+if (act==='edit') body=lf(T('العنوان','Address'),'<input name="addr" maxlength="200" value="' + E(j.address||'') + '">') + lf(T('رسوم التوصيل','Delivery fee'),'<input name="fee" dir="ltr" inputmode="decimal" value="' + M(q.fee).replace(/,/g,'') + '">') + '<p class="nx-ed-eq" data-nx-edeq role="status"></p>';
+else if (act==='cancel') body=lf(T('سبب الإلغاء (مطلوب)','Reason (required)'),'<input name="why" maxlength="160" autocomplete="off">') + '<p class="m">' + T('الطلب بيبان «ملغي» ومش بيتحصّل منه. لو اتحصّل منه مبلغ لازم يتراجع الأول.','The order shows as cancelled and nothing is collected. A collected amount must be undone first.') + '</p>';
+else {var ls=edLines(sale),rq=j.retQty||{};body='<div class="nx-ed-l">' + ls.map(function (l) {var left=Math.max(0,l.q - (Number(rq[l.i])||0));return '<label><span>' + E(l.n.slice(0,40)) + ' <small>' + T('متاح للإرجاع ','can return ') + left + ' × ' + (l.p==null?'—':M(l.p)) + '</small></span><input name="r' + l.i + '" dir="ltr" inputmode="numeric" data-max="' + left + '" data-p="' + (l.p==null?'':l.p) + '" value="0"></label>';}).join('') + '</div>' + lf(T('سبب المرتجع (مطلوب)','Reason (required)'),'<input name="why" maxlength="160" autocomplete="off">') + '<p class="nx-ed-eq" data-nx-edeq role="status"></p>';}
+return head + body + '<p class="nx-f-why bad" data-nx-eder role="alert"></p><div class="nx-ded-b"><button type="button" class="dlv-btn pri" data-nx-edok="' + act + '">' + T('تنفيذ باعتماد','Do it (approval)') + '</button><button type="button" class="dlv-btn" data-nx-edx="1">' + T('إلغاء','Cancel') + '</button></div>';
+}
+function edLive(box,j,sale) {
+var eq=box.querySelector('[data-nx-edeq]');if (!eq) return;var q=eqOf(j,sale),act=box.getAttribute('data-act');
+if (act==='edit') {var f=Number(nd(String(box.querySelector('[name=fee]').value||'')).replace(',','.'));if (!isFinite(f)||f < 0) {eq.textContent='';return;} var dl=r2(f - q.fee);eq.innerHTML=T('الإجمالي بعد التعديل: ','New total: ') + '<bdi dir="ltr">' + M(q.items) + ' + ' + M(f) + ' − ' + M(q.disc) + (q.ret >0?' − ' + M(q.ret):'') + ' = ' + M(r2(q.total + dl)) + '</bdi>' + (Math.abs(dl) >0.004?' · ' + T('فرق ','change ') + '<bdi dir="ltr">' + (dl >0?'+':'') + M(dl) + '</bdi> ' + T('على التحصيل عند الباب','at the door'):'');}
+else if (act==='return') {var v=0;[].forEach.call(box.querySelectorAll('[data-max]'),function (i) {var n=Number(nd(i.value))||0,p=Number(i.getAttribute('data-p'));if (n >0&&isFinite(p)) v +=n * p;});var sc=q.items >0?(q.items - q.disc) / q.items:1;v=r2(v * sc);eq.innerHTML=T('قيمة المرتجع (بعد نسبة الخصم): ','Return value (after the discount share): ') + '<bdi dir="ltr">' + M(v) + '</bdi> → ' + T('الإجمالي ','total ') + '<bdi dir="ltr">' + M(r2(q.total - v)) + '</bdi>';}
+}
+function edApply(act,id,vals,ap) {
+var v=ldGet(),jj=jobById(id)||null,src=jj;if (!src) {var sj=srvJobById(id);src=sj;} if (!src) return T('الطلب مش موجود.','Order not found.');
+var sale=edSale(src.invoiceNo),q=eqOf(src,sale),t=mirrorOf(v,src);if (!t) return T('الطلب مش موجود.','Order not found.');
+var en0={id:'AJ-' + Date.now().toString(36),at:Date.now(),by:exec(),ap:ap.approvedBy,why:vals.why||'',pend:1};
+if (act==='edit') {
+var nf=r2(vals.fee),dl=r2(nf - q.fee),nc=r2((Number(t.collect)||0) + dl);if (nc < -0.004) return T('الرسوم الجديدة أقل من اللي اتدفع — الفرق ' + M(-nc) + ' يتردّ للعميل بمرتجع.','The new fee is below what was paid — the difference must be refunded as a return.');
+var oa=t.address||'';en0.kind='edit';en0.sum=(vals.addr!==oa?T('العنوان: «' + oa + '» ← «' + vals.addr + '» · ','Address: «' + oa + '» → «' + vals.addr + '» · '):'') + T('الرسوم ','Fee ') + M(q.fee) + ' ← ' + M(nf) + T(' · الإجمالي ',' · total ') + M(q.total) + ' ← ' + M(r2(q.total + dl)) + T(' · التحصيل ',' · door ') + M(t.collect) + ' ← ' + M(Math.max(0,nc));
+t.address=vals.addr;t.feeNow=nf;t.feeDelta=r2((Number(t.feeDelta)||0) + dl);t.collect=Math.max(0,nc);
+} else if (act==='cancel') {
+if (t.status==='delivered') return T('الطلب اتسلّم — استخدم المرتجع.','Delivered — use a return.');if (Number(t.got) >0) return T('اتحصّل ' + M(t.got) + ' من الطلب ده — اتراجع عن التحصيل الأول.',M(t.got) + ' was collected on this order — undo the collection first.');
+en0.kind='cancel';en0.sum=T('الحالة: ','Status: ') + stTxt(t.status) + ' ← ' + T('ملغي','cancelled') + T(' · التحصيل ',' · door ') + M(t.collect) + ' ← 0.00';t.collect=0;t.status='cancelled';t.doneAt=t.doneAt||Date.now();
+} else {
+var rq=Object.assign({},t.retQty||{}),v0=0,names=[];var sc=q.items >0?(q.items - q.disc) / q.items:1;
+edLines(sale).forEach(function (l) {var n=Math.floor(Number(vals.r[l.i])||0);if (n >0&&l.p!=null) {v0 +=n * l.p;rq[l.i]=(Number(rq[l.i])||0) + n;names.push(l.n.slice(0,24) + ' ×' + n);}});var val=r2(v0 * sc);if (!(val >0)) return T('اختار كمية ترجعها.','Pick a quantity to return.');
+var cut=r2(Math.min(Number(t.collect)||0,val)),rf=r2(val - cut);
+en0.kind='return';en0.val=val;en0.sum=names.join('، ') + ' · ' + T('قيمة ','value ') + M(val) + T(' · التحصيل ',' · door ') + M(t.collect) + ' ← ' + M(r2(t.collect - cut)) + (rf >0?T(' · يتردّ للعميل ',' · refund due ') + M(rf):'');t.retQty=rq;t.retVal=r2((Number(t.retVal)||0) + val);t.collect=r2(t.collect - cut);t.refundDue=r2((Number(t.refundDue)||0) + rf);
+}
+t.adj=(t.adj||[]).concat([en0]);ldPut(v);
+var k=K(),kd=act==='edit'?'dlva':act==='cancel'?'dlvk2':'dlvr2',lab=act==='edit'?['تعديل عنوان / رسوم طلب توصيل','Delivery order address / fee edited']:act==='cancel'?['إلغاء طلب توصيل','Delivery order cancelled']:['مرتجع أصناف على طلب توصيل','Delivery order items returned'];
+if (k&&k.record) {if (k.KIND&&!k.KIND[kd]) k.KIND[kd]=lab;k.record([kd,{r:'#' + src.invoiceNo + ' — ' + (src.customer||'') + ' — ' + en0.sum + ' — مستنية المزامنة (السيرفر ما اتعدّلش)',a:en0.val||0,by:en0.by,ap:en0.ap,note:en0.why},Date.now()]);}
+return '';
+}
+function srvJobById(id) {var b=srvBoard(),sj=((b&&b.jobs)||[]).filter(function (x) {return 'srv-' + x.id===id;})[0];return sj?srvJob(sj):null;}
+function mirrorOf(v,j) {var t=v.jobs.filter(function (x) {return x.id===j.id;})[0];if (!t&&j.srv) {t={id:j.id,srv:1,invoiceId:j.invoiceId,invoiceNo:j.invoiceNo,customer:j.customer,phone:j.phone,address:j.address,total:j.total,fee:j.fee||0,collect:j.collect,got:0,pay:[],driverId:j.driverId,driverName:j.driverName,status:j.status,at:j.at,outAt:j.outAt,doneAt:j.doneAt};v.jobs.push(t);} return t;}
+d.addEventListener('click',function (e) {
+var t=e.target&&e.target.closest?e.target:null;if (!t) return;var dk=$('nxDock');if (!dk||!dk.contains(t)) return;
+var ob=t.closest('[data-nx-dact]');var sec=dk.querySelector('.nx-da');
+if (ob&&!ob.disabled&&ob.getAttribute('data-nx-dact')!=='reprint') {
+e.preventDefault();e.stopPropagation();var act=ob.getAttribute('data-nx-dact'),no=ob.getAttribute('data-nx-dno'),jj=curJ();if (!jj) return;var old=dk.querySelector('.nx-edbox');if (old) old.remove();
+var box=d.createElement('form');box.className='nx-edbox';box.setAttribute('data-act',act);box.setAttribute('novalidate','');box.setAttribute('role','group');box.innerHTML=edFormHtml(act,jj,edSale(no));sec.appendChild(box);edLive(box,jj,edSale(no));var fi=box.querySelector('input');if (fi) {try {fi.focus();fi.select();} catch (e0) {}} return;
+}
+if (t.closest('[data-nx-edx]')) {e.preventDefault();e.stopPropagation();var bx=t.closest('.nx-edbox');if (bx) bx.remove();return;}
+var ok=t.closest('[data-nx-edok]');if (ok) {
+e.preventDefault();e.stopPropagation();var bx2=ok.closest('.nx-edbox'),act2=ok.getAttribute('data-nx-edok'),jj2=curJ(),er=bx2.querySelector('[data-nx-eder]'),NA=w.novaSaleApproval,k=K();if (!jj2) return;
+var vals={why:String((bx2.querySelector('[name=why]')||{}).value||'').trim(),r:{}};
+if (act2==='edit') {vals.addr=String(bx2.querySelector('[name=addr]').value||'').trim();vals.fee=Number(nd(String(bx2.querySelector('[name=fee]').value||'')).replace(',','.'));if (!vals.addr) {er.textContent=T('اكتب العنوان.','Type the address.');return;} if (!isFinite(vals.fee)||vals.fee < 0) {er.textContent=T('اكتب رسوم صحيحة (صفر أو أكتر).','Type a valid fee (zero or more).');return;} if (vals.addr===(jj2.address||'')&&Math.abs(vals.fee - eqOf(jj2,edSale(jj2.invoiceNo)).fee) < 0.005) {er.textContent=T('مفيش حاجة اتغيّرت.','Nothing changed.');return;}}
+else {if (vals.why.length < 3) {er.textContent=T('اكتب السبب (3 حروف على الأقل).','Type the reason (3 characters at least).');return;} if (act2==='return') {var bad=false;[].forEach.call(bx2.querySelectorAll('[data-max]'),function (i) {var n=Number(nd(i.value))||0,mx=Number(i.getAttribute('data-max'));if (n < 0||n >mx||n!==Math.floor(n)) bad=true;else vals.r[i.name.slice(1)]=n;});if (bad) {er.textContent=T('كمية مرتجع غير صحيحة (أكتر من المتاح أو سالبة).','Invalid return quantity.');return;}}}
+var pre=act2==='edit'?null:edApplyCheck(act2,jj2,vals);if (pre) {er.textContent=pre;return;}
+if (!k||!NA||!NA.request||k.blind('drv')) {er.textContent=T('الاعتماد مش متاح دلوقتي.','Approval is not available now.');return;}
+NA.request({title:act2==='edit'?T('اعتماد: تعديل عنوان / رسوم الطلب','Approval: edit the order address / fee'):act2==='cancel'?T('اعتماد: إلغاء الطلب','Approval: cancel the order'):T('اعتماد: مرتجع أصناف','Approval: items return'),message:T('الطلب #' + jj2.invoiceNo + ' — ' + (jj2.customer||'') + ': ' + (act2==='edit'?'تعديل على الطلب بس (مش على العميل) — حركة تعويضية محلية مستنية المزامنة، السيرفر مش بيتعدّل.':act2==='cancel'?'إلغاء — السبب: ' + vals.why + '. حركة محلية مستنية المزامنة.':'مرتجع أصناف — السبب: ' + vals.why + '. حركة تعويضية محلية مستنية المزامنة.'),'Order #' + jj2.invoiceNo + ': a compensating local movement, waiting to sync — the server is not changed.'),reason:''}).then(function (ap) {
+if (!ap) {if (er.isConnected) er.textContent=T('ما اتنفّذش: الاعتماد اتلغى.','Not done: the approval was cancelled.');return;}
+var msg=edApply(act2,jj2.id,vals,ap);if (msg) {if (er.isConnected) er.textContent=msg;return;}
+var dk2=$('nxDock');if (dk2) {dk2.__k=null;} DT={id:jj2.id,j:jobById(jj2.id)||srvJobById(jj2.id)||jj2};say(T('اتنفّذ باعتماد ' + ap.approvedBy + ' — حركة محلية مستنية المزامنة (السيرفر ما اتعدّلش).','Done, approved by ' + ap.approvedBy + ' — a local movement waiting to sync (the server was not changed).'),'ok');sched();
+});
+}
+},true);
+function edApplyCheck(act,j,vals) {if (act==='cancel') {if (j.status==='delivered') return T('الطلب اتسلّم — استخدم المرتجع.','Delivered — use a return.');if (Number(j.got) >0) return T('اتحصّل ' + M(j.got) + ' من الطلب ده — اتراجع عن التحصيل الأول.',M(j.got) + ' was collected on this order — undo the collection first.');} return '';}
+d.addEventListener('input',function (e) {var bx=e.target&&e.target.closest?e.target.closest('.nx-edbox'):null;if (!bx||!curJ()) return;var er=bx.querySelector('[data-nx-eder]');if (er) er.textContent='';var cj=curJ();edLive(bx,cj,edSale(cj.invoiceNo));},true);
 d.addEventListener('click',function (e) {
 var b=e.target&&e.target.closest?e.target.closest('[data-nx-dact]'):null;if (!b||b.disabled) return;e.preventDefault();e.stopPropagation();
 var k=K();if (!k||k.blind('drv')) {say(T('الإجراء ده محتاج اعتماد.','This action needs an approval.'),'error');return;}
@@ -1673,16 +1820,17 @@ var kind='dlvp';if (a!=='reprint') return;if (k.KIND&&!k.KIND[kind]) k.KIND[kind
 k.record([kind,{r:'#' + no + ' — ' + (sale.customer||''),a:Number(sale.total)||0,by:exec(),ap:apNow()},Date.now()]);
 try {var R=w.novaReceipt;if (!R||!R.reopenSale) throw new Error('no receipt');R.reopenSale(sale);say(T('اتفتحت نسخة الفاتورة #' + no + ' للطباعة (نسخة مكررة) — اتسجّلت باسم المعتمد.','Receipt copy of #' + no + ' opened for printing — logged under the approver.'),'ok');} catch (er) {say(T('الطباعة مش متاحة دلوقتي.','Printing is not available now.'),'error');}
 },true);
+CSSX +='#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nxDock .nx-da{margin-top:8px;border-top:1px solid #d3dae2;padding-top:6px}#nxDock .nx-da h5,#nxDock .nx-adj h5{margin:0 0 4px;font:700 13.5px Cairo,sans-serif;color:#33414f}#nxDock .nx-da-b{display:flex;flex-wrap:wrap;gap:6px}#nxDock .nx-da-b .dlv-btn{min-height:44px;white-space:normal}#nxDock .nx-da-b .dlv-btn[disabled]{opacity:.55;cursor:not-allowed}#nxDock .nx-edbox{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:8px;border:1px solid #0b6ea8;border-radius:10px;background:#f4f9fd}#nxDock .nx-edbox .nx-fh{font:700 14px Cairo,sans-serif}#nxDock .nx-edbox label{display:flex;flex-direction:column;gap:3px;font:700 13.5px Cairo,sans-serif;color:#3a4550}#nxDock .nx-edbox input{min-height:44px;box-sizing:border-box;border:1px solid #cfd6de;border-radius:10px;padding:6px 10px;font:700 15px Cairo,sans-serif}#nxDock .nx-edbox .nx-ed-eq{margin:0;font:700 13.5px Cairo,sans-serif;color:#0b4f7a}#nxDock .nx-edbox .nx-ed-eq:empty,#nxDock .nx-edbox .nx-f-why:empty{display:none}#nxDock .nx-edbox .nx-f-why{margin:0;color:#b42318;font:700 13.5px Cairo,sans-serif}#nxDock .nx-ed-l{display:flex;flex-direction:column;gap:4px;max-height:140px;overflow:auto}#nxDock .nx-edbox small{font:600 13px Cairo,sans-serif;color:#33414f}#nxDock .nx-adj{margin-top:8px;padding:6px 8px;border:1px dashed #b26a00;border-radius:10px;background:#fff8ec}#nxDock .nx-dt .nx-adj li{display:block;border:0;padding:2px 0}#nxDock .nx-adj ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font:600 13.5px Cairo,sans-serif}#nxDock .nx-adj small{display:block;color:#33414f;font:600 13px Cairo,sans-serif}#nxDock .nx-cr .nx-clim{min-height:40px;margin-inline-start:6px}#nxDock .nx-cr-w{margin:4px 0 0;color:#b42318;font:700 13.5px Cairo,sans-serif}#nxDock .nx-cr .bad{color:#b42318}#nxDock .nx-cr-lim input{min-height:40px;width:120px;border:1px solid #cfd6de;border-radius:8px;padding:4px 8px;font:700 15px Cairo,sans-serif}';
 function detHtml(j,sale) {
 var q=eqOf(j,sale),ls=sale&&Array.isArray(sale.lines)&&sale.lines.length?sale.lines.map(function (l) {var qy=Number(l.qty||l.quantity||1),pr=Number(l.price!=null?l.price:l.unitPrice);return {n:l.name,q:qy,p:isFinite(pr)?pr:null};}):(Array.isArray(j.items)?j.items.map(function (x) {return {n:x.n,q:x.q||1,p:null};}):[]);
-var stl=j.status==='delivered'?T('اتسلّم','Delivered'):j.status==='out'?T('طالع مع الطيار','Out with the driver'):T('منتظر طيار','Waiting for a driver'),tm=[[T('اتسجّل','Registered'),j.at],[T('طلع','Sent out'),j.outAt],[T('اتسلّم','Delivered'),j.doneAt]].filter(function (x) {return x[1];});
+var stl=j.status==='cancelled'?T('ملغي — مش بيتحصّل منه','Cancelled — nothing is collected'):j.status==='delivered'?T('اتسلّم','Delivered'):j.status==='out'?T('طالع مع الطيار','Out with the driver'):T('منتظر طيار','Waiting for a driver'),tm=[[T('اتسجّل','Registered'),j.at],[T('طلع','Sent out'),j.outAt],[T('اتسلّم','Delivered'),j.doneAt]].filter(function (x) {return x[1];});
 var sub=0,allP=ls.length >0;ls.forEach(function (l) {if (l.p==null) allP=false;else sub +=l.p * l.q;});sub=r2(sub);var pg=allP?r2(sub - q.items):0,dsc=sale?r2(Number(sale.discount)||0):0;
 var gapNote=allP&&Math.abs(pg) >=0.005?'<p class="nx-dt-note">' + T('مجموع الأصناف بأسعارها ','Items at list price ') + '<bdi dir="ltr">' + M(sub) + '</bdi> ' + (pg >0?T('− ' + (dsc >0.004&&Math.abs(dsc - pg) < 0.02?'خصم الفاتورة':'خصم / فرق سعر') + ' ','− ' + (dsc >0.004&&Math.abs(dsc - pg) < 0.02?'invoice discount':'discount / price difference') + ' '):T('+ زيادة / فرق سعر ','+ markup / price difference ')) + '<bdi dir="ltr">' + M(Math.abs(pg)) + '</bdi> ' + T('= أصناف ','= items ') + '<bdi dir="ltr">' + M(q.items) + '</bdi></p>':'';
 return '<div class="nx-dk-h"><b id="nxDkT">' + T('تفاصيل الطلب ','Order details ') + '<bdi dir="ltr">#' + E(j.invoiceNo) + '</bdi>' + (j.customer?' — <bdi>' + E(j.customer) + '</bdi>':'') + '</b>' + (j.status==='out'?'<button type="button" class="dlv-btn pri nx-dt-do" ' + (j.srv?'data-nx-sdone="' + E(String(j.id).replace(/^srv-/,'')) + '"':'data-nx-ldone="' + E(j.id) + '"') + '>' + (Number(j.collect) >0?T('اتسلّم للعميل وحصّل','Delivered — collect'):T('اتسلّم للعميل','Delivered')) + '</button>':'') + '<button type="button" class="dlv-btn nx-dk-x" data-nx-dtx="1" aria-label="' + T('إغلاق التفاصيل','Close details') + '">×</button></div>'
-+ '<div class="nx-dt"><section><h4>' + T('الأصناف','Items') + '</h4>' + (ls.length?'<ul>' + ls.map(function (l) {return '<li><span>' + E(String(l.n||'').slice(0,60)) + '</span><b dir="ltr">× ' + l.q + '</b>' + (l.p!=null?'<bdi dir="ltr">' + M(l.p * l.q) + '</bdi>':'') + '</li>';}).join('') + '</ul>' + gapNote:'<p class="m">' + T('مفيش أصناف متسجّلة على الجهاز لطلب ده.','No items are kept on this device for this order.') + '</p>') + '</section>'
++ '<div class="nx-dt"><section><h4>' + T('الأصناف','Items') + '</h4>' + (ls.length?'<ul>' + ls.map(function (l) {return '<li><span>' + E(String(l.n||'').slice(0,60)) + '</span><b dir="ltr">× ' + l.q + '</b>' + (l.p!=null?'<bdi dir="ltr">' + M(l.p * l.q) + '</bdi>':'') + '</li>';}).join('') + '</ul>':'<p class="m">' + T('مفيش أصناف متسجّلة على الجهاز لطلب ده.','No items are kept on this device for this order.') + '</p>') + '</section>'
 + '<section><h4>' + T('العميل والعنوان','Customer and address') + '</h4><p>' + E(j.customer||'—') + (j.phone?' · <bdi dir="ltr">' + E(j.phone) + '</bdi>':'') + '</p><p>' + E(j.address||T('من غير عنوان','No address')) + '</p><h4>' + T('الحالة والطيار','Status and driver') + '</h4><p>' + stl + (j.driverName?' · ' + E(j.driverName):'') + '</p>'
 + (tm.length?'<p class="m">' + tm.map(function (x) {return x[0] + ' ' + whenTxt(x[1]);}).join(' · ') + '</p>' + timeWarn(j):'') + actsHtml(j,sale) + '</section>'
-+ '<section><h4>' + T('الحساب','The numbers') + '</h4>' + eqHtml(j,sale,1) + creditHtml(j,sale,q) + '</section></div>';
++ '<section><h4>' + T('الحساب','The numbers') + '</h4>' + eqHtml(j,sale,1) + creditHtml(j,sale,q) + '</section>' + (adjHtml(j)?'<section class="nx-adjs">' + adjHtml(j) + '</section>':'') + '</div>';
 }
 function dockPaint() {
 var v=$('novaDlvView'),dk=$('nxDock'),bl=K()?K().blind('drv'):true,vis=!!v&&!v.hidden;
@@ -1987,7 +2135,7 @@ CSSX +=NB + '.dlv-kpis,' + NB + '.nx-kn{display:none!important}'
 + NB + '.dlv-cust small,' + NB + '.dlv-cust span{font-size:14px;color:#3a4654}' + NB + '.dlv-cust b{color:#0b5a29}'
 + NB + '.dlv-link{font-size:15px;color:#0b5a29;font-weight:700}' + NB + '.dlv-hint a{font-size:15px;color:#0b5a29;font-weight:700;text-decoration:underline}'
 + NB + '.dlv-sec-h b{font-size:16px}' + NB + '.dlv-pill{font-size:14px;padding:3px 10px}' + NB + '.dlv-pill.free{background:#dcfce7;color:#0b4f24}' + NB + '.dlv-pill.busy{background:#fff4d6;color:#6b3a00}' + NB + '.dlv-pill.off{background:#e6ebf0;color:#334155}'
-+ NB + '.dlv-drv-meta{font-size:14px;color:#3a4654}' + NB + '.dlv-drv-meta b{font-size:14px}' + NB + '.nx-unsynced{font-size:14px;color:#6b3a00;font-weight:700}' + NB + '.nx-ll{font-size:14px;color:#3a4654}'
++ NB + '.dlv-drv-meta{font-size:14px;color:#3a4654}.dlv-drv-meta .nx-de{display:block;flex:1 0 100%}.dlv-drv-meta .nx-de .nx-dl{display:block;padding-inline-start:8px}.dlv-drv-meta .nx-de small{font:600 13.5px Cairo,sans-serif;color:#33414f}' + NB + '.dlv-drv-meta b{font-size:14px}' + NB + '.nx-unsynced{font-size:14px;color:#6b3a00;font-weight:700}' + NB + '.nx-ll{font-size:14px;color:#3a4654}'
 + NB + '.nx-ld-h{font:700 14px Cairo,sans-serif;color:#3a4654}' + NB + '#nxDlvLoc .nx-ld-h{color:#3a4654}'
 + NB + '.dlv-st{font-size:14px;padding:2px 10px;background:#e6ebf0;color:#334155}' + NB + '.dlv-job[data-st=ready] .dlv-st:not(.late){background:#dcfce7;color:#0b4f24}' + NB + '.dlv-job[data-st=out] .dlv-st:not(.late){background:#dbeafe;color:#1e3a8a}' + NB + '.dlv-st.late{background:#fff4d6;color:#6b3a00}'
 + NB + '.dlv-btn.pri{background:#0a5f2c;border-color:#0a5f2c;color:#fff}' + NB + '.dlv-btn.pri:hover{background:#08501f}'
@@ -2072,7 +2220,7 @@ CSSX +='html body #nxDock .nx-dk-h .nx-dt-do{order:-2}html body #nxDock .nx-dk-h
 CSSX +='html body #novaDlvView .dlv-rail .dlv-drv ul.nx-ll{box-sizing:border-box;height:246px;min-height:246px;max-height:246px;overflow-y:auto;overscroll-behavior:contain;margin:6px 0 0;padding:0 2px}html body #novaDlvView .dlv-rail .nx-ph48{display:block;height:48px;flex:none}html body #novaDlvView .dlv-rail .nx-ll0{color:#2f3b47!important;font-weight:600!important;list-style:none}';
 CSSX +='html body #novaDlvView .dlv-main{overflow-anchor:none}';
 CSSX +='html body #novaDlvView .dlv-main .nx-eqc{display:flex;flex-direction:column;gap:2px;grid-template-columns:none}html body #novaDlvView .nx-eqc dl{flex-direction:row;flex-wrap:wrap;gap:0 14px}html body #novaDlvView .nx-eqc dl>div{display:inline-flex;gap:6px}html body #novaDlvView .nx-eqc dl>div.tot{border-top:0;font-weight:800}html body #novaDlvView .nx-eqc .nx-eqa dd{font-weight:600}html body #novaDlvView .dlv-job-money:has(.nx-zs) b{display:none}html body #novaDlvView .dlv-job-money .nx-zs{font:700 14px Cairo,sans-serif;color:#0b5a29}';
-CSSX +='html body #nxDock{left:auto;right:296px;width:min(640px,calc(100vw - 330px))}html body #nxDock[data-mode=t]{width:min(600px,calc(100vw - 330px))}html body #nxDock[data-mode=t]{max-height:min(66vh,600px);overflow:auto}html body #nxDock[data-mode=t] .nx-dt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 24px;align-items:start}html body #nxDock[data-mode=t] .nx-dt>section:nth-child(1){grid-column:1;grid-row:1}html body #nxDock[data-mode=t] .nx-dt>section:nth-child(2){grid-column:1;grid-row:2}html body #nxDock[data-mode=t] .nx-dt>section:nth-child(3){grid-column:2;grid-row:1/span 2}#nxDock .nx-eqf{display:block}#nxDock .nx-eqf dl{display:block;margin:0}#nxDock .nx-eqf dl>div{display:flex;justify-content:flex-start;align-items:baseline;gap:12px}#nxDock .nx-eqf dt{flex:0 0 auto;min-width:96px}#nxDock .nx-eqf dd{margin:0;flex:0 0 auto}#nxDock .nx-eqf .nx-eqs{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5;margin-top:6px}#nxDrvEd{position:fixed;left:16px;right:296px;bottom:12px;z-index:9500;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;padding:12px 16px;background:#fff;border:1.5px solid #8f9cab;border-radius:14px;box-shadow:0 8px 28px rgba(15,30,50,.28);font:600 15px Cairo,sans-serif;color:#1b2430}#nxDrvEd .nx-fh{flex:1 1 100%;font:800 16px Cairo,sans-serif}#nxDrvEd label{display:flex;flex-direction:column;gap:2px;font:700 14px Cairo,sans-serif;color:#2f3b47}#nxDrvEd input{height:48px;min-width:170px;padding:0 10px;border:1.5px solid #8f9cab;border-radius:10px;font:600 16px Cairo,sans-serif;background:#fff;color:#1b2430}#nxDrvEd .nx-f-why{flex:1 1 100%;margin:0;min-height:22px;font:700 14px/1.5 Cairo,sans-serif;color:#2f3b47}#nxDrvEd .nx-f-why.bad{color:#a11d16}#nxDrvEd .nx-ded-b{display:flex;gap:8px;flex-wrap:wrap}#nxDrvEd .dlv-btn{min-height:48px;padding:0 16px}#nxDrvEd .nx-ded-off{border-color:#a11d16;color:#a11d16;background:#fff}#novaDlvView .nx-dedit{min-height:44px;margin-top:6px;border:1px solid #8f9cab;background:#fff;color:#1b2430;padding:0 14px}#nxDock .nx-da{margin:8px 0 0}#nxDock .nx-da h5{margin:0 0 4px;font:800 14px Cairo,sans-serif;color:#2f3b47}#nxDock .nx-da-b{display:flex;flex-wrap:wrap;gap:8px}#nxDock .nx-da .dlv-btn{min-height:44px;height:44px;flex:1 1 auto;border:1px solid #8f9cab;background:#fff;color:#1b2430;padding:0 14px}#nxDock .nx-cr{margin:8px 0 0;padding:8px 10px;border:1px solid #d3dae2;border-radius:8px;background:#f7f9fb}#nxDock .nx-cr h5{margin:0 0 4px;font:800 14px Cairo,sans-serif;color:#2f3b47}#nxDock .nx-cr dl{margin:0}#nxDock .nx-cr dl>div{display:flex;justify-content:flex-start;gap:12px;font:600 14px/1.6 Cairo,sans-serif}#nxDock .nx-cr dt{flex:0 0 auto;min-width:112px;color:#33414f}#nxDock .nx-cr dd{margin:0;color:#1b2430}#nxDock .nx-cr .nx-nr{color:#8a4b00;font-weight:700}#nxDock .nx-cr .bad{color:#a11d16;font-weight:800}#nxDock .nx-dt-warn{margin:8px 0 0;padding:6px 10px;border:1px solid #b9801a;border-radius:8px;background:#fff8e6;color:#6b4300;font:700 13px/1.55 Cairo,sans-serif}html body #nxDock .nx-dc{grid-template-columns:200px auto}html body #nxDock .nx-dc-why{grid-column:1/-1;grid-row:2;min-height:24px}html body #nxDock .nx-dc-rest{grid-row:3}'
+CSSX +='html body #nxDock{left:auto;right:296px;width:min(640px,calc(100vw - 330px))}html body #nxDock[data-mode=t]{width:min(600px,calc(100vw - 330px))}html body #nxDock[data-mode=t]{max-height:min(66vh,600px);overflow:auto}html body #nxDock[data-mode=t] .nx-dt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 24px;align-items:start}html body #nxDock[data-mode=t] .nx-dt>section:nth-child(1){grid-column:1;grid-row:1}html body #nxDock[data-mode=t] .nx-dt>section:nth-child(2){grid-column:1;grid-row:2}html body #nxDock[data-mode=t] .nx-dt>section:nth-child(3){grid-column:2;grid-row:1/span 2}#nxDock .nx-eqf{display:block}#nxDock .nx-eqf dl{display:block;margin:0}#nxDock .nx-eqf dl+dl{margin-top:6px;padding-top:6px;border-top:1px solid #d3dae2}#nxDock .nx-eqf dl>div{display:flex;justify-content:flex-start;align-items:baseline;gap:12px}#nxDock .nx-eqf dt{flex:0 0 auto;min-width:96px}#nxDock .nx-eqf dd{margin:0;flex:0 0 auto}#nxDock .nx-eqf .nx-eqs{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5;margin-top:6px}#nxDrvEd{position:fixed;left:16px;right:296px;bottom:12px;z-index:9500;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;padding:12px 16px;background:#fff;border:1.5px solid #8f9cab;border-radius:14px;box-shadow:0 8px 28px rgba(15,30,50,.28);font:600 15px Cairo,sans-serif;color:#1b2430}#nxDrvEd .nx-fh{flex:1 1 100%;font:800 16px Cairo,sans-serif}#nxDrvEd label{display:flex;flex-direction:column;gap:2px;font:700 14px Cairo,sans-serif;color:#2f3b47}#nxDrvEd input{height:48px;min-width:170px;padding:0 10px;border:1.5px solid #8f9cab;border-radius:10px;font:600 16px Cairo,sans-serif;background:#fff;color:#1b2430}#nxDrvEd .nx-f-why{flex:1 1 100%;margin:0;min-height:22px;font:700 14px/1.5 Cairo,sans-serif;color:#2f3b47}#nxDrvEd .nx-f-why.bad{color:#a11d16}#nxDrvEd .nx-ded-b{display:flex;gap:8px;flex-wrap:wrap}#nxDrvEd .dlv-btn{min-height:48px;padding:0 16px}#nxDrvEd .nx-ded-off{border-color:#a11d16;color:#a11d16;background:#fff}#novaDlvView .nx-dedit{min-height:44px;margin-top:6px;border:1px solid #8f9cab;background:#fff;color:#1b2430;padding:0 14px}#nxDock .nx-da{margin:8px 0 0}#nxDock .nx-da h5{margin:0 0 4px;font:800 14px Cairo,sans-serif;color:#2f3b47}#nxDock .nx-da-b{display:flex;flex-wrap:wrap;gap:8px}#nxDock .nx-da .dlv-btn{min-height:44px;height:44px;flex:1 1 auto;border:1px solid #8f9cab;background:#fff;color:#1b2430;padding:0 14px}#nxDock .nx-cr{margin:8px 0 0;padding:8px 10px;border:1px solid #d3dae2;border-radius:8px;background:#f7f9fb}#nxDock .nx-cr h5{margin:0 0 4px;font:800 14px Cairo,sans-serif;color:#2f3b47}#nxDock .nx-cr dl{margin:0}#nxDock .nx-cr dl>div{display:flex;justify-content:flex-start;gap:12px;font:600 14px/1.6 Cairo,sans-serif}#nxDock .nx-cr dt{flex:0 0 auto;min-width:112px;color:#33414f}#nxDock .nx-cr dd{margin:0;color:#1b2430}#nxDock .nx-cr .nx-nr{color:#8a4b00;font-weight:700}#nxDock .nx-cr .bad{color:#a11d16;font-weight:800}#nxDock .nx-dt-warn{margin:8px 0 0;padding:6px 10px;border:1px solid #b9801a;border-radius:8px;background:#fff8e6;color:#6b4300;font:700 13px/1.55 Cairo,sans-serif}html body #nxDock .nx-dc{grid-template-columns:200px auto}html body #nxDock .nx-dc-why{grid-column:1/-1;grid-row:2;min-height:24px}html body #nxDock .nx-dc-rest{grid-row:3}'
 + 'html body #novaDlvView .dlv-form[data-dlv-form=driver],html body #novaDlvView .dlv-form[data-dlv-form=settle],html body #novaDlvView .dlv-form.nx-coll{left:auto;right:296px;width:min(640px,calc(100vw - 330px))}html body #novaDlvView .nx-f-why{order:3;flex:1 1 100%;min-height:24px}html body #novaDlvView .dlv-form .nx-fg{flex:1 1 44%;max-width:none}html body #novaDlvView .dlv-form .nx-fg{order:1}html body #novaDlvView .dlv-form .nx-f-why,html body #novaDlvView .dlv-form .nx-coll-err{order:2}html body #novaDlvView .dlv-form .dlv-row{order:3}'
 + '@media (max-width:800px){html body #nxDock,html body #novaDlvView .dlv-form[data-dlv-form=driver],html body #novaDlvView .dlv-form[data-dlv-form=settle],html body #novaDlvView .dlv-form.nx-coll{left:8px;right:8px;width:auto}}';
 CSSX +='html body #novaDlvView .nx-ll li .nx-lu{margin-inline-start:auto;flex:none;align-self:center;min-height:48px;height:48px;padding:0 14px;border:1.5px solid #0a4467!important;background:#fff!important;color:#0a4467!important;border-radius:12px;font:800 15px Cairo,sans-serif}html body #novaDlvView .nx-ll li .nx-lr{margin-inline-start:auto;color:#5b6672;font:600 13px Cairo,sans-serif}html body #novaDlvView .nx-ll li{padding:2px 0 6px;border-bottom:1px solid #e3e8ee}';
