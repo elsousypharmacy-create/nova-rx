@@ -2722,3 +2722,19 @@ Owner: this Claude session (implementer; design owner = Nova; R157 judged 8.8, t
 9. Order-collection lock ask from the first press verified; PIN / password never stored (typed-values store skips them; approval dialog empties after Escape).
 Tests: local + live probes at 1366×768 and 1920×959; `tests/unit/artifact-dl158r1218.check.mjs`. NOT measured: real production server, dark theme, widths between 1366–1920, touch.
 Next: Nova's independent verdict on dl158r1218; owner decision on publishing the backend Worker.
+
+## OWNER-R159 — Delivery «الكاشير المستعجل» 1 of 4, all the remaining flaws at once (preview only; stamp dl159r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R158 judged 8.9, target 9). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.dl159r1218.js` (same preview link; no merge; pharmacy link untouched; backend stays undeployed by owner decision).
+
+1. Zero motion: root causes found by sampling every frame — locked cards were 120px vs open 184px (64px per card on every lock/unlock/restore), the delivered local copy of a SERVER order became a second card on top (+192px), the bottom panel changed the list height, the page redraw showed a half-built list for one frame. Fixed: locked = open height, one card per order (in-place «اتسلّم محليًا» + in-place undo, cancel hidden), constant bottom room, hard 64px strip, `dlvSync` decorates a redraw in the same frame, the pinned card survives a lock.
+2. Order-collection confirm moved next to the amount (grid columns 200px | auto | 1fr).
+3. Reversed original is struck + «اتراجع عنه» (local ledger and the server history).
+4. Locked search works (name / order number; matched cards show the name; every other detail and action waits for approval) — reading of Nova's text, R64's «no names while locked» still holds for non-matched cards.
+5. Details panel: primary «اتسلّم للعميل / وحصّل» for out orders (same approval rules; hands over to the collection panel or closes once delivered); panel height unchanged.
+6. False red: the door amount mirrored as a register cash tender (paid == door == total) is the same money seen once; real differences still red.
+7. Approver name never prefilled (generic names still rejected).
+8. `actTouch` throttle 2 s → 120 ms and `input` counts as activity: the countdown is 10:00 at once.
+9. Driver PIN is a password field with an optional «إظهار», never stored.
+Tests: local + live probes at 1366×768 and 1920×959 (`tests/unit/artifact-dl159r1218.check.mjs`). NOT measured: real production server, dark theme, widths between 1366–1920, touch, comprehensive suites.
+Next: Nova's independent verdict on dl159r1218.

@@ -1791,11 +1791,13 @@
   function pinMask(v) {
     var pi = v.querySelector('[data-dlv-form=driver] [name=pin]'); if (!pi) return;
     if (!pi.hasAttribute('data-nx-pm')) { pi.setAttribute('data-nx-pm', '1'); pi.type = 'password'; pi.setAttribute('autocomplete', 'new-password'); pi.setAttribute('data-lpignore', 'true'); }
-    if (!pi.nextElementSibling || !pi.nextElementSibling.hasAttribute('data-nx-pinshow')) pi.insertAdjacentHTML('afterend', '<button type="button" class="dlv-btn nx-pinshow" data-nx-pinshow="1" aria-pressed="false" aria-label="' + E(T('إظهار الرقم السري', 'Show the code')) + '">' + T('إظهار', 'Show') + '</button>');
+    var par = pi.parentElement; if (!par || !par.classList.contains('nx-fg')) return; /* the field group is built first; the toggle lives INSIDE it, over the field's left end (no extra row, nothing moves) */
+    [].forEach.call(v.querySelectorAll('[data-nx-pinshow]'), function (b) { if (b.parentElement !== par) b.remove(); });
+    if (!par.querySelector('[data-nx-pinshow]')) pi.insertAdjacentHTML('afterend', '<button type="button" class="dlv-btn nx-pinshow" data-nx-pinshow="1" aria-pressed="false" aria-label="' + E(T('إظهار الرقم السري', 'Show the code')) + '">' + T('إظهار', 'Show') + '</button>');
   }
   d.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-nx-pinshow]') : null; if (!b) return; var pi = b.previousElementSibling; if (!pi || pi.name !== 'pin') return; var on = pi.type === 'password'; pi.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? T('إخفاء', 'Hide') : T('إظهار', 'Show'); try { pi.focus(); } catch (e2) { /* kept */ } }, true);
   function formsPaint(v) {
-    pinMask(v); var fs = v.querySelectorAll(FSEL); [].forEach.call(fs, function (f) { fpaint(f, false); });
+    var fs = v.querySelectorAll(FSEL); [].forEach.call(fs, function (f) { fpaint(f, false); }); pinMask(v);
     if (PENDF) { var still = [].some.call(fs, function (f) { return fkey(f) === PENDF.key; }); if (!still && Date.now() - PENDF.at > 600) { delete FV[PENDF.key]; PENDF = null; } else if (Date.now() - PENDF.at > 30000) PENDF = null; }
   }
   d.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('[data-dlv-filter],[data-dlv-act=reload]')) { PIN = null; sched(); } }, true);
@@ -1975,6 +1977,7 @@
   var HB = 'html body #novaDlvView ', HD = 'html body #nxDock ';
   /* R159 4: while locked the search still reads (name / order number); the matched cards show their customer name — every other detail and every action still waits for the approval */
   CSSX += 'html body #novaDlvView .dlv-job[data-nx-ldel] [data-dlv-act=cancel]{display:none!important}';
+  CSSX += 'html body #novaDlvView .nx-fg:has(>.nx-pinshow){position:relative}html body #novaDlvView .nx-fg>.nx-pinshow{position:absolute;top:2px;left:2px;height:44px!important;min-height:44px!important;min-width:64px;padding:0 12px;font:700 14px Cairo,sans-serif;z-index:1}html body #novaDlvView .nx-fg:has(>.nx-pinshow) input[name=pin]{padding-left:84px}';
   CSSX += 'html body #novaDlvView.nx-dlv-blind.nx-sq-on .dlv-job-top>b{display:inline!important}html body #novaDlvView.nx-dlv-blind.nx-sq-on .dlv-job-top::before{content:none!important}';
   CSSX += '@media (min-width:1101px){html body #novaDlvView:not(.nx-dlv-blind) .dlv-main .dlv-job{grid-template-columns:minmax(0,1.2fr) minmax(340px,520px) 350px}}@media (min-width:1101px) and (max-width:1500px){html body #novaDlvView:not(.nx-dlv-blind) .dlv-main .dlv-job{grid-template-columns:minmax(0,1fr) minmax(290px,330px) 312px;column-gap:12px}html body #novaDlvView:not(.nx-dlv-blind) .dlv-job-acts{gap:6px}}'
     + HB + '.dlv-job-acts .nx-det{margin:0;height:48px;flex:none;order:9}' + HB + '.dlv-job-acts{justify-content:flex-start;gap:8px}'
