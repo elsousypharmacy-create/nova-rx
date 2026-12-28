@@ -1263,8 +1263,6 @@ var H=v.clientHeight,win=H + vr.top + (window.pageYOffset||0) >innerHeight + 4,g
 if (b.classList.contains('nx-end-off')) b.classList.remove('nx-end-off');
 if (!b.classList.contains('nx-end-fixed')) b.classList.add('nx-end-fixed');
 if (b.style.top) b.style.top='';
-var chip=$('#nxScopeChip'),st=$('#nxBuild');
-if (chip&&st&&chip.getClientRects().length) {var sl=Math.round(chip.getBoundingClientRect().right + 18) + 'px';if (st.style.left!==sl) st.style.setProperty('left',sl,'important');}
 if (fix!==v.classList.contains('nx-vfix')) v.classList.toggle('nx-vfix',fix);
 var rfa=null,mha=null;try {rfa=railFill(v,b,rfk);} catch (e) {} try {mha=moreHint(v,b);} catch (e) {}
 if (fix) spreadGaps(v,p,goal,b);
