@@ -2917,3 +2917,19 @@ Owner: Claude session (implementer; Nova judges). All in lazy `app/607-competito
 7. Details dialog: `dockBalance()` measures the two columns and puts the movable blocks (credit account, adjustments log, actions) at the end of the shorter column (all 8 assignments tried) — cash / credit / delivered / cancelled / waiting orders: column gap 11–87 px at 1366 and 11–64 px at 1920 (was up to 214 px).
 Tests: probes `_dlA173` (1, 2 + mouse click), `_dlC173` (3), `_dlL173` (4), `_dlP173` (5), `_dlF172` (6), `_dlJ173` (7); regression `_dlA172/_dlT172/_dlC172/_dlE172/_dlD171/_dlY171/_dlR171/_dlO170/_dlW170` — only the known probe artefacts.
 NOT tested: the real server, dark theme, widths between 1366–1920, touch, screen-reader speech, real printing / WhatsApp, very long Arabic addresses beyond 3 lines, a window taller than the screen minus 72 px (it scrolls inside).
+
+## OWNER-R174 — delivery, competitor round 7 (11 items after Nova's judgement of dl173 = all 7 R173 items passed) (stamp dl174r1218, preview only, branch `claude/amazing-babbage-9yfcu3`)
+Owner: Claude session (implementer; Nova judges). All logic in lazy `app/607-competitor.js` (+ stamp in 605). No merge, no pharmacy link, no backend deploy. Postponed decisions (name/PIN approval, customer with no credit limit) untouched.
+1. «يتحصّل» counters: `exposure()` returns the number of orders that really have a collection; chips/KPI/summary say «يتحصّل 115.00 من 3 طلبات»; the line sits under the chip name so the count badge never leaves the chip.
+2. Driver panel lists every open order of the driver (collection first; zero-collection ones «طلب #N · مدفوع — بلا تحصيل»; «+ N طلبات تانية» past 6).
+3. «ابدأ التجهيز» removed from `waiting` («جاهز») cards.
+4. Delivered card with money taken at the door: «اتحصّل عند الباب X» (never «مفيش تحصيل»).
+5. Placeholder flip NOT reproduced (real approval flow, 3 sale↔delivery round trips): hardened — `sbApply` reads the same `nx-dlv-blind` flag as the cards and a MutationObserver re-applies on class/hidden changes.
+6. Lock: ONE message + ONE unlock button (head pill, rail box hidden), locked cards 67 px in an auto-fill grid.
+7. One denominator: the list header has none; search counter «N طلب من <الكل>».
+8. Timeline: a real time or «—» everywhere (card = dialog); the «0 د» step is gone.
+9. «النهارده» chip renamed «اتعمل النهارده»; driver lines «اتسلّم النهارده».
+10. Empty filter: title + one line + buttons «اعرض المفتوحة (n)» / «اعرض الكل (n)».
+11. Sale summary: «أصناف X + رسم توصيل Y» under the total while delivery is on and a fee is set.
+Tests: probes `_dlA174` (1–9), `_dlB174` (chip fit), `_dlM174` (10), `_dlS174` (11) at 1366 and 1920; regression `_dlA173/_dlC173/_dlJ173/_dlP173/_dlF172/_dlD171/_dlT172/_dlC172` pass; `tests/unit/artifact-dl174r1218.check.mjs` ALL PASS; size ratchet PASS.
+NOT tested: the real server, dark theme, widths between 1366–1920, touch, screen-reader speech, real printing / WhatsApp, item 5 on the live pharmacy data (not reproduced locally).
