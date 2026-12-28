@@ -2768,3 +2768,4 @@ Owner: this Claude session (implementer; design owner = Nova; R160 judged 8.6 �
 7. Stamp strip: `box-sizing:border-box;padding-bottom:56px` moved into the EAGER `597-delivery.css` (the lazy file's rule was missing at the first paint).
 Tests: `tests/unit/artifact-dl161r1218.check.mjs`, backend-dlv, ux412, size ratchet PASS. NOT measured: real production server, dark theme, widths between 1366–1920, touch, comprehensive suites.
 Next: Nova's independent verdict on dl161r1218.
+Addendum R161 (final build): the live 11 s probe caught one intermittent Enter failure on «التفاصيل» after Escape — a mouse press on a button that already had the ring fired no focusin, so the focus keeper had been cleared by pointerdown; fixed with a click-capture that takes the focused button again (`artifact-dl161r1218.check.mjs` marker R161 3b); re-verified 3 rounds × 12.5 s, 0 focus loss.

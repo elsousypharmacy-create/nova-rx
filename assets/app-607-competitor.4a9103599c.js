@@ -1736,6 +1736,7 @@ return null;
 }
 d.addEventListener('focusin',function (e) {var t=e.target,v=$('novaDlvView');FKP=null;if (!t||!t.closest||!v||!v.contains(t)||t===v) return;if (t.tagName==='BUTTON'||t.classList.contains('dlv-job')) FKP={sig:fkSig(t),el:t};},true);
 d.addEventListener('pointerdown',function () {FKP=null;},true);
+d.addEventListener('click',function () {var t=d.activeElement,v=$('novaDlvView');if (t&&t.tagName==='BUTTON'&&v&&v.contains(t)) FKP={sig:fkSig(t),el:t};},true);
 d.addEventListener('focusout',function (e) {var t=e.target;setTimeout(function () {if (FKP&&FKP.el===t&&t.isConnected&&d.activeElement!==t) FKP=null;},0);},true);
 PASSES.push(DLVP[DLVP.length]=function () {
 var v=$('novaDlvView');if (!FKP||!v||v.hidden||FKP.el.isConnected||$('novaSaleApproval')) return;
