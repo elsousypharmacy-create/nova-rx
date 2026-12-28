@@ -30,3 +30,30 @@ test('the details code uses that formula, the customer resolver and the red no-l
   assert.ok(src.includes('الحد مش متسجّل — الآجل الجديد مقفول لحد ما يتسجّل أو اعتماد استثناء متسجّل'));
   assert.ok(src.includes('customerId: sj.customerId'), 'a server order carries its customer id');
 });
+
+// R167 2 + 4: cancelling an order reverses its credit (balance / available come back), the undo of the cancel charges it again ONCE,
+// a partial return cuts the credit and the undo puts it back; a zero / no limit with a debt is a stated over-limit state.
+test('cancel reverses the credit, its undo re-charges once (idempotent id), numbers return exactly', () => {
+  const L = createCreditLedger(mem(), 'k'); L.setLimit('c1', 500); L.charge({ id: 'sale-140', customerId: 'c1', amount: 20, override: true });
+  assert.deepEqual(avail(L, 'c1'), { lim: 500, bal: 20, avail: 480 });
+  const mv = L.statement('c1').filter((m) => m.type === 'charge' && !m.reversed)[0]; L.reverse(mv.id, 'إلغاء');
+  assert.deepEqual(avail(L, 'c1'), { lim: 500, bal: 0, avail: 500 });
+  L.charge({ id: 'rc-AJ-1-0', customerId: 'c1', amount: 20, override: true, due: mv.due, at: mv.at }); L.charge({ id: 'rc-AJ-1-0', customerId: 'c1', amount: 20, override: true });
+  assert.deepEqual(avail(L, 'c1'), { lim: 500, bal: 20, avail: 480 }, 'same id twice = charged once');
+});
+test('a return takes its value from the credit: reverse + re-charge the rest; the undo restores 40 exactly', () => {
+  const L = createCreditLedger(mem(), 'k'); L.setLimit('c2', 100); L.charge({ id: 'sale-141', customerId: 'c2', amount: 40, override: true });
+  const mv = L.statement('c2').filter((m) => m.type === 'charge' && !m.reversed)[0]; L.reverse(mv.id, 'مرتجع'); L.charge({ id: 'rr-1', customerId: 'c2', amount: 25, override: true, due: mv.due, at: mv.at });
+  assert.deepEqual(avail(L, 'c2'), { lim: 100, bal: 25, avail: 75 });
+  L.reverse('ch-rr-1', 'تراجع'); L.charge({ id: 'ru-1', customerId: 'c2', amount: 40, override: true, due: mv.due, at: mv.at });
+  assert.deepEqual(avail(L, 'c2'), { lim: 100, bal: 40, avail: 60 });
+});
+test('zero / no limit with a debt is over the limit (available < 0) and the details code states it', () => {
+  const L = createCreditLedger(mem(), 'k'); L.setLimit('c3', 0); L.openingBalance('c3', 20); L.openingBalance('c4', 9);
+  assert.deepEqual(avail(L, 'c3'), { lim: 0, bal: 20, avail: -20 }); assert.deepEqual(avail(L, 'c4'), { lim: null, bal: 9, avail: -9 });
+  assert.ok(src.includes('c.avail < -0.004') && src.includes('data-nx-over="1"') && src.includes('فوق الحد بـ'));
+});
+test('a paid-order fee edit closes in the same moment: the mirrored cash tender is the door amount, not extra money', () => {
+  assert.ok(src.includes('j.mirror && paid + credit <= total + 0.005') && src.includes('if (q.dup > 0 && !t.mirror) t.mirror = 1;'));
+  assert.ok(src.includes('الأرقام ما قفلتش بعد التعديل'), 'an unbalanced result saves nothing');
+});
