@@ -34,7 +34,7 @@
         + '<input id="novaSaUser" autocomplete="off" maxlength="120" value="' + esc(opts.prefill || '') + '" style="' + inp + '">'
         + (hasAcc ? '<label for="novaSaPw" style="' + lbl + '">' + T('كلمة السر', 'Password') + '</label><input id="novaSaPw" type="password" autocomplete="off" style="' + inp + '">' : '')
         + (strict ? '<label for="novaSaWhy" style="' + lbl + '">' + T('سبب التجاوز (لازم يتكتب)', 'Reason for going over (required)') + '</label><input id="novaSaWhy" autocomplete="off" maxlength="120" style="' + inp + '">' : '')
-        + '<div data-sa-err role="alert" style="color:#ff9b9b;font-size:13px;min-height:18px;margin:6px 0"></div>'
+        + '<div data-sa-err role="alert" style="color:#ff9b9b;font-size:13px;line-height:1.6;height:48px;overflow:hidden;margin:6px 0"></div>'
         + '<div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary" data-sa-ok style="flex:1;min-height:40px">' + T('موافقة', 'Approve') + '</button>'
         + '<button type="button" class="btn btn-secondary" data-sa-cancel style="min-height:40px">' + T('إلغاء', 'Cancel') + '</button></div></form>';
       document.body.appendChild(ov);

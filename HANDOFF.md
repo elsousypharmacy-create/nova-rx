@@ -2754,3 +2754,17 @@ Owner: this Claude session (implementer; design owner = Nova; R159 judged 8.9, t
 9. Rejected approver name → focus + select; PIN toggle never overlaps the digits; 56 px stamp strip (panels lifted 62 px); «مدفوع · نقدي».
 Tests: `tests/unit/artifact-dl160r1218.check.mjs`, backend-dlv, ux412, size ratchet PASS. NOT measured: real production server, dark theme, widths between 1366–1920, touch, comprehensive suites.
 Next: Nova's independent verdict on dl160r1218.
+
+## OWNER-R161 — Delivery «الكاشير المستعجل» 1 of 4, round 2 (preview only; stamp dl161r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R160 judged 8.6 — speed 8.7, correctness 8.0, zero motion 9.3; target 9). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.dl161r1218.js` (same preview link; no merge; pharmacy link untouched; backend stays undeployed by owner decision).
+
+1. Stale collection amount: Escape (and the real × / Cancel) drops the typed amount (the `change` event fired on removal had re-stored it — `__nxDrop`); re-open = exact due amount, selected; a form opened or restored after a lock selects its amount (first digit replaces it).
+2. PIN toggle: the 10 s page redraw rebuilt the form and wiped the code (not the toggle itself) → the code (and shown/hidden state) is kept in MEMORY only (never in storage) while the form is open; cleared on close / Escape / lock; the toggle never overlaps the digits.
+3. Enter/Space «dead»: the redraw replaced the focused button (focus fell to body) → focus keeper puts the keyboard back on the equivalent button (`fkFind`); details Escape now returns to the «التفاصيل» button (was the card); the press on a PDSEL button focuses it first so a dialog gives focus back to it.
+4. Approval dialog: error line has a fixed 48 px box → 0 px shift of buttons/field.
+5. Approval body: no longer repeats the scope title (one line «اعتماد العهدة والتحصيل … بيفتح التوصيل لوحده 10 دقايق»); other scopes get a generic line without the label.
+6. Travel: details/collection panels float under (or over) the pressed card, driver forms level with the rail button; close / primary action / confirm sit at the end nearest the press; max opener→confirm/close 393 px (1920 and 1366).
+7. Stamp strip: `box-sizing:border-box;padding-bottom:56px` moved into the EAGER `597-delivery.css` (the lazy file's rule was missing at the first paint).
+Tests: `tests/unit/artifact-dl161r1218.check.mjs`, backend-dlv, ux412, size ratchet PASS. NOT measured: real production server, dark theme, widths between 1366–1920, touch, comprehensive suites.
+Next: Nova's independent verdict on dl161r1218.

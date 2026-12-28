@@ -836,14 +836,14 @@
   var COLL = [['cash', 'نقدي', 'Cash'], ['instapay', 'إنستاباي', 'InstaPay'], ['wallet', 'محفظة كاش', 'Cash wallet'], ['bank', 'تحويل بنكي', 'Bank transfer']];
   function collLabel(m) { for (var i = 0; i < COLL.length; i++) if (COLL[i][0] === m) return T(COLL[i][1], COLL[i][2]); return m; }
   var CS = null; /* the open collection form survives the delivery page's own 10-second redraw */
-  function collForm(btn) {
+  function collForm(btn, redraw) {
     var card = btn.closest('.dlv-drv'); if (!card || card.querySelector('.nx-coll')) return;
     var drv = btn.getAttribute('data-driver'), nm = (card.querySelector('.dlv-drv-top b') || {}).textContent || '';
     var hold = 0; if (String(drv).indexOf('LD-') === 0) hold = w.__nxLdCustody(drv); else try { var bd = w.novaDelivery.board(); (bd.drivers || []).forEach(function (x) { if (String(x.id) === String(drv)) hold = (x.custody && x.custody.outstanding || 0) / 100; }); } catch (e) {}
     var f = d.createElement('form'); f.className = 'dlv-form nx-coll'; f.setAttribute('novalidate', '');
     f.innerHTML = '<input name="amount" inputmode="decimal" dir="ltr" autocomplete="off" value="' + (hold ? M(hold) : '') + '" aria-label="' + T('المبلغ المحصّل', 'Amount collected') + '"><select name="method" aria-label="' + T('طريقة الدفع', 'Payment method') + '">'
       + COLL.map(function (c) { return '<option value="' + c[0] + '">' + T(c[1], c[2]) + '</option>'; }).join('') + '</select><p class="nx-coll-err" role="alert"></p><div class="dlv-row"><button type="submit" class="dlv-btn pri">' + T('سجّل التحصيل', 'Record collection') + '</button><button type="button" class="dlv-btn" data-nx-coll-x="1">' + T('إلغاء', 'Cancel') + '</button></div>';
-    f.setAttribute('data-nx-hold', hold ? String(hold) : ''); f.setAttribute('data-driver', drv); btn.insertAdjacentElement('afterend', f); /* the button stays: the card never changes height, the form is the fixed panel */
+    f.__nxFresh = redraw ? 0 : 1; f.setAttribute('data-nx-hold', hold ? String(hold) : ''); f.setAttribute('data-driver', drv); btn.insertAdjacentElement('afterend', f); /* the button stays: the card never changes height, the form is the fixed panel */
     f.querySelector('[data-nx-coll-x]').addEventListener('click', function () { CS = null; f.remove(); });
     CS = { drv: drv, amount: f.querySelector('[name=amount]').value, method: 'cash' };
     f.addEventListener('input', function () { if (CS) CS.amount = f.querySelector('[name=amount]').value; }); f.addEventListener('change', function () { if (CS) CS.method = f.querySelector('[name=method]').value; });
@@ -877,7 +877,7 @@
   /* R156: the page redraws itself every 10 s; the decoration (cards' numbers, the open collection panel) is put back in the SAME microtask, before the browser paints, so nothing blinks for a frame */
   var moBusy = false, mo = typeof MutationObserver === 'function' ? new MutationObserver(function () { if (moBusy) return; moBusy = true; try { pass(); } catch (e) { /* never break the screen */ } moBusy = false; }) : null;
   PASSES.push(DLVP[DLVP.length] = function () { var v = $('novaDlvView'); if (mo && v && !v.__nxMo) { v.__nxMo = 1; mo.observe(v, { childList: true }); } });
-  PASSES.push(DLVP[DLVP.length] = function () { var v = $('novaDlvView'); if (!CS || !v || v.hidden || v.querySelector('.nx-coll')) return; var b = v.querySelector('[data-nx-coll][data-driver="' + CS.drv + '"]'); if (!b) return; var cs = CS; collForm(b); CS = cs; var f = v.querySelector('.nx-coll'); if (f) { f.querySelector('[name=amount]').value = cs.amount; f.querySelector('[name=method]').value = cs.method; } });
+  PASSES.push(DLVP[DLVP.length] = function () { var v = $('novaDlvView'); if (!CS || !v || v.hidden || v.querySelector('.nx-coll')) return; var b = v.querySelector('[data-nx-coll][data-driver="' + CS.drv + '"]'); if (!b) return; var cs = CS; collForm(b, 1); CS = cs; var f = v.querySelector('.nx-coll'); if (f) { f.querySelector('[name=amount]').value = cs.amount; f.querySelector('[name=method]').value = cs.method; } });
   (function watchDlv() { var t = 0, iv = setInterval(function () { var v = $('novaDlvView'); if (v) { new MutationObserver(function () { sched(); }).observe(v, { childList: true, subtree: true }); clearInterval(iv); } if (++t > 120) clearInterval(iv); }, 1000); })();
   CSSX += '#novaDlvView .nx-coll{display:flex;flex-direction:column;gap:6px;margin-top:8px}#novaDlvView .nx-coll input,#novaDlvView .nx-coll select{min-height:40px;border:1px solid #d1d1d6;border-radius:10px;padding:0 10px;font:600 15px Cairo,sans-serif}#novaDlvView .nx-coll-err{margin:0;min-height:0;color:#b3261e;font:600 13px Cairo,sans-serif}#novaDlvView .nx-coll-err:empty{display:none}';
 
@@ -1592,7 +1592,7 @@
   ['pointerdown', 'keydown', 'input', 'wheel'].forEach(function (t) { w.addEventListener(t, actTouch, { capture: true, passive: true }); }); /* «input» too: a key that arrives as inserted text (IME, an Arabic layout, paste) counts as activity */
   /* R158: the session / undo buttons act on the PRESS: the page redraws itself every 10 s and a press that straddles a redraw lost its click (the «dead first press» on قفل) */
   var PDSEL = '[data-nx-lock],[data-nx-renew155],[data-nx-unlock155],[data-nx-u155],[data-nx-lockgo],[data-nx-lockno],[data-dlv-act=reload]', PDT = 0, PDB = null;
-  w.addEventListener('pointerdown', function (e) { if (!e.isTrusted || e.button > 0) return; var b = e.target && e.target.closest && e.target.closest(PDSEL); if (!b || b.disabled) return; PDT = Date.now(); PDB = b; b.click(); }, true);
+  w.addEventListener('pointerdown', function (e) { if (!e.isTrusted || e.button > 0) return; var b = e.target && e.target.closest && e.target.closest(PDSEL); if (!b || b.disabled) return; PDT = Date.now(); PDB = b; try { b.focus({ preventScroll: true }); } catch (e) { /* kept */ } b.click(); /* R161 3: the press focuses the button first, so a dialog it opens gives the keyboard back to THIS button on Escape */ }, true);
   w.addEventListener('click', function (e) { if (e.isTrusted && e.detail > 0 && PDB && Date.now() - PDT < 2500 && e.target && e.target.closest && e.target.closest(PDSEL)) { PDB = null; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   var CARDDN = 0; /* R160 3: a locked card asks for the approval on the PRESS (like the other targets) — the page redraws its cards every 10 s and a press that straddles a redraw never became a click */
   w.addEventListener('pointerdown', function (e) {
@@ -1694,7 +1694,7 @@
     var mode = DC ? 'c' : DT ? 't' : '', id = DC ? DC.id : DT ? DT.id : '', key = mode + id, sf = sideForm(v);
     if (mode && sf) { closeSide(v); sf = null; }
     if (!mode && sf) { d.documentElement.style.setProperty('--nxdk', Math.ceil(sf.getBoundingClientRect().height) + 'px'); v.classList.add('nx-dock-on'); }
-    if (!mode) { if (dk) dk.remove(); askPaint(); if (v && !sf) v.classList.remove('nx-dock-on'); if (dockWas) { var o = ORG; dockWas = ''; if (o && vis) setTimeout(function () { var el = o.t === 'c' ? ($('novaDlvView') && $('novaDlvView').querySelector('[data-nx-ldone="' + o.k + '"],[data-nx-sdone="' + String(o.k).replace(/^srv-/, '') + '"]')) : cardOf(o.k); el = el || cardOf(o.k); if (el && (!d.activeElement || d.activeElement === d.body || d.activeElement.closest('#nxDock') === null)) { try { el.focus({ preventScroll: true }); } catch (e) { /* kept */ } } }, 50); } return; }
+    if (!mode) { if (dk) dk.remove(); askPaint(); if (v && !sf) v.classList.remove('nx-dock-on'); if (dockWas) { var o = ORG; dockWas = ''; if (o && vis) setTimeout(function () { var el = o.t === 'c' ? ($('novaDlvView') && $('novaDlvView').querySelector('[data-nx-ldone="' + o.k + '"],[data-nx-sdone="' + String(o.k).replace(/^srv-/, '') + '"]')) : (function () { var cd = cardOf(o.k); return cd && (cd.querySelector('[data-nx-det]') || cd); })(); el = el || cardOf(o.k); if (el && (!d.activeElement || d.activeElement === d.body || d.activeElement.closest('#nxDock') === null)) { try { el.focus({ preventScroll: true }); } catch (e) { /* kept */ } } }, 50); } return; }
     var j = mode === 't' && DT.j ? DT.j : jobById(id); if (!j) return;
     if (!dk) { dk = d.createElement('div'); dk.id = 'nxDock'; dk.setAttribute('role', 'dialog'); dk.setAttribute('aria-modal', 'false'); dk.setAttribute('aria-labelledby', 'nxDkT'); dk.dir = en() ? 'ltr' : 'rtl'; d.body.appendChild(dk); }
     var key2 = key + (mode === 't' ? '|' + j.status + '|' + r2(j.collect) : '');
@@ -1702,6 +1702,7 @@
       dk.__k = key2; dockWas = key; LOCKASK = false; dk.setAttribute('data-mode', mode);
       if (mode === 'c') { delete DRF[DC.id]; /* R160 4: a re-opened collection always starts from the exact due amount, filled and selected — a stale typed value (even a red one) never comes back; only a lock keeps it (the saved panel) */ dk.innerHTML = '<div class="nx-dk-h"><b id="nxDkT">' + T('تحصيل الطلب ', 'Collect order ') + '<bdi dir="ltr">#' + E(j.invoiceNo) + '</bdi>' + (j.customer ? ' — <bdi>' + E(j.customer) + '</bdi>' : '') + '</b><span class="nx-dk-due">' + T('المطلوب عند الباب ', 'Due at the door ') + '<bdi dir="ltr">' + M(j.collect) + '</bdi> ' + T('ج.م', 'EGP') + '</span><button type="button" class="dlv-btn nx-dk-x" data-nx-dcx="1" aria-label="' + T('إغلاق (Esc)', 'Close (Esc)') + '">×</button></div>' + dcForm(j); var fi = dk.querySelector('[name=amt]'); if (fi) { try { fi.focus(); fi.select(); } catch (e) { /* kept */ } } }
       else dk.innerHTML = detHtml(j, saleOf(j.invoiceNo));
+      placeNear(dk);
       d.documentElement.style.setProperty('--nxdk', Math.ceil(dk.getBoundingClientRect().height) + 'px'); if (v) v.classList.add('nx-dock-on');
     } else if (mode === 'c') dockLive();
     askPaint();
@@ -1772,13 +1773,15 @@
     var st = FV[key] || (FV[key] = {}), first = !f.__nxV, shownN = {}, perField = k === 'driver' || k === 'login'; f.__nxV = 1;
     [].forEach.call(f.querySelectorAll('input:not([type=hidden]),select'), function (i) {
       if (!i.parentNode.classList.contains('nx-fg')) { var fa = d.activeElement === i, s0 = fa && i.selectionStart != null ? i.selectionStart : null, e0 = fa && i.selectionEnd != null ? i.selectionEnd : null, g = d.createElement('div'); g.className = 'nx-fg'; i.parentNode.insertBefore(g, i); g.appendChild(i); if (fa) { try { i.focus({ preventScroll: true }); if (s0 != null) i.setSelectionRange(s0, e0); } catch (e3) { /* kept */ } } }
-      if (first && i.name && st[i.name] !== undefined && i.value !== st[i.name]) i.value = st[i.name]; /* the page redraws itself every 10 s: what was typed comes back */
+      if (first && i.name && st[i.name] !== undefined && i.value !== st[i.name]) i.value = st[i.name];
+      if (first && i.name === 'pin' && PINV && PINV.k === key && PINV.v && !i.value) i.value = PINV.v; /* the page redraws itself every 10 s: what was typed comes back */
       if (i.tagName !== 'INPUT') return;
       var m = bad.filter(function (b) { return b[0] === i.name; })[0], e = i.parentNode.querySelector('.nx-fe');
       if (!e) { e = d.createElement('small'); e.className = 'nx-fe'; e.setAttribute('data-for', i.name); e.setAttribute('role', 'status'); i.parentNode.appendChild(e); }
       var show = m && (touched || f.__nxT || i.__nxT || (st[i.name] !== undefined && String(st[i.name]) !== '' && i.value !== '')); if (e.textContent !== (show ? m[1] : '')) e.textContent = show ? m[1] : ''; if (show && perField) shownN[i.name] = 1; i.setAttribute('aria-invalid', show ? 'true' : 'false');
     });
     if (first && FV.__f && FV.__f.k === key) { var fi = f.querySelector('[name=' + FV.__f.n + ']'); if (fi && d.activeElement !== fi) { try { fi.focus({ preventScroll: true }); if (FV.__f.s != null && fi.setSelectionRange) fi.setSelectionRange(FV.__f.s, FV.__f.e); } catch (e2) { /* kept */ } } }
+    if (first && f.__nxFresh) { f.__nxFresh = 0; var am = k === 'coll' || k === 'settle' ? f.querySelector('[name=amount]') : null; if (am) { try { am.focus({ preventScroll: true }); am.select(); } catch (e4) { /* kept */ } } } /* R161 1: a form the cashier just OPENED (or got back after a lock) has its amount filled and SELECTED — the first typed digit replaces it */
     var why = f.querySelector('.nx-f-why'), row = f.querySelector('.dlv-row'); if (!why && row) { why = d.createElement('p'); why.className = 'nx-f-why'; why.setAttribute('role', 'status'); row.insertAdjacentElement('beforebegin', why); }
     if (why) { var rest0 = bad.filter(function (b) { return !shownN[b[0]]; })[0], tx = bad.length ? (rest0 ? rest0[1] : T('صلّح الخانة المعلّمة بالأحمر.', 'Fix the field marked in red.')) : (k === 'login' ? '' : T('جاهز', 'Ready')); if (why.textContent !== tx) why.textContent = tx; why.classList.toggle('bad', !!bad.length); }
     var ok = f.querySelector('button[type=submit]'); if (ok) { ok.classList.toggle('nx-dis', !!bad.length); ok.setAttribute('aria-disabled', String(!!bad.length)); ok.title = bad.length ? bad[0][1] : ''; }
@@ -1788,35 +1791,75 @@
     var f = e.target && e.target.closest && e.target.closest(FSEL); if (!f) return;
     f.__nxT = 1; var bad = fpaint(f, true); if (!bad.length) { if (fkind(f) !== 'coll') PENDF = { key: fkey(f), at: Date.now() }; return; } e.preventDefault(); e.stopImmediatePropagation(); var i = f.querySelector('[name=' + bad[0][0] + ']'); if (i) i.focus();
   }, true);
-  d.addEventListener('input', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (!f) return; if (e.target.name) { e.target.__nxT = 1; if (fkind(f) !== 'login' && e.target.name !== 'pin' && e.target.name !== 'pass') (FV[fkey(f)] || (FV[fkey(f)] = {}))[e.target.name] = e.target.value; } fpaint(f, false); }, true);
-  d.addEventListener('change', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (!f || !e.target.name || fkind(f) === 'login' || e.target.name === 'pin' || e.target.name === 'pass') return; (FV[fkey(f)] || (FV[fkey(f)] = {}))[e.target.name] = e.target.value; }, true);
+  d.addEventListener('input', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (!f) return; if (e.target.name) { e.target.__nxT = 1; if (e.target.name === 'pin' && fkind(f) === 'driver') PINV = { k: fkey(f), v: e.target.value, show: PINV && PINV.k === fkey(f) && PINV.show }; if (fkind(f) !== 'login' && e.target.name !== 'pin' && e.target.name !== 'pass') (FV[fkey(f)] || (FV[fkey(f)] = {}))[e.target.name] = e.target.value; } fpaint(f, false); }, true);
+  d.addEventListener('change', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (!f || f.__nxDrop || !e.target.name || fkind(f) === 'login' || e.target.name === 'pin' || e.target.name === 'pass') return; (FV[fkey(f)] || (FV[fkey(f)] = {}))[e.target.name] = e.target.value; }, true);
   d.addEventListener('focusin', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (f && e.target.name) FV.__f = { k: fkey(f), n: e.target.name, s: e.target.selectionStart, e: e.target.selectionEnd }; }, true);
   d.addEventListener('keyup', function (e) { var f = e.target && e.target.closest && e.target.closest(FSEL); if (f && e.target.name && FV.__f) { FV.__f.s = e.target.selectionStart; FV.__f.e = e.target.selectionEnd; } }, true);
+  var PINV = null; /* R161 2: the code typed in the add-driver form lives in MEMORY only (never in any storage) so the page's own 10-second redraw and the show/hide toggle never wipe it; gone when the form closes */
   var PENDF = null; /* a valid submit waits to see the form go away: only then its typed values are dropped (a failed save keeps them) */
   /* R159 9: the driver's sign-in code is masked (a password field, never saved, no autofill) with an optional «إظهار» toggle that resets on every redraw */
   function pinMask(v) {
     var pi = v.querySelector('[data-dlv-form=driver] [name=pin]'); if (!pi) return;
-    if (!pi.hasAttribute('data-nx-pm')) { pi.setAttribute('data-nx-pm', '1'); pi.type = 'password'; pi.setAttribute('autocomplete', 'new-password'); pi.setAttribute('data-lpignore', 'true'); }
+    var pkey = fkey(pi.closest('[data-dlv-form=driver]')); if (PINV && PINV.k !== pkey) PINV = null;
+    if (!pi.hasAttribute('data-nx-pm')) { pi.setAttribute('data-nx-pm', '1'); pi.type = PINV && PINV.show ? 'text' : 'password'; pi.setAttribute('autocomplete', 'new-password'); pi.setAttribute('data-lpignore', 'true'); }
     var par = pi.parentElement; if (!par || !par.classList.contains('nx-fg')) return; /* the field group is built first; the toggle lives INSIDE it, over the field's left end (no extra row, nothing moves) */
     [].forEach.call(v.querySelectorAll('[data-nx-pinshow]'), function (b) { if (b.parentElement !== par) b.remove(); });
-    if (!par.querySelector('[data-nx-pinshow]')) pi.insertAdjacentHTML('afterend', '<button type="button" class="dlv-btn nx-pinshow" data-nx-pinshow="1" aria-pressed="false" aria-label="' + E(T('إظهار الرقم السري', 'Show the code')) + '">' + T('إظهار', 'Show') + '</button>');
+    if (!par.querySelector('[data-nx-pinshow]')) pi.insertAdjacentHTML('afterend', '<button type="button" class="dlv-btn nx-pinshow" data-nx-pinshow="1" aria-pressed="' + (PINV && PINV.show ? 'true' : 'false') + '" aria-label="' + E(T('إظهار الرقم السري', 'Show the code')) + '">' + (PINV && PINV.show ? T('إخفاء', 'Hide') : T('إظهار', 'Show')) + '</button>');
   }
-  d.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-nx-pinshow]') : null; if (!b) return; var pi = b.previousElementSibling; if (!pi || pi.name !== 'pin') return; var on = pi.type === 'password'; pi.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? T('إخفاء', 'Hide') : T('إظهار', 'Show'); try { pi.focus(); } catch (e2) { /* kept */ } }, true);
+  d.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-nx-pinshow]') : null; if (!b) return; var pi = b.previousElementSibling; if (!pi || pi.name !== 'pin') return; var on = pi.type === 'password'; pi.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? T('إخفاء', 'Hide') : T('إظهار', 'Show'); var pf = pi.closest('[data-dlv-form=driver]'); if (pf) PINV = { k: fkey(pf), v: pi.value, show: on }; try { pi.focus(); } catch (e2) { /* kept */ } }, true);
   function formsPaint(v) {
-    var fs = v.querySelectorAll(FSEL); [].forEach.call(fs, function (f) { fpaint(f, false); }); pinMask(v);
-    if (PENDF) { var still = [].some.call(fs, function (f) { return fkey(f) === PENDF.key; }); if (!still && Date.now() - PENDF.at > 600) { delete FV[PENDF.key]; PENDF = null; } else if (Date.now() - PENDF.at > 30000) PENDF = null; }
+    var fs = v.querySelectorAll(FSEL); [].forEach.call(fs, function (f) { fpaint(f, false); if (!f.__nxPl && fkind(f) !== 'login') { f.__nxPl = 1; placeNear(f); } }); pinMask(v); if (PINV) { if (v.querySelector('[data-dlv-form=driver]')) PINV.at = 0; else if (!PINV.at) PINV.at = Date.now(); else if (Date.now() - PINV.at > 1500) PINV = null; }
+    if (PENDF) { var still = [].some.call(fs, function (f) { return fkey(f) === PENDF.key; }); if (!still && Date.now() - PENDF.at > 600) { delete FV[PENDF.key]; PINV = null; PENDF = null; } else if (Date.now() - PENDF.at > 30000) PENDF = null; }
   }
   d.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('[data-dlv-filter],[data-dlv-act=reload]')) { PIN = null; sched(); } }, true);
   d.addEventListener('click', function (e) { /* an explicit Cancel (a real press, not Escape / × / a lock) is the only thing that throws typed values away */
-    if (!e.isTrusted) return; var b = e.target && e.target.closest && e.target.closest('[data-dlv-act=cancel-form],[data-nx-coll-x]'); if (b) { var f = b.closest(FSEL); if (f) delete FV[fkey(f)]; return; }
+    if (!e.isTrusted) return; var b = e.target && e.target.closest && e.target.closest('[data-dlv-act=cancel-form],[data-nx-coll-x]'); if (b) { PINV = null; var f = b.closest(FSEL); if (f) delete FV[fkey(f)]; return; }
     var c = e.target && e.target.closest && e.target.closest('.nx-dc [data-nx-dcx]:not(.nx-dk-x)'); if (c) { var fm = c.closest('.nx-dc'); if (fm) delete DRF[fm.getAttribute('data-nx-dc')]; }
   }, true);
   function sideForm(v) { return v ? v.querySelector('.dlv-form[data-dlv-form=driver],.dlv-form[data-dlv-form=settle],.nx-coll') : null; }
-  function closeSide(v) { v = v || $('novaDlvView'); if (!v) return; var c = v.querySelector('.nx-coll [data-nx-coll-x]'); if (c) c.click(); if (v.querySelector('[data-dlv-form=driver],[data-dlv-form=settle]')) { var cc = v.querySelector('[data-dlv-act=cancel-form]'); if (cc) cc.click(); } }
+  function closeSide(v) { PINV = null; v = v || $('novaDlvView'); if (!v) return; var c = v.querySelector('.nx-coll [data-nx-coll-x]'); if (c) c.click(); if (v.querySelector('[data-dlv-form=driver],[data-dlv-form=settle]')) { var cc = v.querySelector('[data-dlv-act=cancel-form]'); if (cc) cc.click(); } }
   d.addEventListener('pointerdown', function (e) { var b = e.target && e.target.closest && e.target.closest('#novaDlvView [data-nx-coll],#novaDlvView [data-dlv-act=add-driver],#novaDlvView [data-dlv-act=settle]'); if (!b) return; closeSide(); DC = null; DT = null; LOCKASK = false; }, true); /* one panel at a time */
   /* ---- Escape closes whatever is open on this page and gives the keyboard back to the place that opened it; Ctrl+Z undoes the last delivery action ---- */
   var LASTO = null;
   d.addEventListener('pointerdown', function (e) { var t = e.target && e.target.closest ? e.target.closest('[data-dlv-act=add-driver],[data-dlv-act=settle],[data-nx-coll],[data-nx-ldone],[data-nx-sdone],.dlv-job') : null; if (t) LASTO = { sel: t.hasAttribute('data-dlv-act') ? '[data-dlv-act=' + t.getAttribute('data-dlv-act') + ']' + (t.getAttribute('data-driver') ? '[data-driver="' + t.getAttribute('data-driver') + '"]' : '') : t.hasAttribute('data-nx-coll') ? '[data-nx-coll][data-driver="' + t.getAttribute('data-driver') + '"]' : '', drv: t.getAttribute('data-driver') || '' }; }, true);
+  /* R161 6: the panel opens NEXT TO the press that opened it — the details / collection panel right under (or over) its card, the driver forms level with the rail button — and its close / confirm buttons sit at the end that is nearest to that press; nothing in the page moves (the panels float over the list) */
+  var OPN = null;
+  d.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('#novaDlvView [data-nx-det],#novaDlvView [data-nx-ldone],#novaDlvView [data-nx-sdone],#novaDlvView [data-nx-coll],#novaDlvView [data-dlv-act=add-driver],#novaDlvView [data-dlv-act=settle]') : null; if (!b) return; var r = b.getBoundingClientRect(); OPN = { el: b, t: r.top, b: r.bottom, rail: !!b.closest('.dlv-rail'), at: Date.now() }; }, true);
+  function placeNear(p) {
+    if (!p || w.innerWidth <= 800) return;
+    ['top', 'bottom', 'max-height'].forEach(function (k) { p.style.removeProperty(k); });
+    var o = OPN, vh = w.innerHeight, lim = vh - 62, pr = p.getBoundingClientRect(), h = Math.ceil(pr.height), top = null;
+    if (o && Date.now() - o.at < 30000) {
+      var r = o.el && o.el.isConnected ? o.el.getBoundingClientRect() : { top: o.t, bottom: o.b };
+      if (r.bottom > 60 && r.top < lim) {
+        if (o.rail) { var bt = p.querySelector('.dlv-row button[type=submit],.dlv-row button'), off = bt ? bt.getBoundingClientRect().top + bt.getBoundingClientRect().height / 2 - pr.top : 80; top = Math.min(Math.max(r.top + (r.bottom - r.top) / 2 - off, 60), Math.max(60, lim - h)); }
+        else if (r.bottom + 8 + h <= lim) top = r.bottom + 8;
+        else if (r.top - 8 - h >= 56) top = r.top - 8 - h;
+      }
+    }
+    if (top == null) return;
+    p.style.setProperty('top', Math.round(top) + 'px', 'important'); p.style.setProperty('bottom', 'auto', 'important'); p.style.setProperty('max-height', Math.max(140, Math.floor(lim - top)) + 'px', 'important');
+  }
+  /* R161 3: the page redraws itself every 10 s and rebuilds its buttons — a button that HAD the keyboard (the ring on «تسجيل تحصيل» after Escape) must still have it afterwards, so Enter / Space keep working; found again by what it is and whose card it sits on */
+  var FKP = null;
+  function fkSig(el) {
+    var c = el.closest('.dlv-job'), dr = el.closest('.dlv-drv'), dd = dr && dr.querySelector('[data-driver]'), sc = c ? 'j' + (c.getAttribute('data-nx-lj') || ((c.querySelector('.dlv-job-meta [dir=ltr]') || {}).textContent || '')) : dr ? 'd' + (dr.getAttribute('data-nx-ld') || (dd ? dd.getAttribute('data-driver') : '') || ((dr.querySelector('.dlv-drv-top b') || {}).textContent || '')) : 'p',
+      at = [].filter.call(el.attributes, function (a) { return /^data-(nx|dlv)/.test(a.name); }).map(function (a) { return a.name + '=' + a.value; }).sort().join('&');
+    return { sc: sc, at: at, tag: el.tagName, tx: el.tagName === 'BUTTON' ? (el.textContent || '').trim() : '' };
+  }
+  function fkFind(v, g) {
+    var all = v.querySelectorAll(g.tag === 'BUTTON' ? 'button' : '.dlv-job');
+    for (var i = 0; i < all.length; i++) { var q = fkSig(all[i]); if (q.sc === g.sc && q.at === g.at && q.tx === g.tx) return all[i]; }
+    return null;
+  }
+  d.addEventListener('focusin', function (e) { var t = e.target, v = $('novaDlvView'); FKP = null; if (!t || !t.closest || !v || !v.contains(t) || t === v) return; if (t.tagName === 'BUTTON' || t.classList.contains('dlv-job')) FKP = { sig: fkSig(t), el: t }; }, true);
+  d.addEventListener('pointerdown', function () { FKP = null; }, true); /* a press anywhere hands the pointer the control */
+  d.addEventListener('focusout', function (e) { var t = e.target; setTimeout(function () { if (FKP && FKP.el === t && t.isConnected && d.activeElement !== t) FKP = null; }, 0); }, true);
+  PASSES.push(DLVP[DLVP.length] = function () {
+    var v = $('novaDlvView'); if (!FKP || !v || v.hidden || FKP.el.isConnected || $('novaSaleApproval')) return;
+    var a = d.activeElement; if (a && a !== d.body && a.isConnected) { FKP = null; return; }
+    var n = fkFind(v, FKP.sig); if (n) { try { n.focus({ preventScroll: true }); FKP.el = n; } catch (e) { /* kept */ } }
+  });
   function focusLast() { setTimeout(function () { var v = $('novaDlvView'); if (!v || !LASTO || !LASTO.sel) return; var el = v.querySelector(LASTO.sel); if (el && !el.hidden) { try { el.focus({ preventScroll: true }); } catch (e) { /* kept */ } } }, 80); }
   d.addEventListener('keydown', function (e) {
     var v = $('novaDlvView'); if (!v || v.hidden || $('novaSaleApproval')) return;
@@ -1824,8 +1867,8 @@
       var cf = v.querySelector('.nx-coll'), q = d.activeElement && d.activeElement.id === 'nxDlvQ' && SQ;
       if (LOCKASK) { e.preventDefault(); e.stopPropagation(); LOCKASK = false; sched(); var ai1 = (sideOf() || $('nxDock') || d).querySelector('input:not([type=hidden])'); if (ai1) ai1.focus(); return; }
       if (DC || DT) { e.preventDefault(); e.stopPropagation(); if (DC) { DC = null; } else DT = null; sched(); return; }
-      if (cf) { e.preventDefault(); e.stopPropagation(); var cx = cf.querySelector('[data-nx-coll-x]'); if (cx) cx.click(); focusLast(); return; }
-      var df = v.querySelector('[data-dlv-form=driver],[data-dlv-form=settle]'); if (df) { e.preventDefault(); e.stopPropagation(); var cc = v.querySelector('[data-dlv-act=cancel-form]'); if (cc) cc.click(); focusLast(); return; }
+      if (cf) { e.preventDefault(); e.stopPropagation(); cf.__nxDrop = 1; delete FV[fkey(cf)]; /* R161 1: Escape abandons the typed amount — the next opening starts from the exact due amount */ var cx = cf.querySelector('[data-nx-coll-x]'); if (cx) cx.click(); focusLast(); return; }
+      var df = v.querySelector('[data-dlv-form=driver],[data-dlv-form=settle]'); if (df) { e.preventDefault(); e.stopPropagation(); PINV = null; if (fkind(df) === 'settle') { df.__nxDrop = 1; delete FV[fkey(df)]; } var cc = v.querySelector('[data-dlv-act=cancel-form]'); if (cc) cc.click(); focusLast(); return; }
       if (q) { e.preventDefault(); e.stopPropagation(); SQ = ''; sbApply(); return; }
       return;
     }
@@ -1997,7 +2040,7 @@
   CSSX += '@media (min-width:1101px){html body #novaDlvView:not(.nx-dlv-blind) .dlv-main .dlv-job{grid-template-columns:minmax(0,1.2fr) minmax(340px,520px) 350px}}@media (min-width:1101px) and (max-width:1500px){html body #novaDlvView:not(.nx-dlv-blind) .dlv-main .dlv-job{grid-template-columns:minmax(0,1fr) minmax(290px,330px) 312px;column-gap:12px}html body #novaDlvView:not(.nx-dlv-blind) .dlv-job-acts{gap:6px}}'
     + HB + '.dlv-job-acts .nx-det{margin:0;height:48px;flex:none;order:9}' + HB + '.dlv-job-acts{justify-content:flex-start;gap:8px}'
     /* the collection panel: amount · method · «سجّل» sit together, the reason after them */
-    + HB + '.dlv-form .nx-fg{order:1}' + HB + '.dlv-form .dlv-row{order:2}' + HB + '.dlv-form .nx-f-why{order:3}' + HB + '.dlv-form .nx-coll-err{order:4}' + HB + '.dlv-form.nx-coll .nx-fg{flex:0 1 190px}'
+    + HB + '.dlv-form .nx-fh{order:-1}' + HB + '.dlv-form .nx-fg{order:2}' + HB + '.dlv-form .dlv-row{order:1}' + HB + '.dlv-form .nx-f-why{order:3}' + HB + '.dlv-form .nx-coll-err{order:4}' + HB + '.dlv-form.nx-coll .nx-fg{flex:0 1 190px}'
     /* history lines: every name is one piece */
     + HB + '.nx-ll li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}' + HB + '.nx-ll li>*{white-space:nowrap}' + HB + '.nx-ll .nx-lp{flex:1 1 100%}' + HB + '.nx-ll bdi{unicode-bidi:isolate}' + HB + '.nx-ll li.nx-und>b{text-decoration:line-through;text-decoration-thickness:2px;color:#5b6672}' + HB + '.nx-ll li.nx-und>span:nth-of-type(1){color:#8a4b00;font-weight:700}'
     /* sync = one calm grey line; real warnings stay red / amber and bold */
@@ -2036,6 +2079,7 @@
     + 'html body #novaDlvView.nx-dlv-blind .dlv-main .dlv-job{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 48px!important;grid-template-areas:"main" "acts"!important}}';
   CSSX += 'html body #novaDlvView .dlv-job-acts .dlv-sel{max-width:170px}';
   CSSX += 'html body #novaDlvView .nx-eqb dt small.nx-pmt{margin-inline-start:6px}';
+  CSSX += 'html body #nxDock .nx-dk-h .nx-dt-do{order:-2}html body #nxDock .nx-dk-h .nx-dk-x{order:-1;margin-inline-start:0}'; /* R161 6: the panel's primary action and its close sit at the end nearest the card's own buttons */
   CSSX += 'html body #novaDlvView .dlv-rail .dlv-drv ul.nx-ll{box-sizing:border-box;height:128px;min-height:128px;max-height:128px;overflow-y:auto;overscroll-behavior:contain;margin:6px 0 0;padding:0 2px}html body #novaDlvView .dlv-rail .nx-ph48{display:block;height:48px;flex:none}html body #novaDlvView .dlv-rail .nx-ll0{color:#2f3b47!important;font-weight:600!important;list-style:none}'; /* R160 1: a driver card has ONE height — the «to collect» line is always there, the collect button slot and the 3-line history box are always reserved */
   CSSX += 'html body #nxDlvBar .nx-sy>.nx-sy-u{order:-1;flex:none}html body #nxDlvBar .nx-sy{padding:2px 8px}'; /* R160 1: the undo button is the FIRST item of the message — it always sits at the same spot of the strip whatever the message length, and the message text (not the button) is what changes */
   /* the rail: the block above the status tabs is the same height locked or open, so the tabs never step when the session locks/unlocks */
