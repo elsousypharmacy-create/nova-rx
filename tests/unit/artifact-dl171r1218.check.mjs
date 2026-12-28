@@ -184,7 +184,7 @@ ck('R171 1: delivery search really hides non-matching cards (hidden beats the gr
 ck('R171 2: quantity above the known stock is capped before commit; >100 on unknown stock opens its own dialog first (bigGate / nxQtyBig) and the total does not move until confirm', dl.includes('function bigGate') && dl.includes('nxQtyBig'));
 ck('R171 3: preview-only stock lots (stockSeed) give rows a «متوفر N»', dl.includes('stockSeed') && dl.includes('PSTK'));
 ck('R171 4: the delivery pop-over holds its own address field and hides while the result list is open', dl.includes('#nxDlvX #nxDlvAddr') && dl.includes('body:has(#suggestionsBox.open > *) #nxDlvX'));
-ck('R171 5: the details dialog always has «تعديلات على الطلب» (nx-adj-0), two balanced columns, scrolls fully', dl.includes('nx-adj-0') && dl.includes('100vh - 100px'));
+ck('R171 5: the details dialog always has «تعديلات على الطلب» (nx-adj-0), two balanced columns, scrolls fully', dl.includes('nx-adj-0') && dl.includes('100vh - 124px'));
 ck('R171 6: the last used fee falls back to the newest delivery sale', dl.includes('function lastFee') && dl.includes('deliveryFee'));
 ck('R171 7: one calm line for items without an active ingredient (noIngNote), no per-row pill', dl.includes('function noIngNote') && !dl.includes('data-nx-flag="noing"'));
 ck('R171 8: hintTotal recomputes from real row geometry; the build badge lives at the top-left corner', dl.includes('inset:8px auto auto 8px') && dl.includes('function hintTotal'));

@@ -12,7 +12,7 @@ on:
       sha256:
         description: "sha256 of the build file"
         required: true
-        default: "6020c7d0fc2a5a481996a3e005704cd9bd214af327f3ebe1d0d396fdde24176b"
+        default: "3841b31ed249f051f41909f361f8d18e52274939e1838c19803c3790846c155d"
 
 permissions:
   contents: read
@@ -38,5 +38,5 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SCRIPT_NAME: nova-rx-fb1218
           ARTIFACT_PATH: ${{ inputs.artifact_path || 'worker/live/nova-rx-preview.dl171r1218.js' }}
-          WANT_SHA256: ${{ inputs.sha256 || '6020c7d0fc2a5a481996a3e005704cd9bd214af327f3ebe1d0d396fdde24176b' }}
+          WANT_SHA256: ${{ inputs.sha256 || '3841b31ed249f051f41909f361f8d18e52274939e1838c19803c3790846c155d' }}
         run: bash .github/scripts/deploy_fb_preview.sh
