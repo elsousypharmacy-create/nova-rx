@@ -766,7 +766,8 @@ cx(CP + ' table.nova-data-table th:nth-child(4)','width:9%!important');
 cx(CP + ' table.nova-data-table th:nth-child(5)','width:29%!important');
 cx(CP + ' table.nova-data-table tbody td','padding:6px 12px!important;vertical-align:middle!important');
 cx(CP + ' td.nova-cust-name .nova-cust-namebox','display:inline-block!important;vertical-align:middle');
-cx(CP + ' td.nova-cust-name [data-cl-badge]','display:inline-block!important;margin-inline-start:8px!important;vertical-align:middle');
+cx(CP + ' td.nova-cust-name','white-space:normal!important;overflow-wrap:anywhere;min-width:0');
+cx(CP + ' td.nova-cust-name [data-cl-badge]','display:block!important;width:fit-content;max-width:100%;margin-inline-start:0!important;margin-top:4px!important');
 cx(CP + ' td.nova-cust-name small[data-cl-nolim]','display:block!important;margin-top:0!important');
 cx(CP + ' td.nova-cust-acts','white-space:nowrap');
 cx(CP + ' td.nova-cust-name','white-space:nowrap!important;padding-inline:10px!important');
@@ -785,7 +786,7 @@ cx(RP + ' .nsa-toolbar .rep-share','margin:0 8px 0 0!important;padding-inline-st
 cx(RP + ' .nsa-toolbar .rep-share-btn','border:0!important;background:transparent!important;box-shadow:none!important');
 cx(RF + ' .rep-secs .nx-item','gap:12px!important');
 cx(CP + ' .nova-page-header .nova-search-wrap','flex:0 1 620px!important;max-width:620px!important');
-cx(CP + ' td.nova-cust-name [data-cl-badge]','display:inline-flex!important;align-items:center;min-height:44px!important;box-sizing:border-box;padding:0 14px!important');
+cx(CP + ' td.nova-cust-name [data-cl-badge]','display:flex!important;align-items:center;min-height:44px!important;box-sizing:border-box;padding:0 14px!important');
 cx('html body #novaPageView .nova-dup-in .nova-dup-more','min-height:44px!important;padding:0 18px!important;font-size:14px!important');
 cx(CP + ' .nova-phone-row','overflow:visible!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center;gap:2px!important');
 cx(CP + ' .nova-phone-row','line-height:20px!important');
