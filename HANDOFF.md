@@ -2738,3 +2738,19 @@ Owner: this Claude session (implementer; design owner = Nova; R158 judged 8.9, t
 9. Driver PIN is a password field with an optional «إظهار», never stored.
 Tests: local + live probes at 1366×768 and 1920×959 (`tests/unit/artifact-dl159r1218.check.mjs`). NOT measured: real production server, dark theme, widths between 1366–1920, touch, comprehensive suites.
 Next: Nova's independent verdict on dl159r1218.
+
+## OWNER-R160 — Delivery «الكاشير المستعجل» 1 of 4, rest of the list (preview only; stamp dl160r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R159 judged 8.9, target 9). Branch `claude/amazing-babbage-9yfcu3`; artifact `worker/live/nova-rx-preview.dl160r1218.js` (same preview link; no merge; pharmacy link untouched; backend stays undeployed by owner decision).
+
+1. Zero motion: card positions measured 0 px on every event at 1366×768 and 1920×1080 (collect, undo, lock, unlock, panels, banner, search, server orders). The 26 px push could not be reproduced; what did move was the RAIL (status tabs +80 px on lock/unlock, add-driver form 74 px, driver card +56 px when the first history line / the «to collect» line arrived) → rail top block fixed 168 px, driver cards fixed height; undo button is first in the strip message.
+2. Locked search: the `hidden` attribute lost to the card's `display:flex!important` → explicit `[hidden]{display:none!important}`; 1 match = 1 card, clearing restores every card at its old y.
+3. Locked card press-down opens the right approval (title names the scope); Escape returns focus to that card (`cardBack`).
+4. Re-opening an order collection starts at the exact due amount (draft dropped; kept only through a lock).
+5. «قفل» locks in ONE press with any of the 4 panels open (saved + restored after the next approval), 0 px travel.
+6. Targets: nothing below 44 px reproducible (tabs 47/48, undo 48); table at both widths in the report.
+7. Card actions sit under the customer name (grid areas): name→primary action 125–180 px (was 740–1370 px).
+8. Both unlock buttons «افتح العهدة والتحصيل»; dialog title «التوصيل: العهدة والتحصيل وإدارة الطيارين (10 دقايق)»; driver app button keeps its own name.
+9. Rejected approver name → focus + select; PIN toggle never overlaps the digits; 56 px stamp strip (panels lifted 62 px); «مدفوع · نقدي».
+Tests: `tests/unit/artifact-dl160r1218.check.mjs`, backend-dlv, ux412, size ratchet PASS. NOT measured: real production server, dark theme, widths between 1366–1920, touch, comprehensive suites.
+Next: Nova's independent verdict on dl160r1218.

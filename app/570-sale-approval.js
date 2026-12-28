@@ -64,14 +64,14 @@
       form.addEventListener('submit', function (ev) {
         ev.preventDefault(); ev.stopPropagation();
         err.textContent = '';
-        var name = ov.querySelector('#novaSaUser').value.trim();
-        if (!name) { err.textContent = T('اكتب اسم المعتمد', 'Type the approver name'); return; }
+        var uEl = ov.querySelector('#novaSaUser'), name = uEl.value.trim(), bad = function (m) { err.textContent = m; uEl.focus(); uEl.select(); }; /* R160: a refused name puts the cursor back in the name field with the text selected: retype, no mouse */
+        if (!name) { bad(T('اكتب اسم المعتمد', 'Type the approver name')); return; }
         /* R32 (owner): the approver is a REAL name and another person than the cashier who is selling (a one-word name equal to the first word of the other counts as the same person) */
         var cn = ''; try { cn = String((root.novaWho && root.novaWho()) || ''); } catch (e) {}
-        if (root.novaRealName && !root.novaRealName(name)) { err.textContent = T('اكتب اسم المعتمد الحقيقي (مش اسم عام) — مثال: «د. سعاد محمود»', 'Type the approver\'s real name (not a generic label) — e.g. «Dr. Souad Mahmoud»'); return; }
+        if (root.novaRealName && !root.novaRealName(name)) { bad(T('اكتب اسم المعتمد الحقيقي (مش اسم عام) — مثال: «د. سعاد محمود»', 'Type the approver\'s real name (not a generic label) — e.g. «Dr. Souad Mahmoud»')); return; }
         if (cn && root.novaNameKey) {
           var ka = root.novaNameKey(name), kc = root.novaNameKey(cn), wa = ka.split(' '), wc = kc.split(' ');
-          if (ka === kc || (wa.length === 1 && wa[0] === wc[0]) || (wc.length === 1 && wc[0] === wa[0])) { err.textContent = T('المعتمد لازم يكون شخص غير الكاشير الحالي (' + cn + ')', 'The approver must be someone other than the current cashier (' + cn + ')'); return; }
+          if (ka === kc || (wa.length === 1 && wa[0] === wc[0]) || (wc.length === 1 && wc[0] === wa[0])) { bad(T('المعتمد لازم يكون شخص غير الكاشير الحالي (' + cn + ')', 'The approver must be someone other than the current cashier (' + cn + ')')); return; }
         }
         var why = strict ? String((ov.querySelector('#novaSaWhy') || {}).value || '').trim() : '';
         if (strict && why.length < 3) { err.textContent = T('اكتب سبب التجاوز (3 حروف على الأقل)', 'Write the reason (at least 3 characters)'); return; }

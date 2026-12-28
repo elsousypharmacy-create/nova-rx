@@ -426,7 +426,7 @@ record(['open',{r:T(what[0],what[1]),by:who(),ap:ap.approvedBy,unv:!!ap.unverifi
 sched();return true;
 });
 }
-var LB={reports:['الحسابات','Accounts'],products:['المخزون','Stock'],receiving:['استلام الطلبيات','Receiving'],tools:['الأدوات','Tools'],invoices:['قائمة الفواتير','Invoices list'],staff:['الحضور ومبيعات الموظفين','Staff sales'],purch:['الطلبيات','Purchases'],settings:['الإعدادات','Settings'],customers:['العملاء والمديونيات','Customers & debts'],backup:['النسخة الاحتياطية / التصدير','Backup / export'],inbox:['واتساب (الربط والإعدادات والمحادثات)','WhatsApp (link, settings, chats)'],drv:['العهدة مع الطيارين وإدارة الطيارين','Drivers cash and management'],shift:['إجماليات الوردية والكاش المتوقع','Shift totals and expected cash']};
+var LB={reports:['الحسابات','Accounts'],products:['المخزون','Stock'],receiving:['استلام الطلبيات','Receiving'],tools:['الأدوات','Tools'],invoices:['قائمة الفواتير','Invoices list'],staff:['الحضور ومبيعات الموظفين','Staff sales'],purch:['الطلبيات','Purchases'],settings:['الإعدادات','Settings'],customers:['العملاء والمديونيات','Customers & debts'],backup:['النسخة الاحتياطية / التصدير','Backup / export'],inbox:['واتساب (الربط والإعدادات والمحادثات)','WhatsApp (link, settings, chats)'],drv:['التوصيل: العهدة والتحصيل وإدارة الطيارين (10 دقايق)','Delivery: custody, collection and drivers (10 minutes)'],shift:['إجماليات الوردية والكاش المتوقع','Shift totals and expected cash']};
 function scopeOfLb(lb) {for (var k in LB) if (LB[k]===lb) return k;return null;}
 function labelOf(pg,nv) {if (pg==='reports') return nv==='shift'?null:(/Staff/i.test(nv)?LB.staff:LB.reports);return LB[pg]&&pg!=='staff'&&pg!=='purch'?LB[pg]:null;}
 function purchOpen() {try {return !!(w.novaPurShell&&w.novaPurShell.isOpen&&w.novaPurShell.isOpen());} catch (e) {return false;}}
@@ -691,7 +691,7 @@ var host=v.querySelector('.dlv-rail')||v;
 if (su&&su.parentNode!==host) {su.remove();su=null;}
 if (!su) {
 su=d.createElement('div');su.id='nxDlvUnlock';su.className='nx-su';su.setAttribute('role','note');
-su.innerHTML='<span>' + T('الأعداد والحالات عامة. مبالغ التحصيل والعهدة وأسماء الطيارين وإضافة طيار بتظهر لصاحب / مدير بعد اعتماد التوصيل (10 دقايق لباب التوصيل بس).','Counts and statuses are general. Collection amounts, custody, courier names and adding a courier appear to the owner / manager after the delivery approval (10 minutes, delivery only).') + '</span><button type="button" class="btn btn-secondary">' + T('اعتماد صاحب / مدير','Owner / manager approval') + '</button>';
+su.innerHTML='<span>' + T('الأعداد والحالات عامة. مبالغ التحصيل والعهدة وأسماء الطيارين وإضافة طيار بتظهر لصاحب / مدير بعد اعتماد التوصيل (10 دقايق لباب التوصيل بس).','Counts and statuses are general. Collection amounts, custody, courier names and adding a courier appear to the owner / manager after the delivery approval (10 minutes, delivery only).') + '</span><button type="button" class="btn btn-secondary">' + T('افتح العهدة والتحصيل','Unlock custody and collection') + '</button>';
 su.querySelector('button').addEventListener('click',function () {askOwner(LB.drv).then(function (ok) {if (ok&&w.novaDelivery&&w.novaDelivery.load) w.novaDelivery.load();});});
 host.insertBefore(su,host.firstChild);
 }

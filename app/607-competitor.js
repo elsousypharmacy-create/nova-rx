@@ -1044,7 +1044,7 @@
     }
     /* R38 1: the server-board cards also show how the customer already paid, and «paid» reads as «to collect 0» */
     v.querySelectorAll('.dlv-list .dlv-job:not([data-nx-lj])').forEach(function (a) {
-      if (!a.querySelector('.dlv-job-items')) { var no0 = ((a.querySelector('.dlv-job-meta [dir=ltr]') || {}).textContent || '').replace('#', '').trim(), it0 = itemsOf({ invoiceNo: no0 }), mn = a.querySelector('.dlv-job-main'); if (it0 && mn) { var di = d.createElement('div'); di.className = 'dlv-job-items'; di.textContent = T('الأصناف: ', 'Items: ') + it0; mn.appendChild(di); } if (mn && !mn.querySelector('.nx-why')) { var dw = d.createElement('div'); dw.className = 'nx-why'; dw.textContent = T('الاسم والعنوان والأصناف والمبلغ بتظهر بعد اعتماد صاحب / مدير (فوق)', 'Name, address, items and amount show after an owner / manager approval (above)'); mn.appendChild(dw); } }
+      if (!a.querySelector('.dlv-job-items')) { var no0 = ((a.querySelector('.dlv-job-meta [dir=ltr]') || {}).textContent || '').replace('#', '').trim(), it0 = itemsOf({ invoiceNo: no0 }), mn = a.querySelector('.dlv-job-main'); if (it0 && mn) { var di = d.createElement('div'); di.className = 'dlv-job-items'; di.textContent = T('الأصناف: ', 'Items: ') + it0; mn.appendChild(di); } if (mn && !mn.querySelector('.nx-why')) { var dw = d.createElement('div'); dw.className = 'nx-why'; dw.textContent = T('الاسم والعنوان والأصناف والمبلغ بتظهر بعد زرار «افتح العهدة والتحصيل» (فوق) — أو اضغط على الكارت', 'Name, address, items and amount show after «Unlock custody and collection» (above) — or press the card'); mn.appendChild(dw); } }
       if (a.hasAttribute('data-nx-pm')) return; a.setAttribute('data-nx-pm', '1');
       var no = ((a.querySelector('.dlv-job-meta [dir=ltr]') || {}).textContent || '').replace('#', '').trim(), sl = null, mb = a.querySelector('.dlv-job-money');
       try { var ls = w.novaSales.list(); for (var i = ls.length - 1; i >= 0; i--) if (String(ls[i].number) === no) { sl = ls[i]; break; } } catch (e4) {}
@@ -1100,7 +1100,7 @@
             else if (PIN && PIN.id === j.id && j.status === 'delivered' && lastU() && lastU().jobId === j.id) acts = '<button type="button" class="dlv-btn" data-nx-u155="1">↶ ' + T('تراجع التسليم', 'Undo delivery') + '</button>';
             return '<article class="dlv-job" data-st="' + (j.status === 'out' ? 'out' : j.status) + '" data-nx-lj="' + E(j.id) + '"><div class="dlv-job-main"><div class="dlv-job-top"><b>' + E(j.customer || T('عميل', 'Customer')) + '</b><span class="dlv-st nx-lst">' + stTxt(j.status) + '</span>' + (lateLocal(j) ? '<span class="dlv-st late">' + T('متأخر', 'Late') + '</span>' : '') + (needRet(j) ? '<span class="dlv-st late" data-nx-ret="1">' + T('محتاج يرجع', 'Needs to return') + '</span>' : '') + '</div>'
               + '<div class="dlv-job-meta"><span dir="ltr">#' + E(j.invoiceNo) + '</span>' + (j.phone ? '<span dir="ltr">' + E(j.phone) + '</span>' : '') + '<span>' + E(j.address || T('من غير عنوان', 'No address')) + '</span></div>'
-              + (j.driverName ? '<div class="dlv-job-sub">' + T('الطيار: ', 'Driver: ') + E(j.driverName) + '</div>' : '') + (itemsOf(j) ? '<div class="dlv-job-items">' + T('الأصناف: ', 'Items: ') + E(itemsOf(j)) + '</div>' : '') + '<div class="nx-why">' + T('الاسم والعنوان والأصناف والمبلغ بتظهر بعد اعتماد صاحب / مدير (فوق)', 'Name, address, items and amount show after an owner / manager approval (above)') + '</div></div>'
+              + (j.driverName ? '<div class="dlv-job-sub">' + T('الطيار: ', 'Driver: ') + E(j.driverName) + '</div>' : '') + (itemsOf(j) ? '<div class="dlv-job-items">' + T('الأصناف: ', 'Items: ') + E(itemsOf(j)) + '</div>' : '') + '<div class="nx-why">' + T('الاسم والعنوان والأصناف والمبلغ بتظهر بعد زرار «افتح العهدة والتحصيل» (فوق) — أو اضغط على الكارت', 'Name, address, items and amount show after «Unlock custody and collection» (above) — or press the card') + '</div></div>'
               + '<div class="dlv-job-money">' + moneyBox(j) + '</div>' + eqHtml(j) + '<div class="dlv-job-acts">' + acts + '</div></article>';
           }).join('');
         }
@@ -1120,9 +1120,9 @@
             var n = L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'out'; }).length, hold = ldCustody(x.id), way = r2(L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'out'; }).reduce(function (a, j) { return a + (Number(j.collect) || 0); }, 0)), done = L.jobs.filter(function (j) { return j.driverId === x.id && j.status === 'delivered'; }).length;
             var led = L.ledger.filter(function (y) { return y.driverId === x.id && y.kind === 'settle'; }).slice(-3).reverse();
             return '<div class="dlv-drv" data-nx-ld="' + E(x.id) + '"><div class="dlv-drv-top"><b>' + E(x.name) + '</b><span class="dlv-pill ' + (n ? 'busy' : 'free') + '">' + (n ? T('في رحلة', 'On a trip') + ' · ' + n : T('فاضي', 'Free')) + '</span></div>'
-              + '<div class="dlv-drv-meta">' + (bl ? '' : '<span>' + T('معاه', 'Holds') + ' <b dir="ltr">' + M(hold) + '</b></span>' + (way > 0 ? '<span>' + T('هيحصّل', 'To collect') + ' <b dir="ltr">' + M(way) + '</b></span>' : '')) + '<span>' + T('سلّم النهارده', 'Done today') + ' <b>' + done + '</b></span>' + (x.local ? '<span class="nx-unsynced">' + T('محلي (معاينة) — مش على السيرفر الحقيقي', 'Local (preview) — not on the real server') + '</span>' : '') + '</div>'
-              + (!bl && hold > 0 ? '<button type="button" class="dlv-btn" data-nx-coll="1" data-driver="' + E(x.id) + '">' + T('تسجيل تحصيل', 'Record collection') + '</button>' : '')
-              + (!bl && led.length ? '<ul class="nx-ll">' + led.map(function (y) { var un = !y.undo && L.ledger.some(function (z) { return z.undo === y.id; }); return '<li' + (un ? ' class="nx-und"' : '') + '><b dir="ltr">' + M(y.amount) + '</b><span>' + (y.undo ? T('تراجع عن التحصيل', 'Undo of the collection') : E(collLabel(y.method)) + (un ? ' · ' + T('اتراجع عنه', 'reversed') : '')) + '</span><span dir="ltr">' + new Date(y.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</span>' + (y.ap ? '<span class="nx-lp">' + T('اعتمد (مدير): ', 'approved (manager): ') + '<bdi>' + E(y.ap) + '</bdi></span>' : '') + (y.by ? '<span class="nx-lp">' + T('نفّذ (الكاشير): ', 'done by (cashier): ') + '<bdi>' + E(y.by) + '</bdi></span>' : '') + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+              + '<div class="dlv-drv-meta">' + (bl ? '' : '<span>' + T('معاه', 'Holds') + ' <b dir="ltr">' + M(hold) + '</b></span>' + '<span>' + T('هيحصّل', 'To collect') + ' <b dir="ltr">' + M(way) + '</b></span>') + '<span>' + T('سلّم النهارده', 'Done today') + ' <b>' + done + '</b></span>' + (x.local ? '<span class="nx-unsynced">' + T('محلي (معاينة) — مش على السيرفر الحقيقي', 'Local (preview) — not on the real server') + '</span>' : '') + '</div>'
+              + (!bl && hold > 0 ? '<button type="button" class="dlv-btn" data-nx-coll="1" data-driver="' + E(x.id) + '">' + T('تسجيل تحصيل', 'Record collection') + '</button>' : !bl ? '<span class="nx-ph48" aria-hidden="true"></span>' : '')
+              + (!bl ? '<ul class="nx-ll">' + (led.length ? '' : '<li class="nx-ll0">' + T('مفيش تحصيلات لسه', 'No collections yet') + '</li>') + led.map(function (y) { var un = !y.undo && L.ledger.some(function (z) { return z.undo === y.id; }); return '<li' + (un ? ' class="nx-und"' : '') + '><b dir="ltr">' + M(y.amount) + '</b><span>' + (y.undo ? T('تراجع عن التحصيل', 'Undo of the collection') : E(collLabel(y.method)) + (un ? ' · ' + T('اتراجع عنه', 'reversed') : '')) + '</span><span dir="ltr">' + new Date(y.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</span>' + (y.ap ? '<span class="nx-lp">' + T('اعتمد (مدير): ', 'approved (manager): ') + '<bdi>' + E(y.ap) + '</bdi></span>' : '') + (y.by ? '<span class="nx-lp">' + T('نفّذ (الكاشير): ', 'done by (cashier): ') + '<bdi>' + E(y.by) + '</bdi></span>' : '') + '</li>'; }).join('') + '</ul>' : '') + '</div>';
           }).join('');
         }
       }
@@ -1482,8 +1482,8 @@
       var b = c.querySelector('[data-dlv-act=settle][data-driver],[data-nx-coll][data-driver]'); if (!b || c.hasAttribute('data-nx-ld')) return; var id = b.getAttribute('data-driver'); if (!id || String(id).indexOf('LD-') === 0) return;
       var g = SLG[id] || (SLG[id] = { at: 0, rows: null, busy: false });
       if (!g.busy && Date.now() - g.at > 20000) { g.busy = true; nd.req('GET', 'driver/ledger?driverId=' + encodeURIComponent(id)).then(function (r) { g.busy = false; g.at = Date.now(); if (r && r.status === 200 && r.j && r.j.entries) { g.rows = r.j.entries; sched(); } }, function () { g.busy = false; g.at = Date.now(); }); }
-      var ul = c.querySelector('ul.nx-ll'); if (!g.rows || !g.rows.length) { if (ul) ul.remove(); return; }
-      if (!ul) { ul = d.createElement('ul'); ul.className = 'nx-ll'; ul.setAttribute('data-nx-sl', '1'); c.appendChild(ul); }
+      var ul = c.querySelector('ul.nx-ll'); if (!ul) { ul = d.createElement('ul'); ul.className = 'nx-ll'; ul.setAttribute('data-nx-sl', '1'); c.appendChild(ul); } /* R160 1: the history box is always there (fixed height) — the first line arriving never grows the card */
+      if (!g.rows || !g.rows.length) { if (ul.__k !== '0') { ul.__k = '0'; ul.innerHTML = '<li class="nx-ll0">' + T('مفيش تحصيلات لسه', 'No collections yet') + '</li>'; } return; }
       var key = g.rows.map(function (x) { return x.id; }).join(','); if (ul.__k !== key) { ul.__k = key; ul.innerHTML = g.rows.slice(0, 3).map(function (e) { return srvLine(e, g.rows); }).join(''); }
     });
   }
@@ -1549,8 +1549,8 @@
     if (se.__k !== key) {
       se.__k = key; se.className = key === 'l' ? 'lock' : low ? 'low' : '';
       if (key === 'none') se.innerHTML = '';
-      else if (key === 'l') se.innerHTML = '<span class="nx-se-t">' + T('التفاصيل مقفولة', 'Details are locked') + '</span><button type="button" class="dlv-btn pri" data-nx-unlock155="1">' + T('افتح', 'Unlock') + '</button>';
-      else se.innerHTML = '<span class="nx-se-t">' + T('معتمد: ', 'Approved: ') + '<b>' + E(ss.shAp) + '</b> · ' + T('بيتقفل بعد ', 'locks in ') + '<span class="nx-se-c" data-nx-left dir="ltr">' + w.__nxFmtLeft(ss.left) + '</span></span>' + (low ? '<button type="button" class="dlv-btn pri" data-nx-renew155="1">' + T('جدّد', 'Renew') + '</button>' : '') + '<button type="button" class="dlv-btn" data-nx-lock="1">' + T('قفل', 'Lock') + '</button>';
+      else if (key === 'l') se.innerHTML = '<span class="nx-se-t">' + T('التفاصيل مقفولة', 'Details are locked') + '</span><button type="button" class="dlv-btn pri" data-nx-unlock155="1">' + T('افتح العهدة والتحصيل', 'Unlock custody and collection') + '</button>';
+      else se.innerHTML = '<span class="nx-se-t">' + T('اعتماد العهدة والتحصيل: ', 'Custody and collection approved: ') + '<b>' + E(ss.shAp) + '</b> · ' + T('بيتقفل بعد ', 'locks in ') + '<span class="nx-se-c" data-nx-left dir="ltr">' + w.__nxFmtLeft(ss.left) + '</span></span>' + (low ? '<button type="button" class="dlv-btn pri" data-nx-renew155="1">' + T('جدّد', 'Renew') + '</button>' : '') + '<button type="button" class="dlv-btn" data-nx-lock="1" aria-label="' + E(T('قفل اعتماد العهدة والتحصيل', 'Lock the custody and collection approval')) + '">' + T('قفل', 'Lock') + '</button>';
     }
     var sv = $('nxDlvSrv'), pn = 0; try { pn = (w.novaDelivery.outbox() || []).length; } catch (e3) { /* kept */ } var bk = banner ? banner.k + '|' + pn : ''; if (sv.__k !== bk) { sv.__k = bk; sv.innerHTML = banner ? '<span class="nx-sv-t" title="' + E(banner.tip) + '">' + T('السيرفر مش متاح' + (pn ? ' · ' + pn + ' مستنية المزامنة' : ''), 'Server unreachable' + (pn ? ' · ' + pn + ' waiting to sync' : '')) + '</span><button type="button" class="dlv-btn" data-dlv-act="reload">' + T('حاول تاني', 'Retry') + '</button>' : ''; }
     if (sv.nextElementSibling === null && se.nextElementSibling === sv) se.parentNode.insertBefore(sv, se); /* the session pill (and its قفل) is the LAST item: nothing that appears or disappears on its right can move it */
@@ -1579,7 +1579,7 @@
     var door = []; if (q.got > 0) door.push(T('اتحصّل ', 'collected ') + M(q.got)); if (q.tc > 0) door.push(T('آجل ', 'credit ') + M(q.tc)); if (q.wv > 0) door.push(T('اتعفى ', 'waived ') + M(q.wv)); if (door.length) door.push(T('لسه ', 'still due ') + M(q.left));
     var st = okS ? '✓ ' + T('الحساب مظبوط', 'The numbers add up') + (door.length ? ' · ' + door.join(' · ') : q.dup > 0 ? ' · ' + T('تحصيل الباب متسجّل كاش كمان على الفاتورة', 'the door amount is also booked as cash on the invoice') : '') : '⚠ ' + T('المجموع ' + (gap > 0 ? 'أكبر' : 'أقل') + ' من الإجمالي بـ ' + M(Math.abs(gap)) + ' ج.م', 'The sum is ' + M(Math.abs(gap)) + ' EGP ' + (gap > 0 ? 'above' : 'below') + ' the total');
     return '<div class="nx-eq"><dl class="nx-eqa">' + row(T('أصناف', 'Items'), q.items) + row(T('+ توصيل', '+ Delivery'), q.fee) + row(T('= الإجمالي', '= Total'), q.total, 'tot') + '</dl>'
-      + '<dl class="nx-eqb">' + row(T('مدفوع', 'Paid') + (q.pm.length ? ' <small>' + E(q.pm.map(function (x) { return x.replace(/\s[\d.]+$/, ''); }).join(' + ')) + '</small>' : ''), q.paid) + row(T('+ آجل', '+ Credit'), q.credit) + row(T('+ عند الباب', '+ At the door'), q.door) + row(T('= المجموع', '= Sum'), sum, 'tot' + (okS ? '' : ' bad')) + '</dl>'
+      + '<dl class="nx-eqb">' + row(T('مدفوع', 'Paid') + (q.pm.length ? ' <small class="nx-pmt">· ' + E(q.pm.map(function (x) { return x.replace(/\s[\d.]+$/, ''); }).join(' + ')) + '</small>' : ''), q.paid) + row(T('+ آجل', '+ Credit'), q.credit) + row(T('+ عند الباب', '+ At the door'), q.door) + row(T('= المجموع', '= Sum'), sum, 'tot' + (okS ? '' : ' bad')) + '</dl>'
       + '<p class="nx-eqs ' + (okS ? 'ok' : 'bad') + '" title="' + E(st) + '">' + E(st) + '</p></div>';
   }
   /* ---- the dock: collect + details live in ONE fixed panel at the bottom of the page; nothing in the list ever moves for it ---- */
@@ -1594,6 +1594,12 @@
   var PDSEL = '[data-nx-lock],[data-nx-renew155],[data-nx-unlock155],[data-nx-u155],[data-nx-lockgo],[data-nx-lockno],[data-dlv-act=reload]', PDT = 0, PDB = null;
   w.addEventListener('pointerdown', function (e) { if (!e.isTrusted || e.button > 0) return; var b = e.target && e.target.closest && e.target.closest(PDSEL); if (!b || b.disabled) return; PDT = Date.now(); PDB = b; b.click(); }, true);
   w.addEventListener('click', function (e) { if (e.isTrusted && e.detail > 0 && PDB && Date.now() - PDT < 2500 && e.target && e.target.closest && e.target.closest(PDSEL)) { PDB = null; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  var CARDDN = 0; /* R160 3: a locked card asks for the approval on the PRESS (like the other targets) — the page redraws its cards every 10 s and a press that straddles a redraw never became a click */
+  w.addEventListener('pointerdown', function (e) {
+    if (!e.isTrusted || e.button > 0 || !K() || !K().blind('drv')) return; var t = e.target, c = t && t.closest ? t.closest('#novaDlvView .dlv-main .dlv-job') : null; if (!c || t.closest('a,button,select,input,textarea,label,summary,[data-dlv-act]')) return;
+    var ub = $('nxDlvUnlock'), b = ub && ub.querySelector('button'); if (!b) return; var key = c.getAttribute('data-nx-lj') || ((c.querySelector('.dlv-job-meta [dir=ltr]') || {}).textContent || '').replace('#', '').trim(); CARDDN = Date.now(); b.click(); cardBack(key);
+  }, true);
+  w.addEventListener('click', function (e) { if (CARDDN && e.isTrusted && Date.now() - CARDDN < 2500 && e.target && e.target.closest && e.target.closest('#novaDlvView .dlv-main .dlv-job')) { CARDDN = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   var DT = null, ORG = null, dockWas = '', ACT155 = Date.now(), LOCKASK = false, DSK = 'nova-rx-dlv-dcs-v1';
   var DCS = (function () { try { var x = JSON.parse(sessionStorage.getItem(DSK) || 'null'); return x && x.id && Date.now() - x.at < 30 * 60000 ? x : null; } catch (e) { return null; } })(); /* the collection a lock (or a reload) interrupted: comes back after the next approval */
   function dcsPut(x) { DCS = x; try { if (x) sessionStorage.setItem(DSK, JSON.stringify(x)); else sessionStorage.removeItem(DSK); } catch (e) { /* kept in memory */ } }
@@ -1694,7 +1700,7 @@
     var key2 = key + (mode === 't' ? '|' + j.status + '|' + r2(j.collect) : '');
     if (dk.__k !== key2) {
       dk.__k = key2; dockWas = key; LOCKASK = false; dk.setAttribute('data-mode', mode);
-      if (mode === 'c') { var dr = DRF[DC.id]; if (DC.amt == null && dr && dr.full === r2(j.collect) && Date.now() - dr.at < 3600000) { DC.amt = dr.amt; DC.ch = dr.ch || ''; }  dk.innerHTML = '<div class="nx-dk-h"><b id="nxDkT">' + T('تحصيل الطلب ', 'Collect order ') + '<bdi dir="ltr">#' + E(j.invoiceNo) + '</bdi>' + (j.customer ? ' — <bdi>' + E(j.customer) + '</bdi>' : '') + '</b><span class="nx-dk-due">' + T('المطلوب عند الباب ', 'Due at the door ') + '<bdi dir="ltr">' + M(j.collect) + '</bdi> ' + T('ج.م', 'EGP') + '</span><button type="button" class="dlv-btn nx-dk-x" data-nx-dcx="1" aria-label="' + T('إغلاق (Esc)', 'Close (Esc)') + '">×</button></div>' + dcForm(j); var fi = dk.querySelector('[name=amt]'); if (fi) { try { fi.focus(); fi.select(); } catch (e) { /* kept */ } } }
+      if (mode === 'c') { delete DRF[DC.id]; /* R160 4: a re-opened collection always starts from the exact due amount, filled and selected — a stale typed value (even a red one) never comes back; only a lock keeps it (the saved panel) */ dk.innerHTML = '<div class="nx-dk-h"><b id="nxDkT">' + T('تحصيل الطلب ', 'Collect order ') + '<bdi dir="ltr">#' + E(j.invoiceNo) + '</bdi>' + (j.customer ? ' — <bdi>' + E(j.customer) + '</bdi>' : '') + '</b><span class="nx-dk-due">' + T('المطلوب عند الباب ', 'Due at the door ') + '<bdi dir="ltr">' + M(j.collect) + '</bdi> ' + T('ج.م', 'EGP') + '</span><button type="button" class="dlv-btn nx-dk-x" data-nx-dcx="1" aria-label="' + T('إغلاق (Esc)', 'Close (Esc)') + '">×</button></div>' + dcForm(j); var fi = dk.querySelector('[name=amt]'); if (fi) { try { fi.focus(); fi.select(); } catch (e) { /* kept */ } } }
       else dk.innerHTML = detHtml(j, saleOf(j.invoiceNo));
       d.documentElement.style.setProperty('--nxdk', Math.ceil(dk.getBoundingClientRect().height) + 'px'); if (v) v.classList.add('nx-dock-on');
     } else if (mode === 'c') dockLive();
@@ -1830,7 +1836,7 @@
   }, true);
   d.addEventListener('click', function (e) {
     var v = $('novaDlvView'); if (!v || v.hidden) return; var t = e.target && e.target.closest ? e.target.closest('[data-nx-u155],[data-nx-sqx],[data-nx-dtx],[data-nx-unlock155],[data-nx-renew155],[data-nx-dcok],[data-nx-lock],[data-nx-lockgo],[data-nx-lockno],[data-nx-det],.nova-dlv .dlv-job') : null; if (!t) return;
-    if (t.hasAttribute('data-nx-lock')) { if (panelKind()) { e.preventDefault(); e.stopPropagation(); LOCKASK = true; ASKGAP = 0; askPaint(); sched(); } return; } /* a lock with a collection open asks first */
+    if (t.hasAttribute('data-nx-lock')) { if (panelKind()) { e.preventDefault(); e.stopPropagation(); savePanel(); LOCKASK = false; if (K() && K().lock) K().lock(); say(T('الجلسة اتقفلت. اللوحة المفتوحة اتحفظت — اضغط «افتح» وهترجع زي ما كانت.', 'The session locked. The open panel is kept — press «Unlock» and it comes back as it was.'), 'ok'); sched(); if (w.novaDelivery && w.novaDelivery.load) w.novaDelivery.load(); } return; } /* R160 5: ONE press locks, even with a panel open — nothing typed is lost (the panel is saved and comes back after the next approval): no question, no second target, no travel */
     if (t.hasAttribute('data-nx-lockno')) { e.preventDefault(); e.stopPropagation(); LOCKASK = false; sched(); var ai0 = (sideOf() || $('nxDock') || d).querySelector('input:not([type=hidden])'); if (ai0) ai0.focus(); return; }
     if (t.hasAttribute('data-nx-lockgo')) { e.preventDefault(); e.stopPropagation(); savePanel(); LOCKASK = false; if (K() && K().lock) K().lock(); say(T('الجلسة اتقفلت. اللوحة المفتوحة اتحفظت — اضغط «افتح» وهترجع زي ما كانت.', 'The session locked. The open panel is kept — press «Unlock» and it comes back as it was.'), 'ok'); sched(); return; }
     if (t.hasAttribute('data-nx-det')) t = t.closest('.dlv-job') || t;
@@ -1843,10 +1849,18 @@
     /* a press on the card itself (not on a control inside it) opens the order's details */
     if (!(e.target.closest && e.target.closest('[data-nx-det]')) && e.target.closest('a,button,select,input,textarea,label,summary,[data-dlv-act],.nx-dc,.nx-coll')) return;
     var card = t, key = card.getAttribute('data-nx-lj') || ((card.querySelector('.dlv-job-meta [dir=ltr]') || {}).textContent || '').replace('#', '').trim(); if (!key) return;
-    if (K() && K().blind('drv')) { var ub2 = $('nxDlvUnlock'), b2 = ub2 && ub2.querySelector('button'); if (b2) b2.click(); return; }
+    if (K() && K().blind('drv')) { var ub2 = $('nxDlvUnlock'), b2 = ub2 && ub2.querySelector('button'); if (b2) { b2.click(); cardBack(key); } return; }
     var jid = card.getAttribute('data-nx-lj'), nj = null; if (!jid) { var sj = (srvBoard() && srvBoard().jobs || []).filter(function (x) { return String(x.invoiceNo) === String(key); })[0]; if (!sj) return; nj = srvJob(sj); jid = nj.id; }
     if (DC) DC = null; DT = { id: jid, j: nj }; ORG = { t: 't', k: key }; sched();
   }, true);
+  function cardBack(key) { /* R160 3: a locked card opened the approval — when it is cancelled the focus goes back to THAT card (the page redraws its cards, so it is found again by order number) */
+    var seen = $('novaSaUser') ? 1 : 0, t0 = Date.now(), find = function () { return [].slice.call(d.querySelectorAll('#novaDlvView .dlv-main .dlv-job')).filter(function (c) { return ((c.querySelector('.dlv-job-meta [dir=ltr]') || {}).textContent || '').replace('#', '').trim() === key || c.getAttribute('data-nx-lj') === key; })[0]; };
+    var fc = function () { var c = find(); if (c && d.activeElement !== c && !(K() && !K().blind('drv'))) try { c.focus({ preventScroll: true }); } catch (e) { /* kept */ } };
+    var iv = setInterval(function () {
+      if ($('novaSaUser')) { seen = 1; return; }
+      if (seen || Date.now() - t0 > 4000) { clearInterval(iv); if (seen) { fc(); setTimeout(fc, 120); setTimeout(fc, 400); } }
+    }, 25);
+  }
   d.addEventListener('keydown', function (e) { if ((e.key !== 'Enter' && e.key !== ' ') || !e.target || !e.target.classList || !e.target.classList.contains('dlv-job') || !e.target.closest('#novaDlvView')) return; e.preventDefault(); e.target.click(); }, true);
   /* toasts on this page go to the strip (one at a time, complete, never over the header) */
   (function routeToasts() {
@@ -1977,7 +1991,8 @@
   var HB = 'html body #novaDlvView ', HD = 'html body #nxDock ';
   /* R159 4: while locked the search still reads (name / order number); the matched cards show their customer name — every other detail and every action still waits for the approval */
   CSSX += 'html body #novaDlvView .dlv-job[data-nx-ldel] [data-dlv-act=cancel]{display:none!important}';
-  CSSX += 'html body #novaDlvView .nx-fg:has(>.nx-pinshow){position:relative}html body #novaDlvView .nx-fg>.nx-pinshow{position:absolute;top:2px;left:2px;height:44px!important;min-height:44px!important;min-width:64px;padding:0 12px;font:700 14px Cairo,sans-serif;z-index:1}html body #novaDlvView .nx-fg:has(>.nx-pinshow) input[name=pin]{padding-left:84px}';
+  CSSX += 'html body #novaDlvView .dlv-main .dlv-job[hidden]{display:none!important}'; /* R160 2: a card the search rules out really leaves the list (the attribute alone lost to the card display rule: the count said 1 and every card stayed) */
+  CSSX += 'html body #novaDlvView .nx-fg:has(>.nx-pinshow){position:relative}html body #novaDlvView .nx-fg>.nx-pinshow{position:absolute;top:0;left:0;height:48px!important;min-height:48px!important;width:64px;min-width:64px;padding:0 6px;font:700 14px Cairo,sans-serif;z-index:1}html body #novaDlvView .nx-fg:has(>.nx-pinshow) input[name=pin]{width:calc(100% - 72px)!important;box-sizing:border-box}';
   CSSX += 'html body #novaDlvView.nx-dlv-blind.nx-sq-on .dlv-job-top>b{display:inline!important}html body #novaDlvView.nx-dlv-blind.nx-sq-on .dlv-job-top::before{content:none!important}';
   CSSX += '@media (min-width:1101px){html body #novaDlvView:not(.nx-dlv-blind) .dlv-main .dlv-job{grid-template-columns:minmax(0,1.2fr) minmax(340px,520px) 350px}}@media (min-width:1101px) and (max-width:1500px){html body #novaDlvView:not(.nx-dlv-blind) .dlv-main .dlv-job{grid-template-columns:minmax(0,1fr) minmax(290px,330px) 312px;column-gap:12px}html body #novaDlvView:not(.nx-dlv-blind) .dlv-job-acts{gap:6px}}'
     + HB + '.dlv-job-acts .nx-det{margin:0;height:48px;flex:none;order:9}' + HB + '.dlv-job-acts{justify-content:flex-start;gap:8px}'
@@ -2012,6 +2027,21 @@
     + '.nx-dk-ask{flex:1 1 100%}html body #novaDlvView .nx-dk-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 4px;padding:8px 12px;border-radius:10px;background:#fff8e6;border:1px solid #b9801a}html body #novaDlvView .nx-dk-ask p{flex:1 1 360px;margin:0;font:600 14px/1.6 Cairo,sans-serif;color:#4a2a00}html body #novaDlvView .nx-dk-ask .dlv-row{display:flex;gap:8px;flex:none}';
 
 
+  /* ---------- R160: the card's actions sit under the name (mouse travel), the rail's top block has ONE height, the build stamp has its own strip ---------- */
+  CSSX += '@media (min-width:1101px){'
+    + 'html body #novaDlvView .dlv-main .dlv-job{grid-template-columns:minmax(0,380px) 190px minmax(300px,1fr)!important;grid-template-rows:minmax(0,1fr) 48px!important;grid-template-areas:"main money eq" "acts acts eq"!important;align-items:start;column-gap:14px;row-gap:4px}'
+    + 'html body #novaDlvView .dlv-main .dlv-job-main{grid-area:main!important;min-height:0;overflow:hidden}'
+    + 'html body #novaDlvView .dlv-main .dlv-job-acts{grid-area:acts!important;align-self:end;justify-self:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:8px;min-height:48px;margin:0}'
+    + 'html body #novaDlvView .dlv-main .dlv-job-money{grid-area:money!important;justify-self:stretch;align-self:start;min-width:0;overflow:hidden}'
+    + 'html body #novaDlvView.nx-dlv-blind .dlv-main .dlv-job{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 48px!important;grid-template-areas:"main" "acts"!important}}';
+  CSSX += 'html body #novaDlvView .dlv-job-acts .dlv-sel{max-width:170px}';
+  CSSX += 'html body #novaDlvView .nx-eqb dt small.nx-pmt{margin-inline-start:6px}';
+  CSSX += 'html body #novaDlvView .dlv-rail .dlv-drv ul.nx-ll{box-sizing:border-box;height:128px;min-height:128px;max-height:128px;overflow-y:auto;overscroll-behavior:contain;margin:6px 0 0;padding:0 2px}html body #novaDlvView .dlv-rail .nx-ph48{display:block;height:48px;flex:none}html body #novaDlvView .dlv-rail .nx-ll0{color:#2f3b47!important;font-weight:600!important;list-style:none}'; /* R160 1: a driver card has ONE height — the «to collect» line is always there, the collect button slot and the 3-line history box are always reserved */
+  CSSX += 'html body #nxDlvBar .nx-sy>.nx-sy-u{order:-1;flex:none}html body #nxDlvBar .nx-sy{padding:2px 8px}'; /* R160 1: the undo button is the FIRST item of the message — it always sits at the same spot of the strip whatever the message length, and the message text (not the button) is what changes */
+  /* the rail: the block above the status tabs is the same height locked or open, so the tabs never step when the session locks/unlocks */
+  CSSX += 'html body #novaDlvView .dlv-rail>#nxDlvUnlock,html body #novaDlvView .dlv-rail>.dlv-cust{box-sizing:border-box;height:168px;min-height:168px;max-height:168px;margin:6px 0 10px;overflow:hidden}html body #novaDlvView .dlv-rail>#nxDlvUnlock{justify-content:space-between}html body #novaDlvView .dlv-rail>.dlv-cust{display:flex;flex-direction:column;justify-content:center}';
+  /* the build stamp (bottom centre, owner decision R123) sits in a 56px strip under the page: it never covers a card or a panel */
+  CSSX += 'html body[data-active-page=delivery] #novaDlvView{box-sizing:border-box;padding-bottom:56px}html body[data-active-page=delivery] #nxDock,html body[data-active-page=delivery] #novaDlvView .dlv-form[data-dlv-form=driver],html body[data-active-page=delivery] #novaDlvView .dlv-form[data-dlv-form=settle],html body[data-active-page=delivery] #novaDlvView .dlv-form.nx-coll{bottom:62px!important}';
   /* ---------- one debounced pass over the screen ---------- */
   function pass() {
     css(); wrapRank(); fixNames();
