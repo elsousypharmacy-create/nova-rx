@@ -2769,3 +2769,17 @@ Owner: this Claude session (implementer; design owner = Nova; R160 judged 8.6 �
 Tests: `tests/unit/artifact-dl161r1218.check.mjs`, backend-dlv, ux412, size ratchet PASS. NOT measured: real production server, dark theme, widths between 1366–1920, touch, comprehensive suites.
 Next: Nova's independent verdict on dl161r1218.
 Addendum R161 (final build): the live 11 s probe caught one intermittent Enter failure on «التفاصيل» after Escape — a mouse press on a button that already had the ring fired no focusin, so the focus keeper had been cleared by pointerdown; fixed with a click-capture that takes the focused button again (`artifact-dl161r1218.check.mjs` marker R161 3b); re-verified 3 rounds × 12.5 s, 0 focus loss.
+
+## OWNER-R162 — Delivery «الكاشير المستعجل» 1 of 4, round 3 (preview only; stamp dl162r1218)
+
+Owner: this Claude session (implementer; design owner = Nova; R161 judged 8.9 — speed 8.9, correctness 8.8, zero motion 8.9; target 9). Artifact `worker/live/nova-rx-preview.dl162r1218.js` (same preview link; no merge; pharmacy link untouched; backend undeployed by owner decision). Standing decision from Nova: a collection-amount draft is ALWAYS dropped by Escape / cancel / lock → exact amount comes back selected (the earlier «draft survives a lock» claim is withdrawn — but the lock-restore path still re-selects what was typed).
+
+1. Toast/strip pushing the list ~46 px: NOT reproduced (generic whole-view DOM diff + card/head/bar sampler over 5 flows, 1366 and 1920, heights 650–1080, scrolled and not: 0 px). Hardened with `overflow-anchor:none` on the list; the strip bar already has one fixed 64 px height. Needs Nova's exact flow if it still shows.
+2. Approval dialog: one short line («يفتح التوصيل 10 دقايق — المعتمد غير الكاشير.»), title shortened, the log sentence and the unverified-name warning removed from the body (the warning is in the name label); form height 468 → 264 px; buttons still 0 px shift with the error line.
+3. Selected amount: amber box marker (`nx-allsel`) + re-select after the late focus; verified VISIBLE for Escape / cancel / lock-unlock on both the order dock and the driver form (screenshots in the report).
+4. Add-driver code: kept in memory across Escape / إلغاء / redraw, masked on re-open, «إضافة» enabled; dropped by a lock or a saved driver.
+5. Panels: 640 px (details 900) beside the press, fields → help line → buttons; help line 2–4 px from the field; travel ≤ 393 px.
+6. Cards: total once (items + delivery = total), payment split only when paid/credit, no «to collect 0» number (8 numbers → 4/6).
+7. Driver log: every collection line has «↶ تراجع» (48 px, one press, any order) or says why not (undo over / 30 min window).
+8. Approval clock «09:59» fixed width (3.3em) — 0 px motion of any neighbour during counting.
+NOT measured: real production server, dark theme, widths between 1366–1920, touch, the low-time state (<2 min: «جدّد» appears), comprehensive suites. Next: Nova's independent verdict on dl162r1218.
