@@ -1972,16 +1972,17 @@
   function say(msg, kind, undo) { var u15 = !!undo && kind !== 'error'; SAY = { m: msg, k: kind || '', u: !!undo, at: Date.now() }; clearTimeout(SAYT); SAYT = setTimeout(function () { SAY = null; sched(); }, kind === 'error' ? 9000 : u15 ? 20000 : 10000); sched(); }
   function lastU() { var e = UQ[UQ.length - 1]; return e && uOpen(e) ? e : null; }
   function toolsPaint(v, head, banner, bl) {
-    var hint = head.querySelector('.dlv-hint'), hs = $('nxDlvHs'); if (!hs) { hs = d.createElement('div'); hs.id = 'nxDlvHs'; hs.innerHTML = '<div id="nxDlvSes"></div><div id="nxDlvSrv"></div>'; } if (hs.parentNode !== head) head.insertBefore(hs, hint || null);
+    var hint = head.querySelector('.dlv-hint'), hs = $('nxDlvHs'); if (!hs) { hs = d.createElement('div'); hs.id = 'nxDlvHs'; hs.innerHTML = '<div id="nxDlvSes"></div><div id="nxDlvSrv"></div>'; } /* R185: the status strip (approval session · sync warning · details) lives UNDER the search bar, not in the head */
     var bar = $('nxDlvBar'); if (!bar) { bar = d.createElement('div'); bar.id = 'nxDlvBar'; bar.innerHTML = '<div id="nxDlvSay" role="status" aria-live="polite"></div>'; }
     if (!SB) SB = sbBuild(); if (SB.parentNode !== bar) bar.insertBefore(SB, bar.firstChild);
+    if (hs.previousElementSibling !== bar) bar.insertAdjacentElement('afterend', hs);
     if (head.nextElementSibling !== bar) { var f = d.activeElement === SB.querySelector('input'); head.insertAdjacentElement('afterend', bar); var inp = SB.querySelector('input'); if ((f || SBF) && d.activeElement !== inp) { try { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) { /* kept */ } } }
     var us = lastU(), usP = us && us.id !== QHID ? us : null, sy = $('nxDlvSay'), sk = (SAY ? SAY.at + SAY.k : '') + '|' + (us ? us.id : '') + (usP ? 'p' : '') + (SAY && SAY.u ? 'u' : '') + (bl ? 'b' : ''), sx = '<button type="button" class="dlv-btn nx-sy-x" data-nx-sayx="1" aria-label="' + E(T('إخفاء الشريط', 'Hide this strip')) + '" title="' + E(T('إخفاء الشريط — التراجع يفضل في سجل الطيار وCtrl+Z', 'Hide this strip — undo stays in the driver log and Ctrl+Z')) + '">✕</button>';
     if (sy.__k !== sk) {
       sy.__k = sk;
       if (SAY) sy.innerHTML = '<span class="nx-sy ' + (SAY.k === 'error' ? 'bad' : 'ok') + '"><span class="nx-sy-t">' + E(SAY.m) + '</span>' + (SAY.u && us ? '<button type="button" class="dlv-btn nx-sy-u" data-nx-u155="1" aria-label="' + E(T('تراجع عن ' + undoName(us), 'Undo ' + undoName(us))) + '">' + T('تراجع', 'Undo') + ' <small>' + T('(' + UWT + ' د)', '(' + UWT + ' min)') + '</small></button>' : '') + sx + '</span>';
       else if (usP && !bl) sy.innerHTML = '<button type="button" class="dlv-btn nx-sy-q" data-nx-u155="1" aria-label="' + E(T('تراجع آخر عملية: ' + undoName(us), 'Undo last action: ' + undoName(us))) + '">↶ ' + T('تراجع آخر عملية', 'Undo last action') + ' <small>' + E(undoName(us)) + '</small> <small>' + T('· مهلة ' + UWT + ' دقايق', '· ' + UWT + ' min') + '</small> <kbd>Ctrl+Z</kbd></button>' + sx;
-      else sy.innerHTML = '';
+      else sy.innerHTML = '<button type="button" class="dlv-btn nx-sy-0" disabled aria-disabled="true">↶ ' + T('تراجع', 'Undo') + ' <small>' + T('مفيش عملية تتراجع', 'nothing to undo') + '</small></button>';
     }
     /* the approval session: who, how long is left (from early on), one press to renew, «قفل» — instead of the floating pill over the cards */
     var ss = K() && K().sess ? K().sess() : null, se = $('nxDlvSes'), key = 'none', low = false;
@@ -2559,7 +2560,7 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     var lockQ = bl && on && words.some(function (t) { return !/^[#+]?([a-z]{1,3}-?)?\d+$/i.test(nd(t)); }); /* R171 1: a NAME typed while the details are locked cannot be matched (the names are not in the page) — say so out loud, never count to 0 in silence */
     cards.forEach(function (c) { var hide = on && !lockQ && !cardMatch(c, words, bl); if (c.hidden !== hide) c.hidden = hide; if (!hide) shown++; });
     var nr = $('nxDlvNoRes'); if (lockQ) { if (!nr) { nr = d.createElement('div'); nr.id = 'nxDlvNoRes'; $('nxDlvBar').insertAdjacentElement('afterend', nr); } var lk = 'L' + SQ; if (nr.__k !== lk) { nr.__k = lk; nr.innerHTML = '<b>' + T('البحث بالاسم مقفول', 'Searching by name is locked') + '</b><span>' + T('أسماء العملاء مخفية لحد ما تعتمد «العهدة والتحصيل». دلوقتي بيشتغل البحث برقم الطلب بس (مثلًا 154) — الكروت كلها معروضة زي ما هي.', 'Customer names are hidden until the custody & collection approval. Order-number search works now (e.g. 154) — all cards stay as they are.') + '</span>'; } nr.hidden = false; } else if (nr) nr.remove();
-    var ln = $('nxDlvLockNote'); if (bl && $('nxDlvBar')) { if (!ln) { ln = d.createElement('div'); ln.id = 'nxDlvLockNote'; ln.setAttribute('role', 'note'); ln.innerHTML = '<span>' + T('الطلبات مقفولة قبل الاعتماد — الأعداد والحالات عامة، أما الاسم والعنوان والأصناف والمبلغ وأسماء الطيارين فبتظهر بعد اعتماد صاحب / مدير (10 دقايق). أو اضغط على أي كارت.', 'Orders are locked before approval — counts and states are public; name, address, items, amount and driver names show after an owner / manager approval (10 minutes). Or press any card.') + '</span><button type="button" class="dlv-btn pri" data-nx-unlock155="1">' + T('افتح العهدة والتحصيل', 'Unlock custody and collection') + '</button>'; $('nxDlvBar').insertAdjacentElement('afterend', ln); } } else if (ln) ln.remove(); /* R174 6: ONE lock message with ONE unlock button (the head pill, the rail box and the second button are hidden while locked) */
+    var ln = $('nxDlvLockNote'); if (bl && $('nxDlvBar')) { if (!ln) { ln = d.createElement('div'); ln.id = 'nxDlvLockNote'; ln.setAttribute('role', 'note'); ln.innerHTML = '<span>' + T('الطلبات مقفولة — الأعداد والحالات عامة، والاسم والعنوان والمبلغ بيظهروا بعد اعتماد صاحب / مدير (10 دقايق). أو اضغط على أي كارت.', 'Orders are locked — counts and states are public; name, address and amount show after an owner / manager approval (10 minutes). Or press any card.') + '</span><button type="button" class="dlv-btn pri" data-nx-unlock155="1">' + T('افتح العهدة والتحصيل', 'Unlock custody and collection') + '</button>'; var hs0 = $('nxDlvHs'); if (hs0) hs0.insertBefore(ln, hs0.firstChild); else $('nxDlvBar').insertAdjacentElement('afterend', ln); } else { var hs1 = $('nxDlvHs'); if (hs1 && ln.parentNode !== hs1) hs1.insertBefore(ln, hs1.firstChild); } } else if (ln) ln.remove(); /* R174 6: ONE lock message with ONE unlock button (the head pill, the rail box and the second button are hidden while locked) */
     var fo = v.querySelector('.dlv-f.on'), fon = fo ? fo.getAttribute('data-dlv-filter') : 'all', fnm = fo ? ((fo.querySelector('span') || {}).textContent || '').trim() : '';
     cn.textContent = lockQ ? T('بحث الاسم مقفول', 'name search locked') : on ? (fon === 'all' ? T(shown + ' طلب من ' + cards.length, shown + ' of ' + cards.length) : T(shown + ' طلب من ' + cards.length + ' في «' + fnm + '»', shown + ' of ' + cards.length + ' in «' + fnm + '»')) : ''; /* R175 5: the denominator is NAMED — «من 13» is «الكل»; inside a filter it says which filter's count it is */
     var sk0 = (on ? 1 : 0) + '|' + shown + '|' + cards.length + '|' + SQ; if (sbApply.__sk !== sk0) { sbApply.__sk = sk0; sched(); } /* the single empty state (search or filter) follows what the search just did */
@@ -3071,6 +3072,59 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     + CP4 + ' .nx-sec .dlv-btn,' + CP4 + ' .nx-sec>a' + Z4 + '{flex:none}'
     + '@media (max-width:1499px){' + V4 + ' #nxDlvInfo .nx-in-t' + Z4 + '{display:none}' + V4 + ' #nxDlvSes .nx-se-t>span:first-child' + Z4 + '{display:none}' + V4 + ' #nxDlvSes .nx-se-t' + Z4 + '::before{content:"اعتماد: "}}'
     + '@media (min-width:1101px) and (max-width:1499px){' + CP4 + '[data-st=preparing],' + CP4 + '[data-st=waiting],' + CP4 + '[data-st=out]' + Z4 + '{min-height:170px}}';
+  /* ===== R185 (fan-boy 8.7): the status strip under the search is ONE fixed-height row locked or open (cards never jump), the search is the hero, calm rail frames, an always-there undo slot, a late badge that is never cut ===== */
+  CSSX +=
+    /* 1: header = title + the hero search only; «افتح تطبيق الطيار» moves into «تفاصيل» */
+    V4 + ' .dlv-head .dlv-hint' + Z4 + '{display:none!important}'
+    + 'html body #nxDlvBar' + Z4 + '{height:92px!important;min-height:92px!important;max-height:92px!important;padding-top:10px;padding-bottom:10px}'
+    + 'html body #nxDlvSearch' + Z4 + '{flex:1 1 0!important;min-width:300px;max-width:860px}'
+    + 'html body #nxDlvSay' + Z4 + '{flex:0 1 300px;min-width:210px}@media (min-width:1600px){html body #nxDlvSay' + Z4 + '{flex-basis:380px}}'
+    + 'html body #nxDlvSearch input#nxDlvQ' + Z4 + '{height:64px!important;min-height:64px!important;font:700 19px Cairo,sans-serif!important;border:2.5px solid #3f5063!important;border-radius:16px!important;padding:0 18px!important;box-shadow:0 4px 14px rgba(20,40,60,.14)}'
+    + 'html body #nxDlvSearch .nx-sq-l' + Z4 + '{font:800 18px Cairo,sans-serif}'
+    + 'html body #nxDlvSearch .nx-sq-x' + Z4 + '{height:64px;width:64px;min-width:64px}'
+    /* 2: the strip (approval session · lock note · sync warning · details) has ONE height in both states */
+    + V4 + ' #nxDlvHs' + Z4 + '{position:relative;display:flex!important;flex:none;flex-wrap:nowrap;align-items:center;gap:12px;box-sizing:border-box;width:100%;height:72px;min-height:72px;max-height:72px;margin:0 0 8px;justify-content:flex-start!important}'
+    + V4 + ' #nxDlvHs>#nxDlvLockNote' + Z4 + '{order:0;flex:1 1 0;min-width:0;margin:0!important;box-sizing:border-box;min-height:64px;max-height:72px;overflow:hidden;font-size:14px;line-height:1.45}'
+    + V4 + ' #nxDlvSes' + Z4 + '{order:1;flex:none;margin-inline-start:0!important}'
+    + V4 + ' #nxDlvSrv' + Z4 + '{order:2;flex:0 1 300px;min-width:210px;margin-inline-start:auto;font:700 15px/1.4 Cairo,sans-serif;color:#5a2b00}'
+    + V4 + ' #nxDlvSrv .nx-sv-w' + Z4 + '{flex-wrap:wrap;gap:0 8px}'
+    + V4 + ' #nxDlvSrv .nx-sv-n' + Z4 + '{white-space:normal;overflow:visible;text-overflow:clip;font:700 15px/1.4 Cairo,sans-serif;color:#5a2b00}'
+    + V4 + ' #nxDlvInfo' + Z4 + '{order:3;flex:none}'
+    + V4 + ' #nxDlvSrv:empty+#nxDlvInfo' + Z4 + '{margin-inline-start:auto}'
+    + V4 + ' #nxDlvInfoD' + Z4 + '{right:auto;left:0;top:calc(100% - 4px)}'
+    + V4 + ' #nxDlvInfoD a.nx-in-a' + Z4 + '{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid #b8c2cd;border-radius:12px;color:#0a4467;font:700 15px Cairo,sans-serif;text-decoration:none}'
+    /* 3: the two rail frames say what they are while the details are locked (no amounts) */
+    + V4 + '.nx-dlv-blind .dlv-rail' + Z4 + '::after{content:none!important}'
+    + V4 + ' .dlv-rail>.nx-skel' + Z4 + '{position:absolute;left:16px;right:16px;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 14px;text-align:center;border:1px dashed #bcc7d3;border-radius:14px;background:#fbfcfd;pointer-events:none}'
+    + V4 + ' .dlv-rail>.nx-sk1' + Z4 + '{top:20px;height:144px}' + V4 + ' .dlv-rail>.nx-sk2' + Z4 + '{top:172px;height:144px}'
+    + V4 + ' .nx-skel b' + Z4 + '{font:700 14.5px Cairo,sans-serif;color:#33404c}' + V4 + ' .nx-skel span' + Z4 + '{font:600 14px Cairo,sans-serif;color:#566270}'
+    /* 3: locked list — 2 columns up to 1599px, 3 columns above; a row is 50px; the late badge is never cut */
+    + V4 + '.nx-dlv-blind #nxDlvLoc' + Z4 + ',' + V4 + '.nx-dlv-blind .dlv-list' + Z4 + '{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 10px!important}'
+    + '@media (min-width:1600px){' + V4 + '.nx-dlv-blind #nxDlvLoc' + Z4 + ',' + V4 + '.nx-dlv-blind .dlv-list' + Z4 + '{grid-template-columns:repeat(3,minmax(0,1fr))!important}}'
+    + BL4 + Z4 + '{min-height:50px!important}'
+    + BL4 + ' .dlv-st' + Z4 + '{flex:none;min-width:max-content;white-space:nowrap}'
+    + BL4 + ' .dlv-job-top .dlv-st.late' + Z4 + '{background:#ffe8b0;color:#5a3200;font-weight:800;border:1px solid #d9a441}'
+    /* 6/7: one-line item list on the open cards (the full list is in «التفاصيل»), so a credit card is never taller because of a wrapped item list */
+    + CP4 + ' .dlv-job-items' + Z4 + '{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 100%;max-width:100%}' + CP4 + ' .nx-cx' + Z4 + '{flex:0 0 100%}'
+    + '@media (min-width:1500px){' + ['preparing', 'waiting', 'out'].map(function (k) { return CP4 + '[data-st=' + k + ']' + Z4; }).join(',') + '{min-height:158px!important}}'
+    + '@media (min-width:1101px) and (max-width:1499px){' + ['preparing', 'waiting', 'out'].map(function (k) { return CP4 + '[data-st=' + k + ']' + Z4; }).join(',') + '{min-height:184px!important}}'
+    /* 8: the quiet row has fixed columns (call | WhatsApp | address | details) so every card lines up; targets 48px */
+    + CP4 + ' .nx-sec' + Z4 + '{display:grid!important;grid-template-columns:88px 88px minmax(0,1fr) 88px;gap:10px;align-items:center;margin-top:10px;flex-wrap:nowrap}'
+    + CP4 + ' .nx-sec' + Z4 + '{flex:0 0 100%;width:100%;max-width:100%;box-sizing:border-box}' + CP4 + ' .nx-sec>*' + Z4 + '{min-width:0;width:100%;max-width:none;margin:0}'
+    + CP4 + ' .nx-sec>a' + Z4 + ',' + CP4 + ' .nx-sec>.nx-call' + Z4 + '{grid-column:1}' + CP4 + ' .nx-sec>.nx-wa' + Z4 + '{grid-column:2}' + CP4 + ' .nx-sec>.nx-adr-w' + Z4 + '{grid-column:3}' + CP4 + ' .nx-sec>.nx-det' + Z4 + '{grid-column:4}'
+    + CP4 + ' .nx-sec .dlv-btn,' + CP4 + ' .nx-sec>a,' + CP4 + ' .nx-sec .nx-adr' + Z4 + '{height:48px!important;min-height:48px!important;padding:0 8px}'
+    + '@media (min-width:1600px){' + CP4 + ' .nx-sec' + Z4 + '{grid-template-columns:104px 104px minmax(0,1fr) 104px}}'
+    /* 5: the undo slot is always there — a calm disabled button when there is nothing to undo */
+    + 'html body #nxDlvBar .nx-sy-0' + Z4 + '{display:inline-flex;align-items:center;gap:8px;height:48px;min-height:48px;box-sizing:border-box;padding:0 16px;border:1.5px dashed #c3ccd6;border-radius:12px;background:transparent;color:#566270;font:600 14.5px Cairo,sans-serif;white-space:nowrap;cursor:default;opacity:1}'
+    + 'html body #nxDlvBar .nx-sy-0 small' + Z4 + '{font-size:14px;color:#566270}';
+  function skelPaint(v, bl) {
+    var rail = v.querySelector('.dlv-rail'); if (!rail) return; var have = rail.querySelectorAll(':scope > .nx-skel');
+    if (!bl) { [].forEach.call(have, function (n) { n.remove(); }); return; }
+    if (have.length === 2 && have[0].parentNode === rail) return;
+    [].forEach.call(have, function (n) { n.remove(); });
+    [['nx-sk1', T('العهدة مع الطيارين', 'Cash with drivers')], ['nx-sk2', T('اللي لسه هيتحصّل عند الباب', 'Still to collect at the door')]].forEach(function (x) { var n = d.createElement('div'); n.className = 'nx-skel ' + x[0]; n.setAttribute('aria-hidden', 'true'); n.innerHTML = '<b></b><span></span>'; n.firstChild.textContent = x[1]; n.lastChild.textContent = T('مقفول — بيظهر بعد الاعتماد', 'Locked — shown after approval'); rail.appendChild(n); });
+  }
+  PASSES.push(DLVP[DLVP.length] = function () { try { var v = $('novaDlvView'); if (!v || v.hidden) return; skelPaint(v, K() ? K().blind('drv') : true); [].forEach.call(v.querySelectorAll('.dlv-main .dlv-job .dlv-job-items'), function (it) { var t = it.textContent.trim(); if (it.getAttribute('title') !== t) it.setAttribute('title', t); }); } catch (e) { /* decoration never breaks the page */ } });
   function sbT() { var p = $('nxDlvSrv'); return p ? p : null; }
   function atMap() { var m = {}, b0 = null; try { b0 = srvBoard(); } catch (e0) { b0 = null; } ldGet().jobs.forEach(function (j) { m[String(j.invoiceNo)] = j.at || 0; }); ((b0 && b0.jobs) || []).forEach(function (j) { var k = String(j.invoiceNo || j.id); if (!m[k]) m[k] = (j.createdAt || 0) * 1000; }); return m; }
   function infoPaint(v, head, bl) {
@@ -3080,9 +3134,9 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     var p = $('nxDlvInfoD'), b = inf.querySelector('.nx-in-b'); if (!p || !b) return;
     if (p.hidden === SVO) p.hidden = !SVO; if (b.getAttribute('aria-expanded') !== String(SVO)) b.setAttribute('aria-expanded', String(SVO));
     if (SVO) {
-      var t1 = sv && sv.querySelector('.nx-sv-n'), t2 = sv && sv.querySelector('.nx-sv-p'), r1 = v.querySelector('#nxDlvLoc .nx-or1'), r2 = [].slice.call(v.querySelectorAll('#nxDlvLoc .nx-or2 > span'));
+      var hl = v.querySelector('.dlv-head .dlv-hint a'), t1 = sv && sv.querySelector('.nx-sv-n'), t2 = sv && sv.querySelector('.nx-sv-p'), r1 = v.querySelector('#nxDlvLoc .nx-or1'), r2 = [].slice.call(v.querySelectorAll('#nxDlvLoc .nx-or2 > span'));
       var h = '<p><b>' + E(T('الحركات المالية على الجهاز', 'Money movements on this device')) + '</b></p>' + (t1 ? '<p>' + E(t1.textContent) + '</p>' : '<p>' + E(T('مفيش حركات مستنية مزامنة.', 'Nothing is waiting to sync.')) + '</p>') + (t2 ? '<p>' + E(t2.textContent) + '</p>' : '')
-        + '<p><b>' + E(T('ترتيب الطلبات', 'Order of the list')) + '</b></p><p>' + E(r1 ? r1.textContent : T('الترتيب: بيتجهز ← جاهز ← مع الطيار ← اتسلّم ← ملغي', 'Order: preparing → ready → with the driver → delivered → cancelled')) + '</p>' + r2.map(function (s) { return '<p>' + E(s.textContent) + '</p>'; }).join('');
+        + (hl ? '<p><a class="nx-in-a" href="' + E(hl.href) + '" target="_blank" rel="noopener">' + E(hl.textContent.trim()) + '</a></p>' : '') + '<p><b>' + E(T('ترتيب الطلبات', 'Order of the list')) + '</b></p><p>' + E(r1 ? r1.textContent : T('الترتيب: بيتجهز ← جاهز ← مع الطيار ← اتسلّم ← ملغي', 'Order: preparing → ready → with the driver → delivered → cancelled')) + '</p>' + r2.map(function (s) { return '<p>' + E(s.textContent) + '</p>'; }).join('');
       if (p.__h !== h) { p.__h = h; p.innerHTML = h; }
     }
   }
