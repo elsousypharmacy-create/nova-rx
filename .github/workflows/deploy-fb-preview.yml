@@ -2,7 +2,10 @@
 # (Smoke check retries while a new version spreads.) Never touches nova-rx-preview or the pharmacy link; no bindings, no merge. Start: Actions > "Deploy FB preview" > Run workflow.
 name: Deploy FB preview
 
-on:
+on:  push:
+    branches: [claude/amazing-babbage-9yfcu3]
+    paths: ['.github/workflows/deploy-fb-preview.yml']
+
   workflow_dispatch:
     inputs:
       artifact_path:
