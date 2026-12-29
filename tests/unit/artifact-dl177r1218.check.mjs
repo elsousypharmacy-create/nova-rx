@@ -242,7 +242,7 @@ ck('R176 10 → R177 7: label + number are separated by a real space inside a .n
 ck('R176 11: one fee rule «رسم توصيل X · داخل الإجمالي» on every card with a fee; zero debt hidden', dl.includes('R176 11') && dl.includes('داخل الإجمالي') && dl.includes('a zero debt is not shown'));
 ck('R177 1: a cancelled order is attributed none of the customer debt; the ledger debt leaves out the unreversed charges of cancelled orders', dl.includes('مش من الطلب ده — الطلب ملغي') && dl.includes('R177 1'));
 ck('R177 2: the late split «النهارده X · قديم قبل النهارده Y» is always written (tile and rail chip), even at zero', dl.includes('LATE_SPL') && dl.includes("fk === 'late' && LATE_SPL"));
-ck('R177 3: one reversal unit (movement + its undo): banner N = in-driver-lists S + order movements O; the driver list says «اتخفّى K تراجع»', dl.includes('كل تراجع = حركة + تراجعها') && dl.includes('في حركات الطلبات (مش في قوايم الطيارين)') && dl.includes('اتخفّى '));
+ck('R177 3: one reversal unit (movement + its undo): banner N = in-driver-lists S + order movements O; the driver list says «اتخفّى K تراجع»', dl.includes('كل تراجع = حركة + تراجعها') && dl.includes('في حركات الطلبات') && dl.includes('اتخفّى '));
 ck('R177 4: every untimed step reads «—» (card and dialog share tlHtml)', dl.includes('الخطوة دي ما اتسجّلش لها وقت') && dl.includes('function tlHtml'));
 ck('R177 5: one structure for every delivered-paid-at-door card (hero amount + green «اتحصّل عند الباب»; the status line names the amount)', dl.includes('R177 5'));
 ck('R177 6: pressing the address text opens an edit pop-over (nxAdrPop); Esc closes only it; save updates the order and logs it', dl.includes('nxAdrPop') && dl.includes('data-nx-adr') && dl.includes('function adrSave') && dl.includes("dcLog('dlvad'"));

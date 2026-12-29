@@ -2971,13 +2971,13 @@ NOT tested: the real server, dark theme, widths between 1366–1920, touch, scre
 
 
 ## OWNER-R177 (2026-12-29, delivery competitor round 10, stamp dl177r1218, preview only)
-Owner: Claude session (implementer; Nova judges). Branch `claude/amazing-babbage-9yfcu3`. Artifact `worker/live/nova-rx-preview.dl177r1218.js`, sha256 `0a7441cf145ef4ea192d4234dd922231113ce882c773ea336ff161d28202b7eb`. R176 was judged 8.9/10 (target 9).
+Owner: Claude session (implementer; Nova judges). Branch `claude/amazing-babbage-9yfcu3`. Artifact `worker/live/nova-rx-preview.dl177r1218.js`, sha256 `b129f454e4040ceb69ef1877ac7481f520babeccdc5c813b2d43e2faa1429672`. R176 was judged 8.9/10 (target 9).
 1. Customer debt: a cancelled order is attributed none of it («مديونية العميل X (مش من الطلب ده — الطلب ملغي)»); `cxInfo` subtracts the unreversed ledger charges of the customer's cancelled orders; each live card owns only its own credit.
 2. «متأخر» split «النهارده X · قديم قبل النهارده Y» is always written (tile + rail chip, even at zero) and X + Y = the badge.
 3. One reversal unit = a movement + its undo: banner «منها N تراجع — S في قوايم الطيارين و O في حركات الطلبات»; driver list «اتخفّى K تراجع» with K = S.
 4. Dialog and card share `tlHtml`: every untimed step reads «—» (probed on an open order and a delivered order with no delivery time; the live cause for #S-000140 was not reproduced locally).
 5. Delivered-paid-at-door cards: one structure (hero amount + green «اتحصّل عند الباب»; the status line names the same amount).
-6. Address text on a local open card (waiting / preparing / out) opens an edit pop-over (`#nxAdrPop`: Save / Cancel, Enter saves, Esc closes it only, outside press closes, empty refused, save logs `dlvad`); the rest of the card opens the details; delivered / cancelled / server cards keep opening details.
+6. Address text on a local open card (waiting / preparing / out) opens an edit pop-over (`#nxAdrPop`, styled as the app: white input, green Save; Save / Cancel, Enter saves, Esc closes it only, outside press closes, empty refused, save logs `dlvad`); the rest of the card opens the details; delivered / cancelled / server cards keep opening details.
 7. Real spaces: `lb()` (label span + regular space) for نقاط / مديونية / هيحصّل / معاه / رسم توصيل and `spc()` between neighbouring pieces of a card / the driver panel; probe: no letter↔digit adjacency in `textContent`.
 8. Synthetic proofs (built by the probe, not seen on live data): delivered today «اتسلّم النهارده HH:MM», fee on a cancelled card, «مدفوع بالكامل» group in the driver panel, «بعد أقل من دقيقة». The probe shifts the page clock +14 h so a late-today order can exist.
 Tests: `_dlA177` 19 PASS at 1366 and 1920 (local); regression `_dlA174` 12, `_dlB174` 1, `_dlA173` 9 (both widths), `_dlC173` 10, `_dlC172` 8, `_dlT172` 13, `_dlJ173` 4 (alone; flakes under parallel load). `_dlA176` has 2 intentional diffs (folded-reversal note now counts pairs; the late chip now carries the split text so it has no 3-digit amount).
