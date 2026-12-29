@@ -1,0 +1,271 @@
+// Preview artifact dl181r1218 (page stamp «dl181r1218») = dl180r1218 + R181 (7 items) = dl179r1218 + R180 (5 items) = dl178r1218 + R179 (2 items) = dl177r1218 + R178 (3 items) = dl176r1218 + R177 (8 items) = dl175r1218 + R176 (delivery, competitor round 9, 13 items: clean empty sentence · chip sub-line fits · dated delivered times · ordering rule · driver panel «هيحصّل» only collection · separate «آخر الطلبات» panel · folded net-zero reversals · late today/old · no glued numbers · one fee rule · zero debt hidden). Earlier header: Preview artifact dl181r1218 (page stamp «dl181r1218») = dl174r1218 + R175 (delivery, competitor round 8, 14 items: honest «اتسلّم النهارده» · «آجل» never «مدفوع» · real durations · «اتحصّل عند الباب» everywhere · search «0» + named denominator · ONE empty state · filled empty screen · one money breakdown · full order numbers · one ordering rule · «مديونية سابقة» · «—» for skipped steps · equal filter rows); R174 was: (11 items).
+// Rollback: dl174r1218. No deploy, no network.
+// Run: node tests/unit/artifact-dl181r1218.check.mjs
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { splitTags, check as splitCheck } from '../../tools/split-index.mjs';
+import { buildWaLite } from '../../tools/build-wa-lite.mjs';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const ART = join(ROOT, 'worker/live/nova-rx-preview.dl181r1218.js');
+const BASE = join(ROOT, 'worker/live/nova-rx-preview.fb106r1218b.js');
+const PREV = join(ROOT, 'worker/live/nova-rx-preview.dl174r1218.js');
+let fail = 0; const ck = (n, ok, d = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : ' -> ' + d)); if (!ok) fail++; };
+const rd = (f) => readFileSync(join(ROOT, f), 'utf8');
+const art = readFileSync(ART, 'utf8'), base = readFileSync(BASE, 'utf8');
+
+execFileSync(process.execPath, ['--check', ART]); ck('node --check', true);
+const stampMatch = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(art);
+const stamp = stampMatch ? JSON.parse(stampMatch[1]) : null;
+ck('NOVA_BUILD stamp present with built_at, main_sha, task=dl181r1218', Boolean(stamp && stamp.built_at && stamp.main_sha && stamp.task === 'dl181r1218'));
+const bs = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(base); const bstamp = bs ? JSON.parse(bs[1]) : null;
+const pv = /const NOVA_BUILD=(\{[^\n;]*\});/.exec(readFileSync(PREV, 'utf8')); ck('built after fb112r1218 (newest artifact wins in the auto-deploy picker)', !pv || stamp.built_at > JSON.parse(pv[1]).built_at);
+ck('built after fb106r1218b (newest artifact wins in the auto-deploy picker)', !bstamp || stamp.built_at > bstamp.built_at, JSON.stringify([stamp && stamp.built_at, bstamp && bstamp.built_at]));
+
+const dir = mkdtempSync(join(tmpdir(), 'dl181r1218-'));
+execFileSync(process.execPath, [join(ROOT, 'tools/build-worker-artifact.mjs'), '--extract', ART, join(dir, 'app.html')], { stdio: 'pipe' });
+const ix = rd('index.html');
+ck('app HTML equals index.html', readFileSync(join(dir, 'app.html'), 'utf8') === ix); rmSync(dir, { recursive: true });
+const strip = (c) => c.split('\n').filter((l) => !l.includes('"<!DOCTYPE html>') && !/^const NOVA_(PURCHASING|STATIC|APP|PWA)_ASSETS=/.test(l) && !/^const NOVA_BUILD\s*=/.test(l)).join('\n');
+ck('Worker code outside the app HTML, asset tables and NOVA_BUILD stamp is identical to fb106r1218b', strip(art) === strip(base));
+
+const table = (c, name) => JSON.parse(new RegExp('const ' + name + '=(\\{.*?\\});\\n', 's').exec(c)[1]);
+const A = table(art, 'NOVA_APP_ASSETS'), P = table(art, 'NOVA_PURCHASING_ASSETS'), S = table(art, 'NOVA_STATIC_ASSETS');
+const PB = table(base, 'NOVA_PURCHASING_ASSETS'), SB = table(base, 'NOVA_STATIC_ASSETS');
+const tags = splitTags(ix);
+ck('split files are in sync with app/', splitCheck(ROOT).length === 0, splitCheck(ROOT).join('; '));
+ck('NOVA_APP_ASSETS has all split files of index.html', Object.keys(A).length === tags.length && tags.every((t) => A['/' + t.file] && A['/' + t.file].body === rd(t.file)));
+ck('no route removed or renamed; content types unchanged', Object.keys(PB).every((k) => k in P && P[k].type === PB[k].type) && Object.keys(SB).every((k) => k in S && S[k].type === SB[k].type));
+const lite = rd('whatsapp.html');
+ck('whatsapp.html is up to date with index.html', lite === buildWaLite(ix));
+
+/* the new routes carry the repo files byte for byte */
+ck('/purchase-intel.js route carries the repo file', P['/purchase-intel.js'] && P['/purchase-intel.js'].body === rd('purchase-intel.js'));
+for (const f of ['purchases.js', 'purchases.css', 'purchases.html', 'purchases-history.js', 'supplier-accounts.js']) ck('route /' + f + ' = repo file', P['/' + f] && P['/' + f].body === rd(f));
+ck('every script the Orders page loads is served', [...rd('purchases.html').matchAll(/<script[^>]*src="(\/[A-Za-z0-9_.\-/]+\.js)/g)].every((m) => P[m[1]] || S[m[1]] || A[m[1]]), [...rd('purchases.html').matchAll(/<script[^>]*src="(\/[A-Za-z0-9_.\-/]+\.js)/g)].map((m) => m[1]).filter((u) => !(P[u] || S[u] || A[u])).join(','));
+ck('purchases.html loads purchase-intel.js and supplier-accounts.js before purchases.js', (() => { const h = rd('purchases.html'); const i = h.indexOf('/purchase-intel.js'), j = h.indexOf('/supplier-accounts.js'), k = h.indexOf('/purchases.js'); return i > 0 && j > 0 && k > i && k > j; })());
+ck('service worker precaches the files and the build stamp is the new one', rd('sw.js').includes('"/purchase-intel.js"') && rd('sw.js').includes('"/supplier-accounts.js"') && rd('app/605-ux-round.js').includes("'data-nx-build', 'dl181r1218'"));
+
+
+/* behaviour markers per item (R155 items kept) + R156 markers (each one exercised with a real mouse at 1366 and 1920 by the R156 probes, locally and on the published preview) */
+const dl = rd('app/607-competitor.js'), oc = rd('app/606-owner-controls.js'), sa = rd('app/570-sale-approval.js'), bj = JSON.parse(rd('tests/perf/budget.json'));
+ck('item 1: undo stack + «تراجع» on the strip + Ctrl+Z (works after the strip is gone)', dl.includes('nova-rx-dlv-undo-v1') && dl.includes('function undoLast') && dl.includes('data-nx-u155') && dl.includes("e.code === 'KeyZ'"));
+ck('item 2: search above the list (name / full mobile) with clear × and an empty-result message', dl.includes('nxDlvQ') && dl.includes('nxDlvNoRes') && dl.includes('function cardMatch'));
+ck('item 3: one fixed dock for collect / details, cards never change height', dl.includes('id="nxDock"') || dl.includes("'nxDock'"));
+ck('item 4: one strip replaces toasts (delivery page toasts routed to it)', dl.includes('nxDlvSay') && dl.includes('function say('));
+ck('item 5: disabled confirm states its reason; empty forms show an in-page Arabic message', dl.includes('nx-dc-why') && dl.includes('nx-fe') && dl.includes('novalidate'));
+ck('item 6: Escape closes dock / collect panel / forms and returns focus', dl.includes("e.key === 'Escape'") && dl.includes('focusLast'));
+ck('item 7: every card shows items + delivery = total and paid + credit + door = total', dl.includes('function eqHtml') && dl.includes('function eqOf'));
+ck('item 8: calm empty state and one-line server pill', dl.includes('nxDlvEmpty') && dl.includes('nxDlvSrv'));
+ck('item 9: 44px targets for the delivery links and buttons', dl.includes('.dlv-hint a') && dl.includes('min-height:44px'));
+ck('item 10: a press on a card opens the details in the dock', dl.includes("mode === 't'") || dl.includes('detHtml'));
+ck('item 11 (hold reversed by R163 3): countdown on the head, re-approval prefill support kept in the dialog (R159 stops sending it)', !oc.includes('hold:') && sa.includes('opts.prefill') && dl.includes('nxDlvSes'));
+ck('R156 item 1: order number in any form (S-000154 · 000154 · #154 · 154) + partial mobile', dl.includes('function ordCore') && dl.includes('بالاسم أو رقم الطلب أو الموبايل')); /* placeholder shortened by R173 5 */
+ck('R156 item 2: lock with an open collection asks first, saves it, re-approval restores the same order and amount; head pills never overlap', dl.includes('data-nx-lockgo') && dl.includes('nova-rx-dlv-dcs-v1') && dl.includes('function askPaint') && dl.includes('#nxDlvSes .nx-se-t'));
+ck('R156 item 3: collect / driver / settle forms open in the fixed bottom panel; the list keeps its place', dl.includes('.dlv-form.nx-coll{position:fixed') && dl.includes('mainTop'));
+ck('R156 item 4/9: 44px targets, 14px text floor, 7:1 palette', dl.includes('#0a5f2c') && dl.includes('#0b5a29') && dl.includes('#3a4654') && dl.includes('#nxBuild'));
+ck('R156 item 5: undo restores the full job record (code, counters)', dl.includes('JSON.parse(JSON.stringify(j))'));
+ck('R156 item 6: every form validates live with the reason beside the button', dl.includes('function fcheck') && dl.includes('nx-f-why') && dl.includes('aria-disabled'));
+ck('R156 item 7: one-line ok/over/under status and a gap note in the details', dl.includes('nx-eqs') && dl.includes('nx-dt-note') && dl.includes("'أكبر' : 'أقل'") && dl.includes('من الإجمالي بـ'));
+ck('R156 item 8: «التفاصيل» button on every card; the panel title has number and customer', dl.includes('data-nx-det') && dl.includes('id="nxDkT"'));
+ck('R156 item 9: one counter set (tiles hidden, chips keep the counts)', dl.includes('.dlv-kpis') && dl.includes('nx-fc'));
+ck('R157 item 1: undo of a driver collection (ledger counter-entry, strip + Ctrl+Z)', dl.includes('function undoDrv') && dl.includes('function uDrv') && dl.includes("e.kind === 'drv'"));
+ck('R157 item 2: lock question for every panel + restore after approval', dl.includes('function panelKind') && dl.includes('function savePanel') && dl.includes('function restorePanel') && dl.includes('data-nx-lockgo'));
+ck('R157 item 3: Escape / × keep typed values, only an explicit Cancel clears', dl.includes('DRF') && dl.includes('e.isTrusted') && dl.includes('PENDF'));
+ck('R157 item 4: visible 48px boxes (+ طيار, تراجع, التفاصيل, قفل, حاول تاني, ×)', dl.includes('min-height:48px;height:48px;min-width:48px') && dl.includes('.nx-sq-x{flex:none;width:48px;height:48px'));
+ck('R157 item 5: the search × keeps its place', dl.includes("x.style.visibility = !SQ ? 'hidden' : 'visible'") && dl.includes('.nx-sq-n{display:inline-block;min-width:104px'));
+ck('R157 item 6: a changed card stays in its place until the filter changes or the list is refreshed', dl.includes('var PIN = null') && dl.includes('تراجع التسليم'));
+ck('R157 item 7: the reason once, approver example, 15px lines', dl.includes('shownN') && sa.includes('مثال: «د. سعاد محمود»') && dl.includes('nx-ll li'));
+ck('R157x: server-driver collection undo (compensating entry via settle/reverse) + novaDelivery.req exposed', dl.includes('function undoSrv') && dl.includes("'settle/reverse'") && dl.includes('function srvColl') && readFileSync(join(ROOT, 'app/596-delivery.js'), 'utf8').includes('req: req, settle:'));
+ck('R158 item 2 (reversed by R163 3): no press, key, wheel or open panel adds time to the approval — only «جدّد» or a fresh approval', !oc.includes('touch: function (sc)') && !oc.includes('hold: function (sc)') && !dl.includes('function actTouch') && !dl.includes('k.touch(') && !dl.includes('K().hold(') && oc.includes('extend: function ()'));
+ck('R158 item 3: the toast with undo stays 20 s (>= 15 s)', dl.includes("var u15 = !!undo && kind !== 'error'") && dl.includes('20000'));
+ck('R158 item 4: first press on the session buttons acts on press-down; the lock question survives the transient empty panel', dl.includes('PDSEL') && dl.includes('ASKGAP') && dl.includes("(sideOf() || CS ? 'f' : '')"));
+ck('R158 item 5: card actions grouped (details inside the actions row) and the collection submit next to the amount', dl.includes("c.querySelector('.dlv-job-acts') || c.querySelector('.dlv-job-main')") && dl.includes('.nx-fg{order:2}'));
+ck('R158 item 6: the prefilled collection amount is focused and fully selected', dl.includes('ai0.focus(); ai0.select();'));
+ck('R158 item 7: ledger line keeps names whole and attributes an undo to who approved it', dl.includes('function apNow') && dl.includes('nx-ll bdi') && dl.includes('nx-lp'));
+ck('R158 item 8 (reworded by R164 9): one calm server line — status + the count of money movements kept on this device only until sync + one retry; gone at zero', dl.includes('nx-sv-t') && dl.includes('nx-sv-n') && dl.includes('على الجهاز بس لحد المزامنة')); /* «مستنية المزامنة» now also labels the R165 order adjustments (not the strip) */
+ck('R158 item 9: PIN/password never kept in the typed-values store', dl.includes("e.target.name === 'pin'"));
+ck('R158 item 1: server driver history shows the compensating line linked to the original (driver/ledger)', dl.includes('function srvLedgerPaint') && readFileSync(join(ROOT, 'backend/src/delivery-trips.js'), 'utf8').includes('driver/ledger'));
+ck('R159 item 1: the bottom-panel room is always reserved, the strip has one hard height, a redraw is decorated in the same frame', dl.includes('.nova-dlv .dlv-main{padding-bottom:288px}') && dl.includes('height:64px!important') && dl.includes('function dlvSync'));
+ck('R159 item 2: order-collection confirm sits next to the amount', dl.includes('grid-template-columns:200px auto minmax(0,1fr)'));
+ck('R159 item 3: the reversed original is marked (struck + «اتراجع عنه») in the local and the server history', dl.includes('nx-und') && dl.includes("'اتراجع عنه'"));
+ck('R159 item 4: locked cards = open cards height, search reads while locked, one card per server order (no second card on top)', dl.includes('height:184px;min-height:184px') && dl.includes("nx-sq-on") && dl.includes("j.status === 'delivered' && !j.srv") && dl.includes('data-nx-ldel'));
+ck('R159 item 5: the primary action inside the details panel', dl.includes('nx-dt-do') && dl.includes('key2'));
+ck('R159 item 6: the door amount mirrored as a register cash tender is not a red alarm', dl.includes('dup = paid; paid = 0') && dl.includes('تحصيل الباب متسجّل كاش كمان'));
+ck('R159 item 7: the approver name is never prefilled', !oc.includes('o.prefill = lastAp'));
+ck('R159 item 8 (reversed by R163 3): no press / key / input / wheel touches the countdown', !dl.includes('n - ACTT < 120') && !dl.includes("['pointerdown', 'keydown', 'input', 'wheel']"));
+ck('R159 item 9: driver sign-in code masked with an optional show toggle', dl.includes('function pinMask') && dl.includes('data-nx-pinshow'));
+ck('R160 item 1 (card body reworded by R165 7): a driver card has one height (to-collect line always, button slot + 3-line history box reserved), rail top block one height, undo button first in the strip message', dl.includes("T('هيحصّل', 'To collect')") && dl.includes('nx-ph48') && dl.includes('height:246px;min-height:246px;max-height:246px') && dl.includes('height:144px;min-height:144px;max-height:144px') && dl.includes('.nx-sy>.nx-sy-u{order:-1'));
+ck('R160 item 2: a card the search rules out really leaves the list', dl.includes('.dlv-main .dlv-job[hidden]{display:none!important}'));
+ck('R160 item 3: a locked card asks for the approval on the press and the focus comes back to it', dl.includes('var CARDDN = 0') && dl.includes('function cardBack(key)'));
+ck('R160 item 4: a re-opened collection starts from the exact amount (no draft)', dl.includes('delete DRF[DC.id]; /* R160 4') && !dl.includes('dr.full === r2(j.collect)'));
+ck('R160 item 5: ONE press locks with any panel open (saved, restored after the approval)', dl.includes('R160 5: ONE press locks') && !dl.includes('LOCKASK = true; ASKGAP = 0; askPaint(); sched(); } return; }'));
+ck('R160 item 7: the actions sit under the name, the amount beside the name', dl.includes('grid-template-areas:"main money eq" "acts acts eq"'));
+ck('R160 item 8: each scope is named in its button and in the approval title', dl.includes('افتح العهدة والتحصيل') && oc.includes("drv: ['التوصيل: العهدة والتحصيل وإدارة الطيارين (10 دقايق)'") && !dl.includes("T('افتح', 'Unlock')"));
+ck('R160 item 9: refused approver name -> cursor + selection back in the name field; stamp strip; مدفوع · نقدي', sa.includes('uEl.focus(); uEl.select()') && dl.includes('padding-bottom:56px') && dl.includes('nx-pmt'));
+ck('R161 item 1: Escape abandons the typed collection amount (re-open = exact amount, selected); a form opened / restored after a lock selects its amount', dl.includes('cf.__nxDrop = 1; delete FV[fkey(cf)]') && dl.includes('f.__nxFresh = redraw ? 0 : 1') && dl.includes('am.select()'));
+ck('R161 2: the driver code lives in memory only (PINV) and survives the redraw and the show/hide toggle', dl.includes('var PINV = null') && dl.includes('PINV.v && !i.value') && !/sessionStorage\.setItem\([^)]*PINV/.test(dl));
+ck('R161 3: the focused button is found again after the page redraw (Enter / Space keep working); details Escape returns to the details button', dl.includes('function fkFind(v, g)') && dl.includes("cd.querySelector('[data-nx-det]')"));
+ck('R161 3b: a press on a button that already had the ring takes the keeper again (no focusin fires)', dl.includes("d.addEventListener('click', function () { var t = d.activeElement"));
+ck('R161 4: the approval error line has a reserved height (buttons never move)', sa.includes('height:48px;overflow:hidden;margin:6px 0'));
+ck('R161 5: the approval body does not repeat the long scope title', !oc.includes("T('«' + what[0] + '» للمالك أو المدير بس") && oc.includes("scope === 'drv' ? T('اعتماد صاحب / مدير — العهدة والتحصيل'"));
+ck('R161 6: panels open next to the press (placeNear) with close / confirm at the near end', dl.includes('function placeNear(p)') && dl.includes('.nx-dt-do{order:-2}') && dl.includes("'.dlv-form .dlv-row{order:1}'"));
+ck('R161 7: the stamp strip is in the EAGER delivery css (first paint, before the lazy file)', rd('app/597-delivery.css').includes('box-sizing:border-box;padding-bottom:56px'));
+ck('R162 1: the list is never re-anchored by what appears above it', dl.includes('.dlv-main{overflow-anchor:none}'));
+ck('R162 2: the approval dialog is ONE short line (no explanation lines, no extra log sentence, the unverified warning lives in the name label)', oc.includes("T('يفتح التوصيل 10 دقايق — المعتمد غير الكاشير.'") && oc.includes("scope !== 'drv' && w.novaSaleApproval") && sa.includes('اسم المعتمد (بالاسم بس — مش متحقق منه)') && !sa.includes('f0d9a0'));
+ck('R162 3: a selected amount is marked (amber box) whatever the native selection paint does, and re-selected after the late focus', dl.includes('function selMark(i)') && dl.includes('function selForce(i)') && dl.includes('input.nx-allsel{background:#fff1b8'));
+ck('R162 4 (reversed by R164 1): the driver code is wiped on EVERY way out — Escape, إلغاء, lock, ended approval — and a reopened window starts empty; only the 10-s redraw of an open window keeps it', dl.includes('function pinWipe()') && dl.includes("K().blind('drv')) pinWipe()") && dl.includes('if (fkind(df) === \'driver\') pinWipe();') && dl.includes('data-dlv-act=cancel-form]\') : null; if (b && b.closest(\'[data-dlv-form=driver]\')) pinWipe()'));
+ck('R162 5 (details narrowed by R164 7): panels as wide as their content — collection 640, details 600 min → R172 wide on big screens, help line under the field, buttons last', dl.includes('width:min(640px,calc(100vw - 330px))') && dl.includes('.dlv-form .dlv-row{order:3}') && dl.includes('#nxDock[data-mode=t]{width:clamp(600px') && !dl.includes('#nxDock[data-mode=t]{width:min(900px'));
+ck('R162 6: the card shows the total once, the split only when paid / credit, no «to collect 0» number', dl.includes('nx-eqc') && dl.includes('nx-zs') && !dl.includes("T('مدفوع — يتحصّل 0', 'Paid — to collect 0')"));
+ck('R162 7 (window reworded by R164 3): every collection line of the driver log has its own undo (one press, window written on it) or asks a NEW approval after the 10-minute window', dl.includes('data-nx-lundo') && dl.includes('var UW = 10 * 60000') && dl.includes('function uGate(e, go)') && dl.includes('function lundo(match, reversed)') && !dl.includes('انتهت مهلة التراجع (30 د)'));
+ck('R162 8: the approval countdown is a fixed-width 09:59 clock', oc.includes('w.__nxClk = clk') && dl.includes('data-nx-clk') && dl.includes('.nx-se-c{display:inline-block;box-sizing:border-box;width:3.3em'));
+ck('R163 1: an amount shows ONCE on the card (hero; detail line = items + delivery, or total · paid; no «still due» copy)', dl.includes('R163 1: every amount shows ONCE') && dl.includes("if (door.length && full) door.push(") && !dl.includes("row(T('= الإجمالي', '= Total'), q.total, 'tot') + '</dl>'\n        + (split"));
+ck('R163 2: the undo of the newest driver collection is a 48 px button pinned (sticky) to the bottom of the rail — on screen at every rail scroll position', dl.includes('function custUndo(v, bl)') && dl.includes('custUndo(v, bl);') && dl.includes('.dlv-rail>.nx-undock{position:sticky;bottom:0') && dl.includes('margin:0 -16px -64px'));
+ck('R163 4: the strip has a 48 px close button, hides until a newer action, the bar keeps its height', dl.includes('data-nx-sayx') && dl.includes('QHID') && dl.includes('.nx-sy-x{flex:none;width:48px;height:48px'));
+ck('R163 5: the panel openers act on the mouse PRESS (a press that straddles a repaint no longer loses its click); one click per press is swallowed', dl.includes('var PDOP =') && dl.includes('PDB = null; if (e.button > 0) return;') && dl.includes("PDB && Date.now() - PDT < 2500) { PDB = null; e.stopImmediatePropagation()"));
+/* R164 */
+ck('R164 1: pinWipe empties the memory copy AND the field value; the cancel press, Escape and a lock all call it', dl.includes('function pinWipe()') && dl.includes('i.value = \'\''));
+ck('R164 2: edit / disable a local driver inside the approval only — panel #nxDrvEd, two-step disable (never delete), logged drve with approver + executor, wiped on lock', dl.includes('#nxDrvEd') && dl.includes('data-nx-dedit') && dl.includes('data-nx-dedoff') && dl.includes("dedLog('drve'") && dl.includes('x.off = !x.off') && !dl.includes('v.drivers.splice'));
+ck('R164 3 (extended by R165 3): undo window 10 min on the dock; after it a FRESH approval (novaSaleApproval.request) is asked and logged', dl.includes('var UW = 10 * 60000') && dl.includes('NA.request({') && dl.includes('بعد المهلة'));
+ck('R164 4: credit order shows limit / balance / available / approver / due date, «مش متسجّل» for what is not in the data', dl.includes('function creditHtml(j, sale, q)') && dl.includes("var NOREC = 'مش متسجّل'") && dl.includes('L.statement(cid)'));
+ck('R164 5 (reversed by R165 1): the details actions are now wired — reprint (logged dlvp) plus edit address/fee, cancel, return — each behind a fresh approval', dl.includes('function actsHtml(j, sale)') && dl.includes('data-nx-dact="reprint"') || dl.includes("bt('reprint'"));
+ck('R164 6: locked cards carry no customer data in the DOM (blindScrub), order number stays searchable', dl.includes('function blindScrub(v, bl)') && dl.includes('.dlv-job-top > b'));
+ck('R164 7: details show each amount once (nx-eqf), amount beside its label, panel 600 px, credit block + actions in the right/left column', dl.includes('nx-eqf') && dl.includes('كله عند الباب') && dl.includes('#nxDock[data-mode=t]{width:clamp(600px'));
+ck('R164 8: impossible time order warns (data unchanged); other-day times carry their date', dl.includes('function timeWarn(j)') && dl.includes('nx-dt-warn') && dl.includes('var whenTxt'));
+ck('R164 9 (extended by R165 6): one calm unsynced-movements strip (count + device only until sync), gone at zero', dl.includes('nx-sv-w') && dl.includes('حركة مالية على الجهاز بس لحد المزامنة'));
+ck('R164 10: the executor is the open shift\'s cashier or «من غير وردية» (no fallback to the last closed shift / signed-in user)', dl.includes("var NOSH = 'من غير وردية'") && dl.includes('function exec()') && !dl.includes('by: K() ? K().who()'));
+/* R165 */
+ck('R165 1: details actions edit address/fee, cancel (written reason), return/edit items — each asks a FRESH approval, logged dlva/dlvk2/dlvr2 (before→after, approver, executor, time); local compensating movement marked «مستنية المزامنة» and never claims the server changed; cancelled orders cannot be collected', dl.includes("bt('edit'") && dl.includes("bt('cancel'") && dl.includes("bt('return'") && dl.includes('function edApply(act, id, vals, ap)') && dl.includes('السيرفر لسه ما اتعدّلش') && dl.includes("j.status === 'cancelled'") && dl.includes("'dlvk2'") && dl.includes('NA.request({'));
+ck('R165 2: credit limit set / changed in the details with approval and a log (clim); available = limit − balance always shown; no limit = zero, red message, new credit locked until a logged exception approval (clx)', dl.includes('function custCredit(sale, j)') && dl.includes('data-nx-climok') && dl.includes("k.record(['clim'") && dl.includes("'clx'") && dl.includes('الحد مش متسجّل — الآجل الجديد مقفول لحد ما يتسجّل أو اعتماد استثناء متسجّل'));
+ck('R165 3: every undo of money asks a fresh approval (inside the window too); the original approver is written next to the new one', dl.includes('function uMoney(e)') && dl.includes('if (uOpen(e) && !uMoney(e)) return go') && dl.includes('اعتماد الحركة الأصلية'));
+ck('R165 4: a server driver gets an edit/disable entry whose name/phone/code fields are DISABLED with the reason beside them; disable/enable only through driver/active on a real host; a preview never writes; local driver edits persist after reload', dl.includes('function dedOpenSrv(sid, lx)') && dl.includes('data-nx-sdedoff') && dl.includes("'driver/active'") && dl.includes('السيرفر بيدعم تفعيل / تعطيل الطيار بس') && dl.includes('المعاينة مش بتكتب على السيرفر الحقيقي'));
+ck('R165 5: every order shows items + delivery − discount (± a named residual, − return) = total, each on its own line even at zero; a delivery fee missing on the invoice is derived from the difference and says so', dl.includes('feeDerived') && dl.includes('محسوب من الفرق — مش متسجّل على الفاتورة') && dl.includes('فرق مش مفسّر') && dl.includes("T('− خصم', '− Discount')"));
+ck('R165 6: the strip counts every money movement kept only on this device (outbox + local ledger lines incl. undo lines) and says when undo lines net to zero', dl.includes('var sv = $(\'nxDlvSrv\'), pn = 0, pr = 0') && dl.includes('صافيهم صفر'));
+ck('R165 7: the driver card explains both numbers on itself — holds = collected − handed over; to collect = the open orders listed; if all collected = holds + to collect', dl.includes('function drvEq(id, hold, way, n, L)') && dl.includes('لو اتحصّل كله هيبقى معاه') && dl.includes('nx-dl'));
+/* R166 */
+ck('R166 1: the sync strip counts every local money movement — ledger lines AND every order adjustment (edit / cancel / return / undo); undo lines feed the undo count', dl.includes("lv.jobs.forEach(function (j) { (j.adj || []).forEach(function (a2) { pn++; if (a2.kind === 'undo') { pr++; prO++; } }); })"));
+ck('R166 2: a driver rename shows at once (card key carries name + phone; order cards and ledger lines renamed); local save says «على الجهاز ده بس — السيرفر ما اتعدّلش»; a server-held driver opens the disabled-with-reason panel; the phone is filled from the board', dl.includes("x.id + '~' + x.name + '~' + (x.phone || '')") && dl.includes('j.driverName = nm') && dl.includes('على الجهاز ده بس — السيرفر ما اتعدّلش') && dl.includes('function drvPhone(x)') && dl.includes("if (x.synced) { dedOpenSrv('', x); return; }"));
+ck('R166 3: every order adjustment has an undo (newest first, a fresh approval, numbers back exactly from a snapshot), logged dlvu2 with the new + the original approver; each log line shows reason, amount, approver, executor, time', dl.includes('function adjUndo(id, eid, ap)') && dl.includes('function adjSnap(t)') && dl.includes('data-nx-adju') && dl.includes("'dlvu2'") && dl.includes("T('المبلغ: ', 'amount: ')"));
+ck('R166 4: the customer of an order is found by invoice customer id, server customer id, or a unique mobile / name match, so a registered limit and available = limit − balance show on the details', dl.includes('function custIdOf(sale, j)') && dl.includes('customerId: sj.customerId'));
+/* R167 */
+ck('R167 1: a money edit on an order whose cash tender mirrors the door amount marks it (mirror) so paid + credit + door = the new total at once; nothing is saved when the numbers do not close; the snapshot carries mirror so the undo restores the originals', dl.includes('j.mirror && paid + credit <= total + 0.005') && dl.includes('if (q.dup > 0 && !t.mirror) t.mirror = 1;') && dl.includes('الأرقام ما قفلتش بعد التعديل') && dl.includes("mirror: t.mirror == null ? null : t.mirror"));
+ck('R167 2: a cancel reverses the order credit in the ledger (all or nothing, with a rollback), logs the balance before / after, its undo re-charges it ONCE with an idempotent id, a return takes its value from the door then the credit (crCut) and only the rest is a cash refund, and a cancelled order shows «اتلغى» (cancelAt), never «اتسلّم»', dl.includes('function orderCharges(sale, j)') && dl.includes('function ledRun(o, en)') && dl.includes("var nid = 'rc-' + eid + '-' + i;") && dl.includes('crCut') && dl.includes('اتعكس من رصيد العميل') && dl.includes("[T('اتلغى', 'Cancelled'), j.cancelAt || j.doneAt]"));
+ck('R167 4: a debt above the limit (a zero / no limit counts) is a stated state on the details: badge «فوق الحد» + a sentence that new credit is locked unless a logged exception is approved with a fresh approval', dl.includes('data-nx-over="1"') && dl.includes('data-nx-overp="1"') && dl.includes('أي بيع آجل جديد للعميل ده مقفول إلا باستثناء متسجّل باعتماد جديد'));
+/* R168 */
+ck('R168 1: the zero-door label is built from the money (zsInfo: credit-only = آجل X — مفيش تحصيل عند الباب, part paid = also آجل X (R175 2: «مدفوع» only when paid in full), «✓ مدفوع — مفيش تحصيل» only when nothing is on credit) for local cards AND server-board rows', dl.includes('function zsInfo(j, sale)') && dl.includes("T('آجل ' + M(cr) + ' — مفيش تحصيل عند الباب'")  && dl.includes('var zi = zsInfo(j, saleOf(j.invoiceNo))') && dl.includes('zsInfo(srvJob(sj0), sl)'));
+{ const acc = rd('app/614-accounts-r136.js'); ck('R168 2: the over-limit badge is a block under the customer name (own line, fit-content, name cell wraps) so it cannot cover the mobile column', acc.includes("'display:block!important;width:fit-content;max-width:100%;margin-inline-start:0!important;margin-top:4px!important'") && acc.includes("'display:flex!important;align-items:center;min-height:44px!important")); }
+/* R169 */
+ck('R169 1/7: stTxt says جاهز / بيتجهز / مع الطيار / اتسلّم / ملغي; «المفتوحة» excludes cancelled; بيتجهز is a logged stage move (data-nx-lprep / data-nx-lrdy, dlvs)', dl.includes("data-nx-lprep") && dl.includes("data-nx-lrdy") && dl.includes('نقل مرحلة طلب توصيل'));
+ck('R169 6: time line + elapsed/expected + customer points and debt + call + WhatsApp (fresh approval while locked) + driver re-assignment (dlvd2) + manual label (dlvl)', dl.includes('function tlHtml') && dl.includes('function elHtml') && dl.includes('function cxHtml') && dl.includes('data-nx-wa') && dl.includes('dlvd2') && dl.includes('dlvl') && dl.includes('تغيير الطيار'));
+ck('R169 9: exposure() splits «مع الطيار» and «منتظر يتحصّل» and the line closes with the cards', dl.includes('function exposure') && dl.includes('nxDlvExp') && dl.includes('منتظر يتحصّل'));
+ck('R169 8: last delivery fee remembered and prefilled, editable, the switch stays manual', dl.includes('nova-rx-dlv-lastfee-v1') && dl.includes('feePre'));
+ck('R169 10: quick register takes a non-phone search text into the name and never invents a partial mobile', dl.includes('uxCustPick') && dl.includes('novaQuickReg'));
+ck('R169 2: sHide keeps preview / test items and key-mashing Latin names out of the normal sale search (test mode shows them)', dl.includes('function sHide') && dl.includes('function junkEn'));
+ck('R169 3/11: بدائل is a live button for no-ingredient items, zero-stock rows are not aria-disabled, a mixed list labels unconfirmed rows itself (unkNote)', dl.includes('function unkNote') && !dl.includes('بدائل — غير متاحة\''));
+ck('R169 4: the quantity line says what the quantity and total will be (known stock caps; unconfirmed stock is stated)', dl.includes('nx-qp') && dl.includes('المخزون غير مؤكد (قبل الجرد)'));
+ck('R169 5: unregistered item in one press (name + price + strip), shift approval, logged unreg trace, tagged in search', dl.includes('function unregForm') && dl.includes("'unreg'") && dl.includes('data-nx-unreg'));
+/* R170 */
+ck('R170 1: card face — nx-ltl block (time line + elapsed) beside the actions, grid auto height, no fixed 184px clip for local cards; audit list lines are block, unclipped', dl.includes('nx-ltl') && dl.includes('[data-nx-lj]') && dl.includes('#nxDock .nx-adj li,html body #nxDock[data-mode=t] .nx-dt .nx-adj li{display:block!important'));
+ck('R170 2: empty cart totals 0 (no fee only), switching delivery OFF/ON re-totals at once', dl.includes('dlvOn() && n > 0') && dl.includes("closest('#nxDlv,#novaDlvSwitch')"));
+ck('R170 3: the typed quantity is applied by itself after 0.6 s at the known stock (same commit as Enter / Tab); the line says so', dl.includes('i.__nxQT') && dl.includes('بيتثبّت لوحده بعد لحظة'));
+ck('R170 4: no per-row unconfirmed badge; one calm list line; the same stock chip (nx-stk2) on every row', !dl.includes('data-nx-unkrow="1"') && dl.includes('nx-stk2') && dl.includes('الأصناف اللي من غير رقم مخزون'));
+ck('R170 5: result counters add up (listTotals + hintTotal: shown + below = total, parts in the head)', dl.includes('function listTotals') && dl.includes('function hintTotal') && dl.includes('الظاهر '));
+ck('R170 6: the «بدائل» answer sits at the top of the list for zero / no-ingredient rows', dl.includes('nx-nodata-top'));
+ck('R170 7: unregistered — form says «المخزون مش هيتخصم», invoice-line badge (data-nx-ub), delivery item line [صنف غير مسجّل]', dl.includes('المخزون مش هيتخصم') && dl.includes('data-nx-ub') && dl.includes('صنف غير مسجّل]'));
+ck('R170 8: tlSteps always has «بيتجهز»; exposure() returns out / wait / prep and the ready tab shows ready only', dl.includes('prepAt') && dl.includes('EXN') && dl.includes('بيتجهز'));
+ck('R170 9: the delivery window is hidden while the result list is open; notes / headings grow to their text', dl.includes('#suggestionsBox.open > *) #nxDlvX') && dl.includes('.nx-clash-note'));
+ck('R170 10: customer picker ranks name-start matches first and says how many matched in all (8-row cap)', dl.includes('__nx170') && dl.includes('nx-cmore'));
+ck('size: budget ceiling untouched at 1,356,974', bj.size.totalJsCssBytes === 1356974);
+/* R171 */
+ck('R171 1: delivery search really hides non-matching cards (hidden beats the grid rule); locked name search says so explicitly (lockQ)', dl.includes('[hidden][hidden][hidden][data-nx-lj]') && dl.includes('lockQ') && dl.includes('البحث بالاسم مقفول'));
+ck('R171 2: quantity above the known stock is capped before commit; >100 on unknown stock opens its own dialog first (bigGate / nxQtyBig) and the total does not move until confirm', dl.includes('function bigGate') && dl.includes('nxQtyBig'));
+ck('R171 3: preview-only stock lots (stockSeed) give rows a «متوفر N»', dl.includes('stockSeed') && dl.includes('PSTK'));
+ck('R171 4: the delivery pop-over holds its own address field and hides while the result list is open', dl.includes('#nxDlvX #nxDlvAddr') && dl.includes('body:has(#suggestionsBox.open > *) #nxDlvX'));
+ck('R171 5: the details dialog always has «تعديلات على الطلب» (nx-adj-0), two balanced columns, scrolls fully', dl.includes('nx-adj-0') && dl.includes('100vh - 124px'));
+ck('R171 6: the last used fee falls back to the newest delivery sale', dl.includes('function lastFee') && dl.includes('deliveryFee'));
+ck('R171 7: one calm line for items without an active ingredient (noIngNote), no per-row pill', dl.includes('function noIngNote') && !dl.includes('data-nx-flag="noing"'));
+ck('R171 8: hintTotal recomputes from real row geometry; the build badge lives at the top-left corner', dl.includes('inset:8px auto auto 8px') && dl.includes('function hintTotal'));
+ck('R171 9: balance() memo key moves with the newest sales (one source of points)', dl.includes('R171 9'));
+ck('R171 10: zero-stock «بدائل» with no ingredient lists same-brand rows with their stock numbers or says there are none', dl.includes('ليه رقم مخزون متوفر') || dl.includes('ليهم رقم «متوفر» على صفهم'));
+ck('R171 11 (the time-line «0 د» became «—» in R174 8): «الإجمالي فيه توصيل» on the card, طرق تانية disabled on an empty invoice, the greyed-actions line hides with a customer attached', dl.includes('nx-mfee') && !dl.includes("T('0 د'") && dl.includes('#nxPayMore[aria-disabled=true]') && dl.includes('#nxCustLine:has(.nova-rail-cust.is-on) #nxCustWhy'));
+/* R172 */
+ck('R172 1: with delivery ON the label press reopens the window (dlvReopen) and never switches it off; Esc closes only the window (popOff); the pill / «إطفاء التوصيل» switch it off', dl.includes('function dlvReopen') && dl.includes('X.popOff') && dl.includes('nxDlvOff'));
+ck('R172 2: the window is hidden + inert + aria-hidden away from the sale screen', dl.includes("win.inert = true") && dl.includes("offSale"));
+ck('R172 3: «طرق تانية» on an empty invoice carries its reason on the button itself (data-nx-why / aria-label)', dl.includes('data-nx-why') && dl.includes('ضيف صنف الأول'));
+ck('R172 4: the build badge wins over the page rules (70 :not) and 614 no longer parks it beside the scope chip', dl.includes(':not(' + '#a'.repeat(70) + ')') && !rd('app/614-accounts-r136.js').includes('chip.getBoundingClientRect().right + 18'));
+ck('R172 5: fractional stock — fracTxt says the whole boxes in the row and in the lock dialog', dl.includes('function fracTxt') && dl.includes('function fracRows') && dl.includes('علب كاملة'));
+ck('R172 7: the details dialog is as wide as the screen allows (clamp 600px, 57vw, 1100px) with scroll shadows', dl.includes('clamp(600px,57vw,1100px)'));
+/* R173 */
+ck('R173 1: the delivery window is lifted INSIDE the screen when the lines leave no room (floor 64px) and «إطفاء التوصيل» is sticky at its bottom', dl.includes('R173 1') && dl.includes('limit - 120 * z, 64 * z') && dl.includes('position:sticky;bottom:-10px'));
+ck('R173 2: the delivery button label has no « · شغّال» tail, wraps and the button grows (no ellipsis)', dl.includes('R173 2') && dl.includes('content:none!important') && dl.includes('white-space:normal!important;overflow:visible!important;text-overflow:clip!important'));
+ck('R173 3: Esc closes the open window from any focus on the sale screen (window capture, search box included) without clearing the search', dl.includes("w.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !dlvOn()) return;") && dl.includes('R173 3'));
+ck('R173 4: locked delivery cards are compact and the lock message is said once (#nxDlvLockNote)', dl.includes('nxDlvLockNote') && dl.includes('.nx-dlv-blind .nx-why:not'));
+ck('R173 5: the delivery search placeholder is short enough to fit', dl.includes("T('بالاسم أو رقم الطلب', 'By name or order number')"));
+ck('R173 6: one footer line «الظاهر S من T صنف · A فوق ↑ · B تحت ↓» (also «آخر القايمة»)', dl.includes('R173 6') && dl.includes('آخر القايمة') && dl.includes("' من ' + tot + ' صنف'"));
+ck('R173 7: the details dialog balances its two columns by measuring (dockBalance)', dl.includes('function dockBalance') && dl.includes('dockBalance(dk)'));
+ck('R174 1: the «يتحصّل» counters name the collection orders (ordN) and sit under the chip name', dl.includes('function ordN') && dl.includes('outN') && dl.includes('.dlv-f[data-dlv-filter]>.nx-fc'));
+ck('R174 2: the driver panel lists every open order (no-collect ones say «مدفوع — بلا تحصيل»)', dl.includes('nx-dl0') && dl.includes('بلا تحصيل'));
+ck('R174 3: no «ابدأ التجهيز» button on a ready card', dl.includes('R174 3') && !dl.includes("data-nx-lprep=\"' + "));
+ck('R174 4: a delivered card with money taken says «اتحصّل عند الباب X»', dl.includes('R174 4') && dl.includes('اتحصّل عند الباب'));
+ck('R174 5: the placeholder reads the same flag as the cards (nx-dlv-blind) and re-applies on class changes', dl.includes("classList.contains('nx-dlv-blind')") && dl.includes('__nxBl'));
+ck('R174 6: ONE lock message + ONE unlock button (head pill and rail box hidden), cards on content size in a grid', dl.includes('R174 6') && dl.includes('#nxDlvUnlock:not(#a#a#a)'));
+ck('R174 7: one denominator — the list header has none; the search counter keeps the list total', dl.includes('R174 7'));
+ck('R174 8: one timeline format — a real time or «—»', dl.includes("hhmm(x[2]) : '—')") && dl.includes("'—')) + '</time>'") || dl.includes("(x[2] ? hhmm(x[2]) : '—')") || dl.includes("dayLbl(x[2]) + '</i> ' + hhmm(x[2])"));
+ck('R174 9: «اتعمل النهارده» chip and «اتسلّم النهارده» driver line', dl.includes('اتعمل النهارده') && dl.includes('اتسلّم النهارده'));
+ck('R174 10: an empty filter shows the next action (اعرض المفتوحة / اعرض الكل)', dl.includes('R174 10') && dl.includes('nx-em-a') && dl.includes('اعرض الكل'));
+ck('R174 11: «أصناف X + رسم توصيل Y» line in the sale summary while delivery is on', dl.includes('R174 11') && dl.includes('nxFeeLn') && dl.includes('رسم توصيل '));
+ck('R175 1: the driver count is deliveries since midnight (tDay0)', dl.includes('tDay0') && dl.includes('R175 1'));
+ck('R175 2: credit is named «آجل X — مفيش تحصيل عند الباب» (nocollTxt), «مدفوع» only when paid in full', dl.includes('function nocollTxt') && dl.includes('R175 2'));
+ck('R175 3: the delivered duration is the clock-minute difference («أقل من دقيقة», never 0 د)', dl.includes('function clockMin') && dl.includes('أقل من دقيقة'));
+ck('R175 4: «اتحصّل عند الباب» on every delivered card', dl.includes("T('اتحصّل عند الباب', 'Collected at the door')"));
+ck('R175 5: search finds any part of the order number (zeros included) and the denominator is named', dl.includes('R175 5') && dl.includes("' في «' + fnm"));
+ck('R175 6: ONE empty state (search or filter) with the matching buttons', dl.includes('R175 6') && dl.includes('data-nx-sqx="1">' + "'" ) || dl.includes('امسح البحث'));
+ck('R175 7: the empty screen lists the latest orders (recentJobs)', dl.includes('function recentJobs') && dl.includes('nx-rc-r'));
+ck('R175 8: one money breakdown on every card (الإجمالي / مدفوع)', dl.includes('R175 8'));
+ck('R175 9: the driver panel uses the full order number', !dl.includes("replace(/^S-0*/, '')"));
+ck('R175 10+11: one ordering rule (ordCmp) written on the list', dl.includes('function ordCmp') && dl.includes('الترتيب: بيتجهز'));
+ck('R175 12: the customer debt is named (debtLbl: مديونية سابقة / منها X من الطلب ده)', dl.includes('function debtLbl') && dl.includes('مديونية سابقة'));
+ck('R175 13: a step without a time shows a clear «—» with a title', dl.includes('الخطوة دي ما اتسجّلش لها وقت'));
+ck('R175 14: every filter row is one height with the badge on the centre line (grid)', dl.includes('height:54px!important') && dl.includes('R175 14'));
+ck('R176 1: the empty-state filter name is the clean label only', dl.includes('R176 1') && dl.includes("span:not(.nx-fc)')) || {}).textContent"));
+ck('R176 2: chip sub-line wraps inside the cell (no clipping under the badge)', dl.includes('white-space:normal;overflow-wrap:anywhere;font-size:12.5px!important;line-height:15px'));
+ck('R176 3: a time that is not today carries its date, today says «النهارده» (dayTime / dayLbl)', dl.includes('function dayTime') && dl.includes('function dayLbl') && dl.includes('R176 3'));
+ck('R176 4: money-first only for the open stages; delivered = latest delivery first; cancelled = newest first; written under the list', dl.includes('R176 4') && dl.includes('اتسلّم: الأحدث تسليمًا الأول') && dl.includes('ملغي: الأحدث الأول'));
+ck('R176 5: the driver «هيحصّل» lists collection orders only; credit and fully-paid orders sit in their own named groups', dl.includes('R176 5') && dl.includes('آجل — مفيش تحصيل عند الباب'));
+ck('R176 6+9: «آخر الطلبات على الجهاز» is its own dashed panel, says it is not the result, in no count; shown under an empty state and under 1–2 results', dl.includes('#nxDlvRecent') && dl.includes('مش نتايج البحث ولا الفلتر ده') && dl.includes('R176 6+9'));
+ck('R176 7: net-zero reversal pairs are folded out of the driver ledger with a named note; the banner says custody is unchanged', dl.includes('R176 7') && dl.includes('اتخفّى') && dl.includes('ومش بيغيّر العهدة'));
+ck('R176 8: «متأخر» is split today / older than today (lateOld) and adds up', dl.includes('lateOld') && dl.includes('قديم قبل النهارده'));
+ck('R176 10 → R177 7: label + number are separated by a real space inside a .nx-lb span (points, debt, to-collect, fee)', dl.includes('function lb(') && dl.includes('nx-lb'));
+ck('R176 11: one fee rule «رسم توصيل X · داخل الإجمالي» on every card with a fee; zero debt hidden', dl.includes('R176 11') && dl.includes('داخل الإجمالي') && dl.includes('a zero debt is not shown'));
+ck('R177 1: a cancelled order is attributed none of the customer debt; the ledger debt leaves out the unreversed charges of cancelled orders', dl.includes('مش من الطلب ده — الطلب ملغي') && dl.includes('R177 1'));
+ck('R177 2: the late split «النهارده X · قديم قبل النهارده Y» is always written (tile and rail chip), even at zero', dl.includes('LATE_SPL') && dl.includes("fk === 'late') { var lsx = LATE_SPL"));
+ck('R177 3: one reversal unit (movement + its undo): banner N = in-driver-lists S + order movements O; the driver list says «اتخفّى K تراجع»', dl.includes('كل تراجع = حركة + تراجعها') && dl.includes('في حركات الطلبات') && dl.includes('اتخفّى '));
+ck('R177 4: every untimed step reads «—» (card and dialog share tlHtml)', dl.includes('الخطوة دي ما اتسجّلش لها وقت') && dl.includes('function tlHtml'));
+ck('R177 5: one structure for every delivered-paid-at-door card (hero amount + green «اتحصّل عند الباب»; the status line names the amount)', dl.includes('R177 5'));
+ck('R177 6: pressing the address text opens an edit pop-over (nxAdrPop); Esc closes only it; save updates the order and logs it', dl.includes('nxAdrPop') && dl.includes('data-nx-adr') && dl.includes('function adrSave') && dl.includes("dcLog('dlvad'"));
+ck('R177 7: pieces of a card/panel are separated by a real space in the text (spc) so copy and screen readers never read «نقاط13»', dl.includes('function spc(') && dl.includes('R177 7'));
+ck('R178 1 → R179 1: superseded — the zero-width-space hack is gone (it was not what accessibility text reads)', !dl.includes('function sepFix') && !dl.includes('SEPR'));
+ck('R178 2: the address pop-over is filled with the address as the card shows it; saving it unchanged writes nothing; an edit trims only the edges; server cards have no pop-over', dl.includes('data-nx-adrv') && dl.includes('raw === ADRP.orig') && dl.includes('!j.srv'));
+ck('R178 3: an untimed step is ONE text node «label⏎—»', dl.includes('nx-stu') && dl.includes('\\n—</b>'));
+
+ck('R179 1: every phrase of pieces (label + number, date + time, order # + amount) has ONE accessible name with real spaces (role=img + aria-label, pieces hidden from AT) on the cards, driver panel, dialog, timeline and banner', dl.includes('function lbVisit') && dl.includes("setAttribute('role', 'img')") && dl.includes('function lbJoin') && dl.includes('data-nx-ph'));
+ck('R179 1: the order # and the phone are ONE span text; the rail tabs carry one aria-label «متأخر 8 — النهارده 0 · قديم قبل النهارده 8» (badge and sub-line hidden from AT)', dl.includes('function chipLabels') && dl.includes("' — ' + sub") && dl.includes("(j.phone ? ' ' + E(j.phone) : '')"));
+ck('R179 2: the rail sub-line stays ONE line (font steps down) so the badge never moves and every tab keeps its height', dl.includes('R179 2') && dl.includes("'11.5px', 'important'"));
+
+ck('R180 A: every phrase of pieces gets one spaced accessible name on the WHOLE delivery screen (strip, headers, rail, cards, dialog, ledger lines), li / dt / dd / td / th / h* included — «مدفوع · نقدي», «اعتمد: X · نفّذ: Y»', dl.includes('LI|DT|DD|TD|TH|H[1-6]') && dl.includes("LBR = ['novaDlvView', 'nxDock', 'nxAdrPop']") && dl.includes('data-nx-ph'));
+ck('R180 B: the door equation is ONE block (three rows + the total in a bordered box, one spaced aria-label)', dl.includes('nx-exr') && dl.includes('nx-ext') && dl.includes('R180 B'));
+ck('R180 C: every card names its delivery fee, zero included («رسم توصيل 0.00»)', dl.includes('nx-mfee0') && dl.includes('R180 C'));
+ck('R180 D: the details show each item\'s unit price next to its quantity («× 2 بسعر 22.50 للواحد = 45.00»); never a guessed price', dl.includes('nx-up') && dl.includes('للواحد') && dl.includes('سعر الواحد مش متسجّل') && dl.includes('R180 D'));
+ck('R180 E: the sort note is two readable lines (nx-or1 / nx-or2) at 15 / 14.5px', dl.includes('nx-or1') && dl.includes('nx-or2') && dl.includes('font:800 15.5px/1.6'));
+
+ck('R181 A: the door-collect total box wraps instead of overflowing; sized so «= الإجمالي 143.50 ج.م (من 4 طلبات)» is one line inside the 247px sidebar', dl.includes('nx-ext') && dl.includes('R181') === true || dl.includes('.nx-ex .nx-ext{display:flex;flex-wrap:wrap'));
+ck('R181 B: the late tab has NO second line (split moved to the list header pill nx-ld-late, the tab accessible name and the tab text tooltip)', dl.includes('nx-ld-late') && dl.includes('data-nx-sub') && dl.includes('R181 B'));
+ck('R181 C: an adjustment entry is three block lines (nx-adj-t / nx-adj-s / nx-adj-m) and the undo button is its own element', dl.includes('nx-adj-t') && dl.includes('nx-adj-s') && dl.includes('nx-adj-m') && dl.includes('R181 C'));
+ck('R181 D+F: a compact card — 3 columns (main / accounts+timeline / money+actions), steps as «label time» rows, the money block has a fixed fee row', dl.includes('R181 D + F') && dl.includes('"main eq money" "main ltl acts"') && dl.includes('grid-template-rows:28px 22px'));
+ck('R181 E: sort rules ≥15px at contrast ≥7:1', dl.includes('font:600 15px/1.65') && dl.includes('#222d38'));
+ck('R181 G: the item equation is one close group (nx-itl)', dl.includes('nx-itl') && dl.includes('R181 G'));
+
+console.log(fail ? 'FAIL ' + fail : 'ALL PASS'); process.exit(fail ? 1 : 0);

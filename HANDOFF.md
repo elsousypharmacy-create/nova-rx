@@ -3004,3 +3004,13 @@ C. Fee line on every card: «رسم توصيل 0.00» when none, «رسم توص
 D. Details: «فيتامين C × 2 بسعر 22.50 للواحد = 45.00»; one-line orders without a kept price derive it (items ÷ qty, no discount); several lines without prices say «سعر الواحد مش متسجّل».
 E. Sort note: two lines (15px stage order; 14.5px rules in nowrap chips).
 Tests: `_dlA180` at 1366 and 1920 (15 checks); nothing from older rounds re-run. NOT tested: real server data (ledger «اعتمد/نفّذ» line was injected synthetically), Nova's own AX tool, real screen-reader speech, dark theme, widths between 1366–1920, touch, printing / WhatsApp.
+
+## OWNER-R181 (delivery, competitor 3 of 4; preview dl181r1218; R180 judged 8.9/10, target 9)
+A. Door-collect box: the total row is a wrapping flex (never overflows), tighter paddings/fonts so «= الإجمالي 143.50 ج.م (من 4 طلبات)» is ONE line (34px) inside the 247px sidebar; the three rows unchanged; longer numbers drop the count under the total.
+B. The «متأخر» tab has no second line (name + badge only, 54px like the others); the today/older split lives in a pill in the list header, on the tab text's tooltip and in the tab's accessible name.
+C. Adjustment entries = three block lines (title / what changed / who-when-why) + the undo button as its own element — fixes the unspaced «تغيير الطيار» + «الطيار: …» and the strike-through overlap (only the title of an undone entry is struck).
+D. The money block is a 2-row grid (28px amount+status row, 22px fee row): the fee line is at the same offset on every card.
+E. Sort note: 15.5/15px, contrast ≥ 7:1.
+F. Compact cards (≥1101px): 3 columns (name block / accounts+timeline / money+actions), top+meta on one row, timeline steps «label time» on one row, accounts + «الحساب مظبوط» on one row, buttons 38–40px; 1920×959: 5 whole cards (avg 122px, was ~170), 1366×768: 3 (avg 163). Information kept (5 steps, stage line, everything).
+G. Item equation: «فيتامين C × 2 بسعر 22.50 للواحد = 45.00» grouped with 10px gaps.
+Tests: `_dlA181` at 1366 and 1920 (13 checks, seeded data; the 143.50/4-orders box is a DOM stress of the same element, the data gave 90.00/3). Nothing from older rounds re-run. NOT tested: real server data, Nova's own AX tool, real screen reader, dark theme, widths between, touch, printing / WhatsApp, cards with very long item lists / names.
