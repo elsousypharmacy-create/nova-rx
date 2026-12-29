@@ -1366,7 +1366,7 @@ else if (j.status==='preparing') acts='<button type="button" class="dlv-btn pri"
 else if (j.status==='out') acts='<button type="button" class="dlv-btn pri" data-nx-ldone="' + E(j.id) + '">' + (Number(j.collect) >0?T('اتسلّم للعميل وحصّل','Delivered — collect'):T('اتسلّم للعميل','Delivered')) + '</button>';
 else if (PIN&&PIN.id===j.id&&j.status==='delivered'&&lastU()&&lastU().jobId===j.id) acts='<button type="button" class="dlv-btn" data-nx-u155="1">↶ ' + T('تراجع التسليم','Undo delivery') + '</button>';
 return spc('<article class="dlv-job" data-st="' + (j.status==='out'?'out':j.status) + '" data-nx-lj="' + E(j.id) + '"><div class="dlv-job-main"><div class="dlv-job-top"><b>' + E(j.customer||T('عميل','Customer')) + '</b><span class="dlv-st nx-lst">' + stTxt(j.status) + '</span>' + (lateLocal(j)?'<span class="dlv-st late">' + T('متأخر','Late') + '</span>':'') + (needRet(j)?'<span class="dlv-st late" data-nx-ret="1">' + T('محتاج يرجع','Needs to return') + '</span>':'') + '</div>'
-+ '<div class="dlv-job-meta"><span dir="ltr">#' + E(j.invoiceNo) + '</span>' + (j.phone?'<span dir="ltr">' + E(j.phone) + '</span>':'') + '<span class="nx-adr-w">' + (!bl&&!j.srv&&(j.status==='waiting'||j.status==='preparing'||j.status==='out')?'<button type="button" class="nx-adr" data-nx-adr="' + E(j.id) + '" data-nx-adrv="' + E(j.address||'') + '" aria-haspopup="dialog" title="' + E(T('تعديل العنوان','Edit the address')) + '">' + E(j.address||T('من غير عنوان','No address')) + '</button>':E(j.address||T('من غير عنوان','No address'))) + '</span></div>'
++ '<div class="dlv-job-meta"><span dir="ltr">#' + E(j.invoiceNo) + (j.phone?' ' + E(j.phone):'') + '</span><span class="nx-adr-w">' + (!bl&&!j.srv&&(j.status==='waiting'||j.status==='preparing'||j.status==='out')?'<button type="button" class="nx-adr" data-nx-adr="' + E(j.id) + '" data-nx-adrv="' + E(j.address||'') + '" aria-haspopup="dialog" title="' + E(T('تعديل العنوان','Edit the address')) + '">' + E(j.address||T('من غير عنوان','No address')) + '</button>':E(j.address||T('من غير عنوان','No address'))) + '</span></div>'
 + (j.driverName?'<div class="dlv-job-sub">' + T('الطيار: ','Driver: ') + E(j.driverName) + '</div>':'') + (itemsOf(j)?'<div class="dlv-job-items">' + T('الأصناف: ','Items: ') + E(itemsOf(j)) + '</div>':'') + (bl?'':cxHtml(j)) + '<div class="nx-why">' + T('الاسم والعنوان والأصناف والمبلغ بتظهر بعد زرار «افتح العهدة والتحصيل» (فوق) — أو اضغط على الكارت','Name, address, items and amount show after «Unlock custody and collection» (above) — or press the card') + '</div></div>'
 + '<div class="dlv-job-money">' + moneyBox(j) + '</div>' + eqHtml(j) + (bl?'':'<div class="nx-ltl">' + elHtml(j) + tlHtml(j) + '</div>') + '<div class="dlv-job-acts">' + acts + '</div></article>');
 }).join('');
@@ -1902,29 +1902,43 @@ if (b) {if (b.disabled) return;PDT=Date.now();PDB=b;try {b.focus({preventScroll:
 var o=t&&e.pointerType!=='touch'?t.closest(PDOP):null;if (!o||o.disabled||o.getAttribute('aria-disabled')==='true') return;PDT=Date.now();PDB=o;try {o.focus({preventScroll:true});} catch (er2) {} var qs=o.tagName.toLowerCase() + [].map.call(o.attributes,function (a2) {return /^data-/.test(a2.name)?'[' + a2.name + '="' + String(a2.value).replace(/"/g,'\\"') + '"]':'';}).join('');setTimeout(function () {var t2=o.isConnected?o:d.querySelector('#novaDlvView ' + qs);if (t2) t2.click();},0);
 },true);
 w.addEventListener('click',function (e) {if (e.isTrusted&&e.detail >0&&PDB&&Date.now() - PDT < 2500) {PDB=null;e.stopImmediatePropagation();e.preventDefault();}},true);
-var SEPR=['nxDlvLoc','nxDlvLocD','nxDock','nxDlvRec','nxDlvSrv'],ZS=' \u200B',ZP='\u200B ';
-function sepFix(root) {
-var tw=d.createTreeWalker(root,4,null),n,prev=null,blanks=[];
-while ((n=tw.nextNode())) {
-var pn=n.parentNode;if (!pn||!pn.closest||pn.closest('script,style,textarea,select,option,input,[hidden]')) continue;
-var inB=!!pn.closest('button:not(.nx-adr)'),tv=n.nodeValue;
-if (!/\S/.test(tv.replace(/\u200B/g,''))) {if (tv) blanks.push(n);continue;}
-n.__nxB=inB;
-if (prev) {
-var a=prev.nodeValue,b=tv,ae=a.replace(/\s+$/,''),bs=b.replace(/^\s+/,'');
-if (!/ \u200B$/.test(a)&&!/^\u200B /.test(b)) {
-var pe=ae.slice(-1),qs=bs.charAt(0),pNum=/\d[.%]?$/.test(ae),pAl=/[\u0600-\u06FFA-Za-z)]/.test(pe),qNum=/[\d#]/.test(qs),qAl=/[\u0600-\u06FFA-Za-z(]/.test(qs);
-if ((pNum&&(qAl||qNum))||(pAl&&qNum)) {
-var toPrev=!pNum||(qNum&&!/^[+\d][\d\s-]{6,}$/.test(ae.trim()));
-if (toPrev&&prev.__nxB&&!n.__nxB) toPrev=false;else if (!toPrev&&n.__nxB&&!prev.__nxB) toPrev=true;
-if (!(toPrev?prev.__nxB:n.__nxB)) {if (toPrev) {prev.nodeValue=ae + ZS;n.nodeValue=bs;} else {n.nodeValue=ZP + bs;prev.nodeValue=ae;} blanks.forEach(function (x) {x.nodeValue='';});}
+var LBR=['nxDlvLoc','nxDlvLocD','nxDock','nxDlvRec','nxDlvSrv'],LB_OK=/^(SPAN|DIV|P|B|I|SMALL|TIME|BDI|EM|STRONG)$/,LB_IN=/^(SPAN|B|I|SMALL|TIME|BDI|EM|STRONG)$/,LB_SK=/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|OPTION|SVG|SCRIPT|STYLE|IFRAME)$/;
+function lbScan(el,acc) {
+for (var c=el.firstChild;c;c=c.nextSibling) {
+if (c.nodeType===3) {var t=c.nodeValue.replace(/\s+/g,' ').trim();if (t) acc.push(t);}
+else if (c.nodeType===1) {if (!LB_IN.test(c.tagName)||c.getAttribute('role')||c.hidden||(c.hasAttribute('aria-hidden')&&!c.hasAttribute('data-nx-h'))) return null;if (lbScan(c,acc)===null) return null;}
+}
+return acc;
+}
+function lbJoin(a) {if (!a.length) return '';var o=a[0];for (var i=1;i < a.length;i++) o +=(/^[:،,.;)؛]/.test(a[i])&&!/^\.?\d/.test(a[i])||/[(]$/.test(o)?'':' ') + a[i];return o.replace(/\s+/g,' ');}
+function lbHide(el) {
+for (var c=el.firstChild,nx;c;c=nx) {nx=c.nextSibling;
+if (c.nodeType===1) {if (c.getAttribute('aria-hidden')!=='true') {c.setAttribute('aria-hidden','true');c.setAttribute('data-nx-h','1');}}
+else if (c.nodeType===3&&/\S/.test(c.nodeValue)) {var w=d.createElement('span');w.setAttribute('aria-hidden','true');w.setAttribute('data-nx-h','1');el.replaceChild(w,c);w.appendChild(c);}
 }
 }
+function lbVisit(el) {
+if (el.nodeType!==1||LB_SK.test(el.tagName)||el.hidden) return;
+var role=el.getAttribute('role');
+if (LB_OK.test(el.tagName)&&(!role||role==='img')&&!(role==='img'&&!el.hasAttribute('data-nx-ph'))) {
+var pcs=lbScan(el,[]);
+var lab=pcs?lbJoin(pcs):'';if (pcs&&pcs.length >=2&&lab.length <=700&&/[\d#]/.test(lab)) {if (el.getAttribute('aria-label')!==lab) el.setAttribute('aria-label',lab);if (role!=='img') el.setAttribute('role','img');el.setAttribute('data-nx-ph','1');lbHide(el);return;}
+if (el.hasAttribute('data-nx-ph')) {el.removeAttribute('data-nx-ph');el.removeAttribute('aria-label');if (role==='img') el.removeAttribute('role');[].forEach.call(el.querySelectorAll('[data-nx-h]'),function (h) {h.removeAttribute('aria-hidden');h.removeAttribute('data-nx-h');});}
 }
-prev=n;blanks=[];
+if (role&&role!=='img') {}
+for (var k=el.firstElementChild;k;k=k.nextElementSibling) lbVisit(k);
 }
+function chipLabels() {
+var v=$('novaDlvView');if (!v) return;
+[].forEach.call(v.querySelectorAll('.dlv-f[data-dlv-filter]'),function (f) {
+var sp=f.querySelector('span:not(.nx-fc)'),em=f.querySelector('em'),fc=f.querySelector('.nx-fc');if (!sp||!em) return;
+var lab=String(sp.textContent||'').replace(/\s+/g,' ').trim() + ' ' + String(em.textContent||'').trim() + (fc&&fc.textContent.trim()?' — ' + fc.textContent.replace(/\s+/g,' ').trim():'');
+if (f.getAttribute('aria-label')!==lab) f.setAttribute('aria-label',lab);
+[].forEach.call(f.children,function (c) {if (c.getAttribute('aria-hidden')!=='true') c.setAttribute('aria-hidden','true');});
+if (fc) {fc.style.removeProperty('font-size');if (fc.scrollHeight >18) {fc.style.setProperty('font-size','11.5px','important');if (fc.scrollHeight >18) fc.style.setProperty('font-size','11px','important');}}
+});
 }
-PASSES.push(function () {SEPR.forEach(function (id) {var r=$(id);if (r) sepFix(r);});});
+PASSES.push(function () {try {LBR.forEach(function (id) {var r=$(id);if (r) [].forEach.call(r.children,lbVisit);});} catch (e9) {} chipLabels();var kp=d.querySelector('#novaDlvView .dlv-kpis');if (kp) [].forEach.call(kp.children,lbVisit);});
 var ADRP=null;
 function adrClose(back) {var p=$('nxAdrPop');if (p) p.remove();var id=ADRP&&ADRP.id;ADRP=null;if (back&&id) {var b=d.querySelector('[data-nx-adr="' + id + '"]');if (b) try {b.focus({preventScroll:true});} catch (e) {}}}
 function adrPlace(p,btn) {var r=btn.getBoundingClientRect(),W=Math.min(360,innerWidth - 16),pw=W,left=Math.max(8,Math.min(innerWidth - pw - 8,r.right - pw)),top=r.bottom + 6;p.style.width=W + 'px';p.style.left=left + 'px';p.style.top=top + 'px';var ph=p.getBoundingClientRect().height;if (top + ph >innerHeight - 8) p.style.top=Math.max(8,r.top - ph - 6) + 'px';}
