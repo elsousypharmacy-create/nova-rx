@@ -2996,3 +2996,11 @@ NOT tested: the real server, dark theme, widths between 1366–1920, touch, real
 2. «متأخر» tab: sub-line stays one line (font steps 12.5 → 11.5 → 11px if it would wrap), badge stays on its row, all tabs 54px (measured with late=8 and a 88 stress).
 Tests: `_dlA179` at 1366 and 1920 — Playwright `ariaSnapshot` of cards / panel / dialog / rail and Chrome `Accessibility.getFullAXTree` (names + StaticText children trimmed and joined) with no Arabic↔digit / date↔time glue; chip geometry. Nothing from older rounds re-run.
 NOT tested: the real server, dark theme, widths between 1366–1920, touch, real screen-reader speech, Nova's own AX tool (unknown), role=img semantics under a real screen reader, printing / WhatsApp.
+
+## OWNER-R180 (delivery, competitor 3 of 4; preview dl180r1218; R179 judged 8.9/10, target 9)
+A. The phrase-label pass (`lbVisit`) now covers `li/dt/dd/td/th/h*` and the WHOLE delivery screen (`#novaDlvView`, dialog, address pop-over), without the digit requirement: «مدفوع · نقدي», «مدفوع · بطاقة + محفظة موبايل», «اعتمد: X · نفّذ: Y», the cash-close strip. A sweep (DOM text groups per formatting context + accessibility lines) over the list, the dialogs and an adjustment line finds no glue.
+B. «اللي لسه هيتحصّل عند الباب»: one block (3 rows nowrap + the total in a bordered box «= الإجمالي X ج.م (من N طلبات)»), one spaced aria-label.
+C. Fee line on every card: «رسم توصيل 0.00» when none, «رسم توصيل X · داخل الإجمالي» otherwise.
+D. Details: «فيتامين C × 2 بسعر 22.50 للواحد = 45.00»; one-line orders without a kept price derive it (items ÷ qty, no discount); several lines without prices say «سعر الواحد مش متسجّل».
+E. Sort note: two lines (15px stage order; 14.5px rules in nowrap chips).
+Tests: `_dlA180` at 1366 and 1920 (15 checks); nothing from older rounds re-run. NOT tested: real server data (ledger «اعتمد/نفّذ» line was injected synthetically), Nova's own AX tool, real screen-reader speech, dark theme, widths between 1366–1920, touch, printing / WhatsApp.
