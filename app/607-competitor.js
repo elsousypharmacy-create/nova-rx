@@ -1969,7 +1969,7 @@
   w.__nxDlvUndo = undoLast;
   /* ---- one status strip in the sticky head: replaces the toasts on this page (one at a time, never over the header) ---- */
   var SAY = null, SAYT = 0, QHID = ''; /* R163 4: QHID = the last-action entry whose strip the cashier closed (the strip comes back only for a newer action) */
-  function say(msg, kind, undo) { var u15 = !!undo && kind !== 'error'; SAY = { m: msg, k: kind || '', u: !!undo, at: Date.now() }; clearTimeout(SAYT); SAYT = setTimeout(function () { SAY = null; sched(); }, kind === 'error' ? 9000 : u15 ? 20000 : 10000); sched(); }
+  function say(msg, kind, undo) { var u15 = !!undo && kind !== 'error'; SAY = { m: msg, k: kind || '', u: !!undo, at: Date.now() }; clearTimeout(SAYT); SAYT = setTimeout(function () { SAY = null; sched(); }, kind === 'error' ? 9000 : u15 ? 20000 : 4500); sched(); }
   function lastU() { var e = UQ[UQ.length - 1]; return e && uOpen(e) ? e : null; }
   function toolsPaint(v, head, banner, bl) {
     var hint = head.querySelector('.dlv-hint'), hs = $('nxDlvHs'); if (!hs) { hs = d.createElement('div'); hs.id = 'nxDlvHs'; hs.innerHTML = '<div id="nxDlvSes"></div><div id="nxDlvSrv"></div>'; } /* R185: the status strip (approval session · sync warning · details) lives UNDER the search bar, not in the head */
@@ -1981,8 +1981,8 @@
     if (sy.__k !== sk) {
       sy.__k = sk;
       if (SAY) sy.innerHTML = '<span class="nx-sy ' + (SAY.k === 'error' ? 'bad' : 'ok') + '"><span class="nx-sy-t">' + E(SAY.m) + '</span>' + (SAY.u && us ? '<button type="button" class="dlv-btn nx-sy-u" data-nx-u155="1" aria-label="' + E(T('تراجع عن ' + undoName(us), 'Undo ' + undoName(us))) + '">' + T('تراجع', 'Undo') + ' <small>' + T('(' + UWT + ' د)', '(' + UWT + ' min)') + '</small></button>' : '') + sx + '</span>';
-      else if (usP && !bl) sy.innerHTML = '<button type="button" class="dlv-btn nx-sy-q" data-nx-u155="1" aria-label="' + E(T('تراجع آخر عملية: ' + undoName(us), 'Undo last action: ' + undoName(us))) + '">↶ ' + T('تراجع آخر عملية', 'Undo last action') + ' <small>' + E(undoName(us)) + '</small> <small>' + T('· مهلة ' + UWT + ' دقايق', '· ' + UWT + ' min') + '</small> <kbd>Ctrl+Z</kbd></button>' + sx;
-      else sy.innerHTML = '<button type="button" class="dlv-btn nx-sy-0" disabled aria-disabled="true">↶ ' + T('تراجع', 'Undo') + ' <small>' + T('مفيش عملية تتراجع', 'nothing to undo') + '</small></button>';
+      else if (usP && !bl) sy.innerHTML = '<button type="button" class="dlv-btn nx-sy-q" data-nx-u155="1" aria-label="' + E(T('تراجع آخر عملية: ' + undoName(us), 'Undo last action: ' + undoName(us))) + '"><span class="nx-sy-i" aria-hidden="true">↶</span> ' + T('تراجع آخر عملية', 'Undo last action') + ' <small>' + E(undoName(us)) + '</small> <small>' + T('· مهلة ' + UWT + ' دقايق', '· ' + UWT + ' min') + '</small> <kbd>Ctrl+Z</kbd></button>' + sx;
+      else sy.innerHTML = '<span class="nx-sy-0" role="status" title="' + E(T('مفيش عملية تتراجع', 'Nothing to undo')) + '" aria-label="' + E(T('تراجع — مفيش عملية تتراجع', 'Undo — nothing to undo')) + '"><span class="nx-sy-i" aria-hidden="true">↶</span><span>' + T('تراجع', 'Undo') + '</span></span>';
     }
     /* the approval session: who, how long is left (from early on), one press to renew, «قفل» — instead of the floating pill over the cards */
     var ss = K() && K().sess ? K().sess() : null, se = $('nxDlvSes'), key = 'none', low = false;
@@ -2559,8 +2559,8 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     var q = nrm(SQ), words = SQ.trim().split(/\s+/).filter(Boolean), cards = [].slice.call(v.querySelectorAll('.dlv-main .dlv-job')), shown = 0, on = !!q; v.classList.toggle('nx-sq-on', bl && on);
     var lockQ = bl && on && words.some(function (t) { return !/^[#+]?([a-z]{1,3}-?)?\d+$/i.test(nd(t)); }); /* R171 1: a NAME typed while the details are locked cannot be matched (the names are not in the page) — say so out loud, never count to 0 in silence */
     cards.forEach(function (c) { var hide = on && !lockQ && !cardMatch(c, words, bl); if (c.hidden !== hide) c.hidden = hide; if (!hide) shown++; });
-    var nr = $('nxDlvNoRes'); if (lockQ) { if (!nr) { nr = d.createElement('div'); nr.id = 'nxDlvNoRes'; $('nxDlvBar').insertAdjacentElement('afterend', nr); } var lk = 'L' + SQ; if (nr.__k !== lk) { nr.__k = lk; nr.innerHTML = '<b>' + T('البحث بالاسم مقفول', 'Searching by name is locked') + '</b><span>' + T('أسماء العملاء مخفية لحد ما تعتمد «العهدة والتحصيل». دلوقتي بيشتغل البحث برقم الطلب بس (مثلًا 154) — الكروت كلها معروضة زي ما هي.', 'Customer names are hidden until the custody & collection approval. Order-number search works now (e.g. 154) — all cards stay as they are.') + '</span>'; } nr.hidden = false; } else if (nr) nr.remove();
-    var ln = $('nxDlvLockNote'); if (bl && $('nxDlvBar')) { if (!ln) { ln = d.createElement('div'); ln.id = 'nxDlvLockNote'; ln.setAttribute('role', 'note'); ln.innerHTML = '<span>' + T('الطلبات مقفولة — الأعداد والحالات عامة، والاسم والعنوان والمبلغ بيظهروا بعد اعتماد صاحب / مدير (10 دقايق). أو اضغط على أي كارت.', 'Orders are locked — counts and states are public; name, address and amount show after an owner / manager approval (10 minutes). Or press any card.') + '</span><button type="button" class="dlv-btn pri" data-nx-unlock155="1">' + T('افتح العهدة والتحصيل', 'Unlock custody and collection') + '</button>'; var hs0 = $('nxDlvHs'); if (hs0) hs0.insertBefore(ln, hs0.firstChild); else $('nxDlvBar').insertAdjacentElement('afterend', ln); } else { var hs1 = $('nxDlvHs'); if (hs1 && ln.parentNode !== hs1) hs1.insertBefore(ln, hs1.firstChild); } } else if (ln) ln.remove(); /* R174 6: ONE lock message with ONE unlock button (the head pill, the rail box and the second button are hidden while locked) */
+        var ln = $('nxDlvLockNote'); if (bl && $('nxDlvBar')) { if (!ln) { ln = d.createElement('div'); ln.id = 'nxDlvLockNote'; ln.setAttribute('role', 'note'); ln.innerHTML = '<span>' + T('مقفولة — الاسم والعنوان والمبلغ بيظهروا بعد اعتماد صاحب / مدير (10 دقايق).', 'Locked — name, address and amount show after an owner / manager approval (10 minutes).') + '</span><button type="button" class="dlv-btn pri" data-nx-unlock155="1">' + T('افتح العهدة والتحصيل', 'Unlock custody and collection') + '</button>'; var hs0 = $('nxDlvHs'); if (hs0) hs0.insertBefore(ln, hs0.firstChild); else $('nxDlvBar').insertAdjacentElement('afterend', ln); } else { var hs1 = $('nxDlvHs'); if (hs1 && ln.parentNode !== hs1) hs1.insertBefore(ln, hs1.firstChild); } } else if (ln) ln.remove(); /* R174 6: ONE lock message with ONE unlock button (the head pill, the rail box and the second button are hidden while locked) */
+    var nr = $('nxDlvNoRes'), ln2 = $('nxDlvLockNote'); if (lockQ && ln2) { if (!nr || nr.parentNode !== ln2) { if (nr) nr.remove(); nr = d.createElement('span'); nr.id = 'nxDlvNoRes'; ln2.insertBefore(nr, ln2.firstChild); } var lk = 'L' + SQ.length; if (nr.__k !== lk) { nr.__k = lk; nr.innerHTML = '<b>' + T('البحث بالاسم مقفول —', 'Name search is locked —') + '</b>' + T('اكتب رقم الطلب (مثلًا 154) أو افتح العهدة. الكروت كلها معروضة زي ما هي.', 'type an order number (e.g. 154) or unlock. All cards stay as they are.'); } nr.hidden = false; } else if (nr) nr.remove(); /* R186 3: the message lives in the SAME fixed strip slot — nothing is inserted, nothing moves */
     var fo = v.querySelector('.dlv-f.on'), fon = fo ? fo.getAttribute('data-dlv-filter') : 'all', fnm = fo ? ((fo.querySelector('span') || {}).textContent || '').trim() : '';
     cn.textContent = lockQ ? T('بحث الاسم مقفول', 'name search locked') : on ? (fon === 'all' ? T(shown + ' طلب من ' + cards.length, shown + ' of ' + cards.length) : T(shown + ' طلب من ' + cards.length + ' في «' + fnm + '»', shown + ' of ' + cards.length + ' in «' + fnm + '»')) : ''; /* R175 5: the denominator is NAMED — «من 13» is «الكل»; inside a filter it says which filter's count it is */
     var sk0 = (on ? 1 : 0) + '|' + shown + '|' + cards.length + '|' + SQ; if (sbApply.__sk !== sk0) { sbApply.__sk = sk0; sched(); } /* the single empty state (search or filter) follows what the search just did */
@@ -2769,7 +2769,7 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     var bn = v.querySelector('.dlv-main > .dlv-empty[data-nx-ban]'), banner = null; if (bn) { banner = { k: bn.textContent.length + '', tip: (bn.querySelector('span') || {}).textContent || '' }; bn.hidden = true; }
     toolsPaint(v, head, banner, bl); sbApply(); formsPaint(v); srvLedgerPaint(v, bl); custUndo(v, bl);
     [].forEach.call(v.querySelectorAll('.dlv-main .dlv-job'), function (c) {
-      if (c.getAttribute('tabindex') !== '0') { c.setAttribute('tabindex', '0'); c.setAttribute('aria-haspopup', 'dialog'); }
+      var ti0 = bl ? '-1' : '0'; if (c.getAttribute('tabindex') !== ti0) { c.setAttribute('tabindex', ti0); c.setAttribute('aria-haspopup', 'dialog'); }
       var mn = c.querySelector('.dlv-job-acts') || c.querySelector('.dlv-job-main'); if (mn && !bl && !c.querySelector('[data-nx-det]')) { var db = d.createElement('button'); db.type = 'button'; db.className = 'dlv-btn nx-det'; db.setAttribute('data-nx-det', '1'); db.textContent = T('التفاصيل', 'Details'); db.setAttribute('aria-haspopup', 'dialog'); mn.appendChild(db); }
     });
     /* one set of counters: the filter list carries them all (the six tiles repeated the same numbers); «يتحصّل» sits on «مع الطيار» */
@@ -3039,7 +3039,7 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     + V4 + '.nx-u1 .dlv-job-acts [data-nx-u155]' + Z4 + ',' + V4 + '.nx-u1 .dlv-rail>.nx-undock' + Z4 + '{display:none!important}'
     /* 1+4+6: an open card — «طلّع الطلب» is the hero, one quiet secondary row (call · WhatsApp · address · details), every target ≥44px */
     + CP4 + ' .dlv-job-acts .dlv-btn.pri' + Z4 + '{height:52px!important;min-height:52px!important;font:800 16px Cairo,sans-serif!important;flex:1 1 150px;min-width:140px}'
-    + CP4 + ' .dlv-job-acts .dlv-sel' + Z4 + '{height:44px!important;min-height:44px!important}'
+    + CP4 + ' .dlv-job-acts .dlv-sel' + Z4 + '{height:48px!important;min-height:48px!important}' + CP4 + Z4 + ' .dlv-job-acts .dlv-btn:not(.pri)' + Z4 + '{height:48px!important;min-height:48px!important}'
     + CP4 + ' .dlv-job-acts .dlv-btn:not(.pri)' + Z4 + '{height:44px!important;min-height:44px!important;font-weight:600}'
     + CP4 + ' .nx-sec{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}'
     + CP4 + ' .nx-sec .dlv-btn,' + CP4 + ' .nx-sec>a,' + CP4 + ' .nx-sec .nx-adr' + Z4 + '{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px!important;height:44px!important;min-width:44px;margin:0;padding:0 14px;border:1px solid #d3dae2;border-radius:12px;background:#fff;color:#33404c;font:600 14px Cairo,sans-serif;text-decoration:none;white-space:nowrap}'
@@ -3106,10 +3106,12 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     + BL4 + ' .dlv-job-top .dlv-st.late' + Z4 + '{background:#ffe8b0;color:#5a3200;font-weight:800;border:1px solid #d9a441}'
     /* 6/7: one-line item list on the open cards (the full list is in «التفاصيل»), so a credit card is never taller because of a wrapped item list */
     + CP4 + ' .dlv-job-items' + Z4 + '{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 100%;max-width:100%}' + CP4 + ' .nx-cx' + Z4 + '{flex:0 0 100%}'
-    + '@media (min-width:1500px){' + ['preparing', 'waiting', 'out'].map(function (k) { return CP4 + '[data-st=' + k + ']' + Z4; }).join(',') + '{min-height:158px!important}}'
-    + '@media (min-width:1101px) and (max-width:1499px){' + ['preparing', 'waiting', 'out'].map(function (k) { return CP4 + '[data-st=' + k + ']' + Z4; }).join(',') + '{min-height:184px!important}}'
+    + '@media (min-width:1500px){' + ['preparing', 'waiting', 'out'].map(function (k) { return CP4 + '[data-st=' + k + ']' + Z4; }).join(',') + '{min-height:112px!important}}'
+    + '@media (min-width:1101px) and (max-width:1499px){' + ['preparing', 'waiting', 'out'].map(function (k) { return CP4 + '[data-st=' + k + ']' + Z4; }).join(',') + '{min-height:120px!important}}'
     /* 8: the quiet row has fixed columns (call | WhatsApp | address | details) so every card lines up; targets 48px */
     + CP4 + ' .nx-sec' + Z4 + '{display:grid!important;grid-template-columns:88px 88px minmax(0,1fr) 88px;gap:10px;align-items:center;margin-top:10px;flex-wrap:nowrap}'
+    + CP4 + Z4 + '[hidden],' + BL4 + Z4 + '[hidden]{display:none!important}' + BL4 + '[data-nx-sp]{grid-column:span var(--nx-sp,1)!important}'
+    + CP4 + ' .nx-sec>:nth-last-child(1)' + Z4 + '{grid-column:4}' + CP4 + ' .nx-sec>:nth-last-child(2)' + Z4 + '{grid-column:3}' + CP4 + ' .nx-sec>:nth-last-child(3)' + Z4 + '{grid-column:2}' + CP4 + ' .nx-sec>:nth-last-child(4)' + Z4 + '{grid-column:1}'
     + CP4 + ' .nx-sec' + Z4 + '{flex:0 0 100%;width:100%;max-width:100%;box-sizing:border-box}' + CP4 + ' .nx-sec>*' + Z4 + '{min-width:0;width:100%;max-width:none;margin:0}'
     + CP4 + ' .nx-sec>a' + Z4 + ',' + CP4 + ' .nx-sec>.nx-call' + Z4 + '{grid-column:1}' + CP4 + ' .nx-sec>.nx-wa' + Z4 + '{grid-column:2}' + CP4 + ' .nx-sec>.nx-adr-w' + Z4 + '{grid-column:3}' + CP4 + ' .nx-sec>.nx-det' + Z4 + '{grid-column:4}'
     + CP4 + ' .nx-sec .dlv-btn,' + CP4 + ' .nx-sec>a,' + CP4 + ' .nx-sec .nx-adr' + Z4 + '{height:48px!important;min-height:48px!important;padding:0 8px}'
@@ -3125,6 +3127,123 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     [['nx-sk1', T('العهدة مع الطيارين', 'Cash with drivers')], ['nx-sk2', T('اللي لسه هيتحصّل عند الباب', 'Still to collect at the door')]].forEach(function (x) { var n = d.createElement('div'); n.className = 'nx-skel ' + x[0]; n.setAttribute('aria-hidden', 'true'); n.innerHTML = '<b></b><span></span>'; n.firstChild.textContent = x[1]; n.lastChild.textContent = T('مقفول — بيظهر بعد الاعتماد', 'Locked — shown after approval'); rail.appendChild(n); });
   }
   PASSES.push(DLVP[DLVP.length] = function () { try { var v = $('novaDlvView'); if (!v || v.hidden) return; skelPaint(v, K() ? K().blind('drv') : true); [].forEach.call(v.querySelectorAll('.dlv-main .dlv-job .dlv-job-items'), function (it) { var t = it.textContent.trim(); if (it.getAttribute('title') !== t) it.setAttribute('title', t); }); } catch (e) { /* decoration never breaks the page */ } });
+  /* ===== R186 (fan-boy 8.5): the status strip never overlaps, calm hugging rail frames, locked cards that carry one useful fact and fill the screen, ≤128px open cards, a late badge that says HOW late, one fixed-width button column, details as a bottom sheet ===== */
+  CSSX +=
+    /* head + hero search: title small and calm, the search takes the whole bar */
+    V4 + ' .dlv-main>.dlv-head' + Z4 + '{min-height:0!important;height:34px!important;margin:-4px 0 0!important;padding:0 2px!important;align-items:center}'
+    + V4 + ' .dlv-head h2' + Z4 + '{font:800 21px/1.2 Cairo,sans-serif!important;color:#3a4654}'
+    + 'html body #nxDlvBar' + Z4 + '{height:68px!important;min-height:68px!important;max-height:68px!important;padding-top:4px;padding-bottom:4px;gap:12px}'
+    + 'html body #nxDlvSearch' + Z4 + '{flex:1 1 0!important;max-width:none!important;min-width:300px}'
+    + 'html body #nxDlvSearch input#nxDlvQ' + Z4 + '{height:58px!important;min-height:58px!important;font:700 20px Cairo,sans-serif!important}'
+    + 'html body #nxDlvSearch .nx-sq-x' + Z4 + '{height:58px;width:58px;min-width:58px}'
+    + 'html body #nxDlvSay' + Z4 + '{flex:0 1 auto;min-width:0;max-width:46%}'
+    + 'html body #nxDlvBar .nx-sy-0' + Z4 + '{display:inline-flex;align-items:center;gap:8px;height:48px;min-height:48px;box-sizing:border-box;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#566270;font:600 15px Cairo,sans-serif;white-space:nowrap}'
+    + 'html body #nxDlvBar .nx-sy-0 .nx-sy-i,html body #nxDlvBar .nx-sy-q .nx-sy-i' + Z4 + '{display:inline-block;flex:none;min-width:1.2em;margin-inline-end:2px;text-align:center}'
+    + 'html body #nxDlvBar .nx-sy-q kbd' + Z4 + '{display:none}'
+    + 'html body #nxDlvBar .nx-sy-q small:nth-of-type(2)' + Z4 + '{display:none}'
+    /* the strip: ONE row, three groups that never overlap — [note / session] … [sync warning + retry] [details] */
+    + V4 + ' #nxDlvHs' + Z4 + '{height:56px;min-height:56px;max-height:56px;gap:14px;margin:4px 0 6px}'
+    + V4 + ' #nxDlvHs>#nxDlvLockNote' + Z4 + '{min-height:52px;max-height:56px;padding:4px 12px}'
+    + V4 + ' #nxDlvLockNote>span' + Z4 + '{font-size:14px;line-height:1.35;min-width:0}'
+    + V4 + ' #nxDlvLockNote:has(#nxDlvNoRes)>span:not(#nxDlvNoRes)' + Z4 + '{display:none}'
+    + V4 + ' #nxDlvLockNote #nxDlvNoRes' + Z4 + '{display:block;flex:1 1 0;min-width:0;margin:0;padding:0;border:0;background:transparent;text-align:start;font:600 14px/1.35 Cairo,sans-serif;color:#5a2b00}'
+    + V4 + ' #nxDlvLockNote #nxDlvNoRes b' + Z4 + '{font-weight:800;margin-inline-end:6px}'
+    + V4 + ' #nxDlvSrv' + Z4 + '{order:2;display:flex;align-items:center;gap:12px;flex:0 1 auto;min-width:0;max-width:44%;margin-inline-start:auto}'
+    + V4 + ' #nxDlvSrv .nx-sv-w' + Z4 + '{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;flex-wrap:nowrap;gap:0}'
+    + V4 + ' #nxDlvSrv .nx-sv-n' + Z4 + '{font:700 15px/1.35 Cairo,sans-serif;color:#5a2b00;white-space:normal}'
+    + V4 + ' #nxDlvSrv .nx-sv-t:not(.nx-sv-p)' + Z4 + '{display:block;font:800 14.5px/1.35 Cairo,sans-serif;color:#8a1c1c;white-space:nowrap}'
+    + V4 + ' #nxDlvSrv>.dlv-btn' + Z4 + '{flex:none;height:48px;min-height:48px;padding:0 16px;white-space:nowrap}'
+    + V4 + ' #nxDlvInfo' + Z4 + '{order:3;flex:none;margin-inline-start:0;gap:8px}'
+    + V4 + ' #nxDlvInfo .nx-in-t' + Z4 + '{white-space:nowrap}'
+    /* details = a bottom sheet: never over the search nor the first card */
+    + V4 + ' #nxDlvInfoD' + Z4 + '{display:none}'
+    + V4 + ' #nxDlvInfoD:not([hidden])' + Z4 + '{display:grid!important;position:fixed;z-index:40;left:var(--nx-sh-l,16px);width:var(--nx-sh-w,900px);bottom:var(--nx-sh-b,64px);right:auto;top:auto;max-height:230px;overflow:auto;box-sizing:border-box;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 28px;padding:14px 18px 12px;background:#fff;border:1px solid #b8c2cd;border-radius:14px;box-shadow:0 10px 36px rgba(20,40,60,.28);font:600 15px/1.45 Cairo,sans-serif;color:#1b2430}'
+    + V4 + ' #nxDlvInfoD .nx-ib' + Z4 + '{min-width:0}' + V4 + ' #nxDlvInfoD .nx-ib b' + Z4 + '{display:block;font:800 15px Cairo,sans-serif;margin-bottom:2px}' + V4 + ' #nxDlvInfoD .nx-ib p' + Z4 + '{margin:0 0 2px;font-size:15px}'
+    + V4 + ' #nxDlvInfoD .nx-ia' + Z4 + '{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}'
+    + V4 + ' #nxDlvInfoD .nx-ia .dlv-btn,' + V4 + ' #nxDlvInfoD .nx-ia a' + Z4 + '{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font:700 15px Cairo,sans-serif;border:1px solid #b8c2cd;border-radius:12px;background:#fff;color:#0a4467;text-decoration:none}'
+    + V4 + ' #nxDlvInfoD .nx-ix' + Z4 + '{margin-inline-start:auto}'
+    /* zero-count status tabs are folded away (they live in «تفاصيل») */
+    + V4 + ' .dlv-filters .dlv-f[data-nx-z]' + Z4 + '{display:none!important}'
+    /* 2: the rail frames hug their text (a title + one line) */
+    + V4 + ' .dlv-rail>.nx-sk1' + Z4 + '{top:20px;height:72px;padding:8px 12px}' + V4 + ' .dlv-rail>.nx-sk2' + Z4 + '{top:100px;height:72px;padding:8px 12px}'
+    /* 7+2: a locked card — order number and time are the two clearest things, one useful public fact in the middle */
+    + BL4 + '::before,' + V4 + '.nx-dlv-blind .dlv-main .dlv-job' + Z4 + ' .dlv-job-top' + Z4 + '::before{content:none!important;display:none!important}'
+    + BL4 + Z4 + '{display:flex!important;flex-direction:column;justify-content:center;height:var(--nx-h,104px)!important;min-height:var(--nx-h,104px)!important;padding:10px 16px!important;box-sizing:border-box;overflow:hidden}'
+    + BL4 + ' .dlv-job-main' + Z4 + '{display:grid!important;grid-template-columns:max-content max-content max-content minmax(0,1fr) max-content;grid-template-areas:"no st lt . time" "mid mid mid mid age";align-items:center;column-gap:10px!important;row-gap:8px;width:100%;flex-wrap:nowrap}'
+    + BL4 + ' .dlv-job-meta>span:first-child' + Z4 + '{grid-area:no;order:0;font:800 20px/1.2 Cairo,sans-serif;color:#1b2430;display:inline!important}'
+    + BL4 + ' .dlv-job-top .dlv-st.nx-lst' + Z4 + '{grid-area:st;order:0}'
+    + BL4 + ' .dlv-job-top .dlv-st.late' + Z4 + '{grid-area:lt;order:0;max-width:none;overflow:visible}'
+    + BL4 + ' .nx-bt' + Z4 + '{grid-area:time;order:0;margin:0;font:800 17px/1.2 Cairo,sans-serif;color:#1b2430}'
+    + BL4 + ' .nx-mid' + Z4 + '{grid-area:mid;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.3 Cairo,sans-serif;color:#33404c}'
+    + BL4 + ' .nx-ag' + Z4 + '{grid-area:age;font:700 15px/1.3 Cairo,sans-serif;color:#33404c;white-space:nowrap}'
+    + BL4 + ' .nx-why' + Z4 + '{display:none!important}'
+    + V4 + '.nx-dlv-blind #nxDlvLoc' + Z4 + ',' + V4 + '.nx-dlv-blind .dlv-list' + Z4 + '{grid-template-columns:repeat(var(--nx-c,2),minmax(0,1fr))!important}'
+    /* 9: the late badge says how late; calm for every late order, the strongest look only on the oldest */
+    + V4 + ' .dlv-job .dlv-st.late:not([data-nx-ret])' + Z4 + '{background:#fff4d6!important;color:#6a4300!important;border:1px solid #e3c27c!important;font-weight:700!important;white-space:nowrap;flex:none;max-width:none}'
+    + V4 + ' .dlv-job .dlv-st.late.nx-lt-top:not([data-nx-ret])' + Z4 + '{background:#a61b1b!important;color:#fff!important;border:1px solid #7f1212!important;font-weight:800!important}'
+    /* 5: an open card ≤128px — one row for the name line, one for items + points / debt, one for the 48px buttons */
+    + CP4 + Z4 + '{display:grid!important;grid-template-rows:auto auto!important;grid-template-areas:"main eq money" "main ltl acts"!important;height:auto!important;padding:4px 12px!important;column-gap:14px!important;row-gap:0!important;align-items:center!important}'
+    + CP4 + ' .dlv-job-main' + Z4 + '{display:flex!important;flex-wrap:wrap;align-content:center;align-items:center;gap:0 10px;overflow:visible;min-height:0}'
+    + CP4 + ' .nx-br' + Z4 + '{flex:0 0 100%;height:0;margin:0;padding:0;border:0;display:block}'
+    + CP4 + ' .dlv-job-items' + Z4 + '{flex:1 1 0!important;min-width:0;max-width:none!important;margin:4px 0 0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'
+    + CP4 + ' .nx-cx' + Z4 + '{flex:0 1 auto!important;min-width:0;margin:4px 0 0!important}'
+    + CP4 + ' .dlv-job-items,' + CP4 + ' .nx-cx' + Z4 + '{line-height:22px!important;min-height:22px;height:22px}' + CP4 + ' .nx-cx>*' + Z4 + '{line-height:22px}'
+    + V4 + ':not(.nx-dlv-blind) #nxDlvLoc' + Z4 + ',' + V4 + ':not(.nx-dlv-blind) .dlv-list' + Z4 + '{row-gap:6px!important;gap:6px!important}'
+    + '@media (min-width:1500px){' + CP4 + ' .nx-ltl .nx-tl' + Z4 + '{flex-wrap:nowrap!important;overflow:hidden;max-height:24px;margin:0!important}' + CP4 + ' .nx-ltl .nx-el' + Z4 + '{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}'
+    + CP4 + ' .nx-sec' + Z4 + '{margin-top:4px!important}' + CP4 + ' .nx-why' + Z4 + '{display:none!important}'
+    + CP4 + ' .dlv-job-money' + Z4 + '{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:0 10px;min-height:0;height:auto;padding:0;margin:0}'
+    + CP4 + ' .dlv-job-money b' + Z4 + '{font-size:24px;line-height:1.15}'
+    + CP4 + ' .nx-eq' + Z4 + '{margin:0}' + CP4 + ' .nx-ltl' + Z4 + '{margin:0}'
+    + CP4 + ' .dlv-job-acts' + Z4 + '{margin:0}'
+    + '@media (min-width:1500px){' + CP4 + Z4 + '{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 340px!important;min-height:112px!important}}'
+    + '@media (min-width:1101px) and (max-width:1499px){' + CP4 + Z4 + '{grid-template-columns:minmax(0,1fr) 230px 280px!important;min-height:120px!important;column-gap:12px!important}' + CP4 + ' .dlv-job-acts' + Z4 + '{flex-wrap:nowrap!important}' + CP4 + ' .dlv-job-acts .dlv-sel' + Z4 + '{flex:0 0 112px!important;min-width:0;width:112px!important}' + CP4 + ' .dlv-job-acts .dlv-btn.pri' + Z4 + '{flex:1 1 0!important;min-width:0!important}' + CP4 + ' .nx-ltl .nx-tl' + Z4 + '{display:none}' + CP4 + ' .nx-ltl .nx-el' + Z4 + '{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}' + CP4 + ' .dlv-job-meta' + Z4 + '{flex:1 1 0!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}' + CP4 + ' .dlv-job-sub' + Z4 + '{flex:0 0 auto!important}' + CP4 + ' .dlv-job-meta' + Z4 + '{display:flex!important;gap:8px;align-items:baseline}' + CP4 + ' .dlv-job-meta>span:first-child' + Z4 + '{flex:0 0 auto!important}' + CP4 + ' .dlv-job-meta>a' + Z4 + '{flex:1 1 0!important;min-width:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}'
+    /* 10: the quiet row — four fixed-width columns, the address fills its column with an ellipsis (never a width of its own) */
+    + CP4 + ' .nx-sec .nx-adr-w' + Z4 + '{display:block;width:100%;min-width:0}'
+    + CP4 + ' .nx-sec .nx-adr' + Z4 + '{display:block;width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    /* 6: «latest orders» rows span the whole content width */
+    + '#nxDlvRecent .nx-rc-r' + Z4 + '{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)}' + '#nxDlvRecent .nx-rc-r time' + Z4 + '{justify-self:end}';
+  /* the facts behind a card, by order number: created / reference time, item count, driver (public data only) */
+  function refMap() {
+    var m = {}, b0 = null; try { b0 = srvBoard(); } catch (e0) { b0 = null; }
+    var drvN = {}; ((b0 && b0.drivers) || []).forEach(function (x) { drvN[x.id] = x.name; });
+    ldGet().jobs.forEach(function (j) { var s = null; try { s = saleOf(j.invoiceNo); } catch (e1) { s = null; } m[String(j.invoiceNo)] = { at: j.at || 0, ref: j.outAt || j.at || 0, n: s && Array.isArray(s.lines) ? s.lines.length : -1, drv: j.driverName || '', st: j.status }; });
+    ((b0 && b0.jobs) || []).forEach(function (j) { var k = String(j.invoiceNo || j.id); if (m[k]) return; m[k] = { at: (j.createdAt || 0) * 1000, ref: ((j.readyAt || j.createdAt) || 0) * 1000, n: Array.isArray(j.items) && j.items.length ? j.items.length : -1, drv: drvN[j.driverId] || '', st: j.status }; });
+    return m;
+  }
+  function noOf(c) { var s = c.querySelector('.dlv-job-meta > span'); var t = s ? String(s.textContent).replace('#', '').trim().split(/\s+/)[0] : ''; return t; }
+  function ageTxt(mm) { mm = Math.max(0, Math.round(mm)); if (mm < 60) return mm + T(' د', ' min'); if (mm < 1440) return Math.floor(mm / 60) + T(' س ', ' h ') + (mm % 60) + T(' د', ' min'); return Math.floor(mm / 1440) + T(' يوم ', ' d ') + Math.floor((mm % 1440) / 60) + T(' س', ' h'); }
+  function lateAgePaint(v, bl, rm) {
+    var best = -1, chips = [];
+    [].forEach.call(v.querySelectorAll('.dlv-main .dlv-job'), function (c) {
+      var ch = c.querySelector('.dlv-st.late:not([data-nx-ret])'); if (!ch) return; var f = rm[noOf(c)]; if (!f || !f.ref) return;
+      var od = (Date.now() - f.ref) / 60000 - LATE_MIN; if (od < 0) od = 0; var tx = T('متأخر ', 'Late ') + ageTxt(od); if (ch.textContent !== tx) ch.textContent = tx; ch.setAttribute('data-nx-od', String(Math.round(od))); chips.push([ch, od]); if (od > best) best = od;
+    });
+    chips.forEach(function (x) { var top = chips.length > 1 ? x[1] >= best && best > 0 : false; if (x[0].classList.contains('nx-lt-top') !== top) x[0].classList.toggle('nx-lt-top', top); });
+  }
+  function lockedFactsPaint(v, bl, rm) {
+    [].forEach.call(v.querySelectorAll('.dlv-main .dlv-job'), function (c) {
+      var main = c.querySelector('.dlv-job-main'), mid = c.querySelector('.nx-mid'), ag = c.querySelector('.nx-ag');
+      if (!bl || !main) { if (mid) mid.remove(); if (ag) ag.remove(); return; }
+      var f = rm[noOf(c)]; if (!f) { if (mid) mid.remove(); if (ag) ag.remove(); return; }
+      var open = f.st !== 'delivered' && f.st !== 'cancelled' && f.st !== 'returned' && f.st !== 'failed';
+      var parts = []; if (f.n > 0) parts.push(T('الأصناف: ' + f.n, 'Items: ' + f.n));
+      if (f.drv && (f.st === 'out' || f.st === 'assigned' || f.st === 'delivered')) parts.push(T('الطيار: ' + f.drv, 'Driver: ' + f.drv)); else if (!f.drv && (f.st === 'waiting' || f.st === 'ready')) parts.push(T('لسه ما اتحددش طيار', 'No driver yet')); else if (f.st === 'preparing') parts.push(T('بيتجهز في الصيدلية', 'Being prepared'));
+      var mt = parts.join(' · '); if (!mid) { mid = d.createElement('div'); mid.className = 'nx-mid'; main.appendChild(mid); } if (mid.textContent !== mt) mid.textContent = mt;
+      var at = f.at ? T('من ' + ageTxt((Date.now() - f.at) / 60000), 'for ' + ageTxt((Date.now() - f.at) / 60000)) : ''; if (!open || !at) { if (ag) ag.remove(); } else { if (!ag) { ag = d.createElement('div'); ag.className = 'nx-ag'; main.appendChild(ag); } if (ag.textContent !== at) ag.textContent = at; }
+    });
+  }
+  function tabsZeroPaint(v) {
+    [].forEach.call(v.querySelectorAll('.dlv-filters .dlv-f'), function (f) { var em = f.querySelector('em'), z = !!em && String(em.textContent).trim() === '0' && !f.classList.contains('on'); if (f.hasAttribute('data-nx-z') !== z) { if (z) f.setAttribute('data-nx-z', '1'); else f.removeAttribute('data-nx-z'); } });
+  }
+  function lockedGridPaint(v, bl) {
+    var loc = $('nxDlvLoc'), lists = [loc, v.querySelector('.dlv-main .dlv-list')].filter(Boolean); if (!bl || !loc) { [loc].concat(lists).forEach(function (n) { if (n && n.style.getPropertyValue('--nx-c')) { n.style.removeProperty('--nx-c'); n.style.removeProperty('--nx-h'); } }); v.style.removeProperty('--nx-h'); [].forEach.call(v.querySelectorAll('.dlv-job[data-nx-sp]'), function (c) { c.removeAttribute('data-nx-sp'); c.style.removeProperty('--nx-sp'); }); return; }
+    var cnt = lists.map(function (l) { return [].filter.call(l.querySelectorAll('.dlv-job'), function (c) { return !c.hidden; }).length; }), n = cnt[0] + (cnt[1] || 0); if (!n) return;
+    var mainEl = v.querySelector('.dlv-main'), top0 = loc.getBoundingClientRect().top + (mainEl ? mainEl.scrollTop : 0) + (w.scrollY || 0), avail = (w.innerHeight - 56) - top0 - 8, GAP = 8, cmax = w.innerWidth >= 1600 ? 3 : 2, best = null;
+    for (var c = 1; c <= cmax; c++) { var rows = cnt.reduce(function (s, k) { return s + Math.ceil(k / c); }, 0); if (rows * (104 + GAP) <= avail || c === cmax) { var h = Math.max(104, Math.min(140, Math.floor(avail / rows) - GAP)); var void_ = avail - rows * (h + GAP); if (rows * (104 + GAP) > avail) { h = 104; } if (!best || void_ < best.v) best = { c: c, h: h, v: void_ }; } }
+    if (!best) best = { c: cmax, h: 104 };
+    v.style.setProperty('--nx-h', best.h + 'px'); lists.forEach(function (l) { l.style.setProperty('--nx-c', String(best.c)); var vs = [].filter.call(l.querySelectorAll('.dlv-job'), function (c) { return !c.hidden; }); [].forEach.call(l.querySelectorAll('.dlv-job[data-nx-sp]'), function (c) { c.removeAttribute('data-nx-sp'); c.style.removeProperty('--nx-sp'); }); var rem = vs.length % best.c; if (rem && vs.length > 1) { var lc = vs[vs.length - 1]; lc.setAttribute('data-nx-sp', '1'); lc.style.setProperty('--nx-sp', String(best.c - rem + 1)); } });
+  }
+  PASSES.push(DLVP[DLVP.length] = function () { try { var v = $('novaDlvView'); if (!v || v.hidden) return; var bl = K() ? K().blind('drv') : true, rm = refMap(); lateAgePaint(v, bl, rm); lockedFactsPaint(v, bl, rm); tabsZeroPaint(v); lockedGridPaint(v, bl); } catch (e) { /* decoration never breaks the page */ } });
   function sbT() { var p = $('nxDlvSrv'); return p ? p : null; }
   function atMap() { var m = {}, b0 = null; try { b0 = srvBoard(); } catch (e0) { b0 = null; } ldGet().jobs.forEach(function (j) { m[String(j.invoiceNo)] = j.at || 0; }); ((b0 && b0.jobs) || []).forEach(function (j) { var k = String(j.invoiceNo || j.id); if (!m[k]) m[k] = (j.createdAt || 0) * 1000; }); return m; }
   function infoPaint(v, head, bl) {
@@ -3134,17 +3253,20 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     var p = $('nxDlvInfoD'), b = inf.querySelector('.nx-in-b'); if (!p || !b) return;
     if (p.hidden === SVO) p.hidden = !SVO; if (b.getAttribute('aria-expanded') !== String(SVO)) b.setAttribute('aria-expanded', String(SVO));
     if (SVO) {
-      var hl = v.querySelector('.dlv-head .dlv-hint a'), t1 = sv && sv.querySelector('.nx-sv-n'), t2 = sv && sv.querySelector('.nx-sv-p'), r1 = v.querySelector('#nxDlvLoc .nx-or1'), r2 = [].slice.call(v.querySelectorAll('#nxDlvLoc .nx-or2 > span'));
-      var h = '<p><b>' + E(T('الحركات المالية على الجهاز', 'Money movements on this device')) + '</b></p>' + (t1 ? '<p>' + E(t1.textContent) + '</p>' : '<p>' + E(T('مفيش حركات مستنية مزامنة.', 'Nothing is waiting to sync.')) + '</p>') + (t2 ? '<p>' + E(t2.textContent) + '</p>' : '')
-        + (hl ? '<p><a class="nx-in-a" href="' + E(hl.href) + '" target="_blank" rel="noopener">' + E(hl.textContent.trim()) + '</a></p>' : '') + '<p><b>' + E(T('ترتيب الطلبات', 'Order of the list')) + '</b></p><p>' + E(r1 ? r1.textContent : T('الترتيب: بيتجهز ← جاهز ← مع الطيار ← اتسلّم ← ملغي', 'Order: preparing → ready → with the driver → delivered → cancelled')) + '</p>' + r2.map(function (s) { return '<p>' + E(s.textContent) + '</p>'; }).join('');
+      var hl = v.querySelector('.dlv-head .dlv-hint a'), t1 = sv && sv.querySelector('.nx-sv-n'), t2 = sv && sv.querySelector('.nx-sv-p'), r1 = v.querySelector('#nxDlvLoc .nx-or1'), r2 = [].slice.call(v.querySelectorAll('#nxDlvLoc .nx-or2 > span')), zf = [].slice.call(v.querySelectorAll('.dlv-filters .dlv-f[data-nx-z]'));
+      var h = '<div class="nx-ib"><b>' + E(T('الحركات المالية على الجهاز', 'Money movements on this device')) + '</b>' + (t1 ? '<p>' + E(t1.textContent) + '</p>' : '<p>' + E(T('مفيش حركات مستنية مزامنة.', 'Nothing is waiting to sync.')) + '</p>') + (t2 ? '<p>' + E(t2.textContent) + '</p>' : '') + '</div>'
+        + '<div class="nx-ib"><b>' + E(T('ترتيب الطلبات', 'Order of the list')) + '</b><p>' + E(r1 ? r1.textContent : T('الترتيب: بيتجهز ← جاهز ← مع الطيار ← اتسلّم ← ملغي', 'Order: preparing → ready → with the driver → delivered → cancelled')) + '</p>' + r2.map(function (x) { return '<p>' + E(x.textContent) + '</p>'; }).join('') + '</div>'
+        + '<div class="nx-ia">' + (hl ? '<a class="nx-in-a" href="' + E(hl.href) + '" target="_blank" rel="noopener">' + E(hl.textContent.trim()) + '</a>' : '') + zf.map(function (f) { return '<button type="button" class="dlv-btn nx-zf" data-dlv-filter="' + E(f.getAttribute('data-dlv-filter')) + '">' + E(((f.querySelector('span') || {}).textContent || '').trim()) + ' 0</button>'; }).join('') + '<button type="button" class="dlv-btn nx-ix" data-nx-info="1">' + E(T('إغلاق', 'Close')) + ' ✕</button></div>';
+      var mr = (v.querySelector('.dlv-main') || v).getBoundingClientRect(); p.style.setProperty('--nx-sh-l', Math.round(mr.left + 16) + 'px'); p.style.setProperty('--nx-sh-w', Math.round(mr.width - 32) + 'px');
       if (p.__h !== h) { p.__h = h; p.innerHTML = h; }
     }
   }
   function cardsPaint(v, bl) {
     [].forEach.call(v.querySelectorAll('.dlv-main .dlv-job'), function (c) {
       var main = c.querySelector('.dlv-job-main'), sec = c.querySelector('.nx-sec');
-      if (bl) { if (sec) sec.remove(); return; }
+      if (bl) { if (sec) sec.remove(); var br0 = c.querySelector('.nx-br'); if (br0) br0.remove(); return; }
       if (!main || c.hidden) return;
+      var itm = main.querySelector('.dlv-job-items'), br = main.querySelector('.nx-br'); if (itm && (!br || br.nextElementSibling !== itm)) { if (br) br.remove(); br = d.createElement('span'); br.className = 'nx-br'; br.setAttribute('aria-hidden', 'true'); main.insertBefore(br, itm); } /* R186 5: the name line is ONE line, items + points / debt the second, the 48px row the third */
       if (!sec) { sec = d.createElement('div'); sec.className = 'nx-sec'; sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', T('اتصال وتفاصيل الطلب', 'Contact and order details')); var cx = main.querySelector('.nx-cx'); if (cx && cx.nextSibling) main.insertBefore(sec, cx.nextSibling); else main.appendChild(sec); }
       [['a.nx-call, .dlv-job-meta > a[href^="tel:"]'], ['.nx-wa'], ['.nx-adr-w'], ['.nx-det']].forEach(function (s) {
         var all = [].slice.call(c.querySelectorAll(s[0])), inS = all.filter(function (n) { return n.parentNode === sec; })[0];
@@ -3170,7 +3292,7 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
       var u1 = !!(d.getElementById('nxDlvSay') && d.getElementById('nxDlvSay').querySelector('[data-nx-u155]')); if (v.classList.contains('nx-u1') !== u1) v.classList.toggle('nx-u1', u1);
     } catch (e) { /* decoration never breaks the page */ }
   });
-  d.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target : null; if (!t) return; var b = t.closest('[data-nx-info]'); if (b) { e.preventDefault(); SVO = !SVO; sched(); return; } if (SVO && !t.closest('#nxDlvInfoD')) { SVO = false; sched(); } });
+  d.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target : null; if (!t) return; var b = t.closest('[data-nx-info]'); if (b) { e.preventDefault(); SVO = !SVO; sched(); return; } if (SVO && t.closest('.nx-zf')) { SVO = false; sched(); return; } if (SVO && !t.closest('#nxDlvInfoD')) { SVO = false; sched(); var ib0 = d.querySelector('[data-nx-info]'); if (ib0 && !t.closest('input,textarea,select,button,a[href]')) ib0.focus({ preventScroll: true }); } });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && SVO) { SVO = false; sched(); var b = d.querySelector('[data-nx-info]'); if (b) b.focus(); } });
   /* ---------- one debounced pass over the screen ---------- */
   function pass() {
