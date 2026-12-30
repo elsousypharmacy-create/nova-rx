@@ -194,6 +194,19 @@ var V4=V + Y + Y + Y;
 var T44=[V4 + ' #nxNameFix',V4 + ' #nxFloatFix',V4 + ' #nxShInvGo',V4 + ' #nxShMeta button',V4 + ' .nx-rail button',V4 + ' .nx-rail .nx-item',V4 + ' #nxShExp button',V4 + ' .nx-rp .a button',V4 + ' #novaShiftSummary button',V4 + ' #novaShiftPrint',V4 + ' #novaShiftExpGo'].join(',');
 c(T44,'min-height:44px!important;box-sizing:border-box');
 c(V4 + ' #nxShExp .a button,' + V4 + ' .nx-rp .a button,' + V4 + ' #nxShExp>button','min-height:48px!important;font-size:16px!important');
+var AD='#novaSaleApproval' + Y;
+c(AD + ' .nx-apt','font-size:13px;color:#9eacb9;margin:8px 0 4px');
+c(AD + ' .nx-apr','display:flex;flex-wrap:wrap;gap:8px');
+c(AD + Y + ' .nx-apr .nx-apb','min-height:44px!important;height:auto!important;padding:0 16px!important;font-size:16px!important;font-weight:700!important;border-radius:999px!important;border:2px solid #4b5563!important;background:#2a313b!important;color:#e8eef3!important;cursor:pointer');
+c(AD + Y + ' .nx-apr .nx-apb.sel','background:#1570ef!important;border-color:#1570ef!important;color:#fff!important');
+c(AD + ' form button','min-height:44px!important');
+c(RP + ' .lb.act','background:#ecfdf3;border:1px solid #abefc6;color:#067647;border-radius:10px;padding:8px 10px;font-weight:700');
+var SC='html body[data-nova-view=shift]' + Y + ' #nxScopeChip';
+c(SC,'flex-wrap:nowrap;white-space:nowrap;padding:3px 6px 3px 12px;gap:12px;width:auto;max-width:calc(100vw - 28px)');
+c(SC + '>span:first-child','flex:none;white-space:nowrap');
+c(SC + ' b','display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom');
+c(SC + ' .nx-sc-n','white-space:nowrap');
+c(SC + ' button[data-nx-sclock]','min-height:46px!important;height:46px!important;min-width:64px!important;font-size:15px!important');
 var stl=d.createElement('style');stl.id='nxSh194Css';stl.textContent=css;d.head.appendChild(stl);
 function rememberApprover(n) {n=String(n||'').trim();if (n.length < 2) return;var l=J(APR,[]);l=(Array.isArray(l)?l:[]).filter(function (x) {return x!==n;});l.unshift(n);S(APR,l.slice(0,6));}
 (function wrapApproval() {
@@ -446,6 +459,35 @@ try {(J(FIXK,[])||[]).slice().reverse().forEach(function (x) {add(x&&x.by);});} 
 try {var a=w.novaAuth&&w.novaAuth.accounts&&w.novaAuth.accounts();(a||[]).forEach(function (x) {if (x&&(x.role==='manager'||x.role==='owner')) add(x.name);});} catch (e) {}
 return out.slice(0,4);
 }
+function activeApprover() {
+if (blind()) return null;
+var cn=whoName(),name='';
+try {var u=w.novaAuth&&w.novaAuth.current&&w.novaAuth.current();if (u&&(u.role==='manager'||u.role==='owner')&&u.name) name=u.name;} catch (e) {}
+if (!name) {try {var ss=w.__nxK&&w.__nxK.sess&&w.__nxK.sess();if (ss&&ss.open&&ss.shAp) name=ss.shAp;} catch (e) {}}
+if (!name) {try {var raw=JSON.parse(localStorage.getItem('nx-scope-ap')||sessionStorage.getItem('nx-scope-ap')||'{}')||{},best=0;Object.keys(raw).forEach(function (k) {var o=raw[k];if (o&&o.ap&&Number(o.exp) >Date.now()&&Number(o.exp) >best) {best=Number(o.exp);name=o.ap;}});} catch (e) {}}
+name=String(name||'').trim();
+return name&&real(name)&&!sameP(name,cn)?name:null;
+}
+function approvalChips() {
+var ov=$('novaSaleApproval');if (!ov||ov.__nx197) return;ov.__nx197=1;
+if ((d.body.dataset.activePage||'sale')==='sale') return;
+var user=q('#novaSaUser',ov),lb=q('label[for=novaSaUser]',ov),form=q('form',ov);if (!user||!lb||!form) return;
+var names=approverNames();if (!names.length) return;
+var t=d.createElement('div');t.className='nx-apt';t.textContent=T('اختار المعتمد بضغطة:','Tap the approver:');
+var row=d.createElement('div');row.className='nx-apr';row.setAttribute('role','group');
+names.forEach(function (n) {
+var b=d.createElement('button');b.type='button';b.className='nx-apb';b.textContent=n;
+b.addEventListener('click',function () {
+var set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(user,n);user.dispatchEvent(new Event('input',{bubbles:true}));
+[].forEach.call(row.children,function (x) {x.classList.toggle('sel',x===b);});
+var pw=q('#novaSaPw',ov),why=q('#novaSaWhy',ov);
+if (pw) pw.focus();else if (why) why.focus();else if (form.requestSubmit) form.requestSubmit();else q('[data-sa-ok]',ov).click();
+});
+row.appendChild(b);
+});
+lb.before(t);lb.before(row);
+}
+(function watchApproval() {if (!d.body) {setTimeout(watchApproval,200);return;} new MutationObserver(approvalChips).observe(d.body,{childList:true});approvalChips();})();
 function approve(name,title,message) {
 var A=w.novaAuth,has=!!(A&&typeof A.hasAccounts==='function'&&A.hasAccounts());
 if (!has) return Promise.resolve({approvedBy:name,approverId:'',role:'',at:new Date().toISOString(),unverified:true});
@@ -457,17 +499,18 @@ function errLine(p) {var e=d.createElement('div');e.className='e';e.setAttribute
 function floatPanel() {
 var cur=Math.round((Number(($('novaShiftFloat')||{}).value)||0) * 100) / 100,p=railBox('nxShRpF',T('تصحيح رصيد البداية','Fix the opening float'));if (!p) return;
 var amt=field(p,'nxShNewFloat',T('المبلغ الصح (دلوقتي ' + m2(cur) + ' ج.م)','Right amount'),{inputmode:'decimal',maxlength:'12'});
-var names=approverNames();
-label(p,names.length?T('اعتمد التصحيح: اضغط اسم المعتمد','Approved by: tap a name'):T('اعتمد التصحيح: اكتب اسم المعتمد (بعدها هيظهر هنا بضغطة)','Approved by: type the approver (it is kept as a tap-able name)'));
-var apRow=chipRow(p,'ap'),chosen='',who=null;
+var act=activeApprover(),names=act?[]:approverNames();
+if (act) {var al=d.createElement('div');al.className='lb act';al.textContent=T('الاعتماد شغال: ' + act + ' — مش محتاج معتمد تاني','Approval active: ' + act);p.appendChild(al);}
+else label(p,names.length?T('اعتمد التصحيح: اضغط اسم المعتمد','Approved by: tap a name'):T('اعتمد التصحيح: اكتب اسم المعتمد (بعدها هيظهر هنا بضغطة)','Approved by: type the approver (it is kept as a tap-able name)'));
+var apRow=act?d.createElement('div'):chipRow(p,'ap'),chosen='',who=null;
 names.forEach(function (n) {var b=d.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.addEventListener('click',function () {chosen=n;[].forEach.call(apRow.children,function (x) {x.classList.toggle('sel',x===b);});sync();});apRow.appendChild(b);});
-if (!names.length) {who=field(p,'nxShApName',T('اسم المعتمد','Approver name'),{maxlength:'60'});who.addEventListener('input',sync);}
+if (!act&&!names.length) {who=field(p,'nxShApName',T('اسم المعتمد','Approver name'),{maxlength:'60'});who.addEventListener('input',sync);}
 label(p,T('السبب (اختياري)','Reason (optional)'));
 var why='',wRow=chipRow(p,'why');
 [T('غلطة عدّ','Miscount'),T('فكة ناقصة','Change missing')].forEach(function (t) {var b=d.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.addEventListener('click',function () {why=why===t?'':t;[].forEach.call(wRow.children,function (x) {x.classList.toggle('sel',x.textContent===why);});});wRow.appendChild(b);});
 var er=errLine(p),ac=actions(p,'nxShRpGo'),go=q('[data-ok]',ac),bsy=false;
 function val() {var r=amt.value.trim();return /^\d+(\.\d{1,2})?$/.test(r)?Math.round(Number(r) * 100) / 100:NaN;}
-function nameNow() {return chosen||(who?who.value.trim():'');}
+function nameNow() {return act||chosen||(who?who.value.trim():'');}
 function miss() {var v=val();if (!(v >=0)) return ['amt',T('اكتب المبلغ الصح (أرقام بس)','Type the right amount')];if (v===cur) return ['amt',T('ده نفس المبلغ المسجل','Same as recorded')];if (!nameNow()) return ['who',who?T('اكتب اسم المعتمد','Type the approver name'):T('اختار المعتمد','Pick the approver')];if (!real(nameNow())) return ['who',T('اكتب اسم المعتمد الحقيقي','Type the real name')];if (sameP(nameNow(),whoName())) return ['who',T('المعتمد لازم يكون غير الكاشير الحالي','The approver must be someone else')];return null;}
 function sync() {var m=miss();go.textContent=m?(m[0]==='amt'?T('اكتب المبلغ الصح','Type the right amount'):who?T('اكتب اسم المعتمد','Type the approver'):T('اختار المعتمد','Pick the approver')):T('احفظ التصحيح','Save');go.classList.toggle('nx-notready',!!m);if (!m) er.textContent='';}
 amt.addEventListener('input',function () {amt.value=amt.value.replace(/[٠-٩]/g,function (x) {return String(x.charCodeAt(0) - 1632);}).replace(/[٫,]/g,'.');sync();});
@@ -478,11 +521,13 @@ p.addEventListener('keydown',function (e) {if (e.key==='Escape') {e.stopPropagat
 p.addEventListener('submit',function (e) {
 e.preventDefault();if (bsy) return;
 var m=miss();if (m) {er.textContent=m[1];(m[0]==='amt'?amt:(who||apRow.firstChild||amt)).focus();return;}
+if (act&&!activeApprover()) {var v0=amt.value;p.remove();floatPanel();var a2=$('nxShNewFloat');if (a2) {a2.value=v0;a2.dispatchEvent(new Event('input',{bubbles:true}));} toast(T('الاعتماد خلص — اختار المعتمد من تاني.','The approval ended — pick the approver.'),{kind:'err',ms:6000});return;}
 var v=val(),nm=nameNow();er.textContent='';bsy=true;
-approve(nm,T('موافقة المدير على تصحيح رصيد البداية','Manager approval: opening float'),T('من ','From ') + m2(cur) + T(' إلى ',' to ') + m2(v) + (why?' — ' + why:'')).then(function (a) {
+(act?Promise.resolve({approvedBy:act}):approve(nm,T('موافقة المدير على تصحيح رصيد البداية','Manager approval: opening float'),T('من ','From ') + m2(cur) + T(' إلى ',' to ') + m2(v) + (why?' — ' + why:''))).then(function (a) {
 bsy=false;if (!a) {er.textContent=T('التصحيح ما اتحفظش: لازم موافقة المعتمد','Not saved: needs approval');return;}
 rememberApprover(a.approvedBy||nm);
-var log=J(FIXK,[])||[],at=Date.now();log.push({at:at,from:cur,to:v,reason:why||T('تصحيح رصيد','Float fix'),by:a.approvedBy||nm,unverified:!!a.unverified});S(FIXK,log.slice(-200));
+var log=J(FIXK,[])||[],at=Date.now();log.push({at:at,from:cur,to:v,reason:why||T('تصحيح رصيد','Float fix'),by:a.approvedBy||nm,unverified:!!a.unverified,via:act?'session':''});
+try {if (w.novaActivity) w.novaActivity.add('floatfix',{r:T('من ','From ') + m2(cur) + T(' إلى ',' to ') + m2(v) + (why?' — ' + why:''),a:v,ap:a.approvedBy||nm,unv:!!a.unverified,by:whoName()});} catch (e) {} S(FIXK,log.slice(-200));
 setFloat(v);p.remove();
 toast(T('رصيد البداية اتصحح من ' + m2(cur) + ' إلى ' + m2(v) + ' ج.م — اعتمده ' + (a.approvedBy||nm),'Opening float corrected'),{ms:15000,action:{label:T('تراجع','Undo'),run:function () {
 S(FIXK,(J(FIXK,[])||[]).filter(function (x) {return !(x&&x.at===at);}));setFloat(cur);toast(T('رصيد البداية رجع ' + m2(cur) + ' ج.م','Opening float restored'));

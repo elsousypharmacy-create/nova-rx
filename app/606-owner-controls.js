@@ -27,7 +27,7 @@
   var KIND = {
     line: ['حذف سطر من الفاتورة', 'Line deleted'], clear: ['مسح الفاتورة', 'Invoice cleared'], held: ['حذف فاتورة معلّقة', 'Held invoice deleted'],
     cancel: ['إلغاء فاتورة', 'Invoice voided'], 'return': ['مرتجع', 'Return'], reprint: ['إعادة طباعة إيصال', 'Receipt re-printed'],
-    disc: ['موافقة على خصم كبير', 'Big discount approved'], undo: ['تراجع', 'Undo'], open: ['اعتماد فتح باب (المدة مكتوبة في السطر)', 'Door approval (the duration is in the line)'], credit: ['تجاوز حد ائتمان بموافقة', 'Credit limit override approved'], drv: ['عهدة الطيارين / طيار باعتماد', 'Drivers cash / driver (approved)'], limit: ['ضبط حد ائتمان باعتماد', 'Credit limit set (approved)'], qty: ['تأكيد كمية كبيرة', 'Big quantity confirmed']
+    disc: ['موافقة على خصم كبير', 'Big discount approved'], undo: ['تراجع', 'Undo'], open: ['اعتماد فتح باب (المدة مكتوبة في السطر)', 'Door approval (the duration is in the line)'], credit: ['تجاوز حد ائتمان بموافقة', 'Credit limit override approved'], drv: ['عهدة الطيارين / طيار باعتماد', 'Drivers cash / driver (approved)'], floatfix: ['تصحيح رصيد بداية الوردية (باعتماد)', 'Opening float corrected (approved)'], limit: ['ضبط حد ائتمان باعتماد', 'Credit limit set (approved)'], qty: ['تأكيد كمية كبيرة', 'Big quantity confirmed']
   };
   function logAdd(rec) {
     try { var a = J(AK, []); if (!Array.isArray(a)) a = []; a.unshift(rec); localStorage.setItem(AK, JSON.stringify(a.slice(0, 1000))); } catch (e) { /* the log is best effort; the action itself is never blocked by it */ }
