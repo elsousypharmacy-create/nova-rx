@@ -249,7 +249,7 @@
   c('#nxFixDlg' + Y + ' button,#novaDayReportModal' + Y + ' button', 'min-height:44px!important');
   c('#nxFixDlg' + Y + ' .nova-dlg-x,#novaDayReportModal' + Y + ' .nova-dlg-x', 'width:44px!important;height:44px!important;min-width:44px!important');
   c('.nx-shd' + Y + ' button,.nx-shd' + Y + ' .chip', 'min-height:44px!important');
-  c('#nxShToasts' + Y + ' button', 'min-height:44px!important');
+  c('#nxShToasts' + Y + ' button', 'min-height:48px!important;height:48px!important');
   /* R198 5: «صفّر» looks ready while there is a count; with no count it is really disabled and looks it */
   c(B + ' #nxShQuick .nx-qc.z', 'border-style:solid!important;border-color:#fda29b!important;background:#fef3f2!important;color:#b42318!important;font-weight:800!important');
   c(B + ' #nxShQuick .nx-qc.z:disabled', 'border-style:dashed!important;border-color:#d0d5dd!important;background:#f2f4f7!important;color:#98a2b3!important;cursor:default');
@@ -273,6 +273,24 @@
   var SC2 = 'html body[data-nova-view=shift]' + Y + Y + Y + Y + Y + Y + ' #nxScopeChip'; /* beats the footer-bar rule of 614 (max-height 46, 50 ids) */
   c(SC2, 'min-height:50px!important;max-height:52px!important;height:50px!important;padding:1px 12px 1px 6px!important;bottom:9px!important');
   c(SC + ' button[data-nx-sclock]', 'order:-1;min-height:48px!important;height:48px!important;min-width:112px!important;white-space:nowrap;font-size:16px!important;font-weight:700!important');
+  /* R200 1: the approval × — like the new-shift dialog's (grey square), bigger, with a hit area that reaches 10px past the box (rounded corners no longer eat the corner clicks) */
+  c('#novaSaleApproval' + Y + Y + ' .nx-sax', 'top:8px!important;left:8px!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;background:#f2f4f7!important;color:#101828!important;border-radius:12px!important;font-size:24px!important;font-weight:700!important');
+  c('#novaSaleApproval' + Y + Y + ' .nx-sax::before', 'content:"";position:absolute;inset:-12px');
+  c('#novaSaleApproval' + Y + Y + ' #novaSaT', 'padding-left:68px!important');
+  /* R200 2: reason chips in the card beside the note box, only while the reason is required (no new row: they share the note row) */
+  c(B + ' #nxShNoteChips', 'grid-area:13/1/14/3;justify-self:end;width:37%;display:flex;gap:8px;align-items:center;z-index:2');
+  c(B + ' #nxShNoteChips[hidden]', 'display:none!important');
+  c(B + '.nx-nw #novaShiftNote', 'width:61%!important;justify-self:start');
+  c(B + ' #nxShNoteChips .nx-nc', 'flex:1;min-width:0;min-height:44px!important;height:44px!important;padding:0 6px!important;font-size:15px!important;font-weight:700!important;border-radius:999px!important;border:2px solid #98a2b3!important;background:#fff!important;color:#101828!important;cursor:pointer;white-space:nowrap');
+  c(B + ' #nxShNoteChips .nx-nc.sel', 'background:#1570ef!important;border-color:#1570ef!important;color:#fff!important');
+  /* R200 4: the loud answer of an empty required reason */
+  css += '@keyframes nxShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}';
+  c('.nx-shc' + Y + ' .nx-shake', 'animation:nxShake .38s ease-in-out');
+  c('.nx-shc' + Y + ' textarea.nx-bad', 'border:2px solid #b42318!important;background:#fff1f0!important');
+  c('.nx-shc' + Y + ' .e', 'height:auto!important;min-height:24px;font-size:16px!important;font-weight:800!important');
+  /* R200 7: the float-correction reason chips look different from the closing reason chips (blue) */
+  c(RC + '.fx', 'background:#eff8ff!important;border-color:#84caff!important;color:#175cd3!important');
+  c(RC + '.fx.sel', 'background:#1570ef!important;border-color:#1570ef!important;color:#fff!important');
   var stl = d.createElement('style'); stl.id = 'nxSh194Css'; stl.textContent = css; d.head.appendChild(stl);
 
   /* ---------- who approved lately on this device: they become tap-able names in the correction panel ---------- */
@@ -344,10 +362,12 @@
       why.before(rc);
     }
     var off = lockFocus(box, ov, shut);
-    function shut() { off(); ov.remove(); try { if (prev && prev.isConnected) prev.focus(); } catch (e) {} }
+    function shut() { var kept = why && why.value.trim(); off(); ov.remove(); if (kept) setNote(kept); /* R200 2: going back keeps the reason written in the card */ try { if (prev && prev.isConnected) prev.focus(); } catch (e) {} }
     q('[data-no]', ov).addEventListener('click', shut);
     ov.addEventListener('mousedown', function (e) { if (e.target === ov) shut(); });
-    function go() { if (!okSync()) { if (e2) e2.textContent = T('اكتب سبب الفرق عشان تقدر تقفّل.', 'Write the reason to close.'); if (why) why.focus(); return; } if (why) setNote(why.value.trim()); off(); ov.remove(); doClose(); }
+    function nudge() { /* R200 4: an empty required reason answers loudly: red text next to the box, red box, a short shake — and nothing closes */ if (e2) e2.textContent = T('⚠ اكتب سبب الفرق الأول — من غيره الوردية ما بتتقفلش.', 'Write the reason first — the shift cannot close without it.'); [why, ok].forEach(function (x) { if (!x) return; x.classList.remove('nx-shake'); void x.offsetWidth; x.classList.add('nx-shake'); }); if (why) { why.classList.add('nx-bad'); why.focus(); } }
+    if (why) why.addEventListener('input', function () { why.classList.remove('nx-bad'); });
+    function go() { if (!okSync()) { nudge(); return; } if (why) setNote(why.value.trim()); off(); ov.remove(); doClose(); }
     ok.addEventListener('click', go);
     if (why) why.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
     setTimeout(function () { (need && why ? why : ok).focus(); }, 0);
@@ -417,6 +437,8 @@
   /* after a reopen the old close handlers (576 deletes the opening facts of a closing it has not logged yet) must not win: the open state is re-checked for a moment */
   function keepOpen(ns) { [150, 500, 1200].forEach(function (ms) { setTimeout(function () { var s = st(); if (!Number(s.openedAt) && ns.openedAt && !closings().some(function (z) { return z && Number(z.at) >= Number(ns.openedAt); })) { s.openedAt = ns.openedAt; s.openedBy = s.openedBy || ns.openedBy; s.cashier = s.cashier || ns.cashier; if (ns.denoms && !s.denoms) s.denoms = ns.denoms; delete s.closedAt; delete s.closedId; S(SH, s); refreshState(); } }, ms); }); }
   /* R199 4: every closing starts with an EMPTY reason: undo, a new shift and a finished closing all clear the card note */
+  /* R200 6: a shift just opened: the cursor is in the count box (unless the cashier already went somewhere else) */
+  function focusCount() { [0, 120, 400, 900].forEach(function (ms) { setTimeout(function () { var c0 = $('novaShiftCount'), a = d.activeElement; if (c0 && a !== c0 && (!a || a === d.body || (a.closest && a.closest('#novaShiftOpenBtn,#novaShiftOpenNew,#nxShBigOpen,#nxShOpenNewS,#nxShOpenDlg')))) c0.focus({ preventScroll: true }); }, ms); }); }
   function clearNote() { [0, 150, 500, 1200].forEach(function (ms) { setTimeout(function () { var f = $('novaShiftNote'); if (f && f.value) setNote(''); noteLabel(); }, ms); }); }
   function restoreNote(txt) { if (!txt) return; var n = 0, t = setInterval(function () { var f = $('novaShiftNote'); if (f && isOpen()) { if (!f.value) setNote(String(txt)); clearInterval(t); } else if (++n > 30) clearInterval(t); }, 100); }
   function reopen() {
@@ -483,7 +505,19 @@
   }
   /* R199 3: the reason is a REQUIRED field exactly when the summary will require it (approved + a big difference); otherwise «اختياري» */
   function reasonNeeded() { var e = expectedV(); return !blind() && countOk() && e != null && Math.abs(Math.round((Number(countStr()) - e) * 100) / 100) > TH; }
-  function noteLabel() { var nl = q('label[for=novaShiftNote]'); if (!nl) return; var nn0 = nl.firstChild; if (!nn0 || nn0.nodeType !== 3) { nn0 = d.createTextNode(''); nl.insertBefore(nn0, nl.firstChild); } var req = reasonNeeded(), t = req ? T('سبب الفرق — لازم', 'Reason for the difference — required') : T('ملاحظة (اختياري)', 'Note (optional)'); if (nn0.nodeValue !== t) nn0.nodeValue = t; if (nl.classList.contains('nx-req') !== req) nl.classList.toggle('nx-req', req); }
+  function noteLabel() { var nl = q('label[for=novaShiftNote]'); if (!nl) return; var nn0 = nl.firstChild; if (!nn0 || nn0.nodeType !== 3) { nn0 = d.createTextNode(''); nl.insertBefore(nn0, nl.firstChild); } blindClean(); var req = reasonNeeded(), t = req ? T('سبب الفرق — لازم', 'Reason for the difference — required') : T('ملاحظة (اختياري)', 'Note (optional)'); if (nn0.nodeValue !== t) nn0.nodeValue = t; if (nl.classList.contains('nx-req') !== req) nl.classList.toggle('nx-req', req); noteChips(); }
+  function noteChips() {
+    var body = $('novaShiftOpenBody'), n = $('novaShiftNote'); if (!body || !n) return;
+    var box = $('nxShNoteChips');
+    if (!box) { box = d.createElement('div'); box.id = 'nxShNoteChips'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', T('أسباب سريعة', 'Quick reasons'));
+      [T('غلطة عدّ', 'Miscount'), T('فكة ناقصة', 'Change missing')].forEach(function (t) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nx-nc'; b.textContent = t; b.addEventListener('mousedown', function (e) { e.preventDefault(); }); b.addEventListener('click', function () { setNote(t); noteLabel(); }); box.appendChild(b); });
+      n.after(box); }
+    var req = reasonNeeded(); if (box.hidden === req) box.hidden = !req; if (body.classList.contains('nx-nw') !== req) body.classList.toggle('nx-nw', req);
+    var v = n.value.trim(); [].forEach.call(box.children, function (b) { var on = v === b.textContent; if (b.classList.contains('sel') !== on) b.classList.toggle('sel', on); });
+  }
+  /* R200 3: the blind cashier must not see ANY sign of a difference: the original page marks the note invalid + writes «الفرق أكبر من 10» when the hidden difference is big — stripped while blind */
+  function blindClean() { if (!blind()) return; var n = $('novaShiftNote'), e = $('novaShiftNoteErr'); if (n) { if (n.hasAttribute('aria-invalid')) n.removeAttribute('aria-invalid'); if (n.hasAttribute('aria-describedby')) n.removeAttribute('aria-describedby'); } if (e) { if (e.textContent) e.textContent = ''; if (!e.hidden) e.hidden = true; } }
+  function watchNote() { var n = $('novaShiftNote'); if (!n || n.__nx200) return; n.__nx200 = 1; var f = function () { blindClean(); }; new MutationObserver(f).observe(n, { attributes: true, attributeFilter: ['aria-invalid', 'aria-describedby'] }); var e = $('novaShiftNoteErr'); if (e) new MutationObserver(f).observe(e, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); f(); }
   function zSync() { var z = q('#nxShQuick .z'); if (!z) return; var has = countStr() !== ''; if (z.disabled === has) z.disabled = !has; }
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'novaShiftCount') { zSync(); noteLabel(); } }, true);
   function addCount(n) {
@@ -516,7 +550,7 @@
     if (okEl.hidden !== (n > 0)) okEl.hidden = n > 0; if (ms.hidden !== (n === 0)) ms.hidden = n === 0;
     var okT = T('✓ مفيش فاتورة مفتوحة', '✓ No open invoice'); if (okEl.textContent !== okT) okEl.textContent = okT;
     var mt3 = n > 0 ? T('⚠ في فاتورة لسه مفتوحة (' + n + ' صنف) ما اتباعتش: كمّلها أو امسحها قبل التقفيل.', '⚠ An invoice is still open (' + n + ' items): finish or clear it before closing.') : ''; if (ms.textContent !== mt3) ms.textContent = mt3;
-    noteLabel();
+    noteLabel(); watchNote();
     quickCount(); zSync();
     var cn0 = $('novaShiftCount'), cph = T('اكتب المعدود', 'Type the count'); if (cn0 && cn0.placeholder !== cph) cn0.placeholder = cph;
     var btn = $('novaShiftDo');
@@ -612,9 +646,9 @@
     var apRow = act ? d.createElement('div') : chipRow(p, 'ap'), chosen = '', who = null;
     names.forEach(function (n) { var b = d.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = n; b.addEventListener('click', function () { chosen = n; [].forEach.call(apRow.children, function (x) { x.classList.toggle('sel', x === b); }); sync(); }); apRow.appendChild(b); });
     if (!act && !names.length) { who = field(p, 'nxShApName', T('اسم المعتمد', 'Approver name'), { maxlength: '60' }); who.addEventListener('input', sync); }
-    label(p, T('السبب (اختياري)', 'Reason (optional)'));
+    label(p, T('سبب تصحيح رصيد البداية (اختياري)', 'Reason for the float correction (optional)'));
     var why = '', wRow = chipRow(p, 'why');
-    [T('غلطة عدّ', 'Miscount'), T('فكة ناقصة', 'Change missing')].forEach(function (t) { var b = d.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.addEventListener('click', function () { why = why === t ? '' : t; [].forEach.call(wRow.children, function (x) { x.classList.toggle('sel', x.textContent === why); }); }); wRow.appendChild(b); });
+    [T('رصيد البداية اتكتب غلط', 'Float typed wrong'), T('فكة ناقصة في الدرج', 'Change short in drawer')].forEach(function (t) { var b = d.createElement('button'); b.type = 'button'; b.className = 'chip fx'; b.textContent = t; b.addEventListener('click', function () { why = why === t ? '' : t; [].forEach.call(wRow.children, function (x) { x.classList.toggle('sel', x.textContent === why); }); }); wRow.appendChild(b); });
     var er = errLine(p), ac = actions(p, 'nxShRpGo'), go = q('[data-ok]', ac), bsy = false;
     function val() { var r = amt.value.trim(); return /^\d+(\.\d{1,2})?$/.test(r) ? Math.round(Number(r) * 100) / 100 : NaN; }
     function nameNow() { return act || chosen || (who ? who.value.trim() : ''); }
@@ -761,7 +795,7 @@
       try { w.__nxOpenToSale = onShift() ? 0 : (!navigator.webdriver || localStorage.getItem('nova-ux1212') === 'on'); /* R198: opened from the shift screen = stay on it, the cashier goes to sale by himself */ ok = o(a, n); if (!ok) w.__nxOpenToSale = 0; } finally { w.showToast = sv; setTimeout(function () { opening = false; }, 600); }
       if (!ok) { er.textContent = T('الوردية ما اتفتحتش — راجع الاسم والمبلغ أو الصلاحية.', 'Could not open'); return; }
       off(); ov.remove(); dropUndoToasts(); try { if (w.__nxK && w.__nxK.lock) w.__nxK.lock(); } catch (e) {} lastOA = Number(st().openedAt) || lastOA;
-      clearNote(); refreshState(); toTop(); toast(T('اتفتحت وردية ' + n + ' — الدرج ' + m2(a) + ' ج.م', 'Shift opened'), { ms: 8000 });
+      clearNote(); focusCount(); refreshState(); toTop(); toast(T('اتفتحت وردية ' + n + ' — الدرج ' + m2(a) + ' ج.م', 'Shift opened'), { ms: 8000 });
       var iv = openInvN(); if (iv) toast(T('⚠ في فاتورة مفتوحة (' + iv + ' صنف) من قبل الوردية دي: كمّلها أو امسحها.', '⚠ An invoice is still open'), { kind: 'err', ms: 12000 });
     });
     /* ready from the first look: the only / last cashier and «نفس المعدود» are already chosen — one press opens the shift */
