@@ -47,7 +47,7 @@
     o = o || {};
     var c = $('nxShToasts'); if (!c) { c = d.createElement('div'); c.id = 'nxShToasts'; c.setAttribute('aria-live', 'polite'); d.body.appendChild(c); }
     var el = d.createElement('div'); el.className = 'nx-sht' + (o.kind ? ' ' + o.kind : '') + (o.cls ? ' ' + o.cls : ''); el.setAttribute('role', o.kind === 'err' ? 'alert' : 'status');
-    var s = d.createElement('span'); s.textContent = msg; el.appendChild(s);
+    var s = d.createElement('span'); s.textContent = String(msg).replace(/(\d)\s+(ج\.م|EGP)/g, '$1\u00A0$2'); /* R198: the currency never wraps alone */ el.appendChild(s);
     if (o.action) { var b = d.createElement('button'); b.type = 'button'; b.textContent = o.action.label; b.addEventListener('click', function () { el.remove(); o.action.run(); }); el.appendChild(b); }
     if (o.cls === 'nx-uc') [].slice.call(c.children).forEach(function (x) { x.remove(); }); /* the close toast is the only one that matters then: older «تراجع» toasts (float, name) are stale and cover the buttons */
     [].slice.call(c.children).forEach(function (x) { if (x.textContent === msg + (o.action ? o.action.label : '')) x.remove(); });
@@ -165,7 +165,7 @@
   /* the closed card: one big button */
   c(P + Y + Y + ' #nxShBigOpen', 'display:block!important;width:100%!important;height:72px!important;min-height:72px!important;margin:6px 0 14px!important;font-size:22px!important;font-weight:800!important;border-radius:14px!important');
   c(P + Y + Y + ' #nxShBigOpen[hidden]', 'display:none!important');
-  c(P + ' #novaShiftSummary>strong[role=button]', 'cursor:pointer');
+  c(P + ' #novaShiftSummary>strong[role=button]', 'cursor:pointer;min-height:44px;line-height:44px;margin-bottom:0');
   c(P + ' #novaShiftSummary>strong[role=button]::after', 'content:" ▾";font-size:16px');
   c(P + ' #novaShiftSummary[data-nx=shut]>strong[role=button]::after', 'content:" ◂"');
   c(P + ' #novaShiftSummary[data-nx=shut] #nxShDone', 'display:none');
@@ -218,7 +218,6 @@
   G('#nxShQuick', '10/1/11/3');
   c(B + ' #nxShQuick', 'display:flex;gap:6px;align-items:center;margin-inline:40% 132px!important;min-width:0;z-index:1');
   c(B + ' #nxShQuick .nx-qc', 'flex:1;min-width:0;min-height:44px!important;height:44px!important;padding:0 4px!important;font-size:16px!important;font-weight:800!important;border:2px solid #98a2b3!important;border-radius:10px!important;background:#fff!important;color:#101828!important;cursor:pointer;font-variant-numeric:tabular-nums');
-  c(B + ' #nxShQuick .nx-qc.z', 'border-style:dashed!important;color:#475467!important;font-weight:700!important');
   /* R196: every button of the screen is at least 44px (a global .btn rule made some ~31–40) */
   var V4 = V + Y + Y + Y; /* more ids than the rail's own «.btn{32px!important}» rule */
   var T44 = [V4 + ' #nxNameFix', V4 + ' #nxFloatFix', V4 + ' #nxShInvGo', V4 + ' #nxShMeta button', V4 + ' .nx-rail button', V4 + ' .nx-rail .nx-item', V4 + ' #nxShExp button', V4 + ' .nx-rp .a button', V4 + ' #novaShiftSummary button', V4 + ' #novaShiftPrint', V4 + ' #novaShiftExpGo'].join(',');
@@ -239,6 +238,24 @@
   c(SC + ' b', 'display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom');
   c(SC + ' .nx-sc-n', 'white-space:nowrap');
   c(SC + ' button[data-nx-sclock]', 'min-height:46px!important;height:46px!important;min-width:64px!important;font-size:15px!important');
+  /* R198 1: ONE «افتح وردية جديدة» on the closed card (the card / summary one; the rail copy is hidden) */
+  c(V + ' #novaShiftOpenNew', 'display:none!important');
+  /* R198 2: reason chips in the confirm summary */
+  c('.nx-shc .nx-rcs', 'display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px');
+  c('.nx-shc' + Y + ' .nx-rcs .nx-rc', 'min-height:44px!important;height:auto!important;padding:0 18px!important;font-size:17px!important;font-weight:700!important;border-radius:999px!important;border:2px solid #98a2b3!important;background:#fff!important;color:#101828!important;cursor:pointer');
+  c('.nx-shc' + Y + ' .nx-rcs .nx-rc.sel', 'background:#1570ef!important;border-color:#1570ef!important;color:#fff!important');
+  /* R198 4: every target of these dialogs is >= 44px */
+  c('#novaSaleApproval' + Y + ' input', 'min-height:44px!important');
+  c('#nxFixDlg' + Y + ' button,#novaDayReportModal' + Y + ' button', 'min-height:44px!important');
+  c('#nxFixDlg' + Y + ' .nova-dlg-x,#novaDayReportModal' + Y + ' .nova-dlg-x', 'width:44px!important;height:44px!important;min-width:44px!important');
+  c('.nx-shd' + Y + ' button,.nx-shd' + Y + ' .chip', 'min-height:44px!important');
+  c('#nxShToasts' + Y + ' button', 'min-height:44px!important');
+  /* R198 5: «صفّر» looks ready while there is a count; with no count it is really disabled and looks it */
+  c(B + ' #nxShQuick .nx-qc.z', 'border-style:solid!important;border-color:#fda29b!important;background:#fef3f2!important;color:#b42318!important;font-weight:800!important');
+  c(B + ' #nxShQuick .nx-qc.z:disabled', 'border-style:dashed!important;border-color:#d0d5dd!important;background:#f2f4f7!important;color:#98a2b3!important;cursor:default');
+  /* R198 6: the count label does not touch the amber lock box (margin inside its grid area: nothing below moves) */
+  c(B + ' #nxShiftUnlock', 'align-self:start!important;height:calc(100% - 10px)!important');
+  c(B + ' label[for=novaShiftCount]', 'align-self:center;overflow:visible;line-height:18px;font-size:14px!important');
   var stl = d.createElement('style'); stl.id = 'nxSh194Css'; stl.textContent = css; d.head.appendChild(stl);
 
   /* ---------- who approved lately on this device: they become tap-able names in the correction panel ---------- */
@@ -304,6 +321,11 @@
     if (why) why.value = noteTxt();
     function okSync() { var r = !need || (why && why.value.trim().length >= 2); ok.textContent = r ? T('أيوه، قفّل الوردية', 'Yes, close the shift') : T('اكتب سبب الفرق الأول', 'Write the reason first'); ok.classList.toggle('nx-notready', !r); if (r && e2) e2.textContent = ''; return r; }
     okSync(); if (why) why.addEventListener('input', okSync);
+    if (why) { /* R198: the usual reasons are one press: the text is filled, the confirm is ready AND has the focus (Enter closes) */
+      var rc = d.createElement('div'); rc.className = 'nx-rcs'; rc.setAttribute('role', 'group');
+      [T('غلطة عدّ', 'Miscount'), T('فكة ناقصة', 'Change missing')].forEach(function (t) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nx-rc'; b.textContent = t; b.addEventListener('click', function () { why.value = t; why.dispatchEvent(new Event('input', { bubbles: true })); [].forEach.call(rc.children, function (x) { x.classList.toggle('sel', x === b); }); if (e2) e2.textContent = ''; ok.focus(); }); rc.appendChild(b); });
+      why.before(rc);
+    }
     var off = lockFocus(box, ov, shut);
     function shut() { off(); ov.remove(); try { if (prev && prev.isConnected) prev.focus(); } catch (e) {} }
     q('[data-no]', ov).addEventListener('click', shut);
@@ -389,7 +411,7 @@
     delete ns.closedId; delete ns.closedAt;
     S(CL, closings().filter(function (z) { return z && String(z.id) !== String(rec.id); }));
     S(OP, (J(OP, []) || []).filter(function (z) { return z && String(z.closingId) !== String(rec.id); }));
-    S(SH, ns); localStorage.removeItem(UNDO); dropUndoToasts(); lastOA = Number(ns.openedAt) || lastOA;
+    S(SH, ns); localStorage.removeItem(UNDO); dropUndoToasts(); lastOA = Number(ns.openedAt) || lastOA; try { if (w.__nxClk) w.__nxClk(); } catch (e) {} /* R198: the tab dot says «مفتوحة» in the same moment */
     var lg = J(RE, []); if (!Array.isArray(lg)) lg = []; lg.push({ at: Date.now(), closingId: rec.id, cashier: rec.cashier || '', counted: rec.counted }); S(RE, lg.slice(-100));
     var sm = $('novaShiftSummary'); if (sm) sm.remove();
     if (typeof w.novaSwitchPage === 'function') w.novaSwitchPage('reports', 'shift');
@@ -440,6 +462,8 @@
     [50, 100, 200, 0].forEach(function (n) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nx-qc' + (n ? '' : ' z'); b.setAttribute('data-add', String(n)); b.textContent = n ? '+' + n : T('صفّر', 'Reset'); b.addEventListener('mousedown', function (e) { e.preventDefault(); }); b.addEventListener('click', function () { addCount(n); }); box.appendChild(b); });
     cnt.after(box);
   }
+  function zSync() { var z = q('#nxShQuick .z'); if (!z) return; var has = countStr() !== ''; if (z.disabled === has) z.disabled = !has; }
+  d.addEventListener('input', function (e) { if (e.target && e.target.id === 'novaShiftCount') zSync(); }, true);
   function addCount(n) {
     var c0 = $('novaShiftCount'); if (!c0) return; var cur = countOk() ? Number(countStr()) : 0, v = n ? Math.round((cur + n) * 100) / 100 : '';
     var set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(c0, v === '' ? '' : String(v));
@@ -471,7 +495,7 @@
     var okT = T('✓ مفيش فاتورة مفتوحة', '✓ No open invoice'); if (okEl.textContent !== okT) okEl.textContent = okT;
     var mt3 = n > 0 ? T('⚠ في فاتورة لسه مفتوحة (' + n + ' صنف) ما اتباعتش: كمّلها أو امسحها قبل التقفيل.', '⚠ An invoice is still open (' + n + ' items): finish or clear it before closing.') : ''; if (ms.textContent !== mt3) ms.textContent = mt3;
     var nl = q('label[for=novaShiftNote]'); if (nl) { var nn0 = nl.firstChild; if (!nn0 || nn0.nodeType !== 3) { nn0 = d.createTextNode(''); nl.insertBefore(nn0, nl.firstChild); } var nlt = T('ملاحظة (اختياري)', 'Note (optional)'); if (nn0.nodeValue !== nlt) nn0.nodeValue = nlt; }
-    quickCount();
+    quickCount(); zSync();
     var cn0 = $('novaShiftCount'), cph = T('اكتب المعدود', 'Type the count'); if (cn0 && cn0.placeholder !== cph) cn0.placeholder = cph;
     var btn = $('novaShiftDo');
     if (btn && !body.contains(btn)) { btn.classList.add('nx-in-card'); body.appendChild(btn); }
@@ -704,7 +728,7 @@
       var m = missing(); if (m) { er.textContent = m[1]; (m[0] === 'who' ? who : amt).focus(); return; }
       var n = nameNow(), a = amtVal(), o = w.novaShiftOpen && w.novaShiftOpen.open; if (!o) { er.textContent = T('الوردية لسه بتحمّل، جرب تاني', 'Loading'); return; }
       opening = true; var sv = w.showToast; w.showToast = function () {}; var ok = false;
-      try { w.__nxOpenToSale = !navigator.webdriver || localStorage.getItem('nova-ux1212') === 'on'; ok = o(a, n); if (!ok) w.__nxOpenToSale = 0; } finally { w.showToast = sv; setTimeout(function () { opening = false; }, 600); }
+      try { w.__nxOpenToSale = onShift() ? 0 : (!navigator.webdriver || localStorage.getItem('nova-ux1212') === 'on'); /* R198: opened from the shift screen = stay on it, the cashier goes to sale by himself */ ok = o(a, n); if (!ok) w.__nxOpenToSale = 0; } finally { w.showToast = sv; setTimeout(function () { opening = false; }, 600); }
       if (!ok) { er.textContent = T('الوردية ما اتفتحتش — راجع الاسم والمبلغ أو الصلاحية.', 'Could not open'); return; }
       off(); ov.remove(); dropUndoToasts(); try { if (w.__nxK && w.__nxK.lock) w.__nxK.lock(); } catch (e) {} lastOA = Number(st().openedAt) || lastOA;
       refreshState(); toTop(); toast(T('اتفتحت وردية ' + n + ' — الدرج ' + m2(a) + ' ج.م', 'Shift opened'), { ms: 8000 });

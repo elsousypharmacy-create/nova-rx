@@ -762,7 +762,7 @@ try {wrapDone();decRows();decCustomer();decPicker();decHeader();decInvoices();de
 }
 function mmss(ms) {var t=Math.max(0,Math.ceil(ms / 1000)),h=Math.floor(t / 3600),m=Math.floor((t % 3600) / 60),x=t % 60;return en()?(h?h + 'h ':'') + (h||m?m + 'm ':'') + x + 's':(h?h + 'س ':'') + (h||m?m + 'د ':'') + x + 'ث';}
 w.__nxFmtLeft=mmss;
-function clk(ms) {var t=Math.max(0,Math.ceil(ms / 1000));if (t >=3600) return mmss(ms);var m=Math.floor(t / 60),x=t % 60;return (m < 10?'0':'') + m + ':' + (x < 10?'0':'') + x;} w.__nxClk=clk;
+function clk(ms) {var t=Math.max(0,Math.ceil(ms / 1000));if (t >=3600) return mmss(ms);var m=Math.floor(t / 60),x=t % 60;return (m < 10?'0':'') + m + ':' + (x < 10?'0':'') + x;} w.__nxClkF=clk;
 function scopeChip() {
 var el=$('nxScopeChip'),ss=w.__nxK.sess(),pg=d.body&&d.body.dataset.activePage||'sale',show=!!ss.scope&&!ss.mgr&&ss.open&&(pg!=='products'||(function () {try {return !!(w.novaPurShell&&w.novaPurShell.isOpen&&w.novaPurShell.isOpen());} catch (e2) {return false;}})())&&!$('novaSaleApproval')&&!d.documentElement.classList.contains('nova-embed');
 if (!show) {if (el) el.remove();d.documentElement.classList.remove('nx-chip-pur');return;}
