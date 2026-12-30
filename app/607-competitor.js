@@ -3364,6 +3364,11 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     if (!on || $('novaSaleApproval') || d.querySelector('.modal-backdrop.active')) { if (c.__nxD) { TDP.forEach(function (q) { st.removeProperty(q[0]); }); c.__nxD = 0; } return; }
     if (!c.firstElementChild) return; c.__nxD = 1; TDP.forEach(function (q) { if (st.getPropertyValue(q[0]) !== q[1] || st.getPropertyPriority(q[0]) !== 'important') st.setProperty(q[0], q[1], 'important'); });
   }
+  function toastPad() { /* R194: the strip under the list shows only while a toast is visible (the status-strip message or a docked toast); the toast floats, nothing is reserved for it otherwise */
+    var v = $('novaDlvView'); if (!v) return; var tc = $('toastContainer'), on = !v.hidden && !!(d.querySelector('#nxDlvBar .nx-sy') || (tc && tc.firstElementChild));
+    if (v.classList.contains('nx-tp') !== on) v.classList.toggle('nx-tp', on);
+  }
+  setInterval(toastPad, 250);
   (function toastDockObs() { var c = $('toastContainer'); if (!c) { setTimeout(toastDockObs, 800); return; } new MutationObserver(function () { var v = $('novaDlvView'); toastDock(!!v && !v.hidden); }).observe(c, { childList: true, attributes: true, attributeFilter: ['style'] }); })();
   function custFit(v) { /* R191 1: the custody amount is ALWAYS whole — 24px for a normal amount, smaller step by step (never below 15px) until it fits the box with room on both sides; it is right-aligned under its caption */
     var cb = v.querySelector('.dlv-cust b'); if (!cb) return; var bx = cb.parentNode, tx = cb.textContent, fk = tx + '|' + w.innerWidth; if (cb.__ft === fk) return; /* keyed on the text and the window width only: no layout read on an unchanged pass */
@@ -3634,8 +3639,8 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     + VB + '.nx-dlv-blind .dlv-job .nx-bt' + Y + '{order:5!important;flex:0 0 auto!important;margin:0 auto 0 0!important;white-space:nowrap!important;font:700 15px/1.4 Cairo,sans-serif!important}'
     /* the open card: three groups spread inside the same column; no void on its left */
     /* 2: toast = one line, clear margins (≥16px from the left and bottom edge); the work surface leaves room under the list for it */
-    + 'html body[data-active-page=delivery] #novaDlvView' + Y + '{padding-bottom:76px!important}'
-    + '@media (max-width:1499px){html body[data-active-page=delivery] #novaDlvView' + Y + '{padding-bottom:84px!important}}'
+    + 'html body[data-active-page=delivery] #novaDlvView.nx-tp' + Y + '{padding-bottom:76px!important}' /* R194: the room under the list exists ONLY while a toast is on screen */
+    + '@media (max-width:1499px){html body[data-active-page=delivery] #novaDlvView.nx-tp' + Y + '{padding-bottom:84px!important}}'
     + VB + ' #nxDlvBar .nx-sy .nx-sy-t' + Y + '{font:700 15px/1.45 Cairo,sans-serif!important;min-width:0!important}'
     /* 3: the sync note is ONE short line */
     + '@media (min-width:1500px){' + VB + ' #nxDlvHs' + Y + Y + '{width:calc(100% - 740px)!important;max-width:none!important}}'

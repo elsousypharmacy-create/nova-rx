@@ -3102,6 +3102,11 @@ var c=$('toastContainer');if (!c) return;var st=c.style;
 if (!on||$('novaSaleApproval')||d.querySelector('.modal-backdrop.active')) {if (c.__nxD) {TDP.forEach(function (q) {st.removeProperty(q[0]);});c.__nxD=0;} return;}
 if (!c.firstElementChild) return;c.__nxD=1;TDP.forEach(function (q) {if (st.getPropertyValue(q[0])!==q[1]||st.getPropertyPriority(q[0])!=='important') st.setProperty(q[0],q[1],'important');});
 }
+function toastPad() {
+var v=$('novaDlvView');if (!v) return;var tc=$('toastContainer'),on=!v.hidden&&!!(d.querySelector('#nxDlvBar .nx-sy')||(tc&&tc.firstElementChild));
+if (v.classList.contains('nx-tp')!==on) v.classList.toggle('nx-tp',on);
+}
+setInterval(toastPad,250);
 (function toastDockObs() {var c=$('toastContainer');if (!c) {setTimeout(toastDockObs,800);return;} new MutationObserver(function () {var v=$('novaDlvView');toastDock(!!v&&!v.hidden);}).observe(c,{childList:true,attributes:true,attributeFilter:['style']});})();
 function custFit(v) {
 var cb=v.querySelector('.dlv-cust b');if (!cb) return;var bx=cb.parentNode,tx=cb.textContent,fk=tx + '|' + w.innerWidth;if (cb.__ft===fk) return;
@@ -3346,8 +3351,8 @@ CSSX +=''
 + VB + '.nx-dlv-blind .dlv-job .nx-drv' + Y + '{order:3!important;flex:0 1 220px!important;min-width:0!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font:700 15px/1.4 Cairo,sans-serif!important}'
 + VB + '.nx-dlv-blind .dlv-job .nx-ag' + Y + '{order:4!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap!important;font:600 15px/1.4 Cairo,sans-serif!important}'
 + VB + '.nx-dlv-blind .dlv-job .nx-bt' + Y + '{order:5!important;flex:0 0 auto!important;margin:0 auto 0 0!important;white-space:nowrap!important;font:700 15px/1.4 Cairo,sans-serif!important}'
-+ 'html body[data-active-page=delivery] #novaDlvView' + Y + '{padding-bottom:76px!important}'
-+ '@media (max-width:1499px){html body[data-active-page=delivery] #novaDlvView' + Y + '{padding-bottom:84px!important}}'
++ 'html body[data-active-page=delivery] #novaDlvView.nx-tp' + Y + '{padding-bottom:76px!important}'
++ '@media (max-width:1499px){html body[data-active-page=delivery] #novaDlvView.nx-tp' + Y + '{padding-bottom:84px!important}}'
 + VB + ' #nxDlvBar .nx-sy .nx-sy-t' + Y + '{font:700 15px/1.45 Cairo,sans-serif!important;min-width:0!important}'
 + '@media (min-width:1500px){' + VB + ' #nxDlvHs' + Y + Y + '{width:calc(100% - 740px)!important;max-width:none!important}}'
 + '@media (min-width:1500px){' + VB + ' #nxDlvHs #nxDlvSes' + Y + '{flex:1 1 auto!important;max-width:none!important;min-width:0!important}' + VB + ' #nxDlvHs #nxDlvSes .nx-se-t' + Y + '{flex:1 1 auto!important}}'
