@@ -64,6 +64,7 @@
     if (rr && rr.width >= 200 && rr.left >= cr.right - 2) { /* R204 3: the toast lives in the rail column, at the BOTTOM of the screen: under every rail button and every panel, beside (never over) the card, the footer chip and the buttons */
       c0.classList.add('nx-col'); width = Math.min(Math.round(rr.width) - 16, 340); left = Math.round(rr.left) + 8; top = vh - 14 - h;
       var pn = q('#nxShRpF,#nxShRpN,#nxShExp'); if (pn) { var pr = pn.getBoundingClientRect(); if (pr.bottom + 8 > top) top = Math.min(pr.bottom + 8, vh - 6 - h); }
+      var chp = $('nxScopeChip'), cpr = chp && chp.offsetParent !== null ? chp.getBoundingClientRect() : null; if (cpr && cpr.width > 2 && cpr.right > left - 14 && cpr.bottom > top - 6 && cpr.top < top + h + 6) top = Math.max(60, cpr.top - 12 - h); /* R205 7: never over the footer bar, whatever its width */
     } else { /* narrow screens: right of the card when there is room, else under the «آخر تقفيل» slot */
       c0.classList.remove('nx-col'); var b = $('novaShiftDo'), br = b && b.offsetParent ? b.getBoundingClientRect() : null, le = $('novaShiftLast'), lr = le && le.offsetParent ? le.getBoundingClientRect() : null;
       left = cr.left + 25; width = Math.max(320, cr.width - 50); top = Math.min((lr ? lr.bottom : br ? br.bottom : cr.bottom - 60) + 6, vh - 8 - h);
@@ -147,6 +148,7 @@
   c(P + ' #novaShiftSummary>div:not(#nxShDone):not(.nx-shs-acts)', 'display:none!important');
   c(P + ' #nxShDone .r', 'display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eaecf0;font-size:16px');
   c(P + ' #nxShDone .r b', 'font-variant-numeric:tabular-nums');
+  c('html.nx-blind body #novaPageView #novaShiftSummary #novaShiftPrintAfter' + Y + Y, 'display:inline-flex!important'); /* R205 6: the approval ends at the closing, but the report of the shift the cashier JUST closed (numbers already shown in this summary) stays printable */
   c(P + ' #nxShDone .r.short b', 'color:#b42318');
   c(P + ' #nxShDone .r.over b', 'color:#1849a9'); /* R204 6: surplus is BLUE, shortage RED, match GREEN */
   c(P + ' .nx-shs-acts', 'display:flex!important;flex-wrap:wrap;gap:10px!important;margin-top:12px!important');
@@ -199,7 +201,7 @@
   c(TS.replace(' #nxShToasts', ' #nxShToasts.nx-col'), 'width:auto');
   c(P + Y + ' #nxShOpenNewS', 'min-height:52px!important;font-size:17px!important;font-weight:800!important');
   /* toasts */
-  c('#nxShToasts', 'position:fixed;left:24px;bottom:76px;z-index:99990;display:flex;flex-direction:column;gap:8px;max-width:min(560px,calc(100vw - 48px));pointer-events:none');
+  c('#nxShToasts', 'position:fixed;left:24px;bottom:76px;z-index:99999;display:flex;flex-direction:column;gap:8px;max-width:min(560px,calc(100vw - 48px));pointer-events:none');
   c('#nxShToasts', 'width:max-content');
   c('#nxShToasts .nx-sht span', 'flex:1 1 auto;min-width:0');
   c('#nxShToasts .nx-sht', 'pointer-events:auto;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;background:#101828;color:#fff;border-radius:12px;padding:4px 12px;font-size:15px;line-height:1.35;box-shadow:0 10px 28px rgba(16,24,40,.32)');
@@ -207,7 +209,7 @@
   c('#nxShToasts .nx-sht button', 'min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap');
   /* confirm + open dialogs */
   c('.nx-shd-ov', 'position:fixed;inset:0;z-index:99995;background:rgba(16,24,40,.46);display:flex;align-items:center;justify-content:center;padding:16px');
-  c('.nx-shc-ov', 'align-items:flex-start;padding-top:max(16px,calc((100vh - 620px)/2))'); /* R202 2: the confirm hangs from a FIXED top: whatever changes inside it, nothing above the buttons can move them */
+  c('.nx-shc-ov', 'align-items:flex-start;padding-top:max(10px,calc((100vh - 700px)/2))'); /* R202 2: the confirm hangs from a FIXED top: whatever changes inside it, nothing above the buttons can move them */
   c('.nx-shd', 'position:relative;background:#fff;color:#101828;border-radius:16px;box-shadow:0 24px 60px rgba(16,24,40,.35);width:100%;max-width:500px;max-height:94vh;overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:10px;font-size:16px');
   c('.nx-shd h3', 'margin:0;font-size:21px');
   c('.nx-shd label', 'font-size:16px;font-weight:800;margin-top:4px');
@@ -227,15 +229,17 @@
   c('.nx-shd .acts .go', 'flex:1;min-height:60px;font-size:19px;font-weight:800');
   c('.nx-shd .acts button', 'min-height:60px;font-size:17px;padding:0 20px');
   c('.nx-shd .go.nx-notready', 'background:#e4e7ec!important;color:#1d2939!important;border:2px dashed #667085!important');
-  c('.nx-shc .r', 'display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eaecf0;font-size:19px');
+  c('.nx-shc .r', 'display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eaecf0;font-size:19px');
   c('.nx-shc .r b', 'font-variant-numeric:tabular-nums;font-size:21px');
   c('.nx-shc .r.bad b', 'color:#b42318');
+  c('.nx-shc .r.note b,.nx-shc .r.rsn b', 'font-size:18px;line-height:24px;max-height:72px;overflow-y:auto;text-align:start;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:none');
+  c('.nx-shc .r b.none', 'color:#475467;font-weight:700');
   c('.nx-shc .r.over b', 'color:#1849a9');
   c('.nx-shc .warn.over', 'background:#eff4ff;border-color:#a4bcfd;color:#1849a9');
   c('.nx-shc .warn', 'background:#fff1f0;border:1px solid #f3b4ae;color:#912018;border-radius:10px;padding:10px 12px;font-weight:800;font-size:16px');
   c('.nx-shc .nx-cm', 'height:22px;font-size:15px;font-weight:800;color:#1d2939;line-height:22px;margin-top:4px');
   c('.nx-shc .why', 'font-size:16px;font-weight:800;margin-top:6px');
-  c('.nx-shc textarea', 'width:100%;box-sizing:border-box;height:104px;min-height:104px;max-height:104px;font-size:17px;line-height:25px;padding:8px 12px;overflow-y:auto;border:2px solid #98a2b3;border-radius:10px;background:#fff;color:#101828;resize:none');
+  c('.nx-shc textarea', 'width:100%;box-sizing:border-box;height:82px;min-height:82px;max-height:82px;font-size:17px;line-height:26px;padding:0 12px;overflow-y:auto;border:2px solid #98a2b3;border-radius:10px;background:#fff;color:#101828;resize:none');
   c('.nx-shc .e', 'height:48px;overflow:hidden;color:#b42318;font-size:15px;font-weight:700');
   c('.nx-shc .go.nx-notready', 'background:#e4e7ec!important;color:#1d2939!important;border:2px dashed #667085!important');
   c('.nx-shc .blindnote', 'background:#f2f4f7;border-radius:10px;padding:10px 12px;font-size:15px;color:#344054');
@@ -244,7 +248,7 @@
   c(B + ' #novaShiftDenomBtn', 'justify-self:end;width:124px!important;white-space:nowrap;padding:0 8px!important;font-size:14px!important');
   G('#nxShQuick', '10/1/11/3');
   c(B + ' #nxShQuick', 'display:flex;gap:6px;align-items:center;margin-inline:40% 132px!important;min-width:0;z-index:1');
-  c(B + ' #nxShQuick .nx-qc', 'flex:1;min-width:0;min-height:44px!important;height:44px!important;padding:0 4px!important;font-size:16px!important;font-weight:800!important;border:2px solid #98a2b3!important;border-radius:10px!important;background:#fff!important;color:#101828!important;cursor:pointer;font-variant-numeric:tabular-nums');
+  c(B + ' #nxShQuick .nx-qc', 'flex:1;min-width:0;min-height:46px!important;height:46px!important;padding:0 4px!important;font-size:16px!important;font-weight:800!important;border:2px solid #98a2b3!important;border-radius:10px!important;background:#fff!important;color:#101828!important;cursor:pointer;font-variant-numeric:tabular-nums');
   /* R196: every button of the screen is at least 44px (a global .btn rule made some ~31–40) */
   var V4 = V + Y + Y + Y; /* more ids than the rail's own «.btn{32px!important}» rule */
   var T44 = [V4 + ' #nxNameFix', V4 + ' #nxFloatFix', V4 + ' #nxShInvGo', V4 + ' #nxShMeta button', V4 + ' .nx-rail button', V4 + ' .nx-rail .nx-item', V4 + ' #nxShExp button', V4 + ' .nx-rp .a button', V4 + ' #novaShiftSummary button', V4 + ' #novaShiftPrint', V4 + ' #novaShiftExpGo'].join(',');
@@ -262,7 +266,8 @@
   c(AD + ' form.nx-nameok [data-sa-ok]', 'display:none!important');
   c(AD + ' form.nx-nameok [data-sa-cancel]', 'flex:1');
   c(RP + ' .lb.act', 'background:#ecfdf3;border:1px solid #abefc6;color:#067647;border-radius:10px;padding:8px 10px;font-weight:700');
-  c('html body[data-nova-view=shift]' + Y + Y + ' #nxScopeChip [data-nx-sclock]', 'display:none!important'); /* R204 5: ONE «قفل الاعتماد» (in the card); the footer is information only on this screen */
+  c('html body[data-nova-view=shift]' + Y + Y + ' #nxMore', 'display:none!important'); /* the footer «more below» pill peeked out from under the footer chip */
+  c('html body[data-nova-view=shift]' + Y + Y + ' #nxScopeChip [data-nx-sclock],html body[data-nova-view=shift]' + Y + Y + ' #nxScopeChip .nx-sc-t,html body[data-nova-view=shift]' + Y + Y + ' #nxScopeChip .nx-sc-w', 'display:none!important'); /* R205 6: ONE countdown (the card header's) */ /* R204 5: ONE «قفل الاعتماد» (in the card); the footer is information only on this screen */
   /* R197: «قفل الاعتماد» is a full 46px target, the approver name stays on ONE line */
   var SC = 'html body[data-nova-view=shift]' + Y + ' #nxScopeChip';
   c(SC, 'flex-wrap:nowrap;white-space:nowrap;padding:3px 6px 3px 12px;gap:12px;width:auto;max-width:calc(100vw - 28px)');
@@ -317,7 +322,7 @@
   c(B + ' #nxShNoteChips', 'grid-area:13/1/14/3;justify-self:end;width:37%;display:flex;gap:8px;align-items:center;z-index:2');
   c(B + ' #nxShNoteChips[hidden]', 'display:none!important');
   c(B + '.nx-nw #novaShiftNote', 'width:61%!important;justify-self:start');
-  c(B + ' #nxShNoteChips .nx-nc', 'flex:1;min-width:0;min-height:44px!important;height:44px!important;padding:0 6px!important;font-size:15px!important;font-weight:700!important;border-radius:999px!important;border:2px solid #98a2b3!important;background:#fff!important;color:#101828!important;cursor:pointer;white-space:nowrap');
+  c(B + ' #nxShNoteChips .nx-nc', 'flex:1;min-width:0;min-height:46px!important;height:46px!important;padding:0 6px!important;font-size:15px!important;font-weight:700!important;border-radius:999px!important;border:2px solid #98a2b3!important;background:#fff!important;color:#101828!important;cursor:pointer;white-space:nowrap');
   c(B + ' #nxShNoteChips .nx-nc.sel', 'background:#1d2939!important;border:3px solid #101828!important;color:#fff!important');
   /* R200 4: the loud answer of an empty required reason */
   css += '@keyframes nxShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}';
@@ -334,9 +339,18 @@
   c(B + ' #nxShQuick .nx-qc.z', 'flex:1.25;border-radius:999px!important;margin-inline-start:14px');
   c(B + ' #nxShQuick .nx-qc.z::before', 'content:"✕ "');
   c(B + ' #novaShiftNote.nx-grow', 'height:var(--nxh)!important;align-self:end;position:relative;z-index:5;overflow-y:auto');
-  c(B + ' #novaShiftNote', 'scrollbar-width:none!important;padding:3px 10px!important;line-height:19px!important;overflow-y:auto;height:64px!important;min-height:64px!important;max-height:64px!important');
-  c(B + ' #nxShNoteChips', 'align-self:start');
-  c(B + ' #nxShNoteMore', 'grid-area:12/1/13/3;justify-self:end;align-self:center;z-index:3;font-size:15px;font-weight:800;color:#1d2939;background:#fff;padding:0 4px;pointer-events:none;white-space:nowrap');
+  c(B + ' #novaShiftNote', 'scrollbar-width:none!important;padding:3px 10px!important;line-height:19px!important;overflow-y:auto;height:59px!important;min-height:59px!important;max-height:59px!important;align-self:center;padding:0 10px!important;line-height:19px!important;box-sizing:border-box!important');
+  c(B + ' #nxShNoteChips', 'align-self:center');
+  /* R205 3: two tabs (reason / note) above the one fixed 3-line box — both one press away in every case; they sit in the free left part of the diff + label rows (46-52px), so nothing moves */
+  c(B + ' #nxShTabs', 'grid-area:11/1/13/3;justify-self:end;align-self:center;display:flex;gap:8px;z-index:4');
+  c(B + ' #nxShTabs[hidden]', 'display:none!important');
+  c(B + ' #nxShTabs .nx-tab', 'min-height:45px!important;height:45px!important;min-width:104px;padding:0 14px!important;font-size:16px!important;font-weight:800!important;border-radius:10px!important;border:2px solid #98a2b3!important;background:#fff!important;color:#101828!important;cursor:pointer;white-space:nowrap');
+  c(B + ' #nxShTabs .nx-tab.sel', 'background:#1d2939!important;border-color:#101828!important;color:#fff!important');
+  c(B + ' #nxShTabs .nx-tab.need:not(.sel)', 'border-color:#b42318!important;color:#b42318!important;background:#fef3f2!important');
+  c(B + ' #nxShTabs .nx-tab.need.sel', 'background:#912018!important;border-color:#7a271a!important');
+  c(B + ' #nxShNoteHelp', 'grid-area:13/1/14/3;justify-self:end;width:37%;align-self:center;font-size:15px;line-height:1.35;font-weight:700;color:#344054');
+  c(B + ' #nxShNoteHelp[hidden]', 'display:none!important');
+  c(B + ' #nxShNoteMore', 'grid-area:12/1/13/3;justify-self:start;margin-inline-start:190px;align-self:center;z-index:3;font-size:15px;font-weight:800;color:#1d2939;background:#fff;padding:0 4px;pointer-events:none;white-space:nowrap');
   c(B + ' #nxShNoteMore[hidden]', 'display:none!important');
   c(B + ' #novaShiftMsg', 'align-self:start;overflow:visible!important;line-height:18px;position:relative;z-index:6;background:#fff');
   c(B + ' #novaShiftMsg:empty', 'display:none!important');
@@ -363,7 +377,7 @@
   c(V + ' #nxShTop .w.low', 'font-size:16px;color:#7a2e0e;background:#fffaeb;border-color:#b54708');
   c(V + ' #nxShTop .w.crit', 'color:#912018;background:#fef3f2;border-color:#b42318');
   c(V + ' #nxShTop .w[hidden]', 'display:none');
-  c(V + Y + ' #nxShTop .nx-lk', 'min-height:44px!important;height:44px!important;min-width:118px;padding:0 14px!important;font-size:16px!important;font-weight:800!important;border-radius:10px!important;border:2px solid #475467!important;background:#fff!important;color:#101828!important;cursor:pointer;white-space:nowrap');
+  c(V + Y + ' #nxShTop .nx-lk', 'min-height:46px!important;height:46px!important;min-width:118px;padding:0 14px!important;font-size:16px!important;font-weight:800!important;border-radius:10px!important;border:2px solid #475467!important;background:#fff!important;color:#101828!important;cursor:pointer;white-space:nowrap');
   c('#nxShDone .r.why b', 'white-space:normal;text-align:end');
   c('.nx-shd .nso-carry', 'min-height:22px;font-size:14px;font-weight:700;color:#175cd3;margin:2px 0 4px');
   c('.nx-shd .nso-amt.nx-carried', 'background:#eff8ff');
@@ -391,23 +405,36 @@
   function expectedV() { var r = w.__novaRepData; return r && isFinite(r.expected) ? Number(r.expected) : null; }
   /* one gate for the button, Enter and the label: it reads the LIVE count (never a stale copy) and never asks a blind cashier for a reason (that would tell the difference) */
   function noteNeeded() { var e = expectedV(); return !blind() && countOk() && e != null && Math.abs(Number(countStr()) - e) > TH; }
-  function noteMissing() { var n = $('novaShiftNote'); return noteNeeded() && !(n && n.value.trim()); }
+  function noteMissing() { return noteNeeded() && !reasonTxt(); }
   function gate() { if (openInvN() > 0) return 'inv'; if (!countOk()) return 'count'; return ''; } /* the reason of a big difference is asked INSIDE the confirm summary (after approval only) */
   function setNote(v) { var n = $('novaShiftNote'); if (!n) return; var set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(n, v); n.dispatchEvent(new Event('input', { bubbles: true })); }
   /* R204 1: the REASON of a difference and the NOTE are two separate texts, each saved on its own; the one box shows the text of the mode the card is in and nothing is ever copied from one to the other */
   var shownMode = '', swapping = false;
-  function curMode() { return reasonNeeded() ? 'reason' : 'note'; }
-  function txt() { var t = J(TXK, null), sid = Number(st().openedAt) || 0; if (!t || typeof t !== 'object' || Number(t.sid) !== sid) t = { sid: sid, reason: '', note: '' }; return t; }
+  function txt() { var t = J(TXK, null), sid = Number(st().openedAt) || 0; if (!t || typeof t !== 'object' || Number(t.sid) !== sid) t = { sid: sid, reason: '', note: '', tab: '' }; return t; }
+  /* R205 3: the cashier picks the box (reason / note) with ONE press on a tab; the pick never changes by itself (not when the count is cleared or changed); only the first time a difference needs a reason, and only when nothing was picked, it starts on the reason. A blind cashier only has the note. */
+  function curMode() { if (blind()) return 'note'; var t = txt(); if (!t.tab && reasonNeeded()) { t.tab = 'reason'; S(TXK, t); } return t.tab === 'reason' ? 'reason' : 'note'; }
   function putText(v) { swapping = true; try { setNote(v); } finally { swapping = false; } }
   function syncMode(force) {
     var n = $('novaShiftNote'); if (!n || !isOpen()) return; var m = curMode(); if (!force && m === shownMode) return;
-    shownMode = m; var v = String(txt()[m] || ''); if (n.value !== v) putText(v);
+    shownMode = m; var v = String(txt()[m] || ''); if (n.value !== v) putText(v); noteLabel();
   }
+  function pickTab(k, focus) { var t = txt(); t.tab = k; S(TXK, t); syncMode(true); var n = $('novaShiftNote'); if (n) { n.scrollTop = 0; growNote(); if (focus) { n.focus({ preventScroll: true }); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {} n.scrollTop = 0; } } clearWarn(); }
+  function setText(kind, v) { var t = txt(); t[kind] = String(v).slice(0, 400); S(TXK, t); if (curMode() === kind) { shownMode = kind; putText(t[kind]); growNote(); } noteLabel(); }
+  function reasonTxt() { return String(txt().reason || '').trim().slice(0, 400); }
   function keepText(n) { if (swapping || !n || n.id !== 'novaShiftNote') return; var t = txt(); t[shownMode || curMode()] = n.value.slice(0, 400); S(TXK, t); }
+  /* R205 1: a ready reason NEVER destroys what the cashier wrote: empty box → the phrase; text there → the phrase is added at the end after a line break (nothing is replaced or erased); already there → nothing repeated. Every change offers one press to bring back the exact previous text. */
+  function addPhrase(cur, ph) {
+    var c = String(cur || ''); if (!c.trim()) return { text: ph, changed: c !== ph };
+    if (c.indexOf(ph) >= 0) return { text: c, changed: false };
+    return { text: c.replace(/\s+$/, '') + '\n' + ph, changed: true };
+  }
+  function phraseUndoToast(ph, prev, set) {
+    toast(T('اتضافت «' + ph + '» للسبب', '«' + ph + '» added to the reason'), { ms: 12000, cls: 'nx-pu', action: { label: T('تراجع', 'Undo'), run: function () { set(prev); } } });
+  }
   function restoreTexts(r, nt) {
     var k = 0, tm = setInterval(function () { var f = $('novaShiftNote'); if (f && isOpen()) { S(TXK, { sid: Number(st().openedAt) || 0, reason: String(r || ''), note: String(nt || '') }); syncMode(true); clearInterval(tm); } else if (++k > 30) clearInterval(tm); }, 100);
   }
-  function noteTxt() { var n = $('novaShiftNote'); return n ? n.value.trim().slice(0, 400) : ''; }
+  function noteTxt() { return String(txt().note || '').trim().slice(0, 400); }
   function whoName() { var s = st(); return String(s.cashier || s.openedBy || ''); }
   function lockFocus(box, ov, onEsc) {
     function key(e) {
@@ -432,7 +459,8 @@
       + (bl ? '<div class="blindnote">' + T('تقفيل أعمى: المتوقع والفرق مخفيين لحد اعتماد صاحب / مدير.', 'Blind close: expected and difference stay hidden until an owner / manager approves.') + '</div>'
         : '<div class="r"><span>' + T('المتوقع في الدرج', 'Expected') + '</span><b data-e></b></div><div class="r' + (diff < 0 ? ' bad' : diff > 0 ? ' over' : '') + '"><span>' + T('الفرق', 'Difference') + '</span><b data-d></b></div>')
       + (need ? '<label for="nxShcWhy" class="why">' + T('سبب الفرق — لازم', 'Reason for the difference — required') + '</label><textarea id="nxShcWhy" rows="3" maxlength="400" autocomplete="off"></textarea><div class="nx-cm" aria-live="polite"></div><div class="e" role="alert" data-e2></div>'
-        : (noteTxt() ? '<div class="r note"><span>' + T('ملاحظة', 'Note') + '</span><b data-n></b></div>' : ''))
+        : (bl ? '' : '<div class="r rsn"><span>' + T('السبب', 'Reason') + '</span><b data-r></b></div>'))
+      + '<div class="r note"><span>' + T('ملاحظة', 'Note') + '</span><b data-n></b></div>'
       + (big ? '<div class="warn' + (diff > 0 ? ' over' : '') + '" role="alert">' + T('⚠ فرق كبير (' + m2(Math.abs(diff)) + ' ج.م ' + kind + '). راجع العدّ قبل ما تقفّل.', '⚠ Big difference. Check the count before closing.') + '</div>' : '')
       + '<div class="acts"><button type="button" class="btn btn-primary go" data-ok></button><button type="button" class="btn btn-secondary" data-no>' + T('رجوع', 'Back') + '</button></div></div>';
     d.body.appendChild(ov);
@@ -440,32 +468,34 @@
     q('#nxShcT', ov).textContent = T('تقفيل وردية ' + (whoName() || '') + '؟', 'Close the shift?');
     q('[data-c]', ov).textContent = m2(cnt) + ' ' + T('ج.م', 'EGP');
     if (!bl) { q('[data-e]', ov).textContent = m2(exp) + ' ' + T('ج.م', 'EGP'); q('[data-d]', ov).textContent = (diff > 0 ? '+' : diff < 0 ? '−' : '') + m2(Math.abs(diff)) + ' ' + T('ج.م', 'EGP') + (kind ? ' — ' + kind : ''); }
-    var nn = q('[data-n]', ov); if (nn) nn.textContent = noteTxt();
+    var nn = q('[data-n]', ov); if (nn) { var nt0 = noteTxt(); nn.textContent = nt0 || T('بدون ملاحظة', 'No note'); if (!nt0) nn.classList.add('none'); }
+    var rr0 = q('[data-r]', ov); if (rr0) { rr0.textContent = T('بدون سبب', 'No reason'); rr0.classList.add('none'); }
     var ok = q('[data-ok]', ov), why = q('#nxShcWhy', ov), e2 = q('[data-e2]', ov), rc = null;
-    if (why) why.value = noteTxt();
+    if (why) why.value = reasonTxt();
     var cm = q('.nx-cm', ov); function cmSync() { if (!cm || !why) return; var tx = moreText(why); if (cm.textContent !== tx) cm.textContent = tx; }
     if (why) { wheelKeys(why, cmSync); why.addEventListener('input', cmSync); setTimeout(cmSync, 0); }
     function okSync() { var r = !need || (why && why.value.trim().length >= 2); ok.textContent = r ? T('أيوه، قفّل الوردية', 'Yes, close the shift') : T('اكتب سبب الفرق الأول', 'Write the reason first'); ok.classList.toggle('nx-notready', !r); if (r && e2) e2.textContent = ''; return r; }
     okSync(); if (why) why.addEventListener('input', okSync);
     if (why) { /* R198: the usual reasons are one press: the text is filled, the confirm is ready AND has the focus (Enter closes) */
       rc = d.createElement('div'); rc.className = 'nx-rcs'; rc.setAttribute('role', 'group');
-      [T('غلطة عدّ', 'Miscount'), T('فكة ناقصة', 'Change missing')].forEach(function (t) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nx-rc'; b.textContent = t; b.addEventListener('click', function () { why.value = t; why.dispatchEvent(new Event('input', { bubbles: true })); [].forEach.call(rc.children, function (x) { x.classList.toggle('sel', x === b); }); if (e2) e2.textContent = ''; why.classList.remove('nx-bad'); ok.focus(); }); rc.appendChild(b); });
+      [T('غلطة عدّ', 'Miscount'), T('فكة ناقصة', 'Change missing')].forEach(function (t) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nx-rc'; b.textContent = t; b.addEventListener('click', function () { var prev = why.value, r0 = addPhrase(prev, t); if (r0.text.length > 400) { toast(T('الخانة مليانة — امسح حاجة الأول', 'The box is full'), { kind: 'err', ms: 5000 }); return; } if (r0.changed) { why.value = r0.text; why.dispatchEvent(new Event('input', { bubbles: true })); phraseUndoToast(t, prev, function (v) { why.value = v; why.dispatchEvent(new Event('input', { bubbles: true })); why.scrollTop = 0; cmSync(); }); } if (e2) e2.textContent = ''; why.classList.remove('nx-bad'); why.scrollTop = maxS(why); cmSync(); ok.focus(); }); rc.appendChild(b); });
       why.before(rc);
     }
     var off = lockFocus(box, ov, shut);
-    function shut() { var kept = why && why.value.trim(); off(); ov.remove(); if (kept) setNote(kept); /* R200 2: going back keeps the reason written in the card */ try { if (prev && prev.isConnected) prev.focus(); } catch (e) {} }
+    function shut() { var kept = why && why.value.trim(); off(); ov.remove(); if (kept) setText('reason', kept); /* R200 2: going back keeps the reason written in the card */ try { if (prev && prev.isConnected) prev.focus(); } catch (e) {} }
     q('[data-no]', ov).addEventListener('click', shut);
     ov.addEventListener('mousedown', function (e) { if (e.target === ov) shut(); });
     function nudge() { /* R200 4: an empty required reason answers loudly: red text next to the box, red box, a short shake — and nothing closes */ if (e2) e2.textContent = T('⚠ اكتب سبب الفرق الأول — من غيره الوردية ما بتتقفلش.', 'Write the reason first — the shift cannot close without it.'); [why].forEach(function (x) { if (!x) return; x.classList.remove('nx-shake'); void x.offsetWidth; x.classList.add('nx-shake'); }); if (why) { why.classList.add('nx-bad'); why.focus(); } }
-    function selSync() { if (rc && why) [].forEach.call(rc.children, function (x) { x.classList.toggle('sel', why.value.trim() === x.textContent); }); }
+    function selSync() { if (rc && why) [].forEach.call(rc.children, function (x) { x.classList.toggle('sel', why.value.indexOf(x.textContent) >= 0); }); }
     if (why) why.addEventListener('input', function () { why.classList.remove('nx-bad'); selSync(); }); selSync();
-    function go() { if (!okSync()) { nudge(); return; } if (why) setNote(why.value.trim()); off(); ov.remove(); doClose(); }
+    function go() { if (!okSync()) { nudge(); return; } if (why) setText('reason', why.value.trim()); off(); ov.remove(); doClose(); }
     ok.addEventListener('click', go);
     if (why) why.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
-    setTimeout(function () { (need && why ? why : ok).focus(); }, 0);
+    setTimeout(function () { (need && why ? why : ok).focus(); if (why) { why.scrollTop = 0; cmSync(); } }, 0); /* R205 4: opens at the FIRST line, nothing cut */
   }
   /* R201 2: an empty REQUIRED reason answers in the card itself (no dialog, no extra step): red line in the label row, red box, short shake, the focus stays in the box */
   function cardNudge() {
+    if (curMode() !== 'reason') pickTab('reason', false);
     var n = $('novaShiftNote'), nl = q('label[for=novaShiftNote]'); if (!n) return;
     var wn = $('nxShNoteWarn'); if (!wn && nl) { wn = d.createElement('span'); wn.id = 'nxShNoteWarn'; wn.setAttribute('role', 'alert'); nl.appendChild(wn); }
     if (wn) { wn.textContent = T('⚠ اكتب سبب الفرق الأول — من غيره الوردية ما بتتقفلش', 'Write the reason first — the shift cannot close without it'); wn.hidden = false; }
@@ -473,15 +503,19 @@
     n.classList.add('nx-bad'); n.focus({ preventScroll: true });
   }
   function clearWarn() { var wn = $('nxShNoteWarn'); if (wn && !wn.hidden) wn.hidden = true; var n = $('novaShiftNote'); if (n && n.classList.contains('nx-bad')) n.classList.remove('nx-bad'); }
+  function maxS(n) { var L = parseFloat(w.getComputedStyle(n).lineHeight) || 19; return Math.floor((n.scrollHeight - n.clientHeight + 0.5) / L) * L; } /* the last WHOLE-line scroll position (the browser adds a few px under the last line) */
   function moreText(n) { /* the hint always matches where the hidden text really is */
-    if (!n || !n.offsetParent) return ''; var more = n.scrollHeight > n.clientHeight + 2, top = n.scrollTop > 2, bot = n.scrollTop + n.clientHeight < n.scrollHeight - 2;
+    if (!n || !n.offsetParent) return ''; var ms = maxS(n), more = ms > 0, top = n.scrollTop > 2, bot = n.scrollTop < ms - 2;
     if (!more) return ''; return top && bot ? T('⇅ فيه نص فوق وتحت — لف جوّه الخانة', '⇅ more text above and below') : top ? T('▲ فيه نص فوق — لف جوّه الخانة', '▲ more text above') : T('▼ فيه نص كمان تحت — لف جوّه الخانة', '▼ more text below');
   }
   function wheelKeys(n, after) { /* the mouse wheel and Ctrl+Home / Ctrl+End scroll the text inside the box (card box and confirm box alike) */
     if (n.__nxWk) return; n.__nxWk = 1;
     n.addEventListener('scroll', after);
-    n.addEventListener('wheel', function (e) { var max = n.scrollHeight - n.clientHeight; if (max <= 1 || !e.deltaY) return; var nt = Math.max(0, Math.min(max, n.scrollTop + e.deltaY)); if (nt !== n.scrollTop) { n.scrollTop = nt; e.preventDefault(); } }, { passive: false });
-    n.addEventListener('keydown', function (e) { if (!(e.ctrlKey || e.metaKey) || (e.key !== 'Home' && e.key !== 'End')) return; e.preventDefault(); var end = e.key === 'End', L = end ? n.value.length : 0; try { n.setSelectionRange(L, L); } catch (x) {} n.scrollTop = end ? n.scrollHeight : 0; after(); });
+    var lh = function () { return parseFloat(w.getComputedStyle(n).lineHeight) || 19; }, snapT = 0;
+    /* R205 4: the box always shows WHOLE lines (3 exactly): the wheel moves by lines and any other scroll settles on a line */
+    n.addEventListener('scroll', function () { clearTimeout(snapT); snapT = setTimeout(function () { var L = lh(), max = maxS(n), t = Math.min(max, Math.round(n.scrollTop / L) * L); if (Math.abs(t - n.scrollTop) > 0.5) { n.scrollTop = t; after(); } }, 90); });
+    n.addEventListener('wheel', function (e) { var max = maxS(n); if (max <= 1 || !e.deltaY) return; var L = lh(), step = Math.max(1, Math.round(Math.abs(e.deltaY) / L)) * L * (e.deltaY > 0 ? 1 : -1), base = Math.round(n.scrollTop / L) * L, nt = Math.max(0, Math.min(max, base + step)); if (nt !== n.scrollTop) { n.scrollTop = nt; e.preventDefault(); } }, { passive: false });
+    n.addEventListener('keydown', function (e) { if (!(e.ctrlKey || e.metaKey) || (e.key !== 'Home' && e.key !== 'End')) return; e.preventDefault(); var end = e.key === 'End', L = end ? n.value.length : 0; try { n.setSelectionRange(L, L); } catch (x) {} n.scrollTop = end ? maxS(n) : 0; after(); });
   }
   function growNote() { /* R203 1+2 / R204 2: the reason / note box NEVER grows (a fixed 3-line box); a longer text scrolls inside and a hint says where the rest is */
     var n = $('novaShiftNote'), body = $('novaShiftOpenBody'); if (!n || !body) return;
@@ -496,23 +530,25 @@
     var g = gate();
     if (g === 'count') { bypass = true; try { btn.click(); } finally { bypass = false; } return; } /* the original checks say what is wrong and focus the field (it never closes with no count) */
     if (g === 'inv') { toast(T('في فاتورة مفتوحة (' + openInvN() + ' صنف): كمّلها أو امسحها الأول.', 'An invoice is still open: finish or clear it first.'), { kind: 'err', ms: 6000 }); var ig = $('nxShInvGo'); if (ig) ig.focus({ preventScroll: true }); return; }
-    if (reasonNeeded() && noteTxt().length < 2) { cardNudge(); return; }
+    if (reasonNeeded() && reasonTxt().length < 2) { cardNudge(); return; }
     askClose();
   }
   function doClose() {
     var btn = $('novaShiftDo'); if (!btn) return;
-    var before = closings().length, snap = JSON.parse(JSON.stringify(st())), nb = $('novaShiftNote'), tx = txt(), m = shownMode || curMode();
-    var cur = String((nb || {}).value || '').trim().slice(0, 400), why0 = m === 'reason' ? cur : '', note = m === 'reason' ? String(tx.note || '').trim().slice(0, 400) : cur;
+    var apSnap = null; try { apSnap = w.__nxK && w.__nxK.snapAp ? w.__nxK.snapAp() : null; } catch (e) {}
+    var before = closings().length, snap = JSON.parse(JSON.stringify(st())), nb = $('novaShiftNote'), need = reasonNeeded(), why0 = need ? reasonTxt() : '', note = noteTxt();
+    if (nb) putText(need ? why0 : note); /* what the original close reads as its `note` (the record is patched right after) */
     bypass = true; try { btn.click(); } finally { bypass = false; }
-    var cl = closings(); if (cl.length <= before) return;
+    var cl = closings(); if (cl.length <= before) { shownMode = ''; syncMode(true); return; }
     var rec = cl[cl.length - 1]; seen[rec.id] = 1;
     rec.note = note; if (why0) rec.reason = why0; else delete rec.reason; S(CL, cl); /* R204 1: the record keeps the note in `note` and the reason in its own `reason` */
     try { localStorage.removeItem(TXK); } catch (e) {} shownMode = '';
-    S(UNDO, { id: rec.id, snap: snap, at: Date.now(), note: note, reason: why0 }); if (why0) { var rs = J(RSN, {}) || {}; rs[rec.id] = why0; var ks = Object.keys(rs); if (ks.length > 60) delete rs[ks[0]]; S(RSN, rs); }
+    S(UNDO, { id: rec.id, snap: snap, at: Date.now(), note: note, reason: why0, ap: apSnap }); if (why0) { var rs = J(RSN, {}) || {}; rs[rec.id] = why0; var ks = Object.keys(rs); if (ks.length > 60) delete rs[ks[0]]; S(RSN, rs); }
     var bl = blind();
     toast(T('اتقفلت وردية ' + (rec.cashier || snap.cashier || '') + ' — المعدود ' + m2(rec.counted) + ' ج.م', 'Shift closed — counted ' + m2(rec.counted)) + (bl ? '' : T(' — الفرق ' + (rec.diff > 0 ? '+' : rec.diff < 0 ? '−' : '') + m2(Math.abs(rec.diff)) + ' ج.م', '')) + (why0 ? T(' — السبب: ' + why0.slice(0, 40), ' — Reason: ' + why0.slice(0, 40)) : note ? T(' — ملاحظة: ' + note.slice(0, 40), ' — Note: ' + note.slice(0, 40)) : ''),
       { ms: 20000, cls: 'nx-uc', action: { label: T('تراجع (Ctrl+Z)', 'Undo (Ctrl+Z)'), run: reopen } });
     summary(rec, snap, why0, note); refreshState();
+    try { if (w.__nxK && w.__nxK.lock) w.__nxK.lock(); } catch (e) {} /* R205 6: closing the shift ENDS the approval — the next shift opens locked */
   }
   w.addEventListener('click', function (e) {
     var t = e.target && e.target.closest && e.target.closest('#novaShiftDo'); if (!t || bypass) return;
@@ -523,7 +559,7 @@
     var t = e.target; if (!t || !(t.id === 'novaShiftCount' || (t.id === 'novaShiftNote' && !e.shiftKey))) return; /* R201: Enter in the reason box = close (Shift+Enter = new line) */
     e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
     if (t.id === 'novaShiftCount' && !gate()) { /* R204 8: Enter in the count goes to the NEXT STEP, it never closes: the reason box when there is a difference, the close button when it matches */
-      var nx = reasonNeeded() ? $('novaShiftNote') : $('novaShiftDo'); if (nx) { nx.focus({ preventScroll: true }); if (nx.tagName === 'TEXTAREA') { try { nx.setSelectionRange(nx.value.length, nx.value.length); } catch (x) {} } } return;
+      var wantR = reasonNeeded() && !reasonTxt(); if (wantR) pickTab('reason', false); var nx = wantR ? $('novaShiftNote') : $('novaShiftDo'); if (nx) { nx.focus({ preventScroll: true }); if (nx.tagName === 'TEXTAREA') { try { nx.setSelectionRange(nx.value.length, nx.value.length); } catch (x) {} } } return;
     }
     requestClose('enter');
   }, true);
@@ -581,7 +617,7 @@
     delete ns.closedId; delete ns.closedAt;
     S(CL, closings().filter(function (z) { return z && String(z.id) !== String(rec.id); }));
     S(OP, (J(OP, []) || []).filter(function (z) { return z && String(z.closingId) !== String(rec.id); }));
-    S(SH, ns); localStorage.removeItem(UNDO); dropUndoToasts(); lastOA = Number(ns.openedAt) || lastOA; try { if (w.__nxClk) w.__nxClk(); } catch (e) {} /* R198: the tab dot says «مفتوحة» in the same moment */
+    S(SH, ns); try { if (x.u.ap && w.__nxK && w.__nxK.restoreAp) w.__nxK.restoreAp(x.u.ap); } catch (e) {} localStorage.removeItem(UNDO); dropUndoToasts(); lastOA = Number(ns.openedAt) || lastOA; try { if (w.__nxClk) w.__nxClk(); } catch (e) {} /* R198: the tab dot says «مفتوحة» in the same moment */
     var lg = J(RE, []); if (!Array.isArray(lg)) lg = []; lg.push({ at: Date.now(), closingId: rec.id, cashier: rec.cashier || '', counted: rec.counted }); S(RE, lg.slice(-100));
     var sm = $('novaShiftSummary'); if (sm) sm.remove();
     if (typeof w.novaSwitchPage === 'function') w.novaSwitchPage('reports', 'shift');
@@ -634,15 +670,36 @@
   }
   /* R199 3: the reason is a REQUIRED field exactly when the summary will require it (approved + a big difference); otherwise «اختياري» */
   function reasonNeeded() { var e = expectedV(); return !blind() && countOk() && e != null && Math.abs(Math.round((Number(countStr()) - e) * 100) / 100) > TH; }
-  function noteLabel() { var nl = q('label[for=novaShiftNote]'); if (!nl) return; var nn0 = nl.firstChild; if (!nn0 || nn0.nodeType !== 3) { nn0 = d.createTextNode(''); nl.insertBefore(nn0, nl.firstChild); } blindClean(); var req = reasonNeeded(), t = req ? T('سبب الفرق — لازم', 'Reason for the difference — required') : T('ملاحظة (اختياري)', 'Note (optional)'); if (nn0.nodeValue !== t) nn0.nodeValue = t; if (nl.classList.contains('nx-req') !== req) nl.classList.toggle('nx-req', req); noteChips(); }
+  function noteLabel() {
+    var nl = q('label[for=novaShiftNote]'); if (!nl) return; var nn0 = nl.firstChild; if (!nn0 || nn0.nodeType !== 3) { nn0 = d.createTextNode(''); nl.insertBefore(nn0, nl.firstChild); } blindClean();
+    var req = reasonNeeded(), md = curMode(), t = md === 'reason' ? (req ? T('سبب الفرق — لازم', 'Reason for the difference — required') : T('سبب الفرق (لو في فرق)', 'Reason for the difference (if any)')) : T('ملاحظة (اختياري)', 'Note (optional)'), rq = req && md === 'reason';
+    if (nn0.nodeValue !== t) nn0.nodeValue = t; if (nl.classList.contains('nx-req') !== rq) nl.classList.toggle('nx-req', rq); noteChips();
+  }
   function noteChips() {
     var body = $('novaShiftOpenBody'), n = $('novaShiftNote'); if (!body || !n) return;
-    var box = $('nxShNoteChips');
+    var box = $('nxShNoteChips'), tabs = $('nxShTabs'), help = $('nxShNoteHelp');
     if (!box) { box = d.createElement('div'); box.id = 'nxShNoteChips'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', T('أسباب سريعة', 'Quick reasons'));
-      [T('غلطة عدّ', 'Miscount'), T('فكة ناقصة', 'Change missing')].forEach(function (t) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nx-nc'; b.textContent = t; b.addEventListener('mousedown', function (e) { e.preventDefault(); }); b.addEventListener('click', function () { setNote(t); noteLabel(); }); box.appendChild(b); });
+      [T('غلطة عدّ', 'Miscount'), T('فكة ناقصة', 'Change missing')].forEach(function (t) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nx-nc'; b.textContent = t; b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        b.addEventListener('click', function () {
+          if (curMode() !== 'reason') pickTab('reason', false);
+          var prev = String(txt().reason || ''), r0 = addPhrase(prev, t); clearWarn();
+          if (r0.text.length > 400) { toast(T('الخانة مليانة — امسح حاجة الأول', 'The box is full'), { kind: 'err', ms: 5000 }); return; }
+          if (r0.changed) { setText('reason', r0.text); phraseUndoToast(t, prev, function (v) { setText('reason', v); var nb = $('novaShiftNote'); if (nb) nb.scrollTop = 0; growNote(); noteChips(); }); }
+          var nb2 = $('novaShiftNote'); if (nb2) nb2.scrollTop = maxS(nb2); growNote(); noteChips();
+        }); box.appendChild(b); });
       n.after(box); }
-    var req = reasonNeeded(); if (box.hidden === req) box.hidden = !req; if (body.classList.contains('nx-nw') !== req) body.classList.toggle('nx-nw', req);
-    var v = n.value.trim(); [].forEach.call(box.children, function (b) { var on = v === b.textContent; if (b.classList.contains('sel') !== on) b.classList.toggle('sel', on); });
+    if (!help) { help = d.createElement('div'); help.id = 'nxShNoteHelp'; help.textContent = T('ملاحظة اختيارية — بتتسجل مع التقفيل لوحدها، مش بدل السبب.', 'An optional note — saved with the closing, separate from the reason.'); box.after(help); }
+    if (!tabs) {
+      tabs = d.createElement('div'); tabs.id = 'nxShTabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', T('الخانة اللي تحت', 'The box below'));
+      [['reason', T('سبب الفرق', 'Reason')], ['note', T('ملاحظة', 'Note')]].forEach(function (a) { var b = d.createElement('button'); b.type = 'button'; b.className = 'nx-tab'; b.setAttribute('role', 'tab'); b.dataset.t = a[0]; b.textContent = a[1];
+        b.addEventListener('mousedown', function (e) { e.preventDefault(); }); b.addEventListener('click', function () { pickTab(a[0], true); noteChips(); });
+        b.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); var o = a[0] === 'reason' ? 'note' : 'reason'; pickTab(o, false); noteChips(); var ob = q('[data-t=' + o + ']', tabs); if (ob) ob.focus(); } }); tabs.appendChild(b); });
+      n.before(tabs); }
+    var bl = blind(), md = curMode(), req = reasonNeeded();
+    if (tabs.hidden !== bl) tabs.hidden = bl; if (body.classList.contains('nx-nw') !== !bl) body.classList.toggle('nx-nw', !bl);
+    var showC = !bl && md === 'reason', showH = !bl && md === 'note'; if (box.hidden === showC) box.hidden = !showC; if (help.hidden === showH) help.hidden = !showH;
+    [].forEach.call(tabs.children, function (b) { var on = b.dataset.t === md, need = b.dataset.t === 'reason' && req && !reasonTxt(); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; if (b.classList.contains('sel') !== on) b.classList.toggle('sel', on); if (b.classList.contains('need') !== need) b.classList.toggle('need', need); var tx = b.dataset.t === 'reason' ? (need ? T('⚠ سبب الفرق', '⚠ Reason') : T('سبب الفرق', 'Reason')) : T('ملاحظة', 'Note'); if (b.textContent !== tx) b.textContent = tx; });
+    var v = reasonTxt(); [].forEach.call(box.children, function (b) { var on = v.indexOf(b.textContent) >= 0; if (b.classList.contains('sel') !== on) b.classList.toggle('sel', on); });
   }
   /* R200 3: the blind cashier must not see ANY sign of a difference: the original page marks the note invalid + writes «الفرق أكبر من 10» when the hidden difference is big — stripped while blind */
   function blindClean() { if (!blind()) return; var n = $('novaShiftNote'), e = $('novaShiftNoteErr'); if (n) { if (n.hasAttribute('aria-invalid')) n.removeAttribute('aria-invalid'); if (n.hasAttribute('aria-describedby')) n.removeAttribute('aria-describedby'); } if (e) { if (e.textContent) e.textContent = ''; if (!e.hidden) e.hidden = true; } }
