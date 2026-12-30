@@ -11,7 +11,7 @@
   var w = window, d = document;
   if (w.__nxSh194) return; w.__nxSh194 = 1;
   var SH = 'nova-rx-shift-v1', CL = 'nova-rx-shift-closings-v1', OP = 'nova-rx-shift-opens-v1', NM = 'nova-rx-cashier-names-v1', INV = 'nova-rx-active-invoice-v1',
-    SYN = 'nova.shift.synced', UNDO = 'nova-rx-shift-undo-v1', RE = 'nova-rx-shift-reopens-v1', FIXK = 'nova-rx-float-fixes-v1', TH = 10;
+    APR = 'nova-rx-approvers-v1', SYN = 'nova.shift.synced', UNDO = 'nova-rx-shift-undo-v1', RE = 'nova-rx-shift-reopens-v1', FIXK = 'nova-rx-float-fixes-v1', TH = 10;
   function $(i) { return d.getElementById(i); }
   function J(k, f) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; } catch (e) { return f; } }
   function S(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -68,6 +68,7 @@
   c(P + ' #novaShiftOpenBox', 'font-size:16px!important');
   /* the fixed grid of the open card: nothing above the close button changes height */
   c(B, 'display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:0;align-items:center;position:relative;grid-template-rows:44px 44px 48px 36px 36px 36px 36px 36px 24px 52px 38px 22px 44px 24px 56px');
+  css += '@media(max-height:800px){' + B + '{grid-template-rows:44px 44px 44px 36px 36px 36px 36px 36px 22px 48px 32px 22px 44px 22px 56px}}'; /* a short screen (1366×768): the close button ends above the footer bar */
   c(B + '>*', 'margin:0!important;box-sizing:border-box');
   var G = function (sel, area) { c(B + ' ' + sel, 'grid-area:' + area + '!important'); };
   G('#nxShiftWho', '1/1/2/2'); G('#nxShMeta', '1/2/2/3'); G('#nxShInv', '2/1/3/3');
@@ -113,8 +114,8 @@
   c(B + ' #nxShInv .msg', 'flex:1;min-width:0');
   c(B + ' #nxShInv #nxOpenInv', 'margin:0!important;padding:0!important;border:0!important;background:none!important;color:inherit!important;font-size:15px!important;flex:1;min-width:0');
   c(B + ' #nxShInv,' + B + ' #nxShMeta', 'align-self:stretch');
-  c(B + ' #nxShInv [hidden],' + B + ' #nxShNoteHint[hidden]', 'display:none!important');
-  c(B + ' #nxShNoteHint', 'grid-area:12/1/14/3;align-self:center;font-size:15px;color:#667085;border:1px dashed #d0d5dd;border-radius:10px;padding:8px 12px;line-height:1.4');
+  c(B + ' #nxShInv [hidden]', 'display:none!important');
+  c(B + ' #novaShiftNote,' + B + ' label[for=novaShiftNote]', 'display:block!important;visibility:visible!important');
   c(B + ' #nxShInv button', 'min-height:44px;padding:0 14px;font-size:15px;white-space:nowrap');
   /* the close button: ready / blocked */
   c(B + ' #novaShiftDo.nx-blocked', 'background:#f2f4f7!important;color:#475467!important;border:2px dashed #98a2b3!important;box-shadow:none!important');
@@ -140,14 +141,30 @@
   c(V + ' #nxShExp input,' + V + ' #nxShExp select', 'min-height:48px;font-size:16px;width:100%;box-sizing:border-box');
   c(V + ' #nxShExp button', 'min-height:48px;font-size:16px');
   c(V + ' #nxShExp .e', 'min-height:22px;font-size:14px;color:#b42318');
-  /* correction panels: float on top of the totals (never over the close button) */
-  c(B + ' .nx-shp', 'position:absolute;z-index:6;inset-inline:0;top:96px;height:232px;overflow:hidden;background:#fff;border:1px solid #98a2b3;border-radius:12px;box-shadow:0 12px 30px rgba(16,24,40,.22);padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:4px;align-content:start');
-  c(B + ' .nx-shp label', 'font-size:15px;font-weight:700');
-  c(B + ' .nx-shp input', 'min-height:48px;font-size:18px;width:100%;box-sizing:border-box');
-  c(B + ' .nx-shp .e,' + B + ' .nx-shp .a', 'grid-column:1/-1');
-  c(B + ' .nx-shp .a', 'display:flex;gap:10px;flex-wrap:wrap');
-  c(B + ' .nx-shp .a button', 'min-height:48px;font-size:16px;padding:0 18px');
-  c(B + ' .nx-shp .e', 'min-height:22px;font-size:14px;color:#b42318');
+  /* correction / expense panels live in the rail (a separate column): nothing in the card is covered or moved */
+  var RP = V + ' .nx-rail .nx-rp';
+  c(RP + ',' + V + ' .nx-rail #nxShExp', 'position:absolute;z-index:8;inset-inline:6px;top:50px;max-height:calc(100vh - 140px);overflow:auto;margin:0;padding:12px;border:1px solid #98a2b3;border-radius:12px;background:#fff;box-shadow:0 12px 30px rgba(16,24,40,.22);display:flex;flex-direction:column;gap:5px;box-sizing:border-box;color:#101828');
+  c(RP + ' b,' + V + ' #nxShExp b', 'font-size:16px');
+  c(RP + ' label,' + RP + ' .lb,' + V + ' #nxShExp label', 'font-size:15px;font-weight:700;margin-top:2px');
+  c(RP + ' input,' + V + ' #nxShExp input,' + V + ' #nxShExp select', 'min-height:48px!important;font-size:17px;width:100%;box-sizing:border-box;padding:0 10px');
+  c(RP + ' .chips', 'display:flex;flex-wrap:wrap;gap:6px');
+  var RC = V + Y + ' .nx-rail .nx-rp .chip';
+  c(RC, 'min-height:44px!important;height:auto;padding:0 12px!important;font-size:15px!important;border-radius:999px!important;border:2px solid #d0d5dd!important;background:#fff!important;font-weight:700;cursor:pointer;color:#101828!important');
+  c(RC + '.sel', 'background:#1570ef!important;border-color:#1570ef!important;color:#fff!important');
+  c(RP + ' .e,' + V + ' #nxShExp .e', 'height:40px;min-height:40px;font-size:14px;line-height:1.35;color:#b42318;overflow:hidden;flex:none');
+  c(RP + ' .a', 'display:flex;gap:8px');
+  c(RP + ' .a button,' + V + ' #nxShExp button', 'min-height:48px;font-size:16px;padding:0 14px');
+  c(RP + ' .a [data-ok]', 'flex:1');
+  c(V + Y + Y + ' .nx-rail .nx-rp .nx-notready,' + V + Y + Y + ' .nx-rail #nxShExp .nx-notready', 'background:#f2f4f7!important;color:#475467!important;border:2px dashed #98a2b3!important;box-shadow:none!important');
+  /* the approval dialog (R195): a small card in the middle, the screen behind it dimmed but still seen */
+  c('#novaSaleApproval' + Y, 'background:rgba(16,24,40,.52)!important');
+  c('#novaSaleApproval' + Y + ' form', 'box-shadow:0 24px 60px rgba(0,0,0,.45);width:min(420px,calc(100vw - 32px))');
+  /* the closed card: one big button */
+  c(P + Y + Y + ' #nxShBigOpen', 'display:block!important;width:100%!important;height:72px!important;min-height:72px!important;margin:6px 0 14px!important;font-size:22px!important;font-weight:800!important;border-radius:14px!important');
+  c(P + ' #novaShiftSummary>strong[role=button]', 'cursor:pointer');
+  c(P + ' #novaShiftSummary>strong[role=button]::after', 'content:" ▾";font-size:16px');
+  c(P + ' #novaShiftSummary[data-nx=shut]>strong[role=button]::after', 'content:" ◂"');
+  c(P + ' #novaShiftSummary[data-nx=shut] #nxShDone', 'display:none');
   /* the tabs say the truth on this screen: only «الوردية» is the current one */
   c('html body[data-nova-view=shift] .nova-nav .nova-tab[data-page=reports]' + Y + Y + Y, 'background:transparent!important;color:#1d1d1f!important;font-weight:600!important;box-shadow:none!important;border-color:transparent!important;background-color:#eef0f3!important');
   /* toasts */
@@ -164,7 +181,7 @@
   c('.nx-shd input:focus', 'border-color:#1570ef;outline:none;box-shadow:0 0 0 3px rgba(21,112,239,.2)');
   c('.nx-shd .x', 'position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;border:0;background:#f2f4f7!important;color:#101828!important;border-radius:10px;font-size:18px;cursor:pointer');
   c('.nx-shd .chips', 'display:flex;flex-wrap:wrap;gap:8px;min-height:48px;align-content:flex-start');
-  c('.nx-shd .chip', 'min-height:48px;padding:0 16px;border-radius:999px;border:2px solid #d0d5dd!important;background:#fff!important;font-size:17px;font-weight:700;cursor:pointer;color:#101828!important');
+  c('.nx-shd .chip', 'min-height:48px!important;height:auto!important;padding:0 16px!important;font-size:17px!important;border-radius:999px;border:2px solid #d0d5dd!important;background:#fff!important;font-size:17px;font-weight:700;cursor:pointer;color:#101828!important');
   c('.nx-shd .chip.sel', 'background:#1570ef!important;border-color:#1570ef!important;color:#fff!important');
   c('.nx-shd .chip small', 'font-size:13px;font-weight:600;opacity:.85;margin-inline-start:6px');
   c('.nx-shd .row', 'display:flex;align-items:center;gap:10px');
@@ -182,6 +199,13 @@
   c('.nx-shc .blindnote', 'background:#f2f4f7;border-radius:10px;padding:10px 12px;font-size:15px;color:#344054');
   var stl = d.createElement('style'); stl.id = 'nxSh194Css'; stl.textContent = css; d.head.appendChild(stl);
 
+  /* ---------- who approved lately on this device: they become tap-able names in the correction panel ---------- */
+  function rememberApprover(n) { n = String(n || '').trim(); if (n.length < 2) return; var l = J(APR, []); l = (Array.isArray(l) ? l : []).filter(function (x) { return x !== n; }); l.unshift(n); S(APR, l.slice(0, 6)); }
+  (function wrapApproval() {
+    var A = w.novaSaleApproval; if (!A || A.__nx195 || typeof A.request !== 'function') { if (!A) setTimeout(wrapApproval, 500); return; }
+    var o = A.request; A.__nx195 = 1;
+    A.request = function () { var r = o.apply(A, arguments); return r && r.then ? r.then(function (a) { if (a && a.approvedBy) rememberApprover(a.approvedBy); return a; }) : r; };
+  })();
   /* ---------- keys: arrows and the wheel never edit money ---------- */
   var MONEY = { novaShiftCount: 1, novaShiftFloat: 1, nxFixAmt: 1, nxShExpAmt: 1, nxShNewFloat: 1 };
   w.addEventListener('keydown', function (e) {
@@ -195,8 +219,11 @@
   function countStr() { var c0 = $('novaShiftCount'); return c0 ? String(c0.value).trim() : ''; }
   function countOk() { var r = countStr(); return /^\d+(\.\d{1,2})?$/.test(r) && Number(r) <= 10000000; }
   function expectedV() { var r = w.__novaRepData; return r && isFinite(r.expected) ? Number(r.expected) : null; }
-  function noteNeeded() { var r = w.__novaRepData; return !!r && r.counted != null && isFinite(r.expected) && Math.abs(r.counted - r.expected) > TH; }
+  /* one gate for the button, Enter and the label: it reads the LIVE count (never a stale copy) and never asks a blind cashier for a reason (that would tell the difference) */
+  function noteNeeded() { var e = expectedV(); return !blind() && countOk() && e != null && Math.abs(Number(countStr()) - e) > TH; }
   function noteMissing() { var n = $('novaShiftNote'); return noteNeeded() && !(n && n.value.trim()); }
+  function gate() { if (openInvN() > 0) return 'inv'; if (!countOk()) return 'count'; if (noteMissing()) return 'note'; return ''; }
+  function noteTxt() { var n = $('novaShiftNote'); return n ? n.value.trim().slice(0, 120) : ''; }
   function whoName() { var s = st(); return String(s.cashier || s.openedBy || ''); }
   function lockFocus(box, ov, onEsc) {
     function key(e) {
@@ -220,6 +247,7 @@
       + '<div class="r"><span>' + T('اللي عديته في الدرج', 'Counted') + '</span><b data-c></b></div>'
       + (bl ? '<div class="blindnote">' + T('تقفيل أعمى: المتوقع والفرق مخفيين لحد اعتماد صاحب / مدير.', 'Blind close: expected and difference stay hidden until an owner / manager approves.') + '</div>'
         : '<div class="r"><span>' + T('المتوقع في الدرج', 'Expected') + '</span><b data-e></b></div><div class="r' + (diff ? ' bad' : '') + '"><span>' + T('الفرق', 'Difference') + '</span><b data-d></b></div>')
+      + (noteTxt() ? '<div class="r note"><span>' + T('السبب', 'Reason') + '</span><b data-n></b></div>' : '')
       + (big ? '<div class="warn" role="alert">' + T('⚠ فرق كبير (' + m2(Math.abs(diff)) + ' ج.م ' + kind + '). راجع العدّ قبل ما تقفّل.', '⚠ Big difference. Check the count before closing.') + '</div>' : '')
       + '<div class="acts"><button type="button" class="btn btn-primary go" data-ok></button><button type="button" class="btn btn-secondary" data-no>' + T('رجوع', 'Back') + '</button></div></div>';
     d.body.appendChild(ov);
@@ -227,6 +255,7 @@
     q('#nxShcT', ov).textContent = T('تقفيل وردية ' + (whoName() || '') + '؟', 'Close the shift?');
     q('[data-c]', ov).textContent = m2(cnt) + ' ' + T('ج.م', 'EGP');
     if (!bl) { q('[data-e]', ov).textContent = m2(exp) + ' ' + T('ج.م', 'EGP'); q('[data-d]', ov).textContent = (diff > 0 ? '+' : diff < 0 ? '−' : '') + m2(Math.abs(diff)) + ' ' + T('ج.م', 'EGP') + (kind ? ' — ' + kind : ''); }
+    var nn = q('[data-n]', ov); if (nn) nn.textContent = noteTxt();
     var ok = q('[data-ok]', ov); ok.textContent = T('أيوه، قفّل الوردية', 'Yes, close the shift');
     var off = lockFocus(box, ov, shut);
     function shut() { off(); ov.remove(); try { if (prev && prev.isConnected) prev.focus(); } catch (e) {} }
@@ -236,10 +265,11 @@
     setTimeout(function () { ok.focus(); }, 0);
   }
   function requestClose(src) {
-    var btn = $('novaShiftDo'); if (!btn) return;
-    if (!countOk()) { bypass = true; try { btn.click(); } finally { bypass = false; } return; } /* the original checks say what is wrong and focus the field */
-    if (openInvN() > 0) { toast(T('في فاتورة مفتوحة (' + openInvN() + ' صنف): كمّلها أو امسحها الأول.', 'An invoice is still open: finish or clear it first.'), { kind: 'err', ms: 6000 }); var g = $('nxShInvGo'); if (g) g.focus(); return; }
-    if (noteMissing()) { bypass = true; try { btn.click(); } finally { bypass = false; } return; } /* the original asks for the reason of the big difference */
+    var btn = $('novaShiftDo'); if (!btn || !isOpen()) return;
+    var g = gate();
+    if (g === 'count') { bypass = true; try { btn.click(); } finally { bypass = false; } return; } /* the original checks say what is wrong and focus the field (it never closes with no count) */
+    if (g === 'inv') { toast(T('في فاتورة مفتوحة (' + openInvN() + ' صنف): كمّلها أو امسحها الأول.', 'An invoice is still open: finish or clear it first.'), { kind: 'err', ms: 6000 }); var ig = $('nxShInvGo'); if (ig) ig.focus({ preventScroll: true }); return; }
+    if (g === 'note') { var ne = $('novaShiftNoteErr'), nt = $('novaShiftNote'); if (ne) { ne.hidden = false; ne.textContent = T('الفرق أكبر من 10 ج.م — اكتب سبب الفرق في الملاحظة عشان تقفّل.', 'Difference above 10 EGP — write the reason first.'); } if (nt) { nt.setAttribute('aria-invalid', 'true'); nt.focus({ preventScroll: true }); } return; }
     askClose();
   }
   function doClose() {
@@ -247,12 +277,12 @@
     var before = closings().length, snap = JSON.parse(JSON.stringify(st())), note = ($('novaShiftNote') || {}).value || '';
     bypass = true; try { btn.click(); } finally { bypass = false; }
     var cl = closings(); if (cl.length <= before) return;
-    var rec = cl[cl.length - 1];
+    var rec = cl[cl.length - 1]; seen[rec.id] = 1;
     S(UNDO, { id: rec.id, snap: snap, at: Date.now() });
     var bl = blind();
     toast(T('اتقفلت وردية ' + (rec.cashier || snap.cashier || '') + ' — المعدود ' + m2(rec.counted) + ' ج.م', 'Shift closed — counted ' + m2(rec.counted)) + (bl ? '' : T(' — الفرق ' + (rec.diff > 0 ? '+' : rec.diff < 0 ? '−' : '') + m2(Math.abs(rec.diff)) + ' ج.م', '')),
       { ms: 20000, action: { label: T('تراجع (Ctrl+Z)', 'Undo (Ctrl+Z)'), run: reopen } });
-    summary(rec, snap, note);
+    summary(rec, snap, note); refreshState();
   }
   w.addEventListener('click', function (e) {
     var t = e.target && e.target.closest && e.target.closest('#novaShiftDo'); if (!t || bypass) return;
@@ -308,6 +338,7 @@
     var lg = J(RE, []); if (!Array.isArray(lg)) lg = []; lg.push({ at: Date.now(), closingId: rec.id, cashier: rec.cashier || '', counted: rec.counted }); S(RE, lg.slice(-100));
     var sm = $('novaShiftSummary'); if (sm) sm.remove();
     if (typeof w.novaSwitchPage === 'function') w.novaSwitchPage('reports', 'shift');
+    closings().forEach(function (x) { if (x) seen[x.id] = 1; }); refreshState();
     toast(T('الوردية اتفتحت تاني — المعدود (' + m2(rec.counted) + ') رجع مكانه.', 'Shift reopened — your count is back.'), { ms: 6000 });
     return true;
   }
@@ -316,7 +347,7 @@
     var t = e.target, tg = t && t.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (t && t.isContentEditable)) return;
     if (!onShift() && !$('nxShToasts')) return;
     if (!undoable()) return;
-    e.preventDefault(); reopen();
+    e.preventDefault(); e.stopImmediatePropagation(); reopen(); /* the accounts undo list (130) also listens to Ctrl+Z: only one undo per press */
   }, true);
 
   /* ---------- the card: banner slot, meta line, blocked close button ---------- */
@@ -324,8 +355,30 @@
   /* the rail buttons of the shift screen are not doors to «الحسابات»: the owner gate (606) skips an «nx-rep-link» that is not the customers entry, so pressing «افتح الوردية» / «أضف مصروف» never asks for the accounts approval */
   function unrail() { [].forEach.call(d.querySelectorAll('#novaPageView[data-view=shift] #novaShiftOpenBtn:not(.nx-rep-link),#novaPageView[data-view=shift] #novaShiftOpenNew:not(.nx-rep-link),#novaPageView[data-view=shift] #novaShiftExpGo:not(.nx-rep-link)'), function (b) { b.classList.add('nx-rep-link'); }); }
   (function watch() { var v = $('novaPageView'); if (!v || v.__nx194) { if (!v) setTimeout(watch, 300); return; } v.__nx194 = 1; new MutationObserver(unrail).observe(v, { childList: true, subtree: true }); unrail(); })();
+  var seen = {}; closings().forEach(function (x) { if (x) seen[x.id] = 1; });
+  (function seed() { var cl = closings(), l = cl[cl.length - 1]; if (l && Date.now() - Number(l.at || 0) < 60000 && !(J(UNDO, null) || {}).id) delete seen[l.id]; })();
+  /* any way of closing (this module, the footer, an old path) ends with the same: an undo token, the handover facts and a refreshed shift state */
+  function reconcileClose() {
+    var cl = closings(), last = cl[cl.length - 1]; if (!last || seen[last.id]) { if (last && $('novaShiftSummary') && !$('nxShDone') && (J(UNDO, {}) || {}).id === last.id) summary(last, (J(UNDO, {}) || {}).snap || {}, ''); return; }
+    var age = Date.now() - Number(last.at || 0), o = opensFor(last.id);
+    if (!o && age < 2500) return; /* the opens log is written a moment after the close */
+    seen[last.id] = 1;
+    var snap = { float: last.float, openedAt: o && o.openedAt, openedBy: (o && o.openedBy) || last.cashier, cashier: last.cashier, denoms: o && o.denoms };
+    var u = J(UNDO, null); if (!u || String(u.id) !== String(last.id)) S(UNDO, { id: last.id, snap: snap, at: Date.now(), auto: 1 });
+    if (age < 20000) toast(T('اتقفلت وردية ' + (last.cashier || '') + ' — المعدود ' + m2(last.counted) + ' ج.م', 'Shift closed') + (blind() ? '' : T(' — الفرق ' + (last.diff > 0 ? '+' : last.diff < 0 ? '−' : '') + m2(Math.abs(last.diff)) + ' ج.م', '')), { ms: 20000, action: { label: T('تراجع (Ctrl+Z)', 'Undo (Ctrl+Z)'), run: reopen } });
+    if ($('novaShiftSummary')) summary(last, (J(UNDO, {}) || {}).snap || snap, '');
+    refreshState();
+  }
+  function refreshState() { [0, 250, 900].forEach(function (ms) { setTimeout(function () { try { if (w.__nxClk) w.__nxClk(); } catch (e) {} }, ms); }); }
+  function closedUi() {
+    var card = $('novaShiftClose'), shut = !!card && card.dataset.shiftState === 'closed', big = $('nxShBigOpen'), sm = $('novaShiftSummary');
+    if (!shut) { if (big) big.remove(); return; }
+    if (!big) { big = d.createElement('button'); big.type = 'button'; big.id = 'nxShBigOpen'; big.className = 'btn btn-primary nx-rep-link'; big.textContent = T('افتح وردية جديدة', 'Open a new shift'); var h = card.firstElementChild; if (h) h.after(big); else card.appendChild(big); }
+    if (big.hidden !== !!sm) big.hidden = !!sm; /* after a close the summary has its own «افتح وردية جديدة» */
+    var sg = sm && q(':scope>strong', sm); if (sg && !sg.hasAttribute('role')) { sg.setAttribute('role', 'button'); sg.tabIndex = 0; sg.setAttribute('aria-expanded', 'true'); var tg = function () { var o = sm.getAttribute('data-nx') !== 'shut'; sm.setAttribute('data-nx', o ? 'shut' : 'open'); sg.setAttribute('aria-expanded', o ? 'false' : 'true'); }; sg.addEventListener('click', tg); sg.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } }); }
+  }
   function tick() {
-    unrail();
+    unrail(); reconcileClose(); closedUi();
     if (!isOpen()) { var o1 = $('nxShMeta'); if (o1) o1.remove(); var o2 = $('nxShInv'); if (o2) o2.remove(); return; }
     var body = $('novaShiftOpenBody'); if (!body) return;
     var s = st(), who = $('nxShiftWho');
@@ -341,12 +394,12 @@
     if (okEl.hidden !== (n > 0)) okEl.hidden = n > 0; if (ms.hidden !== (n === 0)) ms.hidden = n === 0;
     var okT = T('✓ مفيش فاتورة مفتوحة', '✓ No open invoice'); if (okEl.textContent !== okT) okEl.textContent = okT;
     var mt3 = n > 0 ? T('⚠ في فاتورة لسه مفتوحة (' + n + ' صنف) ما اتباعتش: كمّلها أو امسحها قبل التقفيل.', '⚠ An invoice is still open (' + n + ' items): finish or clear it before closing.') : ''; if (ms.textContent !== mt3) ms.textContent = mt3;
-    var nh = $('nxShNoteHint'); if (!nh) { nh = d.createElement('div'); nh.id = 'nxShNoteHint'; nh.textContent = T('ملاحظة الفرق: مش مطلوبة دلوقتي — بتتطلب لو الفرق أكتر من 10 ج.م.', 'Difference note: not needed now (needed above 10 EGP).'); body.appendChild(nh); }
-    var nt = $('novaShiftNote'), shown = !!nt && nt.offsetParent !== null; if (nh.hidden !== shown) nh.hidden = shown;
+    var nl = q('label[for=novaShiftNote]'); if (nl) { var nn0 = nl.firstChild; if (!nn0 || nn0.nodeType !== 3) { nn0 = d.createTextNode(''); nl.insertBefore(nn0, nl.firstChild); } var nlt = blind() ? T('ملاحظة (اختياري)', 'Note (optional)') : noteNeeded() ? T('ملاحظة الفرق ', 'Difference note ') : T('ملاحظة الفرق (اختياري)', 'Difference note (optional)'); if (nn0.nodeValue !== nlt) nn0.nodeValue = nlt; }
+    var cn0 = $('novaShiftCount'), cph = T('اكتب المعدود', 'Type the count'); if (cn0 && cn0.placeholder !== cph) cn0.placeholder = cph;
     var btn = $('novaShiftDo');
     if (btn && !body.contains(btn)) { btn.classList.add('nx-in-card'); body.appendChild(btn); }
     if (btn) {
-      var reason = n > 0 ? 'inv' : !countOk() ? 'count' : noteMissing() ? 'note' : '';
+      var reason = gate();
       var label = reason === 'inv' ? T('تقفيل — في فاتورة مفتوحة', 'Close — an invoice is open') : reason === 'count' ? T('تقفيل — اكتب المعدود', 'Close — type the count') : reason === 'note' ? T('تقفيل — اكتب سبب الفرق', 'Close — write the reason') : T('تقفيل الوردية', 'Close the shift');
       var tn = textNodeOf(btn); if (tn.nodeValue !== label) tn.nodeValue = label;
       if (btn.classList.contains('nx-blocked') !== !!reason) btn.classList.toggle('nx-blocked', !!reason); if (btn.classList.contains('inv') !== (reason === 'inv')) btn.classList.toggle('inv', reason === 'inv');
@@ -358,64 +411,95 @@
   setInterval(tick, 400);
   d.addEventListener('click', function (e) { var g = e.target && e.target.closest && e.target.closest('#nxShInvGo'); if (g && typeof w.novaSwitchPage === 'function') w.novaSwitchPage('sale'); });
 
-  /* ---------- correction panels (inside the card, never over the close button) ---------- */
-  function panel(id, anchorFirst) {
-    var old = $(id); if (old) { old.remove(); return null; }
-    var p = d.createElement('div'); p.id = id; p.className = 'nx-shp'; p.setAttribute('role', 'group'); $('novaShiftOpenBody').appendChild(p); return p;
+  /* ---------- correction panels: in the rail beside the card (they never cover the count, the opening float or the close button) ---------- */
+  function railBox(id, title) {
+    var rail = q('#novaPageView .nx-rail'); if (!rail) return null;
+    var same = $(id), had = [].slice.call(d.querySelectorAll('#nxShRpF,#nxShRpN,#nxShExp')); had.forEach(function (x) { x.remove(); }); if (same) return null; /* a second press closes it */
+    var p = d.createElement('form'); p.id = id; p.className = 'nx-rp nx-rep-link'; p.noValidate = true; p.setAttribute('role', 'group');
+    p.innerHTML = '<b></b>'; q('b', p).textContent = title;
+    var li = q('.nx-list:last-of-type', rail); if (li && li.parentNode === rail) li.after(p); else rail.appendChild(p);
+    return p;
   }
-  function floatPanel() {
-    var cur = Math.round((Number(($('novaShiftFloat') || {}).value) || 0) * 100) / 100, p = panel('nxShFloatP'); if (!p) return;
-    p.innerHTML = '<label for="nxShNewFloat"></label><input id="nxShNewFloat" type="text" inputmode="decimal" autocomplete="off"><label for="nxShWhy"></label><input id="nxShWhy" type="text" maxlength="120" autocomplete="off"><div class="e" role="alert"></div><div class="a"><button type="button" class="btn btn-primary" data-ok></button><button type="button" class="btn btn-secondary" data-no></button></div>';
-    q('label[for=nxShNewFloat]', p).textContent = T('المبلغ الصح (دلوقتي ' + m2(cur) + ' ج.م)', 'Right amount'); q('label[for=nxShWhy]', p).textContent = T('السبب (إجباري)', 'Reason (required)');
-    q('[data-ok]', p).textContent = T('احفظ التصحيح', 'Save'); q('[data-no]', p).textContent = T('إلغاء', 'Cancel');
-    var amt = $('nxShNewFloat'), why = $('nxShWhy'), er = q('.e', p), bsy = false;
-    function shut() { p.remove(); var b = $('nxFloatFix'); if (b) b.focus(); }
-    q('[data-no]', p).addEventListener('click', shut);
-    p.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } else if (e.key === 'Enter') { e.preventDefault(); q('[data-ok]', p).click(); } });
-    q('[data-ok]', p).addEventListener('click', function () {
-      if (bsy) return;
-      var raw = amt.value.trim(), v = /^\d+(\.\d{1,2})?$/.test(raw) ? Math.round(Number(raw) * 100) / 100 : NaN, r = why.value.trim();
-      if (!(v >= 0)) { er.textContent = T('اكتب المبلغ الصح (أرقام بس)', 'Type the right amount'); amt.focus(); return; }
-      if (v === cur) { er.textContent = T('ده نفس المبلغ المسجل', 'Same as recorded'); amt.focus(); return; }
-      if (!r) { er.textContent = T('اكتب سبب التصحيح', 'Type the reason'); why.focus(); return; }
-      er.textContent = ''; bsy = true;
-      (w.novaSaleApproval ? Promise.resolve() : w.novaLazy.load()).then(function () {
-        return w.novaSaleApproval.request({ title: T('موافقة المدير على تصحيح رصيد البداية', 'Manager approval: opening float'), message: T('من ', 'From ') + m2(cur) + T(' إلى ', ' to ') + m2(v) + ' — ' + r, reason: 'float-fix' });
-      }).then(function (a) {
-        bsy = false;
-        if (!a) { er.textContent = T('التصحيح ما اتحفظش: محتاج موافقة المدير', 'Not saved: needs manager approval'); return; }
-        var log = J(FIXK, []) || [], at = Date.now(); log.push({ at: at, from: cur, to: v, reason: r, by: a.approvedBy || '', unverified: !!a.unverified }); S(FIXK, log.slice(-200));
-        setFloat(v); p.remove();
-        toast(T('رصيد البداية اتصحح من ' + m2(cur) + ' إلى ' + m2(v) + ' ج.م', 'Opening float corrected'), { ms: 15000, action: { label: T('تراجع', 'Undo'), run: function () {
-          S(FIXK, (J(FIXK, []) || []).filter(function (x) { return !(x && x.at === at); })); setFloat(cur); toast(T('رصيد البداية رجع ' + m2(cur) + ' ج.م', 'Opening float restored'));
-        } } });
-      }, function () { bsy = false; er.textContent = T('تعذر فتح موافقة المدير، حاول تاني', 'Could not open approval'); });
-    });
-    amt.focus();
+  function chipRow(p, cls) { var r = d.createElement('div'); r.className = 'chips ' + cls; r.setAttribute('role', 'group'); p.appendChild(r); return r; }
+  function field(p, id, label, attrs) { var l = d.createElement('label'); l.setAttribute('for', id); l.textContent = label; p.appendChild(l); var i = d.createElement('input'); i.id = id; i.type = 'text'; i.autocomplete = 'off'; Object.keys(attrs || {}).forEach(function (k) { i.setAttribute(k, attrs[k]); }); p.appendChild(i); return i; }
+  function label(p, t) { var l = d.createElement('div'); l.className = 'lb'; l.textContent = t; p.appendChild(l); return l; }
+  function sameP(a, b) { if (!a || !b) return false; var ka = keyOf(a), kb = keyOf(b); if (ka === kb) return true; var wa = ka.split(' '), wb = kb.split(' '); return (wa.length === 1 && wa[0] === wb[0]) || (wb.length === 1 && wb[0] === wa[0]); }
+  /* the approvers a cashier already knows: who approved on this device lately, and the manager / owner accounts */
+  function approverNames() {
+    var out = [], cn = whoName(), add = function (n) { n = String(n || '').trim(); if (n.length < 2 || !real(n) || sameP(n, cn)) return; for (var i = 0; i < out.length; i++) if (sameP(out[i], n)) return; out.push(n); };
+    (J(APR, []) || []).forEach(add);
+    try { var raw = JSON.parse(localStorage.getItem('nx-scope-ap') || sessionStorage.getItem('nx-scope-ap') || '{}') || {}; Object.keys(raw).forEach(function (k) { add(raw[k] && raw[k].ap); }); } catch (e) {}
+    try { (J(FIXK, []) || []).slice().reverse().forEach(function (x) { add(x && x.by); }); } catch (e) {}
+    try { var a = w.novaAuth && w.novaAuth.accounts && w.novaAuth.accounts(); (a || []).forEach(function (x) { if (x && (x.role === 'manager' || x.role === 'owner')) add(x.name); }); } catch (e) {}
+    return out.slice(0, 4);
+  }
+  function approve(name, title, message) {
+    var A = w.novaAuth, has = !!(A && typeof A.hasAccounts === 'function' && A.hasAccounts());
+    if (!has) return Promise.resolve({ approvedBy: name, approverId: '', role: '', at: new Date().toISOString(), unverified: true });
+    return (w.novaSaleApproval ? Promise.resolve() : w.novaLazy.load()).then(function () { return w.novaSaleApproval.request({ title: title, message: message, reason: 'float-fix', prefill: name }); });
   }
   function setFloat(v) { var f = $('novaShiftFloat'); if (f) { f.value = String(v); f.dispatchEvent(new Event('change', { bubbles: true })); f.dispatchEvent(new Event('input', { bubbles: true })); } }
+  function actions(p, okId) { var a = d.createElement('div'); a.className = 'a'; a.innerHTML = '<button type="submit" class="btn btn-primary" data-ok></button><button type="button" class="btn btn-secondary" data-no></button>'; if (okId) q('[data-ok]', a).id = okId; q('[data-no]', a).textContent = T('إلغاء', 'Cancel'); p.appendChild(a); return a; }
+  function errLine(p) { var e = d.createElement('div'); e.className = 'e'; e.setAttribute('role', 'alert'); p.appendChild(e); return e; }
+  function floatPanel() {
+    var cur = Math.round((Number(($('novaShiftFloat') || {}).value) || 0) * 100) / 100, p = railBox('nxShRpF', T('تصحيح رصيد البداية', 'Fix the opening float')); if (!p) return;
+    var amt = field(p, 'nxShNewFloat', T('المبلغ الصح (دلوقتي ' + m2(cur) + ' ج.م)', 'Right amount'), { inputmode: 'decimal', maxlength: '12' });
+    label(p, T('اعتمد التصحيح: اضغط اسم المعتمد', 'Approved by: tap a name'));
+    var names = approverNames(), apRow = chipRow(p, 'ap'), chosen = '', who = null;
+    names.forEach(function (n) { var b = d.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = n; b.addEventListener('click', function () { chosen = n; [].forEach.call(apRow.children, function (x) { x.classList.toggle('sel', x === b); }); sync(); }); apRow.appendChild(b); });
+    if (!names.length) { who = field(p, 'nxShApName', T('اسم المعتمد', 'Approver name'), { maxlength: '60' }); who.addEventListener('input', sync); }
+    label(p, T('السبب (اختياري)', 'Reason (optional)'));
+    var why = '', wRow = chipRow(p, 'why');
+    [T('غلطة عدّ', 'Miscount'), T('فكة ناقصة', 'Change missing')].forEach(function (t) { var b = d.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.addEventListener('click', function () { why = why === t ? '' : t; [].forEach.call(wRow.children, function (x) { x.classList.toggle('sel', x.textContent === why); }); }); wRow.appendChild(b); });
+    var er = errLine(p), ac = actions(p, 'nxShRpGo'), go = q('[data-ok]', ac), bsy = false;
+    function val() { var r = amt.value.trim(); return /^\d+(\.\d{1,2})?$/.test(r) ? Math.round(Number(r) * 100) / 100 : NaN; }
+    function nameNow() { return chosen || (who ? who.value.trim() : ''); }
+    function miss() { var v = val(); if (!(v >= 0)) return ['amt', T('اكتب المبلغ الصح (أرقام بس)', 'Type the right amount')]; if (v === cur) return ['amt', T('ده نفس المبلغ المسجل', 'Same as recorded')]; if (!nameNow()) return ['who', T('اختار المعتمد', 'Pick the approver')]; if (!real(nameNow())) return ['who', T('اكتب اسم المعتمد الحقيقي', 'Type the real name')]; if (sameP(nameNow(), whoName())) return ['who', T('المعتمد لازم يكون غير الكاشير الحالي', 'The approver must be someone else')]; return null; }
+    function sync() { var m = miss(); go.textContent = m ? (m[0] === 'amt' ? T('اكتب المبلغ الصح', 'Type the right amount') : T('اختار المعتمد', 'Pick the approver')) : T('احفظ التصحيح', 'Save'); go.classList.toggle('nx-notready', !!m); if (!m) er.textContent = ''; }
+    amt.addEventListener('input', function () { amt.value = amt.value.replace(/[٠-٩]/g, function (x) { return String(x.charCodeAt(0) - 1632); }).replace(/[٫,]/g, '.'); sync(); });
+    amt.addEventListener('keydown', function (e) { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') e.preventDefault(); });
+    function shut() { p.remove(); var b = $('nxFloatFix'); if (b) b.focus(); }
+    q('[data-no]', p).addEventListener('click', shut);
+    p.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } });
+    p.addEventListener('submit', function (e) {
+      e.preventDefault(); if (bsy) return;
+      var m = miss(); if (m) { er.textContent = m[1]; (m[0] === 'amt' ? amt : (who || apRow.firstChild || amt)).focus(); return; }
+      var v = val(), nm = nameNow(); er.textContent = ''; bsy = true;
+      approve(nm, T('موافقة المدير على تصحيح رصيد البداية', 'Manager approval: opening float'), T('من ', 'From ') + m2(cur) + T(' إلى ', ' to ') + m2(v) + (why ? ' — ' + why : '')).then(function (a) {
+        bsy = false; if (!a) { er.textContent = T('التصحيح ما اتحفظش: لازم موافقة المعتمد', 'Not saved: needs approval'); return; }
+        var log = J(FIXK, []) || [], at = Date.now(); log.push({ at: at, from: cur, to: v, reason: why || T('تصحيح رصيد', 'Float fix'), by: a.approvedBy || nm, unverified: !!a.unverified }); S(FIXK, log.slice(-200));
+        setFloat(v); p.remove();
+        toast(T('رصيد البداية اتصحح من ' + m2(cur) + ' إلى ' + m2(v) + ' ج.م — اعتمده ' + (a.approvedBy || nm), 'Opening float corrected'), { ms: 15000, action: { label: T('تراجع', 'Undo'), run: function () {
+          S(FIXK, (J(FIXK, []) || []).filter(function (x) { return !(x && x.at === at); })); setFloat(cur); toast(T('رصيد البداية رجع ' + m2(cur) + ' ج.م', 'Opening float restored'));
+        } } });
+      }, function () { bsy = false; er.textContent = T('تعذر فتح الموافقة، حاول تاني', 'Could not open approval'); });
+    });
+    sync(); amt.focus();
+  }
   function namePanel() {
-    var p = panel('nxShNameP'); if (!p) return; var s = st(), cur = String(s.cashier || s.openedBy || '');
-    p.innerHTML = '<label for="nxShNewName"></label><input id="nxShNewName" type="text" maxlength="60" autocomplete="off"><div class="e" role="alert"></div><div class="a"><button type="button" class="btn btn-primary" data-ok></button><button type="button" class="btn btn-secondary" data-no></button></div>';
-    q('label', p).textContent = T('اسم الكاشير الصح (دلوقتي: ' + cur + ')', 'Right cashier name'); q('[data-ok]', p).textContent = T('احفظ الاسم', 'Save'); q('[data-no]', p).textContent = T('إلغاء', 'Cancel');
-    var inp = $('nxShNewName'), er = q('.e', p); inp.value = cur;
+    var s0 = st(), cur = String(s0.cashier || s0.openedBy || ''), p = railBox('nxShRpN', T('تصحيح اسم الكاشير', 'Fix the cashier name')); if (!p) return;
+    var inp = field(p, 'nxShNewName', T('الاسم الصح (دلوقتي: ' + cur + ')', 'Right name'), { maxlength: '60' }); inp.value = cur;
+    var names = namesList().filter(function (n) { return n !== cur; }).slice(0, 4), row = chipRow(p, 'ap');
+    names.forEach(function (n) { var b = d.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = n; b.addEventListener('click', function () { inp.value = n; sync(); }); row.appendChild(b); });
+    var er = errLine(p), ac = actions(p, 'nxShRpGo'), go = q('[data-ok]', ac);
+    function sync() { var v = inp.value.trim().replace(/\s+/g, ' '); go.textContent = !v || v === cur ? T('اكتب الاسم الصح', 'Type the right name') : T('احفظ الاسم', 'Save'); go.classList.toggle('nx-notready', !v || v === cur); if (v && v !== cur) er.textContent = ''; }
+    inp.addEventListener('input', sync);
     function shut() { p.remove(); var b = $('nxNameFix'); if (b) b.focus(); }
     q('[data-no]', p).addEventListener('click', shut);
-    p.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } else if (e.key === 'Enter') { e.preventDefault(); q('[data-ok]', p).click(); } });
-    q('[data-ok]', p).addEventListener('click', function () {
-      var v = inp.value.trim().replace(/\s+/g, ' ');
+    p.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } });
+    p.addEventListener('submit', function (e) {
+      e.preventDefault(); var v = inp.value.trim().replace(/\s+/g, ' ');
       if (!real(v)) { er.textContent = T('اكتب اسم الكاشير الحقيقي (مش «كاشير» أو «مدير»)', 'Type the real name'); inp.focus(); return; }
-      if (v === cur) { shut(); return; }
+      if (v === cur) { er.textContent = T('ده نفس الاسم المسجل', 'Same name'); inp.focus(); return; }
       setCashier(v); p.remove();
       toast(T('اسم الكاشير اتصحح: ' + cur + ' ← ' + v, 'Cashier name corrected'), { ms: 15000, action: { label: T('تراجع', 'Undo'), run: function () { setCashier(cur); toast(T('الاسم رجع ' + cur, 'Name restored')); } } });
     });
-    inp.focus(); inp.select();
+    sync(); inp.focus(); inp.select();
   }
   function setCashier(n) {
     var s = st(); s.cashier = n; s.openedBy = n; S(SH, s);
     var nm = J(NM, []); nm = (Array.isArray(nm) ? nm : []).filter(function (x) { return x !== n; }); nm.unshift(n); S(NM, nm.slice(0, 8));
     var wh = $('nxShiftWho'); if (wh) wh.textContent = T('الكاشير: ', 'Cashier: ') + n;
-    var bx = $('novaShiftOpenBox'); if (bx && bx.firstChild && /^\s*(الوردية|Shift)/.test(bx.textContent)) { /* the status line is rebuilt by the shift page on the next render */ }
     tick();
   }
   w.addEventListener('click', function (e) {
@@ -423,19 +507,15 @@
     if (t.closest('#nxFloatFix')) { e.preventDefault(); e.stopImmediatePropagation(); floatPanel(); }
     else if (t.closest('#nxNameFix')) { e.preventDefault(); e.stopImmediatePropagation(); namePanel(); }
     else if (t.closest('#novaShiftExpGo')) { e.preventDefault(); e.stopImmediatePropagation(); expPanel(); }
-    else if (t.closest('#novaShiftOpenBtn,#novaShiftOpenNew')) { e.preventDefault(); e.stopImmediatePropagation(); openDlg(); }
+    else if (t.closest('#novaShiftOpenBtn,#novaShiftOpenNew,#nxShBigOpen')) { e.preventDefault(); e.stopImmediatePropagation(); openDlg(); }
   }, true);
 
   /* ---------- the drawer expense panel (in the rail, inside the screen) ---------- */
   function expPanel() {
-    var old = $('nxShExp'); if (old) { old.remove(); return; }
-    var rail = q('#novaPageView .nx-rail'); if (!rail) return;
-    var p = d.createElement('form'); p.id = 'nxShExp'; p.className = 'nx-rep-link'; p.noValidate = true; /* inside the rail: «nx-rep-link» keeps the owner gate (606) from taking its clicks as a door to الحسابات */
-    p.innerHTML = '<b></b><label for="nxShExpAmt"></label><input id="nxShExpAmt" type="text" inputmode="decimal" autocomplete="off"><label for="nxShExpCat"></label><select id="nxShExpCat"></select><label for="nxShExpWhy"></label><input id="nxShExpWhy" type="text" maxlength="120" autocomplete="off"><div class="e" role="alert"></div><button type="submit" class="btn btn-primary" id="nxShExpGo"></button><button type="button" class="btn btn-secondary" data-no></button>';
-    q('b', p).textContent = T('مصروف من الدرج', 'Drawer expense');
+    var p = railBox('nxShExp', T('مصروف من الدرج', 'Drawer expense')); if (!p) return;
+    p.insertAdjacentHTML('beforeend', '<label for="nxShExpAmt"></label><input id="nxShExpAmt" type="text" inputmode="decimal" autocomplete="off"><label for="nxShExpCat"></label><select id="nxShExpCat"></select><label for="nxShExpWhy"></label><input id="nxShExpWhy" type="text" maxlength="120" autocomplete="off"><div class="e" role="alert"></div><button type="submit" class="btn btn-primary" id="nxShExpGo"></button><button type="button" class="btn btn-secondary" data-no></button>');
     q('label[for=nxShExpAmt]', p).textContent = T('المبلغ (ج.م)', 'Amount'); q('label[for=nxShExpCat]', p).textContent = T('البند', 'Category'); q('label[for=nxShExpWhy]', p).textContent = T('السبب / رقم الإيصال', 'Reason');
     q('[data-no]', p).textContent = T('إلغاء', 'Cancel');
-    var li = q('.nx-list:last-of-type', rail); if (li && li.parentNode === rail) li.after(p); else rail.appendChild(p);
     var amt = $('nxShExpAmt'), cat = $('nxShExpCat'), why = $('nxShExpWhy'), go = $('nxShExpGo'), er = q('.e', p), cats = [['other', T('أخرى', 'Other')]];
     function ready() { var r = amt.value.trim(); if (!r) return 'amt'; if (!/^\d+(\.\d{1,2})?$/.test(r) || !(Number(r) > 0)) return 'bad'; if (!why.value.trim()) return 'why'; return ''; }
     function sync() { var r = ready(); go.textContent = r === 'amt' ? T('اكتب المبلغ الأول', 'Type the amount') : r === 'bad' ? T('المبلغ مش مظبوط', 'Bad amount') : r === 'why' ? T('اكتب السبب', 'Type the reason') : T('اصرف من الدرج', 'Pay from the drawer'); go.classList.toggle('nx-notready', !!r); }
@@ -514,7 +594,7 @@
       try { w.__nxOpenToSale = !navigator.webdriver || localStorage.getItem('nova-ux1212') === 'on'; ok = o(a, n); if (!ok) w.__nxOpenToSale = 0; } finally { w.showToast = sv; setTimeout(function () { opening = false; }, 600); }
       if (!ok) { er.textContent = T('الوردية ما اتفتحتش — راجع الاسم والمبلغ أو الصلاحية.', 'Could not open'); return; }
       off(); ov.remove();
-      toast(T('اتفتحت وردية ' + n + ' — الدرج ' + m2(a) + ' ج.م', 'Shift opened'), { ms: 8000 });
+      refreshState(); toast(T('اتفتحت وردية ' + n + ' — الدرج ' + m2(a) + ' ج.م', 'Shift opened'), { ms: 8000 });
       var iv = openInvN(); if (iv) toast(T('⚠ في فاتورة مفتوحة (' + iv + ' صنف) من قبل الوردية دي: كمّلها أو امسحها.', '⚠ An invoice is still open'), { kind: 'err', ms: 12000 });
     });
     drawChips(); sync(); setTimeout(function () { who.focus(); }, 0);

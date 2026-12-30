@@ -112,7 +112,7 @@ var uAt=0;['pointerdown','keydown'].forEach(function (k) {d.addEventListener(k,f
 ['focusin','focusout'].forEach(function (k) {d.addEventListener(k,function (e) {if (e.target&&e.target.id==='uxCustPick') setTimeout(soon,0);},true);});
 function live() {try {return !navigator.webdriver||localStorage.getItem('nova-ux1212')==='on';} catch (e) {return !navigator.webdriver;}}
 function shiftOpen() {var s=J('nova-rx-shift-v1',{})||{};var o=+s.openedAt||0,c=+s.closedAt||0;return o >0&&!(c >=o);}
-function openShiftDlg() {(window.novaShiftOpen?Promise.resolve():window.novaLazy.load()).then(function () {if (window.novaShiftOpen) window.novaShiftOpen.openDialog();});}
+function openShiftDlg() {(window.novaShiftOpen&&window.__nxSh194?Promise.resolve():window.novaLazy.load()).then(function () {if (window.novaShiftOpen) window.novaShiftOpen.openDialog();});}
 function life(n,ms) {if (!n||n.nodeType!==1||n.__nx5) return;n.__nx5=1;setTimeout(function () {if (n.isConnected) n.remove();},ms);}
 function toasts() {
 var tc=$('toastContainer');
@@ -1181,7 +1181,7 @@ function pkVal() {var i=$('uxCustPick');return i?i.value:'';}
 d.addEventListener('input',function (e) {if (e.target&&e.target.id==='uxCustPick') {CL.txt=e.target.value;CL.keep=e.target.value;CL.on=1;}},true);
 setInterval(guardTick,250);window.__nxGuardTick=guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) {for (var k=0;k < ms.length;k++) {var t=ms[k].target;if (t&&t.classList&&t.classList.contains('ux-cpick')) {if (live()) {guardTick();pickFix();} return;}}}).observe(d.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
-d.documentElement.setAttribute('data-nx-build','sh194r1218');
+d.documentElement.setAttribute('data-nx-build','sh195r1218');
 (function () {
 if (window.parent!==window||window.__nxStale) return;window.__nxStale=1;
 function bar() {if (d.getElementById('novaUpdBar')) return;var b=d.createElement('div');b.id='novaUpdBar';b.setAttribute('role','alert');b.setAttribute('data-nx-stale','1');b.style.cssText='left:50%;right:auto;bottom:auto;top:54px;transform:translateX(-50%);border:2px solid #b45309;background:#fff7e6;max-width:92vw';b.title='الشاشة دي شغالة على نسخة أقدم — فيه نسخة أحدث جاهزة';b.innerHTML='<span>⚠ نسخة أقدم</span><button type="button">حدّث</button>';b.querySelector('button').addEventListener('click',function (e) {e.currentTarget.disabled=true;e.currentTarget.textContent='…';location.reload();});(d.body||d.documentElement).appendChild(b);}

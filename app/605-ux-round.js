@@ -124,7 +124,7 @@
   ['focusin', 'focusout'].forEach(function (k) { d.addEventListener(k, function (e) { if (e.target && e.target.id === 'uxCustPick') setTimeout(soon, 0); }, true); });
   function live() { try { return !navigator.webdriver || localStorage.getItem('nova-ux1212') === 'on'; } catch (e) { return !navigator.webdriver; } }
   function shiftOpen() { var s = J('nova-rx-shift-v1', {}) || {}; var o = +s.openedAt || 0, c = +s.closedAt || 0; return o > 0 && !(c >= o); }
-  function openShiftDlg() { (window.novaShiftOpen ? Promise.resolve() : window.novaLazy.load()).then(function () { if (window.novaShiftOpen) window.novaShiftOpen.openDialog(); }); }
+  function openShiftDlg() { (window.novaShiftOpen && window.__nxSh194 ? Promise.resolve() : window.novaLazy.load()).then(function () { if (window.novaShiftOpen) window.novaShiftOpen.openDialog(); }); }
 
   /* ---------- 2. Messages: 5 seconds (undo messages 20 s), gone when the page changes ---------- */
   function life(n, ms) { if (!n || n.nodeType !== 1 || n.__nx5) return; n.__nx5 = 1; setTimeout(function () { if (n.isConnected) n.remove(); }, ms); }
@@ -1272,7 +1272,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'sh194r1218');
+  d.documentElement.setAttribute('data-nx-build', 'sh195r1218');
 
   /* R103 (Nova): the first load after a deploy may run from the cache (fast open). Never silently — a clear bar with ONE button says this screen is on an older build */
   (function () {
