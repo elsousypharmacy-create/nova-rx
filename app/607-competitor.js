@@ -1476,7 +1476,7 @@
         if (!box) { box = d.createElement('section'); box.id = 'nxDlvLoc'; head.insertAdjacentElement('afterend', box); }
         if (box.__k !== jk) {
           box.__k = jk;
-          box.innerHTML = '<div class="nx-ld-h">' + T('طلبات على الجهاز', 'Orders on this device') + ' — ' + E(((v.querySelector('.dlv-f.on span') || {}).textContent || '')) + (LATE_SPL && LATE_SPL.t + LATE_SPL.o > 0 ? '<span class="nx-ld-late">' + T('متأخر: النهارده ' + LATE_SPL.t + ' · قديم قبل النهارده ' + LATE_SPL.o, 'Late: today ' + LATE_SPL.t + ' · older than today ' + LATE_SPL.o) + '</span>' : '') + '<small class="nx-ld-r">' + (['all', 'open', 'today', 'late'].indexOf(curF) >= 0 ? '<span class="nx-or1">' + T('الترتيب: بيتجهز ← جاهز ← مع الطيار ← اتسلّم ← ملغي', 'Order: preparing → ready → with the driver → delivered → cancelled') + '</span><span class="nx-or2"><span>' + T('الحالات المفتوحة (بيتجهز / جاهز / مع الطيار): اللي عليه تحصيل الأول ثم الأحدث', 'Open stages: money to collect first, then newest') + '</span><span>' + T('اتسلّم: الأحدث تسليمًا الأول', 'Delivered: latest delivery first') + '</span><span>' + T('ملغي: الأحدث الأول', 'Cancelled: newest first') + '</span></span>' : curF === 'delivered' ? '<span class="nx-or1">' + T('الترتيب: الأحدث تسليمًا الأول', 'Order: latest delivery first') + '</span>' : '<span class="nx-or1">' + T('الترتيب: اللي عليه تحصيل الأول ثم الأحدث', 'Order: money to collect first, then newest') + '</span>') + '</small>' + (curF === 'late' ? '<div class="nx-lg" role="note"><b>' + T('متأخر = عدّى 45 دقيقة من إنشاء الطلب. الرقم على الكارت = الزيادة عن الـ45:', 'Late = past 45 minutes since the order was created. The number on a card = the time past the 45:') + '</b><i class="nx-lg1">' + T('أصفر — لحد 105 د من الإنشاء', 'Amber — up to 105 min') + '</i><i class="nx-lg2">' + T('أحمر — بعد 105 د', 'Red — after 105 min') + '</i><i class="nx-lg3">' + T('⚠ أحمر غامق — يوم أو أكتر', '⚠ Deep red — a day or more') + '</i></div>' : '') + '</div>' /* R190 3: the «late» list says exactly what counts as late and what each colour means, in the list itself; R174 7: ONE denominator — the list's own count; the search counter says «N من <the same count>» */ + shown.map(function (j) {
+          box.innerHTML = '<div class="nx-ld-h">' + T('طلبات على الجهاز', 'Orders on this device') + ' — ' + E(((v.querySelector('.dlv-f.on span') || {}).textContent || '')) + (LATE_SPL && LATE_SPL.t + LATE_SPL.o > 0 ? '<span class="nx-ld-late">' + T('متأخر: النهارده ' + LATE_SPL.t + ' · قديم قبل النهارده ' + LATE_SPL.o, 'Late: today ' + LATE_SPL.t + ' · older than today ' + LATE_SPL.o) + '</span>' : '') + '<small class="nx-ld-r">' + (['all', 'open', 'today', 'late'].indexOf(curF) >= 0 ? '<span class="nx-or1">' + T('الترتيب: بيتجهز ← جاهز ← مع الطيار ← اتسلّم ← ملغي', 'Order: preparing → ready → with the driver → delivered → cancelled') + '</span><span class="nx-or2"><span>' + T('الحالات المفتوحة (بيتجهز / جاهز / مع الطيار): اللي عليه تحصيل الأول ثم الأحدث', 'Open stages: money to collect first, then newest') + '</span><span>' + T('اتسلّم: الأحدث تسليمًا الأول', 'Delivered: latest delivery first') + '</span><span>' + T('ملغي: الأحدث الأول', 'Cancelled: newest first') + '</span></span>' : curF === 'delivered' ? '<span class="nx-or1">' + T('الترتيب: الأحدث تسليمًا الأول', 'Order: latest delivery first') + '</span>' : '<span class="nx-or1">' + T('الترتيب: اللي عليه تحصيل الأول ثم الأحدث', 'Order: money to collect first, then newest') + '</span>') + '</small>' + (curF !== 'late' && LATE_SPL && LATE_SPL.t + LATE_SPL.o > 0 ? '<span class="nx-lgk" role="note"><b>' + T('مفتاح التأخير:', 'Late key:') + '</b><i class="nx-lg1">' + T('أصفر لحد 105 د', 'Amber to 105 min') + '</i><i class="nx-lg2">' + T('أحمر بعدها', 'Red after') + '</i><i class="nx-lg3">' + T('⚠ غامق من يوم', '⚠ Deep: a day+') + '</i></span>' : '') /* R191 4: a quiet key on every list that shows late cards (the full sentence stays in «متأخر») */ + (curF === 'late' ? '<div class="nx-lg" role="note"><b>' + T('متأخر = عدّى 45 دقيقة من إنشاء الطلب. الرقم على الكارت = الزيادة عن الـ45:', 'Late = past 45 minutes since the order was created. The number on a card = the time past the 45:') + '</b><i class="nx-lg1">' + T('أصفر — لحد 105 د من الإنشاء', 'Amber — up to 105 min') + '</i><i class="nx-lg2">' + T('أحمر — بعد 105 د', 'Red — after 105 min') + '</i><i class="nx-lg3">' + T('⚠ أحمر غامق — يوم أو أكتر', '⚠ Deep red — a day or more') + '</i></div>' : '') + '</div>' /* R190 3: the «late» list says exactly what counts as late and what each colour means, in the list itself; R174 7: ONE denominator — the list's own count; the search counter says «N من <the same count>» */ + shown.map(function (j) {
             var acts = '';
             if (j.status === 'waiting') acts = '<select class="dlv-sel" data-nx-lsel="' + E(j.id) + '" aria-label="' + T('تعيين طيار', 'Assign driver') + '"><option value="">' + (ds.length ? T('اختار الطيار…', 'Pick a driver…') : T('مفيش طيارين', 'No drivers')) + '</option>' + ds.map(function (x) { return '<option value="' + E(x.id) + '">' + E(x.name) + '</option>'; }).join('') + '</select><button type="button" class="dlv-btn pri" data-nx-lout="' + E(j.id) + '">' + T('طلّع الطلب', 'Send out') + '</button>'; /* R174 3: a READY order has no «start preparing» — that button asked for a step back */
             else if (j.status === 'preparing') acts = '<button type="button" class="dlv-btn pri" data-nx-lrdy="' + E(j.id) + '">' + T('جاهز للطيار', 'Ready for the driver') + '</button>';
@@ -1959,11 +1959,11 @@
       try { var L = ledgerOf(); if (!L) throw new Error('no ledger'); L.collect({ id: 'dlvu-' + e.id, customerId: e.credit.customerId, amount: e.credit.amount, method: 'return' }); }
       catch (er) { say(T('ما قدرناش نرجّع الآجل على العميل — التراجع اتلغى.', 'Could not reverse the customer credit — undo cancelled.'), 'error'); return false; }
     }
-    var ix = v.jobs.indexOf(j); v.jobs[ix] = e.before;
+    var ix = v.jobs.indexOf(j), pdrv = e.kind === 'out' ? String(j.driverId || '') : ''; v.jobs[ix] = e.before; /* R191 6: pdrv = the driver this send-out used; the undo keeps him on the card (assigned, not sent) */
     v.ledger.filter(function (x) { return e.led.indexOf(x.id) >= 0 && x.kind === 'collect' && Number(x.amount) > 0 && !x.undo; }).forEach(function (x) { /* append-only: the custody entry stays, an opposite one is added */
       v.ledger.push({ id: 'LL-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), driverId: x.driverId, driverName: x.driverName, kind: 'collect', amount: -r2(x.amount), method: x.method, by: exec(), ap: '', at: Date.now(), invoiceNo: x.invoiceNo, undo: x.id });
     });
-    ldPut(v); UQ.pop(); uSave(); PIN = null;
+    ldPut(v); UQ.pop(); uSave(); PIN = null; if (pdrv) DRVSEL[j.id] = pdrv;
     dcLog('dlvu', ['تراجع عن عملية توصيل', 'Delivery action undone'], e.before, e.a, apn || '', T('الطلب رجع لحالته قبل العملية', 'The order is back as it was') + (apn && !uOpen(e) ? T(' — بعد مهلة التراجع، باعتماد', ' — after the window, approved') : apn ? T(' — باعتماد جديد', ' — new approval') : ''));
     DC = null; DT = null; say(T('رجّعنا الطلب ' + undoName(e) + ' لحالته قبل ' + (e.kind === 'out' ? 'التطليع' : e.kind === 'collect' ? 'التحصيل' : 'التسليم') + '.', 'Order ' + undoName(e) + ' is back as it was before the ' + (e.kind === 'out' ? 'send-out' : e.kind === 'collect' ? 'collection' : 'delivery') + '.'), 'ok'); sched();
     return true;
@@ -2550,7 +2550,7 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
   }
   function sbBuild() {
     var s = d.createElement('div'); s.id = 'nxDlvSearch'; s.setAttribute('role', 'search');
-    s.innerHTML = '<label for="nxDlvQ" class="nx-sq-l">' + T('بحث', 'Search') + '</label><input id="nxDlvQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" dir="auto" placeholder="' + T('بالاسم أو رقم الطلب أو الموبايل', 'By name, order number or mobile') + '" aria-controls="nxDlvRes"><button type="button" class="dlv-btn nx-sq-x" data-nx-sqx="1" aria-label="' + T('مسح البحث', 'Clear search') + '" style="visibility:hidden" disabled>×</button><span class="nx-sq-n" id="nxDlvRes" role="status" aria-live="polite"></span>';
+    s.innerHTML = '<label for="nxDlvQ" class="nx-sq-l">' + T('بحث', 'Search') + '</label><input id="nxDlvQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" dir="auto" placeholder="' + T('اسم · رقم طلب · موبايل', 'Name · order no. · mobile') + '" aria-controls="nxDlvRes"><button type="button" class="dlv-btn nx-sq-x" data-nx-sqx="1" aria-label="' + T('مسح البحث', 'Clear search') + '" style="visibility:hidden" disabled>×</button><span class="nx-sq-n" id="nxDlvRes" role="status" aria-live="polite"></span>';
     s.querySelector('input').addEventListener('input', function () { SQ = this.value; sbTyped = Date.now(); sbApply(); });
     return s;
   }
@@ -2568,7 +2568,7 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
   }
   function sbApply() {
     var v = $('novaDlvView'); if (!v || v.hidden || !SB) return; var bl = v.classList.contains('nx-dlv-blind'), inp = SB.querySelector('input'), x = SB.querySelector('.nx-sq-x'), cn = SB.querySelector('.nx-sq-n');
-    if (inp.value !== SQ) inp.value = SQ; inp.disabled = false; x.style.visibility = !SQ ? 'hidden' : 'visible'; x.disabled = !SQ; var ph = bl ? T('بالاسم أو رقم الطلب', 'By name or order number') : T('بالاسم أو رقم الطلب أو الموبايل', 'By name, order number or mobile'); if (inp.placeholder !== ph) inp.placeholder = ph;
+    if (inp.value !== SQ) inp.value = SQ; inp.disabled = false; x.style.visibility = !SQ ? 'hidden' : 'visible'; x.disabled = !SQ; var ph = bl ? T('اسم · رقم طلب', 'Name · order no.') : T('اسم · رقم طلب · موبايل', 'Name · order no. · mobile'); if (inp.placeholder !== ph) inp.placeholder = ph;
     var q = nrm(SQ), words = SQ.trim().split(/\s+/).filter(Boolean), cards = [].slice.call(v.querySelectorAll('.dlv-main .dlv-job')), shown = 0, on = !!q; v.classList.toggle('nx-sq-on', bl && on);
     var lockQ = bl && on && words.some(function (t) { var z = nd(t).toLowerCase().replace(/^#/, ''); return !/^[#+]?([a-z]{1,3}-?)?\d+$/i.test(nd(t)) && !(/^[a-z][a-z0-9-]*$/.test(z) && cards.some(function (c) { return codeOf(c).indexOf(z) >= 0; })); }); /* R190 2: a letter code that the page really prints (TEST-AMB) is searchable even while the names are locked; only a real NAME is announced as locked */ /* R171 1: a NAME typed while the details are locked cannot be matched (the names are not in the page) — say so out loud, never count to 0 in silence */
     cards.forEach(function (c) { var hide = on && !lockQ && !cardMatch(c, words, bl); if (c.hidden !== hide) c.hidden = hide; if (!hide) shown++; });
@@ -3357,6 +3357,19 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
   /* R187 7: fixed, announced lateness levels (never relative to the other orders): an order is «late» by the existing 45-minute rule (LATE_MIN);
      overdue < LATE_SEV_MIN (60 min past the rule) = calm amber «متأخر»; overdue >= LATE_SEV_MIN = strong red «متأخر جدًا» look (same word + age) */
   var LATE_SEV_MIN = 60;
+  var TDP = [['left', '24px'], ['right', 'auto'], ['bottom', '24px'], ['top', 'auto'], ['transform', 'none'], ['width', 'max-content'], ['max-width', 'min(420px, calc(100vw - 48px))']];
+  function toastDock(on) { /* R191 7: while this page is open a toast that is not routed to the status strip (an undo toast, a message behind an approval) sits bottom-left — never over the header, the search or the strip; it is released the moment the page closes */
+    var c = $('toastContainer'); if (!c) return; var st = c.style;
+    if (!on || $('novaSaleApproval') || d.querySelector('.modal-backdrop.active')) { if (c.__nxD) { TDP.forEach(function (q) { st.removeProperty(q[0]); }); c.__nxD = 0; } return; }
+    if (!c.firstElementChild) return; c.__nxD = 1; TDP.forEach(function (q) { if (st.getPropertyValue(q[0]) !== q[1] || st.getPropertyPriority(q[0]) !== 'important') st.setProperty(q[0], q[1], 'important'); });
+  }
+  (function toastDockObs() { var c = $('toastContainer'); if (!c) { setTimeout(toastDockObs, 800); return; } new MutationObserver(function () { var v = $('novaDlvView'); toastDock(!!v && !v.hidden); }).observe(c, { childList: true, attributes: true, attributeFilter: ['style'] }); })();
+  function custFit(v) { /* R191 1: the custody amount is ALWAYS whole — 24px for a normal amount, smaller step by step (never below 15px) until it fits the box with room on both sides; it is right-aligned under its caption */
+    var cb = v.querySelector('.dlv-cust b'); if (!cb) return; var bx = cb.parentNode, tx = cb.textContent, fk = tx + '|' + w.innerWidth; if (cb.__ft === fk) return; /* keyed on the text and the window width only: no layout read on an unchanged pass */
+    cb.style.removeProperty('font-size'); var fs = 24, room = bx.clientWidth - 36; cb.style.setProperty('font-size', fs + 'px', 'important');
+    while (fs > 15 && cb.scrollWidth > room) { fs -= 1; cb.style.setProperty('font-size', fs + 'px', 'important'); }
+    cb.__ft = fk;
+  }
   function endMark(v) { /* R190 1: a calm end-of-list line under the last card — «دي كل النتائج — طلب واحد» — so a short list reads as a finished list, never as a broken screen; it sits AFTER the cards, so no card ever moves for it */
     var main = v.querySelector('.dlv-main'), em = $('nxDlvEnd'); if (!main) return; var cards = main.querySelectorAll('.dlv-job:not([hidden])'), n = cards.length, all = main.querySelectorAll('.dlv-job').length;
     if (!n || v.querySelector('.dlv-login')) { if (em) em.remove(); return; }
@@ -3401,7 +3414,7 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     for (var c = 1; c <= cmax; c++) { var rows = cnt.reduce(function (s0, k) { return s0 + Math.ceil(k / c); }, 0), used = rows * (NH + GAP), fit = used <= avail; var sc = fit ? avail - used : 1e6 + used; if (!best || sc < best.v) best = { c: c, v: sc }; }
     v.style.removeProperty('--nx-h'); lists.forEach(function (l) { l.style.setProperty('--nx-c', String(best.c)); var vs = [].filter.call(l.querySelectorAll('.dlv-job'), function (c) { return !c.hidden; }); [].forEach.call(l.querySelectorAll('.dlv-job[data-nx-sp]'), function (c) { c.removeAttribute('data-nx-sp'); c.style.removeProperty('--nx-sp'); }); var rem = vs.length % best.c; if (rem && vs.length > 1) { var lc = vs[vs.length - 1]; lc.setAttribute('data-nx-sp', '1'); lc.style.setProperty('--nx-sp', String(best.c - rem + 1)); } });
   }
-  PASSES.push(DLVP[DLVP.length] = function () { try { var v = $('novaDlvView'); if (!v || v.hidden) return; var bl = K() ? K().blind('drv') : true, rm = refMap(); testOrder(); lateAgePaint(v, bl, rm); endMark(v); lockedFactsPaint(v, bl, rm); tabsZeroPaint(v); lockedGridPaint(v, bl); } catch (e) { /* decoration never breaks the page */ } });
+  PASSES.push(DLVP[DLVP.length] = function () { try { var v = $('novaDlvView'), on191 = !!v && !v.hidden; if (d.documentElement.classList.contains('nx-dlv-open') !== on191) d.documentElement.classList.toggle('nx-dlv-open', on191); toastDock(on191); if (!v || v.hidden) return; var bl = K() ? K().blind('drv') : true, rm = refMap(); testOrder(); lateAgePaint(v, bl, rm); endMark(v); custFit(v); lockedFactsPaint(v, bl, rm); tabsZeroPaint(v); lockedGridPaint(v, bl); } catch (e) { /* decoration never breaks the page */ } });
   function sbT() { var p = $('nxDlvSrv'); return p ? p : null; }
   function atMap() { var m = {}, b0 = null; try { b0 = srvBoard(); } catch (e0) { b0 = null; } ldGet().jobs.forEach(function (j) { m[String(j.invoiceNo)] = j.at || 0; }); ((b0 && b0.jobs) || []).forEach(function (j) { var k = String(j.invoiceNo || j.id); if (!m[k]) m[k] = (j.createdAt || 0) * 1000; }); return m; }
   function infoPaint(v, head, bl) {
@@ -3481,15 +3494,32 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
     + 'html body #nxDlvLoc .nx-ld-h .nx-lg' + Z4 + '{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:8px;font:600 14.5px Cairo,sans-serif;color:#1b2430}'
     + 'html body #nxDlvLoc .nx-ld-h .nx-lg b' + Z4 + '{font:700 14.5px Cairo,sans-serif;color:#1b2430}'
     + 'html body #nxDlvLoc .nx-ld-h .nx-lg i' + Z4 + '{font-style:normal;font-weight:800;padding:2px 12px;border-radius:999px;border:1px solid}'
+    + 'html body #nxDlvLoc .nx-ld-h .nx-lgk' + Z4 + '{display:inline-flex;align-items:center;gap:8px;margin-inline-start:16px;vertical-align:middle;font:600 14px Cairo,sans-serif;color:#1b2430}'
+    + 'html body #nxDlvLoc .nx-ld-h .nx-lgk b' + Z4 + '{font:700 14px Cairo,sans-serif;color:#33404c}'
+    + 'html body #nxDlvLoc .nx-ld-h .nx-lgk i' + Z4 + '{font-style:normal;font-weight:800;font-size:13.5px;padding:1px 10px;border-radius:999px;border:1px solid}'
     + 'html body #nxDlvLoc .nx-ld-h .nx-lg1' + Z4 + '{background:#ffd23f;color:#3a2800;border-color:#a87b00}'
     + 'html body #nxDlvLoc .nx-ld-h .nx-lg2' + Z4 + '{background:#d32f2f;color:#fff;border-color:#9b1c1c}'
     + 'html body #nxDlvLoc .nx-ld-h .nx-lg3' + Z4 + '{background:#5a0909;color:#fff;border-color:#2b0303}'
     /* R190 6: the hero fits its words — a 200px button in a 236px column, not a green slab */
     + '@media (min-width:1500px){' + CQ + '{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 236px!important}}@media (min-width:1101px) and (max-width:1499px){' + CQ + '{grid-template-columns:minmax(0,1fr) 262px 236px!important}}'
     + CQ + ' .dlv-job-acts{justify-content:flex-start!important}'
-    + CQ + ' .dlv-job-acts .dlv-btn.pri{flex:0 0 auto!important;width:200px!important;min-width:176px!important;max-width:100%!important;padding:0 20px!important}'
+    /* R191 2: the hero is calm — a light-green face with dark-green words and a green frame, 160px wide (its words decide the width), 46px tall: still the clearest action on the card, no longer a saturated slab repeated down the list */
+    + CQ + ' .dlv-job-acts .dlv-btn.pri{flex:0 0 auto!important;width:auto!important;min-width:160px!important;max-width:100%!important;height:46px!important;min-height:46px!important;padding:0 14px!important;background:#e4f3ea!important;color:#0a4a22!important;border:2px solid #4fa672!important;box-shadow:none!important;font-weight:800!important;font-size:16px!important}'
+    + CQ + ' .dlv-job-acts .dlv-btn.pri:hover,' + CQ + ' .dlv-job-acts .dlv-btn.pri:focus-visible{background:#d2ebdb!important;border-color:#2f8a56!important}'
+    /* R191 5: a card the search rules out LEAVES the list in the locked state too — the locked card rules (display:flex/grid, higher specificity) had kept all of them on screen under a counter that said «1 من 10» */
+    + V4 + '.nx-dlv-blind .dlv-main .dlv-job[hidden]' + Z4 + Z4 + Z4 + Z4 + '{display:none!important}'
+    /* R191 1: custody amount whole, right-aligned, nowrap */
+    + V4 + ' .dlv-rail>.dlv-cust b' + Z4 + Z4 + '{display:block;width:auto!important;align-self:stretch!important;max-width:100%;white-space:nowrap;text-align:right;direction:ltr;unicode-bidi:isolate;overflow:visible;font-size:24px}'
+    + V4 + ' .dlv-rail>.dlv-cust' + Z4 + Z4 + '{padding-inline:18px;align-items:stretch!important;flex-direction:column!important;flex-wrap:nowrap!important}'
+    + V4 + ' .dlv-rail>.dlv-cust small' + Z4 + Z4 + '{flex:0 0 auto!important;width:auto!important}'
+    /* R191 3: more air between the title / search and the right rail */
+    + V4 + ' .dlv-main' + Z4 + Z4 + '{padding-right:28px!important}'
+    + V4 + ' .dlv-main>.dlv-head' + Z4 + Z4 + '{margin-right:-28px!important;padding-right:28px!important}'
+    + V4 + ' #nxDlvBar' + Z4 + Z4 + '{margin-right:-28px!important;padding-right:28px!important}'
+    /* R191 7: the toast leaves the header / search / strip: it sits bottom-left while this page is open, 14px words */
+    + 'html.nx-dlv-open body #toastContainer .toast' + Z4 + Z4 + '{font-size:14.5px!important;padding:12px 18px!important}'
     /* R190 8: a compact search box; the counter + × follow the typed text (placed by sqPlace) */
-    + 'html body #nxDlvSearch' + Z4 + Z4 + Z4 + '{flex:0 1 580px!important;max-width:580px!important}'
+    + 'html body #nxDlvSearch' + Z4 + Z4 + Z4 + '{flex:0 1 400px!important;max-width:400px!important}'
     + '#nxDlvSearch .nx-sq-m' + Z4 + '{position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;pointer-events:none}'
     /* R190 9: the rail reads like the cards — 16px, airier */
     + RL1 + '{font-size:16px!important;line-height:1.5!important}'
@@ -3502,7 +3532,9 @@ CSSX += '#nxDock[data-mode=t] .nx-dt .nx-adjs{grid-column:1/-1;grid-row:auto}#nx
   var MMK = '', MMEV = null, MMAT = 0, DRVSEL = {}, HLP = null, HLU = 0, HLC = '', PKAT = 0;
   function mmPlace(mb, mm) { /* R190 7: the menu opens BESIDE its «المزيد» button, in the card's middle column (totals and times — nothing there can be pressed), so it never covers the «طلّع الطلب», call, WhatsApp or «المزيد» of this card or of the cards under it; its top follows the card's top */
     var r0 = mb.getBoundingClientRect(), mh = mm.offsetHeight, mwid = 300, gap = 8, c = mb.closest('.dlv-job'), cr = c ? c.getBoundingClientRect() : r0, rtl = w.getComputedStyle(mb).direction === 'rtl';
-    var lf = rtl ? r0.left - gap - mwid : r0.right + gap; if (lf < 8 || lf + mwid > w.innerWidth - 8) lf = Math.min(Math.max(8, lf), w.innerWidth - mwid - 8);
+    var ml = c && (c.querySelector('.nx-ltl') || c.querySelector('.nx-eq')), mr = ml ? ml.getBoundingClientRect() : null; /* R191 7: the menu sits INSIDE the middle column (totals / times): it can never cover a title line, a phone, an item line or a button of the card under it */
+    if (mr && mr.width > 150) { mwid = Math.min(300, Math.round(mr.width)); mm.style.width = mwid + 'px'; } else mm.style.removeProperty('width');
+    var lf = mr && mr.width > 150 ? (rtl ? mr.right - mwid : mr.left) : rtl ? r0.left - gap - mwid : r0.right + gap; if (lf < 8 || lf + mwid > w.innerWidth - 8) lf = Math.min(Math.max(8, lf), w.innerWidth - mwid - 8);
     var tp = Math.max(8, cr.top); if (tp + mh > w.innerHeight - 8) tp = Math.max(8, w.innerHeight - 8 - mh);
     mm.style.top = Math.round(tp) + 'px'; mm.style.left = Math.round(lf) + 'px';
   }
