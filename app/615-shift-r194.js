@@ -359,7 +359,7 @@
   c(V + ' #novaShiftClose .nova-panel-title', 'position:relative');
   c(V + ' #nxShTop', 'position:absolute;left:0;top:3px;display:flex;align-items:center;gap:12px;z-index:3');
   c(V + ' #nxShTop[hidden]', 'display:none');
-  c(V + ' #nxShTop .w', 'font-size:17px;font-weight:800;line-height:1.25;color:#054f31;background:#ecfdf3;border:2px solid #067647;border-radius:10px;padding:5px 12px;max-width:430px;font-variant-numeric:tabular-nums');
+  c(V + ' #nxShTop .w', 'font-size:17px;font-weight:800;line-height:1.25;color:#054f31;background:#ecfdf3;border:2px solid #067647;border-radius:10px;padding:5px 12px;max-width:430px;min-width:262px;box-sizing:border-box;text-align:center;font-variant-numeric:tabular-nums');
   c(V + ' #nxShTop .w.low', 'font-size:16px;color:#7a2e0e;background:#fffaeb;border-color:#b54708');
   c(V + ' #nxShTop .w.crit', 'color:#912018;background:#fef3f2;border-color:#b42318');
   c(V + ' #nxShTop .w[hidden]', 'display:none');
