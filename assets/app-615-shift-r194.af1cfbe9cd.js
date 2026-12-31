@@ -138,6 +138,7 @@ c(B + ' .nova-shift-acts','display:flex!important;margin:0!important;padding:0!i
 c(B + ' #novaShiftPrint','min-height:44px!important;height:56px;width:100%;font-size:15px!important;padding:0 8px');
 c(B + ' #nxShiftUnlock','align-self:stretch;z-index:2;background:#fffaf0;border:1px solid #f5d28a;border-radius:10px;padding:10px 12px!important;display:flex!important;flex-direction:column;justify-content:center;gap:8px;font-size:15px!important');
 c(B + ' #nxShiftUnlock button','min-height:44px!important;font-size:16px!important;align-self:flex-start');
+c(B + ' #nxShiftUnlock [data-prevpend]','font-weight:700;color:#7a4300;line-height:1.5');
 c(B + ' #nxShiftWho','font-size:18px!important;font-weight:800!important;border:0!important;padding:0!important');
 c(B + ' #nxShMeta','display:flex;align-items:center;gap:10px;font-size:15px;color:#344054;overflow:hidden');
 c(B + ' #nxShMeta .m','flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis');
@@ -492,7 +493,7 @@ var ov=d.createElement('div');ov.id='nxShConfirm';ov.className='nx-shd-ov nx-shc
 var kind=diff==null?'':diff < 0?T('عجز','short'):diff >0?T('زيادة','over'):T('مظبوط','match');
 ov.innerHTML='<div class="nx-shd nx-shc" role="dialog" aria-modal="true" aria-labelledby="nxShcT" dir="rtl"><h3 id="nxShcT"></h3>'
 + '<div class="r"><span>' + T('اللي عديته في الدرج','Counted') + '</span><b data-c></b></div>'
-+ (bl?'<div class="blindnote">' + T('تقفيل أعمى: المتوقع والفرق مخفيين لحد اعتماد صاحب / مدير.','Blind close: expected and difference stay hidden until an owner / manager approves.') + '</div>'
++ (bl?'<div class="blindnote">' + T('التفاصيل مستنية اعتماد صاحب / مدير.','The details wait for an owner / manager approval.') + '</div>'
 :'<div class="r"><span>' + T('المتوقع في الدرج','Expected') + '</span><b data-e></b></div><div class="r' + (diff < 0?' bad':diff >0?' over':'') + '"><span>' + T('الفرق','Difference') + '</span><b data-d></b></div>')
 + (need?'<label for="nxShcWhy" class="why">' + T('سبب الفرق — لازم','Reason for the difference — required') + '</label><textarea id="nxShcWhy" rows="3" maxlength="400" autocomplete="off"></textarea><div class="nx-cm" aria-live="polite"></div><div class="e" role="alert" data-e2></div>'
 :(bl?'':'<div class="r rsn"><span>' + T('السبب','Reason') + '</span><b data-r></b></div>'))
@@ -614,11 +615,12 @@ var box=$('novaShiftSummary');if (!box||!rec) return;
 var o=opensFor(rec.id),at=Number((snap&&snap.openedAt)||(o&&o.openedAt)||0),bl=blind();
 var old=$('nxShDone');if (old) old.remove();
 var dn=d.createElement('div');dn.id='nxShDone';dn.setAttribute('data-bl',bl?'1':'0');dn.setAttribute('data-pf',!bl&&rec.needsReason&&!rec.reason?'1':'0');if (!bl) {var oldn=q('.nx-sm-note',box);if (oldn) oldn.remove();}
+if (!bl) markApr(rec);
 var row=function (a,b,cls) {return '<div class="r' + (cls||'') + '"><span>' + a + '</span><b>' + b + '</b></div>';};
 var df=Number(rec.diff)||0,cur=' ' + T('ج.م','EGP');
 dn.innerHTML=row(T('الكاشير','Cashier'),'<i data-w></i>') + (at?row(T('اتفتحت','Opened'),when(at)):'') + row(T('اتقفلت','Closed'),when(rec.at)) + (at?row(T('المدة','Length'),dur(rec.at - at)):'')
 + row(T('المعدود','Counted'),m2(rec.counted) + cur)
-+ (bl?row(T('المتوقع والفرق','Expected and difference'),T('مخفيين لحد الاعتماد','hidden until approval')):row(T('المتوقع','Expected'),m2(rec.expected) + cur) + row(T('الفرق','Difference'),(df >0?'+':df < 0?'−':'') + m2(Math.abs(df)) + cur,df >0?' over':df < 0?' short':''));
++ (bl?row(T('التفاصيل','Details'),T('مستنية اعتماد صاحب / مدير','waiting for an owner / manager approval')):row(T('المتوقع','Expected'),m2(rec.expected) + cur) + row(T('الفرق','Difference'),(df >0?'+':df < 0?'−':'') + m2(Math.abs(df)) + cur,df >0?' over':df < 0?' short':''));
 q('[data-w]',dn).textContent=rec.cashier||(snap&&snap.cashier)||'—';
 var why1=bl?'':String(why0||'').trim()||reasonOf(rec.id),nt1=bl?'':String(note0==null?(rec.note||''):note0).trim();if (why1) {dn.insertAdjacentHTML('beforeend',row(T('السبب','Reason'),'<i data-why></i>',' why'));q('[data-why]',dn).textContent=why1;} if (nt1) {dn.insertAdjacentHTML('beforeend',row(T('ملاحظة','Note'),'<i data-nt></i>',' why'));q('[data-nt]',dn).textContent=nt1;}
 if (!bl) {
@@ -658,7 +660,7 @@ var pa0=$('novaShiftPrintAfter')||$('nxShPrintRep');if (pa0&&pa0.parentNode!==ac
 if (acts) {
 acts.classList.add('nx-shs-acts');
 if (!$('nxShOpenNewS')) {var b2=d.createElement('button');b2.type='button';b2.id='nxShOpenNewS';b2.className='btn btn-primary nx-rep-link';b2.textContent=T('افتح وردية جديدة','Open a new shift');acts.insertBefore(b2,acts.firstChild);}
-if (bl&&!$('nxShSumAp')) {var ba=d.createElement('button');ba.type='button';ba.id='nxShSumAp';ba.className='btn btn-secondary';ba.textContent=T('اعتماد صاحب / مدير — إظهار الفرق','Owner / manager approval — show the difference');ba.addEventListener('click',function () {try {w.__nxK.askOwner(['إجماليات الوردية والكاش المتوقع','Shift totals and expected cash'],0,'shift',true);} catch (e) {}});acts.insertBefore(ba,acts.firstChild);} else if (!bl) {var ba2=$('nxShSumAp');if (ba2) ba2.remove();}
+if (bl&&!$('nxShSumAp')) {var ba=d.createElement('button');ba.type='button';ba.id='nxShSumAp';ba.className='btn btn-secondary';ba.textContent=T('اعتماد صاحب / مدير','Owner / manager approval');ba.addEventListener('click',function () {try {w.__nxK.askOwner(['تفاصيل الوردية','Shift details'],0,'shift',true);} catch (e) {}});acts.insertBefore(ba,acts.firstChild);} else if (!bl) {var ba2=$('nxShSumAp');if (ba2) ba2.remove();}
 if (!$('nxShReopen')) {var b=d.createElement('button');b.type='button';b.id='nxShReopen';b.className='btn btn-secondary';b.textContent=T('إعادة فتح الوردية (Ctrl+Z)','Reopen the shift (Ctrl+Z)');b.addEventListener('click',reopen);acts.insertBefore(b,acts.firstChild);}
 printBtn(acts);
 if (!$('nxShHint')) {var h=d.createElement('div');h.id='nxShHint';box.appendChild(h);}
@@ -849,7 +851,7 @@ var key=main + '|' + why + '|' + nt;if (m.__k!==key) {m.__k=key;m.textContent=''
 return le;
 }
 function tick() {
-unrail();revealWatch();reconcileClose();closedUi();finWatch();sumSync();cardSync();oneOpen();diffRow();printGate();newShiftWatch();if (!undoable()) dropUndoToasts();syncExpected();topTools();placeToast();
+prevNotice();unrail();revealWatch();reconcileClose();closedUi();finWatch();sumSync();cardSync();oneOpen();diffRow();printGate();newShiftWatch();if (!undoable()) dropUndoToasts();syncExpected();topTools();placeToast();
 if (!isOpen()) {var o1=$('nxShMeta');if (o1) o1.remove();var o2=$('nxShInv');if (o2) o2.remove();return;}
 var body=$('novaShiftOpenBody');if (!body) return;
 syncMode();growNote();
@@ -1225,7 +1227,7 @@ L.push({sid:sid(),old:lk.v,neu:null,reason:a.why,by:a.by,unv:a.unv,at:at,cashier
 try {localStorage.removeItem(CLK);} catch (e) {}
 alog('recount',{r:T('إعادة عدّ الدرج — المعدود القديم ' + m2(lk.v) + ' ج.م (الجديد بيتدخل أعمى) — السبب: ' + a.why,'Drawer recount — old count ' + m2(lk.v)),a:lk.v,by:whoName()||a.by,ap:a.by,unv:a.unv,why:a.why});
 lockHold=Date.now() + 2500;putCount('',1);try {if (w.__nxK&&w.__nxK.lock) w.__nxK.lock('shift');} catch (e) {} lastBl=true;
-toast(T('اتسجلت إعادة العدّ (المعتمد: ' + a.by + '). المتوقع والفرق اتخبّوا — اكتب المعدود الجديد.','Recount recorded. Expected and difference are hidden — type the new count.'),{ms:12000});
+toast(T('اتسجلت إعادة العدّ (المعتمد: ' + a.by + '). التفاصيل مستنية الاعتماد — اكتب المعدود الجديد.','Recount recorded. The details wait for the approval — type the new count.'),{ms:12000});
 tick();var c1=$('novaShiftCount');if (c1) c1.focus({preventScroll:true});
 });
 }
@@ -1237,6 +1239,21 @@ b.classList.toggle('nx-notready',!!why);b.disabled=!!why;b.removeAttribute('aria
 if (!why) {if (sp) sp.remove();return;}
 if (!sp) {sp=d.createElement('span');sp.id='nxShPrW';sp.setAttribute('role','status');} if (b.nextSibling!==sp) b.after(sp);if (sp.textContent!==why) sp.textContent=why;
 if (sp.__wk!==why) {sp.__wk=why;setTimeout(function () {var e=$('nxShPrW');try {if (e) e.scrollIntoView({block:'nearest'});} catch (x) {}},750);}
+}
+var APD='nova-rx-shift-apd-v1';
+function markApr(only) {
+var cl=only?[only]:closings();if (!cl.length) return;var sv=J(APD,[]);if (!Array.isArray(sv)) sv=[];var add=false;
+cl.forEach(function (r) {if (r&&r.id!=null&&sv.indexOf(String(r.id)) < 0) {sv.push(String(r.id));add=true;}});
+if (add) S(APD,sv.slice(-400));
+}
+w.addEventListener('nx-scope-approved',function (e) {var sc=e&&e.detail&&e.detail.scope;if (sc==='shift'||sc==='reports') markApr();});
+function pendPrev() {var sv=J(APD,[]);if (!Array.isArray(sv)) sv=[];return closings().filter(function (r) {return r&&r.id!=null&&sv.indexOf(String(r.id)) < 0;});}
+function prevNotice() {
+var su=$('nxShiftUnlock'),el=su&&su.querySelector('[data-prevpend]'),p=isOpen()&&blind()&&su?pendPrev():[];
+if (!p.length) {if (el) el.remove();return;}
+var t=p.length===1?T('تقفيل وردية ' + (p[0].cashier||'سابقة') + ' مستني اعتماد صاحب / مدير.','The previous closing waits for an owner / manager approval.'):T('فيه ' + p.length + ' تقفيلات سابقة مستنية اعتماد صاحب / مدير.',p.length + ' earlier closings wait for an owner / manager approval.');
+if (!el) {el=d.createElement('div');el.setAttribute('data-prevpend','');el.setAttribute('role','status');su.insertBefore(el,su.firstChild);}
+if (el.textContent!==t) el.textContent=t;
 }
 function pendFin() {var cl=closings(),i=cl.length - 1;return i >=0&&cl[i]&&cl[i].needsReason&&!cl[i].reason?cl[i]:null;}
 function finish(rec,text,ap) {
@@ -1296,7 +1313,7 @@ return {rows:o,approver:ap};
 };
 function printRep(t) {
 if (blind()) {
-try {w.__nxK.askOwner(['إجماليات الوردية والكاش المتوقع','Shift totals and expected cash'],0,'shift',true).then(function (okA) {if (okA) setTimeout(function () {printRep(t);},400);});} catch (e) {toast(T('التقرير بيتطبع بعد اعتماد صاحب / مدير.','The report prints after an approval.'),{kind:'err'});}
+try {w.__nxK.askOwner(['تفاصيل الوردية','Shift details'],0,'shift',true).then(function (okA) {if (okA) setTimeout(function () {printRep(t);},400);});} catch (e) {toast(T('التقرير بيتطبع بعد اعتماد صاحب / مدير.','The report prints after an approval.'),{kind:'err'});}
 return;
 }
 var rec=pendFin();if (rec) {toast(blind()?T('التقرير بيتطبع بعد اعتماد صاحب / مدير.','The report prints after an owner / manager approval.'):T('اكتب سبب الفرق الأول — التقرير بيتطبع بعد ما التقفيل يكتمل.','Write the reason first.'),{kind:'err',ms:7000});if (!blind()) finDlg(rec);return;}

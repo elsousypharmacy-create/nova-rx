@@ -1122,6 +1122,8 @@
     const acct = getAcct();
     const provider = getProvider();
     if (!acct) return;
+    /* R220 3: with the shift closed the refusal comes at the «+ إضافة مصروف» press itself — no dialog opens, nothing is recorded */
+    { const shut = drawerShut(); if (shut) { state.flash = { kind: 'err', text: shut }; renderSection(); return; } }
     const user = (provider && typeof provider.currentUser === 'function' ? provider.currentUser() : null) || (provider && typeof provider.deviceOwner === 'function' ? provider.deviceOwner() : null);
     if (!user || !user.id) {
       state.flash = { kind: 'err', text: ERR_LABELS['missing-user']() };
@@ -1392,7 +1394,7 @@
       expCashSet(expense.id, cashId);
       state.flash = null;
       /* R216: an approved / paid expense is NEVER taken back by Ctrl+Z or an undo toast, from any screen — only by the approved + reasoned «إلغاء المصروف» */
-      /* R216: no undo toast for an approved expense */ const U = accUndo(); if (U) {
+      /* R216: no undo toast for an approved expense */ const U = accUndo(); /* R220 2: a drawer expense paid through the shift screen (noUndo) is logged ONCE by that screen (amount, reason, approver, time) — no second «expaypay» line for the same payment */ if (U && !(opts && opts.noUndo)) {
         U.log(fresh ? 'expadd' : 'expaypay', { item: (fresh ? t('مصروف من الدرج: ', 'Drawer expense: ') : t('صرف مصروف معتمد: ', 'Approved expense paid: ')) + catText + ' (' + expense.document + ')', amount: expense.amount });
       }
       state.flash = { kind: 'ok', text: t('اتصرف المصروف واتخصم من الدرج.', 'Expense paid and deducted from cash drawer.') };

@@ -1047,6 +1047,7 @@ function openAddExpenseDialog() {
 const acct=getAcct();
 const provider=getProvider();
 if (!acct) return;
+{const shut=drawerShut();if (shut) {state.flash={kind:'err',text:shut};renderSection();return;}}
 const user=(provider&&typeof provider.currentUser==='function'?provider.currentUser():null)||(provider&&typeof provider.deviceOwner==='function'?provider.deviceOwner():null);
 if (!user||!user.id) {
 state.flash={kind:'err',text:ERR_LABELS['missing-user']()};
@@ -1304,7 +1305,7 @@ provider.cashOut(expense.amount,t('مصروف: ','Expense: ') + catText + ' (' +
 const cashId=cashLast(),fresh=!!(opts&&opts.fresh);
 expCashSet(expense.id,cashId);
 state.flash=null;
-const U=accUndo();if (U) {
+const U=accUndo();if (U&&!(opts&&opts.noUndo)) {
 U.log(fresh?'expadd':'expaypay',{item:(fresh?t('مصروف من الدرج: ','Drawer expense: '):t('صرف مصروف معتمد: ','Approved expense paid: ')) + catText + ' (' + expense.document + ')',amount:expense.amount});
 }
 state.flash={kind:'ok',text:t('اتصرف المصروف واتخصم من الدرج.','Expense paid and deducted from cash drawer.')};

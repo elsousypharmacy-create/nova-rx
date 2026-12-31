@@ -162,9 +162,9 @@ if (PHONE) await clipCheck(3, 'accounts › expenses with the refusal message sh
 /* adding a quick (<=200) drawer expense from accounts while the shift is closed */
 await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().scrollIntoViewIfNeeded(); await sleep(300);
 await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().click(); await sleep(800);
-await page.locator('#nsaExpAmt').fill('50'); await page.locator('#nsaExpDoc').fill('مياه'); await sleep(300); await page.locator('#nsaExpGo').click(); await sleep(1300);
-const dlgTxt = await ev(`const d=document.querySelector('#nsaExpAmt'); const f=d&&d.closest('form'); const e=f&&f.closest('.nsa-dialog, [role=dialog], dialog')||f; return e? ((e.querySelector('.nsa-dialog-err')||{}).innerText||'')+' || '+e.innerText.replace(/\\s+/g,' ').slice(0,200) : 'no dialog'`);
-K(2, 'a new quick expense (50) from accounts while the shift is closed is refused in its dialog: «الوردية مقفولة»', /الوردية مقفولة/.test(dlgTxt), dlgTxt.slice(0, 300));
+await sleep(500); /* R220 3: the refusal now comes at the button press itself (no dialog opens) — the R219 dialog-save step is superseded */
+const dlgTxt = await ev(`const s=document.getElementById('novaExpensesSection'); return s? s.innerText.replace(/\\s+/g,' ') : ''`);
+K(2, 'a new quick expense (50) from accounts while the shift is closed is refused: «الوردية مقفولة» (R220: at the button, no dialog)', /الوردية مقفولة/.test(dlgTxt), dlgTxt.slice(0, 300));
 K(2, 'no approval window for it, and nothing recorded (expenses / drawer lines / activity log unchanged)', !(await approvalUp()) && (await expCount()) === before.exp && (await cashOuts()) === before.cash && (await actLen()) === before.act, { ap: await approvalUp(), exp: await expCount(), cash: await cashOuts(), act: await actLen() });
 await shot('2-add-refused');
 if (PHONE) await clipCheck(3, 'accounts › the refused add-expense dialog: nothing clipped');
