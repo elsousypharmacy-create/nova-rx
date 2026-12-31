@@ -25,10 +25,11 @@
   function c(sel, body) { css.push(sel.split(',').map(function (x) { if (x.indexOf('#a#a#a') >= 0) return x; var m = /(::[a-z-]+)$/.exec(x); return m ? x.slice(0, m.index) + U + m[1] : x + U; }).join(',') + '{' + body + '}'); }
   var RP = 'html body[data-active-page=reports] #novaPageView.nx-frame', CP = 'html body[data-active-page=customers] #novaPageView.nx-frame', IP = 'html body[data-active-page=invoices] #novaPageView.nx-frame';
   /* 2. one centred column (the same on every accounts screen; at 1366 the column is the whole width so nothing changes there) */
-  [RP, CP, IP].forEach(function (P) {
+  /* R219 3: this column (rail 280px on the side) is the DESKTOP frame (app/520 draws it at >=801px only) — on a phone the page keeps its own stacked layout, nothing is squeezed to 82px */
+  cm('(min-width:801px)', function () { [RP, CP, IP].forEach(function (P) {
     c(P, 'padding-left:max(14px,calc((100vw - 280px - 1240px)/2))!important;padding-right:calc(280px + max(14px,calc((100vw - 280px - 1240px)/2)))!important');
     c(P.replace('html body', 'html:not([dir=rtl]) body'), 'padding-right:max(14px,calc((100vw - 280px - 1240px)/2))!important;padding-left:calc(280px + max(14px,calc((100vw - 280px - 1240px)/2)))!important');
-  });
+  }); });
   /* 1. the title row of the accounts + quiet secondary actions */
   c('#nxAcctBar' + U, 'display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin:0 0 6px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important');
   c('#nxAcctBar .nx-acct-title' + U, 'margin:0;flex:none;font:800 28px/1.2 Cairo,sans-serif;color:var(--nx-text-main,#16202b)');
@@ -624,8 +625,10 @@
 
   /* 9: a short screen ends on a bar (not on dead white): on every accounts screen the last thing is one closing bar, at the bottom of the window when the content is short */
   c('#nxEnd', 'box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:16px 0 0!important;padding:0 18px;border:1px solid #d5dde5;border-radius:12px;background:#f4f6f9;color:#34404c;font:600 14px/1.4 Cairo,sans-serif');
-  c('#nxEnd.nx-end-fixed', 'position:absolute;margin:0!important;left:max(14px,calc((100vw - 280px - 1240px)/2));right:calc(280px + max(14px,calc((100vw - 280px - 1240px)/2)))');
-  c('html:not([dir=rtl]) body #nxEnd.nx-end-fixed', 'right:max(14px,calc((100vw - 280px - 1240px)/2));left:calc(280px + max(14px,calc((100vw - 280px - 1240px)/2)))');
+  cm('(min-width:801px)', function () {
+    c('#nxEnd.nx-end-fixed', 'position:absolute;margin:0!important;left:max(14px,calc((100vw - 280px - 1240px)/2));right:calc(280px + max(14px,calc((100vw - 280px - 1240px)/2)))');
+    c('html:not([dir=rtl]) body #nxEnd.nx-end-fixed', 'right:max(14px,calc((100vw - 280px - 1240px)/2));left:calc(280px + max(14px,calc((100vw - 280px - 1240px)/2)))');
+  });
   c('#nxEnd b', 'font-weight:800;color:#16202b');
   c(RP + ' .nx-rail .nx-acts>.nx-act', 'font-size:14px!important');
   c(RP + '>#nxEnd,' + CP + '>#nxEnd,' + IP + '>#nxEnd', 'display:flex!important;order:99!important');
@@ -831,10 +834,12 @@
   cx(RF + ' .rep-secs .nx-item:not(.active):hover', 'background:#f1f4f7!important;box-shadow:none!important;border-color:transparent!important');
   cx(RF + ' .rep-secs .nx-item.active', 'background:#dfe9f2!important');
   /* ONE closing bar at the foot: the approval chip on one side, the build stamp next to it, the screen note on the other — same baseline, readable type */
+  cm('(min-width:801px)', function () { /* R219 3: this fixed foot bar is the DESKTOP layout */
   cx('html body #novaPageView>#nxEnd', 'position:fixed!important;top:auto!important;bottom:8px!important;left:10px!important;right:290px!important;height:54px!important;min-height:54px!important;margin:0!important;justify-content:flex-start!important;gap:28px!important;padding:0 18px!important;z-index:6!important;display:flex!important;box-sizing:border-box');
   c(AP.map(function (x) { return x + ' #nxScopeChip' + X50; }).join(','), 'bottom:12px!important;left:18px!important;min-height:34px!important;max-height:46px!important;border:0!important;background:transparent!important;border-radius:0!important;padding:1px 6px 1px 6px!important;font-size:14px!important;z-index:7');
   c(AP.map(function (x) { return x + ' #nxBuild' + X50; }).join(','), 'bottom:26px!important;right:auto!important;transform:none!important;font:700 14px/1.3 Cairo,sans-serif!important;color:#34404c!important;padding:0 6px!important;background:transparent!important;border:0!important;z-index:7');
   cx('html body #novaPageView>#nxEnd span|html body #novaPageView>#nxEnd b', 'font-size:14px!important');
+  });
   /* money: one scale for the type, cards hug their own content (never stretched to the tallest neighbour), the two buttons share one name pattern and one width */
   cx(RP + ' #novaRepMoney', 'align-items:start!important');
   cx(RP + ' #novaRepMoney>.rep-mc>small', 'font-size:15px!important;font-weight:700!important;color:#26323e!important;line-height:1.3!important');
@@ -947,6 +952,7 @@
   cx(RP + ' .nsa-hero .nsa-sup-q', 'width:100%!important;max-width:none!important');
   /* the rail is as tall as its content (no dead strip under it); the divider line is drawn by the page */
   cx(RF, 'bottom:auto!important;height:auto!important;max-height:calc(100vh - 48px)!important;border-inline-start:0!important;border-left:0!important');
+  cm('(max-width:800px)', function () { c('html body #novaPageView.nx-frame::after', 'display:none!important'); }); /* R219 3: the desktop divider line is not drawn on a phone */
   c('html body #novaPageView.nx-frame::after', 'content:"";position:fixed;top:48px;bottom:0;inset-inline-start:var(--nx-rw,280px);width:1px;background:#e2e6ec;pointer-events:none;z-index:1');
   /* ===== R148 ===== */
   cx('html body #novaPageView #novaExpensesSection[data-nx-grown]', 'flex-direction:column!important;flex-wrap:nowrap!important');
@@ -1444,6 +1450,7 @@
     var now = new Date(), hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
     var html = '<span>' + T('حسابات هذا الجهاز فقط', 'Accounts of this device only') + ' · <b>' + E(secName()) + '</b></span><span>' + T('آخر عرض ', 'Last shown ') + hm + '</span>';
     if (b.getAttribute('data-k') !== html) { b.setAttribute('data-k', html); b.innerHTML = html; }
+    if (innerWidth <= 800) { b.classList.remove('nx-end-fixed'); v.classList.remove('nx-vfix'); var mp = $('#nxMore'); if (mp) mp.hidden = true; return; } /* R219 3: the desktop fit passes (pinned foot bar, rail fill, gap spreading) do not run on a phone — the page just scrolls */
     var qs = v.clientHeight + ':' + p + (v.getAttribute('data-rsec') || '') + ':' + [].map.call(v.children, function (k) { return k.offsetHeight; }).join(',');
     if (v.__nxQs === qs && b.parentNode === v && rl0 && rl0.__nxRf) return; /* nothing moved since the last measure: no clearing, no layout churn */
     (v.__nxSp || []).forEach(function (k) { k.style.removeProperty('margin-top'); k.style.removeProperty('min-height'); k.removeAttribute('data-nx-first'); k.removeAttribute('data-nx-grown'); k.removeAttribute('data-nx-gd'); k.removeAttribute('data-nx-sp'); k.removeAttribute('data-nx-st'); k.removeAttribute('data-nx-gk'); k.removeAttribute('data-nx-gd2'); }); v.__nxSp = []; var fl0 = $('#nxFill', v); if (fl0) fl0.hidden = true;
@@ -2061,6 +2068,40 @@
   /* R150: the suppliers screen needs purchase-intel.js to tell test invoices apart; it was fetched on the FIRST visit and the section was drawn twice (the slowest first switch). Load it once, early and idle, so the first visit draws once */
   try { if (!w.NovaPurchaseIntel && !d.querySelector('script[src="/purchase-intel.js"]')) { var ldI = function () { if (w.NovaPurchaseIntel || d.querySelector('script[src="/purchase-intel.js"]')) return; var sc = d.createElement('script'); sc.src = '/purchase-intel.js'; sc.async = true; d.head.appendChild(sc); }; if (w.requestIdleCallback) w.requestIdleCallback(ldI, { timeout: 1500 }); else setTimeout(ldI, 800); } } catch (e) { /* the screen loads it itself */ }
   setInterval(function () { var p = pg(); if (p === 'reports' || p === 'customers' || p === 'invoices') undoBtn(); }, 700);
+  /* R219 3: the accounts / customers / invoices pages on a PHONE (<=800px): one column inside the screen — the page scrolls up/down (never sideways), the title row wraps, the footer line flows under the content */
+  cm('(max-width:800px)', function () {
+    [RP, CP, IP].forEach(function (P) { c(P, 'overflow-x:hidden!important;overflow-y:auto!important;padding:10px 12px 150px!important;max-width:100vw!important;box-sizing:border-box'); });
+    c('#nxAcctBar', 'flex-wrap:wrap!important;gap:6px 8px!important;max-width:100%');
+    c('#nxAcctBar .nx-acct-title', 'font-size:24px!important');
+    c('#nxAcctBar .nx-acct-title small', 'margin-inline-start:8px!important;padding-inline-start:8px!important;font-size:14px!important');
+    c('#nxAcctBar .nx-ab-bk', 'order:5;flex:1 1 100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important');
+    c('html body #novaPageView>#nxEnd', 'position:static!important;inset:auto!important;width:auto!important;height:auto!important;flex-wrap:wrap;margin:12px 0 0!important;padding:8px 12px!important;min-height:44px;max-width:100%;box-sizing:border-box');
+    c('#nxMore', 'display:none!important');
+    cx(RP + ' #novaExpensesSection .nsa-toolbar .nsa-filters', 'flex-wrap:wrap!important;flex:1 1 100%!important;width:100%!important;max-width:100%!important;gap:4px!important');
+    cx(RP + ' #novaExpensesSection .nsa-toolbar .nsa-filter-btn', 'flex:1 1 auto!important;min-width:0!important;padding:0 10px!important;white-space:normal!important');
+    cx('html body #novaPageView.nx-frame.nx-rep .rep-share', 'position:static!important;inset:auto!important;margin:6px 0 0!important');
+    cx('html body #novaPageView.nx-frame .nx-cats', 'grid-template-columns:repeat(2,minmax(0,1fr))!important');
+    c('.nsa-filters', 'flex-wrap:wrap!important;max-width:100%');
+    c('.nx-hs', 'flex-wrap:wrap!important;height:auto!important;min-height:48px;gap:8px 12px!important;max-width:100%');
+    c('.nx-hs .nova-search-wrap,.nx-hs .nx-hs-find', 'flex:1 1 100%!important;max-width:100%!important;min-width:0!important');
+    c('.nx-hs>h1,.nx-hs>h2,.nx-hs>div>h1', 'min-width:0!important;white-space:normal!important');
+    c('.nx-hs>div:first-child', 'min-width:0!important');
+    /* a wide table is NEVER a sideways scroll on a phone: every row becomes a card (the head row is hidden — each card names its own cells) */
+    c('#novaExpensesSection .nsa-table-wrap,#novaSupplierAccountsSection .nsa-table-wrap', 'overflow-x:hidden!important;max-width:100%');
+    c('#novaExpensesSection .nsa-table-wrap table,#novaExpensesSection .nsa-table-wrap tbody,#novaSupplierAccountsSection .nsa-table-wrap table,#novaSupplierAccountsSection .nsa-table-wrap tbody', 'display:block!important;width:100%!important;min-width:0!important;max-width:100%!important');
+    c('#novaExpensesSection .nsa-table-wrap thead,#novaSupplierAccountsSection .nsa-table-wrap thead', 'display:none!important');
+    c('#novaExpensesSection .nsa-table-wrap tr,#novaSupplierAccountsSection .nsa-table-wrap tr', 'display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-bottom:1px solid #e2e6ec;width:100%!important;height:auto!important;min-height:0!important;grid-auto-rows:auto!important;box-sizing:border-box');
+    c('#novaExpensesSection .nsa-table-wrap td,#novaSupplierAccountsSection .nsa-table-wrap td', 'display:block!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;white-space:normal!important;grid-column:1/-1');
+    c('#novaExpensesSection .nsa-table-wrap td .nsa-1l,#novaSupplierAccountsSection .nsa-table-wrap td .nsa-1l', 'white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%');
+    c('#novaExpensesSection .nsa-table-wrap td:nth-child(1)', 'grid-column:1;grid-row:1');
+    c('#novaExpensesSection .nsa-table-wrap td:nth-child(4)', 'grid-column:2;grid-row:1;text-align:end');
+    c('#novaExpensesSection .nsa-table-wrap td:nth-child(2)', 'grid-column:1;grid-row:2');
+    c('#novaExpensesSection .nsa-table-wrap td:nth-child(5)', 'grid-column:2;grid-row:2;text-align:end');
+    c('#novaExpensesSection .nsa-table-wrap td:nth-child(3)', 'grid-column:1/-1;grid-row:3');
+    c('#novaExpensesSection .nsa-table-wrap td:nth-child(6)', 'grid-column:1/-1;grid-row:4');
+    c('#novaExpensesSection .nsa-table-wrap .nsa-actions,#novaSupplierAccountsSection .nsa-table-wrap .nsa-actions', 'flex-wrap:wrap!important;gap:6px!important;max-width:100%');
+    c(AP.map(function (x) { return x + ' #nxScopeChip' + X50; }).join(','), 'bottom:66px!important;left:8px!important;right:8px!important;width:auto!important;max-width:calc(100vw - 16px)!important;flex-wrap:wrap!important;gap:4px 10px!important;justify-content:flex-start!important;box-sizing:border-box');
+  });
   /* R218 3: an accounts undo (toast + Ctrl+Z) lives in ITS screen and inside the approval session it was made in — leaving the screen hides the toast, the end of the approval drops the undo list */
   function accCtx() { var ap = d.body.dataset.activePage || '', K = w.__nxK; return /^(customers|reports)$/.test(ap) && d.body.dataset.novaView !== 'shift' && !(K && K.blind && K.blind(ap)); }
   w.__nxAccCtx = accCtx;

@@ -1179,6 +1179,7 @@
           const doc = dlg.querySelector('#nsaExpDoc').value.trim();
           const note = dlg.querySelector('#nsaExpNote').value.trim();
           if (quickMax && amt <= quickMax) {
+            const shut = drawerShut(); if (shut) { showDialogErr(dlg, shut); return; } /* R219 2: refused BEFORE anything is recorded */
             // one step: record + approve (same person, logged) + pay from the drawer
             let id = '';
             try {
@@ -1363,10 +1364,13 @@
     });
   }
 
+  /* R219 2: a DRAWER expense needs an open shift — with the shift closed it is refused up front with a clear message (no approval, nothing recorded, nobody credited with it) */
+  function drawerShut() { try { const SR = window.novaShiftReady && window.novaShiftReady(); return SR && !SR.ok ? (SR.open ? t('مفيش وردية مفتوحة باسم كاشير حقيقي — افتح الوردية الأول وبعدين اصرف من الدرج.', 'No open shift under a real cashier — open the shift first.') : t('الوردية مقفولة — مصروف الدرج مش بيتصرف غير في وردية مفتوحة. افتح وردية الأول.', 'The shift is closed — a drawer expense is only paid in an open shift. Open a shift first.')) : ''; } catch (e) { return ''; } }
   function handlePayExpense(expense, opts) {
     const acct = getAcct();
     const provider = getProvider();
     if (!acct) return;
+    { const shut = drawerShut(); if (shut) { state.flash = { kind: 'err', text: shut }; renderSection(); return; } }
     // AUDIT-03 review: pay only when the drawer can be debited; report a partial failure honestly
     if (!provider || typeof provider.cashOut !== 'function') {
       state.flash = { kind: 'err', text: t('مش قادر أخصم من الدرج دلوقتي.', 'Cannot deduct from the cash drawer right now.') };
@@ -1909,6 +1913,7 @@
       const cat = CATEGORIES.indexOf(category) >= 0 ? category : 'other';
       const doc = String(reason || '').trim() || CAT_LABELS[cat]();
       const quickMax = typeof acct.addQuickExpense === 'function' ? acct.QUICK_MAX || 200 : 0;
+      { const shut = drawerShut(); if (shut && quickMax && amt <= quickMax) return { ok: false, error: shut }; }
       try {
         if (quickMax && amt <= quickMax) {
           const id = acct.addQuickExpense({ id: genId('exp'), amount: amt, category: cat, document: doc, createdBy: String(user.id), note: '' });

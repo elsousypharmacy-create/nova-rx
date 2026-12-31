@@ -53,6 +53,7 @@ paint();run();placeToast();[60,250,700].forEach(function (ms) {setTimeout(placeT
 }
 function healBar() {
 var b=$('nxEnd');if (!b||!b.getClientRects().length) return;guardBar();
+if (w.innerWidth <=800) {var ps=b.style;if (ps.position||ps.left||ps.right) {ps.removeProperty('position');ps.removeProperty('left');ps.removeProperty('right');ps.removeProperty('width');} return;}
 var want=[10,Math.round(w.innerWidth - 290)],r=b.getBoundingClientRect();
 if (Math.abs(r.left - want[0]) <=1&&Math.abs(r.right - want[1]) <=1) return;
 var st=b.style;st.setProperty('position','fixed','important');st.setProperty('left','10px','important');st.setProperty('right','290px','important');st.setProperty('width','auto','important');st.setProperty('box-sizing','border-box','important');
@@ -407,6 +408,27 @@ c(V + Y + ' #nxShTop .nx-lk','min-height:46px!important;height:46px!important;mi
 c('#nxShDone .r.why b','white-space:normal;text-align:end');
 c('.nx-shd .nso-carry','min-height:22px;font-size:14px;font-weight:700;color:#175cd3;margin:2px 0 4px');
 c('.nx-shd .nso-amt.nx-carried','background:#eff8ff');
+var ph='';
+function pc(sel,rule) {ph +=sel + '{' + rule + '}';}
+pc(B,'display:flex!important;flex-direction:column!important;grid-template-rows:none!important;gap:10px!important;align-items:stretch!important;height:auto!important;max-width:100%');
+pc(B + '>*','width:auto!important;max-width:100%!important;min-width:0!important;height:auto!important;justify-self:auto!important;margin-inline:0!important;box-sizing:border-box!important;position:static!important');
+pc(B + ' #novaShiftFloat,' + B + ' #nxFloatFix,' + B + ' #novaShiftCount,' + B + ' #novaShiftDenomBtn,' + B + ' #novaShiftDo,' + B + ' .nova-shift-acts,' + B + ' #novaShiftNote,' + B + ' #nxShQuick','width:100%!important');
+pc(B + ' #novaShiftFloat,' + B + ' #novaShiftCount','min-height:48px!important;height:48px!important');
+pc(B + ' #nxFloatFix,' + B + ' #novaShiftDenomBtn','white-space:normal!important;line-height:1.2!important;min-height:44px!important;height:auto!important;padding:6px 10px!important');
+pc(B + ' #novaShiftDo','white-space:normal!important;line-height:1.25!important;min-height:56px!important;height:auto!important;padding:8px 12px!important;font-size:18px!important');
+pc(B + ' .nova-shift-acts','height:auto!important');
+pc(B + ' #novaShiftNote','height:59px!important;min-height:59px!important');
+pc(B + ' [data-shift-row],' + B + ' [data-shift-sale],' + B + ' #novaShiftExpected','height:auto!important;min-height:32px!important;flex-wrap:wrap');
+pc(BB + ' [data-shift-sale],' + BB + ' [data-shift-row],' + BB + ' #novaShiftExpected,' + BB + ' #novaShiftDiff,' + BB + ' #novaShiftNoteErr','display:none!important');
+pc(B + ' #nxShQuick','display:flex!important;flex-wrap:wrap!important;margin:0!important');
+pc(B + ' #nxShQuick .nx-qc','flex:1 1 56px!important;min-width:56px!important;white-space:nowrap!important');
+pc(B + ' #nxShQuick .nx-qc.z','flex:1 1 100%!important;margin-inline-start:0!important');
+pc(B + ' #novaShiftCountErr,' + B + ' #novaShiftNoteErr,' + B + ' #novaShiftMsg,' + B + ' #novaShiftDiff','height:auto!important;min-height:0!important;overflow:visible!important');
+pc(B + ' #nxShTabs','display:flex!important;flex-wrap:wrap!important;gap:8px!important');
+pc(B + ' #nxShTabs .nx-tab','flex:1 1 120px!important;width:auto!important;min-width:0!important');
+pc(B + ' #nxShNoteHelp,' + B + ' #nxShNoteMore','width:auto!important;max-width:100%!important;margin:0!important');
+pc('html body #novaPageView>#nxEnd' + Y,'position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;height:auto!important;min-height:44px!important;margin:12px 0 0!important;flex-wrap:wrap!important');
+css +='@media(max-width:800px){' + ph + '}';
 var stl=d.createElement('style');stl.id='nxSh194Css';stl.textContent=css;d.head.appendChild(stl);
 function rememberApprover() {}
 try {localStorage.removeItem(APR);} catch (e) {}
@@ -591,7 +613,7 @@ function summary(rec,snap,why0,note0) {
 var box=$('novaShiftSummary');if (!box||!rec) return;
 var o=opensFor(rec.id),at=Number((snap&&snap.openedAt)||(o&&o.openedAt)||0),bl=blind();
 var old=$('nxShDone');if (old) old.remove();
-var dn=d.createElement('div');dn.id='nxShDone';dn.setAttribute('data-bl',bl?'1':'0');dn.setAttribute('data-pf',rec.needsReason&&!rec.reason?'1':'0');if (!bl) {var oldn=q('.nx-sm-note',box);if (oldn) oldn.remove();}
+var dn=d.createElement('div');dn.id='nxShDone';dn.setAttribute('data-bl',bl?'1':'0');dn.setAttribute('data-pf',!bl&&rec.needsReason&&!rec.reason?'1':'0');if (!bl) {var oldn=q('.nx-sm-note',box);if (oldn) oldn.remove();}
 var row=function (a,b,cls) {return '<div class="r' + (cls||'') + '"><span>' + a + '</span><b>' + b + '</b></div>';};
 var df=Number(rec.diff)||0,cur=' ' + T('ج.م','EGP');
 dn.innerHTML=row(T('الكاشير','Cashier'),'<i data-w></i>') + (at?row(T('اتفتحت','Opened'),when(at)):'') + row(T('اتقفلت','Closed'),when(rec.at)) + (at?row(T('المدة','Length'),dur(rec.at - at)):'')
@@ -607,7 +629,8 @@ var sid1=String(Number((o&&o.openedAt)||(snap&&snap.openedAt))||0),tmx=function 
 (rec.recounts||(J(RCK,[])||[]).filter(function (x) {return x&&String(x.sid)===sid1;})).forEach(function (x) {xl(T('إعادة عدّ','Recount'),m2(x.old) + ' ← ' + (x.neu!=null?m2(x.neu):'—') + ' — ' + x.reason + ' — ' + T('اعتمد ','by ') + x.by + ' — ' + tmx(x.at));});
 (J(FIXK,[])||[]).filter(function (x) {return x&&Number(x.at) >=(Number(at)||0)&&Number(x.at) <=Number(rec.at);}).forEach(function (x) {xl(T('تصحيح رصيد البداية','Opening float fix'),m2(x.from) + ' ← ' + m2(x.to) + ' — ' + (x.reason||'') + ' — ' + T('اعتمد ','by ') + (x.by||'') + ' — ' + tmx(x.at));});
 }
-if (rec.needsReason&&!rec.reason) dn.insertAdjacentHTML('beforeend','<div class="r why pend" role="alert" data-pend><span>' + T('التقفيل ناقص: سبب الفرق مطلوب','Closing incomplete: the reason is required') + '</span><b>' + (bl?'':'<button type="button" class="btn btn-primary" id="nxShFinBtn">' + T('اكتب سبب الفرق','Write the reason') + '</button>') + '</b></div>');
+if (bl) dn.insertAdjacentHTML('beforeend','<div class="r why" data-pendap><span>' + T('التقفيل مستني اعتماد صاحب / مدير','The closing is waiting for an owner / manager approval') + '</span><b></b></div>');
+else if (rec.needsReason&&!rec.reason) dn.insertAdjacentHTML('beforeend','<div class="r why pend" role="alert" data-pend><span>' + T('التقفيل ناقص: سبب الفرق مطلوب','Closing incomplete: the reason is required') + '</span><b>' + ('<button type="button" class="btn btn-primary" id="nxShFinBtn">' + T('اكتب سبب الفرق','Write the reason') + '</button>') + '</b></div>');
 var strong=q('strong',box);if (strong) strong.after(dn);else box.insertBefore(dn,box.firstChild);
 ensureActs(rec,bl);
 }
@@ -639,7 +662,7 @@ if (bl&&!$('nxShSumAp')) {var ba=d.createElement('button');ba.type='button';ba.i
 if (!$('nxShReopen')) {var b=d.createElement('button');b.type='button';b.id='nxShReopen';b.className='btn btn-secondary';b.textContent=T('إعادة فتح الوردية (Ctrl+Z)','Reopen the shift (Ctrl+Z)');b.addEventListener('click',reopen);acts.insertBefore(b,acts.firstChild);}
 printBtn(acts);
 if (!$('nxShHint')) {var h=d.createElement('div');h.id='nxShHint';box.appendChild(h);}
-$('nxShHint').textContent=bl?T('التقفيل أعمى: التقرير بيتطبع بعد اعتماد صاحب / مدير، ولو فيه فرق بيتطلب سببه قبل ما التقفيل يكتمل.','Blind close: the report prints after an owner / manager approves; a difference needs its reason before the closing is complete.'):rec.needsReason&&!rec.reason?T('التقفيل مش كامل: اكتب سبب الفرق الأول — بعدها التقرير بيتطبع.','The closing is not complete: write the reason first.'):T('غلطت في التقفيل؟ «إعادة فتح الوردية» بتفتح نفس الوردية تاني بنفس العدّ.','Wrong close? «Reopen the shift» opens the same shift again.');
+$('nxShHint').textContent=bl?T('التقفيل مستني اعتماد صاحب / مدير — التقرير بيتطبع بعد الاعتماد.','The closing is waiting for an owner / manager approval — the report prints after it.'):rec.needsReason&&!rec.reason?T('التقفيل مش كامل: اكتب سبب الفرق الأول — بعدها التقرير بيتطبع.','The closing is not complete: write the reason first.'):T('غلطت في التقفيل؟ «إعادة فتح الوردية» بتفتح نفس الوردية تاني بنفس العدّ.','Wrong close? «Reopen the shift» opens the same shift again.');
 }
 }
 function reasonOf(id) {var rc=closings().filter(function (x) {return x&&String(x.id)===String(id);})[0];if (rc&&rc.reason) return String(rc.reason);var r=J(RSN,{})||{};return String(r[id]||'');}
@@ -1172,7 +1195,7 @@ if (r.over >0.005&&r.short >0.005) {var ex=d.createElement('div');ex.style.cssTe
 x.appendChild(sm);}}
 }
 function cardSync() {var sm=$('novaShiftSummary'),dn=$('nxShDone');if (!sm||!dn) return;var cl=closings(),rec=cl[cl.length - 1];if (!rec||String(sm.dataset.closingId)!==String(rec.id)) return;ensureActs(rec,blind());}
-function sumSync() {var dn=$('nxShDone');if (!dn) return;var bl=blind()?'1':'0';if (dn.getAttribute('data-bl')===bl&&dn.getAttribute('data-pf')===(pendFin()?'1':'0')) return;var cl=closings(),rec=cl[cl.length - 1],sm=$('novaShiftSummary');if (!rec||!sm||String(sm.dataset.closingId)!==String(rec.id)) return;summary(rec,(J(UNDO,{})||{}).snap||{},'',null);}
+function sumSync() {var dn=$('nxShDone');if (!dn) return;var bl=blind()?'1':'0';if (dn.getAttribute('data-bl')===bl&&dn.getAttribute('data-pf')===(!blind()&&pendFin()?'1':'0')) return;var cl=closings(),rec=cl[cl.length - 1],sm=$('novaShiftSummary');if (!rec||!sm||String(sm.dataset.closingId)!==String(rec.id)) return;summary(rec,(J(UNDO,{})||{}).snap||{},'',null);}
 function lockWatch() {
 if (!isOpen()) {lastBl=null;return;}
 var bl=blind(),cur=lockRec();
@@ -1208,7 +1231,7 @@ tick();var c1=$('novaShiftCount');if (c1) c1.focus({preventScroll:true});
 }
 function shExtra(rec) {return (rec.recounts?T(' · إعادة عدّ: ' + rec.recounts.map(function (x) {return m2(x.old) + ' ← ' + (x.neu!=null?m2(x.neu):'—') + ' (' + x.reason + ' — اعتمد ' + x.by + ')';}).join('، '),' · recount'):'') + (rec.shownBeforeCount?T(' · المتوقع اتكشف قبل العدّ',' · expected shown before the count'):'');}
 function printGate() {
-var b=q('[data-nx-print]')||$('novaShiftPrintAfter'),sp=$('nxShPrW'),bl=blind(),why=pendFin()?(bl?T('بعد اعتماد صاحب / مدير وكتابة سبب الفرق','After an approval and the reason'):T('اكتب سبب الفرق الأول','Write the reason first')):bl?T('بعد اعتماد صاحب / مدير','After an approval'):'';
+var b=q('[data-nx-print]')||$('novaShiftPrintAfter'),sp=$('nxShPrW'),bl=blind(),why=pendFin()&&!bl?T('اكتب سبب الفرق الأول','Write the reason first'):bl?T('بعد اعتماد صاحب / مدير','After an approval'):'';
 if (!b) {if (sp) sp.remove();return;}
 b.classList.toggle('nx-notready',!!why);b.disabled=!!why;b.removeAttribute('aria-disabled');if (why) b.setAttribute('aria-describedby','nxShPrW');else b.removeAttribute('aria-describedby');[].slice.call(d.querySelectorAll('#nxShPrW'),1).forEach(function (x) {x.remove();});
 if (!why) {if (sp) sp.remove();return;}
@@ -1246,7 +1269,7 @@ w.addEventListener('click',function (e) {
 var t=e.target&&e.target.closest?e.target.closest('#novaShiftPrintAfter,#novaShiftPrint,#nxShPrintAfter'):null;if (!t) return;
 var rec=pendFin();if (!rec) return;var after=!!t.closest('#novaShiftSummary')||t.id==='novaShiftPrintAfter'||!isOpen();if (!after) return;
 e.preventDefault();e.stopImmediatePropagation();
-toast(blind()?T('التقرير بيتطبع بعد اعتماد صاحب / مدير وكتابة سبب الفرق.','The report prints after an approval and the reason.'):T('اكتب سبب الفرق الأول — التقرير بيتطبع بعد ما التقفيل يكتمل.','Write the reason first — the report prints once the closing is complete.'),{kind:'err',ms:7000});
+toast(blind()?T('التقرير بيتطبع بعد اعتماد صاحب / مدير.','The report prints after an owner / manager approval.'):T('اكتب سبب الفرق الأول — التقرير بيتطبع بعد ما التقفيل يكتمل.','Write the reason first — the report prints once the closing is complete.'),{kind:'err',ms:7000});
 if (!blind()) finDlg(rec);
 },true);
 function curAp() {var ap='';try {var ss=w.__nxK&&w.__nxK.sess&&w.__nxK.sess();ap=(ss&&ss.shAp)||'';if (!ap) {var u=w.novaAuth&&w.novaAuth.current&&w.novaAuth.current();if (u&&u.name&&/owner|manager|admin|مدير|صاحب/i.test(String(u.role||''))) ap=u.name;}} catch (e) {} return ap;}
@@ -1276,7 +1299,7 @@ if (blind()) {
 try {w.__nxK.askOwner(['إجماليات الوردية والكاش المتوقع','Shift totals and expected cash'],0,'shift',true).then(function (okA) {if (okA) setTimeout(function () {printRep(t);},400);});} catch (e) {toast(T('التقرير بيتطبع بعد اعتماد صاحب / مدير.','The report prints after an approval.'),{kind:'err'});}
 return;
 }
-var rec=pendFin();if (rec) {toast(blind()?T('التقرير بيتطبع بعد اعتماد صاحب / مدير وكتابة سبب الفرق.','The report prints after an approval and the reason.'):T('اكتب سبب الفرق الأول — التقرير بيتطبع بعد ما التقفيل يكتمل.','Write the reason first.'),{kind:'err',ms:7000});if (!blind()) finDlg(rec);return;}
+var rec=pendFin();if (rec) {toast(blind()?T('التقرير بيتطبع بعد اعتماد صاحب / مدير.','The report prints after an owner / manager approval.'):T('اكتب سبب الفرق الأول — التقرير بيتطبع بعد ما التقفيل يكتمل.','Write the reason first.'),{kind:'err',ms:7000});if (!blind()) finDlg(rec);return;}
 var cl=closings(),lc=cl[cl.length - 1],after=!isOpen()&&!!lc;var rd=w.__novaRepData;if (after&&rd) Object.assign(rd,{float:lc.float,expected:lc.expected,counted:lc.counted});
 var sp=$('novaShiftPrint');if (!sp) {toast(T('التقرير مش جاهز — حدّث الصفحة.','The report is not ready.'),{kind:'err'});return;}
 var okb=w.__novaShiftNoteOk;if (after) {w.__novaShiftNoteOk=function () {return true;};w.__nxAfter=1;}
@@ -1288,7 +1311,7 @@ d.addEventListener('click',function (e) {var t=e.target&&e.target.closest?e.targ
 function voidExp(rec) {
 if (!rec||rec.voided||$('novaSaleApproval')) return;
 askAp({fresh:true,why:true,whyLabel:T('سبب إلغاء المصروف (لازم)','Reason for cancelling (required)'),title:T('اعتماد إلغاء مصروف من الدرج','Approve cancelling a drawer expense'),message:T('المصروف: ' + m2(rec.amount) + ' ج.م — ' + rec.why + ' (اعتمده ' + rec.by + '). الإلغاء بيرجّع المبلغ للمتوقع في الدرج وبيتسجل.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.','Cancel the expense of ' + m2(rec.amount))}).then(function (a) {
-if (!a) return;if (sameP(a.by,whoName())) {toast(T('المعتمد لازم يكون غير الكاشير الحالي','The approver must be someone else'),{kind:'err',ms:6000});return;}
+if (!a) return;if (sameP(a.by,whoName())||(rec.cashier&&sameP(a.by,rec.cashier))) {toast(T('المعتمد لازم يكون شخص تاني غير اللي سجّل المصروف أو الكاشير الحالي — الإلغاء ما اتمش.','The approver must be someone other than who recorded the expense or the current cashier — nothing was cancelled.'),{kind:'err',ms:6000});return;}
 var ok=false;try {ok=w.novaExpenses&&w.novaExpenses.voidFromDrawer(rec.expId,rec.cashId,a.why);} catch (e) {}
 if (!ok) {toast(T('الإلغاء ما نفعش — جرّب من الحسابات.','Could not cancel'),{kind:'err',ms:6000});return;}
 var L=J(DEX,[]).map(function (x) {return x&&x.id===rec.id?Object.assign({},x,{voided:{by:a.by,why:a.why,at:Date.now(),unv:a.unv}}):x;});S(DEX,L);
