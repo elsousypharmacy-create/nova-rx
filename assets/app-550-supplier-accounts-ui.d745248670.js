@@ -1272,7 +1272,7 @@ provider.cashOut(expense.amount,t('مصروف: ','Expense: ') + catText + ' (' +
 const cashId=cashLast(),fresh=!!(opts&&opts.fresh);
 expCashSet(expense.id,cashId);
 state.flash=null;
-const U=accUndo();
+const U=opts&&opts.noUndo?null:accUndo();
 if (U) {
 U.log(fresh?'expadd':'expaypay',{item:(fresh?t('مصروف من الدرج: ','Drawer expense: '):t('صرف مصروف معتمد: ','Approved expense paid: ')) + catText + ' (' + expense.document + ')',amount:expense.amount});
 U.push({
@@ -1754,7 +1754,7 @@ try {
 if (quickMax&&amt <=quickMax) {
 const id=acct.addQuickExpense({id:genId('exp'),amount:amt,category:cat,document:doc,createdBy:String(user.id),note:''});
 const x=acct.expenses().find((v)=>v.id===id);
-if (x) handlePayExpense(x);
+if (x) handlePayExpense(x,{noUndo:true});
 return {ok:true,paid:true,id:id,cashId:cashLast()};
 }
 if (!(provider&&typeof provider.currentUser==='function'&&provider.currentUser())) return {ok:false,error:ERR_LABELS['missing-user']()};
