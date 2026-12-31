@@ -123,8 +123,8 @@
   c(P + Y + ' #novaShiftLast::before', 'content:"تقفيل سابق";display:inline-block;background:#344054;color:#fff;border-radius:999px;padding:0 10px;margin-inline-end:14px;font-size:15px;font-weight:800;line-height:24px'); /* R204 7: clearly a PREVIOUS closing, with its date and time */
   c(P + ' #novaShiftOpenBox', 'font-size:16px!important');
   /* the fixed grid of the open card: nothing above the close button changes height */
-  c(B, 'display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:0;align-items:center;position:relative;grid-template-rows:44px 44px 48px 34px 34px 34px 34px 34px 22px 52px 42px 24px 64px 10px 56px'); /* R210 7: the difference row is 10px taller (the five totals rows give 2px each back) (more air under the difference line); R208 6: +2px under the difference line and +2px under the note label, taken from the count label row and the spare row — the close button stays where it was. R203: the reason row is 64px for good (3 lines) — taken from the diff row (-8) and the spare row under the box (-12): the card and the close button stay where they were */
-  css += '@media(max-height:800px){' + B + '{grid-template-rows:44px 44px 44px 34px 34px 34px 34px 34px 18px 48px 39px 24px 64px 7px 56px}}'; /* a short screen (1366×768): the close button ends above the footer bar */
+  c(B, 'display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:0;align-items:center;position:relative;grid-template-rows:44px 44px 48px 32px 32px 32px 32px 32px 32px 52px 42px 24px 64px 10px 56px'); /* R210 7: the difference row is 10px taller (the five totals rows give 2px each back) (more air under the difference line); R208 6: +2px under the difference line and +2px under the note label, taken from the count label row and the spare row — the close button stays where it was. R203: the reason row is 64px for good (3 lines) — taken from the diff row (-8) and the spare row under the box (-12): the card and the close button stay where they were */
+  css += '@media(max-height:800px){' + B + '{grid-template-rows:44px 44px 44px 32px 32px 32px 32px 32px 28px 48px 39px 24px 64px 7px 56px}}'; /* a short screen (1366×768): the close button ends above the footer bar */
   c(B + '>*', 'margin:0!important;box-sizing:border-box');
   var G = function (sel, area) { c(B + ' ' + sel, 'grid-area:' + area + '!important'); };
   G('#nxShiftWho', '1/1/2/2'); G('#nxShMeta', '1/2/2/3'); G('#nxShInv', '2/1/3/3');
@@ -247,7 +247,7 @@
   c('#nxShToasts .nx-sht', 'pointer-events:auto;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;background:#101828;color:#fff;border-radius:12px;padding:4px 12px;font-size:15px;line-height:1.35;box-shadow:0 10px 18px -8px rgba(16,24,40,.38)'); /* R208 1: the shadow never reaches the foot bar's edge */ 
   c('#nxShToasts .nx-sht.err', 'background:#912018');
   c('#nxShToasts .nx-sht .nx-cd', 'font-size:13.5px;font-weight:600;opacity:.85;white-space:nowrap;display:inline-block;min-width:3.6em');
-  c('#nxShToasts .nx-sht button', 'min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap');
+  c('#nxShToasts .nx-sht button', 'min-height:52px;min-width:150px;padding:0 20px;border-radius:10px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap');
   /* confirm + open dialogs */
   c('.nx-shd-ov', 'position:fixed;inset:0;z-index:99995;background:rgba(16,24,40,.46);display:flex;align-items:center;justify-content:center;padding:16px');
   c('.nx-shc-ov', 'align-items:flex-start;padding-top:max(10px,calc((100vh - 700px)/2))'); /* R202 2: the confirm hangs from a FIXED top: whatever changes inside it, nothing above the buttons can move them */
@@ -276,11 +276,11 @@
   c('.nx-shc', 'gap:7px;max-width:min(820px,94vw)'); /* R210 4: the confirm is wide enough that a 400-character reason + note show whole, no inner scroll */ /* R206 4: room for the note hint — the buttons always end inside the screen */
   c('.nx-shc .r', 'display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eaecf0;font-size:19px');
   c('.nx-shc .r b', 'font-variant-numeric:tabular-nums;font-size:21px');
-  c('.nx-shc .r.note,.nx-shc .r.rsn', 'align-items:flex-start;gap:18px;padding:10px 0'); /* R209 5: the «ملاحظة / السبب» title is its own fixed column (never stretched, never touching the text), top-aligned with the FIRST line of the text, 18px of air between them */
-  c('.nx-shc .r.note>span,.nx-shc .r.rsn>span', 'flex:none;min-width:72px;line-height:24px;font-size:17px;font-weight:800;color:#344054;padding:0;margin:0;white-space:nowrap');
+  c('.nx-shc .r.note,.nx-shc .r.rsn', 'flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:10px 0'); /* R212 5: the title has its OWN line above the text; the text takes the full width */ /* R209 5: the «ملاحظة / السبب» title is its own fixed column (never stretched, never touching the text), top-aligned with the FIRST line of the text, 18px of air between them */
+  c('.nx-shc .r.note>span,.nx-shc .r.rsn>span', 'flex:none;min-width:0;line-height:24px;font-size:17px;font-weight:800;color:#344054;padding:0;margin:0;white-space:nowrap');
   c('.nx-shc .r.note>b,.nx-shc .r.rsn>b', 'min-width:0;margin:0;padding-inline-start:0!important');
   c('.nx-shc .r.bad b', 'color:#b42318');
-  c('.nx-shc .r.note b,.nx-shc .r.rsn b', 'font-size:17px;line-height:24px;max-height:none!important;padding:0 0 4px!important;overflow:visible!important;text-align:start;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;outline-offset:3px'); /* R206 4: exactly 3 whole lines, wheel / Ctrl+Home / Ctrl+End inside, same hint as the reason box */
+  c('.nx-shc .r.note b,.nx-shc .r.rsn b', 'font-size:17px;line-height:24px;max-height:none!important;padding:0 0 4px!important;overflow:visible!important;text-align:start;flex:none;white-space:pre-wrap;overflow-wrap:anywhere;outline-offset:3px'); /* R206 4: exactly 3 whole lines, wheel / Ctrl+Home / Ctrl+End inside, same hint as the reason box */
   c('.nx-shc .r b.none', 'color:#475467;font-weight:700');
   c('.nx-shc .r.over b', 'color:#1849a9');
   c('.nx-shc .warn.over', 'background:#eff4ff;border-color:#a4bcfd;color:#1849a9');
@@ -335,13 +335,13 @@
   c('#nxFixDlg' + Y + ' button,#novaDayReportModal' + Y + ' button', 'min-height:44px!important');
   c('#nxFixDlg' + Y + ' .nova-dlg-x,#novaDayReportModal' + Y + ' .nova-dlg-x', 'width:44px!important;height:44px!important;min-width:44px!important');
   c('.nx-shd' + Y + ' button,.nx-shd' + Y + ' .chip', 'min-height:44px!important');
-  c('#nxShToasts' + Y + ' button', 'min-height:48px!important;height:48px!important');
+  c('#nxShToasts' + Y + ' button', 'min-height:52px!important;height:52px!important;min-width:150px');
   /* R198 5: «صفّر» looks ready while there is a count; with no count it is really disabled and looks it */
   c(B + ' #nxShQuick .nx-qc.z', 'border-style:solid!important;border-color:#fda29b!important;background:#fef3f2!important;color:#b42318!important;font-weight:800!important');
   c(B + ' #nxShQuick .nx-qc.z:disabled', 'border-style:dashed!important;border-color:#d0d5dd!important;background:#f2f4f7!important;color:#98a2b3!important;cursor:default');
   /* R198 6: the count label does not touch the amber lock box (margin inside its grid area: nothing below moves) */
   c(B + ' #nxShiftUnlock', 'align-self:start!important;height:calc(100% - 10px)!important');
-  c(B + ' label[for=novaShiftCount]', 'align-self:center;overflow:visible;line-height:18px;font-size:14px!important');
+  c(B + ' label[for=novaShiftCount]', 'align-self:end;overflow:visible;line-height:18px;font-size:14px!important');
   /* R199 1: nothing can move the card: the open card has ONLY its fixed rows (strays get no row), the correction panels float over the screen's edge */
   c(B, 'grid-auto-rows:0px');
   /* R204 7: the previous-closing line lives in the card's free row 6 (it used to sit under the footer bar at 1366) */
@@ -390,10 +390,10 @@
   /* R201 CSS */
   c(B + ' #nxShQuick', 'margin-inline:40% 0!important'); c(B + '.nx-dn #nxShQuick', 'margin-inline-end:132px!important');
   c(B + ' #nxShQuick .nx-qc', 'font-size:15px!important;padding:0 2px!important');
-  c(B + ' #nxShQuick .nx-qc.z', 'flex:1.25;border-radius:999px!important;margin-inline-start:14px');
-  c(B + ' #nxShQuick .nx-qc.z::before', 'content:"✕ "');
+  c(B + ' #nxShQuick .nx-qc.z', 'flex:1.25;border-radius:999px!important;margin-inline-start:14px;padding:0 14px!important;overflow:visible;white-space:nowrap');
+  c(B + ' #nxShQuick .nx-qc.z::before', 'content:"✕";display:inline-block;min-width:1.2em;margin-inline-end:6px;text-align:center;font-family:Arial,sans-serif;line-height:1');
   c(B + ' #novaShiftNote.nx-grow', 'height:var(--nxh)!important;align-self:end;position:relative;z-index:5;overflow-y:auto');
-  c(B + ' #novaShiftNote', 'scrollbar-width:none!important;padding:3px 10px!important;line-height:19px!important;overflow-y:auto;height:59px!important;min-height:59px!important;max-height:59px!important;align-self:center;padding:0 10px!important;line-height:19px!important;box-sizing:border-box!important');
+  c(B + ' #novaShiftNote', 'scrollbar-width:none!important;overflow-y:auto;height:59px!important;min-height:59px!important;max-height:59px!important;align-self:center;padding:0 10px!important;line-height:28px!important;box-sizing:border-box!important');
   c(B + ' #nxShNoteChips', 'align-self:center');
   /* R205 3: two tabs (reason / note) above the one fixed 3-line box — both one press away in every case; they sit in the free left part of the diff + label rows (46-52px), so nothing moves */
   c(B + ' #nxShTabs', 'grid-area:11/1/13/3;justify-self:end;align-self:center;display:flex;gap:8px;z-index:4');
@@ -422,7 +422,8 @@
   c(B + ' #novaShiftNote::-webkit-scrollbar,.nx-shc textarea::-webkit-scrollbar', 'display:none;width:0;height:0');
   c('.nx-shc textarea', 'scrollbar-width:none');
   c(B + ' label[for=novaShiftNote]', 'white-space:nowrap;overflow:visible');
-  c(B + ' #nxShNoteWarn', 'color:#b42318;font-weight:800;margin-inline-start:14px');
+  c(B + ' label[for=novaShiftNote]', 'position:relative');
+  c(B + ' #nxShNoteWarn', 'position:absolute;top:0;left:278px;right:190px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;color:#b42318;font-weight:800;font-size:15px'); /* R212 1: the error has its OWN free stretch of the label row — right of the tabs (260px + 18px) and left of the title — it can never reach a tab */
   c(B + ' #nxShNoteWarn[hidden]', 'display:none');
   c(B + ' #novaShiftNote.nx-bad', 'border:2px solid #b42318!important;background:#fff1f0!important');
   c(V + ' #novaShiftClose .nova-panel-title', 'position:relative');
@@ -560,7 +561,7 @@
     if (curMode() !== 'reason') pickTab('reason', false);
     var n = $('novaShiftNote'), nl = q('label[for=novaShiftNote]'); if (!n) return;
     var wn = $('nxShNoteWarn'); if (!wn && nl) { wn = d.createElement('span'); wn.id = 'nxShNoteWarn'; wn.setAttribute('role', 'alert'); nl.appendChild(wn); }
-    if (wn) { wn.textContent = T('⚠ اكتب سبب الفرق الأول — من غيره الوردية ما بتتقفلش', 'Write the reason first — the shift cannot close without it'); wn.hidden = false; }
+    if (wn) { wn.textContent = T('⚠ اكتب سبب الفرق الأول', 'Write the reason first'); wn.hidden = false; }
     [n, $('nxShNoteChips')].forEach(function (x) { if (!x) return; x.classList.remove('nx-shake'); void x.offsetWidth; x.classList.add('nx-shake'); });
     n.classList.add('nx-bad'); n.focus({ preventScroll: true });
   }
@@ -753,7 +754,7 @@
           if (curMode() !== 'reason') pickTab('reason', false);
           var prev = String(txt().reason || ''), r0 = addPhrase(prev, t); clearWarn();
           if (r0.text.length > 400) { toast(T('الخانة مليانة — امسح حاجة الأول', 'The box is full'), { kind: 'err', ms: 5000 }); return; }
-          if (r0.changed) { setText('reason', r0.text); phraseUndoToast(t, prev, function (v) { setText('reason', v); var nb = $('novaShiftNote'); if (nb) nb.scrollTop = 0; growNote(); noteChips(); }); }
+          var nb0 = $('novaShiftNote'), st0 = nb0 ? nb0.scrollTop : 0; if (r0.changed) { setText('reason', r0.text); phraseUndoToast(t, prev, function (v) { setText('reason', v); var nb = $('novaShiftNote'); if (nb) nb.scrollTop = Math.min(st0, maxS(nb)); growNote(); noteChips(); }); } /* R212 2: undo puts the text AND the scroll position back */
           var nb2 = $('novaShiftNote'); if (nb2) nb2.scrollTop = maxS(nb2); growNote(); noteChips();
         }); box.appendChild(b); });
       n.after(box); }
