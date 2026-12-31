@@ -74,6 +74,8 @@
   /* R209 1: the foot bar is also GUARDED by observers: a change of its size or of its style/class (whatever caused it: a toast, a late stylesheet, another script) is put back inside the same frame, before it is painted */
   var barObs = null, barEl = null;
   /* R209: the hidden purchases frame (#novaPurFrame) finishes loading late on a slow network and its page takes the keyboard focus, so a cashier typing a reason lost every letter after that. While the purchases page is not the one on screen the focus goes straight back to the box that had it. */
+  function frameInert() { var f = d.getElementById('novaPurFrame'); if (!f) return; var shut = !d.documentElement.classList.contains('nova-pur-open'); if (shut !== !!f.inert) f.inert = shut; }
+  try { new MutationObserver(frameInert).observe(d.documentElement, { attributes: true, attributeFilter: ['class'] }); if (d.body) new MutationObserver(frameInert).observe(d.body, { childList: true }); frameInert(); } catch (e) {}
   var lastFoc = null;
   d.addEventListener('focusin', function (e) { var t = e.target; if (t && t.id !== 'novaPurFrame' && t.nodeType === 1) lastFoc = t; }, true);
   w.addEventListener('blur', function () { setTimeout(function () { var a = d.activeElement; if (a && a.id === 'novaPurFrame' && !d.documentElement.classList.contains('nova-pur-open') && lastFoc && lastFoc.isConnected) { try { lastFoc.focus({ preventScroll: true }); } catch (e) {} } }, 0); });
