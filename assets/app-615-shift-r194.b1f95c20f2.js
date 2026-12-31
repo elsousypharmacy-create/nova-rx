@@ -248,10 +248,11 @@ c('.nx-shc .r b.none','color:#475467;font-weight:700');
 c('.nx-shc .r.over b','color:#1849a9');
 c('.nx-shc .warn.over','background:#eff4ff;border-color:#a4bcfd;color:#1849a9');
 c('.nx-shc .warn','background:#fff1f0;border:1px solid #f3b4ae;color:#912018;border-radius:10px;padding:10px 12px;font-weight:800;font-size:16px');
-c('.nx-shc .nx-cm','height:22px;font-size:15px;font-weight:800;color:#1d2939;line-height:22px;margin-top:4px');
+c('.nx-shc .nx-cm','height:22px;font-size:15px;font-weight:800;color:#1d2939;line-height:22px;margin-top:2px');
+c('.nx-shc h3','margin:0 0 12px!important');
 c('.nx-shc .why','font-size:16px;font-weight:800;margin-top:6px');
 c('.nx-shc textarea','width:100%;box-sizing:border-box;height:82px;min-height:82px;max-height:82px;font-size:17px;line-height:26px;padding:0 12px;overflow-y:auto;border:2px solid #98a2b3;border-radius:10px;background:#fff;color:#101828;resize:none');
-c('.nx-shc .e','height:48px;overflow:hidden;color:#b42318;font-size:15px;font-weight:700');
+c('.nx-shc .e','height:22px;line-height:22px;margin-top:-29px;padding-inline-start:150px;box-sizing:border-box;position:relative;overflow:hidden;color:#b42318;font-size:15px;font-weight:700');
 c('.nx-shc .go.nx-notready','background:#e4e7ec!important;color:#1d2939!important;border:2px dashed #667085!important');
 c('.nx-shc .blindnote','background:#f2f4f7;border-radius:10px;padding:10px 12px;font-size:15px;color:#344054');
 c(B + ' #novaShiftCount','justify-self:start;width:78%!important');
@@ -402,8 +403,8 @@ function txt() {var t=J(TXK,null),sid=Number(st().openedAt)||0;if (!t||typeof t!
 function curMode() {if (blind()) return 'note';var t=txt();if (!t.tab&&reasonNeeded()) {t.tab='reason';S(TXK,t);} return t.tab==='reason'?'reason':'note';}
 function putText(v) {swapping=true;try {setNote(v);} finally {swapping=false;}}
 function syncMode(force) {
-var n=$('novaShiftNote');if (!n||!isOpen()) return;var m=curMode();if (!force&&m===shownMode) return;
-shownMode=m;var v=String(txt()[m]||'');if (n.value!==v) putText(v);noteLabel();
+var n=$('novaShiftNote');if (!n||!isOpen()) return;var m=curMode();if (!force&&m===shownMode&&n.__nxTx) return;
+shownMode=m;n.__nxTx=1;var v=String(txt()[m]||'');if (n.value!==v) {putText(v);if (d.activeElement!==n) n.scrollTop=0;} noteLabel();
 }
 function pickTab(k,focus) {var t=txt();t.tab=k;S(TXK,t);syncMode(true);var n=$('novaShiftNote');if (n) {n.scrollTop=0;growNote();if (focus) {n.focus({preventScroll:true});try {n.setSelectionRange(n.value.length,n.value.length);} catch (e) {} n.scrollTop=0;}} clearWarn();}
 function setText(kind,v) {var t=txt();t[kind]=String(v).slice(0,400);S(TXK,t);if (curMode()===kind) {shownMode=kind;putText(t[kind]);growNote();} noteLabel();}
@@ -737,6 +738,12 @@ if (wn.textContent!==tx) wn.textContent=tx;if (wn.classList.contains('low')!==lo
 if (wn.hidden) wn.hidden=false;
 if ($('nxShConfirm')&&ss.left < 30000&&w.__nxK&&w.__nxK.hold) w.__nxK.hold();
 }
+function orderRows(body) {
+var lb=body&&body.querySelector('label[for=novaShiftCount]');if (!lb) return;
+var rows=['card','wallet','credit'].map(function (k) {return body.querySelector('[data-shift-sale=' + k + ']');}).filter(Boolean),cur=lb.previousElementSibling,ok=true;
+for (var i=rows.length - 1;i >=0;i--) {if (cur!==rows[i]) {ok=false;break;} cur=cur.previousElementSibling;}
+if (!ok) rows.forEach(function (r) {lb.parentNode.insertBefore(r,lb);});
+}
 function fitLast(m) {
 var cd=$('novaShiftClose'),rl=q('.nx-rail');if (!cd||!rl||!m.firstChild) return;var cr=cd.getBoundingClientRect(),rr=rl.getBoundingClientRect();if (!cr.width||!rr.width) return;
 var wd=Math.max(250,Math.min(560,Math.round(rr.left + 10 + 250 - (cr.right + 14))));m.style.setProperty('left','calc(100vw - ' + (wd + 20) + 'px)','important');m.style.setProperty('width',wd + 'px','important');
@@ -769,7 +776,7 @@ if (go.hidden!==(n===0)) go.hidden=n===0;
 if (okEl.hidden!==(n >0)) okEl.hidden=n >0;if (ms.hidden!==(n===0)) ms.hidden=n===0;
 var okT=T('✓ مفيش فاتورة مفتوحة','✓ No open invoice');if (okEl.textContent!==okT) okEl.textContent=okT;
 var mt3=n >0?T('⚠ في فاتورة لسه مفتوحة (' + n + ' صنف) ما اتباعتش: كمّلها أو امسحها قبل التقفيل.','⚠ An invoice is still open (' + n + ' items): finish or clear it before closing.'):'';if (ms.textContent!==mt3) ms.textContent=mt3;
-healBar();noteLabel();watchNote();if (!reasonNeeded()) clearWarn();
+orderRows($('novaShiftOpenBody'));healBar();noteLabel();watchNote();if (!reasonNeeded()) clearWarn();
 var db=$('novaShiftDenomBtn'),dn=!!db&&getComputedStyle(db).display!=='none';if (body.classList.contains('nx-dn')!==dn) body.classList.toggle('nx-dn',dn);
 var le=$('novaShiftLast'),cl0=closings(),lw=le&&cl0.length?reasonOf(cl0[cl0.length - 1].id):'',lsp=$('nxShLastWhy');
 if (le&&lw) {if (!lsp||!le.contains(lsp)) {lsp=d.createElement('span');lsp.id='nxShLastWhy';le.appendChild(lsp);} var lw1=lw.replace(/\s+/g,' ').trim(),lt2=T('\u2002—\u2002السبب: ' + lw1.slice(0,80),'\u2002—\u2002Reason: ' + lw1.slice(0,80));if (lsp.textContent!==lt2) lsp.textContent=lt2;} else if (lsp) lsp.remove();
