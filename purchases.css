@@ -3084,3 +3084,14 @@ html[data-nx-page=purchases] body .nb-sup ul li:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6
 html[data-nx-page=purchases] body .nb-sup li b:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13#ux14#ux15#ux16#ux17#ux18#ux19#ux20#ux21#ux22#ux23){font-size:18px}
 html[data-nx-page=purchases] body .nb-sup li .nb-bar:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13#ux14#ux15#ux16#ux17#ux18#ux19#ux20#ux21#ux22#ux23){height:14px;border-radius:7px}
 @media (min-width:768px){html[data-nx-page=purchases] body .needs-body>.needs-below:not(#ux0#ux1#ux2#ux3#ux4#ux5#ux6#ux7#ux8#ux9#ux10#ux11#ux12#ux13#ux14#ux15#ux16#ux17#ux18#ux19#ux20#ux21#ux22#ux23){margin-top:40px}}
+
+/* R215: standalone page = locked card only (no data) */
+#purLock{display:none}
+html.pur-lock body>*:not(#purLock){display:none!important}
+html.pur-lock #purLock{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;background:#f2f4f7;padding:24px;z-index:99999}
+#purLock .pl-card{max-width:560px;background:#fff;border:2px solid #98a2b3;border-radius:14px;padding:28px 28px 24px;text-align:center;box-shadow:0 8px 28px rgba(16,24,40,.14)}
+#purLock h1{margin:0 0 12px;font-size:26px;color:#101828}
+#purLock p{margin:0 0 18px;font-size:17px;line-height:1.7;color:#1d2939}
+#purLock .pl-go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;background:#15803d;color:#fff;font-size:17px;font-weight:800;text-decoration:none}
+#purLock .pl-note{display:none;margin:14px 0 0;font-size:15px;font-weight:700;color:#912018}
+@media (max-width:800px){#purLock .pl-go{display:none}#purLock .pl-note{display:block}}
