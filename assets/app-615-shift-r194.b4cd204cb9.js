@@ -52,7 +52,9 @@ var cr=cd.getBoundingClientRect(),rail=q('#novaPageView .nx-rail'),rr=rail&&rail
 if (rr&&rr.width >=200&&rr.left >=cr.right - 2) {
 c0.classList.add('nx-col');width=Math.min(Math.round(rr.width) - 16,340);left=Math.round(rr.left) + 8;top=vh - 14 - h;
 var pn=q('#nxShRpF,#nxShRpN,#nxShExp');if (pn) {var pr=pn.getBoundingClientRect();if (pr.bottom + 8 >top) top=Math.min(pr.bottom + 8,vh - 6 - h);}
-var chp=$('nxScopeChip'),cpr=chp&&chp.offsetParent!==null?chp.getBoundingClientRect():null;if (cpr&&cpr.width >2&&cpr.right >left - 14&&cpr.bottom >top - 6&&cpr.top < top + h + 6) top=Math.max(60,cpr.top - 12 - h);
+var chp=$('nxScopeChip'),cpr=chp&&chp.getClientRects().length?chp.getBoundingClientRect():null;if (cpr&&cpr.width >2&&cpr.right >left - 14&&cpr.bottom >top - 6&&cpr.top < top + h + 6) top=Math.max(60,cpr.top - 12 - h);
+var eb=$('nxEnd'),er=eb&&eb.getClientRects().length?eb.getBoundingClientRect():null;
+if (er&&er.width >2&&top + h >er.top - 6&&top < er.bottom + 6&&left < er.right + 12) {var l2=Math.round(er.right + 12),w2=vw - 8 - l2;if (w2 >=200) {left=l2;width=Math.min(width,w2);} else top=Math.max(60,er.top - 12 - h);}
 } else {
 c0.classList.remove('nx-col');var b=$('novaShiftDo'),br=b&&b.offsetParent?b.getBoundingClientRect():null,le=$('novaShiftLast'),lr=le&&le.offsetParent?le.getBoundingClientRect():null;
 left=cr.left + 25;width=Math.max(320,cr.width - 50);top=Math.min((lr?lr.bottom:br?br.bottom:cr.bottom - 60) + 6,vh - 8 - h);
@@ -414,7 +416,7 @@ q('#nxShcT',ov).textContent=T('تقفيل وردية ' + (whoName()||'') + '؟',
 q('[data-c]',ov).textContent=m2(cnt) + ' ' + T('ج.م','EGP');
 if (!bl) {q('[data-e]',ov).textContent=m2(exp) + ' ' + T('ج.م','EGP');q('[data-d]',ov).textContent=(diff >0?'+':diff < 0?'−':'') + m2(Math.abs(diff)) + ' ' + T('ج.م','EGP') + (kind?' — ' + kind:'');}
 var nn=q('[data-n]',ov);if (nn) {var nt0=noteTxt();nn.textContent=nt0||T('بدون ملاحظة','No note');if (!nt0) nn.classList.add('none');}
-var rr0=q('[data-r]',ov);if (rr0) {rr0.textContent=T('بدون سبب','No reason');rr0.classList.add('none');}
+var rr0=q('[data-r]',ov);if (rr0) {var rt0=diffSeen()?reasonTxt():'';rr0.textContent=rt0||T('بدون سبب','No reason');if (!rt0) rr0.classList.add('none');}
 function rowBox(b,nm) {
 if (!b||b.classList.contains('none')||maxS(b) <=0) return;
 b.tabIndex=0;b.setAttribute('role','textbox');b.setAttribute('aria-readonly','true');b.setAttribute('aria-label',nm);
@@ -443,8 +445,7 @@ function selSync() {if (rc&&why) [].forEach.call(rc.children,function (x) {x.cla
 if (why) why.addEventListener('input',function () {why.classList.remove('nx-bad');selSync();});selSync();
 function go() {if (!okSync()) {nudge();return;} if (why) setText('reason',why.value.trim());off();ov.remove();doClose();}
 ok.addEventListener('click',go);
-if (why) why.addEventListener('keydown',function (e) {if (e.key==='Enter'&&!e.shiftKey) {e.preventDefault();go();}});
-setTimeout(function () {(need&&why?why:ok).focus();if (why) {why.scrollTop=0;cmSync();}},0);
+setTimeout(function () {(need&&why&&!why.value.trim()?why:ok).focus();if (why) {why.scrollTop=0;cmSync();}},0);
 }
 function cardNudge() {
 if (curMode()!=='reason') pickTab('reason',false);
@@ -487,7 +488,7 @@ askClose();
 function doClose() {
 var btn=$('novaShiftDo');if (!btn) return;
 var apSnap=null;try {apSnap=w.__nxK&&w.__nxK.snapAp?w.__nxK.snapAp():null;} catch (e) {}
-var before=closings().length,snap=JSON.parse(JSON.stringify(st())),nb=$('novaShiftNote'),need=reasonNeeded(),why0=need?reasonTxt():'',note=noteTxt();
+var before=closings().length,snap=JSON.parse(JSON.stringify(st())),nb=$('novaShiftNote'),need=reasonNeeded(),why0=diffSeen()?reasonTxt():'',note=noteTxt();
 if (nb) putText(need?why0:note);
 bypass=true;try {btn.click();} finally {bypass=false;}
 var cl=closings();if (cl.length <=before) {shownMode='';syncMode(true);return;}
@@ -507,10 +508,10 @@ e.preventDefault();e.stopImmediatePropagation();requestClose('click');
 },true);
 w.addEventListener('keydown',function (e) {
 if (e.key!=='Enter'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing) return;
-var t=e.target;if (!t||!(t.id==='novaShiftCount'||(t.id==='novaShiftNote'&&!e.shiftKey))) return;
+var t=e.target;if (!t||t.id!=='novaShiftCount') return;
 e.preventDefault();e.stopImmediatePropagation();if (e.repeat) return;
 if (t.id==='novaShiftCount'&&!gate()) {
-var wantR=reasonNeeded()&&!reasonTxt();if (wantR) pickTab('reason',false);var nx=wantR?$('novaShiftNote'):$('novaShiftDo');if (nx) {nx.focus({preventScroll:true});if (nx.tagName==='TEXTAREA') {try {nx.setSelectionRange(nx.value.length,nx.value.length);} catch (x) {}}} return;
+var wantR=diffSeen()&&!reasonTxt();if (wantR) pickTab('reason',false);var nx=wantR?$('novaShiftNote'):$('novaShiftDo');if (nx) {nx.focus({preventScroll:true});if (nx.tagName==='TEXTAREA') {try {nx.setSelectionRange(nx.value.length,nx.value.length);} catch (x) {}}} return;
 }
 requestClose('enter');
 },true);
@@ -607,6 +608,7 @@ box=d.createElement('div');box.id='nxShQuick';box.setAttribute('role','group');b
 [50,100,200,500,0].forEach(function (n) {var b=d.createElement('button');b.type='button';b.className='nx-qc' + (n?'':' z');if (!n) b.tabIndex=-1;b.setAttribute('data-add',String(n));b.textContent=n?'+' + n:T('صفّر','Reset');b.addEventListener('mousedown',function (e) {e.preventDefault();});b.addEventListener('click',function () {addCount(n);});box.appendChild(b);});
 cnt.after(box);
 }
+function diffSeen() {var e=expectedV();return !blind()&&countOk()&&e!=null&&Math.round((Number(countStr()) - e) * 100) / 100!==0;}
 function reasonNeeded() {var e=expectedV();return !blind()&&countOk()&&e!=null&&Math.abs(Math.round((Number(countStr()) - e) * 100) / 100) >TH;}
 function noteLabel() {
 var nl=q('label[for=novaShiftNote]');if (!nl) return;var nn0=nl.firstChild;if (!nn0||nn0.nodeType!==3) {nn0=d.createTextNode('');nl.insertBefore(nn0,nl.firstChild);} blindClean();
@@ -700,13 +702,13 @@ var mt3=n >0?T('⚠ في فاتورة لسه مفتوحة (' + n + ' صنف) م�
 noteLabel();watchNote();if (!reasonNeeded()) clearWarn();
 var db=$('novaShiftDenomBtn'),dn=!!db&&getComputedStyle(db).display!=='none';if (body.classList.contains('nx-dn')!==dn) body.classList.toggle('nx-dn',dn);
 var le=$('novaShiftLast'),cl0=closings(),lw=le&&cl0.length?reasonOf(cl0[cl0.length - 1].id):'',lsp=$('nxShLastWhy');
-if (le&&lw) {if (!lsp||!le.contains(lsp)) {lsp=d.createElement('span');lsp.id='nxShLastWhy';le.appendChild(lsp);} var lt2=T(' — السبب: ' + lw.slice(0,60),' — Reason: ' + lw.slice(0,60));if (lsp.textContent!==lt2) lsp.textContent=lt2;} else if (lsp) lsp.remove();
+if (le&&lw) {if (!lsp||!le.contains(lsp)) {lsp=d.createElement('span');lsp.id='nxShLastWhy';le.appendChild(lsp);} var lw1=lw.replace(/\s+/g,' ').trim(),lt2=T(' — السبب: ' + lw1.slice(0,80),' — Reason: ' + lw1.slice(0,80));if (lsp.textContent!==lt2) lsp.textContent=lt2;} else if (lsp) lsp.remove();
 var le2=$('novaShiftLast');
 if (le2) {
 var gr=w.getComputedStyle(body),rws=gr.gridTemplateRows.split(' ').map(parseFloat),gp=parseFloat(gr.rowGap)||0,cdr=$('novaShiftClose').getBoundingClientRect(),br0=body.getBoundingClientRect();
 if (rws.length >=6) {var y0=0;for (var ri=0;ri < 5;ri++) y0 +=rws[ri] + gp;var tp=Math.round(br0.top - cdr.top + y0 + (rws[5] - 36) / 2) + 'px',lf=Math.round(br0.left - cdr.left) + 'px',wd=Math.round(br0.width) + 'px';if (le2.style.top!==tp) le2.style.top=tp;if (le2.style.left!==lf) le2.style.left=lf;if (le2.style.width!==wd) le2.style.width=wd;}
 }
-if (le2&&!le2.__nxPre) {le2.__nxPre=1;var fixL=function () {var f=le2.firstChild;if (f&&f.nodeType===3&&/^\s*آخر تقفيل\s*:?\s*/.test(f.nodeValue)) f.nodeValue=f.nodeValue.replace(/^\s*آخر تقفيل\s*:?\s*/,'');};new MutationObserver(fixL).observe(le2,{childList:true,characterData:true,subtree:true});fixL();}
+if (le2&&!le2.__nxPre) {le2.__nxPre=1;var fixL=function () {var f=le2.firstChild;if (f&&f.nodeType===3&&/^\s*آخر تقفيل\s*:?\s*/.test(f.nodeValue)) f.nodeValue=f.nodeValue.replace(/^\s*آخر تقفيل\s*:?\s*/,'');if (f&&f.nodeType===3&&/ — اليوم — /.test(f.nodeValue)) f.nodeValue=f.nodeValue.replace(' — اليوم — ',' — ');};new MutationObserver(fixL).observe(le2,{childList:true,characterData:true,subtree:true});fixL();}
 quickCount();zSync();
 var cn0=$('novaShiftCount'),cph=T('اكتب المعدود','Type the count');if (cn0&&cn0.placeholder!==cph) cn0.placeholder=cph;
 var btn=$('novaShiftDo');
