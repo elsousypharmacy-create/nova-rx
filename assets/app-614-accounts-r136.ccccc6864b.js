@@ -1391,7 +1391,7 @@ if (!m) {m=d.createElement('div');m.id='nxMore';m.setAttribute('aria-hidden','tr
 if (b&&m.parentNode!==b) b.appendChild(m);
 if (!sc||!b||!b.getClientRects().length) {m.hidden=true;return null;}
 var st=$('#nxBuild'),ps=null;
-if (st&&st.getClientRects().length) {var sr=st.getBoundingClientRect(),br=b.getBoundingClientRect(),nb=1e9;[].forEach.call(b.children,function (k) {if (k===m||k===st||!k.getClientRects().length) return;var r=k.getBoundingClientRect();if (r.left >=sr.right - 1&&r.left < nb) nb=r.left;});ps={left:Math.round(sr.right + 12 - br.left),full:nb - sr.right - 24 >=150};}
+if (st&&st.getClientRects().length) {var sr=st.getBoundingClientRect(),br=b.getBoundingClientRect(),nb=1e9,sx=sr.right,ch=$('#nxScopeChip');if (ch&&ch.getClientRects().length) sx=Math.max(sx,ch.getBoundingClientRect().right);[].forEach.call(b.children,function (k) {if (k===m||k===st||!k.getClientRects().length) return;var r=k.getBoundingClientRect();if (r.left >=sx - 1&&r.left < nb) nb=r.left;});ps={left:Math.round(sx + 12 - br.left),full:nb - sx - 24 >=150};}
 var upd=function () {var end=sc.scrollTop + (sc===v?sc.clientHeight:innerHeight) >=sc.scrollHeight - 6;m.hidden=end;};upd();
 return function () {
 if (ps) {var lf=ps.left + 'px';if (m.style.left!==lf) m.style.left=lf;var fl=ps.full?'1':'0';if (m.getAttribute('data-nx-full')!==fl) m.setAttribute('data-nx-full',fl);}
