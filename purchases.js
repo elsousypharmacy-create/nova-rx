@@ -2654,7 +2654,7 @@ function showTab(name, { push = true, focus = false } = {}) {
     strip.setAttribute('aria-label', 'أقسام المشتريات');
     const items = [['needs', 'طلب'], ['receive', 'استلام'], ['history', 'سجل الفواتير']];
     strip.innerHTML = items.map(it => `<button type="button" class="pur-shell-btn" data-shell-tab="${it[0]}">${it[1]}${it[0] === 'receive' ? '<span class="pur-shell-cnt" data-shell-cnt hidden></span>' : ''}</button>`).join('');
-    if (matchMedia('(max-width:800px)').matches) strip.insertAdjacentHTML('beforeend', '<button type="button" class="pur-shell-btn" data-shell-leave="1">البيع ←</button>'); /* R216: on a phone the app bar is behind this window — one visible way back to the sale screen */
+    if (matchMedia('(max-width:800px)').matches) strip.insertAdjacentHTML('beforeend', '<button type="button" class="pur-shell-btn" data-shell-leave="1" aria-label="رجوع لشاشة البيع" title="رجوع لشاشة البيع">رجوع للبيع</button>'); /* R216: on a phone the app bar is behind this window — one visible way back to the sale screen */
     shellBadge(); setInterval(shellBadge, 4000); window.addEventListener('storage', shellBadge); /* R103 (Nova): a waiting order is a COUNT on «استلام», never a silent change of tab */
     strip.addEventListener('click', e => {
       if (e.target.closest('[data-shell-leave]')) { host.leave('#sale'); return; }

@@ -243,6 +243,8 @@
   /* toasts */
   c('#nxShToasts', 'position:fixed;left:24px;bottom:76px;z-index:99999;display:flex;flex-direction:column;gap:8px;max-width:min(560px,calc(100vw - 48px));pointer-events:none');
   c('#nxShToasts', 'width:max-content;contain:layout style');
+  css += 'html body #novaPageView.nx-rep>#novaRepActs:has([data-sdl]):not(#a#a){height:auto!important;min-height:260px;overflow:visible}html body #novaPageView.nx-rep>#novaRepActs>.rep-act:has([data-sdl]):not(#a#a){height:auto!important;min-height:54px;padding:8px 2px!important;align-items:flex-start}'; /* R217 2: the card grows to show EVERY closing line (no clipping, no «+N كمان») */
+  css += 'body:not([data-nova-view=shift]) #nxShToasts{display:none!important}'; /* R217 3: the shift toasts (and their «تراجع») live on the shift screen only */
   /* R206 1: the foot bar is pinned by its own numbers on this screen — nothing (a toast included) can resize it or shift its texts */
   c('html body #novaPageView>#nxEnd' + Y, 'position:fixed!important;left:10px!important;right:290px!important;width:auto!important;box-sizing:border-box'); /* R210 1: ONE width for the foot bar on every state and every screen that has it (viewport − 300px, the rail's column is always reserved) */
   c(V + '>#nxEnd>span', 'flex:none!important;white-space:nowrap');
@@ -697,8 +699,7 @@
   function oneOpen() {
     var own = $('nxShOpenNewS'), sm = $('novaShiftSummary'); if (!own || !sm || !sm.contains(own)) return;
     [].forEach.call(d.querySelectorAll('#nxShOpenNewS,#nxShBigOpen,#novaShiftOpenNew,#novaShiftOpenBtn'), function (b) {
-      if (b === own) return; if (b.id === 'nxShBigOpen' || b.id === 'nxShOpenNewS') { b.remove(); return; }
-      if (!b.hidden) { b.hidden = true; b.setAttribute('aria-hidden', 'true'); b.tabIndex = -1; b.style.setProperty('display', 'none', 'important'); }
+      if (b !== own) b.remove(); /* R217 5: a duplicate is taken OUT of the page, not hidden */
     });
   }
   /* R215 2: card buttons derived from live state every tick */
@@ -767,6 +768,7 @@
   w.addEventListener('keydown', function (e) {
     if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || String(e.key).toLowerCase() !== 'z') return;
     var t = e.target, tg = t && t.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (t && t.isContentEditable)) return;
+    if (d.body.dataset.novaView !== 'shift') return; /* R217 3: Ctrl+Z belongs to ITS screen — on the accounts (or any other) screen it never opens a shift window */
     if (!onShift() && !$('nxShToasts')) return;
     if (!undoable()) return;
     e.preventDefault(); e.stopImmediatePropagation(); reopen(); /* the accounts undo list (130) also listens to Ctrl+Z: only one undo per press */
@@ -962,7 +964,7 @@
 
   /* ---------- correction panels: in the rail beside the card (they never cover the count, the opening float or the close button) ---------- */
   function railBox(id, title) {
-    var rail = q('#novaPageView .nx-rail'); if (!rail) return null;
+    var rail = q('#novaPageView .nx-rail') || q('#novaShiftExpBar'); if (!rail) return null; /* R217: on a phone there is no rail — the panel opens inside the expenses bar instead of doing nothing */
     var same = $(id), had = [].slice.call(d.querySelectorAll('#nxShRpF,#nxShRpN,#nxShExp')); had.forEach(function (x) { x.remove(); }); if (same) return null; /* a second press closes it */
     var p = d.createElement('form'); p.id = id; p.className = 'nx-rp nx-rep-link'; p.noValidate = true; p.setAttribute('role', 'group');
     p.innerHTML = '<b></b>'; q('b', p).textContent = title;
@@ -1262,19 +1264,26 @@
   /* R215 4: net = surplus − shortage over today's closings, each listed (used by app/130 and app/566) */
   w.__nxShDiff = function (nowMs) {
     var t0 = new Date(nowMs); t0 = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime(); var t1 = t0 + 864e5;
-    var rows = (closings() || []).filter(function (x) { return x && Number(x.at) >= t0 && Number(x.at) < t1; }).map(function (x) { var df = Number(x.diff); if (!isFinite(df)) df = Number(x.counted) - Number(x.expected); return { cashier: String(x.cashier || ''), at: Number(x.at), diff: df }; }).filter(function (x) { return isFinite(x.diff); });
+    var rows = (closings() || []).filter(function (x) { return x && Number(x.at) >= t0 && Number(x.at) < t1; }).map(function (x) { var df = Number(x.diff); if (!isFinite(df)) df = Number(x.counted) - Number(x.expected); df = Math.round(df * 100) / 100; return { cashier: String(x.cashier || ''), at: Number(x.at), diff: df }; }).filter(function (x) { return isFinite(x.diff); });
     var net = 0, over = 0, short = 0; rows.forEach(function (x) { net += x.diff; if (x.diff > 0) over += x.diff; else short -= x.diff; });
     var cur = ' ' + T('ج.م', 'EGP'), sg = function (n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + m2(Math.abs(n)) + cur; }, hm = function (ms) { try { return new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
     return {
-      net: net, n: rows.length, rows: rows,
+      net: Math.round(net * 100) / 100, n: rows.length, rows: rows, over: over, short: short, sg: sg, hm: hm,
       head: T('فرق تقفيل الوردية النهارده: صافي ', 'Shift close difference today: net ') + sg(net) + ' (' + (net > 0 ? T('زيادة', 'over') : T('عجز', 'short')) + T(' — من ' + rows.length + (rows.length === 1 ? ' تقفيل' : ' تقفيلات'), ' — from ' + rows.length + ' closing(s)') + ')',
-      det: T('بيجمع تقفيلات النهارده بالإشارة (المعدود − المتوقع): ', 'Adds up today\'s closings with their sign (counted − expected): ') + rows.slice(0, 6).map(function (x) { return (x.cashier || '—') + ' ' + hm(x.at) + ' ' + sg(x.diff); }).join(' · ') + (rows.length > 6 ? T(' · + ' + (rows.length - 6) + ' كمان', ' · + ' + (rows.length - 6) + ' more') : '') + (over > 0.005 && short > 0.005 ? T(' — (زيادة ', ' — (over ') + m2(over) + T(' − عجز ', ' − short ') + m2(short) + ')' : '')
+      det: T('بيجمع تقفيلات النهارده بالإشارة (المعدود − المتوقع): ', 'Adds up today\'s closings with their sign (counted − expected): ') + rows.map(function (x) { return (x.cashier || '—') + ' ' + hm(x.at) + ' ' + sg(x.diff); }).join(' · ') + (over > 0.005 && short > 0.005 ? T(' — (زيادة ', ' — (over ') + m2(over) + T(' − عجز ', ' − short ') + m2(short) + ')' : '')
     };
   };
   /* R215 4: the accounts-summary row gets its net figure and the per-closing breakdown */
   function diffRow() {
     var all = d.querySelectorAll('#novaRepActs .rep-act-t:not([data-sdr])'), i, x;
-    for (i = 0; i < all.length; i++) { x = all[i]; if (/^(فرق تقفيل الوردية|Shift close difference)/.test(x.textContent)) { var r = w.__nxShDiff(Date.now()), sm = d.createElement('small'); x.setAttribute('data-sdr', '1'); x.textContent = r.head; sm.setAttribute('data-sdd', '1'); sm.style.cssText = 'display:block;margin-top:4px;font-size:14px;color:#475467'; sm.textContent = r.det; x.appendChild(sm); } }
+    for (i = 0; i < all.length; i++) { x = all[i]; if (/^(فرق تقفيل الوردية|Shift close difference)/.test(x.textContent)) { /* R217 2: EVERY closing of today is its own visible line (name, time, signed difference) — nothing is folded into «+N كمان»; the count in the title is the number of lines, the net is exactly their sum */
+      var r = w.__nxShDiff(Date.now()), sm = d.createElement('small'), ul = d.createElement('ul'); x.setAttribute('data-sdr', '1'); x.textContent = r.head; sm.setAttribute('data-sdd', '1'); sm.style.cssText = 'display:block;margin-top:4px;font-size:14px;color:#475467';
+      sm.appendChild(d.createTextNode(T('بيجمع تقفيلات النهارده بالإشارة (المعدود − المتوقع):', 'Adds up today\'s closings with their sign (counted − expected):')));
+      ul.setAttribute('data-sdl', '1'); ul.style.cssText = 'list-style:none;margin:4px 0 0;padding:0';
+      r.rows.forEach(function (q) { var li = d.createElement('li'); li.setAttribute('data-sdi', '1'); li.style.cssText = 'display:flex;justify-content:space-between;gap:12px;padding:2px 0;border-top:1px solid #e4e7ec'; var a = d.createElement('span'), b = d.createElement('bdi'); a.textContent = (q.cashier || '—') + ' — ' + r.hm(q.at); b.textContent = r.sg(q.diff); li.appendChild(a); li.appendChild(b); ul.appendChild(li); });
+      sm.appendChild(ul);
+      if (r.over > 0.005 && r.short > 0.005) { var ex = d.createElement('div'); ex.style.cssText = 'margin-top:4px'; ex.textContent = T('(زيادة ', '(over ') + m2(r.over) + T(' − عجز ', ' − short ') + m2(r.short) + ')'; sm.appendChild(ex); }
+      x.appendChild(sm); } }
   }
   function cardSync() { var sm = $('novaShiftSummary'), dn = $('nxShDone'); if (!sm || !dn) return; var cl = closings(), rec = cl[cl.length - 1]; if (!rec || String(sm.dataset.closingId) !== String(rec.id)) return; ensureActs(rec, blind()); } /* R215 2 */
   function sumSync() { var dn = $('nxShDone'); if (!dn) return; var bl = blind() ? '1' : '0'; if (dn.getAttribute('data-bl') === bl && dn.getAttribute('data-pf') === (pendFin() ? '1' : '0')) return; var cl = closings(), rec = cl[cl.length - 1], sm = $('novaShiftSummary'); if (!rec || !sm || String(sm.dataset.closingId) !== String(rec.id)) return; summary(rec, (J(UNDO, {}) || {}).snap || {}, '', null); }

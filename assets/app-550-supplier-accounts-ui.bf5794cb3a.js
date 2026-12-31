@@ -177,6 +177,8 @@ if (document.getElementById(STYLE_ID)) return;
 const style=document.createElement('style');
 style.id=STYLE_ID;
 style.textContent=(`
+      /* R217: on a phone the undo toast sits centred above the bottom bar (the desktop offset squeezed it to a 24px sliver) */
+      @media (max-width: 800px) { html body[data-active-page="reports"] #nxAccToast:not(#a#a#a#a#a#a#a#a#a#a), html body[data-active-page="customers"] #nxAccToast:not(#a#a#a#a#a#a#a#a#a#a) { left: 50%; right: auto; bottom: 72px; transform: translateX(-50%); width: max-content; max-width: 94vw; } }
       #${SECTION_ID} {
         background: #14181d;
         border: 1px solid #2a313a;
@@ -1207,6 +1209,13 @@ submitBtn.disabled=false;
 }
 });
 }
+const CXV='nova-rx-expvoid-v1',DEXK='nova-rx-drawer-exp-v1';
+function cxJ(k,d0) {try {const v=JSON.parse(localStorage.getItem(k));return v==null?d0:v;} catch (e) {return d0;}}
+function cxApprove(o) {return (window.novaSaleApproval?Promise.resolve():(window.novaLazy?window.novaLazy.load():Promise.resolve())).then(()=>window.novaSaleApproval?window.novaSaleApproval.request(o):null);}
+function cxMark(eid,v) {
+try {const m=cxJ(CXV,{});if (v) m[eid]=v;else delete m[eid];localStorage.setItem(CXV,JSON.stringify(m));} catch (e) {}
+try {const L=cxJ(DEXK,[]);if (Array.isArray(L)&&L.some((x)=>x&&String(x.expId)===String(eid))) localStorage.setItem(DEXK,JSON.stringify(L.map((x)=>x&&String(x.expId)===String(eid)?Object.assign({},x,{voided:v||undefined}):x)));} catch (e) {}
+}
 function openCancelExpenseDialog(expense) {
 const acct=getAcct(),provider=getProvider();
 if (!acct) return;
@@ -1216,35 +1225,52 @@ openDialog({
 title:t('إلغاء المصروف؟','Cancel this expense?'),
 bodyHtml:`
         <p style="margin:0 0 8px;line-height:1.7">${esc(t('هتلغي مصروف\u00a0','You are cancelling the expense\u00a0'))}<b>${esc(fmtMoney(expense.amount))}</b> — <b>${esc(catText)}</b> (${esc(expense.document)}) ${esc(t('بتاريخ ','of '))}${esc(fmtDate(expense.at))}.</p>
-        <p class="nsa-muted" style="margin:0 0 12px">${esc(wasPaid?(cashId?t('اتصرف من الدرج — الفلوس هترجع للدرج، وتقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.','It was paid from the drawer — the money goes back to the drawer; you can undo (Ctrl+Z) for 30 minutes.'):t('معلّم مدفوع لكن ملقيناش له سطر في الدرج — الدرج مش هيتغيّر. تقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.','Marked paid but no drawer line was found for it — the drawer will not change. You can undo (Ctrl+Z) for 30 minutes.')):t('مفيش فلوس اتصرفت منه. تقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.','No money was paid out for it. You can undo (Ctrl+Z) for 30 minutes.'))}</p>
+        ${wasPaid&&cashId?`<p id="nsaCxBack" style="margin:0 0 8px;font-weight:700">${esc(t('الراجع للدرج: ','Goes back to the drawer: '))}<bdi>${esc(fmtMoney(expense.amount))}</bdi></p>`:''}
+        <p class="nsa-muted" style="margin:0 0 12px">${esc(wasPaid?(cashId?t('اتصرف من الدرج — الفلوس هترجع للدرج، وتقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.','It was paid from the drawer — the money goes back to the drawer; you can undo (Ctrl+Z) for 30 minutes.'):t('معلّم مدفوع لكن مفيش حركة درج مرتبطة بيه — هيتلغي من غير ما فلوس ترجع للدرج.','Marked paid but no linked drawer line — it is cancelled without returning money to the drawer.')):t('هيتلغي المصروف ويتشال من القوائم والإجماليات، وتقدر تتراجع (Ctrl+Z) لمدة 30 دقيقة.','The expense leaves the lists and totals; you can undo (Ctrl+Z) for 30 minutes.'))}</p>
+        <label for="nsaCxWhy" style="display:block;font-weight:700;margin:0 0 4px">${esc(t('سبب الإلغاء (لازم)','Reason for cancelling (required)'))}</label>
+        <input id="nsaCxWhy" type="text" maxlength="200" autocomplete="off" style="width:100%;min-height:44px;box-sizing:border-box" />
         <div class="nsa-dialog-foot">
+          <span class="nsa-why" id="nsaCxMsg" role="status" aria-live="polite"></span>
           <button type="button" class="btn btn-secondary" data-nsa-close>${esc(t('رجوع','Back'))}</button>
-          <button type="button" class="btn btn-danger" data-nsa-cancel-yes>${esc(t('إلغاء المصروف','Cancel expense'))}</button>
+          <button type="button" class="btn btn-danger" data-nsa-cancel-yes disabled>${esc(t('إلغاء المصروف','Cancel expense'))}</button>
         </div>`,
 onMount:(dlg,close)=>{
-const back=dlg.querySelector('.nsa-dialog-foot [data-nsa-close]');if (back) back.focus();
-dlg.querySelector('[data-nsa-cancel-yes]').addEventListener('click',()=>{
+const back=dlg.querySelector('.nsa-dialog-foot [data-nsa-close]'),why=dlg.querySelector('#nsaCxWhy'),yes=dlg.querySelector('[data-nsa-cancel-yes]'),msg=dlg.querySelector('#nsaCxMsg');
+const sync=()=>{const ok=!!why.value.trim();yes.disabled=!ok;msg.textContent=ok?t('بعد الضغط هيطلب اعتماد شخص — واسمه بيتسجل.','After you press, an approval is asked — the name is recorded.'):t('اكتب سبب الإلغاء الأول.','Write the reason first.');};
+why.addEventListener('input',sync);sync();why.focus();
+let busy=false;
+yes.addEventListener('click',()=>{
+const wy=why.value.trim();if (!wy||busy) {sync();return;}
+busy=true;yes.disabled=true;
+cxApprove({title:t('اعتماد إلغاء مصروف','Approve cancelling an expense'),message:t('المصروف: ' + fmtMoney(expense.amount) + ' — ' + catText + ' (' + expense.document + ')' + (wasPaid&&cashId?'\nالمبلغ هيرجع للدرج: ' + fmtMoney(expense.amount):'') + '\nالسبب: ' + wy,'Expense ' + fmtMoney(expense.amount) + ' — ' + wy)}).then((ap)=>{
+busy=false;
+if (!ap||!ap.approvedBy) {msg.textContent=t('الإلغاء ما اتمش: لازم اعتماد.','Not cancelled: an approval is needed.');sync();return;}
+const by=String(ap.approvedBy),unv=!!ap.unverified,at=Date.now();
 try {
-acct.voidExpense(expense.id,t('إلغاء من شاشة الحسابات','Cancelled from the accounts screen'));
+acct.voidExpense(expense.id,wy);
 if (wasPaid&&cashId) cashRemove(cashId);
 } catch (err) {showDialogErr(dlg,errMsg(err));return;}
 if (wasPaid) expCashSet(expense.id,null);
+cxMark(expense.id,{by:by,why:wy,at:at,unv:unv});
 close();renderSection();
 const U=accUndo();
+const who=by + (unv?t(' (غير متحقق منه)',' (not verified)'):'');
 if (U) {
-U.log('expcancel',{item:t('إلغاء مصروف: ','Expense cancelled: ') + catText + ' (' + expense.document + ')',amount:expense.amount});
+U.log('expcancel',{item:t('إلغاء مصروف: ','Expense cancelled: ') + catText + ' (' + expense.document + ')',amount:expense.amount,why:wy,apx:{n:by,u:unv},chg:t('اعتمد الإلغاء: ','Cancellation approved by: ') + who + (wasPaid&&cashId?t(' — رجع للدرج ' + fmtMoney(expense.amount),' — ' + fmtMoney(expense.amount) + ' back in the drawer'):'')});
 U.push({
 undoFocus:true,
 focus:'[data-nsa-act="cancelexp"][data-eid="' + String(expense.id).replace(/"/g,'') + '"]',
-text:t('اتلغى مصروف ','Cancelled expense ') + fmtMoney(expense.amount) + ' — ' + catText + ' (' + expense.document + ')' + (wasPaid&&cashId?t(' — الفلوس رجعت للدرج',' — the money is back in the drawer'):''),
+text:t('اتلغى مصروف ','Cancelled expense ') + fmtMoney(expense.amount) + ' — ' + catText + ' (' + expense.document + ')' + (wasPaid&&cashId?t(' — الفلوس رجعت للدرج',' — the money is back in the drawer'):'') + t(' — اعتمده ' + by,' — approved by ' + by),
 undo:()=>{
 acct.restoreExpense(expense.id);
 if (wasPaid&&cashId&&provider&&typeof provider.cashOut==='function') {window.novaCashOut&&(window.novaCashOut.lastId=null);provider.cashOut(expense.amount,t('مصروف: ','Expense: ') + catText + ' (' + expense.document + ')','expense');expCashSet(expense.id,cashLast());}
+cxMark(expense.id,null);
 renderSection();
-return {text:t('اتراجع عن إلغاء المصروف ','Undone: cancelled expense ') + fmtMoney(expense.amount) + ' (' + catText + ')',log:{kind:'expcancelundo',item:t('تراجع عن إلغاء مصروف: ','Undo expense cancellation: ') + catText + ' (' + expense.document + ')',amount:expense.amount}};
+return {text:t('اتراجع عن إلغاء المصروف ','Undone: cancelled expense ') + fmtMoney(expense.amount) + ' (' + catText + ')',log:{kind:'expcancelundo',item:t('تراجع عن إلغاء مصروف: ','Undo expense cancellation: ') + catText + ' (' + expense.document + ')',amount:expense.amount,why:wy,apx:{n:by,u:unv},chg:t('الإلغاء كان باعتماد ','The cancellation had been approved by ') + who + t(' — بسبب: ',' — reason: ') + wy}};
 }
 });
 }
+},()=>{busy=false;msg.textContent=t('تعذر فتح الاعتماد، حاول تاني.','Could not open the approval.');sync();});
 });
 }
 });
