@@ -1123,7 +1123,7 @@
     const provider = getProvider();
     if (!acct) return;
     /* R220 3: with the shift closed the refusal comes at the «+ إضافة مصروف» press itself — no dialog opens, nothing is recorded */
-    { const shut = drawerShut(); if (shut) { state.flash = { kind: 'err', text: shut }; renderSection(); return; } }
+    { const shut = drawerShut(); if (shut) { state.flash = { kind: 'err', text: shut }; renderSection(); try { if (typeof window.novaToast === 'function') window.novaToast(shut, 'error'); } catch (e) { /* the flash line stays */ } return; } } /* R221: the refusal also shows where the press happened */
     const user = (provider && typeof provider.currentUser === 'function' ? provider.currentUser() : null) || (provider && typeof provider.deviceOwner === 'function' ? provider.deviceOwner() : null);
     if (!user || !user.id) {
       state.flash = { kind: 'err', text: ERR_LABELS['missing-user']() };

@@ -31,6 +31,7 @@
   function sameDay(a, b) { var x = new Date(a), y = new Date(b); return x.toDateString() === y.toDateString(); }
   function when(ms) { var n = Date.now(); return sameDay(ms, n) ? T('اليوم ', 'Today ') + hm(ms) : sameDay(ms, n - 864e5) ? T('أمس ', 'Yesterday ') + hm(ms) : hmd(ms); }
   /* a plain duration: «45 دقيقة» / «3 ساعات و20 دقيقة» / «يوم و3 ساعات» */
+  function full(ms) { var x = new Date(ms); return pad(x.getDate()) + '/' + pad(x.getMonth() + 1) + '/' + x.getFullYear() + ' ' + hm(ms); } /* R221 7: the closing card says the whole date and time (night shifts) */
   function dur(ms) {
     var m = Math.max(0, Math.floor(ms / 60000)), dd = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
     var H = function (n) { return n === 1 ? 'ساعة' : n === 2 ? 'ساعتين' : n <= 10 ? n + ' ساعات' : n + ' ساعة'; };
@@ -569,6 +570,7 @@
       + (need ? '<label for="nxShcWhy" class="why">' + T('سبب الفرق — لازم', 'Reason for the difference — required') + '</label><textarea id="nxShcWhy" rows="3" maxlength="400" autocomplete="off"></textarea><div class="nx-cm" aria-live="polite"></div><div class="e" role="alert" data-e2></div>'
         : (bl ? '' : '<div class="r rsn"><span>' + T('السبب', 'Reason') + '</span><b data-r></b></div>'))
       + '<div class="r note"><span>' + T('ملاحظة', 'Note') + '</span><b data-n></b></div>'
+      + (function () { var h = w.__nxSh221 && w.__nxSh221.handCounts(); return h ? '<div class="blindnote" data-hand role="status">' + h + '</div>' : ''; })() /* R221 5: counts only, no money, never blocks */
       + (big ? '<div class="warn' + (diff > 0 ? ' over' : '') + '" role="alert">' + T('فرق كبير (' + m2(Math.abs(diff)) + ' ج.م ' + kind + '). راجع العدّ قبل ما تقفّل.', 'Big difference. Check the count before closing.') + '</div>' : '')
       + '<div class="acts"><button type="button" class="btn btn-primary go" data-ok></button><button type="button" class="btn btn-secondary" data-no>' + T('رجوع', 'Back') + '</button></div></div>';
     d.body.appendChild(ov);
@@ -693,7 +695,7 @@
     if (!bl) markApr(rec); /* R220 4: a closing drawn with its details is a closing an approval already unlocked */
     var row = function (a, b, cls) { return '<div class="r' + (cls || '') + '"><span>' + a + '</span><b>' + b + '</b></div>'; };
     var df = Number(rec.diff) || 0, cur = ' ' + T('ج.م', 'EGP');
-    dn.innerHTML = row(T('الكاشير', 'Cashier'), '<i data-w></i>') + (at ? row(T('اتفتحت', 'Opened'), when(at)) : '') + row(T('اتقفلت', 'Closed'), when(rec.at)) + (at ? row(T('المدة', 'Length'), dur(rec.at - at)) : '')
+    dn.innerHTML = row(T('الكاشير', 'Cashier'), '<i data-w></i>') + (at ? row(T('اتفتحت', 'Opened'), full(at)) : '') + row(T('اتقفلت', 'Closed'), full(rec.at)) + (at ? row(T('المدة', 'Length'), dur(rec.at - at)) : '')
       + row(T('المعدود', 'Counted'), m2(rec.counted) + cur)
       + (bl ? row(T('التفاصيل', 'Details'), T('مستنية اعتماد صاحب / مدير', 'waiting for an owner / manager approval')) : row(T('المتوقع', 'Expected'), m2(rec.expected) + cur) + row(T('الفرق', 'Difference'), (df > 0 ? '+' : df < 0 ? '−' : '') + m2(Math.abs(df)) + cur, df > 0 ? ' over' : df < 0 ? ' short' : ''));
     q('[data-w]', dn).textContent = rec.cashier || (snap && snap.cashier) || '—';
@@ -1203,13 +1205,14 @@
     ov.innerHTML = '<form class="nx-shd" role="dialog" aria-modal="true" aria-labelledby="nxShdT" dir="rtl" novalidate><button type="button" class="x" data-x aria-label="إغلاق">×</button><h3 id="nxShdT"></h3>'
       + (inv ? '<div class="inv" role="alert" data-inv></div>' : '')
       + '<label for="nsoWho"></label><input id="nsoWho" type="text" autocomplete="off" maxlength="60"><div class="chips" role="group" data-chips></div>'
-      + '<label for="nxShdAmt"></label><div class="row"><input id="nxShdAmt" class="nso-amt" type="text" inputmode="decimal" autocomplete="off"><span data-cur></span></div><div class="nso-carry" data-carry></div><div class="chips" data-quick></div>'
+      + '<label for="nxShdAmt"></label><div class="row"><input id="nxShdAmt" class="nso-amt" type="text" inputmode="decimal" autocomplete="off"><span data-cur></span></div><button type="button" class="btn btn-secondary" id="nxShdDn" data-dn></button><div class="nso-carry" data-carry></div><div class="chips" data-quick></div>'
       + '<div class="err" role="alert" data-err></div><div class="acts nso-actions"><button type="submit" class="btn btn-primary go"></button><button type="button" class="btn btn-secondary" data-no></button></div></form>';
     d.body.appendChild(ov);
     var form = ov.firstChild, who = $('nsoWho'), amt = $('nxShdAmt'), go = q('.go', ov), er = q('[data-err]', ov), chips = q('[data-chips]', ov), quick = q('[data-quick]', ov), chosen = '';
     q('#nxShdT', ov).textContent = T('افتح الوردية', 'Open a shift');
     if (inv) q('[data-inv]', ov).textContent = T('في فاتورة مفتوحة (' + inv + ' صنف) من قبل الوردية دي. هتلاقيها في شاشة البيع: كمّلها أو امسحها.', 'An invoice is still open (' + inv + ' items).');
-    q('label[for=nsoWho]', ov).textContent = T('1) مين الكاشير؟', '1) Who is the cashier?'); q('label[for=nxShdAmt]', ov).textContent = T('2) كام في الدرج دلوقتي؟', '2) Cash in the drawer now');
+    q('label[for=nsoWho]', ov).textContent = T('1) مين الكاشير؟', '1) Who is the cashier?'); q('label[for=nxShdAmt]', ov).textContent = T('2) رصيد أول الوردية (العهدة) — كام في الدرج دلوقتي؟', '2) Opening float (custody) — cash in the drawer now');
+    { var dnb = q('[data-dn]', ov); dnb.textContent = T('عدّ الفئات (اختياري)', 'Count notes and coins (optional)'); dnb.addEventListener('click', function () { if (!w.novaShiftOpen || !w.novaShiftOpen.denomDialog) return; w.novaShiftOpen.denomDialog({ saved: ov.__dn || {}, onUse: function (tot, cn) { ov.__dn = cn; amt.value = (Math.round(tot * 100) / 100).toFixed(2).replace(/\.00$/, ''); amt.dispatchEvent(new Event('input', { bubbles: true })); amt.focus(); } }); }); } /* R221 2 */
     who.placeholder = T('اكتب الاسم أو اختار', 'Type a name or pick'); q('[data-cur]', ov).textContent = T('ج.م', 'EGP'); q('[data-no]', ov).textContent = T('إلغاء', 'Cancel');
     function drawChips() {
       var f = keyOf(who.value); chips.innerHTML = '';
@@ -1467,6 +1470,6 @@
     var lk = J(CLK, null); if (lk && String(lk.sid) === sidS && lk.early) rec.shownBeforeCount = true;
     try { localStorage.removeItem(CLK); } catch (e) {}
   }
-  w.__nxSh194 = { askClose: askClose, reopen: reopen, openDlg: openDlg, undoable: undoable, tick: tick };
+  w.__nxSh194 = { askClose: askClose, reopen: reopen, openDlg: openDlg, undoable: undoable, tick: tick, askAp: askAp, sameP: sameP, alog: alog, whoName: whoName, toast: toast, sid: sid, curAp: curAp, reasonOf: reasonOf, opensFor: opensFor, full: full, dur: dur, activeApprover: activeApprover };
   tick();
 })();

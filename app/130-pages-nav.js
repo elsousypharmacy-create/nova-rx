@@ -1168,7 +1168,7 @@ function novaReturnNotice(sale,ret,canUndo,rerender){
     'novaShiftNotes', 'novaCashDrawerCard', 'novaExpensesSection', 'novaShiftClose'],
     products: ['novaStockCount', 'novaItemLimits', 'novaDestruction', 'novaCustomerRequests', 'novaShelfLabels', 'novaFamilyAccounts', 'novaInternalBarcodes', 'novaOfficialPrices',
     'novaAltBarcodesCard', 'novaGs1Card'] };
-  var SHIFT = ['novaShiftClose', 'novaShiftExpBar'];   // SHIFT-SIMPLE (2026-11-29): only close + expenses; attendance opens from the header; the controlled register from «المخزون»
+  var SHIFT = ['novaShiftClose', 'novaShiftExpBar', 'nxSh221'];   // SHIFT-SIMPLE (2026-11-29): only close + expenses; attendance opens from the header; the controlled register from «المخزون»
   var HEAD = 'novaViewHead', busy = false, queued = false, waiting = 0;
   function en() { try { return localStorage.getItem('nova-rx-language') === 'en'; } catch (e) { return false; } }
   function T(a, e) { return en() ? e : a; }

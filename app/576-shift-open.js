@@ -108,6 +108,7 @@
         var c = parseInt(counts[key], 10);
         if (c > 0) piasters += c * DENOMS[i].p;
       }
+      var cn = Number(counts.coins); if (cn > 0) piasters += Math.round(cn * 100); /* R221 2: the coins box is one total in pounds */
     }
     return Math.round(piasters) / 100;
   }
@@ -299,9 +300,13 @@
     (chips[0] || whoIn).focus();
   }
 
-  function showDenomDialog() {
+  function showDenomDialog(o) {
+    var UI = DENOMS.filter(function (x) { return x.v >= 1; }); /* R221 2: 200 / 100 / 50 / 20 / 10 / 5 / 1 + one coins box */
+    var hook = o && typeof o.onUse === 'function' ? o : null;
     var m = createModal(t('countBtn'));
-    var saved = (getState().denoms && typeof getState().denoms === 'object') ? getState().denoms : {};
+    if (o && o.onUse && m.dialog.parentNode) m.dialog.parentNode.style.zIndex = '100000'; /* R221: opened from the opening dialog, it sits above it */
+    var saved = hook ? (o.saved || {}) : ((getState().denoms && typeof getState().denoms === 'object') ? getState().denoms : {});
+    var coinsIn = null;
     var inputs = {};
     var subs = {};
     var list = el('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-bottom:14px;' });
@@ -315,25 +320,26 @@
 
     function collectCounts() {
       var out = {};
-      for (var i = 0; i < DENOMS.length; i++) {
-        var k = String(DENOMS[i].v);
+      for (var i = 0; i < UI.length; i++) {
+        var k = String(UI[i].v);
         var n = parseInt(inputs[k].value, 10);
         if (n > 0) out[k] = n;
       }
+      var cv = coinsIn ? parseFloat(coinsIn.value) : 0; if (cv > 0) out.coins = Math.round(cv * 100) / 100;
       return out;
     }
 
     function recalc() {
       var counts = collectCounts();
-      for (var i = 0; i < DENOMS.length; i++) {
-        var k = String(DENOMS[i].v);
+      for (var i = 0; i < UI.length; i++) {
+        var k = String(UI[i].v);
         var c = counts[k] || 0;
-        subs[k].textContent = ((c * DENOMS[i].p) / 100).toFixed(2);
+        subs[k].textContent = ((c * UI[i].p) / 100).toFixed(2);
       }
       totalVal.textContent = denomTotal(counts).toFixed(2) + ' ' + t('cur');
     }
 
-    for (var i = 0; i < DENOMS.length; i++) {
+    for (var i = 0; i < UI.length; i++) {
       (function (d) {
         var k = String(d.v);
         var row = el('div', { style: 'display:grid;grid-template-columns:1fr 90px 80px;gap:8px;align-items:center;' });
@@ -351,8 +357,15 @@
         row.appendChild(inp);
         row.appendChild(sub);
         list.appendChild(row);
-      })(DENOMS[i]);
+      })(UI[i]);
     }
+    (function () { /* R221 2: coins: ONE total in pounds */
+      var row = el('div', { style: 'display:grid;grid-template-columns:1fr 90px 80px;gap:8px;align-items:center;' });
+      coinsIn = el('input', { type: 'number', min: '0', step: '0.01', 'data-denom': 'coins', value: saved.coins ? String(saved.coins) : '', style: 'min-height:44px;padding:6px 8px;background:#0d1117;color:#e6edf3;border:1px solid #343b44;border-radius:6px;width:100%;box-sizing:border-box;' });
+      coinsIn.addEventListener('input', recalc); coinsIn.setAttribute('aria-label', isEn() ? 'Coins total' : 'إجمالي العملات المعدنية');
+      row.appendChild(el('span', null, isEn() ? 'Coins (total)' : 'عملات معدنية (إجمالي)')); row.appendChild(coinsIn); row.appendChild(el('span', { style: 'text-align:end;color:#9fb0c0;' }, 'ج.م'));
+      list.appendChild(row);
+    })();
 
     var actions = el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;' });
     var btnCancel = el('button', { type: 'button', className: 'btn btn-secondary', style: 'min-height:44px;' }, t('cancel'));
@@ -361,6 +374,7 @@
     btnUse.addEventListener('click', function () {
       var counts = collectCounts();
       var tot = denomTotal(counts);
+      if (hook) { m.close(); hook.onUse(tot, counts); return; }
       var st = getState();
       st.denoms = counts;
       writeJson(SHIFT_KEY, st);
@@ -468,7 +482,7 @@
         id: 'novaShiftDenomBtn', type: 'button', className: 'btn btn-secondary',
         style: 'min-height:44px;margin-inline-start:8px;'
       }, t('countBtn'));
-      dBtn.addEventListener('click', showDenomDialog);
+      dBtn.addEventListener('click', function () { showDenomDialog(); });
       cnt.parentNode.insertBefore(dBtn, cnt.nextSibling);
     }
     if (!panel._novaShiftSummaryObs && typeof MutationObserver === 'function') {
@@ -492,6 +506,7 @@
     state: getState,
     open: openShift,
     openDialog: showOpenDialog,
+    denomDialog: showDenomDialog,
     denomTotal: denomTotal
   };
 

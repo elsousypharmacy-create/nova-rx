@@ -1009,7 +1009,7 @@ html body #checkoutModal .modal-card:not(#a){position:relative!important}
 #novaPageView[data-view=shift] .nova-view-head p{display:none}
 #novaPageView[data-view=shift] #novaShiftClose label{color:var(--ui-muted,#9aa6b2);font-size:13px}
 /* SHIFT-SIMPLE 2 (2026-11-29, owner): no note counting, card + wallet sales, timer on the close button, one expense bar */
-#novaPageView[data-view=shift] #novaShiftDenomBtn,#novaPageView[data-view=shift][data-shift-state=open] #novaShiftOpenBox,#novaPageView.nx-frame[data-view=shift] :is(#novaViewHead,#novaShiftExpBar):not(#a),#novaPageView[data-shift-state=closed] #novaShiftDo,#novaPageView[data-shift-state=open] .sh-c,#novaPageView[data-shift-state=closed] .sh-o,#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBody,#novaPageView[data-view=shift][data-shift-state=closed] #novaShiftExpBar{display:none!important}
+#novaPageView[data-view=shift][data-shift-state=open] #novaShiftOpenBox,#novaPageView.nx-frame[data-view=shift] :is(#novaViewHead,#novaShiftExpBar):not(#a),#novaPageView[data-shift-state=closed] #novaShiftDo,#novaPageView[data-shift-state=open] .sh-c,#novaPageView[data-shift-state=closed] .sh-o,#novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed] #novaShiftOpenBody,#novaPageView[data-view=shift][data-shift-state=closed] #novaShiftExpBar{display:none!important}
 #novaPageView[data-view=shift] #novaShiftClose[data-shift-state=closed]{padding:14px 16px!important}
 #novaPageView[data-view=shift] [data-shift-sale] span{color:var(--ui-muted,#9aa6b2)}
 #novaPageView[data-view=shift] .nova-shift-acts:not(#a){display:flex!important;gap:8px!important;margin-top:6px}

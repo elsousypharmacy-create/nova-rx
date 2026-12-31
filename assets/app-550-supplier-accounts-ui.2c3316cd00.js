@@ -1047,7 +1047,7 @@ function openAddExpenseDialog() {
 const acct=getAcct();
 const provider=getProvider();
 if (!acct) return;
-{const shut=drawerShut();if (shut) {state.flash={kind:'err',text:shut};renderSection();return;}}
+{const shut=drawerShut();if (shut) {state.flash={kind:'err',text:shut};renderSection();try {if (typeof window.novaToast==='function') window.novaToast(shut,'error');} catch (e) {} return;}}
 const user=(provider&&typeof provider.currentUser==='function'?provider.currentUser():null)||(provider&&typeof provider.deviceOwner==='function'?provider.deviceOwner():null);
 if (!user||!user.id) {
 state.flash={kind:'err',text:ERR_LABELS['missing-user']()};

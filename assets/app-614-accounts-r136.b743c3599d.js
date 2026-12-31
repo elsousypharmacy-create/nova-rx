@@ -1255,7 +1255,7 @@ try {toastClear();if (p==='reports') moneyShare();} catch (e) {}
 if (!b) {b=d.createElement('div');b.id='nxEnd';b.setAttribute('role','contentinfo');}
 if (b.parentNode!==v||b!==v.lastElementChild) v.appendChild(b);
 var now=new Date(),hm=('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
-var html='<span>' + T('حسابات هذا الجهاز فقط','Accounts of this device only') + ' · <b>' + E(secName()) + '</b></span><span>' + T('آخر عرض ','Last shown ') + hm + '</span>';
+var html='<span>' + T('حسابات هذا الجهاز فقط','Accounts of this device only') + ' · <b>' + E(secName()) + '</b></span>';
 if (b.getAttribute('data-k')!==html) {b.setAttribute('data-k',html);b.innerHTML=html;}
 if (innerWidth <=800) {b.classList.remove('nx-end-fixed');v.classList.remove('nx-vfix');var mp=$('#nxMore');if (mp) mp.hidden=true;return;}
 var qs=v.clientHeight + ':' + p + (v.getAttribute('data-rsec')||'') + ':' + [].map.call(v.children,function (k) {return k.offsetHeight;}).join(',');

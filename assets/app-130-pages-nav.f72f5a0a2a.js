@@ -1136,7 +1136,7 @@ var HIDE={reports:['novaVaultCard','novaIncomeCard','novaSupplierAccountsSection
 'novaShiftNotes','novaCashDrawerCard','novaExpensesSection','novaShiftClose'],
 products:['novaStockCount','novaItemLimits','novaDestruction','novaCustomerRequests','novaShelfLabels','novaFamilyAccounts','novaInternalBarcodes','novaOfficialPrices',
 'novaAltBarcodesCard','novaGs1Card']};
-var SHIFT=['novaShiftClose','novaShiftExpBar'];
+var SHIFT=['novaShiftClose','novaShiftExpBar','nxSh221'];
 var HEAD='novaViewHead',busy=false,queued=false,waiting=0;
 function en() {try {return localStorage.getItem('nova-rx-language')==='en';} catch (e) {return false;}}
 function T(a,e) {return en()?e:a;}
