@@ -3093,5 +3093,5 @@ html.pur-lock #purLock{display:flex;position:fixed;inset:0;align-items:center;ju
 #purLock h1{margin:0 0 12px;font-size:26px;color:#101828}
 #purLock p{margin:0 0 18px;font-size:17px;line-height:1.7;color:#1d2939}
 #purLock .pl-go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;background:#15803d;color:#fff;font-size:17px;font-weight:800;text-decoration:none}
-#purLock .pl-note{display:none;margin:14px 0 0;font-size:15px;font-weight:700;color:#912018}
-@media (max-width:800px){#purLock .pl-go{display:none}#purLock .pl-note{display:block}}
+
+@media (max-width:800px){#purLock{padding:14px}#purLock .pl-card{padding:22px 18px}#purLock .pl-go{display:flex;width:100%;min-height:52px}}

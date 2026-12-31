@@ -1705,7 +1705,6 @@ if (document.readyState==='loading') document.addEventListener('DOMContentLoaded
 if (document.documentElement.classList.contains('nova-embed')||window.parent!==window) return;
 var nav=document.getElementById('novaPurchasesNav');if (!nav) return;
 var frame=null,open=false,lang='';
-function wide() {return innerWidth >=801;}
 function cur() {try {return localStorage.getItem('nova-rx-language')||'';} catch (e) {return '';}}
 function make() {
 if (frame) return frame;
@@ -1761,7 +1760,7 @@ function waiting() {try {var a=JSON.parse(localStorage.getItem('nova.purchase.or
 window.novaPurWaiting=waiting;
 nav.addEventListener('click',function (e) {
 if (!open) nav.setAttribute('href','/purchases');
-if (e.ctrlKey||e.metaKey||e.shiftKey||e.button===1||(!wide()&&!open)) return;
+if (e.ctrlKey||e.metaKey||e.shiftKey||e.button===1) return;
 e.preventDefault();e.stopImmediatePropagation();
 if (open) {try {frame.contentWindow.__purShellToggleNav();} catch (er) {} return;}
 show('');
@@ -1771,13 +1770,12 @@ bar.addEventListener('click',function (e) {var t=e.target.closest&&e.target.clos
 document.addEventListener('click',function (e) {
 var a=e.target.closest&&e.target.closest('a[href]');if (!a||a===nav||a.target==='_blank'||e.ctrlKey||e.metaKey) return;
 var u;try {u=new URL(a.getAttribute('href'),location.href);} catch (er) {return;}
-if (wide()&&u.origin===location.origin&&/^\/purchases(\.html)?$/.test(u.pathname)) {e.preventDefault();go(u.hash);}
+if (u.origin===location.origin&&/^\/purchases(\.html)?$/.test(u.pathname)) {e.preventDefault();go(u.hash);}
 },true);
-window.addEventListener('hashchange',function () {if (open&&!/^#purchases/.test(location.hash)) hide();else if (!open&&/^#purchases/.test(location.hash)&&wide()) {var sub=location.hash.split(':')[1];go(sub?'#' + sub:'');}});
+window.addEventListener('hashchange',function () {if (open&&!/^#purchases/.test(location.hash)) hide();else if (!open&&/^#purchases/.test(location.hash)) {var sub=location.hash.split(':')[1];go(sub?'#' + sub:'');}});
 new MutationObserver(function () {if (frame) syncTheme();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-nova-theme']});
 function warm() {make();}
-addEventListener('resize',function () {if (open&&!wide()) hide();});
-var start=function () {var pur=/[?&]pur=([a-z]+)/.exec(location.search);if (!wide()) {if (pur) location.replace('/purchases?standalone=1#' + pur[1]);return;} if (pur) {try {history.replaceState(null,'',location.pathname);} catch (e) {} go('#' + pur[1]);return;} if (/^#purchases/.test(location.hash)) {var sh=location.hash.split(':')[1];go(sh?'#' + sh:'');return;} warmWhenQuiet();};
+var start=function () {var pur=/[?&]pur=([a-z]+)/.exec(location.search);if (pur) {try {history.replaceState(null,'',location.pathname);} catch (e) {} go('#' + pur[1]);return;} if (/^#purchases/.test(location.hash)) {var sh=location.hash.split(':')[1];go(sh?'#' + sh:'');return;} warmWhenQuiet();};
 function warmWhenQuiet() {var t=0,done=false;var ev=["keydown","pointerdown","input"];function off() {ev.forEach(function (e) {removeEventListener(e,kick,true);});} function fire() {if (done) return;var ar=document.querySelector("#novaPageView .nx-rail");if (document.querySelector("#invoiceTableBody tr[data-id]")||(ar&&ar.offsetParent)) {kick();return;} done=true;off();(window.requestIdleCallback||function (f) {setTimeout(f,50);})(warm,{timeout:3000});} function kick() {if (done) return;clearTimeout(t);t=setTimeout(fire,15000);} ev.forEach(function (e) {addEventListener(e,kick,true);});kick();}
 if (document.readyState==='complete') setTimeout(start,600);else window.addEventListener('load',function () {setTimeout(start,600);},{once:true});
 })();
@@ -1879,7 +1877,7 @@ var on=box.querySelector('.ntp-i.on');if (on&&on.scrollIntoView) on.scrollIntoVi
 function close() {if (dlg&&dlg.open) dlg.close();}
 function go(id) {
 var a=id.split(':'),p=a[1];
-if (p==='purchases') {if (window.novaPurShell&&innerWidth >=801) window.novaPurShell.open('');else location.href='/purchases';return;}
+if (p==='purchases') {if (window.novaPurShell) window.novaPurShell.open('');else location.href='/purchases';return;}
 if (window.novaPurShell&&window.novaPurShell.isOpen()) window.novaPurShell.leave('#' + p);
 if (p==='reports'&&a[2]) window.__novaRepSec=a[2];
 if (window.novaSwitchPage) window.novaSwitchPage(p);

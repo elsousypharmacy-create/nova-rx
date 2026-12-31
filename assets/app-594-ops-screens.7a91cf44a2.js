@@ -12096,7 +12096,7 @@ var c=e.target.closest&&e.target.closest('[data-cat]');if (c) {activeCat=c.getAt
 var t=e.target.closest&&e.target.closest('[data-tool]');if (t) {open(t.getAttribute('data-tool'));return;}
 var k=e.target.closest&&e.target.closest('[data-quick]');if (!k) return;
 var p=k.getAttribute('data-quick');
-if (p==='purchases') {if (window.novaPurShell&&innerWidth >=801) window.novaPurShell.open('');else location.href='/purchases';return;}
+if (p==='purchases') {if (window.novaPurShell) window.novaPurShell.open('');else location.href='/purchases';return;}
 if (window.novaSwitchPage) window.novaSwitchPage(p);
 };
 }

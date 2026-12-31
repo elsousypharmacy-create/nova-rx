@@ -196,7 +196,7 @@
     bar.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-bnav]'); if (!b) return;
       var k = b.getAttribute('data-bnav');
-      if (k === 'more') openMore(b); else if (b.getAttribute('data-href')) location.href = b.getAttribute('data-href'); else go(k);
+      if (k === 'more') openMore(b); else if (k === 'purchases' && window.novaPurShell) window.novaPurShell.open(''); else if (b.getAttribute('data-href')) location.href = b.getAttribute('data-href'); else go(k);
     });
     var nav = document.querySelector('.nova-nav');
     if (nav && window.MutationObserver) new MutationObserver(sync).observe(nav, { attributes: true, attributeFilter: ['class'], subtree: true });

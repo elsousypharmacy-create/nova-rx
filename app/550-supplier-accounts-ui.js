@@ -1356,20 +1356,11 @@
       const cashId = cashLast(), fresh = !!(opts && opts.fresh);
       expCashSet(expense.id, cashId);
       state.flash = null;
-      const U = opts && opts.noUndo ? null : accUndo();
-      if (U) {
+      /* R216: an approved / paid expense is NEVER taken back by Ctrl+Z or an undo toast, from any screen — only by the approved + reasoned «إلغاء المصروف» */
+      /* R216: no undo toast for an approved expense */ const U = accUndo(); if (U) {
         U.log(fresh ? 'expadd' : 'expaypay', { item: (fresh ? t('مصروف من الدرج: ', 'Drawer expense: ') : t('صرف مصروف معتمد: ', 'Approved expense paid: ')) + catText + ' (' + expense.document + ')', amount: expense.amount });
-        U.push({
-          focus: fresh ? '[data-nsa-act="addexp"]' : '[data-nsa-act="payexp"][data-eid="' + String(expense.id).replace(/"/g, '') + '"]',
-          text: t('تم صرف ', 'Paid ') + fmtMoney(expense.amount) + t(' من الدرج — ', ' from the drawer — ') + catText + ' (' + expense.document + ')',
-          undo: () => {
-            if (fresh) acct.voidExpense(expense.id, t('تراجع من شاشة الحسابات', 'Undone from the accounts screen')); else acct.unpayExpense(expense.id);
-            if (cashId) cashRemove(cashId);
-            renderSection();
-            return { text: t('اتراجع عن مصروف ', 'Undone: expense of ') + fmtMoney(expense.amount) + ' (' + catText + ') — ' + t('الفلوس رجعت للدرج', 'the money is back in the drawer'), log: { kind: fresh ? 'expundo' : 'expaypayundo', item: t('تراجع عن مصروف: ', 'Undo expense: ') + catText + ' (' + expense.document + ')', amount: expense.amount } };
-          }
-        });
-      } else state.flash = { kind: 'ok', text: t('اتصرف المصروف واتخصم من الدرج.', 'Expense paid and deducted from cash drawer.') };
+      }
+      state.flash = { kind: 'ok', text: t('اتصرف المصروف واتخصم من الدرج.', 'Expense paid and deducted from cash drawer.') };
     } catch (err) {
       state.flash = { kind: 'err', text: t('المصروف اتسجل مصروف بس الخصم من الدرج فشل — راجع الدرج قبل قفل الوردية.', 'Expense marked paid but the drawer deduction failed — check the drawer before closing the shift.') };
     }
