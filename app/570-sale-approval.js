@@ -32,7 +32,7 @@
         + '<label for="novaSaUser" style="' + lbl + '">' + (hasAcc ? T('اسم المدير أو المالك', 'Manager or owner name') : T('اسم المعتمد (بالاسم بس — مش متحقق منه)', 'Approver name (name only — not verified)')) + '</label>'
         + '<input id="novaSaUser" autocomplete="off" maxlength="120" value="' + esc(opts.prefill || '') + '" style="' + inp + '">'
         + (hasAcc ? '<label for="novaSaPw" style="' + lbl + '">' + T('كلمة السر', 'Password') + '</label><input id="novaSaPw" type="password" autocomplete="off" style="' + inp + '">' : '')
-        + (strict ? '<label for="novaSaWhy" style="' + lbl + '">' + T('سبب التجاوز (لازم يتكتب)', 'Reason for going over (required)') + '</label><input id="novaSaWhy" autocomplete="off" maxlength="120" style="' + inp + '">' : '')
+        + (strict ? '<label for="novaSaWhy" style="' + lbl + '">' + esc(opts.whyLabel || T('سبب التجاوز (لازم يتكتب)', 'Reason for going over (required)')) + '</label><input id="novaSaWhy" autocomplete="off" maxlength="120" style="' + inp + '">' : '')
         + '<div data-sa-err role="alert" style="color:#ff9b9b;font-size:13px;line-height:1.6;height:48px;overflow:hidden;margin:6px 0"></div>'
         + '<div style="display:flex;gap:8px"><button type="submit" class="btn btn-primary" data-sa-ok style="flex:1;min-height:40px">' + T('موافقة', 'Approve') + '</button>'
         + '<button type="button" class="btn btn-secondary" data-sa-cancel style="min-height:40px">' + T('إلغاء', 'Cancel') + '</button></div></form>';
@@ -73,7 +73,7 @@
           if (ka === kc || (wa.length === 1 && wa[0] === wc[0]) || (wc.length === 1 && wc[0] === wa[0])) { bad(T('المعتمد لازم يكون شخص غير الكاشير الحالي (' + cn + ')', 'The approver must be someone other than the current cashier (' + cn + ')')); return; }
         }
         var why = strict ? String((ov.querySelector('#novaSaWhy') || {}).value || '').trim() : '';
-        if (strict && why.length < 3) { err.textContent = T('اكتب سبب التجاوز (3 حروف على الأقل)', 'Write the reason (at least 3 characters)'); return; }
+        if (strict && why.length < 3) { err.textContent = opts.whyLabel ? T('اكتب السبب (3 حروف على الأقل)', 'Write the reason (at least 3 characters)') : T('اكتب سبب التجاوز (3 حروف على الأقل)', 'Write the reason (at least 3 characters)'); ov.querySelector('#novaSaWhy').focus(); return; }
         if (!hasAcc) { finish({ approvedBy: name, approverId: '', role: '', at: new Date().toISOString(), unverified: true, note: why }); return; }
         var pwEl = ov.querySelector('#novaSaPw'), pw = pwEl.value;
         if (!pw) { err.textContent = T('اكتب كلمة السر', 'Type the password'); return; }

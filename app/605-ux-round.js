@@ -41,7 +41,7 @@
     var lc0 = (J('nova-rx-shift-closings-v1', []) || []).slice(-1)[0]; // the preview that opens right after closing lost the counted cash and difference rows
     var aft = window.__nxAfter; window.__nxAfter = 0;
     var snap = window.__nxShiftSnap, useSnap = !!(aft && snap && lc0 && snap.id === lc0.id);
-    var isShift = useSnap || !!(!aft && lc0 && Date.now() - lc0.at < 15000);
+    var isShift = useSnap || !!(aft && lc0 && !(Number((J('nova-rx-shift-v1', {}) || {}).openedAt) > Number(lc0.at || 0))) || !!(!aft && lc0 && Date.now() - lc0.at < 15000); /* R213 8: «طباعة» from a closed shift is the SHIFT report, not the day's */
     /* owner red-team 2026-12-18 (owner hat 1): the shift's printed report counts what went out on credit, same ledger moves as the closing screen (app/594), so credit + total match the closing screen and the accounts page */
     function creditIn(from, to) {
       var cents = 0, lg = J('nova.credit', null), mv = (lg && lg.moves) || [], rv = {};
@@ -76,16 +76,18 @@
       (cust && prof && prof.address ? '<div>' + esc(prof.address) + '</div>' : '') +
       '<div>' + tr('الفرع', 'Branch') + ': ' + esc(phBranch) + '</div><div>' + tr('الكاشير', 'Cashier') + ': ' + esc(cashier) + '</div><div>' + tr('وقت الإغلاق', 'Closing time') + ': ' + esc(closeAt) + '</div></div>';
     var sig = '<div class="nova-dr-sigs" data-dr="signatures"><div><span>' + tr('توقيع الكاشير', 'Cashier signature') + '</span><i></i></div><div><span>' + tr('توقيع المراجع / المدير', 'Reviewer / manager signature') + '</span><i></i></div></div>';
+    try { var apn = window.__nxShiftRows213 ? window.__nxShiftRows213(null, esc, tr).approver : ''; if (apn) sig = sig.replace(/(<span>[^<]*(?:المراجع|Reviewer)[^<]*<\/span>)<i><\/i>/, '$1<em class="nova-dr-ap">' + esc(apn) + '</em><i></i>'); } catch (e) { /* the signature line stays empty */ }
     var vat = dd.sales > 0 ? dd.vat * dd.net / dd.sales : dd.vat; // the tax inside what stayed sold (returns take their share back)
     var voidFrom = (function () { var st = J('nova-rx-shift-v1', {}) || {}, now = new Date(); if (isShift) { if (+st.openedAt) return +st.openedAt; var op = (J('nova-rx-shift-opens-v1', []) || []).filter(function (x) { return x && lc0 && String(x.closingId) === String(lc0.id); })[0]; return (op && +op.openedAt) || 0; } return dd.per === 'week' ? Date.now() - 7 * 864e5 : dd.per === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1).getTime() : new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); })();
+    var extra = null; try { if (window.__nxShiftRows213 && (isShift || (J('nova-rx-shift-v1', {}) || {}).openedAt)) extra = window.__nxShiftRows213(isShift ? lc0 : null, esc, tr); } catch (e) { extra = null; }
     var rows = r(tr('إجمالي قبل الخصم', 'Total before discount'), money((Number(dd.sales) || 0) + (Number(discOf(dd)) || 0))) + r(tr('خصومات', 'Discounts'), money(discOf(dd))) + window.novaVoidRow(voidFrom, tr, money) + r(tr('مبيعات بعد الخصم', 'Sales after discount'), money(dd.sales)) + r(tr('مرتجعات', 'Returns'), money(dd.returns)) + r('<b>' + tr('صافي', 'Net') + '</b>', '<b>' + money(dd.net) + '</b>') +
       r(tr('نقدي', 'Cash'), money(dd.split.cash)) + r(tr('بطاقة', 'Card'), money(dd.split.card)) + r(tr('آجل', 'Credit'), money(dd.split.credit)) +
-      r(tr('رصيد الافتتاح', 'Opening float'), money(dd.float)) + floatFixes().map(function (x) { return r(tr('تصحيح رصيد البداية', 'Opening float fix') + ' <small>' + esc((window.NovaFmt ? window.NovaFmt.formatDateTime(new Date(x.at)) : new Date(x.at).toLocaleString())) + ' — ' + esc(x.reason) + (x.by ? ' — ' + esc(x.by) : '') + '</small>', money(x.from) + ' ← ' + money(x.to)); }).join('') + (dd.cashReturns !== dd.returns ? r(tr('مرتجعات نقدية', 'Cash returns'), money(-dd.cashReturns)) : '') +
+      r(tr('رصيد الافتتاح', 'Opening float'), money(dd.float)) + floatFixes(isShift ? voidFrom : null, isShift ? Number(lc0.at) : 0).map(function (x) { return r(tr('تصحيح رصيد البداية', 'Opening float fix') + ' <small>' + esc((window.NovaFmt ? window.NovaFmt.formatDateTime(new Date(x.at)) : new Date(x.at).toLocaleString())) + ' — ' + esc(x.reason) + (x.by ? ' — ' + esc(x.by) : '') + '</small>', money(x.from) + ' ← ' + money(x.to)); }).join('') + (dd.cashReturns !== dd.returns ? r(tr('مرتجعات نقدية', 'Cash returns'), money(-dd.cashReturns)) : '') +
       r(tr('تحصيل مديونيات نقدًا', 'Cash debt collections'), money(dd.cashDebt)) + (dd.cashOut ? r(tr('مصروفات وسداد من الدرج', 'Paid out of drawer'), money(-dd.cashOut)) : '') +
       (dd.vaultOut ? r(tr('توريد للخزنة من الدرج', 'Transferred to vault'), money(-dd.vaultOut)) : '') +
       r('<b>' + tr('المتوقع في الدرج', 'Expected in drawer') + '</b>', '<b>' + money(dd.expected) + '</b>') +
       (dd.counted != null ? r(tr('النقدي المعدود', 'Counted cash'), money(dd.counted)) + r('<b>' + tr('الفرق', 'Difference') + '</b>', '<b>' + (dd.counted - dd.expected).toFixed(2) + '</b>') : '') +
-      r(tr('عدد الفواتير', 'Invoices'), dd.count) + r(tr('ضريبة متضمنة', 'VAT included') + ' (' + window.novaVat.label() + '%)', money(vat));
+      r(tr('عدد الفواتير', 'Invoices'), dd.count) + r(tr('ضريبة متضمنة', 'VAT included') + ' (' + window.novaVat.label() + '%)', money(vat)) + (extra ? extra.rows : '');
     var html = hdr + '<h1>' + (isShift ? tr('تقرير تقفيل الوردية', 'Shift closing report') : tr('تقرير اليوم', 'Day report')) + '</h1><p>' + (isShift ? tr('أرقام الوردية اللي اتقفلت دلوقتي', 'Numbers of the shift just closed') : tr('أرقام ', 'Numbers of ') + esc(pn) + tr(' (كل الورديات)', ' (all shifts)')) + '</p><table>' + rows + '</table>' + sig;
     var ov = d.createElement('div'); ov.id = 'novaDayReportModal';
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', tr('معاينة التقرير', 'Report preview')); ov.dir = 'rtl';
@@ -345,7 +347,7 @@
   }
   /* Opening float is display-only; a correction needs the right amount, a reason and a manager's approval, and is logged. */
   var FIXK = 'nova-rx-float-fixes-v1';
-  function floatFixes() { var st = J('nova-rx-shift-v1', {}) || {}, o = +st.openedAt || 0; return (J(FIXK, []) || []).filter(function (x) { return x && +x.at >= o; }); }
+  function floatFixes(from, to) { var st = J('nova-rx-shift-v1', {}) || {}, o = from != null ? +from : +st.openedAt || 0; return (J(FIXK, []) || []).filter(function (x) { return x && +x.at >= o && (!to || +x.at <= to); }); }
   function floatFix() {
     if ($('nxFixDlg')) return;
     var f = $('novaShiftFloat'), cur = Math.round((Number(f && f.value) || 0) * 100) / 100, prev = d.activeElement;
@@ -1272,7 +1274,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'sh212r1218');
+  d.documentElement.setAttribute('data-nx-build', 'sh213r1218');
 
   /* R103 (Nova): the first load after a deploy may run from the cache (fast open). Never silently — a clear bar with ONE button says this screen is on an older build */
   (function () {

@@ -94,6 +94,9 @@ var Y=':not(#a#a#a#a#a#a#a#a#a#a)',V='html body #novaPageView[data-view=shift]' 
 var B=V + ' #novaShiftClose[data-shift-state=open] #novaShiftOpenBody' + Y,BB=B.replace(/^html body/,'html.nx-blind body');
 var css='';
 function c(sel,rule) {if (/^(\.nx-sh|#nxShToasts)/.test(sel)) sel=sel.split(',').map(function (x) {return 'html body' + Y + ' ' + x;}).join(',');css +=sel + '{' + rule + '}';}
+var SV=function (p) {return 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E%3Cpath d=\'' + p + '\'/%3E%3C/svg%3E")';};
+var MK_WARN=SV('M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z'),MK_X=SV('M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z'),MK_DN=SV('M5.4 8 12 14.6 18.6 8 20 9.4l-8 8-8-8z'),MK_LT=SV('M16 5.4 9.4 12l6.6 6.6-1.4 1.4-8-8 8-8z'),MK_UP=SV('M12 4 2 20h20L12 4z'),MK_TD=SV('M12 20 2 4h20L12 20z'),MK_OK=SV('M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z');
+function ico(sel,mk,sz,pos) {c(sel + (pos||'::before'),'content:"";display:inline-block;width:' + sz + 'px;height:' + sz + 'px;margin-inline-end:5px;vertical-align:-2px;background:currentColor;-webkit-mask:' + mk + ' center/contain no-repeat;mask:' + mk + ' center/contain no-repeat');}
 c(V + ' #novaShiftClose','width:100%!important;max-width:760px!important;margin-inline:auto!important');
 css +='@media(min-width:1500px){' + V + ' #novaShiftClose{max-width:900px!important}}';
 c(P + ' label,' + P + ' #novaShiftExpected,' + P + ' [data-shift-row],' + P + ' [data-shift-sale]','font-size:16px!important');
@@ -192,8 +195,8 @@ c('#novaSaleApproval' + Y + ' form','box-shadow:0 24px 60px rgba(0,0,0,.45);widt
 c(P + Y + Y + ' #nxShBigOpen','display:block!important;width:100%!important;height:72px!important;min-height:72px!important;margin:6px 0 14px!important;font-size:22px!important;font-weight:800!important;border-radius:14px!important');
 c(P + Y + Y + ' #nxShBigOpen[hidden]','display:none!important');
 c(P + ' #novaShiftSummary>strong[role=button]','cursor:pointer;min-height:44px;line-height:44px;margin-bottom:0');
-c(P + ' #novaShiftSummary>strong[role=button]::after','content:" ▾";font-size:16px');
-c(P + ' #novaShiftSummary[data-nx=shut]>strong[role=button]::after','content:" ◂"');
+c(P + ' #novaShiftSummary>strong[role=button]::after','content:"";display:inline-block;width:14px;height:14px;margin-inline-start:6px;vertical-align:-2px;background:currentColor;-webkit-mask:' + MK_DN + ' center/contain no-repeat;mask:' + MK_DN + ' center/contain no-repeat');
+c(P + ' #novaShiftSummary[data-nx=shut]>strong[role=button]::after','-webkit-mask:' + MK_LT + ' center/contain no-repeat;mask:' + MK_LT + ' center/contain no-repeat');
 c(P + ' #novaShiftSummary[data-nx=shut] #nxShDone','display:none');
 c('html body[data-nova-view=shift] .nova-nav .nova-tab[data-page=reports]' + Y + Y + Y,'background:transparent!important;color:#1d1d1f!important;font-weight:600!important;box-shadow:none!important;border-color:transparent!important;background-color:#eef0f3!important');
 var TS='html body[data-nova-view=shift]' + Y + ' #nxShToasts';
@@ -333,7 +336,27 @@ c(RC + '.fx.sel','background:#1570ef!important;border-color:#1570ef!important;co
 c(B + ' #nxShQuick','margin-inline:40% 0!important');c(B + '.nx-dn #nxShQuick','margin-inline-end:132px!important');
 c(B + ' #nxShQuick .nx-qc','font-size:15px!important;padding:0 2px!important');
 c(B + ' #nxShQuick .nx-qc.z','flex:1.25;border-radius:999px!important;margin-inline-start:14px;padding:0 14px!important;overflow:visible;white-space:nowrap');
-c(B + ' #nxShQuick .nx-qc.z::before','content:"✕";display:inline-block;min-width:1.2em;margin-inline-end:6px;text-align:center;font-family:Arial,sans-serif;line-height:1');
+c(B + ' #nxShQuick .nx-qc.rcn','font-size:15px!important;border-color:#b54708!important;color:#93370d!important;background:#fffaeb!important');
+c(B + ' #novaShiftCount.nx-cl','background:#f2f4f7!important;color:#344054!important;border-color:#98a2b3!important;cursor:not-allowed');
+c('#nxShFin textarea','width:100%;box-sizing:border-box;min-height:84px;font-size:17px;line-height:1.5;padding:8px 10px;border:2px solid #98a2b3;border-radius:10px;font-family:inherit');
+c('#nxShFin textarea.nx-bad','border-color:#b42318;background:#fff1f0');
+c('#nxShFin label.why','font-weight:800;font-size:16px');
+c('#nxShFin .nx-rcs','display:flex;gap:8px;flex-wrap:wrap');
+c('#nxShFin .nx-rc','min-height:44px;padding:0 14px;border:2px solid #98a2b3;border-radius:10px;background:#fff;font-size:16px;font-weight:700;cursor:pointer');
+c('#nxShFin .e','color:#b42318;font-weight:800;min-height:22px');
+c('#nxShFin .acts','display:flex;gap:10px;flex-wrap:wrap');
+c('#nxShFin .acts button','min-height:50px;font-size:17px');
+c('#nxShFixWhy,#nxShNameWhy','width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:6px 10px;border:2px solid #98a2b3;border-radius:10px;font-family:inherit');
+c(B + ' #nxShSumAp','min-height:44px');
+c('#novaDayReport .nova-dr-ap','display:block;font-style:normal;font-weight:700;text-align:center;font-size:13px;margin-bottom:2px');
+c('#novaApproversCard .nx-apv-row','display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eaecf0');
+c('#novaApproversCard .nx-apv-add','display:flex;gap:8px;margin-top:8px');
+c('#novaApproversCard .nx-apv-add input','flex:1;min-height:44px;font-size:16px;padding:6px 10px;border:2px solid #98a2b3;border-radius:10px');
+c('#novaApproversCard button','min-height:44px');
+ico(B + ' #nxShQuick .nx-qc.z',MK_X,14);c(B + ' #nxShQuick .nx-qc.z::before','margin-inline-end:6px;vertical-align:-1px');
+ico('.nx-shc .warn',MK_WARN,18);ico('.nx-shd .e:not(:empty)',MK_WARN,16);ico(B + ' #nxShNoteWarn:not([hidden])',MK_WARN,15);ico(B + ' #nxShTop .w.low',MK_WARN,15);ico(B + ' #nxShMeta.old .m',MK_WARN,15);ico(B + ' #nxShInv .msg:not([hidden])',MK_WARN,15);
+ico(B + ' #novaShiftDiff[data-state=short]',MK_TD,14);ico(B + ' #novaShiftDiff[data-state=over]',MK_UP,14);ico(B + ' #novaShiftDiff[data-state=match]',MK_OK,15);ico(P + ' #novaShiftSummary>strong',MK_OK,16);
+ico('.nx-shc .r.pend>span',MK_WARN,16);ico('.nx-shd [data-inv]:not(:empty)',MK_WARN,16);ico(B + ' #nxShTabs .nx-tab.need',MK_WARN,14);ico(P + ' #novaShiftSummary .pend',MK_WARN,16);
 c(B + ' #novaShiftNote.nx-grow','height:var(--nxh)!important;align-self:end;position:relative;z-index:5;overflow-y:auto');
 c(B + ' #novaShiftNote','scrollbar-width:none!important;overflow-y:auto;height:59px!important;min-height:59px!important;max-height:59px!important;align-self:center;padding:0 10px!important;line-height:28px!important;box-sizing:border-box!important');
 c(B + ' #nxShNoteChips','align-self:center');
@@ -379,12 +402,8 @@ c('#nxShDone .r.why b','white-space:normal;text-align:end');
 c('.nx-shd .nso-carry','min-height:22px;font-size:14px;font-weight:700;color:#175cd3;margin:2px 0 4px');
 c('.nx-shd .nso-amt.nx-carried','background:#eff8ff');
 var stl=d.createElement('style');stl.id='nxSh194Css';stl.textContent=css;d.head.appendChild(stl);
-function rememberApprover(n) {n=String(n||'').trim();if (n.length < 2) return;var l=J(APR,[]);l=(Array.isArray(l)?l:[]).filter(function (x) {return x!==n;});l.unshift(n);S(APR,l.slice(0,6));}
-(function wrapApproval() {
-var A=w.novaSaleApproval;if (!A||A.__nx195||typeof A.request!=='function') {if (!A) setTimeout(wrapApproval,500);return;}
-var o=A.request;A.__nx195=1;
-A.request=function () {var r=o.apply(A,arguments);return r&&r.then?r.then(function (a) {if (a&&a.approvedBy) rememberApprover(a.approvedBy);return a;}):r;};
-})();
+function rememberApprover() {}
+try {localStorage.removeItem(APR);} catch (e) {}
 var MONEY={novaShiftCount:1,novaShiftFloat:1,nxFixAmt:1,nxShExpAmt:1,nxShNewFloat:1};
 w.addEventListener('keydown',function (e) {
 var t=e.target;
@@ -449,7 +468,7 @@ ov.innerHTML='<div class="nx-shd nx-shc" role="dialog" aria-modal="true" aria-la
 + (need?'<label for="nxShcWhy" class="why">' + T('سبب الفرق — لازم','Reason for the difference — required') + '</label><textarea id="nxShcWhy" rows="3" maxlength="400" autocomplete="off"></textarea><div class="nx-cm" aria-live="polite"></div><div class="e" role="alert" data-e2></div>'
 :(bl?'':'<div class="r rsn"><span>' + T('السبب','Reason') + '</span><b data-r></b></div>'))
 + '<div class="r note"><span>' + T('ملاحظة','Note') + '</span><b data-n></b></div>'
-+ (big?'<div class="warn' + (diff >0?' over':'') + '" role="alert">' + T('⚠ فرق كبير (' + m2(Math.abs(diff)) + ' ج.م ' + kind + '). راجع العدّ قبل ما تقفّل.','⚠ Big difference. Check the count before closing.') + '</div>':'')
++ (big?'<div class="warn' + (diff >0?' over':'') + '" role="alert">' + T('فرق كبير (' + m2(Math.abs(diff)) + ' ج.م ' + kind + '). راجع العدّ قبل ما تقفّل.','Big difference. Check the count before closing.') + '</div>':'')
 + '<div class="acts"><button type="button" class="btn btn-primary go" data-ok></button><button type="button" class="btn btn-secondary" data-no>' + T('رجوع','Back') + '</button></div></div>';
 d.body.appendChild(ov);
 var box=ov.firstChild;
@@ -481,7 +500,7 @@ var off=lockFocus(box,ov,shut);
 function shut() {var kept=why&&why.value.trim();off();ov.remove();if (kept) setText('reason',kept);try {if (prev&&prev.isConnected) prev.focus();} catch (e) {}}
 q('[data-no]',ov).addEventListener('click',shut);
 ov.addEventListener('mousedown',function (e) {if (e.target===ov) shut();});
-function nudge() {if (e2) e2.textContent=T('⚠ اكتب سبب الفرق الأول — من غيره الوردية ما بتتقفلش.','Write the reason first — the shift cannot close without it.');[why].forEach(function (x) {if (!x) return;x.classList.remove('nx-shake');void x.offsetWidth;x.classList.add('nx-shake');});if (why) {why.classList.add('nx-bad');why.focus();}}
+function nudge() {if (e2) e2.textContent=T('اكتب سبب الفرق الأول — من غيره الوردية ما بتتقفلش.','Write the reason first — the shift cannot close without it.');[why].forEach(function (x) {if (!x) return;x.classList.remove('nx-shake');void x.offsetWidth;x.classList.add('nx-shake');});if (why) {why.classList.add('nx-bad');why.focus();}}
 function selSync() {if (rc&&why) [].forEach.call(rc.children,function (x) {x.classList.toggle('sel',why.value.indexOf(x.textContent) >=0);});}
 if (why) why.addEventListener('input',function () {why.classList.remove('nx-bad');selSync();});selSync();
 function go() {if (!okSync()) {nudge();return;} if (why) setText('reason',why.value.trim());off();ov.remove();doClose();}
@@ -492,7 +511,7 @@ function cardNudge() {
 if (curMode()!=='reason') pickTab('reason',false);
 var n=$('novaShiftNote'),nl=q('label[for=novaShiftNote]');if (!n) return;
 var wn=$('nxShNoteWarn');if (!wn&&nl) {wn=d.createElement('span');wn.id='nxShNoteWarn';wn.setAttribute('role','alert');nl.appendChild(wn);}
-if (wn) {wn.textContent=T('⚠ اكتب سبب الفرق الأول','Write the reason first');wn.hidden=false;}
+if (wn) {wn.textContent=T('اكتب سبب الفرق الأول','Write the reason first');wn.hidden=false;}
 [n,$('nxShNoteChips')].forEach(function (x) {if (!x) return;x.classList.remove('nx-shake');void x.offsetWidth;x.classList.add('nx-shake');});
 n.classList.add('nx-bad');n.focus({preventScroll:true});
 }
@@ -500,7 +519,7 @@ function clearWarn() {var wn=$('nxShNoteWarn');if (wn&&!wn.hidden) wn.hidden=tru
 function maxS(n) {var L=parseFloat(w.getComputedStyle(n).lineHeight)||19;return Math.floor((n.scrollHeight - n.clientHeight + 0.5) / L) * L;}
 function moreText(n) {
 if (!n||!n.offsetParent) return '';var ms=maxS(n),more=ms >0,top=n.scrollTop >2,bot=n.scrollTop < ms - 2;
-if (!more) return '';return top&&bot?T('⇅ فيه نص فوق وتحت','⇅ more text above and below'):top?T('▲ فيه نص فوق','▲ more text above'):T('▼ فيه نص تحت','▼ more text below');
+if (!more) return '';return top&&bot?T('فيه نص فوق وتحت','more text above and below'):top?T('فيه نص فوق','more text above'):T('فيه نص تحت','more text below');
 }
 function wheelKeys(n,after) {
 if (n.__nxWk) return;n.__nxWk=1;
@@ -534,12 +553,12 @@ if (nb) putText(need?why0:note);
 bypass=true;try {btn.click();} finally {bypass=false;}
 var cl=closings();if (cl.length <=before) {shownMode='';syncMode(true);return;}
 var rec=cl[cl.length - 1];seen[rec.id]=1;
-rec.note=note;if (why0) rec.reason=why0;else delete rec.reason;S(CL,cl);
+rec.note=note;if (why0) rec.reason=why0;else delete rec.reason;closeFacts(rec,String(Number(snap.openedAt)||0));if (blind()&&!why0&&Math.round(Math.abs(Number(rec.diff)||0) * 100) >0) rec.needsReason=true;S(CL,cl);
 try {localStorage.removeItem(TXK);} catch (e) {} shownMode='';
 S(UNDO,{id:rec.id,snap:snap,at:Date.now(),note:note,reason:why0,ap:apSnap});if (why0) {var rs=J(RSN,{})||{};rs[rec.id]=why0;var ks=Object.keys(rs);if (ks.length >60) delete rs[ks[0]];S(RSN,rs);}
 try {
 if (w.novaActivity) {var ss0=(w.__nxK&&w.__nxK.sess)?w.__nxK.sess():{},ex0=rec.expected!=null?rec.expected:snap.expected,df0=rec.diff!=null?rec.diff:(ex0!=null?Number(rec.counted) - Number(ex0):null),cs0=rec.cashier||snap.cashier||snap.openedBy||'';
-w.novaActivity.add('shclose',{r:T(cs0 + ' — المعدود ' + m2(rec.counted) + ' · المتوقع ' + (ex0!=null&&isFinite(Number(ex0))?m2(ex0):'—') + ' · الفرق ' + (df0!=null&&isFinite(Number(df0))?(df0 >0?'+':df0 < 0?'−':'') + m2(Math.abs(df0)):'—'),'Shift closed — ' + cs0 + ' — counted ' + m2(rec.counted)),a:rec.counted,by:cs0||undefined,why:why0||'',chg:note?T('ملاحظة: ','Note: ') + note:'',ap:ss0.shAp||'',unv:!!ss0.unv});
+w.novaActivity.add('shclose',{r:T(cs0 + ' — المعدود ' + m2(rec.counted) + ' · المتوقع ' + (ex0!=null&&isFinite(Number(ex0))?m2(ex0):'—') + ' · الفرق ' + (df0!=null&&isFinite(Number(df0))?(df0 >0?'+':df0 < 0?'−':'') + m2(Math.abs(df0)):'—'),'Shift closed — ' + cs0 + ' — counted ' + m2(rec.counted)) + shExtra(rec),a:rec.counted,by:cs0||undefined,why:why0||'',chg:note?T('ملاحظة: ','Note: ') + note:'',ap:ss0.shAp||'',unv:!!ss0.unv});
 }
 } catch (e) {}
 var bl=blind();
@@ -566,7 +585,7 @@ function summary(rec,snap,why0,note0) {
 var box=$('novaShiftSummary');if (!box||!rec) return;
 var o=opensFor(rec.id),at=Number((snap&&snap.openedAt)||(o&&o.openedAt)||0),bl=blind();
 var old=$('nxShDone');if (old) old.remove();
-var dn=d.createElement('div');dn.id='nxShDone';
+var dn=d.createElement('div');dn.id='nxShDone';dn.setAttribute('data-bl',bl?'1':'0');dn.setAttribute('data-pf',rec.needsReason&&!rec.reason?'1':'0');if (!bl) {var oldn=q('.nx-sm-note',box);if (oldn) oldn.remove();}
 var row=function (a,b,cls) {return '<div class="r' + (cls||'') + '"><span>' + a + '</span><b>' + b + '</b></div>';};
 var df=Number(rec.diff)||0,cur=' ' + T('ج.م','EGP');
 dn.innerHTML=row(T('الكاشير','Cashier'),'<i data-w></i>') + (at?row(T('اتفتحت','Opened'),when(at)):'') + row(T('اتقفلت','Closed'),when(rec.at)) + (at?row(T('المدة','Length'),dur(rec.at - at)):'')
@@ -574,14 +593,24 @@ dn.innerHTML=row(T('الكاشير','Cashier'),'<i data-w></i>') + (at?row(T('ا
 + (bl?row(T('المتوقع والفرق','Expected and difference'),T('مخفيين لحد الاعتماد','hidden until approval')):row(T('المتوقع','Expected'),m2(rec.expected) + cur) + row(T('الفرق','Difference'),(df >0?'+':df < 0?'−':'') + m2(Math.abs(df)) + cur,df >0?' over':df < 0?' short':''));
 q('[data-w]',dn).textContent=rec.cashier||(snap&&snap.cashier)||'—';
 var why1=String(why0||'').trim()||reasonOf(rec.id),nt1=String(note0==null?(rec.note||''):note0).trim();if (why1) {dn.insertAdjacentHTML('beforeend',row(T('السبب','Reason'),'<i data-why></i>',' why'));q('[data-why]',dn).textContent=why1;} if (nt1) {dn.insertAdjacentHTML('beforeend',row(T('ملاحظة','Note'),'<i data-nt></i>',' why'));q('[data-nt]',dn).textContent=nt1;}
+if (!bl) {
+var xl=function (lbl,txt,val) {dn.insertAdjacentHTML('beforeend',row(lbl,'<i data-xl></i>',' why'));var e1=dn.querySelectorAll('[data-xl]'),e2=e1[e1.length - 1];e2.removeAttribute('data-xl');e2.textContent=txt + (val?' · ' + val:'');};
+var sid1=String(Number((o&&o.openedAt)||(snap&&snap.openedAt))||0),tmx=function (ms) {return when(ms);};
+(rec.drawerExp||(J(DEX,[])||[]).filter(function (x) {return x&&String(x.sid)===sid1;})).forEach(function (x) {xl(T('مصروف من الدرج','Drawer expense'),m2(x.amount) + cur + ' — ' + (x.why||'') + ' — ' + T('اعتمد ','by ') + (x.by||'') + ' — ' + tmx(x.at) + (x.voided?' — ' + T('اتلغى','cancelled') + (x.voided&&x.voided.why?': ' + x.voided.why:''):''));});
+(rec.cashierChanges||(J(NCK,[])||[]).filter(function (x) {return x&&String(x.sid)===sid1;})).forEach(function (x) {xl(T('تغيير الكاشير','Cashier change'),(x.from||x.old||'') + ' ← ' + (x.to||x.neu||'') + ' — ' + (x.reason||'') + ' — ' + T('اعتمد ','by ') + (x.by||'') + ' — ' + tmx(x.at));});
+(rec.recounts||(J(RCK,[])||[]).filter(function (x) {return x&&String(x.sid)===sid1;})).forEach(function (x) {xl(T('إعادة عدّ','Recount'),m2(x.old) + ' ← ' + (x.neu!=null?m2(x.neu):'—') + ' — ' + x.reason + ' — ' + T('اعتمد ','by ') + x.by + ' — ' + tmx(x.at));});
+(J(FIXK,[])||[]).filter(function (x) {return x&&Number(x.at) >=(Number(at)||0)&&Number(x.at) <=Number(rec.at);}).forEach(function (x) {xl(T('تصحيح رصيد البداية','Opening float fix'),m2(x.from) + ' ← ' + m2(x.to) + ' — ' + (x.reason||'') + ' — ' + T('اعتمد ','by ') + (x.by||'') + ' — ' + tmx(x.at));});
+}
+if (!bl&&rec.needsReason&&!rec.reason) dn.insertAdjacentHTML('beforeend','<div class="r why pend" role="alert"><span>' + T('التقفيل ناقص: سبب الفرق مطلوب','Closing incomplete: the reason is required') + '</span><b><button type="button" class="btn btn-primary" id="nxShFinBtn">' + T('اكتب سبب الفرق','Write the reason') + '</button></b></div>');
 var strong=q('strong',box);if (strong) strong.after(dn);else box.insertBefore(dn,box.firstChild);
 var acts=q('#novaShiftOpenNew',box);acts=acts&&acts.parentNode;if (acts) {
 acts.classList.add('nx-shs-acts');
 if (!$('nxShOpenNewS')) {var b2=d.createElement('button');b2.type='button';b2.id='nxShOpenNewS';b2.className='btn btn-primary nx-rep-link';b2.textContent=T('افتح وردية جديدة','Open a new shift');acts.insertBefore(b2,acts.firstChild);}
+if (bl&&!$('nxShSumAp')) {var ba=d.createElement('button');ba.type='button';ba.id='nxShSumAp';ba.className='btn btn-secondary';ba.textContent=T('اعتماد صاحب / مدير — إظهار الفرق','Owner / manager approval — show the difference');ba.addEventListener('click',function () {try {w.__nxK.askOwner(['إجماليات الوردية والكاش المتوقع','Shift totals and expected cash'],0,'shift',true);} catch (e) {}});acts.insertBefore(ba,acts.firstChild);} else if (!bl) {var ba2=$('nxShSumAp');if (ba2) ba2.remove();}
 if (!$('nxShReopen')) {var b=d.createElement('button');b.type='button';b.id='nxShReopen';b.className='btn btn-secondary';b.textContent=T('إعادة فتح الوردية (Ctrl+Z)','Reopen the shift (Ctrl+Z)');b.addEventListener('click',reopen);acts.insertBefore(b,acts.firstChild);}
-var pa=$('novaShiftPrintAfter');if (pa) pa.textContent=T('طباعة تقرير الوردية','Print the shift report');
+var pa=$('novaShiftPrintAfter');if (!pa) {pa=d.createElement('button');pa.type='button';pa.id='nxShPrintRep';pa.className='btn btn-secondary nova-return-btn';acts.appendChild(pa);} pa=pa||$('nxShPrintRep');if (pa) pa.textContent=T('طباعة تقرير الوردية','Print the shift report');
 if (!$('nxShHint')) {var h=d.createElement('div');h.id='nxShHint';box.appendChild(h);}
-$('nxShHint').textContent=bl?T('طباعة التقرير بتظهر بعد اعتماد صاحب / مدير (التقفيل أعمى).','The report prints after an owner / manager approves (blind close).'):T('غلطت في التقفيل؟ «إعادة فتح الوردية» بتفتح نفس الوردية تاني بنفس العدّ.','Wrong close? «Reopen the shift» opens the same shift again.');
+$('nxShHint').textContent=bl?T('التقفيل أعمى: التقرير بيتطبع بعد اعتماد صاحب / مدير، ولو فيه فرق بيتطلب سببه قبل ما التقفيل يكتمل.','Blind close: the report prints after an owner / manager approves; a difference needs its reason before the closing is complete.'):rec.needsReason&&!rec.reason?T('التقفيل مش كامل: اكتب سبب الفرق الأول — بعدها التقرير بيتطبع.','The closing is not complete: write the reason first.'):T('غلطت في التقفيل؟ «إعادة فتح الوردية» بتفتح نفس الوردية تاني بنفس العدّ.','Wrong close? «Reopen the shift» opens the same shift again.');
 }
 }
 function reasonOf(id) {var rc=closings().filter(function (x) {return x&&String(x.id)===String(id);})[0];if (rc&&rc.reason) return String(rc.reason);var r=J(RSN,{})||{};return String(r[id]||'');}
@@ -599,6 +628,13 @@ function focusCount() {[0,120,400,900].forEach(function (ms) {setTimeout(functio
 function clearNote() {try {localStorage.removeItem(TXK);} catch (e) {} shownMode='';[0,150,500,1200].forEach(function (ms) {setTimeout(function () {try {localStorage.removeItem(TXK);} catch (e) {} var f=$('novaShiftNote');if (f&&f.value) putText('');noteLabel();},ms);});}
 function restoreNote(txtR,txtN) {if (!txtR&&!txtN) return;restoreTexts(txtR,txtN);}
 function reopen() {
+var x0=undoable();if (!x0) {toast(T('مفيش تقفيل ينفع يتراجع عنه.','Nothing to undo.'),{kind:'err'});return false;}
+if ($('novaSaleApproval')) return false;
+askAp({fresh:true,why:true,whyLabel:T('سبب إعادة فتح الوردية (لازم)','Reason for reopening (required)'),title:T('اعتماد إعادة فتح وردية مقفولة','Approve reopening a closed shift'),message:T('وردية ' + (x0.rec.cashier||'') + ' — المعدود ' + m2(x0.rec.counted) + ' ج.م. المعدود والسبب والملاحظة بيتحفظوا زي ما هم، والتقفيل الأول بيفضل في سجل النشاط، وإعادة التقفيل بتتسجل تاني.\nالمعتمد لازم يكون شخص غير الكاشير.','Reopen the closed shift')
+}).then(function (a) {if (!a) return;if (sameP(a.by,x0.rec.cashier||'')) {toast(T('المعتمد لازم يكون غير الكاشير','The approver must be someone else'),{kind:'err',ms:6000});return;} reopenDo(a);});
+return true;
+}
+function reopenDo(ap) {
 var x=undoable();if (!x) {toast(T('مفيش تقفيل ينفع يتراجع عنه.','Nothing to undo.'),{kind:'err'});return false;}
 var rec=x.rec,synced=J(SYN,[]);
 if (Array.isArray(synced)&&synced.indexOf(rec.id) >=0) {toast(T('التقفيل ده اتبعت للسيرفر — ما ينفعش يتراجع.','This closing was already sent to the server.'),{kind:'err'});return false;}
@@ -610,8 +646,8 @@ delete ns.closedId;delete ns.closedAt;
 S(CL,closings().filter(function (z) {return z&&String(z.id)!==String(rec.id);}));
 S(OP,(J(OP,[])||[]).filter(function (z) {return z&&String(z.closingId)!==String(rec.id);}));
 S(SH,ns);try {if (x.u.ap&&w.__nxK&&w.__nxK.restoreAp) w.__nxK.restoreAp(x.u.ap);} catch (e) {} localStorage.removeItem(UNDO);dropUndoToasts();lastOA=Number(ns.openedAt)||lastOA;try {if (w.__nxClk) w.__nxClk();} catch (e) {}
-var lg=J(RE,[]);if (!Array.isArray(lg)) lg=[];lg.push({at:Date.now(),closingId:rec.id,cashier:rec.cashier||'',counted:rec.counted});S(RE,lg.slice(-100));
-try {if (w.novaActivity) w.novaActivity.add('undo',{r:T('تراجع عن تقفيل وردية ' + (rec.cashier||'') + ' — المعدود ' + m2(rec.counted),'Shift closing undone — counted ' + m2(rec.counted)),a:rec.counted,by:rec.cashier||undefined});} catch (e) {}
+var lg=J(RE,[]);if (!Array.isArray(lg)) lg=[];lg.push({at:Date.now(),closingId:rec.id,cashier:rec.cashier||'',counted:rec.counted,ap:ap&&ap.by||'',why:ap&&ap.why||''});S(RE,lg.slice(-100));
+try {if (w.novaActivity) w.novaActivity.add('shreopen',{r:T('إعادة فتح وردية مقفولة ' + (rec.cashier||'') + ' — المعدود ' + m2(rec.counted) + (ap&&ap.why?' — السبب: ' + ap.why:''),'Shift reopened — counted ' + m2(rec.counted)),a:rec.counted,by:rec.cashier||w.__nxK.who()||'الكاشير',ap:ap&&ap.by||'',unv:!!(ap&&ap.unv),why:ap&&ap.why||''});} catch (e) {}
 var sm=$('novaShiftSummary');if (sm) sm.remove();
 if (typeof w.novaSwitchPage==='function') w.novaSwitchPage('reports','shift');
 closings().forEach(function (x) {if (x) seen[x.id]=1;});refreshState();keepOpen(ns);var rr=String(x.u.reason||reasonOf(rec.id)||''),rn=String(x.u.note||'');if (rr||rn) restoreNote(rr,rn);else clearNote();focusCount();toTop();
@@ -685,17 +721,17 @@ n.before(tabs);}
 var bl=blind(),md=curMode(),req=reasonNeeded();
 if (tabs.hidden!==bl) tabs.hidden=bl;if (body.classList.contains('nx-nw')!==!bl) body.classList.toggle('nx-nw',!bl);
 var showC=!bl&&md==='reason',showH=!bl&&md==='note';if (box.hidden===showC) box.hidden=!showC;if (help.hidden===showH) help.hidden=!showH;
-[].forEach.call(tabs.children,function (b) {var on=b.dataset.t===md,need=b.dataset.t==='reason'&&req&&!reasonTxt();b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;if (b.classList.contains('sel')!==on) b.classList.toggle('sel',on);if (b.classList.contains('need')!==need) b.classList.toggle('need',need);var tx=b.dataset.t==='reason'?(need?T('⚠ سبب الفرق','⚠ Reason'):T('سبب الفرق','Reason')):T('ملاحظة','Note');if (b.textContent!==tx) b.textContent=tx;});
+[].forEach.call(tabs.children,function (b) {var on=b.dataset.t===md,need=b.dataset.t==='reason'&&req&&!reasonTxt();b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;if (b.classList.contains('sel')!==on) b.classList.toggle('sel',on);if (b.classList.contains('need')!==need) b.classList.toggle('need',need);var tx=b.dataset.t==='reason'?(need?T('سبب الفرق','Reason'):T('سبب الفرق','Reason')):T('ملاحظة','Note');if (b.textContent!==tx) b.textContent=tx;});
 var v=reasonTxt();[].forEach.call(box.children,function (b) {var on=v.indexOf(b.textContent) >=0;if (b.classList.contains('sel')!==on) b.classList.toggle('sel',on);});
 }
 function blindClean() {if (!blind()) return;var n=$('novaShiftNote'),e=$('novaShiftNoteErr');if (n) {if (n.hasAttribute('aria-invalid')) n.removeAttribute('aria-invalid');if (n.hasAttribute('aria-describedby')) n.removeAttribute('aria-describedby');} if (e) {if (e.textContent) e.textContent='';if (!e.hidden) e.hidden=true;}}
 function watchNote() {var n=$('novaShiftNote');if (!n||n.__nx200) return;n.__nx200=1;var f=function () {blindClean();};new MutationObserver(f).observe(n,{attributes:true,attributeFilter:['aria-invalid','aria-describedby']});var e=$('novaShiftNoteErr');if (e) new MutationObserver(f).observe(e,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});f();}
 function zSync() {var z=q('#nxShQuick .z');if (!z) return;var has=countStr()!=='';if (z.disabled===has) z.disabled=!has;}
 d.addEventListener('input',function (e) {if (e.target&&e.target.id==='novaShiftCount') {zSync();noteLabel();}},true);
-function putCount(v) {
-var c0=$('novaShiftCount');if (!c0) return;
+function putCount(v,force) {
+var c0=$('novaShiftCount');if (!c0) return;if (!force&&locked()) return;
 var set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(c0,v===''?'':String(v));
-c0.dispatchEvent(new Event('input',{bubbles:true}));c0.dispatchEvent(new Event('change',{bubbles:true}));c0.focus({preventScroll:true});tick();
+c0.dispatchEvent(new Event('input',{bubbles:true}));c0.dispatchEvent(new Event('change',{bubbles:true}));if (!force) c0.focus({preventScroll:true});tick();
 }
 function addCount(n) {
 var c0=$('novaShiftCount');if (!c0) return;var before=countStr(),cur=countOk()?Number(countStr()):0;
@@ -712,7 +748,7 @@ var cl9=closings(),lc=cl9[cl9.length - 1],u9=J(UNDO,null)||{};
 if (lc&&!(Number(st().openedAt) >Number(lc.at||0))) {
 sm=d.createElement('div');sm.id='novaShiftSummary';sm.setAttribute('role','status');sm.dataset.closingId=lc.id;
 sm.style.cssText='margin-top:10px;padding:10px;border:1px solid #3ddc84;border-radius:8px';
-sm.innerHTML='<strong style="color:#3ddc84">\u2714 ' + T('تم تقفيل الوردية','Shift closed') + '</strong><div class="nova-shift-acts-s" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"><button type="button" id="novaShiftOpenNew" class="btn btn-primary nova-return-btn" style="min-height:44px">' + T('افتح وردية جديدة','Open new shift') + '</button></div>';
+sm.innerHTML='<strong style="color:#3ddc84">' + T('تم تقفيل الوردية','Shift closed') + '</strong><div class="nova-shift-acts-s" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"><button type="button" id="novaShiftOpenNew" class="btn btn-primary nova-return-btn" style="min-height:44px">' + T('افتح وردية جديدة','Open new shift') + '</button></div>';
 var ob9=$('novaShiftOpenBox');if (ob9&&ob9.parentNode===card) ob9.after(sm);else card.appendChild(sm);
 try {summary(lc,u9.id===lc.id?(u9.snap||{}):{},'',null);} catch (e) {}
 }
@@ -734,7 +770,7 @@ q('.nx-lk',box).addEventListener('click',function () {try {if (w.__nxK&&w.__nxK.
 if (box.hidden) box.hidden=false;
 var lk=q('.nx-lk',box),lt=T('قفل الاعتماد','Lock approval');if (lk.textContent!==lt) lk.textContent=lt;
 var wn=q('.w',box),low=ss.left <=WARN_MS,crit=ss.left < 30000,mm=Math.floor(ss.left / 60000),sc=Math.floor(ss.left / 1000) % 60,ms=mm + ':' + pad(sc);
-var tx=low?T('⚠ الاعتماد هيخلص بعد ' + ms + ' — بعدها الإجماليات بتتخبّى','⚠ The approval ends in ' + ms):T('✓ الاعتماد شغال — باقي ' + ms,'✓ Approval active — ' + ms + ' left');
+var tx=low?T('الاعتماد هيخلص بعد ' + ms + ' — بعدها الإجماليات بتتخبّى','The approval ends in ' + ms):T('الاعتماد شغال — باقي ' + ms,'Approval active — ' + ms + ' left');
 if (wn.textContent!==tx) wn.textContent=tx;if (wn.classList.contains('low')!==low) wn.classList.toggle('low',low);if (wn.classList.contains('crit')!==crit) wn.classList.toggle('crit',crit);
 if (wn.hidden) wn.hidden=false;
 if ($('nxShConfirm')&&ss.left < 30000&&w.__nxK&&w.__nxK.hold) w.__nxK.hold();
@@ -760,7 +796,7 @@ var key=main + '|' + why + '|' + nt;if (m.__k!==key) {m.__k=key;m.textContent=''
 return le;
 }
 function tick() {
-unrail();reconcileClose();closedUi();newShiftWatch();if (!undoable()) dropUndoToasts();syncExpected();topTools();placeToast();
+unrail();revealWatch();reconcileClose();closedUi();finWatch();sumSync();newShiftWatch();if (!undoable()) dropUndoToasts();syncExpected();topTools();placeToast();
 if (!isOpen()) {var o1=$('nxShMeta');if (o1) o1.remove();var o2=$('nxShInv');if (o2) o2.remove();return;}
 var body=$('novaShiftOpenBody');if (!body) return;
 syncMode();growNote();
@@ -768,22 +804,22 @@ var s=st(),who=$('nxShiftWho');
 var meta=$('nxShMeta');
 if (!meta) {meta=d.createElement('div');meta.id='nxShMeta';meta.innerHTML='<span class="m"></span><button type="button" class="btn btn-secondary" id="nxNameFix"></button>';q('button',meta).textContent=T('تعديل اسم الكاشير','Edit cashier name');body.insertBefore(meta,body.firstChild);}
 var at=Number(s.openedAt)||0,age=at?Date.now() - at:0,mt=q('.m',meta),tx=at?T('من ' + when(at) + ' · ' + dur(age),'Since ' + when(at)):'';
-var stale=age >864e5;if (stale) tx=T('⚠ فاتحة من ' + dur(age) + ': قفّلها وافتح جديدة','⚠ open for ' + dur(age));
+var stale=age >864e5;if (stale) tx=T('فاتحة من ' + dur(age) + ': قفّلها وافتح جديدة','open for ' + dur(age));
 if (mt.textContent!==tx) mt.textContent=tx;if (meta.classList.contains('old')!==stale) meta.classList.toggle('old',stale);
 var slot=$('nxShInv');if (!slot) {slot=d.createElement('div');slot.id='nxShInv';slot.innerHTML='<span class="ok"></span><span class="msg"></span><button type="button" class="btn btn-secondary" id="nxShInvGo"></button>';q('button',slot).textContent=T('روح للفاتورة','Go to the invoice');body.insertBefore(slot,body.firstChild);}
 var n=openInvN(),okEl=q('.ok',slot),ms=q('.msg',slot),go=$('nxShInvGo');
 if (slot.classList.contains('on')!==(n >0)) slot.classList.toggle('on',n >0);
 if (go.hidden!==(n===0)) go.hidden=n===0;
 if (okEl.hidden!==(n >0)) okEl.hidden=n >0;if (ms.hidden!==(n===0)) ms.hidden=n===0;
-var okT=T('✓ مفيش فاتورة مفتوحة','✓ No open invoice');if (okEl.textContent!==okT) okEl.textContent=okT;
-var mt3=n >0?T('⚠ في فاتورة لسه مفتوحة (' + n + ' صنف) ما اتباعتش: كمّلها أو امسحها قبل التقفيل.','⚠ An invoice is still open (' + n + ' items): finish or clear it before closing.'):'';if (ms.textContent!==mt3) ms.textContent=mt3;
+var okT=T('مفيش فاتورة مفتوحة','No open invoice');if (okEl.textContent!==okT) okEl.textContent=okT;
+var mt3=n >0?T('في فاتورة لسه مفتوحة (' + n + ' صنف) ما اتباعتش: كمّلها أو امسحها قبل التقفيل.','An invoice is still open (' + n + ' items): finish or clear it before closing.'):'';if (ms.textContent!==mt3) ms.textContent=mt3;
 orderRows($('novaShiftOpenBody'));healBar();noteLabel();watchNote();if (!reasonNeeded()) clearWarn();
 var db=$('novaShiftDenomBtn'),dn=!!db&&getComputedStyle(db).display!=='none';if (body.classList.contains('nx-dn')!==dn) body.classList.toggle('nx-dn',dn);
-var le=$('novaShiftLast'),cl0=closings(),lw=le&&cl0.length?reasonOf(cl0[cl0.length - 1].id):'',lsp=$('nxShLastWhy');
-if (le&&lw) {if (!lsp||!le.contains(lsp)) {lsp=d.createElement('span');lsp.id='nxShLastWhy';le.appendChild(lsp);} var lw1=lw.replace(/\s+/g,' ').trim(),lt2=T('\u2002—\u2002السبب: ' + lw1.slice(0,80),'\u2002—\u2002Reason: ' + lw1.slice(0,80));if (lsp.textContent!==lt2) lsp.textContent=lt2;} else if (lsp) lsp.remove();
+var le=$('novaShiftLast'),cl0=closings(),lw=le&&cl0.length?(pendFin()&&!blind()?'x':reasonOf(cl0[cl0.length - 1].id)):'',lsp=$('nxShLastWhy');
+if (le&&lw) {if (!lsp||!le.contains(lsp)) {lsp=d.createElement('span');lsp.id='nxShLastWhy';le.appendChild(lsp);} var lw1=lw.replace(/\s+/g,' ').trim(),pf1=pendFin()&&!blind(),lt2=pf1?T('\u2002—\u2002التقفيل ناقص: سبب الفرق مطلوب','\u2002—\u2002incomplete: reason required'):T('\u2002—\u2002السبب: ' + lw1.slice(0,80),'\u2002—\u2002Reason: ' + lw1.slice(0,80));if (lsp.textContent!==lt2) lsp.textContent=lt2;} else if (lsp) lsp.remove();
 var le2=lastToRail();
 if (le2&&!le2.__nxPre) {le2.__nxPre=1;var fixL=function () {var f=le2.firstChild;if (f&&f.nodeType===3&&/^\s*آخر تقفيل\s*:?\s*/.test(f.nodeValue)) f.nodeValue=f.nodeValue.replace(/^\s*آخر تقفيل\s*:?\s*/,'');if (f&&f.nodeType===3&&/ — اليوم — /.test(f.nodeValue)) f.nodeValue=f.nodeValue.replace(' — اليوم — ',' — ');if (f&&f.nodeType===3&&f.nodeValue.indexOf(' — ') >=0) f.nodeValue=f.nodeValue.split(' — ').join('\u2002—\u2002');};new MutationObserver(fixL).observe(le2,{childList:true,characterData:true,subtree:true});fixL();}
-quickCount();zSync();
+lockWatch();quickCount();lockUi();zSync();
 var cn0=$('novaShiftCount'),cph=T('اكتب المعدود','Type the count');if (cn0&&cn0.placeholder!==cph) cn0.placeholder=cph;
 var btn=$('novaShiftDo');
 if (btn&&!body.contains(btn)) {btn.classList.add('nx-in-card');body.appendChild(btn);}
@@ -816,9 +852,7 @@ function label(p,t) {var l=d.createElement('div');l.className='lb';l.textContent
 function sameP(a,b) {if (!a||!b) return false;var ka=keyOf(a),kb=keyOf(b);if (ka===kb) return true;var wa=ka.split(' '),wb=kb.split(' ');return (wa.length===1&&wa[0]===wb[0])||(wb.length===1&&wb[0]===wa[0]);}
 function approverNames() {
 var out=[],cn=whoName(),add=function (n) {n=String(n||'').trim();if (n.length < 2||!real(n)||sameP(n,cn)) return;for (var i=0;i < out.length;i++) if (sameP(out[i],n)) return;out.push(n);};
-(J(APR,[])||[]).forEach(add);
-try {var raw=JSON.parse(localStorage.getItem('nx-scope-ap')||sessionStorage.getItem('nx-scope-ap')||'{}')||{};Object.keys(raw).forEach(function (k) {add(raw[k]&&raw[k].ap);});} catch (e) {}
-try {(J(FIXK,[])||[]).slice().reverse().forEach(function (x) {add(x&&x.by);});} catch (e) {}
+(J('nova-rx-approvers-v2',[])||[]).forEach(add);
 try {var a=w.novaAuth&&w.novaAuth.accounts&&w.novaAuth.accounts();(a||[]).forEach(function (x) {if (x&&(x.role==='manager'||x.role==='owner')) add(x.name);});} catch (e) {}
 return out.slice(0,4);
 }
@@ -874,18 +908,19 @@ var cur=Math.round((Number(($('novaShiftFloat')||{}).value)||0) * 100) / 100,p=r
 var amt=field(p,'nxShNewFloat',T('المبلغ الصح (دلوقتي ' + m2(cur) + ' ج.م)','Right amount'),{inputmode:'decimal',maxlength:'12'});
 var act=activeApprover(),names=act?[]:approverNames();
 if (act) {var al=d.createElement('div');al.className='lb act';al.textContent=T('الاعتماد شغال: ' + act + ' — مش محتاج معتمد تاني','Approval active: ' + act);p.appendChild(al);}
-else label(p,names.length?T('اعتمد التصحيح: اضغط اسم المعتمد','Approved by: tap a name'):T('اعتمد التصحيح: اكتب اسم المعتمد (بعدها هيظهر هنا بضغطة)','Approved by: type the approver (it is kept as a tap-able name)'));
+else label(p,names.length?T('اعتمد التصحيح: اضغط اسم المعتمد','Approved by: tap a name'):T('اعتمد التصحيح: اكتب اسم المعتمد','Approved by: type the approver name'));
 var apRow=act?d.createElement('div'):chipRow(p,'ap'),chosen='',who=null;
-names.forEach(function (n) {var b=d.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.addEventListener('click',function () {chosen=n;var m0=miss();if (m0&&m0[0]==='amt') {chosen='';[].forEach.call(apRow.children,function (x) {x.classList.remove('sel');});sync();er.textContent=m0[1] + T(' الأول — وبعدها اضغط اسم المعتمد',' first, then tap the approver');amt.focus();return;} [].forEach.call(apRow.children,function (x) {x.classList.toggle('sel',x===b);});sync();if (!miss()&&p.requestSubmit) p.requestSubmit();});apRow.appendChild(b);});
+names.forEach(function (n) {var b=d.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.addEventListener('click',function () {chosen=n;var m0=miss();if (m0&&(m0[0]==='amt'||m0[0]==='why')) {chosen='';[].forEach.call(apRow.children,function (x) {x.classList.remove('sel');});sync();er.textContent=m0[1] + T(' الأول — وبعدها اضغط اسم المعتمد',' first, then tap the approver');(m0[0]==='why'?wf:amt).focus();return;} [].forEach.call(apRow.children,function (x) {x.classList.toggle('sel',x===b);});sync();if (!miss()&&p.requestSubmit) p.requestSubmit();});apRow.appendChild(b);});
 if (!act&&!names.length) {who=field(p,'nxShApName',T('اسم المعتمد','Approver name'),{maxlength:'60'});who.addEventListener('input',sync);}
-label(p,T('سبب تصحيح رصيد البداية (اختياري)','Reason for the float correction (optional)'));
-var lf=(J(FIXK,[])||[]).filter(function (x) {return x&&Number(x.at) >=(Number(st().openedAt)||0)&&x.reason;}).pop(),why=lf&&lf.reason!==T('تصحيح رصيد','Float fix')?String(lf.reason):'',wRow=chipRow(p,'why');
-[T('رصيد البداية اتكتب غلط','Float typed wrong'),T('فكة ناقصة في الدرج','Change short in drawer')].forEach(function (t) {var b=d.createElement('button');b.type='button';b.className='chip fx' + (t===why?' sel':'');b.textContent=t;b.addEventListener('click',function () {why=why===t?'':t;[].forEach.call(wRow.children,function (x) {x.classList.toggle('sel',x.textContent===why);});});wRow.appendChild(b);});
+label(p,T('سبب التصحيح (لازم)','Reason for the correction (required)'));
+var why='',wf=d.createElement('input');wf.id='nxShFixWhy';wf.type='text';wf.maxLength=120;wf.autocomplete='off';p.appendChild(wf);var wRow=chipRow(p,'why');
+wf.addEventListener('input',function () {why=wf.value.trim();[].forEach.call(wRow.children,function (x) {x.classList.toggle('sel',x.textContent===why);});sync();});
+[T('رصيد البداية اتكتب غلط','Float typed wrong'),T('فكة ناقصة في الدرج','Change short in drawer')].forEach(function (t) {var b=d.createElement('button');b.type='button';b.className='chip fx';b.textContent=t;b.addEventListener('click',function () {wf.value=t;why=t;[].forEach.call(wRow.children,function (x) {x.classList.toggle('sel',x===b);});sync();});wRow.appendChild(b);});
 var er=errLine(p),ac=actions(p,'nxShRpGo'),go=q('[data-ok]',ac),bsy=false;
 function val() {var r=amt.value.trim();return /^\d+(\.\d{1,2})?$/.test(r)?Math.round(Number(r) * 100) / 100:NaN;}
 function nameNow() {return act||chosen||(who?who.value.trim():'');}
-function miss() {var v=val();if (!(v >=0)) return ['amt',T('اكتب المبلغ الصح (أرقام بس)','Type the right amount')];if (v===cur) return ['amt',T('ده نفس المبلغ المسجل','Same as recorded')];if (!nameNow()) return ['who',who?T('اكتب اسم المعتمد','Type the approver name'):T('اختار المعتمد','Pick the approver')];if (!real(nameNow())) return ['who',T('اكتب اسم المعتمد الحقيقي','Type the real name')];if (sameP(nameNow(),whoName())) return ['who',T('المعتمد لازم يكون غير الكاشير الحالي','The approver must be someone else')];return null;}
-function sync() {var m=miss();go.textContent=m?(m[0]==='amt'?T('اكتب المبلغ الصح','Type the right amount'):who?T('اكتب اسم المعتمد','Type the approver'):T('اختار المعتمد','Pick the approver')):T('احفظ التصحيح','Save');go.classList.toggle('nx-notready',!!m);if (!m) er.textContent='';}
+function miss() {var v=val();if (!(v >=0)) return ['amt',T('اكتب المبلغ الصح (أرقام بس)','Type the right amount')];if (v===cur) return ['amt',T('ده نفس المبلغ المسجل','Same as recorded')];if (why.length < 3) return ['why',T('اكتب سبب التصحيح','Type the reason')];if (!nameNow()) return ['who',who?T('اكتب اسم المعتمد','Type the approver name'):T('اختار المعتمد','Pick the approver')];if (!real(nameNow())) return ['who',T('اكتب اسم المعتمد الحقيقي','Type the real name')];if (sameP(nameNow(),whoName())) return ['who',T('المعتمد لازم يكون غير الكاشير الحالي','The approver must be someone else')];return null;}
+function sync() {var m=miss();go.textContent=m?(m[0]==='amt'?T('اكتب المبلغ الصح','Type the right amount'):m[0]==='why'?T('اكتب سبب التصحيح','Type the reason'):who?T('اكتب اسم المعتمد','Type the approver'):T('اختار المعتمد','Pick the approver')):T('احفظ التصحيح','Save');go.classList.toggle('nx-notready',!!m);if (!m) er.textContent='';}
 amt.addEventListener('input',function () {amt.value=amt.value.replace(/[٠-٩]/g,function (x) {return String(x.charCodeAt(0) - 1632);}).replace(/[٫,]/g,'.');sync();});
 amt.addEventListener('keydown',function (e) {if (e.key==='ArrowUp'||e.key==='ArrowDown') e.preventDefault();});
 function shut() {p.remove();var b=$('nxFloatFix');if (b) b.focus();}
@@ -893,7 +928,7 @@ q('[data-no]',p).addEventListener('click',shut);
 p.addEventListener('keydown',function (e) {if (e.key==='Escape') {e.stopPropagation();shut();}});
 p.addEventListener('submit',function (e) {
 e.preventDefault();if (bsy) return;
-var m=miss();if (m) {er.textContent=m[1];(m[0]==='amt'?amt:(who||apRow.firstChild||amt)).focus();return;}
+var m=miss();if (m) {er.textContent=m[1];(m[0]==='amt'?amt:m[0]==='why'?wf:(who||apRow.firstChild||amt)).focus();return;}
 if (act&&!activeApprover()) {var v0=amt.value;p.remove();floatPanel();var a2=$('nxShNewFloat');if (a2) {a2.value=v0;a2.dispatchEvent(new Event('input',{bubbles:true}));} toast(T('الاعتماد خلص — اختار المعتمد من تاني.','The approval ended — pick the approver.'),{kind:'err',ms:6000});return;}
 var v=val(),nm=nameNow();er.textContent='';bsy=true;
 (act?Promise.resolve({approvedBy:act}):approve(nm,T('موافقة المدير على تصحيح رصيد البداية','Manager approval: opening float'),T('من ','From ') + m2(cur) + T(' إلى ',' to ') + m2(v) + (why?' — ' + why:''))).then(function (a) {
@@ -914,18 +949,30 @@ var s0=st(),cur=String(s0.cashier||s0.openedBy||''),p=railBox('nxShRpN',T('تع�
 var inp=field(p,'nxShNewName',T('الاسم الصح (دلوقتي: ' + cur + ')','Right name'),{maxlength:'60'});inp.value=cur;
 var names=namesList().filter(function (n) {return n!==cur;}).slice(0,4),row=chipRow(p,'ap');
 names.forEach(function (n) {var b=d.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.addEventListener('click',function () {inp.value=n;sync();});row.appendChild(b);});
-var er=errLine(p),ac=actions(p,'nxShRpGo'),go=q('[data-ok]',ac);
-function sync() {var v=inp.value.trim().replace(/\s+/g,' ');go.textContent=!v||v===cur?T('اكتب الاسم الصح','Type the right name'):T('احفظ الاسم','Save');go.classList.toggle('nx-notready',!v||v===cur);if (v&&v!==cur) er.textContent='';}
+label(p,T('سبب تغيير الكاشير (لازم)','Reason for the change (required)'));
+var wf=d.createElement('input');wf.id='nxShNameWhy';wf.type='text';wf.maxLength=120;wf.autocomplete='off';p.appendChild(wf);var wRow=chipRow(p,'why'),why='';
+[T('الاسم اتكتب غلط','Name typed wrong'),T('تسليم الوردية لكاشير تاني','Handover to another cashier')].forEach(function (t) {var b=d.createElement('button');b.type='button';b.className='chip fx';b.textContent=t;b.addEventListener('click',function () {wf.value=t;why=t;sync();});wRow.appendChild(b);});
+wf.addEventListener('input',function () {why=wf.value.trim();sync();});
+var er=errLine(p),ac=actions(p,'nxShRpGo'),go=q('[data-ok]',ac),bsy=false;
+function sync() {var v=inp.value.trim().replace(/\s+/g,' ');go.textContent=!v||v===cur?T('اكتب الاسم الصح','Type the right name'):why.length < 3?T('اكتب سبب التغيير','Type the reason'):T('اعتماد وحفظ','Approve and save');go.classList.toggle('nx-notready',!v||v===cur||why.length < 3);if (v&&v!==cur) er.textContent='';}
 inp.addEventListener('input',sync);
 function shut() {p.remove();var b=$('nxNameFix');if (b) b.focus();}
 q('[data-no]',p).addEventListener('click',shut);
 p.addEventListener('keydown',function (e) {if (e.key==='Escape') {e.stopPropagation();shut();}});
 p.addEventListener('submit',function (e) {
-e.preventDefault();var v=inp.value.trim().replace(/\s+/g,' ');
+e.preventDefault();if (bsy) return;var v=inp.value.trim().replace(/\s+/g,' ');
 if (!real(v)) {er.textContent=T('اكتب اسم الكاشير الحقيقي (مش «كاشير» أو «مدير»)','Type the real name');inp.focus();return;}
 if (v===cur) {er.textContent=T('ده نفس الاسم المسجل','Same name');inp.focus();return;}
+if (why.length < 3) {er.textContent=T('اكتب سبب تغيير الكاشير','Type the reason');wf.focus();return;}
+bsy=true;
+askAp({fresh:true,title:T('اعتماد تغيير كاشير الوردية','Approve a cashier change'),message:T('من «' + cur + '» إلى «' + v + '» — السبب: ' + why + '\nالمعتمد لازم يكون شخص غير الكاشير الحالي وغير الجديد. التغيير بيتسجل في سجل النشاط وتقرير التقفيل.','From «' + cur + '» to «' + v + '» — ' + why)}).then(function (a) {
+bsy=false;if (!a) {er.textContent=T('التغيير ما اتحفظش: لازم اعتماد','Not saved: needs an approval');return;}
+if (sameP(a.by,cur)||sameP(a.by,v)) {er.textContent=T('المعتمد لازم يكون غير الكاشير الحالي وغير الجديد','The approver must be neither the current nor the new cashier');return;}
+var at=Date.now(),L=J(NCK,[]);if (!Array.isArray(L)) L=[];L.push({sid:sid(),old:cur,neu:v,reason:why,by:a.by,unv:a.unv,at:at});S(NCK,L.slice(-100));
+alog('cashchg',{r:T('تغيير كاشير الوردية: ' + cur + ' ← ' + v + ' — السبب: ' + why,'Cashier changed: ' + cur + ' → ' + v),by:cur,ap:a.by,unv:a.unv,why:why,chg:cur + ' ← ' + v});
 setCashier(v);p.remove();
-toast(T('اسم الكاشير اتصحح: ' + cur + ' ← ' + v,'Cashier name corrected'),{ms:15000,action:{label:T('تراجع','Undo'),run:function () {setCashier(cur);toast(T('الاسم رجع ' + cur,'Name restored'));}}});
+toast(T('اتغير الكاشير: ' + cur + ' ← ' + v + ' — اعتمده ' + a.by + ' — السبب: ' + why,'Cashier changed — approved by ' + a.by),{ms:12000});
+},function () {bsy=false;er.textContent=T('تعذر فتح الاعتماد، حاول تاني','Could not open the approval');});
 });
 sync();inp.focus({preventScroll:true});inp.select();
 }
@@ -947,7 +994,7 @@ var p=railBox('nxShExp',T('مصروف من الدرج','Drawer expense'));if (!p
 p.insertAdjacentHTML('beforeend','<label for="nxShExpAmt"></label><input id="nxShExpAmt" type="text" inputmode="decimal" autocomplete="off"><label for="nxShExpCat"></label><select id="nxShExpCat"></select><label for="nxShExpWhy"></label><input id="nxShExpWhy" type="text" maxlength="120" autocomplete="off"><div class="e" role="alert"></div><button type="submit" class="btn btn-primary" id="nxShExpGo"></button><button type="button" class="btn btn-secondary" data-no></button>');
 q('label[for=nxShExpAmt]',p).textContent=T('المبلغ (ج.م)','Amount');q('label[for=nxShExpCat]',p).textContent=T('البند','Category');q('label[for=nxShExpWhy]',p).textContent=T('السبب / رقم الإيصال','Reason');
 q('[data-no]',p).textContent=T('إلغاء','Cancel');
-var amt=$('nxShExpAmt'),cat=$('nxShExpCat'),why=$('nxShExpWhy'),go=$('nxShExpGo'),er=q('.e',p),cats=[['other',T('أخرى','Other')]];
+var amt=$('nxShExpAmt'),cat=$('nxShExpCat'),why=$('nxShExpWhy'),go=$('nxShExpGo'),er=q('.e',p),cats=[['other',T('أخرى','Other')]],bsy=false;
 function ready() {var r=amt.value.trim();if (!r) return 'amt';if (!/^\d+(\.\d{1,2})?$/.test(r)||!(Number(r) >0)) return 'bad';if (!why.value.trim()) return 'why';return '';}
 function sync() {var r=ready();go.textContent=r==='amt'?T('اكتب المبلغ الأول','Type the amount'):r==='bad'?T('المبلغ مش مظبوط','Bad amount'):r==='why'?T('اكتب السبب','Type the reason'):T('اصرف من الدرج','Pay from the drawer');go.classList.toggle('nx-notready',!!r);}
 function shut() {p.remove();var b=$('novaShiftExpGo');if (b) b.focus();}
@@ -962,10 +1009,19 @@ p.addEventListener('submit',function (e) {
 e.preventDefault();var r=ready();
 if (r) {er.textContent=go.textContent;(r==='why'?why:amt).focus();return;}
 if (!w.novaExpenses) {er.textContent=T('المصروفات لسه بتحمّل، جرب تاني','Loading, try again');return;}
-var a=Number(amt.value.trim()),res=w.novaExpenses.addFromDrawer(a,why.value.trim(),cat.value);
+var a=Number(amt.value.trim()),why1=why.value.trim(),ct=cat.options[cat.selectedIndex]?cat.options[cat.selectedIndex].textContent:'',cn=whoName();
+if (bsy) return;bsy=true;
+askAp({title:T('اعتماد مصروف من الدرج','Approve a drawer expense'),message:T('المبلغ: ' + m2(a) + ' ج.م — البند: ' + ct + ' — السبب: ' + why1 + '\nالمعتمد لازم يكون شخص غير الكاشير الحالي. المصروف بيتخصم من المتوقع في الدرج وبيتسجل في سجل النشاط وتقرير التقفيل.','Amount ' + m2(a) + ' — ' + why1)}).then(function (ap) {
+bsy=false;if (!ap) {er.textContent=T('المصروف ما اتسجلش: لازم اعتماد','Not saved: needs an approval');return;}
+if (sameP(ap.by,cn)) {er.textContent=T('المعتمد لازم يكون غير الكاشير الحالي','The approver must be someone else');return;}
+w.__nxExpOk=1;var res;try {res=w.novaExpenses.addFromDrawer(a,why1,cat.value);} finally {w.__nxExpOk=0;}
 if (!res||!res.ok) {er.textContent=(res&&res.error)||T('المصروف ما اتسجلش','Not saved');return;}
+var at=Date.now(),L=J(DEX,[]);if (!Array.isArray(L)) L=[];var rec={id:'dx' + at,sid:sid(),amount:a,why:why1,cat:ct,by:ap.by,unv:ap.unv,cashier:cn,at:at,expId:res.id||'',cashId:res.cashId||'',paid:!!res.paid};L.push(rec);S(DEX,L.slice(-300));
+alog('expense',{r:T('مصروف من الدرج ' + m2(a) + ' ج.م — ' + ct + ' — السبب: ' + why1,'Drawer expense ' + m2(a) + ' — ' + why1),a:a,by:cn,ap:ap.by,unv:ap.unv,why:why1});
 p.remove();
-toast(res.paid?T('اتصرف ' + m2(a) + ' ج.م من الدرج' + (countStr()?' — المعدود اللي كتبته لسه محفوظ.':'.'),'Paid from the drawer'):T('اتسجل المصروف ومستني اعتماد مدير (مخصمش من الدرج لسه).','Recorded, waiting for a manager'),{ms:8000});
+toast(res.paid?T('اتصرف ' + m2(a) + ' ج.م من الدرج — اعتمده ' + ap.by + (countStr()?' — المعدود اللي كتبته لسه محفوظ.':'.'),'Paid from the drawer'):T('اتسجل المصروف ومستني اعتماد مدير (مخصمش من الدرج لسه).','Recorded, waiting for a manager'),{ms:20000,action:res.paid?{label:T('إلغاء المصروف','Cancel the expense'),run:function () {voidExp(rec);}}:null});
+tick();
+},function () {bsy=false;er.textContent=T('تعذر فتح الاعتماد، حاول تاني','Could not open the approval');});
 });
 sync();amt.focus({preventScroll:true});
 }
@@ -992,7 +1048,7 @@ ov.innerHTML='<form class="nx-shd" role="dialog" aria-modal="true" aria-labelled
 d.body.appendChild(ov);
 var form=ov.firstChild,who=$('nsoWho'),amt=$('nxShdAmt'),go=q('.go',ov),er=q('[data-err]',ov),chips=q('[data-chips]',ov),quick=q('[data-quick]',ov),chosen='';
 q('#nxShdT',ov).textContent=T('افتح الوردية','Open a shift');
-if (inv) q('[data-inv]',ov).textContent=T('⚠ في فاتورة مفتوحة (' + inv + ' صنف) من قبل الوردية دي. هتلاقيها في شاشة البيع: كمّلها أو امسحها.','⚠ An invoice is still open (' + inv + ' items).');
+if (inv) q('[data-inv]',ov).textContent=T('في فاتورة مفتوحة (' + inv + ' صنف) من قبل الوردية دي. هتلاقيها في شاشة البيع: كمّلها أو امسحها.','An invoice is still open (' + inv + ' items).');
 q('label[for=nsoWho]',ov).textContent=T('1) مين الكاشير؟','1) Who is the cashier?');q('label[for=nxShdAmt]',ov).textContent=T('2) كام في الدرج دلوقتي؟','2) Cash in the drawer now');
 who.placeholder=T('اكتب الاسم أو اختار','Type a name or pick');q('[data-cur]',ov).textContent=T('ج.م','EGP');q('[data-no]',ov).textContent=T('إلغاء','Cancel');
 function drawChips() {
@@ -1022,14 +1078,15 @@ var n=nameNow(),a=amtVal(),o=w.novaShiftOpen&&w.novaShiftOpen.open;if (!o) {er.t
 opening=true;var sv=w.showToast;w.showToast=function () {};var ok=false;
 try {w.__nxOpenToSale=onShift()?0:(!navigator.webdriver||localStorage.getItem('nova-ux1212')==='on');ok=o(a,n);if (!ok) w.__nxOpenToSale=0;} finally {w.showToast=sv;setTimeout(function () {opening=false;},600);}
 if (!ok) {er.textContent=T('الوردية ما اتفتحتش — راجع الاسم والمبلغ أو الصلاحية.','Could not open');return;}
+try {var fromLast=lastC!=null&&a===lastC;if (lastC!=null&&!fromLast) {var fl=J(SFK,[]);if (!Array.isArray(fl)) fl=[];fl.push({sid:String(Number(st().openedAt)||0),from:lastC,to:a,cashier:n,at:Date.now()});S(SFK,fl.slice(-100));}
+alog('shopen',{r:T('فتح وردية — الكاشير ' + n + ' — رصيد البداية ' + m2(a) + ' ج.م' + (lastC==null?' — (مفيش تقفيل قبلها)':fromLast?' — من تقفيل الوردية اللي فاتت':' — اتعدّل عن تقفيل الوردية اللي فاتت (' + m2(lastC) + ' ج.م)'),'Shift opened — ' + n + ' — float ' + m2(a)),a:a,by:n,chg:lastC!=null&&!fromLast?m2(lastC) + ' ← ' + m2(a):''});} catch (e) {}
 off();ov.remove();dropUndoToasts();try {if (w.__nxK&&w.__nxK.lock) w.__nxK.lock();} catch (e) {} lastOA=Number(st().openedAt)||lastOA;
 clearNote();focusCount();refreshState();toTop();toast(T('اتفتحت وردية ' + n + ' — الدرج ' + m2(a) + ' ج.م','Shift opened'),{ms:8000});
-var iv=openInvN();if (iv) toast(T('⚠ في فاتورة مفتوحة (' + iv + ' صنف) من قبل الوردية دي: كمّلها أو امسحها.','⚠ An invoice is still open'),{kind:'err',ms:12000});
+var iv=openInvN();if (iv) toast(T('في فاتورة مفتوحة (' + iv + ' صنف) من قبل الوردية دي: كمّلها أو امسحها.','An invoice is still open'),{kind:'err',ms:12000});
 });
-var pre=real(lastName)?lastName:names.length===1?names[0]:'';if (pre) {chosen=pre;who.value=pre;}
 if (lastC!=null) amt.value=String(lastC);
 var carry=q('[data-carry]',ov);
-function carrySync() {var on=lastC!=null&&amt.value.trim()===String(lastC);carry.textContent=on?T('الرصيد منقول من آخر معدود (' + m2(lastC) + ' ج.م) — غيّره لو مش صح.','Carried from the last count (' + m2(lastC) + ') — change it if wrong.'):'';amt.classList.toggle('nx-carried',on);}
+function carrySync() {var on=lastC!=null&&amt.value.trim()===String(lastC),ed=lastC!=null&&!on&&amt.value.trim()!=='';carry.textContent=on?T('رصيد البداية من تقفيل الوردية اللي فاتت (' + m2(lastC) + ' ج.م) — غيّره لو مش صح.','From the last shift closing (' + m2(lastC) + ') — change it if wrong.'):ed?T('اتعدّل عن تقفيل الوردية اللي فاتت (' + m2(lastC) + ' ج.م) — التعديل بيتسجل.','Changed from the last closing (' + m2(lastC) + ') — the change is logged.'):'';amt.classList.toggle('nx-carried',on);}
 amt.addEventListener('input',carrySync);
 drawChips();sync();quickSel();carrySync();
 setTimeout(function () {var m=missing();if (m&&m[0]==='who') who.focus();else {amt.focus();amt.select();}},0);
@@ -1038,6 +1095,146 @@ amt.addEventListener('input',quickSel);
 }
 function hook() {if (w.novaShiftOpen) {w.novaShiftOpen.openDialog=openDlg;return true;} return false;}
 if (!hook()) {var hi=setInterval(function () {if (hook()) clearInterval(hi);},200);setTimeout(function () {clearInterval(hi);},15000);}
+var RCK='nova-rx-shift-recounts-v1',CLK='nova-rx-shift-countlock-v1',DEX='nova-rx-drawer-exp-v1',NCK='nova-rx-cashier-changes-v1',SFK='nova-rx-start-float-edits-v1';
+function sid() {return String(Number(st().openedAt)||0);}
+function alog(kind,o) {try {if (w.novaActivity) w.novaActivity.add(kind,o);} catch (e) {}}
+function sgn(n) {return (n >0?'+':n < 0?'−':'') + m2(Math.abs(n));}
+function askAp(o) {
+var act=o.fresh?null:activeApprover();
+if (act) return Promise.resolve({by:act,unv:true,why:'',via:'session'});
+return (w.novaSaleApproval?Promise.resolve():w.novaLazy.load()).then(function () {
+return w.novaSaleApproval.request({title:o.title,message:o.message||'',strict:!!o.why,whyLabel:o.whyLabel});
+}).then(function (a) {return a?{by:a.approvedBy,unv:!!a.unverified,why:String(a.note||'').trim(),via:'dialog'}:null;});
+}
+function lockRec() {var r=J(CLK,null);return r&&r.sid&&String(r.sid)===sid()&&sid()!=='0'?r:null;}
+function locked() {var r=lockRec();return !!(r&&r.v!=null&&isOpen());}
+var lastBl=null,lockHold=0,revealN=0,lastB2=null;
+function revealWatch() {var bl=blind();if (lastB2===true&&!bl) revealN++;lastB2=bl;}
+function sumSync() {var dn=$('nxShDone');if (!dn) return;var bl=blind()?'1':'0';if (dn.getAttribute('data-bl')===bl&&dn.getAttribute('data-pf')===(pendFin()?'1':'0')) return;var cl=closings(),rec=cl[cl.length - 1],sm=$('novaShiftSummary');if (!rec||!sm||String(sm.dataset.closingId)!==String(rec.id)) return;summary(rec,(J(UNDO,{})||{}).snap||{},'',null);}
+function lockWatch() {
+if (!isOpen()) {lastBl=null;return;}
+var bl=blind(),cur=lockRec();
+if (Date.now() < lockHold) {lastBl=true;return;}
+if (lastBl===true&&!bl&&(!cur||cur.v==null)) {if (countOk()) S(CLK,{sid:sid(),v:Number(countStr()),at:Date.now(),early:!!(cur&&cur.early)});else if (!cur) S(CLK,{sid:sid(),v:null,early:true,at:Date.now()});}
+lastBl=bl;
+}
+function lockUi() {
+var c0=$('novaShiftCount'),box=$('nxShQuick'),lk=locked(),db=$('novaShiftDenomBtn');
+if (c0) {
+if (c0.readOnly!==lk) c0.readOnly=lk;if (c0.classList.contains('nx-cl')!==lk) c0.classList.toggle('nx-cl',lk);
+if (lk) {var v0=lockRec().v;if (!countOk()||Math.abs(Number(countStr()) - v0) >0.004) putCount(String(v0),1);}
+}
+if (db&&db.disabled!==lk) db.disabled=lk;
+if (box) {
+var has=box.getAttribute('data-lk')==='1';
+if (lk&&!has) {box.setAttribute('data-lk','1');box.textContent='';var b=d.createElement('button');b.type='button';b.className='nx-qc rcn';b.textContent=T('إعادة عدّ — باعتماد وسبب','Recount — approval and a reason');b.addEventListener('mousedown',function (e) {e.preventDefault();});b.addEventListener('click',recount);box.appendChild(b);}
+else if (!lk&&has) {box.remove();quickCount();}
+}
+}
+function recount() {
+var lk=lockRec();if (!lk||lk.v==null||$('novaSaleApproval')) return;
+askAp({fresh:true,why:true,whyLabel:T('سبب إعادة العدّ (لازم)','Reason for the recount (required)'),title:T('اعتماد إعادة عدّ الدرج','Approve a drawer recount'),message:T('المعدود الحالي ' + m2(lk.v) + ' ج.م. بعد الاعتماد المتوقع والفرق بيتخبّوا تاني، والكاشير بيدخل المعدود الجديد من غير ما يشوفهم. إعادة العدّ بتتسجل في سجل النشاط وتقرير التقفيل: المعدود القديم والجديد والسبب والمعتمد والوقت.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.','Current count ' + m2(lk.v) + '. After approval the expected cash and the difference are hidden again and the cashier types the new count blind. The recount is written to the activity log and the closing report.')}).then(function (a) {
+if (!a) return;
+var L=J(RCK,[]);if (!Array.isArray(L)) L=[];var at=Date.now();
+L.push({sid:sid(),old:lk.v,neu:null,reason:a.why,by:a.by,unv:a.unv,at:at,cashier:whoName()});S(RCK,L.slice(-100));
+try {localStorage.removeItem(CLK);} catch (e) {}
+alog('recount',{r:T('إعادة عدّ الدرج — المعدود القديم ' + m2(lk.v) + ' ج.م (الجديد بيتدخل أعمى) — السبب: ' + a.why,'Drawer recount — old count ' + m2(lk.v)),a:lk.v,by:whoName()||a.by,ap:a.by,unv:a.unv,why:a.why});
+lockHold=Date.now() + 2500;putCount('',1);try {if (w.__nxK&&w.__nxK.lock) w.__nxK.lock('shift');} catch (e) {} lastBl=true;
+toast(T('اتسجلت إعادة العدّ (المعتمد: ' + a.by + '). المتوقع والفرق اتخبّوا — اكتب المعدود الجديد.','Recount recorded. Expected and difference are hidden — type the new count.'),{ms:12000});
+tick();var c1=$('novaShiftCount');if (c1) c1.focus({preventScroll:true});
+});
+}
+function shExtra(rec) {return (rec.recounts?T(' · إعادة عدّ: ' + rec.recounts.map(function (x) {return m2(x.old) + ' ← ' + (x.neu!=null?m2(x.neu):'—') + ' (' + x.reason + ' — اعتمد ' + x.by + ')';}).join('، '),' · recount'):'') + (rec.shownBeforeCount?T(' · المتوقع اتكشف قبل العدّ',' · expected shown before the count'):'');}
+function pendFin() {var cl=closings(),i=cl.length - 1;return i >=0&&cl[i]&&cl[i].needsReason&&!cl[i].reason?cl[i]:null;}
+function finish(rec,text,ap) {
+var cl=closings().map(function (x) {if (x&&x.id===rec.id) {x=Object.assign({},x,{reason:text,reasonBy:ap,reasonAt:Date.now()});delete x.needsReason;} return x;});S(CL,cl);
+var rs=J(RSN,{})||{};rs[rec.id]=text;S(RSN,rs);
+alog('shreason',{r:T('استكمال تقفيل وردية ' + (rec.cashier||'') + ' — المعدود ' + m2(rec.counted) + ' · المتوقع ' + m2(rec.expected) + ' · الفرق ' + sgn(Number(rec.diff)) + ' — السبب: ' + text,'Closing completed — reason: ' + text),a:rec.counted,by:rec.cashier||whoName()||ap,ap:ap,unv:true,why:text,chg:rec.note?T('ملاحظة: ','Note: ') + rec.note:''});
+toast(T('اتكمل التقفيل — السبب اتسجل.','Closing completed — the reason is saved.'),{ms:8000});tick();var sm=$('novaShiftSummary');if (sm) {var cl2=closings(),l2=cl2[cl2.length - 1];if (l2) summary(l2,(J(UNDO,{})||{}).snap||{},'',null);}
+}
+var finAsked='';
+d.addEventListener('click',function (e) {var b=e.target&&e.target.closest&&e.target.closest('#nxShFinBtn');if (b) {var rec=pendFin();if (rec) finDlg(rec);}});
+function finDlg(rec) {
+if ($('nxShFin')) return;var diff=Number(rec.diff)||0,prev=d.activeElement,ov=d.createElement('div');ov.id='nxShFin';ov.className='nx-shd-ov nx-shc-ov';
+var ap='';try {var ss=w.__nxK&&w.__nxK.sess&&w.__nxK.sess();ap=(ss&&ss.shAp)||'';var u=w.novaAuth&&w.novaAuth.current&&w.novaAuth.current();if (!ap&&u&&u.name) ap=u.name;} catch (e) {}
+ov.innerHTML='<div class="nx-shd nx-shc" role="dialog" aria-modal="true" aria-labelledby="nxShFinT" dir="rtl"><h3 id="nxShFinT"></h3><div class="r"><span>' + T('المعدود','Counted') + '</span><b data-c></b></div><div class="r"><span>' + T('المتوقع','Expected') + '</span><b data-e></b></div><div class="r ' + (diff < 0?'bad':'over') + '"><span>' + T('الفرق','Difference') + '</span><b data-d></b></div>'
++ '<label for="nxShFinWhy" class="why"></label><textarea id="nxShFinWhy" rows="3" maxlength="400" autocomplete="off"></textarea><div class="nx-rcs" role="group"></div><div class="e" role="alert" data-e2></div><div class="acts"><button type="button" class="btn btn-primary go" data-ok></button><button type="button" class="btn btn-secondary" data-no></button></div></div>';
+d.body.appendChild(ov);var box=ov.firstChild,why=q('#nxShFinWhy',ov),e2=q('[data-e2]',ov),ok=q('[data-ok]',ov),no=q('[data-no]',ov),rc=q('.nx-rcs',ov);
+q('#nxShFinT',ov).textContent=T('تقفيل وردية ' + (rec.cashier||'') + ' ناقص سبب الفرق','Closing needs a reason');q('[data-c]',ov).textContent=m2(rec.counted) + ' ' + T('ج.م','EGP');q('[data-e]',ov).textContent=m2(rec.expected) + ' ' + T('ج.م','EGP');q('[data-d]',ov).textContent=sgn(diff) + ' ' + T('ج.م','EGP') + ' — ' + (diff < 0?T('عجز','short'):T('زيادة','over'));
+q('label[for=nxShFinWhy]',ov).textContent=T('سبب الفرق — لازم قبل ما التقفيل يكتمل','Reason for the difference — required to complete the closing');ok.textContent=T('سجّل السبب وكمّل التقفيل','Save the reason and complete the closing');no.textContent=T('بعدين','Later');
+why.value=String(rec.note||'').trim();
+[T('غلطة عدّ','Miscount'),T('فكة ناقصة','Change missing')].forEach(function (t) {var b=d.createElement('button');b.type='button';b.className='nx-rc';b.textContent=t;b.addEventListener('click',function () {var r0=addPhrase(why.value,t);if (r0.text.length <=400) why.value=r0.text;e2.textContent='';why.focus();});rc.appendChild(b);});
+var off=lockFocus(box,ov,shut);function shut() {off();ov.remove();try {if (prev&&prev.isConnected) prev.focus();} catch (e) {}}
+no.addEventListener('click',shut);ov.addEventListener('mousedown',function (e) {if (e.target===ov) shut();});
+ok.addEventListener('click',function () {var t=why.value.trim();if (t.length < 3) {e2.textContent=T('اكتب سبب الفرق الأول — التقفيل ما بيكتملش من غيره.','Write the reason first.');why.classList.add('nx-bad');why.focus();return;} shut();finish(rec,t,ap||T('معتمد','approver'));});
+setTimeout(function () {why.focus();},0);
+}
+function finWatch() {
+var rec=pendFin();if (!rec) {finAsked='';return;} if (blind()||!onShift()||$('nxShFin')||$('novaSaleApproval')||$('nxShConfirm')) return;
+var k=rec.id + '|' + revealN + '|' + (function () {try {var ss=w.__nxK.sess();return ss.shAp;} catch (e) {return '';}})();if (finAsked===k) return;finAsked=k;finDlg(rec);
+}
+w.addEventListener('click',function (e) {
+var t=e.target&&e.target.closest?e.target.closest('#novaShiftPrintAfter,#novaShiftPrint,#nxShPrintAfter'):null;if (!t) return;
+var rec=pendFin();if (!rec) return;var after=!!t.closest('#novaShiftSummary')||t.id==='novaShiftPrintAfter'||!isOpen();if (!after) return;
+e.preventDefault();e.stopImmediatePropagation();
+toast(blind()?T('التقرير بيتطبع بعد اعتماد صاحب / مدير وكتابة سبب الفرق.','The report prints after an approval and the reason.'):T('اكتب سبب الفرق الأول — التقرير بيتطبع بعد ما التقفيل يكتمل.','Write the reason first — the report prints once the closing is complete.'),{kind:'err',ms:7000});
+if (!blind()) finDlg(rec);
+},true);
+function curAp() {var ap='';try {var ss=w.__nxK&&w.__nxK.sess&&w.__nxK.sess();ap=(ss&&ss.shAp)||'';if (!ap) {var u=w.novaAuth&&w.novaAuth.current&&w.novaAuth.current();if (u&&u.name&&/owner|manager|admin|مدير|صاحب/i.test(String(u.role||''))) ap=u.name;}} catch (e) {} return ap;}
+w.__nxShiftRows213=function (rec,esc,tr) {
+var sid0=rec?String(Number((opensFor(rec.id)||{}).openedAt)||0):sid(),tm=function (ms) {return esc(w.NovaFmt?w.NovaFmt.formatDateTime(new Date(ms)):new Date(ms).toLocaleString());};
+var tr2=function (a,b) {return '<tr><td>' + a + '</td><td>' + b + '</td></tr>';},o='',ap=curAp();
+var sm=function (x) {return '<small>' + x + '</small>';};
+o +=tr2(tr('الكاشير','Cashier'),esc((rec&&rec.cashier)||whoName()||'—'));
+o +=tr2(tr('اعتمد التقرير','Report approved by'),esc(ap||'—') + (ap?' ' + sm(tm(Date.now())):''));
+if (rec) {
+var df=Number(rec.diff)||0,why=reasonOf(rec.id),nt=String(rec.note||'');
+o +=tr2(tr('سبب الفرق','Difference reason'),why?esc(why) + (rec.reasonBy?' ' + sm(esc(rec.reasonBy)):''):(df?esc(tr('مش مكتوب','not written')):esc(tr('مفيش فرق','no difference'))));
+o +=tr2(tr('ملاحظة','Note'),nt?esc(nt):'—');
+}
+var rc=(rec&&rec.recounts)||(J(RCK,[])||[]).filter(function (x) {return x&&String(x.sid)===sid0;});
+rc.forEach(function (x) {o +=tr2(tr('إعادة عدّ','Recount') + ' ' + sm(tm(x.at) + ' — ' + esc(x.reason) + ' — ' + esc(x.by)),m2(x.old) + ' ← ' + (x.neu!=null?m2(x.neu):'—'));});
+var ex=(rec&&rec.drawerExp)||(J(DEX,[])||[]).filter(function (x) {return x&&String(x.sid)===sid0;});
+ex.forEach(function (x) {o +=tr2(tr('مصروف من الدرج','Drawer expense') + ' ' + sm(tm(x.at) + ' — ' + esc(x.why||'') + ' — ' + esc(x.by||'') + (x.voided?' — ' + esc(tr('اتلغى','cancelled')) + (x.voided.why?': ' + esc(x.voided.why):'') + (x.voided.by?' — ' + esc(x.voided.by):''):'')),(x.voided?'<s>':'') + m2(-x.amount) + (x.voided?'</s>':''));});
+var cc=(rec&&rec.cashierChanges)||(J(NCK,[])||[]).filter(function (x) {return x&&String(x.sid)===sid0;});
+cc.forEach(function (x) {o +=tr2(tr('تغيير الكاشير','Cashier change') + ' ' + sm(tm(x.at) + ' — ' + esc(x.reason||'') + ' — ' + esc(x.by||'')),esc(x.from||x.old||'') + ' ← ' + esc(x.to||x.neu||''));});
+(J(SFK,[])||[]).filter(function (x) {return x&&String(x.sid)===sid0;}).forEach(function (x) {o +=tr2(tr('تعديل رصيد البداية قبل الفتح','Start float edited at opening') + ' ' + sm(tm(x.at) + ' — ' + esc(x.by||'')),m2(x.from) + ' ← ' + m2(x.to));});
+return {rows:o,approver:ap};
+};
+function printRep(t) {
+if (blind()) {
+try {w.__nxK.askOwner(['إجماليات الوردية والكاش المتوقع','Shift totals and expected cash'],0,'shift',true).then(function (okA) {if (okA) setTimeout(function () {printRep(t);},400);});} catch (e) {toast(T('التقرير بيتطبع بعد اعتماد صاحب / مدير.','The report prints after an approval.'),{kind:'err'});}
+return;
+}
+var rec=pendFin();if (rec) {toast(blind()?T('التقرير بيتطبع بعد اعتماد صاحب / مدير وكتابة سبب الفرق.','The report prints after an approval and the reason.'):T('اكتب سبب الفرق الأول — التقرير بيتطبع بعد ما التقفيل يكتمل.','Write the reason first.'),{kind:'err',ms:7000});if (!blind()) finDlg(rec);return;}
+var cl=closings(),lc=cl[cl.length - 1],after=!isOpen()&&!!lc;var rd=w.__novaRepData;if (after&&rd) Object.assign(rd,{float:lc.float,expected:lc.expected,counted:lc.counted});
+var sp=$('novaShiftPrint');if (!sp) {toast(T('التقرير مش جاهز — حدّث الصفحة.','The report is not ready.'),{kind:'err'});return;}
+var okb=w.__novaShiftNoteOk;if (after) {w.__novaShiftNoteOk=function () {return true;};w.__nxAfter=1;}
+try {sp.click();} finally {w.__novaShiftNoteOk=okb;}
+alog('shprint',{r:T('معاينة / طباعة تقرير وردية ' + (after?(lc.cashier||'') + ' المقفولة':'مفتوحة') + ' — المعدود ' + m2(after?lc.counted:0),'Shift report preview / print'),by:whoName()||(lc&&lc.cashier)||curAp(),ap:curAp(),unv:true});
+setTimeout(function () {if (!$('novaDayReportModal')) toast(T('معاينة التقرير ما فتحتش — جرّب تاني.','The preview did not open — try again.'),{kind:'err',ms:6000});},2500);
+}
+d.addEventListener('click',function (e) {var t=e.target&&e.target.closest?e.target.closest('#novaShiftPrintAfter,#nxShPrintRep'):null;if (!t) return;e.preventDefault();e.stopImmediatePropagation();printRep(t);},true);
+function voidExp(rec) {
+if (!rec||rec.voided||$('novaSaleApproval')) return;
+askAp({fresh:true,why:true,whyLabel:T('سبب إلغاء المصروف (لازم)','Reason for cancelling (required)'),title:T('اعتماد إلغاء مصروف من الدرج','Approve cancelling a drawer expense'),message:T('المصروف: ' + m2(rec.amount) + ' ج.م — ' + rec.why + ' (اعتمده ' + rec.by + '). الإلغاء بيرجّع المبلغ للمتوقع في الدرج وبيتسجل.\nالمعتمد لازم يكون شخص غير الكاشير الحالي.','Cancel the expense of ' + m2(rec.amount))}).then(function (a) {
+if (!a) return;if (sameP(a.by,whoName())) {toast(T('المعتمد لازم يكون غير الكاشير الحالي','The approver must be someone else'),{kind:'err',ms:6000});return;}
+var ok=false;try {ok=w.novaExpenses&&w.novaExpenses.voidFromDrawer(rec.expId,rec.cashId,a.why);} catch (e) {}
+if (!ok) {toast(T('الإلغاء ما نفعش — جرّب من الحسابات.','Could not cancel'),{kind:'err',ms:6000});return;}
+var L=J(DEX,[]).map(function (x) {return x&&x.id===rec.id?Object.assign({},x,{voided:{by:a.by,why:a.why,at:Date.now(),unv:a.unv}}):x;});S(DEX,L);
+alog('expvoid',{r:T('إلغاء مصروف من الدرج ' + m2(rec.amount) + ' ج.م — ' + rec.why + ' — سبب الإلغاء: ' + a.why,'Drawer expense cancelled ' + m2(rec.amount)),a:rec.amount,by:whoName()||a.by,ap:a.by,unv:a.unv,why:a.why});
+toast(T('اتلغى المصروف ' + m2(rec.amount) + ' ج.م ورجع للدرج — اعتمده ' + a.by,'Expense cancelled'),{ms:10000});tick();
+});
+}
+function closeFacts(rec,sidS) {
+var rcs=(J(RCK,[])||[]).filter(function (x) {return x&&String(x.sid)===sidS;}),last=rcs[rcs.length - 1];
+if (last&&last.neu==null) {last.neu=rec.counted;S(RCK,J(RCK,[]).map(function (x) {return x&&x.at===last.at&&String(x.sid)===sidS?last:x;}));}
+if (rcs.length) rec.recounts=rcs.map(function (x) {return {old:x.old,neu:x.neu,reason:x.reason,by:x.by,at:x.at};});
+var ex=(J(DEX,[])||[]).filter(function (x) {return x&&String(x.sid)===sidS;});if (ex.length) rec.drawerExp=ex.map(function (x) {return {amount:x.amount,why:x.why,by:x.by,at:x.at,voided:x.voided||null};});
+var cc=(J(NCK,[])||[]).filter(function (x) {return x&&String(x.sid)===sidS;});if (cc.length) rec.cashierChanges=cc.map(function (x) {return {old:x.old,neu:x.neu,reason:x.reason,by:x.by,at:x.at};});
+var lk=J(CLK,null);if (lk&&String(lk.sid)===sidS&&lk.early) rec.shownBeforeCount=true;
+try {localStorage.removeItem(CLK);} catch (e) {}
+}
 w.__nxSh194={askClose:askClose,reopen:reopen,openDlg:openDlg,undoable:undoable,tick:tick};
 tick();
 })();

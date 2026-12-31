@@ -1105,7 +1105,7 @@ id=acct.addQuickExpense({id:genId('exp'),amount:amt,category:cat,document:doc,cr
 } catch (err) {showDialogErr(dlg,errMsg(err));return;}
 close();
 const x=acct.expenses().find((v)=>v.id===id);
-if (x) handlePayExpense(x,{fresh:true});else renderSection();
+if (x) handlePayExpense(x);else renderSection();
 return;
 }
 if (!(provider&&typeof provider.currentUser==='function'&&provider.currentUser())) {showDialogErr(dlg,ERR_LABELS['missing-user']());return;}
@@ -1731,7 +1731,16 @@ window.novaExpenses={
 list:function () {const acct=getAcct();return acct?acct.expenses():[];},
 categories:function () {return CATEGORIES.map((c)=>[c,CAT_LABELS[c]()]);},
 openDialog:openAddExpenseDialog,
+voidFromDrawer:function (id,cashId,reason) {
+const acct=getAcct();if (!acct) return false;
+try {acct.voidExpense(id,String(reason||t('إلغاء من شاشة الوردية','Cancelled from the shift screen')));} catch (err) {return false;}
+if (cashId) cashRemove(cashId);
+renderSection();
+return true;
+},
 addFromDrawer:function (amount,reason,category) {
+if (!window.__nxExpOk) return {ok:false,error:t('المصروف من الدرج محتاج اعتماد صاحب أو مدير وسبب.','A drawer expense needs an approval and a reason.')};
+window.__nxExpOk=0;
 const acct=getAcct(),provider=getProvider();
 if (!acct) return {ok:false,error:t('المصروفات مش جاهزة لسه.','Expenses are not ready yet.')};
 const user=(provider&&typeof provider.currentUser==='function'?provider.currentUser():null)||(provider&&typeof provider.deviceOwner==='function'?provider.deviceOwner():null);
@@ -1746,7 +1755,7 @@ if (quickMax&&amt <=quickMax) {
 const id=acct.addQuickExpense({id:genId('exp'),amount:amt,category:cat,document:doc,createdBy:String(user.id),note:''});
 const x=acct.expenses().find((v)=>v.id===id);
 if (x) handlePayExpense(x);
-return {ok:true,paid:true};
+return {ok:true,paid:true,id:id,cashId:cashLast()};
 }
 if (!(provider&&typeof provider.currentUser==='function'&&provider.currentUser())) return {ok:false,error:ERR_LABELS['missing-user']()};
 acct.addExpense({id:genId('exp'),amount:amt,category:cat,document:doc,createdBy:String(user.id),note:''});
