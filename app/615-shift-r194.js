@@ -66,7 +66,7 @@
 
   /* R208 1: the foot bar's own box is held by inline numbers too (left 10 / right 290 / fixed): whatever else touches the page, the bar keeps the same edges before, during and after any toast */
   function healBar() {
-    var b = $('nxEnd'); if (!b || !onShift() || !b.getClientRects().length) return; guardBar();
+    var b = $('nxEnd'); if (!b || !b.getClientRects().length) return; guardBar();
     var want = [10, Math.round(w.innerWidth - 290)], r = b.getBoundingClientRect();
     if (Math.abs(r.left - want[0]) <= 1 && Math.abs(r.right - want[1]) <= 1) return;
     var st = b.style; st.setProperty('position', 'fixed', 'important'); st.setProperty('left', '10px', 'important'); st.setProperty('right', '290px', 'important'); st.setProperty('width', 'auto', 'important'); st.setProperty('box-sizing', 'border-box', 'important');
@@ -123,8 +123,8 @@
   c(P + Y + ' #novaShiftLast::before', 'content:"تقفيل سابق";display:inline-block;background:#344054;color:#fff;border-radius:999px;padding:0 10px;margin-inline-end:14px;font-size:15px;font-weight:800;line-height:24px'); /* R204 7: clearly a PREVIOUS closing, with its date and time */
   c(P + ' #novaShiftOpenBox', 'font-size:16px!important');
   /* the fixed grid of the open card: nothing above the close button changes height */
-  c(B, 'display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:0;align-items:center;position:relative;grid-template-rows:44px 44px 48px 36px 36px 36px 36px 36px 22px 52px 32px 24px 64px 10px 56px'); /* R208 6: +2px under the difference line and +2px under the note label, taken from the count label row and the spare row — the close button stays where it was. R203: the reason row is 64px for good (3 lines) — taken from the diff row (-8) and the spare row under the box (-12): the card and the close button stay where they were */
-  css += '@media(max-height:800px){' + B + '{grid-template-rows:44px 44px 44px 36px 36px 36px 36px 36px 18px 48px 29px 24px 64px 7px 56px}}'; /* a short screen (1366×768): the close button ends above the footer bar */
+  c(B, 'display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:0;align-items:center;position:relative;grid-template-rows:44px 44px 48px 34px 34px 34px 34px 34px 22px 52px 42px 24px 64px 10px 56px'); /* R210 7: the difference row is 10px taller (the five totals rows give 2px each back) (more air under the difference line); R208 6: +2px under the difference line and +2px under the note label, taken from the count label row and the spare row — the close button stays where it was. R203: the reason row is 64px for good (3 lines) — taken from the diff row (-8) and the spare row under the box (-12): the card and the close button stay where they were */
+  css += '@media(max-height:800px){' + B + '{grid-template-rows:44px 44px 44px 34px 34px 34px 34px 34px 18px 48px 39px 24px 64px 7px 56px}}'; /* a short screen (1366×768): the close button ends above the footer bar */
   c(B + '>*', 'margin:0!important;box-sizing:border-box');
   var G = function (sel, area) { c(B + ' ' + sel, 'grid-area:' + area + '!important'); };
   G('#nxShiftWho', '1/1/2/2'); G('#nxShMeta', '1/2/2/3'); G('#nxShInv', '2/1/3/3');
@@ -241,7 +241,7 @@
   c('#nxShToasts', 'position:fixed;left:24px;bottom:76px;z-index:99999;display:flex;flex-direction:column;gap:8px;max-width:min(560px,calc(100vw - 48px));pointer-events:none');
   c('#nxShToasts', 'width:max-content;contain:layout style');
   /* R206 1: the foot bar is pinned by its own numbers on this screen — nothing (a toast included) can resize it or shift its texts */
-  c(V + '>#nxEnd', 'position:fixed!important;left:10px!important;right:290px!important;width:auto!important;box-sizing:border-box');
+  c('html body #novaPageView>#nxEnd' + Y, 'position:fixed!important;left:10px!important;right:290px!important;width:auto!important;box-sizing:border-box'); /* R210 1: ONE width for the foot bar on every state and every screen that has it (viewport − 300px, the rail's column is always reserved) */
   c(V + '>#nxEnd>span', 'flex:none!important;white-space:nowrap');
   c('#nxShToasts .nx-sht span', 'flex:1 1 auto;min-width:0');
   c('#nxShToasts .nx-sht', 'pointer-events:auto;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;background:#101828;color:#fff;border-radius:12px;padding:4px 12px;font-size:15px;line-height:1.35;box-shadow:0 10px 18px -8px rgba(16,24,40,.38)'); /* R208 1: the shadow never reaches the foot bar's edge */ 
@@ -267,19 +267,20 @@
   c('.nx-shd .inv', 'background:#fff1f0;border:1px solid #f3b4ae;color:#912018;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:700');
   c('.nx-shd .err', 'min-height:24px;color:#b42318;font-size:15px;font-weight:700');
   c('.nx-shd .acts', 'display:flex;gap:10px;margin-top:4px');
-  c('.nx-shd .acts .go', 'flex:1 1 0;min-width:0;min-height:60px;font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'); /* R209 8: a long cashier name shortens (…) inside the green button; the cancel button never shrinks, is never cut and the dialog never scrolls sideways */
+  c('.nx-shd .acts .go', 'flex:1 1 0;min-width:0;min-height:60px;font-size:19px;font-weight:800;overflow:visible;white-space:normal;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;text-align:center');
+  c('.nx-shd .acts .go small', 'display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;opacity:.95'); /* R209 8: a long cashier name shortens (…) inside the green button; the cancel button never shrinks, is never cut and the dialog never scrolls sideways */
   c('.nx-shd .acts button:not(.go)', 'flex:none;white-space:nowrap');
   c('.nx-shd', 'overflow-x:hidden!important');
   c('.nx-shd .acts button', 'min-height:60px;font-size:17px;padding:0 20px');
   c('.nx-shd .go.nx-notready', 'background:#e4e7ec!important;color:#1d2939!important;border:2px dashed #667085!important');
-  c('.nx-shc', 'gap:7px'); /* R206 4: room for the note hint — the buttons always end inside the screen */
+  c('.nx-shc', 'gap:7px;max-width:min(820px,94vw)'); /* R210 4: the confirm is wide enough that a 400-character reason + note show whole, no inner scroll */ /* R206 4: room for the note hint — the buttons always end inside the screen */
   c('.nx-shc .r', 'display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eaecf0;font-size:19px');
   c('.nx-shc .r b', 'font-variant-numeric:tabular-nums;font-size:21px');
   c('.nx-shc .r.note,.nx-shc .r.rsn', 'align-items:flex-start;gap:18px;padding:10px 0'); /* R209 5: the «ملاحظة / السبب» title is its own fixed column (never stretched, never touching the text), top-aligned with the FIRST line of the text, 18px of air between them */
   c('.nx-shc .r.note>span,.nx-shc .r.rsn>span', 'flex:none;min-width:72px;line-height:24px;font-size:17px;font-weight:800;color:#344054;padding:0;margin:0;white-space:nowrap');
   c('.nx-shc .r.note>b,.nx-shc .r.rsn>b', 'min-width:0;margin:0;padding-inline-start:0!important');
   c('.nx-shc .r.bad b', 'color:#b42318');
-  c('.nx-shc .r.note b,.nx-shc .r.rsn b', 'font-size:18px;line-height:24px;max-height:72px;padding:0!important;overflow-y:auto;text-align:start;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:none;outline-offset:3px'); /* R206 4: exactly 3 whole lines, wheel / Ctrl+Home / Ctrl+End inside, same hint as the reason box */
+  c('.nx-shc .r.note b,.nx-shc .r.rsn b', 'font-size:17px;line-height:24px;max-height:none!important;padding:0 0 4px!important;overflow:visible!important;text-align:start;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;outline-offset:3px'); /* R206 4: exactly 3 whole lines, wheel / Ctrl+Home / Ctrl+End inside, same hint as the reason box */
   c('.nx-shc .r b.none', 'color:#475467;font-weight:700');
   c('.nx-shc .r.over b', 'color:#1849a9');
   c('.nx-shc .warn.over', 'background:#eff4ff;border-color:#a4bcfd;color:#1849a9');
@@ -349,7 +350,7 @@
   c(RS, 'display:block!important;position:fixed!important;top:340px!important;left:calc(100vw - 270px)!important;right:auto!important;margin:0!important;width:250px!important;height:auto!important;min-height:0!important;box-sizing:border-box;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;padding:10px 12px!important;line-height:1.7!important;font-size:15px!important;font-weight:700!important;color:#1d2939!important;background:#f2f4f7;border:1px solid #d0d5dd;border-radius:10px;order:99');
   c(RS + '::before', 'content:"تقفيل سابق";display:block;width:max-content;background:#344054;color:#fff;border-radius:999px;padding:0 10px;margin:0 0 6px!important;font-size:14.5px;font-weight:800;line-height:24px');
   c(RS + ':empty', 'display:none!important');
-  c(RS + ' .w', 'display:block;font-weight:700;margin-top:2px');
+  c(RS + ' .w', 'display:block;font-weight:700;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4'); c(RS + ' .w b', 'font-weight:800;color:#344054'); c(RS, 'max-height:calc(100vh - 354px)!important;overflow-y:auto!important');
   c(V + ':has(#novaShiftClose[data-shift-state=closed]) .nx-rail #nxShLastR' + Y, 'display:none!important');
   c(V + ' #novaShiftClose #novaShiftLast' + Y + Y, 'display:none!important'); /* the app's own line stays in the card (its code inserts the closing summary before it) but is never shown: the rail block shows its text */
   c('html.nx-blind body #novaPageView[data-view=shift] .nx-rail #nxShLastR' + Y, 'visibility:hidden!important'); /* blind: the place stays reserved, with nothing readable in it */
@@ -781,6 +782,7 @@
   function addCount(n) {
     var c0 = $('novaShiftCount'); if (!c0) return; var before = countStr(), cur = countOk() ? Number(countStr()) : 0;
     putCount(n ? Math.round((cur + n) * 100) / 100 : '');
+    if (n) toast(T('اتضاف +' + n + ' للعدّ (كان ' + (before === '' ? 'فاضي' : m2(before) + ' ج.م') + ')', '+' + n + ' added (was ' + (before === '' ? 'empty' : m2(before)) + ')'), { ms: 30000, cls: 'nx-pu', action: { label: T('تراجع', 'Undo'), run: function () { putCount(before); } } }); /* R210 5: every quick amount can be taken back with one press (30 s, pauses under the pointer) and restores the exact text before it */
     if (!n && before !== '') toast(T('العدّ اتمسح (كان ' + m2(before) + ' ج.م)', 'The count was cleared (was ' + m2(before) + ')'), { ms: 12000, action: { label: T('تراجع', 'Undo'), run: function () { putCount(before); } } }); /* R201 5: the reset can be taken back */
   }
   function refreshState() { [0, 250, 900].forEach(function (ms) { setTimeout(function () { try { if (w.__nxClk) w.__nxClk(); } catch (e) {} }, ms); }); }
@@ -821,13 +823,18 @@
     if ($('nxShConfirm') && ss.left < 30000 && w.__nxK && w.__nxK.hold) w.__nxK.hold();
   }
   /* R209 2: the previous-closing note is SHOWN in the right-hand column (a mirror of the app's own line, which stays hidden in the card: the app's code inserts the closing summary before it) */
+  function fitLast(m) { /* R210 3: the card grows LEFT into the empty strip beside the shift card (never over it), then the type steps down 15 → 13px until the whole text sits inside the screen; the scroll is only the last resort */
+    var cd = $('novaShiftClose'), rl = q('.nx-rail'); if (!cd || !rl || !m.firstChild) return; var cr = cd.getBoundingClientRect(), rr = rl.getBoundingClientRect(); if (!cr.width || !rr.width) return;
+    var wd = Math.max(250, Math.min(560, Math.round(rr.left + 10 + 250 - (cr.right + 14)))); m.style.setProperty('left', 'calc(100vw - ' + (wd + 20) + 'px)', 'important'); m.style.setProperty('width', wd + 'px', 'important');
+    var bb = $('nxEnd'), br = bb ? bb.getBoundingClientRect() : null, fs = 15, mh = innerHeight - 354; if (br && br.width && innerWidth - wd - 20 < br.right) mh = Math.max(200, br.top - 348); m.style.setProperty('max-height', mh + 'px', 'important'); m.style.setProperty('font-size', fs + 'px', 'important'); while (fs > 13 && m.scrollHeight > mh) { fs -= 0.5; m.style.setProperty('font-size', fs + 'px', 'important'); }
+  }
   function lastToRail() {
     var rail = q('#novaPageView[data-view=shift] .nx-rail'), le = q('#novaShiftClose #novaShiftLast'), m = $('nxShLastR');
     if (!rail) { if (m) m.remove(); return le; }
     if (!m) { m = d.createElement('div'); m.id = 'nxShLastR'; m.setAttribute('role', 'status'); }
     if (m.parentNode !== rail) rail.appendChild(m); else if (rail.lastElementChild !== m) rail.appendChild(m);
-    var main = '', why = ''; if (le && !blind()) { var wy = q('#nxShLastWhy', le); why = wy ? wy.textContent.replace(/^[\s\u2002—]+/, '') : ''; [].forEach.call(le.childNodes, function (n) { if (n.nodeType === 3) main += n.nodeValue; }); main = main.replace(/\s+/g, ' ').trim(); }
-    var key = main + '|' + why; if (m.__k !== key) { m.__k = key; m.textContent = ''; if (main) { var a = d.createElement('span'); a.textContent = main; m.appendChild(a); if (why) { var b = d.createElement('span'); b.className = 'w'; b.textContent = why; m.appendChild(b); } } }
+    var main = '', why = '', nt = ''; if (le && !blind()) { var cl8 = closings(), rc8 = cl8[cl8.length - 1]; if (rc8) { why = reasonOf(rc8.id).trim(); nt = String(rc8.note || '').trim(); } [].forEach.call(le.childNodes, function (n) { if (n.nodeType === 3) main += n.nodeValue; }); main = main.replace(/\s+/g, ' ').trim(); }
+    var key = main + '|' + why + '|' + nt; if (m.__k !== key) { m.__k = key; m.textContent = ''; if (main) { var a = d.createElement('span'); a.textContent = main; m.appendChild(a); /* R210 3: the WHOLE reason and the WHOLE note, each its own block with its title, every line kept — nothing is cut */ [[T('السبب: ', 'Reason: '), why, 'w'], [T('ملاحظة: ', 'Note: '), nt, 'w n']].forEach(function (x) { if (!x[1]) return; var b = d.createElement('span'); b.className = x[2]; var t = d.createElement('b'); t.textContent = x[0]; b.appendChild(t); b.appendChild(d.createTextNode(x[1])); m.appendChild(b); }); } fitLast(m); }
     return le;
   }
   function tick() {
@@ -869,6 +876,9 @@
   }
   d.addEventListener('input', function (e) { if (e.target && (e.target.id === 'novaShiftCount' || e.target.id === 'novaShiftNote')) { if (e.target.id === 'novaShiftNote') { keepText(e.target); clearWarn(); growNote(); } else if (!reasonNeeded()) clearWarn(); setTimeout(tick, 0); } }, true);
   w.addEventListener('storage', tick);
+  /* R210 6: when the page code draws the shift card (coming back from Accounts, a reload, a tab switch) the quick amounts, the tabs, the approval chip and the box layout are added in the SAME task, before the first paint — no collapsed first frame */
+  function armPv() { var v = $('novaPageView'); if (!v || v.__nxPvO) return; v.__nxPvO = 1; try { new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var a = ms[i].addedNodes; for (var j = 0; j < a.length; j++) { var n = a[j]; if (n.nodeType === 1 && (n.id === 'novaShiftClose' || (n.querySelector && n.querySelector('#novaShiftClose')))) { try { tick(); } catch (e) {} return; } } } }).observe(v, { childList: true }); } catch (e) {} }
+  armPv(); setInterval(armPv, 1000);
   setInterval(tick, 400);
   d.addEventListener('click', function (e) { var g = e.target && e.target.closest && e.target.closest('#nxShInvGo'); if (g && typeof w.novaSwitchPage === 'function') w.novaSwitchPage('sale'); });
 
@@ -1084,7 +1094,7 @@
     function nameNow() { return (chosen && who.value.trim() === chosen ? chosen : who.value.trim()); }
     function amtVal() { var r = amt.value.trim(); return /^\d+(\.\d{1,2})?$/.test(r) && Number(r) <= 10000000 ? Number(r) : null; }
     function missing() { var n = nameNow(); if (!n) return ['who', T('اختار الكاشير الأول', 'Pick the cashier first')]; if (!real(n)) return ['who', T('اكتب اسم الكاشير الحقيقي (مش «كاشير» أو «مدير»)', 'Type a real name')]; var r = amt.value.trim(); if (!r) return ['amt', T('اكتب المبلغ اللي في الدرج', 'Type the cash in the drawer')]; if (amtVal() == null) return ['amt', T('المبلغ مش مظبوط: جنيه وقروش بس', 'Bad amount')]; return null; }
-    function sync() { var m = missing(); go.textContent = m ? m[1] : T('افتح الوردية — ' + nameNow() + ' · ' + m2(amtVal()) + ' ج.م', 'Open the shift'); go.classList.toggle('nx-notready', !!m); if (!m) er.textContent = ''; }
+    function sync() { var m = missing(); go.textContent = m ? m[1] : T('افتح الوردية — ' + m2(amtVal()) + ' ج.م', 'Open the shift — ' + m2(amtVal()) + ' EGP'); if (!m) { var gs = d.createElement('small'); gs.textContent = T('الكاشير: ' + nameNow(), 'Cashier: ' + nameNow()); go.appendChild(gs); } /* R210 2: the action name + amount + currency are always whole; the cashier name is a second small line that may shorten */ go.classList.toggle('nx-notready', !!m); if (!m) er.textContent = ''; }
     [lastC != null ? [m2(lastC), String(lastC), T('نفس المعدود', 'Same as counted')] : null, ['100', '100', '']].forEach(function (x) {
       if (!x) return; var b = d.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = x[2] ? x[2] + ' ' + x[0] : x[0]; b.setAttribute('data-v', x[1]); b.addEventListener('click', function () { amt.value = x[1]; sync(); quickSel(); carrySync(); (missing() ? (nameNow() ? amt : who) : go).focus(); }); quick.appendChild(b);
     });
