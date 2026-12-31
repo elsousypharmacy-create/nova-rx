@@ -1329,6 +1329,10 @@
             busy = false;
             if (!ap || !ap.approvedBy) { msg.textContent = t('الإلغاء ما اتمش: لازم اعتماد.', 'Not cancelled: an approval is needed.'); sync(); return; }
             const by = String(ap.approvedBy), unv = !!ap.unverified, at = Date.now();
+            /* R218 (Nova 1): the cancellation approver must be SOMEONE ELSE than whoever recorded the expense / the current cashier — the same name is refused and nothing is cancelled */
+            const nk = (v) => (typeof window.novaNameKey === 'function' ? window.novaNameKey(v) : String(v || '').trim().toLowerCase()), dxr0 = (cxJ(DEXK, []) || []).find((r) => r && String(r.expId) === String(expense.id)), shc = (cxJ('nova-rx-shift-v1', {}) || {}).cashier;
+            const same = (n) => n && nk(n) && (nk(n) === nk(by) || (nk(n).split(' ').length === 1 && nk(by).split(' ')[0] === nk(n)) || (nk(by).split(' ').length === 1 && nk(n).split(' ')[0] === nk(by)));
+            if (same(expense.createdBy) || same(dxr0 && dxr0.cashier) || same(shc)) { msg.textContent = t('المعتمد لازم يكون شخص تاني غير اللي سجّل المصروف أو الكاشير الحالي — الإلغاء ما اتمش.', 'The approver must be someone other than who recorded the expense or the current cashier — nothing was cancelled.'); yes.disabled = false; return; }
             try {
               acct.voidExpense(expense.id, wy);
               if (wasPaid && cashId) cashRemove(cashId);
@@ -1472,8 +1476,9 @@
   /* R126 (Nova 8): notes the app writes itself are shown in Arabic; the cancelled row keeps ONE reason line (the rest is in its tooltip) */
   const noteAr = (n) => ({ quick: t('صرف سريع من الدرج', 'Quick drawer expense') }[String(n).trim().toLowerCase()] || n);
   function voidWhy(x) {
+    const dxr = (cxJ(DEXK, []) || []).find((r) => r && String(r.expId) === String(x.id) && r.voided), vm = cxJ(CXV, {})[x.id] || (dxr && dxr.voided), vb = vm && vm.by ? t('اعتمد الإلغاء: ', 'Cancel approved by: ') + vm.by + (vm.unv ? t(' (غير متحقق منه)', ' (unverified)') : '') : ''; /* R218 5: the cancelled line names who approved the cancellation */
     const full = t('سبب الإلغاء: ', 'Cancel reason: ') + (x.voidReason || t('إلغاء من شاشة الحسابات', 'Cancelled from the accounts screen')) + (x.voidedFrom === 'paid' ? t(' — كان مدفوع والفلوس رجعت للدرج', ' — was paid, the money went back to the drawer') : x.voidedFrom ? t(' — كان ', ' — was ') + (STATUS_LABELS[x.voidedFrom] ? STATUS_LABELS[x.voidedFrom]() : x.voidedFrom) : '') + (x.voidedAt ? ' · ' + fmtDate(x.voidedAt) : '');
-    return `<div class="nsa-muted nsa-1l" data-nsa-voidwhy title="${esc((x.reason ? noteAr(x.reason) + ' — ' : '') + full)}">${esc(t('السبب: ', 'Reason: ') + (x.voidReason || t('إلغاء من شاشة الحسابات', 'Cancelled from the accounts screen')) + (x.voidedAt ? ' · ' + fmtDate(x.voidedAt) : ''))}</div>`;
+    return `<div class="nsa-muted nsa-1l" data-nsa-voidwhy title="${esc((x.reason ? noteAr(x.reason) + ' — ' : '') + full)}">${esc(t('السبب: ', 'Reason: ') + (x.voidReason || t('إلغاء من شاشة الحسابات', 'Cancelled from the accounts screen')) + (x.voidedAt ? ' · ' + fmtDate(x.voidedAt) : ''))}</div>${vb ? `<div class="nsa-muted nsa-1l" data-nsa-voidby title="${esc(vb)}">${esc(vb)}</div>` : ''}`;
   }
   function renderExpensesTab(acct) {
     // PER-ONE (owner 2026-12-01): inside «الحسابات» the list follows the page period; requests still waiting for approval always show

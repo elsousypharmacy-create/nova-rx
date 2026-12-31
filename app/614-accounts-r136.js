@@ -1714,7 +1714,8 @@
   /* R152 (Nova 5): with expenses recorded and room under the table, a one-row strip of the real per-category totals closes the page (optional companion — it shows only when the room is there) */
   function expStripHtml() {
     var cats = [], list = []; try { cats = w.novaExpenses.categories(); list = w.novaExpenses.list(); } catch (e) { return ''; }
-    return '<div class="nx-cstrip"><strong>' + E(T('حسب الفئة', 'By category')) + '</strong>' + cats.map(function (c) { var n = 0, sum = 0; list.forEach(function (x) { if (x.category === c[0] && x.status !== 'voided' && x.status !== 'rejected') { n++; sum += +x.amount || 0; } }); return '<span class="nx-cch' + (n ? '' : ' nx-cch0') + '">' + E(c[1]) + ' <b>' + E(T0(sum)) + '</b></span>'; }).join('') + '</div>';
+    var rg = w.__nxExpRange ? w.__nxExpRange() : null; /* R218 2: same period + same statuses (approved / paid) as the totals card, and the period is NAMED beside the title */
+    return '<div class="nx-cstrip"><strong>' + E(T('حسب الفئة', 'By category')) + (rg ? ' · ' + E(rg[2]) : '') + '</strong>' + cats.map(function (c) { var n = 0, sum = 0; list.forEach(function (x) { var t0 = Number(x.at); if (x.category === c[0] && x.status !== 'voided' && x.status !== 'rejected' && x.status !== 'draft' && (!rg || (t0 >= rg[0] && t0 < rg[1]))) { n++; sum += +x.amount || 0; } }); return '<span class="nx-cch' + (n ? '' : ' nx-cch0') + '">' + E(c[1]) + ' <b>' + E(T0(sum)) + '</b></span>'; }).join('') + '</div>';
   }
   /* R151 (Nova 2): the aging panel carries its own proportion bar + legend (useful, not padding) so its spare height becomes small even gaps instead of a hollow note box */
   function agBar(tot, all, cust) {
@@ -2060,6 +2061,10 @@
   /* R150: the suppliers screen needs purchase-intel.js to tell test invoices apart; it was fetched on the FIRST visit and the section was drawn twice (the slowest first switch). Load it once, early and idle, so the first visit draws once */
   try { if (!w.NovaPurchaseIntel && !d.querySelector('script[src="/purchase-intel.js"]')) { var ldI = function () { if (w.NovaPurchaseIntel || d.querySelector('script[src="/purchase-intel.js"]')) return; var sc = d.createElement('script'); sc.src = '/purchase-intel.js'; sc.async = true; d.head.appendChild(sc); }; if (w.requestIdleCallback) w.requestIdleCallback(ldI, { timeout: 1500 }); else setTimeout(ldI, 800); } } catch (e) { /* the screen loads it itself */ }
   setInterval(function () { var p = pg(); if (p === 'reports' || p === 'customers' || p === 'invoices') undoBtn(); }, 700);
+  /* R218 3: an accounts undo (toast + Ctrl+Z) lives in ITS screen and inside the approval session it was made in — leaving the screen hides the toast, the end of the approval drops the undo list */
+  function accCtx() { var ap = d.body.dataset.activePage || '', K = w.__nxK; return /^(customers|reports)$/.test(ap) && d.body.dataset.novaView !== 'shift' && !(K && K.blind && K.blind(ap)); }
+  w.__nxAccCtx = accCtx;
+  setInterval(function () { var U = w.novaAccUndo, K = w.__nxK; if (!U) return; if (!accCtx()) { if ($('#nxAccToast') && U.hide) U.hide(); if (U.count() && K && K.blind && K.blind('reports') && K.blind('customers')) U.clear(); } }, 500);
   w.addEventListener('resize', function () { soon(); });
   w.__nx614pass = pass; var v0 = $('#novaPageView'); if (v0) queue.push(v0); pass();
 })();

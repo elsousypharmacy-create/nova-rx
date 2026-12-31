@@ -568,8 +568,7 @@ if (w.novaActivity) {var ss0=(w.__nxK&&w.__nxK.sess)?w.__nxK.sess():{},ex0=rec.e
 w.novaActivity.add('shclose',{r:T(cs0 + ' — المعدود ' + m2(rec.counted) + ' · المتوقع ' + (ex0!=null&&isFinite(Number(ex0))?m2(ex0):'—') + ' · الفرق ' + (df0!=null&&isFinite(Number(df0))?(df0 >0?'+':df0 < 0?'−':'') + m2(Math.abs(df0)):'—'),'Shift closed — ' + cs0 + ' — counted ' + m2(rec.counted)) + shExtra(rec),a:rec.counted,by:cs0||undefined,why:why0||'',chg:note?T('ملاحظة: ','Note: ') + note:'',ap:ss0.shAp||'',unv:!!ss0.unv});
 }
 } catch (e) {}
-var bl=blind();
-toast(T('اتقفلت وردية ' + (rec.cashier||snap.cashier||'') + ' — المعدود ' + m2(rec.counted) + ' ج.م','Shift closed — counted ' + m2(rec.counted)) + (bl?'':T(' — الفرق ' + (rec.diff >0?'+':rec.diff < 0?'−':'') + m2(Math.abs(rec.diff)) + ' ج.م','')) + (bl?'':why0?T(' — السبب: ' + why0.slice(0,40),' — Reason: ' + why0.slice(0,40)):note?T(' — ملاحظة: ' + note.slice(0,40),' — Note: ' + note.slice(0,40)):''),
+toast(T('اتقفلت وردية ' + (rec.cashier||snap.cashier||'') + ' — المعدود ' + m2(rec.counted) + ' ج.م','Shift closed — counted ' + m2(rec.counted)),
 {ms:20000,cls:'nx-uc',action:{label:T('تراجع (Ctrl+Z)','Undo (Ctrl+Z)'),run:reopen}});
 summary(rec,snap,why0,note);refreshState();
 try {if (w.__nxK&&w.__nxK.lock) w.__nxK.lock();} catch (e) {}
@@ -704,7 +703,7 @@ if (!o&&age < 2500) return;
 seen[last.id]=1;clearNote();
 var snap={float:last.float,openedAt:o&&o.openedAt,openedBy:(o&&o.openedBy)||last.cashier,cashier:last.cashier,denoms:o&&o.denoms};
 var u=J(UNDO,null);if (!u||String(u.id)!==String(last.id)) S(UNDO,{id:last.id,snap:snap,at:Date.now(),auto:1});
-if (age < 20000) toast(T('اتقفلت وردية ' + (last.cashier||'') + ' — المعدود ' + m2(last.counted) + ' ج.م','Shift closed') + (blind()?'':T(' — الفرق ' + (last.diff >0?'+':last.diff < 0?'−':'') + m2(Math.abs(last.diff)) + ' ج.م','')),{ms:20000,cls:'nx-uc',action:{label:T('تراجع (Ctrl+Z)','Undo (Ctrl+Z)'),run:reopen}});
+if (age < 20000) toast(T('اتقفلت وردية ' + (last.cashier||'') + ' — المعدود ' + m2(last.counted) + ' ج.م','Shift closed'),{ms:20000,cls:'nx-uc',action:{label:T('تراجع (Ctrl+Z)','Undo (Ctrl+Z)'),run:reopen}});
 if ($('novaShiftSummary')) summary(last,(J(UNDO,{})||{}).snap||snap,'');
 refreshState();
 }
@@ -1166,7 +1165,7 @@ var all=d.querySelectorAll('#novaRepActs .rep-act-t:not([data-sdr])'),i,x;
 for (i=0;i < all.length;i++) {x=all[i];if (/^(فرق تقفيل الوردية|Shift close difference)/.test(x.textContent)) {
 var r=w.__nxShDiff(Date.now()),sm=d.createElement('small'),ul=d.createElement('ul');x.setAttribute('data-sdr','1');x.textContent=r.head;sm.setAttribute('data-sdd','1');sm.style.cssText='display:block;margin-top:4px;font-size:14px;color:#475467';
 sm.appendChild(d.createTextNode(T('بيجمع تقفيلات النهارده بالإشارة (المعدود − المتوقع):','Adds up today\'s closings with their sign (counted − expected):')));
-ul.setAttribute('data-sdl','1');ul.style.cssText='list-style:none;margin:4px 0 0;padding:0';
+ul.setAttribute('data-sdl','1');ul.style.cssText='list-style:none;margin:4px 0 0;padding:0 0 0 6px;max-height:340px;overflow-y:auto';
 r.rows.forEach(function (q) {var li=d.createElement('li');li.setAttribute('data-sdi','1');li.style.cssText='display:flex;justify-content:space-between;gap:12px;padding:2px 0;border-top:1px solid #e4e7ec';var a=d.createElement('span'),b=d.createElement('bdi');a.textContent=(q.cashier||'—') + ' — ' + r.hm(q.at);b.textContent=r.sg(q.diff);li.appendChild(a);li.appendChild(b);ul.appendChild(li);});
 sm.appendChild(ul);
 if (r.over >0.005&&r.short >0.005) {var ex=d.createElement('div');ex.style.cssText='margin-top:4px';ex.textContent=T('(زيادة ','(over ') + m2(r.over) + T(' − عجز ',' − short ') + m2(r.short) + ')';sm.appendChild(ex);}

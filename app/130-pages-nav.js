@@ -75,13 +75,13 @@
   }
   document.addEventListener('keydown',e=>{
    if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||!(e.code==='KeyZ'||String(e.key).toLowerCase()==='z'))return;
-   const ap=document.body.dataset.activePage||'';if(!live().length&&!(did||gone||aged))return;if(ap!=='customers'&&ap!=='reports')return;
+   const ap=document.body.dataset.activePage||'';if(!live().length&&!(did||gone||aged))return;if(ap!=='customers'&&ap!=='reports')return;if(window.__nxAccCtx&&!window.__nxAccCtx())return;
    if(document.getElementById('novaPayDebt')||document.querySelector('.nsa-dialog,#nxActLog,#novaSaleApproval'))return;
    const t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)&&String(t.value||'').trim())return; /* Ctrl+Z inside a field with text undoes the typing */
    e.preventDefault();e.stopImmediatePropagation();run();
   },true);
   /* R119 (Nova 7): an undo toast lives its full 20 s — Escape (used to close windows) no longer takes it away; only its ✕ or the next toast does */
-  return {push,run,toast,count:()=>live().length,lost:()=>gone+aged,peek:()=>live().slice(-1)[0]||null,log:logLine};
+  return {push,run,toast,hide,clear:()=>{ST.length=0;hide()},count:()=>live().length,lost:()=>gone+aged,peek:()=>live().slice(-1)[0]||null,log:logLine};
  })();
  window.novaDrawerExpected=function(opts){
   opts=opts||{};

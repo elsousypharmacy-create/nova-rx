@@ -400,6 +400,7 @@
     if (p === 'custom') { var f = iso(w.__novaRepFrom), e = iso(w.__novaRepTo); return [f == null ? 0 : f, e == null ? t + DAY : e + DAY, T('الفترة المختارة', 'Chosen dates')]; }
     return [t, t + DAY, T('النهارده', 'Today')];
   }
+  w.__nxExpRange = repR; /* R218 2: the «حسب الفئة» strip under the list uses the SAME period as the totals card above it */
   function expAug(pv) {
     var sec = $('#novaExpensesSection', pv); if (!sec || !w.novaExpenses) return;
     var host = $('#nxExpTot', sec); if (!host) { host = el('div', 'nx-exptot'); host.id = 'nxExpTot'; var anchor = $('.nsa-toolbar', sec) || $('.nsa-table-wrap', sec); if (anchor) anchor.parentNode.insertBefore(host, anchor); else sec.appendChild(host); }
