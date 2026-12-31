@@ -509,6 +509,7 @@ ck('R193 7: no sideways scroll (main hidden, view clip)', dl.includes('overflow-
   has('R209 5 confirm title column', sh.includes("c('.nx-shc .r.note,.nx-shc .r.rsn', 'align-items:flex-start;gap:18px"));
   has('R209 7 last-closing summary after reload', sh.includes('id="novaShiftSummary"') || sh.includes("'novaShiftSummary'"));
   has('R209 9 late frame never steals the typing focus', sh.includes('function guardBar()') && sh.includes("a.id === 'novaPurFrame'") && sh.includes('f.inert = shut'));
+  has('R209 10 storage events never re-draw a half-typed entry', sh.includes('w.__nxHold = function') && rd('app/130-pages-nav.js').includes('window.__nxHold&&window.__nxHold()'));
   has('R209 8 new-shift dialog cancel not clipped', sh.includes("c('.nx-shd', 'overflow-x:hidden!important')"));
   has('R209 4 log long text blocks', oc.includes('nx-al-long') && oc.includes('white-space:pre-wrap!important'));
   has('R209 8 cancel on the shift screen stays', oc.includes("curScope() !== 'shift' && blind()"));

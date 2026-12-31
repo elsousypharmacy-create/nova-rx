@@ -60,6 +60,7 @@ var st=b.style;st.setProperty('position','fixed','important');st.setProperty('le
 var barObs=null,barEl=null;
 function frameInert() {var f=d.getElementById('novaPurFrame');if (!f) return;var shut=!d.documentElement.classList.contains('nova-pur-open');if (shut!==!!f.inert) f.inert=shut;}
 try {new MutationObserver(frameInert).observe(d.documentElement,{attributes:true,attributeFilter:['class']});if (d.body) new MutationObserver(frameInert).observe(d.body,{childList:true});frameInert();} catch (e) {}
+w.__nxHold=function () {try {var c=$('novaShiftClose');if (!c||!c.getClientRects().length) return false;var n=$('novaShiftNote'),k=$('novaShiftCount');return !!((n&&n.value)||(k&&k.value)||c.contains(d.activeElement)||$('nxShConfirm'));} catch (e) {return false;}};
 var lastFoc=null;
 d.addEventListener('focusin',function (e) {var t=e.target;if (t&&t.id!=='novaPurFrame'&&t.nodeType===1) lastFoc=t;},true);
 w.addEventListener('blur',function () {setTimeout(function () {var a=d.activeElement;if (a&&a.id==='novaPurFrame'&&!d.documentElement.classList.contains('nova-pur-open')&&lastFoc&&lastFoc.isConnected) {try {lastFoc.focus({preventScroll:true});} catch (e) {}}},0);});
