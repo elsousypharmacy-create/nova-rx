@@ -1043,7 +1043,7 @@ w.addEventListener('click',function (e) {
 var t=e.target&&e.target.closest?e.target:null;if (!t) return;
 if (t.closest('#nxFloatFix')) {e.preventDefault();e.stopImmediatePropagation();floatPanel();}
 else if (t.closest('#nxNameFix')) {e.preventDefault();e.stopImmediatePropagation();namePanel();}
-else if (t.closest('#novaShiftExpGo')) {e.preventDefault();e.stopImmediatePropagation();expPanel();}
+else if (t.closest('#novaShiftExpGo')) {e.preventDefault();e.stopImmediatePropagation();if (w.__nxSh221refuse&&w.__nxSh221refuse(e)) return;expPanel();}
 else if (t.closest('#novaShiftOpenBtn,#novaShiftOpenNew,#nxShBigOpen,#nxShOpenNewS')) {e.preventDefault();e.stopImmediatePropagation();openDlg();}
 },true);
 function expPanel() {
@@ -1298,8 +1298,10 @@ var sid0=rec?String(Number((opensFor(rec.id)||{}).openedAt)||0):sid(),tm=functio
 var tr2=function (a,b) {return '<tr><td>' + a + '</td><td>' + b + '</td></tr>';},o='',ap=curAp();
 var sm=function (x) {return '<small>' + x + '</small>';};
 o +=tr2(tr('الكاشير','Cashier'),esc((rec&&rec.cashier)||whoName()||'—'));
-o +=tr2(tr('اعتمد التقرير','Report approved by'),esc(ap||'—') + (ap?' ' + sm(tm(Date.now())):''));
-if (rec) {
+var oa=rec?String(rec.closeAp||rec.reasonBy||''):ap,oat=rec?Number(rec.closeAp?rec.at:rec.reasonAt):Date.now();
+o +=tr2(tr('اعتمد التقرير','Report approved by'),esc(oa||'—') + (oa&&oat?' ' + sm(tm(oat)):''));
+if (rec&&rec.id!=='cur') {var PK='nova-rx-shift-printed-v1',pm=J(PK,{})||{},pn=Number(pm[rec.id])||0,rp=!!w.__nxReprint||pn >0;pm[rec.id]=pn + 1;S(PK,pm);o +=tr2(tr(rp?'أعيدت طباعته':'طُبع',rp?'Reprinted':'Printed'),tm(Date.now()));}
+if (rec&&rec.id!=='cur') {
 o +=tr2(tr('معتمد التقفيل','Closing approved by'),esc(rec.closeAp||rec.reasonBy||'—'));
 var df=Number(rec.diff)||0,why=reasonOf(rec.id),nt=String(rec.note||'');
 o +=tr2(tr('سبب الفرق','Difference reason'),why?esc(why) + (rec.reasonBy?' ' + sm(esc(rec.reasonBy)):''):(df?esc(tr('مش مكتوب','not written')):esc(tr('مفيش فرق','no difference'))));

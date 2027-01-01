@@ -47,15 +47,24 @@
   function poke() { try { w.dispatchEvent(new StorageEvent('storage', { key: 'nova-rx-vault-moves-v1' })); } catch (e) {} }
 
   /* ---------- 1. Z report ---------- */
-  function winOf(rec) { var o = K() && K().opensFor(rec.id), from = Number(o && o.openedAt) || 0; return { from: from, to: Number(rec.at) || Date.now(), sid: String(from) }; }
+  function winOf(rec) {
+    var o = K() && K().opensFor(rec.id), from = Number(o && o.openedAt) || Number(rec.openedAt) || 0;
+    if (!from) { var cl = closings(), i; for (i = 0; i < cl.length; i++) if (cl[i] && cl[i].id === rec.id) break; if (i > 0 && i < cl.length && Number(cl[i - 1].at)) from = Number(cl[i - 1].at); } /* no opening record: the shift began when the one before it was closed */
+    return { from: from, to: Number(rec.at) || Date.now(), sid: String(from) };
+  }
+  function curRec() { var s0 = st(), oa = Number(s0.openedAt) || 0; return oa && isOpen() ? { id: 'cur', cashier: s0.cashier || s0.openedBy || '', openedAt: oa, at: Date.now(), isOpen: true } : null; } /* the shift that is open right now, as a record the Z can read */
   function mkey(m) { m = String(m || ''); return m === 'cash' ? 'cash' : m === 'card' ? 'card' : (m === 'wallet' || m === 'instapay' || m === 'fawry') ? 'wallet' : m === 'credit' ? 'credit' : m === 'cod' ? 'cod' : ''; }
   function pending(kind) {
     try {
       if (kind === 'held') { var h = J('nova-rx-held-invoices-v1', []); return Array.isArray(h) ? h.length : (h && typeof h === 'object' ? Object.keys(h).length : 0); }
-      if (kind === 'dlv') { var b = w.novaDelivery && w.novaDelivery.board && w.novaDelivery.board(), jobs = (b && b.jobs) || []; return jobs.filter(function (j) { return ['preparing', 'ready', 'assigned', 'out', 'failed'].indexOf(j.status) >= 0; }).length; }
+      if (kind === 'dlv') { var b = w.novaDelivery && w.novaDelivery.board && w.novaDelivery.board(); if (!b || !Array.isArray(b.jobs)) return null; /* offline / no backend answer: UNKNOWN, never a zero */ var jobs = b.jobs; return jobs.filter(function (j) { return ['preparing', 'ready', 'assigned', 'out', 'failed'].indexOf(j.status) >= 0; }).length; }
       if (kind === 'exp') return w.novaExpenses && w.novaExpenses.list ? w.novaExpenses.list().filter(function (x) { return x && x.status === 'draft'; }).length : 0;
-    } catch (e) { /* a count that cannot be read is a zero */ }
+    } catch (e) { return kind === 'dlv' ? null : 0; }
     return 0;
+  }
+  function lineNet(sale, l) {
+    var g = (Number(l.price) || 0) * (Number(l.qty) || 0), gs = (sale.lines || []).reduce(function (a, x) { return a + (Number(x.price) || 0) * (Number(x.qty) || 0); }, 0), sd = Number(sale.discount) || 0;
+    return g - (Number(l.discount) || 0) - (gs > 0 ? sd * g / gs : 0);
   }
   function zData(rec) {
     var wn = winOf(rec); if (!wn.from) return null;
@@ -69,20 +78,27 @@
       var tn = Array.isArray(x.tenders) && x.tenders.length ? x.tenders : [{ method: x.payment || 'cash', amount: tot }], seen = {};
       tn.forEach(function (t) { var k = mkey(t && t.method); if (!k) return; z.m[k].a += Number(t.amount) || 0; if (!seen[k]) { seen[k] = 1; z.m[k].n++; } });
       z.ptsE += Number(x.pointsEarned) || 0; z.ptsR += Number(x.pointsRedeemed) || 0;
-      (x.lines || []).forEach(function (l) { var nm = String(l.name || '—'), o = by[nm] || (by[nm] = { name: nm, q: 0, v: 0 }); o.q += Number(l.qty) || 0; o.v += (Number(l.price) || 0) * (Number(l.qty) || 0) - (Number(l.discount) || 0); });
+      (x.lines || []).forEach(function (l) { var nm = String(l.name || '—'), o = by[nm] || (by[nm] = { name: nm, q: 0, v: 0 }); o.q += Number(l.qty) || 0; o.v += lineNet(x, l); });
       var hr = new Date(toMs(x.at)).getHours(), ho = hh[hr] || (hh[hr] = { h: hr, n: 0, a: 0 }); ho.n++; ho.a += tot;
     });
-    rets.forEach(function (r) { z.ret.a += Number(r.amount) || 0; });
-    z.items = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.q - a.q || b.v - a.v; }).slice(0, 5);
+    var allS = {}; try { (w.novaSales.list() || []).forEach(function (x) { if (x && x.id != null) allS[x.id] = x; }); } catch (e) {}
+    rets.forEach(function (r) {
+      z.ret.a += Number(r.amount) || 0;
+      var sl = allS[r.saleId]; if (!sl || !Array.isArray(sl.lines)) return;
+      (r.lines || []).forEach(function (rl) { var l = sl.lines[rl && rl.idx], qn = Number(rl && rl.qty) || 0; if (!l || !qn) return; var nm = String(l.name || '—'), o = by[nm] || (by[nm] = { name: nm, q: 0, v: 0 }), lq = Number(l.qty) || 1; o.q -= qn; o.v -= lineNet(sl, l) * qn / lq; }); /* the returned part leaves the item */
+    });
+    /* top 5 by the NET value: line price × qty − the line discount − the line's share of the invoice discount − what was returned */
+    z.items = Object.keys(by).map(function (k) { by[k].q = Math.round(by[k].q * 1000) / 1000; by[k].v = Math.round(by[k].v * 100) / 100; return by[k]; }).filter(function (x) { return x.q > 0 || x.v > 0; }).sort(function (a, b) { return b.v - a.v || b.q - a.q; }).slice(0, 5);
     z.hours = Object.keys(hh).map(function (k) { return hh[k]; }).sort(function (a, b) { return a.h - b.h; });
     ((rec.drawerExp || (J(DEX, []) || []).filter(function (x) { return x && String(x.sid) === wn.sid; })) || []).forEach(function (x) { if (!x) return; z.exp.push(x); if (!x.voided) z.expT += Number(x.amount) || 0; });
     try { var lg = J('nova.credit', null), rv = {}; if (lg && Array.isArray(lg.moves)) { lg.moves.forEach(function (m) { if (m && m.type === 'reversal' && m.target) rv[m.target] = 1; }); lg.moves.forEach(function (m) { if (m && m.type === 'collection' && !rv[m.id] && inw(toMs(m.at))) { z.collect.n++; z.collect.a += m.parts ? Object.keys(m.parts).reduce(function (s, k) { return s + (Number(m.parts[k]) || 0); }, 0) : (Number(m.cents) || 0) / 100; } }); } } catch (e) {}
-    z.moves = (J(MV, []) || []).filter(function (x) { return x && String(x.sid) === wn.sid && !x.voided; });
+    z.moves = (J(MV, []) || []).filter(function (x) { return x && !x.voided && (String(x.sid) === wn.sid || inw(Number(x.at))); });
     return z;
   }
   /* what the Z says, as [type, label, value] — one list feeds the card and the print */
   function zList(z) {
-    var c = cur(), L = [], M = z.m, am = function (o) { return m2(o.a) + c + ' (' + o.n + ' ' + T('فاتورة', 'inv.') + ')'; };
+    var c = cur(), L = [], M = z.m, inv = T('فاتورة', 'inv.'), am = function (o) { return m2(o.a) + c + ' (' + o.n + ' ' + inv + ')'; };
+    var live = z.exp.filter(function (x) { return !x.voided; }).length;
     L.push(['h', T('تقرير Z — إجماليات الوردية', 'Z report — shift totals'), '']);
     L.push(['r', T('إجمالي مبيعات الوردية', 'Shift sales total'), m2(z.total) + c]);
     L.push(['r', T('عدد الفواتير', 'Invoices'), String(z.n)]);
@@ -90,14 +106,21 @@
     L.push(['r', T('نقدي', 'Cash'), am(M.cash)]); L.push(['r', T('فيزا', 'Card'), am(M.card)]); L.push(['r', T('محفظة', 'Wallet'), am(M.wallet)]); L.push(['r', T('آجل', 'On account'), am(M.credit)]);
     L.push(['r', T('إجمالي الخصومات', 'Discounts total'), m2(z.disc) + c]);
     L.push(['r', T('المرتجعات', 'Returns'), m2(z.ret.a) + c + ' (' + z.ret.n + ')']);
-    L.push(['r', T('مصروفات الوردية', 'Shift expenses'), m2(z.expT) + c + ' (' + z.exp.filter(function (x) { return !x.voided; }).length + ')']);
+    L.push(['r', T('مصروفات الوردية', 'Shift expenses'), m2(z.expT) + c + ' (' + live + ')']);
     z.exp.forEach(function (x) { L.push(['s', (x.voided ? T('ملغي — ', 'cancelled — ') : '') + (x.why || x.cat || '—') + ' · ' + T('اعتمد ', 'by ') + (x.by || '—'), (x.voided ? '0.00' : m2(x.amount)) + c]); });
-    if (M.cod.n) L.push(['r', T('تحصيلات التوصيل عند الباب', 'Door collections (delivery)'), am(M.cod)]);
-    if (z.collect.n) L.push(['r', T('تحصيلات آجل', 'Credit collections'), m2(z.collect.a) + c + ' (' + z.collect.n + ')']);
-    if (z.ptsE || z.ptsR) L.push(['r', T('نقاط اتكسبت / اتصرفت', 'Points earned / redeemed'), z.ptsE + ' / ' + z.ptsR]);
-    z.moves.forEach(function (x) { L.push(['r', (x.kind === 'in' ? T('إيداع في الدرج', 'Drawer deposit') : T('تحويل للخزنة', 'Transfer to the vault')) + ' — ' + (x.why || ''), (x.kind === 'in' ? '+' : '−') + m2(x.amount) + c]); });
-    if (z.items.length) { L.push(['h', T('أعلى 5 أصناف مبيعًا', 'Top 5 items'), '']); z.items.forEach(function (x, i) { L.push(['s', (i + 1) + '. ' + x.name + ' — ' + T('الكمية ', 'qty ') + x.q, m2(x.v) + c]); }); }
-    if (z.hours.length) { L.push(['h', T('المبيعات بالساعة', 'Sales by hour'), '']); z.hours.forEach(function (x) { L.push(['s', pad(x.h) + ':00 — ' + x.n + ' ' + T('فاتورة', 'inv.'), m2(x.a) + c]); }); }
+    /* every line is always there — a zero shows as zero */
+    L.push(['r', T('تحصيلات التوصيل عند الباب', 'Door collections (delivery)'), am(M.cod)]);
+    L.push(['r', T('تحصيلات آجل', 'Credit collections'), m2(z.collect.a) + c + ' (' + z.collect.n + ')']);
+    L.push(['r', T('نقاط اتكسبت / اتصرفت', 'Points earned / redeemed'), z.ptsE + ' / ' + z.ptsR]);
+    var inT = 0, outT = 0; z.moves.forEach(function (x) { if (x.kind === 'in') inT += Number(x.amount) || 0; else outT += Number(x.amount) || 0; });
+    L.push(['r', T('حركات العهدة (إيداع / تحويل للخزنة)', 'Cash moves (deposits / vault transfers)'), '+' + m2(inT) + ' / −' + m2(outT) + c + ' (' + z.moves.length + ')']);
+    z.moves.forEach(function (x) { L.push(['s', (x.kind === 'in' ? T('إيداع في الدرج', 'Drawer deposit') : T('تحويل للخزنة', 'Transfer to the vault')) + ' — ' + (x.why || '') + ' · ' + T('اعتمد ', 'by ') + (x.by || '—'), (x.kind === 'in' ? '+' : '−') + m2(x.amount) + c]); });
+    L.push(['h', T('أعلى 5 أصناف مبيعًا — بالقيمة الصافية (بعد الخصم والمرتجعات)', 'Top 5 items — by net value (after discounts and returns)'), '']);
+    if (z.items.length) z.items.forEach(function (x, i) { L.push(['s', (i + 1) + '. ' + x.name + ' — ' + T('الكمية الصافية ', 'net qty ') + x.q, T('صافي ', 'net ') + m2(x.v) + c]); });
+    else L.push(['s', T('مفيش أصناف اتباعت', 'No items sold'), m2(0) + c]);
+    L.push(['h', T('المبيعات بالساعة', 'Sales by hour'), '']);
+    if (z.hours.length) z.hours.forEach(function (x) { L.push(['s', pad(x.h) + ':00 — ' + x.n + ' ' + inv, m2(x.a) + c]); });
+    else L.push(['s', T('مفيش مبيعات', 'No sales'), m2(0) + c]);
     return L;
   }
   function zCard() {
@@ -113,7 +136,7 @@
     var o = w.__nxShiftRows213; if (typeof o !== 'function' || o.__r221) return !!(o && o.__r221);
     var f = function (rec, esc, tr) {
       var r = o.apply(this, arguments);
-      try { if (rec && !blind()) { var z = zData(rec); if (z) zList(z).forEach(function (it) { r.rows += it[0] === 'h' ? '<tr><td colspan="2"><b>' + esc(it[1]) + '</b></td></tr>' : '<tr><td>' + (it[0] === 's' ? '<small>' + esc(it[1]) + '</small>' : esc(it[1])) + '</td><td>' + esc(it[2]) + '</td></tr>'; }); } } catch (e) { /* the base report stays */ }
+      try { var r2 = rec || curRec(); if (r2 && !blind()) { var z = zData(r2); if (!z) r.rows += '<tr><td colspan="2">' + esc(T('تقرير Z مش متاح: مفيش سجل فتح للوردية دي.', 'No Z report: this shift has no opening record.')) + '</td></tr>'; else zList(z).forEach(function (it) { r.rows += it[0] === 'h' ? '<tr><td colspan="2"><b>' + esc(it[1]) + '</b></td></tr>' : '<tr><td>' + (it[0] === 's' ? '<small>' + esc(it[1]) + '</small>' : esc(it[1])) + '</td><td>' + esc(it[2]) + '</td></tr>'; }); } } catch (e) { /* the base report stays */ }
       return r;
     };
     f.__r221 = 1; w.__nxShiftRows213 = f; return true;
@@ -134,7 +157,7 @@
     var h = el('h3', '', title), x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', T('إغلاق', 'Close')); box.appendChild(x); box.appendChild(h); ov.appendChild(box); d.body.appendChild(ov);
     var prev = d.activeElement;
     function shut() { ov.remove(); d.removeEventListener('keydown', key, true); try { if (prev && prev.isConnected) prev.focus(); } catch (e) {} }
-    function key(e) { if (e.key === 'Escape' && $(id)) { e.stopPropagation(); e.preventDefault(); shut(); } }
+    function key(e) { var all = d.querySelectorAll('.nx221-ov'); if (e.key === 'Escape' && $(id) && all[all.length - 1] === ov) { e.stopPropagation(); e.preventDefault(); shut(); } }
     d.addEventListener('keydown', key, true); x.addEventListener('click', shut); ov.addEventListener('mousedown', function (e) { if (e.target === ov) shut(); });
     return { ov: ov, box: box, shut: shut };
   }
@@ -142,7 +165,7 @@
   /* ---------- 3. history ---------- */
   function histDlg() {
     if (blind()) return;
-    var m = modal('nxHist', T('تاريخ الورديات', 'Shift history'), true), box = m.box, per = 'all', who = '';
+    var m = modal('nxHist', T('تاريخ الورديات', 'Shift history'), true), box = m.box, per = 'month', who = '';
     var bar = el('div', 'bar'), sel = el('select'); sel.id = 'nxHistWho'; sel.setAttribute('aria-label', T('الكاشير', 'Cashier'));
     var names = []; closings().forEach(function (r) { var n = String(r.cashier || ''); if (n && names.indexOf(n) < 0) names.push(n); });
     [['', T('كل الكاشيرات', 'All cashiers')]].concat(names.map(function (n) { return [n, n]; })).forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; sel.appendChild(op); });
@@ -174,7 +197,7 @@
   function printOld(rec) {
     if (blind()) return; var K1 = K(); if (!K1) return;
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }, tr = T;
-    var ex = typeof w.__nxShiftRows213 === 'function' ? w.__nxShiftRows213(rec, esc, tr) : { rows: '' };
+    var ex; w.__nxReprint = 1; try { ex = typeof w.__nxShiftRows213 === 'function' ? w.__nxShiftRows213(rec, esc, tr) : { rows: '' }; } finally { w.__nxReprint = 0; }
     var df = Math.round(((Number(rec.counted) || 0) - (Number(rec.expected) || 0)) * 100) / 100, o = K1.opensFor(rec.id) || {};
     var r2 = function (a, b) { return '<tr><td>' + a + '</td><td>' + b + '</td></tr>'; };
     var html = '<div class="nova-dr-head"><strong>' + esc(T('تقرير تقفيل وردية', 'Shift closing report')) + '</strong><div>' + esc(T('الكاشير', 'Cashier')) + ': ' + esc(rec.cashier || '—') + '</div><div>' + esc(T('اتفتحت', 'Opened')) + ': ' + (o.openedAt ? esc(fd(o.openedAt)) : '—') + '</div><div>' + esc(T('اتقفلت', 'Closed')) + ': ' + esc(fd(rec.at)) + '</div></div><h1>' + esc(T('تقرير تقفيل الوردية', 'Shift closing report')) + '</h1><table>'
@@ -221,8 +244,9 @@
   /* ---------- 5. handover ---------- */
   function handCounts() {
     var p = [], h = pending('held'), v = pending('dlv'), x = pending('exp');
+    if (v === null) p.push(T('حالة التوصيل غير متاحة دلوقتي', 'delivery status unavailable right now'));
     if (h > 0) p.push(h + T(h === 1 ? ' فاتورة معلقة' : ' فواتير معلقة', ' held invoices'));
-    if (v > 0) p.push(v + T(v === 1 ? ' طلب توصيل لسه ما اتسلمش' : ' طلبات توصيل لسه ما اتسلمتش', ' deliveries not delivered'));
+    if (v !== null && v > 0) p.push(v + T(v === 1 ? ' طلب توصيل لسه ما اتسلمش' : ' طلبات توصيل لسه ما اتسلمتش', ' deliveries not delivered'));
     if (x > 0) p.push(x + T(x === 1 ? ' مصروف مستني اعتماد' : ' مصروفات مستنية اعتماد', ' expenses awaiting approval'));
     return p.length ? T('قبل الإقفال: ', 'Before closing: ') + p.join(' · ') + '.' : '';
   }
@@ -242,6 +266,7 @@
     var hn = handNote(); if (hn) parts.push('<div class="nx221-note" role="status" data-hand="' + hn.id + '"><b></b><span></span><button type="button" data-page="shift" class="btn btn-secondary" data-hand-ok></button></div>');
     var age = open && Number(s.openedAt) ? Date.now() - Number(s.openedAt) : 0;
     if (open && age >= 12 * 36e5) parts.push('<div class="nx221-calm" role="status" data-age></div>');
+    if (!open) parts.push('<div class="nx221-btns"><button type="button" data-page="shift" class="btn btn-secondary nx221-off" id="nxExpOff" aria-disabled="true"></button></div>'); /* the closed shift's own «أضف مصروف» (the bar that carries the real one is not laid out on a wide screen) */
     if (open) parts.push('<div class="nx221-btns"><button type="button" data-page="shift" class="btn btn-secondary" id="nxMvIn"></button><button type="button" data-page="shift" class="btn btn-secondary" id="nxMvOut"></button></div>');
     if (!bl) parts.push('<div class="nx221-btns"><button type="button" data-page="shift" class="btn btn-secondary" id="nxHistGo"></button></div>');
     if (open && !bl) parts.push('<div class="nx221-live" data-live></div><div class="nx221-mv" data-mvl></div>');
@@ -249,12 +274,13 @@
     var e1;
     if (hn && (e1 = q('[data-hand]', box))) { q('b', e1).textContent = T('ملاحظة تقفيل الوردية اللي قبلك (' + (hn.cashier || '—') + '): ', 'Note from the previous closing (' + (hn.cashier || '—') + '): '); q('span', e1).textContent = String(hn.note).trim(); q('[data-hand-ok]', e1).textContent = T('قريت الملاحظة — اقفل', 'I read it — dismiss'); }
     if ((e1 = q('[data-age]', box))) e1.textContent = T('الوردية مفتوحة من ' + Math.floor(age / 36e5) + ' ساعة.', 'This shift has been open for ' + Math.floor(age / 36e5) + ' hours.');
-    if ((e1 = $('nxMvIn'))) e1.textContent = T('إيداع في الدرج', 'Deposit into the drawer'); if ((e1 = $('nxMvOut'))) e1.textContent = T('تحويل للخزنة', 'Transfer to the vault'); if ((e1 = $('nxHistGo'))) e1.textContent = T('تاريخ الورديات', 'Shift history');
+    if ((e1 = $('nxExpOff'))) e1.textContent = T('أضف مصروف', 'Add expense'); if ((e1 = $('nxMvIn'))) e1.textContent = T('إيداع في الدرج', 'Deposit into the drawer'); if ((e1 = $('nxMvOut'))) e1.textContent = T('تحويل للخزنة', 'Transfer to the vault'); if ((e1 = $('nxHistGo'))) e1.textContent = T('تاريخ الورديات', 'Shift history');
     if (open && !bl) {
       var from = Number(s.openedAt) || 0, sales = 0, rets = 0, exps = 0;
       try { sales = (w.novaSales.uiList ? w.novaSales.uiList(from) : w.novaSales.list()).filter(function (x) { return x && toMs(x.at) >= from; }).length; rets = (w.novaSales.uiReturns ? w.novaSales.uiReturns() : w.novaSales.returns()).filter(function (x) { return x && toMs(x.at) >= from; }).length; } catch (e) {}
       exps = (J(DEX, []) || []).filter(function (x) { return x && String(x.sid) === String(from) && !x.voided; }).length;
-      var lv = q('[data-live]', box); if (lv) { var tx = T('فواتير الوردية: ' + sales + ' · مرتجعات: ' + rets + ' · مصروفات: ' + exps + ' · توصيل معلق: ' + pending('dlv'), 'Invoices ' + sales + ' · returns ' + rets + ' · expenses ' + exps + ' · delivery pending ' + pending('dlv')); if (lv.textContent !== tx) lv.textContent = tx; }
+      var dq0 = pending('dlv'), dq = dq0 === null ? T('— (غير متاح)', '— (unavailable)') : dq0;
+      var lv = q('[data-live]', box); if (lv) { var tx = T('فواتير الوردية: ' + sales + ' · مرتجعات: ' + rets + ' · مصروفات: ' + exps + ' · توصيل معلق: ' + dq, 'Invoices ' + sales + ' · returns ' + rets + ' · expenses ' + exps + ' · delivery pending ' + dq); if (lv.textContent !== tx) lv.textContent = tx; }
       var ml = q('[data-mvl]', box); if (ml) { var mv = (J(MV, []) || []).filter(function (x) { return x && String(x.sid) === String(from) && !x.voided; }), msig = JSON.stringify(mv.map(function (x) { return x.id; })); if (ml.getAttribute('data-s') !== msig) { ml.setAttribute('data-s', msig); ml.textContent = ''; if (mv.length) ml.appendChild(el('div', 'mh', T('حركات كاش الوردية', 'Shift cash moves'))); mv.forEach(function (x) { var li = el('div', 'mi'); li.setAttribute('data-mv', x.kind); li.appendChild(el('b', '', (x.kind === 'in' ? T('إيداع ', 'Deposit ') : T('تحويل للخزنة ', 'To vault ')) + (x.kind === 'in' ? '+' : '−') + m2(x.amount) + cur())); li.appendChild(el('span', '', ' ' + (x.why || '') + ' — ' + T('اعتمد ', 'by ') + (x.by || '—') + ' — ' + fd(x.at))); ml.appendChild(li); }); } }
     }
     if (K1) { /* nothing else to wire: the clicks are delegated below */ }
@@ -265,15 +291,68 @@
     else { var b = t.closest('[data-hand]'), id = b && b.getAttribute('data-hand'); if (id) { var dn = J(HD, {}) || {}; dn[id] = 1; S(HD, dn); paint(); } }
   });
 
+  /* ---------- every expense entry while the shift is closed: a disabled button + its reason, always on screen; a press shows the refusal at the press ---------- */
+  function shutMsg() {
+    try { var SR = w.novaShiftReady && w.novaShiftReady(); if (SR) return SR.ok ? '' : SR.open ? T('مفيش وردية مفتوحة باسم كاشير حقيقي — افتح الوردية الأول وبعدين اصرف من الدرج.', 'No open shift under a real cashier — open the shift first.') : T('الوردية مقفولة — مصروف الدرج مش بيتصرف غير في وردية مفتوحة. افتح وردية الأول.', 'The shift is closed — a drawer expense is only paid in an open shift. Open a shift first.'); } catch (e) { /* fall through */ }
+    return Number(st().openedAt) ? '' : T('الوردية مقفولة — مصروف الدرج مش بيتصرف غير في وردية مفتوحة. افتح وردية الأول.', 'The shift is closed — a drawer expense is only paid in an open shift. Open a shift first.');
+  }
+  function pointToast(msg, e) {
+    var old = $('nx221pt'); if (old) old.remove();
+    var t = el('div', 'nx221-pt', msg); t.id = 'nx221pt'; t.setAttribute('role', 'alert'); d.body.appendChild(t);
+    var x = e && e.clientX, y = e && e.clientY, tg = e && e.target && e.target.getBoundingClientRect ? e.target.getBoundingClientRect() : null;
+    if (!x && !y && tg) { x = tg.left + tg.width / 2; y = tg.top + tg.height / 2; } /* a keyboard press: next to the control */
+    var r = t.getBoundingClientRect(), vw = w.innerWidth, vh = w.innerHeight, px = x || vw / 2, py = y || vh / 2;
+    var left = Math.max(8, Math.min(vw - r.width - 8, px - r.width / 2)), top = py + 16; if (top + r.height > vh - 8) top = Math.max(8, py - r.height - 16);
+    t.style.left = Math.round(left) + 'px'; t.style.top = Math.round(top) + 'px';
+    setTimeout(function () { if (t.isConnected) t.remove(); }, 6500);
+    return t;
+  }
+  w.__nxPT = pointToast;
+  var ENT = '[id=novaShiftExpGo],[data-nsa-act=addexp],[data-nx-q=exp],#nxExpOff';
+  function refuse(e) {
+    var t = e && e.target && e.target.closest ? e.target.closest(ENT + ',[data-expno]') : null; if (!t) return false;
+    var m = shutMsg(); if (!m) return false;
+    if (e.preventDefault) e.preventDefault(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); pointToast(m, e); return true;
+  }
+  w.addEventListener('click', function (e) { refuse(e); }, true);
+  function expEntries() {
+    var sh = shutMsg(), why = T('افتح الوردية الأول', 'Open a shift first'), cats = null;
+    [].forEach.call(d.querySelectorAll(ENT), function (eb) {
+      var chip = eb.matches('[data-nx-q=exp]'), nx = eb.nextElementSibling, has = nx && nx.hasAttribute && nx.hasAttribute('data-expno') ? nx : null;
+      if (sh) {
+        if (eb.getAttribute('aria-disabled') !== 'true') { eb.setAttribute('aria-disabled', 'true'); eb.classList.add('nx221-off'); }
+        if (eb.disabled) eb.disabled = false;
+        if (chip) { if (!cats) cats = eb.closest('.nx-cats') || eb.parentNode; } else if (!has) { has = el('small', 'nx221-why', why); has.setAttribute('data-expno', '1'); has.setAttribute('data-page', 'shift'); eb.after(has); }
+      } else {
+        if (eb.getAttribute('aria-disabled') === 'true') { eb.removeAttribute('aria-disabled'); eb.classList.remove('nx221-off'); }
+        if (has) has.remove();
+      }
+    });
+    var cn = d.querySelector('.nx-cats'), cw = cn && cn.previousElementSibling && cn.previousElementSibling.hasAttribute('data-expno') ? cn.previousElementSibling : null;
+    if (cn) { if (sh && cats) { if (!cw) { cw = el('small', 'nx221-why', why); cw.setAttribute('data-expno', '1'); cw.setAttribute('data-page', 'shift'); cn.before(cw); } } else if (cw) cw.remove(); }
+  }
+  w.__nxSh221refuse = refuse;
+
+  /* ---------- the expected cash: every deposit of the shift is a row INSIDE the breakdown, so the visible rows add up to the expected ---------- */
+  function expRows() {
+    var ex = $('novaShiftExpected'); if (!ex) return;
+    var s0 = st(), from = Number(s0.openedAt) || 0, dep = isOpen() && from ? (J(MV, []) || []).filter(function (x) { return x && x.kind === 'in' && !x.voided && Number(x.at) >= from; }) : [];
+    var have = [].slice.call(d.querySelectorAll('[data-shift-row=mvin]')), sig = dep.map(function (x) { return x.id + ':' + x.amount; }).join('|');
+    if (have.length === dep.length && (!have.length || (have[0].getAttribute('data-sig') === sig && have[0].nextElementSibling && ex.compareDocumentPosition(have[have.length - 1]) & 2))) return;
+    have.forEach(function (x) { x.remove(); });
+    var tpl = q('[data-shift-row]'); if (!tpl && !dep.length) return;
+    dep.forEach(function (x) {
+      var r = tpl ? tpl.cloneNode(true) : el('div'); r.setAttribute('data-shift-row', 'mvin'); r.setAttribute('data-amount', (Math.round(x.amount * 100) / 100).toFixed(2)); r.setAttribute('data-sig', sig); r.removeAttribute('id');
+      var sp = q('span', r), b = q('strong', r); if (!sp || !b) { r.textContent = ''; sp = el('span'); b = el('strong'); r.appendChild(sp); r.appendChild(b); }
+      sp.textContent = T('إيداع في الدرج (عهدة) — ' + (x.why || ''), 'Drawer deposit — ' + (x.why || '')); b.textContent = '+' + m2(x.amount) + cur();
+      ex.parentNode.insertBefore(r, ex);
+    });
+  }
   /* ---------- 7 / 8. small frictions ---------- */
   var wasShift = true, awayN = 0;
   function frictions() {
     var lb = q('label[for=novaShiftFloat]'); if (lb && /^(رصيد افتتاح الدرج|Opening float)$/.test(lb.textContent.trim())) lb.textContent = T('رصيد أول الوردية (العهدة)', 'Opening float (custody)');
-    var open = isOpen(); [].forEach.call(d.querySelectorAll('[id=novaShiftExpGo]'), function (eb) {
-      var why = eb.nextElementSibling && eb.nextElementSibling.hasAttribute('data-expno') ? eb.nextElementSibling : null;
-      if (!open) { if (!eb.disabled) { eb.disabled = true; eb.setAttribute('aria-disabled', 'true'); } if (!why) { why = el('small', 'nx221-why', T('افتح الوردية الأول', 'Open a shift first')); why.setAttribute('data-expno', '1'); eb.after(why); } }
-      else { if (eb.disabled) { eb.disabled = false; eb.removeAttribute('aria-disabled'); } if (why) why.remove(); }
-    });
+    var open = isOpen(); expEntries();
     var df = $('novaShiftDiff'); if (df) { var hid = open && !blind(); if (hid && df.style.getPropertyValue('visibility') !== 'hidden') df.style.setProperty('visibility', 'hidden', 'important'); else if (!hid && df.style.getPropertyValue('visibility') === 'hidden') df.style.removeProperty('visibility'); } /* 8b: an approved session sees no live «الفرق» while counting */
     var ap = d.body.dataset.activePage || '', onSh = false; try { onSh = !!(w.__nxK && w.__nxK.scope && w.__nxK.scope() === 'shift'); } catch (e) {} /* the shift screen is page «reports» with the shift view: ask the owner-controls scope, not the page name */
     if (onSh) { wasShift = true; awayN = 0; } else if (ap && wasShift && ++awayN >= 2) { wasShift = false; try { if (w.__nxK && w.__nxK.lock) w.__nxK.lock('shift'); } catch (e) {} } /* the shift approval ends when the shift screen is left */
@@ -295,18 +374,18 @@
     + '.nx221-calm{background:#fffaeb;border:1px solid #fedf89;border-radius:10px;padding:8px 12px;font-size:15px;color:#7a4300;font-weight:700}'
     + '.nx221-btns{display:flex;flex-direction:column;gap:6px}.nx221-btns button{min-height:44px;width:100%;text-align:start}'
     + '.nx221-live{font-size:14px;color:#344054;background:#f2f4f7;border-radius:8px;padding:6px 10px;line-height:1.5}.nx221-mv .mh{font-weight:800;font-size:14px;margin:4px 0}.nx221-mv .mi{font-size:14px;line-height:1.45;border-top:1px solid #eaecf0;padding:4px 0}.nx221-mv .mi b{display:block}'
-    + '.nx221-why{display:block;font-size:13px;color:#b42318;margin-top:2px}'
-    + '@media(max-width:800px){html body #novaPageView[data-view=shift]:not(#a#a#a#a#a#a#a#a#a#a):not(#a#a#a#a#a#a#a#a#a#a) #nxShTop{right:8px!important;left:8px!important;max-width:calc(100vw - 16px)!important;gap:8px!important}html body #novaPageView[data-view=shift]:not(#a#a#a#a#a#a#a#a#a#a):not(#a#a#a#a#a#a#a#a#a#a) #nxShTop .w{min-width:0!important;max-width:100%!important;flex:1 1 auto!important;font-size:15px!important;padding:5px 8px!important}html body #novaPageView[data-view=shift]:not(#a#a#a#a#a#a#a#a#a#a):not(#a#a#a#a#a#a#a#a#a#a) #nxShTop .nx-lk{min-width:0!important;flex:0 0 auto}#nxSh221{margin:10px 0}html body #nxScopeChip:not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a){bottom:66px!important;left:8px!important}}'
+    + '#novaExpensesSection :has(>[data-expno]){flex-wrap:wrap!important}#novaExpensesSection [data-expno]{flex:0 0 100%;order:99;text-align:right}.nx221-why{display:block;font-size:14px;font-weight:700;color:#b42318;margin-top:2px}.nx221-off{opacity:.6;cursor:not-allowed}.nx221-pt{position:fixed;z-index:100002;max-width:min(360px,calc(100vw - 16px));background:#7a271a;color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.5;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.35);pointer-events:none}'
+    + '@media(max-width:800px){html body #novaPageView[data-view=shift]:not(#a#a#a#a#a#a#a#a#a#a){padding-bottom:150px!important}html body #novaPageView[data-view=shift]:not(#a#a#a#a#a#a#a#a#a#a):not(#a#a#a#a#a#a#a#a#a#a) #nxShTop{right:8px!important;left:8px!important;max-width:calc(100vw - 16px)!important;gap:8px!important}html body #novaPageView[data-view=shift]:not(#a#a#a#a#a#a#a#a#a#a):not(#a#a#a#a#a#a#a#a#a#a) #nxShTop .w{min-width:0!important;max-width:100%!important;flex:1 1 auto!important;font-size:15px!important;padding:5px 8px!important}html body #novaPageView[data-view=shift]:not(#a#a#a#a#a#a#a#a#a#a):not(#a#a#a#a#a#a#a#a#a#a) #nxShTop .nx-lk{min-width:0!important;flex:0 0 auto}#nxSh221{margin:10px 0}html body #nxScopeChip:not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a):not(#a){bottom:66px!important;left:8px!important}}'
     + '.nx221-z{margin-top:8px;border-top:2px solid #d0d5dd;padding-top:6px}.nx221-z .zh{font-weight:800;font-size:15px;margin:8px 0 2px;color:#101828}.nx221-z .zr,.nx221-z .zs{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.5;border-bottom:1px solid #eaecf0;padding:2px 0}.nx221-z .zs{font-size:14px;color:#475467;padding-inline-start:12px}.nx221-z b{white-space:nowrap}'
     + '.nx221-big{font-style:normal;font-weight:800;color:#b42318;background:#fef3f2;border:1px solid #fda29b;border-radius:999px;padding:0 8px;margin-inline-start:8px;font-size:13px;white-space:nowrap;display:inline-block}'
     + '.nx221-ov{position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:12px}.nx221-box{position:relative;background:#fff;color:#101828;border-radius:14px;padding:16px 16px 14px;width:min(460px,100%);max-height:92vh;overflow:auto;box-sizing:border-box}.nx221-box.wide{width:min(720px,100%)}.nx221-box h3{margin:0 0 10px;font-size:18px}.nx221-box .x{position:absolute;inset-block-start:8px;inset-inline-end:10px;border:0;background:none;font-size:26px;min-width:44px;min-height:44px;cursor:pointer}'
     + '.nx221-box label{display:block;font-weight:700;margin:8px 0 4px}.nx221-box input[type=text],.nx221-box select{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:6px 10px;border:1px solid #98a2b3;border-radius:8px}.nx221-box .e{color:#b42318;min-height:20px;font-size:14px;margin-top:4px}.nx221-box .a{display:flex;gap:8px;margin-top:8px}.nx221-box .a button{min-height:44px;flex:1}'
-    + '.nx221-box .bar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.nx221-box .bar select{flex:1 1 160px;width:auto}.nx221-box .seg{display:flex;gap:4px;flex-wrap:wrap}.nx221-box .seg button{min-height:44px;padding:0 12px;border:1px solid #98a2b3;background:#fff;border-radius:8px;font-size:15px}.nx221-box .seg button[aria-pressed=true]{background:#101828;color:#fff}'
+    + '.nx221-box .bar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.nx221-box .bar select{flex:1 1 160px;width:auto}.nx221-box .seg{display:flex;gap:4px;flex-wrap:wrap}.nx221-box .seg button{min-height:44px;padding:0 14px;border:1px solid #98a2b3;background:#fff!important;color:#101828!important;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;opacity:1!important}.nx221-box .seg button[aria-pressed=true]{background:#101828!important;color:#fff!important;border-color:#101828}.nx221-box .it button,.nx221-box .a button.btn-secondary{color:#101828!important;background:#fff!important;border:1px solid #98a2b3}.nx221-box .a button.btn-primary{color:#fff!important}'
     + '.nx221-box .sum{background:#f2f4f7;border-radius:8px;padding:8px 10px;margin:6px 0;font-weight:700;font-size:15px}.nx221-box .it{border-top:1px solid #eaecf0;padding:8px 0}.nx221-box .it .h{font-weight:800}.nx221-box .it .n,.nx221-box .it .y{font-size:15px;line-height:1.5;margin:2px 0}.nx221-box .it button{min-height:44px;margin-top:4px}'
     + '.nx221-rep{width:min(620px,100%);background:#fff;border-radius:14px}.nx221-rep .nx-rep-scroll{padding:8px 12px;overflow:auto;max-height:70vh}.nx221-rep .nx-rep-foot{display:flex;gap:8px;padding:8px 12px}';
   var stl = d.createElement('style'); stl.id = 'nxSh221css'; stl.textContent = css; d.head.appendChild(stl);
 
-  function tick() { if (!K()) return; [wrapRows, wrapApproval, paint, zCard, bigMark, frictions].forEach(function (f) { try { f(); } catch (e) { /* the shift screen keeps working */ }}); }
-  w.__nxSh221 = { handCounts: handCounts, zData: zData, zList: zList, tick: tick, recordMove: recordMove, deposits: deposits };
+  function tick() { if (!K()) return; [wrapRows, wrapApproval, paint, zCard, bigMark, expRows, frictions].forEach(function (f) { try { f(); } catch (e) { /* the shift screen keeps working */ }}); }
+  w.__nxSh221 = { refuse: refuse, shutMsg: shutMsg, handCounts: handCounts, zData: zData, zList: zList, tick: tick, recordMove: recordMove, deposits: deposits };
   setInterval(tick, 400); d.addEventListener('input', function () { setTimeout(tick, 0); }, true);
 })();

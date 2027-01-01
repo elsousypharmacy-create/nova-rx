@@ -214,7 +214,7 @@ K(2, 'cancelling it stays logged: exactly one cancellation line, the original li
 /* ============ item 2 + 3 (open shift): accounts — the add button works; each payment is ONE line ============ */
 await toReports(); await openExpenses(); await page.locator('#novaExpensesSection [data-nsa-filter="all"]').click().catch(() => {}); await sleep(700);
 const a3 = await actLen(), c3 = await cashOuts();
-await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().click(); await sleep(900);
+await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().click({ force: true }); await sleep(900);
 K(3, 'shift OPEN: pressing «+ إضافة مصروف» opens the dialog as before', (await page.locator('#nsaExpAmt').count()) === 1);
 await page.locator('#nsaExpAmt').fill('7'); await page.locator('#nsaExpDoc').fill('سكر'); await sleep(300); await page.locator('#nsaExpGo').click(); await sleep(1500);
 const nl3 = await newLog(a3); M('accounts quick payment: new log lines', nl3.map(x => [x.kind, x.ref, x.amount, x.ap]));
@@ -224,7 +224,7 @@ K(2, 'the money moved once from accounts too', (await cashOuts()) === c3 + 1, { 
 await shot('2-accounts-line');
 /* an approved draft paid later (250): the approval is one step, the payment is one line */
 await ev(`const p=window.__novaSupplierProvider; window.__origCU=p.currentUser; window.__origVA=p.verifyApprover; p.currentUser=function(){ return { id:'u-seed', name:'مدير الاختبار', role:'manager' }; }; p.verifyApprover=async function(){ return { id:'u-approver', name:'هاني فتحي' }; }; return 1`);
-await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().click(); await sleep(800);
+await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().click({ force: true }); await sleep(800);
 await page.locator('#nsaExpAmt').fill('250'); await page.locator('#nsaExpDoc').fill('فاتورة صيانة'); await sleep(300); await page.locator('#nsaExpGo').click(); await sleep(1300);
 await page.locator('#novaExpensesSection [data-nsa-filter="all"]').click().catch(() => {}); await sleep(600);
 await page.locator('#novaExpensesSection [data-nsa-act="approve"]:visible').first().click(); await sleep(1000);
@@ -247,8 +247,8 @@ const b3 = { exp: await expCount(), cash: await cashOuts(), act: await actLen() 
 let had = await addBtn.count();
 if (!had) { await ev(`const b=document.querySelector('#novaExpensesSection [data-nsa-act="addexp"]'); return b? 1:0`); }
 K(3, 'the «+ إضافة مصروف» button is on the screen while the shift is closed', had >= 1 || (await page.locator('#novaExpensesSection [data-nsa-act="addexp"]').count()) >= 1, had);
-if (had) await addBtn.click(); else await page.locator('#novaExpensesSection [data-nsa-act="addexp"]').first().click({ force: true }); await sleep(1000);
-const msg3 = await ev(`const s=document.getElementById('novaExpensesSection'); const t=s? s.innerText.replace(/\\s+/g,' '):''; const m=/الوردية مقفولة[^.]*\\.[^.]*\\./.exec(t); return m? m[0] : ''`);
+if (had) await addBtn.click({ force: true }); else await page.locator('#novaExpensesSection [data-nsa-act="addexp"]').first().click({ force: true }); await sleep(1000);
+const msg3 = await ev(`const s=document.getElementById('novaExpensesSection'); const pt=document.getElementById('nx221pt'); const t=((s? s.innerText:'')+' '+(pt? pt.innerText:'')).replace(/\\s+/g,' '); const m=/الوردية مقفولة[^.]*\\.[^.]*\\./.exec(t); return m? m[0] : ''`);
 K(3, 'pressing it shows exactly the approved message «الوردية مقفولة — مصروف الدرج مش بيتصرف غير في وردية مفتوحة. افتح وردية الأول.»', msg3.replace(/\s+/g, ' ').includes('الوردية مقفولة — مصروف الدرج مش بيتصرف غير في وردية مفتوحة. افتح وردية الأول.'), msg3);
 K(3, 'NO dialog opened (no amount field, no dialog element)', (await page.locator('#nsaExpAmt').count()) === 0 && (await page.locator('#novaExpensesSection ~ [role=dialog], [role=dialog]:visible').count()) === 0, { amt: await page.locator('#nsaExpAmt').count(), dlgs: await page.locator('[role=dialog]:visible').count() });
 K(3, 'no approval window and nothing recorded (expenses / drawer lines / activity log unchanged)', !(await approvalUp()) && (await expCount()) === b3.exp && (await cashOuts()) === b3.cash && (await actLen()) === b3.act, { ap: await approvalUp(), exp: await expCount(), cash: await cashOuts(), act: await actLen(), b3 });

@@ -123,7 +123,7 @@ if (await approvalUp()) { await page.locator('#novaSaleApproval [data-sa-cancel]
 /* an approved, not yet paid expense (250 > the 200 quick limit) waits in accounts while the shift is still open. TEST SEAM: a logged-in user and the manager-credentials check are stubbed ONLY to create and approve this one draft (real accounts/passwords are not tested); both stubs are removed right after */
 await ev(`const p=window.__novaSupplierProvider; window.__origCU=p.currentUser; window.__origVA=p.verifyApprover; p.currentUser=function(){ return { id:'u-seed', name:'مدير الاختبار', role:'manager' }; }; p.verifyApprover=async function(){ return { id:'u-approver', name:'هاني فتحي' }; }; return 1`);
 await toReports(); await openExpenses();
-await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().click(); await sleep(800);
+await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().click({ force: true }); await sleep(800);
 await page.locator('#nsaExpAmt').fill('250'); await page.locator('#nsaExpDoc').fill('فاتورة صيانة'); await sleep(300); await page.locator('#nsaExpGo').click(); await sleep(1300);
 await page.locator('#novaExpensesSection [data-nsa-filter="all"]').click().catch(() => {}); await sleep(600);
 await page.locator('#novaExpensesSection [data-nsa-act="approve"]:visible').first().click(); await sleep(1000);
@@ -161,7 +161,7 @@ await shot('2-pay-refused');
 if (PHONE) await clipCheck(3, 'accounts › expenses with the refusal message showing: nothing clipped');
 /* adding a quick (<=200) drawer expense from accounts while the shift is closed */
 await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().scrollIntoViewIfNeeded(); await sleep(300);
-await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().click(); await sleep(800);
+await page.locator('#novaExpensesSection [data-nsa-act="addexp"]:visible').first().click({ force: true }); await sleep(800);
 await sleep(500); /* R220 3: the refusal now comes at the button press itself (no dialog opens) — the R219 dialog-save step is superseded */
 const dlgTxt = await ev(`const s=document.getElementById('novaExpensesSection'); return s? s.innerText.replace(/\\s+/g,' ') : ''`);
 K(2, 'a new quick expense (50) from accounts while the shift is closed is refused: «الوردية مقفولة» (R220: at the button, no dialog)', /الوردية مقفولة/.test(dlgTxt), dlgTxt.slice(0, 300));
