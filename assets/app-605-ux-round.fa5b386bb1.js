@@ -67,7 +67,7 @@ var hdr='<div class="nova-dr-head" data-dr="header"><strong class="nova-dr-ph">'
 (cust&&prof&&prof.address?'<div>' + esc(prof.address) + '</div>':'') +
 '<div>' + tr('الفرع','Branch') + ': ' + esc(phBranch) + '</div><div>' + tr('الكاشير','Cashier') + ': ' + esc(cashier) + '</div><div>' + tr('وقت الإغلاق','Closing time') + ': ' + esc(closeAt) + '</div></div>';
 var sig='<div class="nova-dr-sigs" data-dr="signatures"><div><span>' + tr('توقيع الكاشير','Cashier signature') + '</span><i></i></div><div><span>' + tr('توقيع المراجع / المدير','Reviewer / manager signature') + '</span><i></i></div></div>';
-try {var apn=window.__nxShiftRows213?window.__nxShiftRows213(null,esc,tr).approver:'';if (apn) sig=sig.replace(/(<span>[^<]*(?:المراجع|Reviewer)[^<]*<\/span>)<i><\/i>/,'$1<em class="nova-dr-ap">' + esc(apn) + '</em><i></i>');} catch (e) {}
+try {var apn=window.__nxShiftRows213?window.__nxShiftRows213(isShift?lc0:null,esc,tr,1).approver:'';if (apn) sig=sig.replace(/(<span>[^<]*(?:المراجع|Reviewer)[^<]*<\/span>)<i><\/i>/,'$1<em class="nova-dr-ap">' + esc(apn) + '</em><i></i>');} catch (e) {}
 var vat=dd.sales >0?dd.vat * dd.net / dd.sales:dd.vat;
 var voidFrom=(function () {var st=J('nova-rx-shift-v1',{})||{},now=new Date();if (isShift) {if (+st.openedAt) return +st.openedAt;var op=(J('nova-rx-shift-opens-v1',[])||[]).filter(function (x) {return x&&lc0&&String(x.closingId)===String(lc0.id);})[0];return (op&&+op.openedAt)||0;} return dd.per==='week'?Date.now() - 7 * 864e5:dd.per==='month'?new Date(now.getFullYear(),now.getMonth(),1).getTime():new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();})();
 var extra=null;try {if (window.__nxShiftRows213&&(isShift||(J('nova-rx-shift-v1',{})||{}).openedAt)) extra=window.__nxShiftRows213(isShift?lc0:null,esc,tr);} catch (e) {extra=null;}
@@ -1183,7 +1183,7 @@ function pkVal() {var i=$('uxCustPick');return i?i.value:'';}
 d.addEventListener('input',function (e) {if (e.target&&e.target.id==='uxCustPick') {CL.txt=e.target.value;CL.keep=e.target.value;CL.on=1;}},true);
 setInterval(guardTick,250);window.__nxGuardTick=guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) {for (var k=0;k < ms.length;k++) {var t=ms[k].target;if (t&&t.classList&&t.classList.contains('ux-cpick')) {if (live()) {guardTick();pickFix();} return;}}}).observe(d.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
-d.documentElement.setAttribute('data-nx-build','sh222r1218');
+d.documentElement.setAttribute('data-nx-build','sh223r1218');
 (function () {
 if (window.parent!==window||window.__nxStale) return;window.__nxStale=1;
 function bar() {if (d.getElementById('novaUpdBar')) return;var b=d.createElement('div');b.id='novaUpdBar';b.setAttribute('role','alert');b.setAttribute('data-nx-stale','1');b.style.cssText='left:50%;right:auto;bottom:auto;top:54px;transform:translateX(-50%);border:2px solid #b45309;background:#fff7e6;max-width:92vw';b.title='الشاشة دي شغالة على نسخة أقدم — فيه نسخة أحدث جاهزة';b.innerHTML='<span>⚠ نسخة أقدم</span><button type="button">حدّث</button>';b.querySelector('button').addEventListener('click',function (e) {e.currentTarget.disabled=true;e.currentTarget.textContent='…';location.reload();});(d.body||d.documentElement).appendChild(b);}

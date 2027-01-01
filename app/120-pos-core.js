@@ -3958,13 +3958,10 @@
       const SALE_SEQ_KEY = 'nova-rx-sale-sequence-v1';
       let saleSequence = Number(localStorage.getItem(SALE_SEQ_KEY)) || 0;
       function heldTaken(n) { try { return heldInvoices.some(h => h.saleNumber === n); } catch (_) { return false; } } // heldInvoices is declared below; the first call happens before that
-      function nextSaleNumber() {
-        let n;
-        do {
-          saleSequence = Math.max(saleSequence, Number(localStorage.getItem(SALE_SEQ_KEY)) || 0) + 1;
-          try { localStorage.setItem(SALE_SEQ_KEY, String(saleSequence)); } catch (_) {}
-          n = 'S-' + String(saleSequence).padStart(6, '0');
-        } while (window.novaPay.numberTaken(n) || heldTaken(n));
+      function nextSaleNumber() { // R223: the last number issued is reused while nothing was saved with it (reload, clear) — no silent gaps
+        let n, k = Math.max(saleSequence, Number(localStorage.getItem(SALE_SEQ_KEY)) || 0);
+        while (!k || window.novaPay.numberTaken(n = 'S-' + String(k).padStart(6, '0')) || heldTaken(n)) k++;
+        saleSequence = k; try { localStorage.setItem(SALE_SEQ_KEY, String(k)); } catch (_) {}
         return n;
       }
       let activeSaleNumber = nextSaleNumber();

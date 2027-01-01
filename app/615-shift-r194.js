@@ -361,6 +361,7 @@
   /* R209 2: the previous-closing note no longer lives INSIDE the card (in row 6 it sat on top of the «out of the drawer» and «to the vault» totals when a shift had them): it is a block of the right-hand column, under the log button — nothing in the card can ever move because of it, and no total is covered */
   var RS = V + ' .nx-rail #nxShLastR' + Y;
   c(RS, 'display:block!important;position:fixed!important;top:340px!important;left:calc(100vw - 270px)!important;right:auto!important;margin:0!important;width:250px!important;height:auto!important;min-height:0!important;box-sizing:border-box;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;padding:10px 12px!important;line-height:1.7!important;font-size:15px!important;font-weight:700!important;color:#1d2939!important;background:#f2f4f7;border:1px solid #d0d5dd;border-radius:10px;order:99');
+  c(RS, 'position:static!important;order:-1;width:auto!important;max-height:none!important;overflow:visible!important;flex:none'); /* R223 2: in the rail\'s own flow, under the counters — it can never sit over the cash-moves list */
   c(RS + '::before', 'content:"تقفيل سابق";display:block;width:max-content;background:#344054;color:#fff;border-radius:999px;padding:0 10px;margin:0 0 6px!important;font-size:14.5px;font-weight:800;line-height:24px');
   c(RS + ':empty', 'display:none!important');
   c(RS + ' .w', 'display:block;font-weight:700;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4'); c(RS + ' .w b', 'font-weight:800;color:#344054'); c(RS, 'max-height:calc(100vh - 354px)!important;overflow-y:auto!important');
@@ -653,12 +654,13 @@
   function doClose() {
     var btn = $('novaShiftDo'); if (!btn) return;
     var apSnap = null; try { apSnap = w.__nxK && w.__nxK.snapAp ? w.__nxK.snapAp() : null; } catch (e) {}
+    var brk0 = null; try { brk0 = w.__nxSh221 && w.__nxSh221.brkRec ? w.__nxSh221.brkRec() : null; } catch (e) { brk0 = null; } /* R223: the expected-cash breakdown is taken BEFORE the close resets the drawer, and kept on the closing */
     var before = closings().length, snap = JSON.parse(JSON.stringify(st())), nb = $('novaShiftNote'), need = reasonNeeded(), why0 = diffSeen() ? reasonTxt() : '', note = noteTxt(); /* R207 1: a reason the cashier WROTE is always kept (it used to be dropped when the difference was small) */
     if (nb) putText(need ? why0 : note); /* what the original close reads as its `note` (the record is patched right after) */
     bypass = true; try { btn.click(); } finally { bypass = false; }
     var cl = closings(); if (cl.length <= before) { shownMode = ''; syncMode(true); return; }
     var rec = cl[cl.length - 1]; seen[rec.id] = 1;
-    rec.note = note; rec.closeAp = curAp(); if (why0) rec.reason = why0; else delete rec.reason; closeFacts(rec, String(Number(snap.openedAt) || 0)); if (blind() && !why0 && Math.round(Math.abs(Number(rec.diff) || 0) * 100) > 0) rec.needsReason = true; /* R213 5: a BLIND close with a difference is not complete until the difference is shown and a reason is written */ S(CL, cl); /* R204 1: the record keeps the note in `note` and the reason in its own `reason` */
+    if (brk0) rec.brk = brk0; rec.note = note; rec.closeAp = curAp(); if (rec.closeAp) rec.closeApAt = Number(rec.at) || Date.now(); if (why0) rec.reason = why0; else delete rec.reason; closeFacts(rec, String(Number(snap.openedAt) || 0)); if (blind() && !why0 && Math.round(Math.abs(Number(rec.diff) || 0) * 100) > 0) rec.needsReason = true; /* R213 5: a BLIND close with a difference is not complete until the difference is shown and a reason is written */ S(CL, cl); /* R204 1: the record keeps the note in `note` and the reason in its own `reason` */
     try { localStorage.removeItem(TXK); } catch (e) {} shownMode = '';
     S(UNDO, { id: rec.id, snap: snap, at: Date.now(), note: note, reason: why0, ap: apSnap }); if (why0) { var rs = J(RSN, {}) || {}; rs[rec.id] = why0; var ks = Object.keys(rs); if (ks.length > 60) delete rs[ks[0]]; S(RSN, rs); }
     try { /* R208 2: every closing leaves ONE entry in the activity log: cashier, counted, expected, difference, the reason and the note apart (found by the reason's words and by «تقفيل») */
@@ -1252,6 +1254,10 @@
       if (!ok) { er.textContent = T('الوردية ما اتفتحتش — راجع الاسم والمبلغ أو الصلاحية.', 'Could not open'); return; }
       try { var fromLast = lastC != null && a === lastC; if (lastC != null && !fromLast) { var fl = J(SFK, []); if (!Array.isArray(fl)) fl = []; fl.push({ sid: String(Number(st().openedAt) || 0), from: lastC, to: a, cashier: n, at: Date.now(), by: ov.__ap && ov.__ap.by, why: ov.__ap && ov.__ap.why }); S(SFK, fl.slice(-100)); }
         alog('shopen', { r: T('فتح وردية — الكاشير ' + n + ' — رصيد البداية ' + m2(a) + ' ج.م' + (lastC == null ? ' — (مفيش تقفيل قبلها)' : fromLast ? ' — من تقفيل الوردية اللي فاتت' : ' — اتعدّل عن تقفيل الوردية اللي فاتت (' + m2(lastC) + ' ج.م) — السبب: ' + (ov.__ap ? ov.__ap.why : '') + ' — اعتمد ' + (ov.__ap ? ov.__ap.by : '')), 'Shift opened — ' + n + ' — float ' + m2(a)), a: a, by: n, chg: lastC != null && !fromLast ? m2(lastC) + ' ← ' + m2(a) : '', ap: ov.__ap && ov.__ap.by, why: ov.__ap && ov.__ap.why, unv: !!(ov.__ap && ov.__ap.unv) }); } catch (e) { /* the log is best effort */ }
+      try { /* R223 10: the notes-and-coins count of the opening float is RECORDED with the shift (counts, their total, and whether the typed float differs from the count) */
+        var dc = ov.__dn || {}, dk = Object.keys(dc).filter(function (k) { return Number(dc[k]) > 0; });
+        if (dk.length) { var dt = 0; dk.forEach(function (k) { dt += k === 'coins' ? Number(dc[k]) : Number(k) * Number(dc[k]); }); dt = Math.round(dt * 100) / 100; var od = {}; dk.forEach(function (k) { od[k] = Number(dc[k]); }); S('nova-rx-shift-opdn-v1', { sid: String(Number(st().openedAt) || 0), counts: od, total: dt, float: a, edited: Math.abs(dt - a) > 0.004, by: n, at: Date.now() }); }
+      } catch (e) { /* the opening itself is never held up */ }
       off(); ov.remove(); dropUndoToasts(); try { if (w.__nxK && w.__nxK.lock) w.__nxK.lock(); } catch (e) {} lastOA = Number(st().openedAt) || lastOA;
       clearNote(); focusCount(); refreshState(); toTop(); toast(T('اتفتحت وردية ' + n + ' — الدرج ' + m2(a) + ' ج.م', 'Shift opened'), { ms: 8000 });
       var iv = openInvN(); if (iv) toast(T('في فاتورة مفتوحة (' + iv + ' صنف) من قبل الوردية دي: كمّلها أو امسحها.', 'An invoice is still open'), { kind: 'err', ms: 12000 });
@@ -1367,7 +1373,12 @@
     if (add) S(APD, sv.slice(-400));
   }
   /* the shift-details and accounts approvals are the two that unlock closings (606 announces each approval). Other approvals (opening a shift, a door, a price) do not. */
-  w.addEventListener('nx-scope-approved', function (e) { var sc = e && e.detail && e.detail.scope; if (sc === 'shift' || sc === 'reports') markApr(); });
+  /* R223 1: the approval that unlocks a blind closing is WRITTEN on the closing itself (name + time) at that moment — the print, the Z, the history and every later reprint read it from the record, whoever is approved at print time */
+  function stampAp() {
+    var ap = curAp(); if (!ap) return; var pend = pendPrev(); if (!pend.length) return; var ids = {}, ch = false, now = Date.now(); pend.forEach(function (r) { ids[String(r.id)] = 1; });
+    var cl = closings().map(function (x) { if (x && ids[String(x.id)] && !x.closeAp) { ch = true; return Object.assign({}, x, { closeAp: ap, closeApAt: now }); } return x; }); if (ch) S(CL, cl);
+  }
+  w.addEventListener('nx-scope-approved', function (e) { var sc = e && e.detail && e.detail.scope; if (sc === 'shift' || sc === 'reports') { try { stampAp(); } catch (x) { /* kept */ } markApr(); } });
   function pendPrev() { var sv = J(APD, []); if (!Array.isArray(sv)) sv = []; return closings().filter(function (r) { return r && r.id != null && sv.indexOf(String(r.id)) < 0; }); }
   function prevNotice() {
     var su = $('nxShiftUnlock'), el = su && su.querySelector('[data-prevpend]'), p = isOpen() && blind() && su ? pendPrev() : [];
@@ -1414,17 +1425,17 @@
 
   /* ---- 8. the printed shift report: who approved it and every approved exception of the shift ---- */
   function curAp() { var ap = ''; try { var ss = w.__nxK && w.__nxK.sess && w.__nxK.sess(); ap = (ss && ss.shAp) || ''; if (!ap) { var u = w.novaAuth && w.novaAuth.current && w.novaAuth.current(); if (u && u.name && /owner|manager|admin|مدير|صاحب/i.test(String(u.role || ''))) ap = u.name; } } catch (e) {} return ap; }
-  w.__nxShiftRows213 = function (rec, esc, tr) {
+  w.__nxShiftRows213 = function (rec, esc, tr, quiet) {
     var sid0 = rec ? String(Number((opensFor(rec.id) || {}).openedAt) || 0) : sid(), tm = function (ms) { return esc(w.NovaFmt ? w.NovaFmt.formatDateTime(new Date(ms)) : new Date(ms).toLocaleString()); };
     var tr2 = function (a, b) { return '<tr><td>' + a + '</td><td>' + b + '</td></tr>'; }, o = '', ap = curAp();
     var sm = function (x) { return '<small>' + x + '</small>'; };
     o += tr2(tr('الكاشير', 'Cashier'), esc((rec && rec.cashier) || whoName() || '—'));
     /* R222 4: a closing's report carries the approver (and the approval time) the closing ORIGINALLY had — «—» when it had none; whoever prints it later never replaces them, the print time sits on its own «أعيدت طباعته» line */
-    var oa = rec ? String(rec.closeAp || rec.reasonBy || '') : ap, oat = rec ? Number(rec.closeAp ? rec.at : rec.reasonAt) : Date.now();
+    var oa = rec ? String(rec.closeAp || rec.reasonBy || '') : ap, oat = rec ? Number(rec.closeApAt || (rec.closeAp ? rec.at : rec.reasonAt)) : Date.now();
     o += tr2(tr('اعتمد التقرير', 'Report approved by'), esc(oa || '—') + (oa && oat ? ' ' + sm(tm(oat)) : ''));
-    if (rec && rec.id !== 'cur') { var PK = 'nova-rx-shift-printed-v1', pm = J(PK, {}) || {}, pn = Number(pm[rec.id]) || 0, rp = !!w.__nxReprint || pn > 0; pm[rec.id] = pn + 1; S(PK, pm); o += tr2(tr(rp ? 'أعيدت طباعته' : 'طُبع', rp ? 'Reprinted' : 'Printed'), tm(Date.now())); }
+    if (rec && rec.id !== 'cur' && !quiet) { var PK = 'nova-rx-shift-printed-v1', pm = J(PK, {}) || {}, pn = Number(pm[rec.id]) || 0, rp = !!w.__nxReprint || pn > 0; pm[rec.id] = pn + 1; S(PK, pm); o += tr2(tr(rp ? 'أعيدت طباعته' : 'طُبع', rp ? 'Reprinted' : 'Printed'), tm(Date.now())); }
     if (rec && rec.id !== 'cur') {
-      o += tr2(tr('معتمد التقفيل', 'Closing approved by'), esc(rec.closeAp || rec.reasonBy || '—')); /* R214 4: its own line in the body */
+      o += tr2(tr('معتمد التقفيل', 'Closing approved by'), esc(oa || '—') + (oa && oat ? ' ' + sm(tm(oat)) : '')); /* R214 4: its own line in the body */
       var df = Number(rec.diff) || 0, why = reasonOf(rec.id), nt = String(rec.note || '');
       o += tr2(tr('سبب الفرق', 'Difference reason'), why ? esc(why) + (rec.reasonBy ? ' ' + sm(esc(rec.reasonBy)) : '') : (df ? esc(tr('مش مكتوب', 'not written')) : esc(tr('مفيش فرق', 'no difference'))));
       o += tr2(tr('ملاحظة', 'Note'), nt ? esc(nt) : '—');
@@ -1436,7 +1447,7 @@
     var cc = (rec && rec.cashierChanges) || (J(NCK, []) || []).filter(function (x) { return x && String(x.sid) === sid0; });
     cc.forEach(function (x) { o += tr2(tr('تغيير الكاشير', 'Cashier change') + ' ' + sm(tm(x.at) + ' — ' + esc(x.reason || '') + ' — ' + esc(x.by || '')), esc(x.from || x.old || '') + ' ← ' + esc(x.to || x.neu || '')); });
     (J(SFK, []) || []).filter(function (x) { return x && String(x.sid) === sid0; }).forEach(function (x) { o += tr2(tr('تعديل رصيد البداية قبل الفتح', 'Start float edited at opening') + ' ' + sm(tm(x.at) + ' — ' + esc(x.by || '')), m2(x.from) + ' ← ' + m2(x.to)); });
-    return { rows: o, approver: ap };
+    return { rows: o, approver: rec ? oa : ap }; /* R223 1: a closing's signature is the approver RECORDED on it, never whoever is approved now */
   };
   /* the report of a CLOSED shift opens the same preview right after the closing and after a page reload (it used to give no reaction); a closing that still waits for its reason does not print */
   function printRep(t) {
@@ -1470,6 +1481,7 @@
     if (rcs.length) rec.recounts = rcs.map(function (x) { return { old: x.old, neu: x.neu, reason: x.reason, by: x.by, at: x.at }; });
     var ex = (J(DEX, []) || []).filter(function (x) { return x && String(x.sid) === sidS; }); if (ex.length) rec.drawerExp = ex.map(function (x) { return { amount: x.amount, why: x.why, by: x.by, at: x.at, voided: x.voided || null }; });
     var cc = (J(NCK, []) || []).filter(function (x) { return x && String(x.sid) === sidS; }); if (cc.length) rec.cashierChanges = cc.map(function (x) { return { old: x.old, neu: x.neu, reason: x.reason, by: x.by, at: x.at }; });
+    var od = J('nova-rx-shift-opdn-v1', null); if (od && String(od.sid) === sidS) rec.openDn = od;
     var lk = J(CLK, null); if (lk && String(lk.sid) === sidS && lk.early) rec.shownBeforeCount = true;
     try { localStorage.removeItem(CLK); } catch (e) {}
   }
