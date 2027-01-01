@@ -29,11 +29,11 @@
  function mkGrp(gId){var gr=GRPS.find(function(x){return x[0]===gId});if(!gr)return null;var el=document.createElement('div');el.className='nova-set-grp';el.setAttribute('data-set-grp',gr[0]);el.textContent=T(gr[1],gr[2]);return el}
 
  /* R229: session memory of «where I am» in Settings (section, search, scroll) — survives language switch, reload and approval expiry; cleared when another page opens */
- var STK='nx-set-st',activeSec=null,userMoved=false,lastPut=0,searchFrom=null;
+ var STK='nx-set-st',activeSec=null,userMoved=false,lastPut=0,searchFrom=null,touchSec=null,touchEl=null,keep=null;
  function $i(id){return document.getElementById(id)}
  function stLoad(){try{var o=JSON.parse(sessionStorage.getItem(STK)||'null');return o&&Date.now()-o.ts<3600000?o:null}catch(e){return null}}
  function scTop(){var sc=$i('novaPageView'),a=sc?sc.scrollTop:0,b=document.scrollingElement?document.scrollingElement.scrollTop:0;return Math.max(a,b)}
- function stSave(){if(!activeSec)return;var q=$i('novaSetSearch');try{sessionStorage.setItem(STK,JSON.stringify({sec:activeSec,q:q?q.value:'',from:searchFrom,t:scTop(),ts:Date.now()}))}catch(e){}}
+ function stSave(){if(!activeSec)return;var q=$i('novaSetSearch');try{sessionStorage.setItem(STK,JSON.stringify({sec:activeSec,q:q?q.value:'',from:searchFrom,touch:touchSec,t:scTop(),ts:Date.now()}))}catch(e){}}
  function stClear(){try{sessionStorage.removeItem(STK)}catch(e){}}
  window.__nxSetSave=stSave;
  function isLocked(){try{return typeof window.__nxBlind==='function'?!!window.__nxBlind('settings'):true}catch(e){return true}}
@@ -67,6 +67,7 @@
   var heads=[].filter.call(g.children,function(c){return c.classList.contains('nova-set-sec')});
   var hit=0,lockedHit=0;
   clearHl();
+  g.dataset.q=q?'1':'';
   if(q){
    g.dataset.secMode='all';
    var shownSecs={};
@@ -111,7 +112,7 @@
    if(q){var rm=document.createElement('div');rm.className='nx-set-resmark';rm.setAttribute('data-nx-res','');rm.setAttribute('aria-current','true');rm.textContent=T('نتائج البحث ('+tot+')','Search results ('+tot+')');nav.insertBefore(rm,nav.firstChild)}}
  }
  function goSec(k,g,nav,sinp,focus){
-  activeSec=k;searchFrom=null;if(sinp&&sinp.value)sinp.value='';
+  activeSec=k;searchFrom=null;touchSec=null;touchEl=null;if(sinp&&sinp.value)sinp.value='';
   [].forEach.call(nav.querySelectorAll('[data-set-sec]'),function(x){x.removeAttribute('aria-current')});var a=nav.querySelector('[data-set-sec="'+k+'"]');if(a){a.setAttribute('aria-current','true');try{a.scrollIntoView({inline:'nearest',block:'nearest'})}catch(_){}}
   applyView(g,nav,'');userMoved=true;
   var sc=$i('novaPageView');if(sc)sc.scrollTo({top:0});
@@ -144,12 +145,17 @@
   if(activeSec&&!has(activeSec))activeSec=null;
   if(!activeSec&&st&&has(st.sec))activeSec=st.sec;
   if(!activeSec)activeSec=lk&&groups.devices?'devices':(groups.general?'general':(SECS.find(function(s){return groups[s[0]]})||['all'])[0]);
-  var qv=(st&&st.q)||'';if(qv){sinp.value=qv;sinp.__q=true;searchFrom=st.from&&has(st.from)?st.from:null}
+  var qv=(st&&st.q)||'';if(qv){sinp.value=qv;sinp.__q=true;searchFrom=st.from&&has(st.from)?st.from:null;touchSec=st.touch&&has(st.touch)?st.touch:null}
   var curLink=nav.querySelector('[data-set-sec="'+activeSec+'"]')||nav.querySelector('[data-set-sec]');
   if(curLink)curLink.setAttribute('aria-current','true');
   var deb=null;
   /* R230: clearing the search puts the reader back in the section they were in BEFORE the search (remembered when the first letter is typed) */
-  function clearQ(focus){if(searchFrom&&has(searchFrom))activeSec=searchFrom;searchFrom=null;sinp.value='';sinp.__q=false;applyView(g,nav,'');if(focus)sinp.focus();stSave()}
+  function clearQ(focus){var tgt=touchSec&&has(touchSec)?touchSec:searchFrom,te=touchEl;if(tgt&&has(tgt))activeSec=tgt;searchFrom=null;touchSec=null;touchEl=null;sinp.value='';sinp.__q=false;applyView(g,nav,'');
+   /* R231: what the reader touched in the results stays under their eyes */
+   if(te&&te.isConnected&&te.getClientRects().length){try{te.scrollIntoView({block:'center',behavior:'instant'})}catch(x){}}
+   if(focus)sinp.focus({preventScroll:true});stSave()}
+  var noteTouch=function(e){if(!sinp.value)return;var c=e.target.closest&&e.target.closest('.nova-setting-card');if(c&&c.getAttribute('data-sec')&&!e.target.closest('[data-nx-ask],[data-nx-clrq]')){touchSec=c.getAttribute('data-sec');touchEl=e.target}};
+  g.addEventListener('focusin',noteTouch,true);g.addEventListener('click',noteTouch,true);g.addEventListener('input',noteTouch,true);
   sinp.addEventListener('input',function(){if(sinp.value&&!sinp.__q){searchFrom=activeSec}sinp.__q=!!sinp.value;if(!sinp.value){clearQ(false);return}applyView(g,nav,sinp.value);clearTimeout(deb);deb=setTimeout(stSave,150)});
   sinp.addEventListener('keydown',function(e){if(e.key==='Escape'&&sinp.value){e.preventDefault();e.stopPropagation();clearQ(false)}});
   xb.addEventListener('click',function(){clearQ(true)});
@@ -164,9 +170,14 @@
   });
   applyView(g,nav,sinp.value);syncAp();
   /* put the reader back where they were: same scroll, same search */
-  if(st&&st.t>0&&!userMoved){var want=st.t,tries=0,put=function(){if(userMoved)return;var sc=$i('novaPageView');if(sc)sc.scrollTop=want;if(document.scrollingElement&&!(sc&&sc.scrollTop))document.scrollingElement.scrollTop=want;if(++tries<4)setTimeout(put,180)};put()}
+  if(keep){anchorPut()}else if(st&&st.t>0&&!userMoved){var want=st.t,tries=0,put=function(){if(userMoved)return;var sc=$i('novaPageView');if(sc)sc.scrollTop=want;if(document.scrollingElement&&!(sc&&sc.scrollTop))document.scrollingElement.scrollTop=want;if(++tries<4)setTimeout(put,180)};put()}
   fixNav();
  }
+ /* R231: the reader's place survives a language switch: the first visible card and how far into it, restored after the page re-renders (texts change height, so a pixel offset would not do) */
+ function visCards(){var gr=document.querySelector('#novaPageView .nova-settings-grid[data-secs]');return gr?[].filter.call(gr.children,function(c){return (c.classList.contains('nova-setting-card')||c.classList.contains('nova-set-sec'))&&!c.classList.contains('nova-sec-hide')&&c.getClientRects().length}):[]}
+ function anchorCap(){var pv=$i('novaPageView');if(!pv)return null;var pt=pv.getBoundingClientRect().top,L=visCards();for(var i=0;i<L.length;i++){var r=L[i].getBoundingClientRect();if(r.bottom>pt+8)return{i:i,id:L[i].id||'',rel:(pt-r.top)/Math.max(1,r.height),top:pv.scrollTop<=2,sec:activeSec}}return null}
+ function anchorPut(){if(!keep)return;var pv=$i('novaPageView'),L=visCards();if(keep.sw){var se=document.querySelector('#novaPageView .nova-settings-grid .nova-lang-switch');if(pv&&se&&se.getClientRects().length){pv.scrollTop+=Math.round(se.getBoundingClientRect().top-pv.getBoundingClientRect().top-keep.off);lastPut=Date.now()}return}var c=keep.id?$i(keep.id):L[keep.i];if(!pv)return;if(keep.top){pv.scrollTop=0;lastPut=Date.now();return}if(!c||!c.getClientRects().length)return;var r=c.getBoundingClientRect(),pt=pv.getBoundingClientRect().top;pv.scrollTop+=Math.round(r.top-pt+keep.rel*r.height);lastPut=Date.now()}
+ var keepTok=0,keepOff=null;function keepRun(){var my=++keepTok,n=0;if(keepOff)keepOff();var evs=['wheel','touchstart','keydown','mousedown'],stop=function(){keep=null;keepOff&&keepOff()};keepOff=function(){evs.forEach(function(t){document.removeEventListener(t,stop,true)});keepOff=null};evs.forEach(function(t){document.addEventListener(t,stop,true)});[150,450,900,1500,2400].forEach(function(ms){setTimeout(function(){if(my!==keepTok)return;if(keep)anchorPut();if(++n===5){keep=null;keepOff&&keepOff()}},ms)})}
  function fixNav(){var dl=$i('novaDlvTab');if(dl){var t=T('التوصيل','Delivery');if(dl.textContent.trim()!==t)dl.textContent=t}}
  function place(){var g=document.querySelector('#novaPageView .nova-settings-grid[data-secs]');if(!g)return;
   var raw=[].filter.call(g.children,function(c){return c.classList&&c.classList.contains('nova-setting-card')&&!c.getAttribute('data-sec')});
@@ -192,7 +203,7 @@
  function hook(){if(hookPend)return;hookPend=true;Promise.resolve().then(hookNow)}
  var v=document.getElementById('novaPageView');if(v&&window.MutationObserver)new MutationObserver(hook).observe(v,{childList:true});hook();
  /* R229: language / page memory + live lock sync */
- document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.nova-lang-btn[data-lang]')){var si=$i('novaSetSearch');if(si&&si.value){if(searchFrom)activeSec=searchFrom;searchFrom=null;si.value='';si.__q=false;syncLock()}stSave();setTimeout(fixNav,250);setTimeout(fixNav,900)}},true);
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.nova-lang-btn[data-lang]')){var si=$i('novaSetSearch');if(si&&si.value){var tg=touchSec||searchFrom;if(tg)activeSec=tg;searchFrom=null;touchSec=null;touchEl=null;si.value='';si.__q=false;syncLock()}keep=anchorCap();var lsw=e.target.closest('.nova-settings-grid .nova-lang-switch'),pvv=$i('novaPageView');if(lsw&&pvv){keep={sw:1,off:lsw.getBoundingClientRect().top-pvv.getBoundingClientRect().top}}if(keep){keepRun()}stSave();setTimeout(fixNav,250);setTimeout(fixNav,900)}},true);
  var pv=$i('novaPageView');if(pv)pv.addEventListener('scroll',function(){if(Date.now()-lastPut>250)userMoved=true;clearTimeout(stSave.t);stSave.t=setTimeout(stSave,200)},{passive:true});
  new MutationObserver(function(){if(document.body.dataset.activePage!=='settings'){stClear();activeSec=null;userMoved=false}}).observe(document.body,{attributes:true,attributeFilter:['data-active-page']});
  window.addEventListener('nx-scope-approved',function(){setTimeout(syncLock,0)});
@@ -207,28 +218,33 @@
  var d=document,w=window,mute=0,UNDO=[],tTimer=null;
  function isEn(){try{return localStorage.getItem('nova-rx-language')==='en'}catch(e){return false}}
  function T(a,e){return isEn()?e:a}
+ /* R231: «before → after» reads left-to-right in English; in Arabic (right-to-left) the same logical order reads «before ← after» */
+ function ARW(){return isEn()?' → ':' ← '}
  function $(i){return d.getElementById(i)}
  function onSet(){return !!(d.body&&d.body.dataset.activePage==='settings')}
  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function hm(ts){try{return new Date(ts).toLocaleTimeString(isEn()?'en-GB':'ar-EG',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
  /* ---- toast with «تراجع» ---- */
- function dropToast(){var el=$('nxSetToast');if(el)el.remove();unband()}
- /* R230: the toast lives in a strip the page scroller gives up while the toast is shown, so it covers no control and the content does not move */
- function band(){var el=$('nxSetToast'),pv=$('novaPageView');if(!el||!pv)return;var cs=getComputedStyle(pv);if(!/auto|scroll/.test(cs.overflowY))return;
-  var nav=$('novaBottomNav'),nr=nav&&nav.getClientRects().length?nav.getBoundingClientRect():null,inFlow=!!(nr&&nr.height&&getComputedStyle(nav).position!=='fixed');
-  /* phone: the bottom strip sits below the page scroller in the normal flow — the toast goes just above it, and the scroller keeps its box (a margin holds the strip still) while its visible height is cut */
-  el.style.bottom=(nr&&nr.height&&w.innerWidth<801?Math.round(w.innerHeight-nr.top)+4:16)+'px';
-  var tr=el.getBoundingClientRect(),pr=pv.getBoundingClientRect(),want=Math.floor(tr.top-6-pr.top);
-  if(tr.top-6<pr.bottom&&want>160){var st=pv.scrollTop,ae=d.activeElement,cut=Math.round(pr.height-want);pv.style.setProperty('max-height',want+'px','important');if(inFlow)pv.style.setProperty('margin-bottom',(parseFloat(cs.marginBottom)||0)+cut+'px','important');pv.__nxBand=1;
-   /* nothing moves: the scroll position is pinned; only a control the reader just touched, if the band now hides it, is brought back into view by the least amount */
-   pv.scrollTop=st;if(ae&&pv.contains(ae)){var ar=ae.getBoundingClientRect(),nb=pv.getBoundingClientRect().bottom;if(ar.bottom>nb-4)pv.scrollTop=st+Math.ceil(ar.bottom-nb+12)}}}
- function unband(){var pv=$('novaPageView');if(pv&&pv.__nxBand){pv.style.removeProperty('max-height');pv.style.removeProperty('margin-bottom');pv.__nxBand=0}}
+ function dropToast(){var el=$('nxSetToast');if(el)el.remove()}
+ /* R231: a strip at the bottom of the page scroller is ALWAYS kept free while Settings is open (64px), so a toast appearing or going away changes nothing on the page — zero movement, and it sits over no control. On the phone the strip is the gap above the bottom bar (the bar itself stays where it is). */
+ var BAND=64,bandKey='';
+ function reserve(){var pv=$('novaPageView');if(!pv)return;
+  if(!onSet()){if(pv.__nxBand)unband();return}
+  var cs0=getComputedStyle(pv);if(!/auto|scroll/.test(cs0.overflowY))return;
+  var key=w.innerWidth+'x'+w.innerHeight;if(pv.__nxBand&&key===bandKey)return;
+  unband();var nav=$('novaBottomNav'),nr=nav&&nav.getClientRects().length?nav.getBoundingClientRect():null,inFlow=!!(nr&&nr.height&&getComputedStyle(nav).position!=='fixed'),cs=getComputedStyle(pv),pr=pv.getBoundingClientRect();
+  var bottomEdge=inFlow?nr.top:w.innerHeight,free=Math.max(0,bottomEdge-pr.bottom),cut=Math.max(0,BAND-free);
+  if(cut>0&&pr.height-cut>160){pv.style.setProperty('max-height',Math.round(pr.height-cut)+'px','important');if(inFlow)pv.style.setProperty('margin-bottom',((parseFloat(cs.marginBottom)||0)+cut)+'px','important')}
+  pv.__nxBand=1;bandKey=key}
+ function unband(){var pv=$('novaPageView');if(pv){pv.style.removeProperty('max-height');pv.style.removeProperty('margin-bottom');pv.__nxBand=0;bandKey=''}}
+ w.addEventListener('resize',function(){bandKey='';reserve()});
+ function placeToast(el){var nav=$('novaBottomNav'),nr=nav&&nav.getClientRects().length?nav.getBoundingClientRect():null;el.style.bottom=(nr&&nr.height&&w.innerWidth<801?Math.round(w.innerHeight-nr.top)+4:(BAND-56)/2)+'px'}
  function toast(msg,entry,ms){dropToast();clearTimeout(tTimer);
   var el=d.createElement('div');el.id='nxSetToast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.dir=isEn()?'ltr':'rtl';
   var s=d.createElement('span');s.className='nx-st-t';s.textContent=msg;el.appendChild(s);
   if(entry){var u=d.createElement('button');u.type='button';u.className='nx-st-u';u.textContent=T('تراجع','Undo');u.addEventListener('click',function(){runUndo(entry)});el.appendChild(u)}
   var x=d.createElement('button');x.type='button';x.className='nx-st-x';x.setAttribute('aria-label',T('إغلاق','Close'));x.textContent='×';x.addEventListener('click',function(){clearTimeout(tTimer);dropToast()});el.appendChild(x);
-  d.body.appendChild(el);band();tTimer=setTimeout(function(){if(el.parentNode)dropToast()},ms||20000)}
+  d.body.appendChild(el);reserve();placeToast(el);tTimer=setTimeout(function(){if(el.parentNode)dropToast()},ms||20000)}
  function rec(label,undo){var e={label:label,undo:undo,ts:Date.now()};UNDO.push(e);if(UNDO.length>20)UNDO.shift();toast(label,e);return e}
  w.__nxSetRec=rec;
  function runUndo(e){var i=UNDO.indexOf(e);if(i>=0)UNDO.splice(i,1);mute++;try{e.undo()}catch(x){}setTimeout(function(){mute=Math.max(0,mute-1)},120);toast(T('تم التراجع — ','Undone — ')+e.label,null,8000)}
@@ -245,7 +261,7 @@
  d.addEventListener('change',function(ev){var t=ev.target,c=t&&INST[t.id];if(!c||!onSet())return;var prev=t.__nxcv;
   setTimeout(function(){var nx=c.get(t);if(prev===undefined){t.__nxcv=nx;return}if(nx===prev)return;t.__nxcv=nx;if(mute)return;
    var nm=typeof c.name==='function'?c.name(t):c.name;
-   rec(nm+': '+c.fmt(prev,t)+' ← '+c.fmt(nx,t),function(){c.set(t,prev);t.__nxcv=prev;t.dispatchEvent(new Event('change',{bubbles:true}))})},0)},true);
+   rec(nm+': '+c.fmt(prev,t)+ARW()+c.fmt(nx,t),function(){c.set(t,prev);t.__nxcv=prev;t.dispatchEvent(new Event('change',{bubbles:true}))})},0)},true);
  d.addEventListener('keydown',function(ev){var t=ev.target;if(ev.key!=='Enter'||ev.isComposing||!t||!INST[t.id]||t.tagName!=='INPUT'||t.type==='checkbox')return;ev.preventDefault();t.blur();setTimeout(function(){try{t.focus()}catch(e){}},0)},true);
  /* ---- form cards: one fixed Save button, Enter saves, «غير محفوظ» badge, baseline for before/after ---- */
  function offState(){try{return JSON.stringify(w.novaOffers.list())}catch(e){return''}}
@@ -291,12 +307,18 @@
     var L=w.novaOffers.list(),what='';try{if(F.kind==='coupon'){var cp=L.coupons.filter(function(x){return x.code===nw})[0];what=T('اتضاف كوبون: ','Coupon added: ')+nw+(cp?' — '+(cp.kind==='pct'?cp.value+'%':cp.value+T(' جنيه',' EGP')):'')}else{var of=L.offers.filter(function(x){return x.id===nw})[0];what=T('اتضاف عرض: ','Offer added: ')+(of?w.novaOffers.label(of):'')}}catch(x){what=T('اتضافت','Added')}
     rec(what,function(){offUndo(F.kind,nw)});return}
    var ch=diff(base,after).filter(function(k){return base[k]!==after[k]});
-   var parts=(isReset?Object.keys(after).filter(function(k){return before[k]!==after[k]}):ch).map(function(k){return fdesc(c,k)+': '+fshow(c,k,base[k]!==undefined&&!isReset?base[k]:before[k])+' ← '+fshow(c,k,after[k])});
+   var parts=(isReset?Object.keys(after).filter(function(k){return before[k]!==after[k]}):ch).map(function(k){return fdesc(c,k)+': '+fshow(c,k,base[k]!==undefined&&!isReset?base[k]:before[k])+ARW()+fshow(c,k,after[k])});
    var lab=parts.length?parts.slice(0,3).join(' | ')+(parts.length>3?' …(+'+(parts.length-3)+')':''):T('اتحفظت التعديلات','Changes saved');
    var restore=isReset?before:base;
    rec((isReset?T('استعادة الافتراضي — ','Defaults restored — '):T('اتحفظ — ','Saved — '))+lab,function(){setSnap(c,restore);var sb=$(F.save);if(sb){sb.disabled=false;sb.click()}})},40)},true);
+ /* R231: stop / restart of an offer or coupon: ONE toast with «تراجع» (undo of stop = restart, undo of restart = stop) */
+ d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#noList [data-act]');if(!b||!onSet()||mute||b.disabled)return;var row=b.closest('.noRow');if(!row)return;var kind=row.getAttribute('data-kind'),key=row.getAttribute('data-key'),act=b.getAttribute('data-act'),nm=(row.querySelector('span')||{textContent:''}).textContent.replace(/\s+/g,' ').trim();
+  setTimeout(function(){var again=d.querySelector('#noList .noRow[data-kind="'+kind+'"][data-key="'+key+'"] [data-act]');if(!again||again.getAttribute('data-act')===act)return;
+   rec((act==='stop'?T('اتوقف: ','Stopped: '):T('اتشغّل تاني: ','Restarted: '))+nm,function(){var r2=d.querySelector('#noList .noRow[data-kind="'+kind+'"][data-key="'+key+'"] [data-act="'+(act==='stop'?'resume':'stop')+'"]');mute++;try{if(r2)r2.click();else if(w.novaOffers){act==='stop'?w.novaOffers.resume(kind,key):w.novaOffers.stop(kind,key)}}catch(x){}setTimeout(function(){mute=Math.max(0,mute-1)},150)})},40)},true);
  /* the sale-rules card toasts its own «saved»: the undo toast replaces it */
- (function(){var o=w.showToast;if(typeof o==='function'&&!o.__nx229){var f=function(m){var ms=String(m||'');if(/^(اتحفظت قواعد البيع|Sale rules saved)/.test(ms)||/^(اتضاف العرض\.|Offer added\.|اتضاف الكوبون\.|Coupon added\.)$/.test(ms)||(mute&&/^(اتوقف\.|Stopped\.)$/.test(ms)))return;return o.apply(this,arguments)};f.__nx229=1;w.showToast=f}})();
+ /* R231: ONE toast per save — the page's own «saved / added / stopped» toasts are muted on Settings (ours carries the undo); wrapped again whenever another module redefines showToast */
+ function wrapToast(){var o=w.showToast;if(typeof o!=='function'||o.__nx231)return;var f=function(m){var ms=String(m||'');if(onSet()&&(/^(اتحفظت قواعد البيع|Sale rules saved)/.test(ms)||/^(اتضاف العرض\.|Offer added\.|اتضاف الكوبون\.|Coupon added\.|اتوقف\.|Stopped\.|اتشغّل تاني\.|Restarted\.)$/.test(ms)))return;return o.apply(this,arguments)};f.__nx231=1;w.showToast=f}
+ wrapToast();setInterval(wrapToast,300);
  /* ---- Ctrl+Z inside Settings: undo the LAST saved change, never corrupt a field's text ---- */
  function pending(a){if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))return false;var c=INST[a.id];if(c)return c.get(a)!==a.__nxcv;var F=formOf(a);return !!(F&&isDirty(F))}
  d.addEventListener('keydown',function(ev){if(!(ev.ctrlKey||ev.metaKey)||ev.shiftKey||ev.altKey||!onSet())return;if((ev.key||'').toLowerCase()!=='z'&&ev.code!=='KeyZ')return;
@@ -327,7 +349,7 @@
  var langPrev=null;
  d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.nova-lang-btn[data-lang]');if(!b||b.closest('#novaPushCard')||!onSet())return;langPrev=isEn()?'en':'ar';var to=b.getAttribute('data-lang');if(to===langPrev)return;
   setTimeout(function(){if(mute)return;var en=to==='en',nm=function(x){return x==='en'?'English':(en?'Arabic':'عربي')};
-   var e2={label:(en?'Language: ':'اللغة: ')+nm(langPrev)+' ← '+nm(to),ts:Date.now(),undo:function(){var bb=d.querySelector('.nova-lang-btn[data-lang="'+langPrev+'"]');if(bb)bb.click()}};UNDO.push(e2);toast(e2.label,e2)},500)},true);
+   var e2={label:(en?'Language: ':'اللغة: ')+nm(langPrev)+ARW()+nm(to),ts:Date.now(),undo:function(){var bb=d.querySelector('.nova-lang-btn[data-lang="'+langPrev+'"]');if(bb)bb.click()}};UNDO.push(e2);toast(e2.label,e2)},500)},true);
  /* ---- Settings fix-ups run on every render ---- */
  function fixMisc(){
   var ph=$('novaProfPhone'),tx=$('novaProfTaxId');
@@ -388,18 +410,18 @@
   box.querySelector('.nx-dv-auto small').id='nxAutoWhy';
   card.appendChild(box);box.querySelector('#nxSelSlot').replaceWith(sel);sel.classList.add('form-control');
   var ul=$('nxDvList');ul.__items=items;drawStates();cvInit()}
- function fixAll(){if(!onSet())return;buildDevices();fixForms();fixMisc();cvInit()}
+ function fixAll(){if(!onSet()){reserve();return}buildDevices();fixForms();fixMisc();cvInit();reserve()}
  var v=$('novaPageView'),pend=false;
  function hook(){if(pend)return;pend=true;Promise.resolve().then(function(){pend=false;fixAll()})}
  if(v&&w.MutationObserver){new MutationObserver(hook).observe(v,{childList:true,subtree:true})}
- setInterval(fixAll,1500);setInterval(function(){if(!onSet()&&$('nxSetToast'))dropToast()},1000);hook();
+ setInterval(fixAll,1500);setInterval(function(){if(!onSet()&&$('nxSetToast'))dropToast()},1000);hook();reserve();
  /* ---- look ---- */
  var st=d.createElement('style');st.id='nxSet229';
  var P='body[data-active-page="settings"] ';
  st.textContent=
   '#nxSetToast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9100;display:flex;align-items:center;gap:8px;max-width:min(580px,calc(100vw - 24px));box-sizing:border-box;padding:6px 6px 6px 14px;background:#1f2937;color:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.28);font:600 14px/1.4 Cairo,sans-serif}'+
-  '#nxSetToast .nx-st-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}#nxSetToast button{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font:700 14px Cairo,sans-serif;cursor:pointer}#nxSetToast .nx-st-u{background:#fff;color:#111}#nxSetToast .nx-st-x{border-color:transparent;font-size:22px;padding:0}'+
-  '@media(max-width:800px){#nxSetToast{bottom:76px;width:calc(100vw - 24px)}}'+
+  '#nxSetToast .nx-st-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}#nxSetToast button{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font:700 14px Cairo,sans-serif;cursor:pointer}#nxSetToast .nx-st-u{background:#fff;color:#111}#nxSetToast .nx-st-x{box-sizing:border-box;width:44px;height:44px;min-width:44px;padding:0;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);border-radius:10px;font-size:26px;line-height:1}'+
+  '@media(max-width:800px){#nxSetToast{width:calc(100vw - 24px)}}'+
   P+'.nova-set-nav>a:not(#a#a#a){height:44px!important;min-height:44px!important;display:flex!important;align-items:center}'+
   P+'.nova-set-nav>a[data-locked]::after{content:attr(data-locked);margin-inline-start:auto;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.18);font-size:12px;font-weight:700}'+
   P+'.nx-set-resmark{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;font-weight:700;font-size:14px;background:rgba(56,189,248,.16)}'+
@@ -412,13 +434,13 @@
   '.nx-set-ap{min-height:44px;display:flex;align-items:center;min-width:0}.nx-set-ap[hidden]{display:none}.nx-set-ap-btn{width:100%;min-height:44px;padding:0 10px;border:1px solid #b2bcc7;border-radius:12px;background:#fff8e6;color:#5c3500;font:700 14px Cairo,sans-serif;cursor:pointer;white-space:normal;line-height:1.25}'+
   'html body .nx-set-ap #nxScopeChip:not(#a#a#a#a){position:static!important;left:auto!important;bottom:auto!important;max-width:none!important;width:100%;box-sizing:border-box;flex-wrap:nowrap;gap:6px;justify-content:space-between;padding:0 4px 0 10px;box-shadow:none;min-height:44px}'+
   'html body .nx-set-ap #nxScopeChip>span:first-child:not(#a#a#a#a){flex:1 1 auto;min-width:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;line-height:1.3}html body .nx-set-ap #nxScopeChip>span:first-child b{font-size:14px}'+
-  'html body .nx-set-ap #nxScopeChip .nx-sc-t{min-width:0!important;flex:none}html body .nx-set-ap #nxScopeChip button{flex:none;min-width:48px;padding:0 10px}'+
+  'html body .nx-set-ap #nxScopeChip .nx-sc-t{min-width:7.4em!important;width:7.4em;font-size:13px;flex:none;text-align:center;direction:inherit}html body .nx-set-ap #nxScopeChip button{flex:none;min-width:48px;padding:0 10px}'+
   '.nx-dirty{display:inline-block;margin-inline-start:10px;padding:2px 10px;border-radius:999px;background:#fff1d6;color:#7a3b00;font-size:13px;font-weight:700;vertical-align:middle}'+
   '.nx-form-foot{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px;margin-top:12px}.nx-form-foot .nx-foot-note{font-size:13px;color:#7a3b00;font-weight:600}'+
   '.nx-why{font-size:13px;color:#6b4a00;font-weight:600;margin:6px 0 0}small.nx-why{display:block;margin:0}'+
   '.nx-apv-msg{min-height:22px;font-size:14px}.nx-apv-msg.nx-apv-bad{color:#b42318;font-weight:700}#novaApvName[aria-invalid=true]{border-color:#b42318!important}'+
   P+':is(.btn,.nova-lang-btn,.nova-page-btn,.nova-tab,select,input:not([type=checkbox]):not([type=radio]),button:not(.nx-i)){min-height:44px}'+
-  'html body #novaPageView button.nx-i:not(#a#a#a#a#a){box-sizing:border-box!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border:0!important;border-radius:50%!important;margin-inline:0!important;background:radial-gradient(circle,transparent 0 10.5px,currentColor 11px 12px,transparent 12.5px)!important}'+
+  'html body #novaPageView button.nx-i:not(#a#a#a#a#a){box-sizing:border-box!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border:0!important;border-radius:50%!important;margin-inline:0!important;background:radial-gradient(circle,rgba(0,113,164,.10) 0 14.5px,#0b5f8a 15px 16px,transparent 16.5px)!important;color:#0b5f8a!important;opacity:1!important;font:800 16px/1 Cairo,sans-serif!important;font-style:normal!important}'+
   /* R230: the LTR page has the rail on the right too — the divider line follows it (it used to stay 280px from the left edge, across the content) */
   'html[dir=ltr] body #novaPageView.nx-settings.nx-frame:not(#a#a#a#a#a#a#a#a#a#a#a)::after{inset-inline-start:auto!important;inset-inline-end:var(--nx-rw,280px)!important}'+
   /* devices card */
@@ -432,6 +454,17 @@
   'html body #novaDevicesCard :is(#nxFullscreen,#nxAutoPrint):not(#a#a)::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}'+
   'html body #novaDevicesCard #nxFullscreen:not(#a#a):checked{background-color:#0071a4!important}html body #novaDevicesCard #nxFullscreen:not(#a#a):checked::after{inset-inline-start:24px}'+
   'html body #novaDevicesCard #nxAutoPrint:not(#a#a){opacity:.55;cursor:not-allowed}'+
+
+  /* R231: search mode — sections list stays, result cards use the width; compact language switcher; restart row; switch rows; toast × */
+  'html body #novaPageView .nova-settings-grid[data-q="1"]:not(#a#a#a){grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))!important;align-items:start}'+
+  'html body #novaPageView .nova-settings-grid[data-q="1"]>.nova-set-sec:not(#a#a#a){grid-column:1/-1}'+
+  'html body #novaPageView .nova-settings-grid[data-q="1"]>.nova-setting-card:not(#a#a#a#a#a#a#a#a){grid-column:auto!important;min-width:0}html body #novaPageView .nova-settings-grid[data-q="1"]>:is(#novaAuthCard,.nova-card-wide):not(#a#a#a#a#a#a#a#a){grid-column:1/-1!important}'+
+  'html body #novaPageView .nova-settings-grid>.nova-setting-card>.nova-lang-switch:not(#a#a#a#a#a#a){display:inline-flex!important;width:max-content!important;max-width:100%!important;align-self:flex-start!important;flex-wrap:nowrap!important;gap:4px!important;margin-top:8px!important}'+
+  'html body #novaPageView .nova-settings-grid>.nova-setting-card>.nova-lang-switch>button:not(#a#a#a#a#a#a){flex:0 0 auto!important;min-width:96px!important;min-height:44px!important;padding:0 18px!important;white-space:nowrap!important}'+
+  'html body #novaPageView .nova-setting-card:has(>.nova-lang-switch):not(#a#a#a#a){min-height:132px}'+
+  '.noRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:56px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.2)}.noRow>span{flex:1 1 220px;min-width:0}.noRow.noStopped{opacity:1}.noRow.noStopped>span{color:#5b6573;text-decoration:line-through;text-decoration-thickness:1px}.noBadge{display:inline-block;padding:2px 10px;border-radius:999px;background:#e5e7eb;color:#374151;font-size:13px;font-weight:800}.noStopHd{margin:14px 0 2px;font-weight:800;font-size:14px;color:#5b6573}.noRow .btn{min-height:44px;flex:none}'+
+  'html body #novaDevicesCard .nx-fs-row:not(#a#a){min-height:56px;padding:6px 8px;border-radius:12px}html body #novaDevicesCard label.nx-fs-row:not(#a#a){cursor:pointer}html body #novaDevicesCard label.nx-fs-row:not(#a#a):hover,html body #novaDevicesCard label.nx-fs-row:not(#a#a):focus-within{background:rgba(0,113,164,.07)}'+
+  '@media(max-width:800px){#nxSetToast .nx-st-t{font-size:14px}}'+
   /* leave dialog */
   '#nxSetLeave{position:fixed;inset:0;z-index:100010;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}#nxSetLeave .nx-lv-card{width:min(440px,100%);background:#fff;color:#111;border-radius:14px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.3)}#nxSetLeave h3{margin:0 0 6px;font-size:18px}#nxSetLeave p{margin:0 0 14px;font-size:14px;color:#374151}.nx-lv-acts{display:flex;flex-direction:column;gap:8px}.nx-lv-acts .btn{min-height:44px;width:100%}';
  d.head.appendChild(st);

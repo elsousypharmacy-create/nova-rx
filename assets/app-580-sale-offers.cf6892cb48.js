@@ -134,8 +134,14 @@ var s=load(),hit=false;
 (kind==='coupon'?s.coupons:s.offers).forEach(function (x) {if ((kind==='coupon'?x.code:x.id)===id&&x.active) {x.active=false;x.stoppedAt=new Date().toISOString();hit=true;}});
 return hit&&save(s)?{ok:true}:fail('not-found');
 }
+function resume(kind,id) {
+if (!canEdit()) return fail('forbidden');
+var s=load(),hit=false;
+(kind==='coupon'?s.coupons:s.offers).forEach(function (x) {if ((kind==='coupon'?x.code:x.id)===id&&!x.active) {x.active=true;delete x.stoppedAt;hit=true;}});
+return hit&&save(s)?{ok:true}:fail('not-found');
+}
 function hasActiveCoupon() {var now=Date.now();return load().coupons.some(function (c) {return c.active&&inRange(c,now);});}
-window.novaOffers={evaluate:evaluate,commit:commit,addOffer:addOffer,addCoupon:addCoupon,stop:stop,list:load,canEdit:canEdit,label:offerLabel};
+window.novaOffers={evaluate:evaluate,commit:commit,addOffer:addOffer,addCoupon:addCoupon,stop:stop,resume:resume,list:load,canEdit:canEdit,label:offerLabel};
 function toast(m,t) {if (typeof window.showToast==='function') window.showToast(m,t||'success');}
 var ERR={
 forbidden:['التغيير للمدير أو المالك بس.','Only a manager or the owner can change this.'],
@@ -243,17 +249,26 @@ var listBox=el('div',{id:'noList'});card.appendChild(listBox);
 if (ro) [type,items,cats,buy,get,pct,from,to,addO,code,kind,val,min,cto,max,addC].forEach(function (x) {x.disabled=true;});
 function render() {
 listBox.textContent='';
-var s=load(),n=0;
-s.offers.concat(s.coupons).forEach(function (x) {
-if (!x.active) return;n++;
-var isC=!!x.code;
+var s=load(),n=0,all=s.offers.concat(s.coupons);
+function row(x) {
+var isC=!!x.code,on=!!x.active;
 var label=isC?tr('كوبون ','Coupon ') + x.code + ' — ' + (x.kind==='pct'?x.value + '%':x.value + tr(' جنيه',' EGP')) + (x.min?tr(' (من ',' (min ') + x.min + ')':''):offerLabel(x) + (x.from||x.to?' (' + (x.from||'…') + ' → ' + (x.to||'…') + ')':'');
-var row=el('div',{className:'noRow'},[el('span',{text:label + ' '})]);
-var b=el('button',{type:'button',className:'btn btn-danger',text:tr('إيقاف','Stop')});b.disabled=ro;
-b.addEventListener('click',function () {var r=stop(isC?'coupon':'offer',isC?x.code:x.id);if (!r.ok) {toast(errText(r.error),'error');return;} toast(tr('اتوقف.','Stopped.'));render();if (typeof window.novaRecalc==='function') window.novaRecalc();});
-row.appendChild(b);listBox.appendChild(row);
+var r=el('div',{className:'noRow' + (on?'':' noStopped')},[el('span',{text:label + ' '})]);
+r.setAttribute('data-kind',isC?'coupon':'offer');r.setAttribute('data-key',isC?x.code:x.id);
+if (!on) r.appendChild(el('b',{className:'noBadge',text:tr('موقوف','Stopped')}));
+var b=el('button',{type:'button',className:on?'btn btn-danger':'btn btn-secondary',text:on?tr('إيقاف','Stop'):tr('إعادة تشغيل','Restart')});b.disabled=ro;
+b.setAttribute('data-act',on?'stop':'resume');
+b.addEventListener('click',function () {
+var res=on?stop(isC?'coupon':'offer',isC?x.code:x.id):resume(isC?'coupon':'offer',isC?x.code:x.id);
+if (!res.ok) {toast(errText(res.error),'error');return;}
+toast(on?tr('اتوقف.','Stopped.'):tr('اتشغّل تاني.','Restarted.'));render();if (typeof window.novaRecalc==='function') window.novaRecalc();
 });
+r.appendChild(b);listBox.appendChild(r);
+}
+all.forEach(function (x) {if (x.active) {n++;row(x);}});
 if (!n) listBox.appendChild(el('p',{text:tr('مفيش عروض شغالة.','No active offers.')}));
+var st=all.filter(function (x) {return !x.active;});
+if (st.length) {listBox.appendChild(el('p',{className:'noStopHd',text:tr('موقوفة (' + st.length + ')','Stopped (' + st.length + ')')}));st.forEach(row);}
 }
 addO.addEventListener('click',function () {
 var r=addOffer({type:type.value,items:items.value,categories:cats.value,buy:buy.value,get:get.value,pct:pct.value,from:from.value,to:to.value});

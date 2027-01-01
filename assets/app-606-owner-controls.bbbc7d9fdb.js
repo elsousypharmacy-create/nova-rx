@@ -767,6 +767,7 @@ pend=0;
 try {if (!wrapped) wrapped=wrapCore()&&wrapDone();} catch (e) {}
 try {wrapDone();decRows();decCustomer();decPicker();decHeader();decInvoices();decReceipt();logButton();retMenu();undoBar();dlvGate();limLock();limWrap();gatePage();scopeChip();archPass();firstPass();var sr=w.novaShiftReady&&w.novaShiftReady(),sk=sr?sr.ok + '|' + sr.name:'';if (sk!==lastSR) {lastSR=sk;if (w.__nxPaintGo) w.__nxPaintGo();}} catch (e) {}
 }
+function mins(ms) {var m=Math.max(0,Math.ceil(ms / 60000));return m < 1?T('أقل من دقيقة','Under 1 min left'):en()?m + ' min left':'باقي ' + m + (m===1?' دقيقة':m===2?' دقيقتين':m <=10?' دقايق':' دقيقة');}
 function mmss(ms) {var t=Math.max(0,Math.ceil(ms / 1000)),h=Math.floor(t / 3600),m=Math.floor((t % 3600) / 60),x=t % 60;return en()?(h?h + 'h ':'') + (h||m?m + 'm ':'') + x + 's':(h?h + 'س ':'') + (h||m?m + 'د ':'') + x + 'ث';}
 w.__nxFmtLeft=mmss;
 function clk(ms) {var t=Math.max(0,Math.ceil(ms / 1000));if (t >=3600) return mmss(ms);var m=Math.floor(t / 60),x=t % 60;return (m < 10?'0':'') + m + ':' + (x < 10?'0':'') + x;} w.__nxClkF=clk;
@@ -776,7 +777,7 @@ if (!show) {if (el) el.remove();d.documentElement.classList.remove('nx-chip-pur'
 var pur0=false;try {pur0=!!(w.novaPurShell&&w.novaPurShell.isOpen&&w.novaPurShell.isOpen());} catch (e0) {pur0=false;}
 var low=!pur0&&!!ACC[ss.scope]&&ss.left >0&&ss.left < ACC_WARN;
 var set0=!pur0&&pg==='settings';
-var h=set0?'<span><b>' + E(ss.shAp) + '</b></span><span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span><button type="button" data-nx-sclock>' + T('قفل','Lock') + '</button>':pur0?'<span><b>' + E(ss.shAp) + '</b></span><button type="button" data-nx-sclock>' + T('قفل الاعتماد','Lock approval') + '</button>':'<span>' + T('اعتماد صاحب/مدير شغال: ','Active approval: ') + '<b>' + E(ss.shAp) + '</b></span><span class="nx-sc-n">' + E(ACC[ss.scope]?w.__nxK.scLabel('reports'):(ss.scopeLabel||ss.scope)) + '</span>' + (low?'<span class="nx-sc-w">' + T('هيخلص بعد','ends in') + '</span>':'') + '<span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span>' + (low?'<button type="button" class="nx-sc-renew" data-nx-screnew>' + T('جدّد','Renew') + '</button>':'') + '<button type="button" data-nx-sclock>' + T('قفل الاعتماد','Lock approval') + '</button>';
+var h=set0?'<span><b>' + E(ss.shAp) + '</b></span><span class="nx-sc-t" data-nx-left data-nx-mins>' + mins(ss.left) + '</span><button type="button" data-nx-sclock>' + T('قفل','Lock') + '</button>':pur0?'<span><b>' + E(ss.shAp) + '</b></span><button type="button" data-nx-sclock>' + T('قفل الاعتماد','Lock approval') + '</button>':'<span>' + T('اعتماد صاحب/مدير شغال: ','Active approval: ') + '<b>' + E(ss.shAp) + '</b></span><span class="nx-sc-n">' + E(ACC[ss.scope]?w.__nxK.scLabel('reports'):(ss.scopeLabel||ss.scope)) + '</span>' + (low?'<span class="nx-sc-w">' + T('هيخلص بعد','ends in') + '</span>':'') + '<span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span>' + (low?'<button type="button" class="nx-sc-renew" data-nx-screnew>' + T('جدّد','Renew') + '</button>':'') + '<button type="button" data-nx-sclock>' + T('قفل الاعتماد','Lock approval') + '</button>';
 if (!el) {el=d.createElement('div');el.id='nxScopeChip';el.setAttribute('role','status');el.dir=en()?'ltr':'rtl';d.body.appendChild(el);el.addEventListener('mousedown',function (e) {if (e.target.closest('[data-nx-screnew]')) e.preventDefault();});el.addEventListener('click',function (e) {if (e.target.closest('[data-nx-screnew]')) {w.__nxK.extend();return;} if (e.target.closest('[data-nx-sclock]')) {var sc0=curScope();w.__nxK.lock(STK[sc0]?sc0:undefined);}});}
 var key=ss.shAp + '|' + ss.scope + '|' + ss.unv + '|' + (pur0?'p':'') + '|' + (low?'low':'') + '|' + (set0?'s':'') + '|' + (en()?'e':'a');el.classList.toggle('nx-sc-low',low);el.classList.toggle('nx-sc-long',String(ss.shAp||'').length >24);el.classList.toggle('nx-sc-xl',String(ss.shAp||'').length >60);el.title=String(ss.shAp||'');if (el.__k!==key) {el.__k=key;el.innerHTML=h;}
 var pur=false;try {pur=!!(w.novaPurShell&&w.novaPurShell.isOpen&&w.novaPurShell.isOpen());} catch (e1) {pur=false;}
@@ -785,7 +786,7 @@ if (el.__pos) {el.__pos='';el.style.left=el.style.right=el.style.top=el.style.bo
 }
 setInterval(function () {
 var ss=w.__nxK&&w.__nxK.sess();if (!ss||!ss.scope||ss.mgr) return;
-[].forEach.call(d.querySelectorAll('[data-nx-left]'),function (n) {var t=n.hasAttribute('data-nx-clk')?clk(ss.left):mmss(ss.left);if (n.textContent!==t) n.textContent=t;});
+[].forEach.call(d.querySelectorAll('[data-nx-left]'),function (n) {var t=n.hasAttribute('data-nx-clk')?clk(ss.left):n.hasAttribute('data-nx-mins')?mins(ss.left):mmss(ss.left);if (n.textContent!==t) n.textContent=t;});
 if (!ss.open) sched();
 var chipEl=$('nxScopeChip');if (chipEl&&ACC[ss.scope]&&((ss.left >0&&ss.left < ACC_WARN)!==chipEl.classList.contains('nx-sc-low'))) sched();
 if ((STK[ss.scope]||FAM[ss.scope])&&ss.left >0&&ss.left < ACC_WARN) {if (w.__nxWarned!==ss.shAp) {w.__nxWarned=ss.shAp;try {w.__nxK.toast(T('الاعتماد هيخلص بعد أقل من دقيقتين — اضغط «جدّد» في الشريط وهتكمل في نفس المكان.','The approval ends in under 2 minutes — press «Renew» in the bar and you stay where you are.'));} catch (e) {}}} else if (ss.left >=ACC_WARN) w.__nxWarned=null;
@@ -1221,7 +1222,7 @@ var css=''
 + '#nxScopeChip{position:fixed;left:14px;bottom:10px;z-index:9000;display:flex;align-items:center;gap:10px;padding:4px 6px 4px 12px;background:#fff;border:1px solid #b2bcc7;border-radius:12px;box-shadow:0 4px 14px rgba(16,24,40,.14);font:600 14px/1.3 Cairo,sans-serif;color:#1f2937}'
 + '#nxScopeChip.nx-sc-low{border-color:#d9a441;background:#fff8e6}#nxScopeChip.nx-sc-low{z-index:100002!important}#nxScopeChip .nx-sc-renew{background:#1b6e3c!important;color:#fff!important;border-color:#1b6e3c!important}'
 + '#nxScopeChip b{font-weight:800}#nxScopeChip i{font-style:normal;color:#8a4b00;font-weight:700}#nxScopeChip .nx-sc-n{padding:2px 10px;border-radius:999px;background:#eef2f7;font-weight:700}#nxScopeChip .nx-sc-w{font-weight:700;color:#7a3b00}'
-+ '#nxScopeChip .nx-sc-t,#nx-ap-t,#nxAp [data-nx-left]{font-variant-numeric:tabular-nums;min-width:6.4em;text-align:center;direction:ltr;unicode-bidi:isolate;white-space:nowrap}'
++ '#nxScopeChip .nx-sc-t[data-nx-mins]{min-width:7.4em;direction:inherit}#nxScopeChip .nx-sc-t,#nx-ap-t,#nxAp [data-nx-left]{font-variant-numeric:tabular-nums;min-width:6.4em;text-align:center;direction:ltr;unicode-bidi:isolate;white-space:nowrap}'
 + '#nxScopeChip button{min-height:44px;min-width:56px;padding:0 12px;border:1px solid #dde2e8;border-radius:10px;background:#fff;color:#1d1d1f;font:700 14px Cairo,sans-serif;cursor:pointer}'
 + '.nx-su{display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin:6px 0 10px;border:1px dashed #9aa5b1;border-radius:10px;background:#f6f8fa;color:#1f2937;font-size:14px;line-height:1.5}'
 + '.nx-su button{align-self:flex-start;min-height:44px}'
@@ -1313,7 +1314,8 @@ var id=d.documentElement.getAttribute('data-nx-build')||'—',want=(en()?'Build 
 if (b.textContent!==want) b.textContent=want;
 }
 var st=d.createElement('style');st.id='nxEn230';
-st.textContent='html[lang=en] body .nova-nav .nova-top-tools .nova-tab-gear:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15)::after{content:"Settings"!important}';
+st.textContent='html[lang=en] body .nova-nav .nova-top-tools .nova-tab-gear:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15)::after{content:"Settings"!important}'
++ 'html body .nova-nav .nova-top-tools .nova-tab-gear:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15#u16)::after{margin-inline-start:8px!important;padding-inline:2px}';
 (d.head||d.documentElement).appendChild(st);
 setInterval(badge,500);badge();
 })();
