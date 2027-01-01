@@ -91,12 +91,14 @@ for (const L of ['ar', 'en']) {
   if (!PH) ck(`3.${L}.2 result cards use the one content column (R233: single column, each card full column width)`, inCells.n >= 2 && inCells.w.every(x => Math.abs(x - inCells.gw) <= 2), JSON.stringify(inCells));
   await shot(`3-results-${L}`);
   /* click a section during search */
+  if (PH) { await page.locator('#nxSetX').click(); await sleep(300); }   /* R234: on a phone the result list floats over the sections list (so the page under it never moves): × first */
   await page.locator('.nova-set-nav [data-set-sec="general"]').click(); await sleep(500);
   const qv = await page.locator('#novaSetSearch').inputValue();
   ck(`3.${L}.3 clicking a section during search goes to it and clears the search (choice: go + clear)`, (await secOn()) === 'general' && qv === '', `sec=${await secOn()} q="${qv}"`);
   await page.locator('#novaSetSearch').fill('zzqq-none'); await sleep(500);
   const navN2 = await page.evaluate(() => [...document.querySelectorAll('.nova-set-nav [data-set-sec]')].filter(a => a.getBoundingClientRect().height >= 40).length);
-  ck(`3.${L}.4 sections list visible + clickable with NO results`, navN2 >= 6 && await vis('#nxSetEmpty'), 'n=' + navN2);
+  ck(`3.${L}.4 sections list visible + clickable with NO results`, navN2 >= 6 && /لا توجد نتائج|No results/.test(await T('#nxSetQ')), 'n=' + navN2);
+  if (PH) { await page.locator('#nxSetX').click(); await sleep(300); await page.locator('#novaSetSearch').fill('zzqq-none'); await sleep(400); await page.locator('#nxSetX').click(); await sleep(300); }   /* R234 phone: the no-results line floats over the sections list: × first */
   await page.locator('.nova-set-nav [data-set-sec="sale"]').click(); await sleep(500);
   ck(`3.${L}.5 click a section from the no-results state → goes there`, (await secOn()) === 'sale' && (await page.locator('#novaSetSearch').inputValue()) === '', await secOn());
 }
@@ -105,7 +107,8 @@ await lang('ar');
 
 /* ===== 4: clear search keeps the touched card's section; language switch keeps place ===== */
 await goSec('general'); await page.locator('#novaSetSearch').fill('خصم'); await sleep(600);
-{ const fld = page.locator('#nssDisc'); if (await fld.isVisible()) { await fld.click(); await sleep(200); }
+{ /* R234: search only lists results: press the one in the sale section, then touch its field */ const ri = await page.evaluate(() => [...document.querySelectorAll('#nxSetRes .nx-res-b')].findIndex(b => /البيع|Sale/.test(b.querySelector('span').textContent))); if (ri >= 0) { await page.locator('#nxSetRes .nx-res-b').nth(ri).click(); await sleep(500); }
+  const fld = page.locator('#nssDisc'); if (await fld.isVisible()) { await fld.click(); await sleep(200); }
   await page.locator('#nxSetX').click(); await sleep(600);
   ck('4.1 after touching a result card, clearing the search leaves you in THAT card\'s section', (await secOn()) === 'sale' && await vis('#nssDisc'), await secOn()); }
 await goSec('general'); await page.locator('#novaSetSearch').fill('خصم'); await sleep(600); await page.keyboard.press('Escape'); await sleep(500);
@@ -152,7 +155,7 @@ ck('6.1 active rows have a Stop button', nStopBefore >= 2, 'n=' + nStopBefore);
 await stopBtns.first().scrollIntoViewIfNeeded(); await stopBtns.first().click(); await sleep(600);
 const st1 = await page.evaluate(() => [...document.querySelectorAll('#noList .noRow.noStopped')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
 ck('6.2 the stopped row stays visible in the list with a «موقوف» badge', st1.length === 1 && /موقوف/.test(st1[0]), JSON.stringify(st1));
-ck('6.3 the stopped row has a one-press «إعادة تشغيل» (no delete action invented)', await vis('#noList [data-act="resume"]') && /إعادة تشغيل/.test(await T('#noList [data-act="resume"]')) && !/حذف|Delete/.test(await T('#noList')), await T('#noList'));
+ck('6.3 the stopped row has a one-press «إعادة تشغيل» (R234 added «تعديل» / «حذف» next to it)', await vis('#noList [data-act="resume"]') && /إعادة تشغيل/.test(await T('#noList [data-act="resume"]')), await T('#noList'));
 const nSt = await page.locator('#nxSetToast').count(); const tt6 = await T('#nxSetToast');
 info('6.x stop toast', tt6);
 await page.locator('#noList [data-act="resume"]').first().click(); await sleep(600);

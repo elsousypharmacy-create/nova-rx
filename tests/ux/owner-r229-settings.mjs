@@ -134,16 +134,16 @@ await shot('2-apv-hint');
 await goSec('sale'); await resetP(); keys = 0;
 await page.locator('#novaSetSearch').click(); await page.keyboard.type('zzzxqq', { delay: 5 }); keys++; await sleep(300);
 const sr = await page.evaluate(() => ({ empty: (document.getElementById('nxSetEmpty') || {}).innerText || '', q: (document.getElementById('nxSetQ') || {}).innerText || '', x: (() => { const b = document.getElementById('nxSetX'); return b && !b.hidden && b.getBoundingClientRect().height >= 43.5; })(), mark: (document.querySelector('.nova-set-nav [data-nx-res]') || {}).innerText || '', cur: document.querySelectorAll('.nova-set-nav [aria-current]').length, cards: [...document.querySelectorAll('.nova-settings-grid .nova-setting-card')].filter(c => c.getClientRects().length).length }));
-ck('4.1 no results → «لا توجد نتائج لـ…» message (not a blank page)', /لا توجد نتائج لـ «zzzxqq»/.test(sr.empty) && sr.cards === 0, JSON.stringify(sr.empty));
-ck('4.2 clear action in the message + visible × (≥44px)', (await vis('#nxSetEmpty [data-nx-clrq]')) && sr.x);
-ck('4.3 rail says we are in search results (no wrong section highlighted)', /نتائج البحث/.test(sr.mark) && sr.cur === 1, sr.mark + ' cur=' + sr.cur);
+ck('4.1 no results → «لا توجد نتائج لـ…» message (not a blank page)', /لا توجد نتائج لـ «zzzxqq»/.test(sr.q), JSON.stringify(sr.q));   /* R234: the message lives in the rail; the page content is not emptied while typing */
+ck('4.2 clear action in the message + visible × (≥44px)', /×/.test(sr.q) && sr.x);
+ck('4.3 the rail keeps exactly one section highlighted while searching (R234: no separate «نتائج البحث» row)', sr.cur === 1, ' cur=' + sr.cur);
 ck('4.4 result count line', /لا توجد نتائج/.test(sr.q), sr.q);
 await shot('4-search-empty');
 await page.locator('#nxSetX').click(); await sleep(300);
 ck('4.5 journey presses (search no results → back): mouse=' + (await presses()) + ' keyboard-groups=' + keys, (await presses()) <= 2 && /البيع والعروض/.test(await secOn()), 'section back=' + (await secOn()));
 await page.locator('#novaSetSearch').click(); await page.keyboard.type('خصم', { delay: 5 }); await sleep(300);
 const sh = await page.evaluate(() => ({ q: (document.getElementById('nxSetQ') || {}).innerText || '', marks: (window.CSS && CSS.highlights && CSS.highlights.has('nx-hl')) ? CSS.highlights.get('nx-hl').size : 0, res: (document.querySelector('[data-nx-res]') || {}).innerText }));
-ck('4.6 matches: count + highlighted term + rail marker', /نتيج|نتائج/.test(sh.q) && sh.marks > 0 && /نتائج البحث/.test(sh.res), JSON.stringify(sh));
+ck('4.6 matches: count + highlighted term', /نتيج|نتائج/.test(sh.q) && sh.marks > 0, JSON.stringify(sh));
 await shot('4-search-hit');
 
 /* ===== 1 language switch keeps place ===== */
@@ -227,18 +227,18 @@ await goSec('sale'); await page.locator('#nssDisc').focus(); await key('Control+
 /* ===== 8 approval expiry / reload keeps place ===== */
 await goSec('sale'); await page.locator('#novaSetSearch').fill('خصم'); await sleep(300);
 await page.evaluate(() => window.__nxK.lock()); await sleep(1600);
-const ex = await page.evaluate(() => ({ dlg: !!document.getElementById('novaSaleApproval'), sec: (document.querySelector('[data-nx-res]') || document.querySelector('.nova-set-nav [aria-current]') || {}).textContent, q: document.getElementById('novaSetSearch').value, page: document.body.dataset.activePage, lock: !!document.getElementById('nxSetLock') }));
+const ex = await page.evaluate(() => ({ dlg: !!document.getElementById('novaSaleApproval'), sec: (document.querySelector('[data-nx-res]') || document.querySelector('.nova-set-nav [aria-current]') || {}).textContent, q: document.getElementById('novaSetSearch').value, page: document.body.dataset.activePage, lock: !!document.querySelector('#nxSetAp .nx-ap-lk') }));
 ck('8.1 approval ends in place: still on Settings, search kept, lock panel offers re-approval', ex.page === 'settings' && ex.q === 'خصم' && ex.lock, JSON.stringify(ex));
-await page.locator('#nxSetLock [data-nx-ask]').click(); await sleep(500); await approve('هاني فتحي');
+await page.locator('#nxSetLock [data-nx-ask], #nxSetAp [data-nx-ask]').first().click(); await sleep(500); await approve('هاني فتحي');
 const ex2 = await page.evaluate(() => ({ q: document.getElementById('novaSetSearch').value, shown: [...document.querySelectorAll('.nova-settings-grid .nova-setting-card')].filter(c => c.getClientRects().length).length, marks: (window.CSS && CSS.highlights && CSS.highlights.has('nx-hl')) ? CSS.highlights.get('nx-hl').size : 0 }));
 ck('8.2 after re-approval the same search results are back (no jump to Sale/General)', ex2.q === 'خصم' && ex2.shown > 0 && ex2.marks > 0, JSON.stringify(ex2));
 await page.locator('#nxSetX').click(); await sleep(200); await goSec('sale');
 await page.reload(); await sleep(3500);
 const rp = await page.evaluate(() => document.body.dataset.activePage);
 if (rp !== 'settings') await openSettings(); await sleep(1500);
-const rl = await page.evaluate(() => ({ sec: (document.querySelector('.nova-set-nav [aria-current]') || {}).textContent, lock: !!document.getElementById('nxSetLock'), dlg: !!document.getElementById('novaSaleApproval') }));
+const rl = await page.evaluate(() => ({ sec: (document.querySelector('.nova-set-nav [aria-current]') || {}).textContent, lock: !!document.getElementById('nxSetLock') || !!document.querySelector('#nxSetAp .nx-ap-lk'), dlg: !!document.getElementById('novaSaleApproval') }));
 ck('8.3 after a reload Settings returns to the same section (locked until re-approved)', /البيع والعروض/.test(rl.sec) && rl.lock, JSON.stringify(rl));
-await page.locator('#nxSetLock [data-nx-ask]').click(); await sleep(400); await approve('هاني فتحي');
+await page.locator('#nxSetLock [data-nx-ask], #nxSetAp [data-nx-ask]').first().click(); await sleep(400); await approve('هاني فتحي');
 ck('8.4 re-approval shows the same section content', await vis('#novaSaleSettingsCard'));
 await shot('8-after-reload');
 

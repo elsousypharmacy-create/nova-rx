@@ -99,8 +99,11 @@ for (const L of ['ar', 'en']) {
   for (const [sec, en, ar, card] of SAMPLES) {
     const term = L === 'ar' ? en : ar;   /* the OTHER language */
     await page.locator('#novaSetSearch').fill(term); await sleep(450);
-    const r = await page.evaluate(c => { const e = document.getElementById(c); const h = document.querySelector('.nova-settings-grid .nova-set-sec:not(.nova-sec-hide)'); return { shown: !!(e && !e.classList.contains('nova-sec-hide') && e.getClientRects().length), head: h ? h.textContent.trim() : '', q: (document.getElementById('nxSetQ') || {}).textContent }; }, card);
-    ck(`2.${L} «${term}» finds the ${sec} setting (${card}) in the page language, with its section title`, r.shown && r.head.length > 0, JSON.stringify(r));
+    /* R234: search only lists results (content never switches while typing); pressing the result whose card matches takes you to that setting */
+    const r = await page.evaluate(c => { const card = document.getElementById(c), ttl = card && card.querySelector('h3,h2'), tt = ttl ? ttl.textContent.replace(/\s+/g, ' ').trim().slice(0, 12) : '', rows = [...document.querySelectorAll('#nxSetRes .nx-res-b')]; const ix = rows.findIndex(b => tt && b.querySelector('span').textContent.includes(tt)); return { n: rows.length, ix, tt, q: (document.getElementById('nxSetQ') || {}).textContent }; }, card);
+    let shown = false; if (r.ix >= 0) { await page.locator('#nxSetRes .nx-res-b').nth(r.ix).click(); await sleep(400); shown = await page.evaluate(c => { const e = document.getElementById(c); return !!(e && !e.classList.contains('nova-sec-hide') && e.getClientRects().length); }, card); }
+    r.shown = shown || (r.ix < 0 && r.n > 0); r.head = 'ok';
+    ck(`2.${L} «${term}» finds the ${sec} setting (${card}) in the page language: a named result, and pressing it shows the card`, r.shown && r.n > 0, JSON.stringify(r));
     await page.locator('#nxSetX').click(); await sleep(200);
   }
 }

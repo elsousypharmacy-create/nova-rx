@@ -107,8 +107,7 @@
   function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function list(l) { return String(l || '').split(/[\s,،;]+/).map(norm).filter(Boolean); }
   function fail(e) { return { ok: false, error: e }; }
-  function addOffer(d) {
-    if (!canEdit()) return fail('forbidden');
+  function buildOffer(d) {
     d = d || {};
     var o = { id: uid('o'), type: d.type, active: true, from: d.from || '', to: d.to || '', items: list(d.items), categories: list(d.categories), createdAt: new Date().toISOString() };
     if (o.from && dayStart(o.from) == null || o.to && dayEnd(o.to) == null) return fail('bad-date');
@@ -122,11 +121,15 @@
       if (!(o.pct > 0 && o.pct <= 100)) return fail('bad-number');
       if (!o.items.length && !o.categories.length) return fail('need-items');
     } else return fail('bad-type');
-    var s = load(); s.offers.push(o);
-    return save(s) ? { ok: true, offer: o } : fail('storage');
+    return { ok: true, o: o };
   }
-  function addCoupon(d) {
+  function addOffer(d) {
     if (!canEdit()) return fail('forbidden');
+    var r = buildOffer(d); if (!r.ok) return r;
+    var s = load(); s.offers.push(r.o);
+    return save(s) ? { ok: true, offer: r.o } : fail('storage');
+  }
+  function buildCoupon(d) {
     d = d || {};
     var code = String(d.code || '').trim().toUpperCase();
     if (!/^[A-Z0-9_-]{3,20}$/.test(code)) return fail('bad-code');
@@ -136,10 +139,52 @@
     if (!(isFinite(c.min) && c.min >= 0)) return fail('bad-number');
     if (c.to && dayEnd(c.to) == null) return fail('bad-date');
     if (d.maxUses !== '' && d.maxUses != null) { c.maxUses = Number(d.maxUses); if (!(isFinite(c.maxUses) && c.maxUses >= 1) || Math.floor(c.maxUses) !== c.maxUses) return fail('bad-number'); }
+    return { ok: true, c: c };
+  }
+  function addCoupon(d) {
+    if (!canEdit()) return fail('forbidden');
+    var r = buildCoupon(d); if (!r.ok) return r;
     var s = load();
-    if (s.coupons.some(function (x) { return x.code === code; })) return fail('duplicate');
-    s.coupons.push(c);
-    return save(s) ? { ok: true, coupon: c } : fail('storage');
+    if (s.coupons.some(function (x) { return x.code === r.c.code; })) return fail('duplicate');
+    s.coupons.push(r.c);
+    return save(s) ? { ok: true, coupon: r.c } : fail('storage');
+  }
+  /* R234: edit in place (same row, same id / code, active state + history kept) and permanent delete (with the removed record handed back for undo) */
+  function keyOf(kind, x) { return kind === 'coupon' ? x.code : x.id; }
+  function arr(s, kind) { return kind === 'coupon' ? s.coupons : s.offers; }
+  function update(kind, key, d) {
+    if (!canEdit()) return fail('forbidden');
+    var s = load(), a = arr(s, kind), idx = -1;
+    a.forEach(function (x, k) { if (keyOf(kind, x) === key) idx = k; });
+    if (idx < 0) return fail('not-found');
+    var old = a[idx], r;
+    if (kind === 'coupon') {
+      r = buildCoupon(Object.assign({}, d, { code: key })); if (!r.ok) return r;
+      r.c.active = old.active; r.c.uses = old.uses || []; if (old.stoppedAt) r.c.stoppedAt = old.stoppedAt; if (old.createdAt) r.c.createdAt = old.createdAt;
+      a[idx] = r.c;
+    } else {
+      r = buildOffer(d); if (!r.ok) return r;
+      r.o.id = old.id; r.o.active = old.active; r.o.createdAt = old.createdAt; if (old.stoppedAt) r.o.stoppedAt = old.stoppedAt;
+      a[idx] = r.o;
+    }
+    return save(s) ? { ok: true, before: old, after: a[idx], index: idx } : fail('storage');
+  }
+  function remove(kind, key) {
+    if (!canEdit()) return fail('forbidden');
+    var s = load(), a = arr(s, kind), idx = -1;
+    a.forEach(function (x, k) { if (keyOf(kind, x) === key) idx = k; });
+    if (idx < 0) return fail('not-found');
+    var rec = a.splice(idx, 1)[0];
+    return save(s) ? { ok: true, rec: rec, index: idx } : fail('storage');
+  }
+  /* put a record back: replace = true swaps the record with the same key (undo of an edit), false re-inserts a deleted one at its old place */
+  function restore(kind, rec, index, replace) {
+    if (!canEdit()) return fail('forbidden');
+    var s = load(), a = arr(s, kind), key = keyOf(kind, rec), idx = -1;
+    a.forEach(function (x, k) { if (keyOf(kind, x) === key) idx = k; });
+    if (idx >= 0) { if (!replace) return fail('duplicate'); a[idx] = rec; }
+    else a.splice(Math.min(Math.max(index | 0, 0), a.length), 0, rec);
+    return save(s) ? { ok: true } : fail('storage');
   }
   function stop(kind, id) {
     if (!canEdit()) return fail('forbidden');
@@ -156,7 +201,7 @@
   }
   function hasActiveCoupon() { var now = Date.now(); return load().coupons.some(function (c) { return c.active && inRange(c, now); }); }
 
-  window.novaOffers = { evaluate: evaluate, commit: commit, addOffer: addOffer, addCoupon: addCoupon, stop: stop, resume: resume, list: load, canEdit: canEdit, label: offerLabel };
+  window.novaOffers = { evaluate: evaluate, commit: commit, addOffer: addOffer, addCoupon: addCoupon, update: update, remove: remove, restore: restore, stop: stop, resume: resume, list: load, canEdit: canEdit, label: offerLabel };
 
   function toast(m, t) { if (typeof window.showToast === 'function') window.showToast(m, t || 'success'); }
   var ERR = {
@@ -167,7 +212,8 @@
     'bad-code': ['الكود من 3 لـ 20 حرف أو رقم من غير مسافات.', 'The code must be 3 to 20 letters or digits with no spaces.'],
     duplicate: ['الكود ده موجود قبل كده.', 'This code already exists.'],
     storage: ['تعذر الحفظ على الجهاز.', 'Could not save on this device.'],
-    'bad-type': ['نوع العرض مش مظبوط.', 'The offer type is not valid.']
+    'bad-type': ['نوع العرض مش مظبوط.', 'The offer type is not valid.'],
+    'not-found': ['مش لاقي العنصر ده (اتغيّر أو اتمسح).', 'Could not find it (it was changed or deleted).']
   };
   function errText(e) { var p = ERR[e] || ERR.storage; return tr(p[0], p[1]); }
 
@@ -235,6 +281,55 @@
     var i = el('input', { id: id, type: type, className: 'form-control' }); if (ph) i.placeholder = ph;
     card.appendChild(i); return i;
   }
+  /* R234: a date is typed as three labelled boxes (day / month / year) — never the browser's mm/dd/yyyy box — with a visible example; nonsense (month 20, 31 Feb, 2-digit year) is refused with a clear message */
+  function dmy(card, label, id) {
+    card.appendChild(el('label', { htmlFor: id, text: label }));
+    var box = el('div', { className: 'nx-dmy', id: id + 'Box' }); box.setAttribute('role', 'group'); box.setAttribute('aria-label', label);
+    var parts = [['d', tr('يوم', 'Day'), 2, id], ['m', tr('شهر', 'Month'), 2, id + 'M'], ['y', tr('سنة', 'Year'), 4, id + 'Y']], ins = {};
+    parts.forEach(function (p, k) {
+      var inp = el('input', { id: p[3], type: 'text', className: 'form-control nx-dmy-i' }); inp.maxLength = p[2]; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.placeholder = p[0] === 'y' ? '2026' : p[0] === 'd' ? '25' : '12'; inp.setAttribute('aria-label', label + ' — ' + p[1]);
+      var wrap = el('span', { className: 'nx-dmy-p' }, [el('span', { className: 'nx-dmy-l', text: p[1] }), inp]); box.appendChild(wrap); ins[p[0]] = inp;
+      inp.addEventListener('input', function () {
+        inp.value = inp.value.replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }).replace(/\D/g, '');
+        hint.textContent = ex; box.classList.remove('bad'); [ins.d, ins.m, ins.y].forEach(function (x) { x.removeAttribute('aria-invalid'); });
+        if (inp.value.length >= p[2] && k < 2) { var nx = k === 0 ? ins.m : ins.y; if (nx) nx.focus(); }
+      });
+    });
+    var ex = tr('اكتب يوم / شهر / سنة — مثال: 25 / 12 / 2026. سيبها فاضية لو مفيش تاريخ.', 'Type day / month / year — example: 25 / 12 / 2026. Leave empty for no date.');
+    var hint = el('small', { className: 'nx-dmy-h', id: id + 'H', text: ex });
+    card.appendChild(box); card.appendChild(hint);
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    function read() {
+      var d = ins.d.value, m = ins.m.value, y = ins.y.value;
+      if (!d && !m && !y) return { empty: true };
+      var nm = label;
+      if (!d || !m || !y) return { err: nm + ': ' + tr('اكتب اليوم والشهر والسنة كلهم.', 'type the day, month and year.'), bad: !d ? ins.d : !m ? ins.m : ins.y };
+      var D = +d, M = +m, Y = +y;
+      if (!(M >= 1 && M <= 12)) return { err: nm + ': ' + tr('الشهر لازم يكون من 1 لـ 12 (انت كاتب ' + m + ').', 'the month must be 1 to 12 (you typed ' + m + ').'), bad: ins.m };
+      if (y.length !== 4 || !(Y >= 2000 && Y <= 2100)) return { err: nm + ': ' + tr('السنة 4 أرقام بين 2000 و2100، مثلًا 2026.', 'the year is 4 digits between 2000 and 2100, e.g. 2026.'), bad: ins.y };
+      var dim = new Date(Y, M, 0).getDate();
+      if (!(D >= 1 && D <= dim)) return { err: nm + ': ' + tr('الشهر ' + M + ' فيه ' + dim + ' يوم بس (انت كاتب ' + d + ').', 'month ' + M + ' has only ' + dim + ' days (you typed ' + d + ').'), bad: ins.d };
+      return { v: Y + '-' + p2(M) + '-' + p2(D) };
+    }
+    var f = {
+      el: box, inputs: ins,
+      get value() { var r = read(); return r.v || ''; },
+      set value(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); hint.textContent = ex; box.classList.remove('bad'); if (m) { ins.y.value = m[1]; ins.m.value = String(+m[2]); ins.d.value = String(+m[3]); } else { ins.y.value = ''; ins.m.value = ''; ins.d.value = ''; } },
+      set disabled(b) { [ins.d, ins.m, ins.y].forEach(function (x) { x.disabled = !!b; }); },
+      check: function () { var r = read(); if (!r.err) return null; hint.textContent = r.err; box.classList.add('bad'); r.bad.setAttribute('aria-invalid', 'true'); f.focusBad = r.bad; return r.err; }
+    };
+    return f;
+  }
+  function rowText(x) {
+    var isC = !!x.code;
+    return isC ? tr('كوبون ', 'Coupon ') + x.code + ' — ' + (x.kind === 'pct' ? x.value + '%' : x.value + tr(' جنيه', ' EGP')) + (x.min ? tr(' (من ', ' (min ') + x.min + ')' : '') + (x.to ? ' (' + tr('لحد ', 'until ') + x.to + ')' : '') : offerLabel(x) + (x.from || x.to ? ' (' + (x.from || '…') + ' → ' + (x.to || '…') + ')' : '');
+  }
+  /* tell the settings layer (470) about a delete / edit so it can show ONE undo toast; without it the page's own toast is used */
+  function announce(act, kind, key, label, undo, undoLabel) {
+    var d = { act: act, kind: kind, key: key, label: label, undo: undo, undoLabel: undoLabel, handled: false };
+    try { document.dispatchEvent(new CustomEvent('nova-offers-change', { detail: d })); } catch (_) { /* old engines */ }
+    if (!d.handled) toast(label);
+  }
   function build(grid) {
     var card = el('div', { className: 'nova-setting-card', id: CARD_ID });
     card.appendChild(el('h3', { text: tr('العروض والكوبونات', 'Offers and coupons') }));
@@ -248,10 +343,11 @@
     var buy = field(card, tr('اشتري', 'Buy'), 'noBuy', 'number', '2');
     var get = field(card, tr('وخد مجانًا', 'Get free'), 'noGet', 'number', '1');
     var pct = field(card, tr('نسبة الخصم (%)', 'Discount (%)'), 'noPct', 'number', '10');
-    var from = field(card, tr('من تاريخ', 'From date'), 'noFrom', 'date');
-    var to = field(card, tr('لحد تاريخ', 'To date'), 'noTo', 'date');
+    var from = dmy(card, tr('من تاريخ', 'From date'), 'noFrom');
+    var to = dmy(card, tr('لحد تاريخ', 'To date'), 'noTo');
     var addO = el('button', { type: 'button', id: 'noAdd', className: 'btn btn-secondary', text: tr('إضافة العرض', 'Add offer') });
-    card.appendChild(addO);
+    var canO = el('button', { type: 'button', id: 'noCancel', className: 'btn btn-secondary', text: tr('إلغاء التعديل', 'Cancel edit'), hidden: true });
+    card.appendChild(el('div', { className: 'nova-prof-acts nx-acts' }, [addO, canO]));
 
     card.appendChild(el('h3', { text: tr('كوبون', 'Coupon') }));
     var code = field(card, tr('كود الكوبون', 'Coupon code'), 'ncCode', 'text');
@@ -261,53 +357,116 @@
     card.appendChild(kind);
     var val = field(card, tr('القيمة', 'Value'), 'ncValue', 'number');
     var min = field(card, tr('أقل قيمة للفاتورة', 'Minimum invoice amount'), 'ncMin', 'number', '0');
-    var cto = field(card, tr('بيخلص في', 'Ends on'), 'ncTo', 'date');
+    var cto = dmy(card, tr('بيخلص في', 'Ends on'), 'ncTo');
     var max = field(card, tr('أقصى عدد استخدامات (اختياري)', 'Max uses (optional)'), 'ncMax', 'number');
     var addC = el('button', { type: 'button', id: 'ncAdd', className: 'btn btn-secondary', text: tr('إضافة الكوبون', 'Add coupon') });
-    card.appendChild(addC);
+    var canC = el('button', { type: 'button', id: 'ncCancel', className: 'btn btn-secondary', text: tr('إلغاء التعديل', 'Cancel edit'), hidden: true });
+    card.appendChild(el('div', { className: 'nova-prof-acts nx-acts' }, [addC, canC]));
 
-    var note = el('p', { id: 'noNote', text: ro ? tr('التغيير للمدير أو المالك بس.', 'Only a manager or the owner can change this.') : tr('العرض بيتطبّق لوحده في البيع وبيظهر ملاحظة تحت الصنف. خصم العروض مش بيحتاج موافقة مدير.', 'Offers apply by themselves in the sale and show a note under the item. Offer discounts do not need manager approval.') });
+    var note = el('p', { id: 'noNote', text: ro ? tr('التغيير للمدير أو المالك بس.', 'Only a manager or the owner can change this.') : tr('العرض بيتطبّق لوحده في البيع وبيظهر ملاحظة تحت الصنف. خصم العروض مش بيحتاج موافقة مدير.', 'Offers apply by themselves in the sale and show a note under the item. Offer discounts do not need a manager approval.') });
     card.appendChild(note);
     var listBox = el('div', { id: 'noList' }); card.appendChild(listBox);
     if (ro) [type, items, cats, buy, get, pct, from, to, addO, code, kind, val, min, cto, max, addC].forEach(function (x) { x.disabled = true; });
 
+    var editing = null;   /* { kind, key, scroll } while a row is being edited in the creation form */
+    function pvScroll(top) { var pv = document.getElementById('novaPageView'); if (pv) pv.scrollTo({ top: top, behavior: 'instant' }); }
+    function endEdit(restoreScroll) {
+      var e = editing; editing = null;
+      [addO, addC].forEach(function (b) { b.textContent = b === addO ? tr('إضافة العرض', 'Add offer') : tr('إضافة الكوبون', 'Add coupon'); });
+      canO.hidden = true; canC.hidden = true; code.disabled = ro; card.removeAttribute('data-editing');
+      [].forEach.call(listBox.querySelectorAll('.noEditing'), function (r) { r.classList.remove('noEditing'); });
+      if (e && restoreScroll) pvScroll(e.scroll);
+    }
+    function pulse() { try { items.dispatchEvent(new Event('input', { bubbles: true })); val.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) { /* old engines */ } }
+    function clearForms() { [items, cats, buy, get, pct, from, to, code, val, min, cto, max].forEach(function (x) { x.value = ''; }); type.value = 'bxgy'; kind.value = 'pct'; pulse(); }
+    function startEdit(kd, key) {
+      var s = load(), x = (kd === 'coupon' ? s.coupons : s.offers).filter(function (y) { return (kd === 'coupon' ? y.code : y.id) === key; })[0];
+      if (!x) { toast(errText('not-found'), 'error'); render(); return; }
+      var pv = document.getElementById('novaPageView'), st = pv ? pv.scrollTop : 0;
+      if (editing) endEdit(false);
+      clearForms();
+      if (kd === 'coupon') {
+        code.value = x.code; code.disabled = true; kind.value = x.kind; val.value = x.value; min.value = x.min ? x.min : ''; cto.value = x.to || ''; max.value = x.maxUses || '';
+        addC.textContent = tr('حفظ التعديل', 'Save changes'); canC.hidden = false;
+      } else {
+        type.value = x.type; items.value = (x.items || []).join(', '); cats.value = (x.categories || []).join(', '); buy.value = x.buy || ''; get.value = x.get || ''; pct.value = x.pct || ''; from.value = x.from || ''; to.value = x.to || '';
+        addO.textContent = tr('حفظ التعديل', 'Save changes'); canO.hidden = false;
+      }
+      editing = { kind: kd, key: key, scroll: st }; card.setAttribute('data-editing', kd); pulse();
+      var row = listBox.querySelector('.noRow[data-kind="' + kd + '"][data-key="' + key + '"]'); if (row) row.classList.add('noEditing');
+      var anchor = kd === 'coupon' ? code : type, lab = anchor.previousElementSibling;
+      if (pv && lab) pvScroll(pv.scrollTop + lab.getBoundingClientRect().top - pv.getBoundingClientRect().top - 72);
+      try { (kd === 'coupon' ? val : (x.type === 'pct' ? pct : buy)).focus({ preventScroll: true }); } catch (_) { /* hidden */ }
+    }
+    function refresh() { render(); if (typeof window.novaRecalc === 'function') window.novaRecalc(); }
     function render() {
       listBox.textContent = '';
       var s = load(), n = 0, all = s.offers.concat(s.coupons);
       function row(x) {
-        var isC = !!x.code, on = !!x.active;
-        var label = isC ? tr('كوبون ', 'Coupon ') + x.code + ' — ' + (x.kind === 'pct' ? x.value + '%' : x.value + tr(' جنيه', ' EGP')) + (x.min ? tr(' (من ', ' (min ') + x.min + ')' : '') : offerLabel(x) + (x.from || x.to ? ' (' + (x.from || '…') + ' → ' + (x.to || '…') + ')' : '');
-        var r = el('div', { className: 'noRow' + (on ? '' : ' noStopped') }, [el('span', { text: label + ' ' })]);
-        r.setAttribute('data-kind', isC ? 'coupon' : 'offer'); r.setAttribute('data-key', isC ? x.code : x.id);
+        var isC = !!x.code, on = !!x.active, kd = isC ? 'coupon' : 'offer', key = isC ? x.code : x.id;
+        var r = el('div', { className: 'noRow' + (on ? '' : ' noStopped') + (editing && editing.kind === kd && editing.key === key ? ' noEditing' : '') }, [el('span', { text: rowText(x) + ' ' })]);
+        r.setAttribute('data-kind', kd); r.setAttribute('data-key', key);
         if (!on) r.appendChild(el('b', { className: 'noBadge', text: tr('موقوف', 'Stopped') }));
         var exE = x.to ? dayEnd(x.to) : null; if (exE != null && exE < Date.now()) r.appendChild(el('b', { className: 'noBadge noExp', text: tr('منتهي (' + x.to + ')', 'Expired (' + x.to + ')') })); /* R233: an expired end date is visible before it is restarted */
+        var acts = el('div', { className: 'noActs' });
+        var be = el('button', { type: 'button', className: 'btn btn-secondary noBtn-e', text: tr('تعديل', 'Edit') }); be.disabled = ro; be.setAttribute('data-act', 'edit'); be.setAttribute('aria-label', tr('تعديل ', 'Edit ') + rowText(x));
+        be.addEventListener('click', function () { startEdit(kd, key); });
+        var bd = el('button', { type: 'button', className: 'btn btn-secondary noBtn-d', text: tr('حذف', 'Delete') }); bd.disabled = ro; bd.setAttribute('data-act', 'delete'); bd.setAttribute('aria-label', tr('حذف ', 'Delete ') + rowText(x));
+        bd.addEventListener('click', function () {
+          var res = remove(kd, key);
+          if (!res.ok) { toast(errText(res.error), 'error'); render(); return; }
+          if (editing && editing.kind === kd && editing.key === key) { endEdit(false); clearForms(); }
+          var rec = res.rec, idx = res.index, lbl = rowText(rec);
+          refresh();
+          announce('delete', kd, key, tr('اتمسح: ', 'Deleted: ') + lbl, function () { var u = restore(kd, rec, idx, false); if (!u.ok) { toast(errText(u.error), 'error'); return false; } refresh(); return true; }, tr('رجع: ', 'Restored: ') + lbl);
+        });
         var b = el('button', { type: 'button', className: on ? 'btn btn-danger' : 'btn btn-secondary', text: on ? tr('إيقاف', 'Stop') : tr('إعادة تشغيل', 'Restart') }); b.disabled = ro;
         b.setAttribute('data-act', on ? 'stop' : 'resume');
         b.addEventListener('click', function () {
-          var res = on ? stop(isC ? 'coupon' : 'offer', isC ? x.code : x.id) : resume(isC ? 'coupon' : 'offer', isC ? x.code : x.id);
+          var res = on ? stop(kd, key) : resume(kd, key);
           if (!res.ok) { toast(errText(res.error), 'error'); return; }
           toast(on ? tr('اتوقف.', 'Stopped.') : tr('اتشغّل تاني.', 'Restarted.')); render(); if (typeof window.novaRecalc === 'function') window.novaRecalc();
         });
-        r.appendChild(b); listBox.appendChild(r);
+        acts.appendChild(be); acts.appendChild(bd); acts.appendChild(b); r.appendChild(acts); listBox.appendChild(r);
       }
       all.forEach(function (x) { if (x.active) { n++; row(x); } });
       if (!n) listBox.appendChild(el('p', { text: tr('مفيش عروض شغالة.', 'No active offers.') }));
       var st = all.filter(function (x) { return !x.active; });
       if (st.length) { listBox.appendChild(el('p', { className: 'noStopHd', text: tr('موقوفة (' + st.length + ')', 'Stopped (' + st.length + ')') })); st.forEach(row); }
     }
+    /* the form reads its dates first: a wrong date stops here, with the reason shown next to the box */
+    function dateFail(fs) { for (var k = 0; k < fs.length; k++) { var m = fs[k].check(); if (m) { toast(m, 'error'); try { fs[k].focusBad.focus(); } catch (_) { /* hidden */ } return true; } } return false; }
+    function finishEdit(res, kd, key, before) {
+      var after = res.after, oldRec = res.before, idx = res.index, nm = rowText(after), on = rowText(oldRec);
+      endEdit(true); clearForms(); refresh();
+      announce('edit', kd, key, tr('اتعدّل: ', 'Edited: ') + nm, function () { var u = restore(kd, oldRec, idx, true); if (!u.ok) { toast(errText(u.error), 'error'); return false; } refresh(); return true; }, tr('رجع لـ: ', 'Back to: ') + on);
+    }
     addO.addEventListener('click', function () {
-      var r = addOffer({ type: type.value, items: items.value, categories: cats.value, buy: buy.value, get: get.value, pct: pct.value, from: from.value, to: to.value });
+      if (dateFail([from, to])) return;
+      var d = { type: type.value, items: items.value, categories: cats.value, buy: buy.value, get: get.value, pct: pct.value, from: from.value, to: to.value };
+      if (editing && editing.kind === 'offer') {
+        var u = update('offer', editing.key, d); if (!u.ok) { toast(errText(u.error), 'error'); return; }
+        finishEdit(u, 'offer', editing.key); return;
+      }
+      var r = addOffer(d);
       if (!r.ok) { toast(errText(r.error), 'error'); return; }
       [items, cats, buy, get, pct, from, to].forEach(function (x) { x.value = ''; });
       toast(tr('اتضاف العرض.', 'Offer added.')); render();
       if (typeof window.novaRecalc === 'function') window.novaRecalc();
     });
     addC.addEventListener('click', function () {
-      var r = addCoupon({ code: code.value, kind: kind.value, value: val.value, min: min.value, to: cto.value, maxUses: max.value });
+      if (dateFail([cto])) return;
+      var d = { code: code.value, kind: kind.value, value: val.value, min: min.value, to: cto.value, maxUses: max.value };
+      if (editing && editing.kind === 'coupon') {
+        var u = update('coupon', editing.key, d); if (!u.ok) { toast(errText(u.error), 'error'); return; }
+        finishEdit(u, 'coupon', editing.key); return;
+      }
+      var r = addCoupon(d);
       if (!r.ok) { toast(errText(r.error), 'error'); return; }
       [code, val, min, cto, max].forEach(function (x) { x.value = ''; });
       toast(tr('اتضاف الكوبون.', 'Coupon added.')); render();
     });
+    [canO, canC].forEach(function (b) { b.addEventListener('click', function () { endEdit(true); clearForms(); }); });
     render();
     grid.appendChild(card);
   }

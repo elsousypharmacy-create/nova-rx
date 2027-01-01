@@ -84,9 +84,9 @@ ck('B.ar.4 × returns to the SAME section before the search (البيع والع
 await page.locator('#novaSetSearch').fill('طابعة'); await sleep(300); await page.keyboard.press('Escape'); await sleep(400);
 ck('B.ar.5 Escape returns to the same section too', (await secOn()) === 'sale', await secOn());
 await page.locator('#novaSetSearch').fill('zzqq'); await sleep(300);
-ck('B.ar.6 no-results box has «مسح البحث» and the headline says no results', /لا توجد نتائج/.test(await T('#nxSetQ')) && await vis('#nxSetEmpty [data-nx-clrq]'));
-await page.locator('#nxSetEmpty [data-nx-clrq]').click(); await sleep(400);
-ck('B.ar.7 «مسح البحث» returns to the same section', (await secOn()) === 'sale', await secOn());
+ck('B.ar.6 the no-results line says no results and how to go back (× / اضغط ×)', /لا توجد نتائج/.test(await T('#nxSetQ')) && /اضغط ×|×/.test(await T('#nxSetQ')) && await vis('#nxSetX'));
+await page.locator('#nxSetX').click(); await sleep(400);
+ck('B.ar.7 × returns to the same section', (await secOn()) === 'sale', await secOn());
 
 /* ===== C. English ===== */
 await goSec('general'); await lang('en'); await sleep(600);
@@ -95,8 +95,8 @@ await heightTrial('en', 'discount', 'novaSaleSettingsCard', 'sale');
 await page.locator('#nxSetX').click(); await sleep(500);
 ck('C.2 EN: × returns to the SAME section before the search', (await secOn()) === 'sale', await secOn());
 await page.locator('#novaSetSearch').fill('zzqq'); await sleep(300);
-await page.locator('#nxSetEmpty [data-nx-clrq]').click(); await sleep(400);
-ck('C.3 EN: «Clear search» returns to the same section', (await secOn()) === 'sale', await secOn());
+await page.locator('#nxSetX').click(); await sleep(400);
+ck('C.3 EN: × returns to the same section', (await secOn()) === 'sale', await secOn());
 /* language switch clears the search text and keeps the section */
 await goSec('general'); await page.locator('#novaSetSearch').fill('language'); await sleep(400);
 ck('C.3b the language card is a search result and its buttons are reachable', await vis('.nova-lang-btn[data-lang="ar"]'));
