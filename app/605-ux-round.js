@@ -41,7 +41,7 @@
     var lc0 = (J('nova-rx-shift-closings-v1', []) || []).slice(-1)[0]; // the preview that opens right after closing lost the counted cash and difference rows
     var aft = window.__nxAfter; window.__nxAfter = 0;
     var snap = window.__nxShiftSnap, useSnap = !!(aft && snap && lc0 && snap.id === lc0.id);
-    var isShift = useSnap || !!(aft && lc0 && !(Number((J('nova-rx-shift-v1', {}) || {}).openedAt) > Number(lc0.at || 0))) || !!(!aft && lc0 && Date.now() - lc0.at < 15000); /* R213 8: «طباعة» from a closed shift is the SHIFT report, not the day's */
+    var isShift = useSnap || !!(aft && lc0 && !(Number((J('nova-rx-shift-v1', {}) || {}).openedAt) > Number(lc0.at || 0))) || !!(!aft && lc0 && Date.now() - lc0.at < 15000 && !(Number((J('nova-rx-shift-v1', {}) || {}).openedAt) > Number(lc0.at))); /* R213 8: «طباعة» from a closed shift is the SHIFT report, not the day's */
     /* owner red-team 2026-12-18 (owner hat 1): the shift's printed report counts what went out on credit, same ledger moves as the closing screen (app/594), so credit + total match the closing screen and the accounts page */
     function creditIn(from, to) {
       var cents = 0, lg = J('nova.credit', null), mv = (lg && lg.moves) || [], rv = {};
@@ -1274,7 +1274,7 @@
   d.addEventListener('input', function (e) { if (e.target && e.target.id === 'uxCustPick') { CL.txt = e.target.value; CL.keep = e.target.value; CL.on = 1; } }, true); /* R26 item 1: CL.keep = what the cashier typed in the customer search; it outlives leaving the mode and is only dropped when the invoice ends or a customer is attached */
   setInterval(guardTick, 250); window.__nxGuardTick = guardTick;
   if (window.MutationObserver) new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) { var t = ms[k].target; if (t && t.classList && t.classList.contains('ux-cpick')) { if (live()) { guardTick(); pickFix(); } return; } } }).observe(d.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
-  d.documentElement.setAttribute('data-nx-build', 'sh225r1218');
+  d.documentElement.setAttribute('data-nx-build', 'sh226r1218');
 
   /* R103 (Nova): the first load after a deploy may run from the cache (fast open). Never silently — a clear bar with ONE button says this screen is on an older build */
   (function () {

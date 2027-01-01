@@ -115,7 +115,7 @@ L.push(['r',T('تحصيلات التوصيل عند الباب','Door collection
 L.push(['r',T('تحصيلات آجل','Credit collections'),m2(z.collect.a) + c + ' (' + z.collect.n + ')']);
 L.push(['r',T('نقاط اتكسبت / اتصرفت','Points earned / redeemed'),z.ptsE + ' / ' + z.ptsR]);
 var inT=0,outT=0;z.moves.forEach(function (x) {if (x.kind==='in') inT +=Number(x.amount)||0;else outT +=Number(x.amount)||0;});
-L.push(['r',T('حركات العهدة (إيداع / تحويل للخزنة)','Cash moves (deposits / vault transfers)'),'+' + m2(inT) + ' / −' + m2(outT) + c + ' (' + z.moves.length + ')']);
+L.push(['r',T('حركات العهدة (إيداع / تحويل للخزنة)','Cash moves (deposits / vault transfers)'),(inT?'+':'') + m2(inT) + ' / ' + (outT?'−':'') + m2(outT) + c + ' (' + z.moves.length + ')']);
 z.moves.forEach(function (x) {L.push(['s',(x.kind==='in'?T('إيداع في الدرج','Drawer deposit'):T('تحويل للخزنة','Transfer to the vault')) + ' — ' + (x.why||'') + ' · ' + T('اعتمد ','by ') + (x.by||'—') + ' · ' + fd(x.at),(x.kind==='in'?'+':'−') + m2(x.amount) + c]);});
 L.push(['h',T('أعلى 5 أصناف مبيعًا — بالقيمة الصافية (بعد الخصم والمرتجعات)','Top 5 items — by net value (after discounts and returns)'),'']);
 if (z.items.length) z.items.forEach(function (x,i) {L.push(['s',(i + 1) + '. ' + x.name + ' — ' + T('الكمية الصافية ','net qty ') + x.q,T('صافي ','net ') + m2(x.v) + c]);});
@@ -139,7 +139,7 @@ function wrapRows() {
 var o=w.__nxShiftRows213;if (typeof o!=='function'||o.__r221) return !!(o&&o.__r221);
 var f=function (rec,esc,tr) {
 var r=o.apply(this,arguments);
-try {var r2=rec||curRec();if (r2&&!blind()) {var z=zData(r2);if (!z) r.rows +='<tr><td colspan="2">' + esc(T('تقرير Z مش متاح: مفيش سجل فتح للوردية دي.','No Z report: this shift has no opening record.')) + '</td></tr>';else zList(z).forEach(function (it) {r.rows +=it[0]==='h'?'<tr><td colspan="2"><b>' + esc(it[1]) + '</b></td></tr>':'<tr><td>' + (it[0]==='s'?'<small>' + esc(it[1]) + '</small>':esc(it[1])) + '</td><td>' + esc(it[2]) + '</td></tr>';});}} catch (e) {}
+try {var r2=rec||curRec();if (r2&&(!blind()||(w.__nxPgOk&&w.__nxPgOk()))) {var z=zData(r2);if (!z) r.rows +='<tr><td colspan="2">' + esc(T('تقرير Z مش متاح: مفيش سجل فتح للوردية دي.','No Z report: this shift has no opening record.')) + '</td></tr>';else zList(z).forEach(function (it) {r.rows +=it[0]==='h'?'<tr><td colspan="2"><b>' + esc(it[1]) + '</b></td></tr>':(it[0]==='s'&&!it[2])?'<tr><td colspan="2"><small>' + esc(it[1]) + '</small></td></tr>':'<tr><td>' + (it[0]==='s'?'<small>' + esc(it[1]) + '</small>':esc(it[1])) + '</td><td>' + esc(it[2]) + '</td></tr>';});}} catch (e) {}
 return r;
 };
 f.__r221=1;w.__nxShiftRows213=f;return true;
@@ -176,13 +176,13 @@ function draw() {
 var now=Date.now(),t0=new Date();t0.setHours(0,0,0,0);var from=per==='day'?t0.getTime():per==='week'?now - 7 * 864e5:per==='month'?now - 30 * 864e5:0;
 var rows=closings().filter(function (r) {return r&&Number(r.at) >=from&&(!who||String(r.cashier||'')===who);}).sort(function (a,b) {return b.at - a.at;});
 var net=0,bigN=0;rows.forEach(function (r) {var df=Number(r.diff);if (!isFinite(df)) df=(Number(r.counted)||0) - (Number(r.expected)||0);net +=df;if (Math.abs(df) >=BIG) bigN++;});
-sum.textContent=T('فروق الفترة: صافي ','Period differences: net ') + (net >0?'+':net < 0?'−':'') + m2(Math.abs(net)) + cur() + T(' — عدد التقفيلات ' + rows.length + ' — بفرق كبير ' + bigN,' — closings ' + rows.length + ' — big ' + bigN);
+sum.textContent=T('فروق الفترة: صافي ','Period differences: net ');sum.appendChild(bdiL((net >0?'+':net < 0?'−':'') + m2(Math.abs(net)) + cur()));sum.appendChild(d.createTextNode(T(' — عدد التقفيلات ' + rows.length + ' — بفرق كبير ' + bigN,' — closings ' + rows.length + ' — big ' + bigN)));
 list.textContent='';if (!rows.length) list.appendChild(el('div','none',T('مفيش تقفيلات في الفترة دي.','No closings in this period.')));
 rows.forEach(function (r) {
 var df=Number(r.diff);if (!isFinite(df)) df=(Number(r.counted)||0) - (Number(r.expected)||0);df=Math.round(df * 100) / 100;
 var li=el('div','it');li.setAttribute('data-hid',String(r.id));
 li.appendChild(el('div','h',fd(r.at) + ' — ' + (r.cashier||'—')));
-var n=el('div','n',T('المعدود ','Counted ') + m2(r.counted) + ' · ' + T('المتوقع ','Expected ') + m2(r.expected) + ' · ' + T('الفرق ','Difference ') + (df >0?'+':df < 0?'−':'') + m2(Math.abs(df)));li.appendChild(n);
+var n=el('div','n',T('المعدود ','Counted ') + m2(r.counted) + ' · ' + T('المتوقع ','Expected ') + m2(r.expected) + ' · ' + T('الفرق ','Difference '));n.appendChild(bdiL((df >0?'+':df < 0?'−':'') + m2(Math.abs(df))));li.appendChild(n);
 if (Math.abs(df) >=BIG) {var bg=el('em','nx221-big',T('فرق كبير — محتاج مراجعة','Big difference — needs review'));n.appendChild(d.createTextNode(' '));n.appendChild(bg);}
 var apn=String(r.closeAp||r.reasonBy||''),apt=Number(r.closeApAt||(r.closeAp?r.at:r.reasonAt))||0;li.appendChild(el('div','y',T('اعتمد التقفيل: ','Closing approved by: ') + (apn?apn + (apt?' · ' + fd(apt):''):!(Number(r.diff)||0)?T('لا اعتماد مطلوب — مفيش فرق','No approval needed — no difference'):'—')));
 var why=reasonOf(r);if (why) li.appendChild(el('div','y',T('السبب: ','Reason: ') + why));
@@ -260,8 +260,8 @@ var hn=handNote();if (hn) parts.push('<div class="nx221-note" role="status" data
 var age=open&&Number(s.openedAt)?Date.now() - Number(s.openedAt):0;
 if (open&&age >=12 * 36e5) parts.push('<div class="nx221-calm" role="status" data-age><span data-age-t></span><button type="button" data-page="shift" class="btn btn-secondary" data-age-go></button></div>');
 var pcl=closings(),prc=pcl[pcl.length - 1];
-if (open&&!bl&&prc&&!h.classList.contains('nx-rail')) {var pdf=Number(prc.diff)||0,pan=String(prc.closeAp||prc.reasonBy||''),pat=Number(prc.closeApAt||(prc.closeAp?prc.at:prc.reasonAt))||0,pwy=reasonOf(prc),pr=function (a,b) {return '<div class="r"><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>';};
-parts.push('<details class="nx224-prev" id="nxPrevM"><summary>' + esc(T('تقفيل سابق','Previous closing') + ' — ' + (prc.cashier||'—') + ' · ' + fd(prc.at)) + '</summary>' + pr(T('الكاشير','Cashier'),prc.cashier||'—') + pr(T('المعدود','Counted'),m2(prc.counted) + cur()) + pr(T('المتوقع','Expected'),m2(prc.expected) + cur()) + pr(T('الفرق','Difference'),(pdf >0?'+':pdf < 0?'−':'') + m2(Math.abs(pdf)) + cur())
+if (open&&!bl&&prc&&!h.classList.contains('nx-rail')) {var pdf=Number(prc.diff)||0,pan=String(prc.closeAp||prc.reasonBy||''),pat=Number(prc.closeApAt||(prc.closeAp?prc.at:prc.reasonAt))||0,pwy=reasonOf(prc),pr=function (a,b,nw) {return '<div class="r"><span>' + esc(a) + '</span><b' + (nw?' class="nx226-nw"><bdi dir="ltr">' + esc(b) + '</bdi>':'>' + esc(b)) + '</b></div>';};
+parts.push('<details class="nx224-prev" id="nxPrevM"><summary>' + esc(T('تقفيل سابق','Previous closing') + ' — ' + (prc.cashier||'—') + ' · ' + fd(prc.at)) + '</summary>' + pr(T('الكاشير','Cashier'),prc.cashier||'—') + pr(T('المعدود','Counted'),m2(prc.counted) + cur(),1) + pr(T('المتوقع','Expected'),m2(prc.expected) + cur(),1) + pr(T('الفرق','Difference'),(pdf >0?'+':pdf < 0?'−':'') + m2(Math.abs(pdf)) + cur(),1)
 + pr(T('اعتمد التقفيل','Closing approved by'),pan?pan + (pat?' · ' + fd(pat):''):!pdf?T('لا اعتماد مطلوب — مفيش فرق','No approval needed — no difference'):'—') + (pwy?pr(T('السبب','Reason'),pwy):'') + '<button type="button" class="btn btn-secondary" data-prev-print="' + esc(String(prc.id)) + '">' + esc(T('إعادة طباعة','Reprint')) + '</button></details>');}
 if (!open) parts.push('<div class="nx221-btns"><button type="button" data-page="shift" class="btn btn-secondary nx221-off" id="nxExpOff" aria-disabled="true"></button></div>');
 if (open) parts.push('<div class="nx221-btns"><button type="button" data-page="shift" class="btn btn-secondary" id="nxMvIn"></button><button type="button" data-page="shift" class="btn btn-secondary" id="nxMvOut"></button></div>');
@@ -270,7 +270,7 @@ if (open&&!bl) parts.push('<div class="nx221-live" data-live></div><div class="n
 var sig=parts.join('') + '|' + (hn?hn.id:'') + '|' + en();if (box.getAttribute('data-sig')!==sig) {box.innerHTML=parts.join('');box.setAttribute('data-sig',sig);}
 var e1;
 if (hn&&(e1=q('[data-hand]',box))) {q('b',e1).textContent=T('ملاحظة تقفيل الوردية اللي قبلك (' + (hn.cashier||'—') + '): ','Note from the previous closing (' + (hn.cashier||'—') + '): ');q('span',e1).textContent=String(hn.note).trim();q('[data-hand-ok]',e1).textContent=T('قريت الملاحظة — اقفل','I read it — dismiss');}
-if ((e1=q('[data-age-t]',box))) e1.textContent=T('الوردية مفتوحة من ' + Math.floor(age / 36e5) + ' ساعة.','This shift has been open for ' + Math.floor(age / 36e5) + ' hours.');if ((e1=q('[data-age-go]',box))) e1.textContent=T('سلّم / اقفل الوردية دلوقتي','Hand over / close the shift now');
+if ((e1=q('[data-age-t]',box))) {var ah=Math.floor(age / 36e5),am=Math.floor(age / 6e4) % 60,cn=String(s.cashier||s.openedBy||'').trim();e1.textContent=T('الوردية مفتوحة من ' + ah + ' ساعة' + (am?' و' + am + ' دقيقة':'') + (cn?' — الكاشير: ' + cn:'') + '.','This shift has been open for ' + ah + ' h' + (am?' ' + am + ' min':'') + (cn?' — cashier: ' + cn:'') + '.');} if ((e1=q('[data-age-go]',box))) e1.textContent=T('سلّم / اقفل الوردية دلوقتي','Hand over / close the shift now');
 if ((e1=$('nxExpOff'))) e1.textContent=T('أضف مصروف','Add expense');if ((e1=$('nxMvIn'))) e1.textContent=T('إيداع في الدرج','Deposit into the drawer');if ((e1=$('nxMvOut'))) e1.textContent=T('تحويل للخزنة','Transfer to the vault');if ((e1=$('nxHistGo'))) e1.textContent=T('تاريخ الورديات','Shift history');
 if (open&&!bl) {
 var from=Number(s.openedAt)||0,sales=0,rets=0,exps=0;
@@ -362,9 +362,10 @@ return {rows:[['float',T('رصيد أول الوردية (العهدة)','Openin
 }
 ['pointerdown','click','keydown'].forEach(function (ev0) {w.addEventListener(ev0,function (e) {if (e.target&&e.target.closest&&e.target.closest('#nxActLogBtn')) w.__nxLogAt=Date.now();},true);});
 try {new MutationObserver(function () {var tt=$('novaSaT');if (tt&&w.__nxLogAt&&Date.now() - w.__nxLogAt < 5000&&!tt.hasAttribute('data-nxlog')&&/الحسابات|Accounts/.test(tt.textContent)) {tt.setAttribute('data-nxlog','1');tt.textContent=T('اعتماد صاحب / مدير — لفتح سجل النشاط','Owner / manager approval — to open the activity log');}}).observe(d.documentElement,{childList:true,subtree:true,characterData:true});} catch (e) {}
+function bdiL(s) {var b=d.createElement('bdi');b.setAttribute('dir','ltr');b.style.cssText='direction:ltr;unicode-bidi:isolate';b.textContent=s;return b;}
 function sgn(v) {v=Math.round((Number(v)||0) * 100) / 100;return (v >0?'+':v < 0?'−':'') + m2(Math.abs(v));}
-function dayData(ms) {
-var x0=new Date(Number(ms)||Date.now());x0.setHours(0,0,0,0);var from=x0.getTime(),to=from + 864e5,n2=function (v) {return Math.round((Number(v)||0) * 100) / 100;};
+function dayData(ms,upTo) {
+var x0=new Date(Number(ms)||Date.now());x0.setHours(0,0,0,0);var from=x0.getTime(),to=Math.min(from + 864e5,(upTo!=null?Number(upTo):Date.now()) + 1),n2=function (v) {return Math.round((Number(v)||0) * 100) / 100;};
 var inw=function (v) {v=toMs(v);return isFinite(v)&&v >=from&&v < to;};
 var D={from:from,total:0,disc:0,n:0,vat:0,m:{cash:0,card:0,wallet:0,credit:0,cod:0},ret:0,retCash:0,debt:0,floats:[],outs:[],ins:[],outsV:[],vaultRem:0,voids:{n:0,a:0}},sales=[],rets=[],byId={};
 try {sales=(w.novaSales.uiList?w.novaSales.uiList(from):w.novaSales.list()).filter(function (s) {return s&&inw(s.at);});} catch (e) {}
@@ -387,13 +388,14 @@ try {var vm=0;(J('nova-rx-vault-moves-v1',[])||[]).forEach(function (m) {if (m&&
 (J('nova-rx-voids-v1',[])||[]).forEach(function (x) {if (x&&inw(x.at)) {D.voids.n++;D.voids.a +=Number(x.total)||0;}});
 return D;
 }
-function dayList(D) {
+function dayList(D,asOf) {
 var c=cur(),n2=function (v) {return Math.round((Number(v)||0) * 100) / 100;},L=[],S=n2(D.total),dsc=n2(D.disc),R=n2(D.ret),mm=D.m,other;
-L.push(['h',T('تقرير اليوم — ','Day report — ') + fd(D.from).slice(0,10),'',null]);
-L.push(['r',T('إجمالي قبل الخصم','Total before discount'),m2(S + dsc) + c,S + dsc]);
+L.push(['h',T('تقرير اليوم — ','Day report — ') + fd(D.from).slice(0,10) + (asOf?' — ' + T('لحد وقت التقفيل ','as of the closing at ') + hm(asOf):''),'',null]);
+L.push(['r',T('إجمالي قبل الخصم','Total before discount'),m2(S + dsc) + c,n2(S + dsc)]);
 L.push(['r',T('خصومات','Discounts'),(dsc?'−':'') + m2(dsc) + c,-dsc]);
-if (D.voids.n) L.push(['r',T('أصناف اتشالت قبل البيع','Items removed before the sale') + ' (' + D.voids.n + ')',m2(D.voids.a) + c,null]);
 L.push(['b',T('مبيعات بعد الخصم','Sales after discount'),m2(S) + c,S]);
+L.push(['n',T('المعادلة: ','Equation: ') + m2(S + dsc) + ' − ' + m2(dsc) + ' = ' + m2(S) + c,'',null,'eq']);
+if (D.voids.n) L.push(['i',T('أصناف اتشالت قبل البيع','Items removed before the sale') + ' (' + D.voids.n + ') — ' + T('للعلم: اتشالت من الفاتورة قبل ما تتباع، فهي براه إجمالي ' + m2(S + dsc) + ' ومش داخلة في أي مجموع تحت','for information: removed before the sale, so outside the ' + m2(S + dsc) + ' total and in no sum below'),m2(D.voids.a) + c,null,'void']);
 var parts=[['cash',T('نقدي','Cash')],['card',T('بطاقة','Card')],['wallet',T('محفظة','Wallet')],['credit',T('آجل','On account')],['cod',T('توصيل عند الباب','Door collection')]],sum=0;
 parts.forEach(function (p) {var a=n2(mm[p[0]]);sum +=a;L.push(['s',p[1],m2(a) + c,a]);});
 other=n2(S - sum);if (Math.abs(other) >0.004) L.push(['s',T('طرق دفع أخرى / تقريب','Other methods / rounding'),sgn(other) + c,other]);
@@ -402,25 +404,27 @@ L.push(['b',T('صافي المبيعات','Net sales'),m2(S - R) + c,n2(S - R)])
 L.push(['r',T('عدد الفواتير','Invoices'),String(D.n),null]);
 L.push(['r',T('ضريبة متضمنة','VAT included'),m2(S >0?D.vat * (S - R) / S:D.vat) + c,null]);
 L.push(['h',T('حركة النقدية في الدرج — اليوم','Drawer cash — today'),'',null]);
-var cash=[];D.floats.forEach(function (f) {cash.push([T('رصيد أول الوردية (العهدة)','Opening float') + ' — ' + (f.who||'—') + ' · ' + hm(f.at),f.a,'float']);});
+if (D.floats.length) {var f0=D.floats[0];L.push(['i',T('رصيد افتتاح أول وردية','Opening float of the first shift') + ' — ' + (f0.who||'—') + ' · ' + hm(f0.at) + ' (' + T('للعلم — مش داخل الصافي','for information — not in the net') + ')',m2(f0.a) + c,n2(f0.a),'float0']);}
+var cash=[];
 cash.push([T('مبيعات نقدية','Cash sales'),n2(mm.cash),'cash']);cash.push([T('مرتجعات نقدية','Cash returns'),-n2(D.retCash),'ret']);cash.push([T('تحصيل مديونيات نقدًا','Cash debt collections'),n2(D.debt),'debt']);
 D.outs.forEach(function (o) {cash.push([T('مصروف من الدرج','Paid out of the drawer') + ' — ' + (o.note||'—') + ' · ' + hm(o.at),-o.a,'out']);});
 D.ins.forEach(function (o) {cash.push([mvLabel(o.x),o.a,'mvin']);});
 D.outsV.forEach(function (o) {cash.push([mvLabel(o.x),-o.a,'mvout']);});
 if (D.vaultRem) cash.push([T('توريد للخزنة من شاشة الخزنة','Vault transfers (vault screen)'),-D.vaultRem,'vault']);
-var tot=0;cash.forEach(function (x) {tot +=x[1];L.push(['r',x[0],x[2]==='float'?m2(x[1]) + c:sgn(x[1]) + c,n2(x[1]),x[2]]);});
-L.push(['b',T('صافي النقدية في الدرج — اليوم','Drawer cash total — today'),m2(tot) + c,n2(tot),'dtot']);
+var tot=0;cash.forEach(function (x) {tot +=x[1];L.push(['r',x[0],sgn(x[1]) + c,n2(x[1]),x[2]]);});
+L.push(['b',T('صافي نقدية اليوم (حركة اليوم بس)','Net cash of the day (the day\'s movement only)'),(n2(tot) < 0?'−':'') + m2(Math.abs(tot)) + c,n2(tot),'dtot']);
 return L;
 }
-function dayRowsEl(ms) {
-var rows=[];dayList(dayData(ms)).forEach(function (it) {
+function dayRowsEl(ms,upTo,asOf) {
+var rows=[];dayList(dayData(ms,upTo),asOf).forEach(function (it) {
 var tr=d.createElement('tr'),a=d.createElement('td'),b=d.createElement('td');tr.setAttribute('data-dsec',it[0]);if (it[3]!=null) tr.setAttribute('data-amount',Number(it[3]).toFixed(2));if (it[4]) tr.setAttribute('data-dk',it[4]);
 if (it[0]==='h') {a.colSpan=2;a.innerHTML='<b></b>';a.firstChild.textContent=it[1];tr.appendChild(a);}
-else {if (it[0]==='s') {a.innerHTML='<small></small>';a.firstChild.textContent='   ' + it[1];a.style.paddingInlineStart='14px';} else a.textContent=it[1];b.textContent=it[2];if (it[0]==='b') a.style.fontWeight=b.style.fontWeight='700';tr.appendChild(a);tr.appendChild(b);}
+else if (it[0]==='n') {a.colSpan=2;a.innerHTML='<small></small>';a.firstChild.textContent=it[1];tr.appendChild(a);}
+else {if (it[0]==='i') {a.innerHTML='<small></small>';a.firstChild.textContent=it[1];} else if (it[0]==='s') {a.innerHTML='<small></small>';a.firstChild.textContent='   ' + it[1];a.style.paddingInlineStart='14px';} else a.textContent=it[1];b.textContent=it[2];if (it[0]==='b') a.style.fontWeight=b.style.fontWeight='700';tr.appendChild(a);tr.appendChild(b);}
 rows.push(tr);
 });return rows;
 }
-function patchReport() {
+function patchReport0() {
 var root=$('novaDayReport');if (!root||root.hasAttribute('data-nx223r')) return;var tbl=q('table',root);if (!tbl) return;root.setAttribute('data-nx223r','1');
 var h1=q('h1',root),isClosing=!!(h1&&/تقرير تقفيل الوردية|Shift closing report/.test(h1.textContent)),cl=closings(),rec=isClosing?cl[cl.length - 1]:null,hd=q('.nova-dr-head',root);
 if (root.hasAttribute('data-reprint')) rec=cl.filter(function (x) {return String(x.id)===root.getAttribute('data-reprint');})[0]||rec;
@@ -441,8 +445,17 @@ if (isClosing||onShiftView) {
 var LEG=/^(إجمالي قبل الخصم|Total before discount|خصومات|Discounts|مبيعات بعد الخصم|Sales after discount|مرتجعات|Returns|صافي|Net|نقدي|Cash|بطاقة|Card|آجل|Credit|عدد الفواتير|Invoices|ضريبة متضمنة.*|VAT included.*|أصناف اتشالت قبل البيع.*|Items removed before the sale.*)$/,ix=trs.indexOf(exT);
 var zi=trs.length;trs.forEach(function (t,i) {if (i < zi&&/^(الكاشير|Cashier|تقرير Z.*|Z report.*)$/.test(lab(t))) zi=i;});
 trs.forEach(function (t,i) {if (t.parentNode&&((i < ix&&LEG.test(lab(t)))||(i >ix&&i < zi&&/^(عدد الفواتير|Invoices|ضريبة متضمنة.*|VAT included.*)$/.test(lab(t))))) t.remove();});
-var first=tbl.rows[0],host=first?first.parentNode:tbl;dayRowsEl(rec?Number(rec.at):Date.now()).forEach(function (tr) {host.insertBefore(tr,first||null);});
+var first=tbl.rows[0],host=first?first.parentNode:tbl;var reP=root.hasAttribute('data-reprint')&&rec;dayRowsEl(rec?Number(rec.at):Date.now(),reP?Number(rec.at):Date.now(),reP?Number(rec.at):0).forEach(function (tr) {host.insertBefore(tr,first||null);});
 }
+}
+function zeroFix(node) {var wk=d.createTreeWalker(node,NodeFilter.SHOW_TEXT),n;while ((n=wk.nextNode())) {var v=n.nodeValue;if (v&&/[+−\-]\s?0\.00(?!\d)/.test(v)) {var v2=v.replace(/(^|[^\d.])[+−\-]\s?(0\.00)(?!\d)/g,'$1$2');if (v2!==v) n.nodeValue=v2;}}}
+w.__nxZeroFix=zeroFix;
+function patchReport() {
+var root=$('novaDayReport');if (!root||root.hasAttribute('data-nx226z')) return;patchReport0();if (!root.hasAttribute('data-nx223r')) return;root.setAttribute('data-nx226z','1');
+var h1=q('h1',root),closing=!!(h1&&/تقرير تقفيل الوردية|Shift closing report/.test(h1.textContent));if (h1&&!closing&&isOpen()&&d.body.dataset&&d.body.dataset.novaView==='shift') h1.textContent=T('تقرير وردية مؤقت','Interim shift report');
+var rows=[].slice.call(root.querySelectorAll('tr')),lb=function (t2) {return (t2.cells[0]&&t2.cells[0].textContent||'').trim().replace(/\s+/g,' ');},dr=rows.filter(function (t2) {return /^(الفرق|Difference)$/.test(lb(t2));})[0],cr=rows.filter(function (t2) {return /^(النقدي المعدود|Counted cash)$/.test(lb(t2));})[0],er=rows.filter(function (t2) {return /^(المتوقع في الدرج|Expected in drawer)$/.test(lb(t2))&&t2.hasAttribute('data-amount');})[0];
+if (dr&&cr&&er&&dr.cells[1]) {var cv=parseFloat(String(cr.cells[1].textContent).replace(/[^\d.]/g,'')),df=Math.round((cv - Number(er.getAttribute('data-amount'))) * 100) / 100;if (isFinite(df)) {var hasC=/ج\.م/.test(dr.cells[1].textContent);dr.cells[1].innerHTML='<b></b>';dr.cells[1].firstChild.textContent=sgn(df) + (hasC?cur():'');dr.setAttribute('data-amount',df.toFixed(2));}}
+zeroFix(root);
 }
 try {new MutationObserver(patchReport).observe(d.body,{childList:true,subtree:true});} catch (e) {}
 var wasShift=true,awayN=0;
@@ -465,7 +478,7 @@ A.request.__r221=1;return true;
 }
 var css='#nxSh221{display:flex;flex-direction:column;gap:8px;margin:8px 0}#nxSh221:empty{display:none}'
 + '.nx221-note{background:#eff8ff;border:1px solid #84caff;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.5;color:#1d2939}.nx221-note b{display:block;margin-bottom:2px}.nx221-note button{margin-top:8px;min-height:44px;width:100%}'
-+ '.nx224-prev{background:#f8fafc;border:1px solid #d0d5dd;border-radius:10px;padding:0 12px}.nx224-prev summary{min-height:48px;display:flex;align-items:center;font-weight:800;font-size:15px;cursor:pointer}.nx224-prev .r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #eaecf0;font-size:15px}.nx224-prev .r b{text-align:end;overflow-wrap:anywhere}.nx224-prev button{width:100%;min-height:48px;margin:8px 0 12px}'
++ '.nx224-prev .r span,.nx224-prev .nx226-nw{white-space:nowrap}html body .nx224-prev .r b.nx226-nw bdi{direction:ltr;unicode-bidi:isolate}.nx224-prev{background:#f8fafc;border:1px solid #d0d5dd;border-radius:10px;padding:0 12px}.nx224-prev summary{min-height:48px;display:flex;align-items:center;font-weight:800;font-size:15px;cursor:pointer}.nx224-prev .r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #eaecf0;font-size:15px}.nx224-prev .r b{text-align:end;overflow-wrap:anywhere}.nx224-prev button{width:100%;min-height:48px;margin:8px 0 12px}'
 + '.nx221-calm [data-age-go]{display:block;width:100%;min-height:44px;margin-top:8px;font-weight:800}.nx221-calm{background:#fffaeb;border:1px solid #fedf89;border-radius:10px;padding:8px 12px;font-size:15px;color:#7a4300;font-weight:700}'
 + '.nx221-btns{display:flex;flex-direction:column;gap:6px}.nx221-btns button{min-height:44px;width:100%;text-align:start}'
 + '.nx221-live{font-size:14px;color:#344054;background:#f2f4f7;border-radius:8px;padding:6px 10px;line-height:1.5}.nx221-mv .mh{font-weight:800;font-size:14px;margin:4px 0}.nx221-mv .mi{font-size:14px;line-height:1.45;border-top:1px solid #eaecf0;padding:4px 0}.nx221-mv .mi b{display:block}'

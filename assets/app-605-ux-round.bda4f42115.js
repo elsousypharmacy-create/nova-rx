@@ -34,7 +34,7 @@ var dd=window.__novaRepData;if (!dd) return;
 var lc0=(J('nova-rx-shift-closings-v1',[])||[]).slice(-1)[0];
 var aft=window.__nxAfter;window.__nxAfter=0;
 var snap=window.__nxShiftSnap,useSnap=!!(aft&&snap&&lc0&&snap.id===lc0.id);
-var isShift=useSnap||!!(aft&&lc0&&!(Number((J('nova-rx-shift-v1',{})||{}).openedAt) >Number(lc0.at||0)))||!!(!aft&&lc0&&Date.now() - lc0.at < 15000);
+var isShift=useSnap||!!(aft&&lc0&&!(Number((J('nova-rx-shift-v1',{})||{}).openedAt) >Number(lc0.at||0)))||!!(!aft&&lc0&&Date.now() - lc0.at < 15000&&!(Number((J('nova-rx-shift-v1',{})||{}).openedAt) >Number(lc0.at)));
 function creditIn(from,to) {
 var cents=0,lg=J('nova.credit',null),mv=(lg&&lg.moves)||[],rv={};
 mv.forEach(function (m) {if (m&&m.type==='reversal'&&m.target) rv[m.target]=1;});
@@ -1183,7 +1183,7 @@ function pkVal() {var i=$('uxCustPick');return i?i.value:'';}
 d.addEventListener('input',function (e) {if (e.target&&e.target.id==='uxCustPick') {CL.txt=e.target.value;CL.keep=e.target.value;CL.on=1;}},true);
 setInterval(guardTick,250);window.__nxGuardTick=guardTick;
 if (window.MutationObserver) new MutationObserver(function (ms) {for (var k=0;k < ms.length;k++) {var t=ms[k].target;if (t&&t.classList&&t.classList.contains('ux-cpick')) {if (live()) {guardTick();pickFix();} return;}}}).observe(d.body,{attributes:true,attributeFilter:['hidden'],subtree:true});
-d.documentElement.setAttribute('data-nx-build','sh225r1218');
+d.documentElement.setAttribute('data-nx-build','sh226r1218');
 (function () {
 if (window.parent!==window||window.__nxStale) return;window.__nxStale=1;
 function bar() {if (d.getElementById('novaUpdBar')) return;var b=d.createElement('div');b.id='novaUpdBar';b.setAttribute('role','alert');b.setAttribute('data-nx-stale','1');b.style.cssText='left:50%;right:auto;bottom:auto;top:54px;transform:translateX(-50%);border:2px solid #b45309;background:#fff7e6;max-width:92vw';b.title='الشاشة دي شغالة على نسخة أقدم — فيه نسخة أحدث جاهزة';b.innerHTML='<span>⚠ نسخة أقدم</span><button type="button">حدّث</button>';b.querySelector('button').addEventListener('click',function (e) {e.currentTarget.disabled=true;e.currentTarget.textContent='…';location.reload();});(d.body||d.documentElement).appendChild(b);}

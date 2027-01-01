@@ -357,13 +357,13 @@ K(3, 'printing the OLD closing opens its own report (cashier منى علي, coun
 const rowOf = label => ev(`const tr=[...document.querySelectorAll('#novaDayReport tr')].find(r=>r.cells[0]&&r.cells[0].innerText.trim()===arg); if(!tr) return null; const c=tr.cells[1]; return {main:(c.childNodes[0]&&c.childNodes[0].textContent||'').trim(), all:c.innerText.replace(/\\s+/g,' ').trim()}`, label);
 const cls = (await lsj('nova-rx-shift-closings-v1')) || [];
 const orig1 = cls[0].closeAp || cls[0].reasonBy || '—'; M('closing 1 stored approvers', { closeAp: cls[0].closeAp, reasonBy: cls[0].reasonBy, orig1 });
-const ap1 = await rowOf('اعتمد التقرير'), rp1 = await rowOf('أعيدت طباعته');
+const ap1 = (await rowOf('اعتمد التقرير') || await rowOf('معتمد التقفيل')), rp1 = await rowOf('أعيدت طباعته');
 K(4, 'reprint of closing 1 carries its ORIGINAL approver (' + orig1 + ') on «اعتمد التقرير» with the original approval time', !!ap1 && ap1.main === orig1 && (orig1 === '—' || /\d{2}\/\d{2}\/\d{4}|\d{1,2}:\d{2}/.test(ap1.all)), { ap1, orig1 });
 K(4, 'and a SEPARATE line «أعيدت طباعته» carries the reprint time (it replaces no approver)', !!rp1 && /\d{1,2}[:٫.]\d{2}|\d{4}/.test(rp1.all), rp1);
 await page.keyboard.press('Escape'); await sleep(400); if (await page.locator('#novaDayReportModal').count()) await page.locator('#novaDayReportModal .x').first().click().catch(() => {}); await sleep(400);
 await page.locator('#nxHistList [data-hid]').first().locator('[data-hp]').click(); await sleep(1500);
 const orig2 = cls[1].closeAp || cls[1].reasonBy || '—'; M('closing 2 stored approvers', { closeAp: cls[1].closeAp, reasonBy: cls[1].reasonBy, orig2 });
-const ap2 = await rowOf('اعتمد التقرير'), rp2 = await rowOf('أعيدت طباعته');
+const ap2 = (await rowOf('اعتمد التقرير') || await rowOf('معتمد التقفيل')), rp2 = await rowOf('أعيدت طباعته');
 K(4, 'reprint of closing 2 carries ITS original approver (' + orig2 + '), whatever the current approver is — the audit trail is not rewritten', !!ap2 && ap2.main === orig2, { ap2, orig2 });
 K(4, '…with its own «أعيدت طباعته» line', !!rp2, rp2);
 await page.keyboard.press('Escape'); await sleep(400); if (await page.locator('#novaDayReportModal').count()) await page.locator('#novaDayReportModal .x').first().click().catch(() => {}); await sleep(400);

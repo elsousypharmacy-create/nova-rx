@@ -113,7 +113,7 @@ const byLab = (rows, s) => rows.find(r => r.lab.includes(s));
 const sumOf = (rows, pred) => Math.round(rows.filter(pred).reduce((a, r) => a + (r.amt || 0), 0) * 100) / 100;
 const checkSums = (item, tag, rows) => {
   const drawer = rows.slice(rows.findIndex(r => r.k === 'h' && /حركة النقدية/.test(r.lab)) + 1);
-  const lines = drawer.filter(r => r.dk && r.dk !== 'dtot'), tot = drawer.find(r => r.dk === 'dtot');
+  const lines = drawer.filter(r => r.dk && !/^(dtot|float0|eq|void)$/.test(r.dk)), tot = drawer.find(r => r.dk === 'dtot');
   const sales = byLab(rows, 'مبيعات بعد الخصم'), before = byLab(rows, 'إجمالي قبل الخصم'), disc = byLab(rows, 'خصومات'), ret = rows.find(r => r.lab === 'مرتجعات'), net = byLab(rows, 'صافي المبيعات');
   const meth = rows.filter(r => r.k === 's');
   const r2 = v => Math.round(v * 100) / 100;
@@ -132,7 +132,7 @@ const brk0 = await ev(`return [...document.querySelectorAll('[data-brk-row]')].m
 M('screen breakdown, nothing moved yet', brk0);
 K(4, 'screen: the breakdown lines with nothing on them (cash returns, debt collections, paid out) read «0.00» with NO sign', brk0.length >= 4 && brk0.filter(r => /^(ret|debt|out)$/.test(r.k)).every(r => /^0\.00/.test(r.v)) && !brk0.some(r => /^[+−-]\s?0\.00/.test(r.v)), brk0);
 await page.locator('#novaShiftPrint').click(); await sleep(1800); const Z0 = await daySec(); await shot('1-print-zero-day'); await closeRep();
-K(1, 'a really-zero day: the day section IS printed (' + Z0.length + ' rows); sales / returns / net / every method line = 0.00 with no sign; the float line = 100.00', Z0.length >= 15 && byLab(Z0, 'مبيعات بعد الخصم').amt === 0 && byLab(Z0, 'صافي المبيعات').amt === 0 && Z0.filter(r => r.k === 's').every(r => r.amt === 0) && byLab(Z0, 'رصيد أول الوردية').amt === 100 && signedZero(Z0).length === 0, { zeros: signedZero(Z0), rows: Z0.length });
+K(1, 'a really-zero day: the day section IS printed (' + Z0.length + ' rows); sales / returns / net / every method line = 0.00 with no sign; the float line = 100.00', Z0.length >= 15 && byLab(Z0, 'مبيعات بعد الخصم').amt === 0 && byLab(Z0, 'صافي المبيعات').amt === 0 && Z0.filter(r => r.k === 's').every(r => r.amt === 0) && byLab(Z0, 'رصيد افتتاح أول وردية').amt === 100 && signedZero(Z0).length === 0, { zeros: signedZero(Z0), rows: Z0.length });
 checkSums(1, 'zero day', Z0);
 
 /* ---- 1: the seeded day: cash 300, card 120, a cash invoice 100 with a 50 return, deposit 10, vault transfer 25, expense 7 ---- */
@@ -187,7 +187,7 @@ await clipCheck(2, 'open shift with the previous-closing card');
 /* ---- 1 again, same day, SECOND shift open: the open shift\'s interim print and the FIRST shift\'s reprint show the same day, line by line ---- */
 await addSale('P225C', 'S-000803', 40, 'cash'); await sleep(500); await page.locator('#novaShiftPrint').click(); await sleep(1800); const D4 = await daySec(); await shot('1-print-second-shift'); await closeRep();
 await histOpen(); await page.locator('#nxHistList [data-hid]').last().locator('[data-hp]').click(); await sleep(1700); const D5 = await daySec(); await closeRep(); await page.keyboard.press('Escape'); await sleep(500);
-K(1, 'a SECOND shift opened the same day: its interim print is NOT zeros — it carries the whole day (sales 560.00, 2 opening floats, the first shift\'s deposit / transfer / expense / return lines + its own deposit 5.00)', byLab(D4, 'مبيعات بعد الخصم').amt === 560 && D4.filter(r => r.dk === 'float').length === 2 && D4.some(r => r.dk === 'out' && r.amt === -7) && D4.some(r => r.dk === 'mvout' && r.amt === -25) && D4.filter(r => r.dk === 'mvin').length === 2 && D4.some(r => r.dk === 'ret' && r.amt === -50), { sales: byLab(D4, 'مبيعات بعد الخصم').amt, floats: D4.filter(r => r.dk === 'float').length });
+K(1, 'a SECOND shift opened the same day: its interim print is NOT zeros — it carries the whole day (sales 560.00, the first shift\'s float line only, the first shift\'s deposit / transfer / expense / return lines + its own deposit 5.00)', byLab(D4, 'مبيعات بعد الخصم').amt === 560 && D4.filter(r => r.dk === 'float0').length === 1 && D4.some(r => r.dk === 'out' && r.amt === -7) && D4.some(r => r.dk === 'mvout' && r.amt === -25) && D4.filter(r => r.dk === 'mvin').length === 2 && D4.some(r => r.dk === 'ret' && r.amt === -50), { sales: byLab(D4, 'مبيعات بعد الخصم').amt, floats: D4.filter(r => r.dk === 'float').length });
 K(1, 'same day, same data: the first shift\'s REPRINT and the second shift\'s interim print are identical line by line (' + D5.length + ' rows)', D4.length === D5.length && sig(D4) === sig(D5), { a: D4.length, b: D5.length });
 checkSums(1, 'second-shift interim', D4);
 

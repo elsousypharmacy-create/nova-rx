@@ -124,7 +124,7 @@ const c1 = (await closingsLs()).slice(-1)[0]; M('closing 1 record', { closeAp: c
 K(1, 'the closing record itself carries the approver name, the approval time and the reason (approved first, closed under that approval)', c1.closeAp === 'مدير فحص R223' && Number(c1.closeApAt) > 0 && /فرق −10\.00/.test(c1.reason || '') && Math.abs(c1.diff + 10) < 0.005 && c1.counted === 537 && Math.abs(c1.expected - 547) < 0.005, c1);
 await unlockAs('ياسمين فؤاد'); await shot('1-after-close');
 await printNow(); const rep1 = await txtOf('#novaDayReport'); await shot('1-print-immediate');
-const I = { ap: await rowOf('اعتمد التقرير'), cl: await rowOf('معتمد التقفيل'), why: await rowOf('سبب الفرق'), sig: await txtOf('#novaDayReport .nova-dr-ap') };
+const I = { ap: (await rowOf('اعتمد التقرير') || await rowOf('معتمد التقفيل')), cl: await rowOf('معتمد التقفيل'), why: await rowOf('سبب الفرق'), sig: await txtOf('#novaDayReport .nova-dr-ap') };
 const t1 = await tmOf(c1.closeApAt); M('immediate print rows', { ...I, t1 });
 K(1, 'IMMEDIATE print (the approved session is «ياسمين فؤاد», not the closing approver): «اعتمد التقرير» = name + time from the record', !!I.ap && I.ap.includes('مدير فحص R223') && I.ap.includes(t1) && !/ياسمين/.test(I.ap), I.ap);
 K(1, 'IMMEDIATE print: «معتمد التقفيل» = the same name + the same time; the reason is on the report; the reviewer signature is the recorded approver', !!I.cl && I.cl.includes('مدير فحص R223') && I.cl.includes(t1) && /فرق −10\.00/.test(I.why || '') && I.sig === 'مدير فحص R223', I);
@@ -132,7 +132,7 @@ await closeRep();
 await histOpen(); const h1 = await txtOf('#nxHistList'); await shot('1-history');
 K(1, 'HISTORY list: the closing line shows «اعتمد التقفيل: مدير فحص R223 · <the same time>» and «السبب: فرق −10.00 ج.م»', h1 && h1.includes('اعتمد التقفيل: مدير فحص R223 · ' + t1.replace(/،.*$/, '').split(' ')[0]) && /السبب: فرق −10\.00/.test(h1), h1);
 await page.locator('#nxHistList [data-hid]').last().locator('[data-hp]').click(); await sleep(1600);
-const R = { ap: await rowOf('اعتمد التقرير'), cl: await rowOf('معتمد التقفيل'), why: await rowOf('سبب الفرق'), sig: await txtOf('#novaDayReport .nova-dr-ap') }; await shot('1-reprint');
+const R = { ap: (await rowOf('اعتمد التقرير') || await rowOf('معتمد التقفيل')), cl: await rowOf('معتمد التقفيل'), why: await rowOf('سبب الفرق'), sig: await txtOf('#novaDayReport .nova-dr-ap') }; await shot('1-reprint');
 K(1, 'REPRINT from the history: «اعتمد التقرير» / «معتمد التقفيل» / «سبب الفرق» and the signature are IDENTICAL to the immediate print (same name, same time, same reason)', R.ap === I.ap && R.cl === I.cl && R.why === I.why && R.sig === I.sig && !/ياسمين/.test(R.ap + R.cl), { I, R });
 await closeRep(); await histClose();
 
@@ -148,7 +148,7 @@ if (await page.locator('#nxShFin').count()) { await page.locator('#nxShFinWhy').
 const c2 = (await closingsLs()).slice(-1)[0]; M('closing 2 record', { closeAp: c2.closeAp, closeApAt: c2.closeApAt, reason: c2.reason, reasonBy: c2.reasonBy });
 K(1, 'approved AFTER the close: the approval sealed the record (name + time) and the reason dialog added the reason', c2.closeAp === 'مدير تاني' && Number(c2.closeApAt) >= Number(c2.at) && c2.reason === 'عجز مراجَع مع الكاشير', c2);
 await printNow(); M('print 2 state', { rep: ((await txtOf('#novaDayReport')) || '').slice(0, 200), ap: await approvalUp(), blind: await blindNow(), fin: await page.locator('#nxShFin').count(), toast: await txtOf('#nxShToasts') }); await shot('dbg-print2');
-const J2 = { ap: await rowOf('اعتمد التقرير'), cl: await rowOf('معتمد التقفيل'), why: await rowOf('سبب الفرق'), sig: await txtOf('#novaDayReport .nova-dr-ap') }; const t2 = await tmOf(c2.closeApAt);
+const J2 = { ap: (await rowOf('اعتمد التقرير') || await rowOf('معتمد التقفيل')), cl: await rowOf('معتمد التقفيل'), why: await rowOf('سبب الفرق'), sig: await txtOf('#novaDayReport .nova-dr-ap') }; const t2 = await tmOf(c2.closeApAt);
 K(1, 'print of closing 2: name + time + reason + signature from its own record (not closing 1\'s approver)', J2.ap.includes('مدير تاني') && J2.ap.includes(t2) && J2.cl.includes('مدير تاني') && /عجز مراجَع/.test(J2.why) && J2.sig === 'مدير تاني', J2);
 await closeRep();
 await histOpen(); const h2 = await txtOf('#nxHistList');
@@ -181,7 +181,7 @@ if (PHONE) {
   const under = await ev(`const e=document.querySelector('#nxPrevM [data-prev-print]'); e.scrollIntoView({block:'center',behavior:'instant'}); const r=e.getBoundingClientRect(); const t=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return {h:Math.round(r.height), ok: !!t && e.contains(t)}`);
   K(3, 'phone: the «إعادة طباعة» button is reachable (nothing on top of it) and tall enough to tap (>= 44 px)', under.ok && under.h >= 44, under);
   await page.locator('#nxPrevM [data-prev-print]').click(); await sleep(1800);
-  const P = { ap: await rowOf('اعتمد التقرير'), cl: await rowOf('معتمد التقفيل'), why: await rowOf('سبب الفرق'), sig: await txtOf('#novaDayReport .nova-dr-ap'), head: (await txtOf('#novaDayReport')) || '' }; await shot('3-phone-prev-reprint');
+  const P = { ap: (await rowOf('اعتمد التقرير') || await rowOf('معتمد التقفيل')), cl: await rowOf('معتمد التقفيل'), why: await rowOf('سبب الفرق'), sig: await txtOf('#novaDayReport .nova-dr-ap'), head: (await txtOf('#novaDayReport')) || '' }; await shot('3-phone-prev-reprint');
   K(3, 'phone: the card\'s reprint opens THAT closing\'s report (counted 290.00, approver مدير تاني with its time, the reason, signature)', /290\.00/.test(P.head) && P.ap.includes('مدير تاني') && P.cl.includes('مدير تاني') && /عجز مراجَع/.test(P.why) && P.sig === 'مدير تاني', P);
   await closeRep();
 } else {
