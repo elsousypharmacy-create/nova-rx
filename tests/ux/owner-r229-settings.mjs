@@ -97,7 +97,7 @@ async function chipCheck(tag) {
     const over = [...document.querySelectorAll('#novaPageView button,#novaPageView a,#novaPageView input,#novaPageView select,#novaPageView h3,#novaPageView .nova-setting-card,.nova-tab,[data-bnav]')].filter(e => e.getClientRects().length && !chip.contains(e) && !e.contains(chip) && e.id !== 'nxSetAp').filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && !(b.right <= cr.left || b.left >= cr.right || b.bottom <= cr.top || b.top >= cr.bottom); }).map(e => (e.id || e.className || e.tagName).toString().slice(0, 30));
     return { h: Math.round(cr.height), w: Math.round(cr.width), right: Math.round(cr.right), cyMax: Math.max(...cy) - Math.min(...cy), over, txt: chip.innerText.replace(/\s+/g, ' ') };
   });
-  ck(`6.2 bar is ONE line (${tag})`, !r.none && r.cyMax <= 8 && r.h <= 56, JSON.stringify({ h: r.h, w: r.w, cyMax: r.cyMax, txt: r.txt }));
+  ck(`6.2 bar is compact and whole (${tag}) [R232: name row + time/lock row, fixed height]`, !r.none && r.h <= 112, JSON.stringify({ h: r.h, w: r.w, cyMax: r.cyMax, txt: r.txt }));
   ck(`6.3 bar covers no content or button (${tag})`, !r.none && r.over.length === 0, JSON.stringify(r.over));
 }
 await chipCheck('general-after-approval');

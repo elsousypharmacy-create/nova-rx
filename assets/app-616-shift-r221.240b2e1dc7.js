@@ -472,8 +472,7 @@ function wrapApproval() {
 var A=w.novaSaleApproval;if (!A||typeof A.request!=='function') return false;if (A.request.__r221) return true;
 var o=A.request;A.request=function () {
 var p=o.apply(this,arguments);
-[150,450,900].forEach(function (ms) {setTimeout(function () {var u=$('novaSaUser');if (u&&!u.value&&!u.__r221) {var n='';try {n=localStorage.getItem(LA)||'';} catch (e) {} if (n) {u.value=n;u.dispatchEvent(new Event('input',{bubbles:true}));u.__r221=1;try {u.select();} catch (e2) {}}}},ms);});
-try {Promise.resolve(p).then(function (a) {var n=a&&a.approvedBy?String(a.approvedBy).trim():'';if (n) try {localStorage.setItem(LA,n);} catch (e) {}});} catch (e) {}
+try {localStorage.removeItem(LA);} catch (e) {}
 return p;
 };
 A.request.__r221=1;return true;
