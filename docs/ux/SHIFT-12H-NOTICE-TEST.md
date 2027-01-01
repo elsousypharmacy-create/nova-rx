@@ -1,29 +1,40 @@
-# Shift open > 12 h notice — reproducible seeded test (no production back door)
+# Shift open > 12 h notice — verify it with the mouse (preview-only parameter)
 
 The notice («الوردية مفتوحة من N ساعة و M دقيقة — الكاشير: X» + a «سلّم / اقفل الوردية دلوقتي» button ≥ 44 px) shows on the shift screen once the open shift is older than 12 hours.
-There is **no seed link and no production switch**: the test changes only the browser's own `localStorage` on the machine it is run on. Nothing is written to the preview server.
 
-## Automatic (harness) — `tests/ux/owner-r227-shift.mjs` (item 5), widths 1920 / 1366 / 390
+## The preview parameter (R228) — no console, no hand-edited storage
 
-`seedAge(ms)` in the test does exactly the steps below; the test runs two cases: 11 h 59 min → no notice, 12 h 01 min → notice with the cashier's name and the open duration, button height ≥ 44 px.
+Works **only** on the preview host (`nova-rx-fb1218.*`) and on localhost / 127.0.0.1. On any other host (the real pharmacy link) the parameter does nothing at all, and without the parameter the code never runs.
 
-## By hand (for the reviewer) — on the preview link, in a PRIVATE window
+| Link | What happens |
+|---|---|
+| `<preview>/?demo-old-shift=1` | The open shift becomes 13 h 01 min old (a demo shift «معاينة» / «كاشير المعاينة» is opened when none is open). The page reloads once **without** the parameter and lands on the shift screen (`#shift`) with the notice. |
+| `<preview>/?demo-old-shift=0` | Puts back **exactly** what the browser held before the first `=1` (the two shift keys, byte for byte) and removes the backup. |
+| `<preview>/` (no parameter) | Nothing changes, no backup key exists. |
 
-A private/incognito window starts with empty storage and throws everything away when it is closed, so the preview is left clean.
+Steps, word for word (the reviewer, with the mouse):
 
-1. Open the preview link in a private window → the shift tab → «افتح وردية جديدة» with any cashier name and an opening float (approve the custody step with any manager name).
-2. Open the browser console (F12) on that page and run — **case B (12 h 01 min, notice expected)**:
+1. Open `https://nova-rx-fb1218.elsousypharmacy.workers.dev/?demo-old-shift=1` (a private window keeps the preview clean; a normal window is also fine because step 4 restores it).
+2. The address becomes `…/#shift` (the parameter is gone). On the shift screen the notice reads «الوردية مفتوحة من 13 ساعة و1 دقيقة — الكاشير: <name>. سلّم / اقفل الوردية دلوقتي» with a button ≥ 44 px high.
+3. Press the button once to see what it does, or just look at it.
+4. Open `…/?demo-old-shift=0` → the shift is exactly what it was before step 1 and the notice is gone.
+
+Where it lives: `app/616-shift-r221.js` (one IIFE near the top). It writes only `nova-rx-shift-v1` and (when a closing is newer than the seeded open time) `nova-rx-shift-closings-v1` in the browser's own `localStorage`, and keeps the previous values once under `nova-rx-demo-old-shift-bak`. Nothing is written to the server.
+
+## Automatic — `tests/ux/owner-r228-shift.mjs` (item 7) at 1920 / 1366 / 390
+
+`=1` → lands on the shift screen, age 13 h 01 min, notice with the name and a ≥ 44 px button; `=0` → the two keys are identical to the snapshot taken before; a plain visit leaves the keys untouched and no backup key exists. `tests/ux/owner-r224-shift.mjs` (item 2) also proves that on another host the parameter does nothing.
+
+## The two-boundary proof by hand (R227 method, still valid)
+
+In a private window, open a shift and run in the console:
 
 ```js
 ['nova-rx-shift-closings-v1','nova-rx-shift-opens-v1','nova-rx-shift-undo-v1','nova-rx-shift-countlock-v1'].forEach(k => localStorage.removeItem(k));
 const s = JSON.parse(localStorage.getItem('nova-rx-shift-v1'));
-s.openedAt = Date.now() - (12 * 36e5 + 60000);
+s.openedAt = Date.now() - (12 * 36e5 + 60000);   // 11 * 36e5 + 59 * 60000 for the 11 h 59 min case (no notice)
 localStorage.setItem('nova-rx-shift-v1', JSON.stringify(s));
 location.reload();
 ```
 
-3. Go to the shift tab: the notice reads «الوردية مفتوحة من 12 ساعة و1 دقيقة — الكاشير: <cashier>» with the «سلّم / اقفل الوردية دلوقتي» button.
-4. **Case A (11 h 59 min, no notice):** run the same snippet with `(11 * 36e5 + 59 * 60000)` instead of `(12 * 36e5 + 60000)` → no notice.
-5. Close the private window: the state is gone.
-
-Why the four closing/open keys are removed: the app treats a shift that was opened *before* the last closing as already closed, so an old closing record would hide the seeded shift.
+`tests/ux/owner-r227-shift.mjs` (item 5) runs both boundaries (11 h 59 min → no notice, 12 h 01 min → notice).

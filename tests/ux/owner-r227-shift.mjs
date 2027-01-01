@@ -179,7 +179,7 @@ const pb1 = await printBtn(); const apB1 = await approvalUp();
 await clickPrint(); const apA1 = await approvalUp(); const mN1 = await page.locator('#novaDayReportModal').count(); const P1 = await repInfo(); const PD1 = await daySecR(); await shot('1a-first-print'); await closeRep();
 K(1, 'A — approval active → close → ONE press, straight away (no waiting for the toast): the button is enabled, no approval dialog, the preview is open', !!pb1 && !pb1.dis && !apB1 && !apA1 && mN1 === 1 && !!P1 && P1.rows.length > 10, { pb1, apB1, apA1, mN1 });
 const hm1 = hhmm(c1.at);
-K(2, 'first print of the closing: NO «أعيدت طباعته» line at all', !!P1 && !P1.rows.some(r => /أعيدت طباعته|طُبع/.test(r.l)), P1 && P1.rows.filter(r => /طباعته|طُبع/.test(r.l)));
+K(2, 'first print of the closing: NO «أعيدت طباعته» line (R228: the first print carries its own «طُبع» row instead)', !!P1 && !P1.rows.some(r => /أعيدت طباعته/.test(r.l)) && P1.rows.filter(r => /^طُبع$/.test(r.l)).length === 1, P1 && P1.rows.filter(r => /طباعته|طُبع/.test(r.l)));
 K(2, 'first print: the day section title is «تقرير اليوم — DD/MM/YYYY (لحد وقت التقفيل ' + hm1 + ')» and the description says the closing time, not «دلوقتي»', !!P1 && PD1[0] && new RegExp('^تقرير اليوم — \\d\\d/\\d\\d/\\d{4} \\(لحد وقت التقفيل ' + hm1 + '\\)$').test(PD1[0].lab) && /اتقفلت الساعة/.test(P1.p || '') && !/دلوقتي/.test(P1.txt), { t: PD1[0] && PD1[0].lab, p: P1 && P1.p });
 /* second print from the main road */
 await clickPrint(); const P2 = await repInfo(); const PD2 = await daySecR(); await shot('1a-second-print'); await closeRep();
@@ -189,7 +189,7 @@ K(2, 'second print (main road): exactly ONE «أعيدت طباعته» line, sa
 await ev(`const c=JSON.parse(localStorage.getItem('nova-rx-shift-closings-v1')); localStorage.setItem('nova-rx-shift-pg-v1', JSON.stringify({id:c[c.length-1].id, until: Date.now()-1000})); return 1`);
 await sleep(600);
 const pbC = await printBtn(); await clickPrint(); const apC = await approvalUp(), msgC = await apMsg(), toC = await toastTxt(); const mC = await page.locator('#novaDayReportModal').count(); await shot('1c-expired-grant');
-K(1, 'C — after the 10-minute grant: the button is enabled and ONE press raises the approval request with the reason (toast «الطباعة محتاجة اعتماد…»), no preview behind it', !!pbC && !pbC.dis && apC && mC === 0 && /اعتماد/.test(msgC) && /الطباعة محتاجة اعتماد/.test(toC), { pbC, apC, mC, msgC, toC });
+K(1, 'C — after the 10-minute grant: the button is enabled and ONE press raises the approval request with the reason (R228 3: the approval dialog ALONE — no toast beside it), no preview behind it', !!pbC && !pbC.dis && apC && mC === 0 && /اعتماد/.test(msgC) && !/الطباعة محتاجة اعتماد/.test(toC), { pbC, apC, mC, msgC, toC });
 await dismissAp();
 /* history: first and second reprint */
 await unlockAs('هاني فتحي'); await histOpen();
@@ -233,12 +233,13 @@ await page.locator('#novaShiftDo').click(); await sleep(800);
 if (await page.locator('#nxShConfirm [data-ok]').count()) await page.locator('#nxShConfirm [data-ok]').click(); await sleep(1500);
 const pbB = await printBtn(); await clickPrint().catch(() => {});
 const apB = await approvalUp(), msgB = await apMsg(), toB = await toastTxt();
-K(1, 'B — closed with NO approval: the button is ENABLED (looks not-ready, never dead); ONE press raises the approval request and says why (toast «الطباعة محتاجة اعتماد…» + the dialog)', !!pbB && !pbB.dis && apB && /اعتماد/.test(msgB) && /الطباعة محتاجة اعتماد/.test(toB), { pbB, apB, msgB, toB });
+K(1, 'B — closed with NO approval: the button is ENABLED (looks not-ready, never dead); ONE press raises the approval request and says why (R228 3: the dialog ALONE, no toast)', !!pbB && !pbB.dis && apB && /اعتماد/.test(msgB) && !/الطباعة محتاجة اعتماد/.test(toB), { pbB, apB, msgB, toB });
 if (apB) { await approve('هاني فتحي', null); await sleep(2500); }
 const mB = await page.locator('#novaDayReportModal').count(), finB = await page.locator('#nxShFin').count();
 K(1, 'B — after the approval the press is answered: the preview opens, or the reason window asks for the reason first (never silence)', mB === 1 || finB === 1, { mB, finB });
 if (finB) await closeAny().catch(() => {});
 await closeRep().catch(() => {});
+await sleep(1500); if (await page.locator('#nxShFin').count()) await closeAny().catch(() => {}); /* R228: after the preview closes the reason window may ask (blind close) */
 await openNew('سلمى خالد', 50); await sleep(600); await tapNav('shift'); await sleep(900);
 
 /* ---------- item 5: the >12 h notice, harness-seeded ---------- */

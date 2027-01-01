@@ -178,7 +178,7 @@ K(2, 'and it recorded nothing', (await expCount()) === before.exp && (await cash
 await lockApproval();
 await tapNav('shift'); await sleep(1100);
 const D2 = await shiftTexts();
-K(1, 'coming back to the closed-shift card (approval session ended, still before the card approval) the wording is the same neutral line and still no difference word', NEUTRAL.test(D2.card + ' ' + D2.page) && !SECRET.test(D2.card.replace(FIXED, '').replace(/اعتماد/g, '')), D2.card.slice(0, 300));
+K(1, 'coming back to the closed-shift card (approval session ended, still before the card approval) the wording is the same neutral line (R228: or, when the closing was APPROVED, «معتمدة — الطباعة …» with the approver) and still no difference word', (NEUTRAL.test(D2.card + ' ' + D2.page) || /معتمدة — الطباعة (مفتوحة|مقفولة)/.test(D2.card)) && !SECRET.test(D2.card.replace(FIXED, '').replace(/اعتماد/g, '')), D2.card.slice(0, 300));
 await page.locator('#nxShSumAp').click(); await sleep(700); await approve('هاني فتحي', null); await sleep(1800);
 const afterAp = await ev(`return { fin: !!document.getElementById('nxShFin'), card: (document.getElementById('novaShiftSummary')||{innerText:''}).innerText.replace(/\\s+/g,' ') }`);
 K(1, 'after the owner approves, the reason request appears (the owner sees the difference and must explain it)', afterAp.fin, afterAp.card.slice(0, 300));

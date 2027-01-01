@@ -199,25 +199,25 @@ K(4, 'width ' + W + ': the previous-closing card, the moves list and the other b
 await clipCheck(4, 'open shift with the previous-closing card (nothing clipped)');
 
 /* ---- 2: the >12 h notice, checkable with the MOUSE through the preview seed link ---- */
-await page.goto(BASE + 'index.html?nxseed=open13h'); await sleep(3500);
+await page.goto(BASE + 'index.html?demo-old-shift=1'); await sleep(3500);
 const u1 = page.url(); const s1 = await lsj('nova-rx-shift-v1'); const age1 = Date.now() - Number(s1.openedAt);
 await ev(`const e=document.querySelector('[data-age]'); if(e) e.scrollIntoView({block:'center',behavior:'instant'}); return 1`); await sleep(500);
 const calm = await txtOf('[data-age]'), sn = await seen('[data-age]'); await shot('2-seed-13h');
-K(2, 'preview link «?nxseed=open13h»: the page lands on the shift screen (the parameter is gone from the address), the open shift is 13 h 01 min old', /#shift$/.test(u1) && !/nxseed/.test(u1) && age1 > 13 * 36e5 && age1 < 13.2 * 36e5, { u1, age1 });
+K(2, 'preview link «?demo-old-shift=1»: the page lands on the shift screen (the parameter is gone from the address), the open shift is 13 h 01 min old', /#shift$/.test(u1) && !/demo-old-shift/.test(u1) && age1 > 13 * 36e5 && age1 < 13.2 * 36e5, { u1, age1 });
 K(2, 'and the calm notice «الوردية مفتوحة من 13 ساعة.» is on the screen, visible, with no money in it', /الوردية مفتوحة من 13 ساعة/.test(calm || '') && sn.ok && !/\d+\.\d{2}/.test(calm || ''), { calm, sn });
-await page.goto(BASE + 'index.html?nxseed=openNow'); await sleep(3500); await tapNav('shift'); await sleep(900);
-K(2, 'preview link «?nxseed=openNow» puts the shift back to now: the notice is gone', (await page.locator('[data-age]').count()) === 0 && (Date.now() - Number((await lsj('nova-rx-shift-v1')).openedAt)) < 60000);
+await page.goto(BASE + 'index.html?demo-old-shift=0'); await sleep(3500); await tapNav('shift'); await sleep(900);
+K(2, 'preview link «?demo-old-shift=0» puts back what the browser held before (R228): the notice is gone', (await page.locator('[data-age]').count()) === 0);
 await ev(`localStorage.removeItem('nova-rx-shift-v1'); return 1`);
-await page.goto(BASE + 'index.html?nxseed=open13h'); await sleep(3500);
+await page.goto(BASE + 'index.html?demo-old-shift=1'); await sleep(3500);
 const s2 = await lsj('nova-rx-shift-v1'); await ev(`const e=document.querySelector('[data-age]'); if(e) e.scrollIntoView({block:'center',behavior:'instant'}); return 1`); await sleep(400);
 K(2, 'with NO shift open the seed link opens one (13 h old) and the notice shows', !!s2 && Number(s2.openedAt) > 0 && Date.now() - Number(s2.openedAt) > 13 * 36e5 && /13 ساعة/.test((await txtOf('[data-age]')) || ''), s2);
-await page.goto(BASE + 'index.html?nxseed=openNow'); await sleep(3000);
+await page.goto(BASE + 'index.html?demo-old-shift=0'); await sleep(3000);
 /* the seed does nothing on any other host (the real pharmacy link) */
 const b2 = await pw.chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox', '--host-resolver-rules=MAP realpharm.example 127.0.0.1'] });
 const c2x = await b2.newContext({ viewport: { width: W, height: H }, locale: 'ar-EG', serviceWorkers: 'block' }); const p2 = await c2x.newPage();
-await p2.goto('http://realpharm.example:8767/index.html?nxseed=open13h'); await p2.waitForTimeout(3500);
+await p2.goto('http://realpharm.example:8767/index.html?demo-old-shift=1'); await p2.waitForTimeout(3500);
 const other = await p2.evaluate(() => ({ url: location.href, shift: localStorage.getItem('nova-rx-shift-v1') })); await b2.close();
-K(2, 'on any other host the seed link does NOTHING (address unchanged, no shift written) — the real pharmacy link cannot be seeded', /nxseed=open13h/.test(other.url) && !/openedAt/.test(other.shift || ''), other);
+K(2, 'on any other host the seed link does NOTHING (address unchanged, no shift written) — the real pharmacy link cannot be seeded', /demo-old-shift=1/.test(other.url) && !/openedAt/.test(other.shift || ''), other);
 console.log(errors.length ? 'PAGE ERRORS ' + JSON.stringify(errors.slice(0, 5)) : 'no page errors');
 console.log(fails ? `FAILS ${fails} (passes ${passes})` : `ALL PASS ${passes}`);
 await browser.close();

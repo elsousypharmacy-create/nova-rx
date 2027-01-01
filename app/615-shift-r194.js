@@ -101,6 +101,7 @@
     if (rr && rr.width >= 200 && rr.left >= cr.right - 2) { /* R204 3: the toast lives in the rail column, at the BOTTOM of the screen: under every rail button and every panel, beside (never over) the card, the footer chip and the buttons */
       c0.classList.add('nx-col'); width = Math.min(Math.round(rr.width) - 16, 340); left = Math.round(rr.left) + 8; top = vh - 14 - h;
       var rb0 = 0; [].forEach.call(d.querySelectorAll('#novaPageView button,#novaPageView .nx-item'), function (b0) { if (b0.closest('#nxShToasts') || !b0.getClientRects().length) return; var r0 = b0.getBoundingClientRect(); if (r0.width > 2 && r0.left >= rr.left - 4 && r0.top < vh && r0.bottom > rb0) rb0 = r0.bottom; }); if (rb0 + 8 > top) top = Math.min(Math.round(rb0 + 8), vh - 6 - h); /* R227 6: under the lowest visible rail button, never over it */
+      if (rb0 && rb0 + 8 + h > vh - 6) { var fe = $('nxEnd'), ft = fe && fe.getClientRects().length ? fe.getBoundingClientRect().top : vh, ty = Math.round(cr.bottom + 10); if (ty + h <= Math.min(vh, ft) - 12) { c0.classList.remove('nx-col'); left = Math.round(cr.left + 25); width = Math.min(440, Math.round(cr.width) - 50); top = ty; } } /* R228 3: the rail column is full down to the foot bar (nothing free under its last button) — the toast goes in the free space UNDER the card instead, over no button */
       var pn = q('#nxShRpF,#nxShRpN,#nxShExp'), pr0 = null; if (pn) { var pr = pn.getBoundingClientRect(); pr0 = pr; if (pr.bottom + 8 > top) top = Math.min(pr.bottom + 8, vh - 6 - h); }
       var chp = $('nxScopeChip'), cpr = chp && chp.getClientRects().length ? chp.getBoundingClientRect() : null; if (cpr && cpr.width > 2 && cpr.right > left - 14 && cpr.bottom > top - 6 && cpr.top < top + h + 6) top = Math.max(60, cpr.top - 12 - h); /* R205 7: never over the footer bar, whatever its width */
       var eb = $('nxEnd'), er = eb && eb.getClientRects().length ? eb.getBoundingClientRect() : null; /* R207 4: the toast never touches the foot bar's box either: it keeps 12px off its end (narrower if need be) and, if there is no room beside it, goes above it */
@@ -242,8 +243,8 @@
   /* R201 6: (R194 kept them in the rail column, ~800px from the close button) now they sit right under the close button — placeToast() */
   c(TS, 'left:auto;right:auto;width:max-content');
   c(TS + ' .nx-sht', 'flex-wrap:nowrap;gap:12px');
-  c(TS + '.nx-col .nx-sht,' + TS.replace(' #nxShToasts', ' #nxShToasts.nx-col') + ' .nx-sht', 'flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;font-size:17px;line-height:1.5');
-  c(TS.replace(' #nxShToasts', ' #nxShToasts.nx-col') + ' .nx-sht button', 'width:100%;min-height:52px!important;height:52px!important;font-size:17px');
+  c(TS + '.nx-col .nx-sht,' + TS.replace(' #nxShToasts', ' #nxShToasts.nx-col') + ' .nx-sht', 'flex-direction:column;align-items:stretch;gap:6px;padding:8px 12px;font-size:15px;line-height:1.4'); /* R228 3: a toast is smaller and shorter (nothing below it is covered) */
+  c(TS.replace(' #nxShToasts', ' #nxShToasts.nx-col') + ' .nx-sht button', 'width:100%;min-height:44px!important;height:44px!important;font-size:15px');
   c(TS.replace(' #nxShToasts', ' #nxShToasts.nx-col'), 'width:auto');
   c(TS + ',' + TS + ' .nx-sht', 'pointer-events:none'); c(TS + ' .nx-sht button,' + TS + ' .nx-sht a', 'pointer-events:auto'); /* R227 6: a toast never swallows a press meant for the button under it — only its own «تراجع» button takes presses */
   c(P + Y + ' #nxShOpenNewS', 'min-height:52px!important;font-size:17px!important;font-weight:800!important');
@@ -259,7 +260,7 @@
   c('#nxShToasts .nx-sht', 'pointer-events:auto;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;background:#101828;color:#fff;border-radius:12px;padding:4px 12px;font-size:15px;line-height:1.35;box-shadow:0 10px 18px -8px rgba(16,24,40,.38)'); /* R208 1: the shadow never reaches the foot bar's edge */ 
   c('#nxShToasts .nx-sht.err', 'background:#912018');
   c('#nxShToasts .nx-sht .nx-cd', 'font-size:13.5px;font-weight:600;opacity:.85;white-space:nowrap;display:inline-block;min-width:3.6em');
-  c('#nxShToasts .nx-sht button', 'min-height:52px;min-width:150px;padding:0 20px;border-radius:10px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap');
+  c('#nxShToasts .nx-sht button', 'min-height:44px;min-width:110px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap');
   /* confirm + open dialogs */
   c('.nx-shd-ov', 'position:fixed;inset:0;z-index:99995;background:rgba(16,24,40,.46);display:flex;align-items:center;justify-content:center;padding:16px');
   c('.nx-shc-ov', 'align-items:flex-start;padding-top:max(10px,calc((100vh - 700px)/2))'); /* R202 2: the confirm hangs from a FIXED top: whatever changes inside it, nothing above the buttons can move them */
@@ -351,7 +352,7 @@
   c('#nxFixDlg' + Y + ' button,#novaDayReportModal' + Y + ' button', 'min-height:44px!important');
   c('#nxFixDlg' + Y + ' .nova-dlg-x,#novaDayReportModal' + Y + ' .nova-dlg-x', 'width:44px!important;height:44px!important;min-width:44px!important');
   c('.nx-shd' + Y + ' button,.nx-shd' + Y + ' .chip', 'min-height:44px!important');
-  c('#nxShToasts' + Y + ' button', 'min-height:52px!important;height:52px!important;min-width:150px');
+  c('#nxShToasts' + Y + ' button', 'min-height:44px!important;height:44px!important;min-width:110px');
   /* R198 5: «صفّر» looks ready while there is a count; with no count it is really disabled and looks it */
   c(B + ' #nxShQuick .nx-qc.z', 'border-style:solid!important;border-color:#fda29b!important;background:#fef3f2!important;color:#b42318!important;font-weight:800!important');
   c(B + ' #nxShQuick .nx-qc.z:disabled', 'border-style:dashed!important;border-color:#d0d5dd!important;background:#f2f4f7!important;color:#98a2b3!important;cursor:default');
@@ -379,7 +380,7 @@
   c(B + ' label[for=novaShiftNote].nx-req', 'color:#b42318;font-weight:800');
   /* R199 4: × of the approval dialog */
   c('#novaSaleApproval' + Y + ' form', 'position:relative');
-  c('#novaSaleApproval' + Y + Y + ' #novaSaT', 'padding-left:52px!important;box-sizing:border-box');
+  c('#novaSaleApproval' + Y + Y + ' #novaSaT', 'padding-left:52px!important;box-sizing:border-box;min-height:52px;display:flex;align-items:center'); /* R228 6: the × (52 px, top corner) never sits on the message's first lines (the amount / reason of an expense approval) — the message starts below it */
   c('#novaSaleApproval' + Y + Y + ' .nx-sax', 'position:absolute!important;top:6px;left:6px!important;right:auto!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#475467!important;font-size:32px!important;line-height:1!important;cursor:pointer;z-index:3');
   c('#novaSaleApproval' + Y + Y + ' .nx-sax:hover', 'background:#eef1f4!important;color:#101828!important');
   /* R199 5: the lock button: the whole phrase, 48px, FIRST (reading start) in the bar */
@@ -667,7 +668,7 @@
     bypass = true; try { btn.click(); } finally { bypass = false; }
     var cl = closings(); if (cl.length <= before) { shownMode = ''; syncMode(true); return; }
     var rec = cl[cl.length - 1]; seen[rec.id] = 1;
-    if (brk0) rec.brk = brk0; rec.note = note; rec.closeAp = ap0; if (rec.closeAp) rec.closeApAt = Number(rec.at) || Date.now(); if (rec.closeAp || unl0) S(PGK, { id: rec.id, until: Date.now() + 10 * 60000 }); if (why0) rec.reason = why0; else delete rec.reason; closeFacts(rec, String(Number(snap.openedAt) || 0)); if (blind() && !why0 && Math.round(Math.abs(Number(rec.diff) || 0) * 100) > 0) rec.needsReason = true; /* R213 5: a BLIND close with a difference is not complete until the difference is shown and a reason is written */ S(CL, cl); /* R204 1: the record keeps the note in `note` and the reason in its own `reason` */
+    if (brk0) rec.brk = brk0; rec.note = note; rec.closeAp = ap0; if (rec.closeAp) rec.closeApAt = Number(rec.at) || Date.now(); if (rec.closeAp || unl0) S(PGK, { id: rec.id, until: Date.now() + 10 * 60000 }); if (why0) rec.reason = why0; else delete rec.reason; closeFacts(rec, String(Number(snap.openedAt) || 0)); if (!unl0 && !why0 && Math.round(Math.abs(Number(rec.diff) || 0) * 100) > 0) rec.needsReason = true; /* R228 1: only a close that was BLIND at the moment of closing waits for a reason — the old test read blind() AFTER the close (the approval had just ended), so a close under approval with a small difference was marked incomplete and its print was gated */ /* R213 5: a BLIND close with a difference is not complete until the difference is shown and a reason is written */ S(CL, cl); /* R204 1: the record keeps the note in `note` and the reason in its own `reason` */
     try { localStorage.removeItem(TXK); } catch (e) {} shownMode = '';
     S(UNDO, { id: rec.id, snap: snap, at: Date.now(), note: note, reason: why0, ap: apSnap }); if (why0) { var rs = J(RSN, {}) || {}; rs[rec.id] = why0; var ks = Object.keys(rs); if (ks.length > 60) delete rs[ks[0]]; S(RSN, rs); }
     try { /* R208 2: every closing leaves ONE entry in the activity log: cashier, counted, expected, difference, the reason and the note apart (found by the reason's words and by «تقفيل») */
@@ -702,13 +703,13 @@
     var old = $('nxShDone'); if (old) old.remove();
     var dn = d.createElement('div'); dn.id = 'nxShDone'; dn.setAttribute('data-bl', bl ? '1' : '0'); dn.setAttribute('data-pf', !bl && rec.needsReason && !rec.reason ? '1' : '0'); if (!bl) { var oldn = q('.nx-sm-note', box); if (oldn) oldn.remove(); }
     if (!bl) markApr(rec); /* R220 4: a closing drawn with its details is a closing an approval already unlocked */
-    var row = function (a, b, cls) { return '<div class="r' + (cls || '') + '"><span>' + a + '</span><b>' + b + '</b></div>'; };
-    var df = Number(rec.diff) || 0, cur = ' ' + T('ج.م', 'EGP');
+    var row = function (a, b, cls) { return '<div class="r' + (cls || '') + '"><span>' + a + '</span> <b>' + b + '</b></div>'; }; /* R228 6: a real space between the label and its value (copy / search / textContent read «المعدود 117.90», not «المعدود117.90») — a flex row shows no difference */
+    var df = Number(rec.diff) || 0, cur = ' ' + T('ج.م', 'EGP'), ca = bl && rec.closeAp ? String(rec.closeAp) : '', gk = ca && pgOk(); /* R228 2: a blind card of an APPROVED closing says so (name + time, the saved reason while the 10-minute grant lasts) — never «waiting» as if the approval were lost */
     dn.innerHTML = row(T('الكاشير', 'Cashier'), '<i data-w></i>') + (at ? row(T('اتفتحت', 'Opened'), full(at)) : '') + row(T('اتقفلت', 'Closed'), full(rec.at)) + (at ? row(T('المدة', 'Length'), dur(rec.at - at)) : '')
       + row(T('المعدود', 'Counted'), m2(rec.counted) + cur)
-      + (bl ? row(T('التفاصيل', 'Details'), T('مستنية اعتماد صاحب / مدير', 'waiting for an owner / manager approval')) : row(T('المتوقع', 'Expected'), m2(rec.expected) + cur) + row(T('الفرق', 'Difference'), (df > 0 ? '+' : df < 0 ? '−' : '') + m2(Math.abs(df)) + cur, df > 0 ? ' over' : df < 0 ? ' short' : ''));
-    q('[data-w]', dn).textContent = rec.cashier || (snap && snap.cashier) || '—';
-    var why1 = bl ? '' : String(why0 || '').trim() || reasonOf(rec.id), nt1 = bl ? '' : String(note0 == null ? (rec.note || '') : note0).trim(); /* R214 5: while blind the reason / note of this closing stay hidden until an approval */ if (why1) { dn.insertAdjacentHTML('beforeend', row(T('السبب', 'Reason'), '<i data-why></i>', ' why')); q('[data-why]', dn).textContent = why1; } if (nt1) { dn.insertAdjacentHTML('beforeend', row(T('ملاحظة', 'Note'), '<i data-nt></i>', ' why')); q('[data-nt]', dn).textContent = nt1; }
+      + (bl ? row(T('التفاصيل', 'Details'), ca ? T('معتمدة — الطباعة ' + (gk ? 'مفتوحة لحد ' + hm(Number((J(PGK, null) || {}).until)) : 'مقفولة لحد اعتماد صاحب / مدير'), 'Approved — printing ' + (gk ? 'open' : 'locked until an owner / manager approves')) : T('مستنية اعتماد صاحب / مدير', 'waiting for an owner / manager approval')) + (ca ? row(T('معتمد التقفيل', 'Closing approved by'), '<i data-ca></i>') : '') : row(T('المتوقع', 'Expected'), m2(rec.expected) + cur) + row(T('الفرق', 'Difference'), (df > 0 ? '+' : df < 0 ? '−' : '') + m2(Math.abs(df)) + cur, df > 0 ? ' over' : df < 0 ? ' short' : ''));
+    q('[data-w]', dn).textContent = rec.cashier || (snap && snap.cashier) || '—'; if (ca) q('[data-ca]', dn).textContent = ca + ' · ' + full(Number(rec.closeApAt) || Number(rec.at));
+    var why1 = bl ? (gk ? reasonOf(rec.id) : '') : String(why0 || '').trim() || reasonOf(rec.id), nt1 = bl ? '' : String(note0 == null ? (rec.note || '') : note0).trim(); /* R214 5: while blind the reason / note of this closing stay hidden until an approval */ if (why1) { dn.insertAdjacentHTML('beforeend', row(T('السبب', 'Reason'), '<i data-why></i>', ' why')); q('[data-why]', dn).textContent = why1; } if (nt1) { dn.insertAdjacentHTML('beforeend', row(T('ملاحظة', 'Note'), '<i data-nt></i>', ' why')); q('[data-nt]', dn).textContent = nt1; }
     if (!bl) { /* R213 2/3/1/6: every approved exception of the shift is a line of the summary (amount / names / reason / approver / time) */
       var xl = function (lbl, txt, val) { dn.insertAdjacentHTML('beforeend', row(lbl, '<i data-xl></i>', ' why')); var e1 = dn.querySelectorAll('[data-xl]'), e2 = e1[e1.length - 1]; e2.removeAttribute('data-xl'); e2.textContent = txt + (val ? ' · ' + val : ''); };
       var sid1 = String(Number((o && o.openedAt) || (snap && snap.openedAt)) || 0), tmx = function (ms) { return when(ms); };
@@ -717,8 +718,8 @@
       (rec.recounts || (J(RCK, []) || []).filter(function (x) { return x && String(x.sid) === sid1; })).forEach(function (x) { xl(T('إعادة عدّ', 'Recount'), m2(x.old) + ' ← ' + (x.neu != null ? m2(x.neu) : '—') + ' — ' + x.reason + ' — ' + T('اعتمد ', 'by ') + x.by + ' — ' + tmx(x.at)); });
       (J(FIXK, []) || []).filter(function (x) { return x && Number(x.at) >= (Number(at) || 0) && Number(x.at) <= Number(rec.at); }).forEach(function (x) { xl(T('تصحيح رصيد البداية', 'Opening float fix'), m2(x.from) + ' ← ' + m2(x.to) + ' — ' + (x.reason || '') + ' — ' + T('اعتمد ', 'by ') + (x.by || '') + ' — ' + tmx(x.at)); });
     }
-    if (bl) dn.insertAdjacentHTML('beforeend', '<div class="r why" data-pendap><span>' + T('التقفيل مستني اعتماد صاحب / مدير', 'The closing is waiting for an owner / manager approval') + '</span><b></b></div>'); /* R219 1: while blind EVERY closing says the same neutral line — nothing tells whether there is a difference; the reason request comes only after the owner approves */
-    else if (rec.needsReason && !rec.reason) dn.insertAdjacentHTML('beforeend', '<div class="r why pend" role="alert" data-pend><span>' + T('التقفيل ناقص: سبب الفرق مطلوب', 'Closing incomplete: the reason is required') + '</span><b>' + ('<button type="button" class="btn btn-primary" id="nxShFinBtn">' + T('اكتب سبب الفرق', 'Write the reason') + '</button>') + '</b></div>'); /* R214 3: «ناقص» is visible BEFORE the approval too (no numbers) */
+    if (bl) { if (!ca) dn.insertAdjacentHTML('beforeend', '<div class="r why" data-pendap><span>' + T('التقفيل مستني اعتماد صاحب / مدير', 'The closing is waiting for an owner / manager approval') + '</span> <b></b></div>'); }  /* R219 1: while blind EVERY closing says the same neutral line — nothing tells whether there is a difference; the reason request comes only after the owner approves */
+    else if (rec.needsReason && !rec.reason) dn.insertAdjacentHTML('beforeend', '<div class="r why pend" role="alert" data-pend><span>' + T('التقفيل ناقص: سبب الفرق مطلوب', 'Closing incomplete: the reason is required') + '</span> <b>' + ('<button type="button" class="btn btn-primary" id="nxShFinBtn">' + T('اكتب سبب الفرق', 'Write the reason') + '</button>') + '</b></div>'); /* R214 3: «ناقص» is visible BEFORE the approval too (no numbers) */
     var strong = q('strong', box); if (strong) strong.after(dn); else box.insertBefore(dn, box.firstChild);
     ensureActs(rec, bl);
   }
@@ -753,7 +754,7 @@
       if (!$('nxShReopen')) { var b = d.createElement('button'); b.type = 'button'; b.id = 'nxShReopen'; b.className = 'btn btn-secondary'; b.textContent = T('إعادة فتح الوردية (Ctrl+Z)', 'Reopen the shift (Ctrl+Z)'); b.addEventListener('click', reopen); acts.insertBefore(b, acts.firstChild); }
       printBtn(acts);
       if (!$('nxShHint')) { var h = d.createElement('div'); h.id = 'nxShHint'; box.appendChild(h); }
-      $('nxShHint').textContent = bl ? T('التقفيل مستني اعتماد صاحب / مدير — التقرير بيتطبع بعد الاعتماد.', 'The closing is waiting for an owner / manager approval — the report prints after it.') : rec.needsReason && !rec.reason ? T('التقفيل مش كامل: اكتب سبب الفرق الأول — بعدها التقرير بيتطبع.', 'The closing is not complete: write the reason first.') : T('غلطت في التقفيل؟ «إعادة فتح الوردية» بتفتح نفس الوردية تاني بنفس العدّ.', 'Wrong close? «Reopen the shift» opens the same shift again.');
+      $('nxShHint').textContent = bl ? (rec.closeAp ? (pgOk() ? T('التقفيل معتمد — الطباعة مفتوحة من غير اعتماد جديد لحد آخر المهلة.', 'The closing is approved — printing is open until the grant ends.') : T('التقفيل معتمد — الطباعة مقفولة لحد اعتماد صاحب / مدير.', 'The closing is approved — printing is locked until an owner / manager approves.')) : T('التقفيل مستني اعتماد صاحب / مدير — التقرير بيتطبع بعد الاعتماد.', 'The closing is waiting for an owner / manager approval — the report prints after it.')) : rec.needsReason && !rec.reason ? T('التقفيل مش كامل: سبب الفرق لسه مكتوبش (الطباعة مش متوقفة عليه).', 'The closing is not complete: the reason is still to be written.') : T('غلطت في التقفيل؟ «إعادة فتح الوردية» بتفتح نفس الوردية تاني بنفس العدّ.', 'Wrong close? «Reopen the shift» opens the same shift again.');
     }
   }
   function reasonOf(id) { var rc = closings().filter(function (x) { return x && String(x.id) === String(id); })[0]; if (rc && rc.reason) return String(rc.reason); var r = J(RSN, {}) || {}; return String(r[id] || ''); }
@@ -1361,7 +1362,7 @@
 
   /* ---- 5. a blind close with a difference stays incomplete until the reason is written (after the difference is shown by an approval) ---- */
   function printGate() { /* R214 6: when the report cannot print (blind / closing waits for its reason) the button LOOKS disabled and the reason sits right beside it */
-    var b = q('[data-nx-print]') || $('novaShiftPrintAfter'), sp = $('nxShPrW'), bl = blind() && !pgOk(), why = pendFin() && !bl ? T('اكتب سبب الفرق الأول', 'Write the reason first') : bl ? T('بعد اعتماد صاحب / مدير', 'After an approval') : '';
+    var b = q('[data-nx-print]') || $('novaShiftPrintAfter'), sp = $('nxShPrW'), bl = blind() && !pgOk(), why = bl ? T('بعد اعتماد صاحب / مدير', 'After an approval') : '';
     if (!b) { if (sp) sp.remove(); return; }
     b.classList.toggle('nx-notready', !!why); b.disabled = false; b.removeAttribute('aria-disabled'); /* R227 1: the button only LOOKS not-ready — it is never dead: a press always answers (the approval request with its reason, or the reason window) */ if (why) b.setAttribute('aria-describedby', 'nxShPrW'); else b.removeAttribute('aria-describedby'); [].slice.call(d.querySelectorAll('#nxShPrW'), 1).forEach(function (x) { x.remove(); }); /* R216: a truly disabled button (not clickable), one reason beside it */
     if (!why) { if (sp) sp.remove(); return; }
@@ -1375,11 +1376,12 @@
     cl.forEach(function (r) { if (r && r.id != null && sv.indexOf(String(r.id)) < 0) { sv.push(String(r.id)); add = true; } });
     if (add) S(APD, sv.slice(-400));
   }
+  function pgGrant(id) { S(PGK, { id: id, until: Date.now() + 10 * 60000 }); } /* R228 1: an approval of the closing opens its print for 10 minutes */
   /* the shift-details and accounts approvals are the two that unlock closings (606 announces each approval). Other approvals (opening a shift, a door, a price) do not. */
   /* R223 1: the approval that unlocks a blind closing is WRITTEN on the closing itself (name + time) at that moment — the print, the Z, the history and every later reprint read it from the record, whoever is approved at print time */
   function stampAp() {
     var ap = curAp(); if (!ap) return; var pend = pendPrev(); if (!pend.length) return; var ids = {}, ch = false, now = Date.now(); pend.forEach(function (r) { ids[String(r.id)] = 1; });
-    var cl = closings().map(function (x) { if (x && ids[String(x.id)] && !x.closeAp) { ch = true; return Object.assign({}, x, { closeAp: ap, closeApAt: now }); } return x; }); if (ch) S(CL, cl);
+    var cl = closings().map(function (x) { if (x && ids[String(x.id)] && !x.closeAp) { ch = true; return Object.assign({}, x, { closeAp: ap, closeApAt: now }); } return x; }); if (ch) { S(CL, cl); var l9 = cl[cl.length - 1]; if (l9 && ids[String(l9.id)]) pgGrant(l9.id); }
   }
   w.addEventListener('nx-scope-approved', function (e) { var sc = e && e.detail && e.detail.scope; if (sc === 'shift' || sc === 'reports' || sc === 'customers') { try { stampAp(); } catch (x) { /* kept */ } markApr(); } });
   function pendPrev() { var sv = J(APD, []); if (!Array.isArray(sv)) sv = []; return closings().filter(function (r) { return r && r.id != null && sv.indexOf(String(r.id)) < 0; }); }
@@ -1413,18 +1415,17 @@
     ok.addEventListener('click', function () { var t = why.value.trim(); if (t.length < 3) { e2.textContent = T('اكتب سبب الفرق الأول — التقفيل ما بيكتملش من غيره.', 'Write the reason first.'); why.classList.add('nx-bad'); why.focus(); return; } shut(); finish(rec, t, ap || T('معتمد', 'approver')); });
     setTimeout(function () { why.focus(); }, 0);
   }
+  var prHold = 0; /* R228 1: while a print is in flight (approval → preview) the reason dialog waits — it opens after the preview is closed */
   function finWatch() {
-    var rec = pendFin(); if (!rec) { finAsked = ''; return; } if (blind() || !onShift() || $('nxShFin') || $('novaSaleApproval') || $('nxShConfirm')) return;
+    var rec = pendFin(); if (!rec) { finAsked = ''; return; } if (prHold) { if ($('novaDayReportModal')) prHold = -1; else if (prHold < 0 || Date.now() - prHold > 20000) prHold = 0; } if (prHold || $('novaDayReportModal')) return; if (blind() || !onShift() || $('nxShFin') || $('novaSaleApproval') || $('nxShConfirm')) return;
     var k = rec.id + '|' + revealN + '|' + (function () { try { var ss = w.__nxK.sess(); return ss.shAp; } catch (e) { return ''; } })(); if (finAsked === k) return; finAsked = k; finDlg(rec);
   }
   /* the shift report never prints while the closing waits for its reason (nor while it is blind and incomplete) */
   w.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('#novaShiftPrintAfter,#novaShiftPrint,#nxShPrintAfter') : null; if (!t) return;
     var rec = pendFin(); if (!rec) return; var after = !!t.closest('#novaShiftSummary') || t.id === 'novaShiftPrintAfter' || !isOpen(); if (!after) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    if (blind() && !pgOk()) { printRep(); return; } /* R227 1: waiting for an approval → the press OPENS the approval request (with its message), it never just toasts */
-    toast(blind() ? T('التقرير بيتطبع بعد اعتماد صاحب / مدير.', 'The report prints after an owner / manager approval.') : T('اكتب سبب الفرق الأول — التقرير بيتطبع بعد ما التقفيل يكتمل.', 'Write the reason first — the report prints once the closing is complete.'), { kind: 'err', ms: 7000 });
-    if (!blind()) finDlg(rec);
+    if (!(blind() && !pgOk())) return; /* R228 1: the reason is NOT a print gate any more — an approved closing prints at once (its reason is asked after, see finWatch) */
+    e.preventDefault(); e.stopImmediatePropagation(); printRep(); /* the press OPENS the approval request (one dialog), and the preview right after it */
   }, true);
 
   /* ---- 8. the printed shift report: who approved it and every approved exception of the shift ---- */
@@ -1437,11 +1438,11 @@
     /* R222 4: a closing's report carries the approver (and the approval time) the closing ORIGINALLY had — «—» when it had none; whoever prints it later never replaces them, the print time sits on its own «أعيدت طباعته» line */
     var oa = rec ? String(rec.closeAp || rec.reasonBy || '') : ap, oat = rec ? Number(rec.closeApAt || (rec.closeAp ? rec.at : rec.reasonAt)) : Date.now(), noAp = rec && rec.id !== 'cur' && !oa && !(Number(rec.diff) || 0) ? tr('لا اعتماد مطلوب — مفيش فرق', 'No approval needed — no difference') : ''; /* R224 1: a zero-difference closing that was never approved says so openly; a closing with a difference and no record keeps «—» */
     if (!rec && oa) o += tr2(tr('اعتمد التقرير', 'Report approved by'), esc(oa) + (oat ? ' ' + sm(tm(oat)) : '')); /* R226 7: ONE approval line — a closing's is «معتمد التقفيل» below; an interim print names the approver only when there is one */
-    if (rec && rec.id !== 'cur' && !quiet) { var PK = 'nova-rx-shift-printed-v1', pm = J(PK, {}) || {}, pn = Number(pm[rec.id]) || 0, PM = w.__nxPMemo || (w.__nxPMemo = {}), mm = PM[rec.id], rp; if (mm && Date.now() - mm.t < 2500) rp = mm.rp; else { rp = pn > 0; pm[rec.id] = pn + 1; S(PK, pm); PM[rec.id] = { t: Date.now(), rp: rp }; } if (rp) o += tr2(tr('أعيدت طباعته', 'Reprinted'), tm(Date.now())); } /* R227 2: the FIRST print of a closing carries no «أعيدت طباعته» line at all; the line starts with the second print (one build per print — a rebuild within 2.5 s is the same print) */
+    if (rec && rec.id !== 'cur' && !quiet) { var PK = 'nova-rx-shift-printed-v1', pm = J(PK, {}) || {}, pn = Number(pm[rec.id]) || 0, PM = w.__nxPMemo || (w.__nxPMemo = {}), mm = PM[rec.id], rp, f1; if (mm && Date.now() - mm.t < 2500) { rp = mm.rp; f1 = mm.f; } else { rp = pn > 0; f1 = rp ? Number(pm['t' + rec.id]) || 0 : Date.now(); pm[rec.id] = pn + 1; if (!rp) pm['t' + rec.id] = f1; S(PK, pm); PM[rec.id] = { t: Date.now(), rp: rp, f: f1 }; } if (f1) o += tr2(tr('طُبع', 'Printed'), tm(f1)); if (rp) o += tr2(tr('أعيدت طباعته', 'Reprinted'), tm(Date.now())); } /* R228 4: the FIRST print carries «طُبع» with the time of the first print — it stays on every reprint, never overwritten; «أعيدت طباعته» starts with the second print and carries its own time (one build per print — a rebuild within 2.5 s is the same print) */
     if (rec && rec.id !== 'cur') {
       o += tr2(tr('معتمد التقفيل', 'Closing approved by'), (oa ? esc(oa) : noAp ? esc(noAp) : esc(tr('بدون اعتماد', 'No approval'))) + (oa && oat ? ' ' + sm(tm(oat)) : '')); /* R214 4: its own line in the body */
       var df = Number(rec.diff) || 0, why = reasonOf(rec.id), nt = String(rec.note || '');
-      o += tr2(tr('سبب الفرق', 'Difference reason'), why ? esc(why) + (rec.reasonBy ? ' ' + sm(esc(rec.reasonBy)) : '') : (df ? esc(tr('مش مكتوب', 'not written')) : esc(tr('مفيش فرق', 'no difference'))));
+      o += tr2(tr('سبب الفرق', 'Difference reason'), why ? esc(why) + (rec.reasonBy && rec.reasonBy !== oa ? ' ' + sm(esc(rec.reasonBy)) : '') : (df ? esc(tr('مش مكتوب', 'not written')) : esc(tr('مفيش فرق', 'no difference'))));
       if (nt) o += tr2(tr('ملاحظة', 'Note'), esc(nt)); /* R226 7: an empty field is not printed */
     }
     var rc = (rec && rec.recounts) || (J(RCK, []) || []).filter(function (x) { return x && String(x.sid) === sid0; });
@@ -1456,11 +1457,10 @@
   /* the report of a CLOSED shift opens the same preview right after the closing and after a page reload (it used to give no reaction); a closing that still waits for its reason does not print */
   function printRep(t) {
     if (blind() && !pgOk()) { /* the report shows money: while blind the button asks for the approval first and opens the preview right after it — it never opens a hidden window */
-      toast(T('الطباعة محتاجة اعتماد صاحب / مدير — اعتمد والمعاينة هتفتح بعدها.', 'Printing needs an owner / manager approval — approve and the preview opens.'), { kind: 'err', ms: 5000 }); /* R227 1 */
-      try { w.__nxK.askOwner(['تفاصيل الوردية', 'Shift details'], 0, 'shift', true).then(function (okA) { if (okA) setTimeout(function () { printRep(t); }, 400); }); } catch (e) { toast(T('التقرير بيتطبع بعد اعتماد صاحب / مدير.', 'The report prints after an approval.'), { kind: 'err' }); }
+      prHold = Date.now(); /* R228 3: the approval dialog says it alone — no red toast beside it */
+      try { w.__nxK.askOwner(['تفاصيل الوردية', 'Shift details'], 0, 'shift', true).then(function (okA) { if (okA) setTimeout(function () { printRep(t); }, 400); else prHold = 0; }); } catch (e) { toast(T('التقرير بيتطبع بعد اعتماد صاحب / مدير.', 'The report prints after an approval.'), { kind: 'err' }); }
       return;
     }
-    var rec = pendFin(); if (rec) { toast(blind() ? T('التقرير بيتطبع بعد اعتماد صاحب / مدير.', 'The report prints after an owner / manager approval.') : T('اكتب سبب الفرق الأول — التقرير بيتطبع بعد ما التقفيل يكتمل.', 'Write the reason first.'), { kind: 'err', ms: 7000 }); if (!blind()) finDlg(rec); return; }
     var cl = closings(), lc = cl[cl.length - 1], after = !isOpen() && !!lc; var rd = w.__novaRepData; if (after && rd) Object.assign(rd, { float: lc.float, expected: lc.expected, counted: lc.counted });
     var sp = $('novaShiftPrint'); if (!sp) { toast(T('التقرير مش جاهز — حدّث الصفحة.', 'The report is not ready.'), { kind: 'err' }); return; }
     var okb = w.__novaShiftNoteOk; if (after) { w.__novaShiftNoteOk = function () { return true; }; w.__nxAfter = 1; }
