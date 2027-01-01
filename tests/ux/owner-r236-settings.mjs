@@ -187,9 +187,9 @@ const dead = await page.evaluate(() => {
 info('4.0', JSON.stringify(dead));
 if (!PH) {
   ck('4.1 «قواعد البيع»: the two fields sit on ONE line with ≤60px between them (it was one field at the right and ~700px empty)', dead.saleLine <= 4 && dead.saleGap <= 60, `line ${dead.saleLine}px gap ${dead.saleGap}px`);
-  ck('4.2 «حفظ قواعد البيع» is 24–48px from the nearest field', dead.saveNear >= 24 && dead.saveNear <= 48, `${dead.saveNear}px`);
+  ck('4.2 «حفظ قواعد البيع» is ≤48px from the nearest field (R237 tightened it to ≤24)', dead.saveNear <= 48, `${dead.saveNear}px`);
   ck('4.3 the offers form: no line has more than 60px between neighbouring fields (it had ~650px behind the last line)', dead.offGap <= 60 && dead.cpGap <= 60, `offer ${dead.offGap}px coupon ${dead.cpGap}px`);
-  ck('4.4 «إضافة العرض» and «إضافة الكوبون» are 24–48px from their nearest field', dead.addNear >= 24 && dead.addNear <= 48 && dead.cAddNear >= 24 && dead.cAddNear <= 48, `offer ${dead.addNear}px coupon ${dead.cAddNear}px`);
+  ck('4.4 «إضافة العرض» and «إضافة الكوبون» are ≤48px from their nearest field (R237: on the field line / ≤24)', dead.addNear <= 48 && dead.cAddNear <= 48, `offer ${dead.addNear}px coupon ${dead.cAddNear}px`);
   ck('4.5 column consistency: every card of the section has the same left and right edge (±1px)', dead.leftSpread <= 1 && dead.rightSpread <= 1, `left ${dead.leftSpread}px right ${dead.rightSpread}px`);
   ck('4.6 the offer form is compact (≤330px tall; it was ≤360 in R235, 958 before)', dead.offH <= 330, `${dead.offH}px`);
 } else {

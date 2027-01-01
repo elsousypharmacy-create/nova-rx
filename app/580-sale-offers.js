@@ -356,6 +356,8 @@
     card.appendChild(el('h3', { text: tr('كوبون', 'Coupon') }));
     var cg = el('div', { className: 'nx-fgrid', id: 'noCouponGrid' }); card.appendChild(cg);
     var code = field(cell(cg), tr('كود الكوبون', 'Coupon code'), 'ncCode', 'text');
+    /* R237 item 7: while editing, the locked code says WHY, right under it (absolute in the row gap: nothing moves) */
+    var codeWhy = el('small', { className: 'nx-dmy-h nx-lock-why', id: 'ncCodeWhy', text: tr('الكود ما بيتغيرش بعد الإنشاء', 'The code cannot change after it is created') }); codeWhy.hidden = true; code.parentNode.appendChild(codeWhy);
     var cK = cell(cg);
     cK.appendChild(el('label', { htmlFor: 'ncKind', text: tr('نوع الخصم', 'Discount type') }));
     var kind = el('select', { id: 'ncKind', className: 'form-control' });
@@ -379,7 +381,7 @@
     function endEdit(restoreScroll) {
       var e = editing; editing = null;
       [addO, addC].forEach(function (b) { b.textContent = b === addO ? tr('إضافة العرض', 'Add offer') : tr('إضافة الكوبون', 'Add coupon'); });
-      canO.hidden = true; canC.hidden = true; code.disabled = ro; card.removeAttribute('data-editing');
+      canO.hidden = true; canC.hidden = true; code.disabled = ro; codeWhy.hidden = true; card.removeAttribute('data-editing');
       [].forEach.call(listBox.querySelectorAll('.noEditing'), function (r) { r.classList.remove('noEditing'); });
       if (e) editEvt('end', e.kind);
     }
@@ -408,7 +410,7 @@
       if (editing) endEdit(false);
       clearForms();
       if (kd === 'coupon') {
-        code.value = x.code; code.disabled = true; kind.value = x.kind; val.value = x.value; min.value = x.min ? x.min : ''; cto.value = x.to || ''; max.value = x.maxUses || '';
+        code.value = x.code; code.disabled = true; codeWhy.hidden = false; kind.value = x.kind; val.value = x.value; min.value = x.min ? x.min : ''; cto.value = x.to || ''; max.value = x.maxUses || '';
         addC.textContent = tr('حفظ التعديل', 'Save changes'); canC.hidden = false;
       } else {
         type.value = x.type; items.value = (x.items || []).join(', '); cats.value = (x.categories || []).join(', '); buy.value = x.buy || ''; get.value = x.get || ''; pct.value = x.pct || ''; from.value = x.from || ''; to.value = x.to || '';

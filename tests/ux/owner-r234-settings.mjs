@@ -149,7 +149,7 @@ ck('2.1 each switch sits right next to its title on the same line (gap ≤ 24px)
 await goSec('general');
 const col = await page.evaluate(() => { const cards = [...document.querySelectorAll('#novaPageView .nova-setting-card')].filter(c => c.getClientRects().length), L = Math.min(...cards.map(c => c.getBoundingClientRect().left)), R = Math.max(...cards.map(c => c.getBoundingClientRect().right)), rail = document.querySelector('.nova-set-rail').getBoundingClientRect(); return { L: Math.round(L), R: Math.round(R), railL: Math.round(rail.left), sideVoid: Math.round(L), gapToRail: Math.round(rail.left - R) }; });
 info('2.x column', JSON.stringify(col));
-ck('2.2 the content column is centred: the empty side is split, no single side void above 260px (was 466px at 1920)', W < 1500 || Math.max(col.sideVoid, col.gapToRail) <= 260, JSON.stringify(col));
+ck('2.2 the content column is centred: the empty side is split EVENLY (±2px) — R237: the unified card is 780px so each side is ~430px (the old ≤260 limit belonged to the 1160px card)', W < 1500 || Math.abs(col.sideVoid - col.gapToRail) <= 2, JSON.stringify(col));
 const far = await page.evaluate(() => { const sv = document.getElementById('novaProfSave').getBoundingClientRect(); return Math.max(...[...document.querySelectorAll('#novaPharmacyProfileCard input')].map(i => { const r = i.getBoundingClientRect(); return Math.round(Math.hypot(r.left + r.width / 2 - (sv.left + sv.width / 2), r.top + r.height / 2 - (sv.top + sv.height / 2))); })); });
 info('2.x farthest field ↔ Save', far + 'px');
 ck('2.3 the farthest profile field is ≤ 700px from the Save button (was 965px at 1920 / 882px at 1366)', far <= 700, far + 'px');

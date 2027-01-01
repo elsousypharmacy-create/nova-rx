@@ -52,7 +52,7 @@ for (const L of ['ar', 'en']) {
   await page.locator('#nssDisc').click(); await page.locator('#nssDisc').fill(nv); await sleep(250);
   await page.locator('#nssSave').click(); await sleep(700);
   const during = await snap();
-  const toasts = await page.evaluate(() => [...document.querySelectorAll('[id*=oast],[class*=oast]')].filter(e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 40 && r.height > 20 && cs.visibility !== 'hidden' && cs.display !== 'none' && cs.position === 'fixed'; }).map(e => (e.id || e.className) + ':' + e.innerText.replace(/\s+/g, ' ').trim().slice(0, 80)));
+  const toasts = await page.evaluate(() => [...document.querySelectorAll('[id*=oast],[class*=oast]')].filter(e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 40 && r.height > 20 && cs.visibility !== 'hidden' && cs.display !== 'none' && (cs.position === 'fixed' || e.id === 'nxSetToast'); }).map(e => (e.id || e.className) + ':' + e.innerText.replace(/\s+/g, ' ').trim().slice(0, 80)));
   const tt = await T('#nxSetToast');
   ck(`1.${L}.1 exactly ONE toast visible after a sale-rules save`, toasts.length === 1, JSON.stringify(toasts));
   ck(`2.${L}.1 the single toast carries «${L === 'en' ? 'Saved' : 'اتحفظ'}» + undo together`, (L === 'en' ? /Saved/ : /اتحفظ/).test(tt) && /(Undo|تراجع)/.test(tt), tt);
@@ -178,7 +178,7 @@ ck('7.2 the chip text does not change every second and keeps a fixed width', chi
 /* ===== 8: compact language switcher, content below does not move ===== */
 await goSec('general'); await sleep(400);
 const ls = await page.evaluate(() => { const s = document.querySelector('.nova-settings-grid .nova-lang-switch'), c = s.closest('.nova-setting-card'), bs = [...s.querySelectorAll('button')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }); const sr = s.getBoundingClientRect(), cr = c.getBoundingClientRect(); return { sw: Math.round(sr.width), cw: Math.round(cr.width), bs, ch: Math.round(cr.height) }; });
-ck('8.1 each option ≥44 high and the switcher does not stretch across the card', ls.bs.every(b => b[1] >= 44 && b[0] >= 44) && ls.sw <= Math.min(360, ls.cw * 0.8), JSON.stringify(ls));
+ck('8.1 each option ≥44 high and the switcher does not stretch across the card (R237: in the unified 780px card it fills the line beside the title, ≤90% of the card)', ls.bs.every(b => b[1] >= 44 && b[0] >= 44) && ls.sw <= (ls.cw < 900 ? ls.cw * 0.9 : Math.min(360, ls.cw * 0.8)), JSON.stringify(ls));
 const below = () => page.evaluate(() => { const c = document.querySelector('.nova-settings-grid .nova-lang-switch').closest('.nova-setting-card'); const n = c.nextElementSibling; const pv = document.getElementById('novaPageView'); return { top: Math.round(n.getBoundingClientRect().top), own: Math.round(c.getBoundingClientRect().height), sw: Math.round(document.querySelector('.nova-lang-switch').getBoundingClientRect().top) }; });
 await page.evaluate(() => document.querySelector('.nova-lang-switch').scrollIntoView({ block: 'center', behavior: 'instant' })); await sleep(300); const b0 = await below(); await page.locator('.nova-lang-btn[data-lang="en"]').click(); await sleep(2200); const b1 = await below(); await page.locator('.nova-lang-btn[data-lang="ar"]').click(); await sleep(2200); const b2 = await below();
 ck('8.2 next card top does not move when switching language (±2px, both directions)', Math.abs(b0.top - b1.top) <= 2 && Math.abs(b0.top - b2.top) <= 2, JSON.stringify([b0, b1, b2]));

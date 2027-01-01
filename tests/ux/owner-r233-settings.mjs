@@ -96,11 +96,11 @@ for (const k of secs) {
 info('2.x per-section geometry', JSON.stringify(G));
 ck('2.1 the same content width in every section', new Set(secs.map(k => G[k].gw)).size === 1 && secs.every(k => G[k].cards.every(w => Math.abs(w - G[k].gw) <= 1)), secs.map(k => k + ':' + G[k].gw + '/' + G[k].cards.join(',')).join(' '));
 ck(`2.2 ${PH ? 'phone: full width' : 'column ≤ 1200px at ' + W}`, PH ? true : G.general.gw <= 1200, String(G.general.gw));
-ck('2.3 no short field (select/text/number/date) wider than 420px; numbers/dates ≤ 300px (R235: form grid cells; phone: as wide as the screen allows)', secs.every(k => G[k].maxShort <= (PH ? W : 420) && G[k].maxNum <= (PH ? W : 300)), secs.map(k => k + ':' + G[k].maxShort + '/' + G[k].maxNum).join(' '));
+ck('2.3 no short field (select/text/number/date) wider than its card; numbers/dates ≤ the card (R237: fields may FILL a card that is 780px wide — was ≤420; phone: as wide as the screen allows)', secs.every(k => G[k].maxShort <= (PH ? W : G[k].gw) && G[k].maxNum <= (PH ? W : G[k].gw)), secs.map(k => k + ':' + G[k].maxShort + '/' + G[k].maxNum).join(' '));
 ck('2.4 long text fields (address, footer note, barcodes, printer) ≤ 760px (R235: card grid)', secs.every(k => G[k].maxLong <= 760), secs.map(k => G[k].maxLong).join(','));
 await goSec('sale');
 const sv = await page.evaluate(() => { const f = document.getElementById('nssDisc').getBoundingClientRect(), b = document.getElementById('nssSave').getBoundingClientRect(); return { vgap: Math.round(b.top - f.bottom), hOverlap: Math.min(f.right, b.right) - Math.max(f.left, b.left) > 0, fieldW: Math.round(f.width), btn: [Math.round(b.left), Math.round(b.top)] }; });
-ck('2.5 sale rules: the Save button is right under the value (≤ 120px) and over the same horizontal span', sv.vgap <= 120 && sv.hOverlap, JSON.stringify(sv));
+ck('2.5 sale rules: the Save button is right under the value (≤ 120px, same span) — or (R237, desktop) on the same line as the fields', (sv.vgap <= 120 && sv.hOverlap) || (!PH && sv.vgap < 0), JSON.stringify(sv));
 await goSec('general');
 const pf = await page.evaluate(() => { const c = document.getElementById('novaPharmacyProfileCard'), b = c.querySelector('.nx-form-foot button,.nova-prof-acts button'), f = document.getElementById('novaProfFooter').getBoundingClientRect(), r = b.getBoundingClientRect(); return { vgap: Math.round(r.top - f.bottom), hOverlap: Math.min(f.right, r.right) - Math.max(f.left, r.left) > 0 }; });
 ck('2.6 profile: Save beside/under the fields (R235: beside the footer field or ≤ 80px under the last field)', (pf.vgap <= 80 && pf.hOverlap) || pf.vgap < 0, JSON.stringify(pf));

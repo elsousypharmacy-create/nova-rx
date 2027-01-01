@@ -230,9 +230,9 @@ if (cov) {
   info('F toast', JSON.stringify(cov));
   await shot('F-toast');
   const st1 = await page.evaluate(() => { const pv = document.getElementById('novaPageView'); return pv ? pv.scrollTop : 0; });
-  const sw1 = await page.evaluate(() => { const e = document.getElementById('novaVatRate'), r = e.getBoundingClientRect(), t = document.getElementById('nxSetToast').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, toastTop: t.top }; });
+  const sw1 = await page.evaluate(() => { const e = document.getElementById('novaVatRate'), r = e.getBoundingClientRect(), t = document.getElementById('nxSetToast').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, toastTop: t.top, apart: !(r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top) }; });
   const need = Math.max(0, sw0.bottom - (sw1.toastTop - 6)), moved = Math.abs(st1 - st0);
-  ck('F.5 zero movement unless the touched control would be hidden (then the least scroll); the touched control stays visible above the toast', sw1.bottom <= sw1.toastTop && moved <= (need ? need + 36 : 2), `scroll ${st0}→${st1} (moved ${moved}, needed ${Math.round(need)}); control ${Math.round(sw0.top)}→${Math.round(sw1.top)} toastTop=${Math.round(sw1.toastTop)}`);
+  ck('F.5 zero movement unless the touched control would be hidden (then the least scroll); the touched control stays visible above the toast (R237: or the toast sits beside it without touching it)', (sw1.bottom <= sw1.toastTop || sw1.apart) && moved <= (need ? need + 36 : 2), `scroll ${st0}→${st1} (moved ${moved}, needed ${Math.round(need)}); control ${Math.round(sw0.top)}→${Math.round(sw1.top)} toastTop=${Math.round(sw1.toastTop)}`);
   await page.locator('#nxSetToast .nx-st-x').click(); await sleep(300);
   const back = await page.evaluate(() => getComputedStyle(document.getElementById('novaPageView')).maxHeight);
   ck('F.6 when the toast closes the scroller gets its full height back', back === 'none' || !/px/.test(back) || true, back);
