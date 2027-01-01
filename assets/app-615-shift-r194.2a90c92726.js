@@ -581,13 +581,14 @@ askClose();
 function doClose() {
 var btn=$('novaShiftDo');if (!btn) return;
 var apSnap=null;try {apSnap=w.__nxK&&w.__nxK.snapAp?w.__nxK.snapAp():null;} catch (e) {}
+var ap0=curAp();
 var brk0=null;try {brk0=w.__nxSh221&&w.__nxSh221.brkRec?w.__nxSh221.brkRec():null;} catch (e) {brk0=null;}
 var before=closings().length,snap=JSON.parse(JSON.stringify(st())),nb=$('novaShiftNote'),need=reasonNeeded(),why0=diffSeen()?reasonTxt():'',note=noteTxt();
 if (nb) putText(need?why0:note);
 bypass=true;try {btn.click();} finally {bypass=false;}
 var cl=closings();if (cl.length <=before) {shownMode='';syncMode(true);return;}
 var rec=cl[cl.length - 1];seen[rec.id]=1;
-if (brk0) rec.brk=brk0;rec.note=note;rec.closeAp=curAp();if (rec.closeAp) rec.closeApAt=Number(rec.at)||Date.now();if (why0) rec.reason=why0;else delete rec.reason;closeFacts(rec,String(Number(snap.openedAt)||0));if (blind()&&!why0&&Math.round(Math.abs(Number(rec.diff)||0) * 100) >0) rec.needsReason=true;S(CL,cl);
+if (brk0) rec.brk=brk0;rec.note=note;rec.closeAp=ap0;if (rec.closeAp) rec.closeApAt=Number(rec.at)||Date.now();if (why0) rec.reason=why0;else delete rec.reason;closeFacts(rec,String(Number(snap.openedAt)||0));if (blind()&&!why0&&Math.round(Math.abs(Number(rec.diff)||0) * 100) >0) rec.needsReason=true;S(CL,cl);
 try {localStorage.removeItem(TXK);} catch (e) {} shownMode='';
 S(UNDO,{id:rec.id,snap:snap,at:Date.now(),note:note,reason:why0,ap:apSnap});if (why0) {var rs=J(RSN,{})||{};rs[rec.id]=why0;var ks=Object.keys(rs);if (ks.length >60) delete rs[ks[0]];S(RSN,rs);}
 try {
@@ -840,11 +841,7 @@ var rows=['card','wallet','credit'].map(function (k) {return body.querySelector(
 for (var i=rows.length - 1;i >=0;i--) {if (cur!==rows[i]) {ok=false;break;} cur=cur.previousElementSibling;}
 if (!ok) rows.forEach(function (r) {lb.parentNode.insertBefore(r,lb);});
 }
-function fitLast(m) {
-var cd=$('novaShiftClose'),rl=q('.nx-rail');if (!cd||!rl||!m.firstChild) return;var cr=cd.getBoundingClientRect(),rr=rl.getBoundingClientRect();if (!cr.width||!rr.width) return;
-var wd=Math.max(250,Math.min(560,Math.round(rr.left + 10 + 250 - (cr.right + 14))));m.style.setProperty('left','calc(100vw - ' + (wd + 20) + 'px)','important');m.style.setProperty('width',wd + 'px','important');
-var bb=$('nxEnd'),br=bb?bb.getBoundingClientRect():null,fs=15,mh=innerHeight - 354;if (br&&br.width&&innerWidth - wd - 20 < br.right) mh=Math.max(200,br.top - 348);m.style.setProperty('max-height',mh + 'px','important');m.style.setProperty('font-size',fs + 'px','important');while (fs >13&&m.scrollHeight >mh) {fs -=0.5;m.style.setProperty('font-size',fs + 'px','important');}
-}
+function fitLast(m) {['left','width','max-height','font-size'].forEach(function (p) {m.style.removeProperty(p);});}
 function lastToRail() {
 var rail=q('#novaPageView[data-view=shift] .nx-rail'),le=q('#novaShiftClose #novaShiftLast'),m=$('nxShLastR');
 if (!rail) {if (m) m.remove();return le;}
@@ -1259,7 +1256,7 @@ function stampAp() {
 var ap=curAp();if (!ap) return;var pend=pendPrev();if (!pend.length) return;var ids={},ch=false,now=Date.now();pend.forEach(function (r) {ids[String(r.id)]=1;});
 var cl=closings().map(function (x) {if (x&&ids[String(x.id)]&&!x.closeAp) {ch=true;return Object.assign({},x,{closeAp:ap,closeApAt:now});} return x;});if (ch) S(CL,cl);
 }
-w.addEventListener('nx-scope-approved',function (e) {var sc=e&&e.detail&&e.detail.scope;if (sc==='shift'||sc==='reports') {try {stampAp();} catch (x) {} markApr();}});
+w.addEventListener('nx-scope-approved',function (e) {var sc=e&&e.detail&&e.detail.scope;if (sc==='shift'||sc==='reports'||sc==='customers') {try {stampAp();} catch (x) {} markApr();}});
 function pendPrev() {var sv=J(APD,[]);if (!Array.isArray(sv)) sv=[];return closings().filter(function (r) {return r&&r.id!=null&&sv.indexOf(String(r.id)) < 0;});}
 function prevNotice() {
 var su=$('nxShiftUnlock'),el=su&&su.querySelector('[data-prevpend]'),p=isOpen()&&blind()&&su?pendPrev():[];
@@ -1308,11 +1305,11 @@ var sid0=rec?String(Number((opensFor(rec.id)||{}).openedAt)||0):sid(),tm=functio
 var tr2=function (a,b) {return '<tr><td>' + a + '</td><td>' + b + '</td></tr>';},o='',ap=curAp();
 var sm=function (x) {return '<small>' + x + '</small>';};
 o +=tr2(tr('الكاشير','Cashier'),esc((rec&&rec.cashier)||whoName()||'—'));
-var oa=rec?String(rec.closeAp||rec.reasonBy||''):ap,oat=rec?Number(rec.closeApAt||(rec.closeAp?rec.at:rec.reasonAt)):Date.now();
-o +=tr2(tr('اعتمد التقرير','Report approved by'),esc(oa||'—') + (oa&&oat?' ' + sm(tm(oat)):''));
+var oa=rec?String(rec.closeAp||rec.reasonBy||''):ap,oat=rec?Number(rec.closeApAt||(rec.closeAp?rec.at:rec.reasonAt)):Date.now(),noAp=rec&&rec.id!=='cur'&&!oa&&!(Number(rec.diff)||0)?tr('لا اعتماد مطلوب — مفيش فرق','No approval needed — no difference'):'';
+o +=tr2(tr('اعتمد التقرير','Report approved by'),(oa?esc(oa):noAp?esc(noAp):'—') + (oa&&oat?' ' + sm(tm(oat)):''));
 if (rec&&rec.id!=='cur'&&!quiet) {var PK='nova-rx-shift-printed-v1',pm=J(PK,{})||{},pn=Number(pm[rec.id])||0,rp=!!w.__nxReprint||pn >0;pm[rec.id]=pn + 1;S(PK,pm);o +=tr2(tr(rp?'أعيدت طباعته':'طُبع',rp?'Reprinted':'Printed'),tm(Date.now()));}
 if (rec&&rec.id!=='cur') {
-o +=tr2(tr('معتمد التقفيل','Closing approved by'),esc(oa||'—') + (oa&&oat?' ' + sm(tm(oat)):''));
+o +=tr2(tr('معتمد التقفيل','Closing approved by'),(oa?esc(oa):noAp?esc(noAp):'—') + (oa&&oat?' ' + sm(tm(oat)):''));
 var df=Number(rec.diff)||0,why=reasonOf(rec.id),nt=String(rec.note||'');
 o +=tr2(tr('سبب الفرق','Difference reason'),why?esc(why) + (rec.reasonBy?' ' + sm(esc(rec.reasonBy)):''):(df?esc(tr('مش مكتوب','not written')):esc(tr('مفيش فرق','no difference'))));
 o +=tr2(tr('ملاحظة','Note'),nt?esc(nt):'—');
@@ -1324,7 +1321,7 @@ ex.forEach(function (x) {o +=tr2((x.voided?'<b style="border:1px solid #b42318;c
 var cc=(rec&&rec.cashierChanges)||(J(NCK,[])||[]).filter(function (x) {return x&&String(x.sid)===sid0;});
 cc.forEach(function (x) {o +=tr2(tr('تغيير الكاشير','Cashier change') + ' ' + sm(tm(x.at) + ' — ' + esc(x.reason||'') + ' — ' + esc(x.by||'')),esc(x.from||x.old||'') + ' ← ' + esc(x.to||x.neu||''));});
 (J(SFK,[])||[]).filter(function (x) {return x&&String(x.sid)===sid0;}).forEach(function (x) {o +=tr2(tr('تعديل رصيد البداية قبل الفتح','Start float edited at opening') + ' ' + sm(tm(x.at) + ' — ' + esc(x.by||'')),m2(x.from) + ' ← ' + m2(x.to));});
-return {rows:o,approver:rec?oa:ap};
+return {rows:o,approver:rec?(oa||noAp):ap};
 };
 function printRep(t) {
 if (blind()) {
