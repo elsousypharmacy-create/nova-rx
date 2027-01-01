@@ -827,8 +827,9 @@
   function bkStatus() {
     var lb = lastBackup(), at = lb ? Date.parse(lb.at) : NaN, has = isFinite(at), old = has && Date.now() - at > 864e5, dx = has ? new Date(at) : null;
     var stamp = has ? pad2(dx.getDate()) + '/' + pad2(dx.getMonth() + 1) + '/' + dx.getFullYear() + ' ' + pad2(dx.getHours()) + ':' + pad2(dx.getMinutes()) : '';
-    var hrs = has ? Math.max(0, Math.floor((Date.now() - at) / 36e5)) : 0, ago = !has ? '' : hrs < 1 ? 'دلوقتي' : hrs < 24 ? 'من ' + hrs + ' ساعة' : 'من ' + Math.floor(hrs / 24) + ' يوم';
-    var text = !has ? 'مفيش نسخة احتياطية متسجلة — المطلوب نسخة كل 24 ساعة' : (old ? 'تحذير: آخر نسخة احتياطية قديمة — ' : 'آخر نسخة احتياطية: ') + stamp + ' (' + ago + ')' + (old ? ' — الحد المقبول: نسخة كل 24 ساعة' : '');
+    var en = (document.documentElement.lang || '').indexOf('en') === 0; /* R230: one sentence, one language (the English page used to show «No backup recorded — المطلوب …») */
+    var hrs = has ? Math.max(0, Math.floor((Date.now() - at) / 36e5)) : 0, ago = !has ? '' : en ? (hrs < 1 ? 'just now' : hrs < 24 ? hrs + ' h ago' : Math.floor(hrs / 24) + ' d ago') : hrs < 1 ? 'دلوقتي' : hrs < 24 ? 'من ' + hrs + ' ساعة' : 'من ' + Math.floor(hrs / 24) + ' يوم';
+    var text = !has ? (en ? 'No backup recorded — one is needed every 24 h' : 'مفيش نسخة احتياطية متسجلة — المطلوب نسخة كل 24 ساعة') : (old ? (en ? 'Warning: the last backup is old — ' : 'تحذير: آخر نسخة احتياطية قديمة — ') : (en ? 'Last backup: ' : 'آخر نسخة احتياطية: ')) + stamp + ' (' + ago + ')' + (old ? (en ? ' — limit: one every 24 h' : ' — الحد المقبول: نسخة كل 24 ساعة') : '');
     return { has: has, old: old, at: has ? at : null, text: text };
   }
   window.__nxBk = bkStatus;

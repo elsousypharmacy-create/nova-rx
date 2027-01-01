@@ -1387,3 +1387,18 @@
   setTimeout(check, 3500);
   w.__nxUpd.check = check;
 })();
+
+/* R230: the English UI has no Arabic word left in the chrome: the build badge follows the language, and the top-bar «إعدادات» label (a CSS ::after in app/601) gets an English twin. */
+(function () {
+  var d = document, w = window;
+  function en() { return (d.documentElement.lang || '').indexOf('en') === 0; }
+  function badge() {
+    var b = d.getElementById('nxBuild'); if (!b) return;
+    var id = d.documentElement.getAttribute('data-nx-build') || '—', want = (en() ? 'Build ' : 'نسخة ') + id;
+    if (b.textContent !== want) b.textContent = want;
+  }
+  var st = d.createElement('style'); st.id = 'nxEn230';
+  st.textContent = 'html[lang=en] body .nova-nav .nova-top-tools .nova-tab-gear:not(#u0#u1#u2#u3#u4#u5#u6#u7#u8#u9#u10#u11#u12#u13#u14#u15)::after{content:"Settings"!important}';
+  (d.head || d.documentElement).appendChild(st);
+  setInterval(badge, 500); badge();
+})();

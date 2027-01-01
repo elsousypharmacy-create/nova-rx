@@ -118,7 +118,8 @@ const ph = await page.evaluate(() => ({ p: document.getElementById('novaProfPhon
 ck('10.1 phone/tax placeholders are clearly examples («مثال:»)', /^مثال/.test(ph.p) && /^مثال/.test(ph.t), JSON.stringify(ph));
 await goSec('sync');
 const sec = await page.evaluate(() => { const b = [...document.querySelectorAll('#novaPageView button[aria-disabled="true"]')].find(x => /إدارة الربط/.test(x.textContent)); const n = b && b.nextElementSibling; return { dis: !!b && b.disabled, why: n && n.classList.contains('nx-why') ? n.innerText : '' }; });
-ck('10.2 «إدارة الربط» (nothing behind it) is disabled with a written reason', sec.dis && /مش متاح/.test(sec.why), JSON.stringify(sec));
+/* R230 (supersedes R229 10.2): the dead «إدارة الربط» button is removed until it works */
+ck('10.2 «إدارة الربط» (nothing behind it) is no longer on the screen (R230)', !(await page.evaluate(() => [...document.querySelectorAll('#novaPageView button')].some(x => /إدارة الربط/.test(x.textContent) && x.getClientRects().length))), JSON.stringify(sec));
 const pws = await page.evaluate(() => [...document.querySelectorAll('#novaPageView input')].filter(i => /pass|pw|كلمة/i.test(i.id + i.name + i.placeholder)).map(i => i.id + ':' + i.type));
 ck('10.3 every password field is masked', pws.length > 0 && pws.every(x => /:password$/.test(x)), pws.join(','));
 
@@ -141,8 +142,8 @@ await shot('4-search-empty');
 await page.locator('#nxSetX').click(); await sleep(300);
 ck('4.5 journey presses (search no results → back): mouse=' + (await presses()) + ' keyboard-groups=' + keys, (await presses()) <= 2 && /البيع والعروض/.test(await secOn()), 'section back=' + (await secOn()));
 await page.locator('#novaSetSearch').click(); await page.keyboard.type('خصم', { delay: 5 }); await sleep(300);
-const sh = await page.evaluate(() => ({ q: (document.getElementById('nxSetQ') || {}).innerText || '', marks: document.querySelectorAll('mark.nx-hl').length, res: (document.querySelector('[data-nx-res]') || {}).innerText }));
-ck('4.6 matches: count + highlighted term + rail marker', /نتيجة/.test(sh.q) && sh.marks > 0 && /نتائج البحث/.test(sh.res), JSON.stringify(sh));
+const sh = await page.evaluate(() => ({ q: (document.getElementById('nxSetQ') || {}).innerText || '', marks: (window.CSS && CSS.highlights && CSS.highlights.has('nx-hl')) ? CSS.highlights.get('nx-hl').size : 0, res: (document.querySelector('[data-nx-res]') || {}).innerText }));
+ck('4.6 matches: count + highlighted term + rail marker', /نتيج/.test(sh.q) && sh.marks > 0 && /نتائج البحث/.test(sh.res), JSON.stringify(sh));
 await shot('4-search-hit');
 
 /* ===== 1 language switch keeps place ===== */
@@ -171,7 +172,8 @@ ck('1.6 «Undo» on the language toast returns to Arabic, same section', !ar('')
 /* search kept across a language switch */
 await goSec('general'); await page.locator('#novaSetSearch').fill('عربي'); await sleep(300);
 await page.locator('.nova-lang-btn[data-lang="en"]').click(); await sleep(2800);
-ck('1.7 search text kept after the language switch', (await page.evaluate(() => document.getElementById('novaSetSearch').value)) === 'عربي');
+/* R230 (supersedes R229 1.7): Nova decided the search text is cleared on a language switch, the section stays */
+ck('1.7 search text cleared after the language switch (R230)', (await page.evaluate(() => document.getElementById('novaSetSearch').value)) === '');
 await page.locator('#novaSetSearch').fill(''); await sleep(300);
 await page.locator('.nova-lang-btn[data-lang="ar"]').click(); await sleep(2800);
 await page.locator('#novaSetSearch').fill(''); await sleep(200);
@@ -228,7 +230,7 @@ await page.evaluate(() => window.__nxK.lock()); await sleep(1600);
 const ex = await page.evaluate(() => ({ dlg: !!document.getElementById('novaSaleApproval'), sec: (document.querySelector('[data-nx-res]') || document.querySelector('.nova-set-nav [aria-current]') || {}).textContent, q: document.getElementById('novaSetSearch').value, page: document.body.dataset.activePage, lock: !!document.getElementById('nxSetLock') }));
 ck('8.1 approval ends in place: still on Settings, search kept, lock panel offers re-approval', ex.page === 'settings' && ex.q === 'خصم' && ex.lock, JSON.stringify(ex));
 await page.locator('#nxSetLock [data-nx-ask]').click(); await sleep(500); await approve('هاني فتحي');
-const ex2 = await page.evaluate(() => ({ q: document.getElementById('novaSetSearch').value, shown: [...document.querySelectorAll('.nova-settings-grid .nova-setting-card')].filter(c => c.getClientRects().length).length, marks: document.querySelectorAll('mark.nx-hl').length }));
+const ex2 = await page.evaluate(() => ({ q: document.getElementById('novaSetSearch').value, shown: [...document.querySelectorAll('.nova-settings-grid .nova-setting-card')].filter(c => c.getClientRects().length).length, marks: (window.CSS && CSS.highlights && CSS.highlights.has('nx-hl')) ? CSS.highlights.get('nx-hl').size : 0 }));
 ck('8.2 after re-approval the same search results are back (no jump to Sale/General)', ex2.q === 'خصم' && ex2.shown > 0 && ex2.marks > 0, JSON.stringify(ex2));
 await page.locator('#nxSetX').click(); await sleep(200); await goSec('sale');
 await page.reload(); await sleep(3500);
