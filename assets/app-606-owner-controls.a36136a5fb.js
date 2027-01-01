@@ -444,7 +444,7 @@ var t=e.target&&e.target.closest&&e.target.closest('[data-page],[data-tool-go],[
 var isRep=t.classList.contains('nx-rep-link');if (isRep&&!/العملاء|Customers/.test(t.textContent)) return;
 var lb=isRep?LB.customers:t.hasAttribute('data-inv-tool')?LB.tools:t.classList.contains('inv-go-receive')?LB.receiving:/^(novaWaBtn|novaInboxTab|novaWaNavTab)$/.test(t.id)?LB.inbox:/^nxAb/.test(t.id)?LB.backup:t.id==='novaPurchasesNav'?LB.purch:t.id==='nxInvBtn'?LB.invoices:t.hasAttribute('data-shift-back')?LB.reports:t.hasAttribute('data-tool-go')?(/Staff/i.test(t.getAttribute('data-tool-go'))?LB.staff:LB.tools):(t.getAttribute('data-page')==='shift'?null:labelOf(t.getAttribute('data-page'),''));
 if (isRep) {e.preventDefault();e.stopImmediatePropagation();var goC=function () {if (w.novaSwitchPage) w.novaSwitchPage('customers');};if (!blind('customers')) {goC();return;} if (gating) return;gating=1;gatingT=Date.now();askOwner(lb,1).then(function (ok) {gating=0;if (ok) goC();else if (curScope()&&curScope()!=='shift'&&blind()) toSale();});return;}
-if (!lb||!blind(scopeOfLb(lb)||'shift')) return;
+if (!lb||lb===LB.settings||!blind(scopeOfLb(lb)||'shift')) return;
 e.preventDefault();e.stopImmediatePropagation();
 if (gating) return;gating=1;gatingT=Date.now();
 var hit=e.target&&e.target.closest&&e.target.closest('button,a[href],[role=button]');
@@ -461,6 +461,7 @@ var b=d.body&&d.body.dataset||{},pg=b.activePage||'sale',nv=b.novaView||'';
 var cs=curScope();if (lastScope!==cs) lastScope=cs;
 var bl=blind();d.documentElement.classList.toggle('nx-blind',bl);
 var lb=purchOpen()?LB.purch:labelOf(pg,nv);
+if (lb===LB.settings) lb=null;
 d.documentElement.classList.toggle('nx-locked',!!(lb&&bl));
 if (lb&&bl&&!gating&&openDlg()) {
 gating=1;gatingT=Date.now();
@@ -774,9 +775,10 @@ var el=$('nxScopeChip'),ss=w.__nxK.sess(),pg=d.body&&d.body.dataset.activePage||
 if (!show) {if (el) el.remove();d.documentElement.classList.remove('nx-chip-pur');return;}
 var pur0=false;try {pur0=!!(w.novaPurShell&&w.novaPurShell.isOpen&&w.novaPurShell.isOpen());} catch (e0) {pur0=false;}
 var low=!pur0&&!!ACC[ss.scope]&&ss.left >0&&ss.left < ACC_WARN;
-var h=pur0?'<span><b>' + E(ss.shAp) + '</b></span><button type="button" data-nx-sclock>' + T('قفل الاعتماد','Lock approval') + '</button>':'<span>' + T('اعتماد صاحب/مدير شغال: ','Active approval: ') + '<b>' + E(ss.shAp) + '</b></span><span class="nx-sc-n">' + E(ACC[ss.scope]?w.__nxK.scLabel('reports'):(ss.scopeLabel||ss.scope)) + '</span>' + (low?'<span class="nx-sc-w">' + T('هيخلص بعد','ends in') + '</span>':'') + '<span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span>' + (low?'<button type="button" class="nx-sc-renew" data-nx-screnew>' + T('جدّد','Renew') + '</button>':'') + '<button type="button" data-nx-sclock>' + T('قفل الاعتماد','Lock approval') + '</button>';
+var set0=!pur0&&pg==='settings';
+var h=set0?'<span><b>' + E(ss.shAp) + '</b></span><span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span><button type="button" data-nx-sclock>' + T('قفل','Lock') + '</button>':pur0?'<span><b>' + E(ss.shAp) + '</b></span><button type="button" data-nx-sclock>' + T('قفل الاعتماد','Lock approval') + '</button>':'<span>' + T('اعتماد صاحب/مدير شغال: ','Active approval: ') + '<b>' + E(ss.shAp) + '</b></span><span class="nx-sc-n">' + E(ACC[ss.scope]?w.__nxK.scLabel('reports'):(ss.scopeLabel||ss.scope)) + '</span>' + (low?'<span class="nx-sc-w">' + T('هيخلص بعد','ends in') + '</span>':'') + '<span class="nx-sc-t" data-nx-left>' + mmss(ss.left) + '</span>' + (low?'<button type="button" class="nx-sc-renew" data-nx-screnew>' + T('جدّد','Renew') + '</button>':'') + '<button type="button" data-nx-sclock>' + T('قفل الاعتماد','Lock approval') + '</button>';
 if (!el) {el=d.createElement('div');el.id='nxScopeChip';el.setAttribute('role','status');el.dir=en()?'ltr':'rtl';d.body.appendChild(el);el.addEventListener('mousedown',function (e) {if (e.target.closest('[data-nx-screnew]')) e.preventDefault();});el.addEventListener('click',function (e) {if (e.target.closest('[data-nx-screnew]')) {w.__nxK.extend();return;} if (e.target.closest('[data-nx-sclock]')) {var sc0=curScope();w.__nxK.lock(STK[sc0]?sc0:undefined);}});}
-var key=ss.shAp + '|' + ss.scope + '|' + ss.unv + '|' + (pur0?'p':'') + '|' + (low?'low':'');el.classList.toggle('nx-sc-low',low);el.classList.toggle('nx-sc-long',String(ss.shAp||'').length >24);el.classList.toggle('nx-sc-xl',String(ss.shAp||'').length >60);el.title=String(ss.shAp||'');if (el.__k!==key) {el.__k=key;el.innerHTML=h;}
+var key=ss.shAp + '|' + ss.scope + '|' + ss.unv + '|' + (pur0?'p':'') + '|' + (low?'low':'') + '|' + (set0?'s':'') + '|' + (en()?'e':'a');el.classList.toggle('nx-sc-low',low);el.classList.toggle('nx-sc-long',String(ss.shAp||'').length >24);el.classList.toggle('nx-sc-xl',String(ss.shAp||'').length >60);el.title=String(ss.shAp||'');if (el.__k!==key) {el.__k=key;el.innerHTML=h;}
 var pur=false;try {pur=!!(w.novaPurShell&&w.novaPurShell.isOpen&&w.novaPurShell.isOpen());} catch (e1) {pur=false;}
 d.documentElement.classList.toggle('nx-chip-pur',pur);
 if (el.__pos) {el.__pos='';el.style.left=el.style.right=el.style.top=el.style.bottom='';}
@@ -799,15 +801,15 @@ q1(c,'h3').textContent=T('المعتمدون المعروفون','Known approver
 q1(c,'#novaApvName').placeholder=T('اسم المعتمد الجديد','New approver name');q1(c,'#novaApvName').setAttribute('aria-label',T('اسم المعتمد الجديد','New approver name'));q1(c,'#novaApvAdd').textContent=T('إضافة باعتماد','Add with approval');
 g.appendChild(c);apvDraw(c);
 q1(c,'#novaApvAdd').addEventListener('click',function () {
-var inp=q1(c,'#novaApvName'),nm=inp.value.replace(/\s+/g,' ').trim(),msg=q1(c,'.nx-apv-msg');if (nm.length < 3) {msg.textContent=T('اكتب الاسم (3 حروف على الأقل).','Type the name (3 letters at least).');inp.focus();return;}
+var inp=q1(c,'#novaApvName'),nm=inp.value.replace(/\s+/g,' ').trim(),msg=q1(c,'.nx-apv-msg');if (nm.length < 3) {msg.textContent=T('اكتب اسم المعتمد الأول (3 حروف على الأقل).','Type the approver name first (3 letters at least).');msg.className='nx-apv-msg nx-apv-bad';inp.setAttribute('aria-invalid','true');inp.focus();return;} inp.removeAttribute('aria-invalid');msg.className='nx-apv-msg';
 if (!w.novaSaleApproval) return;msg.textContent='';
 w.novaSaleApproval.request({title:T('اعتماد إضافة معتمد معروف','Approve adding a known approver'),message:T('الاسم: ' + nm + '. بعد الاعتماد بيظهر كزر في شاشة الاعتماد. الإضافة بتتسجل في سجل النشاط.\nالمعتمد لازم يكون شخص غير الاسم المضاف.','Name: ' + nm),strict:false}).then(function (a) {
 if (!a) return;var by=String(a.approvedBy||'').trim();if (by.replace(/\s+/g,' ').toLowerCase()===nm.toLowerCase()) {msg.textContent=T('المعتمد لازم يكون غير الاسم المضاف.','The approver must be someone other than the added name.');return;}
-if (w.novaApprovers.add(nm,by,a.unverified)) {inp.value='';apvDraw(c);msg.textContent=T('اتضاف: ' + nm,'Added: ' + nm);}
+if (w.novaApprovers.add(nm,by,a.unverified)) {inp.value='';apvDraw(c);msg.textContent=T('اتضاف: ' + nm,'Added: ' + nm);if (w.__nxSetRec) w.__nxSetRec(T('اتضاف معتمد: ' + nm,'Approver added: ' + nm),function () {w.novaApprovers.remove(nm,by,a.unverified);apvDraw(c);});}
 });
 });
 c.addEventListener('click',function (e) {var b=e.target.closest&&e.target.closest('[data-apv-del]');if (!b||!w.novaSaleApproval) return;var nm=b.getAttribute('data-apv-del');
-w.novaSaleApproval.request({title:T('اعتماد مسح معتمد معروف','Approve removing a known approver'),message:T('الاسم: ' + nm + '. المسح بيتسجل في سجل النشاط.','Name: ' + nm),strict:false}).then(function (a) {if (!a) return;w.novaApprovers.remove(nm,String(a.approvedBy||''),a.unverified);apvDraw(c);});});
+w.novaSaleApproval.request({title:T('اعتماد مسح معتمد معروف','Approve removing a known approver'),message:T('الاسم: ' + nm + '. المسح بيتسجل في سجل النشاط.','Name: ' + nm),strict:false}).then(function (a) {if (!a) return;var by2=String(a.approvedBy||'');w.novaApprovers.remove(nm,by2,a.unverified);apvDraw(c);if (w.__nxSetRec) w.__nxSetRec(T('اتمسح معتمد: ' + nm,'Approver removed: ' + nm),function () {w.novaApprovers.add(nm,by2,a.unverified);apvDraw(c);});});});
 }
 function apvDraw(c) {var l=q1(c,'.nx-apv-list'),nm=apvList();l.textContent='';if (!nm.length) {var e0=d.createElement('div');e0.className='nx-apv-none';e0.textContent=T('مفيش معتمدين معروفين لسه. الحسابات (صاحب / مدير) بتظهر تلقائيًا.','No known approvers yet. Owner / manager accounts show automatically.');l.appendChild(e0);return;}
 nm.forEach(function (n) {var row=d.createElement('div');row.className='nx-apv-row';row.setAttribute('role','listitem');var sp=d.createElement('span');sp.textContent=n;var b=d.createElement('button');b.type='button';b.className='btn btn-secondary';b.setAttribute('data-apv-del',n);b.textContent=T('مسح','Remove');row.appendChild(sp);row.appendChild(b);l.appendChild(row);});}
