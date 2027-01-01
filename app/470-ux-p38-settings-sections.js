@@ -293,8 +293,10 @@
   else if(best.pass)mode='near-text';el.style.maxWidth=best.mw+'px';el.style.left=Math.round(best.x-cr.left-card.clientLeft)+'px';el.style.top=Math.round(best.y-cr.top-card.clientTop)+'px';el.setAttribute('data-nx-mode',mode);el.__nxA=a;return true}
  var tObs=null,tChk=[];
  function toastCovers(el){var tr=el.getBoundingClientRect(),hit=false;[].forEach.call($('novaPageView').querySelectorAll(CTL),function(e){if(hit||e.closest('#nxSetToast')||!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(r.width>1&&r.height>1&&r.left<tr.right&&r.right>tr.left&&r.top<tr.bottom&&r.bottom>tr.top)hit=true});return hit}
+ /* R238: a toast that the page scroll (clamped after a delete) pushed under the top bar / below the fold is unreachable: re-place it */
+ function toastOut(el){var pv=$('novaPageView');if(!pv)return false;var tr=el.getBoundingClientRect(),pr=pv.getBoundingClientRect();return tr.top<Math.max(pr.top,0)-1||tr.bottom>Math.min(pr.bottom,w.innerHeight)+1}
  function unwatch(){if(tObs){tObs.disconnect();tObs=null}tChk.forEach(clearTimeout);tChk=[]}
- function watchToast(el){unwatch();var a=el.__nxA;if(!a||!el.isConnected)return;var card=a.card,pend=0,fix=function(){pend=0;if(!el.isConnected){if(!el.__gone&&a.card&&!a.card.isConnected){el.__gone=1;el.classList.remove('nx-st-side');el.style.left='';el.style.top='';el.style.maxWidth='';el.removeAttribute('data-nx-mode');d.body.appendChild(el);reserve();placeToast(el)}return}if(toastCovers(el)){a.ts=Date.now();placeSide(el,a)}};
+ function watchToast(el){unwatch();var a=el.__nxA;if(!a||!el.isConnected)return;var card=a.card,pend=0,fix=function(){pend=0;if(!el.isConnected){if(!el.__gone&&a.card&&!a.card.isConnected){el.__gone=1;el.classList.remove('nx-st-side');el.style.left='';el.style.top='';el.style.maxWidth='';el.removeAttribute('data-nx-mode');d.body.appendChild(el);reserve();placeToast(el)}return}if(toastCovers(el)||toastOut(el)){a.ts=Date.now();placeSide(el,a)}};
   try{tObs=new MutationObserver(function(ms){if(pend)return;for(var i=0;i<ms.length;i++)if(!el.contains(ms[i].target)){pend=setTimeout(fix,30);return}});tObs.observe(card,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style','disabled','data-editing']})}catch(e){}
   [160,500,1200].forEach(function(ms){tChk.push(setTimeout(fix,ms))});d.addEventListener('click',function h(){if(!el.isConnected){d.removeEventListener('click',h,true);return}setTimeout(fix,60);setTimeout(fix,300)},true)}
  function toast(msg,entry,ms,anc){dropToast();unwatch();clearTimeout(tTimer);var a=anc||freshAnc();offAnc=null;if(entry)entry.anc=a;
@@ -396,7 +398,7 @@
    rec((act==='stop'?T('اتوقف: ','Stopped: '):T('اتشغّل تاني: ','Restarted: '))+nm+(xd?T(' — تنبيه: منتهي من '+xd+' فمش هيتطبّق في البيع',' — Warning: expired on '+xd+', it will not apply in sales'):''),function(){var r2=d.querySelector('#noList .noRow[data-kind="'+kind+'"][data-key="'+key+'"] [data-act="'+(act==='stop'?'resume':'stop')+'"]'),rw=r2&&r2.closest('.noRow'),pv1=$('novaPageView'),rr=rw?rw.getBoundingClientRect():null,inV=!!(rr&&pv1&&rr.bottom>pv1.getBoundingClientRect().top&&rr.top<pv1.getBoundingClientRect().bottom);holdRow(kind,key,inV?rr.top:null,pv1?pv1.scrollTop:0);mute++;try{if(r2)r2.click();else if(w.novaOffers){act==='stop'?w.novaOffers.resume(kind,key):w.novaOffers.stop(kind,key)}}catch(x){}setTimeout(function(){mute=Math.max(0,mute-1)},150)},function(){return (act==='stop'?T('رجع شغّال: ','Back to active: '):T('رجع موقوف: ','Back to stopped: '))+nm},an0)},40)},true);
  /* the sale-rules card toasts its own «saved»: the undo toast replaces it */
  /* R231: ONE toast per save — the page's own «saved / added / stopped» toasts are muted on Settings (ours carries the undo); wrapped again whenever another module redefines showToast */
- function wrapToast(){var o=w.showToast;if(typeof o!=='function'||o.__nx231)return;var f=function(m,t){var ms=String(m||'');if(onSet()&&(/^(اتحفظت قواعد البيع|Sale rules saved)/.test(ms)||/^(اتضاف العرض\.|Offer added\.|اتضاف الكوبون\.|Coupon added\.|اتوقف\.|Stopped\.|اتشغّل تاني\.|Restarted\.)$/.test(ms)))return;if(onSet()&&w.innerWidth>=801){var ae=d.activeElement,an=(t==='error'?mkAnc(ae&&ae!==d.body?ae:null):null)||freshAnc();if(an){toast(ms,null,t==='error'?30000:8000,an);return}}return o.apply(this,arguments)};f.__nx231=1;w.showToast=f}
+ function wrapToast(){var o=w.showToast;if(typeof o!=='function'||o.__nx231)return;var f=function(m,t){var ms=String(m||'');if(onSet()&&(/^(اتحفظت قواعد البيع|Sale rules saved)/.test(ms)||/^(اتضاف العرض\.|Offer added\.|اتضاف الكوبون\.|Coupon added\.|اتوقف\.|Stopped\.|اتشغّل تاني\.|Restarted\.)$/.test(ms)))return;if(onSet()&&w.innerWidth>=801){var ae=d.activeElement,an=(t==='error'?(freshAnc()||mkAnc(ae&&ae!==d.body?ae:null)):null)||freshAnc();if(an){toast(ms,null,t==='error'?30000:8000,an);return}}return o.apply(this,arguments)};f.__nx231=1;w.showToast=f}
  wrapToast();setInterval(wrapToast,300);
  /* ---- Ctrl+Z inside Settings: undo the LAST saved change, never corrupt a field's text ---- */
  function pending(a){if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))return false;var c=INST[a.id];if(c)return c.get(a)!==a.__nxcv;var F=formOf(a);return !!(F&&isDirty(F))}
@@ -489,7 +491,10 @@
   box.querySelector('.nx-dv-auto small').id='nxAutoWhy';
   card.appendChild(box);box.querySelector('#nxSelSlot').replaceWith(sel);sel.classList.add('form-control');
   var ul=$('nxDvList');ul.__items=items;drawStates();cvInit()}
- function fixAll(){if(!onSet()){reserve();return}buildDevices();fixForms();fixMisc();cvInit();reserve()}
+  /* R238 item 7: every auto-saved field says so next to its value (VAT rate, near-expiry days); the near-expiry field gets the same row shape as the VAT field (value, unit, note) */
+ function decor238(){var vr=$('novaVatRate');if(vr){var row=vr.closest('.nova-vat-row');if(row&&!row.querySelector('.nx-autosave')){var n=d.createElement('span');n.className='nx-autosave';n.textContent=T('بيتحفظ تلقائيًا أول ما تغيّر القيمة','Saved automatically as soon as you change the value');row.appendChild(n)}}
+  var ne=$('novaNearExpiryDays');if(ne&&!ne.closest('.nx-exp-row')){var r2=d.createElement('div');r2.className='nova-vat-row nx-exp-row';ne.parentNode.insertBefore(r2,ne);r2.appendChild(ne);var u=d.createElement('span');u.className='nova-unit';u.setAttribute('aria-hidden','true');u.textContent=T('يوم','days');r2.appendChild(u);var n2=d.createElement('span');n2.className='nx-autosave';n2.textContent=T('بيتحفظ تلقائيًا أول ما تغيّر القيمة','Saved automatically as soon as you change the value');r2.appendChild(n2)}}
+ function fixAll(){if(!onSet()){reserve();return}buildDevices();fixForms();fixMisc();cvInit();try{decor238()}catch(e){}reserve()}
  var v=$('novaPageView'),pend=false;
  function hook(){if(pend)return;pend=true;Promise.resolve().then(function(){pend=false;fixAll()})}
  if(v&&w.MutationObserver){new MutationObserver(hook).observe(v,{childList:true,subtree:true})}
@@ -620,4 +625,64 @@
   /* a switch says its state in a word right beside it */
   +'html body #novaDevicesCard .nx-fs-row:not(#a#a#a#a) .nx-sw-st{grid-column:3;grid-row:1;font:700 14px Cairo,sans-serif;color:#16212b;min-width:3em}html body #novaDevicesCard .nx-fs-row:not(#a#a#a#a){grid-template-columns:max-content max-content max-content}';
   var st2=d.createElement('style');st2.id='nxR237css';st2.textContent=css;d.head.appendChild(st2)})();
+
+ /* R238: offer/coupon rows that never crush their title, error hint that cannot move anything, no empty strip inside a card (short fields + unit + save note on one line, status rows fill), Save primary / Reset secondary, 44px chips and summary, separate WhatsApp buttons, example placeholders */
+ (function(){var Z=':not(#a#a#a#a#a#a#a#a#a#a#a#a#a#a#a)',P='html body #novaPageView.nx-settings ',C='.nova-setting-card',css='@media(min-width:801px){'
+  /* 1 rows: title >=180px, 1-2 lines; buttons as wide as their words (>=44 high) and wrap to a second line when the place is short */
+  +P+'#noList .noRow'+Z+'{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:6px 12px;width:100%!important;max-width:none!important;box-sizing:border-box;min-height:56px}'
+  +P+'#noList .noRow>span'+Z+'{flex:0 1 auto!important;min-width:0!important;max-width:100%!important;overflow-wrap:break-word!important;word-break:normal!important;line-height:1.45}'
+  +P+'#noList .noRow>.noBadge'+Z+'{flex:0 0 auto!important;white-space:nowrap!important;margin:0!important}'
+  +P+'#noList .noRow>.noActs'+Z+'{flex:0 0 auto!important;display:flex!important;flex-wrap:nowrap;gap:8px;margin-inline-start:0!important}'
+  +P+'#noList .noRow>.noActs>button'+Z+'{flex:0 0 auto!important;width:auto!important;min-width:72px!important;padding-inline:14px!important;white-space:nowrap!important}'+P+'#noList .noRow>.noActs>button:last-child'+Z+'{min-width:120px!important}'
+  /* 2 the date hint/error overlays the gap under the boxes (never in the flow); a long error wraps inside its own column and the gap below the grid is reserved for 3 lines */
+  +P+'#novaOffersCard .nx-fgrid .nx-dmy-h'+Z+'{white-space:normal!important;line-height:1.35!important;font-size:12.5px!important;overflow-wrap:break-word}'
+  +P+'#noOfferGrid'+Z+'{margin-bottom:62px!important}'+P+'#noCouponGrid'+Z+'{margin-bottom:62px!important}'
+  /* 3 profile card: 3 + 2 + 1 + 1 fields per line, the long ones fill the line */
+  +P+'#novaPharmacyProfileCard:not(.nova-sec-hide)'+Z+'{grid-template-columns:repeat(12,minmax(0,1fr))!important}'+P+'#novaPharmacyProfileCard>:is(h3,p,.nova-prof-acts,#novaProfMsg)'+Z+'{grid-column:1/-1!important}'
+  +P+'#novaPharmacyProfileCard .nova-prof-grid>label'+Z+'{grid-column:span 4!important}'
+  +P+'#novaPharmacyProfileCard .nova-prof-grid>label:is(:has(#novaProfPhone),:has(#novaProfTaxId))'+Z+'{grid-column:span 6!important}'
+  +P+'#novaPharmacyProfileCard .nova-prof-grid>label:is(:has(#novaProfAddress),:has(#novaProfFooter))'+Z+'{grid-column:1/-1!important}'
+  +P+'#novaPharmacyProfileCard .nova-prof-grid :is(input,select)'+Z+'{width:100%!important;max-width:none!important;box-sizing:border-box}'
+  /* 4 Save is the loud primary beside the fields; Reset is the quiet secondary 60px away */
+  +P+'#novaPharmacyProfileCard>.nova-prof-acts'+Z+'{display:flex!important;flex-direction:row!important;gap:60px!important;align-items:center}'
+  +P+'#novaPharmacyProfileCard #novaProfSave'+Z+'{flex:1 1 0!important;min-height:48px;font-size:16px!important;font-weight:800!important}'
+  +P+'#novaPharmacyProfileCard #novaProfReset'+Z+'{flex:0 0 238px!important;min-height:44px;font-size:13px!important;font-weight:500!important;background:transparent!important;color:#56636f!important;border:1px solid #c9d2dc!important;box-shadow:none!important}'
+  /* sale rules: select | number (<=220) | Save on one line */
+  +P+'#novaSaleSettingsCard:not(.nova-sec-hide)'+Z+'{grid-template-columns:minmax(0,1fr) 220px max-content!important}'
+  /* short numbers: <=220 with the unit and the auto-save note on the same line */
+  +P+'.nova-vat-row'+Z+'{display:flex;gap:10px;align-items:center;width:100%}'
+  +P+'.nova-vat-row>input[type=number]'+Z+'{flex:0 0 160px!important;width:160px!important;max-width:220px!important;min-height:44px!important;box-sizing:border-box}'
+  +P+'.nova-vat-row>.nova-unit'+Z+'{flex:0 0 auto}'
+  +P+'.nova-vat-row>.nx-autosave'+Z+'{flex:1 1 0;min-width:0}'
+  +P+'#novaBackendCard .nova-vat-row>:is(input,button)'+Z+'{flex:1 1 0;width:auto;max-width:none}'
+  /* approvers: the name field <=420, the button fills the rest */
+  +P+'.nx-apv-add'+Z+'{display:flex;gap:12px;align-items:stretch}'+P+'.nx-apv-add>input'+Z+'{flex:0 1 420px;width:auto!important;max-width:420px!important}'+P+'.nx-apv-add>button'+Z+'{flex:1 1 0;width:auto;min-width:0}'
+  /* accounts: name + password + Enter on one line (each field <=420) */
+  +P+'#novaAuthForm'+Z+'{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content;gap:10px 12px;align-items:stretch}'
+  +P+'#novaAuthForm>h4'+Z+'{grid-column:1/-1;grid-row:1}'+P+'#novaAuthForm>#novaAuthName'+Z+'{grid-column:1;grid-row:2;width:100%!important;max-width:420px!important}'+P+'#novaAuthForm>#novaAuthPw'+Z+'{grid-column:2;grid-row:2;width:100%!important;max-width:420px!important}'+P+'#novaAuthForm>#novaAuthIn'+Z+'{grid-column:3;grid-row:2;width:auto!important;padding-inline:28px}'+P+'#novaAuthForm>#novaAuthHint'+Z+'{grid-column:1/-1;grid-row:3}'
+  /* devices: status rows fill the card (name, then the state in a tinted cell that takes the rest), switch rows are full-width bands */
+  +P+'#novaDevicesCard .nx-dv-ul li'+Z+'{justify-content:flex-start!important;gap:12px!important}'+P+'#novaDevicesCard .nx-dv-ul li>span:first-child'+Z+'{flex:0 0 auto}'
+  +P+'#novaDevicesCard .nx-dv-ul li>span:last-child'+Z+'{flex:1 1 0;min-width:0;display:flex;align-items:center;min-height:32px;padding:2px 12px;border-radius:8px;background:#f1f4f7;font-size:13px}'+P+'#novaDevicesCard .nx-dv-ul li>.nx-dv-ok:last-child'+Z+'{background:#e8f5ec}'
+  +P+'#novaDevicesCard .nx-fs-row'+Z+'{display:grid!important;grid-template-columns:max-content max-content max-content minmax(0,1fr)!important;justify-content:stretch!important;align-items:center!important;column-gap:14px;max-width:none!important;width:100%!important;box-sizing:border-box;border:1px solid #d5dde5;background:#f7f9fb;padding:10px 14px}'
+  +P+'#novaDevicesCard .nx-fs-row .nx-fs-txt'+Z+'{display:contents!important}'+P+'#novaDevicesCard .nx-fs-row .nx-fs-txt b'+Z+'{grid-column:1;grid-row:1;display:block;margin:0}'+P+'#novaDevicesCard .nx-fs-row .nx-fs-txt small'+Z+'{grid-column:4;grid-row:1;display:block;width:auto;min-width:0;max-width:none;margin:0}'+P+'#novaDevicesCard .nx-fs-row .nx-fs-txt small.nx-why'+Z+'{grid-column:1/-1!important;grid-row:2!important;margin-top:8px}'
+  +P+'#novaDevicesCard .nx-fs-row>input'+Z+'{grid-column:2;grid-row:1}'+P+'#novaDevicesCard .nx-fs-row>.nx-sw-st'+Z+'{grid-column:3;grid-row:1}'
+  /* about: each value sits right after its name, in a tinted cell that takes the line */
+  +P+'.nova-about>div'+Z+'{display:flex!important;gap:12px;align-items:center}'+P+'.nova-about>div>dt'+Z+'{flex:0 0 auto}'+P+'.nova-about>div>dd'+Z+'{flex:1 1 0;min-width:0;margin:0!important;padding:3px 12px;border-radius:8px;background:#f1f4f7}'
+  +'}'
+  +'html body #novaPermDetails>summary'+Z+'{min-height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #b9c4cf;border-radius:10px;background:#f4f7fa;font-weight:700;cursor:pointer;list-style:none}'+'html body #novaPermDetails>summary::-webkit-details-marker'+Z+'{display:none}'+'html body #novaPermDetails>summary::after'+Z+'{content:"▾";margin-inline-start:auto;font-size:16px}'+'html body #novaPermDetails[open]>summary::after'+Z+'{content:"▴"}'
+  +'@media(max-width:800px){html body #novaPharmacyProfileCard .nova-prof-acts'+Z+'{display:flex!important;gap:24px!important;width:100%}html body #novaPharmacyProfileCard #novaProfSave'+Z+'{flex:2 1 0!important;min-height:48px;font-size:16px!important;font-weight:800!important}html body #novaPharmacyProfileCard #novaProfReset'+Z+'{flex:1 1 0!important;min-height:44px;font-size:13px!important;font-weight:500!important;background:transparent!important;color:#56636f!important;border:1px solid #c9d2dc!important;box-shadow:none!important}}'
+  +'@media(max-width:800px){html body #novaOffersCard .nx-dmy-h{min-height:56px;line-height:1.35;font-size:12.5px}}'
+  /* 6 the two WhatsApp buttons are separate, bordered, >=48 high, with a clear gap (every width) */
+  +'html body #novaPushCard .nova-lang-switch'+Z+'{display:flex!important;gap:14px!important;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;align-items:stretch}'
+  +'html body #novaPushCard .nova-lang-switch>button'+Z+'{flex:1 1 0!important;min-width:0!important;min-height:48px!important;border:1px solid #8d9fb0!important;border-radius:10px!important;background:#fff!important;color:#16212b!important;font-weight:700;box-shadow:none!important;margin:0!important}'
+  +'@media(min-width:801px){html body #novaPageView.nx-settings #novaPushCard:not(.nova-sec-hide)'+Z+'{grid-template-columns:minmax(0,1fr) 340px!important;column-gap:32px}}'
+  /* 5 the locked-section chip is a 44px-high split-button end cap (every width); the accounts drawer bar is a real button */
+  +'html body #novaPageView .nova-set-nav>a[data-locked]'+Z+'{min-height:48px}'
+  +'html body #novaPageView .nova-set-nav>a[data-locked]::after'+Z+'{min-height:44px!important;min-width:64px;justify-content:center;border:1px solid rgba(90,104,118,.45)!important;border-radius:10px!important;background:rgba(127,127,127,.16)!important;background-clip:border-box!important;padding:0 12px!important;font-size:13px!important;color:#16212b}'
+  /* 7 auto-save note, example placeholders, label/field spacing in the approval dialog */
+  +'html body #novaPageView.nx-frame .nx-dmy.bad+.nx-dmy-h'+Z+Z+Z+',html body #novaPageView .nx-dmy.bad+.nx-dmy-h'+Z+Z+Z+'{color:#b42318!important;font-weight:800!important}'
+  +'.nx-autosave{display:flex;align-items:center;min-height:44px;padding:0 14px;box-sizing:border-box;background:#eef7f1;border:1px solid #cfe3d6;border-radius:8px;color:#17603a;font-size:13.5px;font-weight:700}'
+  +'html body #novaPageView .nx-dmy input::placeholder,html body #novaPageView .nx-fgrid input::placeholder{color:#8a96a3;font-style:italic;opacity:1}'
+  +'html body #novaSaleApproval label[for=novaSaUser],html body #novaSaleApproval label:has(+#novaSaUser){display:block;margin:0 0 12px!important;line-height:1.5}';
+  var st3=d.createElement('style');st3.id='nxR238css';st3.textContent=css;d.head.appendChild(st3)})();
 })();
