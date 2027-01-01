@@ -104,7 +104,7 @@ for (const L of ['ar', 'en']) {
     await page.locator('#nxSetX').click(); await sleep(200);
   }
 }
-{ await lang('ar'); await goSec('general'); await page.locator('#novaSetSearch').fill('discount'); await sleep(500); const q = await T('#nxSetQ'); ck('2.ar.10 the counter/headline count the cross-language hits', /نتيجتين|نتيجة/.test(q) && !/لا توجد/.test(q), q); await shot('2-discount-ar'); await page.locator('#nxSetX').click(); await sleep(200); }
+{ await lang('ar'); await goSec('general'); await page.locator('#novaSetSearch').fill('discount'); await sleep(500); const q = await T('#nxSetQ'); ck('2.ar.10 the counter/headline count the cross-language hits', /نتيجتين|نتيجة|نتائج/.test(q) && !/لا توجد/.test(q), q); await shot('2-discount-ar'); await page.locator('#nxSetX').click(); await sleep(200); }
 
 /* ===== 3: English is the full mirror of Arabic ===== */
 if (!PH) {
@@ -175,7 +175,7 @@ ck('6.1 switch body 64×44 (box) with a visible ring, and the row keeps its heig
 const small = await page.evaluate(() => { const o = []; document.querySelectorAll('.nova-settings-grid :is(button,a[href],input:not([type=hidden]),select,textarea,[role=button],[role=switch]),.nova-set-rail :is(button,a[href],input,select)').forEach(e => { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return; const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; if (e.type === 'checkbox' || e.type === 'radio') { if (r.height < 44) o.push(e.id + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); return; } if (r.height < 43.5 || r.width < 43.5) o.push((e.id || e.className || e.tagName).toString().slice(0, 30) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }); return o; });
 ck('6.2 no interactive element in any Settings section is under 44 in a direction (ⓘ, switches, buttons, fields)', small.filter(x => !/^(novaSaUser)/.test(x)).length === 0, JSON.stringify(small));
 const infos = await page.evaluate(() => [...document.querySelectorAll('#novaPageView button.nx-i')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }));
-ck('6.3 every ⓘ is 44×44 (count ' + infos.length + ')', infos.length > 0 && infos.every(x => x === '44x44'), JSON.stringify(infos));
+ck('6.3 (superseded by R233) ⓘ are gone from Settings; any that remain are 44×44 (count ' + infos.length + ')', infos.every(x => x === '44x44'), JSON.stringify(infos));
 await shot('6-all');
 
 /* ===== constants ===== */

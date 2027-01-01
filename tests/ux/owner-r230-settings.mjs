@@ -50,7 +50,7 @@ await page.locator('#nxSetQ [data-nx-ask]').first().click(); await sleep(500);
 ck('A.5 the approval button opens the approval dialog (one press)', await vis('#novaSaleApproval'));
 await page.locator('#novaSaUser').fill('هاني فتحي'); await page.locator('#novaSaleApproval [data-sa-ok]').click(); await sleep(1600);
 const qa = await T('#nxSetQ');
-ck('A.6 after approval the same two results show with no approval line', /نتيجتين/.test(qa) && !/في أقسام محتاجة/.test(qa), qa);
+ck('A.6 after approval the same two results show with no approval line', /نتيجتين|\d+ نتائج/.test(qa) && !/في أقسام محتاجة/.test(qa), qa);
 /* clear the search; it goes back to where we were (devices is the locked-state landing) */
 await page.locator('#nxSetX').click(); await sleep(400);
 

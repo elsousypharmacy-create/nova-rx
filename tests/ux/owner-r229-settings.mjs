@@ -143,7 +143,7 @@ await page.locator('#nxSetX').click(); await sleep(300);
 ck('4.5 journey presses (search no results → back): mouse=' + (await presses()) + ' keyboard-groups=' + keys, (await presses()) <= 2 && /البيع والعروض/.test(await secOn()), 'section back=' + (await secOn()));
 await page.locator('#novaSetSearch').click(); await page.keyboard.type('خصم', { delay: 5 }); await sleep(300);
 const sh = await page.evaluate(() => ({ q: (document.getElementById('nxSetQ') || {}).innerText || '', marks: (window.CSS && CSS.highlights && CSS.highlights.has('nx-hl')) ? CSS.highlights.get('nx-hl').size : 0, res: (document.querySelector('[data-nx-res]') || {}).innerText }));
-ck('4.6 matches: count + highlighted term + rail marker', /نتيج/.test(sh.q) && sh.marks > 0 && /نتائج البحث/.test(sh.res), JSON.stringify(sh));
+ck('4.6 matches: count + highlighted term + rail marker', /نتيج|نتائج/.test(sh.q) && sh.marks > 0 && /نتائج البحث/.test(sh.res), JSON.stringify(sh));
 await shot('4-search-hit');
 
 /* ===== 1 language switch keeps place ===== */

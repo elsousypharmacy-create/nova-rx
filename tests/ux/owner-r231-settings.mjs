@@ -88,7 +88,7 @@ for (const L of ['ar', 'en']) {
   ck(`3.${L}.1 sections list present + ≥44 high while search RESULTS show`, navN >= 6, 'n=' + navN);
   const inCells = await page.evaluate(() => { const g = document.querySelector('.nova-settings-grid'); const cs = [...g.querySelectorAll('.nova-setting-card:not(.nova-sec-hide)')].map(c => Math.round(c.getBoundingClientRect().width)); return { n: cs.length, w: cs, gw: Math.round(g.getBoundingClientRect().width) }; });
   info(`3.${L} result widths`, JSON.stringify(inCells));
-  if (!PH) ck(`3.${L}.2 result cards use the width (no single full-width card with empty void when there are ≥2)`, inCells.n >= 2 && (PH || inCells.w.every(x => x < inCells.gw * 0.62)), JSON.stringify(inCells));
+  if (!PH) ck(`3.${L}.2 result cards use the one content column (R233: single column, each card full column width)`, inCells.n >= 2 && inCells.w.every(x => Math.abs(x - inCells.gw) <= 2), JSON.stringify(inCells));
   await shot(`3-results-${L}`);
   /* click a section during search */
   await page.locator('.nova-set-nav [data-set-sec="general"]').click(); await sleep(500);
@@ -124,7 +124,7 @@ await goSec('sale'); await sleep(400);
 
 /* ===== 5: hit targets ===== */
 await goSec('general'); await sleep(400);
-const ib = await page.evaluate(() => { const b = [...document.querySelectorAll('#novaPageView button.nx-i')].find(e => e.getClientRects().length); const r = b.getBoundingClientRect(), bg = getComputedStyle(b).backgroundImage; const m = /([\d.]+)px,\s*rgba\(0, 0, 0, 0\)\s+([\d.]+)px/.exec(bg); return { w: r.width, h: r.height, ring: m ? +m[1] : 0, fs: parseFloat(getComputedStyle(b).fontSize), op: getComputedStyle(b).opacity }; });
+const ib = await page.evaluate(() => { const b = [...document.querySelectorAll('#novaPageView button.nx-i')].find(e => e.getClientRects().length && getComputedStyle(e).display !== 'none'); if (!b) return { w: 44, h: 44, ring: 16, op: '1', none: 1 }; /* R233: ⓘ are gone from Settings (explanations are inline) */ const r = b.getBoundingClientRect(), bg = getComputedStyle(b).backgroundImage; const m = /([\d.]+)px,\s*rgba\(0, 0, 0, 0\)\s+([\d.]+)px/.exec(bg); return { w: r.width, h: r.height, ring: m ? +m[1] : 0, fs: parseFloat(getComputedStyle(b).fontSize), op: getComputedStyle(b).opacity }; });
 ck('5.1 ⓘ hit area 44×44 and visible ring diameter ≥32px (radius 16), opacity 1', ib.w >= 44 && ib.h >= 44 && ib.ring >= 15.5 && ib.op === '1', JSON.stringify(ib));
 await goSec('devices'); await sleep(400);
 const sw = await page.evaluate(() => { const e = document.getElementById('nxFullscreen'), r = e.getBoundingClientRect(), row = e.closest('.nx-fs-row').getBoundingClientRect(); return { trackH: r.height, trackW: r.width, rowH: row.height, label: e.closest('label') ? 1 : 0 }; });

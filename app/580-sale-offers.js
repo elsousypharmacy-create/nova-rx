@@ -280,6 +280,7 @@
         var r = el('div', { className: 'noRow' + (on ? '' : ' noStopped') }, [el('span', { text: label + ' ' })]);
         r.setAttribute('data-kind', isC ? 'coupon' : 'offer'); r.setAttribute('data-key', isC ? x.code : x.id);
         if (!on) r.appendChild(el('b', { className: 'noBadge', text: tr('موقوف', 'Stopped') }));
+        var exE = x.to ? dayEnd(x.to) : null; if (exE != null && exE < Date.now()) r.appendChild(el('b', { className: 'noBadge noExp', text: tr('منتهي (' + x.to + ')', 'Expired (' + x.to + ')') })); /* R233: an expired end date is visible before it is restarted */
         var b = el('button', { type: 'button', className: on ? 'btn btn-danger' : 'btn btn-secondary', text: on ? tr('إيقاف', 'Stop') : tr('إعادة تشغيل', 'Restart') }); b.disabled = ro;
         b.setAttribute('data-act', on ? 'stop' : 'resume');
         b.addEventListener('click', function () {
