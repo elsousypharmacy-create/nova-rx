@@ -295,7 +295,7 @@
         if (inp.value.length >= p[2] && k < 2) { var nx = k === 0 ? ins.m : ins.y; if (nx) nx.focus(); }
       });
     });
-    var ex = tr('اكتب يوم / شهر / سنة — مثال: 25 / 12 / 2026. سيبها فاضية لو مفيش تاريخ.', 'Type day / month / year — example: 25 / 12 / 2026. Leave empty for no date.');
+    var ex = tr('مثال: 25 / 12 / 2026', 'Example: 25 / 12 / 2026');
     var hint = el('small', { className: 'nx-dmy-h', id: id + 'H', text: ex });
     card.appendChild(box); card.appendChild(hint);
     function p2(n) { return (n < 10 ? '0' : '') + n; }
@@ -334,34 +334,40 @@
     var card = el('div', { className: 'nova-setting-card', id: CARD_ID });
     card.appendChild(el('h3', { text: tr('العروض والكوبونات', 'Offers and coupons') }));
     var ro = !canEdit();
-    card.appendChild(el('label', { htmlFor: 'noType', text: tr('نوع العرض', 'Offer type') }));
+    /* R235: each form is a grid that uses the whole card width (fields side by side, Add / Save in the same row as the last fields) — no 700px empty column */
+    function cell(g, cls) { var c = el('div', { className: 'nx-fld' + (cls ? ' ' + cls : '') }); g.appendChild(c); return c; }
+    var og = el('div', { className: 'nx-fgrid', id: 'noOfferGrid' }); card.appendChild(og);
+    var cT = cell(og);
+    cT.appendChild(el('label', { htmlFor: 'noType', text: tr('نوع العرض', 'Offer type') }));
     var type = el('select', { id: 'noType', className: 'form-control' });
     [['bxgy', tr('اشتري وخد (نفس الصنف)', 'Buy and get (same item)')], ['pct', tr('خصم نسبة على أصناف أو قسم', 'Percent off items or a category')]].forEach(function (o) { type.appendChild(el('option', { value: o[0], text: o[1] })); });
-    card.appendChild(type);
-    var items = field(card, tr('باركود الأصناف (افصل بفاصلة)', 'Item barcodes (comma separated)'), 'noItems', 'text');
-    var cats = field(card, tr('القسم (للخصم بالنسبة)', 'Category (percent offers)'), 'noCats', 'text');
-    var buy = field(card, tr('اشتري', 'Buy'), 'noBuy', 'number', '2');
-    var get = field(card, tr('وخد مجانًا', 'Get free'), 'noGet', 'number', '1');
-    var pct = field(card, tr('نسبة الخصم (%)', 'Discount (%)'), 'noPct', 'number', '10');
-    var from = dmy(card, tr('من تاريخ', 'From date'), 'noFrom');
-    var to = dmy(card, tr('لحد تاريخ', 'To date'), 'noTo');
+    cT.appendChild(type);
+    var items = field(cell(og, 'nx-w2'), tr('باركود الأصناف (افصل بفاصلة)', 'Item barcodes (comma separated)'), 'noItems', 'text');
+    var cats = field(cell(og), tr('القسم (للخصم بالنسبة)', 'Category (percent offers)'), 'noCats', 'text');
+    var buy = field(cell(og), tr('اشتري', 'Buy'), 'noBuy', 'number', '2');
+    var get = field(cell(og), tr('وخد مجانًا', 'Get free'), 'noGet', 'number', '1');
+    var pct = field(cell(og), tr('نسبة الخصم (%)', 'Discount (%)'), 'noPct', 'number', '10');
+    var from = dmy(cell(og), tr('من تاريخ (اختياري)', 'From date (optional)'), 'noFrom');
+    var to = dmy(cell(og), tr('لحد تاريخ (اختياري)', 'To date (optional)'), 'noTo');
     var addO = el('button', { type: 'button', id: 'noAdd', className: 'btn btn-secondary', text: tr('إضافة العرض', 'Add offer') });
     var canO = el('button', { type: 'button', id: 'noCancel', className: 'btn btn-secondary', text: tr('إلغاء التعديل', 'Cancel edit'), hidden: true });
-    card.appendChild(el('div', { className: 'nova-prof-acts nx-acts' }, [addO, canO]));
+    var aO = el('div', { className: 'nova-prof-acts nx-acts nx-facts' }, [addO, canO]); og.appendChild(aO);
 
     card.appendChild(el('h3', { text: tr('كوبون', 'Coupon') }));
-    var code = field(card, tr('كود الكوبون', 'Coupon code'), 'ncCode', 'text');
-    card.appendChild(el('label', { htmlFor: 'ncKind', text: tr('نوع الخصم', 'Discount type') }));
+    var cg = el('div', { className: 'nx-fgrid', id: 'noCouponGrid' }); card.appendChild(cg);
+    var code = field(cell(cg), tr('كود الكوبون', 'Coupon code'), 'ncCode', 'text');
+    var cK = cell(cg);
+    cK.appendChild(el('label', { htmlFor: 'ncKind', text: tr('نوع الخصم', 'Discount type') }));
     var kind = el('select', { id: 'ncKind', className: 'form-control' });
     [['pct', tr('نسبة %', 'Percent %')], ['fixed', tr('مبلغ ثابت بالجنيه', 'Fixed amount (EGP)')]].forEach(function (o) { kind.appendChild(el('option', { value: o[0], text: o[1] })); });
-    card.appendChild(kind);
-    var val = field(card, tr('القيمة', 'Value'), 'ncValue', 'number');
-    var min = field(card, tr('أقل قيمة للفاتورة', 'Minimum invoice amount'), 'ncMin', 'number', '0');
-    var cto = dmy(card, tr('بيخلص في', 'Ends on'), 'ncTo');
-    var max = field(card, tr('أقصى عدد استخدامات (اختياري)', 'Max uses (optional)'), 'ncMax', 'number');
+    cK.appendChild(kind);
+    var val = field(cell(cg), tr('القيمة', 'Value'), 'ncValue', 'number');
+    var min = field(cell(cg), tr('أقل قيمة للفاتورة', 'Minimum invoice amount'), 'ncMin', 'number', '0');
+    var cto = dmy(cell(cg), tr('بيخلص في (اختياري)', 'Ends on (optional)'), 'ncTo');
+    var max = field(cell(cg), tr('أقصى عدد استخدامات (اختياري)', 'Max uses (optional)'), 'ncMax', 'number');
     var addC = el('button', { type: 'button', id: 'ncAdd', className: 'btn btn-secondary', text: tr('إضافة الكوبون', 'Add coupon') });
     var canC = el('button', { type: 'button', id: 'ncCancel', className: 'btn btn-secondary', text: tr('إلغاء التعديل', 'Cancel edit'), hidden: true });
-    card.appendChild(el('div', { className: 'nova-prof-acts nx-acts' }, [addC, canC]));
+    var aC = el('div', { className: 'nova-prof-acts nx-acts nx-facts nx-w2' }, [addC, canC]); cg.appendChild(aC);
 
     var note = el('p', { id: 'noNote', text: ro ? tr('التغيير للمدير أو المالك بس.', 'Only a manager or the owner can change this.') : tr('العرض بيتطبّق لوحده في البيع وبيظهر ملاحظة تحت الصنف. خصم العروض مش بيحتاج موافقة مدير.', 'Offers apply by themselves in the sale and show a note under the item. Offer discounts do not need a manager approval.') });
     card.appendChild(note);
@@ -375,7 +381,23 @@
       [addO, addC].forEach(function (b) { b.textContent = b === addO ? tr('إضافة العرض', 'Add offer') : tr('إضافة الكوبون', 'Add coupon'); });
       canO.hidden = true; canC.hidden = true; code.disabled = ro; card.removeAttribute('data-editing');
       [].forEach.call(listBox.querySelectorAll('.noEditing'), function (r) { r.classList.remove('noEditing'); });
-      if (e && restoreScroll) pvScroll(e.scroll);
+      if (e) editEvt('end', e.kind);
+    }
+    function editEvt(ph, kd) { try { document.dispatchEvent(new CustomEvent('nova-offers-edit', { detail: { phase: ph, kind: kd } })); } catch (_) { /* old engines */ } }
+    /* R235: after Save / Cancel the reader lands on the SAME row at the same place on the screen (row top ±2px), the row flashes */
+    function backToRow(e, kd, key) {
+      if (!e) return;
+      var pv = document.getElementById('novaPageView');
+      function put() {
+        var row = listBox.querySelector('.noRow[data-kind="' + kd + '"][data-key="' + key + '"]');
+        if (!row || !pv) { if (pv) pvScroll(e.scroll); return null; }
+        var want = e.rowTop, now = row.getBoundingClientRect().top - pv.getBoundingClientRect().top;
+        if (Math.abs(now - want) > 1) pvScroll(pv.scrollTop + Math.round(now - want));
+        return row;
+      }
+      var row = put();
+      if (row) { row.classList.remove('noFlash'); void row.offsetWidth; row.classList.add('noFlash'); setTimeout(function () { row.classList.remove('noFlash'); }, 1800); }
+      [60, 240].forEach(function (ms) { setTimeout(put, ms); });
     }
     function pulse() { try { items.dispatchEvent(new Event('input', { bubbles: true })); val.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) { /* old engines */ } }
     function clearForms() { [items, cats, buy, get, pct, from, to, code, val, min, cto, max].forEach(function (x) { x.value = ''; }); type.value = 'bxgy'; kind.value = 'pct'; pulse(); }
@@ -392,8 +414,9 @@
         type.value = x.type; items.value = (x.items || []).join(', '); cats.value = (x.categories || []).join(', '); buy.value = x.buy || ''; get.value = x.get || ''; pct.value = x.pct || ''; from.value = x.from || ''; to.value = x.to || '';
         addO.textContent = tr('حفظ التعديل', 'Save changes'); canO.hidden = false;
       }
-      editing = { kind: kd, key: key, scroll: st }; card.setAttribute('data-editing', kd); pulse();
-      var row = listBox.querySelector('.noRow[data-kind="' + kd + '"][data-key="' + key + '"]'); if (row) row.classList.add('noEditing');
+      var row0 = listBox.querySelector('.noRow[data-kind="' + kd + '"][data-key="' + key + '"]');
+      editing = { kind: kd, key: key, scroll: st, rowTop: row0 && pv ? row0.getBoundingClientRect().top - pv.getBoundingClientRect().top : 0 }; card.setAttribute('data-editing', kd); pulse(); editEvt('start', kd);
+      var row = row0; if (row) row.classList.add('noEditing');
       var anchor = kd === 'coupon' ? code : type, lab = anchor.previousElementSibling;
       if (pv && lab) pvScroll(pv.scrollTop + lab.getBoundingClientRect().top - pv.getBoundingClientRect().top - 72);
       try { (kd === 'coupon' ? val : (x.type === 'pct' ? pct : buy)).focus({ preventScroll: true }); } catch (_) { /* hidden */ }
@@ -438,7 +461,7 @@
     function dateFail(fs) { for (var k = 0; k < fs.length; k++) { var m = fs[k].check(); if (m) { toast(m, 'error'); try { fs[k].focusBad.focus(); } catch (_) { /* hidden */ } return true; } } return false; }
     function finishEdit(res, kd, key, before) {
       var after = res.after, oldRec = res.before, idx = res.index, nm = rowText(after), on = rowText(oldRec);
-      endEdit(true); clearForms(); refresh();
+      var ed = editing; endEdit(false); clearForms(); refresh(); backToRow(ed, kd, key);
       announce('edit', kd, key, tr('اتعدّل: ', 'Edited: ') + nm, function () { var u = restore(kd, oldRec, idx, true); if (!u.ok) { toast(errText(u.error), 'error'); return false; } refresh(); return true; }, tr('رجع لـ: ', 'Back to: ') + on);
     }
     addO.addEventListener('click', function () {
@@ -466,7 +489,7 @@
       [code, val, min, cto, max].forEach(function (x) { x.value = ''; });
       toast(tr('اتضاف الكوبون.', 'Coupon added.')); render();
     });
-    [canO, canC].forEach(function (b) { b.addEventListener('click', function () { endEdit(true); clearForms(); }); });
+    [canO, canC].forEach(function (b) { b.addEventListener('click', function () { var ed = editing; endEdit(false); clearForms(); if (ed) backToRow(ed, ed.kind, ed.key); }); });
     render();
     grid.appendChild(card);
   }

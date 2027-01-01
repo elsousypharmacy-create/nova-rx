@@ -65,6 +65,7 @@ ck('1.4 the box says the search works in Arabic and English (placeholder + line 
 await lang('ar'); await goSec('general'); await qset('discount');
 const nres = (await rows()).length;
 for (const i of [0, nres - 1]) {
+  await page.locator('#novaSetSearch').focus(); await sleep(150); /* R235: the result list hides after a result press and returns when the search box is focused */
   await page.locator('#nxSetRes .nx-res-b').nth(i).scrollIntoViewIfNeeded(); await page.locator('#nxSetRes .nx-res-b').nth(i).click(); await sleep(350);
   const g = await page.evaluate(i => { const pv = document.getElementById('novaPageView').getBoundingClientRect(), f = document.querySelector('.nx-flash'); if (!f) return { none: 1 }; const r = f.getBoundingClientRect(); return { inView: r.top >= pv.top - 1 && r.bottom <= pv.bottom + 1, txt: f.textContent.trim().slice(0, 40), hl: CSS.highlights && CSS.highlights.get('nx-hl') ? CSS.highlights.get('nx-hl').size : -1, q: document.getElementById('novaSetSearch').value }; }, i);
   ck(`1.5.${i} clicking result ${i + 1} lands on that setting: flashed, in view, term highlighted, search still on`, !g.none && g.inView && g.hl !== 0 && g.q === 'discount', JSON.stringify(g));
@@ -95,14 +96,14 @@ for (const k of secs) {
 info('2.x per-section geometry', JSON.stringify(G));
 ck('2.1 the same content width in every section', new Set(secs.map(k => G[k].gw)).size === 1 && secs.every(k => G[k].cards.every(w => Math.abs(w - G[k].gw) <= 1)), secs.map(k => k + ':' + G[k].gw + '/' + G[k].cards.join(',')).join(' '));
 ck(`2.2 ${PH ? 'phone: full width' : 'column ≤ 1200px at ' + W}`, PH ? true : G.general.gw <= 1200, String(G.general.gw));
-ck('2.3 no short field (select/text/number/date) wider than 420px; numbers/dates ≤ 240px (phone: as wide as the screen allows)', secs.every(k => G[k].maxShort <= (PH ? W : 420) && G[k].maxNum <= (PH ? W : 240)), secs.map(k => k + ':' + G[k].maxShort + '/' + G[k].maxNum).join(' '));
-ck('2.4 long text fields (address, footer note, barcodes, printer) ≤ 720px', secs.every(k => G[k].maxLong <= 720), secs.map(k => G[k].maxLong).join(','));
+ck('2.3 no short field (select/text/number/date) wider than 420px; numbers/dates ≤ 300px (R235: form grid cells; phone: as wide as the screen allows)', secs.every(k => G[k].maxShort <= (PH ? W : 420) && G[k].maxNum <= (PH ? W : 300)), secs.map(k => k + ':' + G[k].maxShort + '/' + G[k].maxNum).join(' '));
+ck('2.4 long text fields (address, footer note, barcodes, printer) ≤ 760px (R235: card grid)', secs.every(k => G[k].maxLong <= 760), secs.map(k => G[k].maxLong).join(','));
 await goSec('sale');
 const sv = await page.evaluate(() => { const f = document.getElementById('nssDisc').getBoundingClientRect(), b = document.getElementById('nssSave').getBoundingClientRect(); return { vgap: Math.round(b.top - f.bottom), hOverlap: Math.min(f.right, b.right) - Math.max(f.left, b.left) > 0, fieldW: Math.round(f.width), btn: [Math.round(b.left), Math.round(b.top)] }; });
 ck('2.5 sale rules: the Save button is right under the value (≤ 120px) and over the same horizontal span', sv.vgap <= 120 && sv.hOverlap, JSON.stringify(sv));
 await goSec('general');
 const pf = await page.evaluate(() => { const c = document.getElementById('novaPharmacyProfileCard'), b = c.querySelector('.nx-form-foot button,.nova-prof-acts button'), f = document.getElementById('novaProfFooter').getBoundingClientRect(), r = b.getBoundingClientRect(); return { vgap: Math.round(r.top - f.bottom), hOverlap: Math.min(f.right, r.right) - Math.max(f.left, r.left) > 0 }; });
-ck('2.6 profile: Save right under the last field (≤ 80px) and over the same span', pf.vgap <= 80 && pf.hOverlap, JSON.stringify(pf));
+ck('2.6 profile: Save beside/under the fields (R235: beside the footer field or ≤ 80px under the last field)', (pf.vgap <= 80 && pf.hOverlap) || pf.vgap < 0, JSON.stringify(pf));
 await goSec('about'); await shot('2-about');
 const ab = await page.evaluate(() => [...document.querySelectorAll('.nova-settings-grid>.nova-setting-card:not(.nova-sec-hide)')].map(c => Math.round(c.getBoundingClientRect().width)));
 ck('2.7 «About»: cards use the full column (no 678px card with a void beside it)', ab.length >= 1 && ab.every(w => w === G.about.gw), JSON.stringify(ab));

@@ -91,7 +91,7 @@ for (const L of ['ar', 'en']) {
   if (!PH) ck(`3.${L}.2 result cards use the one content column (R233: single column, each card full column width)`, inCells.n >= 2 && inCells.w.every(x => Math.abs(x - inCells.gw) <= 2), JSON.stringify(inCells));
   await shot(`3-results-${L}`);
   /* click a section during search */
-  if (PH) { await page.locator('#nxSetX').click(); await sleep(300); }   /* R234: on a phone the result list floats over the sections list (so the page under it never moves): × first */
+  { await page.locator('#nxSetX').click(); await sleep(300); }   /* R235: on every width the result list floats over the sections list: × first. R234: on a phone the result list floats over the sections list (so the page under it never moves): × first */
   await page.locator('.nova-set-nav [data-set-sec="general"]').click(); await sleep(500);
   const qv = await page.locator('#novaSetSearch').inputValue();
   ck(`3.${L}.3 clicking a section during search goes to it and clears the search (choice: go + clear)`, (await secOn()) === 'general' && qv === '', `sec=${await secOn()} q="${qv}"`);
