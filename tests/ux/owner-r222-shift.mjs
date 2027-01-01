@@ -365,7 +365,7 @@ await page.locator('#nxHistList [data-hid]').first().locator('[data-hp]').click(
 const orig2 = cls[1].closeAp || cls[1].reasonBy || '—'; M('closing 2 stored approvers', { closeAp: cls[1].closeAp, reasonBy: cls[1].reasonBy, orig2 });
 const ap2 = (await rowOf('اعتمد التقرير') || await rowOf('معتمد التقفيل')), rp2 = await rowOf('أعيدت طباعته');
 K(4, 'reprint of closing 2 carries ITS original approver (' + orig2 + '), whatever the current approver is — the audit trail is not rewritten', !!ap2 && ap2.main === orig2, { ap2, orig2 });
-K(4, '…with its own «أعيدت طباعته» line', !!rp2, rp2);
+K(4, '…and (R227) the FIRST print of that closing — even from the history — carries no «أعيدت طباعته» line at all; the line starts with the second print', !rp2, rp2);
 await page.keyboard.press('Escape'); await sleep(400); if (await page.locator('#novaDayReportModal').count()) await page.locator('#novaDayReportModal .x').first().click().catch(() => {}); await sleep(400);
 await page.keyboard.press('Escape'); await sleep(400); if (await page.locator('#nxHist').count()) await page.locator('#nxHist .x').click().catch(() => {}); await sleep(400);
 await lockApproval(); await tapNav('sale'); await tapNav('shift'); await sleep(1500); await dismissAp();

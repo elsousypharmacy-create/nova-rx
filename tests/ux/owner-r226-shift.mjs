@@ -141,7 +141,7 @@ const dayChecks = (item, tag, rows, exp) => {
 const eqChecks = (item, tag, rows) => {
   const eq = rows.find(r => r.dk === 'eq'), vd = rows.find(r => r.dk === 'void');
   K(6, tag + ': the equation line «المعادلة: 154.00 − 5.10 = 148.90» is there and adds up by hand', !!eq && /154\.00 − 5\.10 = 148\.90/.test(eq.lab), eq && eq.lab);
-  K(6, tag + ': the removed-before-sale line (2 items, 30.00) says it is OUTSIDE the 154.00 gross and in no sum', !!vd && /\(2\)/.test(vd.lab) && /30\.00/.test(vd.val) && /براه إجمالي 154\.00/.test(vd.lab) && /مش داخلة/.test(vd.lab), vd && vd.lab);
+  K(6, tag + ': the removed-before-sale line (2 items, 30.00) says it is OUTSIDE the 154.00 gross and in no sum', !!vd && /\(2\)/.test(vd.lab) && /30\.00/.test(vd.val) && /بر(ا|ّ)ه إجمالي 154\.00/.test(vd.lab) && /مش داخلة/.test(vd.lab), vd && vd.lab);
 };
 
 await page.goto(BASE + 'index.html'); await sleep(2500);

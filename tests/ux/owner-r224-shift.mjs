@@ -162,7 +162,7 @@ await ev(`const k='nova-rx-shift-closings-v1'; const a=JSON.parse(localStorage.g
 await histOpen(); const h3 = await txtOf('#nxHistList');
 const z0 = (h3 || '').split('ليلى زيرو')[1] || '', d0 = (h3 || '').split('دينا فرق')[1] || '';
 K(1, 'history: the zero-difference closing with no approval says «لا اعتماد مطلوب — مفيش فرق» (nothing invented)', /لا اعتماد مطلوب — مفيش فرق/.test(z0.slice(0, 260)), z0.slice(0, 260));
-K(1, 'history: a closing WITH a difference and no approval on record stays «اعتمد التقفيل: —» (truthful)', /اعتمد التقفيل: —/.test(d0.slice(0, 260)), d0.slice(0, 260));
+K(1, 'history: a closing WITH a difference and no approval on record reads «اعتمد التقفيل: بدون اعتماد» (truthful; R227 spells the «—» out)', /اعتمد التقفيل: بدون اعتماد/.test(d0.slice(0, 260)), d0.slice(0, 260));
 await histClose();
 await ev(`const k='nova-rx-shift-closings-v1'; const a=JSON.parse(localStorage.getItem(k)).filter(x=>x.id!=='L224Z'&&x.id!=='L224D'); localStorage.setItem(k, JSON.stringify(a)); return 1`);
 

@@ -230,7 +230,7 @@ K(2, 'Z top 5 = NET value (after the line discount, the invoice discount and the
 const iT5 = zt.indexOf('أعلى 5'), iRN = zt.indexOf('مرتجعات (بلا تفاصيل أصناف)'), iHr = zt.indexOf('المبيعات بالساعة');
 K(8, 'Z: a return WITHOUT item detail is its own line «مرتجعات (بلا تفاصيل أصناف) −5.00 (1)» UNDER the top 5 (not taken off any item), and the returns total 25.00 (2) still counts it', iRN > iT5 && iRN < iHr && /مرتجعات \(بلا تفاصيل أصناف\) −5\.00 ج\.م \(1\)/.test(zt) && /المرتجعات 25\.00 ج\.م \(2\)/.test(zt), zt);
 K(5, 'Z: invoice numbers S-000778/779/781/783 in the window → «أرقام فواتير ناقصة 2»: S-000780 = number issued but no invoice saved, S-000782 = cancelled invoice (each gap explained, with its number)', /أرقام فواتير ناقصة في التسلسل 2/.test(zt) && /S-000780 — رقم اتسحب ولم تُحفظ به فاتورة/.test(zt) && /S-000782 — فاتورة ملغاة/.test(zt), zt);
-K(1, 'Z: the closing approver name + approval time are ON the Z card (اعتمد التقفيل هاني فتحي · date time)', /اعتمد التقفيل هاني فتحي · \d{2}\/\d{2}\/\d{4} \d{1,2}:\d{2}/.test(zt), zt);
+K(1, 'Z (R227: the approver moved out of the Z — the closing\'s own «معتمد التقفيل» line carries name + time once): no «اعتمد التقفيل» row on the Z card', !/اعتمد التقفيل/.test(zt), zt);
 K(10, 'Z: shift 1 opened without a notes-and-coins count → the Z says so (not silently blank)', /رصيد الافتتاح: اتكتب من غير عدّ بالفئات/.test(zt), zt);K(2, 'Z: sales by hour present with 4 invoices / 430.00', /:00 — 4 فاتورة 430\.00/.test(zt), zt);
 const zLabels = await ev(`return [...document.querySelectorAll('[data-z] .zr, [data-z] .zs, [data-z] .zh')].map(e=>e.innerText.replace(/\\s+/g,' ').trim())`);
 M('Z labels on the card', zLabels.length);
@@ -372,7 +372,7 @@ await page.locator('#nxHistList [data-hid]').first().locator('[data-hp]').click(
 const orig2 = cls[1].closeAp || cls[1].reasonBy || '—'; M('closing 2 stored approvers', { closeAp: cls[1].closeAp, reasonBy: cls[1].reasonBy, orig2 });
 const ap2 = (await rowOf('اعتمد التقرير') || await rowOf('معتمد التقفيل')), rp2 = await rowOf('أعيدت طباعته');
 K(4, 'reprint of closing 2 carries ITS original approver (' + orig2 + '), whatever the current approver is — the audit trail is not rewritten', !!ap2 && ap2.main === orig2, { ap2, orig2 });
-K(4, '…with its own «أعيدت طباعته» line', !!rp2, rp2);
+K(4, '…and (R227) the FIRST print of that closing — even from the history — carries no «أعيدت طباعته» line; the line starts with the second print', !rp2, rp2);
 await page.keyboard.press('Escape'); await sleep(400); if (await page.locator('#novaDayReportModal').count()) await page.locator('#novaDayReportModal .x').first().click().catch(() => {}); await sleep(400);
 await page.keyboard.press('Escape'); await sleep(400); if (await page.locator('#nxHist').count()) await page.locator('#nxHist .x').click().catch(() => {}); await sleep(400);
 await lockApproval(); await tapNav('sale'); await tapNav('shift'); await sleep(1500); await dismissAp();
