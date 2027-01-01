@@ -74,7 +74,7 @@ for (const ch of 'خصم') { await page.keyboard.type(ch, { delay: 40 }); typed 
 const cardT = await page.evaluate(() => { const c = document.querySelector('.nova-settings-grid .nova-setting-card:not(.nova-sec-hide)'); return Math.round(c.getBoundingClientRect().top); });
 ck('1.1 typing «خصم» char by char: every section target in the rail moves ≤2px, content ±2px', worst <= 2 && Math.abs(cardT - card0) <= 2, `rail max ${worst}px, content ${Math.abs(cardT - card0)}px`);
 const nRes = await page.locator('#nxSetRes .nx-res-b').count();
-ck('1.2 the results are an overlay: the list is shown and lies over the rail, not in its flow', nRes >= 3 && await page.evaluate(() => getComputedStyle(document.getElementById('nxSetRes')).position === 'absolute'), `results ${nRes}`);
+ck('1.2 the results are an overlay (absolute on phone; R236: fixed in the content area beside the rail on desktop): the list is shown and not in the page flow', nRes >= 3 && await page.evaluate(() => /^(absolute|fixed)$/.test(getComputedStyle(document.getElementById('nxSetRes')).position)), `results ${nRes}`);
 await page.keyboard.type(' discount', { delay: 20 }); await sleep(500); await page.keyboard.press('Control+a'); await page.keyboard.type('خصم'); await sleep(500);
 await page.locator('#nxSetRes .nx-res-b').first().click(); await sleep(700);
 const posP = await railSnap(); ck('1.3 after pressing a result the rail targets are ≤2px from before the search', railMove(pos0, posP) <= 2, `max ${railMove(pos0, posP)}px`);

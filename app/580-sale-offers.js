@@ -458,7 +458,7 @@
       if (st.length) { listBox.appendChild(el('p', { className: 'noStopHd', text: tr('موقوفة (' + st.length + ')', 'Stopped (' + st.length + ')') })); st.forEach(row); }
     }
     /* the form reads its dates first: a wrong date stops here, with the reason shown next to the box */
-    function dateFail(fs) { for (var k = 0; k < fs.length; k++) { var m = fs[k].check(); if (m) { toast(m, 'error'); try { fs[k].focusBad.focus(); } catch (_) { /* hidden */ } return true; } } return false; }
+    function dateFail(fs) { for (var k = 0; k < fs.length; k++) { var m = fs[k].check(); if (m) { try { fs[k].focusBad.focus(); } catch (_) { /* hidden */ } toast(m, 'error'); return true; } } return false; }
     function finishEdit(res, kd, key, before) {
       var after = res.after, oldRec = res.before, idx = res.index, nm = rowText(after), on = rowText(oldRec);
       var ed = editing; endEdit(false); clearForms(); refresh(); backToRow(ed, kd, key);
