@@ -56,7 +56,7 @@
  function emptyCard(c){if(c.classList.contains('nx-gone'))return true;if(c.querySelector('input,select,textarea,button,img,svg,canvas,table,a[href]'))return false;return !c.textContent.replace(/\s+/g,'').length}
  function nRes(n){if(isEn())return n+(n===1?' result':' results');return n===1?'نتيجة واحدة':n===2?'نتيجتين':n<=10?n+' نتائج':n+' نتيجة'}
  /* R233: the search names the matching SETTINGS (label / title / button / note), each one a row with its section, and the row takes you to it */
- function secName(k,nav){var a=nav&&nav.querySelector('[data-set-sec="'+k+'"]');return a?a.textContent.replace(/\s+/g,' ').trim():''}
+ function secName(k,nav){var a=nav&&nav.querySelector('[data-set-sec="'+k+'"]');if(!a)return '';var cl=a.cloneNode(true);[].forEach.call(cl.querySelectorAll('.nx-lk-chip'),function(x){x.remove()});return cl.textContent.replace(/\s+/g,' ').trim()}
  function unitTx(e){var w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,null),n,o=[];while((n=w.nextNode())){if(n.nodeValue.trim()&&!/^(SCRIPT|STYLE|TEXTAREA|SELECT|OPTION)$/.test(n.parentNode.nodeName))o.push(n.nodeValue.trim())}return o.join(' ')}
  function nameOf(e){var cl=e.cloneNode(true);[].forEach.call(cl.querySelectorAll('small,p,.nx-src,button,.nx-i,.nx-sw-st,[hidden],input,select,textarea'),function(x){x.remove()});return unitTx(cl)||unitTx(e)}
  function shortTx(t){t=t.replace(/\s+/g,' ').trim();return t.length>58?t.slice(0,56)+'…':t}
@@ -67,7 +67,7 @@
  var resHid=false,resQ='';
  function drawRes(ents,nav,q,lockedN){var rail=nav&&nav.parentNode,box=$i('nxSetRes');if(!rail)return;if(!q||!ents.length){if(box)box.remove();resT=[];return}
   if(!box){box=document.createElement('div');box.id='nxSetRes';box.className='nx-set-res';box.setAttribute('role','list');var ql=$i('nxSetQ');rail.insertBefore(box,ql?ql.nextSibling:nav)}
-  var ql2=$i('nxSetQ');box.style.setProperty('--nxq',(ql2&&!ql2.hidden?ql2.offsetHeight+4:0)+'px');if(q!==resQ){resQ=q;resHid=false}box.hidden=resHid;box.textContent='';resT=ents.slice(0,8);resT.forEach(function(e,i){var b=document.createElement('button');b.type='button';b.className='nx-res-b';b.setAttribute('role','listitem');b.setAttribute('data-nx-go',i);var a=document.createElement('b');a.textContent=e.name;var c2=document.createElement('span');c2.textContent=e.secName+(e.card&&e.card!==e.name?' › '+e.card:'');b.appendChild(a);b.appendChild(c2);box.appendChild(b)});
+  var ql2=$i('nxSetQ');if(nav&&window.innerWidth<=800){box.style.setProperty('--nxrt',(nav.offsetTop+nav.offsetHeight+8)+'px')}else box.style.removeProperty('--nxrt');box.style.setProperty('--nxq',(ql2&&!ql2.hidden?ql2.offsetHeight+4:0)+'px');if(q!==resQ){resQ=q;resHid=false}box.hidden=resHid;box.textContent='';resT=ents.slice(0,8);resT.forEach(function(e,i){var b=document.createElement('button');b.type='button';b.className='nx-res-b';b.setAttribute('role','listitem');b.setAttribute('data-nx-go',i);var a=document.createElement('b');a.textContent=e.name;var c2=document.createElement('span');c2.textContent=e.secName+(e.card&&e.card!==e.name?' › '+e.card:'');b.appendChild(a);b.appendChild(c2);box.appendChild(b)});
   if(ents.length>8){var mo=document.createElement('div');mo.className='nx-res-more';mo.textContent=T('و '+(ents.length-8)+' نتيجة كمان — اكتب كلمة أدق','and '+(ents.length-8)+' more — type a more exact word');box.appendChild(mo)}}
  function flash(e){[].forEach.call(document.querySelectorAll('.nx-flash'),function(x){x.classList.remove('nx-flash')});[e.el,e.ctl].forEach(function(x){if(!x)return;x.classList.remove('nx-flash');void x.offsetWidth;x.classList.add('nx-flash');setTimeout(function(){x.classList.remove('nx-flash')},2800)})}
  function goRes(i){var e=resT[i];if(!e||!e.el||!e.el.isConnected)return;var g0=document.querySelector('#novaPageView .nova-settings-grid'),nv0=document.querySelector('#novaPageView .nova-set-nav'),si0=$i('novaSetSearch');if(g0&&activeSec!=='all'&&activeSec!==e.sec){activeSec=e.sec;userMoved=true;applyView(g0,nv0,si0?si0.value:'')}var rb=$i('nxSetRes');resHid=true;if(rb)rb.hidden=true;var qh=$i('nxSetQ');if(qh)qh.hidden=true;var pv=$i('novaPageView');if(pv){var r=e.el.getBoundingClientRect(),pr=pv.getBoundingClientRect();pvTo(pv,pv.scrollTop+r.top-pr.top-Math.round(pv.clientHeight*0.3))}touchSec=e.sec;touchEl=e.ctl||e.el;flash(e);stSave()}
@@ -80,7 +80,7 @@
    lw.querySelector('b').textContent=T('الإعدادات مقفولة','Settings are locked');lw.querySelector('small').textContent=T('اعتماد صاحب / مدير يفتح باقي الأقسام','An owner / manager approval opens the other sections');lw.querySelector('.nx-lk-t').textContent=T('الأجهزة شغّالة من غير اعتماد','Devices work without approval');lw.querySelector('.nx-set-ap-btn').textContent=T('اعتماد','Approve');slot.hidden=false;slot.setAttribute('data-st','locked')}
   else{var ob=slot.querySelector('.nx-ap-lk'),had=!!ob;if(ob)ob.remove();if(chip&&chip.parentNode!==slot)slot.appendChild(chip);var hold=had&&!slot.firstChild;slot.hidden=!slot.firstChild&&!hold;slot.setAttribute('data-st',slot.firstChild||hold?'open':'none');if(hold)setTimeout(syncAp,350)}
   /* nav labels: locked sections say why */
-  var nav=rail.querySelector('.nova-set-nav');if(nav)[].forEach.call(nav.querySelectorAll('a[data-set-sec]'),function(a){var k=a.getAttribute('data-set-sec');if(lk&&k!=='devices'&&k!=='all')a.setAttribute('data-locked',T('اعتماد','approval'));else a.removeAttribute('data-locked')})}
+  var nav=rail.querySelector('.nova-set-nav');if(nav)[].forEach.call(nav.querySelectorAll('a[data-set-sec]'),function(a){var k=a.getAttribute('data-set-sec');var chip0=a.querySelector('.nx-lk-chip');if(lk&&k!=='devices'&&k!=='all'){a.setAttribute('data-locked',T('اعتماد','approval'));if(!chip0){chip0=document.createElement('span');chip0.className='nx-lk-chip';chip0.setAttribute('aria-hidden','true');a.appendChild(chip0)}if(chip0.textContent!==T('اعتماد','approval'))chip0.textContent=T('اعتماد','approval')}else{a.removeAttribute('data-locked');if(chip0)chip0.remove()}})}
  function placePanel(){var rail=document.querySelector('#novaPageView .nova-set-rail'),sw=document.querySelector('#novaPageView .nova-set-search-wrap');if(!rail||!sw||innerWidth<801)return;var rr=rail.getBoundingClientRect(),sr=sw.getBoundingClientRect();if(!rr.width)return;var right=(rr.left+rr.right)/2>innerWidth/2,avail=right?rr.left-28:innerWidth-rr.right-28,w=Math.max(260,Math.min(460,Math.round(avail))),l=right?Math.round(rr.left-14-w):Math.round(rr.right+14);rail.style.setProperty('--nxft',Math.round(sr.top)+'px');rail.style.setProperty('--nxfl',l+'px');rail.style.setProperty('--nxfw',w+'px')}
  function phoneTop(){var r=document.querySelector('#novaPageView .nova-set-rail'),sw=document.querySelector('#novaPageView .nova-set-search-wrap');if(r&&sw)r.style.setProperty('--nxst',(sw.offsetTop+sw.offsetHeight+4)+'px');placePanel()}
  function applyView(g,nav,qStr){
@@ -99,7 +99,7 @@
     if(match&&lk)lockedHit++;
     if(match&&!lk){hit++;terms.forEach(function(t){hl(c,t.replace(/\s+/g,' '),acc)});collect(c,terms,ents,nav)}
    });
-   ents.sort(function(a,b){return (a.head?2:a.desc?1:0)-(b.head?2:b.desc?1:0)});
+   /* R239: the entry that NAMES what was typed comes first (ضريبة -> VAT), synonyms and list rows after it */var rk=function(e){var nn=norm(e.name).replace(/\s+/g,' ');return (e.head?20:e.desc?10:0)+(terms.some(function(t){return nn.indexOf(t)>=0})?0:3)+(e.el&&e.el.classList&&e.el.classList.contains('noRow')?2:0)};ents.forEach(function(e,i){e.__i=i});ents.sort(function(a,b){return rk(a)-rk(b)||a.__i-b.__i});
   }
   /* R234: typing never changes what is shown (section + place stay); only pressing a result moves */
   g.dataset.secMode=activeSec==='all'?'all':'one';
@@ -251,7 +251,7 @@
  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function hm(ts){try{return new Date(ts).toLocaleTimeString(isEn()?'en-GB':'ar-EG',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
  /* ---- toast with «تراجع» ---- */
- function dropToast(){var el=$('nxSetToast');if(el)el.remove();if(typeof unwatch==='function')unwatch()}
+ function dropToast(pin){var el=$('nxSetToast'),pv=$('novaPageView'),t0=pin&&pin.getBoundingClientRect?pin.getBoundingClientRect().top:null;if(el)el.remove();if(t0!==null&&pv&&pin.isConnected){var dl=pin.getBoundingClientRect().top-t0;if(Math.abs(dl)>0.5)pvTo2(pv,pv.scrollTop+dl)}if(typeof unwatch==='function')unwatch()}
  /* R231: a strip at the bottom of the page scroller is ALWAYS kept free while Settings is open (64px), so a toast appearing or going away changes nothing on the page — zero movement, and it sits over no control. On the phone the strip is the gap above the bottom bar (the bar itself stays where it is). */
  var BAND=64,bandKey='';
  function reserve(){var pv=$('novaPageView');if(!pv)return;
@@ -267,7 +267,7 @@
  function placeToast(el){var nav=$('novaBottomNav'),nr=nav&&nav.getClientRects().length?nav.getBoundingClientRect():null;el.style.bottom=(nr&&nr.height&&w.innerWidth<801?Math.round(w.innerHeight-nr.top)+4:(BAND-56)/2)+'px'}
  /* R237 items 1,3,4: EVERY toast of Settings (desktop) is an overlay next to the control that was just pressed / changed / blamed (<=150px), and it NEVER covers another control: the best free spot is searched on a grid around the pressed control (controls and text are obstacles), and the toast moves away by itself if the page changes under it (e.g. «إلغاء التعديل» appears). Phone keeps the fixed bottom toast. */
  var offAnc=null;
- function mkAnc(el){if(!el||!el.getBoundingClientRect||!el.closest)return null;var card=el.closest('.nova-setting-card');if(!card||!card.closest('#novaPageView')||el.closest('#nxSetToast'))return null;var r=el.getBoundingClientRect(),row=el.closest('.noRow'),g=el.closest('.nx-dmy'),a={card:card,el:el,l:r.left,r:r.right,t:r.top,b:r.bottom,ts:Date.now(),row:!!row};if(g){var q=g.getBoundingClientRect();a.l=q.left;a.r=q.right;a.t=q.top;a.b=q.bottom;a.el=g}if(row){a.kd=row.getAttribute('data-kind');a.ky=row.getAttribute('data-key')}return a}
+ function mkAnc(el){if(!el||!el.getBoundingClientRect||!el.closest)return null;var card=el.closest('.nova-setting-card');if(!card||!card.closest('#novaPageView')||el.closest('#nxSetToast'))return null;var r=el.getBoundingClientRect(),row=el.closest('.noRow'),g=el.closest('.nx-dmy'),a={card:card,el:el,l:r.left,r:r.right,t:r.top,b:r.bottom,ts:Date.now(),row:!!row};if(g){var q=g.getBoundingClientRect();a.l=q.left;a.r=q.right;a.t=q.top;a.b=q.bottom;a.el=g}if(row){a.kd=row.getAttribute('data-kind');a.ky=row.getAttribute('data-key');var rs=[].slice.call(d.querySelectorAll('#noList .noRow')),rq=row.getBoundingClientRect(),nx=rs[rs.indexOf(row)+1];a.ri=rs.indexOf(row);a.rh=rq.height;a.rp=nx?nx.getBoundingClientRect().top-rq.top:rq.height;a.del=el.getAttribute&&el.getAttribute('data-act')==='delete'}return a}
  var CTL='button,input:not([type=hidden]),select,textarea,a[href],summary,[role=button]';
  d.addEventListener('click',function(e){if(!onSet())return;var b=e.target.closest&&e.target.closest(CTL+',label');if(b&&b.tagName==='LABEL')b=b.querySelector(CTL)||b.closest('.nx-fs-row')||b;if(b)offAnc=mkAnc(b)},true);
  d.addEventListener('change',function(e){if(onSet()&&e.target)offAnc=mkAnc(e.target)},true);
@@ -275,16 +275,22 @@
  function freshAnc(){return offAnc&&Date.now()-offAnc.ts<4000?offAnc:null}
  function obstacles(card,win,textToo){var pv=$('novaPageView'),o=[],ov=function(r){return r.right>win.l&&r.left<win.r&&r.bottom>win.t&&r.top<win.b};
   [].forEach.call(pv.querySelectorAll(CTL),function(e){if(e.closest('#nxSetToast')||!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(r.width>1&&r.height>1&&ov(r))o.push([r.left,r.top,r.right,r.bottom])});
-  if(textToo){var tw=d.createTreeWalker(pv,NodeFilter.SHOW_TEXT,null),n,rg=d.createRange();while((n=tw.nextNode())){if(!n.nodeValue.trim())continue;var p=n.parentElement;if(!p||/^(SCRIPT|STYLE|OPTION)$/.test(p.tagName)||p.closest('#nxSetToast'))continue;rg.selectNodeContents(n);[].forEach.call(rg.getClientRects(),function(r){if(r.width>2&&r.height>2&&ov(r))o.push([r.left,r.top,r.right,r.bottom])})}}
+  if(textToo){var tw=d.createTreeWalker(pv,NodeFilter.SHOW_TEXT,null),n,rg=d.createRange();while((n=tw.nextNode())){if(!n.nodeValue.trim())continue;var p=n.parentElement;if(!p||/^(SCRIPT|STYLE|OPTION)$/.test(p.tagName)||p.closest('#nxSetToast'))continue;if(textToo===2&&!p.closest('p,small,label,h2,h3,h4,.nx-foot-note,.nx-src,legend,summary,li,.nx-autosave,.nx-dmy-h,.nx-dmy,[id$=H]'))continue;var hb=p.closest('.nx-dmy-h,[id$=H]');if(hb){var r0=hb.getBoundingClientRect();if(r0.width>2&&r0.height>2&&ov(r0))o.push([r0.left,r0.top,r0.right,r0.bottom]);continue}rg.selectNodeContents(n);[].forEach.call(rg.getClientRects(),function(r){if(r.width>2&&r.height>2&&ov(r))o.push([r.left,r.top,r.right,r.bottom])})}}
   return o}
+ /* R239 item 4: a DELETED row is replaced, in the same place, by its own undo bar (same height): nothing moves, the bar is 0px from the press and covers nothing; it closes with the next action */
+ function placeSlot(el,a){var box=$('noList');if(!box||!a||!a.del||!(a.ri>=0)||Date.now()-a.ts>4000)return false;var rows=box.querySelectorAll('.noRow'),ref=rows[a.ri]||null;el.classList.add('nx-st-slot');el.style.height=Math.round(a.rp||a.rh||56)+'px';el.style.left='';el.style.top='';el.style.maxWidth='';box.insertBefore(el,ref);/* the undo button lands exactly where the pressed Delete was (one press back, zero mouse travel); the words follow it */var u=el.querySelector('.nx-st-u'),tx=el.querySelector('.nx-st-t'),xx=el.querySelector('.nx-st-x');if(u&&tx&&a.r>a.l){var br=box.getBoundingClientRect(),rtl=w.getComputedStyle(box).direction==='rtl',cx=(a.l+a.r)/2,off=Math.round(rtl?br.right-cx-u.offsetWidth/2:cx-br.left-u.offsetWidth/2);if(off>=0&&off<br.width-u.offsetWidth-120){u.style.order='0';u.style.marginInlineStart=off+'px';tx.style.order='1';if(xx)xx.style.order='2'}}return true}
+ /* R239 item 5: ONE toast at a time, and it closes with the first thing the reader does next (a press anywhere else, a key) — never lingers over a note */
+ var toastBorn=0;
+ function onAct(e){var t=$('nxSetToast');if(!t||!onSet()||Date.now()-toastBorn<400)return;var tg=e.target;if(tg&&tg.closest&&tg.closest('#nxSetToast'))return;if(e.type==='keydown'&&(e.ctrlKey||e.metaKey||e.altKey||/^(Control|Shift|Alt|Meta|CapsLock)$/.test(e.key)))return;var pin=tg&&tg.closest&&tg.closest('.noRow');clearTimeout(tTimer);dropToast(t.classList.contains('nx-st-slot')?pin:null)}
+ d.addEventListener('click',onAct,true);d.addEventListener('keydown',onAct,true);
  function placeSide(el,a){if(!a||Date.now()-a.ts>4000||w.innerWidth<801)return false;var card=a.card;if(!card||!card.isConnected||!card.getClientRects().length)return false;var pv=$('novaPageView');if(!pv)return false;var tg=null;
   if(a.ky){var rw=d.querySelector('#noList .noRow[data-kind="'+a.kd+'"][data-key="'+a.ky+'"]');tg=rw&&(rw.querySelector('[data-act=stop],[data-act=resume]')||rw.querySelector('button'))}else if(a.el&&a.el.isConnected&&a.el.getClientRects().length)tg=a.el;
   var na=tg?mkAnc(tg):null;if(na){na.ts=a.ts;a=na}if(!card.contains(el)){el.classList.add('nx-st-side');card.appendChild(el)}
-  var pr=pv.getBoundingClientRect(),cr=card.getBoundingClientRect(),X0=Math.max(pr.left,0)+6,X1=Math.min(pr.right,w.innerWidth)-6,Y0=Math.max(pr.top,0)+6,Y1=Math.min(pr.bottom,w.innerHeight)-6,best=null,GAP=3,STEP=6;
+  var pr=pv.getBoundingClientRect(),cr=card.getBoundingClientRect(),X0=Math.max(pr.left,0,cr.left)+6,X1=Math.min(pr.right,w.innerWidth,cr.right)-6,Y0=Math.max(pr.top,0,cr.top)+6,Y1=Math.min(pr.bottom,w.innerHeight,cr.bottom)-6,best=null,GAP=3,STEP=6;
   el.style.left='0px';el.style.top='0px';el.style.right='auto';el.style.width='max-content';
-  [[420],[300]].forEach(function(mw){el.style.maxWidth=mw[0]+'px';var tw=el.offsetWidth,th=el.offsetHeight;if(!tw||!th)return;
+  [[420],[300],[240],[200]].forEach(function(mw){el.style.maxWidth=mw[0]+'px';var tw=el.offsetWidth,th=el.offsetHeight;if(!tw||!th)return;
    var win={l:a.l-tw-170,r:a.r+tw+170,t:a.t-th-170,b:a.b+th+170};
-   [true,false].forEach(function(tt,pi){var ob=obstacles(card,win,tt);
+   [true,2,false].forEach(function(tt,pi){var ob=obstacles(card,win,tt);
     for(var x=Math.max(X0,Math.floor(win.l));x+tw<=Math.min(X1,win.r);x+=STEP){for(var y=Math.max(Y0,Math.floor(win.t));y+th<=Math.min(Y1,win.b);y+=STEP){
      var dx=Math.max(0,a.l-(x+tw),x-a.r),dy=Math.max(0,a.t-(y+th),y-a.b),ds=Math.sqrt(dx*dx+dy*dy);if(ds<GAP+1)continue;var sc=ds+pi*60+Math.abs((x+tw/2)-(a.l+a.r)/2)*0.02+Math.abs((y+th/2)-(a.t+a.b)/2)*0.02;if(best&&sc>=best.sc)continue;
      var ok=true;for(var i=0;i<ob.length;i++){var q=ob[i];if(x<q[2]+GAP&&x+tw>q[0]-GAP&&y<q[3]+GAP&&y+th>q[1]-GAP){ok=false;break}}
@@ -299,12 +305,12 @@
  function watchToast(el){unwatch();var a=el.__nxA;if(!a||!el.isConnected)return;var card=a.card,pend=0,fix=function(){pend=0;if(!el.isConnected){if(!el.__gone&&a.card&&!a.card.isConnected){el.__gone=1;el.classList.remove('nx-st-side');el.style.left='';el.style.top='';el.style.maxWidth='';el.removeAttribute('data-nx-mode');d.body.appendChild(el);reserve();placeToast(el)}return}if(toastCovers(el)||toastOut(el)){a.ts=Date.now();placeSide(el,a)}};
   try{tObs=new MutationObserver(function(ms){if(pend)return;for(var i=0;i<ms.length;i++)if(!el.contains(ms[i].target)){pend=setTimeout(fix,30);return}});tObs.observe(card,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style','disabled','data-editing']})}catch(e){}
   [160,500,1200].forEach(function(ms){tChk.push(setTimeout(fix,ms))});d.addEventListener('click',function h(){if(!el.isConnected){d.removeEventListener('click',h,true);return}setTimeout(fix,60);setTimeout(fix,300)},true)}
- function toast(msg,entry,ms,anc){dropToast();unwatch();clearTimeout(tTimer);var a=anc||freshAnc();offAnc=null;if(entry)entry.anc=a;
+ function toast(msg,entry,ms,anc){dropToast();unwatch();clearTimeout(tTimer);toastBorn=Date.now();var a=anc||freshAnc();offAnc=null;if(entry)entry.anc=a;
   var el=d.createElement('div');el.id='nxSetToast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.dir=isEn()?'ltr':'rtl';
   var s=d.createElement('span');s.className='nx-st-t';s.textContent=msg;el.appendChild(s);
   if(entry){var u=d.createElement('button');u.type='button';u.className='nx-st-u';u.textContent=T('تراجع','Undo');u.addEventListener('click',function(){runUndo(entry)});el.appendChild(u)}
   var x=d.createElement('button');x.type='button';x.className='nx-st-x';x.setAttribute('aria-label',T('إغلاق','Close'));x.textContent='×';x.addEventListener('click',function(){clearTimeout(tTimer);dropToast()});el.appendChild(x);
-  if(placeSide(el,a))watchToast(el);else{d.body.appendChild(el);reserve();placeToast(el)}tTimer=setTimeout(function(){if(el.parentNode)dropToast()},ms||(a&&el.classList.contains('nx-st-side')?30000:20000))}
+  if(entry&&placeSlot(el,a)){}else if(placeSide(el,a))watchToast(el);else{d.body.appendChild(el);reserve();placeToast(el)}tTimer=setTimeout(function(){if(el.parentNode)dropToast()},ms||(a&&el.classList.contains('nx-st-side')?30000:20000))}
  function rec(label,undo,ul,anc){var e={label:label,undo:undo,ul:ul,ts:Date.now()};UNDO.push(e);if(UNDO.length>20)UNDO.shift();toast(label,e,0,anc);return e}
  w.__nxSetRec=rec;
  function runUndo(e){var i=UNDO.indexOf(e);if(i>=0)UNDO.splice(i,1);mute++;try{e.undo()}catch(x){}setTimeout(function(){mute=Math.max(0,mute-1)},120);var um=e.label;try{if(typeof e.ul==='function')um=e.ul()}catch(x){}toast(T('تم التراجع — ','Undone — ')+um,null,8000,e.anc?cpAnc(e.anc):null)}
@@ -347,11 +353,15 @@
  function fdesc(c,id){var l=c.querySelector('label[for="'+id+'"]');if(!l)return id;var n=l.childNodes[0];return (n&&n.nodeType===3?n.textContent:l.textContent).replace(/\s+/g,' ').trim()}
  function fshow(c,id,v){var e=$(id);if(e&&e.tagName==='SELECT'){for(var i=0;i<e.options.length;i++)if(e.options[i].value===String(v))return e.options[i].textContent}return v===''?T('فاضي','empty'):v}
  function formOf(el){if(!el||!el.closest)return null;var c=el.closest('.nova-setting-card');if(!c)return null;for(var i=0;i<FORMS.length;i++){var F=FORMS[i];if(F.card!==c.id)continue;if(F.fields){if(F.fields.indexOf(el.id)>=0||el.id===F.save)return F}else return F}return null}
- function isDirty(F){var c=$(F.card);return !!(c&&F.base&&diff(F.base,snap(c,F)).length)}
+ /* R239 item 12: «unsaved» counts only a VALID change — a half-typed or impossible date is not a change yet */
+ var DTRI={noFrom:['noFrom','noFromM','noFromY'],noTo:['noTo','noToM','noToY'],ncTo:['ncTo','ncToM','ncToY']};
+ function dateOK(a,b,c){a=String(a||'');b=String(b||'');c=String(c||'');if(!a&&!b&&!c)return true;if(!a||!b||!c)return false;var D=+a,M=+b,Y=+c;if(!(M>=1&&M<=12)||c.length!==4||!(Y>=2000&&Y<=2100))return false;return D>=1&&D<=new Date(Y,M,0).getDate()}
+ function validSnap(F,sn){var o={},k;for(k in sn)o[k]=sn[k];if(F.base)Object.keys(DTRI).forEach(function(t){var ids=DTRI[t];if(!(ids[0] in sn))return;if(!dateOK(sn[ids[0]],sn[ids[1]],sn[ids[2]]))ids.forEach(function(id){if(id in F.base)o[id]=F.base[id]})});return o}
+ function isDirty(F){var c=$(F.card);return !!(c&&F.base&&diff(F.base,validSnap(F,snap(c,F))).length)}
  function dirtyForms(){return FORMS.filter(function(F){return $(F.card)&&isDirty(F)})}
  function paint(F){var c=$(F.card);if(!c)return;var dt=isDirty(F),h=h3Of(F),b=h&&h.querySelector('.nx-dirty');
   if(dt&&!b&&h){b=d.createElement('span');b.className='nx-dirty';b.textContent=T('غير محفوظ','Unsaved');h.appendChild(b)}else if(!dt&&b)b.remove();
-  var sv=$(F.save),ft=sv&&sv.closest('.nx-form-foot'),ln=ft&&ft.querySelector('.nx-foot-note');if(ln)ln.textContent=dt?T('فيه تعديلات لسه ما اتحفظتش — اضغط حفظ (أو Enter).','You have unsaved edits — press Save (or Enter).'):''}
+  var sv=$(F.save),ft=sv&&sv.closest('.nx-form-foot'),ln=ft&&ft.querySelector('.nx-foot-note');if(ln){ln.textContent=dt?T('فيه تعديلات لسه ما اتحفظتش — اضغط حفظ (أو Enter).','You have unsaved edits — press Save (or Enter).'):T('محفوظ ✓','Saved ✓');ln.className='nx-foot-note '+(dt?'is-dirty':'is-ok')}}
  function fixForms(){FORMS.forEach(function(F){var c=$(F.card),fl='__nxf_'+F.save;if(!c||c[fl])return;if(F.fields&&!F.fields.every($))return;c[fl]=1;F.base=snap(c,F);
   var sv=$(F.save),ft=F.fields?null:c.querySelector('.nova-prof-acts');
   if(!ft&&sv){if(sv.parentNode.classList&&sv.parentNode.classList.contains('nova-prof-acts'))ft=sv.parentNode;else{ft=d.createElement('div');ft.className='nova-prof-acts';sv.parentNode.insertBefore(ft,sv);ft.appendChild(sv)}}
@@ -367,7 +377,7 @@
   var rows=d.querySelectorAll('#noList .noRow');if(ix>=0&&rows[ix]){var bt=rows[ix].querySelector('[data-act="stop"]');if(bt)bt.click();return}w.novaOffers.stop(kind,key)}catch(e){}}
  d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#novaProfSave,#nssSave,#novaProfReset,#noAdd,#ncAdd');if(!b||!onSet())return;var F=formOf(b);if(!F)return;var c=$(F.card),before=snap(c,F),base=F.base||before,st0=F.state(),isReset=b.id==='novaProfReset',ids0=F.kind?offId(F.kind):null;
   var was=isDirty(F);
-  setTimeout(function(){var st1=F.state();
+  setTimeout(function(){var st1=F.state();var pm0=$('novaProfMsg');if(pm0&&F.card==='novaPharmacyProfileCard'&&/تم حفظ|saved/i.test(pm0.textContent))pm0.textContent='';
    if(st1===st0){if(!isReset&&!was&&!mute&&!F.quiet)toast(T('مفيش تعديلات للحفظ.','Nothing to save.'),null,4000);return}
    var after=snap(c,F);F.base=after;paint(F);if(mute)return;
    if(F.kind){var ids1=offId(F.kind),nw=ids1.filter(function(x){return ids0.indexOf(x)<0})[0];if(!nw)return;
@@ -685,4 +695,61 @@
   +'html body #novaPageView .nx-dmy input::placeholder,html body #novaPageView .nx-fgrid input::placeholder{color:#8a96a3;font-style:italic;opacity:1}'
   +'html body #novaSaleApproval label[for=novaSaUser],html body #novaSaleApproval label:has(+#novaSaUser){display:block;margin:0 0 12px!important;line-height:1.5}';
   var st3=d.createElement('style');st3.id='nxR238css';st3.textContent=css;d.head.appendChild(st3)})();
+
+ /* R239: rows on ONE line (title + buttons), Add at the reading-start side, danger pairs (safe = primary, risky = quiet outline, far apart), real 44px chips, uniform setup rows, a quiet auto-save note, one toast that lives inside its card / in the deleted row's place */
+ (function(){var Z=':not(#a#a#a#a#a#a#a#a#a#a#a#a#a#a#a#a)',P='html body #novaPageView ',css=''
+  /* 1 list rows: title, then the buttons ≤16px after it on the same line; the badges drop to a second line under the title (row ≤100px) */
+  +'@media(min-width:801px){'
+  +P+'#noList .noRow'+Z+'{gap:6px 16px!important;padding-block:8px!important}'
+  +P+'#noList .noRow>span'+Z+'{order:1}'+P+'#noList .noRow>.noActs'+Z+'{order:2;gap:8px!important}'
+  +P+'#noList .noRow:has(>.noBadge)::after{content:"";order:3;flex:0 0 100%;height:0;margin:0}'
+  +P+'#noList .noRow>.noBadge'+Z+'{order:4;margin-inline-end:8px!important}'
+  +P+'#noList .noRow>.noActs>button'+Z+'{min-width:0!important;padding-inline:16px!important;margin-block:0!important}'+P+'#noList .noRow>.noActs>button:last-child'+Z+'{min-width:112px!important}'
+  /* Add sits at the reading-start end of the date row (visual order only: the DOM / tab order and the phone stay as they were) */
+  +P+'#noOfferGrid>.nx-facts'+Z+'{order:1}'+P+'#noOfferGrid>:nth-child(7),'+P+'#noOfferGrid>:nth-child(8)'+Z+'{order:2}'
+  +P+'#noCouponGrid>.nx-facts'+Z+'{order:1}'+P+'#noCouponGrid>:nth-child(5),'+P+'#noCouponGrid>:nth-child(6)'+Z+'{order:2}'
+  +'}'
+  /* 10 danger pairs: the safe action is the solid primary, the risky one is a quiet outline, 24px+ away */
+  +'html body #novaPageView #noList .noActs>.noBtn-e'+Z+'{background:#157a3d!important;color:#fff!important;border:1px solid #157a3d!important;font-weight:700!important;margin-inline-end:16px!important}'
+  +'html body #novaPageView #noList .noActs>.noBtn-d'+Z+'{background:transparent!important;color:#9b1c1c!important;border:1px solid #d9a5a5!important;font-weight:500!important;box-shadow:none!important}'
+  +'html body #novaPageView #noList .noActs>.btn-danger'+Z+'{background:transparent!important;color:#9b1c1c!important;border:1px solid #d9a5a5!important;font-weight:500!important;box-shadow:none!important}'
+  +'html body #novaPageView #noList .noActs>button:last-child:not(.btn-danger)'+Z+'{background:transparent!important;color:#2b3844!important;border:1px solid #9fb0bf!important;font-weight:600!important}'
+  +'html body #novaFullBackupCard .nfb-card-actions'+Z+'{display:flex!important;flex-wrap:nowrap!important;gap:48px!important;align-items:center}'
+  +'html body #novaPageView #novaFullBackupCard .nfb-card-actions>.btn:first-child'+Z+':not(#b#b#b){flex:1 1 0!important;min-height:48px!important;background:#157a3d!important;border:1px solid #157a3d!important;color:#fff!important;font-weight:800!important;font-size:16px!important}'
+  +'html body #novaPageView #novaFullBackupCard .nfb-card-actions>.btn:last-child'+Z+':not(#b#b#b){flex:0 0 200px!important;min-height:48px!important;background:transparent!important;border:1px solid #d9a5a5!important;color:#9b1c1c!important;font-weight:500!important;font-size:13.5px!important}'
+  +'@media(max-width:800px){html body #novaFullBackupCard .nfb-card-actions'+Z+'{gap:28px!important}html body #novaFullBackupCard .nfb-card-actions>.btn:last-child'+Z+'{flex:0 0 120px!important}}'
+  /* 7 the auto-save note is quiet small text beside the field, never a coloured bar */
+  +'html body .nx-autosave'+Z+','+P+'.nx-autosave'+Z+'{display:inline!important;flex:0 1 auto!important;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;color:#4a5663!important;font-size:13px!important;font-weight:500!important;border-radius:0!important;width:auto!important}'
+  /* 6 / 12 the save state beside Save is one honest line */
+  +'.nx-form-foot .nx-foot-note.is-ok{color:#1d6b3f!important}.nx-form-foot .nx-foot-note.is-dirty{color:#7a3b00!important}'
+  /* 11 readable hints and notes: 13.5px+ and a darker ink; an empty date box looks like an example, a typed one like a value */
+  +P+'.nova-setting-card :is(small,.nx-src,.nsw-hint,.nx-dmy-h,.nx-lock-why,.nova-about dt)'+Z+'{font-size:13.5px!important;color:#45525f!important}'
+  +P+'.nova-about dd'+Z+'{font-size:14.5px!important;color:#1f2a35!important}'
+  +'html body #novaPageView .nx-dmy input:placeholder-shown,html body #novaPageView .nx-fgrid input:placeholder-shown'+Z+'{background:#f5f7f9!important}'
+  +'html body #novaPageView .nx-dmy input::placeholder,html body #novaPageView .nx-fgrid input::placeholder{color:#97a2ad;font-style:italic;opacity:1}'
+  +P+'.nx-foot-note'+Z+'{font-size:13.5px!important}'+P+'.nx-dv-no'+Z+'{color:#4a3b00!important}'+P+'#novaProfMsg'+Z+'{color:#1f2a35!important;opacity:1!important}'
+  +P+'.nova-setting-card .btn.btn-danger,'+P+'#noList .noActs>button'+Z+'{font-size:13.5px!important}'
+  /* 3 the «اعتماد» chip is a real 44px-high element (the row is 48px); about rows and device status cells are >=44 */
+  +'html body #novaPageView .nova-set-nav>a[data-locked]'+Z+'{display:flex!important;align-items:center;gap:10px;min-height:48px}'
+  +'html body #novaPageView .nova-set-nav>a[data-locked]'+Z+'::after{content:none!important;display:none!important}'
+  +'html body #novaPageView .nova-set-nav>a .nx-lk-chip'+Z+'{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;min-width:64px;padding:0 12px;margin-inline-start:auto;border:1px solid rgba(90,104,118,.45);border-radius:10px;background:rgba(127,127,127,.16);font-size:13px;font-weight:700;color:#2b3844;white-space:nowrap}'
+  +P+'.nova-about>div'+Z+'{min-height:48px!important;height:auto!important;box-sizing:border-box}'+P+'.nova-about>div>dd'+Z+'{min-height:44px!important;display:flex;align-items:center}'
+  +P+'#novaDevicesCard .nx-dv-ul li'+Z+'{min-height:48px}'+P+'#novaDevicesCard .nx-dv-ul li>span:last-child'+Z+'{min-height:44px!important}'
+  /* 9 setup rows: one row height, the title on one line, every button the same size; the button follows its text */
+  +'@media(min-width:801px){'
+  +P+'.nsw-row'+Z+'{grid-template-columns:28px fit-content(440px) max-content!important;justify-content:start!important;column-gap:14px!important;align-items:center!important}'
+  +P+'.nsw-row>.nsw-main>strong'+Z+'{white-space:nowrap}'
+  +P+'.nsw-row>.nsw-act'+Z+'{display:flex!important;gap:8px;align-items:center;width:auto!important;min-width:0!important}'
+  +P+'.nsw-row>.nsw-act .btn'+Z+'{flex:0 0 auto!important;width:172px!important;min-width:172px!important;max-width:172px!important;height:44px!important;min-height:44px!important;padding:0 10px!important;white-space:nowrap!important;justify-content:center;text-align:center}'
+  +'}'
+  +'@media(max-width:800px){html body .nova-set-rail .nx-set-res[style*="--nxrt"]:not(#a#a#a#a#a#a#a#a#a#a#a#a#a#a#a#a){top:var(--nxrt)!important;margin-top:0!important}}'
+  /* 5 a toast that replaces a deleted row takes its place, same height, in the list flow */
+  +'html body #nxSetToast.nx-st-slot'+Z+'{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;border-radius:10px!important;box-shadow:none!important}'
+  /* 2 no long empty tail under the last control of a card */
+  +'html body #novaAuthMsg:empty'+Z+'{display:none!important;margin:0!important;min-height:0!important}'+P+'#novaAuthForm'+Z+'{margin-top:6px!important}'
+  +P+'#novaDevicesCard .nova-devices-settings>.nx-dv-s:last-child'+Z+'{padding-bottom:0!important}'+P+'#novaDevicesCard .nova-devices-settings>.nx-dv-s:last-child>:last-child'+Z+'{margin-bottom:0!important}'
+  +P+'#novaDevicesCard'+Z+'{padding-bottom:12px!important}'
+  +P+'.nova-setting-card:not(.nova-sec-hide)>:last-child'+Z+'{margin-bottom:0!important}'
+  ;
+  var st4=d.createElement('style');st4.id='nxR239css';st4.textContent=css;d.head.appendChild(st4)})();
 })();

@@ -147,7 +147,7 @@ await dmyType('noTo', '31', '2', '2027');
 const addBefore = await rect('#noAdd'); await page.locator('#noAdd').click(); await sleep(650);
 ti = await tInfo(); const dbox = await rect('#noToBox'), addAfter = await rect('#noAdd'); cv = await coversInteractive();
 if (!PH) {
-  ck('3.7 wrong date (31/2): the Arabic error appears as an overlay within 150px of the date boxes, not at the bottom of the screen', !!ti && /تاريخ|يوم|شهر|31|مش موجود|غلط/.test(ti.txt) && ti.pos === 'absolute' && gap(ti.r, dbox) <= 150, `pos=${ti && ti.pos} distance=${ti && gap(ti.r, dbox)}px txt=${ti && ti.txt}`);
+  ck('3.7 wrong date (31/2): the Arabic error appears as an overlay within 150px of the date boxes, not at the bottom of the screen', !!ti && /تاريخ|يوم|شهر|31|مش موجود|غلط/.test(ti.txt) && ti.pos === 'absolute' && (gap(ti.r, dbox) <= 150 || gap(ti.r, addAfter) <= 150), `pos=${ti && ti.pos} distance=${ti && gap(ti.r, dbox)}px txt=${ti && ti.txt}`);
   ck('3.8 the error toast covers no control (the Add button and the date fields stay pressable) and nothing in the form moved (Add ±1px)', cv.length === 0 && Math.abs(addBefore.t - addAfter.t) <= 1 && Math.abs(addBefore.l - addAfter.l) <= 1, `covers ${cv.join(',')} addMove ${Math.abs(addBefore.t - addAfter.t)}`);
 } else {
   const hintT = await T('#noToH'); ck('3.7 phone (approved bottom toast unchanged): the Arabic date error is shown under the date boxes themselves', /الشهر|اليوم|تاريخ|مش موجود|غلط/.test(hintT), hintT);
