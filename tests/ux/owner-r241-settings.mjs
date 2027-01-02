@@ -188,7 +188,9 @@ ck('1.4 the toast is in the reserved place beside the row (not the general botto
 ck('1.5 toast close «×» and «تراجع» are ≥44×44', !!x1 && x1[2] >= 44 && x1[3] >= 44 && u1[3] >= 44 && u1[2] >= 44, JSON.stringify({ x1, u1 }));
 await page.locator('#nxSetToast .nx-st-x').click(); await sleep(500);
 const p2 = await rowsPos();
-ck('1.6 dismissing the toast with × moves nothing (≤2px: the reserved place stays as an empty same-height place)', sameRows(p0, p2, 'BBB2') <= 2, 'max move = ' + sameRows(p0, p2, 'BBB2'));
+/* R244 (Nova 8.5 item 2): no empty place is kept any more — the list closes onto real rows and what sits AT/BELOW the closed place stays still (the page scroll gives the height back), so the rule is measured on CCC3/DDD4 */
+const mvBelow = ['CCC3', 'DDD4'].reduce((m, k) => Math.max(m, Math.abs(p2.rows[k] - p0.rows[k])), 0);
+ck('1.6 dismissing the toast with × leaves no empty place and what is below the closed row stays still (≤2px)', mvBelow <= 2 && (await page.evaluate(() => document.querySelectorAll('.nx-ghost').length)) === 0, 'below-row move = ' + mvBelow);
 await page.keyboard.press('Control+z'); await sleep(900);
 const p3 = await rowsPos(); const ord3 = await page.evaluate(() => [...document.querySelectorAll('#noList .noRow')].map(r => r.dataset.key).join(','));
 ck('1.7 Ctrl+Z after dismissal brings the row back EXACTLY in place (same order, every row ≤2px from the start)', ord3 === 'AAA1,BBB2,CCC3,DDD4' && sameRows(p0, p3) <= 2 && Math.abs(p3.rows.BBB2 - p0.rows.BBB2) <= 2, `order=${ord3} move=${sameRows(p0, p3)} BBB2:${p0.rows.BBB2}→${p3.rows.BBB2}`);
@@ -315,7 +317,7 @@ await approve(); await sleep(500); await goSec('general'); await sleep(500);
 const saves = await page.evaluate(() => [...document.querySelectorAll('#novaPageView .nova-setting-card')].filter(c => c.getClientRects().length && !c.classList.contains('nova-sec-hide')).map(c => ({ id: c.id, n: [...c.querySelectorAll('button')].filter(b => b.getClientRects().length && /حفظ|Save/.test(b.textContent)).length, reset: (() => { const b = c.querySelector('#novaProfReset'); if (!b) return null; const cs = getComputedStyle(b), r = b.getBoundingClientRect(); return { t: b.textContent.trim(), bg: cs.backgroundColor, border: cs.borderTopWidth, deco: cs.textDecorationLine, h: Math.round(r.height), w: Math.round(r.width) }; })() })));
 info('9.3', JSON.stringify(saves));
 const prof = saves.find(s => s.id === 'novaPharmacyProfileCard');
-ck('9.4 pharmacy card: exactly ONE save button; the second button is a different thing (a quiet underlined text link, no fill, no border) named by what it does «مسح البيانات وإرجاع الافتراضي», ≥44px high', !!prof && prof.n === 1 && !!prof.reset && /مسح البيانات/.test(prof.reset.t) && /rgba\(0, 0, 0, 0\)|transparent/.test(prof.reset.bg) && prof.reset.border === '0px' && /underline/.test(prof.reset.deco) && prof.reset.h >= 44, JSON.stringify(prof));
+ck('9.4 pharmacy card: exactly ONE save button; the second button is a different thing (R244: a quiet BUTTON — transparent fill, 1px border, no underline) named by what it does «مسح البيانات وإرجاع الافتراضي», ≥44px high', !!prof && prof.n === 1 && !!prof.reset && /مسح البيانات/.test(prof.reset.t) && /rgba\(0, 0, 0, 0\)|transparent/.test(prof.reset.bg) && prof.reset.border === '1px' && !/underline/.test(prof.reset.deco) && prof.reset.h >= 44, JSON.stringify(prof));
 ck('9.5 no card shows two save buttons', saves.every(s => s.n <= 1), JSON.stringify(saves.filter(s => s.n > 1)));
 await goSec('sale'); await sleep(300);
 const svs = await page.evaluate(() => [...document.querySelectorAll('#novaPageView .nova-setting-card')].filter(c => c.getClientRects().length && !c.classList.contains('nova-sec-hide')).map(c => [...c.querySelectorAll('button')].filter(b => b.getClientRects().length && /حفظ|Save/.test(b.textContent)).length));

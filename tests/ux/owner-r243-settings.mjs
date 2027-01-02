@@ -106,14 +106,16 @@ const closeToast = async () => { const x = page.locator('#nxSetToast .nx-st-x');
 /* movement between two identity snapshots; adj(topBefore) = the legitimate shift of something below a newly added row (its own height) */
 const mvx = (a, b, adj = () => 0, hAdj = 0) => { let m = 0, who = ''; for (const k in a) { if (!b[k]) continue; const x = a[k].r, y = b[k].r; let d; if (k === 'sc') d = Math.abs(x[1] - y[1]); else d = Math.max(Math.abs(x[0] - y[0]), Math.abs(y[1] - x[1] - adj(x[1])), Math.abs(x[2] - y[2]), Math.min(Math.abs(x[3] - y[3]), hAdj ? Math.abs(y[3] - x[3] - hAdj) : 1e9)); if (d > m) { m = d; who = a[k].n; } } return { m: Math.round(m * 10) / 10, who }; };
 const rowH = () => page.evaluate(() => { const r = document.querySelector('#noList .noRow'); return r ? r.getBoundingClientRect().height : 61; });
-const toastRun = async (name, prep, act, { add = false, auto = true } = {}) => {
+const belowTop243 = () => page.evaluate(() => { const c = document.getElementById('novaOffersCard'); let n = c.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling; return n ? n.getBoundingClientRect().top : c.getBoundingClientRect().bottom; });
+/* R244 (Nova 8.5 item 2): for a DELETE the closing rule changed — no empty place is kept, the list closes onto real rows and the element below the closed place stays still; rows ABOVE it follow the page scroll by design, so `del` checks the card below instead of every control */
+const toastRun = async (name, prep, act, { add = false, auto = true, del = false } = {}) => {
   await prep(); await sleep(400);
   const a = await S2(); const sc0 = await pvScroll(); const h0 = await rowH();
   await act(); await sleep(260); const b1 = await S2(); await sleep(800); const b2 = await S2(); const sc2 = await pvScroll();
   let adj = () => 0;
   if (add) { const nr = await page.evaluate(() => { const rs = [...document.querySelectorAll('#noList .noRow')]; const r = rs.find(x => x.getAttribute('data-key') === 'NEWC'); return r ? r.getBoundingClientRect().top : null; }); adj = t => (nr !== null && t >= nr - 1 ? h0 : 0); }
   const hA = add ? h0 : 0; const m1 = mvx(a, b1, adj, hA), m2 = mvx(a, b2, adj, hA);
-  await closeToast(); await sleep(600); const c = await S2(); const mc = mvx(a, c, adj, hA);
+  const bt0 = del ? await belowTop243() : 0; await closeToast(); await sleep(600); const c = await S2(); let mc = mvx(a, c, adj, hA); if (del) { const bt1 = await belowTop243(); mc = { m: Math.abs(bt1 - bt0), who: 'card below the closed place' }; }
   let ma = { m: 0, who: 'n/a' };
   if (auto) { await sleep(21000); const d = await S2(); ma = mvx(a, d, adj, hA); }
   ck(name + ' — toast appears / 0.8s later / after the ✕ / after auto-disappear: movement of every control and title', m1.m <= 1 && m2.m <= 1 && mc.m <= 1 && ma.m <= 1 && Math.abs(sc2 - sc0) <= 1, `show ${m1.m}px (${m1.who}) · +0.8s ${m2.m}px (${m2.who}) · closed ${mc.m}px (${mc.who}) · auto ${auto ? ma.m + 'px (' + ma.who + ')' : 'n/a (no timer by design)'} · scroll ${sc0}→${sc2}`);
@@ -130,7 +132,7 @@ for (const mode of ['all', 'one']) {
   await secEnter(mode, 'sale');
   await toastRun('1.2 date error (' + lbl + ')', async () => { const i = page.locator('#ncToBox input'); await i.nth(0).scrollIntoViewIfNeeded(); await i.nth(0).fill('99'); await i.nth(1).fill('99'); await i.nth(2).fill('2026'); await page.locator('#ncAdd').scrollIntoViewIfNeeded(); }, async () => { await press('#ncAdd'); });
   await toastRun('1.3 add coupon (' + lbl + ') — rows above the new row 0px; what is below moves by the new row\'s own height only', async () => { const i = page.locator('#ncToBox input'); await i.nth(0).fill(''); await i.nth(1).fill(''); await i.nth(2).fill(''); await fill('ncCode', 'NEWC'); await fill('ncValue', '5'); await page.locator('#ncAdd').scrollIntoViewIfNeeded(); }, async () => { await press('#ncAdd'); }, { add: true });
-  await toastRun('1.4 delete coupon (' + lbl + ')', async () => { await page.locator('#noList .noRow[data-key="NEWC"] [data-act="delete"]').scrollIntoViewIfNeeded(); }, async () => { await press('#noList .noRow[data-key="NEWC"] [data-act="delete"]'); }, { auto: false });
+  await toastRun('1.4 delete coupon (' + lbl + ')', async () => { await page.locator('#noList .noRow[data-key="NEWC"] [data-act="delete"]').scrollIntoViewIfNeeded(); }, async () => { await press('#noList .noRow[data-key="NEWC"] [data-act="delete"]'); }, { auto: false, del: true });
   await sleep(300);
 }
 /* empty list: the first add / the last delete move nothing either */

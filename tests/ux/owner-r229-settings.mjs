@@ -210,18 +210,23 @@ ck('3.5 «تراجع» restores the pharmacy name', (await page.evaluate(() => w
 /* leave guard */
 await goSec('sale');
 await page.locator('#nssDisc').click(); await page.keyboard.press('Control+a'); await page.keyboard.type('13'); await sleep(200);
-await page.locator('.nova-set-nav [data-set-sec="general"]').click(); await sleep(400);
-ck('5.4 leaving a section with unsaved edits asks (save / discard / back)', (await vis('#nxSetLeave')) && (await page.locator('#nxSetLeave button').count()) === 3, await T('#nxSetLeave'));
+/* R244 (owner decision, Nova 8.5): switching SECTION with unsaved edits no longer opens a blocking dialog (text survives, nav link says «غير محفوظ»); the dialog stays only where the page is rebuilt (leaving Settings / language), so 5.4–5.7 now leave through another page tab */
+const leaveTab = async () => { await page.evaluate(() => { const a = [...document.querySelectorAll('.nova-tab[data-page]')].find(x => !['settings', 'shift'].includes(x.getAttribute('data-page'))); if (a) a.click(); }); await sleep(400); };
+const backToSettings = async () => { await page.evaluate(() => window.novaSwitchPage('settings')); await sleep(2200); };
+await leaveTab();
+ck('5.4 leaving Settings with unsaved edits asks (save / discard / back)', (await vis('#nxSetLeave')) && (await page.locator('#nxSetLeave button').count()) === 3, await T('#nxSetLeave'));
 await shot('5-leave-dialog');
 await page.locator('#nxSetLeave [data-lv="back"]').click(); await sleep(300);
 ck('5.5 «ارجع للتعديل» keeps you in place with the edit', !(await vis('#nxSetLeave')) && /البيع/.test(await secOn()) && (await page.evaluate(() => document.getElementById('nssDisc').value)) === '13');
-await page.locator('.nova-set-nav [data-set-sec="general"]').click(); await sleep(300);
-await page.locator('#nxSetLeave [data-lv="drop"]').click(); await sleep(500);
-ck('5.6 «تجاهل» discards the edit and goes on', /الصيدلية/.test(await secOn()) && (await page.evaluate(() => window.novaSaleSettings.discountLimit())) === +disc0);
+await leaveTab();
+await page.locator('#nxSetLeave [data-lv="drop"]').click(); await sleep(700);
+ck('5.6 «تجاهل» discards the edit and goes on', (await page.evaluate(() => window.novaSaleSettings.discountLimit())) === +disc0);
+await backToSettings();
 await goSec('sale'); await page.locator('#nssDisc').click(); await page.keyboard.press('Control+a'); await page.keyboard.type('14');
-await page.locator('.nova-set-nav [data-set-sec="devices"]').click(); await sleep(300);
+await leaveTab();
 await page.locator('#nxSetLeave [data-lv="save"]').click(); await sleep(900);
-ck('5.7 «حفظ وكمّل» saves then goes on', /الطابعات/.test(await secOn()) && (await page.evaluate(() => window.novaSaleSettings.discountLimit())) === 14, await secOn());
+ck('5.7 «حفظ وكمّل» saves then goes on', (await page.evaluate(() => window.novaSaleSettings.discountLimit())) === 14, String(await page.evaluate(() => window.novaSaleSettings.discountLimit())));
+await backToSettings();
 await goSec('sale'); await page.locator('#nssDisc').focus(); await key('Control+z'); await sleep(400); // restore 10
 
 /* ===== 8 approval expiry / reload keeps place ===== */

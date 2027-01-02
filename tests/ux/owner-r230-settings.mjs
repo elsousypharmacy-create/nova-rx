@@ -249,14 +249,12 @@ await page.locator('#noBuy').fill('2'); await page.locator('#noGet').fill('1'); 
 ck('G.4 typing in the offer form shows «غير محفوظ» on the offer heading', /غير محفوظ/.test(await T('#novaOffersCard h3:nth-of-type(1) .nx-dirty')) , await T('#novaOffersCard .nx-dirty'));
 ck('G.5 …and the coupon form is not marked (its own badge)', (await page.locator('#novaOffersCard .nx-dirty').count()) === 1);
 await page.locator('#noItems').fill('6221234567890'); await sleep(200);
-/* leave dialog: leaving with an unsaved offer asks */
+/* R244 (owner decision, Nova 8.5): switching SECTION with an unsaved offer no longer opens a blocking dialog — the typing survives and the nav link says «غير محفوظ» */
 await page.locator('.nova-set-nav [data-set-sec="devices"]').click(); await sleep(500);
-ck('G.6 leaving with an unsaved offer opens the leave dialog (name in it)', await vis('#nxSetLeave') && /العروض/.test(await T('#nxSetLeave')), await T('#nxSetLeave'));
-await page.locator('#nxSetLeave [data-lv="back"]').click(); await sleep(400);
-ck('G.6b «ارجع» keeps me on the offers form with my typing intact', !(await vis('#nxSetLeave')) && (await page.locator('#noBuy').inputValue()) === '2' && (await secOn()) === 'sale');
-await page.locator('.nova-set-nav [data-set-sec="devices"]').click(); await sleep(500);
-await page.locator('#nxSetLeave [data-lv="drop"]').click(); await sleep(500);
-ck('G.6c «اتجاهل» leaves and drops the unsaved offer (nothing saved)', (await secOn()) === 'devices' && await page.evaluate(() => novaOffers.list().offers.filter(o => o.active).length) === 0);
+ck('G.6 leaving a section with an unsaved offer opens NO blocking dialog; the section link carries «غير محفوظ»', !(await vis('#nxSetLeave')) && (await secOn()) === 'devices' && /غير محفوظ/.test(await page.evaluate(() => getComputedStyle(document.querySelector('.nova-set-nav [data-set-sec="sale"]'), '::after').content)), String(await secOn()));
+await goSec('sale'); await sleep(300);
+ck('G.6b coming back, the offer form holds my typing intact', (await page.locator('#noBuy').inputValue()) === '2' && (await secOn()) === 'sale');
+ck('G.6c nothing was saved by switching (no active offer)', await page.evaluate(() => novaOffers.list().offers.filter(o => o.active).length) === 0);
 /* Enter in a field adds (explicit action) */
 await goSec('sale').catch(() => {}); await sleep(300);
 await page.locator('#noBuy').fill('2'); await page.locator('#noGet').fill('1'); await page.locator('#noItems').fill('6221234567890'); await page.locator('#noPct').fill('');

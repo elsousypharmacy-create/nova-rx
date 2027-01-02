@@ -167,12 +167,17 @@ await page.evaluate(() => document.querySelector('#noList').scrollIntoView({ blo
 m = await mvAfter(async () => { const b = await page.locator('#noList .noRow[data-key="SUMMER2026XY"] [data-act="delete"]').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }, 800);
 ck('2.3 delete a row: rows/controls around it do not move (its place is kept), scroll unchanged', m.m <= 1, JSON.stringify(m));
 const tb = await page.evaluate(() => { const t = document.getElementById('nxSetToast'); return !!t; });
+/* R244 (Nova 8.5 item 2): the kept dashed place is gone — the list closes onto real rows and the card below the offers list stays exactly still (the page scroll gives the height back); undo keeps the same line */
+const belowTop = () => page.evaluate(() => { const c = document.getElementById('novaOffersCard'); let n = c.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling; return n ? n.getBoundingClientRect().top : c.getBoundingClientRect().bottom; });
+const bt0 = await belowTop();
 m = await mvAfter(async () => { const x = page.locator('#nxSetToast .nx-st-x'); if (await x.count()) await x.first().click(); }, 700);
-ck('2.4 closing the delete toast (×): 0 movement, 0 scroll change (no jump, no void growth)', m.m <= 1, JSON.stringify(m));
-const ghost = await page.evaluate(() => { const g = document.querySelector('.nx-ghost'); if (!g) return { has: false }; const r = g.getBoundingClientRect(); const cs = getComputedStyle(g); return { has: true, h: Math.round(r.height), txt: (getComputedStyle(g, '::before').content || '').length > 2, dashed: cs.borderTopStyle === 'dashed' }; });
-ck('2.5 the kept place looks intentional (dashed frame with a short note), not a blank hole', ghost.has && ghost.txt && ghost.dashed, JSON.stringify(ghost));
+const bt1 = await belowTop();
+ck('2.4 closing the delete toast (×): the element below the closed place moves 0px', Math.abs(bt1 - bt0) <= 1, 'below Δ ' + Math.abs(bt1 - bt0) + 'px');
+const ghost = await page.evaluate(() => ({ has: !!document.querySelector('.nx-ghost') }));
+ck('2.5 no dashed leftover place remains after the close (list closes onto real rows)', !ghost.has, JSON.stringify(ghost));
 m = await mvAfter(async () => { await page.keyboard.press('Control+z'); }, 900);
-ck('2.6 undo (Ctrl+Z) of the delete: nothing around moves (the row returns to its kept place), scroll unchanged', m.m <= 1, JSON.stringify(m));
+const bt2 = await belowTop();
+ck('2.6 undo (Ctrl+Z) of the delete: the element below stays still too (row returns to its own line)', Math.abs(bt2 - bt1) <= 1, 'below Δ ' + Math.abs(bt2 - bt1) + 'px');
 /* save / no change on the pharmacy card */
 await sc('general');
 m = await mvAfter(async () => { await page.locator('#novaProfSave').scrollIntoViewIfNeeded(); await page.locator('#novaProfSave').click(); }, 900);
