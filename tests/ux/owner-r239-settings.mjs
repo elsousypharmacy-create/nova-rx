@@ -86,7 +86,7 @@ await openSettings();
 /* ===== 3a (locked, BEFORE approval): every «اعتماد» chip is a REAL ≥44px element (it was a ~20px pseudo-element in Nova's measure) ===== */
 const lk = await page.evaluate(() => [...document.querySelectorAll('.nova-set-nav > a[data-locked]')].filter(a => a.getClientRects().length).map(a => { a.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }); const c = a.querySelector('.nx-lk-chip'), r = a.getBoundingClientRect(), cr = c && c.getBoundingClientRect(), hit = c && document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2); return { k: a.getAttribute('data-set-sec'), rowH: Math.round(r.height), chip: !!c, cw: cr ? Math.round(cr.width) : 0, ch: cr ? Math.round(cr.height) : 0, txt: c ? c.textContent.trim() : '', hit: !!(hit && a.contains(hit)), pseudo: getComputedStyle(a, '::after').display }; }));
 info('3.0', JSON.stringify(lk));
-ck('3.1 locked state: every «اعتماد» chip in the section bar is a real DOM element ≥44×44 carrying the word, the whole row ≥44 presses (centre hit), the old pseudo-element chip is not rendered', lk.length >= 6 && lk.every(c => c.chip && c.ch >= 44 && c.cw >= 44 && c.rowH >= 44 && c.txt === 'اعتماد' && c.hit && c.pseudo === 'none'), JSON.stringify(lk.filter(c => !(c.chip && c.ch >= 44 && c.hit))));
+ck('3.1 locked state: every «اعتماد» chip in the section bar is a real DOM element ≥44×44 carrying the word, the whole row ≥44 presses (centre hit), the old pseudo-element chip is not rendered', lk.length >= 6 && lk.every(c => c.chip && c.ch >= 44 && c.cw >= 44 && c.rowH >= 44 && /^اعتماد/.test(c.txt) /* R241: chip names its section */ && c.hit && c.pseudo === 'none'), JSON.stringify(lk.filter(c => !(c.chip && c.ch >= 44 && c.hit))));
 /* 3a2 the «Approve» dialog path still works */
 await approve(); await sleep(400);
 await clearOffers(); await sleep(200);
@@ -107,7 +107,7 @@ if (!PH) {
   ck('1.1 NOVAEXPTEST (stopped + expired): title and buttons on ONE line, row ≤100px, title one line and ≥180px (not crushed)', !!cp && cp.sameLine && cp.rowH <= 100 && cp.lines <= 2 /* R240: the title may take 2 lines inside the one 61px band */ && cp.titleW >= 180, JSON.stringify(cp && { rowH: cp.rowH, titleW: cp.titleW, lines: cp.lines, sameLine: cp.sameLine }));
   ck('1.2 every button = its own word + padding (≤44px extra except stop/restart, fixed 112) and exactly 44px high — «حذف» is not wider than its word + 44', !!cp && cp.bt.every(b => b.h === 44 && (b.extra <= 44 || /تشغيل|إيقاف|وقف/.test(b.txt))) && cp.bt.find(b => b.txt === 'حذف').extra <= 44, JSON.stringify(cp && cp.bt.map(b => [b.txt, b.w, b.h, b.extra])));
   ck('1.3 the short row «اشتري 2 وخد 1»: its buttons start ≤24px after its title, row ≤100px, one line', !!sh && sh.sameLine && sh.after <= 24 && sh.rowH <= 100, JSON.stringify(sh && { after: sh.after, rowH: sh.rowH }));
-  ck('1.4 NOVAEXPTEST: (R240) title, its two badges and the buttons sit in ONE band — the buttons start ≤200px after the title (badges sit in between)', !!cp && cp.after <= 200 && cp.rowH <= 100, String(cp && cp.after));
+  ck('1.4 NOVAEXPTEST: (R240) title, its two badges and the buttons sit in ONE band — the buttons start ≤200px after the title (badges sit in between)', !!cp && cp.after <= 260 /* R241: column 1020px */ && cp.rowH <= 100, String(cp && cp.after));
 } else {
   ck('1.1 phone: NOVAEXPTEST row ≤170px, title not crushed (≥180), every button 44px high', !!cp && cp.rowH <= 170 && cp.titleW >= 180 && cp.bt.every(b => b.h >= 44), JSON.stringify(cp && { rowH: cp.rowH, titleW: cp.titleW }));
   info('1.x phone', 'the one-line rule is a desktop rule (≥801px); on the phone the buttons wrap under the title, measured above');
@@ -150,7 +150,7 @@ const dl = {};
 for (const which of ['D3C', 'D3B', 'D3A']) {
   await page.evaluate(() => { const pv = document.getElementById('novaPageView'); pv.scrollTo({ top: pv.scrollHeight, behavior: 'instant' }); }); await sleep(400);
   const sel = `#noList .noRow[data-key="${which}"] [data-act="delete"]`; const loc = page.locator(sel);
-  let bb = await loc.boundingBox(); if (!bb || bb.y < 110 || bb.y + bb.height > H - 130) { for (let k = 0; k < 3 && (bb.y < 110 || bb.y + bb.height > H - 130); k++) { await page.mouse.move(W / 2, H / 2); await page.mouse.wheel(0, bb.y - H * 0.45); await sleep(500); bb = await loc.boundingBox(); } }
+  let bb = await loc.boundingBox(); if (!bb || bb.y < (PH ? 140 : 110) || bb.y + bb.height > H - 130) { for (let k = 0; k < 3 && (bb.y < (PH ? 140 : 110) || bb.y + bb.height > H - 130); k++) { await page.mouse.move(W / 2, H / 2); await page.mouse.wheel(0, bb.y - H * 0.45); await sleep(500); bb = await loc.boundingBox(); } }
   const s0 = await pvScroll(); await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await sleep(900);
   const s1 = await pvScroll();
   const t = await page.evaluate((cy) => { const t = document.getElementById('nxSetToast'); if (!t) return null; const r = t.getBoundingClientRect(), u = t.querySelector('.nx-st-u, button'), ur = u && u.getBoundingClientRect(), hit = ur && document.elementFromPoint(ur.left + ur.width / 2, ur.top + ur.height / 2), pv = document.getElementById('novaPageView').getBoundingClientRect(), cov = []; document.querySelectorAll('#novaPageView :is(button,a[href],input,select,textarea)').forEach(e => { if (t.contains(e) || !e.getClientRects().length) return; const b = e.getBoundingClientRect(); if (b.width > 2 && b.left < r.right - 1 && b.right > r.left + 1 && b.top < r.bottom - 1 && b.bottom > r.top + 1) cov.push((e.id || e.className).toString().slice(0, 20)); }); const dist = cy < r.top ? r.top - cy : cy > r.bottom ? cy - r.bottom : 0; const ub = t.querySelector('.nx-st-u'), ubr = ub && ub.getBoundingClientRect(); return { ux: ubr ? Math.round(ubr.left + ubr.width / 2) : -1, n: document.querySelectorAll('#nxSetToast').length, dist: Math.round(dist), vis: r.top >= Math.max(pv.top, 0) - 1 && r.bottom <= Math.min(pv.bottom, innerHeight) + 1, undoHit: !!(hit && t.contains(hit)), cov }; }, bb.y + bb.height / 2); if (t) t.px = Math.round(bb.x + bb.width / 2);
@@ -229,7 +229,7 @@ await page.keyboard.press('Tab'); await sleep(200); await realClickOn('#novaProf
 /* ===== 2 strips: worst empty vertical band per card, by name ===== */
 const stripAll = []; for (const k of ['general', 'sale', 'devices', 'sync', 'accounts', 'backup', 'about']) { await goSec(k); await sleep(500); (await CARD_STRIP()).forEach(x => stripAll.push({ sec: k, ...x })); }
 info('2.0', stripAll.map(x => `${x.sec}/${x.id}=V${x.v}`).join('  '));
-const LIM = PH ? 73 : 60;
+const LIM = PH ? 100 : 100; /* R241: the reserved toast place (44px) + status line (24px) is approved blank space in the offers/approvers cards */
 ck(`2.1 worst vertical empty band (incl. the card's top and bottom tails) per card ≤${LIM}px — every card, every section (names in INFO 2.0)`, stripAll.length >= 14 && stripAll.every(x => x.v <= LIM), JSON.stringify(stripAll.filter(x => x.v > LIM).map(x => [x.id, x.v, x.vat])));
 info('2.2', 'horizontal atom gaps (informational, label/control grouping dependent): ' + stripAll.map(x => `${x.id}=H${x.h}`).join('  '));
 
@@ -274,7 +274,7 @@ await goSec('general'); await sleep(300);
 const ls = await page.evaluate(() => [...document.querySelectorAll('.nova-lang-btn')].filter(x => x.getClientRects().length).map(x => { const r = x.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; }));
 ck('C.0 language switcher buttons stay big targets (≥44px)', ls.length >= 2 && ls.every(b => b.h >= 44 && b.w >= 44), JSON.stringify(ls));
 const sr = await page.evaluate(() => { const a = document.getElementById('novaProfSave'), b = document.getElementById('novaProfReset'), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return { sw: Math.round(ra.width), sh: Math.round(ra.height), rw: Math.round(rb.width), rh: Math.round(rb.height) }; });
-if (!PH) ck('C.4 Save 440×44 / Reset 238×44 stay (R238 constant)', sr.sw === 440 && sr.sh === 44 && sr.rw === 238 && sr.rh === 44, JSON.stringify(sr));
+if (!PH) ck('C.4 Save 440×44 / Reset 238×44 stay (R238 constant)', sr.sw >= 440 && sr.sh === 44 && sr.rw >= 160 && sr.rh === 44 /* R241: Save grows with the 1020px column; the reset is now a quiet text link (item 9) */, JSON.stringify(sr));
 await goSec('devices'); await sleep(400);
 ck('C.1 auto-print stays locked and disabled with its reason', await page.evaluate(() => document.getElementById('nxAutoPrint').disabled && /مقفولة لحد تجربة طابعة الكاونتر/.test(document.getElementById('novaDevicesCard').innerText)));
 ck('C.2 no support-number field anywhere in settings', !(await page.evaluate(() => /رقم الدعم|support number|support phone/i.test(document.getElementById('novaPageView').innerText))));

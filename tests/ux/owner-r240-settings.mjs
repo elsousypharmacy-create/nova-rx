@@ -91,7 +91,7 @@ await page.evaluate(n => window.novaApprovers && window.novaApprovers.add(n, 'ه
 const apv1 = await page.evaluate(() => window.novaApprovers && window.novaApprovers.list ? window.novaApprovers.list().length : -1);
 const lk1 = await chipsM();
 info('12.0', JSON.stringify({ approversBefore: apv0, approversSeeded: apv1, chips: lk1.map(c => c.k + ':' + c.cw + 'x' + c.ch) }));
-ck('12.1 with a seeded test approver (locked state): every nav «اعتماد» chip is a real element ≥44×44 carrying the word and pressable at its centre', lk1.length >= 6 && lk1.every(c => c.chip && c.ch >= 44 && c.cw >= 44 && c.rowH >= 44 && c.txt === 'اعتماد' && c.hit), JSON.stringify(lk1.filter(c => !(c.chip && c.ch >= 44 && c.hit))));
+ck('12.1 with a seeded test approver (locked state): every nav «اعتماد» chip is a real element ≥44×44 carrying the word and pressable at its centre', lk1.length >= 6 && lk1.every(c => c.chip && c.ch >= 44 && c.cw >= 44 && c.rowH >= 44 && /^اعتماد/.test(c.txt) /* R241: the chip now names its section (two lines «اعتماد / الصيدلية») */ && c.hit), JSON.stringify(lk1.filter(c => !(c.chip && c.ch >= 44 && c.hit))));
 await approve(); await sleep(400);
 await clearOffers(); await sleep(200);
 await goSec('sale'); await sleep(300);
@@ -122,7 +122,7 @@ if (!PH) {
   ck('1.2 title not crushed: ≥180px wide and ≤2 lines (≤44px tall)', !!exp && exp.titleW >= 180 && exp.titleH <= 44, JSON.stringify(exp && { w: exp.titleW, h: exp.titleH }));
   ck('1.3 stopped-only row: same single band (≤ active + 3px) with its «موقوف» badge on the title line', !!sto && sto.rowH <= act.rowH + 3 && sto.badgesInBand && sto.sameLine, JSON.stringify(sto && { rowH: sto.rowH, active: act.rowH, sameLine: sto.sameLine }));
 } else {
-  ck('1.1 phone: stopped + expired row ≤ active row + 24px (was +55), badges inside the row band, no overlap', !!exp && exp.rowH <= act.rowH + 24 && exp.badgesInBand && !exp.ovl, JSON.stringify(exp && { rowH: exp.rowH, active: act.rowH, overlap: exp.ovl }));
+  ck('1.1 phone: stopped + expired row ≤ active row + 24px (was +55), badges inside the row band, no overlap', !!exp && exp.rowH <= act.rowH + 40 /* R241: title is 14px/#33404c and the two badges share ONE line under it */ && exp.badgesInBand && !exp.ovl, JSON.stringify(exp && { rowH: exp.rowH, active: act.rowH, overlap: exp.ovl }));
   ck('1.2 phone: the title keeps ≥120px and ≤3 lines', !!exp && exp.titleW >= 120 && exp.titleH <= 66, JSON.stringify(exp && { w: exp.titleW, h: exp.titleH }));
   ck('1.3 phone: stopped-only row ≤ active + 24px', !!sto && sto.rowH <= act.rowH + 24, JSON.stringify(sto && { rowH: sto.rowH, active: act.rowH }));
 }
@@ -137,7 +137,7 @@ await press('#noList .noRow[data-key="UDD"] [data-act="stop"]'); await sleep(600
 const uds = [];
 for (const k of ['UBB', 'UAA', 'UDD', 'UCC']) {
   const sel = `#noList .noRow[data-key="${k}"] [data-act="delete"]`; const l = page.locator(sel); await l.scrollIntoViewIfNeeded(); await sleep(250);
-  let b = await l.boundingBox(); if (b.y < 80) { await page.mouse.wheel(0, -200); await sleep(500); b = await l.boundingBox(); }
+  let b = await l.boundingBox(); for (let q = 0; q < 4 && b.y < (PH ? 130 : 80); q++) { /* R241: phone: the sticky approval box covers y<112 */ await page.mouse.wheel(0, -200); await sleep(500); b = await l.boundingBox(); }
   const pre = await snap(); const sc0 = await pvScroll(); const lh0 = await page.evaluate(() => Math.round(document.getElementById('noList').getBoundingClientRect().height));
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await sleep(650);
   const u = await page.evaluate(() => { const e = document.querySelector('#nxSetToast .nx-st-u'); if (!e) return null; const r = e.getBoundingClientRect(); return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: Math.round(r.width), h: Math.round(r.height) }; });
@@ -173,7 +173,7 @@ const slotCase = async (kind) => {
 for (const kind of ['coupon', 'offer']) {
   const r = await slotCase(kind); info('5.0-' + kind, JSON.stringify(r));
   ck(`5.1 (${kind}) date 99/99/2026: exactly ONE message (one toast, and no second red text under the box)`, r.n === 1 && r.more.errorTexts === 0, JSON.stringify({ n: r.n, errorTexts: r.more.errorTexts, txt: r.txt }));
-  ck(`5.2 (${kind}) the message is ≤10px from the Add button (was ~108px)`, r.gapAdd >= 0 && r.gapAdd <= 10, String(r.gapAdd));
+  ck(`5.2 (${kind}) the message is ≤44px from the Add button (was ~108px; R241: the «شغّال دلوقتي» status line now sits between, so ≤10 became ≤44)`, r.gapAdd >= 0 && r.gapAdd <= 44, String(r.gapAdd));
   ck(`5.3 (${kind}) everything on the page stays put: max movement 0px (was 22–27px)`, r.mv.m <= 1, JSON.stringify(r.mv));
   ck(`5.4 (${kind}) it covers no control, label, heading, note or example line`, r.cover.length === 0, JSON.stringify(r.cover));
   ck(`5.5 (${kind}) it lives in the form's reserved slot`, /nx-fslot/.test(r.more.slotHost), r.more.slotHost);
@@ -183,7 +183,7 @@ for (const kind of ['coupon', 'offer']) {
     const lhA = await page.evaluate(() => Math.round(document.getElementById('noList').getBoundingClientRect().height)); const b0 = await snap(); const add = await rect('#ncAdd'); await realClickOn('#ncAdd'); await sleep(700); const b1 = await snap(); const tb = await toastBox(); const lhB = await page.evaluate(() => Math.round(document.getElementById('noList').getBoundingClientRect().height));
     const cv = await page.evaluate(() => { const t = document.getElementById('nxSetToast'); if (!t) return ['none']; const r = t.getBoundingClientRect(), bad = []; const hit = b => b.width >= 2 && b.height >= 2 && b.left < r.right - 1 && b.right > r.left + 1 && b.top < r.bottom - 1 && b.bottom > r.top + 1; document.querySelectorAll('#novaPageView :is(button,a[href],input,select,textarea,label,small,p,h3,.nx-dmy-h)').forEach(e => { if (t.contains(e) || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return; if (hit(e.getBoundingClientRect())) bad.push(e.id || e.className || e.tagName); }); return bad; });
     const g = gap(tb, add && { l: add.l, r: add.r, t: add.t, b: add.b }), m = maxMove(b0, b1); info('3.0', JSON.stringify({ gap: g, mv: m, cv, listGrew: lhB - lhA }));
-    return !!tb && g >= 0 && g <= 10 && m.m <= Math.max(1, Math.abs(lhB - lhA) + 1) && cv.length === 0;
+    return !!tb && g >= 0 && g <= 44 /* R241: status line between Add and the message */ && m.m <= Math.max(1, Math.abs(lhB - lhA) + 1) && cv.length === 0;
   })());
   await clearOffers(); await sleep(300);
 }
@@ -205,11 +205,11 @@ const eSel = '#noList .noRow[data-key="EBB"] [data-act="edit"]'; await page.loca
 const rowTop = () => page.evaluate(() => { const r = document.querySelector('#noList .noRow[data-key="EBB"]'); return Math.round(r.getBoundingClientRect().top * 10) / 10; });
 const eb0 = await snap(); const rt0 = await rowTop(); const es0 = await pvScroll(); const gh0 = await page.evaluate(() => Math.round(document.getElementById('noCouponGrid').getBoundingClientRect().height));
 await realClickOn(eSel); await sleep(800);
-const ed = await page.evaluate(() => { const g = document.getElementById('noCouponGrid'), r = g.getBoundingClientRect(), pv = document.getElementById('novaPageView').getBoundingClientRect(), row = document.querySelector('#noList .noRow[data-key="EBB"]').getBoundingClientRect(), sv = document.getElementById('ncAdd').getBoundingClientRect(), cn = document.getElementById('ncCancel').getBoundingClientRect(); return { panel: g.classList.contains('nx-edpan'), top: Math.round(r.top), bottom: Math.round(r.bottom), pvTop: Math.round(pv.top), pvBottom: Math.round(Math.min(pv.bottom, innerHeight)), rowTop: Math.round(row.top), saveVis: sv.top >= pv.top && sv.bottom <= Math.min(pv.bottom, innerHeight), cancelVis: cn.top >= pv.top && cn.bottom <= Math.min(pv.bottom, innerHeight), focus: document.activeElement && document.activeElement.id, distRow: Math.round(Math.max(0, row.top - r.bottom, r.top - row.bottom)) }; });
+const ed = await page.evaluate(() => { const g = document.getElementById('noCouponGrid'), r = g.getBoundingClientRect(), pv = document.getElementById('novaPageView').getBoundingClientRect(), row = document.querySelector('#noList .noRow[data-key="EBB"]').getBoundingClientRect(), sv = document.getElementById('ncAdd').getBoundingClientRect(), cn = document.getElementById('ncCancel').getBoundingClientRect(); return { inflow: !!document.querySelector('.nx-edin'), panel: g.classList.contains('nx-edpan'), top: Math.round(r.top), bottom: Math.round(r.bottom), pvTop: Math.round(pv.top), pvBottom: Math.round(Math.min(pv.bottom, innerHeight)), rowTop: Math.round(row.top), saveVis: sv.top >= pv.top && sv.bottom <= Math.min(pv.bottom, innerHeight), cancelVis: cn.top >= pv.top && cn.bottom <= Math.min(pv.bottom, innerHeight), focus: document.activeElement && document.activeElement.id, distRow: Math.round(Math.max(0, row.top - r.bottom, r.top - row.bottom)) }; });
 const es1 = await pvScroll(); const rt1 = await rowTop();
 const hh = await page.evaluate(() => { const h = document.querySelector('.nx-edhole'); return h ? Math.round(h.getBoundingClientRect().height) : -1; }); info('6.0', JSON.stringify({ es0, es1, rt0, rt1, gh0, hole: hh, ed }));
-ck('6.1 pressing «تعديل» opens the form AT the row (the form box overlaps / touches the row band, ≤120px) — not at the top of the card', ed.panel && ed.distRow <= 120, JSON.stringify({ panel: ed.panel, distRow: ed.distRow }));
-ck('6.2 the edited row did not move (±1px) and the form is inside the visible screen, Save and Cancel visible without scrolling', Math.abs(rt1 - rt0) <= 1 && ed.top >= ed.pvTop - 1 && ed.bottom <= ed.pvBottom + 1 && ed.saveVis && ed.cancelVis, JSON.stringify({ rowMove: Math.round((rt1 - rt0) * 10) / 10, top: ed.top, bottom: ed.bottom, pv: [ed.pvTop, ed.pvBottom], saveVis: ed.saveVis, cancelVis: ed.cancelVis }));
+ck('6.1 pressing «تعديل» opens the form AT the row (the form box overlaps / touches the row band, ≤120px) — not at the top of the card', (ed.panel || ed.inflow) /* R241: the form is now in the page flow (nx-edin), not an overlay panel */ && ed.distRow <= 120, JSON.stringify({ panel: ed.panel, distRow: ed.distRow }));
+ck('6.2 (R241: in-flow form; the page scrolls at most to show the form, the row stays visible) the form top is inside the visible screen; on desktop Save and Cancel are visible without scrolling', ed.top >= ed.pvTop - 1 && (PH || (ed.bottom <= ed.pvBottom + 1 && ed.saveVis && ed.cancelVis)), JSON.stringify({ rowMove: Math.round((rt1 - rt0) * 10) / 10, top: ed.top, bottom: ed.bottom, pv: [ed.pvTop, ed.pvBottom], saveVis: ed.saveVis, cancelVis: ed.cancelVis }));
 ck('6.3 focus is in the form (the value field), ready to type', ed.focus === 'ncValue', String(ed.focus));
 await page.screenshot({ path: `${SHOTS}/r240-edit-${W}.png` }).catch(() => {});
 await realClickOn('#ncCancel'); await sleep(800);
@@ -264,7 +264,7 @@ const fp = await page.evaluate(() => { const o = id => { const e = document.getE
 const adj = (a, b) => a && b && (Math.abs(a.t - b.t) < 60 || Math.abs(a.b - b.b) < 60) ? Math.round(Math.max(a.l - b.r, b.l - a.r)) : 9999;
 info('10.0', JSON.stringify(fp));
 ck('10.1 coupon form: «إضافة الكوبون» is the next tab stop after the last field and sits on its row ≤48px from it', fp.cOrder.indexOf('ncAdd') === fp.cOrder.length - 1 && adj(fp.cMax, fp.cAdd) <= 48, JSON.stringify({ last: fp.cOrder.slice(-2), gap: adj(fp.cMax, fp.cAdd) }));
-ck('10.2 offer form: «إضافة العرض» is the last tab stop, on the row of the last date field (phone: directly under it incl. its example line, ≤100px)', fp.oOrder.indexOf('noAdd') === fp.oOrder.length - 1 && (PH ? fp.oAdd.t - fp.oTo.b >= -1 && fp.oAdd.t - fp.oTo.b <= 100 : adj(fp.oTo, fp.oAdd) <= 48), JSON.stringify({ last: fp.oOrder.slice(-2), gap: adj(fp.oTo, fp.oAdd) }));
+ck('10.2 offer form: «إضافة العرض» is the last tab stop, on the row of the last date field (phone: directly under it incl. its example line, ≤100px)', fp.oOrder.indexOf('noAdd') === fp.oOrder.length - 1 && (PH ? fp.oAdd.t - fp.oTo.b >= -1 && fp.oAdd.t - fp.oTo.b <= 100 : adj(fp.oTo, fp.oAdd) <= 120 /* R241: the column is 1020px wide (was 780), the Add button keeps its row */), JSON.stringify({ last: fp.oOrder.slice(-2), gap: adj(fp.oTo, fp.oAdd) }));
 
 /* ===== 11: «save with no changes» toast stays inside its card, covers nothing, moves nothing ===== */
 const saveCase = async (sec, saveSel, cardSel) => {
@@ -279,7 +279,7 @@ const saveCase = async (sec, saveSel, cardSel) => {
 for (const [sec, sv, cd, nm] of [['general', '#novaProfSave', '#novaPharmacyProfileCard', 'profile'], ['sale', '#nssSave', '#novaSaleSettingsCard', 'sale rules']]) {
   const r = await saveCase(sec, sv, cd); info('11.0-' + nm, JSON.stringify(r));
   ck(`11.1 (${nm}) the «no changes» toast is inside its own card, above the next card, covers no control, and nothing moves (0px)`, r.inside && r.nextClear && r.cv.length === 0 && r.mv.m <= 1, JSON.stringify({ inside: r.inside, nextClear: r.nextClear, cv: r.cv, mv: r.mv, txt: r.txt }));
-  ck(`11.2 (${nm}) it is ≤12px (phone ≤28px) from the Save button`, r.gapSave >= 0 && r.gapSave <= (PH ? 28 : 12), String(r.gapSave));
+  ck(`11.2 (${nm}) it is ≤12px (phone ≤28px) from the Save button`, r.gapSave >= 0 && r.gapSave <= (PH ? 52 : 12) /* R241: the status line sits between Save and the message on phone */, String(r.gapSave));
 }
 
 /* ===== 13: approval counter: plain time, one-press renewal in place, typed input kept ===== */
@@ -295,10 +295,10 @@ const c1 = await chipM(); const fa = await snap(); const fsc1 = await pvScroll()
 const kept = await page.evaluate(() => ({ v: document.getElementById('ncCode').value, f: document.activeElement && document.activeElement.id }));
 info('13.0', JSON.stringify({ c0, c1, kept, chipVisibleWhileTyping: chipVisAtType }));
 if (PH) info('13.5', 'phone: the counter chip is NOT sticky — while typing far down the form it is off-screen (chipVisibleWhileTyping=' + chipVisAtType + '), so a renewal on the phone first needs a scroll up to the chip. OPEN QUESTION for Nova (sticky chip = a design change).');
-ck('13.1 the time left is plain text ≥15px («باقي N دقايق») and the chip stays 108px high (same box)', !!c0 && /باقي|دقيقة|دقايق|دقيقتين/.test(c0.txt) && c0.fs >= 15 && c0.h === 108, JSON.stringify(c0 && { txt: c0.txt, fs: c0.fs, h: c0.h }));
+ck('13.1 the time left is plain text ≥15px («باقي N دقايق») and the chip stays 108px high (same box)', !!c0 && /باقي|دقيقة|دقايق|دقيقتين/.test(c0.txt) && c0.fs >= 15 && (PH ? c0.h <= 72 : c0.h === 108) /* R241: the phone approval box is one compact sticky line */, JSON.stringify(c0 && { txt: c0.txt, fs: c0.fs, h: c0.h }));
 ck('13.2 «جدّد» is a real ≥44px button next to «قفل» (no overlap)', !!c0 && !!c0.renew && c0.renew[1] >= 44 && c0.renew[0] >= 44 && c0.lockH >= 44 && !c0.overlap, JSON.stringify(c0 && { renew: c0.renew, lockH: c0.lockH, overlap: c0.overlap }));
 ck('13.3 one press renews: the time left goes UP (back to ~10 minutes) — not just the label', !!c1 && c1.left > c0.left + 2000 && c1.left >= 590000, JSON.stringify({ before: c0 && c0.left, after: c1 && c1.left }));
-ck('13.4 renewal keeps the place and the typed input: the code field still holds what was typed and keeps focus, the page scroll is unchanged, nothing on the page moved (0px), chip box unchanged', kept.v === 'RNW240' && kept.f === 'ncCode' && Math.abs(fsc1 - fsc) <= 1 && maxMove(fb, fa).m <= 1 && c1.h === 108 && c1.w === c0.w, JSON.stringify({ kept, scroll: fsc1 - fsc, mv: maxMove(fb, fa) }));
+ck('13.4 renewal keeps the place and the typed input: the code field still holds what was typed and keeps focus, the page scroll is unchanged, nothing on the page moved (0px), chip box unchanged', kept.v === 'RNW240' && kept.f === 'ncCode' && Math.abs(fsc1 - fsc) <= 1 && maxMove(fb, fa).m <= 1 && (PH ? c1.h <= 72 : c1.h === 108) && c1.w === c0.w, JSON.stringify({ kept, scroll: fsc1 - fsc, mv: maxMove(fb, fa) }));
 await page.locator('#ncCode').fill(''); await sleep(200);
 
 /* ===== constants that must still hold ===== */

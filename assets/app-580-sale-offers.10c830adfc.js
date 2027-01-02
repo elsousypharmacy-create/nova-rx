@@ -393,6 +393,7 @@ try {(kd==='coupon'?val:(x.type==='pct'?pct:buy)).focus({preventScroll:true});} 
 }
 function refresh() {render();if (typeof window.novaRecalc==='function') window.novaRecalc();}
 function render() {
+var keepEd=listBox.querySelector(':scope>.nx-edin');if (keepEd) listBox.removeChild(keepEd);
 listBox.textContent='';
 var s=load(),n=0,all=s.offers.concat(s.coupons);
 function row(x) {
@@ -426,6 +427,7 @@ all.forEach(function (x) {if (x.active) {n++;row(x);}});
 if (!n) listBox.appendChild(el('p',{text:tr('مفيش عروض شغالة.','No active offers.')}));
 var st=all.filter(function (x) {return !x.active;});
 if (st.length) {listBox.appendChild(el('p',{className:'noStopHd',text:tr('موقوفة (' + st.length + ')','Stopped (' + st.length + ')')}));st.forEach(row);}
+if (keepEd) {var er0=listBox.querySelector('.noEditing');if (er0) er0.parentNode.insertBefore(keepEd,er0.nextSibling);else listBox.appendChild(keepEd);}
 }
 function dateFail(fs) {for (var k=0;k < fs.length;k++) {var m=fs[k].check();if (m) {try {fs[k].focusBad.focus();} catch (_) {} toast(m,'error');return true;}} return false;}
 function finishEdit(res,kd,key,before) {

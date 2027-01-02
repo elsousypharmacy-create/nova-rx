@@ -425,6 +425,7 @@
     }
     function refresh() { render(); if (typeof window.novaRecalc === 'function') window.novaRecalc(); }
     function render() {
+      var keepEd = listBox.querySelector(':scope>.nx-edin'); if (keepEd) listBox.removeChild(keepEd); /* R241: the in-flow edit form survives a redraw of the list */
       listBox.textContent = '';
       var s = load(), n = 0, all = s.offers.concat(s.coupons);
       function row(x) {
@@ -458,6 +459,7 @@
       if (!n) listBox.appendChild(el('p', { text: tr('مفيش عروض شغالة.', 'No active offers.') }));
       var st = all.filter(function (x) { return !x.active; });
       if (st.length) { listBox.appendChild(el('p', { className: 'noStopHd', text: tr('موقوفة (' + st.length + ')', 'Stopped (' + st.length + ')') })); st.forEach(row); }
+      if (keepEd) { var er0 = listBox.querySelector('.noEditing'); if (er0) er0.parentNode.insertBefore(keepEd, er0.nextSibling); else listBox.appendChild(keepEd); }
     }
     /* the form reads its dates first: a wrong date stops here, with the reason shown next to the box */
     function dateFail(fs) { for (var k = 0; k < fs.length; k++) { var m = fs[k].check(); if (m) { try { fs[k].focusBad.focus(); } catch (_) { /* hidden */ } toast(m, 'error'); return true; } } return false; }

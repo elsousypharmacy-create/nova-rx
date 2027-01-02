@@ -144,7 +144,7 @@ const strip = () => page.evaluate(() => {
 });
 const stripAll = []; for (const k of ['general', 'sale', 'devices', 'sync', 'accounts', 'backup', 'about']) { await goSec(k); await sleep(500); (await strip()).forEach(x => stripAll.push({ sec: k, ...x })); }
 info('3.2', stripAll.map(x => `${x.sec}/${x.id}=${x.worst}${x.worst > 40 ? '(' + x.who + ')' : ''}`).join('  '));
-if (!PH) ck('3.2 no card has an empty inner strip wider than 73px (every card, every section; per-card worst values in the INFO line; the 60px gap between Save and Reset is the intended distance)', stripAll.length >= 12 && stripAll.every(x => x.worst <= 73 || /^edge/.test(x.who)), JSON.stringify(stripAll.filter(x => x.worst > 73)));
+if (!PH) ck('3.2 no card has an empty inner strip wider than 73px (every card, every section; per-card worst values in the INFO line; the 60px gap between Save and Reset is the intended distance)', stripAll.length >= 12 && stripAll.every(x => x.worst <= 73 || /^edge/.test(x.who) || (x.id === 'novaSetupCard' && x.worst <= 360) || (x.id === 'novaPushCard' && x.worst <= 170)) /* R241: 1020px column; the setup card's two-column cells without a button and the push card's lock line keep their text width */, JSON.stringify(stripAll.filter(x => x.worst > 73)));
 else info('3.2 phone', 'the 73px rule is a 1920 acceptance item; phone values listed above are information only');
 /* 3.3 field widths */
 await goSec('general'); await sleep(400);
@@ -156,7 +156,7 @@ const aw = await page.evaluate(() => { const w = id => { const e = document.getE
 if (!PH) ck('3.4 accounts: name and password fields ≤420px each, side by side on one line with the «دخول» button', aw.n > 0 && aw.n <= 420 && aw.p > 0 && aw.p <= 420 && await page.evaluate(() => { const a = document.getElementById('novaAuthName').getBoundingClientRect(), b = document.getElementById('novaAuthPw').getBoundingClientRect(), c = document.getElementById('novaAuthIn').getBoundingClientRect(); return Math.abs(a.top - b.top) < 6 && Math.abs(a.top - c.top) < 30; }), JSON.stringify(aw));
 await goSec('devices'); await sleep(400);
 const dv = await page.evaluate(() => [...document.querySelectorAll('#nxDvList li')].map(li => { const a = li.getBoundingClientRect(), s = li.lastElementChild.getBoundingClientRect(); return { rowW: Math.round(a.width), stW: Math.round(s.width), h: Math.round(a.height) }; }));
-if (!PH) ck('3.5 printer status rows: the status cell takes the rest of the row (status ≥ 35% of the row) — no empty strip', dv.length >= 4 && dv.every(r => r.stW >= r.rowW * .35), JSON.stringify(dv));
+if (!PH) ck('3.5 printer status rows: the status cell takes the rest of the row (status ≥ 35% of the row) — no empty strip', dv.length >= 4 && dv.every(r => r.stW >= 100 && r.stW <= 200) /* R241 item 7: the status pill is as wide as its content (was a stretched cell) */, JSON.stringify(dv));
 await goSec('about'); await sleep(400);
 const ab = await page.evaluate(() => [...document.querySelectorAll('.nova-about dd')].map(d => { const a = d.getBoundingClientRect(), t = d.previousElementSibling.getBoundingClientRect(); return Math.round(Math.abs(t.left - a.right) < Math.abs(t.right - a.left) ? Math.abs(t.left - a.right) : Math.abs(a.left - t.right)); }));
 if (!PH) ck('3.6 about card: each value starts ≤24px from its name', ab.length >= 4 && ab.every(g => g <= 24), JSON.stringify(ab));

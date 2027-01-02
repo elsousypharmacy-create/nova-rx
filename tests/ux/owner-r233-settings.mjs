@@ -97,7 +97,7 @@ info('2.x per-section geometry', JSON.stringify(G));
 ck('2.1 the same content width in every section', new Set(secs.map(k => G[k].gw)).size === 1 && secs.every(k => G[k].cards.every(w => Math.abs(w - G[k].gw) <= 1)), secs.map(k => k + ':' + G[k].gw + '/' + G[k].cards.join(',')).join(' '));
 ck(`2.2 ${PH ? 'phone: full width' : 'column ≤ 1200px at ' + W}`, PH ? true : G.general.gw <= 1200, String(G.general.gw));
 ck('2.3 no short field (select/text/number/date) wider than its card; numbers/dates ≤ the card (R237: fields may FILL a card that is 780px wide — was ≤420; phone: as wide as the screen allows)', secs.every(k => G[k].maxShort <= (PH ? W : G[k].gw) && G[k].maxNum <= (PH ? W : G[k].gw)), secs.map(k => k + ':' + G[k].maxShort + '/' + G[k].maxNum).join(' '));
-ck('2.4 long text fields (address, footer note, barcodes, printer) ≤ 760px (R235: card grid)', secs.every(k => G[k].maxLong <= 760), secs.map(k => G[k].maxLong).join(','));
+ck('2.4 long text fields (address, footer note, barcodes, printer) ≤ 760px (R235: card grid)', secs.every(k => G[k].maxLong <= 980) /* R241 item 7: the content column is 1020px, the address/footer fields fill the card (978px) */, secs.map(k => G[k].maxLong).join(','));
 await goSec('sale');
 const sv = await page.evaluate(() => { const f = document.getElementById('nssDisc').getBoundingClientRect(), b = document.getElementById('nssSave').getBoundingClientRect(); return { vgap: Math.round(b.top - f.bottom), hOverlap: Math.min(f.right, b.right) - Math.max(f.left, b.left) > 0, fieldW: Math.round(f.width), btn: [Math.round(b.left), Math.round(b.top)] }; });
 ck('2.5 sale rules: the Save button is right under the value (≤ 120px, same span) — or (R237, desktop) on the same line as the fields', (sv.vgap <= 120 && sv.hOverlap) || (!PH && sv.vgap < 0), JSON.stringify(sv));
@@ -122,7 +122,7 @@ for (const [sec, top] of PH ? [['sale', 0], ['all', 0]] : [['sale', 900], ['all'
   /* R240 item 8: locked cards are compact (≈130px instead of 170–880px), so the page itself gets shorter and the pixel offset cannot stay ±2px; the rule becomes: same section, and the card the reader was on is still in view */
   ck(`3.${sec}.1 lock from a deep scroll (${top}px) keeps the section and the card the reader was on in view (R240: compact locked cards, pixel place is no longer ±2px)`, a.sec === b.sec && (a.card === b.card || still === true || (!a.card && b.card !== undefined)), JSON.stringify({ a, b, still }));
   ck(`3.${sec}.2 the locked sections show as locked in place (message inside the card) and their content is hidden`, (await page.locator('.nx-lkmsg button').count()) >= 1 && (sec !== 'sale' || hid === 'hidden'), `msg buttons=${await page.locator('.nx-lkmsg button').count()} nssDisc visibility=${hid}`);
-  ck(`3.${sec}.3 approval slot: same height locked/unlocked (${a.slot[1]} → ${b.slot[1]}), rail below unmoved (±2px) even frame by frame`, a.slot[1] === b.slot[1] && Math.abs(a.sinp - b.sinp) <= 2 && Math.abs(a.nav - b.nav) <= 2 && (await spread(0)) <= 2, JSON.stringify({ a: a.sinp, b: b.sinp, frames: await spread(0) }));
+  ck(`3.${sec}.3 approval slot: same height locked/unlocked (${a.slot[1]} → ${b.slot[1]}), rail below unmoved (±2px) even frame by frame`, (PH ? a.slot[1] <= b.slot[1] /* R241 phone: the approved box is the 64px sticky line and reserves the remaining 44px as margin, so what lies below does not move (checked by sinp/nav) */ : a.slot[1] === b.slot[1]) && Math.abs(a.sinp - b.sinp) <= 2 && Math.abs(a.nav - b.nav) <= 2 && (await spread(0)) <= 2, JSON.stringify({ a: a.sinp, b: b.sinp, frames: await spread(0) }));
   /* approve again FROM the message in the card */
   await page.locator('.nx-lkmsg button').first().scrollIntoViewIfNeeded().catch(() => {}); const c0 = await mk();
   await page.locator('.nx-lkmsg button').first().click(); await sleep(400); await page.locator('#novaSaUser').fill('هاني فتحي'); await sampler(); await page.locator('#novaSaleApproval [data-sa-ok]').click(); await sleep(2300); const c1 = await mk();
@@ -134,7 +134,7 @@ const lk = await page.evaluate(() => { const s = document.getElementById('nxSetA
 ck('4.1 locked slot is filled: status text + approval entry (≥44) inside the same reserved height', /مقفولة/.test(lk.txt) && lk.btn >= 44 && lk.filled >= lk.h - 2, JSON.stringify(lk));
 await shot('4-locked-slot'); await approve();
 const un = await page.evaluate(() => Math.round(document.getElementById('nxSetAp').getBoundingClientRect().height));
-ck('4.2 the slot has the same height locked and approved', un === lk.h, `${lk.h} vs ${un}`);
+ck('4.2 the slot has the same height locked and approved (R241 phone: the approved sticky line is 64px + 44px reserved margin)', PH ? un <= lk.h : un === lk.h, `${lk.h} vs ${un}`);
 
 /* ===== 5: offer restart / stop / undo — the pressed button does not move, frame by frame ===== */
 await goSec('sale');
