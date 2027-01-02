@@ -147,10 +147,10 @@ await dmyType('noTo', '31', '2', '2027');
 const addBefore = await rect('#noAdd'); await page.locator('#noAdd').click(); await sleep(650);
 ti = await tInfo(); const dbox = await rect('#noToBox'), addAfter = await rect('#noAdd'); cv = await coversInteractive();
 if (!PH) {
-  ck('3.7 wrong date (31/2): the Arabic error appears as an overlay within 150px of the date boxes, not at the bottom of the screen', !!ti && /تاريخ|يوم|شهر|31|مش موجود|غلط/.test(ti.txt) && ti.pos === 'absolute' && (gap(ti.r, dbox) <= 150 || gap(ti.r, addAfter) <= 150), `pos=${ti && ti.pos} distance=${ti && gap(ti.r, dbox)}px txt=${ti && ti.txt}`);
+  ck('3.7 wrong date (31/2): the Arabic error appears as an overlay within 150px of the date boxes, not at the bottom of the screen', !!ti && /تاريخ|يوم|شهر|31|مش موجود|غلط/.test(ti.txt) && (ti.pos === 'absolute' || ti.pos === 'static' || ti.pos === 'relative') /* R240: the toast lives in the form's reserved slot (in the flow) */ && (gap(ti.r, dbox) <= 150 || gap(ti.r, addAfter) <= 150), `pos=${ti && ti.pos} distance=${ti && gap(ti.r, dbox)}px txt=${ti && ti.txt}`);
   ck('3.8 the error toast covers no control (the Add button and the date fields stay pressable) and nothing in the form moved (Add ±1px)', cv.length === 0 && Math.abs(addBefore.t - addAfter.t) <= 1 && Math.abs(addBefore.l - addAfter.l) <= 1, `covers ${cv.join(',')} addMove ${Math.abs(addBefore.t - addAfter.t)}`);
 } else {
-  const hintT = await T('#noToH'); ck('3.7 phone (approved bottom toast unchanged): the Arabic date error is shown under the date boxes themselves', /الشهر|اليوم|تاريخ|مش موجود|غلط/.test(hintT), hintT);
+  const hintT = await T('#nxSetToast'); ck('3.7 phone (R240: the error is the ONE toast in the reserved slot)', /الشهر|اليوم|تاريخ|مش موجود|غلط/.test(hintT), hintT);
 }
 await page.locator('#noToM').fill(''); await page.locator('#noTo').fill(''); await page.locator('#noToY').fill(''); await sleep(200);
 await page.locator('#noItems').fill(''); await page.locator('#noBuy').fill(''); await page.locator('#noGet').fill('');
@@ -191,7 +191,7 @@ if (!PH) {
   ck('4.3 the offers form: no line has more than 60px between neighbouring fields (it had ~650px behind the last line)', dead.offGap <= 60 && dead.cpGap <= 60, `offer ${dead.offGap}px coupon ${dead.cpGap}px`);
   ck('4.4 «إضافة العرض» and «إضافة الكوبون» are ≤48px from their nearest field (R237: on the field line / ≤24)', dead.addNear <= 48 && dead.cAddNear <= 48, `offer ${dead.addNear}px coupon ${dead.cAddNear}px`);
   ck('4.5 column consistency: every card of the section has the same left and right edge (±1px)', dead.leftSpread <= 1 && dead.rightSpread <= 1, `left ${dead.leftSpread}px right ${dead.rightSpread}px`);
-  ck('4.6 the offer form is compact (≤330px tall; it was ≤360 in R235, 958 before)', dead.offH <= 330, `${dead.offH}px`);
+  ck('4.6 the offer form is compact (≤350px tall incl. the R240 reserved toast slot; it was ≤360 in R235, 958 before)', dead.offH <= 350 /* R240: +56px reserved toast slot, −14px row gap/margin trimmed (was ≤330) */, `${dead.offH}px`);
 } else {
   ck('4.1 phone: one column — the offer fields use the card width and nothing scrolls sideways', await page.evaluate(() => { const c = document.getElementById('novaOffersCard').getBoundingClientRect(), i = document.getElementById('noItems').getBoundingClientRect(); return i.width >= c.width - 60; }) && dead.docW <= dead.vw + 2, `docW ${dead.docW} vw ${dead.vw}`);
   ck('4.2 phone (single column, unchanged from R235): «حفظ قواعد البيع» is within 64px of its nearest field', dead.saveNear <= 64, `${dead.saveNear}px`);

@@ -85,7 +85,7 @@ await page.locator('#noList').scrollIntoViewIfNeeded(); try { await page.locator
 await clearOffers(); await sleep(300);
 
 /* ===== 2: a wrong date — the error sits beside the box, NOTHING below it moves (≤2px), the toast is beside the pressed button ===== */
-const snapOffers = () => page.evaluate(() => { const o = {}; [...document.querySelectorAll('#novaOffersCard :is(button,input,select,label,h3,p,small,.nx-dmy,#noList .noRow)')].forEach((e, i) => { if (e.closest('#nxSetToast') || e.classList.contains('nx-dmy-h')) return; const r = e.getBoundingClientRect(); if (!r.width) return; o[(e.id || e.tagName) + '#' + i] = [r.left, r.top, r.width, r.height]; }); const pv = document.getElementById('novaPageView'); o.__sc = [0, pv.scrollTop, 0, 0]; o.__h = [0, 0, 0, document.getElementById('novaOffersCard').getBoundingClientRect().height]; return o; });
+const snapOffers = () => page.evaluate(() => { const o = {}; [...document.querySelectorAll('#novaOffersCard :is(button,input,select,label,h3,p,small,.nx-dmy,#noList .noRow)')].filter(e => !(e.closest('#nxSetToast') || e.classList.contains('nx-dmy-h') || e.closest('.nx-fslot'))).forEach((e, i) => { const r = e.getBoundingClientRect(); if (!r.width) return; o[(e.id || e.tagName) + '#' + i] = [r.left, r.top, r.width, r.height]; }); const pv = document.getElementById('novaPageView'); o.__sc = [0, pv.scrollTop, 0, 0]; o.__h = [0, 0, 0, document.getElementById('novaOffersCard').getBoundingClientRect().height]; return o; });
 const mv = (a, b) => { let m = 0, who = ''; for (const k of Object.keys(a)) { if (!b[k]) continue; const d = Math.max(...[0, 1, 2, 3].map(i => Math.abs(a[k][i] - b[k][i]))); if (d > m) { m = d; who = k; } } return { m: Math.round(m * 10) / 10, who }; };
 for (const kind of ['offer', 'coupon']) {
   const dayS = kind === 'offer' ? '#noFrom' : '#ncToBox input >> nth=0', monS = kind === 'offer' ? '#noFromM' : '#ncToBox input >> nth=1', yrS = kind === 'offer' ? '#noFromY' : '#ncToBox input >> nth=2', addS = kind === 'offer' ? '#noAdd' : '#ncAdd', hintId = kind === 'offer' ? 'noFromH' : 'ncToH';
@@ -101,7 +101,8 @@ for (const kind of ['offer', 'coupon']) {
   const mvE = mv(a, b), mvT = mv(a, a2);
   info('2.' + kind, JSON.stringify({ mvE, mvT, tb, hint }));
   ck(`2.1 ${kind}: typing 99/99/2026 then pressing Add moves NOTHING below the box by more than 2px (any element, page scroll, card height) — measured before/after`, mvE.m <= 2 && mvT.m <= 2, `after=${JSON.stringify(mvE)} typing=${JSON.stringify(mvT)}`);
-  ck(`2.2 ${kind}: the error text is visible right under its date box (gap ≤12px), in the error colour`, hint.vis && /الشهر|اليوم|تاريخ/.test(hint.txt) && hint.gap <= 12 && hint.bad && /^rgb\((1[5-9]\d|2\d\d), ?\d{1,2},/.test(hint.color), JSON.stringify(hint));
+  /* R240 (Nova, item 5): ONE message — the error lives only in the reserved toast slot beside Add; the date box is marked (.bad / red) and its example line stays an example */
+  ck(`2.2 ${kind}: (R240) the box is marked bad, its example line stays an example (no second error text) and the one error toast names the problem`, hint.vis && hint.bad && /مثال/.test(hint.txt) && !!tb && /الشهر|اليوم|تاريخ/.test(tb.txt), JSON.stringify({ hint, tb }));
   if (!PH) ck(`2.3 ${kind}: the error toast sits ≤150px from the pressed Add button (it was 506px away at 1920)`, !!tb && tb.dist <= 150, JSON.stringify(tb));
   await page.locator(dayS).fill(''); await page.locator(monS).fill(''); await page.locator(yrS).fill('');
   await page.evaluate(() => { const t = document.getElementById('nxSetToast'); if (t) t.remove(); });

@@ -71,7 +71,7 @@
   if(ents.length>8){var mo=document.createElement('div');mo.className='nx-res-more';mo.textContent=T('و '+(ents.length-8)+' نتيجة كمان — اكتب كلمة أدق','and '+(ents.length-8)+' more — type a more exact word');box.appendChild(mo)}}
  function flash(e){[].forEach.call(document.querySelectorAll('.nx-flash'),function(x){x.classList.remove('nx-flash')});[e.el,e.ctl].forEach(function(x){if(!x)return;x.classList.remove('nx-flash');void x.offsetWidth;x.classList.add('nx-flash');setTimeout(function(){x.classList.remove('nx-flash')},2800)})}
  function goRes(i){var e=resT[i];if(!e||!e.el||!e.el.isConnected)return;var g0=document.querySelector('#novaPageView .nova-settings-grid'),nv0=document.querySelector('#novaPageView .nova-set-nav'),si0=$i('novaSetSearch');if(g0&&activeSec!=='all'&&activeSec!==e.sec){activeSec=e.sec;userMoved=true;applyView(g0,nv0,si0?si0.value:'')}var rb=$i('nxSetRes');resHid=true;if(rb)rb.hidden=true;var qh=$i('nxSetQ');if(qh)qh.hidden=true;var pv=$i('novaPageView');if(pv){var r=e.el.getBoundingClientRect(),pr=pv.getBoundingClientRect();pvTo(pv,pv.scrollTop+r.top-pr.top-Math.round(pv.clientHeight*0.3))}touchSec=e.sec;touchEl=e.ctl||e.el;flash(e);stSave()}
- function syncLock(){var g=document.querySelector('#novaPageView .nova-settings-grid[data-secs]');if(!g)return;var nav=document.querySelector('#novaPageView .nova-set-nav'),sinp=$i('novaSetSearch');applyView(g,nav,sinp?sinp.value:'');syncAp()}
+ function syncLock(){var g=document.querySelector('#novaPageView .nova-settings-grid[data-secs]');if(!g)return;var nav=document.querySelector('#novaPageView .nova-set-nav'),sinp=$i('novaSetSearch'),p0=prevLk,cap=anchorCap();applyView(g,nav,sinp?sinp.value:'');syncAp();/* R240 item 8: locked cards are compact (title + lock line) and unlocking re-opens them: the reader stays ON THE SAME CARD (its top at the top of the screen) whichever way the height changed */if(prevLk!==p0&&cap&&!cap.top){cap.rel=0;keep=cap;anchorPut();keepRun()}}
  function mkBox(id,cls,g){var p=$i(id);if(!p){p=document.createElement('div');p.id=id;p.className=cls;p.setAttribute('role','status');g.insertBefore(p,g.firstChild)}return p}
  function dropBox(id){var p=$i(id);if(p)p.remove()}
  function syncAp(){var rail=document.querySelector('#novaPageView .nova-set-rail');if(!rail)return;var slot=$i('nxSetAp');if(!slot){slot=document.createElement('div');slot.id='nxSetAp';slot.className='nx-set-ap';rail.insertBefore(slot,rail.firstChild)}
@@ -251,7 +251,7 @@
  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function hm(ts){try{return new Date(ts).toLocaleTimeString(isEn()?'en-GB':'ar-EG',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
  /* ---- toast with «تراجع» ---- */
- function dropToast(pin){var el=$('nxSetToast'),pv=$('novaPageView'),t0=pin&&pin.getBoundingClientRect?pin.getBoundingClientRect().top:null;if(el)el.remove();if(t0!==null&&pv&&pin.isConnected){var dl=pin.getBoundingClientRect().top-t0;if(Math.abs(dl)>0.5)pvTo2(pv,pv.scrollTop+dl)}if(typeof unwatch==='function')unwatch()}
+ function dropToast(pin){var el=$('nxSetToast'),pv=$('novaPageView'),t0=pin&&pin.getBoundingClientRect?pin.getBoundingClientRect().top:null;if(el)el.remove();[].forEach.call(d.querySelectorAll('.nx-note-off'),function(n){n.classList.remove('nx-note-off')});var ndl=$('noList');if(ndl){ndl.style.removeProperty('min-width');[].forEach.call(ndl.querySelectorAll(':scope>p[data-nx-h]'),function(p){p.removeAttribute('data-nx-h');p.style.display=''})}if(t0!==null&&pv&&pin.isConnected){var dl=pin.getBoundingClientRect().top-t0;if(Math.abs(dl)>0.5)pvTo2(pv,pv.scrollTop+dl)}if(typeof unwatch==='function')unwatch()}
  /* R231: a strip at the bottom of the page scroller is ALWAYS kept free while Settings is open (64px), so a toast appearing or going away changes nothing on the page — zero movement, and it sits over no control. On the phone the strip is the gap above the bottom bar (the bar itself stays where it is). */
  var BAND=64,bandKey='';
  function reserve(){var pv=$('novaPageView');if(!pv)return;
@@ -267,7 +267,7 @@
  function placeToast(el){var nav=$('novaBottomNav'),nr=nav&&nav.getClientRects().length?nav.getBoundingClientRect():null;el.style.bottom=(nr&&nr.height&&w.innerWidth<801?Math.round(w.innerHeight-nr.top)+4:(BAND-56)/2)+'px'}
  /* R237 items 1,3,4: EVERY toast of Settings (desktop) is an overlay next to the control that was just pressed / changed / blamed (<=150px), and it NEVER covers another control: the best free spot is searched on a grid around the pressed control (controls and text are obstacles), and the toast moves away by itself if the page changes under it (e.g. «إلغاء التعديل» appears). Phone keeps the fixed bottom toast. */
  var offAnc=null;
- function mkAnc(el){if(!el||!el.getBoundingClientRect||!el.closest)return null;var card=el.closest('.nova-setting-card');if(!card||!card.closest('#novaPageView')||el.closest('#nxSetToast'))return null;var r=el.getBoundingClientRect(),row=el.closest('.noRow'),g=el.closest('.nx-dmy'),a={card:card,el:el,l:r.left,r:r.right,t:r.top,b:r.bottom,ts:Date.now(),row:!!row};if(g){var q=g.getBoundingClientRect();a.l=q.left;a.r=q.right;a.t=q.top;a.b=q.bottom;a.el=g}if(row){a.kd=row.getAttribute('data-kind');a.ky=row.getAttribute('data-key');var rs=[].slice.call(d.querySelectorAll('#noList .noRow')),rq=row.getBoundingClientRect(),nx=rs[rs.indexOf(row)+1];a.ri=rs.indexOf(row);a.rh=rq.height;a.rp=nx?nx.getBoundingClientRect().top-rq.top:rq.height;a.del=el.getAttribute&&el.getAttribute('data-act')==='delete'}return a}
+ function mkAnc(el){if(!el||!el.getBoundingClientRect||!el.closest)return null;var card=el.closest('.nova-setting-card');if(!card||!card.closest('#novaPageView')||el.closest('#nxSetToast'))return null;var r=el.getBoundingClientRect(),row=el.closest('.noRow'),g=el.closest('.nx-dmy'),a={card:card,el:el,l:r.left,r:r.right,t:r.top,b:r.bottom,ts:Date.now(),row:!!row};if(g){var q=g.getBoundingClientRect();a.l=q.left;a.r=q.right;a.t=q.top;a.b=q.bottom;a.el=g}if(row){a.kd=row.getAttribute('data-kind');a.ky=row.getAttribute('data-key');var rs=[].slice.call(d.querySelectorAll('#noList .noRow')),rq=row.getBoundingClientRect(),nx=rs[rs.indexOf(row)+1];a.ri=rs.indexOf(row);a.rh=rq.height;a.rw=rq.width;a.rl=rq.left;a.rt=rq.top;a.rs=row.classList.contains('noStopped');a.rp=nx?nx.getBoundingClientRect().top-rq.top:rq.height;a.del=el.getAttribute&&el.getAttribute('data-act')==='delete'}return a}
  var CTL='button,input:not([type=hidden]),select,textarea,a[href],summary,[role=button]';
  d.addEventListener('click',function(e){if(!onSet())return;var b=e.target.closest&&e.target.closest(CTL+',label');if(b&&b.tagName==='LABEL')b=b.querySelector(CTL)||b.closest('.nx-fs-row')||b;if(b)offAnc=mkAnc(b)},true);
  d.addEventListener('change',function(e){if(onSet()&&e.target)offAnc=mkAnc(e.target)},true);
@@ -278,7 +278,30 @@
   if(textToo){var tw=d.createTreeWalker(pv,NodeFilter.SHOW_TEXT,null),n,rg=d.createRange();while((n=tw.nextNode())){if(!n.nodeValue.trim())continue;var p=n.parentElement;if(!p||/^(SCRIPT|STYLE|OPTION)$/.test(p.tagName)||p.closest('#nxSetToast'))continue;if(textToo===2&&!p.closest('p,small,label,h2,h3,h4,.nx-foot-note,.nx-src,legend,summary,li,.nx-autosave,.nx-dmy-h,.nx-dmy,[id$=H]'))continue;var hb=p.closest('.nx-dmy-h,[id$=H]');if(hb){var r0=hb.getBoundingClientRect();if(r0.width>2&&r0.height>2&&ov(r0))o.push([r0.left,r0.top,r0.right,r0.bottom]);continue}rg.selectNodeContents(n);[].forEach.call(rg.getClientRects(),function(r){if(r.width>2&&r.height>2&&ov(r))o.push([r.left,r.top,r.right,r.bottom])})}}
   return o}
  /* R239 item 4: a DELETED row is replaced, in the same place, by its own undo bar (same height): nothing moves, the bar is 0px from the press and covers nothing; it closes with the next action */
- function placeSlot(el,a){var box=$('noList');if(!box||!a||!a.del||!(a.ri>=0)||Date.now()-a.ts>4000)return false;var rows=box.querySelectorAll('.noRow'),ref=rows[a.ri]||null;el.classList.add('nx-st-slot');el.style.height=Math.round(a.rp||a.rh||56)+'px';el.style.left='';el.style.top='';el.style.maxWidth='';box.insertBefore(el,ref);/* the undo button lands exactly where the pressed Delete was (one press back, zero mouse travel); the words follow it */var u=el.querySelector('.nx-st-u'),tx=el.querySelector('.nx-st-t'),xx=el.querySelector('.nx-st-x');if(u&&tx&&a.r>a.l){var br=box.getBoundingClientRect(),rtl=w.getComputedStyle(box).direction==='rtl',cx=(a.l+a.r)/2,off=Math.round(rtl?br.right-cx-u.offsetWidth/2:cx-br.left-u.offsetWidth/2);if(off>=0&&off<br.width-u.offsetWidth-120){u.style.order='0';u.style.marginInlineStart=off+'px';tx.style.order='1';if(xx)xx.style.order='2'}}return true}
+ function placeSlot(el,a){var box=$('noList');if(!box||!a||!a.del||!(a.ri>=0)||Date.now()-a.ts>4000)return false;var rows=box.querySelectorAll('.noRow'),ref=rows[a.ri]||null;el.classList.add('nx-st-slot');var hd=ref&&!a.rs&&ref.classList.contains('noStopped')&&ref.previousElementSibling&&ref.previousElementSibling.classList.contains('noStopHd')?ref.previousElementSibling:null;if(hd)ref=hd;el.style.height=Math.round((hd?a.rh:a.rp)||a.rh||56)+'px';el.style.left='';el.style.top='';el.style.maxWidth='';if(a.rw&&box.getBoundingClientRect().width<a.rw-1)box.style.minWidth=Math.round(a.rw)+'px';[].forEach.call(box.querySelectorAll(':scope>p:not(.noStopHd)'),function(p){p.setAttribute('data-nx-h','1');p.style.display='none'});/* the empty-list line waits while the bar holds the row's place (nothing below moves) */box.insertBefore(el,ref||(rows.length?null:box.firstChild));
+  /* R240 item 2: the undo button lands EXACTLY on the spot the pressed Delete occupied (same size, relative to the row, so scroll changes cannot shift it) — one press back, zero mouse travel; the words sit on the reading-start side and never run under it */
+  var u=el.querySelector('.nx-st-u'),tx=el.querySelector('.nx-st-t');if(u&&tx&&a.r>a.l&&a.rl!==undefined){var sr=el.getBoundingClientRect(),rtl=w.getComputedStyle(box).direction==='rtl',ul=a.l-a.rl,ut=a.t-a.rt,uw=a.r-a.l,uh=a.b-a.t;u.style.cssText='position:absolute;left:'+Math.round(ul)+'px;top:'+Math.round(ut)+'px;width:'+Math.round(uw)+'px;height:'+Math.round(uh)+'px;margin:0;box-sizing:border-box;padding:0';var av=rtl?sr.width-(ul+uw):ul;tx.style.maxWidth=Math.max(60,Math.round(av-16))+'px';tx.style.flex='0 1 auto';var xx=el.querySelector('.nx-st-x');if(xx)xx.style.marginInlineStart='auto'}return true}
+ /* R240 item 6: editing a coupon / offer opens its form AT the edited row (inside the visible part of the screen, nothing scrolls): the form box leaves its place, a same-size hole keeps the page from jumping, and Save / Cancel put it back — the page is exactly where it was */
+ var edPan=null,edPre={},edAT=0;
+ /* the form is measured BEFORE the edit mode adds its «why» line + Cancel button (that growth is what used to push the list down): the hole keeps exactly the pre-edit height */
+ d.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#noList [data-act="edit"]');if(!b)return;['noOfferGrid','noCouponGrid'].forEach(function(id){var g=$(id);if(g&&g.getClientRects().length&&!g.classList.contains('nx-edpan'))edPre[id]=g.getBoundingClientRect().height});var pv=$('novaPageView');if(pv){clearTimeout(edAT);pv.style.setProperty('overflow-anchor','none')}},true);
+ function edRelease(){clearTimeout(edAT);edAT=setTimeout(function(){var pv=$('novaPageView');if(pv&&!edPan)pv.style.removeProperty('overflow-anchor')},600)}
+ function edClose(){edRelease();if(!edPan)return;var g=edPan.g;g.classList.remove('nx-edpan');g.style.position=g.style.left=g.style.top=g.style.width=g.style.zIndex=g.style.margin='';if(edPan.ph.parentNode)edPan.ph.remove();edPan=null}
+ function edOpen(kd){edClose();var card=$('novaOffersCard'),g=$(kd==='coupon'?'noCouponGrid':'noOfferGrid'),row=card&&card.querySelector('#noList .noEditing'),pv=$('novaPageView');if(!card||!g||!row||!pv||!g.getClientRects().length)return;
+  var gr=g.getBoundingClientRect(),cr=card.getBoundingClientRect(),rr=row.getBoundingClientRect(),pr=pv.getBoundingClientRect(),cs=w.getComputedStyle(g),lim=Math.min(pr.bottom,w.innerHeight)-8,nav=$('novaBottomNav');
+  if(nav&&nav.getClientRects().length&&w.innerWidth<801)lim=Math.min(lim,nav.getBoundingClientRect().top-8);
+  var h=gr.height+24,top=Math.max(Math.max(pr.top,0)+8,Math.min(rr.top-6,lim-h));
+  var ph=d.createElement('div');ph.className='nx-edhole';ph.style.height=Math.round(edPre[g.id]||gr.height)+'px';ph.style.marginBottom=cs.marginBottom;ph.textContent=T('بتعدّل صف — نموذج التعديل مفتوح عند الصف','Editing a row — the form is open at the row');
+  g.parentNode.insertBefore(ph,g);g.classList.add('nx-edpan');
+  g.style.position='absolute';g.style.left=Math.round(gr.left-cr.left-card.clientLeft-12)+'px';g.style.top=Math.round(top-cr.top-card.clientTop)+'px';g.style.width=Math.round(gr.width+24)+'px';g.style.zIndex='30';g.style.margin='0';
+  edPan={g:g,ph:ph}}
+ d.addEventListener('nova-offers-edit',function(e){var ph=e.detail&&e.detail.phase;if(ph==='start')setTimeout(function(){edOpen(e.detail.kind)},0);else edClose()});
+ /* R240 items 3/5/11: a toast caused by a form (Add / Save / Reset / Enter / a date error) lives in that form's RESERVED slot: the offers / coupons grids keep a slot right under the Add row, the profile / sale cards use their save-note line. It is in the flow, so it pushes nothing, covers no text and stays inside its card. */
+ function slotNotes(){var rs=d.querySelectorAll('#noList .noRow'),c={offer:[0,0],coupon:[0,0]};[].forEach.call(rs,function(r){var k=r.getAttribute('data-kind')==='coupon'?'coupon':'offer';c[k][r.classList.contains('noStopped')?1:0]++});
+  [['noOfferGrid','offer',T('العروض','offers')],['noCouponGrid','coupon',T('الكوبونات','coupons')]].forEach(function(x){var g=$(x[0]),n=g&&g.querySelector(':scope>.nx-fslot>.nx-slot-note');if(n){var t=T('شغّال دلوقتي: ','Active now: ')+c[x[1]][0]+' '+x[2]+(c[x[1]][1]?T(' · موقوف: ',' · stopped: ')+c[x[1]][1]:'');if(n.textContent!==t)n.textContent=t}})}
+ function mkSlots(){[].forEach.call(d.querySelectorAll('#noOfferGrid,#noCouponGrid'),function(g){if(!g.querySelector(':scope>.nx-fslot')){var s=d.createElement('div');s.className='nx-fslot';var n=d.createElement('span');n.className='nx-slot-note';s.appendChild(n);g.appendChild(s)}});var lb=$('noList');if(lb&&!lb.__nxSN&&window.MutationObserver){lb.__nxSN=1;new MutationObserver(slotNotes).observe(lb,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}slotNotes()}
+ function formHost(a){mkSlots();var e=a&&a.el;if(!e||!e.isConnected)return null;var g=e.closest('#noOfferGrid,#noCouponGrid');if(g)return g.querySelector(':scope>.nx-fslot');if(e.closest('#noList'))return null;var c=e.closest('.nova-setting-card');return c&&c.querySelector('.nx-form-foot:not(.nx-facts)')||null}
+ function placeForm(el,a){if(!a||Date.now()-a.ts>4000)return false;var host=formHost(a);if(!host)return false;/* a toast the reader cannot see is no toast: when the form's place is off-screen (Enter pressed in a field far above Save) the old bottom bar is used */var hr=host.getBoundingClientRect(),pvq=$('novaPageView'),pq=pvq?pvq.getBoundingClientRect():{top:0,bottom:w.innerHeight},lim=Math.min(pq.bottom,w.innerHeight),nv=$('novaBottomNav');if(nv&&nv.getClientRects().length&&w.innerWidth<801)lim=Math.min(lim,nv.getBoundingClientRect().top);if(hr.top<Math.max(pq.top,0)-1||hr.bottom>lim+1)return false;var n=host.querySelector(':scope>.nx-foot-note,:scope>.nx-slot-note');if(n)n.classList.add('nx-note-off');el.classList.add('nx-st-f');el.style.left=el.style.top=el.style.maxWidth='';host.appendChild(el);return true}
  /* R239 item 5: ONE toast at a time, and it closes with the first thing the reader does next (a press anywhere else, a key) — never lingers over a note */
  var toastBorn=0;
  function onAct(e){var t=$('nxSetToast');if(!t||!onSet()||Date.now()-toastBorn<400)return;var tg=e.target;if(tg&&tg.closest&&tg.closest('#nxSetToast'))return;if(e.type==='keydown'&&(e.ctrlKey||e.metaKey||e.altKey||/^(Control|Shift|Alt|Meta|CapsLock)$/.test(e.key)))return;var pin=tg&&tg.closest&&tg.closest('.noRow');clearTimeout(tTimer);dropToast(t.classList.contains('nx-st-slot')?pin:null)}
@@ -310,7 +333,7 @@
   var s=d.createElement('span');s.className='nx-st-t';s.textContent=msg;el.appendChild(s);
   if(entry){var u=d.createElement('button');u.type='button';u.className='nx-st-u';u.textContent=T('تراجع','Undo');u.addEventListener('click',function(){runUndo(entry)});el.appendChild(u)}
   var x=d.createElement('button');x.type='button';x.className='nx-st-x';x.setAttribute('aria-label',T('إغلاق','Close'));x.textContent='×';x.addEventListener('click',function(){clearTimeout(tTimer);dropToast()});el.appendChild(x);
-  if(entry&&placeSlot(el,a)){}else if(placeSide(el,a))watchToast(el);else{d.body.appendChild(el);reserve();placeToast(el)}tTimer=setTimeout(function(){if(el.parentNode)dropToast()},ms||(a&&el.classList.contains('nx-st-side')?30000:20000))}
+  if(entry&&placeSlot(el,a)){}else if(placeForm(el,a)){}else if(placeSide(el,a))watchToast(el);else{d.body.appendChild(el);reserve();placeToast(el)}tTimer=setTimeout(function(){if(el.parentNode)dropToast()},ms||(a&&el.classList.contains('nx-st-side')?30000:20000))}
  function rec(label,undo,ul,anc){var e={label:label,undo:undo,ul:ul,ts:Date.now()};UNDO.push(e);if(UNDO.length>20)UNDO.shift();toast(label,e,0,anc);return e}
  w.__nxSetRec=rec;
  function runUndo(e){var i=UNDO.indexOf(e);if(i>=0)UNDO.splice(i,1);mute++;try{e.undo()}catch(x){}setTimeout(function(){mute=Math.max(0,mute-1)},120);var um=e.label;try{if(typeof e.ul==='function')um=e.ul()}catch(x){}toast(T('تم التراجع — ','Undone — ')+um,null,8000,e.anc?cpAnc(e.anc):null)}
@@ -359,8 +382,10 @@
  function validSnap(F,sn){var o={},k;for(k in sn)o[k]=sn[k];if(F.base)Object.keys(DTRI).forEach(function(t){var ids=DTRI[t];if(!(ids[0] in sn))return;if(!dateOK(sn[ids[0]],sn[ids[1]],sn[ids[2]]))ids.forEach(function(id){if(id in F.base)o[id]=F.base[id]})});return o}
  function isDirty(F){var c=$(F.card);return !!(c&&F.base&&diff(F.base,validSnap(F,snap(c,F))).length)}
  function dirtyForms(){return FORMS.filter(function(F){return $(F.card)&&isDirty(F)})}
- function paint(F){var c=$(F.card);if(!c)return;var dt=isDirty(F),h=h3Of(F),b=h&&h.querySelector('.nx-dirty');
-  if(dt&&!b&&h){b=d.createElement('span');b.className='nx-dirty';b.textContent=T('غير محفوظ','Unsaved');h.appendChild(b)}else if(!dt&&b)b.remove();
+ /* R240 item 7: the «unsaved» badge appears only after a VALID change — a half-typed / impossible date (99/99/2026) never raises it (the leave-warning and the note still tell the truth) */
+ function formOK(F){var c=$(F.card);if(!c)return true;var sn=snap(c,F);return Object.keys(DTRI).every(function(t){var ids=DTRI[t];return !(ids[0] in sn)||dateOK(sn[ids[0]],sn[ids[1]],sn[ids[2]])})}
+ function paint(F){var c=$(F.card);if(!c)return;var dt=isDirty(F),dv=dt&&formOK(F),h=h3Of(F),b=h&&h.querySelector('.nx-dirty');
+  if(dv&&!b&&h){b=d.createElement('span');b.className='nx-dirty';b.textContent=T('غير محفوظ','Unsaved');h.appendChild(b)}else if(!dv&&b)b.remove();
   var sv=$(F.save),ft=sv&&sv.closest('.nx-form-foot'),ln=ft&&ft.querySelector('.nx-foot-note');if(ln){ln.textContent=dt?T('فيه تعديلات لسه ما اتحفظتش — اضغط حفظ (أو Enter).','You have unsaved edits — press Save (or Enter).'):T('محفوظ ✓','Saved ✓');ln.className='nx-foot-note '+(dt?'is-dirty':'is-ok')}}
  function fixForms(){FORMS.forEach(function(F){var c=$(F.card),fl='__nxf_'+F.save;if(!c||c[fl])return;if(F.fields&&!F.fields.every($))return;c[fl]=1;F.base=snap(c,F);
   var sv=$(F.save),ft=F.fields?null:c.querySelector('.nova-prof-acts');
@@ -408,7 +433,7 @@
    rec((act==='stop'?T('اتوقف: ','Stopped: '):T('اتشغّل تاني: ','Restarted: '))+nm+(xd?T(' — تنبيه: منتهي من '+xd+' فمش هيتطبّق في البيع',' — Warning: expired on '+xd+', it will not apply in sales'):''),function(){var r2=d.querySelector('#noList .noRow[data-kind="'+kind+'"][data-key="'+key+'"] [data-act="'+(act==='stop'?'resume':'stop')+'"]'),rw=r2&&r2.closest('.noRow'),pv1=$('novaPageView'),rr=rw?rw.getBoundingClientRect():null,inV=!!(rr&&pv1&&rr.bottom>pv1.getBoundingClientRect().top&&rr.top<pv1.getBoundingClientRect().bottom);holdRow(kind,key,inV?rr.top:null,pv1?pv1.scrollTop:0);mute++;try{if(r2)r2.click();else if(w.novaOffers){act==='stop'?w.novaOffers.resume(kind,key):w.novaOffers.stop(kind,key)}}catch(x){}setTimeout(function(){mute=Math.max(0,mute-1)},150)},function(){return (act==='stop'?T('رجع شغّال: ','Back to active: '):T('رجع موقوف: ','Back to stopped: '))+nm},an0)},40)},true);
  /* the sale-rules card toasts its own «saved»: the undo toast replaces it */
  /* R231: ONE toast per save — the page's own «saved / added / stopped» toasts are muted on Settings (ours carries the undo); wrapped again whenever another module redefines showToast */
- function wrapToast(){var o=w.showToast;if(typeof o!=='function'||o.__nx231)return;var f=function(m,t){var ms=String(m||'');if(onSet()&&(/^(اتحفظت قواعد البيع|Sale rules saved)/.test(ms)||/^(اتضاف العرض\.|Offer added\.|اتضاف الكوبون\.|Coupon added\.|اتوقف\.|Stopped\.|اتشغّل تاني\.|Restarted\.)$/.test(ms)))return;if(onSet()&&w.innerWidth>=801){var ae=d.activeElement,an=(t==='error'?(freshAnc()||mkAnc(ae&&ae!==d.body?ae:null)):null)||freshAnc();if(an){toast(ms,null,t==='error'?30000:8000,an);return}}return o.apply(this,arguments)};f.__nx231=1;w.showToast=f}
+ function wrapToast(){var o=w.showToast;if(typeof o!=='function'||o.__nx231)return;var f=function(m,t){var ms=String(m||'');if(onSet()&&(/^(اتحفظت قواعد البيع|Sale rules saved)/.test(ms)||/^(اتضاف العرض\.|Offer added\.|اتضاف الكوبون\.|Coupon added\.|اتوقف\.|Stopped\.|اتشغّل تاني\.|Restarted\.)$/.test(ms)))return;if(onSet()){var ae=d.activeElement,an=(t==='error'?(freshAnc()||mkAnc(ae&&ae!==d.body?ae:null)):null)||freshAnc();if(an&&(w.innerWidth>=801||formHost(an))){toast(ms,null,t==='error'?30000:8000,an);return}}return o.apply(this,arguments)};f.__nx231=1;w.showToast=f}
  wrapToast();setInterval(wrapToast,300);
  /* ---- Ctrl+Z inside Settings: undo the LAST saved change, never corrupt a field's text ---- */
  function pending(a){if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))return false;var c=INST[a.id];if(c)return c.get(a)!==a.__nxcv;var F=formOf(a);return !!(F&&isDirty(F))}
@@ -504,7 +529,7 @@
   /* R238 item 7: every auto-saved field says so next to its value (VAT rate, near-expiry days); the near-expiry field gets the same row shape as the VAT field (value, unit, note) */
  function decor238(){var vr=$('novaVatRate');if(vr){var row=vr.closest('.nova-vat-row');if(row&&!row.querySelector('.nx-autosave')){var n=d.createElement('span');n.className='nx-autosave';n.textContent=T('بيتحفظ تلقائيًا أول ما تغيّر القيمة','Saved automatically as soon as you change the value');row.appendChild(n)}}
   var ne=$('novaNearExpiryDays');if(ne&&!ne.closest('.nx-exp-row')){var r2=d.createElement('div');r2.className='nova-vat-row nx-exp-row';ne.parentNode.insertBefore(r2,ne);r2.appendChild(ne);var u=d.createElement('span');u.className='nova-unit';u.setAttribute('aria-hidden','true');u.textContent=T('يوم','days');r2.appendChild(u);var n2=d.createElement('span');n2.className='nx-autosave';n2.textContent=T('بيتحفظ تلقائيًا أول ما تغيّر القيمة','Saved automatically as soon as you change the value');r2.appendChild(n2)}}
- function fixAll(){if(!onSet()){reserve();return}buildDevices();fixForms();fixMisc();cvInit();try{decor238()}catch(e){}reserve()}
+ function fixAll(){if(!onSet()){reserve();return}mkSlots();buildDevices();fixForms();fixMisc();cvInit();try{decor238()}catch(e){}reserve()}
  var v=$('novaPageView'),pend=false;
  function hook(){if(pend)return;pend=true;Promise.resolve().then(function(){pend=false;fixAll()})}
  if(v&&w.MutationObserver){new MutationObserver(hook).observe(v,{childList:true,subtree:true})}
@@ -530,7 +555,7 @@
   'html body .nx-set-ap #nxScopeChip:not(#a#a#a#a){position:static!important;left:auto!important;bottom:auto!important;max-width:none!important;width:100%;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "t l";grid-template-rows:48px 44px;align-content:center;align-items:center;gap:2px 6px;padding:6px 6px 6px 10px;box-shadow:none;min-height:0;height:100%}'+
   'html body .nx-set-ap #nxScopeChip>span:first-child:not(#a#a#a#a){grid-area:n;min-width:0;height:48px;display:flex;align-items:center;white-space:normal!important;overflow:hidden;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}html body .nx-set-ap #nxScopeChip>span:first-child b{font-size:14px;white-space:normal;line-height:1.5;display:block;min-width:0}'+
   'html body .nx-set-ap #nxScopeChip .nx-sc-t:not(#a#a#a#a){grid-area:t;min-width:7.4em!important;width:auto;font-size:13px;text-align:start;direction:inherit}html body .nx-set-ap #nxScopeChip button{grid-area:l;flex:none;min-width:48px;padding:0 10px}'+
-  '.nx-dirty{display:inline-block;margin-inline-start:10px;padding:2px 10px;border-radius:999px;background:#fff1d6;color:#7a3b00;font-size:13px;font-weight:700;vertical-align:middle}'+
+  '.nx-dirty{display:inline-block;margin-inline-start:10px;margin-block:-6px;padding:0 10px;line-height:20px;height:20px;border-radius:999px;background:#fff1d6;color:#7a3b00;font-size:13px;font-weight:700;vertical-align:middle}'+
   '.nx-form-foot{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px;margin-top:12px}.nx-form-foot .nx-foot-note{font-size:13px;color:#7a3b00;font-weight:600}'+
   '.nx-why{font-size:13px;color:#6b4a00;font-weight:600;margin:6px 0 0}small.nx-why{display:block;margin:0}'+
   '.nx-apv-msg{min-height:22px;font-size:14px}.nx-apv-msg.nx-apv-bad{color:#b42318;font-weight:700}#novaApvName[aria-invalid=true]{border-color:#b42318!important}'+
@@ -646,7 +671,7 @@
   +P+'#noList .noRow>.noActs>button'+Z+'{flex:0 0 auto!important;width:auto!important;min-width:72px!important;padding-inline:14px!important;white-space:nowrap!important}'+P+'#noList .noRow>.noActs>button:last-child'+Z+'{min-width:120px!important}'
   /* 2 the date hint/error overlays the gap under the boxes (never in the flow); a long error wraps inside its own column and the gap below the grid is reserved for 3 lines */
   +P+'#novaOffersCard .nx-fgrid .nx-dmy-h'+Z+'{white-space:normal!important;line-height:1.35!important;font-size:12.5px!important;overflow-wrap:break-word}'
-  +P+'#noOfferGrid'+Z+'{margin-bottom:62px!important}'+P+'#noCouponGrid'+Z+'{margin-bottom:62px!important}'
+  +P+'#noOfferGrid'+Z+'{margin-bottom:14px!important}'+P+'#noCouponGrid'+Z+'{margin-bottom:62px!important}'
   /* 3 profile card: 3 + 2 + 1 + 1 fields per line, the long ones fill the line */
   +P+'#novaPharmacyProfileCard:not(.nova-sec-hide)'+Z+'{grid-template-columns:repeat(12,minmax(0,1fr))!important}'+P+'#novaPharmacyProfileCard>:is(h3,p,.nova-prof-acts,#novaProfMsg)'+Z+'{grid-column:1/-1!important}'
   +P+'#novaPharmacyProfileCard .nova-prof-grid>label'+Z+'{grid-column:span 4!important}'
@@ -705,9 +730,7 @@
   +P+'#noList .noRow:has(>.noBadge)::after{content:"";order:3;flex:0 0 100%;height:0;margin:0}'
   +P+'#noList .noRow>.noBadge'+Z+'{order:4;margin-inline-end:8px!important}'
   +P+'#noList .noRow>.noActs>button'+Z+'{min-width:0!important;padding-inline:16px!important;margin-block:0!important}'+P+'#noList .noRow>.noActs>button:last-child'+Z+'{min-width:112px!important}'
-  /* Add sits at the reading-start end of the date row (visual order only: the DOM / tab order and the phone stay as they were) */
-  +P+'#noOfferGrid>.nx-facts'+Z+'{order:1}'+P+'#noOfferGrid>:nth-child(7),'+P+'#noOfferGrid>:nth-child(8)'+Z+'{order:2}'
-  +P+'#noCouponGrid>.nx-facts'+Z+'{order:1}'+P+'#noCouponGrid>:nth-child(5),'+P+'#noCouponGrid>:nth-child(6)'+Z+'{order:2}'
+  /* R240 item 10: the R239 visual reorder of Add was removed — Add now follows the LAST field (DOM = visual = tab order) */
   +'}'
   /* 10 danger pairs: the safe action is the solid primary, the risky one is a quiet outline, 24px+ away */
   +'html body #novaPageView #noList .noActs>.noBtn-e'+Z+'{background:#157a3d!important;color:#fff!important;border:1px solid #157a3d!important;font-weight:700!important;margin-inline-end:16px!important}'
@@ -752,4 +775,63 @@
   +P+'.nova-setting-card:not(.nova-sec-hide)>:last-child'+Z+'{margin-bottom:0!important}'
   ;
   var st4=d.createElement('style');st4.id='nxR239css';st4.textContent=css;d.head.appendChild(st4)})();
+
+ /* R240 (fast cashier): a stopped / expired row is ONE band like an active row (badges stacked beside the title, not a second line) */
+ (function(){var Z=':not(#a#a#a#a#a#a#a#a#a#a#a#a#a#a#a#a)',P='html body #novaPageView ',R=P+'#noList .noRow:has(>.noBadge)',css=''
+  +'@media(min-width:801px){'
+  +R+Z+'{display:grid!important;grid-template-columns:minmax(150px,max-content) max-content max-content;grid-template-rows:auto auto;justify-content:start;align-items:center;column-gap:16px!important;row-gap:2px!important;padding-block:7px!important}'
+  +R+'::after'+Z+'{display:none!important;content:none!important}'
+  +R+'>span'+Z+'{grid-column:1;grid-row:1/span 2;align-self:center;order:0;line-height:1.35}'
+  +R+'>.noBadge'+Z+'{grid-column:2;order:0;justify-self:start;margin:0!important;padding:0 8px!important;font-size:12px!important;line-height:1.5!important;white-space:nowrap}'
+  +R+'>b.noBadge:first-of-type'+Z+'{grid-row:1}'+R+'>b.noBadge:nth-of-type(2)'+Z+'{grid-row:2}'+R+'>b.noBadge:only-of-type'+Z+'{grid-row:1/span 2;align-self:center}'
+  +R+'>.noActs'+Z+'{grid-column:3;grid-row:1/span 2;order:0}'
+  +'}'
+  +'@media(max-width:800px){'
+  +R+Z+'{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto auto auto;align-items:start;column-gap:10px!important;row-gap:2px!important}'
+  +R+'::after'+Z+'{display:none!important;content:none!important}'
+  +R+'>span'+Z+'{grid-column:1;grid-row:1/span 2;order:0;line-height:1.35}'
+  +R+'>.noBadge'+Z+'{grid-column:2;order:0;justify-self:end;margin:0!important;padding:0 8px!important;font-size:12px!important;line-height:1.5!important;white-space:nowrap}'
+  +R+'>b.noBadge:first-of-type'+Z+'{grid-row:1}'+R+'>b.noBadge:nth-of-type(2)'+Z+'{grid-row:2}'
+  +R+'>.noActs'+Z+'{grid-column:1/-1;grid-row:3;order:0;margin-top:4px!important}'
+  +'}'
+  /* R240 item 13: the approval time is big and plain (whole minutes, turns amber in the last 2), and ONE «جدّد» press renews it in place — same 108px box, nothing else moves */
+  +'html body .nx-set-ap #nxScopeChip:not(#a#a#a#a#a#a)'+'{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-areas:"n n n" "t r l"!important}'
+  +'html body .nx-set-ap #nxScopeChip .nx-sc-t:not(#a#a#a#a#a#a){font-size:15px!important;font-weight:800;color:#1f2a35;min-width:0!important;white-space:nowrap}'
+  +'html body .nx-set-ap #nxScopeChip .nx-sc-renew:not(#a#a#a#a#a#a){grid-area:r;min-height:44px;min-width:56px;padding:0 10px}'
+  +'html body .nx-set-ap #nxScopeChip.nx-sc-low .nx-sc-t:not(#a#a#a#a#a#a){color:#8a4b00}'
+  /* R240 item 8: a locked card is compact — its title and one lock line (with the approval button) — not a 300px blank */
+  +'html body #novaPageView .nova-setting-card.nx-lk>:first-child'+Z+'{visibility:visible!important}'
+  +'html body #novaPageView .nova-setting-card.nx-lk>*:not(.nx-lkmsg):not(:first-child)'+Z+'{display:none!important}'
+  +'html body #novaPageView .nova-setting-card.nx-lk'+Z+'{min-height:0!important;height:auto!important;padding-bottom:12px!important}'
+  +'html body #novaPageView .nova-setting-card.nx-lk>.nx-lkmsg'+Z+'{position:static!important;inset:auto!important;pointer-events:auto}'
+  +'html body #novaPageView .nova-setting-card.nx-lk>.nx-lkmsg>div'+Z+'{position:static!important;margin:8px 0 0!important}'
+  /* R240 item 6: the in-place edit form box and its hole */
+  +'html body #novaOffersCard .nx-edpan'+Z+'{overflow-anchor:none;box-sizing:border-box;padding:12px!important;background:#fff;border:2px solid #157a3d;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22)}'
+  +'html body #novaOffersCard .nx-edhole'+Z+'{box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1px dashed #9fb0bf;border-radius:12px;color:#4a5663;font-size:13.5px;text-align:center;padding:8px}'
+  +'@media(max-width:800px){html body #novaOffersCard .nx-edpan'+Z+'{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 10px!important}html body #novaOffersCard .nx-edpan>*'+Z+'{grid-column:span 1!important}html body #novaOffersCard .nx-edpan>:is(.nx-facts,.nx-fslot,.nx-w2,:has(.nx-dmy))'+Z+'{grid-column:1/-1!important}html body #novaOffersCard .nx-edpan>.nx-fslot'+Z+'{min-height:0}}'
+  /* R240 item 9: a setup row is «dot · title · its button» on one line and the explanation under the title — the button sits beside its title, no long void */
+  +'@media(min-width:801px){'
+  +P+'.nsw-row'+Z+'{grid-template-columns:28px max-content max-content minmax(0,1fr)!important;column-gap:14px!important;row-gap:0!important;align-items:center!important}'
+  +P+'.nsw-row>.nsw-main,'+P+'.nsw-row>.nsw-main>.nsw-body'+Z+'{display:contents!important}'
+  +P+'.nsw-row>.nsw-dot'+Z+'{grid-column:1;grid-row:1/span 2;align-self:start;margin-top:8px}'
+  +P+'.nsw-row>.nsw-main>strong'+Z+'{grid-column:2;grid-row:1}'
+  +P+'.nsw-row>.nsw-act'+Z+'{grid-column:3;grid-row:1}'
+  +P+'.nsw-row .nsw-body>*'+Z+'{grid-column:2/-1;grid-row:2;margin:2px 0 0!important}'
+  +'}'
+  /* R240 item 4: WhatsApp pair — «تفعيل» is the one filled primary, «إشعار تجريبي» a quiet outline, 32px+ apart */
+  +'html body #novaPushCard .nova-lang-switch'+Z+'{display:flex!important;flex-wrap:wrap;gap:16px 40px!important;align-items:center}'
+  +'html body #novaPushCard .nova-lang-btn[data-nova-push=renew]'+Z+'{flex:0 0 auto;min-height:48px;background:#157a3d!important;border:1px solid #157a3d!important;color:#fff!important;font-weight:800!important}'
+  +'html body #novaPushCard .nova-lang-btn[data-nova-push=test]'+Z+'{flex:0 0 auto;min-height:48px;background:transparent!important;border:1px solid #c5ced6!important;color:#3b4a57!important;font-weight:500!important;box-shadow:none!important}'
+  +'html body #nxSetToast.nx-st-slot'+Z+'{position:relative!important}'
+  /* R240: the example / error line under a date box is IN the flow (it used to hang into the row gap), so the row's bottom is its real bottom: Add sits on it and the toast slot starts right under both */
+  +P+'#novaOffersCard .nx-fgrid .nx-dmy-h'+Z+'{position:static!important;margin:4px 0 0!important}'
+  +P+'#noOfferGrid,'+P+'#noCouponGrid'+Z+'{row-gap:14px!important}'
+  /* R240 items 3/5/11: reserved toast slots (offers / coupons grids, form save-note lines) */
+  +P+'#noOfferGrid>.nx-fslot,'+P+'#noCouponGrid>.nx-fslot'+Z+'{grid-column:1/-1!important;display:flex;align-items:center;min-height:56px;margin:6px 0 0!important;padding:0}'
+  +'@media(min-width:801px){'+P+'#noOfferGrid>.nx-fslot,'+P+'#noCouponGrid>.nx-fslot'+Z+'{margin-top:-6px!important;min-height:44px!important;align-items:flex-start!important}'+P+'#noOfferGrid>.nx-fslot>.nx-slot-note,'+P+'#noCouponGrid>.nx-fslot>.nx-slot-note'+Z+'{padding-top:6px}html body .nx-fslot>#nxSetToast.nx-st-f'+Z+'{height:44px!important;min-height:44px!important;max-height:44px!important;padding-block:0!important}}@media(max-width:800px){'+P+'#noOfferGrid>.nx-fslot,'+P+'#noCouponGrid>.nx-fslot'+Z+'{margin-top:-4px!important}}'
+  +P+'#noOfferGrid,'+P+'#noCouponGrid'+Z+'{margin-bottom:0!important}'
+  +'html body #nxSetToast.nx-st-f'+Z+'{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;min-height:44px;max-height:56px;border-radius:10px!important;box-shadow:none!important}'
+  +'@media(max-width:800px){.nx-form-foot:not(.nx-facts)>.nx-foot-note'+Z+'{flex:1 1 100%!important;min-height:56px;display:flex;align-items:center}}@media(min-width:801px){html body .nx-form-foot:not(.nx-facts)>#nxSetToast.nx-st-f'+Z+'{position:absolute!important;top:calc(100% + 2px)!important;inset-inline:0!important;width:auto!important;height:44px!important;min-height:0!important;max-height:44px!important;padding-block:0!important;z-index:3}}.nx-note-off'+Z+'{display:none!important}.nx-slot-note{font-size:13.5px;color:#4a5663}@media(min-width:801px){html body .nx-form-foot:not(.nx-facts){position:relative!important}html body .nx-form-foot:not(.nx-facts)>.nx-foot-note.nx-note-off'+Z+'{display:block!important;visibility:hidden!important}}'
+  ;
+  var st5=d.createElement('style');st5.id='nxR240css';st5.textContent=css;d.head.appendChild(st5)})();
 })();

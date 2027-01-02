@@ -316,7 +316,7 @@
       get value() { var r = read(); return r.v || ''; },
       set value(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); hint.textContent = ex; box.classList.remove('bad'); if (m) { ins.y.value = m[1]; ins.m.value = String(+m[2]); ins.d.value = String(+m[3]); } else { ins.y.value = ''; ins.m.value = ''; ins.d.value = ''; } },
       set disabled(b) { [ins.d, ins.m, ins.y].forEach(function (x) { x.disabled = !!b; }); },
-      check: function () { var r = read(); if (!r.err) return null; hint.textContent = r.err; box.classList.add('bad'); r.bad.setAttribute('aria-invalid', 'true'); f.focusBad = r.bad; return r.err; }
+      check: function () { var r = read(); if (!r.err) return null; box.classList.add('bad'); /* R240: the ONE message is the toast in the form's reserved slot; the example line stays an example */ r.bad.setAttribute('aria-invalid', 'true'); f.focusBad = r.bad; return r.err; }
     };
     return f;
   }
@@ -407,6 +407,7 @@
       var s = load(), x = (kd === 'coupon' ? s.coupons : s.offers).filter(function (y) { return (kd === 'coupon' ? y.code : y.id) === key; })[0];
       if (!x) { toast(errText('not-found'), 'error'); render(); return; }
       var pv = document.getElementById('novaPageView'), st = pv ? pv.scrollTop : 0;
+      var rowPre = listBox.querySelector('.noRow[data-kind="' + kd + '"][data-key="' + key + '"]'), rowTopPre = rowPre && pv ? rowPre.getBoundingClientRect().top - pv.getBoundingClientRect().top : 0; /* R240: measured BEFORE the form grows into edit mode */
       if (editing) endEdit(false);
       clearForms();
       if (kd === 'coupon') {
@@ -417,10 +418,9 @@
         addO.textContent = tr('حفظ التعديل', 'Save changes'); canO.hidden = false;
       }
       var row0 = listBox.querySelector('.noRow[data-kind="' + kd + '"][data-key="' + key + '"]');
-      editing = { kind: kd, key: key, scroll: st, rowTop: row0 && pv ? row0.getBoundingClientRect().top - pv.getBoundingClientRect().top : 0 }; card.setAttribute('data-editing', kd); pulse(); editEvt('start', kd);
+      editing = { kind: kd, key: key, scroll: st, rowTop: rowPre ? rowTopPre : 0 }; card.setAttribute('data-editing', kd); pulse(); editEvt('start', kd);
       var row = row0; if (row) row.classList.add('noEditing');
-      var anchor = kd === 'coupon' ? code : type, lab = anchor.previousElementSibling;
-      if (pv && lab) pvScroll(pv.scrollTop + lab.getBoundingClientRect().top - pv.getBoundingClientRect().top - 72);
+      /* R240 (6): no scroll to a form at the top — the settings layer (470) opens the form in place, at the edited row */
       try { (kd === 'coupon' ? val : (x.type === 'pct' ? pct : buy)).focus({ preventScroll: true }); } catch (_) { /* hidden */ }
     }
     function refresh() { render(); if (typeof window.novaRecalc === 'function') window.novaRecalc(); }

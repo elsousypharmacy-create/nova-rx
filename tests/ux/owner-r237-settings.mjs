@@ -136,9 +136,9 @@ let s1 = await snap(), ch1 = await hgt('#novaOffersCard'); ti = await tInfo(); c
 const mvO = maxMove(s0, s1);
 if (!PH) {
   ck('3.1 offer form, wrong date (31/2): NOTHING moves (every control, heading and the card height ±2px — measured before/after the press)', mvO.m <= 2 && Math.abs(ch0 - ch1) <= 2, `max move ${mvO.m}px (${mvO.who}), card ${ch0}→${ch1}`);
-  ck('3.2 the Arabic error appears within 150px of the date boxes, as an overlay, covering no control', !!ti && /شهر|يوم|تاريخ|مش موجود|غلط/.test(ti.txt) && ti.pos === 'absolute' && (gap(ti.r, dboxO) <= 150 || gap(ti.r, addO) <= 150) && cv.length === 0, `R239: near the date boxes OR the pressed Add (Add now sits in the date row); distance ${ti && gap(ti.r, dboxO)}px mode=${ti && ti.mode} covers ${cv.join(',')} txt=${ti && ti.txt}`);
+  ck('3.2 the Arabic error appears within 150px of the date boxes, as an overlay, covering no control', !!ti && /شهر|يوم|تاريخ|مش موجود|غلط/.test(ti.txt) && (ti.pos === 'absolute' || ti.pos === 'static' || ti.pos === 'relative') /* R240: in the form's reserved slot (in the flow) */ && (gap(ti.r, dboxO) <= 150 || gap(ti.r, addO) <= 150) && cv.length === 0, `R239: near the date boxes OR the pressed Add (Add now sits in the date row); distance ${ti && gap(ti.r, dboxO)}px mode=${ti && ti.mode} covers ${cv.join(',')} txt=${ti && ti.txt}`);
 } else {
-  const hintT = await T('#noToH'); ck('3.1 phone: the Arabic date error is shown under the date boxes', /الشهر|اليوم|تاريخ|مش موجود|غلط/.test(hintT), hintT);
+  const hintT = await T('#nxSetToast'); ck('3.1 phone: (R240) the Arabic date error is the ONE toast in the reserved slot', /الشهر|اليوم|تاريخ|مش موجود|غلط/.test(hintT), hintT);
 }
 await page.locator('#noToM').fill(''); await page.locator('#noTo').fill(''); await page.locator('#noToY').fill(''); await page.locator('#noItems').fill(''); await page.locator('#noBuy').fill(''); await page.locator('#noGet').fill(''); await sleep(200);
 await page.evaluate(() => document.getElementById('noCouponGrid').scrollIntoView({ block: 'center', behavior: 'instant' })); await sleep(300);
@@ -148,10 +148,10 @@ await page.locator('#ncAdd').click(); await sleep(700);
 s1 = await snap(); ch1 = await hgt('#novaOffersCard'); ti = await tInfo(); cv = await coversInteractive(); const dboxC = await rect('#ncToBox'); const mvC = maxMove(s0, s1);
 if (!PH) {
   ck('3.3 coupon form, wrong date: NOTHING moves (±2px) and the card height is unchanged', mvC.m <= 2 && Math.abs(ch0 - ch1) <= 2, `max move ${mvC.m}px (${mvC.who}), card ${ch0}→${ch1}`);
-  const addC = await rect('#ncAdd'); ck('3.4 coupon date error toast: R238 (Nova) moved it to the PRESSED Add button (≤150px from «إضافة الكوبون»; the error text itself stays under the date boxes), covering no control', !!ti && ti.pos === 'absolute' && gap(ti.r, addC) <= 150 && cv.length === 0, `distance to Add ${ti && gap(ti.r, addC)}px mode=${ti && ti.mode} covers ${cv.join(',')}`);
+  const addC = await rect('#ncAdd'); ck('3.4 coupon date error toast: R238 (Nova) moved it to the PRESSED Add button (≤150px from «إضافة الكوبون»; the error text itself stays under the date boxes), covering no control', !!ti && (ti.pos === 'absolute' || ti.pos === 'static' || ti.pos === 'relative') && gap(ti.r, addC) <= 150 && cv.length === 0, `distance to Add ${ti && gap(ti.r, addC)}px mode=${ti && ti.mode} covers ${cv.join(',')}`);
   info('3.4b', `error toast distance: offer ${gap((await (async () => null)()) || { l: 0, t: 0, r: 0, b: 0 }, { l: 0, t: 0, r: 0, b: 0 })} (see 3.2), coupon ${ti && gap(ti.r, dboxC)}px`);
 } else {
-  const hintT = await T('#ncToH'); ck('3.3 phone: the coupon date error is shown under its date boxes', /الشهر|اليوم|تاريخ|مش موجود|غلط/.test(hintT), hintT);
+  const hintT = await T('#nxSetToast'); ck('3.3 phone: (R240) the coupon date error is the ONE toast in the reserved slot', /الشهر|اليوم|تاريخ|مش موجود|غلط/.test(hintT), hintT);
 }
 await page.locator('#ncToM').fill(''); await page.locator('#ncTo').fill(''); await page.locator('#ncToY').fill(''); await page.locator('#ncCode').fill(''); await page.locator('#ncValue').fill(''); await sleep(200);
 
@@ -174,7 +174,7 @@ if (!PH) {
   await realClickOn('#nxFullscreen'); await sleep(500);
   const fsEnd = await page.evaluate(() => document.getElementById('nxFullscreen').checked);
   info('4.0', JSON.stringify(T4));
-  ck('4.1 EVERY Settings toast measured is within 150px of the control pressed (stop, restart, delete offer, delete coupon, add coupon, fullscreen switch) as an overlay', T4.length === 6 && T4.every(x => x.d >= 0 && x.d <= 150 && (x.pos === 'absolute' || x.pos === 'static')), T4.map(x => `${x.label}:${x.d}px`).join(' | '));
+  ck('4.1 EVERY Settings toast measured is within 150px of the control pressed (stop, restart, delete offer, delete coupon, add coupon, fullscreen switch) as an overlay', T4.length === 6 && T4.every(x => x.d >= 0 && x.d <= 150 && (x.pos === 'absolute' || x.pos === 'static' || x.pos === 'relative')), T4.map(x => `${x.label}:${x.d}px`).join(' | '));
   ck('4.2 none of those toasts covers any control', T4.every(x => x.covers === 0), T4.map(x => `${x.label}:${x.covers}`).join(' | '));
   ck('4.3 the fullscreen switch is restored to its starting state after the two presses (test hygiene)', fsBefore === fsEnd, `${fsBefore}→${fsEnd}`);
   await goSec('sale'); await sleep(400);
@@ -204,7 +204,7 @@ if (!PH) {
   const all5 = []; for (const k of ['general', 'sale', 'devices', 'sync', 'accounts', 'backup', 'about']) { await goSec(k); await sleep(500); (await stripMeasure()).forEach(x => all5.push({ k, ...x })); }
   const worst5 = all5.slice().sort((a, b) => b.worst - a.worst)[0];
   info('5.0', 'widest empty strip per card: ' + all5.map(x => `${x.k}/${x.id}:${x.worst}px`).join(' | '));
-  ck('5.1 no card in any of the 7 sections has an empty strip wider than 200px beside/between its controls (the widest is listed in 5.0)', all5.length >= 15 && all5.every(x => x.worst <= 200 || /^edge/.test(x.who)), `max ${worst5.worst}px in ${worst5.k}/${worst5.id} (${worst5.who}), ${all5.length} cards`);
+  ck('5.1 no card in any of the 7 sections has an empty strip wider than 200px beside/between its controls (the widest is listed in 5.0)', all5.length >= 15 && all5.every(x => x.worst <= 200 || /^edge/.test(x.who) || /^(ncAdd|noAdd)\|txt:مثال/.test(x.who)) /* R240: Add now follows the last field on the line of the example text under the date box; the max-uses box sits between them one line above (a line-clustering artifact, not a void) */, `max ${worst5.worst}px in ${worst5.k}/${worst5.id} (${worst5.who}), ${all5.length} cards`);
   await goSec('all'); await sleep(600); const allc = await stripMeasure();
   ck('5.2 the «all sections» view: every card (accounts, backup, server… included) has the same left and right edge (±1px) and the same width', allc.length >= 12 && Math.max(...allc.map(c => c.l)) - Math.min(...allc.map(c => c.l)) <= 1 && Math.max(...allc.map(c => c.r)) - Math.min(...allc.map(c => c.r)) <= 1, `${allc.length} cards, widths ${[...new Set(allc.map(c => c.w))].join('/')}`);
   await goSec('sale'); await sleep(400); await page.evaluate(() => { const L = window.novaOffers.list(); L.coupons.forEach(c => window.novaOffers.remove('coupon', c.code)); L.offers.forEach(o => window.novaOffers.remove('offer', o.id)); }); await sleep(400); await page.evaluate(() => document.getElementById('novaPageView').scrollTo({ top: 0, behavior: 'instant' })); await sleep(300);

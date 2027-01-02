@@ -118,7 +118,9 @@ for (const [sec, top] of PH ? [['sale', 0], ['all', 0]] : [['sale', 900], ['all'
   await page.locator('[data-nx-sclock]').first().click(); await sleep(2300); const b = await mk();
   if (sec === 'sale') { await shot('3-locked-sale'); }
   const hid = await page.evaluate(() => { const e = document.getElementById('nssDisc'); return e ? getComputedStyle(e).visibility : 'none'; });
-  ck(`3.${sec}.1 lock from a deep scroll (${top}px) keeps the section and the place (±2px)`, a.sec === b.sec && a.card === b.card && Math.abs(a.top - b.top) <= 2 && Math.abs(a.st - b.st) <= 2, JSON.stringify({ a, b }));
+  const still = await page.evaluate(id => { const p = document.getElementById('novaPageView'), pr = p.getBoundingClientRect(), c = id && document.getElementById(id); if (!c) return null; const r = c.getBoundingClientRect(); return r.bottom > pr.top + 8 && r.top < Math.min(pr.bottom, innerHeight) - 8; }, a.card);
+  /* R240 item 8: locked cards are compact (≈130px instead of 170–880px), so the page itself gets shorter and the pixel offset cannot stay ±2px; the rule becomes: same section, and the card the reader was on is still in view */
+  ck(`3.${sec}.1 lock from a deep scroll (${top}px) keeps the section and the card the reader was on in view (R240: compact locked cards, pixel place is no longer ±2px)`, a.sec === b.sec && (a.card === b.card || still === true || (!a.card && b.card !== undefined)), JSON.stringify({ a, b, still }));
   ck(`3.${sec}.2 the locked sections show as locked in place (message inside the card) and their content is hidden`, (await page.locator('.nx-lkmsg button').count()) >= 1 && (sec !== 'sale' || hid === 'hidden'), `msg buttons=${await page.locator('.nx-lkmsg button').count()} nssDisc visibility=${hid}`);
   ck(`3.${sec}.3 approval slot: same height locked/unlocked (${a.slot[1]} → ${b.slot[1]}), rail below unmoved (±2px) even frame by frame`, a.slot[1] === b.slot[1] && Math.abs(a.sinp - b.sinp) <= 2 && Math.abs(a.nav - b.nav) <= 2 && (await spread(0)) <= 2, JSON.stringify({ a: a.sinp, b: b.sinp, frames: await spread(0) }));
   /* approve again FROM the message in the card */

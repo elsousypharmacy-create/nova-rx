@@ -110,13 +110,13 @@ ck('6.2 click the first box and type 25 12 2026 → day 25, month 12, year 2026 
 await page.locator('#ncAdd').click(); await sleep(500);
 ck('6.3 saved as 2026-12-25', (await listTxt()).some(t => /DATETEST/.test(t) && /2026-12-25/.test(t)), (await listTxt()).join(' | '));
 await page.locator('#ncCode').fill('BADMONTH'); await page.locator('#ncValue').fill('7'); await dmyType('ncTo', '15', '20', '2026'); const nb = (await stored()).length; await page.locator('#ncAdd').click(); await sleep(500);
-const badH = await T('#ncToH');
+const badH = await T('#nxSetToast') /* R240 (Nova, item 5): ONE message — the error is the toast in the reserved slot; the example line under the box stays an example */;
 ck('6.4 month 20 is refused with a clear message next to the boxes, shown as an error, and NOT saved', /الشهر لازم يكون من 1 لـ 12/.test(badH) && (await stored()).length === nb && !(await rowHas('BADMONTH')) && await page.evaluate(() => document.getElementById('ncToBox').classList.contains('bad')), badH);
 await shot('6-bad-month');
 await page.locator('#ncToM').fill('02'); await page.locator('#ncToD, #ncTo').first().fill('31'); await page.locator('#ncAdd').click(); await sleep(400);
-ck('6.5 31 February is refused (month 2 has 28 days)', /فيه 28 يوم بس/.test(await T('#ncToH')) && !(await rowHas('BADMONTH')), await T('#ncToH'));
+ck('6.5 31 February is refused (month 2 has 28 days)', /فيه 28 يوم بس/.test(await T('#nxSetToast')) && !(await rowHas('BADMONTH')), await T('#nxSetToast'));
 await page.locator('#ncTo').fill('10'); await page.locator('#ncToM').fill('3'); await page.locator('#ncToY').fill('26'); await page.locator('#ncAdd').click(); await sleep(400);
-ck('6.6 a 2-digit year is refused (4 digits required)', /4 أرقام/.test(await T('#ncToH')) && !(await rowHas('BADMONTH')), await T('#ncToH'));
+ck('6.6 a 2-digit year is refused (4 digits required)', /4 أرقام/.test(await T('#nxSetToast')) && !(await rowHas('BADMONTH')), await T('#nxSetToast'));
 await page.locator('#ncTo').fill(''); await page.locator('#ncToM').fill(''); await page.locator('#ncToY').fill(''); await page.locator('#ncAdd').click(); await sleep(400);
 ck('6.7 empty date = no end date, saved (BADMONTH coupon now without end date)', await rowHas('BADMONTH'));
 for (const k of ['BADMONTH', 'DATETEST']) { if (await rowHas(k)) { await page.locator(`#noList .noRow[data-key="${k}"] [data-act=delete]`).click(); await sleep(350); } }
@@ -156,8 +156,8 @@ ck('2.3 the farthest profile field is ≤ 700px from the Save button (was 965px 
 
 /* ===== 4: the rail does not move when the approval box changes state ===== */
 await goSec('general'); await page.evaluate(() => document.getElementById('novaPageView').scrollTo({ top: 0, behavior: 'instant' })); await sleep(300);
-const railSnap = () => page.evaluate(() => { const r = e => Math.round(e.getBoundingClientRect().top * 10) / 10; const slot = document.getElementById('nxSetAp'); return { slot: Math.round(slot.getBoundingClientRect().height * 10) / 10, st: slot.getAttribute('data-st'), v: [r(document.getElementById('novaSetSearch')), ...[...document.querySelectorAll('.nova-set-nav a')].filter(a => a.getClientRects().length).map(r), ...[...document.querySelectorAll('#novaPageView .nova-setting-card')].filter(c => c.getClientRects().length).slice(0, 2).map(r)] }; });
-const rs0 = await railSnap(); await page.locator('#nxSetAp button').first().click(); await sleep(250); const rsM = await railSnap(); await sleep(700); const rs1 = await railSnap();
+const railSnap = () => page.evaluate(() => { const r = e => Math.round(e.getBoundingClientRect().top * 10) / 10; const slot = document.getElementById('nxSetAp'); return { slot: Math.round(slot.getBoundingClientRect().height * 10) / 10, st: slot.getAttribute('data-st'), v: [r(document.getElementById('novaSetSearch')), ...[...document.querySelectorAll('.nova-set-nav a')].filter(a => a.getClientRects().length).map(r), ...[...document.querySelectorAll('#novaPageView .nova-setting-card')].filter(c => c.getClientRects().length).slice(0, 1).map(r)] }; }); /* R240 item 8: locked cards are compact (≈132px), so the 2nd card legitimately moves up; the rail and the FIRST card must still not move */
+const rs0 = await railSnap(); await page.locator('#nxSetAp [data-nx-sclock]').first().click(); await sleep(250); const rsM = await railSnap(); await sleep(700); const rs1 = await railSnap();
 const dmax = Math.max(mv(rs0.v, rsM.v), mv(rs0.v, rs1.v));
 ck('4.1 lock: the approval box is the same height open and locked, and every rail target + the content move ≤2px', rs0.slot === rs1.slot && rs0.slot === rsM.slot && dmax <= 2, `slot ${rs0.slot}/${rsM.slot}/${rs1.slot}px, max move ${dmax}px`);
 await shot('4-locked');
