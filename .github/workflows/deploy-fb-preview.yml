@@ -8,11 +8,11 @@ on:
       artifact_path:
         description: "Build file inside worker/live/"
         required: true
-        default: "worker/live/nova-rx-preview.se241r1218.js"
+        default: "worker/live/nova-rx-preview.se242r1218.js"
       sha256:
         description: "sha256 of the build file"
         required: true
-        default: "e3fe2d688d2a5eecb4677699fb6009b5560d1127db7a7fbdae059c32673c1182"
+        default: "de223d88260ac96873018b476e599f5abbfea17a2d0da37a66f12dedc2d8b6a5"
 
 permissions:
   contents: read
@@ -37,6 +37,6 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SCRIPT_NAME: nova-rx-fb1218
-          ARTIFACT_PATH: ${{ inputs.artifact_path || 'worker/live/nova-rx-preview.se241r1218.js' }}
-          WANT_SHA256: ${{ inputs.sha256 || 'e3fe2d688d2a5eecb4677699fb6009b5560d1127db7a7fbdae059c32673c1182' }}
+          ARTIFACT_PATH: ${{ inputs.artifact_path || 'worker/live/nova-rx-preview.se242r1218.js' }}
+          WANT_SHA256: ${{ inputs.sha256 || 'de223d88260ac96873018b476e599f5abbfea17a2d0da37a66f12dedc2d8b6a5' }}
         run: bash .github/scripts/deploy_fb_preview.sh

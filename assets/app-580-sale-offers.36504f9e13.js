@@ -387,6 +387,7 @@ type.value=x.type;items.value=(x.items||[]).join(', ');cats.value=(x.categories|
 addO.textContent=tr('حفظ التعديل','Save changes');canO.hidden=false;
 }
 var row0=listBox.querySelector('.noRow[data-kind="' + kd + '"][data-key="' + key + '"]');
+if (row0) row0.classList.add('noEditing');
 editing={kind:kd,key:key,scroll:st,rowTop:rowPre?rowTopPre:0};card.setAttribute('data-editing',kd);pulse();editEvt('start',kd);
 var row=row0;if (row) row.classList.add('noEditing');
 try {(kd==='coupon'?val:(x.type==='pct'?pct:buy)).focus({preventScroll:true});} catch (_) {}
@@ -399,6 +400,7 @@ var s=load(),n=0,all=s.offers.concat(s.coupons);
 function row(x) {
 var isC=!!x.code,on=!!x.active,kd=isC?'coupon':'offer',key=isC?x.code:x.id;
 var r=el('div',{className:'noRow' + (on?'':' noStopped') + (editing&&editing.kind===kd&&editing.key===key?' noEditing':'')},[el('span',{text:rowText(x) + ' '})]);
+r.firstChild.setAttribute('title',rowText(x));
 r.setAttribute('data-kind',kd);r.setAttribute('data-key',key);
 if (!on) r.appendChild(el('b',{className:'noBadge',text:tr('موقوف','Stopped')}));
 var exE=x.to?dayEnd(x.to):null;if (exE!=null&&exE < Date.now()) r.appendChild(el('b',{className:'noBadge noExp',text:tr('منتهي (' + x.to + ')','Expired (' + x.to + ')')}));
