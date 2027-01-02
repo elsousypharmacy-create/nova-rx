@@ -202,7 +202,7 @@ await sc('general');
 const sv = await rect('#novaProfSave');
 ck('7.1 «حفظ بيانات الصيدلية» has a reasonable width' + (PH ? ' (phone: full width allowed)' : ' (≤480px)'), PH ? sv.r - sv.l >= 200 : (sv.r - sv.l <= 480 && sv.r - sv.l >= 200), Math.round(sv.r - sv.l) + 'px (was 734 at desktop; R238 constant 440)');
 await sc('sale');
-const ad = await page.evaluate(() => { const g = id => { const b = document.getElementById(id).getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; }; const rtl = getComputedStyle(document.getElementById('ncAdd')).direction === 'rtl'; return { c: g('ncAdd'), cm: g('ncMax'), o: g('noAdd'), oy: g('noToY'), rtl }; });
+const ad = await page.evaluate(() => { const g = id => { const b = document.getElementById(id).getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; }; const rtl = getComputedStyle(document.getElementById('ncAdd')).direction === 'rtl'; return { c: g('ncAdd'), cm: g('ncToY') /* R243: max-uses moved before the end date; the last field is the end date's year box */, o: g('noAdd'), oy: g('noToY'), rtl }; });
 const hg = (a, f, rtl) => Math.round(rtl ? f.l - a.r : a.l - f.r);
 if (!PH) { const g1 = hg(ad.c, ad.cm, ad.rtl), g2 = hg(ad.o, ad.oy, ad.rtl), v1 = Math.abs(ad.c.t - ad.cm.t), v2 = Math.abs(ad.o.t - ad.oy.t);
   ck('7.2 «إضافة الكوبون» / «إضافة العرض» sit right beside the last field (gap ≤24px)', g1 >= 0 && g1 <= 24 && g2 >= 0 && g2 <= 24, 'coupon gap ' + g1 + ' / v ' + v1 + ' · offer gap ' + g2 + ' / v ' + v2); }

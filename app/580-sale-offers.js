@@ -365,8 +365,9 @@
     cK.appendChild(kind);
     var val = field(cell(cg), tr('القيمة', 'Value'), 'ncValue', 'number');
     var min = field(cell(cg), tr('أقل قيمة للفاتورة', 'Minimum invoice amount'), 'ncMin', 'number', '0');
-    var cto = dmy(cell(cg), tr('بيخلص في (اختياري)', 'Ends on (optional)'), 'ncTo');
     var max = field(cell(cg), tr('أقصى عدد استخدامات (اختياري)', 'Max uses (optional)'), 'ncMax', 'number');
+    /* R243: the end date is the LAST field (tab order = visual order) so Add sits level with its boxes */
+    var cto = dmy(cell(cg), tr('بيخلص في (اختياري)', 'Ends on (optional)'), 'ncTo');
     var addC = el('button', { type: 'button', id: 'ncAdd', className: 'btn btn-secondary', text: tr('إضافة الكوبون', 'Add coupon') });
     var canC = el('button', { type: 'button', id: 'ncCancel', className: 'btn btn-secondary', text: tr('إلغاء التعديل', 'Cancel edit'), hidden: true });
     var aC = el('div', { className: 'nova-prof-acts nx-acts nx-facts nx-w2' }, [addC, canC]); cg.appendChild(aC);
@@ -394,6 +395,8 @@
         var row = listBox.querySelector('.noRow[data-kind="' + kd + '"][data-key="' + key + '"]');
         if (!row || !pv) { if (pv) pvScroll(e.scroll); return null; }
         var want = e.rowTop, now = row.getBoundingClientRect().top - pv.getBoundingClientRect().top;
+        /* R243 item 6: first the page goes back to EXACTLY the scroll it had when the edit began; only if the row is then not on its own line (the list itself changed) the row wins */
+        if (Math.abs(now - want) > 1 && Math.abs(pv.scrollTop - e.scroll) > 0.5) { pvScroll(e.scroll); now = row.getBoundingClientRect().top - pv.getBoundingClientRect().top; }
         if (Math.abs(now - want) > 1) pvScroll(pv.scrollTop + Math.round(now - want));
         return row;
       }

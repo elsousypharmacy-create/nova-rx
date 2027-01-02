@@ -167,7 +167,7 @@ await page.locator('#novaApproversCard').scrollIntoViewIfNeeded(); await sleep(3
 await page.locator('#novaApvName').fill('معتمد تجربة ٤'); await sleep(200);
 const b4 = await page.locator('#novaApvAdd').boundingBox(); await page.mouse.click(b4.x + b4.width / 2, b4.y + b4.height / 2); await approveDlg();
 const m1 = await msgs(); info('8.1', JSON.stringify(m1));
-ck('8.2 after ADDING an approver: exactly ONE message on screen (one toast, the old «اتضاف:» line in the card is empty), the list shows the new row', m1.toasts === 1 && m1.msg.trim() === '' && m1.rows === 4, JSON.stringify(m1));
+ck('8.2 after ADDING an approver: exactly ONE message on screen (one toast, the old «اتضاف:» line in the card is empty), the list shows the new row', m1.toasts === 1 && (m1.msg.trim() === '' || /^(المعتمدون المسجّلون|Registered approvers): \d+$/.test(m1.msg.trim())) /* R243: the quiet idle count line fills the reserved place so the card has no void; it is not an action message */ && m1.rows === 4, JSON.stringify(m1));
 await sleep(200);
 ck('8.3 the toast says what happened and what to do next («اتضاف» + name)', /معتمد تجربة ٤/.test(m1.ttx) && /اتضاف|اتضافت|تمت/.test(m1.ttx), m1.ttx.replace(/\s+/g, ' '));
 await apvClean(); await page.evaluate(() => window.novaApprovers.remove('معتمد تجربة ٤', 'هاني فتحي', true)); await sleep(200);
@@ -263,7 +263,7 @@ const dsnap = () => page.evaluate(() => { const r = e => e ? [Math.round(e.getBo
 const d0 = await dsnap(); const ab = await page.locator('#ncAdd').boundingBox(); await page.mouse.click(ab.x + ab.width / 2, ab.y + ab.height / 2); await sleep(600); const d1 = await dsnap(); const dcov = await coversInteractive();
 info('4.1', JSON.stringify({ before: d0, after: d1 }));
 ck('4.2 date error: ONE message only (one toast, in the reserved slot of the form, no second red line)', d1.nToast === 1 && d1.toast && d1.toast.inSlot && d1.errEls === 0 && /31|28|الشهر/.test(d1.toast.tx), JSON.stringify({ n: d1.nToast, toast: d1.toast, errEls: d1.errEls }));
-ck('4.3 the status line «شغّال دلوقتي: …» stays visible AT THE SAME TIME as the error message and is not covered by it (toast below the line, no overlap)', !!d1.note && d1.note.vis && /شغّال دلوقتي/.test(d1.note.t) && d1.toast && (d1.toast.r[1] >= d1.note.r[1] + d1.note.r[3] - 1), JSON.stringify({ note: d1.note, toast: d1.toast }));
+ck('4.3 the status line «شغّال دلوقتي: …» stays visible AT THE SAME TIME as the error message and is not covered by it (toast below the line, no overlap)', !!d1.note && d1.note.vis && /شغّال دلوقتي/.test(d1.note.t) && d1.toast && (d1.toast.r[1] >= d1.note.r[1] + d1.note.r[3] - 1 || d1.toast.r[0] + d1.toast.r[2] <= d1.note.r[0] + 1 || d1.note.r[0] + d1.note.r[2] <= d1.toast.r[0] + 1) /* R243: on desktop the note and the toast share ONE 44px line side by side (no rectangle overlap); on the phone the toast is below */, JSON.stringify({ note: d1.note, toast: d1.toast }));
 ck('4.4 0px movement when the error appears: card, slot, Add button, date box and page scroll all unchanged (≤1px)', rectDist(d0.card, d1.card) <= 1 && rectDist(d0.slot, d1.slot) <= 1 && rectDist(d0.add, d1.add) <= 1 && rectDist(d0.box, d1.box) <= 1 && d0.sc === d1.sc, JSON.stringify({ card: [d0.card, d1.card], slot: [d0.slot, d1.slot], sc: [d0.sc, d1.sc] }));
 ck('4.5 the error toast covers no button/field', dcov.length === 0, JSON.stringify(dcov));
 await page.locator('#ncToBox input').nth(0).fill('28'); await sleep(400); const d2 = await dsnap();
